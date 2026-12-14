@@ -4,10 +4,13 @@
  "awaiting_pin": [
   "airtable.json",
   "ashby.json",
+  "excel.json",
   "github.json",
   "googlephotos.json",
   "googlesuper.json",
+  "microsoft-teams.json",
   "notion.json",
+  "outlook.json",
   "whatsapp.json",
   "zendesk.json",
   "zoho-books.json",
@@ -78,7 +81,7 @@
   {
    "file": "excel.json",
    "sha256":
-    "b428759460098b193cc26601e032722cbb546b6a239de20d5cd67a40d5d81fd7"
+    "7bd146ef11dd87989134593b812d58769fb7f33e91eb48db0a7f147a9ba311f4"
   },
   {
    "file": "figma.json",
@@ -128,7 +131,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "31d9e2b2469dd226eaca9c20008bddf06712ed65c635a532a0dc1ff25ec7a6eb"
+    "6f13b8d613216f870584795ad98f25193612c4b94c7033e32600e822198e1c50"
   },
   {
    "file": "hubspot.json",
@@ -158,7 +161,7 @@
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "be1dd712059d0cecde40e732896dcc22964f26719ba9e288dc83c7df4e71247f"
+    "55202299e8541dfb61d15e857147a5f477376c9ddecc3fd4f00f209b06056e45"
   },
   {
    "file": "monday.json",
@@ -183,7 +186,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "e8848119bcefac0dd077cbcddf4b685f9e9922f058dd84daad8b042c55ee71ab"
+    "7ee251a2866a040b9f2a7d4c0bdc357f9dbdcafb40599d0cf6cdb92ef8e629f4"
   },
   {
    "file": "pipedrive.json",

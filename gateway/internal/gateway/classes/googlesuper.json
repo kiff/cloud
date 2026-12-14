@@ -100,28 +100,28 @@
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers each media item's baseUrl, the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes, which Google says stays active for 60 minutes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+   "why": "Answers each media item's baseUrl, the same kind of link to the bytes as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
   },
   {
    "name": "GOOGLESUPER_SEARCH_MEDIA_ITEMS",
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers each media item found with its baseUrl, the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes, which Google says stays active for 60 minutes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+   "why": "Answers each media item found with its baseUrl, the same kind of link to the bytes as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
   },
   {
    "name": "GOOGLESUPER_GET_ALBUM",
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers the album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\": the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes, which Google says stays active for 60 minutes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+   "why": "Answers the album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
   },
   {
    "name": "GOOGLESUPER_LIST_ALBUMS",
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers each album's coverPhotoBaseUrl, \"A URL to the cover photo's bytes\" in Google's reference: the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes, which Google says stays active for 60 minutes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+   "why": "Answers each album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
   }
  ]
 }
