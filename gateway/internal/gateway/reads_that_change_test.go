@@ -9,6 +9,17 @@ import "testing"
 // name, it hands out a link that opens the Flow with no sign-in.
 func TestAWhatsAppFlowReadIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "whatsapp", "WHATSAPP_GET_FLOW")
+	for _, readOnly := range []bool{false, true} {
+		tool := realTool{"whatsapp", "WHATSAPP_GET_FLOW", ""}.managed()
+		tool.ReadOnly = readOnly
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) || p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("WHATSAPP_GET_FLOW (read-only %v): a Card's count answers it, but each call can hand out a new no-sign-in link: %v", readOnly, p)
+		}
+	}
 }
 
 // Ashby's referral form read is referralForm.info, which in Ashby's
@@ -18,7 +29,13 @@ func TestAWhatsAppFlowReadIsReviewed(t *testing.T) {
 func TestAnAshbyReferralFormReadThatCanCreateIsNotAPlainRead(t *testing.T) {
 	tool := realTool{"ashby", "ASHBY_GET_REFERRAL_FORM", ""}.managed()
 	tool.ReadOnly = true
-	if c, _ := tool.ClassBy(); c == ClassRead && !TableNames("ashby", "ASHBY_GET_REFERRAL_FORM") {
-		t.Errorf("ASHBY_GET_REFERRAL_FORM: a plain read by its name, though it creates the default referral form when there is none, and no reviewed row says so")
+	c, by := tool.ClassBy()
+	// A row that names it isn't enough: a row that says read would pass that
+	// check. The class itself must be at least a write, whatever the table says.
+	if classRank[c] < classRank[ClassWrite] {
+		t.Errorf("ASHBY_GET_REFERRAL_FORM: classed %s (by %s), though it creates the default referral form when there is none", c, by)
+	}
+	if tool.PersonMaySayRead(c, by) {
+		t.Errorf("ASHBY_GET_REFERRAL_FORM: the person may say it only reads, though its call can create the default referral form")
 	}
 }
