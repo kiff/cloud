@@ -20,7 +20,9 @@
   "supabase.json",
   "whatsapp.json",
   "wrike.json",
-  "zendesk.json"
+  "zendesk.json",
+  "zoho-books.json",
+  "zoho-invoice.json"
  ],
  "tables": [
   {
@@ -36,7 +38,7 @@
   {
    "file": "asana.json",
    "sha256":
-    "63b112498e3590cd585c7f33a2cea490fb31895f3504ee09a20940632db29c14"
+    "9653d04a4d093a33997af0defe449341d85eaa8e7cce0a4e1c178f3e499495c4"
   },
   {
    "file": "ashby.json",
@@ -81,7 +83,7 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "fe42c584196a0c4a17876752842c3b5315f3df1a932b01edf62f17df3c388135"
+    "5db753d6b662bacc23cdb138de879b91838c5c83c2e90e0de9505018c9d87ab1"
   },
   {
    "file": "excel.json",
@@ -196,7 +198,7 @@
   {
    "file": "pipedrive.json",
    "sha256":
-    "caf2eff759022eff6d4cd341186de8cf96481362277495da02a56ab8c8814446"
+    "aefb41efedd5d52710f451f3df0426d643e88005c4ba5f7dcc4a226bc71b2760"
   },
   {
    "file": "qonto.json",
@@ -216,7 +218,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "6a0abfd0e3e809924b36f0bc8e11e689a67a498ae3471447af3b22ebdaae6262"
+    "168adab9001cfc0a127230625d6a03b65f14dc960d81788772dda5ad7077c703"
   },
   {
    "file": "sevdesk.json",
@@ -271,12 +273,12 @@
   {
    "file": "zoho-books.json",
    "sha256":
-    "cf305c4d96abf1c196c1e4f2ab19c96330aa41de95454b158ff30ffeb72bba53"
+    "20e06d93ba09d676755772674484149564718bee35614ad86f9150ddeefb4284"
   },
   {
    "file": "zoho-invoice.json",
    "sha256":
-    "07279e521a8a03a53c1ea2c2c69a10ad1eae27fa9eb54e71863953a04fd10a41"
+    "89fb1faf28be095f3fa508ae65f7c99fec161a2f15be7374942fedfb32c71d6b"
   },
   {
    "file": "zoho.json",

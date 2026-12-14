@@ -59,6 +59,13 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Moves a service hook to another url, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "SENTRY_ADD_ORGANIZATION_MEMBER_VIA_EMAIL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites a person into the organization by email, with an organization role and team roles."
   }
  ]
 }
