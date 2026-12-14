@@ -82,6 +82,14 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Dropbox's sharing/modify_shared_link_settings: requested_visibility public opens an existing link to anyone who holds it, and remove_expiration keeps it open, so it lets people outside the account in."
+  },
+  {
+   "name": "DROPBOX_CREATE_SHARED_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Dropbox's sharing/create_shared_link_with_settings: it makes a long-lived shared link to a file or folder, public unless the settings or the team's policy say otherwise, and answers it. Whoever holds the link opens the file with no sign-in, as with its deprecated twin DROPBOX_CREATE_SHARED_LINK_SIMPLE, so it hands out a link and asks every call."
   }
  ]
 }

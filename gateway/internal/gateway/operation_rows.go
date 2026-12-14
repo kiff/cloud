@@ -321,3 +321,64 @@ func sendsUnnamed(v any, settable map[string]bool) bool {
 	}
 	return false
 }
+
+// pinnedTwin is a pinned operation of a broad tool (stripe_api_read pinned to
+// GetInvoices) that answers what a named tool of the same table answers
+// (STRIPE_LIST_INVOICES): the same call in the vendor's API, so the same
+// answer, a hosted invoice page with no sign-in included. The pinned tool
+// takes the twin's reviewed class and hands_out, so it asks on each call as
+// the twin does. It only ever raises: a twin is the worse of its class and
+// the rules', and a pinned operation with a twin has no reviewed read row.
+type pinnedTwin struct {
+	Tool      string `json:"tool"`
+	Operation string `json:"operation"`
+	// Twin is the named tool of the same table whose answer the pinned
+	// operation's is.
+	Twin string `json:"twin"`
+	Why  string `json:"why"`
+}
+
+// fault says what's wrong with the twin, given its table's rows, its drafts
+// and its reviewed operations, or "".
+func (w pinnedTwin) fault(rows, drafts map[string]tableTool, ops map[string]operationRow) string {
+	switch {
+	case w.Tool == "" || w.Operation == "" || w.Twin == "":
+		return "names no tool, operation or twin"
+	case strings.TrimSpace(w.Why) == "":
+		return "says no why"
+	}
+	if _, ok := ops[operationKey(w.Tool, w.Operation)]; ok {
+		return "also has a reviewed read row: a twin only raises"
+	}
+	if _, draft := drafts[w.Twin]; draft {
+		return "names a draft row as its twin: a twin is reviewed"
+	}
+	tt, ok := rows[w.Twin]
+	if !ok {
+		return "names a twin that isn't a row of its table"
+	}
+	if tt.handsOut == "" {
+		return "names a twin that hands out nothing: a twin row carries what the pinned read hands out"
+	}
+	return ""
+}
+
+// twinEntry is the reviewed row of the named tool that tool pinned to op on
+// app answers as, matched exactly.
+func twinEntry(app, tool, op string) (tableTool, bool) {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || app == "" || tool == "" || op == "" {
+		return tableTool{}, false
+	}
+	twin, ok := twins[strings.ToLower(app)][operationKey(tool, op)]
+	if !ok {
+		return tableTool{}, false
+	}
+	return tableEntry(app, twin)
+}
+
+// twinClass is the reviewed class of the pinned operation's twin.
+func twinClass(app, tool, op string) (Class, bool) {
+	tt, ok := twinEntry(app, tool, op)
+	return tt.class, ok
+}

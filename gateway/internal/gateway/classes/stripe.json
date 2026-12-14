@@ -2670,5 +2670,97 @@
    "kind": "write",
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   }
+ ],
+ "pinned_twins": [
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetInvoices",
+   "twin": "STRIPE_LIST_INVOICES",
+   "why": "stripe_api_read pinned to GetInvoices is the same call in Stripe's API as STRIPE_LIST_INVOICES, so it answers the same objects with the same links; it asks as STRIPE_LIST_INVOICES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetInvoicesInvoice",
+   "twin": "STRIPE_GET_INVOICES_INVOICE",
+   "why": "stripe_api_read pinned to GetInvoicesInvoice is the same call in Stripe's API as STRIPE_GET_INVOICES_INVOICE, so it answers the same objects with the same links; it asks as STRIPE_GET_INVOICES_INVOICE does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetInvoicesSearch",
+   "twin": "STRIPE_SEARCH_INVOICES",
+   "why": "stripe_api_read pinned to GetInvoicesSearch is the same call in Stripe's API as STRIPE_SEARCH_INVOICES, so it answers the same objects with the same links; it asks as STRIPE_SEARCH_INVOICES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetCheckoutSessions",
+   "twin": "STRIPE_LIST_CHECKOUT_SESSIONS",
+   "why": "stripe_api_read pinned to GetCheckoutSessions is the same call in Stripe's API as STRIPE_LIST_CHECKOUT_SESSIONS, so it answers the same objects with the same links; it asks as STRIPE_LIST_CHECKOUT_SESSIONS does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetCheckoutSessionsSession",
+   "twin": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
+   "why": "stripe_api_read pinned to GetCheckoutSessionsSession is the same call in Stripe's API as STRIPE_RETRIEVE_CHECKOUT_SESSION, so it answers the same objects with the same links; it asks as STRIPE_RETRIEVE_CHECKOUT_SESSION does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetFileLinks",
+   "twin": "STRIPE_LIST_FILE_LINKS",
+   "why": "stripe_api_read pinned to GetFileLinks is the same call in Stripe's API as STRIPE_LIST_FILE_LINKS, so it answers the same objects with the same links; it asks as STRIPE_LIST_FILE_LINKS does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetFileLinksLink",
+   "twin": "STRIPE_GET_FILE_LINKS_LINK",
+   "why": "stripe_api_read pinned to GetFileLinksLink is the same call in Stripe's API as STRIPE_GET_FILE_LINKS_LINK, so it answers the same objects with the same links; it asks as STRIPE_GET_FILE_LINKS_LINK does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetFiles",
+   "twin": "STRIPE_LIST_FILES",
+   "why": "stripe_api_read pinned to GetFiles is the same call in Stripe's API as STRIPE_LIST_FILES, so it answers the same objects with the same links; it asks as STRIPE_LIST_FILES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetFilesFile",
+   "twin": "STRIPE_GET_FILES_FILE",
+   "why": "stripe_api_read pinned to GetFilesFile is the same call in Stripe's API as STRIPE_GET_FILES_FILE, so it answers the same objects with the same links; it asks as STRIPE_GET_FILES_FILE does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetCreditNotes",
+   "twin": "STRIPE_LIST_CREDIT_NOTES",
+   "why": "stripe_api_read pinned to GetCreditNotes is the same call in Stripe's API as STRIPE_LIST_CREDIT_NOTES, so it answers the same objects with the same links; it asks as STRIPE_LIST_CREDIT_NOTES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetCreditNotesId",
+   "twin": "STRIPE_GET_CREDIT_NOTES_ID",
+   "why": "stripe_api_read pinned to GetCreditNotesId is the same call in Stripe's API as STRIPE_GET_CREDIT_NOTES_ID, so it answers the same objects with the same links; it asks as STRIPE_GET_CREDIT_NOTES_ID does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetCharges",
+   "twin": "STRIPE_LIST_CHARGES",
+   "why": "stripe_api_read pinned to GetCharges is the same call in Stripe's API as STRIPE_LIST_CHARGES, so it answers the same objects with the same links; it asks as STRIPE_LIST_CHARGES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetChargesCharge",
+   "twin": "STRIPE_RETRIEVE_CHARGE",
+   "why": "stripe_api_read pinned to GetChargesCharge is the same call in Stripe's API as STRIPE_RETRIEVE_CHARGE, so it answers the same objects with the same links; it asks as STRIPE_RETRIEVE_CHARGE does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetChargesSearch",
+   "twin": "STRIPE_SEARCH_CHARGES",
+   "why": "stripe_api_read pinned to GetChargesSearch is the same call in Stripe's API as STRIPE_SEARCH_CHARGES, so it answers the same objects with the same links; it asks as STRIPE_SEARCH_CHARGES does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetQuotesQuotePdf",
+   "twin": "STRIPE_DOWNLOAD_QUOTE_PDF",
+   "why": "stripe_api_read pinned to GetQuotesQuotePdf is the same call in Stripe's API as STRIPE_DOWNLOAD_QUOTE_PDF, so it answers the same objects with the same links; it asks as STRIPE_DOWNLOAD_QUOTE_PDF does."
+  }
  ]
 }

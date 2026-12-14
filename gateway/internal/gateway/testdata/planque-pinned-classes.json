@@ -1,38 +1,10 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "58a0670d2a32ee106921f39327afbfc80d3ec147",
+ "commit": "e96ff7d714a531c50be23cc5e259267e9e651d3f",
  "awaiting_pin": [
-  "airtable.json",
-  "ashby.json",
-  "cal.json",
-  "calendly.json",
-  "discordbot.json",
   "dropbox.json",
   "excel.json",
-  "github.json",
-  "gmail.json",
-  "googledocs.json",
-  "googledrive.json",
-  "googlephotos.json",
-  "googlesuper.json",
-  "hubspot.json",
-  "microsoft-teams.json",
-  "notion.json",
-  "one-drive.json",
-  "outlook.json",
-  "pipedrive.json",
-  "salesforce.json",
-  "sevdesk.json",
-  "shopify.json",
-  "stripe.json",
-  "supabase.json",
-  "whatsapp.json",
-  "wrike.json",
-  "zendesk.json",
-  "zoho-books.json",
-  "zoho-invoice.json",
-  "zoho.json",
-  "zoom.json"
+  "stripe.json"
  ],
  "tables": [
   {
@@ -93,12 +65,12 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "5be30edd6d072d9df11baa2d3071cfa2fe1e6ce842399cbf8136235d97895063"
+    "fe42c584196a0c4a17876752842c3b5315f3df1a932b01edf62f17df3c388135"
   },
   {
    "file": "excel.json",
    "sha256":
-    "fc45748967756ce72f83eb3eb9cb9aa3974f346e13e9684e2bde004b51d637f2"
+    "c7bbe05de233bf3da8a5c43ff681925e5f9981195768bdda65117d9c7b3018d2"
   },
   {
    "file": "figma.json",
@@ -253,7 +225,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "cbff48493ecddaa6dc6ed4b8355ded6164982a2d2970a9ec7c318ad1f5613262"
+    "d7e240aaf0b82efa4f9a598423e2636e9329ff39218248f80e2f4d201db758f6"
   },
   {
    "file": "supabase.json",

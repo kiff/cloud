@@ -17,12 +17,15 @@ import (
 )
 
 // A vendor's verbless read tool narrowed to one read operation (Stripe's
-// stripe_api_read pinned to GetInvoices, read-only) is a read on the universal
+// stripe_api_read pinned to GetCustomers, read-only) is a read on the universal
 // classes, through the gateway, permitGate and decide: a relay's call (permit
 // mode) and a sealed one each reach their tool under a Card that grants them.
 // The same tool with no pin, or pinned to a write, stays unknown and closed,
 // and an agent can't set the pinned operation; the tool left unpinned is
 // pinned in place by the key that registered it, and is a read from then on.
+// Pinned to GetInvoices, whose answer carries each invoice's hosted page, it
+// is STRIPE_LIST_INVOICES' class instead (a pinned twin): closed under a
+// Card that opens only reads, and nothing is sent.
 func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -81,9 +84,10 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	// The relay's tools, as a vendor sign-in registers them: the Card's name,
 	// Stripe's own vendor tool, read-only.
 	relayTools := []struct{ name, vendor, op string }{
-		{"list_invoices", "stripe_api_read", "GetInvoices"},
+		{"list_customers", "stripe_api_read", "GetCustomers"},
 		{"read_unpinned", "stripe_api_read", ""},
 		{"read_pinned_write", "stripe_api_read", "PostCustomers"},
+		{"list_invoices", "stripe_api_read", "GetInvoices"},
 	}
 	for _, rt := range relayTools {
 		body := map[string]any{"name": rt.name, "url": relayURL, "tool": rt.vendor, "vendor_tool": rt.vendor, "mode": "verify", "audience": relayURL,
@@ -96,7 +100,7 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 		}
 	}
 	// A sealed connection of the same tool, pinned and not.
-	for name, op := range map[string]string{"invoices_direct": "GetInvoices", "unpinned_direct": ""} {
+	for name, op := range map[string]string{"customers_direct": "GetCustomers", "unpinned_direct": ""} {
 		body := map[string]any{"name": name, "url": "http://" + direct + "/", "tool": "stripe_api_read", "app": "stripe", "read_only": true}
 		if p := pin(op); p != nil {
 			body["fixed_arguments"] = p
@@ -106,8 +110,8 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 		}
 	}
 	card := map[string]any{"id": "card-pin", "subject": "agt_pin", "domain": "gateway",
-		"grants": []map[string]any{{"action": "list_invoices"}, {"action": "read_unpinned"}, {"action": "read_pinned_write"},
-			{"action": "invoices_direct"}, {"action": "unpinned_direct"}},
+		"grants": []map[string]any{{"action": "list_customers"}, {"action": "read_unpinned"}, {"action": "read_pinned_write"},
+			{"action": "customers_direct"}, {"action": "unpinned_direct"}, {"action": "list_invoices"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -147,13 +151,13 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	}
 
 	// Closed first: the unpinned read, and the read pinned to a write, sealed and relayed. Nothing is sent.
-	for _, name := range []string{"read_unpinned", "read_pinned_write", "unpinned_direct"} {
+	for _, name := range []string{"read_unpinned", "read_pinned_write", "unpinned_direct", "list_invoices"} {
 		if ok, text := callTool(name, map[string]any{"parameters": map[string]any{"limit": 3}}); ok || !strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s should stay closed: %v %s", name, ok, text)
 		}
 	}
 	// An agent can't set the pinned operation, even to the pinned value.
-	if ok, text := callTool("list_invoices", map[string]any{"stripe_api_operation_id": "PostRefunds", "parameters": map[string]any{}}); ok || !strings.Contains(text, "stripe_api_operation_id is set by KIFF") {
+	if ok, text := callTool("list_customers", map[string]any{"stripe_api_operation_id": "PostRefunds", "parameters": map[string]any{}}); ok || !strings.Contains(text, "stripe_api_operation_id is set by KIFF") {
 		t.Fatalf("an agent set the pinned operation: %v %s", ok, text)
 	}
 	if received(direct) != 0 || received(relay) != 0 {
@@ -161,13 +165,13 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	}
 
 	// The pinned reads are reads: each reaches its tool, sealed and relayed, never closed.
-	if ok, text := callTool("invoices_direct", map[string]any{"parameters": map[string]any{"limit": 3}}); !ok || strings.Contains(text, "mandate_category_closed") {
+	if ok, text := callTool("customers_direct", map[string]any{"parameters": map[string]any{"limit": 3}}); !ok || strings.Contains(text, "mandate_category_closed") {
 		t.Fatalf("the sealed pinned read: %v %s", ok, text)
 	}
 	if received(direct) != 1 {
 		t.Fatalf("the sealed pinned read didn't reach its tool: %d", received(direct))
 	}
-	if ok, text := callTool("list_invoices", map[string]any{"parameters": map[string]any{"limit": 3}}); !ok || strings.Contains(text, "mandate_category_closed") {
+	if ok, text := callTool("list_customers", map[string]any{"parameters": map[string]any{"limit": 3}}); !ok || strings.Contains(text, "mandate_category_closed") {
 		t.Fatalf("the relayed pinned read: %v %s", ok, text)
 	}
 	if received(relay) != 1 {
@@ -181,13 +185,13 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 		return call(t, http.MethodPatch, gw+"/v1/connections/read_unpinned", key, map[string]any{"app": "stripe", "destructive_hint": false,
 			"vendor_pins": []any{}, "fixed_arguments": json.RawMessage(fixed)})
 	}
-	if code, out := patch(ownerKey, `{"stripe_api_operation_id":"GetInvoices"}`); code != http.StatusForbidden {
+	if code, out := patch(ownerKey, `{"stripe_api_operation_id":"GetCustomers"}`); code != http.StatusForbidden {
 		t.Fatalf("another key pinned the relay's tool: %d %v", code, out)
 	}
 	if code, out := patch(connector, `{"parameters":"x"}`); code != http.StatusBadRequest {
 		t.Fatalf("a pin on an argument that isn't a string: %d %v", code, out)
 	}
-	if code, out := patch(connector, `{"stripe_api_operation_id":"GetInvoices"}`); code != http.StatusNoContent {
+	if code, out := patch(connector, `{"stripe_api_operation_id":"GetCustomers"}`); code != http.StatusNoContent {
 		t.Fatalf("the relay's pin: %d %v", code, out)
 	}
 	// The change is kept beside the tool with the class it moved: from closed (unknown, so irreversible) to read.

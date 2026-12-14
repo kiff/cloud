@@ -129,6 +129,14 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 		}
 		c = worse(c, tc)
 	}
+	// A pinned operation that answers what a reviewed named tool answers
+	// takes that tool's class too (pinnedTwin): it only raises.
+	if tc, ok := twinClass(t.App, t.Name, t.Operation); ok {
+		if classRank[tc] > classRank[ClassWrite] {
+			unknown = false
+		}
+		c = worse(c, tc)
+	}
 	if dc, ok := draftEntry(t.App, t.Name); ok {
 		// A draft row only raises, and leaves why as it was: it isn't
 		// review, so a tool held as unknown stays held as unknown.
@@ -848,6 +856,10 @@ type ClassTable struct {
 	// Operations are the app's reviewed operations of a broad tool, each a
 	// GET in the vendor's own API reference (operationRow).
 	Operations []operationRow `json:"reviewed_operations"`
+	// Twins are the app's pinned operations of a broad tool that answer what
+	// a reviewed named tool of the same table answers (pinnedTwin): they take
+	// that tool's class and hands_out, and only ever raise.
+	Twins      []pinnedTwin `json:"pinned_twins"`
 	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
@@ -1026,7 +1038,10 @@ var (
 	// operations are each app's reviewed operation rows, by tool and
 	// operation (operationKey).
 	operations map[string]map[string]operationRow
-	tablesErr  error
+	// twins are each app's pinned twins, by tool and operation
+	// (operationKey): the named tool each one answers as.
+	twins     map[string]map[string]string
+	tablesErr error
 )
 
 func loadTables() {
@@ -1035,6 +1050,7 @@ func loadTables() {
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
 	operations = map[string]map[string]operationRow{}
+	twins = map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
@@ -1178,6 +1194,21 @@ func loadTables() {
 			}
 			operations[app][k] = o
 		}
+		for _, w := range t.Twins {
+			if msg := w.fault(m, dm, operations[app]); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s %s", e.Name(), w.Tool, w.Operation, msg)
+				return
+			}
+			if twins[app] == nil {
+				twins[app] = map[string]string{}
+			}
+			k := operationKey(w.Tool, w.Operation)
+			if _, twice := twins[app][k]; twice {
+				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s has two rows", e.Name(), w.Tool, w.Operation)
+				return
+			}
+			twins[app][k] = w.Twin
+		}
 	}
 }
 
@@ -1303,6 +1334,11 @@ const (
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
 	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.handsOut != "" {
+		return true
+	}
+	// A pinned operation hands out what its reviewed twin hands out
+	// (pinnedTwin): the same answer, the same link.
+	if tt, ok := twinEntry(t.App, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" {
 		return true
 	}
 	// A draft that says a call hands out access raises it too: it asks.
