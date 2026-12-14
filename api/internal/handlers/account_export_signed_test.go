@@ -139,8 +139,16 @@ func TestAViewOnlyDesktopExportsSignedOnly(t *testing.T) {
 	t.Parallel()
 	r := newSignedExportRig(t)
 	for name, desktop := range map[string]auth.Identity{
-		"view only":    func() auth.Identity { id := r.device(membership.RoleAdmin); id.ApprovalMode = auth.ApprovalModeView; return id }(),
-		"software key": func() auth.Identity { id := r.device(membership.RoleAdmin); id.KeyStore = auth.KeyStoreSoftware; return id }(),
+		"view only": func() auth.Identity {
+			id := r.device(membership.RoleAdmin)
+			id.ApprovalMode = auth.ApprovalModeView
+			return id
+		}(),
+		"software key": func() auth.Identity {
+			id := r.device(membership.RoleAdmin)
+			id.KeyStore = auth.KeyStoreSoftware
+			return id
+		}(),
 	} {
 		if !desktop.ViewOnly() {
 			t.Fatalf("%s: the rig's desktop isn't view-only", name)
