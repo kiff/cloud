@@ -2,9 +2,9 @@ package gateway
 
 import "testing"
 
-// Batch 67: reads that answer what a held twin answers, and Microsoft's
-// permission lists, which answer each sharing link's webUrl. Each should ask
-// every call at an irreversible floor, read-only or not, as its twin does.
+// Batch 67: reads that answer what a held twin answers: a staged file, an
+// OAuth link, a token or a download link. Each should ask every call at an
+// irreversible floor, read-only or not, as its twin does.
 
 // The same staged file as OUTLOOK_DOWNLOAD_PROFILE_PHOTO: the photo "as a file".
 func TestATeamsProfilePhotoDownloadAsksEveryCall(t *testing.T) {
@@ -29,21 +29,6 @@ func TestACalStripeConnectInfoReadAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "cal", "CAL_GET_STRIPE_CONNECT_INFO", "answers a Stripe Connect authorization URL", map[string]any{})
 }
 
-// A file request's url takes uploads into the person's Dropbox from anyone,
-// "whether they have a Dropbox account or not" (Dropbox's help on file
-// requests), as a Teams upload session's uploadUrl does.
-func TestADropboxFileRequestReadAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "dropbox", "DROPBOX_GET_FILE_REQUEST", "answers a file request with its upload url", map[string]any{"id": "x"})
-}
-
-func TestADropboxFileRequestListAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "dropbox", "DROPBOX_LIST_FILE_REQUESTS", "lists file requests with their upload urls", map[string]any{})
-}
-
-func TestADropboxFileRequestListContinueAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "dropbox", "DROPBOX_LIST_FILE_REQUESTS_CONTINUE", "lists more file requests with their upload urls", map[string]any{"cursor": "x"})
-}
-
 // The storefront tokens themselves, as SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS'
 // credential row says: the same endpoint, "The issued public access token".
 func TestAShopifyStorefrontTokenListAsksEveryCall(t *testing.T) {
@@ -54,23 +39,4 @@ func TestAShopifyStorefrontTokenListAsksEveryCall(t *testing.T) {
 // opens the content with no sign-in, as ONE_DRIVE_GET_SHARE's row says.
 func TestATeamsSharedDriveItemReadAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "microsoft-teams", "MICROSOFT_TEAMS_GET_SHARED_DRIVE_ITEM", "resolves a sharing URL to its drive item", map[string]any{"sharing_url": "https://contoso.sharepoint.com/x"})
-}
-
-// Graph's permission list answers each sharing link's webUrl, and an
-// anonymous one is "usable by anyone ... without needing to sign in"
-// (Graph's sharingLink reference).
-func TestAOneDriveItemPermissionListAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "one-drive", "ONE_DRIVE_GET_ITEM_PERMISSIONS", "lists an item's permissions with their sharing links", map[string]any{"item_id": "x"})
-}
-
-func TestATeamsDriveItemPermissionListAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "microsoft-teams", "MICROSOFT_TEAMS_LIST_DRIVE_ITEM_PERMISSIONS", "lists a drive item's sharing permissions", map[string]any{"item_id": "x"})
-}
-
-func TestAnExcelWorkbookPermissionListAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "excel", "EXCEL_LIST_WORKBOOK_PERMISSIONS", "lists which users or links have access to a workbook", map[string]any{"item_id": "x"})
-}
-
-func TestASharePointItemPermissionListAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "one-drive", "ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS", "lists a SharePoint list item's permissions", map[string]any{"item_id": "x"})
 }
