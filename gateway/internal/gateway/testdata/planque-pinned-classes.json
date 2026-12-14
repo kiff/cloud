@@ -30,6 +30,7 @@
   "zendesk.json",
   "zoho-books.json",
   "zoho-invoice.json",
+  "zoho.json",
   "zoom.json"
  ],
  "tables": [
@@ -71,7 +72,7 @@
   {
    "file": "cal.json",
    "sha256":
-    "a5ee88f1a56ad9b23e7ebaf6cd8de6fcb1e29307dcfb9d28cb489ff447998270"
+    "276a845ec55a916c2ecd1c8a09cd5491cefc233a81a07d3ffefd0f51abdf2e0d"
   },
   {
    "file": "calendly.json",
@@ -291,7 +292,7 @@
   {
    "file": "zoho.json",
    "sha256":
-    "14a1e26bb56397db50c1ad7da0c26ec15b2c495fbddfb91cd2344bead0e47824"
+    "079757bd4c26f5b08ae6bd7efc6bccc8f51e206710ee0450b83464890882b1b4"
   },
   {
    "file": "zoom.json",
