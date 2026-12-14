@@ -55,3 +55,21 @@ func TestADropboxTemporaryLinkAsksEveryCall(t *testing.T) {
 func TestAHubSpotFileSignedURLAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "hubspot", "HUBSPOT_GET_FILE_SIGNED_URL", "answers a signed URL to a private file", map[string]any{"file_id": "1"})
 }
+
+// Drive's export of a Google Workspace file answers the exported file, the
+// file GOOGLEDRIVE_DOWNLOAD_FILE answers for it; Google Super's exports are
+// the same calls under Google Super.
+func TestADriveWorkspaceExportAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "googledrive", "GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE", "answers the exported file", map[string]any{"fileId": "1", "mimeType": "application/pdf"})
+}
+
+func TestAGoogleSuperExportsAskEveryCall(t *testing.T) {
+	for name, args := range map[string]map[string]any{
+		"GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE": {"fileId": "1", "mimeType": "application/pdf"},
+		"GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF":       {"file_id": "1"},
+		"GOOGLESUPER_EXPORT_DRIVE_FILE":            {"file_id": "1", "mime_type": "text/csv"},
+		"GOOGLESUPER_EXPORT_SHEET_AS_PDF":          {"spreadsheet_id": "1", "sheet_id": 0},
+	} {
+		readHandsOutAsksEveryCall(t, "googlesuper", name, "answers the exported file", args)
+	}
+}
