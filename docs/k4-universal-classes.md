@@ -284,6 +284,30 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     the apps to draw a kind as known or guessed and to name its app, and neither changes a class, a floor or a gate. A
     tool the gateway hasn't written them for shows `kind_known: false` and no app: never known without the gateway's
     word.
+  - **Each such grant shows its `gate`: what KIFF does with its calls on this Card** (`gateOf`, `card_gate.go`), so
+    every app's "What this taf may do" row draws it instead of working it out again from the class. The class is the
+    one a call gets (a signed kind replaces the tool's class, except that one below the class of a tool no rule knows
+    keeps the class, answerable by a count), then:
+    - `none`: not a gated class (a read or a change);
+    - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`);
+    - `asks`: KIFF holds each call for the owner: money; an irreversible call the Card's count can't answer (no count
+      of all its calls, or no review, unproved write or signed kind behind its class); or an opened call that may hand
+      out access;
+    - `limits`: it runs on its own within a count of all the Card's calls (`mandate.CountedOpening`);
+    - `open`: an opened delete on a Card with no such count. A sum counts only the calls that carry its parameter, so
+      nothing on the Card is sure to count it;
+    - `unknown`: it would be `limits` or `open`, but the gateway hasn't said whether a call of it may hand out access.
+    An opening for one argument's value counts as opened: the calls it opens are decided as the gate says, and the
+    opening's own line names the value. The gate is this Card's alone: another Card that covers the same call can only
+    make KIFF stricter. A grant whose tool has no class stored has no gate, which the apps draw "not known". Held by
+    `TestTheServedGateIsWhatKIFFDecides`, which checks each gate against `mandate.Trial` on the same Card and call, and
+    `TestTheGatedKindsDecideAsTheCardLineMustSay`.
+  - **Whether a call may hand out access** is `gateway.tools.class_hands_out` (`Tool.MayHandOut`): the tool's own row
+    or its pinned twin's hands out, a spelling no twin matches, a draft's mark, an output schema that hands out, a
+    `hands_out_unless` rule naming the tool, or a `hands_out_when` rule over an argument its input schema may take (a
+    schema that doesn't close its properties may take any). It's NULL until the gateway writes it, at connect, at each
+    start and once a relay's change is recorded again, so a row stored before the column, or by a gateway that doesn't
+    write it, reads `unknown`, never `limits` or `open`. Held by `TestRecordClassesWritesWhetherAToolMayHandOut`.
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft

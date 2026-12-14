@@ -92,7 +92,7 @@ func TestTheGatedKindsDecideAsTheCardLineMustSay(t *testing.T) {
 		}
 	}
 
-	// qa-review's irreversible case: the same unreviewed call on a Card with
+	// The irreversible case beside them: the same reviewed call on a Card with
 	// no count asks too, and one of two covering Cards counting isn't enough.
 	noCount := gateCard("card-nc", []mandate.Grant{{Action: "send_invoice", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}})
 	for _, ms := range [][]mandate.Mandate{{noCount}, {invoices, noCount}} {
