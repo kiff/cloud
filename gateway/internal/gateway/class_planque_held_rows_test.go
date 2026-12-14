@@ -93,6 +93,10 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 	// The channel invite makes and answers a join link. planque holds it as a
 	// write; the row makes it ask every call here too, whatever a Card signs.
 	want[botTool("CREATE_CHANNEL_INVITE")] = HandsOutLink
+	// The webhook create and update answer the webhook's token, as the
+	// webhook read does: whoever holds it posts as the webhook.
+	want[botTool("CREATE_WEBHOOK")] = HandsOutCredential
+	want[botTool("UPDATE_WEBHOOK")] = HandsOutCredential
 	if len(f.Tools) != len(want) {
 		t.Errorf("%d rows, want %d", len(f.Tools), len(want))
 	}

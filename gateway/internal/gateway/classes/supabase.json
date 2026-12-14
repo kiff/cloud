@@ -132,6 +132,25 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "The same as SUPABASE_CREATE_SIGNED_DOWNLOAD_URL for many objects in one call (createSignedUrls): each answered URL downloads its private object with no sign-in until it expires, so it hands out links and asks every call."
+  },
+  {
+   "name": "SUPABASE_UPDATE_API_KEY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Takes reveal, and with it answers the secret key itself, as SUPABASE_GET_PROJECT_API_KEY does, which Supabase says gives \"full access to your project's data, bypassing Row Level Security\": whoever holds it acts in the project with no sign-in, so it hands out a credential."
+  },
+  {
+   "name": "SUPABASE_ALPHA_CREATE_API_KEY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Makes a new secret key for the project, which bypasses Row Level Security; its answer carries no key unless revealed, so it hands nothing out, but an edit can't take back what the key allows, so it never goes as a write."
+  },
+  {
+   "name": "SUPABASE_UPDATE_PROJECT_LEGACY_API_KEYS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Turns the project's legacy keys back on or off, the service_role key among them, which bypasses Row Level Security: it changes which keys the project takes, which an edit can't take back, so it never goes as a write."
   }
  ]
 }
