@@ -427,3 +427,39 @@ func jsonObjectsAny(v any) []any {
 	xs, _ := v.([]any)
 	return xs
 }
+
+// A Card in force carries each grant's tool class and gate, as a draft's
+// does (withInForceLines): Coach reads a live Card's money lookups from
+// tool_class, and the apps draw a live Card's "may do" row from gate, never
+// working them out again. A tool with no class stored carries neither.
+// Refused: an in-force grant without its tool_class and gate
+func TestACardInForceCarriesItsGrantsClassesAndGates(t *testing.T) {
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	classes := map[string]tooloutcome.ToolClass{
+		"list_payments": {Class: "money", Known: true, HandsOutRead: true},
+		"refund":        {Class: "money", Known: true, HandsOutRead: true},
+	}
+	m := mandate.Mandate{ID: "mdt-r", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
+		Grants: []mandate.Grant{
+			{Action: "list_payments", Opens: []mandate.Opening{{Class: "money"}}},
+			{Action: "refund", Opens: []mandate.Opening{{Class: "money", Argument: "livemode", Value: "false"}}},
+			{Action: "unclassed"},
+		},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}},
+		OnExceed:   mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+	v := mandateView(m, now)
+	withInForceLines(v, nil, classes, wordsIn("en"))
+	gs := v["grants"].([]map[string]any)
+	for i, want := range []struct{ class, gate, when any }{
+		{"money", gateAsks, nil},
+		{"money", gateAsks, "only when livemode is false"},
+		{nil, nil, nil},
+	} {
+		if gs[i]["tool_class"] != want.class || gs[i]["gate"] != want.gate || gs[i]["gate_when"] != want.when {
+			t.Errorf("grant %d (%s): tool_class %v gate %v gate_when %v, want %v %v %v", i, gs[i]["action"], gs[i]["tool_class"], gs[i]["gate"], gs[i]["gate_when"], want.class, want.gate, want.when)
+		}
+	}
+	if _, ok := v["lines"]; !ok {
+		t.Error("the Card in force lost its lines")
+	}
+}

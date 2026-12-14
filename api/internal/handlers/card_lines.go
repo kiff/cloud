@@ -130,7 +130,10 @@ func withLines(cards []map[string]any, unproved map[string]bool, w *words.Words)
 // the words read the shape the owner's apps receive. classes are the tools'
 // classes, so a kind the owner lowered reads so, as it did on the draft they
 // signed; with none (unread), no line says a kind was lowered, since KIFF
-// can't tell. Only "lines" and "kinds_said" are put on v.
+// can't tell. Only "lines" and "kinds_said" are put on v, and on each of its
+// grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
+// so Coach and the apps read a Card in force's tool classes and gates as they
+// read a draft's, never working them out again.
 func withInForceLines(v map[string]any, unproved map[string]bool, classes map[string]tooloutcome.ToolClass, w *words.Words) {
 	b, err := json.Marshal(v)
 	if err != nil {
@@ -149,7 +152,24 @@ func withInForceLines(v map[string]any, unproved map[string]bool, classes map[st
 	if said, ok := shown["kinds_said"]; ok {
 		v["kinds_said"] = said
 	}
+	gs, _ := v["grants"].([]map[string]any)
+	for i, sg := range jsonObjects(shown["grants"]) {
+		if i >= len(gs) || jsonStr(gs[i]["action"]) != jsonStr(sg["action"]) {
+			break
+		}
+		for _, k := range inForceGrantKeys {
+			if x, ok := sg[k]; ok {
+				gs[i][k] = x
+			}
+		}
+	}
 }
+
+// inForceGrantKeys are the fields withKindFloors and withGateWhen show on a
+// grant, put on a Card in force's grants by withInForceLines: display only,
+// none of them part of what was signed.
+var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_unknown", "app",
+	"gate", "gate_why", "gate_else", "gate_when", "gate_limit"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved map[string]bool, w *words.Words) {

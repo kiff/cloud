@@ -340,6 +340,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
       pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
       `TestTheServedGateSaysWhenAndWhy`.
+  - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
+    `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
+    classes (`withInForceLines`). They are display only, none part of what was signed. tafs cloud reads a live Card's
+    money lookups from `tool_class` there, and the apps draw a live Card's row from `gate`. Held by
+    `TestACardInForceCarriesItsGrantsClassesAndGates`.
   - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
     tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
     schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
