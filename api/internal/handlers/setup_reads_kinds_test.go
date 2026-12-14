@@ -20,6 +20,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // The person's "It only reads" on Setup's read Card ((D) at the
@@ -117,6 +118,23 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	said, _ := picked["kinds_said"].(string)
 	if code != http.StatusOK || !strings.HasPrefix(said, "sha256:") {
 		t.Fatalf("preview with the pick: %d %v", code, picked)
+	}
+	// The pick's opening reads why it's there, right after the read's own
+	// line and before the Card's count: never the generic "May do what
+	// can't be undone", which reads as if saying "it only reads" widened
+	// the Card.
+	en := words.Of(words.EN)
+	var lines []string
+	for _, l := range picked["lines"].([]any) {
+		lines = append(lines, l.(string))
+	}
+	at := slices.Index(lines, en.OpensSaidRead)
+	if at < 1 || !strings.HasPrefix(lines[at-1], "You said") || at == len(lines)-1 || slices.Contains(lines, en.OpensIrreversible) {
+		t.Errorf("preview lines with the pick: %q", lines)
+	}
+	previewOpens := map[string]any{}
+	for _, g := range jsonObjects(picked["grants"]) {
+		previewOpens[jsonStr(g["action"])] = g["opens"]
 	}
 	for name, q := range map[string]string{
 		"a read on a tool KIFF knows":    "&kind=list_accounts:read",
@@ -275,6 +293,16 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 		}
 	}
 	call := mandate.Request{Subject: "setup", Domain: "gateway", DomainID: ms[0].DomainID, EntityState: "requested", Action: "other_list", Class: mandate.ClassIrreversible, K4: true}
+	// The preview showed the Card the approve issued: the same openings.
+	for _, g := range ms[0].Grants {
+		var shown []mandate.Opening
+		if b, err := json.Marshal(previewOpens[g.Action]); err == nil {
+			_ = json.Unmarshal(b, &shown)
+		}
+		if len(shown) != len(g.Opens) || len(shown) > 0 && shown[0].Class != g.Opens[0].Class {
+			t.Errorf("%s: the preview opened %v, the approve %+v", g.Action, previewOpens[g.Action], g.Opens)
+		}
+	}
 	if !mandate.CountedOpening(ms, call, now) {
 		t.Error("the person's read doesn't let Setup's Card answer other_list by its count")
 	}

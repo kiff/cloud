@@ -69,6 +69,12 @@ type Opening struct {
 	// opening reads OpensUnproved. It isn't one of the Card's terms: KIFF
 	// sets it from the account's tools when it shows the Card.
 	Unproved bool
+	// SaidRead: the grant's kind is a read the person said, below its
+	// tool's class, and this opening is what lets that read run on its own
+	// within the Card's count (handlers.classInto). Its irreversible opening
+	// reads OpensSaidRead, why it's there. KIFF sets it from the grant when
+	// it writes the lines: it isn't one of the Card's terms.
+	SaidRead bool
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -218,6 +224,8 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, line)
 		}
 		for _, o := range g.Opens {
+			// An opening the person's read needs reads why it's there.
+			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
 			line, err := openingLine(o, w)
 			if err != nil {
 				return nil, err
@@ -439,8 +447,11 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 		line = w.OpensDelete
 	case mandate.ClassIrreversible:
 		line = w.OpensIrreversible
-		if o.Unproved {
+		switch {
+		case o.Unproved:
 			line = w.OpensUnproved
+		case o.SaidRead && w.OpensSaidRead != "":
+			line = w.OpensSaidRead
 		}
 	default:
 		return "", fmt.Errorf("an opening of class %q, which KIFF has no words for", o.Class)

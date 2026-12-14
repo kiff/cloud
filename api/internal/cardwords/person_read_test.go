@@ -63,3 +63,67 @@ func TestAPersonsReadIsWordedOnTheCard(t *testing.T) {
 		}
 	}
 }
+
+// The opening a person's read needs says why it's there, right after the
+// read's own line: KIFF can't check that the tool only reads. Never the
+// generic "May do what can't be undone" there, which reads as if saying "it
+// only reads" opened the Card wider. An opening on a tool the person didn't
+// lower, or one no review proves, keeps its own line.
+// Category: authority
+// Attack: the person signs "it only reads" under a line that reads as the pick opening what can't be undone
+// Refused: the opening reads that KIFF can't check the read, between the read's line and the count
+func TestAPersonsReadOpeningSaysWhy(t *testing.T) {
+	w := words.Of(words.EN)
+	g := Grant{Action: "STRIPE_API_DETAILS", Title: "Stripe details", Kind: mandate.ClassRead, Class: mandate.ClassIrreversible,
+		Opens: []Opening{{Class: mandate.ClassIrreversible}}}
+	count := []Aggregate{{Quantity: "count", Limit: 50, Window: "calendar_day"}}
+	lines, err := Lines(Card{Grants: []Grant{g}, Aggregates: count}, nil, w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	said, opening := -1, -1
+	for i, l := range lines {
+		switch l {
+		case "You said “Stripe details” only reads. It runs on its own, for this job.":
+			said = i
+		case w.OpensSaidRead:
+			opening = i
+		case w.OpensIrreversible:
+			t.Errorf("the generic opening line beside a person's read: %q", lines)
+		}
+	}
+	if said < 0 || opening != said+1 || opening == len(lines)-1 {
+		t.Errorf("the read's line, then why it's opened, then the count: %q", lines)
+	}
+
+	known := g
+	known.Kind = ""
+	if lines, _ := Lines(Card{Grants: []Grant{known}, Aggregates: count}, nil, w); !contains(lines, w.OpensIrreversible) || contains(lines, w.OpensSaidRead) {
+		t.Errorf("an opening on a kind nobody lowered: %q", lines)
+	}
+	unproved := g
+	unproved.Opens = []Opening{{Class: mandate.ClassIrreversible, Unproved: true}}
+	if lines, _ := Lines(Card{Grants: []Grant{unproved}, Aggregates: count}, nil, w); !contains(lines, w.OpensUnproved) || contains(lines, w.OpensSaidRead) {
+		t.Errorf("an unproved tool's opening: %q", lines)
+	}
+	undoable := g
+	undoable.Kind = mandate.ClassWrite
+	if lines, _ := Lines(Card{Grants: []Grant{undoable}, Aggregates: count}, nil, w); contains(lines, w.OpensSaidRead) {
+		t.Errorf("a write the person said can be undone reads the read's opening: %q", lines)
+	}
+	// Every Card language says it in its own words, never as the generic line.
+	for _, l := range words.All {
+		if s := words.Of(l).OpensSaidRead; s == "" || s == words.Of(l).OpensIrreversible || (l != words.EN && s == w.OpensSaidRead) {
+			t.Errorf("%s: the read's opening is %q", l, s)
+		}
+	}
+}
+
+func contains(lines []string, s string) bool {
+	for _, l := range lines {
+		if l == s {
+			return true
+		}
+	}
+	return false
+}
