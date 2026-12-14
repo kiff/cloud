@@ -13,9 +13,9 @@ import (
 	"errors"
 	"strings"
 	"time"
-	"unicode"
 
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/tenant"
 )
 
 // GroupRole is a person's role in a group.
@@ -92,21 +92,33 @@ var (
 	ErrNotFound = errors.New("access: not found")
 	// ErrExists is a group name the account already uses.
 	ErrExists = errors.New("access: a group of that name exists")
-	// ErrInvalidName is a group name outside 1–64 characters, or with
-	// control characters.
-	ErrInvalidName = errors.New("access: a group's name is 1 to 64 characters, without control characters")
+	// ErrInvalidName is a group name outside 1–64 characters, with a
+	// character a reader can't see, or with nothing that shows.
+	ErrInvalidName = errors.New("access: a group's name is 1 to 64 characters, with no hidden characters")
 )
 
-// NormalizeName trims a group's name and checks it.
+// NormalizeName trims a group's name and checks it. The name is shown in
+// the signed act's prompt on every device that approves ("Rename Support
+// to Help") and on every manager's People page, so it's held to the shown
+// name's rule (tenant.ParseShownName): a character a reader can't see (a
+// control, a line separator, a direction override, a zero-width space, a
+// byte-order mark, a Hangul filler) is refused, not cleaned, and a name
+// with nothing that shows on its own (U+3164 or U+2800 alone) is a blank
+// one. The joiners and variation selectors scripts and emoji need stay.
 func NormalizeName(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || len([]rune(name)) > 64 {
 		return "", ErrInvalidName
 	}
+	seen := false
 	for _, r := range name {
-		if unicode.IsControl(r) {
+		if tenant.HiddenRune(r) {
 			return "", ErrInvalidName
 		}
+		seen = seen || tenant.VisibleRune(r)
+	}
+	if !seen {
+		return "", ErrInvalidName
 	}
 	return name, nil
 }
