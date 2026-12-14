@@ -42,6 +42,13 @@
    "why": "Adds the key the caller supplies as a deploy key: whoever holds its private half reads the repository, or writes to it, with no sign-in."
   },
   {
+   "name": "GITHUB_CREATE_A_GITHUB_APP_FROM_A_MANIFEST",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls GitHub's POST /app-manifests/{code}/conversions, whose answer is the new app's client_secret, webhook_secret and pem, its private key: whoever holds them acts as the app, signs deliveries as its webhook and mints its installation tokens. So it hands out a credential and asks every call."
+  },
+  {
    "name": "GITHUB_GET_REPOSITORY_CONTENT",
    "hands_out": "link",
    "class": "irreversible",
