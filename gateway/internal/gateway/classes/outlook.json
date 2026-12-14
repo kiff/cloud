@@ -941,7 +941,7 @@
    "name": "OUTLOOK_GET_DRIVE_ITEM",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "why": "Reads a driveItem's details. Its answer can carry a no-sign-in download link, so the table's hands_out_unless rule asks on every call unless the call's own select leaves the link out."
   },
   {
    "name": "OUTLOOK_GET_EVENT",
@@ -1932,6 +1932,43 @@
    "class": "write",
    "kind": "write",
    "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
+  }
+ ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "A read whose select or expand names downloadUrl answers a driveItem's @microsoft.graph.downloadUrl: Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. Anyone holding it reads the file, so it hands out access."
+  }
+ ],
+ "hands_out_unless": [
+  {
+   "tools": [
+    "OUTLOOK_GET_DRIVE_ITEM"
+   ],
+   "select": [
+    "select"
+   ],
+   "expand": [
+    "expand"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "Answers a driveItem (the same Graph endpoint as OneDrive's item read), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: it hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded."
   }
  ]
 }

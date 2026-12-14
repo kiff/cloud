@@ -12,5 +12,49 @@
    "kind": "hands_out",
    "why": "Answers an uploadUrl that takes the file's bytes with no sign-in: anyone holding it writes into the person's drive until it expires, so it hands out access."
   }
+ ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "A read whose select or expand names downloadUrl answers a driveItem's @microsoft.graph.downloadUrl: Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. Anyone holding it reads the file, so it hands out access."
+  }
+ ],
+ "hands_out_unless": [
+  {
+   "tools": [
+    "MICROSOFT_TEAMS_GET_DRIVE_ITEM",
+    "MICROSOFT_TEAMS_GET_DRIVE_ITEM_BY_PATH",
+    "MICROSOFT_TEAMS_GET_SITE_DRIVE_ITEM",
+    "MICROSOFT_TEAMS_LIST_DRIVE_FOLDER_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_DRIVE_ITEM_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_GROUP_DRIVE_ITEM_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES"
+   ],
+   "select": [
+    "select"
+   ],
+   "expand": [
+    "expand",
+    "include_children"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "These reads answer driveItems (the same Graph endpoints as OneDrive's item reads), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded (include_children brings the children back whole)."
+  }
  ]
 }
