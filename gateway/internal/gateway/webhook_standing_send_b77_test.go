@@ -141,3 +141,10 @@ func TestADiscordWebhookCreateAsksAsItsReadTwinDoes(t *testing.T) {
 func TestASupabaseAPIKeyUpdateAsksAsItsReadTwinDoes(t *testing.T) {
 	linkAsksAsTwin(t, "supabase", "SUPABASE_UPDATE_API_KEY", "SUPABASE_GET_PROJECT_API_KEY")
 }
+
+// Discord's Modify Webhook answers the updated webhook object, the one Get Webhook answers,
+// whose token Discord returns for incoming webhooks; it can also move the webhook to another
+// channel. Reading a webhook asks on each call.
+func TestADiscordWebhookUpdateAsksAsItsReadTwinDoes(t *testing.T) {
+	linkAsksAsTwin(t, "discordbot", "DISCORDBOT_UPDATE_WEBHOOK", "DISCORDBOT_GET_WEBHOOK")
+}
