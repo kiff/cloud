@@ -166,6 +166,12 @@ type Tool struct {
 	// NoEffect are the vendor statuses its profile says mean nothing
 	// happened.
 	NoEffect []int
+	// caseRead: the call is a refund case's own read (refund.go caseReader),
+	// whose answer stays in the gateway and never reaches the agent. A pinned
+	// twin (pinnedTwin) doesn't make it hand out: a twin asks for the link its
+	// answer carries, and here no one gets that link. Its class is the twin's
+	// as on any call. Set only by callTool, from the context caseReader marks.
+	caseRead bool
 }
 
 // Custody modes.
@@ -964,6 +970,20 @@ func splitArgs(raw json.RawMessage) (map[string]any, string, TafWords, error) {
 
 type tafWordsKey struct{}
 
+// caseReadKey marks a context as a refund case's own read (caseReader.read).
+type caseReadKey struct{}
+
+// withCaseRead marks ctx as a refund case's own read, whose answer stays in
+// the gateway: only caseReader.read marks one.
+func withCaseRead(ctx context.Context) context.Context {
+	return context.WithValue(ctx, caseReadKey{}, true)
+}
+
+func isCaseRead(ctx context.Context) bool {
+	v, _ := ctx.Value(caseReadKey{}).(bool)
+	return v
+}
+
 // withTafWords has the proposals made under ctx carry w.
 func withTafWords(ctx context.Context, w TafWords) context.Context {
 	return context.WithValue(ctx, tafWordsKey{}, w)
@@ -1103,6 +1123,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
+	t.caseRead = isCaseRead(ctx)
 	args, op, words, err := splitArgs(raw)
 	if err == nil && t.Paused != "" && !t.ReadOnly {
 		// Its verify read didn't check out: nothing is sent through it until

@@ -1337,8 +1337,9 @@ func (t Tool) handsOut() bool {
 		return true
 	}
 	// A pinned operation hands out what its reviewed twin hands out
-	// (pinnedTwin): the same answer, the same link.
-	if tt, ok := twinEntry(t.App, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" {
+	// (pinnedTwin): the same answer, the same link. A refund case's own read
+	// hands nothing out: its answer never reaches the agent.
+	if tt, ok := twinEntry(t.App, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
 		return true
 	}
 	// A draft that says a call hands out access raises it too: it asks.

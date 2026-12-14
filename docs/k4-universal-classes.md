@@ -98,7 +98,10 @@ the alias, unknown and closed. Nothing stored changes.
    its separators and invisible characters dropped. So a twin row matches it folded to its ASCII letters and digits,
    lower-cased (`foldedOperation`): `getInvoices`, `get_invoices`, `GetInvoices `, `GetInvoices/` and `GetInvoices` with
    a zero-width space, a combining grapheme joiner or a Hangul filler all raise. A reviewed read row, which lowers, still matches only the exact operation, so another
-   spelling can raise a call and never lower one. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
+   its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
+   charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each
+   call. Its class is the twin's as on any call. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
    whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
    out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an

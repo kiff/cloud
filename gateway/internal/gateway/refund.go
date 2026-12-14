@@ -152,7 +152,9 @@ func (r caseReader) read(ctx context.Context, tool string, args map[string]strin
 		}
 	}
 	raw, _ := json.Marshal(in)
-	out, _, err := r.a.callTool(ctx, read.Name, raw)
+	// Its answer stays here (thune's facts): no pinned twin raises it, so a
+	// charge read pinned to GetChargesCharge asks no one, as before.
+	out, _, err := r.a.callTool(withCaseRead(ctx), read.Name, raw)
 	if err != nil {
 		return nil, fmt.Errorf("the read %s failed", tool)
 	}
