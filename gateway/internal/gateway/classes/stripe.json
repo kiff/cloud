@@ -44,6 +44,30 @@
   }
  ],
  "to_check": "Checked against planque's generated Stripe catalog (deploy/guides/generated/stripe.md on main, 12 Dec 2026): 428 tools, 203 marked read and 225 write, and every one is here. Each write was classed from what Stripe's API reference says the operation does.",
+ "reviewed_operations": [
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetRefunds",
+   "method": "GET",
+   "path": "/v1/refunds",
+   "class": "read",
+   "held_arguments": [
+    "expand"
+   ],
+   "why": "A GET in Stripe's own API reference: it reads and moves nothing, and its answer carries no link (a refund or a payout has no hosted page). Its name holds a money word, so the rules alone class it money. expand returns a linked object whole (a refund's charge, with its receipt_url), so a grant that fixes or opens it, or a call that sends it, isn't this read."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetPayouts",
+   "method": "GET",
+   "path": "/v1/payouts",
+   "class": "read",
+   "held_arguments": [
+    "expand"
+   ],
+   "why": "A GET in Stripe's own API reference: it reads and moves nothing, and its answer carries no link (a refund or a payout has no hosted page). Its name holds a money word, so the rules alone class it money. expand returns a linked object whole (a refund's charge, with its receipt_url), so a grant that fixes or opens it, or a call that sends it, isn't this read."
+  }
+ ],
  "tools": [
   {
    "name": "STRIPE_ACCEPT_QUOTE",
