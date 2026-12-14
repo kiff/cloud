@@ -260,6 +260,25 @@ func sendsAny(v any, args []string) bool {
 	return false
 }
 
+// sendsUnnamed says whether a call to t sets an argument its grant doesn't
+// name (sendsUnnamed below), or names a fixed argument by any spelling but its
+// own (Stripe_Api_Operation_Id, livemode[]): the row lowers by the pinned
+// operation, so a call that can name it again isn't that row's read.
+func (t Tool) sendsUnnamed(callArgs map[string]any) bool {
+	fixed, err := t.fixedArgs()
+	if err != nil {
+		return true
+	}
+	for a := range callArgs {
+		for k := range fixed {
+			if a != k && argName(a) == argName(k) {
+				return true
+			}
+		}
+	}
+	return sendsUnnamed(callArgs, t.settable())
+}
+
 // sendsUnnamed says whether the call's arguments, at any depth, set one
 // whose name (argName) isn't in settable. Unknown settable (nil) sends one.
 func sendsUnnamed(v any, settable map[string]bool) bool {

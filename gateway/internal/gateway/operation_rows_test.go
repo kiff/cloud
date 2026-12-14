@@ -222,6 +222,10 @@ func TestAReviewedReadCallThatSendsExpandIsntTheRead(t *testing.T) {
 		{"charge": "ch_1", "expand[]": []any{"charge"}},
 		{"charge": "ch_1", "params": map[string]any{"expand[0]": "charge"}},
 		{"charge": "ch_1", "include": "charge"},
+		{"charge": "ch_1", "Stripe_Api_Operation_Id": "GetChargesCharge"},
+		{"charge": "ch_1", "stripe_api_operation_id[]": "GetChargesCharge"},
+		{"charge": "ch_1", "LiveMode": true},
+		{"charge": "ch_1", "livemode[]": true},
 		{"charge": "ch_1", "rows": []any{map[string]any{"customer": "cus_1"}}},
 	} {
 		if c, _ := tl.CallClass(args); c != ClassMoney {
