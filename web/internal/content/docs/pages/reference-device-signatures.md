@@ -62,7 +62,10 @@ never sent. A hold whose call KIFF can't read to check is answered 503, and stay
 
 `change-card` lasts when a per-action limit or resource scope was in the
 way; for a reached total it adds room for this period only. A call that
-hit both is held again after the first answer.
+hit both is held again after the first answer. A call held outside
+Setup's read Card (`setup-reads-…`) is approved once or refused:
+`change-card` there is `setup_reads_reserved` (403), and neither the
+Card nor the hold changes.
 
 ## 3. What a phone's session may do
 

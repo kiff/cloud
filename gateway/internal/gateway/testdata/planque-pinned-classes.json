@@ -8,9 +8,11 @@
   "dropbox.json",
   "excel.json",
   "github.json",
+  "googledocs.json",
   "googledrive.json",
   "googlephotos.json",
   "googlesuper.json",
+  "hubspot.json",
   "microsoft-teams.json",
   "notion.json",
   "one-drive.json",
@@ -82,7 +84,7 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "4a3b350edecfff58e5adb9900a3590a414717eaa9849273d50c3c7228ddb4023"
+    "7d93195379acbaf5c3bbab92d52262b345ead53a472cda15f57510b9a019a936"
   },
   {
    "file": "excel.json",
@@ -117,12 +119,12 @@
   {
    "file": "googledocs.json",
    "sha256":
-    "4d2d368a6779b7e7aca6812f498998ede95bb28cde5368fa4235009e17864bde"
+    "b6858438fd292ef6defd03efffe819cadcf6b0418d1b613aa5316c8595c11983"
   },
   {
    "file": "googledrive.json",
    "sha256":
-    "7ad8c6f2d526c603685412436a6f2c2244b1e7e47b8cbb3617a6b62570c65d30"
+    "dcdc3d27a0605215b1440f6cb781e307d7410de453ae6bd93067a471be6e39bf"
   },
   {
    "file": "googlephotos.json",
@@ -137,12 +139,12 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "0e1dd3c1ddf3d5a0925327ea30c1e797857fe548ed261bb64c2ae080d155a2e9"
+    "22084a833b1425cdbbd2cc141ff889e1ab5c4e20a62c506df61f74164e3cbcd3"
   },
   {
    "file": "hubspot.json",
    "sha256":
-    "f57547fac55972725a274b0ff155f68c03772c54b86e20d5336e8a457450edbb"
+    "1072cdc5c0ae6c13f1939cb6940f5130d5b73183ffa5224ed45435d32f5865e4"
   },
   {
    "file": "kiff-eval-connect-desk.json",

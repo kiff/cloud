@@ -25,6 +25,48 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "With mode store_and_link it answers a temporary Dropbox download link to the original file (the tool's own description), the same kind of link as DROPBOX_GET_TEMPORARY_LINK answers: anyone holding it downloads the file with no sign-in while it lasts. A hands_out_when rule holds every tool of the app, and other Dropbox tools take a mode too, so the row holds this tool in every mode: an export in another mode asks every call as well, which is the safe side."
+  },
+  {
+   "name": "DROPBOX_READ_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (Dropbox's files/download, a content-download route: \"return downloadable content\" in the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The same file DROPBOX_DOWNLOAD_ZIP answers for a folder."
+  },
+  {
+   "name": "DROPBOX_GET_THUMBNAIL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_THUMBNAIL_V2",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail_v2, a content-download route, by path or by a shared link), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_FILE_PREVIEW",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a PDF or HTML rendering of the file's content as a file (Dropbox's files/get_preview, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_SHARED_LINK_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file behind a shared link (Dropbox's sharing/get_shared_link_file, a content-download route), even one the link keeps to the team or behind a password, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_TEMPORARY_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a temporary download link to the file (the tool's own description: \"one-click\", expiring \"within hours\"; four hours in Dropbox's reference), the same kind of link DROPBOX_EXPORT_FILE answers under store_and_link: whoever holds it downloads the file with no sign-in while it lasts, so it hands out a link and asks every call."
   }
  ]
 }

@@ -556,6 +556,13 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 		if answer == "reject" {
 			refusal = mandate.Refusal{NextStep: body.NextStep, Note: body.Note}
 		}
+		// "Allow this from now on" writes a revision of every Card the hold
+		// breached. Setup's read Card is written only by its own route, so a
+		// hold on it is answered once or refused, never by changing it:
+		// refused here, before any signature, room or revision is touched.
+		if answer == "change-card" && !h.changeCardMayWrite(w, r, tenantID, id) {
+			return
+		}
 		device, ok := h.checkDeviceSignature(w, r, ident, tenantID, id, answer, refusal, body.Signature, now)
 		if !ok {
 			return
@@ -659,6 +666,28 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 			writeJSON(w, http.StatusOK, v)
 		}
 	}
+}
+
+// changeCardMayWrite refuses a change-card answer whose hold breached one of
+// Setup's read Cards (setupReadsReserved), with the reserved refusal, and an
+// exception it can't read. Nothing is written either way. A hold that
+// doesn't exist goes on to the answer's own checks, which refuse it as before.
+func (h *MandatesHandler) changeCardMayWrite(w http.ResponseWriter, r *http.Request, tenantID, id string) bool {
+	held, err := h.store.Exception(r.Context(), tenantID, id)
+	if errors.Is(err, mandate.ErrExceptionNotFound) {
+		return true
+	}
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "load exception failed"})
+		return false
+	}
+	for _, b := range held.Breaches {
+		if setupReadsReserved(b.MandateID) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": errSetupReadsReserved})
+			return false
+		}
+	}
+	return true
 }
 
 // breachView is one Card a hold is outside of, as the API shows it.
