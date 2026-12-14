@@ -78,6 +78,14 @@ the alias, unknown and closed. Nothing stored changes.
    and Supabase's two API key reads (the project's keys, the secret ones included with reveal), held by
    `TestEveryReadPlanqueHeldIsAReviewedHandsOutRow`, so planque can read these rows in place of its own list
    (design/class-by-kind.md, step 2).
+   A broad tool's reviewed operations (`reviewed_operations` in an app's table, `operation_rows.go`) are the one place a
+   table lowers a class: a row names the tool, the exact operation pinned in its fixed arguments, and the method and path
+   the vendor's own API reference gives it, and only a GET, classed `read`, is taken. It lowers the pinned tool to `read`
+   only when planque marks it read-only, its vendor marks it neither destructive nor money, it isn't on the control
+   server, and none of the row's held arguments (Stripe's `expand`) is fixed or settable; an input KIFF can't read, or one
+   that takes arguments it doesn't name, lowers nothing, and a call that sends a held argument is classed as without the
+   row. A reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
+   each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
    `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the
@@ -340,6 +348,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Qonto | a bank-account write | noun `bank_account` | `irreversible` |
 | Qonto | `show_view` | readOnlyHint, verb `show_` | `read` (two agree) |
 | Stripe | `stripe_api_write` pinned to `PostInvoicesInvoiceVoid` | operation verb `void` | `irreversible` |
+| Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
+| Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
+| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | no row: a charge answers `receipt_url`, a hosted page with no sign-in | `money` |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |

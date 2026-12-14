@@ -35,10 +35,10 @@ func ParseShownName(value string) (string, bool) {
 	}
 	seen := false
 	for _, r := range value {
-		if hiddenRune(r) {
+		if HiddenRune(r) {
 			return "", false
 		}
-		seen = seen || visibleRune(r)
+		seen = seen || VisibleRune(r)
 	}
 	// Joiners, selectors and combining marks are kept inside a name, but a
 	// name made only of them is a blank one.
@@ -48,19 +48,20 @@ func ParseShownName(value string) (string, bool) {
 	return value, true
 }
 
-// visibleRune is a character that shows on its own: a letter, number,
+// VisibleRune is a character that shows on its own: a letter, number,
 // symbol or punctuation, other than the Braille blank, which draws nothing.
-func visibleRune(r rune) bool {
+func VisibleRune(r rune) bool {
 	return unicode.In(r, unicode.L, unicode.N, unicode.S, unicode.P) && r != '\u2800'
 }
 
-// hiddenRune is a character a person reading the name can't see, from
+// HiddenRune is a character a person reading the name can't see, from
 // Unicode's own properties: a control, a line or paragraph separator, a
 // format character (direction marks, zero-width spaces, tag characters)
 // other than the joiners scripts and emoji need, or another default
 // ignorable code point (the Hangul fillers). The zero-width non-joiner and
-// joiner and the variation selectors are kept.
-func hiddenRune(r rune) bool {
+// joiner and the variation selectors are kept. A group's name
+// (access.NormalizeName) is held to the same two checks.
+func HiddenRune(r rune) bool {
 	return unicode.IsControl(r) || r == '\u2028' || r == '\u2029' ||
 		(unicode.Is(unicode.Cf, r) && !unicode.Is(unicode.Join_Control, r)) ||
 		unicode.Is(unicode.Other_Default_Ignorable_Code_Point, r)
