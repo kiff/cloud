@@ -2,7 +2,7 @@ package meter
 
 import "time"
 
-// A hosted browser session's minutes (planque docs/browser-scale-out.md,
+// A hosted browser session's minutes (planque's browser scale-out design,
 // section 8): no plan includes any. A session uses credits for each minute
 // from its lease to its close, counted by the second and rounded up once per
 // session. When planque takes a session's leases it holds the session's

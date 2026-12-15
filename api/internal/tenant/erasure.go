@@ -99,6 +99,9 @@ var cloudMetaErased = []string{
 	// included voice seconds.
 	"voice_holds",
 	"voice_included",
+	// Each hosted browser session's hold (its bound, then its seconds and
+	// credits once settled).
+	"browser_holds",
 	// The hosts each page of the account's runs loaded its pictures from.
 	"picture_hosts",
 	// Which task each pack paid for, and the members' requests for packs

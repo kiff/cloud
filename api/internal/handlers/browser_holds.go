@@ -18,7 +18,7 @@ import (
 
 // A hosted browser session's hold (meter.BrowserHold), asked for by planque,
 // server to server, with its own connector key for the account the session's
-// grant is for (planque docs/browser-scale-out.md, section 8):
+// grant is for (planque's browser scale-out design, section 8):
 //
 //	POST /v1/browser/holds/check      {bounds}                 before a session joins the line: nothing is held
 //	POST /v1/browser/holds            {session, bound_seconds} at the session's lease: its whole bound held, or refused
