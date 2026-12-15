@@ -50,6 +50,9 @@ type fakeAPI struct {
 	openOutcome string
 	// holdPays holds every pay (not its describe) until approved names it.
 	holdPays bool
+	// holdTools holds every call of these tools until approved names it,
+	// as a Card that opens them with "each call asks you first" does.
+	holdTools map[string]bool
 	drawn    map[string]int64
 	// refuse answers a call for this amount with this decision.
 	refuse map[int64]kiffapi.Decision
@@ -258,6 +261,10 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	// KIFF's "ask each call" (askEachCall): a count of 0 on a Card that asks
 	// the owner holds every call until the owner approves it.
 	if f.holdPays && p.Permit != nil && p.Permit.Tool == "browse_pay" && !strings.Contains(p.ID, ":describe") && !f.approved[p.ID] {
+		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
+			ExpiresAt: f.holdExpiry}}, nil
+	}
+	if f.holdTools[p.ActionName] && !f.approved[p.ID] {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
 	}
