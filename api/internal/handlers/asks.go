@@ -108,6 +108,7 @@ type askView struct {
 
 type statusView struct {
 	ID        string     `json:"id"`
+	PhoneName string     `json:"phone_name,omitempty"`
 	Status    string     `json:"status"`
 	CreatedAt time.Time  `json:"created_at"`
 	ExpiresAt time.Time  `json:"expires_at"`
@@ -139,9 +140,20 @@ func deviceCaller(w http.ResponseWriter, r *http.Request) (auth.Identity, bool) 
 // any other caller, a browser sign-in included, is view only.
 func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	id, err := auth.IdentityFrom(r.Context())
-	if err != nil || len(id.DeviceKey) == 0 || id.DeviceID == "" || id.ApprovalMode != auth.ApprovalModePhone || id.ApprovesThrough == "" ||
+	if err != nil || len(id.DeviceKey) == 0 || id.DeviceID == "" || id.ApprovalMode == auth.ApprovalModeView ||
 		id.IsVoice() || !auth.DeviceSigned(r.Context()) {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		return
+	}
+	computer, err := h.devices.Get(r.Context(), id.DeviceID)
+	if err != nil || computer.Tenant != id.Tenant || computer.IsRevoked() || !askingPlatforms[computer.Platform] {
+		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		return
+	}
+	phone, ok := h.phoneToAsk(r.Context(), id, computer)
+	if !ok {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask",
+			"detail": "this computer was paired by another computer, or the phone that paired it was removed: pair it again from your phone"})
 		return
 	}
 	var req struct {
@@ -182,7 +194,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a := asks.Ask{ID: asks.NewID(), Tenant: id.Tenant, Subject: id.Subject, Computer: id.DeviceID, ComputerName: id.DeviceName,
-		Phone: id.ApprovesThrough, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
+		Phone: phone.ID, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
 		Body: []byte(req.Body), BodySHA256: asks.BodySHA256([]byte(req.Body)), CreatedAt: now, ExpiresAt: expires}
 	switch err := h.store.Open(r.Context(), a, now); {
 	case errors.Is(err, asks.ErrOpen):
@@ -204,7 +216,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskWaiting, DecidedAt: now,
 			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject}})
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt})
+	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt, "phone_name": phone.Name})
 }
 
 // list answers the phone the asks waiting on it.
@@ -248,7 +260,11 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 	case err == nil && a.Tenant == id.Tenant && a.Phone == id.DeviceID && !id.ViewOnly():
 		writeJSON(w, http.StatusOK, viewOf(a))
 	case err == nil && a.Tenant == id.Tenant && a.Computer == id.DeviceID:
-		writeJSON(w, http.StatusOK, statusOf(a))
+		v := statusOf(a)
+		if d, derr := h.devices.Get(r.Context(), a.Phone); derr == nil && d.Tenant == a.Tenant {
+			v.PhoneName = d.Name
+		}
+		writeJSON(w, http.StatusOK, v)
 	default:
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
 	}
@@ -362,4 +378,34 @@ func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string
 		return false
 	}
 	return e.TenantID == tenant && e.Status == mandate.ExceptionHeld && !e.Expired(now) && e.CanApproveOnce()
+}
+
+// askingPlatforms are the computers that ask a phone: a phone or tablet
+// approves on its own screen.
+var askingPlatforms = map[string]bool{"macos": true, "windows": true, "linux": true}
+
+// askedPlatforms are the phones a computer asks.
+var askedPlatforms = map[string]bool{"ios": true, "android": true}
+
+// phoneToAsk is the phone a computer asks: the device whose approval paired
+// it (the pairing's approved_by, KIFF's only record of which phone let it
+// in), when that device is a phone of the same person, still on the account
+// and able to approve. A computer paired by another computer, or whose phone
+// was removed, has none.
+func (h *AsksHandler) phoneToAsk(ctx context.Context, id auth.Identity, computer auth.ApprovalDevice) (auth.ApprovalDevice, bool) {
+	if h.pairings == nil {
+		return auth.ApprovalDevice{}, false
+	}
+	by, err := h.pairings.ApproverOf(ctx, id.Tenant, computer.PublicKey)
+	if err != nil {
+		if !errors.Is(err, auth.ErrPairingNotFound) {
+			h.logger.WarnContext(ctx, "asks: reading a computer's pairing failed", slog.String("err", err.Error()))
+		}
+		return auth.ApprovalDevice{}, false
+	}
+	p, err := h.devices.Get(ctx, by)
+	if err != nil || p.Tenant != id.Tenant || p.Subject != id.Subject || p.IsRevoked() || !p.HasApprovalKey || !askedPlatforms[p.Platform] {
+		return auth.ApprovalDevice{}, false
+	}
+	return p, true
 }

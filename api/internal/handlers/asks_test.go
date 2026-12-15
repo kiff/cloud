@@ -59,13 +59,14 @@ func askKey(t *testing.T) []byte {
 }
 
 type askRig struct {
-	t       *testing.T
-	store   *asks.MemoryStore
-	devices *auth.MemoryDeviceStore
-	sess    *auth.MemoryDeveloperSessionStore
-	notes   *askNotes
-	now     time.Time
-	mux     *http.ServeMux
+	t        *testing.T
+	store    *asks.MemoryStore
+	devices  *auth.MemoryDeviceStore
+	sess     *auth.MemoryDeveloperSessionStore
+	pairings *auth.MemoryPairingStore
+	notes    *askNotes
+	now      time.Time
+	mux      *http.ServeMux
 }
 
 func newAskRig(t *testing.T) *askRig {
@@ -87,7 +88,14 @@ func newAskRig(t *testing.T) *askRig {
 		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}); err != nil {
 		t.Fatal(err)
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithClock(func() time.Time { return r.now })
+	// The Mac was paired by the phone's approval: the phone it asks.
+	r.pairings = auth.NewMemoryPairingStore()
+	claimed := r.now.Add(-24 * time.Hour)
+	if err := r.pairings.Insert(context.Background(), auth.Pairing{ID: auth.NewPairingID(), Tenant: askTenant, Subject: askSubject,
+		ApprovedBy: askPhone, PublicKey: macKey, NonceHash: []byte("mac"), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}); err != nil {
+		t.Fatal(err)
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	return r
@@ -177,8 +185,6 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 	r := newAskRig(t)
 	view := mac()
 	view.ApprovalMode, view.ApprovesThrough = auth.ApprovalModeView, ""
-	removed := mac()
-	removed.ApprovesThrough = ""
 	browser := auth.Identity{Tenant: askTenant, Subject: askSubject}
 	p := phone()
 	m := mac()
@@ -189,7 +195,6 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 	}{
 		{"a browser sign-in", &browser, ""},
 		{"a view session", &view, auth.KeyDevice},
-		{"phone mode with its phone removed", &removed, auth.KeyDevice},
 		{"the phone itself", &p, auth.KeyCritical},
 		{"the computer, unsigned", &m, ""},
 		{"no one", nil, ""},
@@ -443,7 +448,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 			t.Fatal(err)
 		}
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithHolds(holds).WithClock(func() time.Time { return r.now })
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithHolds(holds).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	m := mac()
