@@ -177,8 +177,12 @@ func TestARunsBrowserSecondsWithNoReportAreHeldThenChargedOnce(t *testing.T) {
 	if n, err := r.p.SweepRunBrowser(r.ctx, r.to.Add(-time.Minute)); err != nil || n != 0 {
 		t.Fatalf("within the period: swept %d %v", n, err)
 	}
+	// Just after the period, its report may still be on a retry: nothing is charged yet.
+	if n, err := r.p.SweepRunBrowser(r.ctx, r.to.Add(time.Minute)); err != nil || n != 0 {
+		t.Fatalf("within the report's retries: swept %d %v", n, err)
+	}
 	for range 2 {
-		if _, err := r.p.SweepRunBrowser(r.ctx, r.to.Add(time.Minute)); err != nil {
+		if _, err := r.p.SweepRunBrowser(r.ctx, r.to.Add(meter.RunReportGrace+time.Minute)); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -189,6 +193,28 @@ func TestARunsBrowserSecondsWithNoReportAreHeldThenChargedOnce(t *testing.T) {
 	r.report(meter.RunReport{Run: "run-lost", CostMicroUSD: halfCredit})
 	if got := r.totals().Credits; got != 3 {
 		t.Fatalf("late report: credits %d, want 3", got)
+	}
+}
+
+// Invariant: a run that failed on our side in its period's last hour, whose report comes only on a retry after the
+// period ends, is still free: the sweep waits past the report's last retry before charging a run with no report.
+// Category: money
+// Attack: the sweep charges a run alone at the period's end while its failure report is still on a retry
+// Refused: nothing is charged before the grace; the late failed report charges nothing
+func TestARunThatFailedLateInItsPeriodIsFreeWhenItsReportComesOnARetry(t *testing.T) {
+	r := newBrowserRig(t)
+	r.calls("run-late", 20, 5, r.to.Add(-30*time.Minute))
+	for _, at := range []time.Duration{time.Minute, time.Hour, meter.RunReportGrace - time.Minute} {
+		if n, err := r.p.SweepRunBrowser(r.ctx, r.to.Add(at)); err != nil || n != 0 {
+			t.Fatalf("%v after the period: swept %d %v", at, n, err)
+		}
+	}
+	r.report(meter.RunReport{Run: "run-late", CostMicroUSD: halfCredit, Failed: true, Status: "ERROR"})
+	if _, err := r.p.SweepRunBrowser(r.ctx, r.to.Add(meter.RunReportGrace+time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.totals().Credits; got != 0 {
+		t.Fatalf("a failed run reported on a retry: credits %d, want 0", got)
 	}
 }
 
