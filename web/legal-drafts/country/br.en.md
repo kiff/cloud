@@ -21,7 +21,7 @@ and the account it was for. We keep these records for 6 months, in secret, in a 
 a few people can open, and use them only to answer a court order or another request Brazilian law allows. Then we
 delete them. We tell where a request comes from by the IP address our servers see: a request from Brazil through a VPN
 or proxy that exits in another country isn't recorded, and one from another country that exits in Brazil is.
-**[build]** Served only with the access-records build (kiff/work design/2026-12-15-brazil-access-records.md), never
+**[build]** Served only with the access-records build, never
 ahead of it.
 
 ## 2. Age

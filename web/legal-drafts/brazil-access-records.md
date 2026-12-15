@@ -1,7 +1,7 @@
 # Brazil access records: the words for both privacy policies (draft)
 
 Not served. These lines go into `/privacy` and `/tafs/privacy`, in every language, in the same deploy that turns the
-access-records writers on (kiff/work design/2026-12-15-brazil-access-records.md, "Words"), never ahead of it. The
+access-records writers on (the access-records design's "Words"), never ahead of it. The
 Brazil section (`country/br.en.md`, `country/br.pt.md`) says the same at more length.
 
 **What we collect, after the request-logs line:**
