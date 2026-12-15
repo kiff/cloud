@@ -22,16 +22,24 @@ charge for a request.
 Where it's lawful and practical, you can deal with us without giving your name. An account needs an email address;
 the sample data in tafs needs no account at all.
 
-## 4. Breaches
+## 4. Automated decisions
+
+KIFF uses a computer program to decide automatically whether your company's own action, such as a refund or an order, may
+go ahead under the Card your company issued. It uses the details of that action, which can include personal information.
+That decision is about your company's action, not about you, and it has no legal or similarly significant effect on you.
+We make no decision about you by computer alone. A company that uses tafs to decide about its own customers answers for
+that decision itself. Section 13 of KIFF's policy says more.
+
+## 5. Breaches
 
 If a breach is likely to cause you serious harm, we tell you and the Office of the Australian Information
 Commissioner, or New Zealand's Privacy Commissioner, as soon as practicable.
 
-## 5. Children
+## 6. Children
 
 KIFF and tafs are not meant for anyone under 16, and we don't knowingly collect personal information from them.
 
-## 6. Where to complain
+## 7. Where to complain
 
 Write to us first, at privacy@kiff.dev. If you're not satisfied with our answer:
 - Australia: the Office of the Australian Information Commissioner, oaic.gov.au

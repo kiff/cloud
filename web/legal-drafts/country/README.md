@@ -18,6 +18,8 @@ and the owner has approved the text. Lines marked **[owner]** need a fact only t
 | `ca.en.md`, `ca.fr.md` | Canada (PIPEDA, Quebec Law 25), en and fr-CA | draft |
 | `au-nz.en.md` | Australia and New Zealand (APP, IPP) | draft |
 | `sg.en.md` | Singapore (PDPA) | draft |
+| `gb.en.md` | United Kingdom (UK GDPR, Data Protection Act 2018, PECR) | draft, not served: needs the owner's UK representative (Art. 27) and the transfer line's check (A3) |
+| `mx.en.md`, `mx.es.md` | Mexico (LFPDPPP 2025), en and es (Mexico) | draft; [verify] whether the 2025 law reaches a controller with no establishment or means in Mexico, before it's served |
 | `in.en.md` | India (DPDP Act and Rules; 18+) | draft |
 | `br.en.md`, `br.pt.md` | Brazil (LGPD, ECA Digital; 18+), en and pt-BR | draft |
 | `jp.en.md`, `jp.ja.md` | Japan (APPI), en and ja | draft |
