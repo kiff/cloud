@@ -16,10 +16,10 @@ func (t Tool) MayHandOut() bool {
 		return true
 	}
 	tablesOnce.Do(loadTables)
-	if tablesErr != nil || t.App == "" {
+	app := strings.ToLower(t.raiseApp())
+	if tablesErr != nil || app == "" {
 		return false
 	}
-	app := strings.ToLower(t.App)
 	if _, ok := handsOutUnlessRules[app][t.classedName()]; ok {
 		return true
 	}
