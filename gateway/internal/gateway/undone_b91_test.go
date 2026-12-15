@@ -21,7 +21,9 @@ func TestAFreshdeskContactMadeAnAgentIsLetIn(t *testing.T) {
 // Freshdesk: PUT /api/v2/agents/{id} sets role_ids, ticket_scope, group_ids and agent_type, so an
 // agent's access can be raised to global or admin, as ZENDESK_UPDATE_USER's role does.
 func TestAFreshdeskAgentsAccessCanBeRaised(t *testing.T) {
-	sharedAccessFloors(t, "freshdesk", "FRESHDESK_UPDATE_AGENT", "updates an agent")
+	for _, key := range []string{"role_ids", "ticket_scope", "group_ids", "agent_type"} {
+		accessFieldFloors(t, "freshdesk", "FRESHDESK_UPDATE_AGENT", "updates an agent", key)
+	}
 }
 
 // Freshdesk: agents added to an existing group read its tickets under group access, as
@@ -31,7 +33,22 @@ func TestFreshdeskAgentsAddedToAGroupAreLetIn(t *testing.T) {
 }
 
 func TestAFreshdeskGroupsAgentIDsLetAgentsIn(t *testing.T) {
-	sharedAccessFloors(t, "freshdesk", "FRESHDESK_UPDATE_ADMIN_GROUP", "updates a group, its agent_ids included")
+	accessFieldFloors(t, "freshdesk", "FRESHDESK_UPDATE_ADMIN_GROUP", "updates a group, its agent_ids included", "agent_ids")
+}
+
+// accessFieldFloors: a call that names an access field floors at irreversible, whether the
+// fix is a whole-call row or an argument rule on that field. A call with no such field is
+// left to the fix's own shape.
+func accessFieldFloors(t *testing.T, app, name, does, key string) {
+	t.Helper()
+	for _, readOnly := range []bool{false, true} {
+		tool := realTool{app, name, does}.managed()
+		tool.ReadOnly = readOnly
+		class, _, by := tool.CallClassBy(map[string]any{key: []any{float64(1)}})
+		if floor := tool.ClassFloor(class, by); floor != ClassIrreversible || tool.PersonMaySayRead(class, by) {
+			t.Errorf("%s with %s (readOnly %v): class %v by %q, floor %v (want irreversible), may say read %v", name, key, readOnly, class, by, floor, tool.PersonMaySayRead(class, by))
+		}
+	}
 }
 
 // Sentry: PUT /api/0/users/{user_id}/emails/ makes a verified address the primary one, and the
