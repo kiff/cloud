@@ -171,7 +171,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "738532594e2e42507d571dd9ae93e4cdbde41f1dff93b321a470f961beacf691"
+    "6a6f244d262e0c19fb2f7229d09ae8396d7fea1199abbda1382259e956e5da03"
   },
   {
    "file": "hubspot.json",
@@ -211,7 +211,7 @@
   {
    "file": "mailchimp.json",
    "sha256":
-    "fe27ac48cbb8ec78af8940fb5b02f5c9457a912fcdc7ed1415e4c18285a6c60e"
+    "95af280085f0cd1a8635da4088efd70c24756ea1ee14674b15f127a14433d428"
   },
   {
    "file": "mailerlite.json",

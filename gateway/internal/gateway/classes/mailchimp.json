@@ -46,6 +46,20 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Publishes a landing page: it is live at its public URL."
+  },
+  {
+   "name": "MAILCHIMP_LIST_BATCH_REQUESTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but each batch it lists carries a response_body_url: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access to every batch of the last seven days."
+  },
+  {
+   "name": "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Its answer carries the batch's response_body_url once it's done: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access."
   }
  ]
 }
