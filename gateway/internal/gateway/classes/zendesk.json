@@ -66,6 +66,90 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds an identity, an email included, to an end user's profile: its owner verifies it and signs in through it."
+  },
+  {
+   "name": "ZENDESK_CREATE_GROUP_MEMBERSHIPS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an agent to a group, who then sees and takes the group's tickets."
+  },
+  {
+   "name": "ZENDESK_CREATE_ORGANIZATION_MEMBERSHIPS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to an organization; with shared tickets on, the user reads the organization's tickets."
+  },
+  {
+   "name": "ZENDESK_CREATE_ORGANIZATION_MEMBERSHIPS_CREATE_MANY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds many users to organizations; with shared tickets on, each reads the organization's tickets."
+  },
+  {
+   "name": "ZENDESK_CREATE_USERS_ORGANIZATION_MEMBERSHIPS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to an organization; with shared tickets on, the user reads the organization's tickets."
+  },
+  {
+   "name": "ZENDESK_CREATE_ZENDESK_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates a user, whose role can be agent or admin."
+  },
+  {
+   "name": "ZENDESK_CREATE_MANY_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates many users, whose roles can be agent or admin."
+  },
+  {
+   "name": "ZENDESK_CREATE_OR_UPDATE_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates a user or updates one, and can set the role to agent or admin."
+  },
+  {
+   "name": "ZENDESK_CREATE_OR_UPDATE_MANY_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or updates many users, and can set their roles to agent or admin."
+  },
+  {
+   "name": "ZENDESK_UPDATE_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Updates a user, and can raise the role to agent or admin."
+  },
+  {
+   "name": "ZENDESK_UPDATE_MANY_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Updates many users, and can raise their roles to agent or admin."
+  },
+  {
+   "name": "ZENDESK_UPDATE_USERS_IDENTITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Marks a user's identity verified, so that address signs in as the user."
+  },
+  {
+   "name": "ZENDESK_MERGE_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Merges one user into another, moving their tickets and identities; it can't be undone."
   }
  ]
 }
