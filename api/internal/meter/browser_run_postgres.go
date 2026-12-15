@@ -20,8 +20,9 @@ import (
 // RunCredits(its counted AI cost, its seconds), less what that row's own
 // credits already pay. A run that failed on our side pays nothing for it. A
 // run with no report yet pays nothing yet: its seconds count as held until
-// the report, and once its first hold's period has ended with none, they're
-// charged on their own, rounded once (SweepRunBrowser).
+// the report, and once its first hold's period has ended with none, the hold
+// is released and nothing is charged, since KIFF can't tell it didn't fail
+// on our side (SweepRunBrowser); a report that comes later charges it.
 //
 // What it pays is kept as rows browser-run:<run>:<its total so far>, each
 // the growth since the last one, so a row is never changed once written and
@@ -58,8 +59,8 @@ func addRunBrowser(ctx context.Context, tx pgx.Tx, h BrowserHold, seconds int64,
 
 // chargeRunBrowser keeps what tenantID's run's browser time pays and isn't
 // kept yet, in tx, which holds the run's lock. With no report, it charges
-// only when the run was charged alone already, or when sweep is set and
-// its period has ended (then alone). It answers whether it charged alone
+// nothing: when sweep is set and its period has ended, it marks the run
+// alone, which releases its hold. It answers whether it marked it alone
 // for the first time.
 func chargeRunBrowser(ctx context.Context, tx pgx.Tx, tenantID, run string, now time.Time, sweep bool) (bool, error) {
 	var (
@@ -104,9 +105,12 @@ func chargeRunBrowser(ctx context.Context, tx pgx.Tx, tenantID, run string, now 
 		}
 		total = RunCredits(ai, seconds) - aiCredits
 	case alone || (sweep && !now.Before(periodEnd)):
+		// Its period ended with no report: KIFF can't tell it didn't fail on our side, and a run that failed on our
+		// side is free (d-2026-12-15-owner-browser-free-run). So nothing is charged and its hold is released; a
+		// report that comes later charges it as any run's (above).
 		aloneFirstTime = !alone
 		alone = true
-		total = BrowserCredits(seconds)
+		total = 0
 	default:
 		return false, nil // its report may still come: held meanwhile
 	}
@@ -139,11 +143,12 @@ func RunBrowserRowID(run string, total int64) string {
 	return "browser-run:" + run + ":" + strconv.FormatInt(total, 10)
 }
 
-// SweepRunBrowser charges, on their own and rounded once, the browser
-// seconds of each run with no report whose first hold's period ended
-// before now, so a report that never comes never makes them free. It
-// answers how many runs it charged. A run it can't charge doesn't stop the
-// others: its error is returned with theirs.
+// SweepRunBrowser releases the held browser seconds of each run with no
+// report whose first hold's period ended before now, charging nothing: a
+// run that never reports may have failed on our side, which is free. A
+// report that comes later charges it as any run's. It answers how many runs
+// it released. A run it can't release doesn't stop the others: its error is
+// returned with theirs.
 func (p *Postgres) SweepRunBrowser(ctx context.Context, now time.Time) (int, error) {
 	rows, err := p.pool.Query(ctx, `SELECT rb.tenant_id, rb.run_id FROM cloud_meta.run_browser rb
 		 WHERE NOT rb.alone AND rb.period_end <= $1

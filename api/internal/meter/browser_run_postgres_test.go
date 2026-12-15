@@ -224,7 +224,7 @@ func TestASessionInNoRunIsRoundedOnItsOwn(t *testing.T) {
 // Category: money
 // Attack: KIFF-Run is the agent's own word, so account B names account A's run id, or the other way round, to fold its
 // seconds into a run it doesn't own
-// Refused: each account's seconds stay its own: A's are held, then charged alone; B is charged only its own run
+// Refused: each account's seconds stay its own: A's are held, then released with no report; B is charged only its own run
 func TestARunsBrowserSecondsStayInTheirAccount(t *testing.T) {
 	a, b := newBrowserRig(t), newBrowserRig(t)
 	a.calls("run-x", 20, 5, a.from.Add(time.Hour))

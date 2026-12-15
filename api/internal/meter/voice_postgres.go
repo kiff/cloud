@@ -388,7 +388,7 @@ func (p *Postgres) PruneVoice(ctx context.Context, now time.Time) error {
 // heldCredits are the credits tenantID's open holds that opened in
 // [from, to) hold: voice calls', hosted browser sessions' and phone lines'
 // claims', and a run's settled browser seconds while its report hasn't come
-// (each run rounded on its own, as it would be charged alone).
+// (each run rounded on its own, as its report would round it).
 func (p *Postgres) heldCredits(ctx context.Context, tenantID string, from, to time.Time) (int64, error) {
 	var held int64
 	if err := p.pool.QueryRow(ctx, `SELECT
