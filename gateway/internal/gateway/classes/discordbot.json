@@ -103,6 +103,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes a role's permissions (PATCH /guilds/{guild}/roles/{role}), up to administrator, for every member who holds it."
+  },
+  {
+   "name": "DISCORDBOT_UNBAN_USER_FROM_GUILD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lifts a user's ban from a server: the banned user can rejoin it."
+  },
+  {
+   "name": "DISCORDBOT_ADD_THREAD_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a thread: they read it, a private thread included."
   }
  ]
 }

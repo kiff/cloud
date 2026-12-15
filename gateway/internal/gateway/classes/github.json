@@ -626,6 +626,55 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Revokes several fine-grained tokens' access to the organization; each token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_ADD_USERS_TO_CODESPACES_ACCESS_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives members Codespaces access billed to the organization."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_ADD_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a collaborator to a Copilot Space: they see its resources."
+  },
+  {
+   "name": "GITHUB_SET_WORKFLOW_EXTERNAL_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets which outside workflows may use a repository's actions and reusable workflows."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_ACCESS_TO_SELFHOSTED_RUNNER_GROUP_IN_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a repository use a self-hosted runner group: its jobs run on those machines."
+  },
+  {
+   "name": "GITHUB_CONVERT_ORG_MEMBER_TO_OUTSIDE_COLLABORATOR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Converts an organization member to an outside collaborator: they lose the organization's teams and the access those gave."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels users' Copilot seats: they lose Copilot at the end of the billing cycle."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_TEAMS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels the Copilot seats of every member of the teams."
   }
  ]
 }

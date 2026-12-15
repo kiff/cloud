@@ -2756,6 +2756,13 @@
    "kind": "write",
    "does": "plain",
    "why": "Uploads a file to a dispute's evidence; nothing reaches the card network until evidence is submitted."
+  },
+  {
+   "name": "SHOPIFY_SEND_CUSTOMER_ACCOUNT_INVITE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends a customer an account invite: an email to the customer, which can't be taken back."
   }
  ]
 }

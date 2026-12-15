@@ -3,6 +3,7 @@
  "commit": "e96ff7d714a531c50be23cc5e259267e9e651d3f",
  "awaiting_pin": [
   "asana.json",
+  "ashby.json",
   "cal.json",
   "calendly.json",
   "clickup.json",
@@ -38,7 +39,8 @@
   "wrike.json",
   "zendesk.json",
   "zoho-books.json",
-  "zoho-invoice.json"
+  "zoho-invoice.json",
+  "zoom.json"
  ],
  "tables": [
   {
@@ -54,12 +56,12 @@
   {
    "file": "asana.json",
    "sha256":
-    "c0bb7d0de2ca2a540f8b0adbc2d82adafbdcab45f0b88f0af236e84b54a48a75"
+    "78374cd1232544a4c53acd13c25cc7ac1d17955f1358830c7cf4f0bc7a8fe9e3"
   },
   {
    "file": "ashby.json",
    "sha256":
-    "cf3566102fbe04080c884d2d2955750f8181012d7783976187199e70f0f2fa72"
+    "2c60fbff122be4643dfc842b6ac59368dfa7fd97b29dd9d7ebcc16d0283b6486"
   },
   {
    "file": "bexio.json",
@@ -99,7 +101,7 @@
   {
    "file": "discordbot.json",
    "sha256":
-    "a22b3716f5231402a5bfeb2f7d8631ad0cd8192934d2f1d3af21b5cb4a877c41"
+    "92d8243cbab81454b0791d8ee0f993867f7049659805441145ecfd1aec46c419"
   },
   {
    "file": "dropbox.json",
@@ -114,7 +116,7 @@
   {
    "file": "excel.json",
    "sha256":
-    "af15757382949e046c4f6e2bafb11303458d62cd0898e29655d0b0b3599538b1"
+    "f335e1585f1e381068c7198d5681888b1fda238690788d77ca0531b89e997b5b"
   },
   {
    "file": "figma.json",
@@ -124,12 +126,12 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "65e1399c043d76dfacb0b02c736a0f169ab8e8d0db094b3ae1efd5c59ccf9e09"
+    "5ab48115a9de2572fadb8a94debb0af77571295e0dddac5e41294c6904bb001a"
   },
   {
    "file": "github.json",
    "sha256":
-    "f8c1c157c7d638074ab715fc4a301a4016c64235c39a517f18a28bc3b2188247"
+    "5e2bde756223384725904836dba55e7d16f0b40182ffcd00c45955b6257ca179"
   },
   {
    "file": "gmail.json",
@@ -209,7 +211,7 @@
   {
    "file": "mailchimp.json",
    "sha256":
-    "eecf94ee59260e025bae004f610d0ad571590bf41f5ff74f1da217eeddb86d21"
+    "fe27ac48cbb8ec78af8940fb5b02f5c9457a912fcdc7ed1415e4c18285a6c60e"
   },
   {
    "file": "mailerlite.json",
@@ -219,12 +221,12 @@
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "737facb8dbfcce636412a82db3e3ad5b6e5a443590a58340655f6f98220e02a7"
+    "bd340fc7a069f2538ca900d2a751b866b8eb5e529efc8dcbfdd612d75b9e568e"
   },
   {
    "file": "monday.json",
    "sha256":
-    "2a820b7a0568d56ec6be12783e8201095de8013eead9bd157e33ce67bb9704e7"
+    "c7e78fe9d3adcf54eb18ac53af62062cc5e4a4f8182afd408e2a7954361ca93b"
   },
   {
    "file": "moneybird.json",
@@ -264,7 +266,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "d797dcc6e7594e472a655e611dadfa888b1704879289f17fdb0d56cf6fb1d48c"
+    "68746870a11088b697a5f3c578677a62b5980bf61e0619bb500993c3418fd88b"
   },
   {
    "file": "sentry.json",
@@ -279,7 +281,7 @@
   {
    "file": "shopify.json",
    "sha256":
-    "290b7b55793241db5ac0136065c197da388428a3bbd3bdc7b2933db23b7ebd13"
+    "f6ddd57e8659fb3f02aac950e6447eec5ca0b364bd1cc66e4240d94b972c1868"
   },
   {
    "file": "slack.json",
@@ -304,7 +306,7 @@
   {
    "file": "trello.json",
    "sha256":
-    "9a085c2b457be2118366b0b85ccef3c0d862f5cc09f91b15d2d52b2ac9dd2d9e"
+    "1f18cd3cdfac8fba3a97ac81cb8290f7680f060c7eee12626746c17112525a46"
   },
   {
    "file": "typeform.json",
@@ -349,7 +351,7 @@
   {
    "file": "zoom.json",
    "sha256":
-    "50d8675260ec28a092b564171df52b7f74b4b2d399abe160603a1400e62e2d3a"
+    "d70245e68e94379f55c6edc81de494ae93198de75405a048d1776b46ffef5889"
   }
  ]
 }

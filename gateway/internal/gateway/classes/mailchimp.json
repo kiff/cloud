@@ -39,6 +39,13 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Archives a classic automation; Mailchimp says archiving is irreversible and the automation can't be restarted."
+  },
+  {
+   "name": "MAILCHIMP_PUBLISH_LANDING_PAGE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Publishes a landing page: it is live at its public URL."
   }
  ]
 }
