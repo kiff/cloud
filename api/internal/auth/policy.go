@@ -93,6 +93,10 @@ type AskCloser interface {
 	// Cancelled reports whether ask id, waiting on phone in tenant, was
 	// cancelled by its computer.
 	Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error)
+	// TakeAsk takes the ask for an answer about to act (asks.Closer.TakeAsk);
+	// ReleaseAsk gives it back when the answer didn't go through.
+	TakeAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+	ReleaseAsk(ctx context.Context, id, tenant, phone string, now time.Time) error
 }
 
 // WithAsks closes the asks KIFF's own routes answer, through closer.

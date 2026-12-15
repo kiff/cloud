@@ -37,6 +37,10 @@ const (
 	// StatusCancelled is an ask its computer withdrew. It's final: a phone's
 	// answer after it is refused, and it counts as a miss.
 	StatusCancelled = "cancelled"
+	// StatusAnswering: the ask's phone's answer, the one asked, took it and
+	// is acting; the computer can no longer cancel it. It ends done, or goes
+	// back to open when the answer doesn't go through. Read as open.
+	StatusAnswering = "answering"
 )
 
 // Lifetime is how long an ask stays open, at most.
@@ -114,6 +118,14 @@ type Store interface {
 	// ErrNotFound when it isn't that computer's, ErrNotOpen when it isn't
 	// open.
 	Cancel(ctx context.Context, id, tenant, computer string, now time.Time) (Ask, error)
+	// Take moves an open ask to phone to answering when method, path and
+	// bodySHA256 are the ask's, in one step, and answers whether it did:
+	// the answer acts only once it holds the ask, so a Cancel then loses.
+	// ErrNotFound when it isn't phone's.
+	Take(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error)
+	// Release moves an ask to phone that is answering back to open: its
+	// answer didn't go through.
+	Release(ctx context.Context, id, phone string, now time.Time) error
 	// Close ends an open ask to phone as done when method, path and
 	// bodySHA256 are the ask's, and answers whether it did. ErrNotFound
 	// when it isn't phone's.
@@ -169,6 +181,11 @@ const (
 	ClosedChanged = "changed"
 	// ClosedNone: no ask by that id waits on this phone.
 	ClosedNone = "no_such_ask"
+	// ClosedCancelled: the ask's computer cancelled it first. The answer
+	// must not act.
+	ClosedCancelled = "cancelled"
+	// Taken: the answer holds the ask (Closer.TakeAsk) and may act.
+	Taken = "taken"
 )
 
 // Closer closes asks where the phone's signature is checked: KIFF's route
@@ -213,4 +230,18 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 		return ClosedDone, nil
 	}
 	return ClosedChanged, nil
+}
+
+// TakeAsk takes ask id to phone on tenant for an answer about to act, when
+// service, method, path and bodySHA256 are the ones asked: Taken, then the
+// answer acts and CloseAsk or ReleaseAsk follows. ClosedCancelled when the
+// computer cancelled it first; ClosedChanged or ClosedNone otherwise, and the
+// answer runs as the phone's own act.
+func (c Closer) TakeAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
+	return ClosedChanged, nil
+}
+
+// ReleaseAsk gives back an ask an answer took and couldn't act on.
+func (c Closer) ReleaseAsk(ctx context.Context, id, tenant, phone string, now time.Time) error {
+	return nil
 }

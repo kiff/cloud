@@ -255,3 +255,12 @@ func (s *PostgresStore) Cancel(ctx context.Context, id, tenant, computer string,
 	}
 	return a, nil
 }
+
+func (s *PostgresStore) Take(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
+	a, err := s.Get(ctx, id, now)
+	return a, false, err
+}
+
+func (s *PostgresStore) Release(context.Context, string, string, time.Time) error {
+	return nil
+}

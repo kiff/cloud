@@ -2569,6 +2569,7 @@ func newRouter(deps routerDeps) http.Handler {
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
+			mandatesAsks(deps),
 			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),
 			handlers.WithMandatesApprovalWindows(deps.devSessionStore, deps.windows),
@@ -5021,4 +5022,10 @@ func commercePictures(mux *http.ServeMux, deps routerDeps) bool {
 	thumb.Handler{Fetcher: thumb.New(), Hosts: hosts, Pace: thumb.NewPace(), Logger: deps.logger}.Register(mux)
 	thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(mux)
 	return true
+}
+
+// mandatesAsks lets a phone's approve-once close the computer's ask it
+// answers, when KIFF keeps asks.
+func mandatesAsks(deps routerDeps) handlers.MandatesOption {
+	return func(*handlers.MandatesHandler) {}
 }

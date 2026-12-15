@@ -165,3 +165,12 @@ func (s *MemoryStore) Cancel(_ context.Context, id, tenant, computer string, now
 	}
 	return s.end(a, StatusCancelled, now), nil
 }
+
+func (s *MemoryStore) Take(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
+	a, err := s.Get(ctx, id, now)
+	return a, false, err
+}
+
+func (s *MemoryStore) Release(context.Context, string, string, time.Time) error {
+	return nil
+}

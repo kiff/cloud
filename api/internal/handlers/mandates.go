@@ -140,6 +140,10 @@ type purchaseHolds interface {
 	Descriptor(ctx context.Context, tenant string, k purchase.MerchantKey) (string, error)
 }
 
+// ClosesAsks reports whether an approve-once closes the computer's ask it
+// answers (WithMandatesAsks).
+func (h *MandatesHandler) ClosesAsks() bool { return h.asks != nil }
+
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }

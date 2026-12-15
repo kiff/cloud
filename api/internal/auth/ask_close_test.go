@@ -2,11 +2,14 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kiff/cloud/api/internal/asks"
 )
 
 type askCalls struct{ n int }
@@ -19,6 +22,12 @@ func (c *askCalls) CloseAsk(context.Context, string, string, string, string, str
 func (c *askCalls) Cancelled(context.Context, string, string, string, time.Time) (bool, error) {
 	return false, nil
 }
+
+func (c *askCalls) TakeAsk(context.Context, string, string, string, string, string, string, string, time.Time) (string, error) {
+	return "taken", nil
+}
+
+func (c *askCalls) ReleaseAsk(context.Context, string, string, string, time.Time) error { return nil }
 
 // Invariant: only the approval itself closes a computer's ask: the phone's
 // approval key, never its device key or a window's tap. A request signed any
@@ -92,5 +101,73 @@ func TestAPhonesAnswerAfterItsComputerCancelledIsRefused(t *testing.T) {
 	r := httptest.NewRequest(http.MethodPost, "/v1/me/card-exceptions/exc_1/approve-once", strings.NewReader(`{}`))
 	if !p.closeAsk(httptest.NewRecorder(), r, id, SignedWith{Key: KeyCritical}) {
 		t.Error("a request naming no ask was stopped")
+	}
+}
+
+// cancelAfterRead is an asks store whose computer cancels right after the
+// first read of the ask: the race between the phone's answer and the cancel.
+type cancelAfterRead struct {
+	*asks.MemoryStore
+	reads int
+}
+
+func (s *cancelAfterRead) Get(ctx context.Context, id string, now time.Time) (asks.Ask, error) {
+	a, err := s.MemoryStore.Get(ctx, id, now)
+	s.reads++
+	if s.reads == 1 && err == nil {
+		_, _ = s.MemoryStore.Cancel(ctx, id, a.Tenant, a.Computer, now)
+	}
+	return a, err
+}
+
+// Invariant: the computer's Cancel and the phone's answer never both win. A
+// cancel that lands after the answer read the ask, and before it acts, still
+// stops it; an answer that closed the ask first leaves the cancel nothing to
+// cancel.
+// Category: authority
+// Attack: the computer cancels while the phone's approval is in flight, is told nothing was sent, and the approval acts
+// Refused: 409 ask_cancelled, and the route never runs
+func TestACancelThatLandsWhileTheAnswerRunsStopsIt(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 15, 17, 0, 0, 0, time.UTC)
+	id := Identity{Tenant: "acct_1", Subject: "user_1", DeviceID: "dev_phone"}
+	body := `{"ok":true}`
+	open := func(s asks.Store, askID string) {
+		t.Helper()
+		a := asks.Ask{ID: askID, Tenant: "acct_1", Subject: "user_1", Computer: "dev_mac_" + askID, Phone: "dev_phone", Service: asks.ServiceKIFF,
+			Method: http.MethodPost, Host: "api.kiff.test", Path: "/v1/me/agent-drafts/drf_1/confirm", Body: []byte(body),
+			BodySHA256: asks.BodySHA256([]byte(body)), CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}
+		if err := s.Open(ctx, a, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	answer := func(c AskCloser, askID string) (*httptest.ResponseRecorder, bool) {
+		p := DefaultRoutePolicy().WithAsks(c)
+		p.now = func() time.Time { return now }
+		r := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", strings.NewReader(body))
+		r.Header.Set(AskHeader, askID)
+		w := httptest.NewRecorder()
+		return w, p.closeAsk(w, r, id, SignedWith{Key: KeyCritical})
+	}
+
+	// The cancel lands between the answer's read and its act.
+	racing := &cancelAfterRead{MemoryStore: asks.NewMemoryStore()}
+	open(racing, "ask_r")
+	w, ran := answer(asks.Closer{Store: racing}, "ask_r")
+	if ran || w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "ask_cancelled") || w.Header().Get(AskStatusHeader) != "cancelled" {
+		t.Errorf("an answer the cancel overtook: ran=%v %d %q %s; want 409 ask_cancelled", ran, w.Code, w.Header().Get(AskStatusHeader), w.Body.String())
+	}
+	if a, _ := racing.MemoryStore.Get(ctx, "ask_r", now); a.Status != asks.StatusCancelled {
+		t.Errorf("the ask: %q; want cancelled", a.Status)
+	}
+
+	// The answer closes it first: the cancel finds nothing open.
+	plain := asks.NewMemoryStore()
+	open(plain, "ask_w")
+	if w, ran := answer(asks.Closer{Store: plain}, "ask_w"); !ran || w.Header().Get(AskStatusHeader) != asks.ClosedDone {
+		t.Fatalf("the answer first: ran=%v %q", ran, w.Header().Get(AskStatusHeader))
+	}
+	if _, err := plain.Cancel(ctx, "ask_w", "acct_1", "dev_mac_ask_w", now); !errors.Is(err, asks.ErrNotOpen) {
+		t.Errorf("a cancel after the answer: %v; want ErrNotOpen", err)
 	}
 }

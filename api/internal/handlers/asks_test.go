@@ -551,6 +551,15 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 		{ID: "dev_pc5", Tenant: askTenant, Subject: askSubject, Name: "Ana's fifth PC", Platform: "macos"},
 		// Another person's phone on the same account.
 		{ID: "dev_bo_phone", Tenant: askTenant, Subject: "u_bo", Name: "Bo's iPhone", Platform: "ios", HasApprovalKey: true},
+		{ID: "dev_pc6", Tenant: askTenant, Subject: askSubject, Name: "Ana's sixth PC", Platform: "windows"},
+		// A computer that approves with its own key: a computer never answers another's ask.
+		{ID: "dev_mac_ak", Tenant: askTenant, Subject: askSubject, Name: "Ana's Mac", Platform: "macos", HasApprovalKey: true},
+		{ID: "dev_pc7", Tenant: askTenant, Subject: askSubject, Name: "Ana's seventh PC", Platform: "windows"},
+		// A phone with no approval key can't approve.
+		{ID: "dev_keyless", Tenant: askTenant, Subject: askSubject, Name: "Ana's keyless phone", Platform: "android"},
+		{ID: "dev_pc8", Tenant: askTenant, Subject: askSubject, Name: "Ana's eighth PC", Platform: "windows"},
+		// The same person's phone on another account.
+		{ID: "dev_far_phone", Tenant: "acct_other", Subject: askSubject, Name: "Ana's work phone", Platform: "ios", HasApprovalKey: true},
 	} {
 		d.PublicKey, d.CreatedAt = askKey(t), r.now
 		keys[d.ID] = d.PublicKey
@@ -560,7 +569,8 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 	}
 	pairings := auth.NewMemoryPairingStore()
 	claimed := r.now.Add(-24 * time.Hour)
-	for computer, by := range map[string]string{"dev_pc": askPhone, "dev_pc2": "dev_pc", "dev_pc3": "dev_old_phone", "dev_pc5": "dev_bo_phone"} {
+	for computer, by := range map[string]string{"dev_pc": askPhone, "dev_pc2": "dev_pc", "dev_pc3": "dev_old_phone", "dev_pc5": "dev_bo_phone",
+		"dev_pc6": "dev_mac_ak", "dev_pc7": "dev_keyless", "dev_pc8": "dev_far_phone"} {
 		p := auth.Pairing{ID: auth.NewPairingID(), Tenant: askTenant, Subject: askSubject, ApprovedBy: by, PublicKey: keys[computer],
 			NonceHash: []byte(computer), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}
 		if err := pairings.Insert(ctx, p); err != nil {
@@ -579,6 +589,9 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 		{"its approving phone removed", "dev_pc3"},
 		{"no pairing KIFF knows", "dev_pc4"},
 		{"paired by another person's phone", "dev_pc5"},
+		{"paired by a computer that approves with its own key", "dev_pc6"},
+		{"paired by a phone with no approval key", "dev_pc7"},
+		{"paired by a phone on another account", "dev_pc8"},
 	} {
 		id := computer(c.id, c.name)
 		if st, out := r.do(&id, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "no_phone_to_ask" {

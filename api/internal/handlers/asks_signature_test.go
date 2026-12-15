@@ -153,3 +153,57 @@ func TestTheCheckOfAnAnswerToACancelledAskIsRefused(t *testing.T) {
 		t.Errorf("the check after a cancel: %d %s; want 409 ask_cancelled", rec.Code, rec.Body.String())
 	}
 }
+
+// cancelAfterFirstRead is an asks store whose computer cancels right after
+// the first read of the ask.
+type cancelAfterFirstRead struct {
+	*asks.MemoryStore
+	reads int
+}
+
+func (s *cancelAfterFirstRead) Get(ctx context.Context, id string, now time.Time) (asks.Ask, error) {
+	a, err := s.MemoryStore.Get(ctx, id, now)
+	s.reads++
+	if s.reads == 1 && err == nil {
+		_, _ = s.MemoryStore.Cancel(ctx, id, a.Tenant, a.Computer, now)
+	}
+	return a, err
+}
+
+// A cancel that lands while tafs cloud's check of the phone's answer is
+// running, after the check read the ask, still stops it: no grant, so tafs
+// cloud acts on nothing.
+func TestACancelDuringTheCheckOfAnAnswerGrantsNothing(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	store := &cancelAfterFirstRead{MemoryStore: asks.NewMemoryStore()}
+	mux := http.NewServeMux()
+	handlers.NewDeviceSignatureHandler(nil).WithAsks(asks.Closer{Store: store}).Register(mux)
+	policed := auth.DefaultRoutePolicy().Wrap(mux)
+	_, deviceDER := p256(t)
+	approvalKey, approvalDER := p256(t)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: deviceDER, DeviceSessionID: "sess-phone", DeviceID: "dev_phone", ApprovalKey: approvalDER, ApprovalMode: auth.ApprovalModeKey}
+	const path = "/v1/tafs/taf_1/versions/3/live"
+	body := []byte(`{"version":3}`)
+	now := time.Now().UTC()
+	a := asks.Ask{ID: "ask_r", Tenant: "tenant-1", Subject: "user-abc", Computer: "dev_mac", Phone: "dev_phone",
+		Service: asks.ServiceTafs, Method: http.MethodPost, Host: "tafs.kiff.test", Path: path, Body: body, BodySHA256: asks.BodySHA256(body),
+		CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}
+	if err := store.Open(ctx, a, now); err != nil {
+		t.Fatal(err)
+	}
+	ts := now.Add(time.Second).Format(time.RFC3339)
+	digest := sha256.Sum256(auth.RequestMessage("tenant-1", http.MethodPost, path, body, ts))
+	sig, err := ecdsa.SignASN1(rand.Reader, approvalKey, digest[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, _ := json.Marshal(map[string]string{"method": http.MethodPost, "uri": path, "body_sha256": asks.BodySHA256(body),
+		"signature": "t=" + ts + ",v1=" + base64.StdEncoding.EncodeToString(sig), "ask": "ask_r"})
+	rec := httptest.NewRecorder()
+	withFakeIdentity(policed, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "ask_cancelled") || strings.Contains(rec.Body.String(), "grant") {
+		t.Errorf("a cancel during the check: %d %s; want 409 ask_cancelled and no grant", rec.Code, rec.Body.String())
+	}
+}
