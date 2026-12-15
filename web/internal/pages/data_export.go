@@ -99,7 +99,7 @@ var dataExportText = map[string]dataExportItem{
 		Kept:   "Un téléchargement demandé avec Télécharger mes données : le fichier et la trace de votre demande, 24 heures à partir de la demande, puis supprimés automatiquement en quelques jours.",
 	},
 	"he": {
-		Rights: "באפליקציה, חשבון ← הורדת הנתונים שלי נותן בהורדה אחת את השיחות וההערות שלכם, את האישורים וההתקנים שלכם, ואת מה שהתפקיד שלכם מאפשר לכם לראות מה-taf, ה-Card והחיבורים של החשבון.",
+		Rights: "באפליקציה, חשבון ← הורדת הנתונים שלי נותן בהורדה אחת את השיחות וההערות שלך, את האישורים וההתקנים שלך, ואת מה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון.",
 		Kept:   "הורדה שמבקשים דרך הורדת הנתונים שלי: הקובץ ותיעוד הבקשה, 24 שעות מרגע הבקשה, ואז הם נמחקים אוטומטית בתוך כמה ימים.",
 	},
 	"hi": {
@@ -265,7 +265,7 @@ var dataExportNow = map[string]string{
 	"es":    "En la app, Cuenta → Exportar mis chats descarga tus propios chats y notas.",
 	"et":    "Rakenduses laadib Konto → Ekspordi minu vestlused alla teie enda vestlused ja märkmed.",
 	"fr":    "Dans l'app, Compte → Exporter mes chats télécharge vos propres chats et vos notes.",
-	"he":    "באפליקציה, חשבון ← ייצוא השיחות שלי מוריד את השיחות וההערות שלכם.",
+	"he":    "באפליקציה, חשבון ← ייצוא השיחות שלי מוריד את השיחות וההערות שלך.",
 	"hi":    "ऐप में, खाता → मेरी चैट निर्यात करें आपकी अपनी चैट और नोट डाउनलोड करता है।",
 	"hr":    "U aplikaciji opcija Račun → Izvezi moje razgovore preuzima vaše vlastite razgovore i bilješke.",
 	"hu":    "Az alkalmazásban a Fiók → Csevegéseim exportálása menüpont letölti a saját csevegéseit és jegyzeteit.",

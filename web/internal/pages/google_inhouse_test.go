@@ -210,7 +210,7 @@ var googleRouteWords = map[string]struct{ Managed, InHouse, NoOtherCompany strin
 	"mn": {"Манай нэвтрэлтийн түншээр дамжуулан:", "tafs-ийн өөрийн Google нэвтрэлтээр:", "өөр ямар ч компани дуудлага хийдэггүй, таны нэвтрэлтийг хадгалдаггүй"},
 	"mk": {"Преку нашиот партнер за најава:", "Преку сопствената Google најава на tafs:", "така што никоја друга компанија не го прави повикот ниту ја држи вашата најава"},
 	"ca": {"A través del nostre soci d'inici de sessió:", "A través de l'inici de sessió de Google del mateix tafs:", "de manera que cap altra empresa fa la crida ni conserva el vostre inici de sessió"},
-	"he": {"דרך שותף ההתחברות שלנו:", "דרך ההתחברות העצמית של tafs ל-Google:", "ולכן אף חברה אחרת אינה מבצעת את הקריאה או שומרת את ההתחברות שלכם"},
+	"he": {"דרך שותף ההתחברות שלנו:", "דרך ההתחברות העצמית של tafs ל-Google:", "ולכן אף חברה אחרת אינה מבצעת את הקריאה או שומרת את ההתחברות שלך"},
 	"bn": {"আমাদের সাইন-ইন অংশীদারের মাধ্যমে:", "tafs-এর নিজস্ব Google সাইন-ইনের মাধ্যমে:", "তাই অন্য কোনো কোম্পানি কল করে না বা আপনার সাইন-ইন ধরে রাখে না"},
 	"az": {"Giriş tərəfdaşımız vasitəsilə:", "tafs-ın öz Google girişi vasitəsilə:", "ona görə heç bir başqa şirkət zəngi etmir və ya girişinizi saxlamır."},
 	"hy": {"Մեր մուտքի գործընկերոջ միջոցով՝", "tafs-ի սեփական Google մուտքի միջոցով՝", "ուստի ոչ մի այլ ընկերություն զանգը չի կատարում կամ ձեր մուտքը չի պահում։"},
