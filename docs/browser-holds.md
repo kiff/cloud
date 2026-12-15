@@ -36,6 +36,8 @@ other key are refused.
 - **Settled once.** A session in no run becomes one counted run in `billable_runs`
   (trigger `browser`, run `browser:<id>`), rounded up on its own, in the period the
   hold was made in.
+- **Never left open.** A hold that gets no settle by 60 seconds past its bound's end is
+  settled to its whole bound by the sweep, every 30 seconds.
 
 ## A run's sessions are rounded once, with its AI
 
@@ -66,8 +68,6 @@ except a run that failed on our side.
   nothing outside its own account is read.
 - **A hold and a report of the same run** take a lock on the run, so whichever comes
   second sees the other.
-- **Never left open.** A hold that gets no settle by 60 seconds past its bound's end is
-  settled to its whole bound by the sweep, every 30 seconds.
 
 ## What is kept
 
