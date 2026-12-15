@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -663,9 +665,39 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 			rw := wordsIn(replyLanguage(r))
 			kind, detail := answeredWords(answer, rw.ByYou, rw)
 			v["record"] = map[string]string{"kind": kind, "detail": detail}
+			if answer == "approve-once" {
+				h.closeApproveOnceAsk(w, r, ident, tenantID, id, device, now)
+			}
 			writeJSON(w, http.StatusOK, v)
 		}
 	}
+}
+
+// closeApproveOnceAsk closes the computer's ask (the Kiff-Ask header) that
+// this approval answers, by meaning rather than bytes: the phone's answer is
+// its own signature over KIFF's record of the hold, so the ask, which has no
+// body, is closed as the request it named: this hold's approve-once, with no
+// body. Only an approval signed with the phone's own approval key closes one
+// (never a window's tap or the device key), and only the ask's own phone, for
+// the hold its path names; anything else leaves it as it was. It runs once
+// the approval has gone through, and never changes the answer.
+func (h *MandatesHandler) closeApproveOnceAsk(w http.ResponseWriter, r *http.Request, ident auth.Identity, tenantID, id string,
+	device *membership.DeviceProof, now time.Time) {
+	ask := r.Header.Get(auth.AskHeader)
+	if ask == "" || h.asks == nil {
+		return
+	}
+	if device == nil || ident.DeviceID == "" || len(ident.ApprovalKey) == 0 || !bytes.Equal(device.PublicKey, ident.ApprovalKey) {
+		w.Header().Set(auth.AskStatusHeader, asks.ClosedChanged)
+		return
+	}
+	status, err := h.asks.CloseAsk(r.Context(), ask, tenantID, ident.DeviceID, asks.ServiceKIFF, http.MethodPost,
+		"/v1/me/card-exceptions/"+id+"/approve-once", asks.BodySHA256(nil), now)
+	if err != nil {
+		slog.WarnContext(r.Context(), "asks: closing an approve-once ask failed", slog.String("err", err.Error()))
+		return
+	}
+	w.Header().Set(auth.AskStatusHeader, status)
 }
 
 // changeCardMayWrite refuses a change-card answer whose hold breached one of
