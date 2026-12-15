@@ -1,10 +1,14 @@
 package handlers_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -115,20 +119,31 @@ func phoneHoldRig(t *testing.T, lines handlers.PhoneHolder) (http.Handler, *perm
 	return withFakeIdentity(inner, id), is
 }
 
-func claimLine(t *testing.T, h http.Handler, op string) decideResult {
+func claimLine(t *testing.T, h http.Handler, op string) phoneDecision {
 	t.Helper()
-	args := `{"country":"CO","type":"local","number":"+576015550000","credits":2000}`
+	return claimLineFor(t, h, op, "CO", "local", 2000)
+}
+
+func claimLineFor(t *testing.T, h http.Handler, op, country, kind string, credits int64) phoneDecision {
+	t.Helper()
+	args := fmt.Sprintf(`{"country":%q,"type":%q,"number":"+5760155500","credits":%d}`, country, kind, credits)
 	body := map[string]any{
 		"id": op, "entity_id": op, "entity_type": "ToolCall", "action_name": "phone_number_claim", "actor_id": "agent",
-		"parameters": map[string]any{"credits": 2000, handlers.GatewayUnitParam: "credits"},
+		"parameters": map[string]any{"credits": credits, handlers.GatewayUnitParam: "credits"},
 		"permit":     map[string]any{"arguments": json.RawMessage(args)},
 	}
 	rr := drivePost(t, h, "/v1/proposals/decide", body)
-	var r decideResult
+	var r phoneDecision
 	if err := json.Unmarshal(rr.Body.Bytes(), &r); err != nil {
 		t.Fatalf("decode %d %s", rr.Code, rr.Body.String())
 	}
 	return r
+}
+
+// phoneDecision is a decision with its message, which says a short balance's shortfall.
+type phoneDecision struct {
+	decideResult
+	Message string `json:"message"`
 }
 
 // Invariant: a balance that can't pay a line's month claims nothing: no permit, no hold, the shortfall said.
@@ -166,6 +181,69 @@ func TestPhoneClaim_AnExactBalanceHoldsTheMonthAndThePermitNamesTheHold(t *testi
 	c := permitClaims(t, r.Permit, is.Key.Public().Pub)
 	if c.Details[0].Hold != "ph_test_1" || len(lines.holds) != 1 || lines.left != 0 {
 		t.Fatalf("hold %q, holds %v, left %d", c.Details[0].Hold, lines.holds, lines.left)
+	}
+}
+
+// Invariant: a line's month is KIFF's price for its country and type, never the number the agent sends: a claim one
+// credit under or over that price, or for a line KIFF has no price for, holds nothing and claims nothing.
+// Category: money
+// Attack: draft the claim with "credits": 1 (or one under the month), so a 1-credit hold buys the line
+// Refused: blocked phone_credits, no permit, no hold, the price said
+func TestPhoneClaim_TheMonthIsKIFFsPriceNotTheClaims(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		country, kind string
+		credits       int64
+		says          string
+	}{
+		{"CO", "local", 1999, "this line's month is 2000 credits, not 1999"},
+		{"CO", "local", 1, "this line's month is 2000 credits, not 1"},
+		{"CO", "local", 2001, "this line's month is 2000 credits, not 2001"},
+		{"EC", "local", 2000, "this line's month is 4000 credits, not 2000"},
+		{"EC", "toll_free", 5000, `KIFF has no price for a "toll_free" line in "EC"`},
+		{"", "local", 2000, `KIFF has no price for a "local" line in ""`},
+	} {
+		lines := &fakeLines{left: 1_000_000}
+		h, _ := phoneHoldRig(t, lines)
+		r := claimLineFor(t, h, "op-price", tc.country, tc.kind, tc.credits)
+		if r.Outcome != "blocked" || r.Permit != "" || !slices.Contains(r.Reasons, "phone_credits") || !strings.HasPrefix(r.Message, tc.says) {
+			t.Fatalf("%s %s %d: %+v", tc.country, tc.kind, tc.credits, r)
+		}
+		if len(lines.holds) != 0 || lines.left != 1_000_000 {
+			t.Fatalf("%s %s %d: held %v", tc.country, tc.kind, tc.credits, lines.holds)
+		}
+	}
+	// The same balance, KIFF's price: allowed, the month held.
+	lines := &fakeLines{left: 1_000_000}
+	h, _ := phoneHoldRig(t, lines)
+	if r := claimLineFor(t, h, "op-ec", "EC", "local", 4000); r.Outcome != "allowed" || lines.left != 1_000_000-4000 {
+		t.Fatalf("EC local 4000: %+v, left %d", r, lines.left)
+	}
+}
+
+// racingLines says yes at the gate, then finds the balance gone when it holds under the credit lock: another hold,
+// a run or a call spent it in between.
+type racingLines struct{ fakeLines }
+
+func (r *racingLines) CheckPhone(context.Context, string, int64) (string, int64, error) {
+	return "", 0, nil
+}
+
+// Invariant: the hold under the credit lock decides, not the gate before it: when the balance drops between the two,
+// no permit is minted and nothing is held.
+// Category: money
+// Attack: spend the balance between the gate's read and the hold, so the claim's permit is minted with nothing held
+// Refused: no permit, phone_credits with the shortfall in credits
+func TestPhoneClaim_ABalanceSpentAfterTheGateClaimsNothing(t *testing.T) {
+	t.Parallel()
+	lines := &racingLines{fakeLines{left: 500}}
+	h, _ := phoneHoldRig(t, lines)
+	r := claimLine(t, h, "op-race")
+	if r.Permit != "" || !slices.Contains(r.Reasons, "phone_credits") || r.Message != "Add credits to get this line: 1500 more credits are needed for its month. Nothing was claimed." {
+		t.Fatalf("decision: %+v", r)
+	}
+	if len(lines.holds) != 0 || lines.left != 500 {
+		t.Fatalf("held %v, left %d", lines.holds, lines.left)
 	}
 }
 
@@ -237,5 +315,41 @@ func TestPhoneHoldWatch_ChargesOnlyAClaimThatWentThrough(t *testing.T) {
 	}
 	if charged != 1 || released != 3 || !slices.Equal(holds.charged, []string{"ph_done"}) || !slices.Equal(holds.release, []string{"ph_refused", "ph_unsent"}) {
 		t.Fatalf("charged %d %v, released %d %v", charged, holds.charged, released, holds.release)
+	}
+}
+
+// Invariant: a hold the sweep releases with its claim's answer unknown is logged, so a line claimed with its month
+// uncharged is seen; a hold still within its bound, or one settled on its answer, isn't.
+// Category: money
+// Attack: a claim that went through at Connect but whose answer never reached the relay, released free and unseen
+// Refused: nothing; one warning per such hold, naming its ids and never its number
+func TestPhoneHoldWatch_LogsAHoldReleasedWithItsAnswerUnknown(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0).UTC()
+	old, fresh := now.Add(-meter.PhoneHoldBound-time.Second), now.Add(-time.Minute)
+	holds := &watchHolds{open: []meter.PhoneHold{
+		{ID: "ph_old_sending", Tenant: "t1", Operation: "op-sending", Made: old},
+		{ID: "ph_old_none", Tenant: "t1", Operation: "op-none", Made: old},
+		{ID: "ph_fresh_unknown", Tenant: "t1", Operation: "op-unknown", Made: fresh},
+		{ID: "ph_old_done", Tenant: "t1", Operation: "op-done", Made: old}}}
+	outcomes := watchOutcomes{"op-sending": {Status: tooloutcome.Sending}, "op-unknown": {Status: tooloutcome.Unknown}, "op-done": {Status: tooloutcome.Done}}
+	var buf bytes.Buffer
+	w := &handlers.PhoneHoldWatch{Holds: holds, Outcomes: outcomes, Now: func() time.Time { return now },
+		Logger: slog.New(slog.NewTextHandler(&buf, nil))}
+	if _, _, err := w.RunOnce(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	log := buf.String()
+	for _, want := range []string{"hold=ph_old_sending", "outcome=sending", "hold=ph_old_none", "outcome=none"} {
+		if !strings.Contains(log, want) {
+			t.Fatalf("missing %q in:\n%s", want, log)
+		}
+	}
+	for _, not := range []string{"ph_fresh_unknown", "ph_old_done", "+57"} {
+		if strings.Contains(log, not) {
+			t.Fatalf("logged %q:\n%s", not, log)
+		}
+	}
+	if n := strings.Count(log, "level=WARN"); n != 2 {
+		t.Fatalf("%d warnings:\n%s", n, log)
 	}
 }

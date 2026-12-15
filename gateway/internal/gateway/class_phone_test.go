@@ -15,8 +15,8 @@ func TestAPhoneLinesClaimAndReleaseAreMoney(t *testing.T) {
 	for _, name := range []string{"phone_number_claim", "phone_number_release"} {
 		for _, args := range []map[string]any{
 			{},
-			{"country": "CO", "type": "local", "number": "+576015550000"},
-			{"number": "+576015550000"},
+			{"country": "CO", "type": "local", "number": "+5760155500"},
+			{"number": "+5760155500"},
 		} {
 			if c, _ := phoneTool(name).CallClass(args); c != ClassMoney {
 				t.Errorf("%s %v: %s, want money", name, args, c)
@@ -34,7 +34,7 @@ func TestAPhoneLinesClaimAndReleaseAreMoney(t *testing.T) {
 // Attack: the relay lists a new tool named like a read (phone_number_list) to run it under a read-only Card
 // Refused: it's classed by the rules, never read by default
 func TestAPhoneToolTheTableDoesntListIsNeverARead(t *testing.T) {
-	if c, _ := phoneTool("phone_number_transfer").CallClass(map[string]any{"number": "+576015550000"}); c == ClassRead {
+	if c, _ := phoneTool("phone_number_transfer").CallClass(map[string]any{"number": "+5760155500"}); c == ClassRead {
 		t.Errorf("an unlisted phone tool read as %s", c)
 	}
 }

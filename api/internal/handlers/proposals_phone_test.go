@@ -80,7 +80,7 @@ func TestProposals_APhoneClaimInAnotherUnitThanCreditsIsBlocked(t *testing.T) {
 		srv := phoneSetup(t)
 		rec := drivePost(t, srv, "/v1/proposals/decide", map[string]any{
 			"id": "pc-" + tc.unit, "entity_id": "pc-" + tc.unit, "entity_type": "ToolCall", "action_name": "phone_number_claim", "actor_id": "agent",
-			"parameters": map[string]any{"credits": 2000, "number": "+576015550000", handlers.GatewayUnitParam: tc.unit},
+			"parameters": map[string]any{"credits": 2000, "number": "+5760155500", handlers.GatewayUnitParam: tc.unit},
 		})
 		assertOutcome(t, rec, http.StatusOK, "blocked", []string{tc.reason})
 	}
@@ -88,7 +88,7 @@ func TestProposals_APhoneClaimInAnotherUnitThanCreditsIsBlocked(t *testing.T) {
 	srv := phoneSetup(t)
 	rec := drivePost(t, srv, "/v1/proposals/decide", map[string]any{
 		"id": "pc-credits", "entity_id": "pc-credits", "entity_type": "ToolCall", "action_name": "phone_number_claim", "actor_id": "agent",
-		"parameters": map[string]any{"credits": 2000, "number": "+576015550000", handlers.GatewayUnitParam: "credits"},
+		"parameters": map[string]any{"credits": 2000, "number": "+5760155500", handlers.GatewayUnitParam: "credits"},
 	})
 	if strings.Contains(rec.Body.String(), "amount_unit") {
 		t.Fatalf("credits: %s", rec.Body)
