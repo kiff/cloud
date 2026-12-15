@@ -747,6 +747,9 @@ func run() error {
 		// A voice call whose relay or tafs cloud went away is settled at
 		// what its checks showed (meter.VoiceHold.SweptSeconds).
 		go handlers.SweepVoiceHolds(ctx, meterStore, 30*time.Second, logger)
+		// A browser session that planque never closed is settled at its
+		// whole bound (meter.BrowserHold.Abandoned).
+		go handlers.SweepBrowserHolds(ctx, meterStore, 30*time.Second, logger)
 	}
 
 	// Task packs: the one-time top-ups of tafs tasks, their ledger and the
@@ -2525,6 +2528,12 @@ func newRouter(deps routerDeps) http.Handler {
 				deviceAuth.WithVoiceHolds(voiceMeter)
 			}
 			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).WithExtend(voiceMeter, sessionRenewer(deps.devSessionStore)).RegisterPublic(mux)
+			// A hosted browser session's hold, asked by planque with the
+			// account's connector key before the session starts, and its
+			// settle, whose credential is the hold's key.
+			browser := handlers.NewBrowserHoldsHandler(credits, deps.meter, deps.logger)
+			browser.Register(authed)
+			browser.RegisterPublic(mux)
 		}
 		// What each channel sells the account now, as GET /v1/offering
 		// answers it, for Coach: the permit KIFF issued for Coach's tool
