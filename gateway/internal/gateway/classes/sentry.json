@@ -66,6 +66,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Invites a person into the organization by email, with an organization role and team roles."
+  },
+  {
+   "name": "SENTRY_CREATE_USER_FOR_SAML_INTEGRATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Makes a new organization member from an email, through the organization's member provisioning."
   }
  ]
 }

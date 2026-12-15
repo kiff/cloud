@@ -61,6 +61,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the changed webhook with its token, as DISCORDBOT_GET_WEBHOOK does: POST /webhooks/{id}/{token} needs nothing else, so whoever holds it posts into the channel as the webhook. It hands out a credential."
+  },
+  {
+   "name": "DISCORDBOT_ADD_GUILD_MEMBER_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a member a role, which can carry the server's administrator permission."
   }
  ]
 }

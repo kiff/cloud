@@ -97,6 +97,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Invites people into the team by email, with a role up to team admin and its shared folders."
+  },
+  {
+   "name": "DROPBOX_UPDATE_TEAM_MEMBER_ADMIN_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives or takes away a team member's admin permissions."
   }
  ]
 }
