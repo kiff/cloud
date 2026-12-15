@@ -46,6 +46,10 @@ var Askable = []Route{
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
 }
 
+// ApproveOnce is the askable route that answers a held call: its ask
+// carries no body and names a hold the phone reads for itself.
+var ApproveOnce = []Route{{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/approve-once"}}
+
 // NeverAskable are routes no ask may name, whatever Askable says: a
 // compromised computer must not get its phone to add a computer, a key or a
 // person, change how anyone signs in, release the account's data, delete the

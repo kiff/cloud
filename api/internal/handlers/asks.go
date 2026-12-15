@@ -154,6 +154,11 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install"})
 		return
 	}
+	if asks.Matches(asks.ApproveOnce, got.Service, got.Method, got.Path) && !h.holdAskable(r.Context(), id.Tenant, got.Path, req.Body, now) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+			"detail": "an approve-once ask names a held call of this account that can still be approved once, and carries no body"})
+		return
+	}
 	expires := now.Add(asks.Lifetime)
 	if req.Until != nil {
 		if !req.Until.After(now) {
@@ -322,4 +327,27 @@ func (h *AsksHandler) approvesThrough(ctx context.Context, caller auth.Identity,
 		}
 	}
 	return false, nil
+}
+
+// holdAskable says whether an approve-once ask may be taken: it carries no
+// body at all (the phone reads the hold itself and signs its own answer, so
+// a computer's words are never signed), and the hold its path names is this
+// account's, still held, and can be approved once. A hold that can't be read
+// isn't askable.
+func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string, now time.Time) bool {
+	if body != "" || h.holds == nil {
+		return false
+	}
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	if len(parts) != 5 || parts[3] == "" {
+		return false
+	}
+	e, err := h.holds.Exception(ctx, tenant, parts[3])
+	if err != nil {
+		if !errors.Is(err, mandate.ErrExceptionNotFound) {
+			h.logger.WarnContext(ctx, "asks: reading a held call failed", slog.String("err", err.Error()))
+		}
+		return false
+	}
+	return e.TenantID == tenant && e.Status == mandate.ExceptionHeld && !e.Expired(now) && e.CanApproveOnce()
 }
