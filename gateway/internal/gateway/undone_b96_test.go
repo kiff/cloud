@@ -28,7 +28,7 @@ func TestAJiraAttachmentReadAsksEveryCall(t *testing.T) {
 // blob are downloaded as files, the same blob reads as the legacy Attachment
 // Body download, which hands out a presigned link by its reviewed row.
 func TestASalesforceRichTextImageReadAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "salesforce", "SALESFORCE_GET_RICH_TEXT_IMAGE", "downloads an image from a rich text field", map[string]any{"sobject": "Account", "record_id": "001000000000001", "field_name": "Notes__c", "content_reference_id": "0EM000000000001"})
+	readHandsOutAsksEveryCall(t, "salesforce", "SALESFORCE_GET_RICH_TEXT_IMAGE", "downloads an image from a rich text field", map[string]any{"sobject": "Account", "record_id": "001000000000001", "field_name": "Notes__c", "content_reference_id": "0EM5e0000000001"})
 }
 
 func TestASalesforceEnhancedNoteContentReadAsksEveryCall(t *testing.T) {
@@ -40,6 +40,19 @@ func TestASalesforceEnhancedNoteContentReadAsksEveryCall(t *testing.T) {
 // item, "equivalent to the caller navigating to the sharing link in the
 // browser (accepting the sharing gesture)" (shares-get). That adds the
 // account to the item for good: never a read, whatever the app marks.
+//
+// A redeem whose select leaves the download link out still lets the account
+// in, so it's checked here too: there the link rule holds nothing, and the
+// reviewed row alone keeps the floor.
 func TestAOneDriveSharingLinkResolveCanLetTheAccountIn(t *testing.T) {
 	sharedAccessFloors(t, "one-drive", "ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL", "resolves a sharing link, and can redeem it for durable access")
+	redeem := map[string]any{"sharing_url": "https://1drv.ms/x", "prefer_redeem": "redeemSharingLink", "select_fields": "id,name"}
+	for _, readOnly := range []bool{false, true} {
+		tool := realTool{"one-drive", "ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL", "resolves a sharing link, and can redeem it for durable access"}.managed()
+		tool.ReadOnly = readOnly
+		class, _, by := tool.CallClassBy(redeem)
+		if floor := tool.ClassFloor(class, by); floor != ClassIrreversible || tool.PersonMaySayRead(class, by) {
+			t.Errorf("a redeem that leaves the link out (readOnly %v): class %v by %q, floor %v (want irreversible), may say read %v", readOnly, class, by, floor, tool.PersonMaySayRead(class, by))
+		}
+	}
 }
