@@ -117,7 +117,14 @@ the alias, unknown and closed. Nothing stored changes.
    spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
    its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
    charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each
-   call. Its class is the twin's as on any call. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   call. Its class is the twin's as on any call. Nor is a case read held by a Card that asks the owner, whether before
+   each call (a count of 0) or past a total or a per-call cap: the gateway marks it `kiff_case_read` (`CaseReadParam`, set only
+   from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
+   (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
+   that would have asked; other Cards covering the read still draw it, and its decision record keeps the reason. A Card
+   set to stop still refuses it. A case refused on facts read so (over or nothing left, a dispute, another currency, a
+   change while held) tells the agent none of them, in words (`caseRefusalUnasked`) or in codes: its `_meta` reasons are
+   `refund_case_refused` alone, retry `none`, while KIFF's record keeps thune's codes after it; the owner sees them in KIFF. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
    whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
    out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an

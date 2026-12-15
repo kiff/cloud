@@ -635,6 +635,13 @@ func (t Tool) NarrowOpenings() []NarrowOpening {
 // can't name its own (apps/api GatewayClassParam).
 const ClassParam = "kiff_class"
 
+// CaseReadParam tells KIFF the call is a refund case's own read
+// (caseReader), set only from the context caseReader marks, never from the
+// agent's arguments (params starts empty). apps/api reads it only on a call
+// whose body it verified as the gateway's own (GatewayCaseReadParam), and
+// then never holds that read for the owner: its answer stays in KIFF.
+const CaseReadParam = "kiff_case_read"
+
 // Class is the tool's class (Classify), from its name at the vendor, its
 // app, planque's read_only and the profile's money mark.
 func (t Tool) Class() Class {
