@@ -152,7 +152,7 @@ func TestBrowserMinutesFiguresAndPerRun(t *testing.T) {
 		}
 	}
 	en := browserMinutesText["en"]
-	for _, w := range []string{"counted by the second", "rounded up once, at the end of the run", "fails on our side uses no credits for its browser time"} {
+	for _, w := range []string{"counted by the second", "rounded up once, at the end of the run", "fails on our side uses no credits for its browser time", "A session outside a run, such as a sign-in, is rounded up on its own."} {
 		if !strings.Contains(en, w) {
 			t.Errorf("English should say %q", w)
 		}
