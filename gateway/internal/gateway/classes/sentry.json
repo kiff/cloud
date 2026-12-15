@@ -73,6 +73,34 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Makes a new organization member from an email, through the organization's member provisioning."
+  },
+  {
+   "name": "SENTRY_ADD_TEAM_MEMBER_IN_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a member to a team, who then sees the team's projects and events."
+  },
+  {
+   "name": "SENTRY_ADD_TEAM_TO_PROJECT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives every member of a team a project."
+  },
+  {
+   "name": "SENTRY_SWITCH_TEAM_ROLE_FOR_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a member's team role, up to team admin."
+  },
+  {
+   "name": "SENTRY_UPDATE_ORGANIZATION_MEMBER_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a member's organization role, up to owner."
   }
  ]
 }
