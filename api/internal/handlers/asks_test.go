@@ -499,6 +499,19 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		t.Fatalf("a held call of the account, no body: %d %v", st, out)
 	}
 
+	// A hold reader that answers another account's hold (the store filters by account today): never taken.
+	cross := newAskRig(t)
+	ch := NewAsksHandler(cross.store, askHosts, cross.devices, cross.notes).WithSessions(cross.sess).WithPairings(cross.pairings).
+		WithHolds(anyAccountHolds{mandate.Exception{ID: "exc_x", TenantID: "acct_other", ProposalID: "prp_x", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later}}).
+		WithPhoneOnly(only).WithClock(func() time.Time { return cross.now })
+	cross.mux = http.NewServeMux()
+	ch.Register(cross.mux)
+	cm := mac()
+	if st, out := cross.do(&cm, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://api.kiff.test/v1/me/card-exceptions/exc_x/approve-once", "body": ""}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("another account's hold, read: %d %v; want not_askable", st, out)
+	}
+
 	// With no way to tell a hold only the phone answers, an approve-once ask is never taken.
 	blind := newAskRig(t)
 	bh := NewAsksHandler(blind.store, askHosts, blind.devices, blind.notes).WithSessions(blind.sess).WithPairings(blind.pairings).WithHolds(holds).WithClock(func() time.Time { return blind.now })
@@ -535,6 +548,9 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 		{ID: "dev_old_phone", Tenant: askTenant, Subject: askSubject, Name: "Ana's old phone", Platform: "android", HasApprovalKey: true, RevokedAt: &gone},
 		{ID: "dev_pc3", Tenant: askTenant, Subject: askSubject, Name: "Ana's third PC", Platform: "linux"},
 		{ID: "dev_pc4", Tenant: askTenant, Subject: askSubject, Name: "Ana's fourth PC", Platform: "linux"},
+		{ID: "dev_pc5", Tenant: askTenant, Subject: askSubject, Name: "Ana's fifth PC", Platform: "macos"},
+		// Another person's phone on the same account.
+		{ID: "dev_bo_phone", Tenant: askTenant, Subject: "u_bo", Name: "Bo's iPhone", Platform: "ios", HasApprovalKey: true},
 	} {
 		d.PublicKey, d.CreatedAt = askKey(t), r.now
 		keys[d.ID] = d.PublicKey
@@ -544,7 +560,7 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 	}
 	pairings := auth.NewMemoryPairingStore()
 	claimed := r.now.Add(-24 * time.Hour)
-	for computer, by := range map[string]string{"dev_pc": askPhone, "dev_pc2": "dev_pc", "dev_pc3": "dev_old_phone"} {
+	for computer, by := range map[string]string{"dev_pc": askPhone, "dev_pc2": "dev_pc", "dev_pc3": "dev_old_phone", "dev_pc5": "dev_bo_phone"} {
 		p := auth.Pairing{ID: auth.NewPairingID(), Tenant: askTenant, Subject: askSubject, ApprovedBy: by, PublicKey: keys[computer],
 			NonceHash: []byte(computer), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}
 		if err := pairings.Insert(ctx, p); err != nil {
@@ -562,6 +578,7 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 		{"paired by another computer", "dev_pc2"},
 		{"its approving phone removed", "dev_pc3"},
 		{"no pairing KIFF knows", "dev_pc4"},
+		{"paired by another person's phone", "dev_pc5"},
 	} {
 		id := computer(c.id, c.name)
 		if st, out := r.do(&id, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "no_phone_to_ask" {
@@ -672,4 +689,14 @@ type phoneOnlyFunc func(e mandate.Exception) (bool, error)
 
 func (f phoneOnlyFunc) PhoneOnly(_ context.Context, _ string, e mandate.Exception) (bool, error) {
 	return f(e)
+}
+
+// anyAccountHolds answers its one hold whatever account asks.
+type anyAccountHolds struct{ e mandate.Exception }
+
+func (a anyAccountHolds) Exception(_ context.Context, _, id string) (mandate.Exception, error) {
+	if id != a.e.ID {
+		return mandate.Exception{}, mandate.ErrExceptionNotFound
+	}
+	return a.e, nil
 }
