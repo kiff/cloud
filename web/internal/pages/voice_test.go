@@ -109,8 +109,10 @@ func TestEveryVoiceItemNamesThePartiesAndTheLogs(t *testing.T) {
 }
 
 func TestVoiceShowsOnlyWhenOffered(t *testing.T) {
-	saved := VoiceForCustomers
-	defer func() { VoiceForCustomers = saved }()
+	saved, savedBrowser := VoiceForCustomers, BrowserMinutesForCustomers
+	defer func() { VoiceForCustomers, BrowserMinutesForCustomers = saved, savedBrowser }()
+	// The browser-minute sentence follows voice's; held off here so the credits sentences read as this test pins them.
+	BrowserMinutesForCustomers = false
 	page := func(privacy bool) string {
 		var b bytes.Buffer
 		var err error

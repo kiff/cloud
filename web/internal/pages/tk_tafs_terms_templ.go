@@ -48,7 +48,7 @@ func TafsTermsTK() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · şertler</p><h1>tafs şertleri</h1><p class=\"legal-meta\"><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 13-nji dekabry.</p><p class=\"legal-disclaimer\">Bu şertler KIFF-iň iPhone, iPad, Android we kompýuterler üçin programmasy tafs we onuň arkasyndaky hyzmat üçindir. tafs KIFF Cloud-yň bir bölegidir; bu sahypa <a href=\"/tk/terms\">KIFF-iň Hyzmat şertleriniň</a> ol barada aýdýan zatlaryny gaýtalaýar we olara hiç zat goşmaýar. KIFF-iň şertleri bu sahypanyň ätiýaçlandyrmaýan zatlaryna hem degişlidir. Soraglar: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. tafs-y kim hödürleýär</h2><p>tafs-y Estoniýadaky çäklendirilen jogapkärçilikli hususy kompaniýa <strong>Kiff Agents OÜ</strong> (hasaba alyş koduny 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniýa salgysy boýunça hödürleýär. Hasap açmak ýa-da tafs-y başga usulda ulanmak bilen siz bu şertlere we KIFF-iň şertlerine razylyk berýärsiňiz. Eger kompaniýa adyndan kabul etseňiz, ony borçlandyryp biljekdigiňizi tassyklaýarsyňyz.</p></section><section id=\"account\"><h2>2. Siziň hasabyňyz</h2><p>Siz tafs-a KIFF hasaby bilen girýärsiňiz. Takyk maglumat beriň, giriş maglumatlaryňyzy gizlin saklaň; hasabyňyzdaky ähli işjeňlige we hasabyňyza girmäge rugsat berýän her bir adama siz jogapkärsiňiz. Ýaşyňyz azyndan 16 bolmaly ýa-da ýaşaýan ýeriňizdäki sanly razylyk ýaşy, haýsy ýokary bolsa, şol bolmaly. tafs-y diňe Anthropic-iň öz hyzmatyny hödürleýän ýurdundan ýa-da sebitinden ulanyp bolýar, <a href=\"https://www.anthropic.com/supported-countries\">Anthropic olary sanap görkezýär</a>; şol sanawdan daşarda baş edarasy ýerleşýän kompaniýa ýa-da paýynyň köp bölegi ýa-da gözegçiligi şol sanawdan daşarda baş edarasy ýerleşýän kompaniýanyň eýeçiliginde bolan kompaniýa üçin ulanyp bolmaýar; şeýle hem siz ýa-da ulanýan kompaniýaňyz Ýewropa Bileleşiginiň, Birleşen Milletler Guramasynyň ýa-da Amerikanyň Birleşen Ştatlarynyň sanksiýalaryna sezewar bolsa, ulanyp bolmaýar (KIFF-iň şertleri, §4).</p></section><section id=\"what-a-taf-does\"><h2>3. taf näme edýär</h2><p>tafs-da siz taf-a iş tabşyrýarsyňyz: ol siziň birikdirýän gurallaryňyz bilen, siziň onuň üçin berýän KIFF Card-laryňyzyň çäginde, tertip boýunça işleýän AI agentidir. Ol ulanýan AI modelini Anthropic üpjün edýär. tafs-daky AI agenti Setup gural birikdirmäge we taf döretmäge kömek edýär, ýöne özbaşdak hiç zady birikdirmeýär: siz guralyň öz üpjün edijisinde girýärsiňiz we her birikdirmäni, taf-yň ulanyp biljek gurallaryny we onuň Card-laryny öz enjamyňyzda tassyklaýarsyňyz.</p><p>taf-yň hasabatlaryny, habarlaryny we ýat belliklerini AI modeli ýazýar we olar ýalňyş bolup biler. Oňa daýanmazdan öň möhüm zatlary barlaň. taf-yň kompaniýaňyzdan daşardaky birine ýazýan zatlarynyň hemmesi ony AI agentiniň ýazandygyny aýdýar.</p></section><section id=\"control\"><h2>4. Siziň gözegçiligiňiz: Card we tassyklamalar</h2><p>taf siziň gurallaryňyza diňe KIFF arkaly ýetýär, KIFF her çagyryşy ibermezden öň taf-yň Card-lary bilen deňeşdirýär. Siziň beren Card-yňyzyň çäginde bolan çagyryş siziň görkezmäňiz boýunça ýerine ýetirilýär. Card-yň çäginden daşardaky çagyryş Card-yň aýdyşy ýaly saklanýar ýa-da ret edilýär. Saklanan çagyryş diňe hasabyňyzyň saklanan çagyryşlara jogap bermäge rugsat berýän adamy ony tassyklanyndan soň ýerine ýetirilýär.</p><p>Her taf-yň işini we Card-laryny siz saýlaýarsyňyz, onuň saklanan çagyryşlaryna jogap berýärsiňiz we birikdirýän gurallaryňyzy we hasaplaryňyzy ulanmaga hukugyňyzyň bardygyna göz ýetirýärsiňiz. Siz bir taf-y ýa-da hemmesini togtadyp, taf-y bes edip, onuň islendik Card-ny ýatyryp ýa-da ony aýryp bilersiňiz. Siz taf-y togtadan ýa-da Card-y ýatyran pursatyňyzdan başlap, KIFF şol taf-yň ýa-da şol Card-yň astynda täze çagyryşa rugsat bermeýär. Guralyň üpjün edijisine eýýäm iberilen haýyş entek tamamlanyp biler: biz täze çagyryşlary togtadýarys, ýöne üpjün edijiniň eden zadyny yzyna gaýtaryp bilmeýäris. Jikme-jiklikler <a href=\"/tk/terms#tafs\">KIFF-iň şertleriniň §3A bölüminde</a> bar. taf dükana töleg edeninde, muny diňe siziň gol çeken Card-yňyzyň çäginde we öz pulyňyz bilen edýär: şol bir satyn alyş üçin döredilen bir gezeklik kart ýa-da token bilen, siz ony telefonyňyzda tassyklanyňyzdan soň ýa-da onuň özbaşdak satyn almagy üçin gol çeken çäkleriňiziň içinde; ýa-da dükana öz brauzeriňizde özüňiz töleýärsiňiz. Tölegi dükan we töleg hyzmatyny üpjün ediji işleýär. KIFF we planque siziň pulyňyzy hiç haçan saklamaýar, karty hiç haçan maliýeleşdirmeýär we kart belgisini hiç haçan saklamaýar, AI bolsa ony hiç haçan görmeýär.</p><p>ÝB-iň AI Kanuny boýunça Kiff Agents OÜ tafs-yň üpjün edijisidir, siz bolsa onuň ulanyjysysyňyz. tafs-y diňe onuň hödürleýän işleri üçin ulanyň, AI Kanunynyň gadagan edýän ýa-da ýokary töwekgellik hasaplaýan ulanyşlary üçin ulanmaň, meselem, adamyň işi, karzy ýa-da zerur hyzmatlara elýeterliligi barada kararlar.</p></section><section id=\"acceptable-use\"><h2>5. Rugsat berlen ulanyş</h2><p>Siz, adamlaryňyz we taf-laryňyz <a href=\"/acceptable-use\">Rugsat berlen ulanyş syýasatyna</a> (iňlis dilinde) eýermelidirler. Agentiň hereketi siziň hereketiňizdir. Beýleki zatlar bilen birlikde, tafs-y kanuny bozmak, ulanmaga ygtyýaryňyz bolmadyk ulgamda ýa-da hasapda hereket etmek, size degişli bolmadyk giriş bilen gural birikdirmek, spam ibermek ýa-da Card-dan, çäkden ýa-da saklanmadan aýlanyp geçmek üçin ulanyp bilmersiňiz. Ynamly bozulma bolanda biz derrew togtadyp bileris.</p></section><section id=\"fees\"><h2>6. Töleg</h2><p>Bu täzelenmäniň wagtynda Solo aýda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · şertler</p><h1>tafs şertleri</h1><p class=\"legal-meta\"><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 15-nji dekabry.</p><p class=\"legal-disclaimer\">Bu şertler KIFF-iň iPhone, iPad, Android we kompýuterler üçin programmasy tafs we onuň arkasyndaky hyzmat üçindir. tafs KIFF Cloud-yň bir bölegidir; bu sahypa <a href=\"/tk/terms\">KIFF-iň Hyzmat şertleriniň</a> ol barada aýdýan zatlaryny gaýtalaýar we olara hiç zat goşmaýar. KIFF-iň şertleri bu sahypanyň ätiýaçlandyrmaýan zatlaryna hem degişlidir. Soraglar: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. tafs-y kim hödürleýär</h2><p>tafs-y Estoniýadaky çäklendirilen jogapkärçilikli hususy kompaniýa <strong>Kiff Agents OÜ</strong> (hasaba alyş koduny 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniýa salgysy boýunça hödürleýär. Hasap açmak ýa-da tafs-y başga usulda ulanmak bilen siz bu şertlere we KIFF-iň şertlerine razylyk berýärsiňiz. Eger kompaniýa adyndan kabul etseňiz, ony borçlandyryp biljekdigiňizi tassyklaýarsyňyz.</p></section><section id=\"account\"><h2>2. Siziň hasabyňyz</h2><p>Siz tafs-a KIFF hasaby bilen girýärsiňiz. Takyk maglumat beriň, giriş maglumatlaryňyzy gizlin saklaň; hasabyňyzdaky ähli işjeňlige we hasabyňyza girmäge rugsat berýän her bir adama siz jogapkärsiňiz. Ýaşyňyz azyndan 16 bolmaly ýa-da ýaşaýan ýeriňizdäki sanly razylyk ýaşy, haýsy ýokary bolsa, şol bolmaly. tafs-y diňe Anthropic-iň öz hyzmatyny hödürleýän ýurdundan ýa-da sebitinden ulanyp bolýar, <a href=\"https://www.anthropic.com/supported-countries\">Anthropic olary sanap görkezýär</a>; şol sanawdan daşarda baş edarasy ýerleşýän kompaniýa ýa-da paýynyň köp bölegi ýa-da gözegçiligi şol sanawdan daşarda baş edarasy ýerleşýän kompaniýanyň eýeçiliginde bolan kompaniýa üçin ulanyp bolmaýar; şeýle hem siz ýa-da ulanýan kompaniýaňyz Ýewropa Bileleşiginiň, Birleşen Milletler Guramasynyň ýa-da Amerikanyň Birleşen Ştatlarynyň sanksiýalaryna sezewar bolsa, ulanyp bolmaýar (KIFF-iň şertleri, §4).</p></section><section id=\"what-a-taf-does\"><h2>3. taf näme edýär</h2><p>tafs-da siz taf-a iş tabşyrýarsyňyz: ol siziň birikdirýän gurallaryňyz bilen, siziň onuň üçin berýän KIFF Card-laryňyzyň çäginde, tertip boýunça işleýän AI agentidir. Ol ulanýan AI modelini Anthropic üpjün edýär. tafs-daky AI agenti Setup gural birikdirmäge we taf döretmäge kömek edýär, ýöne özbaşdak hiç zady birikdirmeýär: siz guralyň öz üpjün edijisinde girýärsiňiz we her birikdirmäni, taf-yň ulanyp biljek gurallaryny we onuň Card-laryny öz enjamyňyzda tassyklaýarsyňyz.</p><p>taf-yň hasabatlaryny, habarlaryny we ýat belliklerini AI modeli ýazýar we olar ýalňyş bolup biler. Oňa daýanmazdan öň möhüm zatlary barlaň. taf-yň kompaniýaňyzdan daşardaky birine ýazýan zatlarynyň hemmesi ony AI agentiniň ýazandygyny aýdýar.</p></section><section id=\"control\"><h2>4. Siziň gözegçiligiňiz: Card we tassyklamalar</h2><p>taf siziň gurallaryňyza diňe KIFF arkaly ýetýär, KIFF her çagyryşy ibermezden öň taf-yň Card-lary bilen deňeşdirýär. Siziň beren Card-yňyzyň çäginde bolan çagyryş siziň görkezmäňiz boýunça ýerine ýetirilýär. Card-yň çäginden daşardaky çagyryş Card-yň aýdyşy ýaly saklanýar ýa-da ret edilýär. Saklanan çagyryş diňe hasabyňyzyň saklanan çagyryşlara jogap bermäge rugsat berýän adamy ony tassyklanyndan soň ýerine ýetirilýär.</p><p>Her taf-yň işini we Card-laryny siz saýlaýarsyňyz, onuň saklanan çagyryşlaryna jogap berýärsiňiz we birikdirýän gurallaryňyzy we hasaplaryňyzy ulanmaga hukugyňyzyň bardygyna göz ýetirýärsiňiz. Siz bir taf-y ýa-da hemmesini togtadyp, taf-y bes edip, onuň islendik Card-ny ýatyryp ýa-da ony aýryp bilersiňiz. Siz taf-y togtadan ýa-da Card-y ýatyran pursatyňyzdan başlap, KIFF şol taf-yň ýa-da şol Card-yň astynda täze çagyryşa rugsat bermeýär. Guralyň üpjün edijisine eýýäm iberilen haýyş entek tamamlanyp biler: biz täze çagyryşlary togtadýarys, ýöne üpjün edijiniň eden zadyny yzyna gaýtaryp bilmeýäris. Jikme-jiklikler <a href=\"/tk/terms#tafs\">KIFF-iň şertleriniň §3A bölüminde</a> bar. taf dükana töleg edeninde, muny diňe siziň gol çeken Card-yňyzyň çäginde we öz pulyňyz bilen edýär: şol bir satyn alyş üçin döredilen bir gezeklik kart ýa-da token bilen, siz ony telefonyňyzda tassyklanyňyzdan soň ýa-da onuň özbaşdak satyn almagy üçin gol çeken çäkleriňiziň içinde; ýa-da dükana öz brauzeriňizde özüňiz töleýärsiňiz. Tölegi dükan we töleg hyzmatyny üpjün ediji işleýär. KIFF we planque siziň pulyňyzy hiç haçan saklamaýar, karty hiç haçan maliýeleşdirmeýär we kart belgisini hiç haçan saklamaýar, AI bolsa ony hiç haçan görmeýär.</p><p>ÝB-iň AI Kanuny boýunça Kiff Agents OÜ tafs-yň üpjün edijisidir, siz bolsa onuň ulanyjysysyňyz. tafs-y diňe onuň hödürleýän işleri üçin ulanyň, AI Kanunynyň gadagan edýän ýa-da ýokary töwekgellik hasaplaýan ulanyşlary üçin ulanmaň, meselem, adamyň işi, karzy ýa-da zerur hyzmatlara elýeterliligi barada kararlar.</p></section><section id=\"acceptable-use\"><h2>5. Rugsat berlen ulanyş</h2><p>Siz, adamlaryňyz we taf-laryňyz <a href=\"/acceptable-use\">Rugsat berlen ulanyş syýasatyna</a> (iňlis dilinde) eýermelidirler. Agentiň hereketi siziň hereketiňizdir. Beýleki zatlar bilen birlikde, tafs-y kanuny bozmak, ulanmaga ygtyýaryňyz bolmadyk ulgamda ýa-da hasapda hereket etmek, size degişli bolmadyk giriş bilen gural birikdirmek, spam ibermek ýa-da Card-dan, çäkden ýa-da saklanmadan aýlanyp geçmek üçin ulanyp bilmersiňiz. Ynamly bozulma bolanda biz derrew togtadyp bileris.</p></section><section id=\"fees\"><h2>6. Töleg</h2><p>Bu täzelenmäniň wagtynda Solo aýda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -100,16 +100,25 @@ func TafsTermsTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(browserTermsWords("tk"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_terms.templ`, Line: 44, Col: 564}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach we taf-lary gurmak Coach-yň adalatly ulanyş çäginde goşulandyr. Bular Ýewro zolagynyň köp bölegindäki bahalardyr; baha App Store ýa-da Google Play hasabyňyzyň ýurduna bagly. Başga ýerlerde App Store ýa-da Google Play bahany siziň walýutaňyzda şol ýurduň düzgünleriniň talap edişi ýaly ýerli salgyt bilen ýa-da onsuz görkezýär we siziň tölejek baňyz şoldur. Häzirki bahalar <a href=\"/pricing\">bahalar sahypasynda</a> (iňlis dilinde) görkezilýär; tafs KIFF-iň Kompaniýa meýilnamasynyň hem bir bölegidir.</p><p>Aýda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.number(TafsSoloPlusCredits))
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_terms.templ`, Line: 45, Col: 53}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -117,12 +126,12 @@ func TafsTermsTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsSoloPlusCents))
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_terms.templ`, Line: 45, Col: 112}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -130,12 +139,12 @@ func TafsTermsTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.number(TafsSoloMaxCredits))
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_terms.templ`, Line: 45, Col: 179}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -143,12 +152,12 @@ func TafsTermsTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsSoloMaxCents))
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_terms.templ`, Line: 45, Col: 237}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

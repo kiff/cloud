@@ -51,7 +51,7 @@ func TafsTermsLT() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · sąlygos</p><h1>tafs sąlygos</h1><p class=\"legal-meta\"><strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 13 d.</p><p class=\"legal-disclaimer\">Šios sąlygos taikomos tafs, KIFF programėlei, skirtai iPhone, iPad, Android įrenginiams ir kompiuteriams, bei paslaugai, kuria ji grindžiama. tafs yra KIFF Cloud dalis, o šiame puslapyje pakartojama, ką apie ją nustato <a href=\"/lt/terms\">KIFF paslaugų teikimo sąlygos</a>, nieko prie jų nepridedant. KIFF sąlygos taikomos viskam, ko neapima šis puslapis. Klausimai: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. Kas teikia tafs</h2><p>tafs teikia <strong>Kiff Agents OÜ</strong>, Estijos uždaroji akcinė bendrovė (registro kodas 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estija. Susikurdami paskyrą ar kitaip naudodamiesi tafs, sutinkate su šiomis sąlygomis ir KIFF sąlygomis. Jei sutinkate įmonės vardu, patvirtinate, kad turite teisę ją įpareigoti.</p></section><section id=\"account\"><h2>2. Jūsų paskyra</h2><p>Prie tafs prisijungiate naudodami KIFF paskyrą. Pateikite tikslią informaciją, saugokite savo prisijungimo duomenis paslaptyje; jūs atsakote už visą veiklą savo paskyroje ir už kiekvieną asmenį, kurį į ją įsileidžiate. Jums turi būti ne mažiau kaip 16 metų arba jūsų gyvenamosios vietos skaitmeninio sutikimo amžius, priklausomai nuo to, kuris yra didesnis. tafs galite naudotis tik iš šalies ar regiono, kuriame Anthropic teikia savo paslaugą, kaip <a href=\"https://www.anthropic.com/supported-countries\">juos nurodo Anthropic</a>; negalite ja naudotis įmonei, kurios būstinė yra už šio sąrašo ribų esančioje šalyje ar regione arba kuri yra daugumos nuosavybės teise valdoma ar kontroliuojama įmonės, kurios būstinė yra tokioje šalyje ar regione; taip pat negalite ja naudotis, jei jums ar įmonei, kuriai ja naudojatės, taikomos Europos Sąjungos, Jungtinių Tautų ar Jungtinių Amerikos Valstijų sankcijos (KIFF sąlygų 4 punktas).</p></section><section id=\"what-a-taf-does\"><h2>3. Ką daro taf</h2><p>tafs jūs patikite darbą taf: dirbtinio intelekto (AI) agentui, kuris dirba pagal tvarkaraštį su jūsų prijungtais įrankiais, jūsų jam išduotų KIFF Card ribose. Jo naudojamą AI modelį teikia Anthropic. Setup, tafs AI agentas, padeda jums prijungti įrankį ir nustatyti taf, bet pats nieko neprijungia: jūs prisijungiate prie paties įrankio teikėjo ir savo įrenginyje patvirtinate kiekvieną ryšį, įrankius, kuriuos taf gali naudoti, ir jo Card.</p><p>taf ataskaitas, žinutes ir atminties pastabas rašo AI modelis, todėl jos gali būti klaidingos. Prieš pasikliaudami, patikrinkite tai, kas svarbu. Viskas, ką taf rašo kam nors už jūsų įmonės ribų, nurodo, kad tai parašė AI agentas.</p></section><section id=\"control\"><h2>4. Jūsų kontrolė: Card ir patvirtinimai</h2><p>taf pasiekia jūsų įrankius tik per KIFF, kuri prieš išsiųsdama kiekvieną užklausą patikrina ją pagal taf Card. Užklausa jūsų išduotos Card ribose atliekama jūsų nurodymu. Užklausa už Card ribų sulaikoma arba atmetama, kaip nustato Card. Sulaikyta užklausa atliekama tik tada, kai ją patvirtina asmuo, kuriam jūsų paskyra leidžia atsakyti į sulaikytas užklausas.</p><p>Jūs pasirenkate kiekvieno taf darbą ir Card, atsakote į jo sulaikytas užklausas ir užtikrinate, kad turite teisę naudoti prijungtus įrankius ir paskyras. Galite sustabdyti vieną taf arba visus, pristabdyti taf, atšaukti bet kurią jo Card arba jį pašalinti. Nuo tos akimirkos, kai sustabdote taf ar atšaukiate Card, KIFF neleidžia jokios naujos šio taf ar pagal šią Card užklausos. Įrankio teikėjui jau išsiųsta užklausa vis tiek gali būti įvykdyta: mes sustabdome naujas užklausas, bet negalime atšaukti to, ką teikėjas jau padarė. Išsamiau – <a href=\"/lt/terms#tafs\">KIFF sąlygų 3A punkte</a>. Kai taf moka parduotuvei, tai daroma tik pagal jūsų pasirašytą Card ir jūsų pačių pinigais: vienkartine kortele ar žetonu, sukurtu tam vienam pirkiniui, po to, kai jį patvirtinate savo telefone arba jūsų pasirašytose ribose, kuriose jis gali pirkti savarankiškai; arba jūs sumokate parduotuvei patys savo naršyklėje. Mokėjimą apdoroja parduotuvė ir mokėjimo paslaugų teikėjas. KIFF ir planque niekada nelaiko jūsų pinigų, niekada nefinansuoja kortelės ir niekada nesaugo kortelės numerio, o AI jo niekada nemato.</p><p>Pagal ES dirbtinio intelekto aktą Kiff Agents OÜ yra tafs tiekėjas, o jūs – jo diegėjas. Naudokite tafs tik jo siūlomiems darbams, o ne tokiam naudojimui, kurį AI aktas draudžia arba priskiria didelės rizikos kategorijai, pavyzdžiui, sprendimams dėl asmens įdarbinimo, kredito ar prieigos prie esminių paslaugų.</p></section><section id=\"acceptable-use\"><h2>5. Priimtinas naudojimas</h2><p>Jūs, jūsų žmonės ir jūsų taf turite laikytis <a href=\"/acceptable-use\">Priimtino naudojimo politikos</a> (anglų kalba). Agento veiksmas yra jūsų veiksmas. Be kita ko, negalite naudoti tafs įstatymams pažeisti, veikti sistemoje ar paskyroje, kurios naudoti neturite teisės, prijungti įrankio naudodami prisijungimą, kurio neturite teisės suteikti, siųsti šlamšto ar apeiti Card, limito ar sulaikymo. Esant patikimam pažeidimui, galime naudojimą nedelsiant sustabdyti.</p></section><section id=\"fees\"><h2>6. Mokesčiai</h2><p>Šio atnaujinimo metu Solo kainuoja ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · sąlygos</p><h1>tafs sąlygos</h1><p class=\"legal-meta\"><strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 15 d.</p><p class=\"legal-disclaimer\">Šios sąlygos taikomos tafs, KIFF programėlei, skirtai iPhone, iPad, Android įrenginiams ir kompiuteriams, bei paslaugai, kuria ji grindžiama. tafs yra KIFF Cloud dalis, o šiame puslapyje pakartojama, ką apie ją nustato <a href=\"/lt/terms\">KIFF paslaugų teikimo sąlygos</a>, nieko prie jų nepridedant. KIFF sąlygos taikomos viskam, ko neapima šis puslapis. Klausimai: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. Kas teikia tafs</h2><p>tafs teikia <strong>Kiff Agents OÜ</strong>, Estijos uždaroji akcinė bendrovė (registro kodas 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estija. Susikurdami paskyrą ar kitaip naudodamiesi tafs, sutinkate su šiomis sąlygomis ir KIFF sąlygomis. Jei sutinkate įmonės vardu, patvirtinate, kad turite teisę ją įpareigoti.</p></section><section id=\"account\"><h2>2. Jūsų paskyra</h2><p>Prie tafs prisijungiate naudodami KIFF paskyrą. Pateikite tikslią informaciją, saugokite savo prisijungimo duomenis paslaptyje; jūs atsakote už visą veiklą savo paskyroje ir už kiekvieną asmenį, kurį į ją įsileidžiate. Jums turi būti ne mažiau kaip 16 metų arba jūsų gyvenamosios vietos skaitmeninio sutikimo amžius, priklausomai nuo to, kuris yra didesnis. tafs galite naudotis tik iš šalies ar regiono, kuriame Anthropic teikia savo paslaugą, kaip <a href=\"https://www.anthropic.com/supported-countries\">juos nurodo Anthropic</a>; negalite ja naudotis įmonei, kurios būstinė yra už šio sąrašo ribų esančioje šalyje ar regione arba kuri yra daugumos nuosavybės teise valdoma ar kontroliuojama įmonės, kurios būstinė yra tokioje šalyje ar regione; taip pat negalite ja naudotis, jei jums ar įmonei, kuriai ja naudojatės, taikomos Europos Sąjungos, Jungtinių Tautų ar Jungtinių Amerikos Valstijų sankcijos (KIFF sąlygų 4 punktas).</p></section><section id=\"what-a-taf-does\"><h2>3. Ką daro taf</h2><p>tafs jūs patikite darbą taf: dirbtinio intelekto (AI) agentui, kuris dirba pagal tvarkaraštį su jūsų prijungtais įrankiais, jūsų jam išduotų KIFF Card ribose. Jo naudojamą AI modelį teikia Anthropic. Setup, tafs AI agentas, padeda jums prijungti įrankį ir nustatyti taf, bet pats nieko neprijungia: jūs prisijungiate prie paties įrankio teikėjo ir savo įrenginyje patvirtinate kiekvieną ryšį, įrankius, kuriuos taf gali naudoti, ir jo Card.</p><p>taf ataskaitas, žinutes ir atminties pastabas rašo AI modelis, todėl jos gali būti klaidingos. Prieš pasikliaudami, patikrinkite tai, kas svarbu. Viskas, ką taf rašo kam nors už jūsų įmonės ribų, nurodo, kad tai parašė AI agentas.</p></section><section id=\"control\"><h2>4. Jūsų kontrolė: Card ir patvirtinimai</h2><p>taf pasiekia jūsų įrankius tik per KIFF, kuri prieš išsiųsdama kiekvieną užklausą patikrina ją pagal taf Card. Užklausa jūsų išduotos Card ribose atliekama jūsų nurodymu. Užklausa už Card ribų sulaikoma arba atmetama, kaip nustato Card. Sulaikyta užklausa atliekama tik tada, kai ją patvirtina asmuo, kuriam jūsų paskyra leidžia atsakyti į sulaikytas užklausas.</p><p>Jūs pasirenkate kiekvieno taf darbą ir Card, atsakote į jo sulaikytas užklausas ir užtikrinate, kad turite teisę naudoti prijungtus įrankius ir paskyras. Galite sustabdyti vieną taf arba visus, pristabdyti taf, atšaukti bet kurią jo Card arba jį pašalinti. Nuo tos akimirkos, kai sustabdote taf ar atšaukiate Card, KIFF neleidžia jokios naujos šio taf ar pagal šią Card užklausos. Įrankio teikėjui jau išsiųsta užklausa vis tiek gali būti įvykdyta: mes sustabdome naujas užklausas, bet negalime atšaukti to, ką teikėjas jau padarė. Išsamiau – <a href=\"/lt/terms#tafs\">KIFF sąlygų 3A punkte</a>. Kai taf moka parduotuvei, tai daroma tik pagal jūsų pasirašytą Card ir jūsų pačių pinigais: vienkartine kortele ar žetonu, sukurtu tam vienam pirkiniui, po to, kai jį patvirtinate savo telefone arba jūsų pasirašytose ribose, kuriose jis gali pirkti savarankiškai; arba jūs sumokate parduotuvei patys savo naršyklėje. Mokėjimą apdoroja parduotuvė ir mokėjimo paslaugų teikėjas. KIFF ir planque niekada nelaiko jūsų pinigų, niekada nefinansuoja kortelės ir niekada nesaugo kortelės numerio, o AI jo niekada nemato.</p><p>Pagal ES dirbtinio intelekto aktą Kiff Agents OÜ yra tafs tiekėjas, o jūs – jo diegėjas. Naudokite tafs tik jo siūlomiems darbams, o ne tokiam naudojimui, kurį AI aktas draudžia arba priskiria didelės rizikos kategorijai, pavyzdžiui, sprendimams dėl asmens įdarbinimo, kredito ar prieigos prie esminių paslaugų.</p></section><section id=\"acceptable-use\"><h2>5. Priimtinas naudojimas</h2><p>Jūs, jūsų žmonės ir jūsų taf turite laikytis <a href=\"/acceptable-use\">Priimtino naudojimo politikos</a> (anglų kalba). Agento veiksmas yra jūsų veiksmas. Be kita ko, negalite naudoti tafs įstatymams pažeisti, veikti sistemoje ar paskyroje, kurios naudoti neturite teisės, prijungti įrankio naudodami prisijungimą, kurio neturite teisės suteikti, siųsti šlamšto ar apeiti Card, limito ar sulaikymo. Esant patikimam pažeidimui, galime naudojimą nedelsiant sustabdyti.</p></section><section id=\"fees\"><h2>6. Mokesčiai</h2><p>Šio atnaujinimo metu Solo kainuoja ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -103,16 +103,25 @@ func TafsTermsLT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(browserTermsWords("lt"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 47, Col: 558}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach ir tafs nustatymas įskaičiuoti į sąžiningo Coach naudojimo ribas. Tai kainos didžiojoje euro zonos dalyje; kaina priklauso nuo jūsų App Store arba Google Play paskyros šalies. Kitur App Store arba Google Play rodo kainą jūsų valiuta, su vietiniais mokesčiais arba be jų, kaip reikalauja tos šalies taisyklės, ir būtent tą kainą jūs mokate. Dabartinės kainos pateikiamos <a href=\"/pricing\">kainų puslapyje</a> (anglų kalba); tafs taip pat yra KIFF Company plano dalis.</p><p>Solo Plus už ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloPlusCents))
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 58}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -120,12 +129,12 @@ func TafsTermsLT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloPlusCredits))
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 117}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -133,12 +142,12 @@ func TafsTermsLT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloMaxCents))
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 194}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -146,12 +155,12 @@ func TafsTermsLT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloMaxCredits))
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 252}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
