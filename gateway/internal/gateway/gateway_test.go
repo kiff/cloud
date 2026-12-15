@@ -53,7 +53,7 @@ type fakeAPI struct {
 	// holdTools holds every call of these tools until approved names it,
 	// as a Card that opens them with "each call asks you first" does.
 	holdTools map[string]bool
-	drawn    map[string]int64
+	drawn     map[string]int64
 	// refuse answers a call for this amount with this decision.
 	refuse map[int64]kiffapi.Decision
 	// why is, by amount, the limits a hold of that amount went over.
