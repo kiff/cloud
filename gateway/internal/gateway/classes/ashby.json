@@ -1,0 +1,58 @@
+{
+ "app": "ashby",
+ "what": "Ashby (ashby): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
+  "A read whose call can itself write is never a plain read: it's a write, and a person may never say it only reads."
+ ],
+ "tools": [
+  {
+   "name": "ASHBY_INFO_NOTETAKER_TRANSCRIPT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Ashby's notetakerTranscript.info, which always answers transcriptUrl; Ashby's reference says it is \"A signed URL to download the transcript JSON. The URL expires after 5 minutes.\" Anyone holding it downloads the interview's transcript, candidate included, with no sign-in while it lasts. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "ASHBY_SYNCHRONOUS_REPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Ashby's report.synchronous, which answers reportData.url, a \"Presigned S3 URL to download the completed report data directly\", when resultStyle is url, and also under the default inline style for any completed report above the inline cap. Anyone holding it downloads the report's rows with no sign-in while it lasts, and no argument keeps it out. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "ASHBY_GET_FILE_INFO",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Ashby's file.info, which \"Retrieve[s] a download URL\" for the file a handle names (a resume, an offer letter, a signed offer document, a take-home submission), on Amazon S3. Anyone holding the URL downloads the candidate's file with no sign-in while it lasts. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "ASHBY_GET_REFERRAL_FORM",
+   "class": "write",
+   "kind": "write",
+   "why": "Calls Ashby's referralForm.info, which in Ashby's reference \"Fetches the default referral form or creates a default referral form if none exists\", on the hiringProcessMetadataRead permission alone. So its first call on an account with no form makes one, and the call is a write, never a plain read."
+  },
+  {
+   "name": "ASHBY_GENERATE_REPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Ashby's report.generate, which is report.synchronous in two steps: a poll with the requestId it answered gives the same reportData as ASHBY_SYNCHRONOUS_REPORT, whose url is a short-lived presigned download URL when resultStyle is url, and also under the default inline style for any completed report above the inline cap. Anyone holding it downloads the report's rows with no sign-in while it lasts, and no argument keeps it out. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "ASHBY_ADD_HIRING_TEAM_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds someone to a hiring team: they see the candidates of the job or opening."
+  },
+  {
+   "name": "ASHBY_ADD_HIRING_TEAM_MEMBER_APPLICATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds someone to an application's hiring team: they see the candidate and the application."
+  }
+ ]
+}

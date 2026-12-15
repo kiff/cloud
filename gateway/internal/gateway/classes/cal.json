@@ -74,6 +74,214 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Changes a private link's expiry or how many times it can be used (expiresAt, maxUsageCount), so it can widen who may book an invite-only event type, and answers the link with its bookingUrl, which anyone holding it can use with no sign-in (Cal.com's private links reference): the call hands out access."
+  },
+  {
+   "name": "CAL_REFRESH_OAUTH_TOKEN_FOR_CLIENT_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a managed user's new access token (an hour) and refresh token (a year), for the platform client's refresh token (the tool's own words: \"Refreshes an OAuth access token\"): whoever holds them acts as that user, with no sign-in, until they expire or are revoked, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_FORCE_REFRESH_USER_OAUTH_CLIENT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a managed user's new access and refresh tokens, with no refresh token needed (the tool's own words: for when \"you've lost a managed user's access or refresh tokens and need to obtain new ones\"): whoever holds them acts as that user, with no sign-in, until they expire or are revoked, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_FETCH_PROVIDER_ACCESS_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an access token for the platform client (the tool's own words: \"Fetches an OAuth access token ... to authenticate API calls\"): whoever holds it calls the API as the client, with no sign-in, until it expires, so it hands out a credential and asks every call. Its name keeps it irreversible, but only this row keeps a Card's count from answering it."
+  },
+  {
+   "name": "CAL_GET_STRIPE_CONNECT_INFO",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a Stripe Connect authorization URL (the tool's own words), like the held connect URL read: whoever holds it and completes it connects their own Stripe account as the team's, with no sign-in to Cal.com, so the team's payments go to them."
+  },
+  {
+   "name": "CAL_GET_WEBHOOK_BY_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_WEBHOOKS_LIST",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the user's webhooks with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_FETCH_WEBHOOK_BY_EVENT_TYPE_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the event type's webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_GET_TEAM_EVENT_TYPE_WEBHOOK",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the team event type's webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_ORGANIZATION_WEBHOOKS_BY_ORG_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the organization's webhooks with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_ORGANIZATION_WEBHOOK_BY_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the organization's webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_WEBHOOK_DETAILS_FOR_OAUTH_CLIENT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the platform client's webhooks with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_WEBHOOKS_FOR_EVENT_TYPE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the event type's webhooks with its signing secret (\"secret\", read whole on a test account, as set). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_GET_TEAM_EVENT_TYPE_WEBHOOKS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the team event type's webhooks with its signing secret (\"secret\", the same webhook object as the event type's own list, in Cal.com's v2 reference with no redaction). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_OAUTH_CLIENT_WEBHOOK_BY_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the OAuth client's webhook with its signing secret (\"secret\", the same webhook object as the OAuth client's webhook list, in Cal.com's v2 reference with no redaction). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_CREATE_TEAM_INVITE_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a team invite link: whoever holds it joins the team and, as a member, sees and takes its bookings. That lets more in than CAL_UPDATE_PRIVATE_LINK's booking link, which asks every call, so this asks every call too."
+  },
+  {
+   "name": "CAL_CREATE_WEBHOOK_FOR_EVENT_TYPE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a subscriberUrl to an event type's bookings: each booking's attendees' names and emails, answers and notes go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_CREATE_ORGANIZATION_WEBHOOK_BY_ORG_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a subscriberUrl to an organization's bookings: each booking's attendees' names and emails, answers and notes go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_POST_WEBHOOK_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a subscriberUrl to the user's bookings: each booking's attendees' names and emails, answers and notes go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_UPDATE_WEBHOOK_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a webhook to another subscriberUrl, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_UPDATE_WEBHOOK_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves an organization's webhook to another subscriberUrl, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_UPDATE_TEAM_EVENT_TYPE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a team event type's webhook to another subscriberUrl, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_UPDATE_OAUTH_CLIENT_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a platform client's webhook to another subscriberUrl, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_PATCH_WEBHOOK_EVENT_TYPE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves an event type's webhook to another subscriberUrl, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_CREATE_OAUTH_CLIENT_WEBHOOK_CONFIGURATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a subscriberUrl to a platform client's events. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_CREATE_MEMBERSHIP_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to the organization, and can accept the membership on their behalf."
+  },
+  {
+   "name": "CAL_ADD_MEMBER_TO_TEAM_USING_ORG_AND_TEAM_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team in the organization, with a role up to owner."
+  },
+  {
+   "name": "CAL_CREATE_TEAM_MEMBERSHIP_WITH_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team with a role, up to owner."
+  },
+  {
+   "name": "create_cal_event_phone_invite_link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers an invite link anyone holding it can use."
+  },
+  {
+   "name": "create_team_invite",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes a team invite and may answer its link, which lets whoever holds it join the team."
+  },
+  {
+   "name": "CAL_MODIFY_ORGANIZATION_MEMBERSHIP_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes an organization membership (PATCH /v2/organizations/{orgId}/memberships/{membershipId}): its role can go from member to admin or owner."
+  },
+  {
+   "name": "CAL_UPDATE_TEAM_MEMBERSHIP_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a team membership (PATCH /v2/teams/{teamId}/memberships/{membershipId}): its role can go from member to admin or owner."
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+ "app": "freshdesk",
+ "what": "Freshdesk (freshdesk): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that makes someone an agent, or widens which tickets an agent reads (its roles, ticket scope, groups or agent type, or a group's agents), lets a person in: it's irreversible, as Zendesk's user and group membership calls are. The whole call is held, so a plain edit through the same tool asks too, which is the safe side."
+ ],
+ "tools": [
+  {
+   "name": "FRESHDESK_CREATE_AGENTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates agents by email, with a ticket scope up to global access and roles up to admin (POST /api/v2/agents/bulk)."
+  },
+  {
+   "name": "FRESHDESK_UPDATE_CONTACT_MAKE_AGENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Turns a customer contact into an agent; with no body, a full-time agent with global ticket scope (PUT /api/v2/contacts/{id}/make_agent)."
+  },
+  {
+   "name": "FRESHDESK_UPDATE_AGENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets an agent's role_ids, ticket_scope, group_ids and agent_type, so the same call can raise an agent to global access or admin (PUT /api/v2/agents/{id})."
+  },
+  {
+   "name": "FRESHDESK_PATCH_ADMIN_GROUPS_AGENTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds agents to an existing group, who then read its tickets under group access."
+  },
+  {
+   "name": "FRESHDESK_UPDATE_ADMIN_GROUP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Updates a group, its agent_ids included: agents added read the group's tickets under group access."
+  },
+  {
+   "name": "FRESHDESK_ADD_TICKET_USER_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives agents access to a ticket: they read its conversation."
+  }
+ ]
+}

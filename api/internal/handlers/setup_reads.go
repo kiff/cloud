@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -167,8 +168,26 @@ func (s *setupReads) checkedAtApprove(ctx context.Context, tenant, deviceID, gra
 	return d, m, id, "", nil
 }
 
+// setupReadsPrefix starts every id of Setup's read Card: KIFF's own, which
+// only POST /v1/me/setup-reads writes (setupReadsReserved).
+const setupReadsPrefix = "setup-reads-"
+
 // SetupReadsCardID is the id of Setup's Card for grant's reads.
-func SetupReadsCardID(grant string) string { return "setup-reads-" + grant }
+func SetupReadsCardID(grant string) string { return setupReadsPrefix + grant }
+
+// errSetupReadsReserved refuses a write of Setup's read Card by any route
+// but POST /v1/me/setup-reads: its revisions are where a re-ask's approve,
+// signed by the owner's approval key, is read back, so no other route may
+// write one.
+const errSetupReadsReserved = "setup_reads_reserved: Setup's read Card is issued only when the owner approves Setup's reads (POST /v1/me/setup-reads); no other route issues it, moves it, or changes what it grants or who holds it"
+
+// setupReadsReserved reports whether id is one of Setup's read Cards, which
+// only issueSetupReads writes: POST /v1/me/mandates, an agent draft (made,
+// redrafted, restored, tried or confirmed), extra room, a move, a change
+// of holders and a held call's change-card all refuse it. A held call on it
+// is still approved once or refused. Revoking or archiving it, which takes
+// authority away, stays the owner's.
+func setupReadsReserved(id string) bool { return strings.HasPrefix(id, setupReadsPrefix) }
 
 func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
@@ -181,9 +200,15 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var body struct {
-		Agent    string   `json:"agent"`
-		Grant    string   `json:"grant"`
-		Tools    []string `json:"tools"`
+		Agent string   `json:"agent"`
+		Grant string   `json:"grant"`
+		Tools []string `json:"tools"`
+		// Reask is planque's id of a re-ask of Setup's reads on a connection
+		// already signed in: the approve's signed digest binds it (with the
+		// account, the connection and the tools), only a re-ask's approve
+		// takes the person's kinds (setup_reads_kinds.go), and a re-ask's
+		// approve, kinds or none, counts only from the approval key.
+		Reask    string `json:"reask"`
 		Approval struct {
 			DeviceID  string `json:"device_id"`
 			Message   string `json:"message"`   // the exact text the device signed
@@ -197,7 +222,7 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if dec.Decode(&body) != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {agent, grant, tools, approval: {device_id, message, body, signature}}"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {agent, grant, tools, reask?, approval: {device_id, message, body, signature}}; the person's kinds go only in approval.body"})
 		return
 	}
 	refuse := func(status int, msg string) {
@@ -244,14 +269,66 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		refuse(http.StatusForbidden, why)
 		return
 	}
-	_, d, m, reason, err := h.setupReads.approvals.approved(r.Context(), tenantID,
-		body.Approval.DeviceID, body.Approval.Message, body.Approval.Request, body.Approval.Signature, membership.CapToolsConnect, h.now())
+	// The person's kinds, from the signed body alone, and the re-ask it binds.
+	signed, picks, why := setupReadsPicks(body.Approval.Body, body.Tools)
+	if why != "" {
+		refuse(http.StatusBadRequest, why)
+		return
+	}
+	if body.Reask != "" {
+		if !validGrantID(body.Reask) {
+			refuse(http.StatusBadRequest, "reask must be planque's id of the re-ask")
+			return
+		}
+		if signed.Digest != setupReadsAskDigest(tenantID, body.Grant, body.Tools, body.Reask) {
+			refuse(http.StatusForbidden, "the owner's approval isn't of this re-ask (its account, connection, tools or id); no Card was issued")
+			return
+		}
+		// A re-ask is approved and sent at once, with no sign-in between:
+		// its approve counts for setupReadsReaskAge, well inside the day
+		// KIFF keeps its use, so it can't be used again once that's gone.
+		if why := reaskFresh(request, h.now()); why != "" {
+			refuse(http.StatusForbidden, why+"; no Card was issued")
+			return
+		}
+	} else if picks != nil {
+		refuse(http.StatusForbidden, "kinds go only on a re-ask's approve: a first request is approved before KIFF has its tools' classes; no Card was issued")
+		return
+	}
+	var d auth.ApprovalDevice
+	var m membership.Member
+	var reason string
+	if (picks != nil || body.Reask != "") && body.Approval.Request == "" {
+		// A read the person says lowers the tool's class, and a re-ask's
+		// approve, picks or none: only the phone's approval key, behind its
+		// fingerprint or face, signs it, in a planque.request.v1. The
+		// device's signing key never does, nor a tap inside an approval
+		// window, open or not. (A paired message is the approval key's
+		// already.)
+		refusal := errKindCriticalKey
+		if picks == nil {
+			refusal = errReaskCriticalKey
+		}
+		if _, window, _ := planqueLines(request); window != "" {
+			refuse(http.StatusForbidden, refusal+"; no Card was issued")
+			return
+		}
+		d, m, reason, err = h.setupReads.approvals.checkApprovalKey(r.Context(), tenantID, body.Approval.DeviceID,
+			[]byte(body.Approval.Message), body.Approval.Signature, membership.CapToolsConnect, h.now())
+		if err == nil && reason == "approval_key_required" {
+			refuse(http.StatusForbidden, refusal+"; no Card was issued")
+			return
+		}
+	} else {
+		_, d, m, reason, err = h.setupReads.approvals.approved(r.Context(), tenantID,
+			body.Approval.DeviceID, body.Approval.Message, body.Approval.Request, body.Approval.Signature, membership.CapToolsConnect, h.now())
+	}
 	// A connection's approval signed inside a window that has closed since:
 	// KIFF's own record of verifying it inside that window at the approve,
 	// once, within auth.ApprovalCheckLife (checkedAtApprove). Only the
-	// connection's own approval, never a paired one.
+	// connection's own approval, never a paired one, and never a re-ask's.
 	checked := ""
-	if err == nil && reason == "window_required" && body.Approval.Request == "" {
+	if err == nil && reason == "window_required" && body.Approval.Request == "" && body.Reask == "" {
 		d, m, checked, reason, err = h.setupReads.checkedAtApprove(r.Context(), tenantID, body.Approval.DeviceID, body.Grant,
 			body.Approval.Message, body.Approval.Signature, h.now())
 	}
@@ -287,18 +364,57 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		}
 	}
 
-	card := mandateBody{ID: SetupReadsCardID(body.Grant), Subject: body.Agent, Domain: gatewayDomain,
-		Aggregates: []mandateAggregateBody{{Quantity: string(mandate.KindCount), Limit: SetupReadsPerDay, Window: string(mandate.WindowCalendarDay)}},
-		OnExceed:   mandate.OnExceedRefuse}
+	card := setupReadsCard(body.Grant, body.Agent, tools)
 	until := h.now().Add(SetupReadsLife).UTC()
 	card.ValidUntil = &until
-	for _, t := range tools {
-		card.Grants = append(card.Grants, mandateGrantBody{Action: t})
-	}
 	mc, status, msg := h.prepareCard(r, tenantID, card)
 	if status != 0 {
 		refuse(status, msg)
 		return
+	}
+	// The picks, written as each grant's kind from the person, and held to
+	// what the tool is (a stored tool KIFF doesn't know, its app's read-only
+	// mark), its floor, and the lines the person read, worked out now from
+	// the stored classes.
+	if picks != nil {
+		cards := []mandate.Mandate{mc}
+		if why := picks.applyTo(cards); why != "" {
+			refuse(http.StatusBadRequest, why)
+			return
+		}
+		mc = cards[0]
+		classes, read := h.toolClassesRead(r, tenantID)
+		if !read {
+			refuse(http.StatusServiceUnavailable, "KIFF couldn't read what these tools do, so the kinds can't be checked; no Card was issued")
+			return
+		}
+		if why := setupReadsPickRefusal(mc, classes); why != "" {
+			refuse(http.StatusBadRequest, why)
+			return
+		}
+		if status, msg := h.kindFloorRefusal(r, tenantID, mc); status != 0 {
+			refuse(status, msg)
+			return
+		}
+		if status, msg := h.kindsSaidRefusal(r, tenantID, mc, picks.said[mc.ID]); status != 0 {
+			refuse(status, msg)
+			return
+		}
+		setupReadsOpenPicked(&mc)
+	}
+	// A re-ask's approval counts once: recorded now, used last. The same
+	// signed approve can't issue a fresh Card again.
+	if body.Reask != "" {
+		if h.setupReads.checks == nil {
+			refuse(http.StatusServiceUnavailable, "KIFF can't record that this approval was used, so it isn't taken; no Card was issued")
+			return
+		}
+		checked = auth.ApprovalCheckID([]byte(body.Approval.Message), body.Approval.Signature)
+		if err := h.setupReads.checks.Record(r.Context(), auth.ApprovalCheck{ID: checked, Tenant: tenantID, DeviceID: body.Approval.DeviceID,
+			Grant: body.Grant, CheckedAt: h.now()}); err != nil {
+			refuse(http.StatusServiceUnavailable, "the owner's approval could not be checked; no Card was issued")
+			return
+		}
 	}
 	// The record counts once, marked last, after every other check: of two
 	// parallel uses, one issues the Card and the other is refused.
@@ -318,6 +434,12 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		who = d.ID
 	}
 	by := "planque, on the approval of " + m.Subject + " on " + who
+	// A re-ask's revision says which re-ask it answered, by the digest the
+	// approval key signed: the statement shows it, so a reader can tell it
+	// from any other revision of this Card.
+	if body.Reask != "" {
+		mc.Reask = signed.Digest
+	}
 	if err := h.store.Issue(r.Context(), mc, by); err != nil {
 		h.logger.ErrorContext(r.Context(), "setup reads: issue failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		refuse(http.StatusInternalServerError, "Setup's read Card could not be issued")

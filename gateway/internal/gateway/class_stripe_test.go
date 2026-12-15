@@ -66,7 +66,7 @@ var stripePlainWrites = []string{
 	"STRIPE_CREATE_PLAN", "STRIPE_CREATE_PREVIEW_INVOICE", "STRIPE_CREATE_PRICE", "STRIPE_CREATE_PRODUCT",
 	"STRIPE_CREATE_REPORT_RUN", "STRIPE_CREATE_SHIPPING_RATE", "STRIPE_CREATE_TAX_CALCULATION",
 	"STRIPE_CREATE_TAX_ID", "STRIPE_CREATE_TAX_RATE", "STRIPE_CREATE_TERMINAL_LOCATION", "STRIPE_CREATE_TEST_CLOCK",
-	"STRIPE_DEACTIVATE_BILLING_ALERT", "STRIPE_DOWNLOAD_FILE_CONTENTS", "STRIPE_DOWNLOAD_QUOTE_PDF",
+	"STRIPE_DEACTIVATE_BILLING_ALERT",
 	"STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
 	"STRIPE_POST_V1_PLANS_OVERVIEW", "STRIPE_POST_V1_TAX_RATES_TAX_RATE2", "STRIPE_REACTIVATE_BILLING_METER",
 	"STRIPE_SUCCEED_TEST_TERMINAL_READER_INPUT_COLLECTION", "STRIPE_TIMEOUT_TEST_TERMINAL_READER_INPUT_COLLECTION",
@@ -82,7 +82,7 @@ var stripePlainWrites = []string{
 // finalized invoice's hosted page and PDF; and retrieving, listing and
 // updating a Checkout Session answer an open session's hosted payment page.
 // Each opens with no sign-in.
-var stripeClassCounts = map[Class]int{ClassRead: 148, ClassWrite: 31, ClassIrreversible: 63, ClassDelete: 17, ClassMoney: 169}
+var stripeClassCounts = map[Class]int{ClassRead: 148, ClassWrite: 29, ClassIrreversible: 65, ClassDelete: 17, ClassMoney: 169}
 
 // stripeReviewed are rows the reviewer classed above what the rules alone
 // give, one or more per class, with what the call does that its name

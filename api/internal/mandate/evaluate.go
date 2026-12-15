@@ -73,6 +73,13 @@ type Request struct {
 	// invoice and the call's recipients, subject and message, so the hold is
 	// worded with them in the reader's language (words.Words.OwnerAskText).
 	OwnerAskValues map[string]string `json:",omitempty"`
+	// CaseRead: the call is a refund case's own read, KIFF reading the
+	// charge for a refund it then decides, its answer never reaching the
+	// agent (apps/api takes it only from a call the gateway signed). It is
+	// never held for the owner: what refuses it still does (a Card set to
+	// stop, a closed category, anything not an owner's question), and the
+	// Cards it would have asked on don't draw it (Authorizer.decide).
+	CaseRead bool `json:",omitempty"`
 	// OwnerAskUnlessCounted, with OwnerAsk, lets the Cards answer an
 	// irreversible call instead of its owner (K4, the Card plan: the owner
 	// chooses per write): when every covering Card in force opened the

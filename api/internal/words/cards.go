@@ -25,14 +25,16 @@ type Cards struct {
 	EachCallAsks  string
 	// A grant whose signed kind is below its tool's class says so on a line
 	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
-	// write, KindYouSaidNoDelete for a delete lowered to irreversible (each
-	// takes the tool's name as the Card writes it), then what KIFF does with
+	// write, KindYouSaidNoDelete for a delete lowered to irreversible,
+	// KindYouSaidOnlyReads for a tool no rule knows that the person said only
+	// reads (each takes the tool's name as the Card writes it), then what KIFF does with
 	// the tool, KindRunsOnItsOwn or KindAsksEachTime. Each ends in its own
 	// stop.
-	KindYouSaidUndoable func(tool string) string
-	KindYouSaidNoDelete func(tool string) string
-	KindRunsOnItsOwn    string
-	KindAsksEachTime    string
+	KindYouSaidUndoable  func(tool string) string
+	KindYouSaidNoDelete  func(tool string) string
+	KindYouSaidOnlyReads func(tool string) string
+	KindRunsOnItsOwn     string
+	KindAsksEachTime     string
 	// CallCount is a number of calls ("1 call", "20 calls"); a total ends
 	// with its window's words, by window: an amount's (WindowAmount, "in
 	// total a day") or a count's (WindowCount, "a day"). ForEach ends a
@@ -88,6 +90,15 @@ type Cards struct {
 	// languages set it in cards_unproved.go; a language with the Card's
 	// lines (email_more_cardlines*.go) writes it with them.
 	OpensUnproved string
+	// OpensSaidRead is the irreversible opening on a tool the person said
+	// only reads (a grant whose kind is read, below its class), taking the
+	// Card's own count phrase ("50 calls a day"): KIFF can't check that it
+	// only reads, and the opening is what lets it run on its own within that
+	// count, so the line says so, never only "May do what can't be undone"
+	// right after "You said … only reads". KIFF's Card languages set it in
+	// cards_said_read.go; a language with the Card's lines
+	// (email_more_cardlines*.go) writes it with them, {0} the count phrase.
+	OpensSaidRead func(count string) string
 	// HeldUnknownMoney is a held call's reason for an irreversible call no
 	// review classed and whose amount KIFF didn't read
 	// (OwnerAskUnknownMoney): it can't be undone, and KIFF can't tell

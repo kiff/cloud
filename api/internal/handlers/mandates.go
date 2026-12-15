@@ -452,6 +452,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/did-this-happen/{proposal}/check", h.checkHappened)
 	if h.setupReads != nil {
 		mux.HandleFunc("POST /v1/me/setup-reads", h.issueSetupReads)
+		mux.HandleFunc("GET /v1/me/setup-reads/preview", h.previewSetupReads)
 	}
 }
 
@@ -688,6 +689,9 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m, status, msg := h.prepareCard(r, tenantID, body)
+	if status == 0 && setupReadsReserved(m.ID) {
+		status, msg = http.StatusForbidden, errSetupReadsReserved
+	}
 	if status == 0 {
 		status, msg = h.kindsSaidRefusal(r, tenantID, m, body.KindsSaid)
 	}
@@ -908,6 +912,10 @@ func (h *MandatesHandler) move(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "moving a card is a management action"})
 		return
 	}
+	if setupReadsReserved(r.PathValue("id")) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": errSetupReadsReserved})
+		return
+	}
 	var body struct {
 		Subject string `json:"subject"`
 	}
@@ -1017,6 +1025,10 @@ func (h *MandatesHandler) setHolders(w http.ResponseWriter, r *http.Request) {
 	}
 	if !isMandateManagement(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "changing who holds a card is a management action"})
+		return
+	}
+	if setupReadsReserved(r.PathValue("id")) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": errSetupReadsReserved})
 		return
 	}
 	var body struct {
@@ -1808,6 +1820,9 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 		}
 		if rev.FromHold != "" {
 			v["from_hold"] = rev.FromHold // changed from a held call ("Allow this from now on")
+		}
+		if rev.Reask != "" {
+			v["reask"] = rev.Reask // Setup's reads approved again, on this re-ask's digest, by the approval key
 		}
 		if len(rev.Holders) > 0 {
 			v["subjects"] = rev.Holders

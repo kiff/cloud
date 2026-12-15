@@ -27,6 +27,234 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
+  },
+  {
+   "name": "GOOGLESUPER_DOWNLOAD_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_DOWNLOAD_FILE_OPERATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file operation), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_DOWNLOAD_FILE_REVISION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file revision), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_BATCH_GET_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item's baseUrl, which Google says stays active for 60 minutes and points at the photo's or video's bytes: until a read shows the URL needs a sign-in, whoever holds it opens the item, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_MAPS_EMBED_API",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Maps Embed URL, which carries the connection's API key in its key parameter: whoever holds the URL calls Google's Maps APIs on that key, billed to its project, until the key is changed, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_GET_DOCUMENT",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_GET_DOCUMENT_BY_ID",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_GET_PRESENTATION",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Slides deck's text and structure (Slides' presentations.get). Google's Slides reference says each picture's contentUrl there is \"tagged with the account of the requester. Anyone with the URL effectively accesses the picture as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_PRESENTATIONS_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: reads a Google Slides deck's text and structure (Slides' presentations.get). Its name doesn't start with a read verb, so the rules hold it as unknown, and a reviewed row only raises: it stays irreversible, now known, answered by a Card's count, and no one may say it only reads. Its answer would carry each picture's contentUrl, which Google's Slides reference says is \"tagged with the account of the requester. Anyone with the URL effectively accesses the picture as the original requester\" for 30 minutes; planque takes every such link out before the answer reaches the taf (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_PRESENTATIONS_PAGES_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: reads a Google Slides page's text and structure (Slides' presentations.pages.get). Its name doesn't start with a read verb, so the rules hold it as unknown, and a reviewed row only raises: it stays irreversible, now known, answered by a Card's count, and no one may say it only reads. Its answer would carry each picture's contentUrl, which Google's Slides reference says is \"tagged with the account of the requester. Anyone with the URL effectively accesses the picture as the original requester\" for 30 minutes; planque takes every such link out before the answer reaches the taf (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_LIST_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item's baseUrl, the same kind of link to the bytes as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+  },
+  {
+   "name": "GOOGLESUPER_SEARCH_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item found with its baseUrl, the same kind of link to the bytes as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+  },
+  {
+   "name": "GOOGLESUPER_GET_ALBUM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+  },
+  {
+   "name": "GOOGLESUPER_LIST_ALBUMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+  },
+  {
+   "name": "GOOGLESUPER_PARSE_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, still served: exports a Workspace file or downloads any other file (the tool's own description), and answers it as GOOGLESUPER_DOWNLOAD_FILE does: the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_DOWNLOAD_FILE2",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, still served: the long-running download GOOGLESUPER_DOWNLOAD_FILE_OPERATION replaces (the tool's own description), and it answers the file as that tool does: the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_PRESENTATIONS_PAGES_GET_THUMBNAIL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, still served: returns \"a thumbnail image URL\" for a slide page (the tool's own description), the contentUrl of Google Slides' presentations.pages.getThumbnail, as GOOGLESUPER_GET_PAGE_THUMBNAIL2 answers. Google's Slides API reference says anyone with that URL \"effectively accesses the image as the original requester\": whoever holds it sees the slide while it lasts, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the exported file (the tool's own words: \"returns exported file content\"), the file GOOGLESUPER_DOWNLOAD_FILE answers for a Workspace file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the document as a PDF file (the tool's own words: \"for download or distribution\"), the file GOOGLESUPER_DOWNLOAD_FILE answers for a Doc, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_DRIVE_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the whole spreadsheet exported as a file (XLSX, ODS, PDF, ZIP, CSV or TSV, in the tool's own words), the file GOOGLESUPER_DOWNLOAD_FILE answers for it, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_SHEET_AS_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers one sheet tab or range rendered as a PDF file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_GET_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Gmail attachment as a downloadable file (the tool's own words; it takes a file_name for it), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Google Photos media item as a file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_PATCH_SEND_AS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Changes the reply-to address, the signature or the SMTP server mail goes out through, as Gmail's own send-as patch does."
+  },
+  {
+   "name": "GOOGLESUPER_UPDATE_IMAP_SETTINGS",
+   "class": "delete",
+   "kind": "delete",
+   "does": "takes_out",
+   "why": "Can turn on IMAP for an outside client and expunge mail for good, as Gmail's own IMAP settings do."
+  },
+  {
+   "name": "GOOGLESUPER_UPDATE_SEND_AS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Changes the reply-to address, the signature or the SMTP server mail goes out through, as Gmail's own send-as update does."
+  },
+  {
+   "name": "GOOGLESUPER_UPDATE_VACATION_SETTINGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Turns on an automatic reply to everyone who writes, as Gmail's own vacation settings do."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "The same Drive permissions.create as GOOGLEDRIVE_CREATE_PERMISSION: shares the file with anyone, a domain or an address, up to writer, so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLESUPER_ADD_FILE_SHARING_PREFERENCE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "The same Drive sharing as GOOGLEDRIVE_ADD_FILE_SHARING_PREFERENCE (permissions.create, type anyone, domain or user), so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_FILTER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Gmail's users.settings.filters.create, as GMAIL_CREATE_FILTER: a filter's action can forward every later mail it matches to another address."
+  },
+  {
+   "name": "GOOGLESUPER_PATCH_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file's permission (Drive v2 permissions.patch): raises a role, or makes someone the file's owner with transferOwnership."
+  },
+  {
+   "name": "GOOGLESUPER_UPDATE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file's permission (Drive v3 permissions.update): raises a role, or transfers the file's ownership."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_PERMISSIONS_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares many files at once (permissions.create): with a user, group, domain or anyone, up to writer."
   }
  ]
 }

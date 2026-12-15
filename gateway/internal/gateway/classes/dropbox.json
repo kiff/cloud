@@ -11,6 +11,183 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a temporary upload link: anyone holding it uploads a file into the account with no sign-in for up to four hours, so it hands out access."
+  },
+  {
+   "name": "DROPBOX_DOWNLOAD_ZIP",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_EXPORT_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "With mode store_and_link it answers a temporary Dropbox download link to the original file (the tool's own description), the same kind of link as DROPBOX_GET_TEMPORARY_LINK answers: anyone holding it downloads the file with no sign-in while it lasts. A hands_out_when rule holds every tool of the app, and other Dropbox tools take a mode too, so the row holds this tool in every mode: an export in another mode asks every call as well, which is the safe side."
+  },
+  {
+   "name": "DROPBOX_READ_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (Dropbox's files/download, a content-download route: \"return downloadable content\" in the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The same file DROPBOX_DOWNLOAD_ZIP answers for a folder."
+  },
+  {
+   "name": "DROPBOX_GET_THUMBNAIL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_THUMBNAIL_V2",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail_v2, a content-download route, by path or by a shared link), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_FILE_PREVIEW",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a PDF or HTML rendering of the file's content as a file (Dropbox's files/get_preview, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_SHARED_LINK_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file behind a shared link (Dropbox's sharing/get_shared_link_file, a content-download route), even one the link keeps to the team or behind a password, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_GET_TEMPORARY_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a temporary download link to the file (the tool's own description: \"one-click\", expiring \"within hours\"; four hours in Dropbox's reference), the same kind of link DROPBOX_EXPORT_FILE answers under store_and_link: whoever holds it downloads the file with no sign-in while it lasts, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_CREATE_SHARED_LINK_SIMPLE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Dropbox's sharing/create_shared_link, deprecated but still listed: it makes a shared link to a file or folder, public by default, and answers it. Whoever holds the link opens the file with no sign-in, as with its twin DROPBOX_CREATE_SHARED_LINK, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_MODIFY_SHARED_LINK_SETTINGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Dropbox's sharing/modify_shared_link_settings: requested_visibility public opens an existing link to anyone who holds it, and remove_expiration keeps it open, so it lets people outside the account in."
+  },
+  {
+   "name": "DROPBOX_CREATE_SHARED_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Dropbox's sharing/create_shared_link_with_settings: it makes a long-lived shared link to a file or folder, public unless the settings or the team's policy say otherwise, and answers it. Whoever holds the link opens the file with no sign-in, as with its deprecated twin DROPBOX_CREATE_SHARED_LINK_SIMPLE, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_ADD_TEAM_MEMBERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites people into the team by email, with a role up to team admin and its shared folders."
+  },
+  {
+   "name": "DROPBOX_UPDATE_TEAM_MEMBER_ADMIN_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives or takes away a team member's admin permissions."
+  },
+  {
+   "name": "DROPBOX_ADD_FILE_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a file with the people it names, email addresses included."
+  },
+  {
+   "name": "DROPBOX_ADD_FOLDER_MEMBER_ACTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a folder with the people it names, email addresses included."
+  },
+  {
+   "name": "DownloadLink",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a temporary download link that opens with no sign-in."
+  },
+  {
+   "name": "CreateSharedLink",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers a shared link, public by default: anyone holding it opens the file with no sign-in."
+  },
+  {
+   "name": "ListSharedLinks",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the shared links that exist, each usable by whoever holds it."
+  },
+  {
+   "name": "GetSharedLinkMetadata",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a shared link's details, its URL included: anyone holding it opens the file with no sign-in."
+  },
+  {
+   "name": "ListFileRequests",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the file requests, each a link: anyone holding one uploads to the account with no sign-in."
+  },
+  {
+   "name": "CreateFileRequest",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes a file request and answers its link: anyone holding it uploads to the account with no sign-in."
+  },
+  {
+   "name": "DROPBOX_UPDATE_FILE_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file member's access level (sharing/update_file_member), from viewer up to editor."
+  },
+  {
+   "name": "DROPBOX_UPDATE_FOLDER_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a shared folder member's access level (sharing/update_folder_member), from viewer up to editor or owner."
+  },
+  {
+   "name": "DROPBOX_ADD_TEAM_GROUP_MEMBERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds members to a team group (team/groups/members/add): each gets every shared folder the group is in."
+  },
+  {
+   "name": "DROPBOX_UPDATE_GROUP_MEMBER_ACCESS_TYPE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a group member's access type (team/groups/members/set_access_type): made an owner, they manage the group and who is in it."
   }
  ]
 }

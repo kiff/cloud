@@ -457,6 +457,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS mandate_exceptions_card_unit_held_one
 ALTER TABLE cloud_meta.mandate_revisions
     ADD COLUMN IF NOT EXISTS from_hold TEXT NOT NULL DEFAULT '';
 
+-- The digest of the re-ask of Setup's reads a revision answered, signed by
+-- the owner's approval key (POST /v1/me/setup-reads with reask): '' for
+-- every other revision.
+ALTER TABLE cloud_meta.mandate_revisions
+    ADD COLUMN IF NOT EXISTS reask TEXT NOT NULL DEFAULT '';
+
 -- The agent draft whose confirmation (or trial) issued the Card's current
 -- terms; NULL for a Card issued or last reissued directly.
 ALTER TABLE cloud_meta.mandates

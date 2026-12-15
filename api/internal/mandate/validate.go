@@ -99,8 +99,8 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		if err := validateNextSteps(spec.Name, g.NextSteps); err != nil {
 			return err
 		}
-		if g.Kind != "" && !KindValid(g.Kind) {
-			return fmt.Errorf("%w: %s signs the kind %q; a Card signs write, irreversible or delete", ErrInvalidMandate, spec.Name, g.Kind)
+		if g.Kind != "" && !KindValid(g.Kind, g.KindFrom) {
+			return fmt.Errorf("%w: %s signs the kind %q; a Card signs write, irreversible or delete, or read when the person says so", ErrInvalidMandate, spec.Name, g.Kind)
 		}
 		if !KindFromValid(g.KindFrom) {
 			return fmt.Errorf("%w: %s says its kind came from %q; it comes from reviewed, app, guess or person", ErrInvalidMandate, spec.Name, g.KindFrom)

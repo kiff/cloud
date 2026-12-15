@@ -69,6 +69,15 @@ type Opening struct {
 	// opening reads OpensUnproved. It isn't one of the Card's terms: KIFF
 	// sets it from the account's tools when it shows the Card.
 	Unproved bool
+	// SaidRead: the grant's kind is a read the person said, below its
+	// tool's class, and this opening is what lets that read run on its own
+	// within the Card's count (handlers.classInto). Its irreversible opening
+	// reads OpensSaidRead, why it's there. KIFF sets it from the grant when
+	// it writes the lines: it isn't one of the Card's terms.
+	SaidRead bool
+	// Count is the Card's count phrase ("50 calls a day") a SaidRead
+	// opening names: the count that answers its calls (countsCalls).
+	Count string
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -140,9 +149,9 @@ type Aggregate struct {
 	// Per is the parameter a per-item total counts each value of apart
 	// ("invoice"): its line ends "for each invoice". Empty for one total.
 	Per string
-	// Origin "guard" is KIFF's safety ceiling: its line says it's KIFF's,
-	// never the owner's limit (Cards.SafetyCeiling). Anything else is the
-	// owner's.
+	// Origin "guard" is KIFF's safety ceiling: enforced, but never a line
+	// of the Card, since no call count is shown and it isn't the owner's
+	// limit. Anything else is the owner's.
 	Origin string
 }
 
@@ -218,6 +227,11 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, line)
 		}
 		for _, o := range g.Opens {
+			// An opening the person's read needs reads why it's there.
+			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
+			if o.SaidRead {
+				o.Count = callsCount(c, w)
+			}
 			line, err := openingLine(o, w)
 			if err != nil {
 				return nil, err
@@ -237,10 +251,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
 		if a.Origin == string(mandate.OriginGuard) {
-			// KIFF validated it as its ceiling: a count a calendar day, for no
-			// item. Said as KIFF's, with no "then it asks you": what happens
-			// past it is KIFF's, not a limit the owner set.
-			out = append(out, w.SafetyCeiling(a.Limit))
+			// KIFF's safety ceiling, validated as its own (a count a calendar
+			// day, for no item): enforced as any count, but never a line of
+			// the Card. The Card says its protections in plain words, with no
+			// call counts shown, and only a limit the owner set is drawn
+			// (d-2026-12-09-owner-protect-job, d-2026-12-03-card-counts-all).
+			// A call past it is held with KIFF's own reason
+			// (OverSafetyCeiling), which says it's KIFF's.
 			continue
 		}
 		then := ""
@@ -285,6 +302,12 @@ func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 		return "", fmt.Errorf("%s's kind is %s, below its class (%s), and KIFF has no words for that", g.Action, g.Kind, g.Class)
 	}
 	own := g.Kind == mandate.ClassWrite || opensEveryCall(g)
+	if g.Kind == mandate.ClassRead {
+		// A read the person signed on a tool no rule knows stays irreversible
+		// at KIFF: it runs on its own only where the grant opens it and the
+		// Card counts its calls (handlers.classInto); else it asks each time.
+		own = opensEveryCall(g) && countsCalls(c)
+	}
 	protection := w.KindRunsOnItsOwn
 	if !own || eachCallAsks(c) {
 		protection = w.KindAsksEachTime
@@ -299,9 +322,10 @@ func Lowered(kind, class string) bool {
 }
 
 // Worded says whether KIFF has a line for a kind lowered from class: a
-// write ("can be undone") from anything stricter, or a delete lowered to
-// irreversible ("only changes, it doesn't delete"). A kind that isn't
-// lowered needs none.
+// write ("can be undone") from anything stricter, a delete lowered to
+// irreversible ("only changes, it doesn't delete"), or an irreversible tool
+// the person said only reads ("only reads"). A kind that isn't lowered needs
+// none.
 func Worded(kind, class string) bool {
 	return !Lowered(kind, class) || saidFor(kind, class, words.Of(words.EN)) != nil
 }
@@ -312,6 +336,8 @@ func saidFor(kind, class string, w *words.Words) func(string) string {
 		return w.KindYouSaidUndoable
 	case kind == mandate.ClassIrreversible && class == mandate.ClassDelete:
 		return w.KindYouSaidNoDelete
+	case kind == mandate.ClassRead && class == mandate.ClassIrreversible:
+		return w.KindYouSaidOnlyReads
 	}
 	return nil
 }
@@ -330,6 +356,32 @@ func opensEveryCall(g Grant) bool {
 // eachCallAsks says whether c holds every call for the owner: a count of 0
 // for one total on a Card that asks past its limits, the Card Lines words
 // as EachCallAsks.
+// countsCalls says whether c holds a count of all its calls above 0 (no
+// amount, no count per value): what lets a Card answer an irreversible call
+// on its own (mandate.CountedOpening).
+func countsCalls(c Card) bool {
+	for _, a := range c.Aggregates {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// callsCount is the Card's first count of its calls in words ("50 calls a
+// day"), the one countsCalls finds, or "" when it has none: then a person's
+// read asks each time, and its opening reads as any other.
+func callsCount(c Card, w *words.Words) string {
+	for _, a := range c.Aggregates {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" {
+			if line, ok := Calls(a.Limit, a.Window, w); ok {
+				return line
+			}
+		}
+	}
+	return ""
+}
+
 func eachCallAsks(c Card) bool {
 	if c.OnExceed != mandate.OnExceedOwner {
 		return false
@@ -364,6 +416,13 @@ func resourcesLine(r Resources, w *words.Words) (string, error) {
 		return w.OnlyWhen(arg, shown[0]), nil
 	}
 	return w.OnlyOneOf(arg, list), nil
+}
+
+// ScopeWords is a scope on one parameter in words, as a grant's scope line
+// says it (resourcesLine): KIFF's served gate_when names the condition an
+// opening scoped to that parameter's values holds under, in the same words.
+func ScopeWords(parameter string, values []string, w *words.Words) (string, error) {
+	return resourcesLine(Resources{Parameter: parameter, Values: values}, w)
 }
 
 // allAddresses reports whether every value is a mail address (one "@", with
@@ -418,8 +477,11 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 		line = w.OpensDelete
 	case mandate.ClassIrreversible:
 		line = w.OpensIrreversible
-		if o.Unproved {
+		switch {
+		case o.Unproved:
 			line = w.OpensUnproved
+		case o.SaidRead && o.Count != "" && w.OpensSaidRead != nil:
+			line = w.OpensSaidRead(o.Count)
 		}
 	default:
 		return "", fmt.Errorf("an opening of class %q, which KIFF has no words for", o.Class)

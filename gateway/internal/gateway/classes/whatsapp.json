@@ -1,0 +1,51 @@
+{
+ "app": "whatsapp",
+ "what": "WhatsApp (whatsapp): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "WHATSAPP_DOWNLOAD_MEDIA",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download media), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "WHATSAPP_GET_FLOW",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls the Flows API's GET /{flow-id}, whose fields may ask for preview: the answer's preview.preview_url is a web preview that, in Meta's reference, \"does not require login\" and \"can be shared with stakeholders\", until expires_at, 30 days from the link's creation. Anyone holding it opens the Flow with no sign-in. And preview.invalidate(true) \"will generate a new link\", ending the one already shared, so the call can also write. KIFF can't see which fields a call will ask for in every form, so it hands out a link and asks every call."
+  },
+  {
+   "name": "WHATSAPP_GET_FLOW_ASSETS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls the Flows API's GET /{flow-id}/assets, which answers each asset's download_url: in Meta's reference sample a signed fbcdn.net CDN link to the Flow's flow.json, which carries no token of the account's. Anyone holding it downloads the Flow's definition while it lasts, and no argument keeps it out. So the read hands out a link and asks every call, like WHATSAPP_GET_FLOW's preview link."
+  },
+  {
+   "name": "WHATSAPP_CREATE_GROUP_INVITE_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Rotates a group's invite link and answers the new one: whoever holds it joins the group with no further step, and from then on reads what's posted there. So it hands out a link that lets people in and asks every call."
+  },
+  {
+   "name": "WHATSAPP_GET_SOLUTION_ACCESS_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers access_token, Meta's granular business integration token for the customer business a solution serves, with its expires_at: whoever holds it acts on that business's WhatsApp account until it expires. So it hands out a credential and asks every call, like SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS."
+  },
+  {
+   "name": "WHATSAPP_SHARE_PREVERIFIED_NUMBERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares preverified numbers with another business, which then claims them with no code; they can't be unshared."
+  }
+ ]
+}

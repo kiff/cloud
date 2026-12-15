@@ -42,6 +42,13 @@
    "why": "Adds the key the caller supplies as a deploy key: whoever holds its private half reads the repository, or writes to it, with no sign-in."
   },
   {
+   "name": "GITHUB_CREATE_A_GITHUB_APP_FROM_A_MANIFEST",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls GitHub's POST /app-manifests/{code}/conversions, whose answer is the new app's client_secret, webhook_secret and pem, its private key: whoever holds them acts as the app, signs deliveries that its webhook accepts as GitHub's own and mints its installation tokens. So it hands out a credential and asks every call."
+  },
+  {
    "name": "GITHUB_GET_REPOSITORY_CONTENT",
    "hands_out": "link",
    "class": "irreversible",
@@ -110,6 +117,571 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
+  },
+  {
+   "name": "GITHUB_DOWNLOAD_AN_ARTIFACT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download an artifact), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download a repository archive tar), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download a repository archive zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download job logs for a workflow run), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download workflow run logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_GET_GIST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the gist with its html_url, its git_pull_url and each file's raw_url. GitHub's docs on secret gists: \"Secret gists aren't private. If you send the URL of a secret gist to a friend, they'll be able to see it.\" So on a secret gist the answer is a link that opens it, with no sign-in, to whoever holds it. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_GET_GIST_REVISION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the gist at a revision with the same links (html_url, git_pull_url, each file's raw_url): on a secret gist, a link that opens it with no sign-in to whoever holds it, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every gist of the signed-in account, secret ones included, each with its html_url and each file's raw_url (GitHub's reference). On a secret gist those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say, and a read on a test account with a gist-only token answered the secret gist with both links. The tool takes nothing that leaves the links or the secret gists out, so it hands out access, as GITHUB_GET_GIST does. GITHUB_LIST_GISTS_FOR_A_USER and GITHUB_LIST_PUBLIC_GISTS answer public gists only."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the URL to download the account's whole migration archive as a tar.gz (GitHub's reference): its issues, pull requests and releases, every attachment uploaded and the repositories' Git data. Whoever holds the URL is handed the archive, so it hands out a link and asks every call, whatever a Card signs."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_DOWNLOAD_ARCHIVE_FOR_ORG",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Fetches the URL to an organization's migration archive (the tool's own description): the organization-wide twin of GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER, the same tar.gz of issues, pull requests, releases, attachments and the repositories' Git data. Whoever holds the URL is handed the archive, so it hands out a link and asks every call, whatever a Card signs."
+  },
+  {
+   "name": "GITHUB_LIST_SECRET_SCANNING_ALERTS_FOR_A_REPOSITORY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers, for the repository's secret scanning alerts (the tool's own words: \"retrieve detected secrets\"), each leaked secret's literal (the alert's secret field, a token or key pushed to the repository), unless the call sets hide_secret, and validity active picks the ones still live: whoever holds a live one acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
+  },
+  {
+   "name": "GITHUB_SECRET_SCANNING_GET_ALERT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers, for one secret scanning alert, the leaked secret's literal (the alert's secret field, a token or key pushed to the repository), unless the call sets hide_secret, and its validity says whether it's still live: whoever holds it while it's live acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
+  },
+  {
+   "name": "GITHUB_SECRET_SCANNING_LIST_ALERTS_FOR_ORG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers, for the secret scanning alerts of every eligible repository in the organization, each leaked secret's literal (the alert's secret field, a token or key pushed to any of them), unless the call sets hide_secret, and validity active picks the ones still live: whoever holds a live one acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
+  },
+  {
+   "name": "GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (a workflow job step's logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_GET_RAW_REPOSITORY_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a repository file's raw content as a downloadable file (the tool's own words), the file its held twin's contents read answers a download_url to, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GITHUB_CREATE_A_REPOSITORY_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a config.url to a repository's events: pushes, issues and pull requests go there, private repositories included. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_CREATE_AN_ORGANIZATION_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a config.url to an organization's events: pushes, issues and pull requests go there, private repositories included. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_A_REPOSITORY_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a repository webhook to another URL, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_AN_ORGANIZATION_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves an organization webhook to another URL, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_REPOSITORY_WEBHOOK_CONFIGURATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a repository webhook to another url. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_ORGANIZATION_WEBHOOK_CONFIGURATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves an organization webhook to another url. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_ADD_A_REPOSITORY_COLLABORATOR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites a GitHub user to the repository, with any permission up to admin on an organization's repository: once they accept, they read the repository, or write to it, until removed, so it lets someone outside the account in, as a deploy key does."
+  },
+  {
+   "name": "GITHUB_ORGS_SET_MEMBERSHIP_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites a GitHub user into the organization: on accepting, they get the organization's base permission on its repositories, so it lets someone outside the account in, as an organization invitation does."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_MEMBERSHIP_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team; for someone outside the organization, GitHub sends them an invitation by email, and on accepting they get the team's repositories, so it lets someone outside the account in."
+  },
+  {
+   "name": "GITHUB_ADD_REPOSITORY_TO_APP_INSTALLATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds the repository to an app's installation: the app's owner, an outside party, then reads or writes it with the installation's tokens, so it lets someone outside the account in."
+  },
+  {
+   "name": "GITHUB_CREATE_JIT_RUNNER_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers encoded_jit_config, a configuration passed to the runner application at startup: whoever holds it brings up a self-hosted runner that takes the repository's next matching job and its secrets, as a registration token does."
+  },
+  {
+   "name": "GITHUB_CONFIGURE_JIT_RUNNER_FOR_ORG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers encoded_jit_config for the organization: whoever holds it brings up a self-hosted runner that takes the organization's next matching job and its secrets, as the organization's registration token does."
+  },
+  {
+   "name": "GITHUB_CREATE_A_GITHUB_PAGES_SITE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Publishes the branch it names as a GitHub Pages site, which is public on the internet even when the repository is private (private Pages exist only on Enterprise Cloud), so it can't be undone."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_GITHUB_PAGES_SITE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Creates the Pages site or moves it to another source_branch: that branch is then public on the internet, even when the repository is private, so it can't be undone."
+  },
+  {
+   "name": "GITHUB_ADD_EMAIL_ADDRESS_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an email to the account: once verified it's a backup address that can ask for a new password."
+  },
+  {
+   "name": "GITHUB_ASSIGN_ORGANIZATION_ROLE_TO_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a member or an outside collaborator an organization role, such as admin on every repository."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_REPOSITORY_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a team's permission on a repository, admin included."
+  },
+  {
+   "name": "GITHUB_ADD_SELECTED_REPOSITORY_TO_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an organization secret's selected repositories: every workflow in that repository can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_TO_ORG_SECRET_WITH_SELECTED_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an Actions, Codespaces or Dependabot organization secret's selected repositories: every workflow in it can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_TO_ORG_SECRET_WITH_SELECTED_VISIBILITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an organization secret's selected repositories: every workflow in it can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_SET_SELECTED_REPOSITORIES_FOR_AN_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces every repository an organization secret reaches with a new list: each listed repository's workflows can use it, so anyone who can push a workflow to one of them reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_REPLACE_ORG_SECRET_VISIBILITY_TO_SELECTED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories an organization secret reaches: each listed repository's workflows can use it, so anyone who can push a workflow to one of them reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_REPLACE_REPO_ACCESS_ON_ORG_DEV_ENV_SECRET_SET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories an organization Codespaces secret reaches: each listed repository's codespaces can use it, so anyone who opens one reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_AN_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or replaces an organization secret and sets which repositories reach it, every repository with visibility all: each one's workflows can then use it, and a replaced value can't be put back, so it lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_CREATE_UPDATE_ORG_SECRET_WITH_LIB_SODIUM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or replaces an organization secret, encrypted with libsodium, and sets which repositories reach it, every repository with visibility all: each one's workflows can then use it, and a replaced value can't be put back."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_A_REPOSITORY_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a repository secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next workflow run uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_REPO_SECRET_WITH_ENCRYPTED_VALUE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a repository secret from an encrypted value: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next workflow run uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_AN_ENVIRONMENT_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a deployment environment's secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next deployment uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_ADD_USER_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds users who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_USER_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the users who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_ADD_TEAM_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds teams who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_TEAM_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the teams who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_ADD_APP_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds apps that may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_APP_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the apps that may push to a protected branch."
+  },
+  {
+   "name": "get_secret_scanning_alert",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the alert with the leaked secret itself unless the call hides it: whoever holds it uses it."
+  },
+  {
+   "name": "list_secret_scanning_alerts",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each alert with its leaked secret unless the call hides it: whoever holds them uses them."
+  },
+  {
+   "name": "get_job_logs",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a URL that downloads the job's logs with no sign-in, unless the call asks for the content itself."
+  },
+  {
+   "name": "actions_get",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: one of its methods answers an artifact download or a logs URL that opens with no sign-in, so every call of it asks."
+  },
+  {
+   "name": "GITHUB_ADD_SELECTED_REPOSITORY_TO_USER_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to a codespaces secret of the person's own (PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}): that repository's codespaces then read it, and taking the repository back off doesn't unread it."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_A_SECRET_FOR_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or writes over a codespaces secret of the person's own (PUT /user/codespaces/secrets/{secret_name}): a value written over is gone, and selected_repository_ids opens it to those repositories' codespaces."
+  },
+  {
+   "name": "GITHUB_SET_SELECTED_REPOSITORIES_FOR_A_USER_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories whose codespaces read a secret of the person's own (PUT /user/codespaces/secrets/{secret_name}/repositories), any number at once."
+  },
+  {
+   "name": "GITHUB_ASSIGN_ORGANIZATION_ROLE_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a team an organization role (PUT /orgs/{org}/organization-roles/teams/{team}/{role}), such as admin on every repository, for each of its members."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_PROJECT_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a team read, write or admin on a project (PUT /orgs/{org}/teams/{team}/projects/{project}), as its repository permission call does on a repository."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_DELETE_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a Copilot Space with its resources and settings; GitHub says deleting a Space is permanent and can't be undone."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_DELETE_RESOURCE_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a resource from a Copilot Space; it is gone from the Space for everyone who uses it, with no restore."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_REMOVE_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a collaborator from a Copilot Space: they lose it at once and have to be invited again."
+  },
+  {
+   "name": "GITHUB_COPILOT_DELETE_COPILOT_TEAM_CUSTOMIZATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a team's Copilot customization; it is gone for the whole team, with no restore."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_DELETE_ARCHIVE_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a user migration archive; GitHub keeps no copy, so a new migration has to be run to get it back."
+  },
+  {
+   "name": "GITHUB_PROJECTS_DELETE_ITEM_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an item from a user's project, with its field values; deleted items can't be restored through the API."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BULK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes artifact attestations in bulk; the provenance they record is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an artifact attestation by its id; the provenance it records is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BY_SUBJECT_DIGEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes every artifact attestation for a subject digest; the provenance they record is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ISSUE_FIELD_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an issue field; its values come off every issue that carried it."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ISSUE_TYPE_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an issue type; it comes off every issue that carried it."
+  },
+  {
+   "name": "GITHUB_ORGS_REMOVE_MEMBERSHIP_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a user from an organization: they lose its repositories at once, and their forks of its private repositories are deleted."
+  },
+  {
+   "name": "GITHUB_UPDATE_TOKEN_ORG_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Revokes a fine-grained token's access to the organization; the token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_UPDATE_RESOURCE_ACCESS_WITH_TOKENS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Revokes several fine-grained tokens' access to the organization; each token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_ADD_USERS_TO_CODESPACES_ACCESS_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives members Codespaces access billed to the organization."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_ADD_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a collaborator to a Copilot Space: they see its resources."
+  },
+  {
+   "name": "GITHUB_SET_WORKFLOW_EXTERNAL_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets which outside workflows may use a repository's actions and reusable workflows."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_ACCESS_TO_SELFHOSTED_RUNNER_GROUP_IN_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a repository use a self-hosted runner group: its jobs run on those machines."
+  },
+  {
+   "name": "GITHUB_CONVERT_ORG_MEMBER_TO_OUTSIDE_COLLABORATOR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Converts an organization member to an outside collaborator: they lose the organization's teams and the access those gave."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels users' Copilot seats: they lose Copilot at the end of the billing cycle."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_TEAMS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels the Copilot seats of every member of the teams."
+  },
+  {
+   "name": "GITHUB_LIST_STARRED_GISTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every gist the signed-in account starred, secret ones included, each with its html_url and each file's raw_url (GitHub's reference). On a secret gist those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say, and a read on a test account answered a starred secret gist with its raw_url. The tool takes nothing that leaves the links or the secret gists out, so it hands out access, as GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER does."
   }
  ]
 }

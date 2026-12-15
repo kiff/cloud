@@ -577,6 +577,13 @@
    "why": "Bills the merchant against the app's recurring charge."
   },
   {
+   "name": "SHOPIFY_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
    "name": "SHOPIFY_CREATE_WEBHOOK_SUBSCRIPTION",
    "class": "irreversible",
    "kind": "irreversible",
@@ -2040,6 +2047,13 @@
    "why": "Changes a variant's price: what customers pay at checkout."
   },
   {
+   "name": "SHOPIFY_MODIFY_EXISTING_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
    "name": "SHOPIFY_MOVE_FULFILLMENT_ORDER",
    "class": "write",
    "kind": "write",
@@ -2363,6 +2377,14 @@
    "why": "Held: Answers the price rules' terms. The discount codes are a separate resource, and not in the answer."
   },
   {
+   "name": "SHOPIFY_RETRIEVES_LIST_STOREFRONT_ACCESS_TOKENS_THAT_HAVE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the storefront API tokens themselves, like the held storefront token read with the same description (Shopify's reference: access_token is \"the issued public access token\"): anyone holding one reads the store's products and makes checkouts as the store."
+  },
+  {
    "name": "SHOPIFY_RETRIEVE_LIST_METAFIELDS_RESOURCE_S_ENDPOINT",
    "class": "read",
    "kind": "read",
@@ -2575,6 +2597,13 @@
    "why": "Changes the draft's line items and its applied_discount, which decide what the customer pays at the draft's checkout, so it's money, as discounts and prices are; and it answers the draft order with its invoice_url, the checkout link that opens with no sign-in and lets anyone holding it pay (Shopify's DraftOrder reference). Money is the worst class, so the inputs the list cuts short can't raise it."
   },
   {
+   "name": "SHOPIFY_UPDATE_EVENT_BRIDGE_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
    "name": "SHOPIFY_UPDATE_FULFILLMENT_SERVICE",
    "class": "irreversible",
    "kind": "irreversible",
@@ -2727,6 +2756,13 @@
    "kind": "write",
    "does": "plain",
    "why": "Uploads a file to a dispute's evidence; nothing reaches the card network until evidence is submitted."
+  },
+  {
+   "name": "SHOPIFY_SEND_CUSTOMER_ACCOUNT_INVITE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends a customer an account invite: an email to the customer, which can't be taken back."
   }
  ]
 }

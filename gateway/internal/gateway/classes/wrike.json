@@ -19,6 +19,51 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a public URL: anyone holding it opens the attachment with no sign-in, for as long as it lasts."
+  },
+  {
+   "name": "WRIKE_GET_ATTACHMENTS_DOWNLOAD",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (an attachment's bytes), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "WRIKE_CREATE_ACCOUNT_WEBHOOKS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a hookUrl to an account's task, folder and comment events. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "WRIKE_CREATE_FOLDER_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a hookUrl to a folder's task and comment events. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "WRIKE_CREATE_SPACE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a hookUrl to a space's task and comment events. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "WRIKE_UPDATE_WEBHOOK_STATE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Resumes a suspended webhook, which then sends every later event to its hookUrl again: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "prepare_attachment",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a signed upload URL: whoever holds it writes to the account."
+  },
+  {
+   "name": "prefill_requestform",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a prefilled request form link that anyone holding it can submit."
   }
  ]
 }

@@ -25,6 +25,62 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoom's POST /users/{userId}/meetings, whose 201 answer carries the new meeting's start_url, the host's start link signed with the host's zak token, as Get a Meeting's does: whoever holds it starts the meeting as its host with no sign-in until the token expires. So each create hands out the host's seat, as Calendly's scheduling link creates hand out a booking. Composio lists no webinar create."
+  },
+  {
+   "name": "ZOOM_GET_MEETING_RECORDINGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoom's GET /meetings/{meetingId}/recordings, whose answer carries each recording file's play_url (\"The URL that can play a recording file\") beside recording_play_passcode, \"The cloud recording's passcode to be used in the URL\", which Zoom's reference says to splice into play_url or share_url; and, when the call asks for it, download_access_token, \"The JWT token to download the meeting's recording\". So whoever holds the answer plays or downloads the recording. Zoom can ask for a sign-in on recordings when the account turns that on, a setting KIFF can't see, so it hands out access and asks every call."
+  },
+  {
+   "name": "ZOOM_GET_MEETING_TRANSCRIPT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a meeting's transcript as a VTT file (\"Download a meeting transcript, falling back to its recording files\"), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOOM_DOWNLOAD_RECORDING_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a cloud recording's file from Zoom's download URL (\"Download a cloud-recording artifact\"), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."
+  },
+  {
+   "name": "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a file imported into a Zoom whiteboard, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."
+  },
+  {
+   "name": "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a whiteboard export as a ZIP archive of the whiteboard's files, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a whiteboard session's activity archive, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."
+  },
+  {
+   "name": "ZOOM_ADD_WHITEBOARD_COLLABORATOR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds collaborators to a whiteboard, by email or channel: they see and edit it."
+  },
+  {
+   "name": "ZOOM_ADD_PROJECT_COLLABORATORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds collaborators to a whiteboard project, by email: they see its whiteboards."
   }
  ]
 }

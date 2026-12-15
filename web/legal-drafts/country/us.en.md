@@ -1,5 +1,7 @@
 # United States
 
+Last updated: [date served].
+
 This section applies if you live in the United States. It adds what US state privacy laws ask, including the
 California Consumer Privacy Act as amended by the CPRA, beyond KIFF's Privacy Policy and the tafs Privacy Policy.
 
@@ -11,7 +13,8 @@ California Consumer Privacy Act as amended by the CPRA, beyond KIFF's Privacy Po
 | Commercial information | Your plan, what you bought, usage counts | To provide and bill the plan | You; Stripe; Apple and Google for in-app purchases | Stripe, Apple, Google | As tax and accounting law requires |
 | Internet or other electronic activity | Request logs: browser, device, pages and calls | Security and abuse prevention | Your browser and device | AWS (hosting) | Up to 90 days; service logs 30 days |
 | Sensitive personal information: account log-in | Your sign-in and session | To sign you in | You | Clerk (sign-in) | While your account exists |
-| Customer content | What you write to Coach and your tafs, files, what your apps return to a taf | To do the jobs you hand to tafs | You; the apps you connect | Anthropic (AI models), AWS | Runs and chats 30 days; Anthropic up to 30 days |
+| Customer content | What you write to Coach and your tafs, files, what your apps return to a taf | To do the jobs you hand to tafs | You; the apps you connect | Anthropic, or the cloud provider that runs its model for us (Amazon Web Services, Google Cloud or Microsoft Azure); AWS (hosting); Composio, for an app connected through it | Runs and chats 30 days; the AI model's provider up to 30 days; Composio's logs of a managed call up to a year |
+| Sensitive personal information: the contents of mail, email and messages | What a taf reads in the mail or message accounts you connect to it, such as Gmail | To do the job you set up for that taf, and nothing else | The apps you connect | As for customer content | As for customer content |
 
 We use sensitive personal information only to provide the service you asked for, as California's rules allow, and
 not to infer anything about you.

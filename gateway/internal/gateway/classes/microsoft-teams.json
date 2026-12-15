@@ -11,6 +11,154 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an uploadUrl that takes the file's bytes with no sign-in: anyone holding it writes into the person's drive until it expires, so it hands out access."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_DOWNLOAD_CHANNEL_MESSAGE_HOSTED_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (a channel message's hosted content, such as an image or a file pasted in it), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_DOWNLOAD_CHAT_MESSAGE_HOSTED_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (a chat message's hosted content, such as an image or a file pasted in it), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_DOWNLOAD_DRIVE_ITEM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download drive item, the item's bytes), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_DOWNLOAD_SHARED_DRIVE_ITEM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download shared drive item, the shared item's bytes), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_GET_MEETING_RECORDING_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the meeting recording as a downloadable file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_GET_MY_PROFILE_PHOTO",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the signed-in person's profile photo as a file (the tool's own words), like Outlook's held profile photo download, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_GET_SHARED_DRIVE_ITEM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the shared driveItem a sharing URL resolves to, like OneDrive's held share read, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, even behind a link only the organization may open. The tool takes no select to leave the link out, so whoever holds its answer can read the file: it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_CREATE_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "A Graph change-notification subscription on a chat's or a channel's messages, or all chats: with include_resource_data, each new message's content goes to the notification_url it names until it expires: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_UPDATE_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Takes a replacement notification_url, pointing a standing stream of a chat's or a channel's messages at another URL: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_TEAM_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a team, as a member or an owner."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_TEAM_MEMBERS_BULK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds several people to a team at once, as members or owners."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_MEMBER_TO_CHANNEL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a channel, as a member or an owner."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_CHAT_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a chat, who can then see its history from the date it gives."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_GROUP_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a group, with its mailbox and files."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_MEMBER_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team, an owner role included: they read its channels and files."
+  }
+ ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "A read whose select or expand names downloadUrl answers a driveItem's @microsoft.graph.downloadUrl: Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. Anyone holding it reads the file, so it hands out access."
+  }
+ ],
+ "hands_out_unless": [
+  {
+   "tools": [
+    "MICROSOFT_TEAMS_GET_DRIVE_ITEM",
+    "MICROSOFT_TEAMS_GET_DRIVE_ITEM_BY_PATH",
+    "MICROSOFT_TEAMS_GET_SITE_DRIVE_ITEM",
+    "MICROSOFT_TEAMS_LIST_DRIVE_FOLDER_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_DRIVE_ITEM_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_GROUP_DRIVE_ITEM_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES",
+    "MICROSOFT_TEAMS_GET_FILES_FOLDER"
+   ],
+   "select": [
+    "select"
+   ],
+   "expand": [
+    "expand",
+    "include_children"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "These reads answer driveItems (the same Graph endpoints as OneDrive's item reads), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded (include_children brings the children back whole). Each takes its select as select, and only that name counts: a select under any other name never leaves the link out."
   }
  ]
 }

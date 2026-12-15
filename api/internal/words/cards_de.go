@@ -7,14 +7,15 @@ func init() {
 	de.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyAfter: true, CurrencyGap: "\u00a0"}, NoCurrency: "(keine Währung)",
 
-		UpToEach:            func(amount string) string { return "bis zu " + amount + " pro Aufruf" },
-		MoreAsksFirst:       "; bei mehr wirst du zuerst gefragt",
-		ThenAsks:            ", danach wirst du gefragt",
-		EachCallAsks:        "Bei jedem Aufruf wirst du zuerst gefragt",
-		KindYouSaidUndoable: func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
-		KindYouSaidNoDelete: func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },
-		KindRunsOnItsOwn:    "Es läuft selbstständig, für diesen Auftrag.",
-		KindAsksEachTime:    "Es fragt dich jedes Mal.",
+		UpToEach:             func(amount string) string { return "bis zu " + amount + " pro Aufruf" },
+		MoreAsksFirst:        "; bei mehr wirst du zuerst gefragt",
+		ThenAsks:             ", danach wirst du gefragt",
+		EachCallAsks:         "Bei jedem Aufruf wirst du zuerst gefragt",
+		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
+		KindYouSaidOnlyReads: func(tool string) string { return "Du hast gesagt, „" + tool + "“ liest nur." },
+		KindYouSaidNoDelete:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },
+		KindRunsOnItsOwn:     "Es läuft selbstständig, für diesen Auftrag.",
+		KindAsksEachTime:     "Es fragt dich jedes Mal.",
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 Aufruf"

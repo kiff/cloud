@@ -68,16 +68,85 @@ the alias, unknown and closed. Nothing stored changes.
    key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
    `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
    no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL, its two private-link reads and the private link's update (each link's `bookingUrl` books an invite-only event with no sign-in), its three booking reads and the first API's booking edit (each booking's `uid` is its cancel and reschedule link, which works with no sign-in), and the first API's two booking reference reads (a stored reference answers the video call's `meetingUrl` and `meetingPassword`),
-   Calendly's two scheduling-link creates, whose `booking_url` books the owner's event type with no sign-in, Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list and its file retrieve and list (a file answers its links by default), whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`; Stripe's invoice retrieve, list, search and voids, whose finalized invoices answer `hosted_invoice_url` and `invoice_pdf`, and its credit note retrieve, list, update and void, whose `pdf` is on the same hosted pages; and its Checkout Session retrieve, list and metadata edit, whose open session answers `url`, its hosted payment page; its charge retrieve, list and search, money by name, whose `receipt_url` is the hosted receipt page; Shopify's draft order retrieve and list, whose `invoice_url` is the draft's checkout link; its two abandonment reads, whose abandoned checkout answers `abandonedCheckoutUrl`, the buyer's recovery link; and the draft order's create and update, which answer the same `invoice_url` and are money besides (they set its `applied_discount`); and Zoom's meeting and webinar reads and its meeting create, whose `start_url` is the host's start link, signed with the host's zak token on each answer, and starts the meeting as its host; Asana's two attachment reads, whose signed `download_url` lasts two minutes, monday.com's asset read, whose `public_url` lasts an hour, Airtable's attachment read, whose download URLs last a couple of hours, Figma's render and image-fills reads, whose image URLs last 30 days and up to 14 days, and Google Slides' page thumbnail read (in Google Drive and Google's combined app), whose `contentUrl` lasts 30 minutes and opens as the account that asked: each opens with no sign-in) have rows too (`cal.json`, `calendly.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`, `shopify.json`, `zoom.json`, `asana.json`, `monday.json`, `airtable.json`, `figma.json`, `googledrive.json`, `googlesuper.json`), held by
+   Calendly's two scheduling-link creates, whose `booking_url` books the owner's event type with no sign-in, Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list and its file retrieve and list (a file answers its links by default), whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`; Stripe's invoice retrieve, list, search and voids, whose finalized invoices answer `hosted_invoice_url` and `invoice_pdf`, and its credit note retrieve, list, update and void, whose `pdf` is on the same hosted pages; and its Checkout Session retrieve, list and metadata edit, whose open session answers `url`, its hosted payment page; its charge retrieve, list and search, money by name, whose `receipt_url` is the hosted receipt page; Shopify's draft order retrieve and list, whose `invoice_url` is the draft's checkout link; its two abandonment reads, whose abandoned checkout answers `abandonedCheckoutUrl`, the buyer's recovery link; and the draft order's create and update, which answer the same `invoice_url` and are money besides (they set its `applied_discount`); and Zoom's meeting and webinar reads and its meeting create, whose `start_url` is the host's start link, signed with the host's zak token on each answer, and starts the meeting as its host; Asana's two attachment reads, whose signed `download_url` lasts two minutes, monday.com's asset read, whose `public_url` lasts an hour, Airtable's attachment read, whose download URLs last a couple of hours, Figma's render and image-fills reads, whose image URLs last 30 days and up to 14 days, and Google Slides' page thumbnail read (in Google Drive and Google's combined app), whose `contentUrl` lasts 30 minutes and opens as the account that asked; Zendesk's ticket attachment read, whose `content_url` opens the file on an account without private attachments, a setting KIFF can't see; and LinkedIn's image and video reads, whose signed `downloadUrl` may never expire; and 43 file downloads in 21 apps (Google Drive's and Google Super's file, revision and export downloads, OneDrive's downloads and thumbnails, GitHub's artifacts, archives and run logs, Bitbucket's archive, Dropbox's zip, Excel's workbook, Figma's image download, the attachment and document downloads of Confluence, Salesforce, Zendesk, Zoho, Moneybird, Pipedrive, bexio, lexoffice and sevDesk, Supabase's object downloads and image renders, HubSpot's CMS source file, WhatsApp's media and YouTube's captions), since the connection service stages every file a tool returns and answers a presigned URL to it, valid an hour by default and up to a day: each opens with no sign-in, so a person can never say one only reads; and three more reads that answer such a link: OneDrive's item preview, whose embeddable `getUrl` opens the preview with no sign-in, sevDesk's rendered invoice, a file answer, and Google Photos' media item batch read (in Google Photos and Google's combined app), whose `baseUrl` stays active 60 minutes; and Supabase's auth config and pgsodium config reads, which answer the project's provider secrets and its encryption root key, and the Maps Embed read (in Google Maps and Google's combined app), whose embed URL carries the connection's API key in its `key` parameter, `hands_out: credential`. A link to what anyone can already open hands out nothing the person holds, so a place's photo and Supabase's public image render have no row) have rows too (`cal.json`, `calendly.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`, `shopify.json`, `zoom.json`, `asana.json`, `monday.json`, `airtable.json`, `figma.json`, `googledrive.json`, `googlesuper.json`, `zendesk.json`, `linkedin.json`, and for the downloads `bexio.json`, `bitbucket.json`, `confluence.json`, `dropbox.json`, `excel.json`, `hubspot.json`, `lexoffice.json`, `moneybird.json`, `one-drive.json`, `pipedrive.json`, `salesforce.json`, `sevdesk.json`, `whatsapp.json`, `youtube.json`, `zoho.json`, and `googlephotos.json`, `google-maps.json`), held by
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Slack's and Slackbot's file downloads answer a publicly accessible URL to the file, so they hand out a link too
    (`slack.json`, `slackbot.json`).
+   So do the calls that make a link to something private, or a link that lets people in: Supabase Storage's signed
+   download URL and URLs (`createSignedUrl`, `createSignedUrls`), like its signed upload URL; Salesforce's file share link
+   (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets
+   whoever holds it join the team and take its bookings; Calendly's share, whose booking link books the owner's time like a
+   single-use scheduling link; and WhatsApp's group invite link, which lets whoever holds it join the group and read it.
+   So do the writes that answer a credential: Discord Bot's webhook create and update, which answer the webhook's token
+   as its read does, and Supabase's API key update, which with `reveal` answers the secret key as its key read does.
+   A webhook is a standing send: one call, and every later event goes to the URL it names until someone removes it. So
+   each webhook create, update, move or resume has an `irreversible` row (like Shopify's webhook subscriptions and Agent
+   Mail's webhooks), never a write a Card's "write" lets run with no ask: Cal.com's eight webhook creates and updates and
+   its platform client's webhook configuration (`subscriberUrl`), Calendly's webhook create, Figma's webhook create and
+   update, GitHub's repository and organization webhook creates, updates and configuration updates, Pipedrive's,
+   Sentry's two, Wrike's account, folder and space creates and its state change (which resumes a suspended one), Zendesk's,
+   Asana's webhook update (its filters can widen what it sends), Shopify's two older webhook tools and its EventBridge
+   update, Google's filter create under `googlesuper` (a filter can forward every later mail, as `GMAIL_CREATE_FILTER`'s
+   row says) and Teams' Graph subscription create and update (each new message's content to a `notification_url`).
+   Supabase's secret key create and its legacy keys switch are `irreversible` too: they change which keys act on the
+   project bypassing Row Level Security, which no edit takes back. Each is held by a test at either ReadOnly value.
    Reads planque held before any row here did have rows now too: GitHub's six Copilot usage reports (each answers
    `download_links`, signed links to the report that open with no sign-in until they expire), Discord Bot's webhook reads
    (each webhook's token posts as it) and invite lists (each code adds whoever uses it to the server, `discordbot.json`),
    and Supabase's two API key reads (the project's keys, the secret ones included with reveal), held by
    `TestEveryReadPlanqueHeldIsAReviewedHandsOutRow`, so planque can read these rows in place of its own list
    (design/class-by-kind.md, step 2).
+   A broad tool's reviewed operations (`reviewed_operations` in an app's table, `operation_rows.go`) are the one place a
+   table lowers a class: a row names the tool, the exact operation pinned in its fixed arguments, and the method and path
+   the vendor's own API reference gives it, and only a GET, classed `read`, is taken. It lowers the pinned tool to `read`
+   only when planque marks it read-only, its vendor marks it neither destructive nor money, it isn't on the control
+   server, and none of the row's held arguments (Stripe's `expand`) is fixed or settable; an input KIFF can't read, or one
+   that takes arguments it doesn't name, lowers nothing, and a call that sends a held argument is classed as without the
+   row. A reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
+   each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
+   A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
+   operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
+   (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or
+   planque's text, and the read path lowers it by its snake form, which a vendor may read case-blind, trimmed or with
+   its separators and invisible characters dropped. So a twin row matches it folded to its ASCII letters and digits,
+   lower-cased (`foldedOperation`): `getInvoices`, `get_invoices`, `GetInvoices `, `GetInvoices/` and `GetInvoices` with
+   a zero-width space, a combining grapheme joiner or a Hangul filler all raise. An operation spelled with anything but ASCII letters, digits
+   and underscores is never lowered as a read (`plainOperation`), and on a tool that has twins it asks every call
+   (`twinUnsure`): a vendor that folds Unicode case or compatibility forms may run `GetInvoıces` (dotless i),
+   `GetInvoiceſ` (long s) or `GetＩnvoices` (fullwidth) as `GetInvoices`, which folds to no twin. A reviewed read row, which lowers, still matches only the exact operation, so another
+   spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
+   its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
+   charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each
+   call. Its class is the twin's as on any call. Nor is a case read held by a Card that asks the owner, whether before
+   each call (a count of 0) or past a total or a per-call cap: the gateway marks it `kiff_case_read` (`CaseReadParam`, set only
+   from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
+   (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
+   that would have asked; other Cards covering the read still draw it, and its decision record keeps the reason. A Card
+   set to stop still refuses it. A case refused on facts read so (over or nothing left, a dispute, another currency, a
+   change while held) tells the agent none of them, in words (`caseRefusalUnasked`) or in codes: its `_meta` reasons are
+   `refund_case_refused` alone, retry `none`, while KIFF's record keeps thune's codes after it; the owner sees them in KIFF. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
+   `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
+   out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an
+   operation with a twin has no reviewed read row: the table refuses to load otherwise.
+   The same holds on the owner's own connection to the vendor's server. A tool registered off a relay keeps no app
+   (`relayApp`), since a table row can lower a class, so the hands-out checks alone (`handsOut`, `handsOutOnCall`,
+   `MayHandOut`) read its app from the server's host (`raiseApp`, `appHosts`: `mcp.stripe.com` is `stripe`): a
+   twin's or a row's `hands_out` and a `hands_out_when` rule only add an ask, so `stripe_api_read` pinned to
+   `GetInvoices` or `GetCheckoutSessions` there asks on every call as through the relay. Only an https URL on that
+   host counts (any case; one trailing dot or the default port 443, however written, allowed; no user and no other port). No class, opening or lowering reads it, which
+   `TestOnlyTheHandsOutChecksReadRaiseApp` holds; `TestAnOwnerKeyPinnedReadThatHandsOutIsHeldOnEveryCall` (api e2e)
+   holds the hold, sealed and relayed.
+   Other vendors' own servers name their tools their own way, not the relay's (`get_secret_scanning_alert`, not
+   `GITHUB_…`), so a host alone raises nothing there. Each such server's tools that answer a key or a no-sign-in link
+   have rows under those names in the app's table, with `hands_out` and class `irreversible`, and the server's host is
+   in `appHosts`: GitHub's (`api.githubcopilot.com`), Atlassian's (as `confluence`), Asana's, Notion's, Sentry's,
+   Supabase's, monday's, Dropbox's, Figma's, Slack's, Calendly's, Cal.com's and Wrike's. Those rows only add an ask:
+   a relay never uses those names, and on any other server they match nothing.
+   `TestEachOwnerKeyServersHandOutToolAsksEveryCall` holds each of the 40, and
+   `TestAnOwnerKeyServerToolThatHandsOutIsHeldOnEveryCall` (api e2e) holds Figma's `get_comments`, sealed and relayed.
+   Servers that wrap any call in one tool (Atlassian's `executeRead` and `executeWrite`, a dispatch that takes any
+   API path) can't be read by name, so they have no row here.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
    `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the
@@ -208,12 +277,33 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
   or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
   can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
-- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, with `kind_from` for the apps to
-  draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
+- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, and `read` only from the person,
+  with `kind_from` for the apps to draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
   `kiff_class_floor`, the lowest class a Card may give that tool, read from the tables now:
   - the class itself for a reviewed row, a reviewed catalog profile, a control-host tool, the app's destructive mark,
     money, a name that hands out access, or an unknown verb;
-  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read.
+  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read;
+  - a read only for a tool the person may say only reads (`Tool.PersonMaySayRead`): "unknown is closed" alone made
+    it irreversible, its vendor marks it read-only (planque's `read_only`, never its name), and nothing else says
+    what it does (no reviewed row or profile, no destructive or money mark, no name that hands out access, no answer
+    shaped like a link). A call to it that carries money is money (`namesMoney`): at any depth, an argument with a
+    value whose name holds "amount" or "currency" anywhere ("totalamount", "currencycode"), or has a money word as a
+    whole part (amount, amt, currency, price, total, cost, fee, cents, sum,
+    montant, importe, betrag; "unit_amount" and "totalPrice" do, "summary" and "feedback" don't), or a text written
+    as money ("€50", "50.00 EUR").
+  - **A person's read is never a read at KIFF.** `read` is signed only with `kind_from: person` (`KindValid`), never
+    drafted (`kindBelowClass`), and on a tool whose floor is a read the person signs `read` or leaves the kind: a
+    `write` there is refused (`kindBelowFloor`). KIFF decides such a call as irreversible whatever kind lowered it
+    (`classInto`): every covering Card that opened it and holds a count of its calls answers it, within that count;
+    with no count, on another Card that signs no kind, or unsigned, it asks each call. The Card says it: "You said
+    “{tool}” only reads.", then "It runs on its own, for this job." only where the grant opens it and the Card counts
+    its calls, else "It asks you each time." (`KindYouSaidOnlyReads`, in all 44 codes). The grant's irreversible
+    opening, which is what lets the read run within the count, then reads why it's there, with the Card's own count:
+    "50 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be
+    undone" (`OpensSaidRead`, in all 43 Card languages), never only "May do what can't be undone" right after the
+    read's line; with no count, it reads as any other opening. A drafted Card shows
+    `kind_floor: read` only where it changes something: the grant opens the tool for every call and the Card counts
+    its calls; elsewhere it shows the class, so the apps offer nothing below it.
   - KIFF decides the call by each covering Card's kind floored there, or by the gateway's class where a Card signed no
     kind, taking the strictest over the Cards (`mandate.KindClass`).
   - A raised kind asks as an irreversible call does, unless the Card opens and counts it. A kind KIFF can't read makes
@@ -232,6 +322,93 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     the apps to draw a kind as known or guessed and to name its app, and neither changes a class, a floor or a gate. A
     tool the gateway hasn't written them for shows `kind_known: false` and no app: never known without the gateway's
     word.
+  - **Each such grant shows its `gate`: what KIFF does with its calls on this Card** (`gateOf`, `card_gate.go`), so
+    every app's "What this taf may do" row draws it instead of working it out again from the class. The class is the
+    one a call gets (a signed kind replaces the tool's class, except that one below the class of a tool no rule knows
+    keeps the class, answerable by a count), then:
+    - `none`: not a gated class (a read or a change);
+    - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`);
+    - `asks`: KIFF holds each call for the owner: money; an irreversible call the Card's count can't answer (no count
+      of all its calls, or no review, unproved write or signed kind behind its class); or, with `gate_why`, the calls that may hand
+      out access;
+    - `limits`: it runs on its own within a count of all the Card's calls (`mandate.CountedOpening`);
+    - `open`: an opened delete on a Card with no such count. A sum counts only the calls that carry its parameter, so
+      nothing on the Card is sure to count it;
+    - `unknown`: the gateway hasn't said whether a call of it may hand out access, and the calls that would get
+      another gate than its others (below).
+    An opening for one argument's value counts as opened: the calls it opens are decided as the gate says, and the
+    opening's own line names the value. The gate is this Card's alone: another Card that covers the same call can only
+    make KIFF stricter. A grant whose tool has no class stored has no gate, which the apps draw "not known". Held by
+    `TestTheServedGateIsWhatKIFFDecides`, which checks each gate against `mandate.Trial` on the same Card and call, and
+    `TestTheGatedKindsDecideAsTheCardLineMustSay`.
+    - **`gate_when`: when the gate holds.** Where the class's openings are all scoped to one argument's values, the
+      grant also shows the words its Card's opening line ends with, whole and in the Card's language ("only when
+      livemode is false", "only when currency is one of: eur, usd", "only to: ben@partner.example"; `withGateWhen`,
+      `cardwords.ScopeWords`). Other calls of that tool are closed. A whole opening, a closed or ungated grant, and
+      openings on more than one argument carry none. On an access gate (below) the openings read are irreversible's,
+      the class those calls are decided in, not the tool's own: a read opened for irreversible only in one folder asks
+      there and is refused elsewhere. The apps draw these words as served and never build them.
+    - **`gate_why: "access"` and `gate_else`: the calls that hand out access.** A call that hands out access (the
+      gateway's `handsOutOnCall`) is irreversible at least, whatever its tool's class, and asks each call whatever a
+      count says. So where a tool may hand out (`class_hands_out` `some` or `every`), those calls get `asks` where the grant opens
+      that class and `closed` where it doesn't. When that differs from what the tool's other calls get, `gate` is the
+      calls that hand out's, `gate_why` is `access`, and `gate_else` is the other calls' gate (`none` for a read, which
+      is always allowed, `limits`, `open` or `closed`). A read like OneDrive's item read is so served, never `none`.
+      Where both are the same (money, an irreversible call no count answers), neither field is served. A tool whose
+      every call hands out (`every`) has no other calls: it gets `gate_why` and no `gate_else`. While
+      `class_hands_out` is NULL and the two would differ, the gate is `unknown`, a read's too. Held by
+      `TestTheServedGateSaysWhenAndWhy`, which checks each access gate and `gate_else` against `mandate.Trial` on the
+      call as the gateway sends it.
+    - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
+      and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
+      shows `gate_limit: "guard"`. The ceiling counts the calls as any count does (`mandate.counted`), but it's never
+      a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
+      pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
+      `TestTheServedGateSaysWhenAndWhy`.
+    - **`gate_from: "person_read"`: the person's signed read is why it runs.** A tool no rule knows, whose floor is a
+      read, is irreversible by "unknown is closed", so each call asks. Once the person signs that it only reads
+      (`kind: read`, `kind_from: person`), KIFF runs its calls within the Card's count (`gateClassOf`), and the
+      grant's `limits` gate shows `gate_from: "person_read"`. The apps draw "you said it
+      only reads" from it, never "asks you each time", and never work it out from `kind` and `kind_from` again.
+      Where the calls still ask (no count, an opening that doesn't cover the class, or the gateway's word on handing
+      out not yet read), the mark isn't served, since the read changes nothing there. Nor where `limits` is only the
+      `gate_else` of a tool some of whose calls may hand out access: those calls still ask (`gate_why: "access"`), and
+      the mark is one field for the whole row. A signed read on a tool KIFF
+      knows, on a read class or on money never reaches `limits`, so it never carries the mark. A Card in force
+      carries it as a draft does (`inForceGrantKeys`). Held by `TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns`,
+      which checks the marked shape and the unmarked ones against `classInto` and `mandate.CardsAnswer`.
+  - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
+    structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
+    A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
+  - **A money lookup that a Card refuses with no ask says so on `kiff_card`.** A tool that only reads but is classed
+    money (a charge or payment read) asks its owner on every call, as every money call does: KIFF's class sets
+    `each_call`, reads included (`proposals_class.go`). So on every Card that comes home and opens money for it, each
+    lookup asks, whatever the Card's totals or the tools it shares. Only a Card set to refuse (`on_exceed` refuse)
+    refuses that ask, so KIFF refuses each lookup there with no ask (`mandate_limit_reached`, mandate `withOwnerAsk`).
+    That was the Refunds desk's case: its lookups sat on the refund's refused Card. `kiff_card`'s line for the tool
+    on such a Card says so, and how the owner's Card is drafted again, with the lookups on a Card of their own that
+    comes home, never a new connection (`cardLineWith`, `lookupOff`). A Card that closes money for it gets its closed
+    words instead, and a tool's description says nothing of it. Held by
+    `TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse` (the decision, R1's Card before and
+    after) and `TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn` (the same shapes, on the line).
+  - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
+    `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
+    classes (`withInForceLines`), each matched to the in-force grant of its own action, never by place alone
+    (`withShownGrants`). They are display only, none part of what was signed. tafs cloud reads a live Card's
+    money lookups from `tool_class` there, and the apps draw a live Card's row from `gate`. Held by
+    `TestACardInForceCarriesItsGrantsClassesAndGates` and `TestACardInForceShowsEachGrantItsOwnGateWhateverTheOrder`.
+  - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
+    tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
+    schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
+    rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
+    doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
+    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`); else `none`.
+    It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
+    other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
+    before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a
+    value KIFF doesn't know. Held by `TestRecordClassesWritesWhetherAToolMayHandOut`,
+    `TestAConnectedToolIsStoredWithWhichCallsHandOut`, `TestARelayPatchesItsOwnToolWithoutLoweringItsClass` and
+    `TestPostgresReadsTheClassFloor`.
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft
@@ -260,6 +437,21 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       checks a Card (the floor, a lowering with no words, the editor rule) and needs a session that manages Cards; it
       asks for no signature, since nothing changes.
     - With the classes unread, a Card in force shows no such line and no digest, since KIFF can't tell.
+    - **The setup's one approval:** the person picks kinds where they confirm the draft, not on a change sheet after.
+      `GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>` (once for each pick) answers the draft's view with the picks
+      written into its Cards as shown, so each Card's "You said…" lines and `kinds_said` are the ones the confirm is held
+      to. `POST /v1/me/agent-drafts/{id}/confirm` then takes `kinds: {"<action>": "<kind>"}` and `kinds_said:
+      {"<card id>": "sha256:…"}` beside `version`. KIFF writes each pick into the Cards it issues as the grant's `Kind`
+      with `KindFrom: person`, and holds them to what the issue route holds a person's own signed Card to: the floor, a
+      read only where the floor is a read, words for every lowering, and the digest of the lines read (`read_again` when
+      it's missing or stale). A pick for a tool the draft doesn't grant, the same tool twice, money, or picks on a trial
+      are refused with 400. A confirm whose picks lower any kind takes the approval key behind the fingerprint
+      (`critical_key_required` otherwise, never a tap in an approval window); a pick at the class lowers nothing and
+      needs no more than the draft does. A confirm with no `kinds` is the confirm it always was
+      (`api/internal/handlers/draft_kinds.go`, `draft_kinds_test.go`).
+    - **Not known, not guessed:** a drafted grant whose tool no rule knows (irreversible by "unknown is closed" alone)
+      carries `kind_unknown: true`, so the apps draw its kind "not known"; a tool whose write no review proves keeps
+      `kind_known: false` and reads "guessed". Display only.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says
@@ -304,6 +496,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Qonto | a bank-account write | noun `bank_account` | `irreversible` |
 | Qonto | `show_view` | readOnlyHint, verb `show_` | `read` (two agree) |
 | Stripe | `stripe_api_write` pinned to `PostInvoicesInvoiceVoid` | operation verb `void` | `irreversible` |
+| Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
+| Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
+| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | a pinned twin, `STRIPE_RETRIEVE_CHARGE`: a charge answers `receipt_url`, a hosted page with no sign-in | `money`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 14 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |

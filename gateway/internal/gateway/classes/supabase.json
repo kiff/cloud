@@ -3,7 +3,8 @@
  "what": "Supabase (supabase): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A read that answers a credential is never a plain read: whoever holds what it returns can act in the project, with no sign-in, until it's changed.",
-  "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out."
+  "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out.",
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
  "tools": [
   {
@@ -54,6 +55,164 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each JWT signing key with its public_jwk, and HS256 is an allowed algorithm, whose key is a shared signing secret with no public counterpart: Supabase's reference doesn't show what public_jwk holds for one, so until a live read shows it null, the read is taken as able to answer it, and whoever holds it signs a token for any role."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_PRIVATE_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download private object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_PUBLIC_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download public object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_SIGNED_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download signed object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The object is reached by a signed URL, which itself opens with no sign-in."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_STORAGE_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download storage object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_RENDER_AUTHENTICATED_IMAGE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (render authenticated image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_RENDER_SIGNED_IMAGE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (render signed image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The image is reached by a signed URL, which itself opens with no sign-in."
+  },
+  {
+   "name": "SUPABASE_GETS_PROJECT_S_AUTH_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the project's auth config, whose fields include every OAuth provider's client secret, the SMTP password, the SMS providers' tokens, the hook secrets and the captcha secret (Supabase's management API, the 200 answer of /v1/projects/{ref}/config/auth): whoever holds them signs in as the project's providers or sends as its mail, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_BETA_GET_PROJECT_PGSODIUM_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers root_key, the project's pgsodium encryption root key (Supabase's management API, /v1/projects/{ref}/pgsodium): whoever holds it decrypts what the project encrypted, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_EXCHANGE_OAUTH_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an access token and a refresh token for an authorization code or a refresh token (the OAuth token endpoint, in the tool's own words \"exchange an authorization code or refresh token for access/refresh tokens\"): whoever holds them acts in the organizations the grant covers, with no sign-in, until they're revoked, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_CREATE_SIGNED_DOWNLOAD_URL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Storage's createSignedUrl, whose answer is a time-limited URL that downloads a private object with no sign-in (Supabase's own docs say to protect the returned URL): whoever holds it opens the file until it expires, so it hands out a link and asks every call, like SUPABASE_CREATE_SIGNED_UPLOAD_URL."
+  },
+  {
+   "name": "SUPABASE_CREATE_SIGNED_DOWNLOAD_URLS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "The same as SUPABASE_CREATE_SIGNED_DOWNLOAD_URL for many objects in one call (createSignedUrls): each answered URL downloads its private object with no sign-in until it expires, so it hands out links and asks every call."
+  },
+  {
+   "name": "SUPABASE_UPDATE_API_KEY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Takes reveal, and with it answers the secret key itself, as SUPABASE_GET_PROJECT_API_KEY does, which Supabase says gives \"full access to your project's data, bypassing Row Level Security\": whoever holds it acts in the project with no sign-in, so it hands out a credential."
+  },
+  {
+   "name": "SUPABASE_ALPHA_CREATE_API_KEY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Makes a new secret key for the project, which bypasses Row Level Security; its answer carries no key unless revealed, so it hands nothing out, but an edit can't take back what the key allows, so it never goes as a write."
+  },
+  {
+   "name": "SUPABASE_UPDATE_PROJECT_LEGACY_API_KEYS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Turns the project's legacy keys back on or off, the service_role key among them, which bypasses Row Level Security: it changes which keys the project takes, which an edit can't take back, so it never goes as a write."
+  },
+  {
+   "name": "SUPABASE_CREATE_LOGIN_ROLE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Makes a database login role and answers its password: whoever holds it signs in to the project's database."
+  },
+  {
+   "name": "SUPABASE_INVITE_EXTERNAL_JIT_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites an outside person to the project's database and sets the roles they may take, and for how long."
+  },
+  {
+   "name": "SUPABASE_UPDATE_JIT_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes which database roles an invited person may take, and for how long."
+  },
+  {
+   "name": "SUPABASE_CREATE_SSO_PROVIDER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a sign-in provider with its domains: that provider's people sign in to the project's auth."
+  },
+  {
+   "name": "SUPABASE_UPDATE_SSO_PROVIDER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a sign-in provider's domains or metadata, which moves who it signs in to the project's auth."
+  },
+  {
+   "name": "SUPABASE_CREATE_BULK_SECRETS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces Edge Function secrets by name: the project's functions read a new value at once, with no redeploy, and Supabase lists only digests, so a replaced value can't be put back. Its own dashboard warns that replacing one cannot be undone."
+  },
+  {
+   "name": "get_publishable_keys",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the project's publishable keys: whoever holds one calls the project's APIs as the anonymous role."
+  },
+  {
+   "name": "SUPABASE_ALPHA_DELETE_API_KEY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes one of the project's keys for good: every client calling with it stops, as the project's other key deletes do. The ALPHA_ prefix keeps the name off the delete rule."
+  },
+  {
+   "name": "SUPABASE_CREATE_THIRD_PARTY_AUTH_INTEGRATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "The project's APIs then trust sign-ins issued by the issuer or signing keys the call names, as they trust its own: another provider's people sign in to the project."
   }
  ]
 }

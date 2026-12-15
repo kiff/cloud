@@ -1,0 +1,51 @@
+{
+ "app": "googlephotos",
+ "what": "Google Photos (googlephotos): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item's baseUrl, which Google says stays active for 60 minutes and points at the photo's or video's bytes: until a read shows the URL needs a sign-in, whoever holds it opens the item, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_LIST_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item's baseUrl, the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_SEARCH_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item found with its baseUrl, the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_GET_ALBUM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\": the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_LIST_ALBUMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each album's coverPhotoBaseUrl, \"A URL to the cover photo's bytes\" in Google's reference: the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_GET_MEDIA_ITEM_DOWNLOAD",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the media item as a file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  }
+ ]
+}

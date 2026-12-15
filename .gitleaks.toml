@@ -40,4 +40,11 @@ regexes = [
   # digest; this one stays in the branch's history, which the scan of a pull
   # request's commits reads. Allowed by its value alone.
   '''^33dfeaaf636dcca4cc896fb832aead5ebc44b610f168eb66e7a7d10f98298ff3$''',
+  # A served tool's name in the class tests (gateway/internal/gateway/access_raise_b81_test.go):
+  # "discordbot" beside a 32-character name reads to the Discord client-secret rule as a
+  # secret. It's the tool's public name, no secret. Allowed by its value alone.
+  '''^DISCORDBOT_ADD_GUILD_MEMBER_ROLE$''',
+  # The same for the unban's name in gateway/internal/gateway/undone_b95_test.go: Discord's
+  # public tool name, no secret. Allowed by its value alone.
+  '''^DISCORDBOT_UNBAN_USER_FROM_GUILD$''',
 ]

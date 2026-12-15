@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/kiff/cloud/contract"
@@ -95,6 +96,29 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 		return nil, err
 	}
 	table := tableFixed(t.App, t.classedName())
+	// A fixed argument sent by another spelling (LiveMode, livemode[],
+	// Stripe_Api_Operation_Id) is refused as the argument itself would be: a
+	// vendor that reads it either way must never get a second value beside
+	// KIFF's.
+	for _, a := range sortedKeys(args) {
+		for _, k := range sortedKeys(fixed) {
+			if a != k && argName(a) == argName(k) {
+				return nil, invalid(a + " is " + k + ", which KIFF sets for this tool; leave it out")
+			}
+		}
+	}
+	// A tool KIFF fixes arguments for takes only the arguments its schema
+	// names, by their exact key: an allowlist, so no spelling of a fixed
+	// argument (encoded, cut, with a character no one sees) is left to guess
+	// at, whatever the vendor's server makes of it.
+	if len(fixed) > 0 {
+		names := t.schemaKeys()
+		for _, a := range sortedKeys(args) {
+			if _, isFixed := fixed[a]; !isFixed && !names[a] {
+				return nil, invalid(strconv.Quote(a) + " isn't an argument of this tool; send only the arguments it lists")
+			}
+		}
+	}
 	for _, k := range sortedKeys(fixed) {
 		v, set := args[k]
 		if !set {
@@ -112,6 +136,27 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 		args[k] = v
 	}
 	return args, nil
+}
+
+// schemaKeys are the top-level arguments a call to t may send, by their
+// exact keys: those its input schema names (none for a schema that doesn't
+// parse or names none), and the request id KIFF listed for a refund case,
+// which it keeps and never forwards (forwardArgs).
+func (t Tool) schemaKeys() map[string]bool {
+	var schema struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	out := map[string]bool{}
+	if t.Case != nil {
+		out[RequestArg] = true
+	}
+	if json.Unmarshal(t.InputSchema, &schema) != nil {
+		return out
+	}
+	for k := range schema.Properties {
+		out[k] = true
+	}
+	return out
 }
 
 // fixedNote tells the agent which arguments KIFF sends for it.

@@ -114,6 +114,13 @@ const ReasonAskChanged = "what the owner was asked about changed before the call
 // was refused before it could be sent (OutcomeRefusedBeforeSend).
 const ReasonRefusedBeforeSend = "the call was refused before it could be sent, so this hold can no longer lead to anything"
 
+// ReasonCaseReadUnasked is the decision's reason for a refund case's own read
+// that a Card would have held for its owner (Request.CaseRead): KIFF read
+// the charge for the refund it then decided, and the owner wasn't asked
+// first, since the answer never reached the agent. The gateway reads it to
+// keep the charge's facts out of what it tells the agent.
+const ReasonCaseReadUnasked = "case_read_unasked"
+
 // AskChanged reports whether the hold ended because its ask's facts changed.
 func (e Exception) AskChanged() bool {
 	return e.Status == ExceptionInvalidated && e.Reason == ReasonAskChanged

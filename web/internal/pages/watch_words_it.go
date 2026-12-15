@@ -17,6 +17,7 @@ var watchIT = watchWords{
 			"**Rifiuta** una chiamata trattenuta, **Blocca ora** un taf, o **Blocca tutto ora**, che l'orologio ti chiede di confermare ancora una volta.",
 			"**Chiedi a Coach** a voce.",
 			"**Una scheda** con quanti ti aspettano.",
+			"**Una scheda «Parla»** con i tafs che hai fissato o che hai chiamato per ultimi: un tocco avvia una chiamata con quel taf, una volta sbloccato l'orologio.",
 			"**Non si approva mai sull'orologio.** Per una chiamata trattenuta, una Card, un pagamento o un collegamento, l'orologio dice «Approva sul telefono» e lo apre lì.",
 		},
 	},
@@ -49,7 +50,8 @@ var watchIT = watchWords{
 	Locked: watchSection{
 		Head: "5. Quando l'orologio è bloccato",
 		Items: []string{
-			"La scheda mostra solo «tafs», e un avviso mostra solo «Un taf ti aspetta». Wear OS blocca l'orologio quando lo togli dal polso.",
+			"Le schede mostrano solo «tafs» e «Sblocca per parlare», e un avviso mostra solo «Un taf ti aspetta». Wear OS blocca l'orologio quando lo togli dal polso.",
+			"La scheda «Parla» può ancora mostrare i suoi nomi per un massimo di 2 minuti dopo il blocco dell'orologio.",
 			"Sbloccato, un avviso mostra ciò che mostra quello del telefono: quale taf e cosa chiede, il che può indicare un importo, un esercente o una persona.",
 			"Su un Apple Watch, gli avvisi sono quelli del tuo iPhone, quindi è l'impostazione delle anteprime dell'iPhone a decidere cosa mostrano. Con le anteprime nascoste, che è l'impostazione dell'iPhone quando è bloccato se non la cambi, un avviso mostra solo «Un taf ti aspetta».",
 		},
@@ -57,7 +59,7 @@ var watchIT = watchWords{
 	Keeps: watchSection{
 		Head: "6. Cosa conserva",
 		Items: []string{
-			"Solo quanti ti aspettano, per la scheda. Non viene mai mostrato mentre l'orologio è bloccato, e allora viene cancellato, come quando esci dall'account sul telefono.",
+			"Solo quanti ti aspettano, i nomi della tua scheda «Parla» e quali tafs hai fissato o chiamato per ultimi, come ID. Tutto viene cancellato quando esci dall'account sul telefono. Il numero e i nomi vengono cancellati anche quando l'orologio si blocca, o al più tardi la volta successiva che una scheda viene mostrata mentre è bloccato.",
 			"Nessun accesso, nessuna chiave. Ciò che mostra viene dimenticato quando lo metti via, e nulla di ciò che dici viene conservato.",
 		},
 		Link: watchLink{Before: "I dettagli sono nell'", Text: "informativa sulla privacy di tafs", After: "."},

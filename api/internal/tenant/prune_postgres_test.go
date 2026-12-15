@@ -10,6 +10,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/payreports"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/tenant"
@@ -28,7 +29,7 @@ func TestPruneKeepsTheAccountGoing(t *testing.T) {
 	for name, apply := range map[string]func(context.Context, *pgxpool.Pool) error{
 		"keys": auth.ApplyAPIKeysSchema, "subjects": tenant.ApplySubjectTenantsSchema,
 		"mandate": mandate.ApplySchema, "receipt": receipt.ApplySchema, "controls": domain.ApplyTenantControlsSchema,
-		"payment reports": payreports.ApplySchema,
+		"payment reports": payreports.ApplySchema, "meter": meter.ApplySchema,
 	} {
 		if err := apply(ctx, pool); err != nil {
 			t.Fatalf("apply %s: %v", name, err)
@@ -88,6 +89,16 @@ func TestPruneKeepsTheAccountGoing(t *testing.T) {
 			($1 || '-v3', $1, 'd', 'E', '["A"]', 'prod', 3, $3, 'active')`, id, old, recent)
 		exec(`INSERT INTO cloud_meta.api_keys (id, tenant_id, subject, key_hash, revoked_at) VALUES ($1 || '-revoked', $1, 'k', $1 || '-h1', $2)`, id, old)
 		exec(`INSERT INTO cloud_meta.api_keys (id, tenant_id, subject, key_hash, created_at) VALUES ($1 || '-live', $1, 'k', $1 || '-h2', $2)`, id, old)
+		// Voice and browser holds made before the cutoff: one settled, one
+		// still open, whose held credits a running session still needs.
+		exec(`INSERT INTO cloud_meta.voice_holds (id, tenant_id, taf, agent_id, subject, session_id, key_hash, period_start, period_end,
+			made_at, max_seconds, included_seconds, held_credits, settled_at)
+			VALUES ($1 || '-voice-settled', $1, 't', 'a', 's', $1 || '-vs1', decode(md5($1 || 'v1'), 'hex'), $2, $2, $2, 60, 0, 1, $2),
+			       ($1 || '-voice-open', $1, 't', 'a', 's', $1 || '-vs2', decode(md5($1 || 'v2'), 'hex'), $2, $2, $2, 60, 0, 1, NULL)`, id, old)
+		exec(`INSERT INTO cloud_meta.browser_holds (id, tenant_id, session_id, key_hash, period_start, period_end, made_at,
+			bound_seconds, held_credits, settled_at)
+			VALUES ($1 || '-browser-settled', $1, $1 || '-bs1', decode(md5($1 || 'b1'), 'hex'), $2, $2, $2, 60, 1, $2),
+			       ($1 || '-browser-open', $1, $1 || '-bs2', decode(md5($1 || 'b2'), 'hex'), $2, $2, $2, 60, 1, NULL)`, id, old)
 		// Runs ended before the cutoff: one still owed (counted, not
 		// settled), one settled, one free.
 		exec(`INSERT INTO cloud_meta.billable_runs (tenant_id, run_id, agent_id, started_at, ended_at, cost_micro_usd, counted, settled_at)
@@ -160,6 +171,10 @@ func TestPruneKeepsTheAccountGoing(t *testing.T) {
 		{"the old receipt of a reported payment", `SELECT count(*) FROM cloud_meta.receipts WHERE tenant_id = $1 AND trace_id = 'tr-reported'`, 1},
 		{"its report", `SELECT count(*) FROM cloud_meta.payment_reports WHERE tenant_id = $1`, 1},
 		{"the owner", `SELECT count(*) FROM cloud_meta.subject_tenants WHERE tenant_id = $1`, 1},
+		{"an old voice hold still open", `SELECT count(*) FROM cloud_meta.voice_holds WHERE id = $1 || '-voice-open'`, 1},
+		{"an old settled voice hold", `SELECT count(*) FROM cloud_meta.voice_holds WHERE id = $1 || '-voice-settled'`, 0},
+		{"an old browser hold still open", `SELECT count(*) FROM cloud_meta.browser_holds WHERE id = $1 || '-browser-open'`, 1},
+		{"an old settled browser hold", `SELECT count(*) FROM cloud_meta.browser_holds WHERE id = $1 || '-browser-settled'`, 0},
 		{"a run still owed", `SELECT count(*) FROM cloud_meta.billable_runs WHERE tenant_id = $1 AND run_id = 'run-owed'`, 1},
 		{"the settled and free runs", `SELECT count(*) FROM cloud_meta.billable_runs WHERE tenant_id = $1 AND run_id <> 'run-owed'`, 0},
 		{"the done operation", `SELECT count(*) FROM ` + schemaA + `.kiff_events WHERE entity_id = 'op-old' AND $1 <> ''`, 0},

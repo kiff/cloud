@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -10,7 +11,8 @@ import (
 // agent can't set it; the call's channel, derived by KIFF, is email, the only
 // value the category opens.
 func TestSendInvoicesIsEmailOnly(t *testing.T) {
-	send := Tool{Name: "send_client_invoice_0nc8", UpstreamTool: "send_client_invoice", App: "qonto"}
+	send := Tool{Name: "send_client_invoice_0nc8", UpstreamTool: "send_client_invoice", App: "qonto",
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"send_to":{"type":"array","items":{"type":"string"}},"email_title":{"type":"string"},"email_body":{"type":"string"},"copy_to_self":{"type":"boolean"},"by_einvoice":{"type":"boolean"},"idempotency_key":{"type":"string"}},"required":["id"]}`)}
 	// A value that differs from the table's is refused; the same value, or null for false, is taken.
 	for _, v := range []any{true, "true", "yes"} {
 		if _, err := send.withFixed(map[string]any{"id": "inv_1", "by_einvoice": v}); err == nil || !strings.Contains(err.Error(), "by_einvoice is set by KIFF") {

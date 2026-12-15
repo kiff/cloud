@@ -1,0 +1,36 @@
+{
+ "app": "pipedrive",
+ "what": "Pipedrive (pipedrive): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "PIPEDRIVE_DOWNLOAD_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "PIPEDRIVE_GET_PRODUCT_IMAGES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each product image with its public_url, which in Pipedrive's reference is a public URL with \"a limited lifetime of 7 days\". Anyone holding it opens the account's product image with no sign-in for a week, and no argument keeps it out. So the read hands out a link and asks every call, like PIPEDRIVE_DOWNLOAD_FILE."
+  },
+  {
+   "name": "PIPEDRIVE_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a subscription_url to CRM events: deals, and persons with their emails and phones, go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "PIPEDRIVE_ADD_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a person into the company by email, with access up to admin."
+  }
+ ]
+}

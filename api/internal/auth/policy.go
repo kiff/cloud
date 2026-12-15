@@ -277,6 +277,13 @@ var PhoneSignedRules = []string{
 	// Guideline 5.1.1(v)). The signature over this request, behind Face
 	// ID, is the handler's recent sign-in.
 	"POST /v1/me/delete",
+	// The whole account's export, for an admin's Download my data: the
+	// biggest read KIFF serves (every receipt and decision, every Card, the
+	// account record, the API keys' records), so a stolen token alone exports
+	// nothing. The device key's signature binds this GET's method, path and
+	// time, used once; the route keeps its account.export rule. A person's
+	// own part stays one tap, unsigned (PhoneSessionRules).
+	"GET /v1/me/export",
 	// Groups and sharing, administered from the tafs app: each
 	// change is the person's act behind Face ID. The handlers check who
 	// may make it.
@@ -355,6 +362,10 @@ const maxSignedBody = 1 << 20
 var PhoneSessionRules = []string{
 	// The money calls KIFF can't prove, for "Did this happen?".
 	"GET /v1/me/did-this-happen",
+	// Setup's read Card for a connection's re-ask, as its approve would
+	// issue it, with the person's "It only reads" picks: the phone shows its
+	// "You said…" lines and signs their digest in the approve. Issues nothing.
+	"GET /v1/me/setup-reads/preview",
 	// The person's own part of Download my data (the holds they answered,
 	// their devices): tafs cloud reads it with the phone's session when they
 	// tap, as it reads the calls above.
@@ -979,12 +990,19 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key finds the Chrome extension it paired by its
 	// key; the handler serves only a connector key, and only that device.
 	"POST /v1/devices/by-key": membership.CapToolsConnect,
+	// planque's connector key holds a hosted browser session's credits
+	// before it starts, and checks they cover the sessions in line; the
+	// handler serves only a connector key.
+	"POST /v1/browser/holds":       membership.CapToolsConnect,
+	"POST /v1/browser/holds/check": membership.CapToolsConnect,
 	// Another KIFF service asks whether the caller's phone signed a request
 	// it received: the gateway, connecting the account's control server
 	// (kiff/tafs#206), which only someone who may connect tools does.
 	"POST /v1/me/device-signature": membership.CapToolsConnect,
 	// Setup's read Card, on the owner's approval of a connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads": membership.CapToolsConnect,
+	// Its preview for a re-ask, read by the person approving the connection.
+	"GET /v1/me/setup-reads/preview": membership.CapToolsConnect,
 	// planque's connector key says a vendor signed a connection out; the
 	// handler serves only a connector key.
 	"POST /v1/me/connections/signed-out": membership.CapToolsConnect,
@@ -1089,11 +1107,14 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/account-deletions/finish": membership.CapRead,
 	// These public routes authenticate only a voice call's hold key, which
 	// tafs cloud keeps; no session reaches them.
-	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
-	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
-	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
-	"POST /v1/voice/holds/{id}/extend":  membership.CapRead,
-	"POST /v1/account-deletions/status": membership.CapRead,
+	"POST /v1/voice/holds/{id}/open":   membership.CapRead,
+	"POST /v1/voice/holds/{id}/check":  membership.CapRead,
+	"POST /v1/voice/holds/{id}/settle": membership.CapRead,
+	"POST /v1/voice/holds/{id}/extend": membership.CapRead,
+	// This public route authenticates only a browser session's hold key,
+	// which planque keeps; no session reaches it.
+	"POST /v1/browser/holds/{id}/settle": membership.CapRead,
+	"POST /v1/account-deletions/status":  membership.CapRead,
 	// This public route authenticates only the token in a dashboard
 	// deletion's emailed restore link; no session reaches it, and it makes
 	// none.

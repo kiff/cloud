@@ -1,0 +1,68 @@
+{
+ "app": "zoho-invoice",
+ "what": "Zoho Invoice (zoho-invoice): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "accept"
+   ],
+   "names": [
+    "pdf"
+   ],
+   "hands_out": "link",
+   "why": "Zoho Invoice's single-document reads (an invoice, a sales order, a credit note) take accept, \"json/ pdf/ html\": with pdf the answer is the document itself as a PDF file, which the connection service hands out as a presigned link that opens it with no sign-in, as the bulk prints and exports this table holds. A call that asks for json or html answers the record and stays as its row or the rules class it."
+  },
+  {
+   "arguments": [
+    "print"
+   ],
+   "names": [
+    "true",
+    "1",
+    "yes"
+   ],
+   "hands_out": "link",
+   "why": "Zoho Invoice's single-document reads take print, \"Print the exported pdf\": the answer is then the PDF, handed out as a presigned link with no sign-in. A call that doesn't send print stays as its row or the rules class it; one that sends it false asks too, since a flag is read as naming it."
+  }
+ ],
+ "tools": [
+  {
+   "name": "ZOHO_INVOICE_PRINT_INVOICES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Invoice's bulk print (GET /invoices/print), which exports the invoices it names as one PDF (\"Export invoices as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_INVOICE_PRINT_ESTIMATES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Invoice's bulk print (GET /estimates/print), which exports the estimates it names as one PDF (\"Export estimates as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_INVOICE_EXPORT_INVOICES_BULK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Invoice's bulk export (GET /invoices/pdf), which exports the invoices it names as one PDF (\"Maximum of 25 invoices can be exported in a single pdf\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_INVOICE_GET_INVOICE_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Invoice's invoice attachment read, which \"Returns the file attached to the invoice\". It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_INVOICE_CREATE_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites a person into the organization by email, with a role up to admin, so they see its invoices."
+  }
+ ]
+}

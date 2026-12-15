@@ -9,8 +9,10 @@ import (
 	"io/fs"
 	"log/slog"
 	"maps"
+	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -68,6 +70,12 @@ type ClassedTool struct {
 	// connection's control mark), the only place the platform's own tools
 	// are named (controlReads, controlWrites).
 	Control bool
+	// Settable are the arguments, lower-cased, that the grant fixes or lets
+	// the agent set, at any depth, with "*" when an object of its input takes
+	// arguments it doesn't name. nil means they aren't known. A reviewed
+	// operation row (operationRow) lowers a class only when none of its
+	// held arguments is settable, so an unknown set lowers nothing.
+	Settable map[string]bool
 }
 
 // ClassByUnknown is why a call is irreversible when only the universal
@@ -123,6 +131,14 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 		}
 		c = worse(c, tc)
 	}
+	// A pinned operation that answers what a reviewed named tool answers
+	// takes that tool's class too (pinnedTwin): it only raises.
+	if tc, ok := twinClass(t.App, t.Name, t.Operation); ok {
+		if classRank[tc] > classRank[ClassWrite] {
+			unknown = false
+		}
+		c = worse(c, tc)
+	}
 	if dc, ok := draftEntry(t.App, t.Name); ok {
 		// A draft row only raises, and leaves why as it was: it isn't
 		// review, so a tool held as unknown stays held as unknown.
@@ -147,6 +163,13 @@ func ruleClass(t ClassedTool) Class {
 func ruleClassBy(t ClassedTool) (Class, bool) {
 	if t.Money {
 		return ClassMoney, false
+	}
+	// A pinned operation a reviewed row says is a GET in the vendor's own API
+	// reference is a read (reviewedRead): data about this exact tool and
+	// operation, never its words. ClassifyBy then still raises it by any
+	// reviewed or draft row of the tool's own.
+	if reviewedRead(t) {
+		return ClassRead, false
 	}
 	// A camelCase name (an OpenAPI operation id: searchTickets, postReply) is
 	// read as its words joined by underscores, so its verb is a verb.
@@ -390,6 +413,14 @@ func pinnedRead(t ClassedTool, decisive string) bool {
 	if !t.ReadOnly || t.Destructive || t.Money || t.Control {
 		return false
 	}
+	// An operation spelled with anything but ASCII letters, digits and
+	// underscores is no read the gateway knows: a vendor that folds Unicode
+	// case or compatibility forms (dotless i, long s, fullwidth letters) may
+	// run it as another operation, and a pinned twin (foldedOperation) can't
+	// meet it. So the read path lowers only spellings a twin can match.
+	if !plainOperation(t.Operation) {
+		return false
+	}
 	// No pin, or a bare verb (Get), has no read verb with its underscore;
 	// a verb with only underscores after it (Get_, Get__) names nothing read.
 	op := snake(t.Operation)
@@ -443,6 +474,20 @@ func writeLikeVerbs() []string {
 
 // snake writes a CamelCase operation id as words joined by underscores:
 // PostInvoicesInvoiceVoid is post_invoices_invoice_void.
+// plainOperation says whether op is spelled only with ASCII letters, digits
+// and underscores, and isn't empty.
+func plainOperation(op string) bool {
+	if op == "" {
+		return false
+	}
+	for _, r := range op {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+
 func snake(op string) string {
 	var b strings.Builder
 	for i, r := range op {
@@ -590,6 +635,13 @@ func (t Tool) NarrowOpenings() []NarrowOpening {
 // can't name its own (apps/api GatewayClassParam).
 const ClassParam = "kiff_class"
 
+// CaseReadParam tells KIFF the call is a refund case's own read
+// (caseReader), set only from the context caseReader marks, never from the
+// agent's arguments (params starts empty). apps/api reads it only on a call
+// whose body it verified as the gateway's own (GatewayCaseReadParam), and
+// then never holds that read for the owner: its answer stays in KIFF.
+const CaseReadParam = "kiff_case_read"
+
 // Class is the tool's class (Classify), from its name at the vendor, its
 // app, planque's read_only and the profile's money mark.
 func (t Tool) Class() Class {
@@ -617,7 +669,7 @@ func (t Tool) WorstClass() Class {
 // once, on the Card Coach drafts at setup, and its calls then run within that
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
-	c, by := ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
+	c, by := ClassifyBy(t.classedTool())
 	if c == ClassWrite && t.unproved() {
 		return ClassIrreversible, ClassByUnproved
 	}
@@ -627,6 +679,11 @@ func (t Tool) ClassBy() (Class, string) {
 		return ClassIrreversible, ""
 	}
 	return c, by
+}
+
+// classedTool is t as Classify reads it.
+func (t Tool) classedTool() ClassedTool {
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL), Settable: t.settable()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -827,7 +884,14 @@ type ClassTable struct {
 	// its tools hands it out unless the call's select leaves it out
 	// (Tool.handsOutOnCall). Unknown is closed.
 	HandsOutUnless []handsOutUnless `json:"hands_out_unless"`
-	Categories     map[string]struct {
+	// Operations are the app's reviewed operations of a broad tool, each a
+	// GET in the vendor's own API reference (operationRow).
+	Operations []operationRow `json:"reviewed_operations"`
+	// Twins are the app's pinned operations of a broad tool that answer what
+	// a reviewed named tool of the same table answers (pinnedTwin): they take
+	// that tool's class and hands_out, and only ever raise.
+	Twins      []pinnedTwin `json:"pinned_twins"`
+	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
 			Condition *classCondition `json:"condition"`
@@ -856,8 +920,9 @@ type handsOutWhen struct {
 	Why       string   `json:"why"`
 }
 
-// handsOutUnless is one rule over a list of the app's tools: a call of one
-// of them hands out HandsOut unless one of Select is sent, readable as text
+// handsOutUnless is one rule over a list of the app's tools, each of which
+// takes every name in Select: a call of one of them hands out HandsOut
+// unless one of Select is sent, under that exact name, readable as text
 // or a list of text, not empty, naming none of Names and no "*", and none of
 // Expand is sent (an expanded relation comes back whole). An absent, null
 // or false Expand isn't sent.
@@ -878,15 +943,17 @@ func (u handsOutUnless) holds() bool {
 
 // leftOut says whether the call's own select leaves the rule's names out:
 // a select sent, readable, not empty, naming none of them and no "*", and
-// no expand sent.
+// no expand sent. A select counts only under a name in Select exactly as
+// the vendor spells it, which is the name every tool in the rule takes: a
+// select under any other name never leaves the link out. An expand counts
+// under any case, since it only closes.
 func (u handsOutUnless) leftOut(callArgs map[string]any) bool {
 	selected := false
 	for k, v := range callArgs {
-		key := strings.ToLower(k)
-		if slices.Contains(u.Expand, key) && v != nil && v != false {
+		if slices.Contains(u.Expand, strings.ToLower(k)) && v != nil && v != false {
 			return false
 		}
-		if !slices.Contains(u.Select, key) || v == nil {
+		if !slices.Contains(u.Select, k) || v == nil {
 			continue
 		}
 		if valueNames(v, append(slices.Clone(u.Names), "*")) || isEmptySelect(v) {
@@ -998,7 +1065,13 @@ var (
 	handsOutUnlessRules map[string]map[string]handsOutUnless
 	// drafts are each app's draft rows, by tool name: they only raise
 	// (draftEntry).
-	drafts    map[string]map[string]tableTool
+	drafts map[string]map[string]tableTool
+	// operations are each app's reviewed operation rows, by tool and
+	// operation (operationKey).
+	operations map[string]map[string]operationRow
+	// twins are each app's pinned twins, by tool and operation
+	// (operationKey): the named tool each one answers as.
+	twins     map[string]map[string]string
 	tablesErr error
 )
 
@@ -1007,6 +1080,8 @@ func loadTables() {
 	handsOutRules = map[string][]handsOutWhen{}
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
+	operations = map[string]map[string]operationRow{}
+	twins = map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
@@ -1046,7 +1121,12 @@ func loadTables() {
 				}
 				return out
 			}
-			r.Select, r.Expand, r.Names = low(u.Select), low(u.Expand), low(u.Names)
+			// Select keeps the vendor's spelling: a call's select counts only
+			// under that exact name (leftOut).
+			for _, a := range u.Select {
+				r.Select = append(r.Select, strings.TrimSpace(a))
+			}
+			r.Expand, r.Names = low(u.Expand), low(u.Names)
 			if !r.holds() {
 				tablesErr = fmt.Errorf("classes/%s: a hands_out_unless rule that isn't one", e.Name())
 				return
@@ -1130,6 +1210,36 @@ func loadTables() {
 		}
 		tables[app] = m
 		drafts[app] = dm
+		for _, o := range t.Operations {
+			if msg := o.fault(); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: operation %s %s %s", e.Name(), o.Tool, o.Operation, msg)
+				return
+			}
+			if operations[app] == nil {
+				operations[app] = map[string]operationRow{}
+			}
+			k := operationKey(o.Tool, o.Operation)
+			if _, twice := operations[app][k]; twice {
+				tablesErr = fmt.Errorf("classes/%s: operation %s %s has two rows", e.Name(), o.Tool, o.Operation)
+				return
+			}
+			operations[app][k] = o
+		}
+		for _, w := range t.Twins {
+			if msg := w.fault(m, dm, operations[app]); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s %s", e.Name(), w.Tool, w.Operation, msg)
+				return
+			}
+			if twins[app] == nil {
+				twins[app] = map[string]string{}
+			}
+			k := twinKey(w.Tool, w.Operation)
+			if _, twice := twins[app][k]; twice {
+				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s has two rows", e.Name(), w.Tool, w.Operation)
+				return
+			}
+			twins[app][k] = w.Twin
+		}
 	}
 }
 
@@ -1203,13 +1313,14 @@ func tableEntry(app, name string) (tableTool, bool) {
 // or a list of text KIFF can read.
 func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
 	tablesOnce.Do(loadTables)
-	if tablesErr != nil || t.App == "" {
+	app := strings.ToLower(t.raiseApp())
+	if tablesErr != nil || app == "" {
 		return false
 	}
-	if u, ok := handsOutUnlessRules[strings.ToLower(t.App)][t.classedName()]; ok && !u.leftOut(callArgs) {
+	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && !u.leftOut(callArgs) {
 		return true
 	}
-	for _, r := range handsOutRules[strings.ToLower(t.App)] {
+	for _, r := range handsOutRules[app] {
 		for k, v := range callArgs {
 			if v == nil || !slices.Contains(r.Arguments, strings.ToLower(k)) {
 				continue
@@ -1245,6 +1356,52 @@ func handsOutHolds(handsOut string, class Class) bool {
 	return slices.Contains([]string{HandsOutCredential, HandsOutLink}, handsOut) && classRank[class] >= classRank[ClassIrreversible]
 }
 
+// appHosts are the vendors' own servers whose tools answer as an app's
+// reviewed tools do, by that app's name: a tool the owner registers straight
+// to Stripe's server answers as the Stripe relay's tool of the same name.
+var appHosts = map[string]string{
+	"api.githubcopilot.com": "github",
+	"mcp.asana.com":         "asana",
+	"mcp.atlassian.com":     "confluence",
+	"mcp.cal.com":           "cal",
+	"mcp.calendly.com":      "calendly",
+	"mcp.dropbox.com":       "dropbox",
+	"mcp.figma.com":         "figma",
+	"mcp.monday.com":        "monday",
+	"mcp.notion.com":        "notion",
+	"mcp.sentry.dev":        "sentry",
+	"mcp.slack.com":         "slack",
+	"mcp.stripe.com":        "stripe",
+	"mcp.supabase.com":      "supabase",
+	"mcp.wrike.com":         "wrike",
+}
+
+// raiseApp is the app whose reviewed rows may raise t (handsOut): its own
+// app, or, for a tool registered straight to a vendor's own server, the app
+// that server answers as (appHosts), on https, with no user and no port but
+// 443. A tool off a relay keeps no app
+// (relayApp), since a table row can lower a class; a hands_out row only adds
+// an ask, so it may come from the server's host. Never a lowering check:
+// every class, opening and lowering still reads t.App. Only the hands-out
+// checks read it (handsOut, handsOutOnCall, MayHandOut), which a test holds.
+func (t Tool) raiseApp() string {
+	if t.App != "" {
+		return t.App
+	}
+	u, err := url.Parse(t.UpstreamURL)
+	if err != nil || u.Scheme != "https" || u.User != nil {
+		return ""
+	}
+	// The default port however it's written (443, 0443), by its value as Go dials it.
+	if p := u.Port(); p != "" {
+		if n, err := strconv.Atoi(p); err != nil || n != 443 {
+			return ""
+		}
+	}
+	// The host as it's reached: any case, and one trailing dot (the root) left off.
+	return appHosts[strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")]
+}
+
 // HandsOutCredential and HandsOutLink are a class table row's hands_out.
 const (
 	HandsOutCredential = "credential"
@@ -1254,7 +1411,19 @@ const (
 // handsOut says t's app's reviewed table marks it as handing out access
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
-	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.handsOut != "" {
+	app := t.raiseApp()
+	if tt, ok := tableEntry(app, t.classedName()); ok && tt.handsOut != "" {
+		return true
+	}
+	// A pinned operation hands out what its reviewed twin hands out
+	// (pinnedTwin): the same answer, the same link. A refund case's own read
+	// hands nothing out: its answer never reaches the agent.
+	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+		return true
+	}
+	// A spelling no twin can be matched to, on a tool that has twins, hands
+	// out as one would (twinUnsure).
+	if !t.caseRead && twinUnsure(app, t.classedName(), t.pinnedOperation()) {
 		return true
 	}
 	// A draft that says a call hands out access raises it too: it asks.
@@ -1286,12 +1455,106 @@ func (t Tool) CallClass(callArgs map[string]any) (Class, map[string]string) {
 // "unknown is closed" alone made the call irreversible. A call that hands
 // out access by what it asks for (handsOutOnCall) is irreversible at least,
 // on its app's reviewed rule, whatever its tool's class.
+//
+// A call to a tool the person may say only reads (PersonMaySayRead) that
+// names an amount or a currency (namesMoney) is money: whatever the person
+// signed, it asks each call.
 func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, string) {
 	c, args, by := t.callClassBy(callArgs)
 	if t.handsOutOnCall(callArgs) {
 		c, by = worse(c, ClassIrreversible), ""
 	}
+	if t.PersonMaySayRead(c, by) && namesMoney(callArgs) {
+		c, by = ClassMoney, ""
+	}
+	// A call that sends an argument its reviewed operation row holds (expand),
+	// or one its grant doesn't name, is no reviewed read: classed as if the
+	// row weren't there. KIFF doesn't check the call against the closed input
+	// the row relied on, so it holds here whatever reaches the tool.
+	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) {
+		ct := t.classedTool()
+		ct.Settable = nil
+		if uc, uby := ClassifyBy(ct); classRank[uc] > classRank[c] {
+			c, by = uc, uby
+		}
+	}
 	return c, args, by
+}
+
+// namesMoney says whether a call's arguments, at any depth, carry money:
+// an argument with a value set whose name has a money word as one of its
+// parts (moneyArgParts: "unit_amount", "totalPrice", "line_items[].price";
+// never "summary" or "feedback"), or a text value written as money ("€50",
+// "50.00 EUR").
+func namesMoney(v any) bool {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			if e != nil && e != "" && moneyArgName(k) {
+				return true
+			}
+			if namesMoney(e) {
+				return true
+			}
+		}
+	case []any:
+		for _, e := range x {
+			if namesMoney(e) {
+				return true
+			}
+		}
+	case string:
+		return moneyText.MatchString(x)
+	}
+	return false
+}
+
+// moneyArgParts are the words that name money in an argument's name, each
+// a whole part of it, in the languages vendors name arguments in.
+var moneyArgParts = map[string]bool{"amount": true, "amounts": true, "amt": true, "currency": true, "currencies": true,
+	"price": true, "prices": true, "total": true, "totals": true, "cost": true, "costs": true, "fee": true, "fees": true,
+	"cents": true, "sum": true, "montant": true, "importe": true, "betrag": true}
+
+// moneyText is a text written as money: a currency sign beside a figure,
+// or a figure beside a three-letter currency code.
+var moneyText = regexp.MustCompile(`(?i)^\s*(?:[€$£¥₹]\s*\d|\d[\d.,\s]*\s*[€$£¥₹]|\d[\d.,]*\s*(?:eur|usd|gbp|chf|jpy|cad|aud|sek|nok|dkk|pln|czk|huf|inr|brl|mxn)\b|(?:eur|usd|gbp|chf|jpy|cad|aud|sek|nok|dkk|pln|czk|huf|inr|brl|mxn)\s*\d)`)
+
+// moneyArgName says whether name holds "amount" or "currency" anywhere
+// (a lowercase compound included: "totalamount", "currencycode"), or one
+// of its parts, split on "_", "-", ".", spaces and case changes, is a
+// money word (moneyArgParts).
+func moneyArgName(name string) bool {
+	if n := strings.ToLower(name); strings.Contains(n, "amount") || strings.Contains(n, "currency") {
+		return true
+	}
+	var parts []string
+	cur := []rune{}
+	flush := func() {
+		if len(cur) > 0 {
+			parts = append(parts, strings.ToLower(string(cur)))
+			cur = cur[:0]
+		}
+	}
+	prev := rune(0)
+	for _, r := range name {
+		switch {
+		case r == '_' || r == '-' || r == '.' || r == ' ' || r == '[' || r == ']':
+			flush()
+		case unicode.IsUpper(r) && prev != 0 && unicode.IsLower(prev):
+			flush()
+			cur = append(cur, r)
+		default:
+			cur = append(cur, r)
+		}
+		prev = r
+	}
+	flush()
+	for _, p := range parts {
+		if moneyArgParts[p] {
+			return true
+		}
+	}
+	return false
 }
 
 func (t Tool) callClassBy(callArgs map[string]any) (Class, map[string]string, string) {

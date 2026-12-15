@@ -27,8 +27,7 @@ adolescents, and we don't process their personal data.
 ## 3. Outside Brazil
 
 Your personal data is processed outside Brazil: in Ireland (our hosting), and in the United States and the other
-countries `/subprocessors` lists. Each transfer rests on the standard contractual clauses approved by the ANPD
-(Resolution CD/ANPD 19/2024), or on the performance of the contract you asked for (LGPD Art. 33, IX).
+countries `/subprocessors` lists. Each transfer rests on the performance of the contract you asked for (LGPD Art. 33, IX).
 
 ## 4. Your rights
 
