@@ -39,6 +39,160 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Puts the draft live on the public site page."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_CONTACT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a contact to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_CONTACTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many contacts at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_COMPANY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a company to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_COMPANIES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many companies at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_DEALS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many deals at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_TICKET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a ticket to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_TICKETS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many tickets at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_EMAIL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a logged email to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_EMAILS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many logged emails at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_LINE_ITEM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a line item to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_BATCH_OF_LINE_ITEMS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many line items at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_PRODUCT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a product to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_PRODUCTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many products at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_QUOTE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a quote to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_BATCH_OF_QUOTES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many quotes at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_FEEDBACK_SUBMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves a feedback submission to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_BATCH_OF_FEEDBACK_SUBMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many feedback submissions at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_CRM_OBJECT_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves any record, of any type, by its type and id to HubSpot's recycling bin, the same call its delete makes (DELETE /crm/v3/objects/{type}/{id}); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_BATCH_OF_OBJECTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Moves many records of any type at once to HubSpot's recycling bin, the same call its delete makes (POST /crm/v3/objects/{type}/batch/archive); a restore isn't offered for every object, and associations to it are dropped."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_PROPERTY_BY_OBJECT_TYPE_AND_NAME",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Archives a property (DELETE /crm/v3/properties/{objectType}/{propertyName}): its value on every record of that type goes with it."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_BATCH_OF_PROPERTIES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Archives many properties at once (POST /crm/v3/properties/{objectType}/batch/archive): each one's value on every record of that type goes with it."
+  },
+  {
+   "name": "HUBSPOT_ARCHIVE_PROPERTY_GROUP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Archives a property group (DELETE /crm/v3/properties/{objectType}/groups/{groupName}), which the properties filed under it lose."
   }
  ]
 }

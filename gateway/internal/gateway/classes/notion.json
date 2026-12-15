@@ -78,6 +78,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Reads a page's content as markdown (Notion's retrieve a page as markdown). Each Notion-hosted file on the page (an image, file or PDF block) is written into that markdown as its link, which Notion's reference says is \"a temporary public url valid for 1 hour\": anyone holding it opens the file without an account while it lasts. The link sits inside the page's text, not in a file object, so planque can't take it out as it does for the other reads. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "notion-get-file-download-urls",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers signed download URLs for the files, which open with no sign-in."
+  },
+  {
+   "name": "notion-create-file-upload",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a signed upload URL: whoever holds it writes to the workspace."
   }
  ]
 }

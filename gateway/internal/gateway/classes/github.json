@@ -465,6 +465,69 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Sets the apps that may push to a protected branch."
+  },
+  {
+   "name": "get_secret_scanning_alert",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the alert with the leaked secret itself unless the call hides it: whoever holds it uses it."
+  },
+  {
+   "name": "list_secret_scanning_alerts",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each alert with its leaked secret unless the call hides it: whoever holds them uses them."
+  },
+  {
+   "name": "get_job_logs",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a URL that downloads the job's logs with no sign-in, unless the call asks for the content itself."
+  },
+  {
+   "name": "actions_get",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: one of its methods answers an artifact download or a logs URL that opens with no sign-in, so every call of it asks."
+  },
+  {
+   "name": "GITHUB_ADD_SELECTED_REPOSITORY_TO_USER_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to a codespaces secret of the person's own (PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}): that repository's codespaces then read it, and taking the repository back off doesn't unread it."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_A_SECRET_FOR_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or writes over a codespaces secret of the person's own (PUT /user/codespaces/secrets/{secret_name}): a value written over is gone, and selected_repository_ids opens it to those repositories' codespaces."
+  },
+  {
+   "name": "GITHUB_SET_SELECTED_REPOSITORIES_FOR_A_USER_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories whose codespaces read a secret of the person's own (PUT /user/codespaces/secrets/{secret_name}/repositories), any number at once."
+  },
+  {
+   "name": "GITHUB_ASSIGN_ORGANIZATION_ROLE_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a team an organization role (PUT /orgs/{org}/organization-roles/teams/{team}/{role}), such as admin on every repository, for each of its members."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_PROJECT_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a team read, write or admin on a project (PUT /orgs/{org}/teams/{team}/projects/{project}), as its repository permission call does on a repository."
   }
  ]
 }

@@ -1,0 +1,16 @@
+{
+ "app": "intercom",
+ "what": "Intercom (intercom): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A merge folds one contact into another, which is gone as a contact of its own: it's irreversible, as a delete is."
+ ],
+ "tools": [
+  {
+   "name": "INTERCOM_MERGE_A_LEAD_AND_A_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Merges a lead into a user (POST /contacts/merge): the lead is folded into the user and is gone as a contact of its own, with no unmerge."
+  }
+ ]
+}

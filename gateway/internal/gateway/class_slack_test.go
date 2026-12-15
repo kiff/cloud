@@ -20,8 +20,8 @@ var slackbotPlainWrites = []string{
 }
 
 func TestTheSlackTablesKeepTheirReview(t *testing.T) {
-	checkClassTable(t, "classes/slack.json", "slack", 165, slackPlainWrites,
-		map[Class]int{ClassRead: 63, ClassWrite: 17, ClassIrreversible: 65, ClassDelete: 20, ClassMoney: 0})
+	checkClassTable(t, "classes/slack.json", "slack", 166, slackPlainWrites,
+		map[Class]int{ClassRead: 63, ClassWrite: 17, ClassIrreversible: 66, ClassDelete: 20, ClassMoney: 0})
 	checkClassTable(t, "classes/slackbot.json", "slackbot", 105, slackbotPlainWrites,
 		map[Class]int{ClassRead: 40, ClassWrite: 12, ClassIrreversible: 39, ClassDelete: 14, ClassMoney: 0})
 }
