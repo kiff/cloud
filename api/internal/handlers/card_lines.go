@@ -192,7 +192,7 @@ func withShownGrants(gs, shown []map[string]any) {
 // grant, put on a Card in force's grants by withInForceLines: display only,
 // none of them part of what was signed.
 var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_unknown", "app",
-	"gate", "gate_why", "gate_else", "gate_when", "gate_limit"}
+	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved map[string]bool, w *words.Words) {
