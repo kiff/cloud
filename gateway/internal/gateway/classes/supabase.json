@@ -186,6 +186,12 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes a sign-in provider's domains or metadata, which moves who it signs in to the project's auth."
+  },
+  {
+   "name": "SUPABASE_CREATE_BULK_SECRETS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces Edge Function secrets by name: the project's functions read a new value at once, with no redeploy, and Supabase lists only digests, so a replaced value can't be put back. Its own dashboard warns that replacing one cannot be undone."
   }
  ]
 }

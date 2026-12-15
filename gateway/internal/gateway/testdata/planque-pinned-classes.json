@@ -255,12 +255,12 @@
   {
    "file": "supabase.json",
    "sha256":
-    "1b2587a93cf92efba0af7aca6af42bb3f6f3b004b31ad681686a95befee1a4ef"
+    "6619983dca861cf5923aafa21eb9df72285e07312ceb2356bdd2944e4fb09674"
   },
   {
    "file": "whatsapp.json",
    "sha256":
-    "5158e1eeabc0400157fdbf4bca4aecaee0419e275673e9d1d9863429f2aeb8b4"
+    "cd6d2d37d08770ba7dcb3215a9240f6c984050bb3a7be7d285e2e2ac229266ba"
   },
   {
    "file": "wrike.json",
