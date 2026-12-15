@@ -25,7 +25,7 @@ func (r Route) pattern() string { return r.Method + " " + r.Path }
 
 // Askable are the acts a computer may ask its phone for: the act routes the
 // computer would send itself, if it approved. KIFF's: confirming a draft,
-// and issuing or widening a Card. tafs cloud's: switching to a version,
+// issuing or widening a Card, and approving one held call once. tafs cloud's: switching to a version,
 // going back, going live, and installing a trial (each checks the
 // signature through KIFF's device-signature, which closes the ask).
 //
@@ -37,6 +37,9 @@ var Askable = []Route{
 	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts/{id}/confirm"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/mandates"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/mandates/{id}/extra-room"},
+	// One held call of the account, approved once; nothing else about the
+	// hold (NeverAskable names its other answers and its read).
+	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/approve-once"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/switch"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/go-back"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/live"},
@@ -69,6 +72,12 @@ var NeverAskable = []Route{
 	{ServiceKIFF, http.MethodPost, "/v1/me/delete"},
 	{ServiceKIFF, http.MethodPost, "/v1/account-deletions"},
 	{ServiceTafs, http.MethodPost, "/v1/account/delete"},
+	// A hold's other answers and its read: changing the Card or allowing a
+	// draft widens a Card, which a draft's confirm already asks for with its
+	// own frame, and the read is what the phone shows, never the computer.
+	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/change-card"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/allow-draft"},
+	{ServiceKIFF, http.MethodGet, "/v1/me/card-exceptions/{id}"},
 	// The asks themselves.
 	{ServiceKIFF, http.MethodPost, "/v1/me/asks"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/asks/{id}/decline"},
