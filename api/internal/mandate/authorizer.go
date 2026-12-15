@@ -470,6 +470,15 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 				Limit: b.Limit, Used: b.Used, Draw: b.Draw, Reason: b.Reason}, nil
 		}
 	}
+	// A refund case's own read (Request.CaseRead): what is left here only
+	// asks its owner, and that read is never held, since its answer stays in
+	// KIFF and the refund it serves is decided after it. The Cards it would
+	// have asked on don't draw it, so it never counts toward the lookups'
+	// totals; every other covering Card draws it as any call.
+	if req.CaseRead {
+		return a.drawAll(ctx, tx, ms, breachedIDs(breaches), tenantID, proposalID, req, now,
+			Decision{Outcome: OutcomeWithinLimit, Reason: ReasonCaseReadUnasked})
+	}
 
 	if found && ex.Status == ExceptionApproved {
 		// Approve once, used now. It still stands only if every Card it

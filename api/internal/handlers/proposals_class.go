@@ -36,6 +36,13 @@ const (
 	// give the call, as the gateway read its tables for it
 	// (gateway.ClassFloorParam).
 	GatewayClassFloorParam = "kiff_class_floor"
+	// GatewayCaseReadParam is true on a refund case's own read
+	// (gateway.CaseReadParam): KIFF reads the charge for a refund it then
+	// decides, and the answer never reaches the agent. Read only from a call
+	// whose body KIFF verified as the gateway's own, like the class: an
+	// agent sending it on its own key is never decided as one
+	// (mandate.Request.CaseRead).
+	GatewayCaseReadParam = "kiff_case_read"
 )
 
 // callClass is a call's class as the gateway sent it.
@@ -45,6 +52,8 @@ type callClass struct {
 	by       string
 	reviewed bool
 	floor    string
+	// caseRead: a refund case's own read (GatewayCaseReadParam).
+	caseRead bool
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -59,12 +68,13 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	by, okBy := prop.Parameters[GatewayClassByParam]
 	reviewed, okReviewed := prop.Parameters[GatewayClassReviewedParam]
 	floor, okFloor := prop.Parameters[GatewayClassFloorParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor {
+	caseRead, okCaseRead := prop.Parameters[GatewayCaseReadParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
-		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam {
+		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam {
 			params[k] = p
 		}
 	}
@@ -77,6 +87,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.by, _ = by.(string)
 	out.reviewed, _ = reviewed.(bool)
 	out.floor, _ = floor.(string)
+	out.caseRead, _ = caseRead.(bool)
 	if m, ok := a.(map[string]any); ok {
 		out.args = map[string]string{}
 		for k, v := range m {
