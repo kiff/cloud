@@ -161,3 +161,23 @@ func TestBrowserMinutesFiguresAndPerRun(t *testing.T) {
 		t.Error("English still rounds each part of a minute up")
 	}
 }
+
+// /tafs/pricing says in each of its languages what the Terms say: a credit
+// also pays for a run's browser minutes, at 1 a minute, and Coach's and
+// trials' browser minutes still count (the owner's yes, 15 Dec).
+func TestPricingSaysBrowserMinutesCount(t *testing.T) {
+	if len(tafsPricingByLang) != 8 {
+		t.Fatalf("got %d pricing languages, want 8", len(tafsPricingByLang))
+	}
+	for lang, w := range tafsPricingByLang {
+		if strings.Count(w.AUseF, "{jobs}") != 1 || !strings.Contains(w.AUseF, "(1 ") || !strings.Contains(w.AUseF, "KIFF") {
+			t.Errorf("%s: the credits answer should name the browser KIFF runs, at 1 credit a minute, and keep {jobs} once: %q", lang, w.AUseF)
+		}
+	}
+	en := tafsPricingByLang["en"].AUseF
+	for _, s := range []string{"browser KIFF runs for it", "their browser minutes still count", "A run that fails on our side is free."} {
+		if !strings.Contains(en, s) {
+			t.Errorf("English should say %q", s)
+		}
+	}
+}
