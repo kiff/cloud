@@ -9,12 +9,14 @@ import (
 	"io"
 	"log/slog"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -55,6 +57,18 @@ func TestAPayTakesOnlyAWayTheCardAllows(t *testing.T) {
 		}
 		if !slices.Equal(resp.Reasons, []string{reasonPurchaseNeedsWay}) || !slices.Equal(resp.WaysThatFit, []string{mandate.WayCardOnPage, mandate.WayShopPage}) {
 			t.Fatalf("%v: %+v", ways, resp)
+		}
+		// The text the agent reads names each way in KIFF's own words, never
+		// its id: the model repeats it to the person (the purchase proof's
+		// try 3, Android 194: "card_on_page or shop_page"). The ids stay in
+		// WaysThatFit.
+		for _, way := range resp.WaysThatFit {
+			if strings.Contains(resp.Message, way) {
+				t.Fatalf("%v: the text names the way %q by its id: %q", ways, way, resp.Message)
+			}
+			if said := words.Of(words.EN).Cards.PayWays[way]; said == "" || !strings.Contains(resp.Message, said) {
+				t.Fatalf("%v: the text doesn't say the way %q as %q: %q", ways, way, said, resp.Message)
+			}
 		}
 	}
 }

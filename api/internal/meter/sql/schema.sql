@@ -138,3 +138,26 @@ CREATE TABLE IF NOT EXISTS cloud_meta.voice_included (
     used_seconds BIGINT      NOT NULL DEFAULT 0,
     PRIMARY KEY (tenant_id, period_start)
 );
+
+-- A hosted browser session's hold (meter.BrowserHold): made by planque when
+-- the session takes its leases, for the session's longest lease, the whole
+-- of it held in credits; settled once, at the close, to the seconds from
+-- lease to close; swept to its whole bound if no close comes. Its key is
+-- answered once, to planque; only its hash is kept. Deleted 30 days after
+-- it settles.
+CREATE TABLE IF NOT EXISTS cloud_meta.browser_holds (
+    id            TEXT        PRIMARY KEY,
+    tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    session_id    TEXT        NOT NULL, -- planque's session
+    key_hash      BYTEA       NOT NULL UNIQUE, -- SHA-256 of the hold's key
+    period_start  TIMESTAMPTZ NOT NULL, -- the period it was made in
+    period_end    TIMESTAMPTZ NOT NULL,
+    made_at       TIMESTAMPTZ NOT NULL,
+    bound_seconds BIGINT      NOT NULL, -- the session's longest lease
+    held_credits  BIGINT      NOT NULL,
+    settled_at    TIMESTAMPTZ NULL,
+    seconds       BIGINT      NOT NULL DEFAULT 0, -- what the session used, once settled
+    credits       BIGINT      NOT NULL DEFAULT 0,
+    UNIQUE (tenant_id, session_id)
+);
+CREATE INDEX IF NOT EXISTS browser_holds_open ON cloud_meta.browser_holds (tenant_id) WHERE settled_at IS NULL;

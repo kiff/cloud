@@ -990,6 +990,11 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key finds the Chrome extension it paired by its
 	// key; the handler serves only a connector key, and only that device.
 	"POST /v1/devices/by-key": membership.CapToolsConnect,
+	// planque's connector key holds a hosted browser session's credits
+	// before it starts, and checks they cover the sessions in line; the
+	// handler serves only a connector key.
+	"POST /v1/browser/holds":       membership.CapToolsConnect,
+	"POST /v1/browser/holds/check": membership.CapToolsConnect,
 	// Another KIFF service asks whether the caller's phone signed a request
 	// it received: the gateway, connecting the account's control server
 	// (kiff/tafs#206), which only someone who may connect tools does.
@@ -1102,11 +1107,14 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/account-deletions/finish": membership.CapRead,
 	// These public routes authenticate only a voice call's hold key, which
 	// tafs cloud keeps; no session reaches them.
-	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
-	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
-	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
-	"POST /v1/voice/holds/{id}/extend":  membership.CapRead,
-	"POST /v1/account-deletions/status": membership.CapRead,
+	"POST /v1/voice/holds/{id}/open":   membership.CapRead,
+	"POST /v1/voice/holds/{id}/check":  membership.CapRead,
+	"POST /v1/voice/holds/{id}/settle": membership.CapRead,
+	"POST /v1/voice/holds/{id}/extend": membership.CapRead,
+	// This public route authenticates only a browser session's hold key,
+	// which planque keeps; no session reaches it.
+	"POST /v1/browser/holds/{id}/settle": membership.CapRead,
+	"POST /v1/account-deletions/status":  membership.CapRead,
 	// This public route authenticates only the token in a dashboard
 	// deletion's emailed restore link; no session reaches it, and it makes
 	// none.
