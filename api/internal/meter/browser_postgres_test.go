@@ -154,6 +154,12 @@ func TestTheSweepSettlesAnAbandonedBrowserHoldToItsBound(t *testing.T) {
 	if n, err := r.p.SweepBrowserHolds(r.ctx, made.Add(300*time.Second)); err != nil || r.totals().Held != 5 {
 		t.Fatalf("swept at its end, before the grace: %d %v", n, err)
 	}
+	if n, err := r.p.SweepBrowserHolds(r.ctx, made.Add(330*time.Second)); err != nil || r.totals().Held != 5 {
+		t.Fatalf("swept 30 seconds past its end, inside the grace: %d %v", n, err)
+	}
+	if n, err := r.p.SweepBrowserHolds(r.ctx, made.Add(361*time.Second)); err != nil || r.totals().Held != 0 {
+		t.Fatalf("not swept a minute and a second past its end: %d %v", n, err)
+	}
 	if _, err := r.p.SweepBrowserHolds(r.ctx, made.Add(300*time.Second+meter.BrowserSweepGrace+time.Second)); err != nil {
 		t.Fatal(err)
 	}

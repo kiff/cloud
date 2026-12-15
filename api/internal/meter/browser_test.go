@@ -113,9 +113,17 @@ func TestABrowserSettleIsHeldToItsBoundAndTheClock(t *testing.T) {
 // Refused: the sweep settles it at its full bound and its held credits, once its end plus the grace has passed; before that it isn't swept
 func TestAnUnsettledBrowserHoldSettlesToItsBound(t *testing.T) {
 	made := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	// The grace is a minute: planque's close may be that late, and no hold
+	// stays open longer.
+	if meter.BrowserSweepGrace != 60*time.Second {
+		t.Fatalf("the sweep's grace is %v, want 60s", meter.BrowserSweepGrace)
+	}
 	h := meter.BrowserHold{Made: made, Seconds: 300, HeldCredits: 5}
 	if h.Abandoned(made.Add(300 * time.Second)) {
 		t.Fatal("swept at its end, before the grace")
+	}
+	if h.Abandoned(made.Add(330 * time.Second)) {
+		t.Fatal("swept 30 seconds past its end, inside the grace")
 	}
 	if !h.Abandoned(made.Add(300*time.Second + meter.BrowserSweepGrace + time.Second)) {
 		t.Fatal("not swept past its end and the grace")

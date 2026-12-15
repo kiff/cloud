@@ -170,6 +170,11 @@ func TestABrowserSessionHoldsItsWholeBoundAndSettlesOnce(t *testing.T) {
 		t.Fatalf("another key: %d", code)
 	}
 	r.now = r.now.Add(95 * time.Second)
+	// A negative count is refused, and the hold stays open: the meter's
+	// own clamp to zero is never what settles it.
+	if code, out := r.send(r.public, "/v1/browser/holds/"+id+"/settle", key, `{"seconds":-30}`); code != http.StatusBadRequest || r.totals().Held != 5 {
+		t.Fatalf("a close of -30 seconds: %d %v, held %d", code, out, r.totals().Held)
+	}
 	code, out = r.send(r.public, "/v1/browser/holds/"+id+"/settle", key, `{"seconds":90}`)
 	if code != http.StatusOK || out["seconds"] != float64(90) || out["credits"] != float64(2) {
 		t.Fatalf("settle: %d %v", code, out)
