@@ -1,12 +1,14 @@
 package gateway_test
 
 import (
-	"github.com/kiff/cloud/gateway/internal/invocation"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
+	"github.com/kiff/cloud/gateway/internal/invocation"
+	"github.com/kiff/cloud/gateway/internal/thune"
 )
 
 // Invariant: a refund is decided on its own Card even where the Card asks the owner before each lookup.
@@ -115,5 +117,77 @@ func TestTheWatchReadsWhenTheLookupsAskEachCall(t *testing.T) {
 	}
 	if r.proc.refundWrites() != 1 {
 		t.Fatalf("%d refund writes", r.proc.refundWrites())
+	}
+}
+
+// asking is the refund rig with the lookups on a Card that asks before each call.
+func asking(t *testing.T) *refundRig {
+	t.Helper()
+	r := newRefundRig(t)
+	r.api.mu.Lock()
+	r.api.holdTools = map[string]bool{"get_account": true, "get_charge": true, "list_refunds": true}
+	r.api.mu.Unlock()
+	return r
+}
+
+// unasked fails when text isn't the unasked refusal or names a charge fact.
+func unasked(t *testing.T, what string, got result) {
+	t.Helper()
+	if !got.isError || !strings.Contains(got.text, "KIFF's check of the charge refused this refund") {
+		t.Fatalf("%s: not the unasked refusal: %+v", what, got)
+	}
+	for _, leak := range []string{"500", "left", "eur", "dispute", "changed", "another refund", "minor units", "nothing"} {
+		if strings.Contains(strings.ToLower(got.text), leak) {
+			t.Fatalf("%s: the refusal told the agent %q: %s", what, leak, got.text)
+		}
+	}
+}
+
+// Invariant: each case refusal that tells what the charge read found (over what's left, nothing left, a dispute, the charge changed while held) tells the agent none of it when that read went unasked; one that says nothing of the charge keeps its words.
+// Category: privacy
+// Attack: with the lookups asking each call, the agent learns a charge's remainder, a dispute, or another refund on it from KIFF's refusal of one probe each, without the owner ever being asked
+// Refused: each refusal is the unasked words, with no charge fact; a request another call is handling is still told so
+func TestEachChargeFactRefusalIsHiddenAfterAnUnaskedRead(t *testing.T) {
+	nothing := asking(t)
+	nothing.proc.dashboard("ch_1", 10000)
+	unasked(t, "nothing left", nothing.call(t, "agent-key", caseCall(100, "ticket-7", "op-1")))
+
+	dispute := asking(t)
+	dispute.proc.disputed["ch_1"] = true
+	unasked(t, "a dispute", dispute.call(t, "agent-key", caseCall(100, "ticket-7", "op-1")))
+
+	over := asking(t)
+	over.proc.dashboard("ch_1", 9500)
+	unasked(t, "over what's left", over.call(t, "agent-key", caseCall(600, "ticket-7", "op-1")))
+
+	// A request another call is handling says nothing of the charge: its words stay.
+	claimed := asking(t)
+	if got := claimed.call(t, "agent-key", caseCall(200, "ticket-7", "op-1")); got.isError {
+		t.Fatalf("first: %+v", got)
+	}
+	if got := claimed.call(t, "agent-key-2", caseCall(200, "ticket-7", "op-2")); !got.isError || !strings.Contains(got.text, "already handling this request") {
+		t.Fatalf("a request another call is handling lost its words: %+v", got)
+	}
+}
+
+// Invariant: an approved refund voided because its charge changed while it waited tells the agent nothing of the change when the retry's read went unasked.
+// Category: privacy
+// Attack: with the lookups asking each call, a held refund's approved retry reads the charge unasked and tells the agent another refund or a dispute appeared on it
+// Refused: the void is the unasked words, with no charge fact, and nothing is sent
+func TestAnApprovedRetryVoidedAfterAnUnaskedReadTellsNoChargeFacts(t *testing.T) {
+	r := asking(t)
+	r.proc.charges["ch_1"] = 500000
+	if got := r.call(t, "agent-key", caseCall(5000, "ticket-7", "op-1")); r.state(t, "op-1") != string(invocation.StateHeld) {
+		t.Fatalf("not held: %+v", got)
+	}
+	*r.now = r.now.Add(3 * time.Hour)
+	r.proc.dashboard("ch_1", 1000)
+	r.api.approveAll()
+	unasked(t, "the approved retry, voided", r.call(t, "agent-key", caseCall(5000, "ticket-7", "op-1")))
+	if r.proc.refundWrites() != 0 {
+		t.Fatal("a voided approval was sent")
+	}
+	if a := r.adjustment(t, "op-1"); a.Execution != thune.ExecVoid {
+		t.Fatalf("thune: %+v", a)
 	}
 }
