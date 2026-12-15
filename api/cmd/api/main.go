@@ -2328,7 +2328,11 @@ func newRouter(deps routerDeps) http.Handler {
 			}
 		}
 		if deps.meter != nil && deps.tenantStore != nil {
-			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter)))
+			// The platform's own control servers (KIFF_CONTROL_HOSTS, as the
+			// gateway has them): on an account with no plan, their run_stop and
+			// taf_pause still go through. Unset: none does.
+			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter).
+				WithControlHosts(strings.Split(os.Getenv("KIFF_CONTROL_HOSTS"), ","))))
 		}
 		// Thune: purchases, off unless KIFF_PURCHASES=on, and in the test
 		// phase only for the accounts named (purchasesOn). On, issue_card's

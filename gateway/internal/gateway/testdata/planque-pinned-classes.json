@@ -131,7 +131,7 @@
   {
    "file": "github.json",
    "sha256":
-    "408eab657120a5d4119b65fbb8378584949e5c243067dfa317a0fa9819bbd739"
+    "1a48f8da6edef23c6fef0639052b601efc2da4db9ba5542b2e7e88ec30b45246"
   },
   {
    "file": "gmail.json",
@@ -171,12 +171,12 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "738532594e2e42507d571dd9ae93e4cdbde41f1dff93b321a470f961beacf691"
+    "6a6f244d262e0c19fb2f7229d09ae8396d7fea1199abbda1382259e956e5da03"
   },
   {
    "file": "hubspot.json",
    "sha256":
-    "ad6091a940b984bbbfaf13e55819c079a3e9cf46b8e66aa961125365cadf1583"
+    "60edd1196fd0805fe1b9f5cbf776e01df55420b3d15e7bf5533f4e157c133823"
   },
   {
    "file": "intercom.json",
@@ -211,7 +211,7 @@
   {
    "file": "mailchimp.json",
    "sha256":
-    "fe27ac48cbb8ec78af8940fb5b02f5c9457a912fcdc7ed1415e4c18285a6c60e"
+    "95af280085f0cd1a8635da4088efd70c24756ea1ee14674b15f127a14433d428"
   },
   {
    "file": "mailerlite.json",
@@ -236,7 +236,7 @@
   {
    "file": "notion.json",
    "sha256":
-    "745137ffb961dcf8b9d9314d182eed29680d846738ab0e22bed13bd75a1f18ca"
+    "7b4d5e70dc50c958af125d9ccdb62112f8f91615c8091f36d6dd5f146e91c073"
   },
   {
    "file": "one-drive.json",
@@ -281,7 +281,7 @@
   {
    "file": "shopify.json",
    "sha256":
-    "f6ddd57e8659fb3f02aac950e6447eec5ca0b364bd1cc66e4240d94b972c1868"
+    "4187a7ce4adcec7aa65c9eedf0830dc9e1ec50bec90ec1b971c78a130ffed419"
   },
   {
    "file": "slack.json",

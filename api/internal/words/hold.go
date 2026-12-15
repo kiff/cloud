@@ -45,7 +45,9 @@ type PurchaseHold struct {
 	DeliveryNoAddress string
 	// Why an account can't have Cards that buy (purchase.AvailabilityWords):
 	// its business's country isn't served yet, named in the reader's
-	// language, or no country is known for it yet.
+	// language, or no country is known for it yet; or, PurchasesNotSetUp,
+	// no account at the issuer is recorded for it, which is its setup.
 	PurchasesNotInCountry  func(country string) string
 	PurchasesNotForAccount string
+	PurchasesNotSetUp      string
 }
