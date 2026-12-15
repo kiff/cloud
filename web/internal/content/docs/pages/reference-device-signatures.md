@@ -112,9 +112,9 @@ resume and sharing are never routine (`critical_key_required`).
 
 A signed `POST /v1/me/alert-targets` registers the app's backend, if
 KIFF lists it for phone apps, as the account's alert target for
-`owner_required` and `hold_answered`, and, if it asks for it, `ask_waiting`
-(a computer's ask, section 9; the event carries the ask's id, never its
-request). See [Webhooks](/docs/reference-webhooks).
+`owner_required` and `hold_answered`, and, if it asks for them, `ask_waiting`
+and `ask_ended` (a computer's ask, section 9; the event carries the ask's id
+and when it runs out, never its request). See [Webhooks](/docs/reference-webhooks).
 
 ## 8. Passkeys and security keys
 
@@ -219,8 +219,9 @@ no_phone_to_ask`.
   when the held call is the account's, still held, and can be approved once.
   Changing the Card, allowing a draft and reading the held call are never
   askable.
-- An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`)
-  and reads it with `GET /v1/me/asks?for=me`: the request, its
+- An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
+  with the ask's id and its `expires_at`, never its request), and hears
+  again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its
   `body_sha256` and the computer's name. `GET /v1/me/asks/{id}` gives the
   phone the ask and the computer its status and `phone_name`: `open`,
   `declined`, `expired`, `done`, `ended` or `cancelled`. No other device, the

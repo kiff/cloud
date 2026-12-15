@@ -216,7 +216,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	if h.alerts != nil {
 		notify := []string{a.Subject}
 		h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskWaiting, DecidedAt: now,
-			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject}})
+			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339)}})
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt, "phone_name": phone.Name})
 }
@@ -330,7 +330,7 @@ func (h *AsksHandler) cancel(w http.ResponseWriter, r *http.Request) {
 		if h.alerts != nil {
 			notify := []string{a.Subject}
 			h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskEnded, DecidedAt: now,
-				EventID: "ask-ended:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject}})
+				EventID: "ask-ended:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject, ExpiresAt: a.ExpiresAt.UTC().Format(time.RFC3339)}})
 		}
 		writeJSON(w, http.StatusOK, statusOf(a))
 	}
