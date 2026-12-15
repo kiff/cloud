@@ -660,8 +660,9 @@ func TestTheComputerCancelsItsOwnAskAndItCountsAsOneMiss(t *testing.T) {
 	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+ask()+"/cancel", nil)
 	third := ask()
 	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+third+"/cancel", nil)
-	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "asks_paused" {
-		t.Errorf("after three cancels: %d %v; want asks_paused", st, out)
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "asks_paused" ||
+		out["phone_name"] != "Ana's iPhone" || !strings.Contains(out["detail"].(string), "cancelled") {
+		t.Errorf("after three cancels: %d %v; want asks_paused, naming the phone, and that cancels count", st, out)
 	}
 	if paused, err := r.store.Paused(ctx, askTenant, askMac, r.now); err != nil || !paused {
 		t.Errorf("paused: %v %v", paused, err)
