@@ -122,6 +122,14 @@ the alias, unknown and closed. Nothing stored changes.
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
    out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an
    operation with a twin has no reviewed read row: the table refuses to load otherwise.
+   The same holds on the owner's own connection to the vendor's server. A tool registered off a relay keeps no app
+   (`relayApp`), since a table row can lower a class, so the hands-out checks alone (`handsOut`, `handsOutOnCall`,
+   `MayHandOut`) read its app from the server's host (`raiseApp`, `appHosts`: `mcp.stripe.com` is `stripe`): a
+   twin's or a row's `hands_out` and a `hands_out_when` rule only add an ask, so `stripe_api_read` pinned to
+   `GetInvoices` or `GetCheckoutSessions` there asks on every call as through the relay. Only an https URL on that
+   host counts (any case; one trailing dot or the default port 443, however written, allowed; no user and no other port). No class, opening or lowering reads it, which
+   `TestOnlyTheHandsOutChecksReadRaiseApp` holds; `TestAnOwnerKeyPinnedReadThatHandsOutIsHeldOnEveryCall` (api e2e)
+   holds the hold, sealed and relayed.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
    `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the

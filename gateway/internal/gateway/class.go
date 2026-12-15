@@ -9,8 +9,10 @@ import (
 	"io/fs"
 	"log/slog"
 	"maps"
+	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -1304,13 +1306,14 @@ func tableEntry(app, name string) (tableTool, bool) {
 // or a list of text KIFF can read.
 func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
 	tablesOnce.Do(loadTables)
-	if tablesErr != nil || t.App == "" {
+	app := strings.ToLower(t.raiseApp())
+	if tablesErr != nil || app == "" {
 		return false
 	}
-	if u, ok := handsOutUnlessRules[strings.ToLower(t.App)][t.classedName()]; ok && !u.leftOut(callArgs) {
+	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && !u.leftOut(callArgs) {
 		return true
 	}
-	for _, r := range handsOutRules[strings.ToLower(t.App)] {
+	for _, r := range handsOutRules[app] {
 		for k, v := range callArgs {
 			if v == nil || !slices.Contains(r.Arguments, strings.ToLower(k)) {
 				continue
@@ -1346,6 +1349,39 @@ func handsOutHolds(handsOut string, class Class) bool {
 	return slices.Contains([]string{HandsOutCredential, HandsOutLink}, handsOut) && classRank[class] >= classRank[ClassIrreversible]
 }
 
+// appHosts are the vendors' own servers whose tools answer as an app's
+// reviewed tools do, by that app's name: a tool the owner registers straight
+// to Stripe's server answers as the Stripe relay's tool of the same name.
+var appHosts = map[string]string{
+	"mcp.stripe.com": "stripe",
+}
+
+// raiseApp is the app whose reviewed rows may raise t (handsOut): its own
+// app, or, for a tool registered straight to a vendor's own server, the app
+// that server answers as (appHosts), on https, with no user and no port but
+// 443. A tool off a relay keeps no app
+// (relayApp), since a table row can lower a class; a hands_out row only adds
+// an ask, so it may come from the server's host. Never a lowering check:
+// every class, opening and lowering still reads t.App. Only the hands-out
+// checks read it (handsOut, handsOutOnCall, MayHandOut), which a test holds.
+func (t Tool) raiseApp() string {
+	if t.App != "" {
+		return t.App
+	}
+	u, err := url.Parse(t.UpstreamURL)
+	if err != nil || u.Scheme != "https" || u.User != nil {
+		return ""
+	}
+	// The default port however it's written (443, 0443), by its value as Go dials it.
+	if p := u.Port(); p != "" {
+		if n, err := strconv.Atoi(p); err != nil || n != 443 {
+			return ""
+		}
+	}
+	// The host as it's reached: any case, and one trailing dot (the root) left off.
+	return appHosts[strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")]
+}
+
 // HandsOutCredential and HandsOutLink are a class table row's hands_out.
 const (
 	HandsOutCredential = "credential"
@@ -1355,18 +1391,19 @@ const (
 // handsOut says t's app's reviewed table marks it as handing out access
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
-	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.handsOut != "" {
+	app := t.raiseApp()
+	if tt, ok := tableEntry(app, t.classedName()); ok && tt.handsOut != "" {
 		return true
 	}
 	// A pinned operation hands out what its reviewed twin hands out
 	// (pinnedTwin): the same answer, the same link. A refund case's own read
 	// hands nothing out: its answer never reaches the agent.
-	if tt, ok := twinEntry(t.App, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
 		return true
 	}
 	// A spelling no twin can be matched to, on a tool that has twins, hands
 	// out as one would (twinUnsure).
-	if !t.caseRead && twinUnsure(t.App, t.classedName(), t.pinnedOperation()) {
+	if !t.caseRead && twinUnsure(app, t.classedName(), t.pinnedOperation()) {
 		return true
 	}
 	// A draft that says a call hands out access raises it too: it asks.
