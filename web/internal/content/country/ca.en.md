@@ -56,5 +56,4 @@ KIFF and tafs are not meant for anyone under 16, and we don't knowingly collect 
 
 ## 8. French
 
-In Quebec, this policy, the terms and the app are offered in French. **[translation]** fr-CA comes from our fr text,
-with Quebec's usage (e.g. « courriel », « clavarder » where it applies) and Quebec's legal names.
+In Quebec, this policy, the terms and the app are offered in French.

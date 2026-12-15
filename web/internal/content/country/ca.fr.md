@@ -60,3 +60,7 @@ renseignements personnels.
 - Au Québec, la Commission d'accès à l'information du Québec : cai.gouv.qc.ca
 - En Alberta et en Colombie-Britannique, le commissaire à l'information et à la protection de la vie privée de la
   province.
+
+## 8. Français
+
+Au Québec, la présente politique, les conditions et l'application sont offertes en français.
