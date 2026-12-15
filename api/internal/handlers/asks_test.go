@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -448,12 +449,27 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{ID: "exc_past", TenantID: askTenant, ProposalID: "prp_past", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &before},
 		{ID: "exc_day", TenantID: askTenant, ProposalID: "prp_day", Status: mandate.ExceptionHeld, ExpiresAt: &later,
 			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}},
+		// Holds only the phone answers, over what it drew: a purchase, a sealed fill, and Coach's install.
+		{ID: "exc_purchase", TenantID: askTenant, ProposalID: "prp_purchase", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_sealed", TenantID: askTenant, ProposalID: "prp_sealed", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_install", TenantID: askTenant, ProposalID: "prp_install", Action: "version_install", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		// A hold KIFF can't check: never taken.
+		{ID: "exc_unread", TenantID: askTenant, ProposalID: "prp_unread", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
 	} {
 		if err := holds.SaveException(context.Background(), e); err != nil {
 			t.Fatal(err)
 		}
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithHolds(holds).WithClock(func() time.Time { return r.now })
+	only := phoneOnlyFunc(func(e mandate.Exception) (bool, error) {
+		switch e.ProposalID {
+		case "prp_purchase", "prp_sealed":
+			return true, nil
+		case "prp_unread":
+			return false, errors.New("the held call's arguments can't be read here")
+		}
+		return false, nil
+	})
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithHolds(holds).WithPhoneOnly(only).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	m := mac()
@@ -470,6 +486,10 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{"a body of {}", "exc_ok", "{}"},
 		{"a body of null", "exc_ok", "null"},
 		{"a body of whitespace", "exc_ok", " \n"},
+		{"a purchase", "exc_purchase", ""},
+		{"a sealed fill", "exc_sealed", ""},
+		{"Coach's install", "exc_install", ""},
+		{"a hold KIFF can't check", "exc_unread", ""},
 	} {
 		if st, out := ask(c.id, c.body); st != http.StatusBadRequest || out["error"] != "not_askable" {
 			t.Errorf("%s: %d %v; want not_askable", c.name, st, out)
@@ -477,6 +497,17 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 	}
 	if st, out := ask("exc_ok", ""); st != http.StatusCreated {
 		t.Fatalf("a held call of the account, no body: %d %v", st, out)
+	}
+
+	// With no way to tell a hold only the phone answers, an approve-once ask is never taken.
+	blind := newAskRig(t)
+	bh := NewAsksHandler(blind.store, askHosts, blind.devices, blind.notes).WithSessions(blind.sess).WithPairings(blind.pairings).WithHolds(holds).WithClock(func() time.Time { return blind.now })
+	blind.mux = http.NewServeMux()
+	bh.Register(blind.mux)
+	bl := mac()
+	if st, out := blind.do(&bl, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://api.kiff.test/v1/me/card-exceptions/exc_ok/approve-once", "body": ""}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("no phone-only check: %d %v; want not_askable", st, out)
 	}
 
 	// With no hold store to read, an approve-once ask is never taken.
@@ -634,4 +665,11 @@ func TestACancelTellsThePhoneTheAskEnded(t *testing.T) {
 	if len(r.notes.got) != 1 {
 		t.Errorf("a second cancel told the phone again: %v", r.notes.got)
 	}
+}
+
+// phoneOnlyFunc is a PhoneOnlyHolds from a function.
+type phoneOnlyFunc func(e mandate.Exception) (bool, error)
+
+func (f phoneOnlyFunc) PhoneOnly(_ context.Context, _ string, e mandate.Exception) (bool, error) {
+	return f(e)
 }

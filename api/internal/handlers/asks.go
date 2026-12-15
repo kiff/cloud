@@ -28,15 +28,16 @@ import (
 // Kiff-Ask; KIFF closes it where that signature is checked
 // (DeviceSignatureHandler, and the route policy on KIFF's own routes).
 type AsksHandler struct {
-	store    asks.Store
-	hosts    asks.Hosts
-	devices  auth.DeviceStore
-	sessions auth.DeveloperSessionStore
-	alerts   alert.Notifier
-	holds    HoldReader
-	pairings PairingReader
-	now      func() time.Time
-	logger   *slog.Logger
+	store     asks.Store
+	hosts     asks.Hosts
+	devices   auth.DeviceStore
+	sessions  auth.DeveloperSessionStore
+	alerts    alert.Notifier
+	holds     HoldReader
+	phoneOnly PhoneOnlyHolds
+	pairings  PairingReader
+	now       func() time.Time
+	logger    *slog.Logger
 }
 
 // NewAsksHandler serves asks kept in store, for the acts on hosts. devices
@@ -62,6 +63,20 @@ type HoldReader interface {
 // when the hold is the account's, still held, and can be approved once.
 func (h *AsksHandler) WithHolds(holds HoldReader) *AsksHandler {
 	h.holds = holds
+	return h
+}
+
+// PhoneOnlyHolds says whether a held call is one only the phone itself
+// answers: a purchase or a sealed fill, which the phone signs over what it
+// drew.
+type PhoneOnlyHolds interface {
+	PhoneOnly(ctx context.Context, tenantID string, e mandate.Exception) (bool, error)
+}
+
+// WithPhoneOnly tells an approve-once ask which held calls only the phone
+// answers. Without it, no approve-once ask is taken.
+func (h *AsksHandler) WithPhoneOnly(p PhoneOnlyHolds) *AsksHandler {
+	h.phoneOnly = p
 	return h
 }
 
