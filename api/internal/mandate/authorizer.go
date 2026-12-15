@@ -831,9 +831,11 @@ func ownerAskWhy(req Request) string {
 
 // withOwnerAsk adds, for every covering Card in force that doesn't already
 // ask each call, the breach a count total of 0 makes, with the request's
-// reason (Request.OwnerAsk): approving it is approving this call only, and
-// a Card set to refuse refuses it, unless it is the run's own hold
-// (refuses). The breach keeps the request's code. The run's hold never
+// reason (Request.OwnerAsk): approving it is approving this call only. When
+// a covering Card in force comes home, the ask is on those Cards alone, and
+// a Card set to refuse beside them gets none (a money tool's ceilings: its
+// own figures still refuse past them). With none, a Card set to refuse
+// refuses it, unless it is the run's own hold (refuses). The breach keeps the request's code. The run's hold never
 // rewords a Card's own breach, so it never turns one the Card refuses into
 // its own.
 // An ask with values (an invoice's: Request.OwnerAskValues) also words the
@@ -841,8 +843,23 @@ func ownerAskWhy(req Request) string {
 // however the Card asks.
 func withOwnerAsk(bs []Breach, ms []Mandate, req Request, now time.Time) []Breach {
 	count := Quantity{Kind: KindCount}
+	// A Card in force for this call that comes home takes the ask: a Card
+	// set to refuse beside it (a money tool's ceilings) then gets none, so
+	// the ask is held, never refused as a spent limit. Its own figures still
+	// refuse what goes past them. With no such Card, the refuse Card refuses
+	// the ask, as the owner chose.
+	home := false
+	for _, m := range ms {
+		if appliesTo(m, req) && m.Active(now) && m.ComesHome() {
+			home = true
+			break
+		}
+	}
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		if home && !m.ComesHome() {
 			continue
 		}
 		asks := false
