@@ -40,6 +40,9 @@ type Limits struct {
 	tenants tenant.Store
 	m       *Postgres
 	now     func() time.Time
+	// controlHosts are the platform's own control servers' URLs
+	// (KIFF_CONTROL_HOSTS).
+	controlHosts []string
 }
 
 // NewLimits checks calls against the plans in tenants and the counts in m.
@@ -50,6 +53,12 @@ func NewLimits(tenants tenant.Store, m *Postgres) *Limits {
 // WithClock sets the clock, for tests.
 func (l *Limits) WithClock(now func() time.Time) *Limits {
 	l.now = now
+	return l
+}
+
+// WithControlHosts sets the platform's own control servers' URLs
+// (KIFF_CONTROL_HOSTS, as the gateway has them; blank entries name none).
+func (l *Limits) WithControlHosts(urls []string) *Limits {
 	return l
 }
 

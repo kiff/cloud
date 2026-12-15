@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS gateway.invocations (
 CREATE TABLE IF NOT EXISTS gateway.tools (tenant_id text NOT NULL, name text NOT NULL, read_only boolean NOT NULL DEFAULT false,
     PRIMARY KEY (tenant_id, name));
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS title text NOT NULL DEFAULT '';
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS upstream_url text NOT NULL DEFAULT '';
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS control boolean NOT NULL DEFAULT false;
 CREATE SCHEMA IF NOT EXISTS cloud_meta;
 CREATE TABLE IF NOT EXISTS cloud_meta.tenants (id text PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS cloud_meta.agents (tenant_id text NOT NULL, id text NOT NULL, kind text NOT NULL DEFAULT '',
