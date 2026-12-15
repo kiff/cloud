@@ -349,6 +349,80 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Sets a team's permission on a repository, admin included."
+  },
+  {
+   "name": "GITHUB_ADD_SELECTED_REPOSITORY_TO_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an organization secret's selected repositories: every workflow in that repository can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_TO_ORG_SECRET_WITH_SELECTED_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an Actions, Codespaces or Dependabot organization secret's selected repositories: every workflow in it can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_TO_ORG_SECRET_WITH_SELECTED_VISIBILITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an organization secret's selected repositories: every workflow in it can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_SET_SELECTED_REPOSITORIES_FOR_AN_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces every repository an organization secret reaches with a new list: each listed repository's workflows can use it, so anyone who can push a workflow to one of them reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_REPLACE_ORG_SECRET_VISIBILITY_TO_SELECTED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories an organization secret reaches: each listed repository's workflows can use it, so anyone who can push a workflow to one of them reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_REPLACE_REPO_ACCESS_ON_ORG_DEV_ENV_SECRET_SET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories an organization Codespaces secret reaches: each listed repository's codespaces can use it, so anyone who opens one reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_AN_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or replaces an organization secret and sets which repositories reach it, every repository with visibility all: each one's workflows can then use it, and a replaced value can't be put back, so it lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_CREATE_UPDATE_ORG_SECRET_WITH_LIB_SODIUM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or replaces an organization secret, encrypted with libsodium, and sets which repositories reach it, every repository with visibility all: each one's workflows can then use it, and a replaced value can't be put back."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_A_REPOSITORY_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a repository secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next workflow run uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_REPO_SECRET_WITH_ENCRYPTED_VALUE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a repository secret from an encrypted value: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next workflow run uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_AN_ENVIRONMENT_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a deployment environment's secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next deployment uses what the call wrote."
   }
  ]
 }
