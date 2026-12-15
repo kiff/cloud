@@ -193,6 +193,13 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Archives a property group (DELETE /crm/v3/properties/{objectType}/groups/{groupName}), which the properties filed under it lose."
+  },
+  {
+   "name": "HUBSPOT_UPDATE_EMAIL_SUBSCRIPTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Opts a contact out of email subscriptions; HubSpot says the opt-out is irreversible, and only the contact can opt in again."
   }
  ]
 }

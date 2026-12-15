@@ -530,6 +530,153 @@
    "why": "Gives a team read, write or admin on a project (PUT /orgs/{org}/teams/{team}/projects/{project}), as its repository permission call does on a repository."
   },
   {
+   "name": "GITHUB_COPILOT_SPACES_DELETE_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a Copilot Space with its resources and settings; GitHub says deleting a Space is permanent and can't be undone."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_DELETE_RESOURCE_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a resource from a Copilot Space; it is gone from the Space for everyone who uses it, with no restore."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_REMOVE_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a collaborator from a Copilot Space: they lose it at once and have to be invited again."
+  },
+  {
+   "name": "GITHUB_COPILOT_DELETE_COPILOT_TEAM_CUSTOMIZATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a team's Copilot customization; it is gone for the whole team, with no restore."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_DELETE_ARCHIVE_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a user migration archive; GitHub keeps no copy, so a new migration has to be run to get it back."
+  },
+  {
+   "name": "GITHUB_PROJECTS_DELETE_ITEM_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an item from a user's project, with its field values; deleted items can't be restored through the API."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BULK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes artifact attestations in bulk; the provenance they record is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an artifact attestation by its id; the provenance it records is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BY_SUBJECT_DIGEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes every artifact attestation for a subject digest; the provenance they record is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ISSUE_FIELD_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an issue field; its values come off every issue that carried it."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ISSUE_TYPE_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an issue type; it comes off every issue that carried it."
+  },
+  {
+   "name": "GITHUB_ORGS_REMOVE_MEMBERSHIP_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a user from an organization: they lose its repositories at once, and their forks of its private repositories are deleted."
+  },
+  {
+   "name": "GITHUB_UPDATE_TOKEN_ORG_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Revokes a fine-grained token's access to the organization; the token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_UPDATE_RESOURCE_ACCESS_WITH_TOKENS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Revokes several fine-grained tokens' access to the organization; each token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_ADD_USERS_TO_CODESPACES_ACCESS_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives members Codespaces access billed to the organization."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_ADD_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a collaborator to a Copilot Space: they see its resources."
+  },
+  {
+   "name": "GITHUB_SET_WORKFLOW_EXTERNAL_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets which outside workflows may use a repository's actions and reusable workflows."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_ACCESS_TO_SELFHOSTED_RUNNER_GROUP_IN_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a repository use a self-hosted runner group: its jobs run on those machines."
+  },
+  {
+   "name": "GITHUB_CONVERT_ORG_MEMBER_TO_OUTSIDE_COLLABORATOR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Converts an organization member to an outside collaborator: they lose the organization's teams and the access those gave."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels users' Copilot seats: they lose Copilot at the end of the billing cycle."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_TEAMS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels the Copilot seats of every member of the teams."
+  },
+  {
    "name": "GITHUB_LIST_STARRED_GISTS",
    "hands_out": "link",
    "class": "irreversible",

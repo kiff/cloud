@@ -46,6 +46,13 @@
    "kind": "hands_out",
    "hands_out": "link",
    "why": "On the vendor's own server, reached with the owner's own key: answers an upload URL: whoever holds it writes to the account."
+  },
+  {
+   "name": "MONDAY_DEACTIVATE_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deactivates users: they lose the account, and their integrations and automations stop too."
   }
  ]
 }

@@ -143,6 +143,13 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Sets a custom integration's webhook URL and events: each issue, and on some plans each error event with its stack and request headers, then goes to that URL, for every organization that installed it."
+  },
+  {
+   "name": "SENTRY_PATCH_USER_ACTIVE_STATUS_IN_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Sets a member's SCIM active to false; Sentry says this deactivates and permanently deletes the member from the organization."
   }
  ]
 }
