@@ -112,6 +112,23 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 	if ask == "" || p.asks == nil {
 		return true
 	}
+	now := time.Now()
+	if p.now != nil {
+		now = p.now()
+	}
+	// The computer's Cancel is final: an answer that names a cancelled ask
+	// never runs, whatever signed it.
+	if cancelled, err := p.asks.Cancelled(r.Context(), ask, id.Tenant, id.DeviceID, now); err != nil || cancelled {
+		if err != nil {
+			slog.WarnContext(r.Context(), "asks: reading an ask failed", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+			return false
+		}
+		w.Header().Set(AskStatusHeader, "cancelled")
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_cancelled",
+			"detail": "the computer cancelled this ask: nothing was sent"})
+		return false
+	}
 	if !with.Critical() || with.Window != "" {
 		w.Header().Set(AskStatusHeader, "changed")
 		return true
@@ -126,10 +143,6 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 		r.Body = io.NopCloser(bytes.NewReader(b))
 	}
 	sum := sha256.Sum256(body)
-	now := time.Now()
-	if p.now != nil {
-		now = p.now()
-	}
 	status, err := p.asks.CloseAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), now)
 	if err != nil {
 		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))

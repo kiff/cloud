@@ -179,7 +179,14 @@ type Closer struct{ Store Store }
 // Cancelled reports whether ask id, waiting on phone in tenant, was
 // cancelled by its computer.
 func (c Closer) Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error) {
-	return false, nil
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return a.Tenant == tenant && a.Phone == phone && a.Status == StatusCancelled, nil
 }
 
 // CloseAsk closes ask id to phone on tenant when service, method, path (as
