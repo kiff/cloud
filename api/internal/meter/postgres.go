@@ -30,13 +30,14 @@ func ApplySchema(ctx context.Context, pool *pgxpool.Pool) error {
 // Postgres is the meter on the shared database: it reads the gateway's
 // call record and keeps cloud_meta.billable_calls.
 type Postgres struct {
-	pool *pgxpool.Pool
-	now  func() time.Time
+	pool  *pgxpool.Pool
+	now   func() time.Time
+	gates *creditGates
 }
 
 // NewPostgres keeps the meter through pool; the caller applies the schema.
 func NewPostgres(pool *pgxpool.Pool) *Postgres {
-	return &Postgres{pool: pool, now: time.Now}
+	return &Postgres{pool: pool, now: time.Now, gates: newCreditGates()}
 }
 
 // lookback is how far back Sync looks for calls that ended. A call is

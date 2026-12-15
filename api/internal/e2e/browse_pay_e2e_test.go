@@ -395,8 +395,14 @@ func TestAPayUnderACardWithoutItsWayIsHeldForTheOwnersWay(t *testing.T) {
 		t.Helper()
 		card(ways)
 		ok, text := tool("pay_relay", map[string]any{"url": "https://shop.example/checkout", "ref": ref, "kiff_operation_id": op})
-		if ok || !strings.Contains(text, "purchase_needs_way") || !strings.Contains(text, "card_on_page, shop_page") || !strings.Contains(text, "nothing was bought") {
+		if ok || !strings.Contains(text, "purchase_needs_way") || !strings.Contains(text, "nothing was bought") {
 			t.Fatalf("a pay under ways %v: %v %s", ways, ok, text)
+		}
+		// The ways that fit, said in KIFF's words for the agent to ask the owner, never by their ids, which the agent
+		// would repeat to the person (the ids stay in the proposal answer's ways_that_fit: the handler's test).
+		if !strings.Contains(text, "which way to pay: a card made just for this order, on the shop's page; or the shop's page, opened for you to pay yourself;") ||
+			strings.Contains(text, "card_on_page") || strings.Contains(text, "shop_page") {
+			t.Fatalf("a pay under ways %v: the ways that fit aren't said in words alone: %s", ways, text)
 		}
 		// Only the describe reached the tool: the pay itself never did.
 		if n := calls(relay); n != describes {
