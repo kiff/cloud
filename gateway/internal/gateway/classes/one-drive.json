@@ -184,6 +184,13 @@
    "why": "Answers the shared driveItem a sharing link points to, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
   },
   {
+   "name": "ONE_DRIVE_GET_ITEM_PERMISSIONS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Lists a driveItem's permissions, and Microsoft Graph's list-permissions reference answers each sharing link's webUrl to a caller who can create sharing permissions, which the item's owner's connection is. An anonymous link means \"Anyone with the link has access, without needing to sign in\". The tool takes no argument to leave the link out, so whoever holds its answer can open the item: it hands out a link and asks every call."
+  },
+  {
    "name": "ONE_DRIVE_GET_FOLLOWED_ITEM",
    "hands_out": "link",
    "class": "irreversible",

@@ -34,6 +34,13 @@
    "why": "Calls Zoom's GET /meetings/{meetingId}/recordings, whose answer carries each recording file's play_url (\"The URL that can play a recording file\") beside recording_play_passcode, \"The cloud recording's passcode to be used in the URL\", which Zoom's reference says to splice into play_url or share_url; and, when the call asks for it, download_access_token, \"The JWT token to download the meeting's recording\". So whoever holds the answer plays or downloads the recording. Zoom can ask for a sign-in on recordings when the account turns that on, a setting KIFF can't see, so it hands out access and asks every call."
   },
   {
+   "name": "ZOOM_LIST_ALL_RECORDINGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoom's GET /users/{userId}/recordings, whose answer carries, for each meeting, its share_url and recording_play_passcode, \"The cloud recording's passcode to be used in the URL\", which Zoom's reference says to splice into play_url or share_url, as Get Meeting Recordings' answer does. So whoever holds the answer plays each recording. Zoom can ask for a sign-in on recordings when the account turns that on, a setting KIFF can't see, so it hands out access and asks every call."
+  },
+  {
    "name": "ZOOM_GET_MEETING_TRANSCRIPT",
    "hands_out": "link",
    "class": "irreversible",
@@ -67,6 +74,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a whiteboard session's activity archive, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."
+  },
+  {
+   "name": "ZOOM_GET_WHITEBOARD",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoom's GET /whiteboards/{whiteboardId}, whose answer carries the whiteboard's share_link and its preview_link, which Zoom's reference bounds by time and count only (\"This link's validity period is 2 hours, and the maximum number of downloads is 99 times\"), not by who opens it, as the whiteboard downloads held above. So whoever holds the answer opens the whiteboard's preview: it hands out a link and asks every call."
   },
   {
    "name": "ZOOM_ADD_WHITEBOARD_COLLABORATOR",
