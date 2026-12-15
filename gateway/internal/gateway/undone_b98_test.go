@@ -25,3 +25,13 @@ func TestANotionPluginDownloadAsksEveryCall(t *testing.T) {
 func TestAHubSpotTokenIntrospectionAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "hubspot", "HUBSPOT_LIST_GRANTED_SCOPES", "introspects the connection's access token", map[string]any{})
 }
+
+// GitHub's gist forks list answers each fork as a gist (GitHub's reference:
+// an array of gist-simple), with its html_url, its git_pull_url and each
+// file's raw_url. On a secret fork those are links that open it with no
+// sign-in to whoever holds them, as GitHub's docs on secret gists say. The
+// gist read and the starred list, which answer the same links, ask every
+// call; this list classes as a plain read and runs free.
+func TestAGitHubGistForksListAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "github", "GITHUB_LIST_GIST_FORKS", "lists a gist's forks with their links", map[string]any{"gist_id": "aa5a315d61ae9438b18d"})
+}
