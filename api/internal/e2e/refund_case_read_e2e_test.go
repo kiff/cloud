@@ -147,7 +147,9 @@ func TestARefundIsDecidedWhenItsLookupsAskEachCall(t *testing.T) {
 
 	callTool := func(name, op string, args map[string]any) (map[string]any, string) {
 		t.Helper()
-		args["idempotency_key"] = op
+		if op != "" {
+			args["idempotency_key"] = op
+		}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		if code != http.StatusOK {
@@ -210,6 +212,17 @@ func TestARefundIsDecidedWhenItsLookupsAskEachCall(t *testing.T) {
 
 	for _, p := range paths {
 		lookup, refund := p.prefix+"get_charge", p.prefix+"issue_refund"
+		// The agent's own lookup with no operation id, held, and then
+		// expired with no answer, as R1's was: KIFF refuses that proposal for
+		// good. The refund's case read below reads the same charge, and is
+		// still its own call, never a join of this one.
+		if kiff, raw := callTool(lookup, "", map[string]any{"charge": "ch_1"}); kiff["state"] != "held" {
+			t.Fatalf("%s, the agent's own with no operation id: %s", lookup, raw)
+		}
+		if tag, err := pool.Exec(ctx, `UPDATE cloud_meta.mandate_exceptions SET status = 'expired' WHERE tenant_id = $1 AND action = $2 AND status = 'held'`,
+			tenantID, lookup); err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("expire the agent's hold on %s: %v %v", lookup, tag, err)
+		}
 		// The agent's own lookup asks the owner first, on the lookups' Card, and reaches nothing.
 		before := processor(p.addr)
 		if kiff, raw := callTool(lookup, p.prefix+"op-lookup", map[string]any{"charge": "ch_1"}); kiff["state"] != "held" || kiff["sent"] == "yes" {

@@ -47,6 +47,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Този Card няма адрес за доставка: добавете адрес към Card.",
 		"PurchasesNotInCountry":   "Cards, които купуват, още не са налични за държавата на вашата фирма ({0}).",
 		"PurchasesNotForAccount":  "Cards, които купуват, още не са налични за този акаунт.",
+		"PurchasesNotSetUp":       "Cards, които купуват, още не са настроени за този акаунт.",
 	},
 	"ca": {
 		"HoldBuyFrom":             "Compra a {0}",
@@ -75,6 +76,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Aquesta Card no té adreça de lliurament: afegeix-n'hi una.",
 		"PurchasesNotInCountry":   "Les Cards que compren encara no estan disponibles per al país de la teva empresa ({0}).",
 		"PurchasesNotForAccount":  "Les Cards que compren encara no estan disponibles per a aquest compte.",
+		"PurchasesNotSetUp":       "Les Cards que compren encara no estan configurades per a aquest compte.",
 	},
 	"cs": {
 		"HoldBuyFrom":             "Koupit v obchodě {0}",
@@ -103,6 +105,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Tato Card nemá doručovací adresu: přidejte ji do Card.",
 		"PurchasesNotInCountry":   "Cards, které nakupují, zatím nejsou dostupné pro zemi vaší firmy ({0}).",
 		"PurchasesNotForAccount":  "Cards, které nakupují, zatím nejsou pro tento účet dostupné.",
+		"PurchasesNotSetUp":       "Cards, které nakupují, zatím nejsou pro tento účet nastavené.",
 	},
 	"el": {
 		"HoldBuyFrom":             "Αγόρασε από {0}",
@@ -131,6 +134,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Αυτή η Card δεν έχει διεύθυνση παράδοσης: πρόσθεσε μία στην Card.",
 		"PurchasesNotInCountry":   "Οι Cards που αγοράζουν δεν είναι ακόμα διαθέσιμες για τη χώρα της επιχείρησής σου ({0}).",
 		"PurchasesNotForAccount":  "Οι Cards που αγοράζουν δεν είναι ακόμα διαθέσιμες για αυτόν τον λογαριασμό.",
+		"PurchasesNotSetUp":       "Οι Cards που αγοράζουν δεν έχουν ρυθμιστεί ακόμα για αυτόν τον λογαριασμό.",
 	},
 	"et": {
 		"HoldBuyFrom":             "Osta poest {0}",
@@ -159,6 +163,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Sellel Cardil pole tarneaadressi: lisa see Cardile.",
 		"PurchasesNotInCountry":   "Ostvad Cardid pole sinu ettevõtte riigis ({0}) veel saadaval.",
 		"PurchasesNotForAccount":  "Ostvad Cardid pole selle konto jaoks veel saadaval.",
+		"PurchasesNotSetUp":       "Ostvad Cardid pole selle konto jaoks veel seadistatud.",
 	},
 	"hr": {
 		"HoldBuyFrom":             "Kupite u trgovini {0}",
@@ -187,6 +192,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Ovaj Card nema adresu za dostavu: dodajte je u Card.",
 		"PurchasesNotInCountry":   "Cards koji kupuju još nisu dostupni za državu vaše tvrtke ({0}).",
 		"PurchasesNotForAccount":  "Cards koji kupuju još nisu dostupni za ovaj račun.",
+		"PurchasesNotSetUp":       "Cards koji kupuju još nisu postavljeni za ovaj račun.",
 	},
 	"hu": {
 		"HoldBuyFrom":             "Vásárolj itt: {0}",
@@ -215,6 +221,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Ennek a Cardnak nincs szállítási címe: adj hozzá egyet a Cardhoz.",
 		"PurchasesNotInCountry":   "A vásárolni tudó Cardok még nem érhetők el a vállalkozásod országában ({0}).",
 		"PurchasesNotForAccount":  "A vásárolni tudó Cardok még nem érhetők el ehhez a fiókhoz.",
+		"PurchasesNotSetUp":       "A vásárolni tudó Cardok még nincsenek beállítva ehhez a fiókhoz.",
 	},
 	"lt": {
 		"HoldBuyFrom":             "Pirkti parduotuvėje {0}",
@@ -243,6 +250,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Ši Card neturi pristatymo adreso: pridėkite jį prie Card.",
 		"PurchasesNotInCountry":   "Perkančios Cards dar nepasiekiamos jūsų įmonės šaliai ({0}).",
 		"PurchasesNotForAccount":  "Perkančios Cards šiai paskyrai dar nepasiekiamos.",
+		"PurchasesNotSetUp":       "Perkančios Cards šiai paskyrai dar nenustatytos.",
 	},
 	"lv": {
 		"HoldBuyFrom":             "Pirkt veikalā {0}",
@@ -271,6 +279,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Šim Card nav piegādes adreses: pievieno to Card.",
 		"PurchasesNotInCountry":   "Card, kas pērk, vēl nav pieejami tava uzņēmuma valstij ({0}).",
 		"PurchasesNotForAccount":  "Card, kas pērk, šim kontam vēl nav pieejami.",
+		"PurchasesNotSetUp":       "Card, kas pērk, šim kontam vēl nav iestatīti.",
 	},
 	"ro": {
 		"HoldBuyFrom":             "Cumpărați de la {0}",
@@ -299,6 +308,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Acest Card nu are o adresă de livrare: adăugați una la Card.",
 		"PurchasesNotInCountry":   "Card-urile care cumpără nu sunt încă disponibile pentru țara firmei dvs. ({0}).",
 		"PurchasesNotForAccount":  "Card-urile care cumpără nu sunt încă disponibile pentru acest cont.",
+		"PurchasesNotSetUp":       "Card-urile care cumpără nu sunt încă configurate pentru acest cont.",
 	},
 	"sk": {
 		"HoldBuyFrom":             "Kúpiť v obchode {0}",
@@ -327,6 +337,7 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Táto Card nemá adresu doručenia: pridajte ju do Card.",
 		"PurchasesNotInCountry":   "Cards, ktoré nakupujú, zatiaľ nie sú dostupné pre krajinu vašej firmy ({0}).",
 		"PurchasesNotForAccount":  "Cards, ktoré nakupujú, zatiaľ nie sú pre tento účet dostupné.",
+		"PurchasesNotSetUp":       "Cards, ktoré nakupujú, zatiaľ nie sú pre tento účet nastavené.",
 	},
 	"sl": {
 		"HoldBuyFrom":             "Kupite v trgovini {0}",
@@ -355,5 +366,6 @@ var emailHoldMore = map[string]EmailLines{
 		"DeliveryNoAddress":       "Ta Card nima naslova za dostavo: dodajte ga v Card.",
 		"PurchasesNotInCountry":   "Cards, ki kupujejo, še niso na voljo za državo vašega podjetja ({0}).",
 		"PurchasesNotForAccount":  "Cards, ki kupujejo, za ta račun še niso na voljo.",
+		"PurchasesNotSetUp":       "Cards, ki kupujejo, za ta račun še niso nastavljeni.",
 	},
 }

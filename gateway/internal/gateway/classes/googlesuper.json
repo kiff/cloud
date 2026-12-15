@@ -255,6 +255,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Shares many files at once (permissions.create): with a user, group, domain or anyone, up to writer."
+  },
+  {
+   "name": "GOOGLESUPER_FIND_REPLACE",
+   "class": "delete",
+   "kind": "delete",
+   "does": "takes_out",
+   "why": "The combined toolkit's Sheets find and replace: it overwrites every matching cell, across the whole spreadsheet if asked, as GOOGLESHEETS_FIND_REPLACE does."
   }
  ]
 }

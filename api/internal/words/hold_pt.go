@@ -37,5 +37,6 @@ func init() {
 			return fmt.Sprintf("Os Cards que compram ainda não estão disponíveis para o país da sua empresa (%s).", country)
 		},
 		PurchasesNotForAccount: "Os Cards que compram ainda não estão disponíveis para esta conta.",
+		PurchasesNotSetUp:      "Os Cards que compram ainda não estão configurados para esta conta.",
 	}
 }
