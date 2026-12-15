@@ -449,10 +449,11 @@ func TestAPhonePairsFromAnotherPhone(t *testing.T) {
 	}
 }
 
-// §5.4: a phone's approve that KIFF refuses for a valid nonce because the
-// computer's key is already a device's (key_registered) is kept against the
-// nonce, so the computer's claim answers pairing_refused with the reason
-// instead of authorization_pending until its code expires.
+// §5.4: a phone's approve that ends a valid nonce without a pairing is kept
+// against the nonce and the computer's key, so the computer's claim proving
+// that key says so instead of authorization_pending until its code expires:
+// already_paired when the computer is already the person's device (design
+// §2b), pairing_refused with the reason otherwise.
 func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -467,7 +468,7 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		return id
 	}
 
-	t.Run("key_registered", func(t *testing.T) {
+	t.Run("already_paired", func(t *testing.T) {
 		t.Parallel()
 		r := newPairRig(t)
 		q := r.qr()
@@ -476,16 +477,16 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 			t.Fatalf("before the phone answered: %d %v", code, out)
 		}
 		holdKey(r)
-		if code, out := r.approve(q); code != http.StatusConflict || out["error"] != "key_registered" {
+		if code, out := r.approve(q); code != http.StatusOK || out["status"] != "already_paired" {
 			t.Fatalf("the approve: %d %v", code, out)
 		}
 		code, out := r.claim(nonce, r.pcDER, r.pcKey)
-		if code != http.StatusForbidden || out["error"] != "pairing_refused" || out["reason"] != "key_registered" || out["message"] == nil {
-			t.Fatalf("the claim after a refused approve: %d %v", code, out)
+		if code != http.StatusConflict || out["error"] != "already_paired" || out["message"] == nil {
+			t.Fatalf("the claim after the approve: %d %v", code, out)
 		}
 		// It says so until the code's exp, and no longer.
 		r.now = r.now.Add(4 * time.Minute)
-		if code, out := r.claim(nonce, r.pcDER, r.pcKey); code != http.StatusForbidden || out["error"] != "pairing_refused" {
+		if code, out := r.claim(nonce, r.pcDER, r.pcKey); code != http.StatusConflict || out["error"] != "already_paired" {
 			t.Fatalf("within the code's exp: %d %v", code, out)
 		}
 		r.now = r.now.Add(time.Minute)
@@ -531,7 +532,9 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		mallory, malloryApproval, malloryDevice := attacker(r)
 		planted := maps.Clone(q)
 		planted["pub"] = b64url(malloryDevice)
-		if code, out := r.approveAs(mallory, malloryApproval, planted); code != http.StatusConflict || out["error"] != "key_registered" {
+		// Her own device's key: she's told it's hers already, and the answer
+		// kept for the nonce is tied to that key, never the real computer's.
+		if code, out := r.approveAs(mallory, malloryApproval, planted); code != http.StatusOK || out["status"] != "already_paired" {
 			t.Fatalf("mallory's approve: %d %v", code, out)
 		}
 		stillPairs(t, r, q)
@@ -577,7 +580,7 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		q := r.qr()
 		nonce := q["nonce"].(string)
 		holdKey(r)
-		if code, out := r.approve(q); code != http.StatusConflict || out["error"] != "key_registered" {
+		if code, out := r.approve(q); code != http.StatusOK || out["status"] != "already_paired" {
 			t.Fatalf("the approve: %d %v", code, out)
 		}
 		otherKey, otherDER := p256(t)
@@ -589,8 +592,8 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		if code, out := r.claim(nonce, otherDER, otherKey); code != http.StatusBadRequest || out["error"] != "authorization_pending" {
 			t.Fatalf("another key's claim: %d %v", code, out)
 		}
-		// The refused key, proven: told.
-		if code, out := r.claim(nonce, r.pcDER, r.pcKey); code != http.StatusForbidden || out["error"] != "pairing_refused" {
+		// The computer's own key, proven: told.
+		if code, out := r.claim(nonce, r.pcDER, r.pcKey); code != http.StatusConflict || out["error"] != "already_paired" {
 			t.Fatalf("the refused computer's claim: %d %v", code, out)
 		}
 	})
@@ -601,8 +604,8 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		q := r.qr()
 		nonce := q["nonce"].(string)
 		held := holdKey(r)
-		if code, out := r.approve(q); code != http.StatusConflict || out["error"] != "key_registered" {
-			t.Fatalf("the refused approve: %d %v", code, out)
+		if code, out := r.approve(q); code != http.StatusOK || out["status"] != "already_paired" {
+			t.Fatalf("the first approve: %d %v", code, out)
 		}
 		// The person removes the old device, and the phone approves the same code again.
 		if err := r.devices.Revoke(ctx, held, r.now); err != nil {
@@ -639,8 +642,8 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		r := newPairRig(t)
 		refused, fresh := r.qr(), r.qr()
 		holdKey(r)
-		if code, out := r.approve(refused); code != http.StatusConflict || out["error"] != "key_registered" {
-			t.Fatalf("the refused approve: %d %v", code, out)
+		if code, out := r.approve(refused); code != http.StatusOK || out["status"] != "already_paired" {
+			t.Fatalf("the first approve: %d %v", code, out)
 		}
 		if code, out := r.claim(fresh["nonce"].(string), r.pcDER, r.pcKey); code != http.StatusBadRequest || out["error"] != "authorization_pending" {
 			t.Fatalf("another code's claim: %d %v", code, out)
