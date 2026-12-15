@@ -348,3 +348,44 @@ func TestAnOwnerAskBesideARefuseCardIsHeldByTheCardThatComesHome(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// Invariant: only a Card in force for this very call takes the owner's ask
+// from a Card set to refuse beside it. A Card that comes home but is out of
+// force, or covers another action, leaves the ask on the refuse Card, which
+// refuses it, even when the Cards handed in weren't filtered first.
+// Category: money
+// Attack: a Card that comes home, expired or drafted for another action,
+// left beside the ceilings so a refund the refuse Card would refuse is held
+// for an approval instead
+// Refused: the refuse Card carries the ask whenever no Card in force for
+// the call comes home
+func TestOnlyACardInForceForTheCallTakesTheAskFromTheRefuseCard(t *testing.T) {
+	req := refund(2000)
+	req.OwnerAsk, req.OwnerAskWhy = "no_request_id", "this refund names no request: it goes to you"
+	ceilings, asks := refundCards(20400, 40800)
+	expired := asks
+	expired.ValidFrom, expired.ValidUntil = base.Add(-48*time.Hour), base.Add(-time.Hour)
+	other := asks
+	other.Grants = append([]mandate.Grant(nil), asks.Grants...)
+	other.Grants[0].Action = "REFUND_SUBSCRIPTION"
+	for _, c := range []struct {
+		name       string
+		home       mandate.Mandate
+		refuseAsks bool
+	}{
+		{"in force for the call", asks, false},
+		{"out of force", expired, true},
+		{"for another action", other, true},
+	} {
+		bs := mandate.WithOwnerAskForTest(nil, []mandate.Mandate{ceilings, c.home}, req, base)
+		got := false
+		for _, b := range bs {
+			if b.MandateID == ceilings.ID && b.OwnerAsk == "no_request_id" {
+				got = true
+			}
+		}
+		if got != c.refuseAsks {
+			t.Errorf("home Card %s: the refuse Card carries the ask %v, want %v: %+v", c.name, got, c.refuseAsks, bs)
+		}
+	}
+}

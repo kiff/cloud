@@ -98,6 +98,7 @@ func TestALookupBesideACardThatComesHomeIsHeldThereNotRedrafted(t *testing.T) {
 		{"beside the held Card", &kiffapi.Card{ID: "mdt-held", Grants: shared, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, false},
 		{"beside a held Card for the refund only", &kiffapi.Card{ID: "mdt-held", Grants: []kiffapi.CardGrant{{Action: "refund"}}, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, true},
 		{"beside a held Card with money closed", &kiffapi.Card{ID: "mdt-held", Grants: []kiffapi.CardGrant{{Action: "list_payments", Closed: []string{"money"}}}, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, true},
+		{"beside a second Card set to refuse, with money open", &kiffapi.Card{ID: "mdt-ceilings-2", Grants: shared, Limits: []kiffapi.CardLimit{sum}, OnExceed: "refuse"}, true},
 		{"alone", nil, true},
 	} {
 		cards := []kiffapi.Card{refusing}
