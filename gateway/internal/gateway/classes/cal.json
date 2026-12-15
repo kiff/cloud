@@ -254,6 +254,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds a user to a team with a role, up to owner."
+  },
+  {
+   "name": "create_cal_event_phone_invite_link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers an invite link anyone holding it can use."
+  },
+  {
+   "name": "create_team_invite",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes a team invite and may answer its link, which lets whoever holds it join the team."
   }
  ]
 }

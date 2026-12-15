@@ -11,6 +11,55 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download attachment), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "downloadJiraIssueAttachment",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a download link to the attachment that opens with no sign-in."
+  },
+  {
+   "name": "downloadConfluenceAttachment",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a download link to the attachment that opens with no sign-in."
+  },
+  {
+   "name": "exportConfluenceContent",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a link to the exported page that opens with no sign-in."
+  },
+  {
+   "name": "enableConfluencePublicLink",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: turns on a public link to the page: anyone holding it reads the page with no sign-in."
+  },
+  {
+   "name": "getLoomVideoDownloadUrl",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a download URL for the video that opens with no sign-in."
+  },
+  {
+   "name": "publishLoomObject",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: publishes the video and answers its public link: anyone holding it watches with no sign-in."
+  },
+  {
+   "name": "createArtifactsUpload",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a signed upload URL: whoever holds it writes to the account."
   }
  ]
 }

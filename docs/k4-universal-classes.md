@@ -130,6 +130,16 @@ the alias, unknown and closed. Nothing stored changes.
    host counts (any case; one trailing dot or the default port 443, however written, allowed; no user and no other port). No class, opening or lowering reads it, which
    `TestOnlyTheHandsOutChecksReadRaiseApp` holds; `TestAnOwnerKeyPinnedReadThatHandsOutIsHeldOnEveryCall` (api e2e)
    holds the hold, sealed and relayed.
+   Other vendors' own servers name their tools their own way, not the relay's (`get_secret_scanning_alert`, not
+   `GITHUB_…`), so a host alone raises nothing there. Each such server's tools that answer a key or a no-sign-in link
+   have rows under those names in the app's table, with `hands_out` and class `irreversible`, and the server's host is
+   in `appHosts`: GitHub's (`api.githubcopilot.com`), Atlassian's (as `confluence`), Asana's, Notion's, Sentry's,
+   Supabase's, monday's, Dropbox's, Figma's, Slack's, Calendly's, Cal.com's and Wrike's. Those rows only add an ask:
+   a relay never uses those names, and on any other server they match nothing.
+   `TestEachOwnerKeyServersHandOutToolAsksEveryCall` holds each of the 40, and
+   `TestAnOwnerKeyServerToolThatHandsOutIsHeldOnEveryCall` (api e2e) holds Figma's `get_comments`, sealed and relayed.
+   Servers that wrap any call in one tool (Atlassian's `executeRead` and `executeWrite`, a dispatch that takes any
+   API path) can't be read by name, so they have no row here.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
    `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the

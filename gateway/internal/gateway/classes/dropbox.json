@@ -118,6 +118,48 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Shares a folder with the people it names, email addresses included."
+  },
+  {
+   "name": "DownloadLink",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a temporary download link that opens with no sign-in."
+  },
+  {
+   "name": "CreateSharedLink",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers a shared link, public by default: anyone holding it opens the file with no sign-in."
+  },
+  {
+   "name": "ListSharedLinks",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the shared links that exist, each usable by whoever holds it."
+  },
+  {
+   "name": "GetSharedLinkMetadata",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a shared link's details, its URL included: anyone holding it opens the file with no sign-in."
+  },
+  {
+   "name": "ListFileRequests",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the file requests, each a link: anyone holding one uploads to the account with no sign-in."
+  },
+  {
+   "name": "CreateFileRequest",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes a file request and answers its link: anyone holding it uploads to the account with no sign-in."
   }
  ]
 }
