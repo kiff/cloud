@@ -107,7 +107,7 @@ func chargeRunBrowser(ctx context.Context, tx pgx.Tx, tenantID, run string, now 
 			ai = cost
 		}
 		total = RunCredits(ai, seconds) - aiCredits
-	case alone || (sweep && !now.Before(periodEnd)):
+	case alone || (sweep && !now.Before(periodEnd.Add(RunReportGrace))):
 		aloneFirstTime = !alone
 		alone = true
 		total = BrowserCredits(seconds)
@@ -145,14 +145,21 @@ func RunBrowserRowID(run string, total int64) string {
 
 // SweepRunBrowser charges, on their own and rounded once, the browser
 // seconds of each run with no report whose first hold's period ended
-// before now, so a report that never comes never makes them free. It
+// RunReportGrace before now, so a report that never comes never makes them
+// free, and one that comes on its last retry still counts. It
 // answers how many runs it charged. A run it can't charge doesn't stop the
 // others: its error is returned with theirs.
+// RunReportGrace is how long after a period's end a run with no report waits before
+// the sweep charges it alone: past the runtime's last retry of a usage report (kiff/agents
+// run.UsageWaits: 5 min, 20 min, 1 h), so a run that failed on our side late in its period
+// is free by its report, even one that came on a retry.
+const RunReportGrace = 2 * time.Hour
+
 func (p *Postgres) SweepRunBrowser(ctx context.Context, now time.Time) (int, error) {
 	rows, err := p.pool.Query(ctx, `SELECT rb.tenant_id, rb.run_id FROM cloud_meta.run_browser rb
 		 WHERE NOT rb.alone AND rb.period_end <= $1
 		   AND NOT EXISTS (SELECT 1 FROM cloud_meta.billable_runs br WHERE br.tenant_id = rb.tenant_id AND br.run_id = rb.run_id)
-		 ORDER BY rb.period_end LIMIT 500`, now.UTC())
+		 ORDER BY rb.period_end LIMIT 500`, now.Add(-RunReportGrace).UTC())
 	if err != nil {
 		return 0, fmt.Errorf("meter: runs' browser seconds: %w", err)
 	}

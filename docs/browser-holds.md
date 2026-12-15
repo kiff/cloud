@@ -59,8 +59,10 @@ except a run that failed on our side.
   as another row. A total never shrinks, and a row is never changed once written.
 - **Until the report comes, the run's seconds count as held** (`heldCredits`, rounded as
   the run alone).
-- **A report that never comes:** once the run's first hold's period has ended, the sweep
-  charges its seconds on their own, rounded once. A report that arrives after that adds
+- **A report that never comes:** two hours after the run's first hold's period has ended
+  (past the runtime's last retry of a usage report), the sweep charges its seconds on their
+  own, rounded once. A run that failed on our side reports too, so it is free by its report,
+  even one that came on a retry after the period. A report that arrives after the charge adds
   its AI credits only; the browser's are never charged twice or given back.
 - **One account only.** Seconds are kept and matched by account and run, so another
   account's run of the same id neither takes them nor rounds with them. The run's id
