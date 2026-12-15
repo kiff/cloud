@@ -24,7 +24,7 @@ You can ask whether we process your data and, if we do, why, which data, who rec
 
 ## 6. Breaches
 
-If a breach of your personal data is likely to put your rights and freedoms at risk, we tell the Nigeria Data Protection Commission within 72 hours of becoming aware of it. If the risk to you is high, we tell you directly, in plain words, with what happened and what you can do to protect yourself.
+If a breach of your personal data is likely to put your rights and freedoms at risk, we tell the Nigeria Data Protection Commission within 72 hours of becoming aware of it. If the risk to you is high, we tell you directly and at once, in plain words: what happened, its likely consequences, what we're doing about it, what you can do to protect yourself, and whom to contact for more. If we can't reach you directly, we make a public announcement where you're likely to see it.
 
 ## 7. Changes
 
