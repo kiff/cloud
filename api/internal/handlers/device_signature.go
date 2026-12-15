@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 )
 
@@ -198,6 +199,21 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	// The computer's Cancel is final: a check that names a cancelled ask
+	// grants nothing, so the service acts on nothing.
+	if req.Ask != "" && h.asks != nil {
+		cancelled, err := h.asks.Cancelled(r.Context(), req.Ask, id.Tenant, id.DeviceID, now)
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "device-signature: reading an ask failed", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
+			return
+		}
+		if cancelled {
+			writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_cancelled", "ask": asks.StatusCancelled,
+				"detail": "the computer cancelled this ask: nothing was sent"})
+			return
+		}
+	}
 	h.accept(w, r, id, replayID, key, window, signedAsk{req.Ask, req.Method, req.URI, req.BodySHA256}, now)
 }
 
@@ -237,6 +253,16 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 			"detail": "this signed request was already made; sign it again to repeat it"})
 		return
 	}
+	// The ask closes before anything is granted: a cancel that landed since
+	// the check above wins here, and the service gets nothing. If the grant
+	// then fails, the ask reads done though nothing was granted; the phone
+	// is answered 503 and its person signs again, as a new request.
+	askStatus := h.closeAsk(r, id, key, window, ask, now)
+	if askStatus == asks.ClosedCancelled {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_cancelled", "ask": asks.StatusCancelled,
+			"detail": "the computer cancelled this ask: nothing was sent"})
+		return
+	}
 	// The writes the service then makes for this phone: once each, for a
 	// minute (auth.DeviceGrantRoutes).
 	grant, until, err := auth.IssueDeviceGrant(r.Context(), h.made, id, now)
@@ -248,8 +274,8 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 	if window != nil {
 		out["window"] = window
 	}
-	if status := h.closeAsk(r, id, key, window, ask, now); status != "" {
-		out["ask"] = status
+	if askStatus != "" {
+		out["ask"] = askStatus
 	}
 	writeJSON(w, http.StatusOK, out)
 }

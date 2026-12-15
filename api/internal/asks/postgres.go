@@ -34,6 +34,11 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at`
 
+// selected is columns as read: an open ask its phone's answer took
+// (taken_at) reads as answering.
+const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at`
+
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
@@ -76,7 +81,7 @@ func expireAsk(ctx context.Context, db execer, now time.Time, id string) error {
 const sqlMisses = `
 SELECT a.ended_at FROM cloud_meta.device_asks a
 LEFT JOIN cloud_meta.device_ask_pauses p ON p.tenant_id = a.tenant_id AND p.computer_id = a.computer_id
-WHERE a.tenant_id = $1 AND a.computer_id = $2 AND a.status IN ('declined', 'expired')
+WHERE a.tenant_id = $1 AND a.computer_id = $2 AND a.status IN ('declined', 'expired', 'cancelled')
   AND (p.lifted_at IS NULL OR a.ended_at > p.lifted_at)`
 
 func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, error) {
@@ -135,7 +140,7 @@ func (s *PostgresStore) Get(ctx context.Context, id string, now time.Time) (Ask,
 	if err := expireAsk(ctx, s.pool, now, id); err != nil {
 		return Ask{}, err
 	}
-	a, err := scan(s.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.device_asks WHERE id = $1`, id))
+	a, err := scan(s.pool.QueryRow(ctx, `SELECT `+selected+` FROM cloud_meta.device_asks WHERE id = $1`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Ask{}, ErrNotFound
 	}
@@ -149,8 +154,8 @@ func (s *PostgresStore) OpenFor(ctx context.Context, tenant, phone string, now t
 	if err := expire(ctx, s.pool, now, tenant); err != nil {
 		return nil, err
 	}
-	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.device_asks
-		WHERE tenant_id = $1 AND phone_id = $2 AND status = 'open' ORDER BY created_at, id`, tenant, phone)
+	rows, err := s.pool.Query(ctx, `SELECT `+selected+` FROM cloud_meta.device_asks
+		WHERE tenant_id = $1 AND phone_id = $2 AND status = 'open' AND taken_at IS NULL ORDER BY created_at, id`, tenant, phone)
 	if err != nil {
 		return nil, fmt.Errorf("read open asks: %w", err)
 	}
@@ -166,7 +171,7 @@ func (s *PostgresStore) Decline(ctx context.Context, id, tenant, phone string, n
 		return Ask{}, err
 	}
 	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'declined', ended_at = $4, body = NULL
-		WHERE id = $1 AND tenant_id = $2 AND phone_id = $3 AND status = 'open' RETURNING `+columns, id, tenant, phone, now.UTC()))
+		WHERE id = $1 AND tenant_id = $2 AND phone_id = $3 AND status = 'open' AND taken_at IS NULL RETURNING `+selected, id, tenant, phone, now.UTC()))
 	if errors.Is(err, pgx.ErrNoRows) {
 		cur, gerr := s.Get(ctx, id, now)
 		if gerr != nil || cur.Tenant != tenant || cur.Phone != phone {
@@ -185,7 +190,7 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 		return Ask{}, false, err
 	}
 	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
-		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+columns,
+		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+selected,
 		id, phone, method, path, bodySHA256, now.UTC()))
 	if errors.Is(err, pgx.ErrNoRows) {
 		cur, gerr := s.Get(ctx, id, now)
@@ -233,6 +238,56 @@ func (s *PostgresStore) LiftPause(ctx context.Context, tenant, computer string, 
 		ON CONFLICT (tenant_id, computer_id) DO UPDATE SET lifted_at = EXCLUDED.lifted_at`, tenant, computer, now.UTC())
 	if err != nil {
 		return fmt.Errorf("lift ask pause: %w", err)
+	}
+	return nil
+}
+
+func (s *PostgresStore) Cancel(ctx context.Context, id, tenant, computer string, now time.Time) (Ask, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return Ask{}, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'cancelled', ended_at = $4, body = NULL
+		WHERE id = $1 AND tenant_id = $2 AND computer_id = $3 AND status = 'open' AND taken_at IS NULL RETURNING `+selected, id, tenant, computer, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Tenant != tenant || cur.Computer != computer {
+			return Ask{}, ErrNotFound
+		}
+		return cur, ErrNotOpen
+	}
+	if err != nil {
+		return Ask{}, fmt.Errorf("cancel ask: %w", err)
+	}
+	return a, nil
+}
+
+func (s *PostgresStore) Take(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
+	if err := expireAsk(ctx, s.pool, now, id); err != nil {
+		return Ask{}, false, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET taken_at = $6
+		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND taken_at IS NULL AND method = $3 AND path = $4 AND body_sha256 = $5
+		RETURNING `+selected, id, phone, method, path, bodySHA256, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Phone != phone {
+			return Ask{}, false, ErrNotFound
+		}
+		return cur, false, nil
+	}
+	if err != nil {
+		return Ask{}, false, fmt.Errorf("take ask: %w", err)
+	}
+	return a, true, nil
+}
+
+func (s *PostgresStore) Release(ctx context.Context, id, phone string, now time.Time) error {
+	if err := expireAsk(ctx, s.pool, now, id); err != nil {
+		return err
+	}
+	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET taken_at = NULL WHERE id = $1 AND phone_id = $2 AND status = 'open'`,
+		id, phone); err != nil {
+		return fmt.Errorf("release ask: %w", err)
 	}
 	return nil
 }

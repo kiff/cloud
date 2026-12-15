@@ -292,6 +292,19 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 		refusePairing(w, http.StatusConflict, "key_registered", "a key is already a device's on this account",
 			"This computer is already paired with this account.")
 	}
+	// The computer itself already a device of this person (design §2b): the
+	// phone is told so, with the device's name, and nothing is written. The
+	// lookup finds only devices not revoked, so a revoked computer pairs
+	// anew. The computer hears it only through a claim proving pub.
+	switch d, err := h.devices.FindByKeyInTenant(r.Context(), id.Tenant, pub); {
+	case err == nil && d.Subject == id.Subject && !d.IsRevoked():
+		refuseNonce("already_paired")
+		writeJSON(w, http.StatusOK, map[string]any{"status": "already_paired", "device": map[string]string{"id": d.ID, "name": d.Name}})
+		return
+	case err != nil && !errors.Is(err, auth.ErrDeviceNotFound):
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the devices"})
+		return
+	}
 	if credentialID != nil {
 		switch _, err := h.passkeys.Find(r.Context(), id.Tenant, credentialID); {
 		case err == nil:
@@ -517,6 +530,11 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 		// authorization_pending as if the phone hadn't answered. A pairing
 		// that was approved after all is found above and wins.
 		switch ref, rerr := h.pairings.RefusalByNonce(r.Context(), nonceHash, now); {
+		case rerr == nil && ref.Reason == "already_paired" && h.refusalProven(ref, req.Nonce, req.Pub, req.Proof):
+			// The computer is already this account's device: it goes on as
+			// it is, with no new session.
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "already_paired",
+				"message": "this computer is already paired with this account: keep using it as it is"})
 		case rerr == nil && h.refusalProven(ref, req.Nonce, req.Pub, req.Proof):
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "pairing_refused", "reason": ref.Reason,
 				"message": "the phone's approval of this code was refused (" + ref.Reason + "): show a new code and scan it again"})
