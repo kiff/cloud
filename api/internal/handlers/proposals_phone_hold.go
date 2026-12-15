@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,8 +20,10 @@ import (
 )
 
 // A phone line's claim (the phone door's design, §0b condition 7, the
-// owner's rule): KIFF's meter holds the line's month in credits ({L}, the
-// claim's credits argument) from the balance before KIFF sends the claim.
+// owner's rule): KIFF's meter holds the line's month in credits ({L}, KIFF's
+// own price for the line's country and kind, phone_lines.json) from the
+// balance before KIFF sends the claim. A claim whose credits argument isn't
+// that price is refused, so an agent can't name its own month.
 // A balance that can't pay {L} claims nothing, whatever the Card and the
 // person said: the decision is blocked with the shortfall, before anything
 // is drawn, and no permit is minted. The permit names the hold, and tafs
@@ -70,16 +73,45 @@ func phoneCredits(v any) (int64, bool) {
 	return 0, false
 }
 
-// phoneClaimCredits reads the claim's credits from the arguments the
-// permit signs, so the hold is of the month the relay is sent.
-func phoneClaimCredits(args json.RawMessage) (int64, bool) {
+//go:embed phone_lines.json
+var phoneLinesJSON []byte
+
+// phoneLineMonths is KIFF's price of a line's month in credits, by
+// "<country>:<type>" (the claim's country, ISO 3166 alpha-2, and its type).
+// A line with no price here is never claimed.
+var phoneLineMonths = func() map[string]int64 {
+	var m map[string]int64
+	if err := json.Unmarshal(phoneLinesJSON, &m); err != nil {
+		panic("handlers: phone_lines.json: " + err.Error())
+	}
+	return m
+}()
+
+// phoneClaimCredits reads the claim's month from the arguments the permit
+// signs, so the hold is of the month the relay is sent: KIFF's price for
+// the line's country and type, which the claim's credits must name. Else
+// why says what's wrong, and nothing is held.
+func phoneClaimCredits(args json.RawMessage) (credits int64, why string) {
 	var a map[string]any
 	dec := json.NewDecoder(bytes.NewReader(args))
 	dec.UseNumber()
 	if dec.Decode(&a) != nil {
-		return 0, false
+		return 0, "a phone line's claim names its country, its type and its month in credits"
 	}
-	return phoneCredits(a["credits"])
+	credits, ok := phoneCredits(a["credits"])
+	if !ok {
+		return 0, "a phone line's claim names its month in credits, a whole number above 0"
+	}
+	country, _ := a["country"].(string)
+	kind, _ := a["type"].(string)
+	price, ok := phoneLineMonths[country+":"+kind]
+	if !ok {
+		return 0, fmt.Sprintf("KIFF has no price for a %q line in %q, so no line is claimed", kind, country)
+	}
+	if credits != price {
+		return 0, fmt.Sprintf("this line's month is %d credits, not %d, so no line is claimed", price, credits)
+	}
+	return credits, ""
 }
 
 type phoneClaimKey struct{}
@@ -102,9 +134,9 @@ func phoneShortWords(short int64) string {
 // phoneGate refuses a claim the balance can't pay, before the decision:
 // ok false with why and the words to answer.
 func (h *ProposalsHandler) phoneGate(ctx context.Context, tenant string, args json.RawMessage) (msg string, refused bool, err error) {
-	credits, ok := phoneClaimCredits(args)
-	if !ok {
-		return "a phone line's claim names its month in credits, a whole number above 0", true, nil
+	credits, why := phoneClaimCredits(args)
+	if why != "" {
+		return why, true, nil
 	}
 	if h.phoneHolds == nil {
 		return "this KIFF deployment holds no credits for phone lines, so no line is claimed", true, nil
@@ -123,11 +155,14 @@ func (h *ProposalsHandler) phoneGate(ctx context.Context, tenant string, args js
 // mints a permit that names the hold. ok false means no permit: the reason
 // is added to resp, and the relay refuses the claim without one.
 func (h *ProposalsHandler) holdPhone(ctx context.Context, tenant, approval, op string, resp *proposalResponse) (context.Context, bool) {
-	credits, ok := phoneClaimCredits(phoneClaimOf(ctx))
-	if !ok || h.phoneHolds == nil {
+	credits, bad := phoneClaimCredits(phoneClaimOf(ctx))
+	if bad != "" || h.phoneHolds == nil {
 		resp.Reasons = append(resp.Reasons, reasonPhoneCredits)
 		return ctx, false
 	}
+	// A claim is money, so it's asked every call and always has an
+	// approval. Should one ever reach here without, the hold is keyed on
+	// its operation, still one per claim.
 	if approval == "" {
 		approval = "op:" + op
 	}
@@ -256,17 +291,21 @@ func (w *PhoneHoldWatch) RunOnce(ctx context.Context) (charged, released int, er
 			continue
 		}
 		o, ok := got[h.Operation]
-		if !ok {
-			continue
-		}
 		var claimed bool
-		switch o.Status {
-		case tooloutcome.Done:
+		switch {
+		case ok && o.Status == tooloutcome.Done:
 			claimed = true
-		case tooloutcome.RefusedByTool, tooloutcome.NotSent:
+		case ok && (o.Status == tooloutcome.RefusedByTool || o.Status == tooloutcome.NotSent):
 			claimed = false
 		default:
-			continue // sending, or its answer lost: the sweep decides at the bound
+			// Sending, or its answer lost: the sweep decides at the bound,
+			// and releases it uncharged. If the claim went through after
+			// all, the line is held with its month free, so each one the
+			// sweep is about to release is logged for a person to check.
+			if h.Made.Before(now.Add(-meter.PhoneHoldBound)) {
+				w.unanswered(ctx, h, o.Status)
+			}
+			continue
 		}
 		if _, err := w.Holds.SettlePhoneHold(ctx, h.Tenant, h.ID, claimed, now); err != nil {
 			errs = append(errs, err)
@@ -284,6 +323,21 @@ func (w *PhoneHoldWatch) RunOnce(ctx context.Context) (charged, released int, er
 		errs = append(errs, err)
 	}
 	return charged, released, errors.Join(errs...)
+}
+
+// unanswered logs a hold the sweep releases with its claim's answer
+// unknown: no number, no argument, only the ids a person needs to look
+// the claim up at the relay and at Connect.
+func (w *PhoneHoldWatch) unanswered(ctx context.Context, h meter.PhoneHold, status tooloutcome.Status) {
+	if w.Logger == nil {
+		return
+	}
+	if status == "" {
+		status = "none"
+	}
+	w.Logger.WarnContext(ctx, "phone holds: released at the bound with the claim's answer unknown; if the line was claimed, its month is uncharged",
+		slog.String("tenant", h.Tenant), slog.String("hold", h.ID), slog.String("operation", h.Operation),
+		slog.String("outcome", string(status)), slog.Time("made", h.Made))
 }
 
 // Run settles every interval until ctx ends.
