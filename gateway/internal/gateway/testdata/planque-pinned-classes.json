@@ -41,7 +41,7 @@
   {
    "file": "asana.json",
    "sha256":
-    "9653d04a4d093a33997af0defe449341d85eaa8e7cce0a4e1c178f3e499495c4"
+    "7a9c3476bc0c985598c7d185eaba543a75e391003f6ad7055be3887a24848fbb"
   },
   {
    "file": "ashby.json",
@@ -106,7 +106,7 @@
   {
    "file": "github.json",
    "sha256":
-    "4188110bf0fd14a47a07480984c54b7d1ee9e20acbcdc9033a6ebefdf587d186"
+    "5cf9d7498cb239e440b123325aeeb135fd4addf5484df2640484c104299c072d"
   },
   {
    "file": "gmail.json",
@@ -226,7 +226,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "584b7857852cd1fd7751027efa7eb9ec2c96a0592bf890ccd88f65541614d555"
+    "87bf80677809e966d14f9f225b930129cce9b16303d4df9a69fc73b2a27368d9"
   },
   {
    "file": "sevdesk.json",
@@ -276,7 +276,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "af2385df5a7cb80e025447b41395994316f1c95e97f68ede8e3ce4a1d3f6d868"
+    "850c05b8cc924414209e4c8faab7a294266eb61d7d52ac5be188798ba30bc711"
   },
   {
    "file": "zoho-books.json",

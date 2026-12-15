@@ -423,6 +423,48 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Creates or replaces a deployment environment's secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next deployment uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_ADD_USER_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds users who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_USER_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the users who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_ADD_TEAM_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds teams who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_TEAM_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the teams who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_ADD_APP_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds apps that may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_APP_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the apps that may push to a protected branch."
   }
  ]
 }
