@@ -24,6 +24,9 @@ func TestAPinnedReadOpensAVerblessReadOnlyTool(t *testing.T) {
 	}{
 		{"a pinned read on a read-only tool", "stripe_api_read", "GetCustomers", true, false, false, false, ClassRead, ""},
 		{"a pinned read whose twin hands out a link", "stripe_api_read", "GetInvoices", true, false, false, false, ClassIrreversible, ""},
+		{"a pinned SetupIntent list, whose twin answers each client secret", "stripe_api_read", "GetSetupIntents", true, false, false, false, ClassIrreversible, ""},
+		{"a pinned SetupIntent read, whose twin answers its client secret", "stripe_api_read", "GetSetupIntentsIntent", true, false, false, false, ClassIrreversible, ""},
+		{"a pinned Financial Connections Session read, whose twin answers its client secret", "stripe_api_read", "GetFinancialConnectionsSessionsSession", true, false, false, false, ClassIrreversible, ""},
 		{"a pinned list read", "stripe_api_read", "ListCustomers", true, false, false, false, ClassRead, ""},
 		{"no pin", "stripe_api_read", "", true, false, false, false, ClassIrreversible, ClassByUnknown},
 		{"no pin, search", "stripe_api_search", "", true, false, false, false, ClassIrreversible, ClassByUnknown},

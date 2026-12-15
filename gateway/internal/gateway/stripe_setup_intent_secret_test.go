@@ -17,3 +17,9 @@ func TestAStripeSetupIntentReadAsksEveryCall(t *testing.T) {
 func TestAStripeSetupIntentListAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "stripe", "STRIPE_LIST_SETUP_INTENTS", "answers each SetupIntent's client secret", map[string]any{})
 }
+
+// A Financial Connections Session answers its client_secret too, which with the
+// account's publishable key starts the session's account-linking flow.
+func TestAStripeFinancialConnectionsSessionReadAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "stripe", "STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION", "answers the session's client secret", map[string]any{"session": "fcsess_1"})
+}
