@@ -18,6 +18,34 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Invites a person by email into the workspace as a member, or as an admin."
+  },
+  {
+   "name": "CLICKUP_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Task events, each changed field's before and after included, then go to the endpoint the call names. A standing send: from then on, every event it names goes to the address the call gives, an address nobody checks is the account's."
+  },
+  {
+   "name": "CLICKUP_UPDATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points or widens a webhook: task events, each changed field's before and after included, then go to the endpoint it holds."
+  },
+  {
+   "name": "CLICKUP_ADD_GUEST_TO_LIST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a guest a list, at read, comment, edit or create."
+  },
+  {
+   "name": "CLICKUP_ADD_GUEST_TO_TASK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a guest a task, at read, comment, edit or create."
   }
  ]
 }

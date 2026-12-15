@@ -1,0 +1,16 @@
+{
+ "app": "jira",
+ "what": "Jira (jira): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that adds users or groups to a project role lets them in: they get every permission the project's scheme gives that role, Browse included."
+ ],
+ "tools": [
+  {
+   "name": "JIRA_ADD_USERS_TO_PROJECT_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds users and groups to a project role: they get every permission the project's permission scheme gives that role, Browse included."
+  }
+ ]
+}
