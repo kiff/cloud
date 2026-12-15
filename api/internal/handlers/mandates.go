@@ -105,6 +105,7 @@ type MandatesHandler struct {
 	// proof runner's test phone keys counts only on a managed test tenant.
 	proofKeys    proofs.TestKeys
 	proofTenants map[string]bool
+	asks         auth.AskCloser
 }
 
 // WithMandatesProofTestKeys refuses, with 403 and nothing approved, every
@@ -390,6 +391,12 @@ func WithMandatesLogger(l *slog.Logger) MandatesOption {
 // answer_url.
 func WithMandatesAppBaseURL(u string) MandatesOption {
 	return func(h *MandatesHandler) { h.appBaseURL = strings.TrimRight(strings.TrimSpace(u), "/") }
+}
+
+// WithMandatesAsks closes a computer's approve-once ask when its phone
+// approves the hold it names (design: a computer asks the phone).
+func WithMandatesAsks(c auth.AskCloser) MandatesOption {
+	return func(h *MandatesHandler) { h.asks = c }
 }
 
 func WithMandatesClock(now func() time.Time) MandatesOption {
