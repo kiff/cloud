@@ -344,3 +344,36 @@ func TestApproveOnceIsTheOnlyHoldActAComputerMayAsk(t *testing.T) {
 		t.Error("reject is askable")
 	}
 }
+
+// A computer's Cancel, in each store: only its own computer, final, and one
+// miss toward the pause whatever happens after.
+func TestOnlyItsComputerCancelsAnAskAndItsAMiss(t *testing.T) {
+	ctx := context.Background()
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			if err := s.Open(ctx, ask("c1", "dev_mac", t0), t0); err != nil {
+				t.Fatal(err)
+			}
+			for _, who := range []struct{ tenant, computer string }{{"t1", "dev_phone"}, {"t1", "dev_linux"}, {"t2", "dev_mac"}} {
+				if _, err := s.Cancel(ctx, "c1", who.tenant, who.computer, t0); !errors.Is(err, ErrNotFound) {
+					t.Errorf("%s on %s cancels: %v; want ErrNotFound", who.computer, who.tenant, err)
+				}
+			}
+			got, err := s.Cancel(ctx, "c1", "t1", "dev_mac", t0.Add(time.Minute))
+			if err != nil || got.Status != StatusCancelled || got.Body != nil || got.EndedAt == nil || !got.Missed() {
+				t.Fatalf("its computer cancels: %+v %v", got, err)
+			}
+			if _, err := s.Cancel(ctx, "c1", "t1", "dev_mac", t0.Add(2*time.Minute)); !errors.Is(err, ErrNotOpen) {
+				t.Errorf("cancelled again: %v; want ErrNotOpen", err)
+			}
+			if _, done, err := s.Close(ctx, "c1", "dev_phone", "POST", ask("c1", "dev_mac", t0).Path, ask("c1", "dev_mac", t0).BodySHA256, t0.Add(2*time.Minute)); err != nil || done {
+				t.Errorf("the phone's answer after the cancel closed it: %v %v", done, err)
+			}
+			if a, _ := s.Get(ctx, "c1", t0.Add(3*time.Minute)); a.Status != StatusCancelled {
+				t.Errorf("after the phone's answer: %q; want cancelled", a.Status)
+			}
+		})
+	}
+}

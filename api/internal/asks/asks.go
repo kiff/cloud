@@ -34,6 +34,9 @@ const (
 	StatusDone = "done"
 	// StatusEnded is an ask whose phone or computer was removed.
 	StatusEnded = "ended"
+	// StatusCancelled is an ask its computer withdrew. It's final: a phone's
+	// answer after it is refused, and it counts as a miss.
+	StatusCancelled = "cancelled"
 )
 
 // Lifetime is how long an ask stays open, at most.
@@ -78,8 +81,10 @@ type Ask struct {
 }
 
 // Missed reports whether the ask ended unanswered by the phone's act: a
-// decline or an expiry. These count toward a pause.
-func (a Ask) Missed() bool { return a.Status == StatusDeclined || a.Status == StatusExpired }
+// decline, an expiry or its computer's cancel. These count toward a pause.
+func (a Ask) Missed() bool {
+	return a.Status == StatusDeclined || a.Status == StatusExpired || a.Status == StatusCancelled
+}
 
 // Errors the stores answer.
 var (
@@ -105,6 +110,10 @@ type Store interface {
 	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
 	// when it isn't that phone's, ErrNotOpen when it isn't open.
 	Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
+	// Cancel ends an open ask of computer, in tenant, as cancelled.
+	// ErrNotFound when it isn't that computer's, ErrNotOpen when it isn't
+	// open.
+	Cancel(ctx context.Context, id, tenant, computer string, now time.Time) (Ask, error)
 	// Close ends an open ask to phone as done when method, path and
 	// bodySHA256 are the ask's, and answers whether it did. ErrNotFound
 	// when it isn't phone's.

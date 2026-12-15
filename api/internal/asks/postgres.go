@@ -76,7 +76,7 @@ func expireAsk(ctx context.Context, db execer, now time.Time, id string) error {
 const sqlMisses = `
 SELECT a.ended_at FROM cloud_meta.device_asks a
 LEFT JOIN cloud_meta.device_ask_pauses p ON p.tenant_id = a.tenant_id AND p.computer_id = a.computer_id
-WHERE a.tenant_id = $1 AND a.computer_id = $2 AND a.status IN ('declined', 'expired')
+WHERE a.tenant_id = $1 AND a.computer_id = $2 AND a.status IN ('declined', 'expired', 'cancelled')
   AND (p.lifted_at IS NULL OR a.ended_at > p.lifted_at)`
 
 func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, error) {
@@ -235,4 +235,23 @@ func (s *PostgresStore) LiftPause(ctx context.Context, tenant, computer string, 
 		return fmt.Errorf("lift ask pause: %w", err)
 	}
 	return nil
+}
+
+func (s *PostgresStore) Cancel(ctx context.Context, id, tenant, computer string, now time.Time) (Ask, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return Ask{}, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'cancelled', ended_at = $4, body = NULL
+		WHERE id = $1 AND tenant_id = $2 AND computer_id = $3 AND status = 'open' RETURNING `+columns, id, tenant, computer, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Tenant != tenant || cur.Computer != computer {
+			return Ask{}, ErrNotFound
+		}
+		return cur, ErrNotOpen
+	}
+	if err != nil {
+		return Ask{}, fmt.Errorf("cancel ask: %w", err)
+	}
+	return a, nil
 }

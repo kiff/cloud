@@ -87,6 +87,7 @@ func (h *AsksHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/asks", h.list)
 	mux.HandleFunc("GET /v1/me/asks/{id}", h.get)
 	mux.HandleFunc("POST /v1/me/asks/{id}/decline", h.decline)
+	mux.HandleFunc("POST /v1/me/asks/{id}/cancel", h.cancel)
 	mux.HandleFunc("POST /v1/me/devices/{id}/lift-ask-pause", h.liftPause)
 }
 
@@ -296,6 +297,31 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, asks.ErrNotOpen):
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_not_open", "status": a.Status})
 	case err != nil:
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+	default:
+		writeJSON(w, http.StatusOK, statusOf(a))
+	}
+}
+
+// cancel is the computer withdrawing its own ask, signed with its device key.
+// Only the computer that asked cancels it: its phone declines, and another
+// device finds no ask. A cancel is final (the phone's answer after it is
+// refused) and counts as a miss once: an ask that isn't open can't be
+// cancelled again.
+func (h *AsksHandler) cancel(w http.ResponseWriter, r *http.Request) {
+	id, err := auth.IdentityFrom(r.Context())
+	if err != nil || len(id.DeviceKey) == 0 || id.DeviceID == "" || id.IsVoice() || !auth.DeviceSigned(r.Context()) {
+		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		return
+	}
+	a, err := h.store.Cancel(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
+	switch {
+	case errors.Is(err, asks.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
+	case errors.Is(err, asks.ErrNotOpen):
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_not_open", "status": a.Status})
+	case err != nil:
+		h.logger.ErrorContext(r.Context(), "asks: cancel failed", slog.String("err", err.Error()))
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 	default:
 		writeJSON(w, http.StatusOK, statusOf(a))
