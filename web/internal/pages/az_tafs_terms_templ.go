@@ -48,7 +48,7 @@ func TafsTermsAZ() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · şərtlər</p><h1>tafs şərtləri</h1><p class=\"legal-meta\"><strong>Son yenilənmə:</strong> 13 dekabr 2026.</p><p class=\"legal-disclaimer\">Bu şərtlər tafs, KIFF-in iPhone, iPad, Android və kompüterlər üçün tətbiqi və onun arxasındakı xidmət üçündür. tafs KIFF Cloud-un bir hissəsidir və bu səhifə <a href=\"/az/terms\">KIFF-in Xidmət Şərtlərinin</a> onun haqqında dediklərini, onlara heç nə əlavə etmədən təkrarlayır. KIFF-in Şərtləri bu səhifənin əhatə etmədiyi hər şeyə tətbiq olunur. Suallar: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. tafs-ı kim təqdim edir</h2><p>tafs-ı Estoniyada məhdud məsuliyyətli xüsusi şirkət olan <strong>Kiff Agents OÜ</strong> (reyestr kodu 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniya ünvanında təqdim edir. Hesab yaratmaqla və ya tafs-dan başqa cür istifadə etməklə bu şərtlərlə və KIFF-in Şərtləri ilə razılaşırsınız. Şirkət üçün qəbul edirsinizsə, onu bağlaya biləcəyinizi təsdiqləyirsiniz.</p></section><section id=\"account\"><h2>2. Hesabınız</h2><p>tafs-a KIFF hesabı ilə daxil olursunuz. Dəqiq məlumat verin, etimadnamələrinizi məxfi saxlayın və hesabınız altındakı bütün fəaliyyətə və içəri buraxdığınız hər şəxsə görə cavabdehsiniz. Ən azı 16 yaşında və ya yaşadığınız yerdə rəqəmsal razılıq yaşında olmalısınız, hansı daha yüksəkdirsə. tafs-dan yalnız Anthropic-in öz xidmətini təklif etdiyi ölkədən və ya regiondan istifadə edə bilərsiniz, <a href=\"https://www.anthropic.com/supported-countries\">Anthropic-in sadaladığı kimi</a>; qərargahı, və ya çoxluğuna sahib olan və ya nəzarət edən şirkətin qərargahı həmin siyahıdan kənarda olan ölkə və ya regionda olan şirkət üçün deyil; və siz və ya onu istifadə etdiyiniz şirkət Avropa İttifaqının, Birləşmiş Millətlər Təşkilatının və ya Birləşmiş Ştatların sanksiyalarına məruz qalırsa deyil (KIFF-in Şərtləri, §4).</p></section><section id=\"what-a-taf-does\"><h2>3. Taf nə edir</h2><p>tafs-da işi taf-a həvalə edirsiniz: qoşduğunuz alətlərlə cədvəl üzrə işləyən AI agenti, onun üçün buraxdığınız KIFF Card-ları daxilində. İstifadə etdiyi AI modelini Anthropic təmin edir. Setup, tafs-da AI agenti, alət qoşmağa və taf qurmağa kömək edir, lakin özü heç nə qoşmur: alətin öz provayderində daxil olursunuz və cihazınızda hər əlaqəni, taf-ın istifadə edə biləcəyi alətləri və onun Card-larını təsdiq edirsiniz.</p><p>Taf-ın hesabatları, mesajları və yaddaş qeydləri AI modeli tərəfindən yazılır və səhv ola bilər. Etibar etməzdən əvvəl vacib olanı yoxlayın. Taf-ın şirkətinizdən kənarda kiməsə yazdığı hər şey AI agentinin yazdığını bildirir.</p></section><section id=\"control\"><h2>4. İdarəniz: Card və təsdiqlər</h2><p>Taf alətlərinizə yalnız KIFF vasitəsilə çatır, KIFF hər zəngi göndərilməzdən əvvəl taf-ın Card-ları ilə yoxlayır. Buraxdığınız Card daxilindəki zəng sizin göstərişinizlə edilir. Card-dan kənardakı zəng Card-ın dediyi kimi saxlanılır və ya rədd edilir. Saxlanılmış zəng yalnız hesabınızın saxlanılmış zənglərə cavab verməyə icazə verdiyi şəxs təsdiq etdikdən sonra edilir.</p><p>Hər taf-ın işini və Card-larını siz seçirsiniz, onun saxlanılmış zənglərinə cavab verirsiniz və qoşduğunuz alət və hesablardan istifadə etmək hüququnuzun olduğundan əmin olursunuz. Bir taf-ı və ya hamısını dayandıra (halt), taf-ı fasilə verdirə, onun hər hansı Card-ını ləğv edə və ya onu silə bilərsiniz. Taf-ı dayandırdığınız və ya Card-ı ləğv etdiyiniz andan KIFF həmin taf-ın və ya həmin Card-ın altında yeni zəngə icazə vermir. Alətin provayderinə artıq göndərilmiş sorğu hələ də tamamlana bilər: yeni zəngləri dayandırırıq və provayderin artıq etdiyini geri qaytara bilmərik. <a href=\"/az/terms#tafs\">KIFF-in Şərtləri, §3A</a> təfərrüatlara malikdir. Taf mağazaya ödəyəndə bunu yalnız sizin imzaladığınız Card daxilində və öz pulunuzla edir: həmin bir alış üçün yaradılan birdəfəlik kart və ya tokenlə, alışı telefonunuzda təsdiqlədikdən sonra və ya özü alması üçün imzaladığınız limitlər daxilində; ya da mağazaya özünüz öz brauzerinizdə ödəyirsiniz. Ödənişi mağaza və ödəniş xidməti təminatçısı emal edir. KIFF və planque heç vaxt pulunuzu saxlamır, heç vaxt kartı maliyyələşdirmir və heç vaxt kart nömrəsi saxlamır, AI isə heç vaxt onu görmür.</p><p>Aİ AI Aktına əsasən Kiff Agents OÜ tafs-ın provayderidir, siz isə onun deployer-isiniz. tafs-dan yalnız təklif etdiyi işlər üçün istifadə edin, AI Aktının qadağan etdiyi və ya yüksək riskli saydığı hər hansı istifadə üçün deyil, məsələn şəxsin işə qəbulu, krediti və ya vacib xidmətlərə girişi barədə qərarlar.</p></section><section id=\"acceptable-use\"><h2>5. Məqbul istifadə</h2><p>Siz, insanlarınız və taf-larınız <a href=\"/acceptable-use\">Məqbul İstifadə Siyasətinə</a> (ingiliscə) əməl etməlisiniz. Agentin fəaliyyəti sizin fəaliyyətinizdir. Digərləri ilə yanaşı, tafs-dan qanunu pozmaq, istifadə etmək səlahiyyətiniz olmayan sistem və ya hesab üzərində hərəkət etmək, verməyə hüququnuz olmayan girişlə alət qoşmaq, spam göndərmək və ya Card-ı, limiti və ya saxlamanı keçmək üçün istifadə edə bilməzsiniz. Etibarlı pozuntuda dərhal dayandıra bilərik.</p></section><section id=\"fees\"><h2>6. Haqlar</h2><p>Bu yenilənmə zamanı Solo ayda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · şərtlər</p><h1>tafs şərtləri</h1><p class=\"legal-meta\"><strong>Son yenilənmə:</strong> 15 dekabr 2026.</p><p class=\"legal-disclaimer\">Bu şərtlər tafs, KIFF-in iPhone, iPad, Android və kompüterlər üçün tətbiqi və onun arxasındakı xidmət üçündür. tafs KIFF Cloud-un bir hissəsidir və bu səhifə <a href=\"/az/terms\">KIFF-in Xidmət Şərtlərinin</a> onun haqqında dediklərini, onlara heç nə əlavə etmədən təkrarlayır. KIFF-in Şərtləri bu səhifənin əhatə etmədiyi hər şeyə tətbiq olunur. Suallar: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header><section id=\"provider\"><h2>1. tafs-ı kim təqdim edir</h2><p>tafs-ı Estoniyada məhdud məsuliyyətli xüsusi şirkət olan <strong>Kiff Agents OÜ</strong> (reyestr kodu 17372313), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniya ünvanında təqdim edir. Hesab yaratmaqla və ya tafs-dan başqa cür istifadə etməklə bu şərtlərlə və KIFF-in Şərtləri ilə razılaşırsınız. Şirkət üçün qəbul edirsinizsə, onu bağlaya biləcəyinizi təsdiqləyirsiniz.</p></section><section id=\"account\"><h2>2. Hesabınız</h2><p>tafs-a KIFF hesabı ilə daxil olursunuz. Dəqiq məlumat verin, etimadnamələrinizi məxfi saxlayın və hesabınız altındakı bütün fəaliyyətə və içəri buraxdığınız hər şəxsə görə cavabdehsiniz. Ən azı 16 yaşında və ya yaşadığınız yerdə rəqəmsal razılıq yaşında olmalısınız, hansı daha yüksəkdirsə. tafs-dan yalnız Anthropic-in öz xidmətini təklif etdiyi ölkədən və ya regiondan istifadə edə bilərsiniz, <a href=\"https://www.anthropic.com/supported-countries\">Anthropic-in sadaladığı kimi</a>; qərargahı, və ya çoxluğuna sahib olan və ya nəzarət edən şirkətin qərargahı həmin siyahıdan kənarda olan ölkə və ya regionda olan şirkət üçün deyil; və siz və ya onu istifadə etdiyiniz şirkət Avropa İttifaqının, Birləşmiş Millətlər Təşkilatının və ya Birləşmiş Ştatların sanksiyalarına məruz qalırsa deyil (KIFF-in Şərtləri, §4).</p></section><section id=\"what-a-taf-does\"><h2>3. Taf nə edir</h2><p>tafs-da işi taf-a həvalə edirsiniz: qoşduğunuz alətlərlə cədvəl üzrə işləyən AI agenti, onun üçün buraxdığınız KIFF Card-ları daxilində. İstifadə etdiyi AI modelini Anthropic təmin edir. Setup, tafs-da AI agenti, alət qoşmağa və taf qurmağa kömək edir, lakin özü heç nə qoşmur: alətin öz provayderində daxil olursunuz və cihazınızda hər əlaqəni, taf-ın istifadə edə biləcəyi alətləri və onun Card-larını təsdiq edirsiniz.</p><p>Taf-ın hesabatları, mesajları və yaddaş qeydləri AI modeli tərəfindən yazılır və səhv ola bilər. Etibar etməzdən əvvəl vacib olanı yoxlayın. Taf-ın şirkətinizdən kənarda kiməsə yazdığı hər şey AI agentinin yazdığını bildirir.</p></section><section id=\"control\"><h2>4. İdarəniz: Card və təsdiqlər</h2><p>Taf alətlərinizə yalnız KIFF vasitəsilə çatır, KIFF hər zəngi göndərilməzdən əvvəl taf-ın Card-ları ilə yoxlayır. Buraxdığınız Card daxilindəki zəng sizin göstərişinizlə edilir. Card-dan kənardakı zəng Card-ın dediyi kimi saxlanılır və ya rədd edilir. Saxlanılmış zəng yalnız hesabınızın saxlanılmış zənglərə cavab verməyə icazə verdiyi şəxs təsdiq etdikdən sonra edilir.</p><p>Hər taf-ın işini və Card-larını siz seçirsiniz, onun saxlanılmış zənglərinə cavab verirsiniz və qoşduğunuz alət və hesablardan istifadə etmək hüququnuzun olduğundan əmin olursunuz. Bir taf-ı və ya hamısını dayandıra (halt), taf-ı fasilə verdirə, onun hər hansı Card-ını ləğv edə və ya onu silə bilərsiniz. Taf-ı dayandırdığınız və ya Card-ı ləğv etdiyiniz andan KIFF həmin taf-ın və ya həmin Card-ın altında yeni zəngə icazə vermir. Alətin provayderinə artıq göndərilmiş sorğu hələ də tamamlana bilər: yeni zəngləri dayandırırıq və provayderin artıq etdiyini geri qaytara bilmərik. <a href=\"/az/terms#tafs\">KIFF-in Şərtləri, §3A</a> təfərrüatlara malikdir. Taf mağazaya ödəyəndə bunu yalnız sizin imzaladığınız Card daxilində və öz pulunuzla edir: həmin bir alış üçün yaradılan birdəfəlik kart və ya tokenlə, alışı telefonunuzda təsdiqlədikdən sonra və ya özü alması üçün imzaladığınız limitlər daxilində; ya da mağazaya özünüz öz brauzerinizdə ödəyirsiniz. Ödənişi mağaza və ödəniş xidməti təminatçısı emal edir. KIFF və planque heç vaxt pulunuzu saxlamır, heç vaxt kartı maliyyələşdirmir və heç vaxt kart nömrəsi saxlamır, AI isə heç vaxt onu görmür.</p><p>Aİ AI Aktına əsasən Kiff Agents OÜ tafs-ın provayderidir, siz isə onun deployer-isiniz. tafs-dan yalnız təklif etdiyi işlər üçün istifadə edin, AI Aktının qadağan etdiyi və ya yüksək riskli saydığı hər hansı istifadə üçün deyil, məsələn şəxsin işə qəbulu, krediti və ya vacib xidmətlərə girişi barədə qərarlar.</p></section><section id=\"acceptable-use\"><h2>5. Məqbul istifadə</h2><p>Siz, insanlarınız və taf-larınız <a href=\"/acceptable-use\">Məqbul İstifadə Siyasətinə</a> (ingiliscə) əməl etməlisiniz. Agentin fəaliyyəti sizin fəaliyyətinizdir. Digərləri ilə yanaşı, tafs-dan qanunu pozmaq, istifadə etmək səlahiyyətiniz olmayan sistem və ya hesab üzərində hərəkət etmək, verməyə hüququnuz olmayan girişlə alət qoşmaq, spam göndərmək və ya Card-ı, limiti və ya saxlamanı keçmək üçün istifadə edə bilməzsiniz. Etibarlı pozuntuda dərhal dayandıra bilərik.</p></section><section id=\"fees\"><h2>6. Haqlar</h2><p>Bu yenilənmə zamanı Solo ayda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -100,16 +100,25 @@ func TafsTermsAZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(browserTermsWords("az"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_terms.templ`, Line: 44, Col: 565}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach və taf-ların qurulması Coach-un ədalətli istifadəsi çərçivəsində daxildir. Bunlar avro zonasının əksər hissəsindəki qiymətlərdir; qiymət App Store və ya Google Play hesabınızın ölkəsindən asılıdır. Başqa yerdə App Store və ya Google Play qiyməti sizin valyutanızda, həmin ölkənin qaydalarının tələb etdiyi kimi yerli vergi ilə və ya onsuz göstərir və ödədiyiniz qiymət budur. Cari qiymətlər <a href=\"/pricing\">qiymət səhifəsindədir</a> (ingiliscə); tafs həm də KIFF-in Company planının bir hissəsidir.</p><p>Ayda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.number(TafsSoloPlusCredits))
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_terms.templ`, Line: 45, Col: 52}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -117,12 +126,12 @@ func TafsTermsAZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.money(TafsSoloPlusCents))
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_terms.templ`, Line: 45, Col: 107}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -130,12 +139,12 @@ func TafsTermsAZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.number(TafsSoloMaxCredits))
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_terms.templ`, Line: 45, Col: 173}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -143,12 +152,12 @@ func TafsTermsAZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.money(TafsSoloMaxCents))
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAZ.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_terms.templ`, Line: 45, Col: 227}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
