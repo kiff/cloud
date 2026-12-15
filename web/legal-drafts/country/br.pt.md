@@ -27,8 +27,7 @@ empresas, não direcionadas a crianças ou adolescentes, e não tratamos dados p
 ## 3. Fora do Brasil
 
 Seus dados pessoais são tratados fora do Brasil: na Irlanda (nossa hospedagem), nos Estados Unidos e nos outros países
-listados em `/subprocessors`. Cada transferência se baseia nas cláusulas-padrão contratuais aprovadas pela ANPD
-(Resolução CD/ANPD nº 19/2024) ou na execução do contrato que você pediu (LGPD, art. 33, IX).
+listados em `/subprocessors`. Cada transferência se baseia na execução do contrato que você pediu (LGPD, art. 33, IX).
 
 ## 4. Seus direitos
 
