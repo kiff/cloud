@@ -1,7 +1,10 @@
 # Phone holds: a phone line's month in credits
 
-A phone line (tafs's phone door, design §0b) costs the account its month in credits,
-the claim's `credits` argument. KIFF holds that month from the balance **before** the
+A phone line (tafs's phone door, design §0b) costs the account its month in credits:
+KIFF's own price for the line's country and type, in
+`api/internal/handlers/phone_lines.json`. The claim's `credits` argument must name that
+price; any other figure, or a line with no price there, is blocked before anything is
+held, so an agent can't set its own month. KIFF holds that month from the balance **before** the
 claim's permit is minted, so no line is claimed on credits the account doesn't have.
 This page is KIFF's half. tafs cloud's relay claims only on a permit that names the
 hold.
@@ -33,7 +36,7 @@ outcome as the gateway recorded it at the relay:
 | done | charged once: a `billable_runs` row (trigger `phone`, source `line`) for the month's credits |
 | refused by the tool (Connect refused or failed, or the number couldn't be made the door) | released |
 | never sent | released |
-| sending, or its answer lost | left open; the sweep releases it at its bound (10 minutes), never charged |
+| sending, or its answer lost | left open; the sweep releases it at its bound (10 minutes), never charged, and the watch logs a warning naming the account, the hold and the operation (never the number), so a line claimed with its month uncharged can be looked up |
 
 A hold settles once. A settled hold is kept 30 days (`PrunePhone`), and an account's
 erasure deletes its holds.
