@@ -68,6 +68,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Gives recipients a permission on the workbook (the Graph invite on its drive item, as OneDrive's invite makes): they can open it, and edit it with a write role."
+  },
+  {
+   "name": "EXCEL_REVOKE_WORKBOOK_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a sharing permission from a workbook: the person loses it at once."
   }
  ],
  "hands_out_when": [
