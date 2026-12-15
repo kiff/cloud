@@ -142,6 +142,7 @@ func TestNoPlanStillStops(t *testing.T) {
 		if _, err := pool.Exec(ctx, `INSERT INTO gateway.tools (tenant_id, name, read_only, upstream_url, control) VALUES
 			($1, 'run_stop', false, $2, $3), ($1, 'taf_pause', false, $2, $3), ($1, 'taf_task', false, $2, $3),
 			($1, 'taf_dial', false, $2, $3), ($1, 'version_install', false, $2, $3),
+			($1, 'taf_resume', false, $2, $3), ($1, 'taf_schedule', false, $2, $3),
 			($1, 'tafs_state', true, $2, $3), ($1, 'refund', false, 'https://pay.example/mcp', false),
 			($1, 'mail_list', true, 'https://mail.example/mcp', false)`, id, c.host, c.control); err != nil {
 			t.Fatal(err)
@@ -175,6 +176,8 @@ func TestNoPlanStillStops(t *testing.T) {
 		"a relay's vendor read on the control host": {"ended", "setup", "mail_relay", meter.ReasonPlanTrialEnded},
 		"a new version waits for a plan":            {"ended", "setup", "taf_dial", meter.ReasonPlanTrialEnded},
 		"an install waits for a plan":               {"ended", "setup", "version_install", meter.ReasonPlanTrialEnded},
+		"a resume waits for a plan":                 {"ended", "setup", "taf_resume", meter.ReasonPlanTrialEnded},
+		"a schedule waits for a plan":               {"not-started", "setup", "taf_schedule", meter.ReasonPlanNotStarted},
 		"a pause by its own name":                   {"ended", "setup", "taf_pause_ctl", ""},
 		"an install named as a stop":                {"ended", "setup", "run_stop_renamed", meter.ReasonPlanTrialEnded},
 		"a relay's vendor tool named as a pause":    {"ended", "setup", "taf_pause_relay", meter.ReasonPlanTrialEnded},
