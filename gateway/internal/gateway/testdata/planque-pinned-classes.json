@@ -9,12 +9,15 @@
   "confluence.json",
   "discordbot.json",
   "dropbox.json",
+  "dynamics365.json",
   "excel.json",
   "figma.json",
   "freshdesk.json",
   "github.json",
   "googledrive.json",
   "googlesuper.json",
+  "hubspot.json",
+  "intercom.json",
   "jira.json",
   "mailchimp.json",
   "mailerlite.json",
@@ -76,7 +79,7 @@
   {
    "file": "cal.json",
    "sha256":
-    "844ba83527a8e3a660f63e39fbfe82c35017366f44b15478642aaf93832700be"
+    "3a2806edce45cd74c5e2a2331dc13c65b4e45380842fe66a71e755b0775e8d07"
   },
   {
    "file": "calendly.json",
@@ -96,17 +99,22 @@
   {
    "file": "discordbot.json",
    "sha256":
-    "3e427c5edcf5cefae89df620a1cfcf319019350288a817a0d53198a09bf84699"
+    "a22b3716f5231402a5bfeb2f7d8631ad0cd8192934d2f1d3af21b5cb4a877c41"
   },
   {
    "file": "dropbox.json",
    "sha256":
-    "f9951fe8629ae56f54205382890c4d1597f6c90625af54c319d8dd4865a190fd"
+    "92a8e3ec845fe205cd1ba9653832c01fa56202e4397580a9e38ec699f0026928"
+  },
+  {
+   "file": "dynamics365.json",
+   "sha256":
+    "439ee7aafb26813e9051381a86cb85e639a9de8c7f2da86b5ee53fdb7848c8e8"
   },
   {
    "file": "excel.json",
    "sha256":
-    "c7bbe05de233bf3da8a5c43ff681925e5f9981195768bdda65117d9c7b3018d2"
+    "af15757382949e046c4f6e2bafb11303458d62cd0898e29655d0b0b3599538b1"
   },
   {
    "file": "figma.json",
@@ -121,7 +129,7 @@
   {
    "file": "github.json",
    "sha256":
-    "bccfa305d151b38103a24f52204fef4888c1333a2d1fc65ca438d11e58dfb951"
+    "1b1529785b3dba08bb503a4c2e0b7d5748bb5bafa8674d7a5b146168445cd57d"
   },
   {
    "file": "gmail.json",
@@ -166,7 +174,12 @@
   {
    "file": "hubspot.json",
    "sha256":
-    "63b104f5a8bf8dddf6442558fa0645ea3d9a3bb169377cdd46188ef1cd00cfe3"
+    "3aff21ad786e0326a76caaedfa5b564a284e513811c6b67c786bf9a6ec5b41e2"
+  },
+  {
+   "file": "intercom.json",
+   "sha256":
+    "5732a7c2239952e549e3e22d750efd67d05b71ae26e40b04535f42315641c5f4"
   },
   {
    "file": "jira.json",
@@ -316,7 +329,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "850c05b8cc924414209e4c8faab7a294266eb61d7d52ac5be188798ba30bc711"
+    "1c1330f1feae4b0b255d2cf9069e836d3a3bf68af8f775897b93109d0362d05a"
   },
   {
    "file": "zoho-books.json",
