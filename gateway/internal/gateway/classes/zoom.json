@@ -20,6 +20,20 @@
    "why": "Calls Zoom's GET /webinars/{webinarId}, whose answer carries start_url, the host's start link signed with the host's zak token, as a meeting's does: whoever holds it starts the webinar as its host with no sign-in until the token expires. So each read hands out the host's seat."
   },
   {
+   "name": "ZOOM_LIST_UPCOMING_MEETINGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoom's GET /users/{userId}/upcoming_meetings, whose answer carries, for each meeting, its join_url beside passcode, \"The meeting passcode.\" So whoever holds the answer joins each of the account's upcoming meetings, as a recording's play_url and its passcode play it."
+  },
+  {
+   "name": "ZOOM_GET_MEETING_INVITATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoom's GET /meetings/{meetingId}/invitation, whose answer is the invitation's text; Zoom's reference example carries the join link with the passcode embedded (?pwd=) and the passcode itself (\"Passcode: …\"). So whoever holds the answer joins the meeting."
+  },
+  {
    "name": "ZOOM_CREATE_A_MEETING",
    "hands_out": "link",
    "class": "irreversible",
