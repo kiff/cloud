@@ -2370,6 +2370,14 @@
    "why": "Publishes a comment on the storefront."
   },
   {
+   "name": "SHOPIFY_RETRIEVES_A_LIST_OF_ABANDONED_CHECKOUTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Lists abandoned checkouts (REST GET /checkouts.json), each with its abandoned_checkout_url, \"the recovery URL that's sent to a customer so they can recover their checkout\" (Shopify's Abandoned checkouts reference): it opens with no sign-in, with the cart, prices and the buyer's details, as the GraphQL abandonment reads' abandonedCheckoutUrl does, and this answers it for every checkout at once. Classed by the worst it can answer, the call hands out access."
+  },
+  {
    "name": "SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES",
    "class": "irreversible",
    "kind": "irreversible",
