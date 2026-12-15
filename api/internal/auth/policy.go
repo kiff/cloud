@@ -327,11 +327,12 @@ var PhoneSignedRules = []string{
 	// behind Face ID like the other billing routes. Approving is buying the
 	// pack: Apple's signed transaction is its own proof.
 	"POST /v1/me/pack-requests/{id}/decline",
-	// A computer in phone mode asks its phone to approve an act, signed by
-	// the computer's own device key: a stolen token alone asks nothing. The
-	// phone's decline and the pause's lift take its approval key
-	// (PhoneApprovalRules).
+	// A computer asks its phone to approve an act, and cancels its own ask,
+	// signed by the computer's own device key: a stolen token alone asks or
+	// cancels nothing. The phone's decline and the pause's lift take its
+	// approval key (PhoneApprovalRules).
 	"POST /v1/me/asks",
+	"POST /v1/me/asks/{id}/cancel",
 	"POST /v1/me/asks/{id}/decline",
 	"POST /v1/me/devices/{id}/lift-ask-pause",
 	// Archiving an agent the phone made, once it's done: the Eval's
@@ -881,6 +882,7 @@ var DefaultRules = map[string]membership.Capability{
 	"DELETE /v1/me/passkeys/{id}":             membership.CapPersonal,
 	"DELETE /v1/me/devices/{id}":              membership.CapPersonal,
 	"POST /v1/me/asks":                        membership.CapPersonal,
+	"POST /v1/me/asks/{id}/cancel":            membership.CapPersonal,
 	"POST /v1/me/asks/{id}/decline":           membership.CapPersonal,
 	"POST /v1/me/devices/{id}/lift-ask-pause": membership.CapPersonal,
 	"POST /v1/me/wallet/nonce":                membership.CapPersonal,

@@ -17,9 +17,10 @@ import (
 
 // AsksHandler serves a computer's asks to its phone (design/add-this-mac.md):
 //
-//	POST /v1/me/asks                          the computer (mode phone), signed by its device key: {method, url, body}
+//	POST /v1/me/asks                          the computer, signed by its device key: {method, url, body}
 //	GET  /v1/me/asks?for=me                   the phone: the asks waiting on it, each with the computer's name
 //	GET  /v1/me/asks/{id}                     the computer that asked, or its phone
+//	POST /v1/me/asks/{id}/cancel              the computer that asked, signed by its device key
 //	POST /v1/me/asks/{id}/decline             the phone, signed with its approval key
 //	POST /v1/me/devices/{id}/lift-ask-pause   the phone, signed with its approval key
 //
