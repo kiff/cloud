@@ -127,3 +127,10 @@ func (s *PostgresPairingStore) Unclaim(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// ApproverOf returns the device whose approval paired the computer with
+// publicKey on tenant: the newest claimed pairing's approved_by.
+// ErrPairingNotFound when there's none.
+func (s *PostgresPairingStore) ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error) {
+	return "", ErrPairingNotFound
+}

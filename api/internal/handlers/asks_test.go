@@ -477,3 +477,66 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		t.Errorf("no hold store: %d %v; want not_askable", st, out)
 	}
 }
+
+// A computer asks the phone whose approval paired it (the pairing's
+// approved_by), whatever the computer's mode: a key-mode Mac or PC that can't
+// sign right now asks too. A computer paired by another computer, or whose
+// approving phone was removed, or that KIFF has no pairing for, has no phone
+// to ask. The computer is told which phone it waits on.
+func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
+	r := newAskRig(t)
+	ctx := context.Background()
+	gone := r.now.Add(-time.Hour)
+	keys := map[string][]byte{}
+	for _, d := range []auth.ApprovalDevice{
+		{ID: "dev_pc", Tenant: askTenant, Subject: askSubject, Name: "Ana's PC", Platform: "windows"},
+		{ID: "dev_pc2", Tenant: askTenant, Subject: askSubject, Name: "Ana's other PC", Platform: "windows"},
+		{ID: "dev_old_phone", Tenant: askTenant, Subject: askSubject, Name: "Ana's old phone", Platform: "android", HasApprovalKey: true, RevokedAt: &gone},
+		{ID: "dev_pc3", Tenant: askTenant, Subject: askSubject, Name: "Ana's third PC", Platform: "linux"},
+		{ID: "dev_pc4", Tenant: askTenant, Subject: askSubject, Name: "Ana's fourth PC", Platform: "linux"},
+	} {
+		d.PublicKey, d.CreatedAt = askKey(t), r.now
+		keys[d.ID] = d.PublicKey
+		if err := r.devices.Insert(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pairings := auth.NewMemoryPairingStore()
+	claimed := r.now.Add(-24 * time.Hour)
+	for computer, by := range map[string]string{"dev_pc": askPhone, "dev_pc2": "dev_pc", "dev_pc3": "dev_old_phone"} {
+		p := auth.Pairing{ID: auth.NewPairingID(), Tenant: askTenant, Subject: askSubject, ApprovedBy: by, PublicKey: keys[computer],
+			NonceHash: []byte(computer), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}
+		if err := pairings.Insert(ctx, p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(pairings).WithClock(func() time.Time { return r.now })
+	r.mux = http.NewServeMux()
+	h.Register(r.mux)
+	computer := func(id, name string) auth.Identity {
+		return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: id, DeviceName: name, DeviceKey: keys[id],
+			ApprovalKey: []byte{4}, ApprovalMode: auth.ApprovalModeKey}
+	}
+	for _, c := range []struct{ name, id string }{
+		{"paired by another computer", "dev_pc2"},
+		{"its approving phone removed", "dev_pc3"},
+		{"no pairing KIFF knows", "dev_pc4"},
+	} {
+		id := computer(c.id, c.name)
+		if st, out := r.do(&id, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "no_phone_to_ask" {
+			t.Errorf("%s: %d %v; want no_phone_to_ask", c.name, st, out)
+		}
+	}
+	pc := computer("dev_pc", "Ana's PC")
+	st, out := r.do(&pc, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	if st != http.StatusCreated || out["phone_name"] != "Ana's iPhone" {
+		t.Fatalf("a key-mode computer paired by the phone: %d %v", st, out)
+	}
+	a, err := r.store.Get(ctx, out["id"].(string), r.now)
+	if err != nil || a.Phone != askPhone || a.Computer != "dev_pc" {
+		t.Errorf("the ask waits on %q from %q (%v); want the phone that paired it", a.Phone, a.Computer, err)
+	}
+	if st, got := r.do(&pc, auth.KeyDevice, "GET", "/v1/me/asks/"+out["id"].(string), nil); st != http.StatusOK || got["phone_name"] != "Ana's iPhone" {
+		t.Errorf("the computer's read: %d %v; want phone_name", st, got)
+	}
+}

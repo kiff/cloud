@@ -33,6 +33,7 @@ type AsksHandler struct {
 	sessions auth.DeveloperSessionStore
 	alerts   alert.Notifier
 	holds    HoldReader
+	pairings PairingReader
 	now      func() time.Time
 	logger   *slog.Logger
 }
@@ -60,6 +61,17 @@ type HoldReader interface {
 // when the hold is the account's, still held, and can be approved once.
 func (h *AsksHandler) WithHolds(holds HoldReader) *AsksHandler {
 	h.holds = holds
+	return h
+}
+
+// PairingReader finds which device's approval paired a computer.
+type PairingReader interface {
+	ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error)
+}
+
+// WithPairings lets a computer ask the phone whose approval paired it.
+func (h *AsksHandler) WithPairings(p PairingReader) *AsksHandler {
+	h.pairings = p
 	return h
 }
 

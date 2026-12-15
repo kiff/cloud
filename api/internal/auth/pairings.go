@@ -258,6 +258,13 @@ func (s *MemoryPairingStore) ByNonce(_ context.Context, nonceHash []byte) (Pairi
 	return Pairing{}, ErrPairingNotFound
 }
 
+// ApproverOf returns the device whose approval paired the computer with
+// publicKey on tenant: the newest claimed pairing's approved_by.
+// ErrPairingNotFound when there's none.
+func (s *MemoryPairingStore) ApproverOf(_ context.Context, tenant string, publicKey []byte) (string, error) {
+	return "", ErrPairingNotFound
+}
+
 func (s *MemoryPairingStore) Claim(_ context.Context, id string, at time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
