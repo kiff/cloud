@@ -84,7 +84,7 @@
   {
    "file": "calendly.json",
    "sha256":
-    "9ff1263b43c4a5fb229fba4229e2de8425a51609ccf40b69a4b6aa96293c6744"
+    "5411b43b86e7a079740a1e6a8c53b7d5e7bdc66fdc8e9456b319afe0492c4b12"
   },
   {
    "file": "clickup.json",
@@ -129,7 +129,7 @@
   {
    "file": "github.json",
    "sha256":
-    "1b1529785b3dba08bb503a4c2e0b7d5748bb5bafa8674d7a5b146168445cd57d"
+    "f8c1c157c7d638074ab715fc4a301a4016c64235c39a517f18a28bc3b2188247"
   },
   {
    "file": "gmail.json",
@@ -174,7 +174,7 @@
   {
    "file": "hubspot.json",
    "sha256":
-    "3aff21ad786e0326a76caaedfa5b564a284e513811c6b67c786bf9a6ec5b41e2"
+    "ad6091a940b984bbbfaf13e55819c079a3e9cf46b8e66aa961125365cadf1583"
   },
   {
    "file": "intercom.json",
@@ -209,7 +209,7 @@
   {
    "file": "mailchimp.json",
    "sha256":
-    "4c00f2cda37d0218fb306f11d5b1bfbcfdd738d18679a189fb2e0cea296ed3b7"
+    "eecf94ee59260e025bae004f610d0ad571590bf41f5ff74f1da217eeddb86d21"
   },
   {
    "file": "mailerlite.json",
@@ -269,7 +269,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "cc7e7f71e13d74bfd280eb67828d683d2b3bc08ef6cb186f60052a2e93766dbe"
+    "9020853f0256e4f045c29b84732e2c854548f60b6790da5afbbc05dd3b41aa42"
   },
   {
    "file": "sevdesk.json",
@@ -329,7 +329,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "1c1330f1feae4b0b255d2cf9069e836d3a3bf68af8f775897b93109d0362d05a"
+    "24588623b1e78532ba095d2fdcbe960895cd46e8f0b8239356156b5119eee769"
   },
   {
    "file": "zoho-books.json",

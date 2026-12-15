@@ -32,6 +32,13 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Re-points a batch webhook: each finished batch then posts a link to its results, member data included, to the URL the call names."
+  },
+  {
+   "name": "MAILCHIMP_ARCHIVE_AUTOMATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Archives a classic automation; Mailchimp says archiving is irreversible and the automation can't be restarted."
   }
  ]
 }
