@@ -1206,9 +1206,10 @@
   },
   {
    "name": "STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Stripe's retrieve answers the Financial Connections Session with its client_secret: with the account's public publishable key, whoever holds it starts the session's account-linking flow for its account holder. It hands out a credential."
   },
   {
    "name": "STRIPE_GET_FX_QUOTE",
@@ -1399,9 +1400,10 @@
   },
   {
    "name": "STRIPE_GET_SETUP_INTENT",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Stripe's retrieve answers the SetupIntent with its client_secret, which Stripe says should not be exposed to anyone but the customer: with the account's publishable key, which is public, whoever holds it reads the SetupIntent and confirms it with a payment method of their choosing. It hands out a credential."
   },
   {
    "name": "STRIPE_GET_SHIPPING_RATE",
@@ -1897,9 +1899,10 @@
   },
   {
    "name": "STRIPE_LIST_SETUP_INTENTS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Stripe's list answers each SetupIntent with its client_secret, as retrieving one does: with the account's public publishable key, whoever holds it confirms that SetupIntent with a payment method of their choosing. It hands out a credential."
   },
   {
    "name": "STRIPE_LIST_SIGMA_SCHEDULED_QUERY_RUNS",
@@ -2767,6 +2770,24 @@
    "operation": "GetFilesFileContents",
    "twin": "STRIPE_DOWNLOAD_FILE_CONTENTS",
    "why": "stripe_api_read pinned to GetFilesFileContents is the same call in Stripe's API as STRIPE_DOWNLOAD_FILE_CONTENTS (a file's contents, from Stripe's files host), so it answers the same file; it asks as STRIPE_DOWNLOAD_FILE_CONTENTS does. Whether stripe_api_read reaches that host isn't shown here, and a twin only raises, so the row holds either way."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetSetupIntents",
+   "twin": "STRIPE_LIST_SETUP_INTENTS",
+   "why": "stripe_api_read pinned to GetSetupIntents is the same call in Stripe's API as STRIPE_LIST_SETUP_INTENTS, so it answers the same SetupIntents with the same client secrets; it asks as STRIPE_LIST_SETUP_INTENTS does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetSetupIntentsIntent",
+   "twin": "STRIPE_GET_SETUP_INTENT",
+   "why": "stripe_api_read pinned to GetSetupIntentsIntent is the same call in Stripe's API as STRIPE_GET_SETUP_INTENT, so it answers the same SetupIntent with the same client secret; it asks as STRIPE_GET_SETUP_INTENT does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetFinancialConnectionsSessionsSession",
+   "twin": "STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION",
+   "why": "stripe_api_read pinned to GetFinancialConnectionsSessionsSession is the same call in Stripe's API as STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION, so it answers the same session with the same client secret; it asks as STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION does."
   }
  ]
 }
