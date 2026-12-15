@@ -154,7 +154,7 @@ func privacyHeadJA() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">プライバシーポリシー · v0.1</p><h1>プライバシーポリシー</h1><p class=\"legal-meta\"><strong>最終更新日：</strong>2026年12月5日 <strong>発効日：</strong>2026年5月24日</p><p class=\"legal-disclaimer\">このポリシーは、KIFF Cloudが、ウェブサイト、ダッシュボード、API、 およびiPhone、iPad、Android、コンピューター向けのtafsアプリにおいて、 個人データをどのように処理するかを説明します。お問い合わせ： <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">プライバシーポリシー · v0.1</p><h1>プライバシーポリシー</h1><p class=\"legal-meta\"><strong>最終更新日：</strong>2026年12月15日 <strong>発効日：</strong>2026年5月24日</p><p class=\"legal-disclaimer\">このポリシーは、KIFF Cloudが、ウェブサイト、ダッシュボード、API、 およびiPhone、iPad、Android、コンピューター向けのtafsアプリにおいて、 個人データをどのように処理するかを説明します。お問い合わせ： <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -396,7 +396,7 @@ func privacyTransfersJA() templ.Component {
 			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"transfers\"><h2>7. 国際移転</h2><p>私たちの再処理者の一部は、欧州経済領域の外、主に米国に所在しています。 そうした移転のそれぞれについて、私たちは次の保護措置のうち少なくとも 一つに依拠します。</p><ul><li><strong>EU–米国データプライバシー・フレームワーク</strong> — フレームワークの認証を受けた米国の再処理者について。十分性認定は 2023年半ばから有効です。私たちはその状況の変化を監視しています。</li><li><strong>標準契約条項</strong> — 直接の再処理者についてはモジュール2（管理者から処理者へ）、 処理者が連鎖する場合はモジュール3（処理者から再処理者へ）。 私たちは欧州委員会が承認した2021年版のSCCを使用しています。</li><li><strong>補完的措置</strong> — リスク評価により追加の保護措置が 必要と判断される場合（通信時および保存時の暗号化、アクセスの記録、 データの最小化）。</li></ul><p>特定の再処理者に適用される具体的な移転の手段は、 <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> までメールでご請求いただけます。</p><p><strong>あなたの国。</strong>国によっては、法律がこのポリシーの記載以上のことを求めています。その追加事項は、英語とその国の言語で<a href=\"/privacy/countries\">あなたの国</a>に掲載しています。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"transfers\"><h2>7. 国際移転</h2><p>私たちの再処理者の一部は、欧州経済領域の外、主に米国に所在しています。 そうした移転のそれぞれについて、私たちは次の保護措置のうち少なくとも 一つに依拠します。</p><ul><li><strong>EU–米国データプライバシー・フレームワーク</strong> — フレームワークの認証を受けた米国の再処理者について。十分性認定は 2023年半ばから有効です。私たちはその状況の変化を監視しています。</li><li><strong>標準契約条項</strong> — 直接の再処理者についてはモジュール2（管理者から処理者へ）、 処理者が連鎖する場合はモジュール3（処理者から再処理者へ）。 私たちは欧州委員会が承認した2021年版のSCCを使用しています。</li><li><strong>補完的措置</strong> — リスク評価により追加の保護措置が 必要と判断される場合（通信時および保存時の暗号化、データの最小化）。</li></ul><p>特定の再処理者に適用される具体的な移転の手段は、 <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> までメールでご請求いただけます。</p><p><strong>あなたの国。</strong>国によっては、法律がこのポリシーの記載以上のことを求めています。その追加事項は、英語とその国の言語で<a href=\"/privacy/countries\">あなたの国</a>に掲載しています。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -628,7 +628,7 @@ func privacyContactJA() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. お問い合わせ</h2><p>プライバシーに関するご質問と権利の行使の請求： <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>Kiff Agents OÜへの正式な法的通知： <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>、 または郵送でTööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniaまで。</p><p>苦情を受け付ける主監督機関： <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">エストニアデータ保護監督機関（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文書のバージョン：</strong>v0.1。<br><strong>最終更新日：</strong>2026年12月5日</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. お問い合わせ</h2><p>プライバシーに関するご質問と権利の行使の請求： <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>Kiff Agents OÜへの正式な法的通知： <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>、 または郵送でTööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniaまで。</p><p>苦情を受け付ける主監督機関： <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">エストニアデータ保護監督機関（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文書のバージョン：</strong>v0.1。<br><strong>最終更新日：</strong>2026年12月15日</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
