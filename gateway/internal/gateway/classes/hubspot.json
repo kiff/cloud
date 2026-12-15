@@ -200,6 +200,13 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Opts a contact out of email subscriptions; HubSpot says the opt-out is irreversible, and only the contact can opt in again."
+  },
+  {
+   "name": "HUBSPOT_LIST_GRANTED_SCOPES",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Introspects the connection's access token (GET /oauth/v1/access-tokens/{token}), and in HubSpot's reference the answer's token field is the access token itself: whoever holds it acts in the HubSpot account with the connection's scopes until it expires."
   }
  ]
 }
