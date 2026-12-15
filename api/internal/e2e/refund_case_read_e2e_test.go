@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -242,6 +243,16 @@ func TestARefundIsDecidedWhenItsLookupsAskEachCall(t *testing.T) {
 		for action := range h {
 			if action != lookup && action != refund && strings.HasPrefix(action, p.prefix) {
 				t.Fatalf("KIFF's own read %s was held for the owner: %v", action, h)
+			}
+		}
+
+		// Each of KIFF's own reads leaves its decision record, allowed unasked with its reason: the
+		// lookups' Card that would have asked draws nothing, so this record is the read's own trace.
+		for _, read := range []string{"get_account", "get_charge", "list_refunds"} {
+			var n int
+			if err := pool.QueryRow(ctx, `SELECT count(*) FROM `+tenant.SchemaNameFor(tenantID)+`.kiff_audit a
+				WHERE to_jsonb(a)::text LIKE '%case_read_unasked%' AND to_jsonb(a)::text LIKE '%"' || $1 || '"%'`, p.prefix+read).Scan(&n); err != nil || n == 0 {
+				t.Fatalf("%s%s, read for the case, left no decision record with case_read_unasked: %d %v", p.prefix, read, n, err)
 			}
 		}
 
