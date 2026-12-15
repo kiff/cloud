@@ -66,3 +66,10 @@ func TestBrowserMinutesShowOnlyWhenCharged(t *testing.T) {
 		t.Error("the browser minutes sentence should follow the credits sentence once they're charged")
 	}
 }
+
+// The Terms say what a hosted-browser minute costs before the hosted browser is offered to customers (page first).
+func TestBrowserMinutesAreOnForCustomersAsShipped(t *testing.T) {
+	if !BrowserMinutesForCustomers {
+		t.Fatal("browser_minutes.json ships with customers false: the Terms must say what a browser minute costs before PLANQUE_BROWSER_HOLDS is on for customers")
+	}
+}

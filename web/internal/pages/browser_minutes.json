@@ -1,5 +1,5 @@
 {
- "customers": false,
+ "customers": true,
  "terms": {
   "ar": "وتستهلك كل جلسة في المتصفح الذي تشغّله KIFF من أجل taf رصيدًا واحدًا (1) عن كل دقيقة، ويُحسب جزء الدقيقة دقيقة كاملة. ويُحجز رصيدها قبل أن تبدأ، ولا يُحتسب عند انتهائها إلا ما استُخدم من دقائق؛ وإذا لم يكفِ رصيدك لتغطيتها، فلا تبدأ. وإذا لم تُغلق الجلسة كما ينبغي، يُحتسب كامل الوقت المحجوز، بحد أقصى 10 دقائق عن كل مرة حُجز فيها رصيدها.",
   "az": "KIFF-in bir taf üçün işlətdiyi brauzerdəki sessiya dəqiqədə 1 kredit istifadə edir və dəqiqənin bir hissəsi tam dəqiqə sayılır. Onun kreditləri başlamazdan əvvəl ayrılır, bitəndə isə yalnız istifadə olunan dəqiqələr hesablanır; kreditləriniz onu ödəmirsə, sessiya başlamır. Sessiya düzgün bağlanmazsa, ayrılmış bütün vaxt hesablanır, kreditlərinin hər dəfə ayrılması üçün ən çoxu 10 dəqiqə.",
