@@ -68,6 +68,11 @@ var connectorRoutes = []string{
 	// its pictures from, so KIFF fetches a product's picture only from one
 	// (internal/thumb, row 24).
 	"POST /v1/commerce/picture-hosts",
+	// planque holds a hosted browser session's credits before it starts
+	// (KIFF's held credits, one per browser minute), and checks a session
+	// joining the line is covered.
+	"POST /v1/browser/holds",
+	"POST /v1/browser/holds/check",
 }
 
 // ConnectorRouteAllowed reports whether r may be served to a connector key.

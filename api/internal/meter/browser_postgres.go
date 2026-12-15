@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"strings"
 	"time"
 
@@ -215,4 +216,55 @@ func (p *Postgres) PruneBrowser(ctx context.Context, now time.Time) error {
 		return fmt.Errorf("meter: prune browser holds: %w", err)
 	}
 	return nil
+}
+
+// creditGates let one request per account (by stripe) of this server wait
+// on the account's credit lock. A waiter holds a pool connection, and the
+// holder reads the balance on another one: without the gate, enough holds
+// asked at once would take every connection and none could finish. Each
+// meter has its own, as each server does: across servers, the lock alone
+// keeps the holds apart.
+type creditGates [64]chan struct{}
+
+func newCreditGates() *creditGates {
+	var g creditGates
+	for i := range g {
+		g[i] = make(chan struct{}, 1)
+	}
+	return &g
+}
+
+// creditLockWait is the longest a hold waits on another process's hold of
+// the same account before it fails closed.
+const creditLockWait = "5s"
+
+// WithCreditLock runs fn in one transaction that holds tenantID's credit lock
+// (LockVoice, the lock voice's holds take), and commits only when fn
+// returns nil: a browser hold is worked out and kept under it, so no two
+// holds of the account hold the same credits.
+func (p *Postgres) WithCreditLock(ctx context.Context, tenantID string, fn func(pgx.Tx) error) error {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(tenantID))
+	gate := p.gates[h.Sum32()%uint32(len(p.gates))]
+	select {
+	case gate <- struct{}{}:
+		defer func() { <-gate }()
+	case <-ctx.Done():
+		return fmt.Errorf("meter: credit lock: %w", ctx.Err())
+	}
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("meter: credit lock: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout = '`+creditLockWait+`'`); err != nil {
+		return fmt.Errorf("meter: credit lock: %w", err)
+	}
+	if err := p.LockVoice(ctx, tx, tenantID); err != nil {
+		return err
+	}
+	if err := fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }

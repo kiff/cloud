@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/meter"
@@ -164,5 +166,76 @@ func TestTheSweepSettlesAnAbandonedBrowserHoldToItsBound(t *testing.T) {
 	}
 	if tot := r.totals(); tot.Credits != 5 {
 		t.Fatalf("charged twice: %d", tot.Credits)
+	}
+}
+
+// Invariant: holds of one account made at once, on two servers, are made one at a time: each sees the ones made before it, so only the first is kept when one fits.
+// Category: accounting
+// Attack: two servers each read the account's held credits before the other's hold is kept, and both hold the same credits
+// Refused: nothing; the second server waits on the account's lock, then reads the first's hold
+func TestHoldsOnTwoServersAreMadeOneAtATime(t *testing.T) {
+	r := newBrowserRig(t)
+	servers := []*meter.Postgres{r.p, meter.NewPostgres(fixture(t))}
+	var wg sync.WaitGroup
+	errs := make(chan error, 12)
+	for i := 0; i < 12; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			errs <- servers[i%2].WithCreditLock(r.ctx, r.tenant, func(tx pgx.Tx) error {
+				var open int
+				if err := tx.QueryRow(r.ctx, `SELECT count(*) FROM cloud_meta.browser_holds WHERE tenant_id = $1`, r.tenant).Scan(&open); err != nil {
+					return err
+				}
+				time.Sleep(20 * time.Millisecond)
+				if open >= 1 {
+					return nil
+				}
+				_, hash, err := meter.NewBrowserKey()
+				if err != nil {
+					return err
+				}
+				return servers[i%2].InsertBrowserHold(r.ctx, tx, meter.BrowserHold{ID: fmt.Sprintf("bh_%s_two_%d", r.tenant, i),
+					Tenant: r.tenant, Session: fmt.Sprintf("sess-%d", i), PeriodStart: r.from, PeriodEnd: r.to,
+					Made: time.Now().UTC(), Seconds: 300, HeldCredits: 5}, hash)
+			})
+		}(i)
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if tot := r.totals(); tot.Held != 5 {
+		t.Fatalf("one hold of 5 at most: %d held", tot.Held)
+	}
+}
+
+// Invariant: a hold that waits on the account's lock past its bound fails closed, holding nothing.
+// Category: availability
+// Attack: another server's hold stuck under the lock, and every hold behind it waits on, a pool connection each
+// Refused: an error after the wait, and nothing held
+func TestAHoldWaitingPastItsBoundOnTheLockFailsClosed(t *testing.T) {
+	r := newBrowserRig(t)
+	other, err := r.pool.Begin(r.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = other.Rollback(r.ctx) }()
+	if err := r.p.LockVoice(r.ctx, other, r.tenant); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(r.ctx, 30*time.Second)
+	defer cancel()
+	start := time.Now()
+	ran := false
+	err = r.p.WithCreditLock(ctx, r.tenant, func(pgx.Tx) error { ran = true; return nil })
+	if err == nil || ran || time.Since(start) > 15*time.Second {
+		t.Fatalf("waited %s: err %v, ran %v", time.Since(start).Round(time.Second), err, ran)
+	}
+	if tot := r.totals(); tot.Held != 0 {
+		t.Fatalf("held %d", tot.Held)
 	}
 }
