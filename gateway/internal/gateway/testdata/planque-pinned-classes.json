@@ -12,7 +12,9 @@
   "figma.json",
   "freshdesk.json",
   "github.json",
+  "googledrive.json",
   "googlesuper.json",
+  "jira.json",
   "mailchimp.json",
   "mailerlite.json",
   "microsoft-teams.json",
@@ -81,7 +83,7 @@
   {
    "file": "clickup.json",
    "sha256":
-    "b428a7c6bf242118e66229dca0519eeea25815098b5f56899e9a48419a3e106b"
+    "4663e09cb9808c6ba02cefcc7ead83cfe49118c4a948519b960bb986feadd83b"
   },
   {
    "file": "confluence.json",
@@ -141,7 +143,7 @@
   {
    "file": "googledrive.json",
    "sha256":
-    "2ab7d9b51345a7fa640ac7a9f6dcb7715bca03228e0b2d8ee88fe3e28d34aafe"
+    "3743c207cf7fe0ff8abb6138357b790ae545e9ed919b85d818dd63f822b0a35a"
   },
   {
    "file": "googlephotos.json",
@@ -156,12 +158,17 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "30f7aaa20db1be5c1f519fecd92a74b86faab26bd6b758273dda424dad78133c"
+    "738532594e2e42507d571dd9ae93e4cdbde41f1dff93b321a470f961beacf691"
   },
   {
    "file": "hubspot.json",
    "sha256":
     "63b104f5a8bf8dddf6442558fa0645ea3d9a3bb169377cdd46188ef1cd00cfe3"
+  },
+  {
+   "file": "jira.json",
+   "sha256":
+    "3d1756b089b454c480b716b74e8c15b40a00be6ca39d88263f74a6bf3517b8c9"
   },
   {
    "file": "kiff-eval-connect-desk.json",
@@ -216,7 +223,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "8f4b5c5c9bdc277581446cb018296eca9487f785be403164d8c30566e1d9fb97"
+    "5ab43855781e84a31d02eb562d8c404fa00a1d10c70c63e38a8155ca3bd55939"
   },
   {
    "file": "outlook.json",
@@ -241,7 +248,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "0842468eae637edfc7e97f45829ee42a46c10cd9b48699fbea61be353151306b"
+    "d797dcc6e7594e472a655e611dadfa888b1704879289f17fdb0d56cf6fb1d48c"
   },
   {
    "file": "sentry.json",
@@ -281,7 +288,7 @@
   {
    "file": "trello.json",
    "sha256":
-    "6a385de0bad19ea7980b8ae106944e45896b97eb83fd5d50d6bc4723683d6fcd"
+    "9a085c2b457be2118366b0b85ccef3c0d862f5cc09f91b15d2d52b2ac9dd2d9e"
   },
   {
    "file": "typeform.json",
@@ -291,7 +298,7 @@
   {
    "file": "whatsapp.json",
    "sha256":
-    "cd6d2d37d08770ba7dcb3215a9240f6c984050bb3a7be7d285e2e2ac229266ba"
+    "8a9128d0678bb7e38366924bf57804facb23a884bbccc4b0e7938cd0f4c56209"
   },
   {
    "file": "wrike.json",
