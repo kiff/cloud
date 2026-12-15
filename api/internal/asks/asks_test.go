@@ -406,6 +406,9 @@ func TestAnAnswerTakesItsAskSoACancelLosesTheRace(t *testing.T) {
 			if _, err := s.Cancel(ctx, "r1", "t1", "dev_mac", t0); !errors.Is(err, ErrNotOpen) {
 				t.Errorf("a cancel after the take: %v; want ErrNotOpen", err)
 			}
+			if open, err := s.OpenFor(ctx, "t1", "dev_phone", t0); err != nil || len(open) != 0 {
+				t.Errorf("the phone's open asks list the taken one: %v %v", open, err)
+			}
 			if _, err := s.Decline(ctx, "r1", "t1", "dev_phone", t0); !errors.Is(err, ErrNotOpen) {
 				t.Errorf("a decline after the take: %v; want ErrNotOpen", err)
 			}

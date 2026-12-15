@@ -254,7 +254,9 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	// The ask closes before anything is granted: a cancel that landed since
-	// the check above wins here, and the service gets nothing.
+	// the check above wins here, and the service gets nothing. If the grant
+	// then fails, the ask reads done though nothing was granted; the phone
+	// is answered 503 and its person signs again, as a new request.
 	askStatus := h.closeAsk(r, id, key, window, ask, now)
 	if askStatus == asks.ClosedCancelled {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_cancelled", "ask": asks.StatusCancelled,

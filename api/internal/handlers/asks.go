@@ -80,6 +80,10 @@ func (h *AsksHandler) WithPhoneOnly(p PhoneOnlyHolds) *AsksHandler {
 	return h
 }
 
+// ChecksPhoneOnly reports whether an approve-once ask can be taken at all:
+// KIFF can tell a hold only the phone answers (WithPhoneOnly).
+func (h *AsksHandler) ChecksPhoneOnly() bool { return h.phoneOnly != nil }
+
 // PairingReader finds which device's approval paired a computer.
 type PairingReader interface {
 	ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error)

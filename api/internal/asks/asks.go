@@ -127,6 +127,8 @@ type Store interface {
 	// Take moves an open ask to phone to answering when method, path and
 	// bodySHA256 are the ask's, in one step, and answers whether it did:
 	// the answer acts only once it holds the ask, so a Cancel then loses.
+	// A taken ask still runs out at its time: an answer that outlasts it
+	// still acts, and the ask ends expired (rare within an ask's minutes).
 	// ErrNotFound when it isn't phone's.
 	Take(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error)
 	// Release moves an ask to phone that is answering back to open: its

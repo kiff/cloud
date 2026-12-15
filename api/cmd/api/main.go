@@ -2584,6 +2584,9 @@ func newRouter(deps routerDeps) http.Handler {
 		if asksHandler != nil {
 			asksHandler.WithPhoneOnly(mandatesHandler)
 		}
+		if builtMandates != nil {
+			builtMandates(mandatesHandler, asksHandler)
+		}
 		mandatesHandler.RegisterExternalApprover(mux)
 		mandatesHandler.RegisterAgentDraftClaim(mux)
 		// The held-action email says the call as the apps do.
@@ -5023,6 +5026,10 @@ func commercePictures(mux *http.ServeMux, deps routerDeps) bool {
 	thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(mux)
 	return true
 }
+
+// builtMandates, set only by tests, is handed the mandates and asks handlers
+// newRouter built, so a test reads how they were wired.
+var builtMandates func(*handlers.MandatesHandler, *handlers.AsksHandler)
 
 // mandatesAsks lets a phone's approve-once close the computer's ask it
 // answers, when KIFF keeps asks.
