@@ -662,3 +662,75 @@ func TestARefusedPairingSaysSoAtTheClaim(t *testing.T) {
 		}
 	})
 }
+
+// design §2b: the owner scanned a computer that was already paired, and the
+// phone said it didn't go through. When the QR's own device key is already
+// this person's device, not revoked, the phone is told the computer is
+// already connected, with its name, and nothing is written: no device, key,
+// name, platform or approved_by comes from the QR. Only a claim proving that
+// key hears it, and it gets no session. A QR whose other key is a device's,
+// but whose own key isn't, still refuses; a revoked computer pairs anew.
+func TestAComputerScannedAgainIsAlreadyPaired(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	r := newPairRig(t)
+	devID := auth.NewDeviceID()
+	before := auth.ApprovalDevice{ID: devID, Tenant: "tenant-1", Subject: "user-abc", Name: "Ana's Linux", Platform: "linux",
+		PublicKey: r.pcDER, CreatedAt: r.now}
+	if err := r.devices.Insert(ctx, before); err != nil {
+		t.Fatal(err)
+	}
+	sessions := func() int {
+		ss, err := r.sessions.ListActiveForSubject(ctx, "user-abc", r.now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(ss)
+	}
+	had := sessions()
+	q := r.qr() // its own key, a new approval key and another name
+	q["name"], q["platform"] = "a new name", "windows"
+	code, out := r.approve(q)
+	dev, _ := out["device"].(map[string]any)
+	if code != http.StatusOK || out["status"] != "already_paired" || dev["id"] != devID || dev["name"] != "Ana's Linux" {
+		t.Fatalf("the same computer scanned again: %d %v", code, out)
+	}
+	after, err := r.devices.Get(ctx, devID)
+	if err != nil || after.Name != before.Name || after.Platform != before.Platform || string(after.PublicKey) != string(before.PublicKey) || after.HasApprovalKey {
+		t.Errorf("the device changed: %+v (%v)", after, err)
+	}
+	nonce := q["nonce"].(string)
+	other, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	otherDER, _ := x509.MarshalPKIXPublicKey(&other.PublicKey)
+	if code, out := r.claim(nonce, otherDER, other); code != http.StatusBadRequest || out["error"] != "authorization_pending" {
+		t.Errorf("a claim not proving its key: %d %v", code, out)
+	}
+	code, out = r.claim(nonce, r.pcDER, r.pcKey)
+	if code != http.StatusConflict || out["error"] != "already_paired" || out["token"] != nil || out["access_token"] != nil {
+		t.Errorf("its own claim: %d %v; want 409 already_paired and no token", code, out)
+	}
+	if sessions() != had {
+		t.Errorf("a session was made: %d, had %d", sessions(), had)
+	}
+
+	// Its approval key a device's, its own key not: still refused.
+	r2 := newPairRig(t)
+	if err := r2.devices.Insert(ctx, auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: "tenant-1", Subject: "user-abc",
+		Platform: "linux", PublicKey: r2.pcApprovalDER, CreatedAt: r2.now}); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := r2.approve(r2.qr()); code != http.StatusConflict || out["error"] != "key_registered" {
+		t.Errorf("its approval key a device's: %d %v", code, out)
+	}
+
+	// A revoked computer's key pairs anew.
+	r3 := newPairRig(t)
+	gone := r3.now.Add(-time.Hour)
+	if err := r3.devices.Insert(ctx, auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: "tenant-1", Subject: "user-abc",
+		Platform: "linux", PublicKey: r3.pcDER, CreatedAt: r3.now, RevokedAt: &gone}); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := r3.approve(r3.qr()); code != http.StatusCreated {
+		t.Errorf("a revoked computer's key: %d %v; want it paired anew", code, out)
+	}
+}
