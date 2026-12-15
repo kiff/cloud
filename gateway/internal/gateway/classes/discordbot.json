@@ -75,6 +75,34 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds a user to the server, with the roles it names."
+  },
+  {
+   "name": "DISCORDBOT_BAN_USER_FROM_GUILD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Bans a member (PUT /guilds/{guild}/bans/{user}): they're removed and kept out, and with delete_message_seconds up to a week of their messages is deleted."
+  },
+  {
+   "name": "DISCORDBOT_BULK_BAN_USERS_FROM_GUILD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Bans up to 200 members at once (POST /guilds/{guild}/bulk-ban), each removed and kept out, with their recent messages when asked."
+  },
+  {
+   "name": "DISCORDBOT_SET_CHANNEL_PERMISSION_OVERWRITE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a channel's permission overwrite for a role or a member (PUT /channels/{channel}/permissions/{overwrite}): it can let them see and post in a channel they couldn't."
+  },
+  {
+   "name": "DISCORDBOT_UPDATE_GUILD_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a role's permissions (PATCH /guilds/{guild}/roles/{role}), up to administrator, for every member who holds it."
   }
  ]
 }

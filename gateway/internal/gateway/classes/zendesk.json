@@ -150,6 +150,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Merges one user into another, moving their tickets and identities; it can't be undone."
+  },
+  {
+   "name": "ZENDESK_CREATE_ORGANIZATION_MERGE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Merges one organization into another (PUT /api/v2/organizations/{id}/merge): its users, tickets and domains move to the winner and it is deleted; Zendesk says an organization merge can't be undone."
   }
  ]
 }

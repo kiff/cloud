@@ -1353,7 +1353,20 @@ func handsOutHolds(handsOut string, class Class) bool {
 // reviewed tools do, by that app's name: a tool the owner registers straight
 // to Stripe's server answers as the Stripe relay's tool of the same name.
 var appHosts = map[string]string{
-	"mcp.stripe.com": "stripe",
+	"api.githubcopilot.com": "github",
+	"mcp.asana.com":         "asana",
+	"mcp.atlassian.com":     "confluence",
+	"mcp.cal.com":           "cal",
+	"mcp.calendly.com":      "calendly",
+	"mcp.dropbox.com":       "dropbox",
+	"mcp.figma.com":         "figma",
+	"mcp.monday.com":        "monday",
+	"mcp.notion.com":        "notion",
+	"mcp.sentry.dev":        "sentry",
+	"mcp.slack.com":         "slack",
+	"mcp.stripe.com":        "stripe",
+	"mcp.supabase.com":      "supabase",
+	"mcp.wrike.com":         "wrike",
 }
 
 // raiseApp is the app whose reviewed rows may raise t (handsOut): its own

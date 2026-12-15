@@ -53,6 +53,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Resets a self-service user's password and answers the new one: whoever holds it signs in as that user."
+  },
+  {
+   "name": "SALESFORCE_CREATE_FOLDER_SHARES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a report or dashboard folder at View, Edit or Manage with a user, group, role, the whole org, or partner and portal users."
+  },
+  {
+   "name": "SALESFORCE_REPLACE_FOLDER_SHARES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces a report or dashboard folder's shares, so it can share it at View, Edit or Manage with a user, group, role, the whole org, or partner and portal users."
+  },
+  {
+   "name": "SALESFORCE_UPDATE_FOLDER_SHARE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a folder share's access, up to Manage."
   }
  ]
 }

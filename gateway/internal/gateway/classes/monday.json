@@ -25,6 +25,27 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes users' roles, to admin included."
+  },
+  {
+   "name": "get_assets",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each asset's public URL, which opens with no sign-in for an hour."
+  },
+  {
+   "name": "fetch_file_content",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the file's public URL, which opens with no sign-in for an hour."
+  },
+  {
+   "name": "get_asset_upload_url",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers an upload URL: whoever holds it writes to the account."
   }
  ]
 }

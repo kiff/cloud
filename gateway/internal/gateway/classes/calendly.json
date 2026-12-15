@@ -45,6 +45,20 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Subscribes a url to a user's or an organization's invitee events: each invitee's name, email and answers go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "scheduling_links-create_single_use_scheduling_link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers a booking link anyone holding it can use."
+  },
+  {
+   "name": "shares-create_share",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers a share link to the owner's availability that anyone holding it can book through."
   }
  ]
 }
