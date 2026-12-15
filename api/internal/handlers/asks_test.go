@@ -545,3 +545,59 @@ func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
 		t.Errorf("the computer's read: %d %v; want phone_name", st, got)
 	}
 }
+
+// The computer's Cancel: only the computer that asked cancels its ask, never
+// its phone or another computer. A cancelled ask reads as cancelled, never as
+// approved, and counts as one miss toward the pause however often it's sent,
+// so a computer can't ask, cancel and ask again forever.
+func TestTheComputerCancelsItsOwnAskAndItCountsAsOneMiss(t *testing.T) {
+	r := newAskRig(t)
+	ctx := context.Background()
+	m, p := mac(), phone()
+	other := auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: "dev_other", DeviceKey: []byte{5}, ApprovalMode: auth.ApprovalModeKey}
+	ask := func() string {
+		t.Helper()
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+		if st != http.StatusCreated {
+			t.Fatalf("ask: %d %v", st, out)
+		}
+		return out["id"].(string)
+	}
+	first := ask()
+	for _, c := range []struct {
+		name string
+		id   *auth.Identity
+		key  string
+	}{
+		{"its phone", &p, auth.KeyCritical},
+		{"another computer", &other, auth.KeyDevice},
+	} {
+		if st, out := r.do(c.id, c.key, "POST", "/v1/me/asks/"+first+"/cancel", nil); st != http.StatusNotFound {
+			t.Errorf("%s cancels: %d %v; want 404", c.name, st, out)
+		}
+	}
+	if st, _ := r.do(&m, "", "POST", "/v1/me/asks/"+first+"/cancel", nil); st != http.StatusForbidden {
+		t.Errorf("an unsigned cancel: %d; want 403", st)
+	}
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+first+"/cancel", nil)
+	if st != http.StatusOK || out["status"] != "cancelled" {
+		t.Fatalf("its computer cancels: %d %v", st, out)
+	}
+	if st, got := r.do(&m, auth.KeyDevice, "GET", "/v1/me/asks/"+first, nil); st != http.StatusOK || got["status"] != "cancelled" {
+		t.Errorf("the computer reads its cancelled ask: %d %v", st, got)
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+first+"/cancel", nil); st != http.StatusConflict || out["error"] != "ask_not_open" {
+		t.Errorf("cancelled again: %d %v; want 409 ask_not_open", st, out)
+	}
+	// One miss so far, however often it was cancelled: two more asks may
+	// be made, and the third miss pauses the computer.
+	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+ask()+"/cancel", nil)
+	third := ask()
+	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+third+"/cancel", nil)
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "asks_paused" {
+		t.Errorf("after three cancels: %d %v; want asks_paused", st, out)
+	}
+	if paused, err := r.store.Paused(ctx, askTenant, askMac, r.now); err != nil || !paused {
+		t.Errorf("paused: %v %v", paused, err)
+	}
+}
