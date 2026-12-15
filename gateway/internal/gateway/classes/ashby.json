@@ -39,6 +39,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Ashby's report.generate, which is report.synchronous in two steps: a poll with the requestId it answered gives the same reportData as ASHBY_SYNCHRONOUS_REPORT, whose url is a short-lived presigned download URL when resultStyle is url, and also under the default inline style for any completed report above the inline cap. Anyone holding it downloads the report's rows with no sign-in while it lasts, and no argument keeps it out. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "ASHBY_ADD_HIRING_TEAM_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds someone to a hiring team: they see the candidates of the job or opening."
+  },
+  {
+   "name": "ASHBY_ADD_HIRING_TEAM_MEMBER_APPLICATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds someone to an application's hiring team: they see the candidate and the application."
   }
  ]
 }

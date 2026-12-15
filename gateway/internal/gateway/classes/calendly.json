@@ -59,6 +59,13 @@
    "kind": "hands_out",
    "hands_out": "link",
    "why": "On the vendor's own server, reached with the owner's own key: makes and answers a share link to the owner's availability that anyone holding it can book through."
+  },
+  {
+   "name": "CALENDLY_CANCEL_SCHEDULED_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels a scheduled event: every invitee is told at once, and a cancelled event can't be booked back."
   }
  ]
 }

@@ -107,6 +107,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds a person to a group, with its mailbox and files."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_MEMBER_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team, an owner role included: they read its channels and files."
   }
  ],
  "hands_out_when": [
