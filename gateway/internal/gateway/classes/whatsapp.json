@@ -39,6 +39,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers access_token, Meta's granular business integration token for the customer business a solution serves, with its expires_at: whoever holds it acts on that business's WhatsApp account until it expires. So it hands out a credential and asks every call, like SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS."
+  },
+  {
+   "name": "WHATSAPP_SHARE_PREVERIFIED_NUMBERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares preverified numbers with another business, which then claims them with no code; they can't be unshared."
   }
  ]
 }
