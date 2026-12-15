@@ -182,7 +182,43 @@ func TafsPrivacyKO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>다른 애플리케이션에서:</strong> 다른 애플리케이션이 taf에 일을 넘길 수 있도록 창구를 열면, tafs 서비스는 그 애플리케이션의 키마다 키 전체의 지문으로, 내가 붙인 이름, 마지막 네 글자, 만든 시각과 마지막으로 쓴 시각, 언제 누가 취소했는지와 함께 보관합니다. 키 자체는 절대 보관하지 않으며, 키는 내 휴대폰에 한 번만 표시됩니다. 취소한 키로는 더 이상 창구가 열리지 않습니다. 가장 최근에 취소한 키 20개는 이름과 마지막 네 글자가 창구에 남아, 어느 키가 각 요청을 보냈는지 계속 확인할 수 있습니다. 이 모든 것은 창구나 taf를 삭제하면 사라집니다. Coach가 내 승인을 위해 준비한 창구는 7일 동안 보관됩니다. tafs 서비스가 받아들인 각 요청은 30일 동안 보관됩니다: 애플리케이션이 보낸 항목(최대 20개, 각각 최대 4,000자), 같은 요청이 두 번 실행되지 않도록 보낸 표시, 보냈다면 그 요청에 대한 애플리케이션 자체 참조값, 그 요청이 시작한 실행, taf의 답변입니다. 창구나 taf를 삭제하면 그 요청은 그때부터 읽을 수 없게 되고 곧 삭제되며, 계정을 삭제해도 삭제됩니다. 2026년 12월 10일 또는 그 이전에 받아들인 요청은 30일 동안 모두 보관됩니다. 거절된 요청은 아무것도 남기지 않습니다.</li><li><strong>구매:</strong> Solo와 크레딧 팩은 App Store를 통해 Apple이, 또는 Google Play 결제를 통해 Google이 판매합니다. 이들은 무엇이 구매되었는지, 어느 KIFF 계정(무작위 ID)을 위한 것인지, 언제 구매되었는지, 그리고 거래 또는 주문 참조 번호를 당사에 알려 줍니다. 이들은 이용자의 Apple ID나 Google 계정, 이름, 이메일 주소 또는 카드를 당사에 제공하지 않습니다.</li></ul><p>앱에는 분석 도구나 광고 추적기가 없습니다.</p></section><section id=\"ai\"><h2>5. tafs의 AI</h2><p>tafs는 Coach와 이용자의 taf에 Anthropic의 Claude AI를 사용합니다. Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다. 앱은 무엇이든 AI에 보내기 전에 이용자에게 묻습니다.</p><ul><li>AI에 보내는 것: 이용자가 Coach와 taf에게 쓴 내용, 이용자가 첨부한 파일, taf가 일하는 동안 연결된 앱이 taf에게 돌려준 내용, 그리고 Coach가 앱에서 이용자를 돕는 동안 화면에 표시된 내용.</li><li>Chrome에서: 확장 프로그램의 사이드 패널에서 Coach에게 글을 쓸 때 앞에 있는 페이지 (거기에서 Coach가 페이지를 읽도록 허용한 뒤). 그곳에서 자신의 사이트에 있는 taf에게 쓸 때도 마찬가지입니다.</li><li>절대 보내지 않는 것: 연결된 앱이 사용하는 비밀번호와 키, 이용자의 지문.</li><li>Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.</li><li>이용자가 허용할 때까지 아무것도 보내지 않습니다. 계정에서 동의를 철회할 수 있습니다.</li></ul><p>이용자가 동의를 철회하면 Coach와 이용자의 taf는 이용자에게 응답하지 않으며, 이용자의 동의에 따라 실행되던 taf는 일시 중지됩니다. tafs는 이용자가 무엇에 동의했는지 보여 주기 위해, 이용자가 하거나 철회한 각 동의의 기록(시점과 문구의 버전)을 마지막 변경 후 10년 동안 보관하며, 계정을 삭제하면 그보다 일찍 삭제됩니다. 자세한 내용은 <a href=\"/ko/privacy#ai-in-tafs\">KIFF 개인정보처리방침</a>에 있습니다.</p><p>taf가 창구를 통해 스스로 보내는 답장과 Slack 또는 Telegram 봇이 올리는 각 게시물은 AI 에이전트가 작성했으며 누구를 대신하는지 밝히는 한 줄로 시작합니다. taf에 회사가 설정되어 있으면 그 회사, 없으면 표시하도록 선택한 이름, 그것도 없으면 계정의 회사 이름입니다. 아무것도 설정되지 않았다면(Solo에서 이름을 선택하기 전처럼) 이 줄에는 아무 이름도 나오지 않습니다. 내가 직접 보내는 답장에는 taf가 초안을 썼더라도 이 줄이 붙지 않습니다.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>다른 애플리케이션에서:</strong> 다른 애플리케이션이 taf에 일을 넘길 수 있도록 창구를 열면, tafs 서비스는 그 애플리케이션의 키마다 키 전체의 지문으로, 내가 붙인 이름, 마지막 네 글자, 만든 시각과 마지막으로 쓴 시각, 언제 누가 취소했는지와 함께 보관합니다. 키 자체는 절대 보관하지 않으며, 키는 내 휴대폰에 한 번만 표시됩니다. 취소한 키로는 더 이상 창구가 열리지 않습니다. 가장 최근에 취소한 키 20개는 이름과 마지막 네 글자가 창구에 남아, 어느 키가 각 요청을 보냈는지 계속 확인할 수 있습니다. 이 모든 것은 창구나 taf를 삭제하면 사라집니다. Coach가 내 승인을 위해 준비한 창구는 7일 동안 보관됩니다. tafs 서비스가 받아들인 각 요청은 30일 동안 보관됩니다: 애플리케이션이 보낸 항목(최대 20개, 각각 최대 4,000자), 같은 요청이 두 번 실행되지 않도록 보낸 표시, 보냈다면 그 요청에 대한 애플리케이션 자체 참조값, 그 요청이 시작한 실행, taf의 답변입니다. 창구나 taf를 삭제하면 그 요청은 그때부터 읽을 수 없게 되고 곧 삭제되며, 계정을 삭제해도 삭제됩니다. 2026년 12월 10일 또는 그 이전에 받아들인 요청은 30일 동안 모두 보관됩니다. 거절된 요청은 아무것도 남기지 않습니다.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ko").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 58, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ko").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 58, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>구매:</strong> Solo와 크레딧 팩은 App Store를 통해 Apple이, 또는 Google Play 결제를 통해 Google이 판매합니다. 이들은 무엇이 구매되었는지, 어느 KIFF 계정(무작위 ID)을 위한 것인지, 언제 구매되었는지, 그리고 거래 또는 주문 참조 번호를 당사에 알려 줍니다. 이들은 이용자의 Apple ID나 Google 계정, 이름, 이메일 주소 또는 카드를 당사에 제공하지 않습니다.</li></ul><p>앱에는 분석 도구나 광고 추적기가 없습니다.</p></section><section id=\"ai\"><h2>5. tafs의 AI</h2><p>tafs는 Coach와 이용자의 taf에 Anthropic의 Claude AI를 사용합니다. Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다. 앱은 무엇이든 AI에 보내기 전에 이용자에게 묻습니다.</p><ul><li>AI에 보내는 것: 이용자가 Coach와 taf에게 쓴 내용, 이용자가 첨부한 파일, taf가 일하는 동안 연결된 앱이 taf에게 돌려준 내용, 그리고 Coach가 앱에서 이용자를 돕는 동안 화면에 표시된 내용.</li><li>Chrome에서: 확장 프로그램의 사이드 패널에서 Coach에게 글을 쓸 때 앞에 있는 페이지 (거기에서 Coach가 페이지를 읽도록 허용한 뒤). 그곳에서 자신의 사이트에 있는 taf에게 쓸 때도 마찬가지입니다.</li><li>절대 보내지 않는 것: 연결된 앱이 사용하는 비밀번호와 키, 이용자의 지문.</li><li>Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.</li><li>이용자가 허용할 때까지 아무것도 보내지 않습니다. 계정에서 동의를 철회할 수 있습니다.</li></ul><p>이용자가 동의를 철회하면 Coach와 이용자의 taf는 이용자에게 응답하지 않으며, 이용자의 동의에 따라 실행되던 taf는 일시 중지됩니다. tafs는 이용자가 무엇에 동의했는지 보여 주기 위해, 이용자가 하거나 철회한 각 동의의 기록(시점과 문구의 버전)을 마지막 변경 후 10년 동안 보관하며, 계정을 삭제하면 그보다 일찍 삭제됩니다. 자세한 내용은 <a href=\"/ko/privacy#ai-in-tafs\">KIFF 개인정보처리방침</a>에 있습니다.</p><p>taf가 창구를 통해 스스로 보내는 답장과 Slack 또는 Telegram 봇이 올리는 각 게시물은 AI 에이전트가 작성했으며 누구를 대신하는지 밝히는 한 줄로 시작합니다. taf에 회사가 설정되어 있으면 그 회사, 없으면 표시하도록 선택한 이름, 그것도 없으면 계정의 회사 이름입니다. 아무것도 설정되지 않았다면(Solo에서 이름을 선택하기 전처럼) 이 줄에는 아무 이름도 나오지 않습니다. 내가 직접 보내는 답장에는 taf가 초안을 썼더라도 이 줄이 붙지 않습니다.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,98 +226,136 @@ func TafsPrivacyKO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. 데이터를 받는 다른 자</h2><p>당사는 이용자의 개인정보를 판매하지 않으며, 광고를 위해 공유하지 않습니다.</p><p>tafs를 위해 당사는 다음 회사를 이용합니다. Amazon Web Services(tafs의 저장소와 planque의 연결을 포함한 호스팅), Clerk(KIFF 계정 로그인), Anthropic(AI 모델, Anthropic, Amazon Web Services, Google Cloud 또는 Microsoft Azure가 실행), Composio(관리형 연결의 로그인 정보, 그리고 planque가 요청하는 호출), Apple(푸시 알림), Google(Android의 푸시 알림과 Google Play 결제), Amazon SES (taf의 이메일 창구; KIFF 팀에 전달되는 신고된 답변). 각 회사가 무엇을 다루고 어디에서 처리하는지를 포함한 공식적인 최신 목록은 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 있습니다.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. 데이터를 받는 다른 자</h2><p>당사는 이용자의 개인정보를 판매하지 않으며, 광고를 위해 공유하지 않습니다.</p><p>tafs를 위해 당사는 다음 회사를 이용합니다. Amazon Web Services(tafs의 저장소와 planque의 연결을 포함한 호스팅), Clerk(KIFF 계정 로그인), Anthropic(AI 모델, Anthropic, Amazon Web Services, Google Cloud 또는 Microsoft Azure가 실행), Composio(관리형 연결의 로그인 정보, 그리고 planque가 요청하는 호출), Apple(푸시 알림), Google(Android의 푸시 알림과 Google Play 결제), Amazon SES (taf의 이메일 창구; KIFF 팀에 전달되는 신고된 답변). 각 회사가 무엇을 다루고 어디에서 처리하는지를 포함한 공식적인 최신 목록은 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 있습니다.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ko").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 80, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>이 중 일부는 유럽경제지역 밖, 주로 미국에 있습니다. 그러한 이전이 어떻게 보호되는지는 <a href=\"/ko/privacy#transfers\">KIFF 개인정보처리방침</a>에 있습니다.</p><p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href=\"/privacy/countries\">이용자의 국가</a>에 있습니다.</p></section><section id=\"retention\"><h2>8. 보유 기간</h2><ul><li>도구가 taf에게 돌려준 내용: 실행이 끝날 때까지만 보유합니다. 채팅에서 읽기만 한 내용은 다음 메시지를 위해 암호화하여 보관하며, 채팅이 한 시간 동안 사용되지 않을 때까지, 그리고 읽은 때부터 최대 네 시간까지 사용한 후 며칠 안에 자동으로 삭제합니다.</li><li>taf의 실행과 채팅(채팅의 요약 포함): 30일. taf의 메모: taf가 삭제될 때까지. Coach와의 내 채팅은 그보다 먼저 삭제할 수 있습니다. 메시지와 내가 추가한 파일은 바로 삭제되고, 각 실행이 있었다는 사실과 그 시각, 비용의 기록은 그 30일 동안 남습니다. 답변을 신고하면, KIFF는 그 답변과 신고 사유, 메모를 180일 동안, 또는 그 채팅이나 계정을 삭제할 때까지 보관합니다. KIFF는 이를 신고를 검토하는 팀에도 이메일로 보내며, 그 이메일은 KIFF의 고객 지원 메일과 같은 방식으로 보관됩니다.</li><li>Coach가 다음 답변을 위해 남기는 짧은 메모(예: 채팅에서 연결이 이루어지지 못한 이유, 또는 Card가 승인되었다는 사실): 그 답변이 메모를 가져갈 때까지, 최대 7일. 그 후에는 그 채팅의 일부로서 채팅이 보관되는 동안 보유합니다. 다시 보낸 메시지가 같은 메모를 받도록 사본을 24시간 보관합니다. 채팅의 메모는 그 채팅에서만 사용합니다.</li><li>taf 또는 Coach에게 보내는 메시지의 지문: 각 지문은 메시지로부터 30일 동안 사용되고, 그 후 메시지로부터 약 두 달 이내에 자동으로 삭제됩니다. tafs는 taf마다 최신 200개까지만 보관합니다. 지문은 키를 사용한 해시(hash)이며 내 말 자체가 아니고, 메시지를 보낸 사람, 어느 채팅과 실행인지, 언제인지와 함께 보관됩니다. taf의 Card가 그 taf가 할 수 있다고 말하는 내용이 페이지나 다른 사람의 메시지가 아니라 내가 직접 쓴 내용에서만 나오도록 하기 위해서입니다. 채팅을 삭제하면 그 지문도 삭제되고, taf를 삭제하거나 계정을 삭제하면 모두 삭제됩니다.</li><li>채팅에 첨부한 파일: 첨부된 메시지와 함께 30일, 또는 채팅이 삭제되면 그보다 일찍, 어떤 경우에도 38일 이내에 삭제합니다. 어떤 메시지도 사용하지 않는 파일은 업로드 후 약 한 시간 뒤에 삭제합니다. 계정을 삭제하면 파일도 삭제됩니다.</li><li>taf가 전달하는 파일: 실행이 파일을 만든 때부터 30일 후 하루 안에 자동으로 삭제합니다. 계정의 누구든지 지금 삭제로 파일을 더 일찍 삭제할 수 있습니다. 이 경우 파일 자체는 사본을 남기지 않고 즉시 삭제되며, 파일의 이름, 크기, 파일을 만든 taf와 실행은 tafs 저장소의 암호화된 특정 시점 사본에 최대 35일간 남을 수 있고, 이는 장애 후 복원에만 사용합니다. taf를 삭제하거나 계정을 삭제하면 그 파일도 삭제됩니다. 파일을 공유하면 파일 자체가 전송되며, 공유한 사본은 공유 대상 앱에 남습니다. 파일을 다운로드할 수 있도록 당사는 로그인한 계정 구성원을 위해 일 분 후 작동이 멈추는 링크를 만들며, 그 밖의 링크는 만들지 않습니다.</li><li id=\"items-kept\">taf의 항목(각각 최근 10개 버전 포함): 완료되지 않은 항목은 완료로 표시될 때까지 보관됩니다. 완료된 항목은 마지막 변경 후 30일 동안 보관된 뒤 며칠 내에 자동으로 삭제됩니다. taf를 삭제하거나 계정을 삭제하면 그보다 일찍 삭제됩니다. 삭제된 항목은 tafs 저장소의 암호화된 특정 시점 사본에 최대 35일간 남을 수 있고, 이는 장애 후 복원에만 사용합니다. 내가 요청하는 내 데이터 사본에는 내가 볼 수 있는 항목이 포함됩니다.</li><li>planque의 호출별 기록에 있는, 도구가 돌려준 내용: 24시간. 그 후에는 호출이 두 번 보내지지 않도록 호출이 보내졌는지 여부만 기록에 남습니다.</li><li>관리형 연결에서는 호출을 하는 Composio도 그 입력과 서비스의 응답을 자체 로그에 최대 일 년간, 미국에서 보관할 수 있습니다.</li><li>planque에 있는 연결의 토큰 또는 키, 또는 Composio에 있는 관리형 연결의 로그인 정보: 이용자가 연결을 해제할 때까지. 이용자의 다른 연결이 그 업체의 같은 계정을 사용할 수 있는 경우, 그 연결도 해제될 때까지 사용하지 않은 채 보관한 후 취소합니다. ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ko"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 97, Col: 366}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " 연결 승인 기록: 계정이 종료될 때까지.</li><li>기기의 푸시 토큰: 이용자가 앱에서 로그아웃하거나, 기기를 제거하거나, Apple 또는 Google이 토큰이 없어졌다고 알릴 때까지. 기기의 공개 키, 이름, 플랫폼, 날짜: 이용자가 기기를 사용하는 동안. 기기를 로그아웃하면 제거된 것으로 표시하고 계정이 삭제될 때까지 보관하여, KIFF가 그 기기의 뒤늦은 응답을 거부하고 이전 응답에 어느 기기가 서명했는지 보여 줄 수 있게 합니다. 패스키의 공개 키, ID, 이름: 해당 기기와 같습니다. 컴퓨터의 세션: 최대 90일, 또는 이용자가 로그아웃할 때까지.</li><li>계정: 삭제될 때까지. 서비스 로그: 30일. tafs와 planque의 저장소는 암호화된 특정 시점 사본을 35일간 보관하며, 이는 장애 후 저장소를 복원하는 데에만 사용합니다.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ko").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ko").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 101, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 83, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ko").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ko").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 104, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 86, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>그 밖의 모든 사항은 <a href=\"/ko/privacy#retention\">KIFF 개인정보처리방침의 보유 기간 항목</a>에 있습니다.</p></section><section id=\"lawful-bases\"><h2>9. 적법한 처리 근거</h2><p>계약의 이행: 이용자의 계정과 taf를 운영하기 위해. 정당한 이익: 보안, 부정행위 방지, 남용 탐지를 위해. 동의: tafs의 AI를 위해(<a href=\"#ai\">제5조</a>). 법적 의무: 세무 기록을 위해. 자세한 내용은 <a href=\"/ko/privacy#lawful-bases\">KIFF 개인정보처리방침</a>에 있습니다.</p></section><section id=\"rights\"><h2>10. 이용자의 권리</h2><p>GDPR에 따라 이용자는 자신의 데이터에 대한 열람, 정정, 삭제, 처리 제한 또는 이동 가능한 사본을 요청할 수 있고, 정당한 이익에 근거한 처리에 반대할 수 있으며, 동의를 철회할 수 있습니다. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>로 이메일을 보내십시오. 당사는 부당한 지체 없이, 늦어도 한 달 이내에 답변합니다. 복잡한 요청은 두 달이 더 걸릴 수 있으며, 그 경우 첫 달 안에 알려 드립니다. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>이 중 일부는 유럽경제지역 밖, 주로 미국에 있습니다. 그러한 이전이 어떻게 보호되는지는 <a href=\"/ko/privacy#transfers\">KIFF 개인정보처리방침</a>에 있습니다.</p><p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href=\"/privacy/countries\">이용자의 국가</a>에 있습니다.</p></section><section id=\"retention\"><h2>8. 보유 기간</h2><ul><li>도구가 taf에게 돌려준 내용: 실행이 끝날 때까지만 보유합니다. 채팅에서 읽기만 한 내용은 다음 메시지를 위해 암호화하여 보관하며, 채팅이 한 시간 동안 사용되지 않을 때까지, 그리고 읽은 때부터 최대 네 시간까지 사용한 후 며칠 안에 자동으로 삭제합니다.</li><li>taf의 실행과 채팅(채팅의 요약 포함): 30일. taf의 메모: taf가 삭제될 때까지. Coach와의 내 채팅은 그보다 먼저 삭제할 수 있습니다. 메시지와 내가 추가한 파일은 바로 삭제되고, 각 실행이 있었다는 사실과 그 시각, 비용의 기록은 그 30일 동안 남습니다. 답변을 신고하면, KIFF는 그 답변과 신고 사유, 메모를 180일 동안, 또는 그 채팅이나 계정을 삭제할 때까지 보관합니다. KIFF는 이를 신고를 검토하는 팀에도 이메일로 보내며, 그 이메일은 KIFF의 고객 지원 메일과 같은 방식으로 보관됩니다.</li><li>Coach가 다음 답변을 위해 남기는 짧은 메모(예: 채팅에서 연결이 이루어지지 못한 이유, 또는 Card가 승인되었다는 사실): 그 답변이 메모를 가져갈 때까지, 최대 7일. 그 후에는 그 채팅의 일부로서 채팅이 보관되는 동안 보유합니다. 다시 보낸 메시지가 같은 메모를 받도록 사본을 24시간 보관합니다. 채팅의 메모는 그 채팅에서만 사용합니다.</li><li>taf 또는 Coach에게 보내는 메시지의 지문: 각 지문은 메시지로부터 30일 동안 사용되고, 그 후 메시지로부터 약 두 달 이내에 자동으로 삭제됩니다. tafs는 taf마다 최신 200개까지만 보관합니다. 지문은 키를 사용한 해시(hash)이며 내 말 자체가 아니고, 메시지를 보낸 사람, 어느 채팅과 실행인지, 언제인지와 함께 보관됩니다. taf의 Card가 그 taf가 할 수 있다고 말하는 내용이 페이지나 다른 사람의 메시지가 아니라 내가 직접 쓴 내용에서만 나오도록 하기 위해서입니다. 채팅을 삭제하면 그 지문도 삭제되고, taf를 삭제하거나 계정을 삭제하면 모두 삭제됩니다.</li><li>채팅에 첨부한 파일: 첨부된 메시지와 함께 30일, 또는 채팅이 삭제되면 그보다 일찍, 어떤 경우에도 38일 이내에 삭제합니다. 어떤 메시지도 사용하지 않는 파일은 업로드 후 약 한 시간 뒤에 삭제합니다. 계정을 삭제하면 파일도 삭제됩니다.</li><li>taf가 전달하는 파일: 실행이 파일을 만든 때부터 30일 후 하루 안에 자동으로 삭제합니다. 계정의 누구든지 지금 삭제로 파일을 더 일찍 삭제할 수 있습니다. 이 경우 파일 자체는 사본을 남기지 않고 즉시 삭제되며, 파일의 이름, 크기, 파일을 만든 taf와 실행은 tafs 저장소의 암호화된 특정 시점 사본에 최대 35일간 남을 수 있고, 이는 장애 후 복원에만 사용합니다. taf를 삭제하거나 계정을 삭제하면 그 파일도 삭제됩니다. 파일을 공유하면 파일 자체가 전송되며, 공유한 사본은 공유 대상 앱에 남습니다. 파일을 다운로드할 수 있도록 당사는 로그인한 계정 구성원을 위해 일 분 후 작동이 멈추는 링크를 만들며, 그 밖의 링크는 만들지 않습니다.</li><li id=\"items-kept\">taf의 항목(각각 최근 10개 버전 포함): 완료되지 않은 항목은 완료로 표시될 때까지 보관됩니다. 완료된 항목은 마지막 변경 후 30일 동안 보관된 뒤 며칠 내에 자동으로 삭제됩니다. taf를 삭제하거나 계정을 삭제하면 그보다 일찍 삭제됩니다. 삭제된 항목은 tafs 저장소의 암호화된 특정 시점 사본에 최대 35일간 남을 수 있고, 이는 장애 후 복원에만 사용합니다. 내가 요청하는 내 데이터 사본에는 내가 볼 수 있는 항목이 포함됩니다.</li><li>planque의 호출별 기록에 있는, 도구가 돌려준 내용: 24시간. 그 후에는 호출이 두 번 보내지지 않도록 호출이 보내졌는지 여부만 기록에 남습니다.</li><li>관리형 연결에서는 호출을 하는 Composio도 그 입력과 서비스의 응답을 자체 로그에 최대 일 년간, 미국에서 보관할 수 있습니다.</li><li>planque에 있는 연결의 토큰 또는 키, 또는 Composio에 있는 관리형 연결의 로그인 정보: 이용자가 연결을 해제할 때까지. 이용자의 다른 연결이 그 업체의 같은 계정을 사용할 수 있는 경우, 그 연결도 해제될 때까지 사용하지 않은 채 보관한 후 취소합니다. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ko"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ko"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 115, Col: 558}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 103, Col: 366}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>tafs 계정을 삭제하려면 앱을 열고 계정으로 이동하여 <em>계정 삭제</em>를 누른 다음 확인하십시오. 삭제는 되돌릴 수 없습니다. 무엇이 언제 삭제되는지, 그리고 이메일로 요청하는 방법은 <a href=\"/ko/privacy#delete-account\">KIFF 개인정보처리방침</a>에 있습니다.</p><p>이용자는 <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">에스토니아 데이터보호감독청(Andmekaitse Inspektsioon)</a> 또는 거주지의 감독기관에 민원을 제기할 수 있습니다.</p><p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href=\"/privacy/countries\">이용자의 국가</a>에 있습니다.</p></section><section id=\"more\"><h2>11. 보안, 아동, 변경</h2><p>당사의 보안 조치는 <a href=\"/security\">/security</a>(영어)에 있습니다. tafs는 아동을 대상으로 하지 않으며, 당사는 16세 미만 아동의 개인정보를 알면서 수집하지 않습니다. 당사는 <a href=\"/ko/privacy#changes\">KIFF 개인정보처리방침</a>이 그 방침 자체에 대해 정한 방식으로 이 방침을 변경합니다.</p></section><section id=\"contact\"><h2>12. 연락처</h2><p>개인정보 관련 문의와 요청: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. 공식 법적 통지: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. 앱 자체의 약관은 <a href=\"/ko/tafs/terms\">/tafs/terms</a>에 있습니다.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " 연결 승인 기록: 계정이 종료될 때까지.</li><li>기기의 푸시 토큰: 이용자가 앱에서 로그아웃하거나, 기기를 제거하거나, Apple 또는 Google이 토큰이 없어졌다고 알릴 때까지. 기기의 공개 키, 이름, 플랫폼, 날짜: 이용자가 기기를 사용하는 동안. 기기를 로그아웃하면 제거된 것으로 표시하고 계정이 삭제될 때까지 보관하여, KIFF가 그 기기의 뒤늦은 응답을 거부하고 이전 응답에 어느 기기가 서명했는지 보여 줄 수 있게 합니다. 패스키의 공개 키, ID, 이름: 해당 기기와 같습니다. 컴퓨터의 세션: 최대 90일, 또는 이용자가 로그아웃할 때까지.</li><li>계정: 삭제될 때까지. 서비스 로그: 30일. tafs와 planque의 저장소는 암호화된 특정 시점 사본을 35일간 보관하며, 이는 장애 후 저장소를 복원하는 데에만 사용합니다.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ko").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 107, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ko").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 110, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ko").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 113, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>그 밖의 모든 사항은 <a href=\"/ko/privacy#retention\">KIFF 개인정보처리방침의 보유 기간 항목</a>에 있습니다.</p></section><section id=\"lawful-bases\"><h2>9. 적법한 처리 근거</h2><p>계약의 이행: 이용자의 계정과 taf를 운영하기 위해. 정당한 이익: 보안, 부정행위 방지, 남용 탐지를 위해. 동의: tafs의 AI를 위해(<a href=\"#ai\">제5조</a>). 법적 의무: 세무 기록을 위해. 자세한 내용은 <a href=\"/ko/privacy#lawful-bases\">KIFF 개인정보처리방침</a>에 있습니다.</p></section><section id=\"rights\"><h2>10. 이용자의 권리</h2><p>GDPR에 따라 이용자는 자신의 데이터에 대한 열람, 정정, 삭제, 처리 제한 또는 이동 가능한 사본을 요청할 수 있고, 정당한 이익에 근거한 처리에 반대할 수 있으며, 동의를 철회할 수 있습니다. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>로 이메일을 보내십시오. 당사는 부당한 지체 없이, 늦어도 한 달 이내에 답변합니다. 복잡한 요청은 두 달이 더 걸릴 수 있으며, 그 경우 첫 달 안에 알려 드립니다. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ko"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 124, Col: 558}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>tafs 계정을 삭제하려면 앱을 열고 계정으로 이동하여 <em>계정 삭제</em>를 누른 다음 확인하십시오. 삭제는 되돌릴 수 없습니다. 무엇이 언제 삭제되는지, 그리고 이메일로 요청하는 방법은 <a href=\"/ko/privacy#delete-account\">KIFF 개인정보처리방침</a>에 있습니다.</p><p>이용자는 <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">에스토니아 데이터보호감독청(Andmekaitse Inspektsioon)</a> 또는 거주지의 감독기관에 민원을 제기할 수 있습니다.</p><p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href=\"/privacy/countries\">이용자의 국가</a>에 있습니다.</p></section><section id=\"more\"><h2>11. 보안, 아동, 변경</h2><p>당사의 보안 조치는 <a href=\"/security\">/security</a>(영어)에 있습니다. tafs는 아동을 대상으로 하지 않으며, 당사는 16세 미만 아동의 개인정보를 알면서 수집하지 않습니다. 당사는 <a href=\"/ko/privacy#changes\">KIFF 개인정보처리방침</a>이 그 방침 자체에 대해 정한 방식으로 이 방침을 변경합니다.</p></section><section id=\"contact\"><h2>12. 연락처</h2><p>개인정보 관련 문의와 요청: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. 공식 법적 통지: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. 앱 자체의 약관은 <a href=\"/ko/tafs/terms\">/tafs/terms</a>에 있습니다.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -313,347 +387,347 @@ func tafsPrivacyGoogleKO() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google 사용자 데이터</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Google 사용자 데이터</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>이용자가 요청하면 tafs는 앱의 앱 연결에서 taf를 이용자의 Google 계정에 연결합니다. 예를 들어 taf의 일에 쓰이는 Google Sheets 또는 Google Calendar에 연결합니다. 이 항목은 tafs가 Google로부터 받는 데이터로 무엇을 하는지 설명합니다.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>이용자가 요청하면 tafs는 앱의 앱 연결에서 taf를 이용자의 Google 계정에 연결합니다. 예를 들어 taf의 일에 쓰이는 Google Sheets 또는 Google Calendar에 연결합니다. 이 항목은 tafs가 Google로부터 받는 데이터로 무엇을 하는지 설명합니다.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>이용자가 요청하면 tafs는 앱의 앱 연결에서 taf를 이용자의 Google 계정에 연결합니다. 예를 들어 이용자의 Gmail, 또는 taf의 일에 쓰이는 Google Calendar나 Google Sheets에 연결합니다. 이 항목은 tafs가 Google로부터 받는 데이터로 무엇을 하는지 설명합니다.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>이용자가 요청하면 tafs는 앱의 앱 연결에서 taf를 이용자의 Google 계정에 연결합니다. 예를 들어 이용자의 Gmail, 또는 taf의 일에 쓰이는 Google Calendar나 Google Sheets에 연결합니다. 이 항목은 tafs가 Google로부터 받는 데이터로 무엇을 하는지 설명합니다.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것, 즉 taf가 최신 상태로 유지하는 스프레드시트 또는 taf가 관리하는 캘린더의 일정입니다. taf의 Card가 허용하는 경우에만 이를 변경하며, Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것, 즉 taf가 최신 상태로 유지하는 스프레드시트 또는 taf가 관리하는 캘린더의 일정입니다. taf의 Card가 허용하는 경우에만 이를 변경하며, Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것입니다. Gmail에서는 답장이 필요한 메일을 찾기 위해 메일과 스레드를 읽고 초안을 작성하며, taf의 Card가 허용하는 경우에만 메일을 보냅니다. Google Calendar와 Google Sheets에서는 taf가 관리하는 캘린더의 일정 또는 taf가 최신 상태로 유지하는 스프레드시트를 읽고, taf의 Card가 허용하는 경우에만 이를 변경합니다. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것입니다. Gmail에서는 답장이 필요한 메일을 찾기 위해 메일과 스레드를 읽고 초안을 작성하며, taf의 Card가 허용하는 경우에만 메일을 보냅니다. Google Calendar와 Google Sheets에서는 taf가 관리하는 캘린더의 일정 또는 taf가 최신 상태로 유지하는 스프레드시트를 읽고, taf의 Card가 허용하는 경우에만 이를 변경합니다. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Google Tasks에서는 taf가 관리하는 할 일 목록을 읽고, taf의 Card가 허용하는 경우에만 할 일을 추가, 완료, 이동 또는 삭제합니다. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "Google Tasks에서는 taf가 관리하는 할 일 목록을 읽고, taf의 Card가 허용하는 경우에만 할 일을 추가, 완료, 이동 또는 삭제합니다. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>목적:</strong> 이용자가 그 taf에게 설정한 일을 하기 위해서, 그리고 taf가 어느 Google 계정에 연결되어 있는지 이용자에게 보여 주기 위해서만 사용합니다. 그 계정의 이메일 주소는 이용자가 연결을 해제할 때까지 연결과 함께 보관합니다.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>목적:</strong> 이용자가 그 taf에게 설정한 일을 하기 위해서, 그리고 taf가 어느 Google 계정에 연결되어 있는지 이용자에게 보여 주기 위해서만 사용합니다. 그 계정의 이메일 주소는 이용자가 연결을 해제할 때까지 연결과 함께 보관합니다.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>각 Google 앱의 연결 방식:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>각 Google 앱의 연결 방식:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li><a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재된 로그인 파트너를 통해: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 158, Col: 133}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("ko")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>다른 회사를 거치지 않는 tafs 자체 Google 로그인을 통해: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 161, Col: 116}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("ko") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 165, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ko"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 165, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li><a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재된 로그인 파트너를 통해: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ko").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 165, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 167, Col: 133}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("ko")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>다른 회사를 거치지 않는 tafs 자체 Google 로그인을 통해: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ko").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 166, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 170, Col: 116}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 169, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 169, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "양쪽에 모두 기재된 앱은 이용자의 계정에 따라 둘 중 한 방식으로 연결됩니다. 어느 쪽을 허용하는지는 Google 자체의 로그인 페이지에 표시됩니다.")
+			for _, a := range googlePending("ko") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>이용자가 허용하는 것:</strong> 이용자는 Google 자체의 페이지에서 로그인하고 무엇을 허용할지 선택합니다.<ul><li><strong>로그인 파트너를 통하는 경우:</strong> tafs는 taf의 도구에 필요한 접근 권한만 요청합니다. 그렇게 좁은 접근 권한이 불가능하면 그 앱의 일반적인 접근 권한을 요청하며, 로그인하기 전에 그 사실을 알립니다. 일반적인 접근 권한에 taf가 사용하지 않는 개인정보가 포함되는 경우 tafs는 연결하지 않습니다.</li><li><strong>tafs 자체 Google 로그인을 통하는 경우:</strong> taf가 읽기만 하는 경우에도, 로그인은 아래에 그 앱에 대해 기재된 접근 권한 전부를 한 번에 요청합니다.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>이용자가 허용하는 것:</strong> 이용자는 Google 자체의 페이지에서 로그인하고 무엇을 허용할지 선택합니다. taf가 읽기만 하는 경우에도, 로그인은 아래에 그 앱에 대해 기재된 접근 권한 전부를 한 번에 요청합니다.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>이용자가 허용하는 것:</strong> 이용자는 Google 자체의 페이지에서 로그인하고 무엇을 허용할지 선택합니다. tafs는 taf의 도구에 필요한 접근 권한만 요청합니다. 그렇게 좁은 접근 권한이 불가능하면 그 앱의 일반적인 접근 권한을 요청하며, 로그인하기 전에 그 사실을 알립니다. 일반적인 접근 권한에 taf가 사용하지 않는 개인정보가 포함되는 경우 tafs는 연결하지 않습니다.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>taf의 사용 방식:</strong> taf는 자신의 Card에서 승인된 도구만 사용합니다. 모든 호출은 무엇이든 보내기 전에 바로 그 도구와 그 인수에 대한 허가에 비추어 확인되며, 이용자가 부여한 접근 권한 밖의 호출은 거절됩니다. 어떤 행동이 매번 이용자의 승인을 요청하는지는 Card에서 정합니다.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>tafs 자체 Google 로그인이 요청하는 접근 권한:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 174, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>tafs가 요청하는 접근 권한:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ko"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 174, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("ko") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ko").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 204, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 174, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ko").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 175, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 207, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 207, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 178, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 178, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>로그인이 얼마나 많은 것을 허용하든, taf는 자신의 Card에 있는 도구만 사용합니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "양쪽에 모두 기재된 앱은 이용자의 계정에 따라 둘 중 한 방식으로 연결됩니다. 어느 쪽을 허용하는지는 Google 자체의 로그인 페이지에 표시됩니다.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>로그인 정보를 보관하는 자:</strong><ul><li><strong>로그인 파트너를 통하는 경우:</strong> 이용자의 Google 로그인 정보는 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재된 로그인 파트너가 보관하며, taf나 planque에 절대 제공되지 않습니다. taf와 tafs 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li><li><strong>tafs 자체 Google 로그인을 통하는 경우:</strong> tafs 자체의 연결 서비스인 planque가 이용자의 Google 토큰을 이용자의 회사를 위해 유럽연합(아일랜드)의 AWS KMS로 암호화하여 보관하며, taf의 Card가 허용하는 호출을 하는 데에만 사용합니다. 토큰은 taf에 절대 제공되지 않으며, taf와 AI 모델 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>이용자가 허용하는 것:</strong> 이용자는 Google 자체의 페이지에서 로그인하고 무엇을 허용할지 선택합니다.<ul><li><strong>로그인 파트너를 통하는 경우:</strong> tafs는 taf의 도구에 필요한 접근 권한만 요청합니다. 그렇게 좁은 접근 권한이 불가능하면 그 앱의 일반적인 접근 권한을 요청하며, 로그인하기 전에 그 사실을 알립니다. 일반적인 접근 권한에 taf가 사용하지 않는 개인정보가 포함되는 경우 tafs는 연결하지 않습니다.</li><li><strong>tafs 자체 Google 로그인을 통하는 경우:</strong> taf가 읽기만 하는 경우에도, 로그인은 아래에 그 앱에 대해 기재된 접근 권한 전부를 한 번에 요청합니다.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>로그인 정보를 보관하는 자:</strong> tafs 자체의 연결 서비스인 planque가 이용자의 Google 토큰을 이용자의 회사를 위해 유럽연합(아일랜드)의 AWS KMS로 암호화하여 보관하며, taf의 Card가 허용하는 호출을 하는 데에만 사용합니다. 토큰은 taf에 절대 제공되지 않으며, taf와 AI 모델 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>이용자가 허용하는 것:</strong> 이용자는 Google 자체의 페이지에서 로그인하고 무엇을 허용할지 선택합니다. taf가 읽기만 하는 경우에도, 로그인은 아래에 그 앱에 대해 기재된 접근 권한 전부를 한 번에 요청합니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>로그인 정보를 보관하는 자:</strong> 이용자의 Google 로그인 정보는 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재된 로그인 파트너가 보관하며, taf나 planque에 절대 제공되지 않습니다. taf와 tafs 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>이용자가 허용하는 것:</strong> 이용자는 Google 자체의 페이지에서 로그인하고 무엇을 허용할지 선택합니다. tafs는 taf의 도구에 필요한 접근 권한만 요청합니다. 그렇게 좁은 접근 권한이 불가능하면 그 앱의 일반적인 접근 권한을 요청하며, 로그인하기 전에 그 사실을 알립니다. 일반적인 접근 권한에 taf가 사용하지 않는 개인정보가 포함되는 경우 tafs는 연결하지 않습니다.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>taf의 사용 방식:</strong> taf는 자신의 Card에서 승인된 도구만 사용합니다. 모든 호출은 무엇이든 보내기 전에 바로 그 도구와 그 인수에 대한 허가에 비추어 확인되며, 이용자가 부여한 접근 권한 밖의 호출은 거절됩니다. 어떤 행동이 매번 이용자의 승인을 요청하는지는 Card에서 정합니다.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("ko")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>tafs 자체 Google 로그인이 요청하는 접근 권한:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>tafs가 요청하는 접근 권한:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("ko") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 213, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 216, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_privacy.templ`, Line: 216, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>로그인이 얼마나 많은 것을 허용하든, taf는 자신의 Card에 있는 도구만 사용합니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>데이터를 받는 다른 자:</strong> taf가 Google에서 읽은 내용은 이용자가 허용한 후에만(<a href=\"#ai\">tafs의 AI</a> 참조) taf를 움직이는 AI 모델로 전달되며, AI 모델은 그 제공자의 약관에 따라 이를 최대 30일간 보관합니다.<ul><li><strong>로그인 파트너를 통하는 경우:</strong> 각 호출을 하는 로그인 파트너도 거칩니다.</li><li><strong>tafs 자체 Google 로그인을 통하는 경우:</strong> planque가 Google을 직접 호출하므로, 다른 어떤 회사도 호출을 하거나 로그인 정보를 보관하지 않습니다.</li></ul>둘 다 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재되어 있습니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>로그인 정보를 보관하는 자:</strong><ul><li><strong>로그인 파트너를 통하는 경우:</strong> 이용자의 Google 로그인 정보는 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재된 로그인 파트너가 보관하며, taf나 planque에 절대 제공되지 않습니다. taf와 tafs 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li><li><strong>tafs 자체 Google 로그인을 통하는 경우:</strong> tafs 자체의 연결 서비스인 planque가 이용자의 Google 토큰을 이용자의 회사를 위해 유럽연합(아일랜드)의 AWS KMS로 암호화하여 보관하며, taf의 Card가 허용하는 호출을 하는 데에만 사용합니다. 토큰은 taf에 절대 제공되지 않으며, taf와 AI 모델 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>데이터를 받는 다른 자:</strong> taf가 Google에서 읽은 내용은 이용자가 허용한 후에만(<a href=\"#ai\">tafs의 AI</a> 참조) taf를 움직이는 AI 모델로 전달되며, AI 모델은 그 제공자의 약관에 따라 이를 최대 30일간 보관합니다. planque가 Google을 직접 호출하므로, 다른 어떤 회사도 호출을 하거나 로그인 정보를 보관하지 않습니다. AI 모델의 제공자는 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재되어 있습니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>로그인 정보를 보관하는 자:</strong> tafs 자체의 연결 서비스인 planque가 이용자의 Google 토큰을 이용자의 회사를 위해 유럽연합(아일랜드)의 AWS KMS로 암호화하여 보관하며, taf의 Card가 허용하는 호출을 하는 데에만 사용합니다. 토큰은 taf에 절대 제공되지 않으며, taf와 AI 모델 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>데이터를 받는 다른 자:</strong> taf가 Google에서 읽은 내용은 이용자가 허용한 후에만(<a href=\"#ai\">tafs의 AI</a> 참조) taf를 움직이는 AI 모델로 전달되며, AI 모델은 그 제공자의 약관에 따라 이를 최대 30일간 보관합니다. 각 호출을 하는 로그인 파트너도 거칩니다. 둘 다 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재되어 있습니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>로그인 정보를 보관하는 자:</strong> 이용자의 Google 로그인 정보는 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재된 로그인 파트너가 보관하며, taf나 planque에 절대 제공되지 않습니다. taf와 tafs 모두 이용자의 비밀번호나 Google 토큰을 보지 않습니다. 같은 접근 권한이 필요한 이용자의 다른 taf는 그 로그인을 재사용하며, 각 taf는 이용자가 그 taf에 승인한 도구만 사용합니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI 학습:</strong> Google 사용자 데이터는 AI 모델 학습에 사용되지 않습니다.</li><li><strong>이미지:</strong> tafs는 이미지나 동영상을 만들거나 편집하지 않습니다. tafs의 AI는 텍스트를 씁니다. tafs는 누군가의 은밀한 이미지(동의 없는 은밀한 이미지, NCII)나 그 밖의 어떤 사람의 이미지를 만들거나, 편집하거나, 공유하는 데 Google API나 Google 사용자 데이터를 절대 사용하지 않습니다.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>데이터를 받는 다른 자:</strong> taf가 Google에서 읽은 내용은 이용자가 허용한 후에만(<a href=\"#ai\">tafs의 AI</a> 참조) taf를 움직이는 AI 모델로 전달되며, AI 모델은 그 제공자의 약관에 따라 이를 최대 30일간 보관합니다.<ul><li><strong>로그인 파트너를 통하는 경우:</strong> 각 호출을 하는 로그인 파트너도 거칩니다.</li><li><strong>tafs 자체 Google 로그인을 통하는 경우:</strong> planque가 Google을 직접 호출하므로, 다른 어떤 회사도 호출을 하거나 로그인 정보를 보관하지 않습니다.</li></ul>둘 다 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재되어 있습니다.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("ko")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>데이터를 받는 다른 자:</strong> taf가 Google에서 읽은 내용은 이용자가 허용한 후에만(<a href=\"#ai\">tafs의 AI</a> 참조) taf를 움직이는 AI 모델로 전달되며, AI 모델은 그 제공자의 약관에 따라 이를 최대 30일간 보관합니다. planque가 Google을 직접 호출하므로, 다른 어떤 회사도 호출을 하거나 로그인 정보를 보관하지 않습니다. AI 모델의 제공자는 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재되어 있습니다.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>데이터를 받는 다른 자:</strong> taf가 Google에서 읽은 내용은 이용자가 허용한 후에만(<a href=\"#ai\">tafs의 AI</a> 참조) taf를 움직이는 AI 모델로 전달되며, AI 모델은 그 제공자의 약관에 따라 이를 최대 30일간 보관합니다. 각 호출을 하는 로그인 파트너도 거칩니다. 둘 다 <a href=\"/subprocessors\">/subprocessors</a>(영어)에 기재되어 있습니다.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>AI 학습:</strong> Google 사용자 데이터는 AI 모델 학습에 사용되지 않습니다.</li><li><strong>이미지:</strong> tafs는 이미지나 동영상을 만들거나 편집하지 않습니다. tafs의 AI는 텍스트를 씁니다. tafs는 누군가의 은밀한 이미지(동의 없는 은밀한 이미지, NCII)나 그 밖의 어떤 사람의 이미지를 만들거나, 편집하거나, 공유하는 데 Google API나 Google 사용자 데이터를 절대 사용하지 않습니다.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>보유 기간과 장소:</strong> 이용자의 스프레드시트와 일정은 이용자의 Google 계정에 남습니다. tafs 자체의 저장소에서는 도구가 돌려준 내용을 taf의 실행이 끝날 때까지만 보관합니다. 각 호출을 전달하는 planque는 반복된 호출이 같은 답을 받고 두 번 보내지지 않도록 Google이 돌려준 내용을 24시간 보관하며, 그 후에는 호출이 보내졌는지 여부만 보관합니다. 채팅에서 읽기만 한 내용은 암호화하여 보관하며, 채팅이 한 시간 동안 사용되지 않을 때까지, 그리고 읽은 때부터 최대 네 시간까지 사용한 후 며칠 안에 자동으로 삭제합니다. 실행 기록과 그 채팅은 30일간, taf의 메모는 이용자가 taf를 삭제할 때까지 보관합니다(<a href=\"#retention\">보유 기간</a> 참조).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>보유 기간과 장소:</strong> 이용자의 스프레드시트와 일정은 이용자의 Google 계정에 남습니다. tafs 자체의 저장소에서는 도구가 돌려준 내용을 taf의 실행이 끝날 때까지만 보관합니다. 각 호출을 전달하는 planque는 반복된 호출이 같은 답을 받고 두 번 보내지지 않도록 Google이 돌려준 내용을 24시간 보관하며, 그 후에는 호출이 보내졌는지 여부만 보관합니다. 채팅에서 읽기만 한 내용은 암호화하여 보관하며, 채팅이 한 시간 동안 사용되지 않을 때까지, 그리고 읽은 때부터 최대 네 시간까지 사용한 후 며칠 안에 자동으로 삭제합니다. 실행 기록과 그 채팅은 30일간, taf의 메모는 이용자가 taf를 삭제할 때까지 보관합니다(<a href=\"#retention\">보유 기간</a> 참조).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>보유 기간과 장소:</strong> 이용자의 초안, 일정, 스프레드시트는 이용자의 Google 계정에 남습니다. tafs 자체의 저장소에서는 도구가 돌려준 내용을 taf의 실행이 끝날 때까지만 보관합니다. 각 호출을 전달하는 planque는 반복된 호출이 같은 답을 받고 두 번 보내지지 않도록 Google이 돌려준 내용을 24시간 보관하며, 그 후에는 호출이 보내졌는지 여부만 보관합니다. 채팅에서 읽기만 한 내용은 암호화하여 보관하며, 채팅이 한 시간 동안 사용되지 않을 때까지, 그리고 읽은 때부터 최대 네 시간까지 사용한 후 며칠 안에 자동으로 삭제합니다. 실행 기록과 그 채팅은 30일간, taf의 메모는 이용자가 taf를 삭제할 때까지 보관합니다(<a href=\"#retention\">보유 기간</a> 참조). 각 호출을 하는 로그인 파트너도 보낸 내용과 Google이 반환한 내용을 자체 로그에 최대 일 년간, 미국에서 보관할 수 있습니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>보유 기간과 장소:</strong> 이용자의 초안, 일정, 스프레드시트는 이용자의 Google 계정에 남습니다. tafs 자체의 저장소에서는 도구가 돌려준 내용을 taf의 실행이 끝날 때까지만 보관합니다. 각 호출을 전달하는 planque는 반복된 호출이 같은 답을 받고 두 번 보내지지 않도록 Google이 돌려준 내용을 24시간 보관하며, 그 후에는 호출이 보내졌는지 여부만 보관합니다. 채팅에서 읽기만 한 내용은 암호화하여 보관하며, 채팅이 한 시간 동안 사용되지 않을 때까지, 그리고 읽은 때부터 최대 네 시간까지 사용한 후 며칠 안에 자동으로 삭제합니다. 실행 기록과 그 채팅은 30일간, taf의 메모는 이용자가 taf를 삭제할 때까지 보관합니다(<a href=\"#retention\">보유 기간</a> 참조). 각 호출을 하는 로그인 파트너도 보낸 내용과 Google이 반환한 내용을 자체 로그에 최대 일 년간, 미국에서 보관할 수 있습니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>중단하는 방법:</strong><ul><li>앱의 앱 연결 또는 taf의 Card 탭에서 Google 연결을 해제하십시오. 그 taf의 Google 도구는 즉시 멈추고, tafs는 Google에 로그인 취소를 즉시 요청합니다. 취소는 조금 늦게 완료될 수 있습니다.</li><li>taf를 삭제하면 그 taf의 연결도 함께 종료됩니다. 이용자의 다른 taf가 아직 사용하는 Google 로그인은 마지막 taf가 삭제될 때까지 유지됩니다.</li><li>Google 계정의 <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>에서 언제든지 tafs의 접근 권한을 삭제할 수 있습니다. 그러면 이용자의 taf는 더 이상 Google에 접근하지 못하며, 앱은 Google 연결이 로그아웃되었다고 알려 줍니다.</li><li>계정을 삭제하십시오. 그 계정의 taf, 채팅, 메모, 파일, 연결은 즉시 삭제되고 특정 시점 사본에서도 35일 이내에 삭제되며, 그 계정의 Google 토큰은 Google이 허용하는 범위에서 취소됩니다.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>중단하는 방법:</strong><ul><li>앱의 앱 연결 또는 taf의 Card 탭에서 Google 연결을 해제하십시오. 그 taf의 Google 도구는 즉시 멈추고, tafs는 Google에 로그인 취소를 즉시 요청합니다. 취소는 조금 늦게 완료될 수 있습니다.</li><li>taf를 삭제하면 그 taf의 연결도 함께 종료됩니다. 이용자의 다른 taf가 아직 사용하는 Google 로그인은 마지막 taf가 삭제될 때까지 유지됩니다.</li><li>Google 계정의 <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>에서 언제든지 tafs의 접근 권한을 삭제할 수 있습니다. 그러면 이용자의 taf는 더 이상 Google에 접근하지 못하며, 앱은 Google 연결이 로그아웃되었다고 알려 줍니다.</li><li>계정을 삭제하십시오. 그 계정의 taf, 채팅, 메모, 파일, 연결은 즉시 삭제되고 특정 시점 사본에서도 35일 이내에 삭제되며, 그 계정의 Google 토큰은 Google이 허용하는 범위에서 취소됩니다.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

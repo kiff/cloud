@@ -84,7 +84,7 @@ func TestKoreaRendersInBothLanguages(t *testing.T) {
 	if _, ok, _ := Get("kr", "ja"); ok {
 		t.Error("a language not served came back")
 	}
-	if _, ok, _ := Get("us", "en"); ok {
+	if _, ok, _ := Get("gb", "en"); ok { // the UK waits for its representative
 		t.Error("a country not served came back")
 	}
 }

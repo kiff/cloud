@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"bytes"
 	_ "embed"
 	"encoding/json"
 )
@@ -64,4 +65,58 @@ func phoneTermsWords(lang string) string {
 		return w
 	}
 	return " " + w
+}
+
+// phone_privacy.json holds, per language, what /tafs/privacy says of a phone
+// line while PhoneLinesForCustomers is true: Label and Text are the item in
+// "What we collect", after Doors; Sharing is the paragraph after the
+// companies; Kept is the item in "How long we keep it", after a door's
+// cases. Each part rests on the phone door's design
+// (design/2026-12-15-phone-door.md, sections 1, 2 and 4): the greeting comes
+// first; no live call is recorded; a voicemail's audio stays in us-east-1
+// and is deleted once Amazon Transcribe has written it down, with the
+// bucket's 1-day expiry behind it; the case in tafs cloud holds the text and
+// the caller's last 4 digits; KIFF's mail service (chutchut) keeps the call's
+// record with the full number like a mail door's message, 30 days or with
+// its case; and Amazon Connect keeps its contact record for its default 24
+// months. It says nothing about training: that waits until the AI services
+// opt-out and Nova Sonic's handling of the audio are both read.
+//
+//go:embed phone_privacy.json
+var phonePrivacyJSON []byte
+
+type phonePrivacyItem struct {
+	Label   string `json:"label"`
+	Text    string `json:"text"`
+	Sharing string `json:"sharing"`
+	Kept    string `json:"kept"`
+}
+
+var phonePrivacyText = mustPhonePrivacy(phonePrivacyJSON)
+
+func mustPhonePrivacy(b []byte) map[string]phonePrivacyItem {
+	var m map[string]phonePrivacyItem
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&m); err != nil {
+		panic("pages: phone_privacy.json: " + err.Error())
+	}
+	for lang, it := range m {
+		if it.Label == "" || it.Text == "" || it.Sharing == "" || it.Kept == "" {
+			panic("pages: phone_privacy.json: " + lang + " is missing a field")
+		}
+	}
+	if _, ok := m["en"]; !ok {
+		panic("pages: phone_privacy.json: no English")
+	}
+	return m
+}
+
+// phonePrivacyWords is /tafs/privacy's phone line words in lang, falling back
+// to English. The page shows them only while PhoneLinesForCustomers is true.
+func phonePrivacyWords(lang string) phonePrivacyItem {
+	if it, ok := phonePrivacyText[lang]; ok {
+		return it
+	}
+	return phonePrivacyText["en"]
 }

@@ -750,6 +750,10 @@ func run() error {
 		// A browser session that planque never closed is settled at its
 		// whole bound (meter.BrowserHold.Abandoned).
 		go handlers.SweepBrowserHolds(ctx, meterStore, 30*time.Second, logger)
+		// A phone line's hold is charged when its claim went through at the
+		// relay, released when it didn't, and released at its bound when
+		// nothing says (the phone door's §0b condition 7).
+		go (&handlers.PhoneHoldWatch{Holds: meterStore, Outcomes: tooloutcome.NewPostgres(pool), Logger: logger}).Run(ctx, 30*time.Second)
 	}
 
 	// Task packs: the one-time top-ups of tafs tasks, their ledger and the
@@ -1711,6 +1715,12 @@ type routerDeps struct {
 // public, /v1/* sits behind the auth middleware. Pure function so
 // the test can drive it with stub stores.
 func newRouter(deps routerDeps) http.Handler {
+	// The meter's holds for phone lines: their balance is the credits
+	// handler's, set once it's built, and until then nothing is claimed.
+	phoneLines := &handlers.PhoneLines{}
+	if deps.meter != nil {
+		phoneLines.Holds = deps.meter
+	}
 	if deps.passkeyRP.ID == "" {
 		deps.passkeyRP = auth.KiffRelyingParty
 	}
@@ -2304,6 +2314,9 @@ func newRouter(deps routerDeps) http.Handler {
 		propOpts = append(propOpts, handlers.WithProposalsGatewayKeys(deps.gatewayKeys))
 		if deps.meter != nil {
 			propOpts = append(propOpts, handlers.WithProposalsCallRequesters(deps.meter))
+			// A phone line's claim holds its month from the balance the
+			// credits handler reads (set below), before its permit.
+			propOpts = append(propOpts, handlers.WithProposalsPhoneHolds(phoneLines))
 		}
 		if deps.permitTargets != nil {
 			propOpts = append(propOpts, handlers.WithProposalsPermitTargets(deps.permitTargets))
@@ -2526,6 +2539,7 @@ func newRouter(deps routerDeps) http.Handler {
 			credits.WithBillingChangeMail(changeMail)
 			meterUsage.WithBillingChangeMail(changeMail)
 		}
+		phoneLines.Credits = credits
 		credits.Register(authed)
 		// A voice call's hold, made with its session from these credits, and
 		// its open, check, settle and extend, whose credential is the hold's key.

@@ -53,6 +53,9 @@ templ TafsPrivacySQ() {
 					<li id="items"><strong>Elementet e taf-eve tuaja:</strong> ajo që një taf krijon dhe mban të përditësuar për ju, si një blerje, një rast, një rezultat ose një skedar, të mbajtur si përpunues. Ata që menaxhojnë një taf shohin të gjitha elementet e tij. Çdo tjetër që mund të shohë faqen e taf-it e sheh një element vetëm nëse, sa herë që u shkrua, taf-i nuk lexonte asgjë tjetër përveç të dhënave të llogarisë suaj, dhe elementi nuk citon askënd tjetër.</li>
 					<li><strong>Portat:</strong> kur hapni një portë që njerëzit t'i shkruajnë një taf-i me email, Slack ose Telegram, shërbimi tafs ruan çdo dërgues që çiftoni, sipas adresës së tij të emailit, ID-së së anëtarit në Slack ose ID-së së përdoruesit në Telegram (një numër telefoni për një portë WhatsApp), me emrin që i jepni, derisa të hiqni portën ose taf-in. Një mesazh nga dikush që nuk e keni çiftuar ju pret si trokitje, me atë që e shkroi dhe çfarë thotë, deri në 30 ditë pas së fundit. Mesazhi i një dërguesi të çiftuar hyn në bisedën e taf-it dhe ruhet si pjesa tjetër e bisedës. Slack dhe Telegram i bartin mesazhet sipas kushteve të tyre. { doorCasesText("sq") }{ doorMailWords("sq") }</li>
 					<li id="api-doors"><strong>Nga një aplikacion tjetër:</strong> kur hapni një portë që një aplikacion tjetër t'i japë punë një taf-i, shërbimi tafs ruan secilin nga çelësat e tij sipas gjurmës së gishtit të të gjithë çelësit, me emrin që i jepni, katër karakteret e fundit, kur u krijua dhe u përdor për herë të fundit, dhe kur dhe nga kush u revokua; kurrë vetë çelësin, i cili shfaqet një herë, në telefonin tuaj. Një çelës i revokuar nuk e hap më portën; 20 çelësat e fundit të revokuar mbajnë në portë emrin dhe katër karakteret e fundit, që të shihni ende cili çelës dërgoi secilën kërkesë. E gjithë kjo fshihet kur hiqni portën ose taf-in. Një portë që Coach e përgatit për miratimin tuaj ruhet 7 ditë. Çdo kërkesë që pranon shërbimi tafs ruhet 30 ditë: fushat që dërgoi aplikacioni (deri në 20, secila deri në 4000 karaktere), etiketa që dërgoi që e njëjta kërkesë të mos ekzekutohet kurrë dy herë, referenca e vet për kërkesën, nëse e dërgoi, ekzekutimi që nisi dhe përgjigjja e taf-it. Kur hiqni portën ose taf-in, kërkesat e saj nuk mund të lexohen më dhe fshihen pak më pas; fshirja e llogarisë suaj gjithashtu i fshin. Një kërkesë e pranuar më 10 dhjetor 2026 ose më herët ruhet të plotë 30 ditët. Një kërkesë e refuzuar nuk ruan asgjë.</li>
+					if PhoneLinesForCustomers {
+						<li><strong>{ phonePrivacyWords("sq").Label }</strong> { phonePrivacyWords("sq").Text }</li>
+					}
 					<li><strong>Blerjet:</strong> Solo dhe paketat e krediteve shiten nga Apple përmes App Store, ose nga Google përmes faturimit të Google Play. Na tregojnë çfarë u bë, për cilën llogari KIFF (një id e rastësishme), kur, dhe referencat e transaksionit ose të porosisë. Nuk na japin Apple ID-në ose llogarinë, emrin, adresën e emailit ose kartën tuaj Google.</li>
 				</ul>
 				<p>Aplikacioni nuk ka gjurmues analitike ose reklamash.</p>
@@ -78,6 +81,9 @@ templ TafsPrivacySQ() {
 				if VoiceForCustomers {
 					<p>{ voiceWords("sq").Sharing }</p>
 				}
+				if PhoneLinesForCustomers {
+					<p>{ phonePrivacyWords("sq").Sharing }</p>
+				}
 				<p>Disa prej tyre janë jashtë Hapësirës Ekonomike Evropiane, kryesisht në Shtetet e Bashkuara. <a href="/sq/privacy#transfers">Politika e privatësisë e KIFF</a> thotë si mbrohen ata transferime.</p>
 				<p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href="/privacy/countries">Vendi juaj</a> (në anglisht).</p>
 			</section>
@@ -98,6 +104,9 @@ templ TafsPrivacySQ() {
 					<li>Llogaria juaj: derisa të fshihet. Regjistrat e shërbimit: 30 ditë. Depot e tafs dhe planque mbajnë kopje të enkriptuara në një çast të caktuar për 35 ditë, të përdorura vetëm për rikthimin e një depoje pas një dështimi.</li>
 					if DoorCasesShown {
 						<li>{ doorCasesWords("sq").Kept }</li>
+					}
+					if PhoneLinesForCustomers {
+						<li>{ phonePrivacyWords("sq").Kept }</li>
 					}
 					if DataExportShown {
 						<li>{ dataExportWords("sq").Kept }</li>
