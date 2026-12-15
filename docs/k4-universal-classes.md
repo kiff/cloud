@@ -122,8 +122,9 @@ the alias, unknown and closed. Nothing stored changes.
    from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
    (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
    that would have asked; other Cards covering the read still draw it, and its decision record keeps the reason. A Card
-   set to stop still refuses it. A case refused on facts read so tells the agent none of them
-   (`caseRefusalUnasked`); the owner sees them in KIFF. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   set to stop still refuses it. A case refused on facts read so (over or nothing left, a dispute, another currency, a
+   change while held) tells the agent none of them, in words (`caseRefusalUnasked`) or in codes: its `_meta` reasons are
+   `refund_case_refused` alone, retry `none`, while KIFF's record keeps thune's codes after it; the owner sees them in KIFF. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
    whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
    out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an

@@ -130,11 +130,18 @@ func asking(t *testing.T) *refundRig {
 	return r
 }
 
-// unasked fails when text isn't the unasked refusal or names a charge fact.
+// unasked fails when the refusal isn't the unasked one, or its words or
+// its codes name a charge fact: the agent reads both.
 func unasked(t *testing.T, what string, got result) {
 	t.Helper()
 	if !got.isError || !strings.Contains(got.text, "KIFF's check of the charge refused this refund") {
 		t.Fatalf("%s: not the unasked refusal: %+v", what, got)
+	}
+	if reasons, _ := got.call["reasons"].([]any); len(reasons) != 1 || reasons[0] != gateway.ReasonCaseRefused {
+		t.Fatalf("%s: the refusal's codes told the agent %v", what, got.call["reasons"])
+	}
+	if got.call["retry"] != "none" {
+		t.Fatalf("%s: the retry hint %v", what, got.call["retry"])
 	}
 	for _, leak := range []string{"500", "left", "eur", "dispute", "changed", "another refund", "minor units", "nothing"} {
 		if strings.Contains(strings.ToLower(got.text), leak) {
@@ -143,7 +150,7 @@ func unasked(t *testing.T, what string, got result) {
 	}
 }
 
-// Invariant: each case refusal that tells what the charge read found (over what's left, nothing left, a dispute, the charge changed while held) tells the agent none of it when that read went unasked; one that says nothing of the charge keeps its words.
+// Invariant: each case refusal that tells what the charge read found (over what's left, nothing left, a dispute, another currency, the charge changed while held) tells the agent none of it, in words or in codes, when that read went unasked; one that says nothing of the charge keeps its words.
 // Category: privacy
 // Attack: with the lookups asking each call, the agent learns a charge's remainder, a dispute, or another refund on it from KIFF's refusal of one probe each, without the owner ever being asked
 // Refused: each refusal is the unasked words, with no charge fact; a request another call is handling is still told so
@@ -159,6 +166,12 @@ func TestEachChargeFactRefusalIsHiddenAfterAnUnaskedRead(t *testing.T) {
 	over := asking(t)
 	over.proc.dashboard("ch_1", 9500)
 	unasked(t, "over what's left", over.call(t, "agent-key", caseCall(600, "ticket-7", "op-1")))
+
+	currency := asking(t)
+	usd := governedRefund
+	usd.AmountUnit = "USD"
+	currency.gw.Catalog = catalog{usd, readTool("get_account"), readTool("get_charge"), readTool("list_refunds")}
+	unasked(t, "another currency", currency.call(t, "agent-key", caseCall(100, "ticket-7", "op-1")))
 
 	// A request another call is handling says nothing of the charge: its words stay.
 	claimed := asking(t)

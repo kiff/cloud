@@ -37,6 +37,9 @@ const (
 	// that a Card would have held for its owner (mandate.ReasonCaseReadUnasked).
 	ReasonCaseReadUnasked = "case_read_unasked"
 	ReasonChargeBusy      = thune.ReasonChargeBusy
+	// ReasonCaseRefused is the one code the agent gets for a case refused on
+	// what an unasked charge read found: thune's own codes would tell it.
+	ReasonCaseRefused = "refund_case_refused"
 )
 
 var requestSchema = map[string]any{
@@ -353,7 +356,7 @@ const caseRefusalUnasked = "Not sent: KIFF's check of the charge refused this re
 func tellsChargeFacts(reasons []string) bool {
 	for _, r := range reasons {
 		switch r {
-		case thune.ReasonOverRemainder, thune.ReasonNothingLeft, thune.ReasonDisputeOpen, thune.ReasonFactsChanged:
+		case thune.ReasonOverRemainder, thune.ReasonNothingLeft, thune.ReasonDisputeOpen, thune.ReasonFactsChanged, thune.ReasonCurrency:
 			return true
 		}
 	}
@@ -408,16 +411,17 @@ func (a *agent) refundFirst(ctx context.Context, t Tool, in invocation.Invocatio
 			Reasons: []string{ReasonCaseUnreadable}}, nil)
 	}
 	if b.Case.Verdict == thune.VerdictRefuse {
-		words := caseRefusal(b.Case, b.Claim)
+		words, reasons := caseRefusal(b.Case, b.Claim), b.Case.Reasons
 		if note.Unasked && tellsChargeFacts(b.Case.Reasons) {
 			// The charge was read for this refund without its owner being
 			// asked, though a Card asks before each such read: the agent learns
-			// none of what the read found (what is left, a dispute). The reasons
-			// keep their codes, and KIFF keeps the case's facts with the refund.
-			words = caseRefusalUnasked
+			// none of what the read found (what is left, a dispute), in words
+			// or in codes. KIFF's record keeps thune's codes after
+			// ReasonCaseRefused, which is all the agent is answered (callOf).
+			words, reasons = caseRefusalUnasked, append([]string{ReasonCaseRefused}, reasons...)
 		}
 		out, err := a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
-			Message: words, Reasons: b.Case.Reasons}, nil)
+			Message: words, Reasons: reasons}, nil)
 		a.caseAfter(ctx, t, id, in.Key)
 		return out, err
 	}
@@ -461,12 +465,12 @@ func (a *agent) refundRetry(ctx context.Context, t Tool, in invocation.Invocatio
 		return a.heldResult(ctx, in), nil
 	}
 	if b.Void {
-		words := caseRefusal(b.Case, b.Claim)
+		words, reasons := caseRefusal(b.Case, b.Claim), []string{thune.ReasonFactsChanged}
 		if note.Unasked && tellsChargeFacts(b.Case.Reasons) {
-			words = caseRefusalUnasked
+			words, reasons = caseRefusalUnasked, append([]string{ReasonCaseRefused}, reasons...)
 		}
 		out, err := a.finish(ctx, in.Key, held, invocation.StateRefused, invocation.Update{
-			Message: words, Reasons: []string{thune.ReasonFactsChanged}}, nil)
+			Message: words, Reasons: reasons}, nil)
 		a.caseAfter(ctx, t, id, in.Key)
 		return out, err
 	}

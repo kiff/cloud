@@ -272,7 +272,10 @@ func TestARefundIsDecidedWhenItsLookupsAskEachCall(t *testing.T) {
 		if kiff["sent"] == "yes" || kiff["state"] == "held" || !strings.Contains(raw, "KIFF's check of the charge refused this refund") {
 			t.Fatalf("%s over what's left: %s", refund, raw)
 		}
-		for _, fact := range []string{"8000", "80.00", "10000", "100.00", " left", "eur", "dispute", "minor units"} {
+		if reasons, _ := kiff["reasons"].([]any); len(reasons) != 1 || reasons[0] != "refund_case_refused" || kiff["retry"] != "none" {
+			t.Fatalf("%s over what's left: its codes told the agent: %s", refund, raw)
+		}
+		for _, fact := range []string{"8000", "80.00", "10000", "100.00", " left", "eur", "dispute", "minor units", "remainder"} {
 			if strings.Contains(strings.ToLower(raw), fact) {
 				t.Fatalf("%s's refusal told the agent %q, read without asking: %s", refund, fact, raw)
 			}
