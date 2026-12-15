@@ -316,3 +316,31 @@ func stores(t *testing.T) map[string]func() Store {
 	}
 	return out
 }
+
+// A computer may ask its phone to approve one held call once, and nothing
+// else about the hold: approve-once is askable; changing the Card, allowing a
+// draft and reading the hold are never askable (each widens a Card, which a
+// draft's confirm already asks for with its own frame, or reads what the
+// phone shows); rejecting is neither, since a computer never needs it.
+func TestApproveOnceIsTheOnlyHoldActAComputerMayAsk(t *testing.T) {
+	const once = "/v1/me/card-exceptions/{id}/approve-once"
+	path := concrete(once)
+	if !Matches(Askable, ServiceKIFF, http.MethodPost, path) {
+		t.Errorf("POST %s isn't askable", once)
+	}
+	for _, never := range []Route{
+		{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/change-card"},
+		{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/allow-draft"},
+		{ServiceKIFF, http.MethodGet, "/v1/me/card-exceptions/{id}"},
+	} {
+		if !Matches(NeverAskable, never.Service, never.Method, concrete(never.Path)) {
+			t.Errorf("NeverAskable doesn't name %s %s", never.Method, never.Path)
+		}
+		if Matches(Askable, never.Service, never.Method, concrete(never.Path)) {
+			t.Errorf("%s %s is askable", never.Method, never.Path)
+		}
+	}
+	if Matches(Askable, ServiceKIFF, http.MethodPost, concrete("/v1/me/card-exceptions/{id}/reject")) {
+		t.Error("reject is askable")
+	}
+}
