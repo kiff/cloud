@@ -6,7 +6,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
-// Invariant: a money lookup (a tool that only reads, which KIFF classes money: Stripe's payment list) asks its owner on every call, as every money call does (KIFF's class sets each_call, reads included), wherever money is opened on a Card that comes home: a count of 0, a count of 20, KIFF's ceiling alone, or the refund's Card it shares. It is refused with no ask only where a Card covering it is set to refuse: the Refunds desk's lookups sat on the refund's refused Card (€204 each, €408 a day), and each was refused as mandate_limit_reached. The gateway's kiff_card line names that Card, and only that one (gateway lookupOff): this is the decision it says.
+// Invariant: a money lookup (a tool that only reads, which KIFF classes money: Stripe's payment list) asks its owner on every call, as every money call does (KIFF's class sets each_call, reads included), wherever money is opened on a Card that comes home: a count of 0, a count of 20, KIFF's ceiling alone, or the refund's Card it shares. It is refused with no ask only where a Card covering it is set to refuse and no Card for it comes home: the Refunds desk's lookups sat on the refund's refused Card (€204 each, €408 a day) alone, and each was refused as mandate_limit_reached. Beside a Card for it that comes home (the desk's two Cards, held and refused), the ask is that Card's, and the lookup is held. The gateway's kiff_card line names that Card, and only that one (gateway lookupOff): this is the decision it says.
 // Category: authority
 // Attack: an agent told its lookup is refused where KIFF would ask, so it never asks; or a lookup that runs with no ask on a Card that comes home
 // Refused: on a Card set to refuse, limit_reached, held for nobody; on every Card that comes home, owner_required, never within_limit
@@ -39,7 +39,7 @@ func TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse(t 
 		{"the desk's two Cards, held and refused, both covering it", []mandate.Mandate{
 			gateCard("held", []mandate.Grant{{Action: "list_payments", Opens: money}, refund}, count(0), guard),
 			refusing(gateCard("refused", []mandate.Grant{{Action: "list_payments", Opens: money}, refund}, daySum, guard)),
-		}, mandate.OutcomeLimitReached},
+		}, mandate.OutcomeOwnerRequired},
 		{"its own Card beside the refund's refused Card", []mandate.Mandate{own, refusing(gateCard("refused", []mandate.Grant{refund}, daySum, guard))}, mandate.OutcomeOwnerRequired},
 	} {
 		d, err := mandate.Trial(c.cards, lookup, used(0), base)

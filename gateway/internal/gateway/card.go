@@ -217,10 +217,11 @@ func moneyLookups(tools []Tool) map[string]bool {
 // with no ask, or "". KIFF asks the owner for every call of a tool it
 // classes money, lookups included (apps/api's class sets each_call), so on a
 // Card that comes home each lookup asks, whatever its totals or the tools it
-// shares; a Card set to refuse refuses that ask instead (mandate
-// withOwnerAsk; TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse
+// shares; a Card set to refuse refuses that ask instead, unless another
+// Card for the tool comes home with money open: the ask is then that Card's
+// (mandate withOwnerAsk; TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse
 // pins it). A lookup whose money is closed here gets its closed words.
-func lookupOff(c kiffapi.Card, t Tool) string {
+func lookupOff(c kiffapi.Card, t Tool, cards []kiffapi.Card) string {
 	for _, g := range c.Grants {
 		if strings.EqualFold(g.Action, t.Name) && slices.Contains(g.Closed, string(ClassMoney)) {
 			return ""
@@ -228,6 +229,19 @@ func lookupOff(c kiffapi.Card, t Tool) string {
 	}
 	if c.OnExceed == "owner" {
 		return ""
+	}
+	// Beside a Card for this tool that comes home, with money open, KIFF puts
+	// the owner's ask on that Card alone: the call is held there, not
+	// refused here (the api's withOwnerAsk).
+	for _, o := range cards {
+		if o.ID == c.ID || o.OnExceed != "owner" {
+			continue
+		}
+		for _, g := range o.Grants {
+			if strings.EqualFold(g.Action, t.Name) && !slices.Contains(g.Closed, string(ClassMoney)) {
+				return ""
+			}
+		}
 	}
 	return "KIFF asks the owner for each of its calls, and this Card refuses a call it would ask about instead of holding it for the owner"
 }
@@ -378,7 +392,7 @@ func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]
 			s += ". A held call waits for the owner, and runs once they approve it; nothing runs before that."
 		}
 		if lookups[strings.ToLower(t.Name)] {
-			if why := lookupOff(c, t); why != "" {
+			if why := lookupOff(c, t, card.Cards); why != "" {
 				s += ". This tool only reads, but KIFF classes it money: " + why + ", so KIFF refuses its calls on this Card with no ask." +
 					" Draft the money lookups onto a Card of their own: each lookup's grant opens money and nothing else, the Card's only total is a count of 0 a calendar day, and on_exceed is owner, so each lookup is held for the owner. Never a new connection for it"
 			}
