@@ -74,3 +74,39 @@ func TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn(t *testing.T) {
 		}
 	}
 }
+
+// A money lookup on the refund's Card set to refuse, beside a Card for it
+// that comes home (the desk's two Cards, held and refused), is held by the
+// Card that comes home: KIFF puts the owner's ask there alone. Its line says
+// nothing of a redraft. With no Card for it that comes home, or one whose
+// money is closed, the refuse Card's line still says it refuses.
+func TestALookupBesideACardThatComesHomeIsHeldThereNotRedrafted(t *testing.T) {
+	lookup := realTool{"stripe", "STRIPE_LIST_PAYMENT_INTENTS", "x"}.managed()
+	lookup.Name, lookup.ReadOnly = "list_payments", true
+	refund := realTool{"stripe", "STRIPE_CREATE_REFUND", "x"}.managed()
+	refund.Name = "refund"
+	lookups := moneyLookups([]Tool{lookup, refund})
+	held := kiffapi.CardLimit{Quantity: "count", Limit: 0, Window: "calendar_day", Status: "ok"}
+	sum := kiffapi.CardLimit{Quantity: "sum(amount_cents)", Limit: 40800, Window: "calendar_day", Remaining: 40800, Status: "ok"}
+	shared := []kiffapi.CardGrant{{Action: "list_payments"}, {Action: "refund", PerActionMax: []kiffapi.PerActionMax{{Quantity: "sum(amount_cents)", Max: 20400}}}}
+	refusing := kiffapi.Card{ID: "mdt-refused", Grants: shared, Limits: []kiffapi.CardLimit{sum}, OnExceed: "refuse"}
+	for _, c := range []struct {
+		name    string
+		home    *kiffapi.Card
+		redraft bool
+	}{
+		{"beside the held Card", &kiffapi.Card{ID: "mdt-held", Grants: shared, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, false},
+		{"beside a held Card for the refund only", &kiffapi.Card{ID: "mdt-held", Grants: []kiffapi.CardGrant{{Action: "refund"}}, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, true},
+		{"beside a held Card with money closed", &kiffapi.Card{ID: "mdt-held", Grants: []kiffapi.CardGrant{{Action: "list_payments", Closed: []string{"money"}}}, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, true},
+		{"alone", nil, true},
+	} {
+		cards := []kiffapi.Card{refusing}
+		if c.home != nil {
+			cards = append(cards, *c.home)
+		}
+		line := cardLineWith(kiffapi.AgentCard{AgentID: "refunds", Cards: cards}, lookup, true, lookups)
+		if said := strings.Contains(line, "Draft the money lookups onto a Card of their own"); said != c.redraft {
+			t.Errorf("%s: redraft %v, want %v: %s", c.name, said, c.redraft, line)
+		}
+	}
+}
