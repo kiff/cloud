@@ -160,6 +160,34 @@
    "kind": "hands_out",
    "hands_out": "link",
    "why": "On the vendor's own server, reached with the owner's own key: makes a file request and answers its link: anyone holding it uploads to the account with no sign-in."
+  },
+  {
+   "name": "DROPBOX_UPDATE_FILE_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file member's access level (sharing/update_file_member), from viewer up to editor."
+  },
+  {
+   "name": "DROPBOX_UPDATE_FOLDER_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a shared folder member's access level (sharing/update_folder_member), from viewer up to editor or owner."
+  },
+  {
+   "name": "DROPBOX_ADD_TEAM_GROUP_MEMBERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds members to a team group (team/groups/members/add): each gets every shared folder the group is in."
+  },
+  {
+   "name": "DROPBOX_UPDATE_GROUP_MEMBER_ACCESS_TYPE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a group member's access type (team/groups/members/set_access_type): made an owner, they manage the group and who is in it."
   }
  ]
 }

@@ -62,7 +62,8 @@ func TestEveryReadPlanqueHeldIsAReviewedHandsOutRow(t *testing.T) {
 	}
 }
 
-// Discord Bot's table holds its five reads planque held, its channel invite and
+// Discord Bot's table holds its five reads planque held, its channel invite, its
+// webhook tokens, and the calls that let someone in or take a member out, and
 // nothing else: a new row, or one gone, is a review this test asks for.
 func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 	raw, err := os.ReadFile("classes/discordbot.json")
@@ -100,7 +101,13 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 	// A member's role can carry the server's administrator permission, and a
 	// member added to the server is a new person in it: each lets someone in
 	// (does: lets_in), at irreversible, and hands nothing out.
-	letsIn := map[string]bool{botTool("ADD_GUILD_MEMBER_ROLE"): true, botTool("ADD_GUILD_MEMBER"): true}
+	letsIn := map[string]bool{botTool("ADD_GUILD_MEMBER_ROLE"): true, botTool("ADD_GUILD_MEMBER"): true,
+		// A channel's permission overwrite can let a role or member see and post there, and a
+		// role's permissions raised reach every member who holds it (does: lets_in).
+		botTool("SET_CHANNEL_PERMISSION_OVERWRITE"): true, botTool("UPDATE_GUILD_ROLE"): true,
+		// A ban, one member or up to 200, removes them and can delete a week of their
+		// messages (does: takes_out): irreversible too, and it hands nothing out.
+		botTool("BAN_USER_FROM_GUILD"): true, botTool("BULK_BAN_USERS_FROM_GUILD"): true}
 	if len(f.Tools) != len(want)+len(letsIn) {
 		t.Errorf("%d rows, want %d", len(f.Tools), len(want)+len(letsIn))
 	}
