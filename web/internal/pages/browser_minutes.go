@@ -8,7 +8,7 @@ import (
 // BrowserMinutesForCustomers is true once the browser KIFF runs for a taf
 // (planque's hosted browser) charges customers' accounts for its minutes:
 // KIFF holds a session's credits before it starts and counts them once when
-// it closes (docs/browser-holds.md, meter.BrowserCredits). The tafs Terms say
+// it closes (meter.BrowserCredits, meter.SweepBrowserHolds). The tafs Terms say
 // so only then. It's page first, like voice: browser_minutes.json turns true,
 // and that deploy is live, before PLANQUE_BROWSER_HOLDS is on for any account
 // that isn't a test account. That change also moves the tafs Terms' "Last
