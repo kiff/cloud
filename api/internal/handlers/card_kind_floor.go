@@ -233,6 +233,13 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			if gv.otherwise != "" {
 				g["gate_else"] = gv.otherwise
 			}
+			// Where the limits gate comes from the person's signed read
+			// (gateFrom), so the apps say "you said it only reads", never
+			// that KIFF asks each time.
+			delete(g, "gate_from")
+			if from := gateFrom(g, tc, gv); from != "" {
+				g["gate_from"] = from
+			}
 			// A limits row whose only count is KIFF's safety ceiling: the
 			// ceiling counts the calls but is never a line of the Card
 			// (cardwords), so the row says the limit is KIFF's (gate_limit:
