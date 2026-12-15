@@ -130,6 +130,10 @@ func TestTheOrderScreenSaysWhoBuysTheSellerTheTermsAndTheWithdrawal(t *testing.T
 		"not known who buys, the row":    {nil, row(30), "", "Returns and withdrawal: Papeterie Lumière's terms (30 days)."},
 		"not known who buys, no row":     {nil, nil, "", "Returns and withdrawal: Papeterie Lumière's terms."},
 		"not known who buys, no returns": {nil, row(0), "", "Returns and withdrawal: Papeterie Lumière's terms."},
+		// A row whose returns weren't read says nothing of the shop's days.
+		"a person, returns not read":   {person, unread(), "Bought as a person", "You can withdraw within 14 days of delivery."},
+		"a business, returns not read": {business, unread(), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw."},
+		"not known, returns not read":  {nil, unread(), "", "Returns and withdrawal: Papeterie Lumière's terms."},
 	} {
 		k := c
 		k.Buyer, k.Seller = tc.buyer, tc.seller

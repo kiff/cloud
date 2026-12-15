@@ -43,6 +43,20 @@ type ApprovalWords struct {
 	BoughtFor string `json:"bought_for"`
 	Card      string `json:"card,omitempty"`
 	Statement string `json:"statement"`
+	// The order screen's EU lines (design/purchase-companion-eu.md §0, §3),
+	// from the case alone. BuyerAs is whom it's bought as, when the Card
+	// says. SellerName, SellerDetails and SellerDetailsURL are the seller's
+	// legal name and the link to its address and contact, from KIFF's row
+	// for the shop; without one, SellerDetails says they weren't read. Terms says that approving accepts
+	// the shop's terms of sale, linked (TermsURL) when the row has them.
+	// Withdrawal is one line, picked from who buys and the row, never assumed.
+	BuyerAs          string `json:"buyer_as,omitempty"`
+	SellerName       string `json:"seller_name,omitempty"`
+	SellerDetails    string `json:"seller_details,omitempty"`
+	SellerDetailsURL string `json:"seller_details_url,omitempty"`
+	Terms            string `json:"terms"`
+	TermsURL         string `json:"terms_url,omitempty"`
+	Withdrawal       string `json:"withdrawal"`
 }
 
 // ApprovalExtra is what the held case's words need beyond the case: its
@@ -72,7 +86,7 @@ func ApprovalWith(r Row, x ApprovalExtra) Approval {
 	h := words.Of(x.Lang)
 	money := func(v int64) string { return Money(v, c.Currency) }
 	w := ApprovalWords{
-		Title:        h.HoldBuyFrom(c.Merchant.Name),
+		Title:        h.HoldOrderTitle,
 		Subtitle:     c.Merchant.Site,
 		Total:        money(c.Price.Total),
 		TotalNote:    h.HoldTotalNote,
@@ -83,9 +97,21 @@ func ApprovalWith(r Row, x ApprovalExtra) Approval {
 		BuysNow:      h.HoldBuysNow,
 		NothingUntil: h.HoldNothingUntil,
 		Reason:       reasonFor(c.Mode, h),
-		Prompt:       h.HoldPrompt(c.Merchant.Name, money(c.Price.Total)),
+		Prompt:       h.HoldOrderAction(money(c.Price.Total)),
 		BoughtFor:    h.HoldBoughtFor(c.Merchant.Name),
 		Statement:    h.HoldStatementUnknown,
+		Terms:        h.HoldTermsAccept(c.Merchant.Name),
+		Withdrawal:   withdrawal(c, h),
+	}
+	if b := c.Buyer; b != nil && b.As == BuyerPerson {
+		w.BuyerAs = h.HoldAsPerson
+	} else if b != nil && b.As == BuyerBusiness {
+		w.BuyerAs = h.HoldAsBusiness(b.Company)
+	}
+	if s := c.Seller; s != nil {
+		w.SellerName, w.SellerDetails, w.SellerDetailsURL, w.TermsURL = s.LegalName, h.HoldSellerDetails, s.Notice, s.Terms
+	} else {
+		w.SellerDetails = h.HoldSellerUnread
 	}
 	if n := strings.TrimSpace(x.CardName); n != "" {
 		w.Card = h.HoldUnderCard(n)
@@ -110,6 +136,40 @@ func ApprovalWith(r Row, x ApprovalExtra) Approval {
 		w.PriceRule = h.HoldPriceRule(money(p.UpTo), priceReasons(p.For, h))
 	}
 	return Approval{CaseID: c.CaseID, Version: c.Version, Digest: r.Digest, Words: w}
+}
+
+// withdrawal is the order screen's one withdrawal line: a person's statutory
+// 14 days, with the shop's own days only when they're more; a business's, with
+// the shop's own returns, none, or none known; and, when the Card doesn't say
+// who buys, the shop's terms, claiming no right either way. No row, or a row
+// whose returns weren't read, is no shop days: nothing is said of them.
+func withdrawal(c Case, h *words.Words) string {
+	shop := c.Merchant.Name
+	// The shop's own days, when its row has them read: -1 when it doesn't.
+	n := -1
+	if c.Seller != nil && c.Seller.ReturnsDays != nil {
+		n = *c.Seller.ReturnsDays
+	}
+	days := func() string { return h.HoldDays(int64(n)) }
+	switch b := c.Buyer; {
+	case b != nil && b.As == BuyerPerson:
+		if n > 14 {
+			return h.HoldWithdrawConsumer + " " + h.HoldShopGivesDays(shop, days())
+		}
+		return h.HoldWithdrawConsumer
+	case b != nil && b.As == BuyerBusiness:
+		switch {
+		case n < 0:
+			return h.HoldWithdrawBusinessOnly(b.Company)
+		case n == 0:
+			return h.HoldWithdrawBusinessNone(b.Company)
+		}
+		return h.HoldWithdrawBusiness(b.Company, shop, days())
+	}
+	if n <= 0 {
+		return h.HoldWithdrawUnknownTerms(shop)
+	}
+	return h.HoldWithdrawUnknown(shop, days())
 }
 
 // priceReasons are a price rule's reasons in the reader's words (the Card's
