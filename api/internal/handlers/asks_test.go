@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // Add this Mac (design/add-this-mac.md): a computer paired in phone mode asks
@@ -416,5 +417,63 @@ func TestAComputerInPhoneModeSigningAnApprovalItselfIsViewOnly(t *testing.T) {
 	rr := serve(policed, m, http.MethodPost, path, body, map[string]string{auth.DeviceSignatureHeader: computer.signedRequest(m.Tenant, http.MethodPost, path, body, time.Now())})
 	if rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "view_only") || reached != 0 {
 		t.Fatalf("the computer's own signature: %d %s (reached %d)", rr.Code, rr.Body.String(), reached)
+	}
+}
+
+// An approve-once ask names a held call of the computer's own account that is
+// still held and can be approved once, and carries no body at all: the phone
+// reads the hold itself and signs its own answer, never the computer's words.
+// Anything else is not askable, so the phone is never woken for something it
+// can't approve.
+func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T) {
+	r := newAskRig(t)
+	later := r.now.Add(time.Hour)
+	before := r.now.Add(-time.Minute)
+	once := []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomePerActionExceeded, Limit: 500, Draw: 900}}
+	holds := mandate.NewMemoryStore()
+	for _, e := range []mandate.Exception{
+		{ID: "exc_ok", TenantID: askTenant, ProposalID: "prp_ok", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_theirs", TenantID: "acct_other", ProposalID: "prp_theirs", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_done", TenantID: askTenant, ProposalID: "prp_done", Status: mandate.ExceptionApproved, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_past", TenantID: askTenant, ProposalID: "prp_past", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &before},
+		{ID: "exc_day", TenantID: askTenant, ProposalID: "prp_day", Status: mandate.ExceptionHeld, ExpiresAt: &later,
+			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}},
+	} {
+		if err := holds.SaveException(context.Background(), e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithHolds(holds).WithClock(func() time.Time { return r.now })
+	r.mux = http.NewServeMux()
+	h.Register(r.mux)
+	m := mac()
+	ask := func(id, body string) (int, map[string]any) {
+		return r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+			"url": "https://api.kiff.test/v1/me/card-exceptions/" + id + "/approve-once", "body": body})
+	}
+	for _, c := range []struct{ name, id, body string }{
+		{"another account's hold", "exc_theirs", ""},
+		{"a hold already answered", "exc_done", ""},
+		{"a hold past its time", "exc_past", ""},
+		{"a hold past a day's total", "exc_day", ""},
+		{"a hold KIFF doesn't have", "exc_none", ""},
+		{"a body of {}", "exc_ok", "{}"},
+		{"a body of null", "exc_ok", "null"},
+		{"a body of whitespace", "exc_ok", " \n"},
+	} {
+		if st, out := ask(c.id, c.body); st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s: %d %v; want not_askable", c.name, st, out)
+		}
+	}
+	if st, out := ask("exc_ok", ""); st != http.StatusCreated {
+		t.Fatalf("a held call of the account, no body: %d %v", st, out)
+	}
+
+	// With no hold store to read, an approve-once ask is never taken.
+	bare := newAskRig(t)
+	bm := mac()
+	if st, out := bare.do(&bm, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://api.kiff.test/v1/me/card-exceptions/exc_ok/approve-once", "body": ""}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("no hold store: %d %v; want not_askable", st, out)
 	}
 }

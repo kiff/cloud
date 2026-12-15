@@ -12,6 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // AsksHandler serves a computer's asks to its phone (design/add-this-mac.md):
@@ -31,6 +32,7 @@ type AsksHandler struct {
 	devices  auth.DeviceStore
 	sessions auth.DeveloperSessionStore
 	alerts   alert.Notifier
+	holds    HoldReader
 	now      func() time.Time
 	logger   *slog.Logger
 }
@@ -46,6 +48,18 @@ func NewAsksHandler(store asks.Store, hosts asks.Hosts, devices auth.DeviceStore
 // through: only that phone lifts its pause. Without it no pause is lifted.
 func (h *AsksHandler) WithSessions(sessions auth.DeveloperSessionStore) *AsksHandler {
 	h.sessions = sessions
+	return h
+}
+
+// HoldReader reads one held call of an account, as KIFF keeps it.
+type HoldReader interface {
+	Exception(ctx context.Context, tenantID, id string) (mandate.Exception, error)
+}
+
+// WithHolds lets an ask name a held call (approve-once): it's taken only
+// when the hold is the account's, still held, and can be approved once.
+func (h *AsksHandler) WithHolds(holds HoldReader) *AsksHandler {
+	h.holds = holds
 	return h
 }
 
