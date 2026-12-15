@@ -65,7 +65,7 @@ func (c *cancelledAsk) Cancelled(context.Context, string, string, string, time.T
 // Invariant: the computer's Cancel is final. A phone's request that names an
 // ask its computer cancelled is refused before it runs, whatever signed it:
 // the phone signed, the computer cancelled, the phone's answer landed last,
-// and nothing is sent (qa-kiff, P1's Cancel conditions).
+// and nothing is sent.
 // Category: authority
 // Attack: the phone's approval, signed before the computer's cancel, arrives after it and still acts
 // Refused: 409 ask_cancelled, and the route never runs
