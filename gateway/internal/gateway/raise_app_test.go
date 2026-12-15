@@ -94,3 +94,25 @@ func TestOnlyTheHandsOutChecksReadRaiseApp(t *testing.T) {
 		t.Fatal("no caller of raiseApp found: the check reads nothing")
 	}
 }
+
+// The app's hands_out_when rules raise a call on the owner's own connection
+// to the vendor's server too (handsOutOnCall), and so the tool may hand out
+// (MayHandOut, HandsOutCalls "some"); on any other server they don't apply.
+func TestTheAppsHandsOutRulesApplyOnTheVendorsOwnHost(t *testing.T) {
+	stripe := Tool{Name: "stripe_call", UpstreamTool: "stripe_api_execute", UpstreamURL: "https://mcp.stripe.com/"}
+	elsewhere := stripe
+	elsewhere.UpstreamURL = "https://tools.example/"
+	secret := map[string]any{"expand": []any{"payload"}}
+	if !stripe.handsOutOnCall(secret) {
+		t.Error("on Stripe's own server, a call whose expand names payload doesn't hand out")
+	}
+	if !stripe.MayHandOut() || stripe.HandsOutCalls() == HandsOutNone {
+		t.Errorf("on Stripe's own server the tool can't hand out: MayHandOut %v, HandsOutCalls %q", stripe.MayHandOut(), stripe.HandsOutCalls())
+	}
+	if stripe.handsOutOnCall(map[string]any{"expand": []any{"data"}}) {
+		t.Error("a call that names nothing the rule names hands out")
+	}
+	if elsewhere.handsOutOnCall(secret) || elsewhere.MayHandOut() {
+		t.Error("on another server, Stripe's rules applied")
+	}
+}
