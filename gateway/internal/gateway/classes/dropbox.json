@@ -104,6 +104,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Gives or takes away a team member's admin permissions."
+  },
+  {
+   "name": "DROPBOX_ADD_FILE_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a file with the people it names, email addresses included."
+  },
+  {
+   "name": "DROPBOX_ADD_FOLDER_MEMBER_ACTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a folder with the people it names, email addresses included."
   }
  ]
 }

@@ -11,6 +11,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Invites a person by email into the workspace as a guest."
+  },
+  {
+   "name": "CLICKUP_INVITE_USER_TO_WORKSPACE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites a person by email into the workspace as a member, or as an admin."
   }
  ]
 }

@@ -210,6 +210,27 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Microsoft Graph's shares/{id}/permission/grant: grants the people given access through a sharing link, so it lets people outside the account in."
+  },
+  {
+   "name": "ONE_DRIVE_INVITE_USER_TO_ITEM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives the people it names a role on a file or folder, and can email them an invitation to it."
+  },
+  {
+   "name": "ONE_DRIVE_GRANT_SHAREPOINT_ITEM_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a user or a group roles on a SharePoint item."
+  },
+  {
+   "name": "ONE_DRIVE_UPDATE_SHAREPOINT_ITEM_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes the roles of a permission on a SharePoint item, so someone who could only read can write or own it."
   }
  ]
 }

@@ -240,6 +240,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds a person to the organization, and can accept the membership on their behalf."
+  },
+  {
+   "name": "CAL_ADD_MEMBER_TO_TEAM_USING_ORG_AND_TEAM_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team in the organization, with a role up to owner."
+  },
+  {
+   "name": "CAL_CREATE_TEAM_MEMBERSHIP_WITH_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team with a role, up to owner."
   }
  ]
 }
