@@ -1,8 +1,9 @@
 # India
 
 This section applies if you live in India. It adds what the Digital Personal Data Protection Act, 2023 (DPDP Act) and
-its Rules ask, beyond KIFF's Privacy Policy and the tafs Privacy Policy. **[ops]** Check which of the Rules'
-phases are in force today; the text below is written for all of them.
+its Rules ask, beyond KIFF's Privacy Policy and the tafs Privacy Policy. The Rules came into force in phases from
+14 November 2025, and most of the duties below, such as this notice and your rights, apply from May 2027. We already
+do what this section says.
 
 ## 1. Notice
 
