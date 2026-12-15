@@ -9,8 +9,8 @@ sector (as amended by Law 25) ask, beyond KIFF's Privacy Policy and the tafs Pri
 ## 1. Consent and purposes
 
 We collect, use and disclose your personal information only for the purposes in the two policies: to make and keep
-your account, to do the jobs you hand to tafs, to bill a paid plan, and to keep the service secure. You consent when
-you sign up and tick the box. Sending anything to the AI also asks you first, and you can withdraw that in Account.
+your account, to do the jobs you hand to tafs, to bill a paid plan, and to keep the service secure. You agree when
+you sign in. Sending anything to the AI also asks you first, and you can withdraw that in Account.
 Withdrawing a consent the service needs means we can no longer provide that part of it; we tell you what stops.
 
 ## 2. Outside Canada
