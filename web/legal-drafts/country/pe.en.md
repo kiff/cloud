@@ -22,9 +22,9 @@ Your personal data is transferred to Ireland, where KIFF is hosted, and to the U
 
 ## 5. Your rights
 
-You can know what we process about you and how we got it; have it updated, completed or corrected; have it deleted when it's no longer needed or you withdraw your consent; object to its processing; and not be subject to a decision based only on automated processing that significantly affects you. Write to privacy@kiff.dev. Exercising your rights is free.
+You can know what we process about you and how we got it; have it updated, completed or corrected; have it deleted when it's no longer needed or you withdraw your consent; object to its processing; receive it in a structured, commonly used format, or have it sent to another provider; and not be subject to a decision based only on automated processing that significantly affects you. Write to privacy@kiff.dev. Exercising your rights is free.
 
-We answer within the periods Peru's regulation sets, counted in business days from your request.
+We answer within 8 business days a request to know how and why we process your data, within 20 business days a request for access to it, and within 10 business days any other request, counted from the day after we receive it. If we need more time, we tell you why within that period, and take at most as long again.
 
 ## 6. Changes
 

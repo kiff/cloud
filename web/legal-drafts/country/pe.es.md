@@ -22,9 +22,9 @@ Sus datos personales se transfieren a Irlanda, donde está alojado KIFF, y a Est
 
 ## 5. Sus derechos
 
-Puede saber qué datos suyos tratamos y cómo los obtuvimos; pedir que se actualicen, completen o rectifiquen; pedir que se supriman cuando ya no sean necesarios o retire su consentimiento; oponerse a su tratamiento; y no ser objeto de una decisión basada solo en un tratamiento automatizado que le afecte de manera significativa. Escriba a privacy@kiff.dev. Ejercer sus derechos es gratuito.
+Puede saber qué datos suyos tratamos y cómo los obtuvimos; pedir que se actualicen, completen o rectifiquen; pedir que se supriman cuando ya no sean necesarios o retire su consentimiento; oponerse a su tratamiento; recibirlos en un formato estructurado y de uso común, o pedir que se envíen a otro proveedor; y no ser objeto de una decisión basada solo en un tratamiento automatizado que le afecte de manera significativa. Escriba a privacy@kiff.dev. Ejercer sus derechos es gratuito.
 
-Respondemos en los plazos que fija el reglamento peruano, contados en días hábiles desde su solicitud.
+Respondemos dentro de 8 días hábiles a una solicitud de información sobre cómo y para qué tratamos sus datos, dentro de 20 días hábiles a una solicitud de acceso, y dentro de 10 días hábiles a cualquier otra, contados desde el día siguiente a su recepción. Si necesitamos más tiempo, le decimos por qué dentro de ese plazo y tardamos como máximo otro tanto.
 
 ## 6. Cambios
 
