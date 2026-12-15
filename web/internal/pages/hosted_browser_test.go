@@ -10,12 +10,12 @@ import (
 	"testing"
 )
 
-// The hosted browser stays off /tafs/privacy while it's offered to test
-// accounts only. Flipping hosted_browser.json is the page-first step before
-// PLANQUE_BROWSER_TENANTS names any other account.
-func TestHostedBrowserIsOffForCustomersAsShipped(t *testing.T) {
-	if mustHostedBrowser(hostedBrowserJSON) {
-		t.Error("hosted_browser.json says customers: true; keep it false until the hosted browser is offered beyond test accounts")
+// The hosted browser is on /tafs/privacy: the page-first step before
+// PLANQUE_BROWSER_OFFER offers it to every account. The
+// paragraph is drawn in every language, so it's never a page that leaves it out.
+func TestHostedBrowserIsOnForCustomersAsShipped(t *testing.T) {
+	if !mustHostedBrowser(hostedBrowserJSON) {
+		t.Error("hosted_browser.json says customers: false; the hosted browser is offered to customers, so /tafs/privacy describes it")
 	}
 }
 
@@ -92,7 +92,7 @@ func TestHostedBrowserShowsOnlyWhenOffered(t *testing.T) {
 	}
 	HostedBrowserForCustomers = true
 	s := render()
-	if !strings.Contains(s, label+" "+hostedBrowserText["en"].Text+"</li>") {
+	if !strings.Contains(s, label+" "+hostedBrowserWords("en").Text+"</li>") {
 		t.Error("/tafs/privacy doesn't describe the hosted browser once it's offered")
 	}
 	if strings.Index(s, label) < strings.Index(s, "Your browser (Chrome):") {
@@ -120,14 +120,17 @@ func TestEveryNoScreenshotSentenceIsInItsParagraph(t *testing.T) {
 	}
 }
 
-// As shipped every feature switch is off, and the paragraph is today's, word
-// for word.
-func TestBrowserSwitchesAreOffAsShippedAndChangeNothing(t *testing.T) {
-	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Shots || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health || hostedBrowserSwitches.Pay || hostedBrowserSwitches.GPC {
-		t.Errorf("hosted_browser.json switches a feature on: %+v; each waits for its words in every language and the owner's yes", hostedBrowserSwitches)
+// As shipped only shots is on, as planque's PLANQUE_HOSTED_SCREENSHOTS is live;
+// every other feature switch is off, each waiting for its words in every
+// language and its planque switch. With every switch off the paragraph is
+// the base text, word for word.
+func TestBrowserSwitchesAsShippedMatchPlanque(t *testing.T) {
+	want := browserSwitches{Customers: true, Shots: true}
+	if hostedBrowserSwitches != want {
+		t.Errorf("hosted_browser.json: %+v, want %+v (each switch as planque runs it)", hostedBrowserSwitches, want)
 	}
 	for lang, w := range hostedBrowserText {
-		if got := hostedBrowserWords(lang).Text; got != w.Text {
+		if got := withBrowserSwitches(w.Text, lang, browserSwitches{}); got != w.Text {
 			t.Errorf("%s: with every switch off the paragraph changed", lang)
 		}
 	}

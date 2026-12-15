@@ -1,1 +1,1 @@
-{"customers": false, "pictures": false, "shots": false, "downloads": false, "health": false, "pay": false, "gpc": false}
+{"customers": true, "pictures": false, "shots": true, "downloads": false, "health": false, "pay": false, "gpc": false}
