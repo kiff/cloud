@@ -37,6 +37,30 @@ func TestEachLetsInRowSaysWhatItLetsIn(t *testing.T) {
 		{"sentry", "SENTRY_SWITCH_TEAM_ROLE_FOR_MEMBER"},
 		{"sentry", "SENTRY_UPDATE_ORGANIZATION_MEMBER_ROLE"},
 		{"zendesk", "ZENDESK_CREATE_GROUP_MEMBERSHIPS"},
+		{"freshdesk", "FRESHDESK_CREATE_AGENTS"},
+		{"freshdesk", "FRESHDESK_UPDATE_CONTACT_MAKE_AGENT"},
+		{"freshdesk", "FRESHDESK_UPDATE_AGENT"},
+		{"freshdesk", "FRESHDESK_PATCH_ADMIN_GROUPS_AGENTS"},
+		{"freshdesk", "FRESHDESK_UPDATE_ADMIN_GROUP"},
+		{"sentry", "SENTRY_UPDATE_USER_EMAIL"},
+		{"supabase", "SUPABASE_CREATE_THIRD_PARTY_AUTH_INTEGRATION"},
+		{"googledrive", "GOOGLEDRIVE_PATCH_PERMISSION"},
+		{"googlesuper", "GOOGLESUPER_PATCH_PERMISSION"},
+		{"googlesuper", "GOOGLESUPER_UPDATE_PERMISSION"},
+		{"googlesuper", "GOOGLESUPER_CREATE_PERMISSIONS_BATCH"},
+		{"one-drive", "ONE_DRIVE_UPDATE_DRIVE_ITEMS_PERMISSIONS"},
+		{"salesforce", "SALESFORCE_CREATE_FOLDER_SHARES"},
+		{"salesforce", "SALESFORCE_REPLACE_FOLDER_SHARES"},
+		{"salesforce", "SALESFORCE_UPDATE_FOLDER_SHARE"},
+		{"jira", "JIRA_ADD_USERS_TO_PROJECT_ROLE"},
+		{"clickup", "CLICKUP_ADD_GUEST_TO_LIST"},
+		{"clickup", "CLICKUP_ADD_GUEST_TO_TASK"},
+		{"trello", "TRELLO_UPDATE_BOARDS_PREFS_PERMISSION_LEVEL_BY_ID_BOARD"},
+		{"trello", "TRELLO_UPDATE_BOARDS_MEMBERS_BY_ID_BOARD"},
+		{"trello", "TRELLO_UPDATE_BOARDS_MEMBERS_BY_ID_BOARD_BY_ID_MEMBER"},
+		{"trello", "TRELLO_UPDATE_ORGANIZATIONS_MEMBERS_BY_ID_ORG"},
+		{"trello", "TRELLO_UPDATE_ORGANIZATIONS_PREFS_PERMISSION_LEVEL_BY_ID_ORG"},
+		{"whatsapp", "WHATSAPP_SHARE_PREVERIFIED_NUMBERS"},
 		{"zendesk", "ZENDESK_CREATE_ORGANIZATION_MEMBERSHIPS"},
 		{"zendesk", "ZENDESK_CREATE_ORGANIZATION_MEMBERSHIPS_CREATE_MANY"},
 		{"zendesk", "ZENDESK_CREATE_USERS_ORGANIZATION_MEMBERSHIPS"},
@@ -84,7 +108,7 @@ func TestEachLetsInRowSaysWhatItLetsIn(t *testing.T) {
 			t.Errorf("%s: class %v kind %v does %v hands_out %v, want irreversible, irreversible, lets_in and none", r.tool, row["class"], row["kind"], row["does"], row["hands_out"])
 		}
 	}
-	if len(rows) != 44 {
-		t.Fatalf("%d rows, want batch 84's 14 and batch 87's 30", len(rows))
+	if len(rows) != 68 {
+		t.Fatalf("%d rows, want batch 84's 14, batch 87's 30, batch 91's 6, batch 92's 1 and batch 93's 17", len(rows))
 	}
 }

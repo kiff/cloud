@@ -231,6 +231,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes the roles of a permission on a SharePoint item, so someone who could only read can write or own it."
+  },
+  {
+   "name": "ONE_DRIVE_UPDATE_DRIVE_ITEMS_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes an item's permission (Graph PATCH permissions/{id}): its roles from read to write."
   }
  ]
 }

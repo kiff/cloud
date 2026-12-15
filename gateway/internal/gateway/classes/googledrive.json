@@ -93,6 +93,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Drive's permissions.update: raises a person's role on the file, or hands the file over with transferOwnership, so it lets someone further in."
+  },
+  {
+   "name": "GOOGLEDRIVE_PATCH_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file's permission (Drive v2 permissions.patch): raises a role, or makes someone the file's owner with transferOwnership."
   }
  ]
 }

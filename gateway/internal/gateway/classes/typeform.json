@@ -1,0 +1,16 @@
+{
+ "app": "typeform",
+ "what": "Typeform (typeform): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are."
+ ],
+ "tools": [
+  {
+   "name": "TYPEFORM_CREATE_OR_UPDATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Each response's answers and hidden fields then go to the URL the call names, with certificate checks off if it says so. A standing send: from then on, every event it names goes to the address the call gives, an address nobody checks is the account's."
+  }
+ ]
+}
