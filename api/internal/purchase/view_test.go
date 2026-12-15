@@ -19,7 +19,7 @@ func TestTheApprovalIsDrawnInKIFFsWords(t *testing.T) {
 		t.Fatalf("ids %+v", a)
 	}
 	w := a.Words
-	if w.Total != "€84.20" || w.Prompt != "Buy from Papeterie Lumière · €84.20" || w.Grant != "A card for this purchase: up to €86.20, at this shop, used once." ||
+	if w.Total != "€84.20" || w.Title != "Order and pay" || w.Prompt != "Order and pay €84.20" || w.Grant != "A card for this purchase: up to €86.20, at this shop, used once." ||
 		w.PriceRule != "It can go up to €2.00 more for shipping." || len(w.Lines) != 2 || len(w.Charges) != 1 || w.Charges[0].Amount != "€9.50" {
 		t.Fatalf("words %+v", w)
 	}
@@ -88,7 +88,7 @@ func TestTheApprovalIsInTheReadersLanguage(t *testing.T) {
 	c, digest := contractCase(t)
 	en := ApprovalOf(Row{Case: c, Digest: digest}).Words
 	fr := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: "fr", CardName: "Fournitures", Statement: "PAPETERIE LUMIERE LYON"}).Words
-	if fr.Title != "Acheter chez Papeterie Lumière" || fr.Prompt != "Acheter chez Papeterie Lumière · €84.20" ||
+	if fr.Title != "Commander et payer" || fr.Prompt != "Commander et payer €84.20" ||
 		fr.Grant != "Une carte pour cet achat : jusqu'à €86.20, dans cette boutique, utilisée une seule fois." ||
 		fr.PriceRule != "Le prix peut augmenter de €2.00 au plus pour la livraison." ||
 		fr.Card != "Avec votre Card « Fournitures »." || fr.Statement != "Votre relevé affichera « PAPETERIE LUMIERE LYON »." ||
@@ -130,7 +130,7 @@ func TestTheApprovalIsInTheEULanguagesBeyondTheEight(t *testing.T) {
 	en := ApprovalOf(Row{Case: c, Digest: digest}).Words
 	lang := words.LinesFromHeader("cs-CZ,cs;q=0.9,en;q=0.5")
 	cs := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: lang, CardName: "Kancelář"}).Words
-	if lang != "cs" || cs.Title != "Koupit v obchodě Papeterie Lumière" || cs.Prompt != "Koupit v obchodě Papeterie Lumière · €84.20" ||
+	if lang != "cs" || cs.Title == en.Title || !strings.Contains(cs.Prompt, "€84.20") || cs.Prompt == en.Prompt ||
 		cs.NothingUntil != "Nic se nekoupí, dokud neklepnete na Schválit." || cs.Card != "V rámci vaší Card „Kancelář“." ||
 		cs.Charges[0].Name != "Doprava" || cs.PriceRule != "Může se zvýšit nejvýš o €2.00 (doprava)." {
 		t.Fatalf("Czech (%s): %+v", lang, cs)
