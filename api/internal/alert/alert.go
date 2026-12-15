@@ -131,6 +131,11 @@ const SessionEnded = "session_ended"
 // it only when it lists it.
 const AskWaiting = "ask_waiting"
 
+// AskEnded is sent when a computer cancels its ask: the app backend takes the
+// phone's alert for it away. It carries the ask's id and the phone's device id.
+// The phone's own answers need no such word.
+const AskEnded = "ask_ended"
+
 // RefundNotice is sent when a refund KIFF sent failed or was cancelled at
 // the processor (its Card's room came back), when a charge KIFF refunded
 // was also refunded outside KIFF, or when a refund the owner said didn't

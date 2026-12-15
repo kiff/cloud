@@ -601,3 +601,32 @@ func TestTheComputerCancelsItsOwnAskAndItCountsAsOneMiss(t *testing.T) {
 		t.Errorf("paused: %v %v", paused, err)
 	}
 }
+
+// The computer's Cancel takes the phone's alert away: the phone is told the
+// ask ended (ask_ended), with its id and the phone it waited on, never the
+// request. The phone's own answers need no such word: the phone knows.
+func TestACancelTellsThePhoneTheAskEnded(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	if st != http.StatusCreated {
+		t.Fatalf("ask: %d %v", st, out)
+	}
+	id := out["id"].(string)
+	r.notes.got = nil
+	if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+id+"/cancel", nil); st != http.StatusOK {
+		t.Fatalf("cancel: %d", st)
+	}
+	if len(r.notes.got) != 1 {
+		t.Fatalf("events after the cancel: %v; want one ask_ended", r.notes.got)
+	}
+	ev := r.notes.got[0]
+	if ev.Outcome != alert.AskEnded || ev.EntityID != id || ev.Ask == nil || ev.Ask.ID != id || ev.Ask.Phone != askPhone || ev.Ask.Subject != askSubject {
+		t.Errorf("the event: %+v", ev)
+	}
+	// Cancelled again: nothing more.
+	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+id+"/cancel", nil)
+	if len(r.notes.got) != 1 {
+		t.Errorf("a second cancel told the phone again: %v", r.notes.got)
+	}
+}
