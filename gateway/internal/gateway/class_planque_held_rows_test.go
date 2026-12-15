@@ -97,9 +97,10 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 	// webhook read does: whoever holds it posts as the webhook.
 	want[botTool("CREATE_WEBHOOK")] = HandsOutCredential
 	want[botTool("UPDATE_WEBHOOK")] = HandsOutCredential
-	// A member's role can carry the server's administrator permission: it lets
-	// someone in (does: lets_in), at irreversible, and hands nothing out.
-	letsIn := map[string]bool{botTool("ADD_GUILD_MEMBER_ROLE"): true}
+	// A member's role can carry the server's administrator permission, and a
+	// member added to the server is a new person in it: each lets someone in
+	// (does: lets_in), at irreversible, and hands nothing out.
+	letsIn := map[string]bool{botTool("ADD_GUILD_MEMBER_ROLE"): true, botTool("ADD_GUILD_MEMBER"): true}
 	if len(f.Tools) != len(want)+len(letsIn) {
 		t.Errorf("%d rows, want %d", len(f.Tools), len(want)+len(letsIn))
 	}
