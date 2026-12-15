@@ -16,7 +16,7 @@ be896ac583d76627 afb42e3f1a4bce7e d419916f176e52d3 bd184cdc7aea9ef8 ab63a9b276c8
 2ad06b22b301f873 3c00d0a9d4c2eb08 4a25962615e31ac6
 d184eb5cf606a3eb d1cac6ef5a9ddbd1 a74b534355e685fc ea0edce134693c74 cb722454717333e5 6ce2da740ecd217f
 21f4f8f2bc86bc89 6661e32e60209123 f7e70b38b6f58885 fd4341df4c430ac6
-0344d07edb285217 b19bcb7210dc28b5
+0344d07edb285217 b19bcb7210dc28b5 cc08ee574c0c12ff
 """.split())
 # Logins, the owner's included: named only where GitHub reads them.
 LOGINS = set("""

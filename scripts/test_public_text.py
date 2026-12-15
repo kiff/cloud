@@ -58,9 +58,9 @@ class PublicText(unittest.TestCase):
         # The service's name is on this repository's list too; the shared list leaves it out, since another repository's
         # code names the function by it.
         listed.discard(hashlib.sha256("-".join(["tafs", "cloud"]).encode()).hexdigest()[:16])
-        self.assertEqual(len(listed), 29)
+        self.assertEqual(len(listed), 30)
         digest = hashlib.sha256("".join(h + "\n" for h in sorted(listed)).encode()).hexdigest()
-        self.assertTrue(digest.startswith("9d1998ed546a9365"), digest)
+        self.assertTrue(digest.startswith("0a2516b678766769"), digest)
         self.assertGreaterEqual(int(re.search(r"^RUN_PARTS = (\d+)$", source, re.M).group(1)), 2)
 
 
