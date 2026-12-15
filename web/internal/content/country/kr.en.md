@@ -39,7 +39,7 @@ Article 28-8(1)(3) provides.
 | Stripe | EU and United States | Billing contact and payment details | Payment on a paid plan | When you pay | As tax and payment law requires |
 | Resend | United States | Your email address and the notice | Email notices | When a notice is sent | Per its terms |
 | Apple, Google | United States | A device's push token and the alert's text (never an amount) | Push alerts; Google Play purchases | When an alert is sent | Per their terms |
-| Cloudflare, Google Workspace | United States | Mail you send to a kiff.dev address | Receiving support and privacy mail | When you write to us | Per their terms |
+| Cloudflare | United States | Mail you send to a kiff.dev address | Receiving support and privacy mail | When you write to us | Per their terms |
 | Composio | United States | The sign-ins of connections you make through it, and each call's input and answer | Managed connections | When a taf uses that connection | Until you disconnect it |
 
 **Each recipient's privacy contact** is on its own privacy page: [Amazon Web Services](https://aws.amazon.com/privacy/),
