@@ -53,6 +53,11 @@ type Detail struct {
 	// signs what the agent's own key sent and checks only its form; it
 	// authorizes nothing. Absent when the call named no run.
 	Run string `json:"run,omitempty"`
+	// Hold is the hold KIFF's meter took on the account's credits before
+	// this call was sent, when its price is held first (a phone line's
+	// month, the phone door's §0b condition 7): the relay claims only on a
+	// permit that names one.
+	Hold string `json:"hold,omitempty"`
 	// Pins are the values the relay sets in the vendor's body after the
 	// permit, by vendor path, a marker's as the op: the relay checks what
 	// it sends against them. Absent when the call's tool has none, or its

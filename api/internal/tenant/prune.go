@@ -145,6 +145,9 @@ var cloudMetaPruned = []pruneStep{
 	// Hosted browser sessions' holds once settled; an open hold stays until
 	// it's settled (the sweep settles one past its bound).
 	{"browser_holds", `DELETE FROM cloud_meta.browser_holds WHERE tenant_id = $1 AND settled_at < $2`},
+	// Phone line claims' holds once settled; an open hold stays until it's
+	// settled (the sweep releases one past its bound).
+	{"phone_holds", `DELETE FROM cloud_meta.phone_holds WHERE tenant_id = $1 AND settled_at < $2`},
 	// A page's picture hosts, once expired (each lives 30 minutes).
 	{"picture_hosts", `DELETE FROM cloud_meta.picture_hosts WHERE tenant_id = $1 AND expires_at < $2`},
 	// Requests for packs, answered or ended.
