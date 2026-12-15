@@ -54,6 +54,9 @@ templ TafsPrivacyCS() {
 					<li id="items"><strong>Položky vašich tafů:</strong> to, co taf vytváří a udržuje pro vás aktuální, například nákup, případ, výsledek nebo soubor, uchovávané námi jako zpracovatelem. Lidé, kteří taf spravují, vidí všechny jeho položky. Kdokoli další, kdo vidí stránku tafu, vidí položku jen tehdy, když taf pokaždé, kdy byla zapsána, četl pouze data vašeho vlastního účtu, a položka necituje nikoho dalšího.</li>
 					<li><strong>Dveře:</strong> když otevřete dveře, aby lidé mohli tafu psát e-mailem, přes Slack nebo Telegram, služba tafs uchovává každého odesílatele, kterého spárujete, podle jeho e-mailové adresy, ID člena ve Slacku nebo ID uživatele v Telegramu (u dveří přes WhatsApp telefonní číslo), se jménem, které mu dáte, dokud dveře nebo taf neodstraníte. Zpráva od někoho, koho jste nespárovali, na vás čeká jako klepání, s tím, kdo ji napsal a co říká, až 30 dní po posledním. Zpráva spárovaného odesílatele jde do chatu tafu a uchovává se jako zbytek chatu. Slack a Telegram přenášejí zprávy podle svých vlastních podmínek. { doorCasesText("cs") }{ doorMailWords("cs") }</li>
 					<li id="api-doors"><strong>Z jiné aplikace:</strong> když otevřete dveře, aby jiná aplikace mohla tafu předávat práci, služba tafs uchovává každý z jejích klíčů podle digitálního otisku celého klíče, s názvem, který mu dáte, jeho posledními čtyřmi znaky, kdy byl vytvořen a naposledy použit, a kdy a kým byl zrušen; nikdy ne klíč samotný, který se zobrazí jednou, na vašem telefonu. Zrušený klíč už dveře neotevře; posledních 20 zrušených klíčů si na dveřích ponechá název a poslední čtyři znaky, abyste dál viděli, který klíč poslal každý požadavek. To vše zmizí, když odstraníte dveře nebo taf. Dveře, které Coach připraví k vašemu souhlasu, se uchovávají 7 dní. Každý požadavek, který služba tafs přijme, se uchovává 30 dní: pole, která aplikace poslala (nejvýše 20, každé nejvýše 4000 znaků), štítek, který poslala, aby se tentýž požadavek nikdy nespustil dvakrát, její vlastní označení požadavku, pokud nějaké poslala, běh, který spustil, a odpověď tafu. Když odstraníte dveře nebo taf, jejich požadavky už nelze přečíst a krátce nato se smažou; smazání vašeho účtu je smaže také. Požadavek přijatý 10. prosince 2026 nebo dříve se uchovává celých 30 dní. Odmítnutý požadavek nic neuchová.</li>
+					if PhoneLinesForCustomers {
+						<li><strong>{ phonePrivacyWords("cs").Label }</strong> { phonePrivacyWords("cs").Text }</li>
+					}
 					<li><strong>Nákupy:</strong> Solo a balíčky kreditů prodává Apple prostřednictvím App Store, nebo Google prostřednictvím fakturace Google Play. Sdělují nám, co bylo zakoupeno, pro který účet KIFF (náhodné id), kdy, a referenční údaje jejich transakce nebo objednávky. Nesdělují nám vaše Apple ID ani účet Google, jméno, e-mailovou adresu ani kartu.</li>
 				</ul>
 				<p>Aplikace neobsahuje žádné analytické ani reklamní sledovací nástroje.</p>
@@ -79,6 +82,9 @@ templ TafsPrivacyCS() {
 				if VoiceForCustomers {
 					<p>{ voiceWords("cs").Sharing }</p>
 				}
+				if PhoneLinesForCustomers {
+					<p>{ phonePrivacyWords("cs").Sharing }</p>
+				}
 				<p>Některé z nich se nacházejí mimo Evropský hospodářský prostor, převážně ve Spojených státech. <a href="/cs/privacy#transfers">Zásady ochrany osobních údajů KIFF</a> uvádějí, jak jsou tato předání zajištěna.</p>
 				<p><strong>Vaše země.</strong> Právní předpisy některých zemí vyžadují více, než uvádějí tyto zásady. Co doplňují, v angličtině a v jazyce dané země, najdete na stránce <a href="/privacy/countries">Vaše země</a>.</p>
 			</section>
@@ -99,6 +105,9 @@ templ TafsPrivacyCS() {
 					<li>Váš účet: dokud není smazán. Protokoly služby: 30 dní. Úložiště tafs a planque uchovávají šifrované kopie k určitému okamžiku po dobu 35 dní, používané pouze k obnovení úložiště po selhání.</li>
 					if DoorCasesShown {
 						<li>{ doorCasesWords("cs").Kept }</li>
+					}
+					if PhoneLinesForCustomers {
+						<li>{ phonePrivacyWords("cs").Kept }</li>
 					}
 					if DataExportShown {
 						<li>{ dataExportWords("cs").Kept }</li>
