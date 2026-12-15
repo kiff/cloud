@@ -18,8 +18,7 @@ We process your personal data, with your consent, for these purposes:
 
 You can withdraw your consent at any time, as easily as you gave it: in Account (for the AI) or at privacy@kiff.dev
 (for everything else). Withdrawing doesn't affect what was done before. Where the service needs that data, it stops
-for you, and we tell you what stops before we act. You can also give, manage or withdraw consent through a consent
-manager registered with the Data Protection Board of India.
+for you, and we tell you what stops before we act.
 
 ## 2. Age
 
