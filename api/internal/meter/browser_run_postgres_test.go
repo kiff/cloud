@@ -162,13 +162,13 @@ func TestABrowsingRunIsFreeOnlyWhenItFailedOnOurSide(t *testing.T) {
 	}
 }
 
-// Invariant: a run's browser seconds wait for its report, held meanwhile. A run whose period ends with no report is
-// charged nothing for its browser time: KIFF can't tell it didn't fail on our side, and a run that failed on our side is
-// free (d-2026-12-15-owner-browser-free-run). Its hold is released. A report that comes later charges it as any run's.
+// Invariant: a run's settled browser seconds count as held until its report arrives, and a report that never comes
+// doesn't make them free: once the period they were used in has ended, they're charged on their own, rounded once.
 // Category: money
-// Attack: a run that failed on our side never reports, and the sweep charges its browser time the owner ruled free
-// Refused: nothing is charged without a report; a late report charges once, a failed one nothing
-func TestARunsBrowserSecondsWithNoReportAreHeldThenFreeUntilItsReport(t *testing.T) {
+// Attack: a run whose report is lost, or a run id the caller made up and never reports (KIFF-Run is the agent's own
+// word), browses for free, or its seconds go unseen by the balance meanwhile
+// Refused: nothing; held until the report, charged alone after the period, once
+func TestARunsBrowserSecondsWithNoReportAreHeldThenChargedOnce(t *testing.T) {
 	r := newBrowserRig(t)
 	r.calls("run-lost", 20, 5, r.from.Add(time.Hour))
 	if tot := r.totals(); tot.Credits != 0 || tot.Held != 2 {
@@ -182,23 +182,13 @@ func TestARunsBrowserSecondsWithNoReportAreHeldThenFreeUntilItsReport(t *testing
 			t.Fatal(err)
 		}
 	}
-	if tot := r.totals(); tot.Credits != 0 || tot.Held != 0 {
-		t.Fatalf("after the period, no report: credits %d held %d, want 0 and 0", tot.Credits, tot.Held)
+	if tot := r.totals(); tot.Credits != 2 || tot.Held != 0 {
+		t.Fatalf("after the period: credits %d held %d, want 2 and 0", tot.Credits, tot.Held)
 	}
-	// The report, late: the run's AI and browser time are rounded once together, as any run's.
+	// The report, late: its AI is charged as any run's, and the browser's 2 are never charged again.
 	r.report(meter.RunReport{Run: "run-lost", CostMicroUSD: halfCredit})
 	if got := r.totals().Credits; got != 3 {
 		t.Fatalf("late report: credits %d, want 3", got)
-	}
-	// A late report that says the run failed on our side charges its browser time nothing.
-	f := newBrowserRig(t)
-	f.calls("run-failed", 20, 5, f.from.Add(time.Hour))
-	if _, err := f.p.SweepRunBrowser(f.ctx, f.to.Add(time.Minute)); err != nil {
-		t.Fatal(err)
-	}
-	f.report(meter.RunReport{Run: "run-failed", CostMicroUSD: halfCredit, Failed: true, Status: "ERROR"})
-	if got := f.totals().Credits; got != 0 {
-		t.Fatalf("a late failed report: credits %d, want 0", got)
 	}
 }
 
@@ -224,7 +214,7 @@ func TestASessionInNoRunIsRoundedOnItsOwn(t *testing.T) {
 // Category: money
 // Attack: KIFF-Run is the agent's own word, so account B names account A's run id, or the other way round, to fold its
 // seconds into a run it doesn't own
-// Refused: each account's seconds stay its own: A's are held, then released with no report; B is charged only its own run
+// Refused: each account's seconds stay its own: A's are held, then charged alone; B is charged only its own run
 func TestARunsBrowserSecondsStayInTheirAccount(t *testing.T) {
 	a, b := newBrowserRig(t), newBrowserRig(t)
 	a.calls("run-x", 20, 5, a.from.Add(time.Hour))

@@ -168,8 +168,7 @@ ALTER TABLE cloud_meta.browser_holds ADD COLUMN IF NOT EXISTS run_id TEXT NOT NU
 
 -- A run's browser seconds, from its settled holds, rounded once with its AI
 -- credits when its report is kept (billable_runs' row of the same run_id),
--- or released, charging nothing, once its first hold's period has ended with
--- no report (a run that never reports may have failed on our side).
+-- or on their own once its first hold's period has ended with no report.
 -- charged: the browser credits already kept as rows (browser-run:<run>:<n>).
 CREATE TABLE IF NOT EXISTS cloud_meta.run_browser (
     tenant_id    TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
@@ -180,7 +179,7 @@ CREATE TABLE IF NOT EXISTS cloud_meta.run_browser (
     last_at      TIMESTAMPTZ NOT NULL,
     seconds      BIGINT      NOT NULL DEFAULT 0,
     charged      BIGINT      NOT NULL DEFAULT 0,
-    alone        BOOLEAN     NOT NULL DEFAULT FALSE, -- released with no report, after its period
+    alone        BOOLEAN     NOT NULL DEFAULT FALSE, -- charged with no report, after its period
     PRIMARY KEY (tenant_id, run_id)
 );
 

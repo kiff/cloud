@@ -291,7 +291,7 @@ func SweepBrowserHolds(ctx context.Context, m *meter.Postgres, interval time.Dur
 		if n, err := m.SweepRunBrowser(ctx, now); err != nil {
 			logger.ErrorContext(ctx, "browser holds: runs' seconds sweep failed", slog.String("err", err.Error()))
 		} else if n > 0 {
-			logger.InfoContext(ctx, "browser holds: runs with no report released, nothing charged", slog.Int("runs", n))
+			logger.InfoContext(ctx, "browser holds: runs with no report charged alone", slog.Int("runs", n))
 		}
 		if now.Sub(pruned) >= time.Hour {
 			if err := m.PruneBrowser(ctx, now); err != nil {

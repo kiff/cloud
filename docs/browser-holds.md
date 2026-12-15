@@ -60,9 +60,8 @@ except a run that failed on our side.
 - **Until the report comes, the run's seconds count as held** (`heldCredits`, rounded as
   the run alone).
 - **A report that never comes:** once the run's first hold's period has ended, the sweep
-  releases the hold and charges nothing. KIFF can't tell the run didn't fail on our side,
-  and a run that failed on our side is free. A report that arrives after that charges the
-  run as any run's, rounded once, and nothing if it failed on our side.
+  charges its seconds on their own, rounded once. A report that arrives after that adds
+  its AI credits only; the browser's are never charged twice or given back.
 - **One account only.** Seconds are kept and matched by account and run, so another
   account's run of the same id neither takes them nor rounds with them. The run's id
   is the agent's own word (KIFF signs it and checks only its form), which is why
