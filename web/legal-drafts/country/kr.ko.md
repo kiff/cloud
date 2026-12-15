@@ -31,7 +31,7 @@ KIFF는 에스토니아 회사인 Kiff Agents OÜ가 운영합니다. 보내 주
 | Stripe | EU와 미국 | 청구 연락처와 결제 정보 | 유료 요금제 결제 | 결제할 때 | 세법·결제 관련 법령이 정한 기간 |
 | Resend | 미국 | 이메일 주소와 알림 내용 | 이메일 알림 | 알림을 보낼 때 | 해당 회사의 약관에 따름 |
 | Apple, Google | 미국 | 기기의 푸시 토큰과 알림 문구(금액은 포함하지 않음) | 푸시 알림, Google Play 결제 | 알림을 보낼 때 | 해당 회사의 약관에 따름 |
-| Cloudflare, Google Workspace | 미국 | kiff.dev 주소로 보낸 메일 | 고객 지원·개인정보 문의 메일 수신 | 당사에 메일을 보낼 때 | 해당 회사의 약관에 따름 |
+| Cloudflare, Google | 미국 | kiff.dev 주소로 보낸 메일 | kiff.dev로 온 메일 수신 | 당사에 메일을 보낼 때 | 해당 회사의 약관에 따름 |
 | Composio | 미국 | Composio를 통해 만든 연결의 로그인 정보, 각 호출의 입력과 응답 | 관리형 연결 | taf가 그 연결을 쓸 때 | 연결을 해제할 때까지 |
 
 **이전받는 자별 개인정보 문의 연락처**는 각 회사의 개인정보처리방침에 있습니다: [Amazon Web Services](https://aws.amazon.com/privacy/),
