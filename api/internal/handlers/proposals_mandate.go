@@ -148,6 +148,15 @@ func (h *ProposalsHandler) mandateRefusal(
 		// An allowed decision with a held call is the owner's approval,
 		// redeemed: the permit names it.
 		recordCovering(ctx, d.Covering, d.Consumed, d.ExceptionID)
+		if d.Reason == mandate.ReasonCaseReadUnasked {
+			// A refund case's own read a Card would have held: allowed, and
+			// said so, so the gateway keeps the charge's facts out of what
+			// it tells the agent (gateway refund.go).
+			reasons := []string{mandate.ReasonCaseReadUnasked}
+			h.recordOutcome(ctx, id, prop, outcomeAllowed, reasons)
+			return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeAllowed), Reasons: reasons,
+				Message: "KIFF's own read for a refund's case, not held for the owner; safe to execute"}, true
+		}
 		return proposalResponse{}, false
 	}
 	if d.Outcome == mandate.OutcomeApprovedNoRoom {
@@ -293,6 +302,8 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		Observe:        observing(ctx),
 		TafAbout:       words.about,
 		TafReason:      words.reason,
+		// Only from a call the gateway signed (takeClass): false otherwise.
+		CaseRead: classFrom(ctx).caseRead,
 	}
 	h.classInto(ctx, id.Tenant, &req)
 	return req

@@ -264,6 +264,11 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
 	}
+	// As apps/api decides: a refund case's own read is never held for the
+	// owner (mandate.Request.CaseRead), and says so.
+	if f.holdTools[p.ActionName] && !f.approved[p.ID] && p.Parameters[gateway.CaseReadParam] == true {
+		return kiffapi.Decision{Outcome: "allowed", Reasons: []string{gateway.ReasonCaseReadUnasked}}, nil
+	}
 	if f.holdTools[p.ActionName] && !f.approved[p.ID] {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
