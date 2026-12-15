@@ -34,6 +34,13 @@ const (
 	StatusDone = "done"
 	// StatusEnded is an ask whose phone or computer was removed.
 	StatusEnded = "ended"
+	// StatusCancelled is an ask its computer withdrew. It's final: a phone's
+	// answer after it is refused, and it counts as a miss.
+	StatusCancelled = "cancelled"
+	// StatusAnswering: the ask's phone's answer, the one asked, took it and
+	// is acting; the computer can no longer cancel it. It ends done, or goes
+	// back to open when the answer doesn't go through. Read as open.
+	StatusAnswering = "answering"
 )
 
 // Lifetime is how long an ask stays open, at most.
@@ -78,8 +85,16 @@ type Ask struct {
 }
 
 // Missed reports whether the ask ended unanswered by the phone's act: a
-// decline or an expiry. These count toward a pause.
-func (a Ask) Missed() bool { return a.Status == StatusDeclined || a.Status == StatusExpired }
+// decline, an expiry or its computer's cancel. These count toward a pause.
+// Pending reports whether the ask hasn't ended: open, or taken by its
+// phone's answer.
+func (a Ask) Pending() bool {
+	return a.Status == StatusOpen || a.Status == StatusAnswering
+}
+
+func (a Ask) Missed() bool {
+	return a.Status == StatusDeclined || a.Status == StatusExpired || a.Status == StatusCancelled
+}
 
 // Errors the stores answer.
 var (
@@ -105,6 +120,20 @@ type Store interface {
 	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
 	// when it isn't that phone's, ErrNotOpen when it isn't open.
 	Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
+	// Cancel ends an open ask of computer, in tenant, as cancelled.
+	// ErrNotFound when it isn't that computer's, ErrNotOpen when it isn't
+	// open.
+	Cancel(ctx context.Context, id, tenant, computer string, now time.Time) (Ask, error)
+	// Take moves an open ask to phone to answering when method, path and
+	// bodySHA256 are the ask's, in one step, and answers whether it did:
+	// the answer acts only once it holds the ask, so a Cancel then loses.
+	// A taken ask still runs out at its time: an answer that outlasts it
+	// still acts, and the ask ends expired (rare within an ask's minutes).
+	// ErrNotFound when it isn't phone's.
+	Take(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error)
+	// Release moves an ask to phone that is answering back to open: its
+	// answer didn't go through.
+	Release(ctx context.Context, id, phone string, now time.Time) error
 	// Close ends an open ask to phone as done when method, path and
 	// bodySHA256 are the ask's, and answers whether it did. ErrNotFound
 	// when it isn't phone's.
@@ -160,12 +189,30 @@ const (
 	ClosedChanged = "changed"
 	// ClosedNone: no ask by that id waits on this phone.
 	ClosedNone = "no_such_ask"
+	// ClosedCancelled: the ask's computer cancelled it first. The answer
+	// must not act.
+	ClosedCancelled = "cancelled"
+	// Taken: the answer holds the ask (Closer.TakeAsk) and may act.
+	Taken = "taken"
 )
 
 // Closer closes asks where the phone's signature is checked: KIFF's route
 // policy for its own routes, and its device-signature check for tafs
 // cloud's.
 type Closer struct{ Store Store }
+
+// Cancelled reports whether ask id, waiting on phone in tenant, was
+// cancelled by its computer.
+func (c Closer) Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error) {
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return a.Tenant == tenant && a.Phone == phone && a.Status == StatusCancelled, nil
+}
 
 // CloseAsk closes ask id to phone on tenant when service, method, path (as
 // signed: a query makes it another request) and bodySHA256 are the ones asked, and answers how it went. The
@@ -181,7 +228,7 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 	if a.Service != service {
 		return ClosedChanged, nil
 	}
-	_, done, err := c.Store.Close(ctx, id, phone, method, path, bodySHA256, now)
+	cur, done, err := c.Store.Close(ctx, id, phone, method, path, bodySHA256, now)
 	switch {
 	case errors.Is(err, ErrNotFound):
 		return ClosedNone, nil
@@ -189,6 +236,52 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 		return "", err
 	case done:
 		return ClosedDone, nil
+	case cur.Status == StatusCancelled:
+		// The computer's cancel landed first, in the same step as the close
+		// would have: the answer must not act.
+		return ClosedCancelled, nil
 	}
 	return ClosedChanged, nil
+}
+
+// TakeAsk takes ask id to phone on tenant for an answer about to act, when
+// service, method, path and bodySHA256 are the ones asked: Taken, then the
+// answer acts and CloseAsk or ReleaseAsk follows. ClosedCancelled when the
+// computer cancelled it first; ClosedChanged or ClosedNone otherwise, and the
+// answer runs as the phone's own act.
+func (c Closer) TakeAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || err == nil && (a.Tenant != tenant || a.Phone != phone) {
+		return ClosedNone, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if a.Service != service {
+		return ClosedChanged, nil
+	}
+	cur, took, err := c.Store.Take(ctx, id, phone, method, path, bodySHA256, now)
+	switch {
+	case errors.Is(err, ErrNotFound):
+		return ClosedNone, nil
+	case err != nil:
+		return "", err
+	case took:
+		return Taken, nil
+	case cur.Status == StatusCancelled:
+		return ClosedCancelled, nil
+	}
+	return ClosedChanged, nil
+}
+
+// ReleaseAsk gives back an ask an answer took and couldn't act on.
+func (c Closer) ReleaseAsk(ctx context.Context, id, tenant, phone string, now time.Time) error {
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || err == nil && (a.Tenant != tenant || a.Phone != phone) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return c.Store.Release(ctx, id, phone, now)
 }

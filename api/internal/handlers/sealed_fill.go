@@ -15,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
@@ -372,4 +373,21 @@ func (h *ProposalsHandler) handSealedRelease(ctx context.Context, tenantID strin
 // release from, once the owner allowed it (handSealedRelease).
 func WithProposalsSealedReleases(r mandate.SealedReleases) ProposalsOption {
 	return func(h *ProposalsHandler) { h.sealedReleases = r }
+}
+
+// PhoneOnly reports whether a held call is answered on the phone itself,
+// over what it drew: a purchase (its case's purchase line) or a sealed fill
+// (its release). A computer never asks the phone to approve one once
+// (AsksHandler.WithPhoneOnly). An error means KIFF couldn't tell.
+func (h *MandatesHandler) PhoneOnly(ctx context.Context, tenantID string, e mandate.Exception) (bool, error) {
+	if h.purchaseHolds != nil {
+		_, err := h.purchaseHolds.ByException(ctx, tenantID, e.ID)
+		switch {
+		case err == nil:
+			return true, nil
+		case !errors.Is(err, purchase.ErrNoCase):
+			return false, err
+		}
+	}
+	return h.sealedFillHold(ctx, tenantID, e)
 }

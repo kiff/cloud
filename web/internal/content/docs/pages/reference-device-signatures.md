@@ -112,9 +112,9 @@ resume and sharing are never routine (`critical_key_required`).
 
 A signed `POST /v1/me/alert-targets` registers the app's backend, if
 KIFF lists it for phone apps, as the account's alert target for
-`owner_required` and `hold_answered`, and, if it asks for it, `ask_waiting`
-(a computer's ask, section 9; the event carries the ask's id, never its
-request). See [Webhooks](/docs/reference-webhooks).
+`owner_required` and `hold_answered`, and, if it asks for them, `ask_waiting`
+and `ask_ended` (a computer's ask, section 9; the event carries the ask's id
+and when it runs out, never its request). See [Webhooks](/docs/reference-webhooks).
 
 ## 8. Passkeys and security keys
 
@@ -170,43 +170,80 @@ sends the QR's JSON to `POST /v1/me/pairings`, signed by its approval key
 "expires"}}`. Refusals carry `words` for the person: `invalid_pairing`,
 `pairing_expired`, `pairing_used`, `key_registered`.
 
+When the QR's own device key is already one of the person's devices, not
+removed, the phone gets `200 {"status": "already_paired", "device": {"id",
+"name"}}` instead: the computer is already connected, and nothing is
+written (no device, key, name or platform comes from the QR). A removed
+computer's key pairs anew. A QR whose approval key or passkey is a device's,
+but whose own key isn't, still answers `key_registered`.
+
 The computer polls `POST /v1/pair/claim` with no auth, every 3 seconds or
 more, with `{"nonce", "pub", "proof"}`: `proof` is its device key's
 signature over `kiff.pair.claim.v1`, the nonce and the SHA-256 of `pub`.
 It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
-approved, with its `device_id`.
+approved, with its `device_id`. For an already-paired computer, a claim
+proving its key answers `409 already_paired`, with no new session: the
+computer goes on as the device it is.
 
 **A computer that asks its phone.** A computer whose device key is in
 software, with no security key, that a phone pairs (its approval key in
 hardware, iOS, iPadOS or Android) gets `approval_mode: "phone"`. Other
 computers stay `view`, and so does the browser extension. It approves
 nothing itself: its own signature on an approval route answers `403
-view_only`, as a view device's does, and it never takes an approval key. It
-asks the phone that paired it instead:
+view_only`, as a view device's does, and it never takes an approval key.
+
+Any paired computer, whatever its approval mode, may ask the phone whose
+approval paired it: a computer with a security key or a passkey that can't
+use it right now asks too. The phone asked is the pairing's approver, when
+that device is a phone of the same person, still on the account. A computer
+paired by another computer, or whose phone was removed, gets `403
+no_phone_to_ask`.
 
 - `POST /v1/me/asks`, signed by its device key, with `{"method", "url",
   "body"}` and an optional earlier `until`, answers `201 {"id", "status":
-  "open", "expires_at"}`. It may ask only for the acts it would send itself:
-  confirming an agent's draft, a Card and its extra room, and tafs cloud's
-  version switch, go-back, go-live and trial install. Never for a pairing, a
+  "open", "expires_at", "phone_name"}`. It may ask only for the acts it would
+  send itself: confirming an agent's draft, a Card and its extra room,
+  approving a held call once, and tafs cloud's version switch, go-back,
+  go-live and trial install. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
   deletion: `400 not_askable`. The url carries no query, since none of these
   acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
-  `403 asks_paused` (three asks declined or expired within an hour; the
+  `403 asks_paused` with `phone_name` (three asks declined, expired or
+  cancelled within an hour; the
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
   signed by its approval key; any other device, the person's other phones
   included, gets `403 not_its_phone`), and `403 view_only` for any other session.
-- An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`)
-  and reads it with `GET /v1/me/asks?for=me`: the request, its
+- **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)
+  is asked with an empty `body`, `""`: the phone reads the held call itself
+  and signs its own answer over KIFF's record of it. The ask is taken only
+  when the held call is the account's, still held, and can be approved once.
+  A purchase, a sealed fill and Coach's install are answered on the phone
+  itself, over what it shows, so they are never askable, and neither is a
+  held call KIFF can't check. Changing the Card, allowing a draft and
+  reading the held call are never askable.
+- An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
+  with the ask's id and its `expires_at`, never its request), and hears
+  again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its
   `body_sha256` and the computer's name. `GET /v1/me/asks/{id}` gives the
-  phone the ask and the computer its status: `open`, `declined`, `expired`,
-  `done` or `ended`. No other device, the person's other phones included,
-  finds it.
+  phone the ask and the computer its status and `phone_name`: `open`,
+  `declined`, `expired`, `done`, `ended` or `cancelled`. No other device, the
+  person's other phones included, finds it.
+- The computer cancels its own ask with `POST /v1/me/asks/{id}/cancel`,
+  signed by its device key, no body: `200` with `status: "cancelled"`. It's
+  final, and it counts as one miss toward the pause. Another device gets
+  `404 no_such_ask`; an ask that isn't open, `409 ask_not_open`. A phone's
+  request that names a cancelled ask is refused before it runs, `409
+  ask_cancelled`, and a signature check here that names one grants nothing.
+  The phone's answer takes the ask before it acts, so a cancel and an answer
+  never both win: a cancel that lands after the answer took it gets `409
+  ask_not_open`, and the ask reads `open` until the answer ends it.
 - The phone declines with `POST /v1/me/asks/{id}/decline`, or approves by
   sending the request itself, signed by its approval key, with `Kiff-Ask:
   <id>`. KIFF closes the ask as `done` when the method, path and body are
-  the ask's, and answers `Kiff-Ask-Status: done`. A different request runs
+  the ask's, and answers `Kiff-Ask-Status: done`. An approve-once closes it
+  when its approval key approves the held call the ask names, since the
+  answer's body is the phone's own signature. A different request runs
   as the phone's own act and answers `changed`, and the ask stays open. A
   service that checks a signature here passes the header on as `ask`, and
   the answer carries `ask`. `done` means signed, not ran.
