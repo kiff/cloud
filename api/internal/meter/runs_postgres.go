@@ -33,6 +33,11 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 			return RunEntry{}, false, fmt.Errorf("meter: setup's spend: %w", err)
 		}
 	}
+	// The run's browser seconds are charged with it, rounded once: a hold
+	// settling at the same time waits for this report, or this for it.
+	if err := runBrowserLock(ctx, tx, r.Tenant, r.Run); err != nil {
+		return RunEntry{}, false, err
+	}
 	e := ClassifyRun(r, spent)
 	tag, err := tx.Exec(ctx, `
 		INSERT INTO cloud_meta.billable_runs (tenant_id, run_id, agent_id, runtime_agent, setup, trigger, source,
@@ -47,6 +52,11 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 		return RunEntry{}, false, fmt.Errorf("meter: keep run %s: %w", e.Run, err)
 	}
 	fresh := tag.RowsAffected() == 1
+	if fresh {
+		if _, err := chargeRunBrowser(ctx, tx, r.Tenant, r.Run, time.Now(), false); err != nil {
+			return RunEntry{}, false, err
+		}
+	}
 	if !fresh {
 		if e, err = scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM cloud_meta.billable_runs
 			 WHERE tenant_id = $1 AND run_id = $2`, r.Tenant, r.Run), r.Tenant); err != nil {
