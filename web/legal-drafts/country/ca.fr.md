@@ -11,7 +11,7 @@ de KIFF et de la Politique de confidentialité de tafs.
 
 Nous recueillons, utilisons et communiquons vos renseignements personnels uniquement aux fins décrites dans les deux
 politiques : créer et maintenir votre compte, accomplir les tâches que vous confiez à tafs, facturer un forfait payant
-et assurer la sécurité du service. Vous y consentez lorsque vous vous connectez. L'application vous
+et assurer la sécurité du service. Vous y consentez lorsque vous vous inscrivez et cochez la case. L'application vous
 demande aussi votre accord avant d'envoyer quoi que ce soit à l'IA, et vous pouvez le retirer dans Compte. Si vous
 retirez un consentement dont le service a besoin, nous ne pouvons plus fournir cette partie du service; nous vous
 disons ce qui cesse.
