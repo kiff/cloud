@@ -101,6 +101,34 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes a member's organization role, up to owner."
+  },
+  {
+   "name": "get_event_attachment",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a presigned link to the attachment that opens with no sign-in."
+  },
+  {
+   "name": "find_dsns",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the project's DSNs, keys that let whoever holds them send events into the project."
+  },
+  {
+   "name": "create_dsn",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers a DSN, a key that lets whoever holds it send events into the project."
+  },
+  {
+   "name": "create_project",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: makes a project and answers its DSN, a key that lets whoever holds it send events into it."
   }
  ]
 }

@@ -465,6 +465,34 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Sets the apps that may push to a protected branch."
+  },
+  {
+   "name": "get_secret_scanning_alert",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the alert with the leaked secret itself unless the call hides it: whoever holds it uses it."
+  },
+  {
+   "name": "list_secret_scanning_alerts",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each alert with its leaked secret unless the call hides it: whoever holds them uses them."
+  },
+  {
+   "name": "get_job_logs",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a URL that downloads the job's logs with no sign-in, unless the call asks for the content itself."
+  },
+  {
+   "name": "actions_get",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: one of its methods answers an artifact download or a logs URL that opens with no sign-in, so every call of it asks."
   }
  ]
 }

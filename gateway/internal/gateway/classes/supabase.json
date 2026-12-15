@@ -192,6 +192,13 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Creates or replaces Edge Function secrets by name: the project's functions read a new value at once, with no redeploy, and Supabase lists only digests, so a replaced value can't be put back. Its own dashboard warns that replacing one cannot be undone."
+  },
+  {
+   "name": "get_publishable_keys",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the project's publishable keys: whoever holds one calls the project's APIs as the anonymous role."
   }
  ]
 }

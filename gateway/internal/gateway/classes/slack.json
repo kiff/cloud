@@ -1191,6 +1191,14 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: auth.test: answers the workspace url, and the team and user names and ids. No token."
+  },
+  {
+   "name": "slack_get_file_upload_url",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "does": "lets_in",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a signed upload URL: whoever holds it posts a file to the workspace."
   }
  ]
 }

@@ -87,6 +87,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Raises a membership's access level, so a commenter can edit or administer."
+  },
+  {
+   "name": "get_attachments",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each attachment's download and view URLs, which open with no sign-in."
   }
  ]
 }
