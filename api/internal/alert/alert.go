@@ -165,10 +165,10 @@ type Handoff struct {
 // PhoneOutcomesAdded are the outcomes added since phones first registered
 // their targets: at start, KIFF gives them to targets an earlier app
 // registered at an app backend, since a phone registers its target once.
-var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting}
+var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded}
 
 // optIn are the outcomes a target receives only when it lists them.
-var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting}
+var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded}
 
 // Connection is the connection an alert is about, on connection_signed_out:
 // planque's grant, the agent it serves, the vendor by its name for people,

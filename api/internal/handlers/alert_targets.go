@@ -66,7 +66,9 @@ var phoneOutcomes = []string{"owner_required", alert.HoldAnswered, alert.PackReq
 	alert.SessionEnded,
 	// A computer the phone paired asks it to approve an act: the app backend
 	// tells that phone, which reads the ask with its own session.
-	alert.AskWaiting}
+	alert.AskWaiting,
+	// The computer cancelled that ask: the app backend takes its alert away.
+	alert.AskEnded}
 
 // Register attaches the routes.
 func (h *AlertTargetsHandler) Register(mux *http.ServeMux) {
@@ -110,6 +112,8 @@ var knownOutcomes = map[string]bool{
 	alert.SessionEnded: true,
 	// A computer's ask waiting on its phone; only to targets that list it.
 	alert.AskWaiting: true,
+	// A computer's ask it cancelled; only to targets that list it.
+	alert.AskEnded: true,
 }
 
 type createAlertTargetRequest struct {

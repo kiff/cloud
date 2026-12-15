@@ -315,7 +315,8 @@ func (h *AsksHandler) cancel(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
 		return
 	}
-	a, err := h.store.Cancel(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
+	now := h.now()
+	a, err := h.store.Cancel(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, now)
 	switch {
 	case errors.Is(err, asks.ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
@@ -325,6 +326,12 @@ func (h *AsksHandler) cancel(w http.ResponseWriter, r *http.Request) {
 		h.logger.ErrorContext(r.Context(), "asks: cancel failed", slog.String("err", err.Error()))
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 	default:
+		// The phone's alert for it goes: the phone didn't end it, so it can't know.
+		if h.alerts != nil {
+			notify := []string{a.Subject}
+			h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskEnded, DecidedAt: now,
+				EventID: "ask-ended:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject}})
+		}
 		writeJSON(w, http.StatusOK, statusOf(a))
 	}
 }
