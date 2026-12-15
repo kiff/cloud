@@ -329,7 +329,15 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	// Card that doesn't name this way (or names none) buys nothing here. The
 	// purchase waits for the owner's way; no case and no card are made.
 	if !slices.Contains(rule.Ways, payWayHere) {
-		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay, among "+strings.Join(waysThatFit, ", ")+"; nothing was bought")
+		// Each way in KIFF's own words, never its id: the agent says this to
+		// the owner as it reads it. The ways' words have commas of their own,
+		// so a semicolon parts them. The ids are in WaysThatFit.
+		en := words.Of(words.EN).Cards.PayWays
+		said := make([]string, 0, len(waysThatFit))
+		for _, way := range waysThatFit {
+			said = append(said, en[way])
+		}
+		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay: "+strings.Join(said, "; or ")+"; nothing was bought")
 		resp.WaysThatFit = waysThatFit
 		return o, resp, stop
 	}
