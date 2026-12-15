@@ -20,7 +20,10 @@ var PhoneLinesForCustomers = mustPhoneLines(phoneLinesJSON).Customers
 // switch turns true: the month's credits and included minutes are the ones
 // the Card shows (the line's offer, per country and type), taken at the claim
 // and then on the claim's day of each month, or the 28th for a claim on the
-// 29th, 30th or 31st; included minutes don't carry over; calls are counted by
+// 29th, 30th or 31st; no line is claimed when the balance can't cover the
+// first month, even with the Card approved (the credits are held before the
+// claim, and the hold becomes the charge only once the claim succeeds);
+// included minutes don't carry over; calls are counted by
 // the second; past the included minutes, 20 credits a minute, rounded up to a
 // whole credit once per call; with no credits left, calls go to voicemail; and
 // when the credits can't cover the next month, 7 days of voicemail only, then
