@@ -154,7 +154,10 @@ const gateFromPersonRead = "person_read"
 // the person's signed read is what lets its calls run within the Card's
 // count, else "". A grant whose calls still ask (no count, an opening that
 // doesn't cover its class, or the gateway's word on handing out not yet
-// read) carries no mark, since the person's read changes nothing there.
+// read) carries no mark, since the person's read changes nothing there. Nor
+// does a grant whose limits gate is only its gate_else: the calls that may
+// hand out access still ask (gate_why access), and a mark on the row would
+// say the whole tool runs on the person's read.
 // The limits gate is what keeps the rest of "may be said to only read" out:
 // a signed read on a tool KIFF knows, or whose class is a read, is decided
 // as a read (no gate), and on a money tool it still asks (gateClassOf,
@@ -164,7 +167,7 @@ const gateFromPersonRead = "person_read"
 func gateFrom(g map[string]any, tc tooloutcome.ToolClass, v gateView) string {
 	signedRead := strings.TrimSpace(jsonStr(g["kind"])) == mandate.ClassRead &&
 		strings.TrimSpace(jsonStr(g["kind_from"])) == "person"
-	if tc.KindFloor() == mandate.ClassRead && signedRead && (v.gate == gateLimits || v.otherwise == gateLimits) {
+	if tc.KindFloor() == mandate.ClassRead && signedRead && v.gate == gateLimits {
 		return gateFromPersonRead
 	}
 	return ""

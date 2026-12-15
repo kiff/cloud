@@ -343,10 +343,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     - **`gate_from: "person_read"`: the person's signed read is why it runs.** A tool no rule knows, whose floor is a
       read, is irreversible by "unknown is closed", so each call asks. Once the person signs that it only reads
       (`kind: read`, `kind_from: person`), KIFF runs its calls within the Card's count (`gateClassOf`), and the
-      grant's `limits` gate (in `gate` or `gate_else`) shows `gate_from: "person_read"`. The apps draw "you said it
+      grant's `limits` gate shows `gate_from: "person_read"`. The apps draw "you said it
       only reads" from it, never "asks you each time", and never work it out from `kind` and `kind_from` again.
       Where the calls still ask (no count, an opening that doesn't cover the class, or the gateway's word on handing
-      out not yet read), the mark isn't served, since the read changes nothing there. A signed read on a tool KIFF
+      out not yet read), the mark isn't served, since the read changes nothing there. Nor where `limits` is only the
+      `gate_else` of a tool some of whose calls may hand out access: those calls still ask (`gate_why: "access"`), and
+      the mark is one field for the whole row. A signed read on a tool KIFF
       knows, on a read class or on money never reaches `limits`, so it never carries the mark. A Card in force
       carries it as a draft does (`inForceGrantKeys`). Held by `TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns`,
       which checks the marked shape and the unmarked ones against `classInto` and `mandate.CardsAnswer`.

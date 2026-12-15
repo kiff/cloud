@@ -28,6 +28,7 @@ func TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns(t *testing.T) {
 		"known_vendor":  {Class: "irreversible", Known: true, Floor: "read", HandsOutRead: true},
 		"write_floor":   {Class: "irreversible", Unknown: true, Floor: "write", HandsOutRead: true},
 		"hands_unread":  {Class: "irreversible", Unknown: true, Floor: "read"},
+		"hands_some":    {Class: "irreversible", Unknown: true, Floor: "read", HandsOut: true, HandsOutRead: true},
 	}
 	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
 	served := func(action, opens, kind, from string, aggs ...any) map[string]any {
@@ -65,6 +66,9 @@ func TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns(t *testing.T) {
 		{"not opened for its class", served(personReadTool, "", "read", "person", count), nil},
 		{"the gateway's word on handing out not read", served("hands_unread", "irreversible", "read", "person", count), nil},
 		{"no kind signed", served(personReadTool, "irreversible", "", "", count), nil},
+		// Its limits gate only in gate_else: the calls that may hand out
+		// access still ask, so the row isn't said to run on the read.
+		{"limits only in gate_else (some calls hand out access)", served("hands_some", "irreversible", "read", "person", count), nil},
 		{"a write the person signed (refused at issue, never said to read)", served(personReadTool, "irreversible", "write", "person", count), nil},
 	} {
 		if got := c.g["gate_from"]; got != c.want {
@@ -85,6 +89,10 @@ func TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns(t *testing.T) {
 	}
 	if r := decided([]mandate.Mandate{personReadCard("c2", "read", "person", 0)}, unknownReadOnly); r.OwnerAsk != words.OwnerAskEachCall {
 		t.Errorf("KIFF on the person's read, no count: ask %q; no mark, since it asks each call", r.OwnerAsk)
+	}
+
+	if g := served("hands_some", "irreversible", "read", "person", count); g["gate"] != gateAsks || g["gate_why"] != gateWhyAccess || g["gate_else"] != gateLimits {
+		t.Errorf("the person's read on a tool that may hand out access: gate %v why %v else %v, want asks access limits", g["gate"], g["gate_why"], g["gate_else"])
 	}
 
 	// Served again, a grant keeps only what it now is: a Card redrafted
