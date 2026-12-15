@@ -119,6 +119,13 @@
    "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
   },
   {
+   "name": "GITHUB_DEPENDENCY_GRAPH_FETCH_SBOM_REPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but GitHub answers the SBOM fetch with a redirect to a pre-signed download URL for the repository's whole SPDX document, which opens with no sign-in until it expires, whatever the repository's visibility: whoever holds the URL reads the repository's dependency list, so it hands out a link and asks every call."
+  },
+  {
    "name": "GITHUB_DOWNLOAD_AN_ARTIFACT",
    "hands_out": "link",
    "class": "irreversible",

@@ -104,6 +104,8 @@ var cloudMetaErased = []string{
 	"browser_holds",
 	// Each run's browser seconds and what of them was charged.
 	"run_browser",
+	// Each phone line claim's hold (its credits, and whether it was charged).
+	"phone_holds",
 	// The hosts each page of the account's runs loaded its pictures from.
 	"picture_hosts",
 	// Which task each pack paid for, and the members' requests for packs

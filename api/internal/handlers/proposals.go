@@ -153,6 +153,9 @@ type ProposalsHandler struct {
 	// mandates is the cumulative-authority check. Nil means
 	// this deployment issues no mandates and behaves as before.
 	mandates MandateAuthorizer
+	// phoneHolds holds a phone line's month before its claim's permit
+	// (proposals_phone_hold.go); nil claims no line.
+	phoneHolds PhoneHolder
 	// sealedReleases hands a sealed fill's release to the decision that
 	// sends it (handSealedRelease); nil hands none.
 	sealedReleases mandate.SealedReleases
@@ -1185,6 +1188,9 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		}
 		binding = b
 		ctx = withCoveringSlot(ctx)
+		if b.Tool == PhoneClaimTool {
+			ctx = withPhoneClaim(ctx, req.Permit.Arguments)
+		}
 		if b.Tool == purchase.ToolIssueCard {
 			// permitGate checked it's the exact case KIFF approved and is
 			// executing: that case's decision is the owner's one decision.
