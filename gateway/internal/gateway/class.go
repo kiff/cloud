@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -1368,8 +1369,14 @@ func (t Tool) raiseApp() string {
 		return t.App
 	}
 	u, err := url.Parse(t.UpstreamURL)
-	if err != nil || u.Scheme != "https" || u.User != nil || (u.Port() != "" && u.Port() != "443") {
+	if err != nil || u.Scheme != "https" || u.User != nil {
 		return ""
+	}
+	// The default port however it's written (443, 0443), by its value as Go dials it.
+	if p := u.Port(); p != "" {
+		if n, err := strconv.Atoi(p); err != nil || n != 443 {
+			return ""
+		}
 	}
 	// The host as it's reached: any case, and one trailing dot (the root) left off.
 	return appHosts[strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")]
