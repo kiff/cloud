@@ -152,6 +152,11 @@ func TestAComputerInPhoneModeAsksAndItsPhoneReadsIt(t *testing.T) {
 	if len(r.notes.got) != 1 || r.notes.got[0].Outcome != alert.AskWaiting || r.notes.got[0].Ask == nil || r.notes.got[0].Ask.Phone != askPhone {
 		t.Fatalf("the phone wasn't told once: %+v", r.notes.got)
 	}
+	// The phone's alert goes when the ask does: the event names when it runs out, and nothing more of it.
+	want, _ := time.Parse(time.RFC3339Nano, out["expires_at"].(string))
+	if got, err := time.Parse(time.RFC3339, r.notes.got[0].Ask.ExpiresAt); err != nil || !got.Equal(want.Truncate(time.Second)) {
+		t.Errorf("the ask's expiry in the event: %q, want %s", r.notes.got[0].Ask.ExpiresAt, want)
+	}
 	if b, _ := json.Marshal(r.notes.got[0]); strings.Contains(string(b), "drf_1") || strings.Contains(string(b), `"ok"`) {
 		t.Errorf("the push carries the request: %s", b)
 	}

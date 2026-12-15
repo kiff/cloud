@@ -188,6 +188,8 @@ type Connection struct {
 type Session struct {
 	ID      string `json:"id"`
 	Subject string `json:"subject"`
+	// ExpiresAt is when the ask runs out (RFC 3339), for the phone's alert to go then; empty on an older event.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // Ask is the ask an alert is about, on ask_waiting: its id, the phone it
@@ -196,6 +198,8 @@ type Ask struct {
 	ID      string `json:"id"`
 	Phone   string `json:"phone"`
 	Subject string `json:"subject"`
+	// ExpiresAt is when the ask runs out (RFC 3339), for the phone's alert to go then; empty on an older event.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // Event is the decision essentials an alert carries. No request
