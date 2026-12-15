@@ -1,0 +1,13 @@
+{
+ "app": "phone",
+ "what": "tafs cloud's phone lines (the phone door, design §0b): a number claimed for a taf's door on Amazon Connect, and released. Only tafs cloud's relay registers this app; KIFF holds no Connect role and decides each call.",
+ "rule": [
+  "A claim starts a monthly charge in credits, so it's money, asked every call, whatever its arguments.",
+  "A release can't be undone (the number goes back to Connect and may go to someone else) and ends a charge, so it's money too, asked every call.",
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool the relay adds later is never approved automatically."
+ ],
+ "tools": [
+  {"name": "phone_number_claim", "class": "money", "kind": "money"},
+  {"name": "phone_number_release", "class": "money", "kind": "money"}
+ ]
+}
