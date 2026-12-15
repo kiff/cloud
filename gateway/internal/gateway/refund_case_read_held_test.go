@@ -1,7 +1,9 @@
 package gateway_test
 
 import (
+	"context"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -130,6 +132,17 @@ func asking(t *testing.T) *refundRig {
 	return r
 }
 
+// stored are the reasons KIFF's record keeps for op's refund call: the owner's
+// and support's only account of why it was refused.
+func (r *refundRig) stored(t *testing.T, op string) []string {
+	t.Helper()
+	var reasons []string
+	if err := r.pool.QueryRow(context.Background(), `SELECT reasons FROM gateway.invocations WHERE operation_id=$1 AND tool='issue_refund'`, op).Scan(&reasons); err != nil {
+		t.Fatalf("no call %s: %v", op, err)
+	}
+	return reasons
+}
+
 // unasked fails when the refusal isn't the unasked one, or its words or
 // its codes name a charge fact: the agent reads both.
 func unasked(t *testing.T, what string, got result) {
@@ -166,6 +179,10 @@ func TestEachChargeFactRefusalIsHiddenAfterAnUnaskedRead(t *testing.T) {
 	over := asking(t)
 	over.proc.dashboard("ch_1", 9500)
 	unasked(t, "over what's left", over.call(t, "agent-key", caseCall(600, "ticket-7", "op-1")))
+	// The agent's codes are hidden; KIFF's record keeps thune's after the neutral one.
+	if got := over.stored(t, "op-1"); !slices.Equal(got, []string{gateway.ReasonCaseRefused, thune.ReasonOverRemainder}) {
+		t.Fatalf("over what's left: the record keeps %v", got)
+	}
 
 	currency := asking(t)
 	usd := governedRefund
@@ -197,6 +214,9 @@ func TestAnApprovedRetryVoidedAfterAnUnaskedReadTellsNoChargeFacts(t *testing.T)
 	r.proc.dashboard("ch_1", 1000)
 	r.api.approveAll()
 	unasked(t, "the approved retry, voided", r.call(t, "agent-key", caseCall(5000, "ticket-7", "op-1")))
+	if got := r.stored(t, "op-1"); !slices.Equal(got, []string{gateway.ReasonCaseRefused, thune.ReasonFactsChanged}) {
+		t.Fatalf("the approved retry, voided: the record keeps %v", got)
+	}
 	if r.proc.refundWrites() != 0 {
 		t.Fatal("a voided approval was sent")
 	}
