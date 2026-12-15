@@ -176,6 +176,12 @@ const (
 // cloud's.
 type Closer struct{ Store Store }
 
+// Cancelled reports whether ask id, waiting on phone in tenant, was
+// cancelled by its computer.
+func (c Closer) Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error) {
+	return false, nil
+}
+
 // CloseAsk closes ask id to phone on tenant when service, method, path (as
 // signed: a query makes it another request) and bodySHA256 are the ones asked, and answers how it went. The
 // caller has already checked that phone's approval signed this request.

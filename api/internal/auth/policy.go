@@ -90,6 +90,9 @@ const AskStatusHeader = "Kiff-Ask-Status"
 // AskCloser closes a computer's ask (asks.Closer).
 type AskCloser interface {
 	CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+	// Cancelled reports whether ask id, waiting on phone in tenant, was
+	// cancelled by its computer.
+	Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error)
 }
 
 // WithAsks closes the asks KIFF's own routes answer, through closer.
@@ -104,20 +107,20 @@ func (p *RoutePolicy) WithAsks(closer AskCloser) *RoutePolicy {
 // tap): each ask is one act and one signature. It never stops the request,
 // which runs as the phone's own act, signed for what it is; it tells the
 // phone how the ask went (AskStatusHeader).
-func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) {
+func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) bool {
 	ask := r.Header.Get(AskHeader)
 	if ask == "" || p.asks == nil {
-		return
+		return true
 	}
 	if !with.Critical() || with.Window != "" {
 		w.Header().Set(AskStatusHeader, "changed")
-		return
+		return true
 	}
 	var body []byte
 	if r.Body != nil {
 		b, err := io.ReadAll(io.LimitReader(r.Body, maxSignedBody+1))
 		if err != nil {
-			return
+			return true
 		}
 		body = b
 		r.Body = io.NopCloser(bytes.NewReader(b))
@@ -130,9 +133,10 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 	status, err := p.asks.CloseAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), now)
 	if err != nil {
 		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))
-		return
+		return true
 	}
 	w.Header().Set(AskStatusHeader, status)
+	return true
 }
 
 // PhoneApprovalRules are the signed calls that grant authority
@@ -742,7 +746,9 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 			}
 			if signed {
 				r = r.WithContext(WithSignedWith(r.Context(), with))
-				p.closeAsk(w, r, id, with)
+				if !p.closeAsk(w, r, id, with) {
+					return
+				}
 			}
 		}
 		if err == nil && id.ReadOnlyAccountKey() {
