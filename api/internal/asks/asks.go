@@ -86,6 +86,12 @@ type Ask struct {
 
 // Missed reports whether the ask ended unanswered by the phone's act: a
 // decline, an expiry or its computer's cancel. These count toward a pause.
+// Pending reports whether the ask hasn't ended: open, or taken by its
+// phone's answer.
+func (a Ask) Pending() bool {
+	return a.Status == StatusOpen || a.Status == StatusAnswering
+}
+
 func (a Ask) Missed() bool {
 	return a.Status == StatusDeclined || a.Status == StatusExpired || a.Status == StatusCancelled
 }
@@ -220,7 +226,7 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 	if a.Service != service {
 		return ClosedChanged, nil
 	}
-	_, done, err := c.Store.Close(ctx, id, phone, method, path, bodySHA256, now)
+	cur, done, err := c.Store.Close(ctx, id, phone, method, path, bodySHA256, now)
 	switch {
 	case errors.Is(err, ErrNotFound):
 		return ClosedNone, nil
@@ -228,6 +234,10 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 		return "", err
 	case done:
 		return ClosedDone, nil
+	case cur.Status == StatusCancelled:
+		// The computer's cancel landed first, in the same step as the close
+		// would have: the answer must not act.
+		return ClosedCancelled, nil
 	}
 	return ClosedChanged, nil
 }
@@ -238,10 +248,38 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 // computer cancelled it first; ClosedChanged or ClosedNone otherwise, and the
 // answer runs as the phone's own act.
 func (c Closer) TakeAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || err == nil && (a.Tenant != tenant || a.Phone != phone) {
+		return ClosedNone, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if a.Service != service {
+		return ClosedChanged, nil
+	}
+	cur, took, err := c.Store.Take(ctx, id, phone, method, path, bodySHA256, now)
+	switch {
+	case errors.Is(err, ErrNotFound):
+		return ClosedNone, nil
+	case err != nil:
+		return "", err
+	case took:
+		return Taken, nil
+	case cur.Status == StatusCancelled:
+		return ClosedCancelled, nil
+	}
 	return ClosedChanged, nil
 }
 
 // ReleaseAsk gives back an ask an answer took and couldn't act on.
 func (c Closer) ReleaseAsk(ctx context.Context, id, tenant, phone string, now time.Time) error {
-	return nil
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || err == nil && (a.Tenant != tenant || a.Phone != phone) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return c.Store.Release(ctx, id, phone, now)
 }

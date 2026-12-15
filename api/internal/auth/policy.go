@@ -153,6 +153,13 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 		return true
 	}
 	w.Header().Set(AskStatusHeader, status)
+	// The cancel landed between the read above and the close: the close
+	// and the cancel are one write each on an open ask, so only one wins.
+	if status == "cancelled" {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_cancelled",
+			"detail": "the computer cancelled this ask: nothing was sent"})
+		return false
+	}
 	return true
 }
 

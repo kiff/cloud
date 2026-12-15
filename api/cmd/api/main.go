@@ -5027,5 +5027,8 @@ func commercePictures(mux *http.ServeMux, deps routerDeps) bool {
 // mandatesAsks lets a phone's approve-once close the computer's ask it
 // answers, when KIFF keeps asks.
 func mandatesAsks(deps routerDeps) handlers.MandatesOption {
-	return func(*handlers.MandatesHandler) {}
+	if deps.asks == nil {
+		return func(*handlers.MandatesHandler) {}
+	}
+	return handlers.WithMandatesAsks(asks.Closer{Store: deps.asks})
 }

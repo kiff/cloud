@@ -42,3 +42,7 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_ask_pauses (
     lifted_at   TIMESTAMPTZ NOT NULL,
     PRIMARY KEY (tenant_id, computer_id)
 );
+-- The phone's answer takes an open ask before it acts (taken_at), so the
+-- computer's Cancel and the answer never both win: a taken ask is still open,
+-- and only an untaken one is cancelled or declined.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS taken_at TIMESTAMPTZ NULL;

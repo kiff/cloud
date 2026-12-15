@@ -234,6 +234,9 @@ no_phone_to_ask`.
   `404 no_such_ask`; an ask that isn't open, `409 ask_not_open`. A phone's
   request that names a cancelled ask is refused before it runs, `409
   ask_cancelled`, and a signature check here that names one grants nothing.
+  The phone's answer takes the ask before it acts, so a cancel and an answer
+  never both win: a cancel that lands after the answer took it gets `409
+  ask_not_open`, and the ask reads `open` until the answer ends it.
 - The phone declines with `POST /v1/me/asks/{id}/decline`, or approves by
   sending the request itself, signed by its approval key, with `Kiff-Ask:
   <id>`. KIFF closes the ask as `done` when the method, path and body are

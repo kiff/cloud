@@ -132,13 +132,22 @@ type statusView struct {
 	EndedAt   *time.Time `json:"ended_at,omitempty"`
 }
 
+// shownStatus is an ask's status as a device reads it: one its phone's
+// answer took is still open until that answer ends it.
+func shownStatus(a asks.Ask) string {
+	if a.Status == asks.StatusAnswering {
+		return asks.StatusOpen
+	}
+	return a.Status
+}
+
 func viewOf(a asks.Ask) askView {
-	return askView{ID: a.ID, Status: a.Status, Computer: a.Computer, ComputerName: a.ComputerName, Method: a.Method,
+	return askView{ID: a.ID, Status: shownStatus(a), Computer: a.Computer, ComputerName: a.ComputerName, Method: a.Method,
 		URL: "https://" + a.Host + a.Path, Body: string(a.Body), BodySHA256: a.BodySHA256, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt}
 }
 
 func statusOf(a asks.Ask) statusView {
-	return statusView{ID: a.ID, Status: a.Status, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, EndedAt: a.EndedAt}
+	return statusView{ID: a.ID, Status: shownStatus(a), CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, EndedAt: a.EndedAt}
 }
 
 // device is the caller as a device's session, or false (with the refusal

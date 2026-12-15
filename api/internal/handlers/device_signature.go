@@ -253,6 +253,14 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 			"detail": "this signed request was already made; sign it again to repeat it"})
 		return
 	}
+	// The ask closes before anything is granted: a cancel that landed since
+	// the check above wins here, and the service gets nothing.
+	askStatus := h.closeAsk(r, id, key, window, ask, now)
+	if askStatus == asks.ClosedCancelled {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_cancelled", "ask": asks.StatusCancelled,
+			"detail": "the computer cancelled this ask: nothing was sent"})
+		return
+	}
 	// The writes the service then makes for this phone: once each, for a
 	// minute (auth.DeviceGrantRoutes).
 	grant, until, err := auth.IssueDeviceGrant(r.Context(), h.made, id, now)
@@ -264,8 +272,8 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 	if window != nil {
 		out["window"] = window
 	}
-	if status := h.closeAsk(r, id, key, window, ask, now); status != "" {
-		out["ask"] = status
+	if askStatus != "" {
+		out["ask"] = askStatus
 	}
 	writeJSON(w, http.StatusOK, out)
 }
