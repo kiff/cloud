@@ -447,6 +447,9 @@ func (a *agent) watchAccount(ctx context.Context, t Tool, id thune.Identity) {
 // refundRetry re-reads a held refund's charge before it is decided again:
 // a changed charge voids the approval.
 func (a *agent) refundRetry(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any) (json.RawMessage, error) {
+	// The retry reads the charge again, as the first call did: a read KIFF
+	// made unasked is noted, so its void tells the agent none of what it found.
+	ctx, note := withCaseNote(ctx)
 	held := []invocation.State{invocation.StateHeld}
 	id, ask, why := a.caseIdentity(ctx, t, in, params)
 	if why != "" {
@@ -458,8 +461,12 @@ func (a *agent) refundRetry(ctx context.Context, t Tool, in invocation.Invocatio
 		return a.heldResult(ctx, in), nil
 	}
 	if b.Void {
+		words := caseRefusal(b.Case, b.Claim)
+		if note.Unasked && tellsChargeFacts(b.Case.Reasons) {
+			words = caseRefusalUnasked
+		}
 		out, err := a.finish(ctx, in.Key, held, invocation.StateRefused, invocation.Update{
-			Message: caseRefusal(b.Case, b.Claim), Reasons: []string{thune.ReasonFactsChanged}}, nil)
+			Message: words, Reasons: []string{thune.ReasonFactsChanged}}, nil)
 		a.caseAfter(ctx, t, id, in.Key)
 		return out, err
 	}
