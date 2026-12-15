@@ -108,6 +108,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Makes a verified address the account's primary email, and its username too when that was the email. Password recovery goes to the primary address, so the new address can take the account."
+  },
+  {
+   "name": "SENTRY_UPDATE_AN_EXISTING_CUSTOM_INTEGRATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sets a custom integration's webhook URL and events: each issue, and on some plans each error event with its stack and request headers, then goes to that URL, for every organization that installed it."
   }
  ]
 }

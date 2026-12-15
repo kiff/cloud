@@ -199,6 +199,13 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Deletes one of the project's keys for good: every client calling with it stops, as the project's other key deletes do. The ALPHA_ prefix keeps the name off the delete rule."
+  },
+  {
+   "name": "SUPABASE_CREATE_THIRD_PARTY_AUTH_INTEGRATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "The project's APIs then trust sign-ins issued by the issuer or signing keys the call names, as they trust its own: another provider's people sign in to the project."
   }
  ]
 }
