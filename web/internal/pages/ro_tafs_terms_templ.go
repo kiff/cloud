@@ -119,59 +119,72 @@ func TafsTermsRO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach și configurarea tafurilor sunt incluse, în limitele utilizării rezonabile a Coach. Acestea sunt prețurile din cea mai mare parte a zonei euro; prețul depinde de țara contului dumneavoastră App Store sau Google Play. În alte părți, App Store sau Google Play afișează prețul în moneda dumneavoastră, cu sau fără taxa locală, după cum prevăd normele țării respective, iar acesta este prețul pe care îl plătiți. Prețurile actuale se găsesc pe <a href=\"/pricing\">pagina de prețuri</a> (în engleză); tafs face parte și din planul Company al KIFF.</p><p>Solo Plus, la ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach și configurarea tafurilor sunt incluse, în limitele utilizării rezonabile a Coach.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(browserCoachWords("ro"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 58}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 45, Col: 741}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " pe lună cu ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " Acestea sunt prețurile din cea mai mare parte a zonei euro; prețul depinde de țara contului dumneavoastră App Store sau Google Play. În alte părți, App Store sau Google Play afișează prețul în moneda dumneavoastră, cu sau fără taxa locală, după cum prevăd normele țării respective, iar acesta este prețul pe care îl plătiți. Prețurile actuale se găsesc pe <a href=\"/pricing\">pagina de prețuri</a> (în engleză); tafs face parte și din planul Company al KIFF.</p><p>Solo Plus, la ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 113}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 58}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " de credite pe lună, și Solo Max, la ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " pe lună cu ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var11 string
-			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 190}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 113}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " pe lună cu ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " de credite pe lună, și Solo Max, la ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 244}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 190}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " de credite, sunt Solo cu mai multe credite, vândute la fel. Sunt vândute și pe kiff.dev, unde KIFF le facturează cu TVA inclus, la fel ca Solo și pachetele de credite. Pe kiff.dev, trecerea între Solo, Solo Plus și Solo Max se face în cadrul abonamentului existent. Trecerea la un plan superior are efect după plată, de obicei imediat, și se facturează în aceeași zi o lună din noul plan, minus partea nefolosită din cel actual; creditele lunare ale noului plan înlocuiesc ce a rămas din creditele planului actual, iar planul se reînnoiește apoi în acea zi a fiecărei luni. Trecerea la un plan inferior are efect la următoarea reînnoire și până atunci nu se facturează nimic pentru ea. Creditele incluse într-o lună expiră la sfârșitul lunii; pachetele nu expiră niciodată.</p><p>Nu există o perioadă de probă. Solo cumpărat în aplicație se gestionează și se anulează în abonamentele dumneavoastră Apple sau Google Play, în conformitate cu termenii magazinului respectiv privind plata, reînnoirea și rambursările. Un plan rămâne activ până la sfârșitul perioadei pentru care ați plătit. Dacă sunteți consumator în UE sau în Republica Coreea, vă puteți retrage în termen de 14 zile de la cumpărare. Un pachet de credite cumpărat pe kiff.dev se rambursează la cerere în termen de 14 zile de la cumpărare, pentru creditele rămase în el; creditele deja folosite nu se rambursează. Pentru a vă retrage sau a cere o rambursare, scrieți la <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a> de pe adresa de e-mail a contului dumneavoastră. <a href=\"/ro/terms#fees\">Termenii KIFF, §8</a> conțin detaliile.</p></section><section id=\"liability\"><h2>7. Răspunderea</h2><p>tafs este furnizată „ca atare” și „în măsura disponibilității”, cu excepția garanțiilor din Termenii KIFF (§10). În măsura permisă de lege, niciuna dintre părți nu răspunde pentru daune indirecte sau subsecvente, iar răspunderea totală a fiecărei părți este limitată astfel cum prevăd <a href=\"/ro/terms#liability\">Termenii KIFF, §12</a>. Nimic nu limitează răspunderea pe care legea nu permite să fie limitată.</p></section><section id=\"termination\"><h2>8. Încetarea</h2><p>Puteți renunța oricând: ștergeți-vă contul în aplicație, în Cont → <em>Ștergeți contul</em>. Exportați-vă mai întâi conversațiile, din Cont → Descărcați datele mele (sau Exportați conversațiile mele, într-o aplicație care îl mai afișează). Putem înceta utilizarea de către dumneavoastră în cazul unei încălcări semnificative care nu a fost remediată în termen de treizeci de zile de la notificare sau imediat în cazul unei încălcări a utilizării acceptabile. Drepturile dumneavoastră de a pleca și de a vă lua datele cu dumneavoastră se găsesc în <a href=\"/ro/terms#term\">Termenii KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Modificări și legea aplicabilă</h2><p>Modificăm acești termeni în modul în care Termenii KIFF prevăd pentru ei înșiși (§16). Aceștia sunt guvernați de legile Republicii Estonia, iar litigiile sunt soluționate de Tribunalul Județean Harju din Tallinn. Dacă sunteți consumator într-un alt stat membru al UE, normele obligatorii de protecție a consumatorilor din țara dumneavoastră de origine continuă să se aplice.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Întrebări contractuale: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ajutor cu aplicația: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Confidențialitate: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, iar modul în care tafs prelucrează datele cu caracter personal este descris în <a href=\"/ro/tafs/privacy\">Politica de confidențialitate tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " pe lună cu ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostRO.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_terms.templ`, Line: 46, Col: 244}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, " de credite, sunt Solo cu mai multe credite, vândute la fel. Sunt vândute și pe kiff.dev, unde KIFF le facturează cu TVA inclus, la fel ca Solo și pachetele de credite. Pe kiff.dev, trecerea între Solo, Solo Plus și Solo Max se face în cadrul abonamentului existent. Trecerea la un plan superior are efect după plată, de obicei imediat, și se facturează în aceeași zi o lună din noul plan, minus partea nefolosită din cel actual; creditele lunare ale noului plan înlocuiesc ce a rămas din creditele planului actual, iar planul se reînnoiește apoi în acea zi a fiecărei luni. Trecerea la un plan inferior are efect la următoarea reînnoire și până atunci nu se facturează nimic pentru ea. Creditele incluse într-o lună expiră la sfârșitul lunii; pachetele nu expiră niciodată.</p><p>Nu există o perioadă de probă. Solo cumpărat în aplicație se gestionează și se anulează în abonamentele dumneavoastră Apple sau Google Play, în conformitate cu termenii magazinului respectiv privind plata, reînnoirea și rambursările. Un plan rămâne activ până la sfârșitul perioadei pentru care ați plătit. Dacă sunteți consumator în UE sau în Republica Coreea, vă puteți retrage în termen de 14 zile de la cumpărare. Un pachet de credite cumpărat pe kiff.dev se rambursează la cerere în termen de 14 zile de la cumpărare, pentru creditele rămase în el; creditele deja folosite nu se rambursează. Pentru a vă retrage sau a cere o rambursare, scrieți la <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a> de pe adresa de e-mail a contului dumneavoastră. <a href=\"/ro/terms#fees\">Termenii KIFF, §8</a> conțin detaliile.</p></section><section id=\"liability\"><h2>7. Răspunderea</h2><p>tafs este furnizată „ca atare” și „în măsura disponibilității”, cu excepția garanțiilor din Termenii KIFF (§10). În măsura permisă de lege, niciuna dintre părți nu răspunde pentru daune indirecte sau subsecvente, iar răspunderea totală a fiecărei părți este limitată astfel cum prevăd <a href=\"/ro/terms#liability\">Termenii KIFF, §12</a>. Nimic nu limitează răspunderea pe care legea nu permite să fie limitată.</p></section><section id=\"termination\"><h2>8. Încetarea</h2><p>Puteți renunța oricând: ștergeți-vă contul în aplicație, în Cont → <em>Ștergeți contul</em>. Exportați-vă mai întâi conversațiile, din Cont → Descărcați datele mele (sau Exportați conversațiile mele, într-o aplicație care îl mai afișează). Putem înceta utilizarea de către dumneavoastră în cazul unei încălcări semnificative care nu a fost remediată în termen de treizeci de zile de la notificare sau imediat în cazul unei încălcări a utilizării acceptabile. Drepturile dumneavoastră de a pleca și de a vă lua datele cu dumneavoastră se găsesc în <a href=\"/ro/terms#term\">Termenii KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Modificări și legea aplicabilă</h2><p>Modificăm acești termeni în modul în care Termenii KIFF prevăd pentru ei înșiși (§16). Aceștia sunt guvernați de legile Republicii Estonia, iar litigiile sunt soluționate de Tribunalul Județean Harju din Tallinn. Dacă sunteți consumator într-un alt stat membru al UE, normele obligatorii de protecție a consumatorilor din țara dumneavoastră de origine continuă să se aplice.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Întrebări contractuale: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ajutor cu aplicația: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Confidențialitate: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, iar modul în care tafs prelucrează datele cu caracter personal este descris în <a href=\"/ro/tafs/privacy\">Politica de confidențialitate tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

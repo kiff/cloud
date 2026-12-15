@@ -4,8 +4,9 @@ import "time"
 
 // A hosted browser session's minutes (planque's browser scale-out design,
 // section 8): no plan includes any. A session uses credits for each minute
-// from its lease to its close, counted by the second and rounded up once per
-// session. When planque takes a session's leases it holds the session's
+// from its lease to its close, counted by the second: a run's sessions are
+// rounded up once with the run's AI credits (RunCredits), and a session in
+// no run once on its own. When planque takes a session's leases it holds the session's
 // longest lease against the account, the whole of it or nothing; the close
 // settles the hold to what the session used.
 const (
@@ -41,6 +42,15 @@ func BrowserCredits(seconds int64) int64 {
 		return 0
 	}
 	return (seconds*BrowserCreditsPerMinute + 59) / 60
+}
+
+// RunCredits are what a run uses: its counted AI cost (millionths of a US
+// dollar, 0 when its AI is free) and its browser seconds, rounded up once
+// together, the owner's rate: never a credit per session or per call.
+func RunCredits(costMicroUSD, browserSeconds int64) int64 {
+	den := int64(1_000_000 * usdPerEURHundredths)
+	num := max(costMicroUSD, 0)*100*100*CreditMultiplier + max(browserSeconds, 0)*BrowserCreditsPerMinute*(den/60)
+	return (num + den - 1) / den
 }
 
 // BrowserCapIn is what a session's hold is worked out from.
@@ -110,6 +120,11 @@ type BrowserHold struct {
 	ID, Tenant string
 	// Session is planque's session the hold is for.
 	Session string
+	// Run is the run the session's call was made in, as KIFF signed it
+	// into the call's permit, or "" for a session in no run (a sign-in
+	// view). A run's sessions are charged together, rounded once with its
+	// AI credits (RunCredits); a session in no run is rounded on its own.
+	Run string
 	// PeriodStart and PeriodEnd are the period it was made in: its credits
 	// count there, whenever it settles.
 	PeriodStart, PeriodEnd time.Time

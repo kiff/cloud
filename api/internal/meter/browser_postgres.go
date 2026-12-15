@@ -60,9 +60,9 @@ func (p *Postgres) InsertBrowserHold(ctx context.Context, tx pgx.Tx, h BrowserHo
 	}
 	_, err := tx.Exec(ctx, `
 		INSERT INTO cloud_meta.browser_holds (id, tenant_id, session_id, key_hash, period_start, period_end, made_at,
-		       bound_seconds, held_credits)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-		h.ID, h.Tenant, h.Session, keyHash, h.PeriodStart.UTC(), h.PeriodEnd.UTC(), h.Made.UTC(), h.Seconds, h.HeldCredits)
+		       bound_seconds, held_credits, run_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+		h.ID, h.Tenant, h.Session, keyHash, h.PeriodStart.UTC(), h.PeriodEnd.UTC(), h.Made.UTC(), h.Seconds, h.HeldCredits, h.Run)
 	var pe *pgconn.PgError
 	if errors.As(err, &pe) && pe.Code == "23505" && pe.ConstraintName == "browser_holds_tenant_id_session_id_key" {
 		return ErrBrowserHoldTaken
@@ -74,12 +74,12 @@ func (p *Postgres) InsertBrowserHold(ctx context.Context, tx pgx.Tx, h BrowserHo
 }
 
 const browserHoldColumns = `id, tenant_id, session_id, period_start, period_end, made_at, bound_seconds, held_credits,
-	settled_at, seconds, credits`
+	settled_at, seconds, credits, run_id`
 
 func scanBrowserHold(row pgx.Row) (BrowserHold, error) {
 	var h BrowserHold
 	if err := row.Scan(&h.ID, &h.Tenant, &h.Session, &h.PeriodStart, &h.PeriodEnd, &h.Made, &h.Seconds, &h.HeldCredits,
-		&h.Settled, &h.Used, &h.Credits); err != nil {
+		&h.Settled, &h.Used, &h.Credits, &h.Run); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return BrowserHold{}, ErrBrowserHoldNotFound
 		}
@@ -123,12 +123,18 @@ func (p *Postgres) SettleBrowserHold(ctx context.Context, id string, keyHash []b
 	return h, nil
 }
 
-// settleBrowser settles h, locked in tx, at seconds (already counted): what
-// it used becomes a counted run, browser:<id>, ending in the period it was
-// made in. Both commit together or not at all.
+// settleBrowser settles h, locked in tx, at seconds (already counted). A
+// session in no run: what it used becomes a counted run, browser:<id>,
+// ending in the period it was made in. A run's session: its seconds join
+// the run's (run_browser), charged with the run's AI credits, rounded once
+// (chargeRunBrowser); the hold itself charges nothing. Each commits with
+// the settle or not at all.
 func settleBrowser(ctx context.Context, tx pgx.Tx, h *BrowserHold, seconds int64, now time.Time) error {
 	u := h.UseOf(seconds)
 	at := now.UTC()
+	if h.Run != "" {
+		u.Credits = 0
+	}
 	tag, err := tx.Exec(ctx, `UPDATE cloud_meta.browser_holds SET settled_at = $2, seconds = $3, credits = $4
 		 WHERE id = $1 AND settled_at IS NULL`, h.ID, at, u.Seconds, u.Credits)
 	if err != nil {
@@ -137,7 +143,11 @@ func settleBrowser(ctx context.Context, tx pgx.Tx, h *BrowserHold, seconds int64
 	if tag.RowsAffected() != 1 {
 		return fmt.Errorf("meter: settle browser hold %s: settled already", h.ID)
 	}
-	if u.Credits > 0 {
+	if h.Run != "" {
+		if err := addRunBrowser(ctx, tx, *h, u.Seconds, at); err != nil {
+			return err
+		}
+	} else if u.Credits > 0 {
 		last := h.PeriodEnd.Add(-time.Millisecond)
 		started := minTime(h.Made, last)
 		ended := minTime(started.Add(time.Duration(u.Seconds)*time.Second), last)
@@ -210,10 +220,15 @@ func (p *Postgres) sweepBrowserOne(ctx context.Context, id string, now time.Time
 	return true, tx.Commit(ctx)
 }
 
-// PruneBrowser deletes the holds settled more than BrowserHoldKept before now.
+// PruneBrowser deletes the holds settled more than BrowserHoldKept before
+// now, and the runs' browser seconds whose period ended that long ago: by
+// then each was charged, with its report or alone.
 func (p *Postgres) PruneBrowser(ctx context.Context, now time.Time) error {
 	if _, err := p.pool.Exec(ctx, `DELETE FROM cloud_meta.browser_holds WHERE settled_at < $1`, now.Add(-BrowserHoldKept).UTC()); err != nil {
 		return fmt.Errorf("meter: prune browser holds: %w", err)
+	}
+	if _, err := p.pool.Exec(ctx, `DELETE FROM cloud_meta.run_browser WHERE period_end < $1`, now.Add(-BrowserHoldKept).UTC()); err != nil {
+		return fmt.Errorf("meter: prune runs' browser seconds: %w", err)
 	}
 	return nil
 }

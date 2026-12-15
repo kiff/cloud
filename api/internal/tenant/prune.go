@@ -145,6 +145,9 @@ var cloudMetaPruned = []pruneStep{
 	// Hosted browser sessions' holds once settled; an open hold stays until
 	// it's settled (the sweep settles one past its bound).
 	{"browser_holds", `DELETE FROM cloud_meta.browser_holds WHERE tenant_id = $1 AND settled_at < $2`},
+	// Runs' browser seconds, once their period ended: by then each run was
+	// charged, with its report or alone.
+	{"run_browser", `DELETE FROM cloud_meta.run_browser WHERE tenant_id = $1 AND period_end < $2`},
 	// Phone line claims' holds once settled; an open hold stays until it's
 	// settled (the sweep releases one past its bound).
 	{"phone_holds", `DELETE FROM cloud_meta.phone_holds WHERE tenant_id = $1 AND settled_at < $2`},
