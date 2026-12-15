@@ -1,0 +1,44 @@
+{
+ "app": "trello",
+ "what": "Trello (trello): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are."
+ ],
+ "tools": [
+  {
+   "name": "TRELLO_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Each action on the board or card then posts the action and the updated model, comments included, to the callback URL the call names. A standing send: from then on, every event it names goes to the address the call gives, an address nobody checks is the account's."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points a webhook, widens it to another model, or turns it back on: each action then posts to the callback URL it holds."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_CALLBACK_URL_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points a webhook: each action on its model then posts to the new callback URL."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_ID_MODEL_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Widens a webhook to another board or card: each action there then posts to its callback URL."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_ACTIVE_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Turns a webhook back on: each action on its model then posts to its callback URL again."
+  }
+ ]
+}

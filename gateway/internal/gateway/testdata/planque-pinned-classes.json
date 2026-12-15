@@ -12,6 +12,8 @@
   "figma.json",
   "github.json",
   "googlesuper.json",
+  "mailchimp.json",
+  "mailerlite.json",
   "microsoft-teams.json",
   "monday.json",
   "one-drive.json",
@@ -21,6 +23,8 @@
   "shopify.json",
   "stripe.json",
   "supabase.json",
+  "trello.json",
+  "typeform.json",
   "whatsapp.json",
   "wrike.json",
   "zendesk.json",
@@ -76,7 +80,7 @@
   {
    "file": "clickup.json",
    "sha256":
-    "523091a5dee6afe8bf00ec3f35d81316354dbb9b0fd4c8f57752f13b147b6b1b"
+    "b428a7c6bf242118e66229dca0519eeea25815098b5f56899e9a48419a3e106b"
   },
   {
    "file": "confluence.json",
@@ -174,6 +178,16 @@
     "73222c7d7cb80edfddd97de4f5acd6ac879779fa062141531a64f236756324ff"
   },
   {
+   "file": "mailchimp.json",
+   "sha256":
+    "4c00f2cda37d0218fb306f11d5b1bfbcfdd738d18679a189fb2e0cea296ed3b7"
+  },
+  {
+   "file": "mailerlite.json",
+   "sha256":
+    "a122ea1cce44963bc16514ed2b2da06833abbc83ca457f6ded3571cae72944ef"
+  },
+  {
    "file": "microsoft-teams.json",
    "sha256":
     "737facb8dbfcce636412a82db3e3ad5b6e5a443590a58340655f6f98220e02a7"
@@ -226,7 +240,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "87bf80677809e966d14f9f225b930129cce9b16303d4df9a69fc73b2a27368d9"
+    "2acec07b4d9456ad60f0f1a4e78cbe8647d72e4f7b948312883d5b980e56c81a"
   },
   {
    "file": "sevdesk.json",
@@ -256,7 +270,17 @@
   {
    "file": "supabase.json",
    "sha256":
-    "6619983dca861cf5923aafa21eb9df72285e07312ceb2356bdd2944e4fb09674"
+    "fc849756a0e708c09a1777fd6696aef6c251d9d5bcb03494fe14a00423944751"
+  },
+  {
+   "file": "trello.json",
+   "sha256":
+    "6a385de0bad19ea7980b8ae106944e45896b97eb83fd5d50d6bc4723683d6fcd"
+  },
+  {
+   "file": "typeform.json",
+   "sha256":
+    "3277e22edbcde742e080a941e65ad33131b7522f62fadecb95ef8ff5979c59a1"
   },
   {
    "file": "whatsapp.json",

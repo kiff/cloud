@@ -101,6 +101,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes a member's organization role, up to owner."
+  },
+  {
+   "name": "SENTRY_UPDATE_AN_EXISTING_CUSTOM_INTEGRATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sets a custom integration's webhook URL and events: each issue, and on some plans each error event with its stack and request headers, then goes to that URL, for every organization that installed it."
   }
  ]
 }
