@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // Add this Mac (design/add-this-mac.md): a computer paired in phone mode asks
@@ -58,13 +60,14 @@ func askKey(t *testing.T) []byte {
 }
 
 type askRig struct {
-	t       *testing.T
-	store   *asks.MemoryStore
-	devices *auth.MemoryDeviceStore
-	sess    *auth.MemoryDeveloperSessionStore
-	notes   *askNotes
-	now     time.Time
-	mux     *http.ServeMux
+	t        *testing.T
+	store    *asks.MemoryStore
+	devices  *auth.MemoryDeviceStore
+	sess     *auth.MemoryDeveloperSessionStore
+	pairings *auth.MemoryPairingStore
+	notes    *askNotes
+	now      time.Time
+	mux      *http.ServeMux
 }
 
 func newAskRig(t *testing.T) *askRig {
@@ -86,7 +89,14 @@ func newAskRig(t *testing.T) *askRig {
 		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}); err != nil {
 		t.Fatal(err)
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithClock(func() time.Time { return r.now })
+	// The Mac was paired by the phone's approval: the phone it asks.
+	r.pairings = auth.NewMemoryPairingStore()
+	claimed := r.now.Add(-24 * time.Hour)
+	if err := r.pairings.Insert(context.Background(), auth.Pairing{ID: auth.NewPairingID(), Tenant: askTenant, Subject: askSubject,
+		ApprovedBy: askPhone, PublicKey: macKey, NonceHash: []byte("mac"), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}); err != nil {
+		t.Fatal(err)
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	return r
@@ -143,6 +153,11 @@ func TestAComputerInPhoneModeAsksAndItsPhoneReadsIt(t *testing.T) {
 	if len(r.notes.got) != 1 || r.notes.got[0].Outcome != alert.AskWaiting || r.notes.got[0].Ask == nil || r.notes.got[0].Ask.Phone != askPhone {
 		t.Fatalf("the phone wasn't told once: %+v", r.notes.got)
 	}
+	// The phone's alert goes when the ask does: the event names when it runs out, and nothing more of it.
+	want, _ := time.Parse(time.RFC3339Nano, out["expires_at"].(string))
+	if got, err := time.Parse(time.RFC3339, r.notes.got[0].Ask.ExpiresAt); err != nil || !got.Equal(want.Truncate(time.Second)) {
+		t.Errorf("the ask's expiry in the event: %q, want %s", r.notes.got[0].Ask.ExpiresAt, want)
+	}
 	if b, _ := json.Marshal(r.notes.got[0]); strings.Contains(string(b), "drf_1") || strings.Contains(string(b), `"ok"`) {
 		t.Errorf("the push carries the request: %s", b)
 	}
@@ -176,8 +191,6 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 	r := newAskRig(t)
 	view := mac()
 	view.ApprovalMode, view.ApprovesThrough = auth.ApprovalModeView, ""
-	removed := mac()
-	removed.ApprovesThrough = ""
 	browser := auth.Identity{Tenant: askTenant, Subject: askSubject}
 	p := phone()
 	m := mac()
@@ -188,7 +201,6 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 	}{
 		{"a browser sign-in", &browser, ""},
 		{"a view session", &view, auth.KeyDevice},
-		{"phone mode with its phone removed", &removed, auth.KeyDevice},
 		{"the phone itself", &p, auth.KeyCritical},
 		{"the computer, unsigned", &m, ""},
 		{"no one", nil, ""},
@@ -417,4 +429,288 @@ func TestAComputerInPhoneModeSigningAnApprovalItselfIsViewOnly(t *testing.T) {
 	if rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "view_only") || reached != 0 {
 		t.Fatalf("the computer's own signature: %d %s (reached %d)", rr.Code, rr.Body.String(), reached)
 	}
+}
+
+// An approve-once ask names a held call of the computer's own account that is
+// still held and can be approved once, and carries no body at all: the phone
+// reads the hold itself and signs its own answer, never the computer's words.
+// Anything else is not askable, so the phone is never woken for something it
+// can't approve.
+func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T) {
+	r := newAskRig(t)
+	later := r.now.Add(time.Hour)
+	before := r.now.Add(-time.Minute)
+	once := []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomePerActionExceeded, Limit: 500, Draw: 900}}
+	holds := mandate.NewMemoryStore()
+	for _, e := range []mandate.Exception{
+		{ID: "exc_ok", TenantID: askTenant, ProposalID: "prp_ok", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_theirs", TenantID: "acct_other", ProposalID: "prp_theirs", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_done", TenantID: askTenant, ProposalID: "prp_done", Status: mandate.ExceptionApproved, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_past", TenantID: askTenant, ProposalID: "prp_past", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &before},
+		{ID: "exc_day", TenantID: askTenant, ProposalID: "prp_day", Status: mandate.ExceptionHeld, ExpiresAt: &later,
+			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}},
+		// Holds only the phone answers, over what it drew: a purchase, a sealed fill, and Coach's install.
+		{ID: "exc_purchase", TenantID: askTenant, ProposalID: "prp_purchase", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_sealed", TenantID: askTenant, ProposalID: "prp_sealed", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		{ID: "exc_install", TenantID: askTenant, ProposalID: "prp_install", Action: "version_install", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+		// A hold KIFF can't check: never taken.
+		{ID: "exc_unread", TenantID: askTenant, ProposalID: "prp_unread", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
+	} {
+		if err := holds.SaveException(context.Background(), e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	only := phoneOnlyFunc(func(e mandate.Exception) (bool, error) {
+		switch e.ProposalID {
+		case "prp_purchase", "prp_sealed":
+			return true, nil
+		case "prp_unread":
+			return false, errors.New("the held call's arguments can't be read here")
+		}
+		return false, nil
+	})
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithHolds(holds).WithPhoneOnly(only).WithClock(func() time.Time { return r.now })
+	r.mux = http.NewServeMux()
+	h.Register(r.mux)
+	m := mac()
+	ask := func(id, body string) (int, map[string]any) {
+		return r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+			"url": "https://api.kiff.test/v1/me/card-exceptions/" + id + "/approve-once", "body": body})
+	}
+	for _, c := range []struct{ name, id, body string }{
+		{"another account's hold", "exc_theirs", ""},
+		{"a hold already answered", "exc_done", ""},
+		{"a hold past its time", "exc_past", ""},
+		{"a hold past a day's total", "exc_day", ""},
+		{"a hold KIFF doesn't have", "exc_none", ""},
+		{"a body of {}", "exc_ok", "{}"},
+		{"a body of null", "exc_ok", "null"},
+		{"a body of whitespace", "exc_ok", " \n"},
+		{"a purchase", "exc_purchase", ""},
+		{"a sealed fill", "exc_sealed", ""},
+		{"Coach's install", "exc_install", ""},
+		{"a hold KIFF can't check", "exc_unread", ""},
+	} {
+		if st, out := ask(c.id, c.body); st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s: %d %v; want not_askable", c.name, st, out)
+		}
+	}
+	if st, out := ask("exc_ok", ""); st != http.StatusCreated {
+		t.Fatalf("a held call of the account, no body: %d %v", st, out)
+	}
+
+	// A hold reader that answers another account's hold (the store filters by account today): never taken.
+	cross := newAskRig(t)
+	ch := NewAsksHandler(cross.store, askHosts, cross.devices, cross.notes).WithSessions(cross.sess).WithPairings(cross.pairings).
+		WithHolds(anyAccountHolds{mandate.Exception{ID: "exc_x", TenantID: "acct_other", ProposalID: "prp_x", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later}}).
+		WithPhoneOnly(only).WithClock(func() time.Time { return cross.now })
+	cross.mux = http.NewServeMux()
+	ch.Register(cross.mux)
+	cm := mac()
+	if st, out := cross.do(&cm, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://api.kiff.test/v1/me/card-exceptions/exc_x/approve-once", "body": ""}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("another account's hold, read: %d %v; want not_askable", st, out)
+	}
+
+	// With no way to tell a hold only the phone answers, an approve-once ask is never taken.
+	blind := newAskRig(t)
+	bh := NewAsksHandler(blind.store, askHosts, blind.devices, blind.notes).WithSessions(blind.sess).WithPairings(blind.pairings).WithHolds(holds).WithClock(func() time.Time { return blind.now })
+	blind.mux = http.NewServeMux()
+	bh.Register(blind.mux)
+	bl := mac()
+	if st, out := blind.do(&bl, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://api.kiff.test/v1/me/card-exceptions/exc_ok/approve-once", "body": ""}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("no phone-only check: %d %v; want not_askable", st, out)
+	}
+
+	// With no hold store to read, an approve-once ask is never taken.
+	bare := newAskRig(t)
+	bm := mac()
+	if st, out := bare.do(&bm, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://api.kiff.test/v1/me/card-exceptions/exc_ok/approve-once", "body": ""}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+		t.Errorf("no hold store: %d %v; want not_askable", st, out)
+	}
+}
+
+// A computer asks the phone whose approval paired it (the pairing's
+// approved_by), whatever the computer's mode: a key-mode Mac or PC that can't
+// sign right now asks too. A computer paired by another computer, or whose
+// approving phone was removed, or that KIFF has no pairing for, has no phone
+// to ask. The computer is told which phone it waits on.
+func TestAComputerAsksThePhoneThatPairedIt(t *testing.T) {
+	r := newAskRig(t)
+	ctx := context.Background()
+	gone := r.now.Add(-time.Hour)
+	keys := map[string][]byte{}
+	for _, d := range []auth.ApprovalDevice{
+		{ID: "dev_pc", Tenant: askTenant, Subject: askSubject, Name: "Ana's PC", Platform: "windows"},
+		{ID: "dev_pc2", Tenant: askTenant, Subject: askSubject, Name: "Ana's other PC", Platform: "windows"},
+		{ID: "dev_old_phone", Tenant: askTenant, Subject: askSubject, Name: "Ana's old phone", Platform: "android", HasApprovalKey: true, RevokedAt: &gone},
+		{ID: "dev_pc3", Tenant: askTenant, Subject: askSubject, Name: "Ana's third PC", Platform: "linux"},
+		{ID: "dev_pc4", Tenant: askTenant, Subject: askSubject, Name: "Ana's fourth PC", Platform: "linux"},
+		{ID: "dev_pc5", Tenant: askTenant, Subject: askSubject, Name: "Ana's fifth PC", Platform: "macos"},
+		// Another person's phone on the same account.
+		{ID: "dev_bo_phone", Tenant: askTenant, Subject: "u_bo", Name: "Bo's iPhone", Platform: "ios", HasApprovalKey: true},
+		{ID: "dev_pc6", Tenant: askTenant, Subject: askSubject, Name: "Ana's sixth PC", Platform: "windows"},
+		// A computer that approves with its own key: a computer never answers another's ask.
+		{ID: "dev_mac_ak", Tenant: askTenant, Subject: askSubject, Name: "Ana's Mac", Platform: "macos", HasApprovalKey: true},
+		{ID: "dev_pc7", Tenant: askTenant, Subject: askSubject, Name: "Ana's seventh PC", Platform: "windows"},
+		// A phone with no approval key can't approve.
+		{ID: "dev_keyless", Tenant: askTenant, Subject: askSubject, Name: "Ana's keyless phone", Platform: "android"},
+		{ID: "dev_pc8", Tenant: askTenant, Subject: askSubject, Name: "Ana's eighth PC", Platform: "windows"},
+		// The same person's phone on another account.
+		{ID: "dev_far_phone", Tenant: "acct_other", Subject: askSubject, Name: "Ana's work phone", Platform: "ios", HasApprovalKey: true},
+	} {
+		d.PublicKey, d.CreatedAt = askKey(t), r.now
+		keys[d.ID] = d.PublicKey
+		if err := r.devices.Insert(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pairings := auth.NewMemoryPairingStore()
+	claimed := r.now.Add(-24 * time.Hour)
+	for computer, by := range map[string]string{"dev_pc": askPhone, "dev_pc2": "dev_pc", "dev_pc3": "dev_old_phone", "dev_pc5": "dev_bo_phone",
+		"dev_pc6": "dev_mac_ak", "dev_pc7": "dev_keyless", "dev_pc8": "dev_far_phone"} {
+		p := auth.Pairing{ID: auth.NewPairingID(), Tenant: askTenant, Subject: askSubject, ApprovedBy: by, PublicKey: keys[computer],
+			NonceHash: []byte(computer), Expires: claimed.Add(time.Minute), CreatedAt: claimed, ClaimedAt: &claimed}
+		if err := pairings.Insert(ctx, p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(pairings).WithClock(func() time.Time { return r.now })
+	r.mux = http.NewServeMux()
+	h.Register(r.mux)
+	computer := func(id, name string) auth.Identity {
+		return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: id, DeviceName: name, DeviceKey: keys[id],
+			ApprovalKey: []byte{4}, ApprovalMode: auth.ApprovalModeKey}
+	}
+	for _, c := range []struct{ name, id string }{
+		{"paired by another computer", "dev_pc2"},
+		{"its approving phone removed", "dev_pc3"},
+		{"no pairing KIFF knows", "dev_pc4"},
+		{"paired by another person's phone", "dev_pc5"},
+		{"paired by a computer that approves with its own key", "dev_pc6"},
+		{"paired by a phone with no approval key", "dev_pc7"},
+		{"paired by a phone on another account", "dev_pc8"},
+	} {
+		id := computer(c.id, c.name)
+		if st, out := r.do(&id, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "no_phone_to_ask" {
+			t.Errorf("%s: %d %v; want no_phone_to_ask", c.name, st, out)
+		}
+	}
+	pc := computer("dev_pc", "Ana's PC")
+	st, out := r.do(&pc, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	if st != http.StatusCreated || out["phone_name"] != "Ana's iPhone" {
+		t.Fatalf("a key-mode computer paired by the phone: %d %v", st, out)
+	}
+	a, err := r.store.Get(ctx, out["id"].(string), r.now)
+	if err != nil || a.Phone != askPhone || a.Computer != "dev_pc" {
+		t.Errorf("the ask waits on %q from %q (%v); want the phone that paired it", a.Phone, a.Computer, err)
+	}
+	if st, got := r.do(&pc, auth.KeyDevice, "GET", "/v1/me/asks/"+out["id"].(string), nil); st != http.StatusOK || got["phone_name"] != "Ana's iPhone" {
+		t.Errorf("the computer's read: %d %v; want phone_name", st, got)
+	}
+}
+
+// The computer's Cancel: only the computer that asked cancels its ask, never
+// its phone or another computer. A cancelled ask reads as cancelled, never as
+// approved, and counts as one miss toward the pause however often it's sent,
+// so a computer can't ask, cancel and ask again forever.
+func TestTheComputerCancelsItsOwnAskAndItCountsAsOneMiss(t *testing.T) {
+	r := newAskRig(t)
+	ctx := context.Background()
+	m, p := mac(), phone()
+	other := auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: "dev_other", DeviceKey: []byte{5}, ApprovalMode: auth.ApprovalModeKey}
+	ask := func() string {
+		t.Helper()
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+		if st != http.StatusCreated {
+			t.Fatalf("ask: %d %v", st, out)
+		}
+		return out["id"].(string)
+	}
+	first := ask()
+	for _, c := range []struct {
+		name string
+		id   *auth.Identity
+		key  string
+	}{
+		{"its phone", &p, auth.KeyCritical},
+		{"another computer", &other, auth.KeyDevice},
+	} {
+		if st, out := r.do(c.id, c.key, "POST", "/v1/me/asks/"+first+"/cancel", nil); st != http.StatusNotFound {
+			t.Errorf("%s cancels: %d %v; want 404", c.name, st, out)
+		}
+	}
+	if st, _ := r.do(&m, "", "POST", "/v1/me/asks/"+first+"/cancel", nil); st != http.StatusForbidden {
+		t.Errorf("an unsigned cancel: %d; want 403", st)
+	}
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+first+"/cancel", nil)
+	if st != http.StatusOK || out["status"] != "cancelled" {
+		t.Fatalf("its computer cancels: %d %v", st, out)
+	}
+	if st, got := r.do(&m, auth.KeyDevice, "GET", "/v1/me/asks/"+first, nil); st != http.StatusOK || got["status"] != "cancelled" {
+		t.Errorf("the computer reads its cancelled ask: %d %v", st, got)
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+first+"/cancel", nil); st != http.StatusConflict || out["error"] != "ask_not_open" {
+		t.Errorf("cancelled again: %d %v; want 409 ask_not_open", st, out)
+	}
+	// One miss so far, however often it was cancelled: two more asks may
+	// be made, and the third miss pauses the computer.
+	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+ask()+"/cancel", nil)
+	third := ask()
+	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+third+"/cancel", nil)
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "asks_paused" ||
+		out["phone_name"] != "Ana's iPhone" || !strings.Contains(out["detail"].(string), "cancelled") {
+		t.Errorf("after three cancels: %d %v; want asks_paused, naming the phone, and that cancels count", st, out)
+	}
+	if paused, err := r.store.Paused(ctx, askTenant, askMac, r.now); err != nil || !paused {
+		t.Errorf("paused: %v %v", paused, err)
+	}
+}
+
+// The computer's Cancel takes the phone's alert away: the phone is told the
+// ask ended (ask_ended), with its id and the phone it waited on, never the
+// request. The phone's own answers need no such word: the phone knows.
+func TestACancelTellsThePhoneTheAskEnded(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	if st != http.StatusCreated {
+		t.Fatalf("ask: %d %v", st, out)
+	}
+	id := out["id"].(string)
+	r.notes.got = nil
+	if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+id+"/cancel", nil); st != http.StatusOK {
+		t.Fatalf("cancel: %d", st)
+	}
+	if len(r.notes.got) != 1 {
+		t.Fatalf("events after the cancel: %v; want one ask_ended", r.notes.got)
+	}
+	ev := r.notes.got[0]
+	if ev.Outcome != alert.AskEnded || ev.EntityID != id || ev.Ask == nil || ev.Ask.ID != id || ev.Ask.Phone != askPhone || ev.Ask.Subject != askSubject {
+		t.Errorf("the event: %+v", ev)
+	}
+	// Cancelled again: nothing more.
+	r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+id+"/cancel", nil)
+	if len(r.notes.got) != 1 {
+		t.Errorf("a second cancel told the phone again: %v", r.notes.got)
+	}
+}
+
+// phoneOnlyFunc is a PhoneOnlyHolds from a function.
+type phoneOnlyFunc func(e mandate.Exception) (bool, error)
+
+func (f phoneOnlyFunc) PhoneOnly(_ context.Context, _ string, e mandate.Exception) (bool, error) {
+	return f(e)
+}
+
+// anyAccountHolds answers its one hold whatever account asks.
+type anyAccountHolds struct{ e mandate.Exception }
+
+func (a anyAccountHolds) Exception(_ context.Context, _, id string) (mandate.Exception, error) {
+	if id != a.e.ID {
+		return mandate.Exception{}, mandate.ErrExceptionNotFound
+	}
+	return a.e, nil
 }

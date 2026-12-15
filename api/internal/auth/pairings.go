@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"crypto/ecdsa"
 	"crypto/rand"
@@ -113,6 +114,10 @@ type PairingStore interface {
 	// RefusalByNonce returns the refusal kept for this nonce hash that hasn't
 	// expired at now. ErrPairingNotRefused when there's none.
 	RefusalByNonce(ctx context.Context, nonceHash []byte, now time.Time) (PairingRefusal, error)
+	// ApproverOf is the device whose approval paired the computer with
+	// publicKey on tenant: the newest claimed pairing's approved_by.
+	// ErrPairingNotFound when there's none.
+	ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error)
 }
 
 // NewPairingID makes a pairing id: "pair_" and 26 base32 characters.
@@ -256,6 +261,27 @@ func (s *MemoryPairingStore) ByNonce(_ context.Context, nonceHash []byte) (Pairi
 		}
 	}
 	return Pairing{}, ErrPairingNotFound
+}
+
+// ApproverOf returns the device whose approval paired the computer with
+// publicKey on tenant: the newest claimed pairing's approved_by.
+// ErrPairingNotFound when there's none.
+func (s *MemoryPairingStore) ApproverOf(_ context.Context, tenant string, publicKey []byte) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var best *Pairing
+	for _, p := range s.byID {
+		if p.Tenant != tenant || p.ClaimedAt == nil || len(publicKey) == 0 || !bytes.Equal(p.PublicKey, publicKey) {
+			continue
+		}
+		if best == nil || p.ClaimedAt.After(*best.ClaimedAt) {
+			best = &p
+		}
+	}
+	if best == nil {
+		return "", ErrPairingNotFound
+	}
+	return best.ApprovedBy, nil
 }
 
 func (s *MemoryPairingStore) Claim(_ context.Context, id string, at time.Time) error {

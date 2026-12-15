@@ -131,6 +131,11 @@ const SessionEnded = "session_ended"
 // it only when it lists it.
 const AskWaiting = "ask_waiting"
 
+// AskEnded is sent when a computer cancels its ask: the app backend takes the
+// phone's alert for it away. It carries the ask's id and the phone's device id.
+// The phone's own answers need no such word.
+const AskEnded = "ask_ended"
+
 // RefundNotice is sent when a refund KIFF sent failed or was cancelled at
 // the processor (its Card's room came back), when a charge KIFF refunded
 // was also refunded outside KIFF, or when a refund the owner said didn't
@@ -160,10 +165,10 @@ type Handoff struct {
 // PhoneOutcomesAdded are the outcomes added since phones first registered
 // their targets: at start, KIFF gives them to targets an earlier app
 // registered at an app backend, since a phone registers its target once.
-var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting}
+var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded}
 
 // optIn are the outcomes a target receives only when it lists them.
-var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting}
+var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting, AskEnded}
 
 // Connection is the connection an alert is about, on connection_signed_out:
 // planque's grant, the agent it serves, the vendor by its name for people,
@@ -183,6 +188,8 @@ type Connection struct {
 type Session struct {
 	ID      string `json:"id"`
 	Subject string `json:"subject"`
+	// ExpiresAt is when the ask runs out (RFC 3339), for the phone's alert to go then; empty on an older event.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // Ask is the ask an alert is about, on ask_waiting: its id, the phone it
@@ -191,6 +198,8 @@ type Ask struct {
 	ID      string `json:"id"`
 	Phone   string `json:"phone"`
 	Subject string `json:"subject"`
+	// ExpiresAt is when the ask runs out (RFC 3339), for the phone's alert to go then; empty on an older event.
+	ExpiresAt string `json:"expires_at,omitempty"`
 }
 
 // Event is the decision essentials an alert carries. No request

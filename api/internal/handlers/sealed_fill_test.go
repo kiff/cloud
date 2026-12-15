@@ -27,6 +27,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/purchase"
 )
 
 // A sealed fill is named by its arguments: a step of its own with a saved
@@ -701,5 +702,54 @@ func TestASealIsNeverWrittenBackInAnAnswerALogOrAHold(t *testing.T) {
 	// The release itself is kept, whole, for the gateway alone.
 	if got, _ := r.store.TakeSealedRelease(t.Context(), "t1", "p-sealed", r.now); !strings.Contains(string(got), testSeal(1)) {
 		t.Fatalf("the kept release lost its seal: %.80s", got)
+	}
+}
+
+// purchaseByException is a purchase store with one held purchase.
+type purchaseByException struct {
+	*fakeHolds
+	id  string
+	err error
+}
+
+func (p purchaseByException) ByException(_ context.Context, _, id string) (purchase.Row, error) {
+	if p.err != nil {
+		return purchase.Row{}, p.err
+	}
+	if id != p.id {
+		return purchase.Row{}, purchase.ErrNoCase
+	}
+	return p.row, nil
+}
+
+// A computer never asks its phone to approve once a hold the phone answers
+// over what it drew: a purchase or a sealed fill. Every other hold may be
+// asked for, and a purchase store that can't be read says nothing.
+// Category: authority
+// Attack: a computer asks the phone to approve once a purchase or a sealed fill, so the phone's answer skips what it signs
+func TestOnlyAPurchaseOrASealedFillIsAnsweredOnThePhoneAlone(t *testing.T) {
+	r, sealed, plain := sealedRig(t, sealedArgs())
+	only := func(r *draftRig, id string) (bool, error) {
+		t.Helper()
+		e, err := r.store.Exception(t.Context(), "t1", id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r.h.PhoneOnly(t.Context(), "t1", e)
+	}
+	if got, err := only(r, sealed); err != nil || !got {
+		t.Errorf("a sealed fill: %v %v; want the phone's alone", got, err)
+	}
+	if got, err := only(r, plain); err != nil || got {
+		t.Errorf("an ordinary held call: %v %v; want askable", got, err)
+	}
+	r2, _, plain2 := sealedRig(t, sealedArgs())
+	r2.h.purchaseHolds = purchaseByException{fakeHolds: &fakeHolds{}, id: plain2}
+	if got, err := only(r2, plain2); err != nil || !got {
+		t.Errorf("a purchase: %v %v; want the phone's alone", got, err)
+	}
+	r2.h.purchaseHolds = purchaseByException{fakeHolds: &fakeHolds{}, err: errors.New("purchase store down")}
+	if _, err := only(r2, plain2); err == nil {
+		t.Error("a purchase store that can't be read said the hold may be asked for")
 	}
 }
