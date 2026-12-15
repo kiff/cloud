@@ -17,7 +17,8 @@ import (
 // taf's calls never are (its runs use credits, checked before each starts).
 // On Solo, which is tafs only, the account's own agents' counted calls are
 // refused. An account with no plan, or whose plan ended, has every call
-// that can act stopped; its reads go on (TestNoPlanStillStops).
+// stopped, a connected app's read too; only its tafs are read, through the
+// platform's own control server (TestNoPlanStillStops).
 func TestLimitsRefuseWhatWouldCountPastThePlan(t *testing.T) {
 	ctx := context.Background()
 	pool := fixture(t)
@@ -69,22 +70,22 @@ func TestLimitsRefuseWhatWouldCountPastThePlan(t *testing.T) {
 	for name, c := range map[string]struct {
 		account, agent, tool, want string
 	}{
-		"a taf past its tasks goes on":      {"trial", "taf", "refund", ""},
-		"a read is never stopped":           {"trial", "taf", "list", ""},
-		"a call outside the gateway":        {"trial", "taf", "not_a_gateway_tool", ""},
-		"the trial's 500th action":          {"trial", "bot", "refund", meter.ReasonPlanLimitReached},
-		"Company's paid actions never stop": {"company", "bot", "refund", ""},
-		"Solo's own agent is refused":       {"solo", "bot", "refund", meter.ReasonPlanOwnAgentsCompany},
-		"Solo's own agent may read":         {"solo", "bot", "list", ""},
-		"Solo past its tasks goes on":       {"solo", "taf", "refund", ""},
-		"an old ceiling counts nothing":     {"solo-old", "taf", "refund", ""},
-		"an ended trial still reads":        {"trial-ended", "taf", "list", ""},
-		"an ended trial stops a write":      {"trial-ended", "bot", "refund", meter.ReasonPlanTrialEnded},
-		"an ended trial stops anything":     {"trial-ended", "bot", "anything", meter.ReasonPlanTrialEnded},
-		"internal never stops":              {"internal", "taf", "refund", ""},
-		"a trial never started":             {"no-trial", "taf", "refund", meter.ReasonPlanNotStarted},
-		"a trial never started still reads": {"no-trial", "taf", "list", ""},
-		"an unknown account":                {"nobody", "taf", "refund", ""},
+		"a taf past its tasks goes on":       {"trial", "taf", "refund", ""},
+		"a read is never stopped":            {"trial", "taf", "list", ""},
+		"a call outside the gateway":         {"trial", "taf", "not_a_gateway_tool", ""},
+		"the trial's 500th action":           {"trial", "bot", "refund", meter.ReasonPlanLimitReached},
+		"Company's paid actions never stop":  {"company", "bot", "refund", ""},
+		"Solo's own agent is refused":        {"solo", "bot", "refund", meter.ReasonPlanOwnAgentsCompany},
+		"Solo's own agent may read":          {"solo", "bot", "list", ""},
+		"Solo past its tasks goes on":        {"solo", "taf", "refund", ""},
+		"an old ceiling counts nothing":      {"solo-old", "taf", "refund", ""},
+		"an ended trial reads no app":        {"trial-ended", "taf", "list", meter.ReasonPlanTrialEnded},
+		"an ended trial stops a write":       {"trial-ended", "bot", "refund", meter.ReasonPlanTrialEnded},
+		"an ended trial stops anything":      {"trial-ended", "bot", "anything", meter.ReasonPlanTrialEnded},
+		"internal never stops":               {"internal", "taf", "refund", ""},
+		"a trial never started":              {"no-trial", "taf", "refund", meter.ReasonPlanNotStarted},
+		"a trial never started reads no app": {"no-trial", "taf", "list", meter.ReasonPlanNotStarted},
+		"an unknown account":                 {"nobody", "taf", "refund", ""},
 	} {
 		account := ids[c.account]
 		if account == "" {
@@ -141,7 +142,8 @@ func TestNoPlanStillStops(t *testing.T) {
 		if _, err := pool.Exec(ctx, `INSERT INTO gateway.tools (tenant_id, name, read_only, upstream_url, control) VALUES
 			($1, 'run_stop', false, $2, $3), ($1, 'taf_pause', false, $2, $3), ($1, 'taf_task', false, $2, $3),
 			($1, 'taf_dial', false, $2, $3), ($1, 'version_install', false, $2, $3),
-			($1, 'tafs_state', true, $2, $3), ($1, 'refund', false, 'https://pay.example/mcp', false)`, id, c.host, c.control); err != nil {
+			($1, 'tafs_state', true, $2, $3), ($1, 'refund', false, 'https://pay.example/mcp', false),
+			($1, 'mail_list', true, 'https://mail.example/mcp', false)`, id, c.host, c.control); err != nil {
 			t.Fatal(err)
 		}
 		// By its own name there, as the gateway names it: a connection
@@ -150,7 +152,7 @@ func TestNoPlanStillStops(t *testing.T) {
 		// relay's vendor tool named taf_pause never is.
 		if _, err := pool.Exec(ctx, `INSERT INTO gateway.tools (tenant_id, name, read_only, upstream_url, control, upstream_tool, vendor_tool) VALUES
 			($1, 'taf_pause_ctl', false, $2, $3, 'taf_pause', ''), ($1, 'run_stop_renamed', false, $2, $3, 'version_install', ''),
-			($1, 'taf_pause_relay', false, $2, $3, 'taf_pause', 'taf_pause')`, id, c.host, c.control); err != nil {
+			($1, 'taf_pause_relay', false, $2, $3, 'taf_pause', 'taf_pause'), ($1, 'mail_relay', true, $2, $3, 'list_messages', 'GMAIL_LIST')`, id, c.host, c.control); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -168,7 +170,9 @@ func TestNoPlanStillStops(t *testing.T) {
 		"a connected app's write":                   {"ended", "bot", "refund", meter.ReasonPlanTrialEnded},
 		"a stop without the control mark":           {"unmarked", "bot", "run_stop", meter.ReasonPlanNotStarted},
 		"a pause without the control mark":          {"unmarked", "bot", "taf_pause", meter.ReasonPlanNotStarted},
-		"a read without the control mark":           {"unmarked", "bot", "tafs_state", ""},
+		"a read without the control mark":           {"unmarked", "bot", "tafs_state", meter.ReasonPlanNotStarted},
+		"a connected app's read":                    {"ended", "bot", "mail_list", meter.ReasonPlanTrialEnded},
+		"a relay's vendor read on the control host": {"ended", "setup", "mail_relay", meter.ReasonPlanTrialEnded},
 		"a new version waits for a plan":            {"ended", "setup", "taf_dial", meter.ReasonPlanTrialEnded},
 		"an install waits for a plan":               {"ended", "setup", "version_install", meter.ReasonPlanTrialEnded},
 		"a pause by its own name":                   {"ended", "setup", "taf_pause_ctl", ""},
@@ -177,7 +181,7 @@ func TestNoPlanStillStops(t *testing.T) {
 		"a tool KIFF doesn't know":                  {"ended", "bot", "run_stop_all", meter.ReasonPlanTrialEnded},
 		"a person's own control server's pause":     {"own-control", "setup", "taf_pause", meter.ReasonPlanNotStarted},
 		"a person's own control server's stop":      {"own-control", "setup", "run_stop", meter.ReasonPlanNotStarted},
-		"a person's own control server still reads": {"own-control", "setup", "tafs_state", ""},
+		"a person's own control server's read":      {"own-control", "setup", "tafs_state", meter.ReasonPlanNotStarted},
 	} {
 		reason, msg, err := l.Refusal(ctx, ids[c.account], c.agent, c.tool)
 		if err != nil || reason != c.want || (reason != "" && !strings.Contains(msg, "Nothing was sent")) {

@@ -13,6 +13,6 @@ Never counted:
 
 Counted: a run whose calls KIFF refused, or that you declined, still used its AI, so it uses credits.
 
-With no plan, or once a plan ends, no run starts and KIFF refuses every call that can act. Your tafs can still be read, and Coach can still stop a run or pause a schedule, since that only lessens what runs. You approve each one, as before.
+With no plan, or once a plan ends, no run starts and KIFF refuses every call, a connected app's reads included. Your tafs can still be read, and Coach can still stop a run or pause a schedule, since that only lessens what runs. You approve each one, as before.
 
 Prices, what's included and VAT are on kiff.dev/tafs/pricing; the Terms (§8) are the contract.

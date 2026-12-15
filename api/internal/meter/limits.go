@@ -38,9 +38,10 @@ const (
 // call of the account's own agents that would count is refused. A taf's calls never stop for a
 // meter: what its runs use is credits, which the balance checks before each
 // run starts (GET /v1/me/credits/allowance). An account with no plan, or
-// whose plan ended, has every call that can act stopped, but it still
-// reads, and still stops a run or pauses a schedule through the platform's
-// own control server (mayWithoutPlan): stopping needs no plan.
+// whose plan ended, has every call stopped, a connected app's read too,
+// but it still reads its tafs, and still stops a run or pauses a schedule,
+// through the platform's own control server (mayWithoutPlan): stopping
+// needs no plan.
 type Limits struct {
 	tenants tenant.Store
 	m       *Postgres
@@ -136,9 +137,8 @@ func (l *Limits) Refusal(ctx context.Context, tenantID, agentID, tool string) (r
 	return "", "", nil
 }
 
-// mayWithoutPlan says whether a call goes on with no plan: a tool marked
-// read-only, which never counts, or one of stopsWithoutPlan on the
-// account's control server, as the gateway names the platform's own tools
+// mayWithoutPlan says whether a call goes on with no plan: a read-only
+// tool, or one of stopsWithoutPlan, on the account's control server, as the gateway names the platform's own tools
 // (controlNamed): a control-marked tool on one of the platform's own
 // control hosts, by its own name there (the upstream tool's, not the
 // connection's; a relay's vendor tool is never one). The control mark alone
@@ -162,10 +162,14 @@ func (l *Limits) mayWithoutPlan(ctx context.Context, tenantID, tool string) (boo
 	if err != nil {
 		return false, fmt.Errorf("meter: may without plan: %w", err)
 	}
+	// The platform's own control server's own tools only: reading the
+	// account's tafs is free with no plan, as PRICING.md says, but a
+	// connected app's read (mail, payments, a CRM, any MCP client's) isn't.
+	platform := control && named != "" && onHost(upstream, l.controlHosts)
 	if readOnly {
-		return true, nil
+		return platform, nil
 	}
-	return control && slices.Contains(stopsWithoutPlan, strings.ToLower(named)) && onHost(upstream, l.controlHosts), nil
+	return platform && slices.Contains(stopsWithoutPlan, strings.ToLower(named)), nil
 }
 
 // onHost says whether raw's host is one of hosts' (URLs), as the gateway's
