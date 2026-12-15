@@ -238,6 +238,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes an item's permission (Graph PATCH permissions/{id}): its roles from read to write."
+  },
+  {
+   "name": "ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Microsoft Graph's shares get: with prefer_redeem set to redeemSharingLink it grants the caller durable access to the item, equivalent to the caller navigating to the sharing link in the browser and accepting the sharing gesture (shares-get). That adds the account to the item for good, so it lets the account in, whatever its read-only mark says."
   }
  ]
 }
