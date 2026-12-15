@@ -22,7 +22,7 @@ Your personal data is transferred to Ireland, where KIFF is hosted, and to the U
 
 ## 5. Your rights
 
-You can be told how your data is used; access it; object to its processing, in whole or in part; have false or misleading data corrected or deleted; and receive your data in a structured, commonly used format, or have it sent to another provider. Write to privacy@kiff.dev.
+You can be told how your data is used; access it; object to its processing, in whole or in part; have false or misleading data corrected or deleted; and receive your data in a structured, commonly used format, or have it sent to another provider. Write to privacy@kiff.dev. We give you access within 7 days, free of charge and, if you asked electronically, in a commonly used electronic form; we correct or delete your data within 14 days; and we send it to another provider within 30 days. If we decline a correction or a transfer, we tell you why in writing within 7 days.
 
 ## 6. Breaches
 
