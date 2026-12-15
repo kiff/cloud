@@ -6,7 +6,6 @@ import (
 	"github.com/kiff/cloud/api/internal/meter"
 )
 
-
 // Invariant: a phone line is claimed only once its month's credits ({L}) are held from the balance: none or too few, nothing is held, and the shortfall is said.
 // Category: money
 // Attack: claim a line on a balance that can't pay its month, with the Card signed and the person's yes

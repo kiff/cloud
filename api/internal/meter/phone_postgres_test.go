@@ -21,7 +21,7 @@ func (r *browserRig) phoneHold(approval string, made time.Time, credits int64) (
 		r.t.Fatal(err)
 	}
 	r.n++
-	h := meter.PhoneHold{ID: fmt.Sprintf("ph_%s_%d", r.tenant, r.n), Tenant: r.tenant, Approval: approval,
+	h := meter.PhoneHold{ID: fmt.Sprintf("ph_%s_%d", r.tenant, r.n), Tenant: r.tenant, Approval: approval, Operation: "op-" + approval,
 		PeriodStart: r.from, PeriodEnd: r.to, Made: made, HeldCredits: credits}
 	if err := r.p.InsertPhoneHold(r.ctx, tx, h); err != nil {
 		return meter.PhoneHold{}, err

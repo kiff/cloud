@@ -4,16 +4,20 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/executors"
 	"github.com/kiff/cloud/api/internal/handlers"
+	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/permit"
 	cloudruntime "github.com/kiff/cloud/api/internal/runtime"
 	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // The phone door's §0b condition 7 (the owner's rule): KIFF holds the line's month in credits ({L}) from the
@@ -47,6 +51,32 @@ func (f *fakeLines) HoldPhone(_ context.Context, _, _, _ string, credits int64) 
 	return id, "", 0, nil
 }
 
+// phoneHoldDomain governs the claim by its month in credits alone, as the relay's permit binds it.
+const phoneHoldDomain = `domain: gateway
+entity: ToolCall
+events: [TOOL_CALL_REQUESTED]
+states: [requested]
+transitions:
+  - on: TOOL_CALL_REQUESTED
+    from: ""
+    to: requested
+actions:
+  - name: phone_number_claim
+    required_parameters: [credits]
+    parameters:
+      - name: credits
+        type: int
+        min: 0
+        unit: CREDITS
+    required_permissions: [tools.phone_number_claim]
+    risk: high
+    approval: never
+    executor: cloud.proxy
+permissions:
+  roles:
+    gateway_agent: [tools.phone_number_claim]
+`
+
 type phoneTargets struct{ *permit.MemoryTargets }
 
 var phoneTarget = permit.Target{Domain: "gateway", Action: "phone_number_claim", Tool: "phone_number_claim",
@@ -68,14 +98,14 @@ func phoneHoldRig(t *testing.T, lines handlers.PhoneHolder) (http.Handler, *perm
 		t.Fatal(err)
 	}
 	src := domain.NewMemorySource()
-	if err := src.Save(ctx, tnt.ID, []byte(phoneDomain)); err != nil {
+	if err := src.Save(ctx, tnt.ID, []byte(phoneHoldDomain)); err != nil {
 		t.Fatal(err)
 	}
 	rt := cloudruntime.New(cloudruntime.NewMemoryResolver(tenantStore, src, executors.DefaultRegistry()))
 	is := testIssuer(t)
 	is.Targets = phoneTargets{permit.NewMemoryTargets()}
 	opts := []handlers.ProposalsOption{handlers.WithProposalsMandates(&heldCards{}), handlers.WithProposalsLocker(&memLocker{}),
-		handlers.WithProposalsPermits(is)}
+		handlers.WithProposalsPermits(is), gatewaySigned()}
 	if lines != nil {
 		opts = append(opts, handlers.WithProposalsPhoneHolds(lines))
 	}
@@ -90,7 +120,7 @@ func claimLine(t *testing.T, h http.Handler, op string) decideResult {
 	args := `{"country":"CO","type":"local","number":"+576015550000","credits":2000}`
 	body := map[string]any{
 		"id": op, "entity_id": op, "entity_type": "ToolCall", "action_name": "phone_number_claim", "actor_id": "agent",
-		"parameters": map[string]any{"credits": 2000, "number": "+576015550000", handlers.GatewayUnitParam: "credits"},
+		"parameters": map[string]any{"credits": 2000, handlers.GatewayUnitParam: "credits"},
 		"permit":     map[string]any{"arguments": json.RawMessage(args)},
 	}
 	rr := drivePost(t, h, "/v1/proposals/decide", body)
@@ -149,5 +179,63 @@ func TestPhoneClaim_NoHoldsNoClaim(t *testing.T) {
 	r := claimLine(t, h, "op-none")
 	if r.Outcome != "blocked" || r.Permit != "" {
 		t.Fatalf("decision: %+v", r)
+	}
+}
+
+// watchHolds is the meter's open holds, and what the watch settled.
+type watchHolds struct {
+	open             []meter.PhoneHold
+	charged, release []string
+	swept            int
+}
+
+func (w *watchHolds) OpenPhoneHolds(context.Context, int) ([]meter.PhoneHold, error) {
+	return w.open, nil
+}
+
+func (w *watchHolds) SettlePhoneHold(_ context.Context, _, id string, claimed bool, _ time.Time) (meter.PhoneHold, error) {
+	if claimed {
+		w.charged = append(w.charged, id)
+	} else {
+		w.release = append(w.release, id)
+	}
+	return meter.PhoneHold{ID: id}, nil
+}
+
+func (w *watchHolds) SweepPhoneHolds(context.Context, time.Time) (int, error) { return w.swept, nil }
+
+type watchOutcomes map[string]tooloutcome.Outcome
+
+func (o watchOutcomes) Outcomes(_ context.Context, _ string, ids []string) (map[string]tooloutcome.Outcome, error) {
+	got := map[string]tooloutcome.Outcome{}
+	for _, id := range ids {
+		if v, ok := o[id]; ok {
+			got[id] = v
+		}
+	}
+	return got, nil
+}
+
+// Invariant: a line's month is charged only when its claim went through at the relay; a claim Connect refused or that
+// was never sent releases its hold, and one with no answer yet waits for the sweep at the hold's bound, never charged.
+// Category: money
+// Attack: Connect fails after KIFF held the month, or the relay's answer is lost, and the month is charged anyway
+// Refused: the watch charges only on Done
+func TestPhoneHoldWatch_ChargesOnlyAClaimThatWentThrough(t *testing.T) {
+	holds := &watchHolds{swept: 1, open: []meter.PhoneHold{
+		{ID: "ph_done", Tenant: "t1", Operation: "op-done"}, {ID: "ph_refused", Tenant: "t1", Operation: "op-refused"},
+		{ID: "ph_unsent", Tenant: "t1", Operation: "op-unsent"}, {ID: "ph_sending", Tenant: "t1", Operation: "op-sending"},
+		{ID: "ph_unknown", Tenant: "t1", Operation: "op-unknown"}, {ID: "ph_none", Tenant: "t1", Operation: "op-none"}}}
+	outcomes := watchOutcomes{
+		"op-done": {Status: tooloutcome.Done}, "op-refused": {Status: tooloutcome.RefusedByTool, Message: "Connect couldn't claim"},
+		"op-unsent": {Status: tooloutcome.NotSent}, "op-sending": {Status: tooloutcome.Sending}, "op-unknown": {Status: tooloutcome.Unknown},
+	}
+	w := &handlers.PhoneHoldWatch{Holds: holds, Outcomes: outcomes, Now: func() time.Time { return time.Unix(1_800_000_000, 0) }}
+	charged, released, err := w.RunOnce(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if charged != 1 || released != 3 || !slices.Equal(holds.charged, []string{"ph_done"}) || !slices.Equal(holds.release, []string{"ph_refused", "ph_unsent"}) {
+		t.Fatalf("charged %d %v, released %d %v", charged, holds.charged, released, holds.release)
 	}
 }
