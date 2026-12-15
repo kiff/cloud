@@ -26,9 +26,10 @@ func (p *Postgres) InsertPhoneHold(ctx context.Context, tx pgx.Tx, h PhoneHold) 
 		return errors.New("meter: a phone hold needs its approval and its credits")
 	}
 	_, err := tx.Exec(ctx, `
-		INSERT INTO cloud_meta.phone_holds (id, tenant_id, approval_id, period_start, period_end, made_at, held_credits)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		h.ID, h.Tenant, h.Approval, h.PeriodStart.UTC(), h.PeriodEnd.UTC(), h.Made.UTC(), h.HeldCredits)
+		INSERT INTO cloud_meta.phone_holds (id, tenant_id, approval_id, operation_id, period_start, period_end, made_at,
+		       held_credits)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+		h.ID, h.Tenant, h.Approval, h.Operation, h.PeriodStart.UTC(), h.PeriodEnd.UTC(), h.Made.UTC(), h.HeldCredits)
 	var pe *pgconn.PgError
 	if errors.As(err, &pe) && pe.Code == "23505" && pe.ConstraintName == "phone_holds_tenant_id_approval_id_key" {
 		return ErrPhoneHoldTaken
@@ -39,11 +40,11 @@ func (p *Postgres) InsertPhoneHold(ctx context.Context, tx pgx.Tx, h PhoneHold) 
 	return nil
 }
 
-const phoneHoldColumns = `id, tenant_id, approval_id, period_start, period_end, made_at, held_credits, settled_at, charged`
+const phoneHoldColumns = `id, tenant_id, approval_id, operation_id, period_start, period_end, made_at, held_credits, settled_at, charged`
 
 func scanPhoneHold(row pgx.Row) (PhoneHold, error) {
 	var h PhoneHold
-	if err := row.Scan(&h.ID, &h.Tenant, &h.Approval, &h.PeriodStart, &h.PeriodEnd, &h.Made, &h.HeldCredits,
+	if err := row.Scan(&h.ID, &h.Tenant, &h.Approval, &h.Operation, &h.PeriodStart, &h.PeriodEnd, &h.Made, &h.HeldCredits,
 		&h.Settled, &h.Charged); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return PhoneHold{}, ErrPhoneHoldNotFound
@@ -142,6 +143,26 @@ func (p *Postgres) SweepPhoneHolds(ctx context.Context, now time.Time) (int, err
 		}
 	}
 	return n, errors.Join(errs...)
+}
+
+// OpenPhoneHolds are up to limit holds still open, oldest first: the ones
+// whose claim's outcome settles them.
+func (p *Postgres) OpenPhoneHolds(ctx context.Context, limit int) ([]PhoneHold, error) {
+	rows, err := p.pool.Query(ctx, `SELECT `+phoneHoldColumns+` FROM cloud_meta.phone_holds
+		 WHERE settled_at IS NULL ORDER BY made_at LIMIT $1`, limit)
+	if err != nil {
+		return nil, fmt.Errorf("meter: open phone holds: %w", err)
+	}
+	defer rows.Close()
+	var out []PhoneHold
+	for rows.Next() {
+		h, err := scanPhoneHold(rows)
+		if err != nil {
+			return nil, fmt.Errorf("meter: open phone holds: %w", err)
+		}
+		out = append(out, h)
+	}
+	return out, rows.Err()
 }
 
 // PrunePhone deletes the holds settled more than PhoneHoldKept before now.

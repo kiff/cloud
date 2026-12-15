@@ -169,6 +169,7 @@ CREATE TABLE IF NOT EXISTS cloud_meta.phone_holds (
     id            TEXT        PRIMARY KEY,
     tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
     approval_id   TEXT        NOT NULL, -- the owner's approval the claim runs on
+    operation_id  TEXT        NOT NULL, -- the claim's operation, whose outcome settles the hold
     period_start  TIMESTAMPTZ NOT NULL, -- the period it was made in
     period_end    TIMESTAMPTZ NOT NULL,
     made_at       TIMESTAMPTZ NOT NULL,

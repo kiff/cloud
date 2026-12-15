@@ -52,7 +52,9 @@ func PhoneCreditsLeft(b Balance) *int64 { return VoiceCreditsLeft(b, true) }
 type PhoneHold struct {
 	ID, Tenant string
 	// Approval is the owner's approval the claim runs on: one hold each.
-	Approval string
+	// Operation is the claim's operation (its proposal id), whose outcome
+	// at the relay settles the hold.
+	Approval, Operation string
 	// PeriodStart and PeriodEnd are the period it was made in: its credits
 	// count there, whenever it settles.
 	PeriodStart, PeriodEnd time.Time
