@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -35,7 +38,9 @@ const (
 // call of the account's own agents that would count is refused. A taf's calls never stop for a
 // meter: what its runs use is credits, which the balance checks before each
 // run starts (GET /v1/me/credits/allowance). An account with no plan, or
-// whose plan ended, has every call stopped.
+// whose plan ended, has every call that can act stopped, but it still
+// reads, and still stops a run or pauses a schedule through the platform's
+// own control server (mayWithoutPlan): stopping needs no plan.
 type Limits struct {
 	tenants tenant.Store
 	m       *Postgres
@@ -59,14 +64,30 @@ func (l *Limits) WithClock(now func() time.Time) *Limits {
 // WithControlHosts sets the platform's own control servers' URLs
 // (KIFF_CONTROL_HOSTS, as the gateway has them; blank entries name none).
 func (l *Limits) WithControlHosts(urls []string) *Limits {
+	l.controlHosts = nil
+	for _, u := range urls {
+		if u = strings.TrimSpace(u); u != "" {
+			l.controlHosts = append(l.controlHosts, u)
+		}
+	}
 	return l
 }
+
+// stopsWithoutPlan are the platform's own control tools that only lessen
+// what runs, by their exact names (the gateway's controlWrites): stopping a
+// run, whose held calls are withdrawn (run_stop), and pausing a schedule
+// (taf_pause; its resume starts nothing on an account with no plan, since
+// the agents' allowance answers no_plan before any run). KIFF holds each for
+// the owner as before: this only says the plan doesn't stop it.
+var stopsWithoutPlan = []string{"run_stop", "taf_pause"}
 
 // Refusal is why tenantID's agent may not make this call now, with the
 // message the agent reads; "" when it may. A call is counted within a
 // minute of ending, so a burst can pass a limit by the calls still in
 // flight. On an error it allows, and returns the error to log: a meter
-// that can't be read must not stop an otherwise valid decision.
+// that can't be read must not stop an otherwise valid decision. The one
+// exception is an account with no plan: its call stays stopped when its
+// tool can't be read, with the error.
 func (l *Limits) Refusal(ctx context.Context, tenantID, agentID, tool string) (reason, message string, err error) {
 	t, err := l.tenants.Get(ctx, tenantID)
 	if err != nil {
@@ -83,10 +104,17 @@ func (l *Limits) Refusal(ctx context.Context, tenantID, agentID, tool string) (r
 	now := l.now().UTC()
 	if plan.Canonical == tenant.PlanTrial {
 		switch tenant.TrialStatusAt(t, now) {
-		case tenant.TrialNotStarted:
-			return ReasonPlanNotStarted, "This account has no plan yet, so KIFF refuses its calls until one is chosen. Nothing was sent. Don't retry: stop and tell the owner.", nil
-		case tenant.TrialEnded:
-			return ReasonPlanTrialEnded, "This account's plan ended, so KIFF refuses its calls until a plan is chosen. Nothing was sent. Don't retry: stop and tell the owner.", nil
+		case tenant.TrialNotStarted, tenant.TrialEnded:
+			// Unread, the call stays stopped, as every call was before:
+			// the error is returned to log beside the refusal.
+			may, err := l.mayWithoutPlan(ctx, tenantID, tool)
+			if may && err == nil {
+				return "", "", nil
+			}
+			if tenant.TrialStatusAt(t, now) == tenant.TrialNotStarted {
+				return ReasonPlanNotStarted, "This account has no plan yet, so KIFF refuses its calls until one is chosen. Nothing was sent. Don't retry: stop and tell the owner.", err
+			}
+			return ReasonPlanTrialEnded, "This account's plan ended, so KIFF refuses its calls until a plan is chosen. Nothing was sent. Don't retry: stop and tell the owner.", err
 		}
 	}
 	taf, counts, err := l.m.wouldCount(ctx, tenantID, agentID, tool)
@@ -106,6 +134,54 @@ func (l *Limits) Refusal(ctx context.Context, tenantID, agentID, tool string) (r
 		return ReasonPlanLimitReached, fmt.Sprintf("This account's trial has used its %d KIFF actions. Nothing was sent. Don't retry: stop and tell the owner.", plan.IncludedActions), nil
 	}
 	return "", "", nil
+}
+
+// mayWithoutPlan says whether a call goes on with no plan: a tool marked
+// read-only, which never counts, or one of stopsWithoutPlan on the
+// account's control server, as the gateway names the platform's own tools
+// (controlNamed): a control-marked tool on one of the platform's own
+// control hosts, by its own name there (the upstream tool's, not the
+// connection's; a relay's vendor tool is never one). The control mark alone
+// is any verify-mode server a person connects, and its taf_pause can do
+// anything, so the host is checked as the gateway checks it. A tool KIFF
+// doesn't know is stopped.
+func (l *Limits) mayWithoutPlan(ctx context.Context, tenantID, tool string) (bool, error) {
+	var exists bool
+	if err := l.m.pool.QueryRow(ctx, `SELECT to_regclass('gateway.tools') IS NOT NULL`).Scan(&exists); err != nil || !exists {
+		return false, err
+	}
+	var readOnly, control bool
+	var upstream, named string
+	err := l.m.pool.QueryRow(ctx, `SELECT read_only, control, upstream_url,
+		CASE WHEN vendor_tool <> '' THEN '' WHEN upstream_tool <> '' THEN upstream_tool ELSE name END
+		FROM gateway.tools WHERE tenant_id = $1 AND name = $2`,
+		tenantID, tool).Scan(&readOnly, &control, &upstream, &named)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("meter: may without plan: %w", err)
+	}
+	if readOnly {
+		return true, nil
+	}
+	return control && slices.Contains(stopsWithoutPlan, strings.ToLower(named)) && onHost(upstream, l.controlHosts), nil
+}
+
+// onHost says whether raw's host is one of hosts' (URLs), as the gateway's
+// onRelayHost does.
+func onHost(raw string, hosts []string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return false
+	}
+	for _, h := range hosts {
+		hu, err := url.Parse(h)
+		if err == nil && hu.Host != "" && strings.EqualFold(hu.Host, u.Host) {
+			return true
+		}
+	}
+	return false
 }
 
 // wouldCount reads whether agentID is a taf's, and whether a call to tool

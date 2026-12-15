@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -98,26 +100,30 @@ func TestLimitsRefuseWhatWouldCountPastThePlan(t *testing.T) {
 // Stopping needs no plan: on an account with no plan, or whose plan ended,
 // a run is stopped and a schedule paused through the platform's own control
 // server, since each only lessens what runs (and with no plan no run starts:
-// the agents' allowance answers no_plan). Only run_stop and taf_pause, only
-// on a control-marked tool on one of the platform's own control hosts: the
-// control mark alone is anyone's verify-mode server, and its taf_pause can
-// do anything. Every other call that can act stays stopped, the control
-// server's other writes too (a task for a taf adds work), and so does a
-// call to a tool KIFF doesn't know.
+// the agents' allowance answers no_plan). Only run_stop and taf_pause, and
+// only as the gateway names the platform's own tools: a control-marked tool
+// on one of the platform's own control hosts. The control mark alone is
+// anyone's verify-mode server, and a tool named taf_pause there, or on a
+// vendor's, can do anything. Every other call that can act stays stopped,
+// the control server's other writes too (a task, a version or an install
+// changes what runs once a plan is back), and so does a call to a tool KIFF
+// doesn't know.
 func TestNoPlanStillStops(t *testing.T) {
 	ctx := context.Background()
 	pool := fixture(t)
 	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
-	const platform, own = "https://control.tafs.example/mcp", "https://mine.example/mcp"
+	const platform, own = "https://control.tafs.example/mcp", "https://notcontrol.tafs.example/mcp"
 	tenants := tenant.NewMemoryStore()
 	ids := map[string]string{}
 	for name, c := range map[string]struct {
-		meta map[string]any
-		host string
+		meta    map[string]any
+		host    string
+		control bool
 	}{
-		"ended":       {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-12-01T00:00:00Z"}, platform},
-		"not-started": {map[string]any{}, platform},
-		"own-control": {map[string]any{}, own},
+		"ended":       {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-12-01T00:00:00Z"}, platform, true},
+		"not-started": {map[string]any{}, platform, true},
+		"own-control": {map[string]any{}, own, true},
+		"unmarked":    {map[string]any{}, platform, false},
 	} {
 		id := tenant.NewID()
 		ids[name] = id
@@ -133,9 +139,18 @@ func TestNoPlanStillStops(t *testing.T) {
 			}
 		}
 		if _, err := pool.Exec(ctx, `INSERT INTO gateway.tools (tenant_id, name, read_only, upstream_url, control) VALUES
-			($1, 'run_stop', false, $2, true), ($1, 'taf_pause', false, $2, true), ($1, 'taf_task', false, $2, true),
-			($1, 'tafs_state', true, $2, true), ($1, 'refund', false, 'https://pay.example/mcp', false),
-			($1, 'stop_payment', false, $2, false)`, id, c.host); err != nil {
+			($1, 'run_stop', false, $2, $3), ($1, 'taf_pause', false, $2, $3), ($1, 'taf_task', false, $2, $3),
+			($1, 'taf_dial', false, $2, $3), ($1, 'version_install', false, $2, $3),
+			($1, 'tafs_state', true, $2, $3), ($1, 'refund', false, 'https://pay.example/mcp', false)`, id, c.host, c.control); err != nil {
+			t.Fatal(err)
+		}
+		// By its own name there, as the gateway names it: a connection
+		// called taf_pause_ctl is the control server's taf_pause; one
+		// called taf_pause whose tool is version_install isn't, and a
+		// relay's vendor tool named taf_pause never is.
+		if _, err := pool.Exec(ctx, `INSERT INTO gateway.tools (tenant_id, name, read_only, upstream_url, control, upstream_tool, vendor_tool) VALUES
+			($1, 'taf_pause_ctl', false, $2, $3, 'taf_pause', ''), ($1, 'run_stop_renamed', false, $2, $3, 'version_install', ''),
+			($1, 'taf_pause_relay', false, $2, $3, 'taf_pause', 'taf_pause')`, id, c.host, c.control); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -151,7 +166,14 @@ func TestNoPlanStillStops(t *testing.T) {
 		"a schedule paused with no plan yet":        {"not-started", "bot", "taf_pause", ""},
 		"a task for a taf adds work":                {"ended", "setup", "taf_task", meter.ReasonPlanTrialEnded},
 		"a connected app's write":                   {"ended", "bot", "refund", meter.ReasonPlanTrialEnded},
-		"no control mark on the platform's host":    {"ended", "bot", "stop_payment", meter.ReasonPlanTrialEnded},
+		"a stop without the control mark":           {"unmarked", "bot", "run_stop", meter.ReasonPlanNotStarted},
+		"a pause without the control mark":          {"unmarked", "bot", "taf_pause", meter.ReasonPlanNotStarted},
+		"a read without the control mark":           {"unmarked", "bot", "tafs_state", ""},
+		"a new version waits for a plan":            {"ended", "setup", "taf_dial", meter.ReasonPlanTrialEnded},
+		"an install waits for a plan":               {"ended", "setup", "version_install", meter.ReasonPlanTrialEnded},
+		"a pause by its own name":                   {"ended", "setup", "taf_pause_ctl", ""},
+		"an install named as a stop":                {"ended", "setup", "run_stop_renamed", meter.ReasonPlanTrialEnded},
+		"a relay's vendor tool named as a pause":    {"ended", "setup", "taf_pause_relay", meter.ReasonPlanTrialEnded},
 		"a tool KIFF doesn't know":                  {"ended", "bot", "run_stop_all", meter.ReasonPlanTrialEnded},
 		"a person's own control server's pause":     {"own-control", "setup", "taf_pause", meter.ReasonPlanNotStarted},
 		"a person's own control server's stop":      {"own-control", "setup", "run_stop", meter.ReasonPlanNotStarted},
@@ -161,6 +183,18 @@ func TestNoPlanStillStops(t *testing.T) {
 		if err != nil || reason != c.want || (reason != "" && !strings.Contains(msg, "Nothing was sent")) {
 			t.Errorf("%s: %q %q %v; want %q", name, reason, msg, err, c.want)
 		}
+	}
+
+	// Unread, a call with no plan stays stopped, and the error is said.
+	gone, err := pgxpool.New(ctx, "postgres://nobody@127.0.0.1:1/none?sslmode=disable&connect_timeout=1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gone.Close()
+	unread := meter.NewLimits(tenants, meter.NewPostgres(gone)).WithClock(func() time.Time { return now }).
+		WithControlHosts([]string{"https://control.tafs.example"})
+	if reason, _, err := unread.Refusal(ctx, ids["ended"], "setup", "taf_pause"); err == nil || reason != meter.ReasonPlanTrialEnded {
+		t.Errorf("unread: %q %v; want %q and the error", reason, err, meter.ReasonPlanTrialEnded)
 	}
 
 	// With no control host set, none is the platform's: a stop with no plan
