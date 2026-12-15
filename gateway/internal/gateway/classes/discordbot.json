@@ -68,6 +68,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Gives a member a role, which can carry the server's administrator permission."
+  },
+  {
+   "name": "DISCORDBOT_ADD_GUILD_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to the server, with the roles it names."
   }
  ]
 }
