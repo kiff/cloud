@@ -973,6 +973,26 @@ type tafWordsKey struct{}
 // caseReadKey marks a context as a refund case's own read (caseReader.read).
 type caseReadKey struct{}
 
+// caseNote is what a refund's case reads learned of their decisions: Unasked
+// once KIFF allowed one that a Card would have held for its owner
+// (ReasonCaseReadUnasked), so the refund tells its agent none of the
+// charge's facts (caseRefusal).
+type caseNote struct{ Unasked bool }
+
+type caseNoteKey struct{}
+
+// withCaseNote gives the refund decided under ctx a note its case reads
+// write to (refundFirst).
+func withCaseNote(ctx context.Context) (context.Context, *caseNote) {
+	n := &caseNote{}
+	return context.WithValue(ctx, caseNoteKey{}, n), n
+}
+
+func caseNoteFrom(ctx context.Context) *caseNote {
+	n, _ := ctx.Value(caseNoteKey{}).(*caseNote)
+	return n
+}
+
 // withCaseRead marks ctx as a refund case's own read, whose answer stays in
 // the gateway: only caseReader.read marks one.
 func withCaseRead(ctx context.Context) context.Context {
@@ -1090,6 +1110,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[ClassReviewedParam] = true
 	}
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
+	if t.caseRead {
+		params[CaseReadParam] = true
+	}
 	return params, nil
 }
 
@@ -1317,6 +1340,11 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, from []invocation.State) (json.RawMessage, error) {
 	body := forwardArgs(t, in)
 	d, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, params, body))
+	if err == nil && t.caseRead && slices.Contains(d.Reasons, ReasonCaseReadUnasked) {
+		if n := caseNoteFrom(ctx); n != nil {
+			n.Unasked = true
+		}
+	}
 	if err != nil {
 		if in.State == invocation.StateHeld {
 			c := callOf(in)

@@ -154,7 +154,7 @@ func privacyHeadKO() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">개인정보처리방침 · v0.1</p><h1>개인정보처리방침</h1><p class=\"legal-meta\"><strong>최종 업데이트:</strong> 2026년 12월 5일. <strong>시행일:</strong> 2026년 5월 24일.</p><p class=\"legal-disclaimer\">이 방침은 KIFF Cloud가 웹사이트, 대시보드, API, 그리고 iPhone, iPad, Android와 컴퓨터용 tafs 앱에서 개인정보를 처리하는 방식을 설명합니다. 문의: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">개인정보처리방침 · v0.1</p><h1>개인정보처리방침</h1><p class=\"legal-meta\"><strong>최종 업데이트:</strong> 2026년 12월 15일. <strong>시행일:</strong> 2026년 5월 24일.</p><p class=\"legal-disclaimer\">이 방침은 KIFF Cloud가 웹사이트, 대시보드, API, 그리고 iPhone, iPad, Android와 컴퓨터용 tafs 앱에서 개인정보를 처리하는 방식을 설명합니다. 문의: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -396,7 +396,7 @@ func privacyTransfersKO() templ.Component {
 			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"transfers\"><h2>7. 국외 이전</h2><p>당사의 하위 프로세서 중 일부는 유럽경제지역 밖, 주로 미국에 설립되어 있습니다. 그러한 각 이전에 대해 당사는 다음 보호 조치 중 하나 이상에 의존합니다.</p><ul><li><strong>EU–미국 데이터 프라이버시 프레임워크</strong> — 프레임워크 인증을 받은 미국 하위 프로세서의 경우. 적정성 결정은 2023년 중반부터 시행되고 있으며, 당사는 그 지위의 변화를 지켜보고 있습니다.</li><li><strong>표준계약조항</strong> — 당사의 직접 하위 프로세서에 대해서는 모듈 2(컨트롤러-프로세서 간), 프로세서가 연쇄되는 경우에는 모듈 3(프로세서-하위 프로세서 간). 당사는 2021년 집행위원회가 승인한 표준계약조항을 사용합니다.</li><li><strong>보충 조치</strong> — 위험 평가 결과 추가적인 보호 조치가 필요한 경우(전송 중 및 저장 시 암호화, 접근 로깅, 데이터 최소화).</li></ul><p>특정 하위 프로세서에 적용되는 구체적인 이전 수단은 <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>로 이메일을 보내 요청할 수 있습니다.</p><p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href=\"/privacy/countries\">이용자의 국가</a>에 있습니다.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"transfers\"><h2>7. 국외 이전</h2><p>당사의 하위 프로세서 중 일부는 유럽경제지역 밖, 주로 미국에 설립되어 있습니다. 그러한 각 이전에 대해 당사는 다음 보호 조치 중 하나 이상에 의존합니다.</p><ul><li><strong>EU–미국 데이터 프라이버시 프레임워크</strong> — 프레임워크 인증을 받은 미국 하위 프로세서의 경우. 적정성 결정은 2023년 중반부터 시행되고 있으며, 당사는 그 지위의 변화를 지켜보고 있습니다.</li><li><strong>표준계약조항</strong> — 당사의 직접 하위 프로세서에 대해서는 모듈 2(컨트롤러-프로세서 간), 프로세서가 연쇄되는 경우에는 모듈 3(프로세서-하위 프로세서 간). 당사는 2021년 집행위원회가 승인한 표준계약조항을 사용합니다.</li><li><strong>보충 조치</strong> — 위험 평가 결과 추가적인 보호 조치가 필요한 경우(전송 중 및 저장 시 암호화, 데이터 최소화).</li></ul><p>특정 하위 프로세서에 적용되는 구체적인 이전 수단은 <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>로 이메일을 보내 요청할 수 있습니다.</p><p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href=\"/privacy/countries\">이용자의 국가</a>에 있습니다.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -628,7 +628,7 @@ func privacyContactKO() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. 연락처</h2><p>개인정보 관련 문의와 권리 행사 요청: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ에 대한 공식 법적 통지: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, 또는 우편으로 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.</p><p>민원을 위한 선임 감독기관: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">에스토니아 데이터보호감독청(Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>문서 버전:</strong> v0.1.<br><strong>최종 업데이트:</strong> 2026년 12월 5일.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. 연락처</h2><p>개인정보 관련 문의와 권리 행사 요청: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ에 대한 공식 법적 통지: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, 또는 우편으로 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.</p><p>민원을 위한 선임 감독기관: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">에스토니아 데이터보호감독청(Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>문서 버전:</strong> v0.1.<br><strong>최종 업데이트:</strong> 2026년 12월 15일.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
