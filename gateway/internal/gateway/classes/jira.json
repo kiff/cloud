@@ -11,6 +11,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds users and groups to a project role: they get every permission the project's permission scheme gives that role, Browse included."
+  },
+  {
+   "name": "JIRA_GET_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the attachment's file (its binary content, saved under the file_name it takes), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }
