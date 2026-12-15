@@ -82,7 +82,10 @@ var stripePlainWrites = []string{
 // finalized invoice's hosted page and PDF; and retrieving, listing and
 // updating a Checkout Session answer an open session's hosted payment page.
 // Each opens with no sign-in.
-var stripeClassCounts = map[Class]int{ClassRead: 148, ClassWrite: 29, ClassIrreversible: 65, ClassDelete: 17, ClassMoney: 169}
+// A SetupIntent's retrieve and list moved from read to irreversible
+// (hands_out credential): each answers the client_secret, which confirms the
+// SetupIntent with the public publishable key.
+var stripeClassCounts = map[Class]int{ClassRead: 146, ClassWrite: 29, ClassIrreversible: 67, ClassDelete: 17, ClassMoney: 169}
 
 // stripeReviewed are rows the reviewer classed above what the rules alone
 // give, one or more per class, with what the call does that its name

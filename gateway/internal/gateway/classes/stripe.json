@@ -1399,9 +1399,10 @@
   },
   {
    "name": "STRIPE_GET_SETUP_INTENT",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Stripe's retrieve answers the SetupIntent with its client_secret, which Stripe says should not be exposed to anyone but the customer: with the account's publishable key, which is public, whoever holds it reads the SetupIntent and confirms it with a payment method of their choosing. It hands out a credential."
   },
   {
    "name": "STRIPE_GET_SHIPPING_RATE",
@@ -1897,9 +1898,10 @@
   },
   {
    "name": "STRIPE_LIST_SETUP_INTENTS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Stripe's list answers each SetupIntent with its client_secret, as retrieving one does: with the account's public publishable key, whoever holds it confirms that SetupIntent with a payment method of their choosing. It hands out a credential."
   },
   {
    "name": "STRIPE_LIST_SIGMA_SCHEDULED_QUERY_RUNS",
