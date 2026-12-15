@@ -228,8 +228,8 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "this computer has an ask waiting on its phone: wait for it, or for it to expire"})
 		return
 	case errors.Is(err, asks.ErrPaused):
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused",
-			"detail": "three asks were declined or expired within an hour: lift the pause on your phone, in Devices"})
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused", "phone_name": phone.Name,
+			"detail": "three asks were declined, expired or cancelled within an hour: lift the pause on your phone, in Devices"})
 		return
 	case err != nil:
 		h.logger.ErrorContext(r.Context(), "asks: open failed", slog.String("err", err.Error()))

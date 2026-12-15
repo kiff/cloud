@@ -209,7 +209,8 @@ no_phone_to_ask`.
   device, a key, a passkey, a member, sign-in, an account's data or its
   deletion: `400 not_askable`. The url carries no query, since none of these
   acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
-  `403 asks_paused` (three asks declined or expired within an hour; the
+  `403 asks_paused` with `phone_name` (three asks declined, expired or
+  cancelled within an hour; the
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
   signed by its approval key; any other device, the person's other phones
   included, gets `403 not_its_phone`), and `403 view_only` for any other session.
