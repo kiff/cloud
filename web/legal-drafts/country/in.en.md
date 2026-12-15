@@ -49,4 +49,3 @@ If a breach affects your personal data, we tell you and the Data Protection Boar
 ## 7. Languages
 
 You can ask for this notice in English or in any language in the Eighth Schedule to the Constitution of India.
-**[translation]** Hindi first, on request.
