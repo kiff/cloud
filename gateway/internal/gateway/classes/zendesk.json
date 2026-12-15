@@ -157,6 +157,34 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Merges one organization into another (PUT /api/v2/organizations/{id}/merge): its users, tickets and domains move to the winner and it is deleted; Zendesk says an organization merge can't be undone."
+  },
+  {
+   "name": "ZENDESK_UNASSIGN_USER_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Takes a user out of an organization: they lose its shared tickets at once; Zendesk calls it irreversible."
+  },
+  {
+   "name": "ZENDESK_CREATE_COMMENT_REDACTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Redacts text from a ticket comment for good; Zendesk says a redaction can't be undone."
+  },
+  {
+   "name": "ZENDESK_CREATE_PUSH_NOTIFICATION_DEVICES_DESTROY_MANY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Unregisters push devices in bulk; those devices get no more notifications until they register again; Zendesk calls it irreversible."
+  },
+  {
+   "name": "ZENDESK_MARK_MANY_TICKETS_AS_SPAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Marks tickets as spam: they are suspended and their submitters are blocked; Zendesk calls it irreversible."
   }
  ]
 }

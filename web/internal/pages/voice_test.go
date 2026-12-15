@@ -347,3 +347,21 @@ func TestLegalPagesShareTheirDayInEveryLanguage(t *testing.T) {
 		}
 	}
 }
+
+// The Hebrew pages read the same for anyone: the second person singular,
+// never the plural (שלכם, אתם, לכם), as the privacy and terms pages say it.
+// The voice words are drawn into /he/tafs/privacy and /he/tafs/terms, so they
+// follow the same choice.
+func TestTheHebrewVoiceWordsUseTheSingularYou(t *testing.T) {
+	he, ok := voiceText["he"]
+	if !ok {
+		t.Fatal("voice_words.json has no Hebrew")
+	}
+	for field, text := range map[string]string{"label": he.Label, "text": he.Text, "quote": he.Quote, "sharing": he.Sharing, "terms": he.Terms} {
+		for _, plural := range []string{"שלכם", "אתם", "לכם"} {
+			if strings.Contains(text, plural) {
+				t.Errorf("he.%s says %q: the Hebrew pages use the singular", field, plural)
+			}
+		}
+	}
+}

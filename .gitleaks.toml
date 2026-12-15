@@ -44,4 +44,7 @@ regexes = [
   # "discordbot" beside a 32-character name reads to the Discord client-secret rule as a
   # secret. It's the tool's public name, no secret. Allowed by its value alone.
   '''^DISCORDBOT_ADD_GUILD_MEMBER_ROLE$''',
+  # The same for the unban's name in gateway/internal/gateway/undone_b95_test.go: Discord's
+  # public tool name, no secret. Allowed by its value alone.
+  '''^DISCORDBOT_UNBAN_USER_FROM_GUILD$''',
 ]

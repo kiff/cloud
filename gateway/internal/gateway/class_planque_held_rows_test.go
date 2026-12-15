@@ -107,7 +107,10 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 		botTool("SET_CHANNEL_PERMISSION_OVERWRITE"): true, botTool("UPDATE_GUILD_ROLE"): true,
 		// A ban, one member or up to 200, removes them and can delete a week of their
 		// messages (does: takes_out): irreversible too, and it hands nothing out.
-		botTool("BAN_USER_FROM_GUILD"): true, botTool("BULK_BAN_USERS_FROM_GUILD"): true}
+		botTool("BAN_USER_FROM_GUILD"): true, botTool("BULK_BAN_USERS_FROM_GUILD"): true,
+		// An unban lets a banned user rejoin, and a user added to a thread reads it, a
+		// private one included (does: lets_in).
+		botTool("UNBAN_USER_FROM_GUILD"): true, botTool("ADD_THREAD_MEMBER"): true}
 	if len(f.Tools) != len(want)+len(letsIn) {
 		t.Errorf("%d rows, want %d", len(f.Tools), len(want)+len(letsIn))
 	}

@@ -39,6 +39,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Updates a group, its agent_ids included: agents added read the group's tickets under group access."
+  },
+  {
+   "name": "FRESHDESK_ADD_TICKET_USER_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives agents access to a ticket: they read its conversation."
   }
  ]
 }

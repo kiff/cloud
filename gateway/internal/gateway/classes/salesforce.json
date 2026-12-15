@@ -74,6 +74,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Changes a folder share's access, up to Manage."
+  },
+  {
+   "name": "SALESFORCE_SHARE_FILE_WITH_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a file with users: they can open it."
+  },
+  {
+   "name": "SALESFORCE_ADD_CHATTER_GROUP_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a member to a Chatter group: they read the group's feed and files."
   }
  ]
 }

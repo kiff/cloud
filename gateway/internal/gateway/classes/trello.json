@@ -75,6 +75,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Sets the Workspace's page visibility, public included."
+  },
+  {
+   "name": "TRELLO_UPDATE_ORGANIZATIONS_MEMBERS_DEACTIVATION_BY_ID_ORG_B",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deactivates a Workspace member: they lose its boards."
   }
  ]
 }

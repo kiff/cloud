@@ -94,6 +94,13 @@
    "kind": "hands_out",
    "hands_out": "link",
    "why": "On the vendor's own server, reached with the owner's own key: answers each attachment's download and view URLs, which open with no sign-in."
+  },
+  {
+   "name": "ASANA_APPROVE_ACCESS_REQUEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Approves an access request: the requester gets the project or portfolio at once."
   }
  ]
 }
