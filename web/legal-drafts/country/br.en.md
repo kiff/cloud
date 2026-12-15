@@ -13,11 +13,16 @@ the tafs Privacy Policy.
 | Your account and devices | To make your account, sign you in, check approvals | Performance of the contract (V) |
 | What you write to Coach and your tafs, files, what your apps return | To do the jobs you hand to tafs | Performance of the contract (V); for the AI, also your consent (I), asked in the app |
 | Billing details | To charge a paid plan | Performance of the contract (V); legal obligation (II) for tax records |
-| Request logs | Security and abuse prevention; access logs kept as Brazil's Internet Civil Framework requires | Legitimate interest (IX); legal obligation (II) for access logs |
+| Request logs and access records | Security and abuse prevention; access records kept as Brazil's Internet Civil Framework requires | Legitimate interest (IX); legal obligation (II) for access records |
 
-**Access logs.** As Brazil's Internet Civil Framework (Marco Civil, Art. 15) requires, we keep the access logs of
-people in Brazil (the date, time and IP address of each access) for 6 months, kept secure and used for nothing else,
-then delete them. **[ops]** Brazil's logs need the 6-month retention before Brazil is a market.
+**Access records.** As Brazil's Internet Civil Framework (Marco Civil da Internet, Art. 15) requires, for each
+signed-in request that reaches us from Brazil we keep its date and time, the IP address and the port it came from,
+and the account it was for. We keep these records for 6 months, in secret, in a controlled and secure place that only
+a few people can open, and use them only to answer a court order or another request Brazilian law allows. Then we
+delete them. We tell where a request comes from by the IP address our servers see: a request from Brazil through a VPN
+or proxy that exits in another country isn't recorded, and one from another country that exits in Brazil is.
+**[build]** Served only with the access-records build (kiff/work design/2026-12-15-brazil-access-records.md), never
+ahead of it.
 
 ## 2. Age
 
