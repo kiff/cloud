@@ -109,16 +109,25 @@ func TafsTermsDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(phoneTermsWords("dz"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 44, Col: 1382}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach དང་ tafs གཞི་སྒྲིག་འབད་ནི་འདི་ Coach གི་ཚད་འཛིན་ལག་ལེན་ནང་བསྡོམས་ཡོད། འདི་ཚུ་ཡུ་རོ་ས་ཁུལ་གྱི་ས་ཁོངས་མང་ཤོས་ཀྱི་གོང་ཚད་ཨིན། གོང་ཚད་འདི་ ཁྱོད་ཀྱི་ App Store ཡང་ན་ Google Play རྩིས་ཐོ་གི་རྒྱལ་ཁབ་ལུ་རག་ལསཔ་ཨིན། གཞན་ས་ཁུལ་ནང་ App Store ཡང་ན་ Google Play གིས་རྒྱལ་ཁབ་དེའི་སྲོལ་ལུགས་ལུ་དགོས་མི་བཟུམ་སྦེ་ ས་གནས་ཁྲལ་དང་བཅས་ཡང་ན་མེད་པར་ ཁྱོད་ཀྱི་དངུལ་ཚད་ནང་གོང་ཚད་སྟོནམ་ཨིན། དེ་ཁྱོད་ཀྱིས་སྤྲོད་མི་གོང་ཚད་ཨིན། མིག་སྔའི་གོང་ཚད་ཚུ་ <a href=\"/pricing\">གོང་ཚད་ཤོག་ལེབ་</a> (ཨིང་ཁའི་ནང་) ནང་ཡོད། tafs འདི་ KIFF གི་ Company འཆར་གཞི་གི་ཆ་ཤས་ཅིག་ཡང་ཨིན།</p><p>ཟླ་བ་རེ་ལུ་ཀེ་རེ་ཌིཊ་ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloPlusCredits))
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 111}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -126,12 +135,12 @@ func TafsTermsDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloPlusCents))
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 219}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -139,12 +148,12 @@ func TafsTermsDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloMaxCredits))
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 355}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -152,12 +161,12 @@ func TafsTermsDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var11 string
-			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloMaxCents))
+			var templ_7745c5c3_Var12 string
+			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 462}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
