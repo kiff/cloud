@@ -242,7 +242,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "f1da564d85a2e85a813fd5131d557b0445adb9c0bc49eb649b626e39d2a6d059"
+    "5087001ee2018ef75f9000879953539fc15fdad45f45fc30bc24476156ac171c"
   },
   {
    "file": "outlook.json",
@@ -302,7 +302,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "80ea47838c3ae793c4e387479244c0ada1acd11712cde5aac516561e2bc0d4b6"
+    "5553c9bf0d079370f6c757ddb7c82b69ed1b0130f8b6969c8e05caba56e5cedc"
   },
   {
    "file": "supabase.json",
@@ -357,7 +357,7 @@
   {
    "file": "zoom.json",
    "sha256":
-    "d70245e68e94379f55c6edc81de494ae93198de75405a048d1776b46ffef5889"
+    "78f609ab39e86e7d3f229eb79fdea70c9f4c5814854a9c4c2f1d1f6850c52626"
   }
  ]
 }
