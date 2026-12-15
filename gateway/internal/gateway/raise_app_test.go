@@ -35,14 +35,18 @@ func TestAVendorHostNeverLowersAClass(t *testing.T) {
 
 func TestRaiseAppReadsOnlyTheVendorsOwnHost(t *testing.T) {
 	for url, want := range map[string]string{
-		"https://mcp.stripe.com/":             "stripe",
-		"https://MCP.Stripe.com/v1":           "stripe",
-		"http://mcp.stripe.com/":              "",
-		"https://mcp.stripe.com:8443/":        "",
-		"https://x@mcp.stripe.com/":           "",
-		"https://mcp.stripe.com.example/":     "",
-		"https://evil.example/mcp.stripe.com": "",
-		"":                                    "",
+		"https://mcp.stripe.com/":                  "stripe",
+		"https://MCP.Stripe.com/v1":                "stripe",
+		"https://mcp.stripe.com:443/":              "stripe",
+		"https://mcp.stripe.com./":                 "stripe",
+		"https://MCP.STRIPE.COM.:443/x":            "stripe",
+		"http://mcp.stripe.com/":                   "",
+		"https://mcp.stripe.com:8443/":             "",
+		"https://mcp.stripe.com../":                "",
+		"https://" + "u" + "@" + "mcp.stripe.com/": "",
+		"https://mcp.stripe.com.example/":          "",
+		"https://evil.example/mcp.stripe.com":      "",
+		"":                                         "",
 	} {
 		if got := (Tool{UpstreamURL: url}).raiseApp(); got != want {
 			t.Errorf("%q: raiseApp %q, want %q", url, got, want)

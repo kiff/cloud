@@ -1357,7 +1357,8 @@ var appHosts = map[string]string{
 
 // raiseApp is the app whose reviewed rows may raise t (handsOut): its own
 // app, or, for a tool registered straight to a vendor's own server, the app
-// that server answers as (appHosts). A tool off a relay keeps no app
+// that server answers as (appHosts), on https, with no user and no port but
+// 443. A tool off a relay keeps no app
 // (relayApp), since a table row can lower a class; a hands_out row only adds
 // an ask, so it may come from the server's host. Never a lowering check:
 // every class, opening and lowering still reads t.App. Only the hands-out
@@ -1367,10 +1368,11 @@ func (t Tool) raiseApp() string {
 		return t.App
 	}
 	u, err := url.Parse(t.UpstreamURL)
-	if err != nil || u.Scheme != "https" || u.User != nil || u.Port() != "" {
+	if err != nil || u.Scheme != "https" || u.User != nil || (u.Port() != "" && u.Port() != "443") {
 		return ""
 	}
-	return appHosts[strings.ToLower(u.Hostname())]
+	// The host as it's reached: any case, and one trailing dot (the root) left off.
+	return appHosts[strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")]
 }
 
 // HandsOutCredential and HandsOutLink are a class table row's hands_out.

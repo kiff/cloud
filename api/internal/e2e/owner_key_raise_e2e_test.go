@@ -95,9 +95,10 @@ func TestAnOwnerKeyPinnedReadThatHandsOutIsHeldOnEveryCall(t *testing.T) {
 		}
 	}
 	// Registering lists the server's tools, so the owner's connection is made on the test tool and then moved to
-	// Stripe's own server in the store, as a registration there would keep it. Its calls are held, so no test
+	// Stripe's own server in the store, as a registration there would keep it (spelled with the default port
+	// and the root's dot, which registration accepts and which reach the same server). Its calls are held, so no test
 	// call reaches Stripe.
-	if tag, err := pool.Exec(ctx, `UPDATE gateway.tools SET upstream_url = 'https://mcp.stripe.com/' WHERE tenant_id = $1 AND name = 'invoices_stripe'`, tenantID); err != nil || tag.RowsAffected() != 1 {
+	if tag, err := pool.Exec(ctx, `UPDATE gateway.tools SET upstream_url = 'https://mcp.stripe.com.:443/' WHERE tenant_id = $1 AND name = 'invoices_stripe'`, tenantID); err != nil || tag.RowsAffected() != 1 {
 		t.Fatalf("move the owner's connection to Stripe's server: %v %v", tag, err)
 	}
 	irreversible := []map[string]any{{"class": "irreversible"}}

@@ -127,7 +127,7 @@ the alias, unknown and closed. Nothing stored changes.
    `MayHandOut`) read its app from the server's host (`raiseApp`, `appHosts`: `mcp.stripe.com` is `stripe`): a
    twin's or a row's `hands_out` and a `hands_out_when` rule only add an ask, so `stripe_api_read` pinned to
    `GetInvoices` or `GetCheckoutSessions` there asks on every call as through the relay. Only an https URL on that
-   exact host, with no user or port, counts. No class, opening or lowering reads it, which
+   host counts (any case; one trailing dot or the default port 443 allowed; no user and no other port). No class, opening or lowering reads it, which
    `TestOnlyTheHandsOutChecksReadRaiseApp` holds; `TestAnOwnerKeyPinnedReadThatHandsOutIsHeldOnEveryCall` (api e2e)
    holds the hold, sealed and relayed.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
