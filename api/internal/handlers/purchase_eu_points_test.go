@@ -30,8 +30,9 @@ func TestAPurchaseCaseSaysWhoBuysFromTheCardAndWhoSellsFromTheRow(t *testing.T) 
 		Invoice:   &mandate.PurchaseInvoice{Name: "Acme SAS", Address: mandate.DeliveryAddress{Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "FR"}}}
 	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
 		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
+	thirty := 30
 	row := purchase.Seller{LegalName: "Papeterie Lumière SARL", Notice: "https://papeterie-lumiere.example/mentions-legales",
-		Terms: "https://papeterie-lumiere.example/cgv", ReturnsDays: 30, ReadOn: "2026-12-15"}
+		Terms: "https://papeterie-lumiere.example/cgv", ReturnsDays: &thirty, ReadOn: "2026-12-15"}
 	run := func(r mandate.PurchaseRule, rows purchase.ShopRows) *openedCase {
 		t.Helper()
 		f := &fakeOpener{rows: map[string]purchase.Row{}}
@@ -49,7 +50,7 @@ func TestAPurchaseCaseSaysWhoBuysFromTheCardAndWhoSellsFromTheRow(t *testing.T) 
 	if b := o.row.Case.Buyer; b == nil || *b != (purchase.Buyer{As: purchase.BuyerBusiness, Company: "Acme SAS"}) {
 		t.Fatalf("buyer %+v", b)
 	}
-	if s := o.row.Case.Seller; s == nil || *s != row {
+	if s := o.row.Case.Seller; s == nil || s.LegalName != row.LegalName || s.Terms != row.Terms || s.ReturnsDays == nil || *s.ReturnsDays != 30 {
 		t.Fatalf("seller %+v", s)
 	}
 	person := base

@@ -6,31 +6,35 @@ import (
 )
 
 var shopRow = &Seller{LegalName: "Papeterie Lumière SARL", Notice: "https://papeterie-lumiere.example/mentions-legales",
-	Terms: "https://papeterie-lumiere.example/cgv", ReturnsDays: 30, ReadOn: "2026-12-15"}
+	Terms: "https://papeterie-lumiere.example/cgv", ReturnsDays: days(30), ReadOn: "2026-12-15"}
+
+func days(n int) *int { return &n }
+
+var payer = Payer{Kind: "company", ID: "t_acme"}
 
 // The case says who buys from the Card the owner signed, and who sells from the shop's row KIFF keeps: never from the
 // checkout's words or the taf's.
 func TestTheCaseCarriesTheCardsBuyerAndTheShopsRow(t *testing.T) {
 	r := rule
 	r.Buyer = &Buyer{As: BuyerBusiness, Company: "Acme SAS"}
-	c, err := FromCheckout(Opening{Tenant: "t_acme", Agent: "agt_supplies", Seller: shopRow}, read(), r)
+	c, err := FromCheckout(Opening{Tenant: "t_acme", Agent: "agt_supplies", Payer: payer, Seller: shopRow}, read(), r)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Buyer == nil || *c.Buyer != (Buyer{As: BuyerBusiness, Company: "Acme SAS"}) || c.Seller == nil || *c.Seller != *shopRow {
+	if c.Buyer == nil || *c.Buyer != (Buyer{As: BuyerBusiness, Company: "Acme SAS"}) || c.Seller == nil || c.Seller.LegalName != shopRow.LegalName || *c.Seller.ReturnsDays != 30 {
 		t.Fatalf("buyer %+v seller %+v", c.Buyer, c.Seller)
 	}
 	// Both are signed: the digest moves with either.
 	d1, _ := c.Digest()
-	c.Seller.ReturnsDays = 14
+	c.Seller.ReturnsDays = days(14)
 	d2, _ := c.Digest()
-	c.Seller.ReturnsDays, c.Buyer.As, c.Buyer.Company = 30, BuyerPerson, ""
+	c.Seller.ReturnsDays, c.Buyer.As, c.Buyer.Company = days(30), BuyerPerson, ""
 	d3, _ := c.Digest()
 	if d1 == d2 || d1 == d3 {
 		t.Fatal("the digest doesn't cover the buyer and the seller")
 	}
 	// A Card with no answer and a shop with no row make a case with neither, which is a case as before.
-	plain, err := FromCheckout(Opening{Tenant: "t_acme", Agent: "agt_supplies"}, read(), rule)
+	plain, err := FromCheckout(Opening{Tenant: "t_acme", Agent: "agt_supplies", Payer: payer}, read(), rule)
 	if err != nil || plain.Buyer != nil || plain.Seller != nil {
 		t.Fatalf("no answer, no row: %+v %v", plain, err)
 	}
@@ -39,6 +43,9 @@ func TestTheCaseCarriesTheCardsBuyerAndTheShopsRow(t *testing.T) {
 // A buyer is a person or a business, a business is named and a person isn't, and a shop's row has a legal name, its
 // pages over https and a returns window KIFF can say.
 func TestABuyerOrARowKIFFCantSayIsNoCase(t *testing.T) {
+	if _, err := FromCheckout(Opening{Tenant: "t", Agent: "a", Payer: payer, Seller: shopRow}, read(), rule); err != nil {
+		t.Fatalf("the row as it is: %v", err)
+	}
 	for name, mutate := range map[string]func(*CardRule, *Seller){
 		"neither a person nor a business": func(r *CardRule, _ *Seller) { r.Buyer = &Buyer{As: "consumer"} },
 		"a business with no name":         func(r *CardRule, _ *Seller) { r.Buyer = &Buyer{As: BuyerBusiness} },
@@ -46,12 +53,13 @@ func TestABuyerOrARowKIFFCantSayIsNoCase(t *testing.T) {
 		"a row with no legal name":        func(_ *CardRule, s *Seller) { s.LegalName = " " },
 		"terms not over https":            func(_ *CardRule, s *Seller) { s.Terms = "http://papeterie-lumiere.example/cgv" },
 		"a notice that isn't a page":      func(_ *CardRule, s *Seller) { s.Notice = "mentions légales" },
-		"a negative returns window":       func(_ *CardRule, s *Seller) { s.ReturnsDays = -1 },
-		"a returns window past a year":    func(_ *CardRule, s *Seller) { s.ReturnsDays = 366 },
+		"a negative returns window":       func(_ *CardRule, s *Seller) { s.ReturnsDays = days(-1) },
+		"a returns window past a year":    func(_ *CardRule, s *Seller) { s.ReturnsDays = days(366) },
+		"a marketplace's row":             func(_ *CardRule, s *Seller) { s.Marketplace = true },
 	} {
 		r, s := rule, *shopRow
 		mutate(&r, &s)
-		if _, err := FromCheckout(Opening{Tenant: "t", Agent: "a", Seller: &s}, read(), r); !errors.Is(err, ErrCase) {
+		if _, err := FromCheckout(Opening{Tenant: "t", Agent: "a", Payer: payer, Seller: &s}, read(), r); !errors.Is(err, ErrCase) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -72,9 +80,16 @@ func TestTheCardsAnswerIsTheBuyer(t *testing.T) {
 
 // A shop's row is found by its site and its country, as the checkout read them, and by nothing else.
 func TestAShopsRowIsFoundBySiteAndCountry(t *testing.T) {
-	rows := ShopRows{"papeterie-lumiere.example|FR": *shopRow}
-	if s := rows.For("Papeterie-Lumiere.example", "fr"); s == nil || *s != *shopRow {
+	market := *shopRow
+	market.Marketplace = true
+	rows := ShopRows{"papeterie-lumiere.example|FR": *shopRow, "market.example|DE": market}
+	if s := rows.For("Papeterie-Lumiere.example", "fr"); s == nil || s.LegalName != shopRow.LegalName {
 		t.Fatalf("found %+v", s)
+	}
+	// A shop that sells for others names the wrong seller on a partner's item: its row is no seller until the
+	// checkout itself says who sells (design/purchase-companion-eu.md §1).
+	if s := rows.For("market.example", "DE"); s != nil {
+		t.Fatalf("a marketplace's row: %+v", s)
 	}
 	for _, k := range [][2]string{{"papeterie-lumiere.example", "BE"}, {"www.papeterie-lumiere.example", "FR"}, {"lumiere.example", "FR"}} {
 		if s := rows.For(k[0], k[1]); s != nil {
@@ -96,7 +111,8 @@ func TestTheOrderScreenSaysWhoBuysTheSellerTheTermsAndTheWithdrawal(t *testing.T
 	c, digest := contractCase(t)
 	business := &Buyer{As: BuyerBusiness, Company: "Acme SAS"}
 	person := &Buyer{As: BuyerPerson}
-	row := func(days int) *Seller { s := *shopRow; s.ReturnsDays = days; return &s }
+	row := func(n int) *Seller { s := *shopRow; s.ReturnsDays = days(n); return &s }
+	unread := func() *Seller { s := *shopRow; s.ReturnsDays = nil; return &s }
 	for name, tc := range map[string]struct {
 		buyer      *Buyer
 		seller     *Seller
@@ -132,8 +148,8 @@ func TestTheOrderScreenSaysWhoBuysTheSellerTheTermsAndTheWithdrawal(t *testing.T
 				w.SellerDetailsURL != shopRow.Notice || w.TermsURL != shopRow.Terms {
 				t.Errorf("%s: seller %q %q %q, terms %q", name, w.SellerName, w.SellerDetails, w.SellerDetailsURL, w.TermsURL)
 			}
-		} else if w.SellerName != "" || w.SellerDetails != "" || w.SellerDetailsURL != "" || w.TermsURL != "" {
-			// With no row, KIFF names no seller and links no page it didn't read.
+		} else if w.SellerName != "" || w.SellerDetails != "The seller's details weren't read." || w.SellerDetailsURL != "" || w.TermsURL != "" {
+			// With no row, KIFF names no seller, links no page it didn't read, and says so.
 			t.Errorf("%s: a seller with no row: %+v", name, w)
 		}
 	}
@@ -149,7 +165,7 @@ func TestTheOrderScreensLinesAreInTheReadersLanguage(t *testing.T) {
 		de.Withdrawal != "Für Acme SAS gekauft: kein gesetzliches Widerrufsrecht. Eigene Rückgabe bei Papeterie Lumière: 30 Tage." {
 		t.Fatalf("German: %+v", de)
 	}
-	c.Seller = &Seller{LegalName: "X", Notice: shopRow.Notice, Terms: shopRow.Terms, ReturnsDays: 1, ReadOn: "2026-12-15"}
+	c.Seller = &Seller{LegalName: "X", Notice: shopRow.Notice, Terms: shopRow.Terms, ReturnsDays: days(1), ReadOn: "2026-12-15"}
 	if pl := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: "pl"}).Words; pl.Withdrawal !=
 		"Kupione dla Acme SAS: brak ustawowego prawa odstąpienia. Własne zwroty Papeterie Lumière: 1 dzień." {
 		t.Fatalf("Polish, one day: %q", pl.Withdrawal)
