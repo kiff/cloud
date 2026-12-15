@@ -386,13 +386,16 @@ func (p *Postgres) PruneVoice(ctx context.Context, now time.Time) error {
 }
 
 // heldCredits are the credits tenantID's open holds that opened in
-// [from, to) hold: voice calls' and hosted browser sessions'.
+// [from, to) hold: voice calls', hosted browser sessions' and phone lines'
+// claims'.
 func (p *Postgres) heldCredits(ctx context.Context, tenantID string, from, to time.Time) (int64, error) {
 	var held int64
 	if err := p.pool.QueryRow(ctx, `SELECT
 		(SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.voice_holds
 		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)
 		+ (SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.browser_holds
+		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)
+		+ (SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.phone_holds
 		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)`,
 		tenantID, from.UTC(), to.UTC()).Scan(&held); err != nil {
 		return 0, fmt.Errorf("meter: held credits: %w", err)
