@@ -217,8 +217,10 @@ no_phone_to_ask`.
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only
   when the held call is the account's, still held, and can be approved once.
-  Changing the Card, allowing a draft and reading the held call are never
-  askable.
+  A purchase, a sealed fill and Coach's install are answered on the phone
+  itself, over what it shows, so they are never askable, and neither is a
+  held call KIFF can't check. Changing the Card, allowing a draft and
+  reading the held call are never askable.
 - An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
   with the ask's id and its `expires_at`, never its request), and hears
   again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its

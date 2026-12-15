@@ -1952,6 +1952,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deviceAuth != nil {
 		deviceAuth.RegisterAuthenticated(authed)
 	}
+	// A computer's asks; told below which held calls only the phone answers.
+	var asksHandler *handlers.AsksHandler
 	// planque checks a person's device signature with KIFF.
 	if deps.deviceStore != nil {
 		var members auth.Memberships
@@ -1963,7 +1965,8 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
 			// A computer's asks to its phone, and the phone's answers.
-			handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool)).Register(authed)
+			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool))
+			asksHandler.Register(authed)
 		}
 		sigs.Register(authed)
 		// The approval window (kiff/tafs#494): opened by the approval key,
@@ -2576,6 +2579,10 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAppBaseURL(deps.appBaseURL),
 		)
 		mandatesHandler.Register(authed)
+		// A purchase or a sealed fill is answered on the phone, never asked for.
+		if asksHandler != nil {
+			asksHandler.WithPhoneOnly(mandatesHandler)
+		}
 		mandatesHandler.RegisterExternalApprover(mux)
 		mandatesHandler.RegisterAgentDraftClaim(mux)
 		// The held-action email says the call as the apps do.
