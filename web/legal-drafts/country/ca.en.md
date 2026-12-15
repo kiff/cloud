@@ -22,8 +22,7 @@ at a level comparable to ours.
 
 **Quebec:** before personal information about someone in Quebec leaves Quebec, we assess whether it will be
 adequately protected, taking into account its sensitivity, the purpose, the safeguards, and the legal framework where
-it goes. **[owner]** The assessment itself is a record we keep, not published; we draft it for
-your signature.
+it goes.
 
 ## 3. Your rights
 
