@@ -131,7 +131,7 @@
   {
    "file": "github.json",
    "sha256":
-    "5e2bde756223384725904836dba55e7d16f0b40182ffcd00c45955b6257ca179"
+    "408eab657120a5d4119b65fbb8378584949e5c243067dfa317a0fa9819bbd739"
   },
   {
    "file": "gmail.json",
@@ -186,7 +186,7 @@
   {
    "file": "jira.json",
    "sha256":
-    "3d1756b089b454c480b716b74e8c15b40a00be6ca39d88263f74a6bf3517b8c9"
+    "27ecff1e4d605353dc2ff41c55f8cab613b82f73da4f109109a1f6a781fc2b80"
   },
   {
    "file": "kiff-eval-connect-desk.json",
@@ -241,7 +241,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "5ab43855781e84a31d02eb562d8c404fa00a1d10c70c63e38a8155ca3bd55939"
+    "f1da564d85a2e85a813fd5131d557b0445adb9c0bc49eb649b626e39d2a6d059"
   },
   {
    "file": "outlook.json",
@@ -266,7 +266,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "68746870a11088b697a5f3c578677a62b5980bf61e0619bb500993c3418fd88b"
+    "1fba325e8de92d05bae6b76b034ef9d84dc50aa306803a3088849e552b6c582b"
   },
   {
    "file": "sentry.json",

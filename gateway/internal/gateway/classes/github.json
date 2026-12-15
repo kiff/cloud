@@ -675,6 +675,13 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Cancels the Copilot seats of every member of the teams."
+  },
+  {
+   "name": "GITHUB_LIST_STARRED_GISTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every gist the signed-in account starred, secret ones included, each with its html_url and each file's raw_url (GitHub's reference). On a secret gist those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say, and a read on a test account answered a starred secret gist with its raw_url. The tool takes nothing that leaves the links or the secret gists out, so it hands out access, as GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER does."
   }
  ]
 }
