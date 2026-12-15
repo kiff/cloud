@@ -1283,8 +1283,8 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	if h.meterLimits != nil && trialDraftFrom(ctx) == "" {
 		reason, msg, merr := h.meterLimits.Refusal(ctx, id.Tenant, prop.ActorID, prop.ActionName)
 		if merr != nil {
-			h.logger.WarnContext(r.Context(), "proposals: meter limit check failed; allowing",
-				slog.String("tenant", id.Tenant), slog.String("err", merr.Error()))
+			h.logger.WarnContext(r.Context(), "proposals: meter limit check failed",
+				slog.String("tenant", id.Tenant), slog.Bool("refused", reason != ""), slog.String("err", merr.Error()))
 		}
 		if reason != "" {
 			if releaseLock != nil {

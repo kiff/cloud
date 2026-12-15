@@ -2,6 +2,8 @@ package gateway
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -157,6 +159,15 @@ func (r caseReader) read(ctx context.Context, tool string, args map[string]strin
 			in[k] = v
 		}
 	}
+	// Its own operation id, new each time: a case read is never the
+	// agent's identical lookup (a read with no operation id joins one still
+	// held), so it is always decided as KIFF's own case read, under a
+	// proposal of its own.
+	op := make([]byte, 16)
+	if _, err := rand.Read(op); err != nil {
+		return nil, fmt.Errorf("the read %s couldn't be given its own id", tool)
+	}
+	in[OperationArg] = "kiff-case-" + hex.EncodeToString(op)
 	raw, _ := json.Marshal(in)
 	// Its answer stays here (thune's facts): no pinned twin raises it, so a
 	// charge read pinned to GetChargesCharge asks no one, as before.
