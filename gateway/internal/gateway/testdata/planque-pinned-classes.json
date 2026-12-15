@@ -26,6 +26,7 @@
   "monday.json",
   "notion.json",
   "one-drive.json",
+  "phone.json",
   "pipedrive.json",
   "salesforce.json",
   "sentry.json",
@@ -247,6 +248,11 @@
    "file": "outlook.json",
    "sha256":
     "a5957105552e2b1ea538fff03787be205a5df4d170c9603d2aee00f692bdbe96"
+  },
+  {
+   "file": "phone.json",
+   "sha256":
+    "c766c53ad53c293d0d7a1e4d01857d7676e6f6ed8b7a6d2479e7c39810271e85"
   },
   {
    "file": "pipedrive.json",

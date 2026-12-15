@@ -217,6 +217,19 @@ func (h *ProposalsHandler) permitGate(ctx context.Context, id auth.Identity, pro
 			}
 		}
 	}
+	// A phone line's claim: the balance pays the line's month, or nothing
+	// is decided, drawn or claimed (the phone door's §0b condition 7).
+	if target.Tool == PhoneClaimTool {
+		msg, blocked, err := h.phoneGate(ctx, id.Tenant, req.Arguments)
+		if err != nil {
+			h.logger.ErrorContext(ctx, "proposals: phone line's credits unread; refusing",
+				slog.String("tenant", id.Tenant), slog.String("proposal_id", prop.ID), slog.String("err", err.Error()))
+			return refuse(outcomeBlocked, reasonPhoneCredits, "KIFF could not read this account's credits, so no line was claimed; retry later")
+		}
+		if blocked {
+			return refuse(outcomeBlocked, reasonPhoneCredits, msg)
+		}
+	}
 	// The binding is checked before anything is written, under the
 	// operation's lock (decide): an operation the Card already decided
 	// without a binding (held while its tool was sealed, say) is never
@@ -274,6 +287,14 @@ func (h *ProposalsHandler) mintPermit(ctx context.Context, id auth.Identity, pro
 	card := ""
 	if len(cov.ids) > 0 {
 		card = cov.ids[0]
+	}
+	// A phone line's claim: its month is held before its permit, which
+	// names the hold; no hold, no permit, so the relay claims nothing.
+	if b.Tool == PhoneClaimTool && b.JTI == "" {
+		var ok bool
+		if ctx, ok = h.holdPhone(ctx, id.Tenant, cov.approval, prop.ID, resp); !ok {
+			return
+		}
 	}
 	tok, minted, err := h.permits.Mint(ctx, id.Tenant, prop.ActorID, prop.ID, card, runGrantSubjectOf(ctx), agentRunOf(ctx), cov.approval, b)
 	switch {
