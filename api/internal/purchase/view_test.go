@@ -149,8 +149,9 @@ func TestTheApprovalIsInTheEULanguagesBeyondTheEight(t *testing.T) {
 				t.Errorf("%s: %s is still in English: %q", l, name, pair[0])
 			}
 		}
-		if !strings.Contains(w.Title, "Papeterie Lumière") || !strings.Contains(w.Prompt, "€84.20") {
-			t.Errorf("%s: the shop or the total is lost: %q, %q", l, w.Title, w.Prompt)
+		// The title is the order button's words; the shop is named in who sells it.
+		if !strings.Contains(w.BoughtFor, "Papeterie Lumière") || !strings.Contains(w.Prompt, "€84.20") {
+			t.Errorf("%s: the shop or the total is lost: %q, %q", l, w.BoughtFor, w.Prompt)
 		}
 	}
 }
