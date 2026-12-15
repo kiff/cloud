@@ -10,6 +10,7 @@
   "dropbox.json",
   "excel.json",
   "figma.json",
+  "freshdesk.json",
   "github.json",
   "googlesuper.json",
   "microsoft-teams.json",
@@ -102,6 +103,11 @@
    "file": "figma.json",
    "sha256":
     "d23b311871cd254d5ef7ca6fb54e7ab189e26f1aef72ffd3235e99363f114b87"
+  },
+  {
+   "file": "freshdesk.json",
+   "sha256":
+    "65e1399c043d76dfacb0b02c736a0f169ab8e8d0db094b3ae1efd5c59ccf9e09"
   },
   {
    "file": "github.json",
@@ -226,7 +232,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "87bf80677809e966d14f9f225b930129cce9b16303d4df9a69fc73b2a27368d9"
+    "2c13b852192e23121994f4726095cf99272e6b39af1a778b2dd80af9142ad969"
   },
   {
    "file": "sevdesk.json",
@@ -256,7 +262,7 @@
   {
    "file": "supabase.json",
    "sha256":
-    "6619983dca861cf5923aafa21eb9df72285e07312ceb2356bdd2944e4fb09674"
+    "0596c497f2ee4221163b26312b940da7be6154d162ab8920bf25587f84af5137"
   },
   {
    "file": "whatsapp.json",

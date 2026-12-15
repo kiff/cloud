@@ -37,6 +37,12 @@ func TestEachLetsInRowSaysWhatItLetsIn(t *testing.T) {
 		{"sentry", "SENTRY_SWITCH_TEAM_ROLE_FOR_MEMBER"},
 		{"sentry", "SENTRY_UPDATE_ORGANIZATION_MEMBER_ROLE"},
 		{"zendesk", "ZENDESK_CREATE_GROUP_MEMBERSHIPS"},
+		{"freshdesk", "FRESHDESK_CREATE_AGENTS"},
+		{"freshdesk", "FRESHDESK_UPDATE_CONTACT_MAKE_AGENT"},
+		{"freshdesk", "FRESHDESK_UPDATE_AGENT"},
+		{"freshdesk", "FRESHDESK_PATCH_ADMIN_GROUPS_AGENTS"},
+		{"freshdesk", "FRESHDESK_UPDATE_ADMIN_GROUP"},
+		{"sentry", "SENTRY_UPDATE_USER_EMAIL"},
 		{"zendesk", "ZENDESK_CREATE_ORGANIZATION_MEMBERSHIPS"},
 		{"zendesk", "ZENDESK_CREATE_ORGANIZATION_MEMBERSHIPS_CREATE_MANY"},
 		{"zendesk", "ZENDESK_CREATE_USERS_ORGANIZATION_MEMBERSHIPS"},
@@ -84,7 +90,7 @@ func TestEachLetsInRowSaysWhatItLetsIn(t *testing.T) {
 			t.Errorf("%s: class %v kind %v does %v hands_out %v, want irreversible, irreversible, lets_in and none", r.tool, row["class"], row["kind"], row["does"], row["hands_out"])
 		}
 	}
-	if len(rows) != 44 {
-		t.Fatalf("%d rows, want batch 84's 14 and batch 87's 30", len(rows))
+	if len(rows) != 50 {
+		t.Fatalf("%d rows, want batch 84's 14, batch 87's 30 and batch 91's 6", len(rows))
 	}
 }
