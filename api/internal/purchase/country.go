@@ -114,8 +114,11 @@ func AvailabilityWords(a Availability, lang string) string {
 	}
 	l := words.FromHeader(lang)
 	h := words.Of(l)
-	if a.Why == WhyCountryNotServed {
+	switch a.Why {
+	case WhyCountryNotServed:
 		return h.PurchasesNotInCountry(CountryName(a.Country, string(l)))
+	case WhyNoAccount:
+		return h.PurchasesNotSetUp
 	}
 	return h.PurchasesNotForAccount
 }

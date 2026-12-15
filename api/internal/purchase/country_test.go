@@ -139,6 +139,19 @@ func TestTheServedCountriesAreTheEEATheUKAndGibraltar(t *testing.T) {
 	if w := AvailabilityWords(Availability{Why: WhyCountryUnknown}, "en"); w != "Cards that buy aren't available for this account yet." {
 		t.Fatalf("%q", w)
 	}
+	// No issuer account recorded is the account's setup, not a feature it
+	// can't have: the words say so, where the person would otherwise be told
+	// only that it isn't available, with no next step (a desk account's pay
+	// refused for no recorded account).
+	if w := AvailabilityWords(Availability{Why: WhyNoAccount}, "en"); w != "Cards that buy aren't set up for this account yet." {
+		t.Fatalf("no account: %q", w)
+	}
+	if w := AvailabilityWords(Availability{Why: WhyNoAccount}, "fr"); w != "Les Cards qui achètent ne sont pas encore configurées pour ce compte." {
+		t.Fatalf("no account, fr: %q", w)
+	}
+	if w := AvailabilityWords(Availability{Why: WhyOff}, "en"); w != "Cards that buy aren't available for this account yet." {
+		t.Fatalf("off: %q", w)
+	}
 	if AvailabilityWords(Availability{Available: true}, "en") != "" {
 		t.Fatal("available: words")
 	}
@@ -161,6 +174,9 @@ func TestAvailabilityIsInTheReadersLanguage(t *testing.T) {
 	}
 	if got := AvailabilityWords(Availability{Why: WhyCountryUnknown}, "it"); got != "Le Card che acquistano non sono ancora disponibili per questo account." {
 		t.Errorf("it, no country: %q", got)
+	}
+	if got := AvailabilityWords(Availability{Why: WhyNoAccount}, "it"); got != "Le Card che acquistano non sono ancora configurate per questo account." {
+		t.Errorf("it, no account: %q", got)
 	}
 	if got := AvailabilityWords(Availability{Why: WhyOff}, "nl"); got != "Cards die kopen zijn nog niet beschikbaar voor dit account." {
 		t.Errorf("nl, off: %q", got)

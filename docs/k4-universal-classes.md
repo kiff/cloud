@@ -122,7 +122,9 @@ the alias, unknown and closed. Nothing stored changes.
    from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
    (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
    that would have asked; other Cards covering the read still draw it, and its decision record keeps the reason. A Card
-   set to stop still refuses it. A case refused on facts read so (over or nothing left, a dispute, another currency, a
+   set to stop still refuses it. Each case read is its own call, under an operation id of its own (`kiff-case-` and 16
+   random bytes): a read with no operation id joins an identical one still held, and the agent's own lookup of the same
+   charge would otherwise lend it its proposal, refused for good once its hold expired. A case refused on facts read so (over or nothing left, a dispute, another currency, a
    change while held) tells the agent none of them, in words (`caseRefusalUnasked`) or in codes: its `_meta` reasons are
    `refund_case_refused` alone, retry `none`, while KIFF's record keeps thune's codes after it; the owner sees them in KIFF. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
    whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
