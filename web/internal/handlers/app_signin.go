@@ -676,13 +676,20 @@ var appSignInPage = template.Must(template.New("appSignIn").Parse(`<!doctype htm
           waited += 50;
         }
         if (typeof window.Clerk === "undefined" || typeof window.__internal_ClerkUICtor === "undefined") return notLoaded();
-        await window.Clerk.load({ publishableKey: {{.PublishableKey}}, ui: { ClerkUI: window.__internal_ClerkUICtor } });
+        var done = {{.Done}};
+        // The provider is told this page is its sign-in, for sign-up too (a sign-in URL of this site and no sign-up
+        // URL), and that every sign-in ends at done: its sign-up step's "Sign in" link then stays here, and no step
+        // of its own ends on its after-sign-in URL, the site's home, where the app's request is lost (16 Dec).
+        await window.Clerk.load({
+          publishableKey: {{.PublishableKey}}, ui: { ClerkUI: window.__internal_ClerkUICtor },
+          signInUrl: window.location.pathname + window.location.search,
+          signInForceRedirectUrl: done, signUpForceRedirectUrl: done
+        });
         // A provider session left in this browser is never used: the person
         // signs in here. It's signed out where the page stands: with no
         // callback the provider sends the browser to its after-sign-out
         // page, the site's home, and the app's request is lost.
         if (window.Clerk.session) await window.Clerk.signOut(function () {});
-        var done = {{.Done}};
         var hint = {{.Hint}};
         window.Clerk.mountSignIn(box, {
           withSignUp: true,

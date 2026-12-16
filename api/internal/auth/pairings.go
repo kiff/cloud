@@ -48,11 +48,15 @@ type Pairing struct {
 	DeviceKind string
 	// KeyStore is "software" for a computer whose device key isn't in
 	// hardware: it pairs view-only, never approving (§5.1, §2.6). "" otherwise.
-	KeyStore  string
-	NonceHash []byte
-	Expires   time.Time
-	CreatedAt time.Time
-	ClaimedAt *time.Time
+	KeyStore string
+	// LateClaimedAt is when a computer whose claim answer was lost finished
+	// this pairing with a later code (claimPairing's late claim): it may
+	// happen once. Nil until then.
+	LateClaimedAt *time.Time
+	NonceHash     []byte
+	Expires       time.Time
+	CreatedAt     time.Time
+	ClaimedAt     *time.Time
 }
 
 // PairingMessage is the QR's v.
@@ -86,6 +90,10 @@ type PairingRefusal struct {
 	PubHash []byte
 	// Reason is the approve's refusal code, such as "key_registered".
 	Reason string
+	// PairingID is, for already_paired only, the claimed pairing that made
+	// the computer's device: a claim proving the key may finish it late
+	// (claimPairing). "" otherwise.
+	PairingID string
 	// Expires is no later than the QR's own exp: a refusal never outlives
 	// its code.
 	Expires   time.Time
@@ -118,6 +126,17 @@ type PairingStore interface {
 	// publicKey on tenant: the newest claimed pairing's approved_by.
 	// ErrPairingNotFound when there's none.
 	ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error)
+	// ByID returns the pairing with this id. ErrPairingNotFound when there's
+	// none.
+	ByID(ctx context.Context, id string) (Pairing, error)
+	// LatestClaimed is the newest claimed pairing of the computer with
+	// publicKey on tenant. ErrPairingNotFound when there's none.
+	LatestClaimed(ctx context.Context, tenant string, publicKey []byte) (Pairing, error)
+	// ClaimLate marks a claimed pairing finished late, only if it isn't yet.
+	// ErrPairingClaimed otherwise.
+	ClaimLate(ctx context.Context, id string, at time.Time) error
+	// UnclaimLate gives a late claim back when its session couldn't be kept.
+	UnclaimLate(ctx context.Context, id string) error
 }
 
 // NewPairingID makes a pairing id: "pair_" and 26 base32 characters.
@@ -282,6 +301,60 @@ func (s *MemoryPairingStore) ApproverOf(_ context.Context, tenant string, public
 		return "", ErrPairingNotFound
 	}
 	return best.ApprovedBy, nil
+}
+
+func (s *MemoryPairingStore) ByID(_ context.Context, id string) (Pairing, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.byID[id]
+	if !ok {
+		return Pairing{}, ErrPairingNotFound
+	}
+	return p, nil
+}
+
+func (s *MemoryPairingStore) LatestClaimed(_ context.Context, tenant string, publicKey []byte) (Pairing, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var best *Pairing
+	for _, p := range s.byID {
+		if p.Tenant != tenant || p.ClaimedAt == nil || len(publicKey) == 0 || !bytes.Equal(p.PublicKey, publicKey) {
+			continue
+		}
+		if best == nil || p.ClaimedAt.After(*best.ClaimedAt) {
+			best = &p
+		}
+	}
+	if best == nil {
+		return Pairing{}, ErrPairingNotFound
+	}
+	return *best, nil
+}
+
+func (s *MemoryPairingStore) ClaimLate(_ context.Context, id string, at time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.byID[id]
+	if !ok {
+		return ErrPairingNotFound
+	}
+	if p.ClaimedAt == nil || p.LateClaimedAt != nil {
+		return ErrPairingClaimed
+	}
+	at = at.UTC()
+	p.LateClaimedAt = &at
+	s.byID[id] = p
+	return nil
+}
+
+func (s *MemoryPairingStore) UnclaimLate(_ context.Context, id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if p, ok := s.byID[id]; ok {
+		p.LateClaimedAt = nil
+		s.byID[id] = p
+	}
+	return nil
 }
 
 func (s *MemoryPairingStore) Claim(_ context.Context, id string, at time.Time) error {

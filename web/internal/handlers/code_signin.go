@@ -444,8 +444,14 @@ var codePage = template.Must(template.New("code").Parse(`<!doctype html>
           waited += 50;
         }
         if (typeof window.Clerk === "undefined" || typeof window.__internal_ClerkUICtor === "undefined") return notLoaded();
-        await window.Clerk.load({ publishableKey: {{.PublishableKey}}, ui: { ClerkUI: window.__internal_ClerkUICtor } });
         var done = {{.Done}};
+        // As the app's sign-in page (app_signin.go): this page is the provider's sign-in, for sign-up too, and every
+        // sign-in ends at done, never on the provider's own pages or its after-sign-in URL.
+        await window.Clerk.load({
+          publishableKey: {{.PublishableKey}}, ui: { ClerkUI: window.__internal_ClerkUICtor },
+          signInUrl: window.location.pathname + window.location.search,
+          signInForceRedirectUrl: done, signUpForceRedirectUrl: done
+        });
         window.Clerk.mountSignIn(box, { withSignUp: true, forceRedirectUrl: done, signUpForceRedirectUrl: done });
       } catch (e) {
         notLoaded();

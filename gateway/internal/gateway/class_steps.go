@@ -65,20 +65,42 @@ var safeKeys = map[string]bool{"tab": true, "shift+tab": true, "arrowup": true, 
 // An empty list, a step that isn't an object, a key KIFF doesn't know, or
 // a step without exactly one kind is never read as submitting nothing.
 func stepsSubmitNothing(steps any) bool {
+	return stepsSubmitNothingMarked(steps, nil)
+}
+
+// MarkRequest and MarkRecords are the agents runtime's marks of where a
+// value a call types came from (provenance.go), by the ref of the field it
+// fills: the person's own words in this run, or a value read from their
+// records. Any other mark, or none, is unknown.
+const (
+	MarkRequest = "request"
+	MarkRecords = "records"
+)
+
+// maxTypedSearch is the longest value a fill may type and still submit
+// nothing: a search, not a message.
+const maxTypedSearch = 100
+
+// stepsSubmitNothingMarked is stepsSubmitNothing for a call the runtime
+// marked (marks, by ref). Only MarkRequest on a fill's own ref changes
+// anything: that fill then submits nothing when it says submits false,
+// isn't typed key by key, and its value is one printable line of at most
+// maxTypedSearch characters.
+func stepsSubmitNothingMarked(steps any, marks map[string]string) bool {
 	list, ok := steps.([]any)
 	if !ok || len(list) == 0 {
 		return false
 	}
 	for _, raw := range list {
 		st, ok := raw.(map[string]any)
-		if !ok || !stepSubmitsNothing(st) {
+		if !ok || !stepSubmitsNothing(st, marks) {
 			return false
 		}
 	}
 	return true
 }
 
-func stepSubmitsNothing(st map[string]any) bool {
+func stepSubmitsNothing(st map[string]any, marks map[string]string) bool {
 	for k := range st {
 		if !stepKeys[k] {
 			return false
@@ -102,8 +124,11 @@ func stepSubmitsNothing(st map[string]any) bool {
 		return false
 	}
 	switch kind {
-	case "", "fill":
+	case "":
 		return false
+	case "fill":
+		ref, _ := st["fill"].(string)
+		return marks[ref] == MarkRequest && fillTypesASearch(st)
 	case "scroll":
 		_, ok := st["scroll"].(string)
 		return ok && st["submits"] != true
@@ -264,4 +289,32 @@ func markCount(v any) (int64, bool) {
 		return int64(n), true
 	}
 	return 0, false
+}
+
+// fillTypesASearch says whether a fill step, typed with the job's own
+// words, submits nothing: an explicit submits false (a personal field
+// reads true), not key by key, and a value of one line of at most
+// maxTypedSearch characters.
+func fillTypesASearch(st map[string]any) bool {
+	if ref, ok := st["fill"].(string); !ok || ref == "" {
+		return false
+	}
+	if submits, ok := st["submits"].(bool); !ok || submits {
+		return false
+	}
+	if _, keys := st["keys"]; keys {
+		return false
+	}
+	v, ok := st["value"].(string)
+	if !ok || !utf8.ValidString(v) || utf8.RuneCountInString(v) > maxTypedSearch {
+		return false
+	}
+	for _, r := range v {
+		// One line, printable only: no control, format (zero-width
+		// included) or unassigned character.
+		if !unicode.IsPrint(r) && r != ' ' || unicode.Is(unicode.Cf, r) {
+			return false
+		}
+	}
+	return true
 }

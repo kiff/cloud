@@ -33,14 +33,14 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
-confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold`
+confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial []byte
+	var cardIDs, revises, retires, trial, lines []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
-		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold)
+		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -48,6 +48,9 @@ func scan(row pgx.Row) (D, error) {
 		return D{}, err
 	}
 	d.Status = Status(status)
+	if len(lines) > 0 {
+		d.Lines = json.RawMessage(lines)
+	}
 	if len(cardIDs) > 0 {
 		if err := json.Unmarshal(cardIDs, &d.CardIDs); err != nil {
 			return D{}, fmt.Errorf("agent draft card ids: %w", err)
@@ -87,10 +90,10 @@ func (p *PostgresStore) Create(ctx context.Context, d D) error {
 		retires = []byte("[]")
 	}
 	_, err = p.pool.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
-    (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+    (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
-		d.Revision, revises, retires, d.RetireRest, d.FromHold)
+		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines))
 	if err != nil {
 		return fmt.Errorf("create agent draft: %w", err)
 	}
@@ -323,3 +326,11 @@ func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, er
 
 var _ Store = (*PostgresStore)(nil)
 var _ Store = (*MemoryStore)(nil)
+
+// linesColumn is a draft's lines as stored: NULL for a draft with none.
+func linesColumn(lines json.RawMessage) any {
+	if len(lines) == 0 {
+		return nil
+	}
+	return []byte(lines)
+}

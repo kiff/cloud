@@ -80,6 +80,11 @@ the alias, unknown and closed. Nothing stored changes.
    and asks every call, mark or not. So are its folder's shared link change and a web link's shared link add and
    change (`box_folder_weblink_sign_reads_test.go`), and its Box Sign request read and list, whose signers'
    `embed_url` is the "URL to direct a signer to for signing": whoever holds it signs as that signer.
+   Shippo has one too (`shippo.json`), held by `shippo_label_links_test.go`: its label read and label list
+   (`GetTransaction`, `ListTransactions`, served by planque's API-key connector) answer each label's `label_url`, in
+   Shippo's reference "A URL pointing directly to the label", signed by an `Expires` query parameter, with its
+   `commercial_invoice_url` and `qr_code_url`: whoever holds one opens the paid postage label, with the recipient's name
+   and address, with no sign-in. Both are `hands_out: link` and ask every call, mark or not.
    Dropbox's file requests and its shared-link list have rows too (`dropbox.json`), held by
    `dropbox_file_request_links_test.go`: a file request's create, read, list, next page and change each answer its `url`,
    with which anyone uploads into the account with no sign-in (the change can reopen a closed one), and the shared-link

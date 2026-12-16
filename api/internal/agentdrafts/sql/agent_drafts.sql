@@ -51,3 +51,8 @@ CREATE INDEX IF NOT EXISTS agent_drafts_trying_idx ON cloud_meta.agent_drafts (t
 -- The held call a draft was made for ("Allow this from now on"): the
 -- exception's id; '' for every other draft.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS from_hold TEXT NOT NULL DEFAULT '';
+
+-- The lines its owner reads (the Card as lines by category,
+-- its own design): part of what's confirmed, never what's enforced.
+-- NULL for a draft with none, drawn from its Cards as before.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS lines JSONB NULL;

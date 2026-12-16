@@ -127,6 +127,11 @@ type D struct {
 	// revision it writes, so the revision says where it came from. "" for
 	// every other draft.
 	FromHold string
+	// Lines are the lines its owner reads (cardlines, the Card as lines by
+	// category), as submitted; nil for a draft with none, drawn from its
+	// Cards as before. Its version names them: what's confirmed is what was
+	// read. They never change what a Card enforces.
+	Lines json.RawMessage
 }
 
 // Trial is a draft's trial: the trial Cards it issued, when it started,
@@ -202,6 +207,21 @@ func VersionOf(agentID, label string, cards json.RawMessage, retires ...string) 
 			h.Write([]byte(id))
 			h.Write([]byte{0})
 		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// VersionWithLines is VersionOf with the lines the owner reads: a draft
+// with none has the version it always had, so only a draft with lines
+// names them.
+func VersionWithLines(agentID, label string, cards, lines json.RawMessage, retires ...string) string {
+	if len(lines) == 0 {
+		return VersionOf(agentID, label, cards, retires...)
+	}
+	h := sha256.New()
+	for _, part := range [][]byte{[]byte(VersionOf(agentID, label, cards, retires...)), []byte("lines"), lines} {
+		h.Write(part)
+		h.Write([]byte{0})
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }
