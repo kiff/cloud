@@ -186,6 +186,23 @@ approved, with its `device_id`. For an already-paired computer, a claim
 proving its key answers `409 already_paired`, with no new session: the
 computer goes on as the device it is.
 
+**A claim whose answer was lost.** When a computer's claim was answered
+but the answer never reached it, it shows a new code with the same key,
+and the phone's approve answers `already_paired`. The computer's next
+claim on that new code, proving the same key, then finishes the first
+pairing once: `200` with the same `device_id` and a fresh session, and
+the lost answer's session is revoked. This holds only within the first
+pairing's code window, only once, only for the same person while
+they're still an active member of the account (else `403
+member_removed`), and only while the device that approved is still
+theirs (else `403 approver_removed`). A computer removed in the
+meantime gets no session: the claim answers `409 already_paired`, and
+the next code pairs it anew. A device that was ever used got its
+answer, so its claim answers `409 already_paired` and the device is left
+as it is.
+Past the window, the claim answers `409 already_paired` and the device
+the lost claim made, never used, is removed, so the next code pairs anew.
+
 **A computer that asks its phone.** A computer whose device key is in
 software, with no security key, that a phone pairs (its approval key in
 hardware, iOS, iPadOS or Android) gets `approval_mode: "phone"`. Other

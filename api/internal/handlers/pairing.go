@@ -273,10 +273,13 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 	// proving that key, says so (pairing_refused) instead of waiting for a
 	// code nobody will approve (§5.4). Best effort: the phone is told either
 	// way.
-	refuseNonce := func(reason string) {
+	refuseNonce := func(reason string, pairingID ...string) {
 		pubHash := sha256.Sum256(pub)
-		if err := h.pairings.Refuse(r.Context(), auth.PairingRefusal{NonceHash: nonceHash, PubHash: pubHash[:], Reason: reason,
-			Expires: exp.UTC(), CreatedAt: now}); err != nil {
+		ref := auth.PairingRefusal{NonceHash: nonceHash, PubHash: pubHash[:], Reason: reason, Expires: exp.UTC(), CreatedAt: now}
+		if len(pairingID) > 0 {
+			ref.PairingID = pairingID[0]
+		}
+		if err := h.pairings.Refuse(r.Context(), ref); err != nil {
 			h.logger.WarnContext(r.Context(), "pairing: keeping the refusal failed", slog.String("reason", reason), slog.String("err", err.Error()))
 		}
 	}
@@ -298,7 +301,13 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 	// anew. The computer hears it only through a claim proving pub.
 	switch d, err := h.devices.FindByKeyInTenant(r.Context(), id.Tenant, pub); {
 	case err == nil && d.Subject == id.Subject && !d.IsRevoked():
-		refuseNonce("already_paired")
+		// The claimed pairing that made it goes with the refusal, so a claim
+		// proving the key can finish it if its answer was lost (lateClaim).
+		made := ""
+		if p, perr := h.pairings.LatestClaimed(r.Context(), id.Tenant, pub); perr == nil {
+			made = p.ID
+		}
+		refuseNonce("already_paired", made)
 		writeJSON(w, http.StatusOK, map[string]any{"status": "already_paired", "device": map[string]string{"id": d.ID, "name": d.Name}})
 		return
 	case err != nil && !errors.Is(err, auth.ErrDeviceNotFound):
@@ -531,8 +540,12 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 		// that was approved after all is found above and wins.
 		switch ref, rerr := h.pairings.RefusalByNonce(r.Context(), nonceHash, now); {
 		case rerr == nil && ref.Reason == "already_paired" && h.refusalProven(ref, req.Nonce, req.Pub, req.Proof):
-			// The computer is already this account's device: it goes on as
-			// it is, with no new session.
+			// The computer is already this account's device. If the claim
+			// that made it never got its answer, it's finished now, once
+			// (lateClaim); otherwise it goes on as it is, with no new session.
+			if h.lateClaim(w, r, ref, req.Pub, req.TermsVersion, now) {
+				return
+			}
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "already_paired",
 				"message": "this computer is already paired with this account: keep using it as it is"})
 		case rerr == nil && h.refusalProven(ref, req.Nonce, req.Pub, req.Proof):
@@ -717,4 +730,157 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 		DeviceID string `json:"device_id"`
 	}{deviceTokenResponse{AccessToken: gen.Plaintext, TokenType: "Bearer", ExpiresIn: int(sess.ExpiresAt.Sub(sess.CreatedAt).Seconds()),
 		Tenant: p.Tenant, Subject: p.Subject, ApprovalMode: auth.ShownApprovalMode(mode, len(p.ApprovalKey) > 0, p.KeyStore)}, device.ID})
+}
+
+// lateClaim finishes, once, the pairing of a computer whose claim landed but
+// whose answer never reached it: the device exists with a session the
+// computer never got, and its next code's approve said already_paired. The
+// caller has checked the claim proves the device key over this code's
+// nonce. It answers and says true when it finished the pairing, or refused
+// it for a reason of its own; false leaves the caller's already_paired.
+//
+// Four conditions: (a) only for the device the claimed pairing
+// made, never used, and only while that pairing's own code would still be valid; past
+// that, KIFF revokes the device itself, so the next code pairs anew as one
+// device; (b) once, marked on the pairing; (c) the device key's own proof,
+// the same account, never a revoked device; (d) logged as pair_claim_late,
+// with the device id hashed.
+func (h *DeviceAuthHandler) lateClaim(w http.ResponseWriter, r *http.Request, ref auth.PairingRefusal, pubB64, terms string, now time.Time) bool {
+	if ref.PairingID == "" {
+		return false
+	}
+	pub, err := auth.ParsePairingKey(pubB64)
+	if err != nil {
+		return false
+	}
+	p, err := h.pairings.ByID(r.Context(), ref.PairingID)
+	if err != nil || p.ClaimedAt == nil || !bytes.Equal(p.PublicKey, pub) {
+		return false
+	}
+	d, err := h.devices.FindByKeyInTenant(r.Context(), p.Tenant, p.PublicKey)
+	if err != nil || d.IsRevoked() || d.Subject != p.Subject {
+		return false
+	}
+	// A device that was ever used got its answer: the computer showing a
+	// code again (a stale screen, a second Pair press) is left as it is.
+	if d.LastUsedAt != nil {
+		return false
+	}
+	logLate := func(outcome string) {
+		sum := sha256.Sum256([]byte(d.ID))
+		h.logger.InfoContext(r.Context(), "pair_claim_late", slog.String("outcome", outcome), slog.String("device", hex.EncodeToString(sum[:8])))
+	}
+	if p.LateClaimedAt != nil {
+		return false
+	}
+	if now.After(p.Expires) {
+		// Too late to be the lost answer: the device no computer can use is
+		// ended here, so the person never has to remove it.
+		h.revokeDevice(r, d.ID, now)
+		logLate("revoked")
+		return false
+	}
+	if a, err := h.devices.Get(r.Context(), p.ApprovedBy); err != nil || a.IsRevoked() || a.Tenant != p.Tenant || a.Subject != p.Subject {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "approver_removed",
+			"message": "the device that approved this pairing was removed: pair again from a device that approves"})
+		return true
+	}
+	if h.pairingMembers != nil {
+		switch m, err := h.pairingMembers.Live(r.Context(), p.Tenant, p.Subject); {
+		case errors.Is(err, membership.ErrNotFound) || err == nil && !m.Active():
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "member_removed",
+				"message": "the person who approved this pairing is no longer an active member of the account"})
+			return true
+		case err != nil:
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the account's members"})
+			return true
+		}
+	}
+	if !h.keys.Allows(r.Context(), p.Tenant, p.PublicKey, p.ApprovalKey) {
+		auth.WriteKeyRestricted(w)
+		return true
+	}
+	switch err := h.pairings.ClaimLate(r.Context(), p.ID, now); {
+	case errors.Is(err, auth.ErrPairingClaimed):
+		return false
+	case err != nil:
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not claim the pairing"})
+		return true
+	}
+	fail := func(what string, err error) {
+		if uerr := h.pairings.UnclaimLate(r.Context(), p.ID); uerr != nil {
+			h.logger.WarnContext(r.Context(), "pairing: late unclaim failed", slog.String("pairing", p.ID), slog.String("err", uerr.Error()))
+		}
+		h.logger.ErrorContext(r.Context(), "pairing: late "+what+" failed", slog.String("tenant", p.Tenant), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not finish pairing; claim again"})
+	}
+	view := p.KeyStore == auth.KeyStoreSoftware && p.CredentialID == nil
+	passkey := p.Kind == "passkey" && !view
+	var through string
+	if view && p.Platform != "chrome" {
+		through, err = h.approvingPhone(r, p)
+		if err != nil {
+			fail("read the approving phone", err)
+			return true
+		}
+	}
+	mode := auth.ApprovalModeKey
+	switch {
+	case view && through != "":
+		mode = auth.ApprovalModePhone
+	case view:
+		mode = auth.ApprovalModeView
+	case passkey:
+		mode = auth.ApprovalModePasskey
+	}
+	// The session whose answer was lost is ended: only this one goes on.
+	if err := h.sessions.RevokeForDevice(r.Context(), d.ID, now); err != nil {
+		fail("end the lost session", err)
+		return true
+	}
+	gen, err := auth.NewDevSessionToken()
+	if err != nil {
+		fail("mint session", err)
+		return true
+	}
+	sess := auth.DeveloperSession{
+		ID:                ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(),
+		Subject:           p.Subject,
+		Tenant:            p.Tenant,
+		Label:             p.Name,
+		TokenHash:         gen.Hash,
+		CreatedAt:         now,
+		ExpiresAt:         now.Add(h.keys.SessionLifetime(h.sessionTTL, p.Tenant, p.PublicKey, p.ApprovalKey)),
+		DeviceID:          d.ID,
+		DevicePublicKey:   p.PublicKey,
+		ApprovalPublicKey: p.ApprovalKey,
+		ApprovalMode:      mode,
+		ApprovesThrough:   through,
+	}
+	if err := h.sessions.Insert(r.Context(), sess); err != nil {
+		if errors.Is(err, auth.ErrTestTenantKey) {
+			if uerr := h.pairings.UnclaimLate(r.Context(), p.ID); uerr != nil {
+				h.logger.WarnContext(r.Context(), "pairing: late unclaim failed", slog.String("pairing", p.ID), slog.String("err", uerr.Error()))
+			}
+			writeTestTenantKey(w, err)
+			return true
+		}
+		fail("insert session", err)
+		return true
+	}
+	if terms != "" && h.app != nil && h.consents != nil {
+		if err := h.consents.Record(r.Context(), appsignin.Consent{Tenant: p.Tenant, Subject: p.Subject, TermsVersion: terms,
+			Client: appsignin.PairClientID, DeviceID: d.ID, SessionID: sess.ID, AcceptedAt: now}); err != nil {
+			_ = h.sessions.Revoke(r.Context(), sess.ID, now)
+			fail("record consent", err)
+			return true
+		}
+	}
+	logLate("finished")
+	writeJSON(w, http.StatusOK, struct {
+		deviceTokenResponse
+		DeviceID string `json:"device_id"`
+	}{deviceTokenResponse{AccessToken: gen.Plaintext, TokenType: "Bearer", ExpiresIn: int(sess.ExpiresAt.Sub(sess.CreatedAt).Seconds()),
+		Tenant: p.Tenant, Subject: p.Subject, ApprovalMode: auth.ShownApprovalMode(mode, len(p.ApprovalKey) > 0, p.KeyStore)}, d.ID})
+	return true
 }
