@@ -192,7 +192,32 @@ func (s *MemoryStore) issueLocked(m Mandate, by string) {
 		FromHold:   m.FromHold,
 		Reask:      m.Reask,
 		ValidUntil: m.ValidUntil,
+		Ceiling:    m.Ceiling,
 	})
+}
+
+// ReissueInCeiling adds to a Card in force, with no new signature, what
+// add returns, read and written under one lock: only listed tools inside
+// the Card's signed ceiling (CheckCeilingReissue), so a revoke before it
+// wins, and only while the Card's latest revision is expect, the one the
+// caller read (ErrCardRevised). It returns the tools added.
+func (s *MemoryStore) ReissueInCeiling(_ context.Context, tenantID, mandateID string, expect int64, add func(cur Mandate) Mandate, at time.Time) ([]string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	cur, ok := s.mandates[key(tenantID, mandateID)]
+	if !ok {
+		return nil, ErrNotFound
+	}
+	if int64(len(s.revisions[key(tenantID, mandateID)])) != expect {
+		return nil, ErrCardRevised
+	}
+	next := add(cur)
+	added, err := CheckCeilingReissue(cur, next, at)
+	if err != nil {
+		return nil, err
+	}
+	s.issueLocked(next, CoachReissuedBy)
+	return added, nil
 }
 
 // RecordAll writes every draw of one authorization under one lock, so a

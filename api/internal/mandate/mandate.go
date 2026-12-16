@@ -455,6 +455,10 @@ type Mandate struct {
 	// switch (CarriedOver), so a new revision drops it. Read only, never
 	// issued.
 	RevisedAt time.Time `json:"-"`
+	// Ceiling is what KIFF may later add with no new signature:
+	// CeilingCoachListed, or empty for nothing (coach_ceiling.go). Signed
+	// with the Card's terms; a Card without it never gets it by a reissue.
+	Ceiling string `json:",omitempty"`
 }
 
 // MaxTitle is the longest Card title, in characters.

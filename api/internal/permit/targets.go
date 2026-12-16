@@ -2,8 +2,12 @@ package permit
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -85,15 +89,69 @@ type Targets interface {
 	List(ctx context.Context, tenantID string) ([]Target, error)
 }
 
+// ErrTargetsChanged: the account's targets aren't the ones a conditional
+// replace was made over.
+var ErrTargetsChanged = errors.New("permit: the account's targets changed since this write was checked")
+
+// TargetsSHA is the digest of an account's targets as a set: sorted by
+// domain and action, then written as JSON. A coach grant binds the targets
+// it was checked against to it (ReplaceIf).
+func TargetsSHA(ts []Target) string {
+	sorted := append([]Target(nil), ts...)
+	sort.Slice(sorted, func(i, j int) bool {
+		if sorted[i].Domain != sorted[j].Domain {
+			return sorted[i].Domain < sorted[j].Domain
+		}
+		return sorted[i].Action < sorted[j].Action
+	})
+	if sorted == nil {
+		sorted = []Target{}
+	}
+	b, _ := json.Marshal(sorted)
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
 // PostgresTargets keeps targets in cloud_meta.permit_targets.
-type PostgresTargets struct{ Pool *pgxpool.Pool }
+type PostgresTargets struct {
+	Pool *pgxpool.Pool
+	// beforeCommit runs inside a replace's transaction, its writes made and
+	// its lock held, just before it commits; nil in production. A test pauses
+	// a replace there to race another against it.
+	beforeCommit func()
+}
 
 func (s PostgresTargets) Replace(ctx context.Context, tenantID string, ts []Target, by string, at time.Time) error {
+	return s.replace(ctx, tenantID, ts, by, at, nil)
+}
+
+// ReplaceIf is Replace, made only while the account's targets have the
+// digest before (TargetsSHA), read under the same lock every replace takes:
+// ErrTargetsChanged otherwise.
+func (s PostgresTargets) ReplaceIf(ctx context.Context, tenantID string, ts []Target, by string, at time.Time, before string) error {
+	return s.replace(ctx, tenantID, ts, by, at, &before)
+}
+
+func (s PostgresTargets) replace(ctx context.Context, tenantID string, ts []Target, by string, at time.Time, before *string) error {
 	tx, err := s.Pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback(ctx)
+	// Every replace of an account's targets takes its lock, so a conditional
+	// one reads what it replaces with no write between.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('permit_targets:' || $1))`, tenantID); err != nil {
+		return err
+	}
+	if before != nil {
+		now, err := listTargets(ctx, tx, tenantID)
+		if err != nil {
+			return err
+		}
+		if TargetsSHA(now) != *before {
+			return ErrTargetsChanged
+		}
+	}
 	if _, err := tx.Exec(ctx, `DELETE FROM cloud_meta.permit_targets WHERE tenant_id = $1`, tenantID); err != nil {
 		return err
 	}
@@ -102,6 +160,9 @@ func (s PostgresTargets) Replace(ctx context.Context, tenantID string, ts []Targ
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`, tenantID, t.Domain, t.Action, t.Tool, t.Audience, t.AmountArg, t.ResourceArg, t.AmountLookedUp, at.UTC(), by, t.AmountDecimal, t.AmountScale, t.AmountPath, t.ResourcePath); err != nil {
 			return err
 		}
+	}
+	if s.beforeCommit != nil {
+		s.beforeCommit()
 	}
 	return tx.Commit(ctx)
 }
@@ -117,7 +178,15 @@ func (s PostgresTargets) Get(ctx context.Context, tenantID, domain, action strin
 }
 
 func (s PostgresTargets) List(ctx context.Context, tenantID string) ([]Target, error) {
-	rows, err := s.Pool.Query(ctx, `SELECT domain, action, tool, audience, amount_arg, resource_arg, amount_looked_up, amount_decimal, amount_scale, amount_path, resource_path FROM cloud_meta.permit_targets WHERE tenant_id = $1 ORDER BY domain, action`, tenantID)
+	return listTargets(ctx, s.Pool, tenantID)
+}
+
+type targetsQuerier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}
+
+func listTargets(ctx context.Context, q targetsQuerier, tenantID string) ([]Target, error) {
+	rows, err := q.Query(ctx, `SELECT domain, action, tool, audience, amount_arg, resource_arg, amount_looked_up, amount_decimal, amount_scale, amount_path, resource_path FROM cloud_meta.permit_targets WHERE tenant_id = $1 ORDER BY domain, action`, tenantID)
 	if err != nil {
 		return nil, err
 	}
@@ -141,15 +210,36 @@ type MemoryTargets struct {
 
 func NewMemoryTargets() *MemoryTargets { return &MemoryTargets{m: map[string]map[string]Target{}} }
 
+// ReplaceIf is Replace, made only while the account's targets have the
+// digest before (TargetsSHA): ErrTargetsChanged otherwise.
+func (s *MemoryTargets) ReplaceIf(ctx context.Context, tenantID string, ts []Target, by string, at time.Time, before string) error {
+	s.mu.Lock()
+	now := make([]Target, 0, len(s.m[tenantID]))
+	for _, t := range s.m[tenantID] {
+		now = append(now, t)
+	}
+	if TargetsSHA(now) != before {
+		s.mu.Unlock()
+		return ErrTargetsChanged
+	}
+	s.replaceLocked(tenantID, ts)
+	s.mu.Unlock()
+	return nil
+}
+
 func (s *MemoryTargets) Replace(_ context.Context, tenantID string, ts []Target, _ string, _ time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.replaceLocked(tenantID, ts)
+	return nil
+}
+
+func (s *MemoryTargets) replaceLocked(tenantID string, ts []Target) {
 	m := map[string]Target{}
 	for _, t := range ts {
 		m[t.Domain+"\x00"+t.Action] = t
 	}
 	s.m[tenantID] = m
-	return nil
 }
 
 func (s *MemoryTargets) Get(_ context.Context, tenantID, domain, action string) (Target, bool, error) {

@@ -17,7 +17,12 @@ func init() {
 		KindYouSaidNoDelete:  func(tool string) string { return "Według Ciebie „" + tool + "” tylko zmienia, nie usuwa." },
 		KindRunsOnItsOwn:     "Robi to sam, dla tego zadania.",
 		KindAsksEachTime:     "Pyta Cię za każdym razem.",
-		CallCount:            func(n int64) string { return pl.Count(n) + " " + plCalls(n) },
+		CoachOwnToolsTitle:   "Własne narzędzia Coacha",
+		CoachOwnToolsLine:    "Narzędzia, które KIFF wymienia dla Coacha, teraz i w miarę rozrastania się listy, i tylko tych rodzajów: odczyt (Twoje tafy, ich uruchomienia, plany w sprzedaży, publiczne strony internetowe oraz ekran tej aplikacji, gdy Coach ją za Ciebie obsługuje); przygotowanie (zmiany w tafie, etykiety, misje i notatki o Twojej firmie przechowywane na Twoim koncie); wypróbowanie wersji bez wysyłania czegokolwiek; oraz wstrzymanie lub zatrzymanie tafa, o co pyta Cię za każdym razem. Dzięki nim Coach nigdy niczego nie wysyła, nie płaci, nie usuwa, nie udostępnia Twoich danych poza Twoim kontem ani nie uruchamia wersji.",
+		CoachToolAdded: func(tool string) string {
+			return "KIFF dodał „" + tool + "” do własnych narzędzi Coacha, z rodzajów, które podpisałeś, bez nowego podpisu. Nic innego w Card się nie zmieniło."
+		},
+		CallCount: func(n int64) string { return pl.Count(n) + " " + plCalls(n) },
 		WindowAmount: map[string]string{"calendar_day": "łącznie dziennie", "rolling_24h": "w dowolnych 24 godzinach",
 			"rolling_1h": "w dowolnej godzinie", "rolling_7d": "w dowolnych 7 dniach", "lifetime": "łącznie"},
 		WindowCount: map[string]string{"calendar_day": "dziennie", "rolling_24h": "w dowolnych 24 godzinach",

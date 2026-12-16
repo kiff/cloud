@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/membership"
@@ -451,6 +452,13 @@ var PhoneSessionRules = []string{
 	// (kiff/tafs#206): the session forwarded with the signature, never a
 	// signature on its own.
 	"POST /v1/me/device-signature",
+	// A grant for the gateway's two writes of Coach's listed tools, with no new
+	// signature, checked against the account's contract now (coach_grant.go).
+	"POST /v1/me/coach-grant",
+	// Coach's Cards signed with the ceiling "Coach's listed tools" gain the
+	// listed tools the account connected, with no new signature, and only
+	// inside that ceiling (coach_cards.go).
+	"POST /v1/me/coach-cards",
 	// The account's record of every call (kiff/tafs#102): what a taf did,
 	// for the app's Activity and Record. Read only.
 	"GET /v1/me/activity",
@@ -1031,6 +1039,8 @@ var DefaultRules = map[string]membership.Capability{
 	// it received: the gateway, connecting the account's control server
 	// (kiff/tafs#206), which only someone who may connect tools does.
 	"POST /v1/me/device-signature": membership.CapToolsConnect,
+	"POST /v1/me/coach-grant":      membership.CapToolsConnect,
+	"POST /v1/me/coach-cards":      membership.CapToolsConnect,
 	// Setup's read Card, on the owner's approval of a connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads": membership.CapToolsConnect,
 	// Its preview for a re-ask, read by the person approving the connection.
@@ -1245,6 +1255,10 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 	// signed request earned (kiff/tafs#206).
 	if p.granted != nil && r.Header.Get(DeviceGrantHeader) != "" {
 		if _, pattern := p.granted.Handler(r); pattern != "" {
+			// A coach grant admits only the body it was issued for (coach_grant.go).
+			if strings.HasPrefix(strings.TrimSpace(r.Header.Get(DeviceGrantHeader)), CoachGrantPrefix) {
+				return SignedWith{}, false, p.useCoachGrant(w, r, id, pattern)
+			}
 			return SignedWith{}, false, p.useGrant(w, r, id, pattern)
 		}
 	}
