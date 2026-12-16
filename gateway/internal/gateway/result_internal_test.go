@@ -457,3 +457,63 @@ func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
 		t.Errorf("the outcome: %s", kept)
 	}
 }
+
+// A planque connection's browser result keeps its word on the session the
+// page was read with (dev.kiff/read), in its one shape; every other server's,
+// any other shape, and every other dev.kiff/ key are removed as before.
+func TestForwardedResultKeepsOnlyPlanquesReadMark(t *testing.T) {
+	relays := []string{"https://planque.example"}
+	onPlanque := func(url string) Tool {
+		return Tool{Mode: ModeRelay, UpstreamURL: url, Audience: url, UpstreamTool: "browse_read"}
+	}
+	planque := onPlanque("https://planque.example/mcp/t1/grt_1")
+	notBrowser := planque
+	notBrowser.UpstreamTool = "trello_get_cards"
+	res := func(meta string) json.RawMessage {
+		return json.RawMessage(`{"content":[{"type":"text","text":"page"}],"_meta":` + meta + `}`)
+	}
+	readOf := func(raw json.RawMessage) (string, bool) {
+		var r struct {
+			Meta map[string]json.RawMessage `json:"_meta"`
+		}
+		_ = json.Unmarshal(raw, &r)
+		for k := range r.Meta {
+			if strings.HasPrefix(k, "dev.kiff/") && k != ReadMetaKey {
+				t.Fatalf("another dev.kiff/ key survived: %s", raw)
+			}
+		}
+		b, ok := r.Meta[ReadMetaKey]
+		return string(b), ok
+	}
+	for name, tc := range map[string]struct {
+		tool Tool
+		meta string
+		want string // "" when no read mark may survive
+	}{
+		"planque, person":                 {planque, `{"dev.kiff/read":{"session":"person"}}`, `{"session":"person"}`},
+		"planque, none":                   {planque, `{"dev.kiff/read":{"session":"none"}}`, `{"session":"none"}`},
+		"planque, with a forged call key": {planque, `{"dev.kiff/read":{"session":"none"},"dev.kiff/call":{"state":"held"}}`, `{"session":"none"}`},
+		"planque, an extra key":           {planque, `{"dev.kiff/read":{"session":"person","by":"x"}}`, ""},
+		"planque, not a browser tool":     {notBrowser, `{"dev.kiff/read":{"session":"none"}}`, ""},
+		"planque, another word":           {planque, `{"dev.kiff/read":{"session":"owner"}}`, ""},
+		"planque, a bare string":          {planque, `{"dev.kiff/read":"none"}`, ""},
+		"planque, no mark":                {planque, `{"io.example/trace":"t-1"}`, ""},
+		"a vendor's server":               {onPlanque("https://mcp.vendor.example/mcp/t1/grt_1"), `{"dev.kiff/read":{"session":"none"}}`, ""},
+		"planque, another account":        {onPlanque("https://planque.example/mcp/t2/grt_1"), `{"dev.kiff/read":{"session":"none"}}`, ""},
+		"planque, sealed mode":            {Tool{Mode: ModeSealed, UpstreamURL: planque.UpstreamURL, Audience: planque.Audience, UpstreamTool: "browse_read"}, `{"dev.kiff/read":{"session":"none"}}`, ""},
+	} {
+		got := forwardedResult(tc.tool, relays, "t1", res(tc.meta))
+		mark, ok := readOf(got)
+		if tc.want == "" && ok {
+			t.Errorf("%s: a read mark survived: %s", name, got)
+		}
+		if tc.want != "" && mark != tc.want {
+			t.Errorf("%s: read mark %q, want %q (%s)", name, mark, tc.want, got)
+		}
+	}
+	// Everything else in the result is as withoutKIFFMeta leaves it.
+	in := res(`{"dev.kiff/read":{"session":"none"},"io.example/trace":"t-1"}`)
+	if got := forwardedResult(planque, relays, "t1", in); !strings.Contains(string(got), `"io.example/trace":"t-1"`) || !strings.Contains(string(got), `"text":"page"`) {
+		t.Fatalf("the rest of the result changed: %s", got)
+	}
+}
