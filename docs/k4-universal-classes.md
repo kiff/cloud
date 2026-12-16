@@ -63,7 +63,12 @@ the alias, unknown and closed. Nothing stored changes.
      GitHub's is the second (`classes/github.json`): `user` on reads is the path segment a person's own packages,
      events, repositories, projects and subscriptions hang from, and `card` is a project board's card. Its 18 reads
      that answer people (a profile, the signed-in person's own, emails, followers, social accounts, a search of users,
-     who's blocked, who may push to a protected branch) each have their own held row (`github_nouns_test.go`).
+     who's blocked, who may push to a protected branch) each have their own held row (`github_nouns_test.go`). So do
+     13 served reads of people whose names hold no people noun at all, which the rules alone make reads: who can get
+     into a repository, a classic project, a protected branch or an enterprise (collaborators, outside collaborators,
+     assignees, access restrictions), who was invited (repository invitations, an enterprise owner's invitation), and
+     the people a repository or a pull request names (stargazers, watchers, contributors and their commit activity,
+     sponsorables, requested reviewers) (`TestGitHubsReadsOfPeopleWithNoPeopleWordAreHeld`).
      Outlook's is the third (`classes/outlook.json`): `user` on reads is the path segment a mailbox's own calendars,
      events, messages and attachments hang from (`/users/{id}/...`), as the same reads under `/me` already are. Its
      three reads that answer people (the directory, a person found by address, a person's contacts) each have their
