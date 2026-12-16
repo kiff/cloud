@@ -64,7 +64,7 @@ func (t Tool) known() bool {
 	if _, ok := tableEntry(t.App, t.classedName()); ok {
 		return true
 	}
-	return t.ReviewedEffect || t.DestructiveHint || (t.Control && onControlHost(t.UpstreamURL))
+	return t.ReviewedEffect || t.DestructiveHint || (t.Control && OnControlHost(t.UpstreamURL))
 }
 
 // accessNamed says the tool's name says it hands out access (handsOutAccess),

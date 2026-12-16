@@ -383,6 +383,34 @@ func (c *Client) DeviceSigned(ctx context.Context, key, method, uri, bodySHA256 
 	return "", errors.Join(ErrNotSigned, apiError(status, raw))
 }
 
+// CoachGrant asks apps/api for a grant to write exactly this contract and
+// these permit targets with the caller's session, with no new signature:
+// apps/api grants it only when, against the account's contract now, they add
+// or replace Coach's tools on KIFF's list (contract's coach.json) and change
+// nothing else. The gateway then writes them with the grant
+// (WithDeviceGrant), as after a device's signature.
+func (c *Client) CoachGrant(ctx context.Context, key, contract string, targets []PermitTarget) (string, error) {
+	body := map[string]any{"contract": contract, "targets": targets}
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-grant", body)
+	switch {
+	case errors.Is(err, ErrUnauthorized):
+		return "", errors.Join(ErrNotSigned, err)
+	case err != nil:
+		return "", errors.Join(ErrUnavailable, err)
+	case status == http.StatusOK:
+		var out struct {
+			Grant string `json:"grant"`
+		}
+		if err := json.Unmarshal(raw, &out); err != nil || out.Grant == "" {
+			return "", errors.Join(ErrUnavailable, errors.New("kiffapi: coach-grant answered without a grant"))
+		}
+		return out.Grant, nil
+	case status >= 500:
+		return "", errors.Join(ErrUnavailable, apiError(status, raw))
+	}
+	return "", errors.Join(ErrNotSigned, apiError(status, raw))
+}
+
 type deviceGrantKey struct{}
 
 // WithDeviceGrant has every call to apps/api made with ctx carry grant.

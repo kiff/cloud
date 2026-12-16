@@ -1,0 +1,20 @@
+{
+ "tools": [
+  {"name": "tafs_state", "kind": "read", "why": "Reads the account's tafs, their versions and runs."},
+  {"name": "taf_run", "kind": "read", "why": "Reads one of a taf's runs."},
+  {"name": "taf_check", "kind": "read", "why": "Reads what's wrong with a taf."},
+  {"name": "taf_estimate", "kind": "read", "why": "Says what a taf will likely use: no run, no charge."},
+  {"name": "taf_offering", "kind": "read", "why": "Reads the plans and packs on sale: buys nothing."},
+  {"name": "web_read", "kind": "read", "why": "Reads a public web page: sends nothing of the account's."},
+  {"name": "app_look", "kind": "read", "why": "Sees the app on the person's own device while it drives: acts in nothing."},
+  {"name": "taf_dial", "kind": "draft", "why": "Drafts a change to a taf: nothing is live until the person installs it."},
+  {"name": "taf_door_api", "kind": "draft", "why": "Drafts a door for another application: nothing opens until the person signs it."},
+  {"name": "taf_labels", "kind": "draft", "why": "Labels tafs for the person: no taf's work changes."},
+  {"name": "mission_create", "kind": "draft", "why": "Gathers tafs into a mission for the person to see: no taf's work changes."},
+  {"name": "mission", "kind": "draft", "why": "Changes which tafs a mission gathers: no taf's work changes."},
+  {"name": "business_context", "kind": "draft", "why": "Keeps the notes about the business that tafs read, in the account: shares nothing outside."},
+  {"name": "version_try", "kind": "trial", "why": "Tries a version, sending nothing: a trial never acts outside."},
+  {"name": "run_stop", "kind": "reduce", "why": "Stops a run: it only ever sends less. Held for the owner on every call."},
+  {"name": "taf_pause", "kind": "reduce", "why": "Pauses or resumes a schedule: it only stops a taf starting on its own. Held for the owner on every call."}
+ ]
+}

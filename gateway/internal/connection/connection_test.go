@@ -74,6 +74,21 @@ type fakeAPI struct {
 	// contract and titles; previewDown makes it answer KIFF is unavailable.
 	previews    []fakePreview
 	previewDown bool
+	// coachGrants are the contracts CoachGrant was asked about; coachRefuse
+	// makes apps/api refuse them, as it does a change that isn't only
+	// Coach's listed tools.
+	coachGrants []string
+	coachRefuse bool
+}
+
+func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.coachGrants = append(f.coachGrants, contract)
+	if f.coachRefuse {
+		return "", kiffapi.ErrNotSigned
+	}
+	return "kdg_test", nil
 }
 
 type fakePreview struct {

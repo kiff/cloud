@@ -1,0 +1,123 @@
+package connection_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/gateway"
+	"github.com/kiff/cloud/gateway/internal/mcp"
+)
+
+// coachServer is the platform's control server as tafs cloud runs it: it
+// lists Coach's tools by their names, listed or not.
+type coachServer struct{}
+
+func (coachServer) ListTools(context.Context) ([]mcp.Tool, error) {
+	var tools []mcp.Tool
+	for _, n := range []string{"tafs_state", "taf_dial", "taf_labels", "mission", "mission_create", "taf_secret", "version_install", "taf_task"} {
+		tools = append(tools, mcp.Tool{Name: n, InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"}}}`)})
+	}
+	return tools, nil
+}
+func (coachServer) CallTool(context.Context, string, json.RawMessage) (json.RawMessage, error) {
+	return mcp.TextResult("ok", false), nil
+}
+
+func coachToolServer(t *testing.T) *httptest.Server {
+	srv := httptest.NewServer(&mcp.Server{Name: "tafs", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return coachServer{}, nil }})
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// Coach's own tools, on KIFF's fixed list, are connected with no new
+// signature once the account's first consent gave Coach its tools (contract's
+// coach.json): only listed names, only on the account's own control server,
+// only where its Coach tools already are, never by a connector key, and the
+// contract write only with apps/api's grant for exactly that contract.
+func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
+	r := newRig(t, dev)
+	open := coachToolServer(t)
+	other := coachToolServer(t)
+	gateway.SetControlHosts([]string{open.URL})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	tool := func(name string, readOnly bool, url string) map[string]any {
+		return map[string]any{"name": name, "url": url, "tool": name, "mode": "verify", "read_only": readOnly,
+			"audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}
+	}
+	post := func(key, path string, b any) (int, string) {
+		t.Helper()
+		payload, _ := json.Marshal(b)
+		req, _ := http.NewRequest(http.MethodPost, r.srv.URL+path, bytes.NewReader(payload))
+		req.Header.Set("Authorization", "Bearer "+key)
+		if strings.HasSuffix(path, "/batch") && strings.HasPrefix(key, "phone-") {
+			req.Header.Set("KIFF-Device-Signature", "t=ok")
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var buf bytes.Buffer
+		_, _ = buf.ReadFrom(resp.Body)
+		return resp.StatusCode, buf.String()
+	}
+	one := func(ts ...map[string]any) map[string]any { return map[string]any{"connections": ts} }
+
+	// Before the first consent: no Coach tool is connected, so nothing is.
+	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusForbidden {
+		t.Fatalf("before the first consent: %d %s", status, body)
+	}
+	// The first consent: the phone signs Coach's first batch.
+	if status, body := post("phone-a", "/v1/connections/batch", one(tool("tafs_state", true, open.URL))); status != http.StatusCreated {
+		t.Fatalf("first batch: %d %s", status, body)
+	}
+	// A listed tool, read mark as listed, where Coach's tools are: connected, unsigned.
+	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusCreated || !strings.Contains(body, `"connected":["taf_dial"]`) {
+		t.Fatalf("listed: %d %s", status, body)
+	}
+	if conn, err := r.store.Get(context.Background(), "tenant-a", "taf_dial"); err != nil || !conn.Control {
+		t.Fatalf("stored %+v %v", conn, err)
+	}
+	if got := r.api.coachGrants; len(got) != 1 {
+		t.Fatalf("apps/api was asked for %d grants, want 1 for the one contract", len(got))
+	}
+	// Refused, connecting nothing: a tool not on the list, one that stays a
+	// person's yes, a listed one with another read mark, one at another
+	// address, and a connector key.
+	for name, tc := range map[string]struct {
+		key  string
+		body map[string]any
+	}{
+		"unlisted":         {"phone-a", one(tool("taf_secret", false, open.URL))},
+		"a person's yes":   {"phone-a", one(tool("version_install", false, open.URL))},
+		"read mark":        {"phone-a", one(tool("taf_labels", true, open.URL))},
+		"another address":  {"phone-a", one(tool("mission", false, other.URL))},
+		"a connector key":  {"connector-a", one(tool("mission", false, open.URL))},
+		"not control":      {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "mission", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem"})},
+		"under a new name": {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "taf_task", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true})},
+	} {
+		if status, body := post(tc.key, "/v1/connections/coach", tc.body); status < 400 {
+			t.Fatalf("%s: %d %s", name, status, body)
+		}
+	}
+	for _, n := range []string{"taf_secret", "version_install", "taf_labels", "mission"} {
+		if _, err := r.store.Get(context.Background(), "tenant-a", n); err == nil {
+			t.Fatalf("%s was connected", n)
+		}
+	}
+	// apps/api refusing the grant connects nothing.
+	r.api.mu.Lock()
+	r.api.coachRefuse = true
+	r.api.mu.Unlock()
+	if status, body := post("phone-a", "/v1/connections/coach", one(tool("mission_create", false, open.URL))); status < 400 {
+		t.Fatalf("grant refused: %d %s", status, body)
+	}
+	if _, err := r.store.Get(context.Background(), "tenant-a", "mission_create"); err == nil {
+		t.Fatal("connected without apps/api's grant")
+	}
+}
