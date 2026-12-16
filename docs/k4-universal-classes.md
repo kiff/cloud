@@ -77,7 +77,9 @@ the alias, unknown and closed. Nothing stored changes.
    its zip download's create, whose `download_url` streams the items to whoever requests it; its file request's read,
    copy and change, whose `url` lets anyone holding it upload into the folder; and its file and zip archive downloads
    and its thumbnail read, files the connection service stages behind a presigned URL. Each is `hands_out: link`
-   and asks every call, mark or not.
+   and asks every call, mark or not. So are its folder's shared link change and a web link's shared link add and
+   change (`box_folder_weblink_sign_reads_test.go`), and its Box Sign request read and list, whose signers'
+   `embed_url` is the "URL to direct a signer to for signing": whoever holds it signs as that signer.
    Dropbox's file requests and its shared-link list have rows too (`dropbox.json`), held by
    `dropbox_file_request_links_test.go`: a file request's create, read, list, next page and change each answer its `url`,
    with which anyone uploads into the account with no sign-in (the change can reopen a closed one), and the shared-link

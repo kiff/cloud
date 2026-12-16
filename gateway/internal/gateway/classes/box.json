@@ -27,6 +27,13 @@
    "why": "Changes a file's shared link, and its access can be set to open, which in Box's reference gives \"access to this item to anyone with this link\"; the link's url is answered, and whoever holds it opens the file with no sign-in. A change that can open a link to anyone hands out a link, so it asks every call."
   },
   {
+   "name": "BOX_UPDATE_SHARED_LINK_ON_FOLDER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Changes a folder's shared link, and its access can be set to open, which in Box's reference gives \"access to this item to anyone with this link\"; the link's url is answered, and whoever holds it opens the folder and everything in it with no sign-in. It asks every call, as the file's change does."
+  },
+  {
    "name": "BOX_GET_SHARED_LINK_FOR_FILE",
    "hands_out": "link",
    "class": "irreversible",
@@ -39,6 +46,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Reads a folder's shared link and answers its url; with access open it gives \"access to this item to anyone with this link\" (Box's reference), so whoever holds the answer opens the folder with no sign-in. It hands out a link and asks every call, as the file's read does."
+  },
+  {
+   "name": "BOX_ADD_SHARED_LINK_TO_WEB_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Adds a shared link to a web link, and with access open Box's reference says it \"provides access to this item to anyone with this link\": the answered url opens the web link for whoever holds it, with no sign-in. It asks every call, as a file's or a folder's does."
+  },
+  {
+   "name": "BOX_UPDATE_SHARED_LINK_ON_WEB_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Changes a web link's shared link, whose access can be set to open (\"access to this item to anyone with this link\", in Box's reference); its url is answered, and whoever holds it opens the web link with no sign-in. It asks every call, as the add does."
   },
   {
    "name": "BOX_CREATE_ZIP_DOWNLOAD",
@@ -88,6 +109,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a file's thumbnail image, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns: whoever holds the answer sees the file's image. It hands out a link and asks every call, as the file's download does."
+  },
+  {
+   "name": "BOX_GET_BOX_SIGN_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads a Box Sign request, whose signers carry embed_url, in Box's reference the \"URL to direct a signer to for signing\": whoever holds it signs as that signer. A read that answers a link to sign as someone else hands out a link, so it asks every call."
+  },
+  {
+   "name": "BOX_LIST_BOX_SIGN_REQUESTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Lists Box Sign requests, each with its signers' embed_url (\"URL to direct a signer to for signing\", in Box's reference): whoever holds one signs as that signer. It answers those links for every request, so it asks every call, as the single read does."
   }
  ]
 }
