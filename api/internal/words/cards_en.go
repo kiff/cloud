@@ -20,6 +20,15 @@ func init() {
 		KindYouSaidNoDelete:  func(tool string) string { return "You said “" + tool + "” only changes, it doesn't delete." },
 		KindRunsOnItsOwn:     "It runs on its own, for this job.",
 		KindAsksEachTime:     "It asks you each time.",
+		CoachOwnToolsTitle:   "Coach's own tools",
+		CoachOwnToolsLine: "The tools KIFF lists for Coach, now and as the list grows, and only of these kinds: " +
+			"reading (your tafs, their runs, the plans on sale, public web pages, and this app's screen while Coach drives it for you); " +
+			"drafting (changes to a taf, labels, missions, and notes about your business kept in your account); " +
+			"trying a version with nothing sent; and pausing or stopping a taf, which asks you each time. " +
+			"With them Coach never sends, pays, deletes, shares your data outside your account or makes a version live.",
+		CoachToolAdded: func(tool string) string {
+			return "KIFF added “" + tool + "” to Coach's own tools, inside what you signed for, with no new signature."
+		},
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 call"

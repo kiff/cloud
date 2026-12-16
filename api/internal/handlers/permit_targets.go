@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -88,11 +90,33 @@ func (h *PermitTargetsHandler) replace(w http.ResponseWriter, r *http.Request) {
 		}
 		seen[k] = true
 	}
-	if err := h.targets.Replace(r.Context(), id.Tenant, body.Targets, id.Subject, h.now()); err != nil {
+	// A write a coach grant admitted lands only over the targets the grant
+	// was checked against (auth.WritePrecondition).
+	replace := func() error { return h.targets.Replace(r.Context(), id.Tenant, body.Targets, id.Subject, h.now()) }
+	if before, ok := auth.WritePrecondition(r.Context()); ok {
+		replace = func() error {
+			ri, ok := h.targets.(conditionalTargets)
+			if !ok {
+				return permit.ErrTargetsChanged
+			}
+			return ri.ReplaceIf(r.Context(), id.Tenant, body.Targets, id.Subject, h.now(), before)
+		}
+	}
+	if err := replace(); err != nil {
+		if errors.Is(err, permit.ErrTargetsChanged) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "targets_changed", "message": "the permit targets changed since this write was checked; ask again"})
+			return
+		}
 		h.logger.ErrorContext(r.Context(), "permit targets: replace failed", slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the permit targets were not changed"})
 		return
 	}
 	h.logger.InfoContext(r.Context(), "permit targets replaced", slog.String("tenant", id.Tenant), slog.Int("targets", len(body.Targets)))
 	writeJSON(w, http.StatusOK, map[string]any{"targets": body.Targets})
+}
+
+// conditionalTargets replaces an account's targets only over the ones given
+// by their digest (permit.TargetsSHA).
+type conditionalTargets interface {
+	ReplaceIf(ctx context.Context, tenantID string, ts []permit.Target, by string, at time.Time, before string) error
 }

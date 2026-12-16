@@ -387,3 +387,30 @@ func (p *PostgresSource) UpdateByDomain(ctx context.Context, tenantID, domainID 
 	}
 	return nil
 }
+
+// UpdateByDomainIf implements ConditionalUpdater: the row is read FOR UPDATE,
+// so no other update lands between the check and the write.
+func (p *PostgresSource) UpdateByDomainIf(ctx context.Context, tenantID, domainID string, yaml []byte, before string) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("update tenant domain if: begin: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	var stored []byte
+	err = tx.QueryRow(ctx, `SELECT yaml FROM `+tenant.MetaSchema+`.tenant_domains WHERE tenant_id = $1 AND domain_id = $2 FOR UPDATE`,
+		tenantID, domainID).Scan(&stored)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrDomainNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("update tenant domain if: read: %w", err)
+	}
+	if YAMLSHA(stored) != before {
+		return ErrDomainChanged
+	}
+	if _, err := tx.Exec(ctx, `UPDATE `+tenant.MetaSchema+`.tenant_domains SET yaml = $3, version = version + 1, updated_at = NOW() WHERE tenant_id = $1 AND domain_id = $2`,
+		tenantID, domainID, yaml); err != nil {
+		return fmt.Errorf("update tenant domain if: %w", err)
+	}
+	return tx.Commit(ctx)
+}

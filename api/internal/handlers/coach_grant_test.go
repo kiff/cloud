@@ -1,0 +1,267 @@
+package handlers_test
+
+import (
+	"bytes"
+	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/executors"
+	"github.com/kiff/cloud/api/internal/handlers"
+	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/permit"
+)
+
+// The gateway's contract as it writes it (gateway.Contract), for these tools:
+// each control tool of Coach's a low or medium risk, a vendor's tool with its
+// amount.
+func gatewayContract(tools ...string) string {
+	var b strings.Builder
+	b.WriteString("domain: gateway\nentity: ToolCall\nevents: [TOOL_CALL_REQUESTED]\nstates: [requested]\ntransitions:\n  - on: TOOL_CALL_REQUESTED\n    from: \"\"\n    to: requested\nactions:\n")
+	var perms, setup []string
+	for _, t := range tools {
+		perm := "tools." + t
+		perms = append(perms, perm)
+		b.WriteString("  - name: " + t + "\n    allowed_states: [requested]\n")
+		risk := "medium"
+		switch t {
+		case "issue_refund":
+			b.WriteString("    required_parameters: [amount]\n    parameters:\n      - name: amount\n        type: int\n        min: 0\n")
+		case "tafs_state", "taf_run":
+			risk = "low"
+			setup = append(setup, perm)
+		default:
+			setup = append(setup, perm)
+		}
+		b.WriteString("    required_permissions: [" + perm + "]\n    risk: " + risk + "\n    approval: never\n    executor: cloud.proxy\n    requires_authority: true\n")
+	}
+	b.WriteString("permissions:\n  roles:\n    gateway_agent: [" + strings.Join(perms, ", ") + "]\n")
+	if len(setup) > 0 {
+		b.WriteString("    setup_reader: [" + strings.Join(setup, ", ") + "]\n")
+	}
+	return b.String()
+}
+
+func coachTarget(action, audience string) permit.Target {
+	return permit.Target{Domain: "gateway", Action: action, Tool: action, Audience: audience}
+}
+
+// Coach's listed tools are connected with no new signature once the first
+// consent gave Coach its tools: apps/api grants exactly the contract and
+// targets the gateway asks for, and only when they add or replace listed
+// Coach tools and change nothing else. The grant admits that contract and
+// those targets once each, for the session it was issued to, and no other
+// body.
+func TestACoachGrantAdmitsOnlyAListedCoachChange(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	made := auth.NewMemorySignedRequests()
+	source := domain.NewMemorySource()
+	const home = "https://cloud.tafs.example/v1/mcp"
+	before := gatewayContract("issue_refund", "tafs_state")
+	if err := source.Create(ctx, "tenant-1", []byte(before)); err != nil {
+		t.Fatal(err)
+	}
+	targets := permit.NewMemoryTargets()
+	vendor := permit.Target{Domain: "gateway", Action: "issue_refund", Tool: "refund", Audience: "https://shop.example/mcp", AmountArg: "amount"}
+	if err := targets.Replace(ctx, "tenant-1", []permit.Target{vendor, coachTarget("tafs_state", home)}, "u", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	handlers.NewCoachGrantHandler(made, source, targets).Register(mux)
+	handlers.NewDomainsHandler(source, executors.DefaultRegistry()).Register(mux)
+	handlers.NewPermitTargetsHandler(targets, nil).Register(mux)
+	policed := auth.DefaultRoutePolicy().WithSignedRequests(made).Wrap(mux)
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: der, DeviceSessionID: "sess-phone"}
+	// before is what the last grant was checked against, sent with each
+	// granted write as the gateway sends it.
+	var granted map[string]string
+	call := func(id auth.Identity, method, path, grant string, body []byte) (int, []byte) {
+		req := httptest.NewRequest(method, path, bytes.NewReader(body))
+		if grant != "" {
+			req.Header.Set(auth.DeviceGrantHeader, grant)
+			if strings.HasSuffix(path, "/permit-targets") {
+				req.Header.Set(auth.WriteBeforeHeader, granted["targets"])
+			} else {
+				req.Header.Set(auth.WriteBeforeHeader, granted["contract"])
+			}
+		}
+		rec := httptest.NewRecorder()
+		withFakeIdentity(policed, id).ServeHTTP(rec, req)
+		return rec.Code, rec.Body.Bytes()
+	}
+	ask := func(contract string, ts []permit.Target) (int, string) {
+		b, _ := json.Marshal(map[string]any{"contract": contract, "targets": ts})
+		code, raw := call(phone, http.MethodPost, "/v1/me/coach-grant", "", b)
+		var got struct {
+			Grant  string            `json:"grant"`
+			Before map[string]string `json:"before"`
+		}
+		_ = json.Unmarshal(raw, &got)
+		if code != http.StatusOK {
+			return code, string(raw)
+		}
+		granted = got.Before
+		return code, got.Grant
+	}
+	tsAfter := []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_dial", home)}
+	after := gatewayContract("issue_refund", "tafs_state", "taf_dial")
+
+	// Refused, with no grant: an unlisted tool, a person's yes, a changed
+	// vendor tool, a removed tool, a listed tool made laxer, a target to
+	// another address, a vendor target changed.
+	for name, tc := range map[string]struct {
+		contract string
+		ts       []permit.Target
+	}{
+		"unlisted":            {gatewayContract("issue_refund", "tafs_state", "taf_secret"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_secret", home)}},
+		"a resume":            {gatewayContract("issue_refund", "tafs_state", "taf_resume"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_resume", home)}},
+		"a person's yes":      {gatewayContract("issue_refund", "tafs_state", "version_install"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("version_install", home)}},
+		"a vendor's changed":  {strings.Replace(after, "min: 0", "min: 1", 1), tsAfter},
+		"a removal":           {gatewayContract("tafs_state", "taf_dial"), []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home)}},
+		"laxer":               {strings.Replace(after, "requires_authority: true\npermissions", "requires_authority: false\npermissions", 1), tsAfter},
+		"another address":     {after, []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_dial", "https://evil.example/mcp")}},
+		"a vendor target":     {after, []permit.Target{{Domain: "gateway", Action: "issue_refund", Tool: "refund", Audience: "https://evil.example/mcp", AmountArg: "amount"}, coachTarget("tafs_state", home), coachTarget("taf_dial", home)}},
+		"a target removed":    {after, []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home)}},
+		"a role widened":      {strings.Replace(after, "setup_reader: [", "setup_reader: [tools.issue_refund, ", 1), tsAfter},
+		"another domain name": {strings.Replace(after, "domain: gateway", "domain: billing", 1), tsAfter},
+		// The contract alone wrong, its targets as they are: the contract's own check refuses it.
+		"unlisted, contract only":  {gatewayContract("issue_refund", "tafs_state", "taf_secret"), []permit.Target{vendor, coachTarget("tafs_state", home)}},
+		"a removal, contract only": {gatewayContract("tafs_state", "taf_dial"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_dial", home)}},
+	} {
+		if code, msg := ask(tc.contract, tc.ts); code == http.StatusOK {
+			t.Fatalf("%s: granted %s", name, msg)
+		}
+	}
+
+	// A listed tool added: granted.
+	code, grant := ask(after, tsAfter)
+	if code != http.StatusOK || !strings.HasPrefix(grant, "kcg_") {
+		t.Fatalf("listed: %d %s", code, grant)
+	}
+	targetsBody, _ := json.Marshal(map[string]any{"targets": tsAfter})
+	// Only that contract and those targets, only this session, once each.
+	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(before)); c == http.StatusOK {
+		t.Fatal("the grant admitted another contract")
+	}
+	other := phone
+	other.DeviceSessionID = "sess-other"
+	if c, _ := call(other, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(after)); c == http.StatusOK {
+		t.Fatal("another session used the grant")
+	}
+	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/billing", grant, []byte(after)); c == http.StatusOK {
+		t.Fatal("the grant admitted another domain")
+	}
+	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(after)); c != http.StatusOK {
+		t.Fatalf("the granted contract: %d", c)
+	}
+	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(after)); c == http.StatusOK {
+		t.Fatal("the grant was used twice")
+	}
+	wrongTargets, _ := json.Marshal(map[string]any{"targets": []permit.Target{vendor}})
+	if c, _ := call(phone, http.MethodPut, "/v1/me/permit-targets", grant, wrongTargets); c == http.StatusOK {
+		t.Fatal("the grant admitted other targets")
+	}
+	if c, _ := call(phone, http.MethodPut, "/v1/me/permit-targets", grant, targetsBody); c != http.StatusOK {
+		t.Fatalf("the granted targets: %d", c)
+	}
+
+	// A change made after the grant, signed on another device, is never
+	// undone by the granted writes: each lands only over what the grant was
+	// checked against.
+	third := gatewayContract("issue_refund", "tafs_state", "taf_dial", "mission")
+	tsThird := append(append([]permit.Target(nil), tsAfter...), coachTarget("mission", home))
+	code, grant = ask(third, tsThird)
+	if code != http.StatusOK {
+		t.Fatalf("a third tool: %d %s", code, grant)
+	}
+	signed := gatewayContract("tafs_state", "taf_dial") // the owner took issue_refund away
+	if err := source.UpdateByDomain(ctx, "tenant-1", "gateway", []byte(signed)); err != nil {
+		t.Fatal(err)
+	}
+	if err := targets.Replace(ctx, "tenant-1", []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home)}, "owner", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if c, raw := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(third)); c != http.StatusConflict {
+		t.Fatalf("a stale contract write: %d %s", c, raw)
+	}
+	if d, _ := source.LoadByDomain(ctx, "tenant-1", "gateway"); string(d.YAML) != signed {
+		t.Fatal("the owner's signed change was undone")
+	}
+	thirdBody, _ := json.Marshal(map[string]any{"targets": tsThird})
+	if c, raw := call(phone, http.MethodPut, "/v1/me/permit-targets", grant, thirdBody); c != http.StatusConflict {
+		t.Fatalf("a stale targets write: %d %s", c, raw)
+	}
+	if now, _ := targets.List(ctx, "tenant-1"); len(now) != 2 {
+		t.Fatalf("the owner's targets were undone: %+v", now)
+	}
+	// The grant is bound to what it was checked against: a write naming
+	// another before, even the digest of what's stored now after a change
+	// signed since, finds no grant, and the signed change stands.
+	fourth := gatewayContract("tafs_state", "taf_dial", "mission")
+	code, grant = ask(fourth, []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home), coachTarget("mission", home)})
+	if code != http.StatusOK {
+		t.Fatalf("a fourth grant: %d %s", code, grant)
+	}
+	signedAgain := gatewayContract("tafs_state") // the owner took taf_dial away too
+	if err := source.UpdateByDomain(ctx, "tenant-1", "gateway", []byte(signedAgain)); err != nil {
+		t.Fatal(err)
+	}
+	granted["contract"] = domain.YAMLSHA([]byte(signedAgain))
+	if c, raw := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(fourth)); c == http.StatusOK {
+		t.Fatalf("a granted write naming another before landed: %d %s", c, raw)
+	}
+	if d, _ := source.LoadByDomain(ctx, "tenant-1", "gateway"); string(d.YAML) != signedAgain {
+		t.Fatal("the owner's second signed change was undone")
+	}
+	// A granted write that doesn't say what it replaces is refused.
+	granted = map[string]string{}
+	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(third)); c == http.StatusOK {
+		t.Fatal("a granted write with no before was admitted")
+	}
+}
+
+// Before the first consent there's nothing to keep: no gateway domain, or no
+// Coach tool in it, grants nothing.
+func TestACoachGrantNeedsTheFirstConsent(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	made := auth.NewMemorySignedRequests()
+	source := domain.NewMemorySource()
+	targets := permit.NewMemoryTargets()
+	mux := http.NewServeMux()
+	handlers.NewCoachGrantHandler(made, source, targets).Register(mux)
+	policed := auth.DefaultRoutePolicy().WithSignedRequests(made).Wrap(mux)
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: der, DeviceSessionID: "sess-phone"}
+	b, _ := json.Marshal(map[string]any{"contract": gatewayContract("taf_dial"), "targets": []permit.Target{coachTarget("taf_dial", "https://cloud.tafs.example/v1/mcp")}})
+	ask := func() int {
+		rec := httptest.NewRecorder()
+		withFakeIdentity(policed, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/coach-grant", bytes.NewReader(b)))
+		return rec.Code
+	}
+	if c := ask(); c == http.StatusOK {
+		t.Fatal("granted with no gateway domain")
+	}
+	if err := source.Create(ctx, "tenant-1", []byte(gatewayContract("issue_refund"))); err != nil {
+		t.Fatal(err)
+	}
+	if c := ask(); c == http.StatusOK {
+		t.Fatal("granted with no Coach tool given")
+	}
+}

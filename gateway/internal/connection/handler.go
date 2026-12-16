@@ -40,6 +40,14 @@ type API interface {
 	// PreviewDraft words an agent draft against a contract a batch would
 	// apply, storing nothing (batch preview).
 	PreviewDraft(ctx context.Context, key string, draft json.RawMessage, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass) (int, []byte, error)
+	// CoachGrant asks apps/api to grant exactly this contract and these
+	// permit targets for the caller's session, which it does only when they
+	// add or replace Coach's listed tools and change nothing else.
+	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error)
+	// CoachCards asks apps/api to give Coach's Cards signed with the ceiling
+	// "Coach's listed tools" the listed tools now connected, with no new
+	// signature and only inside that ceiling.
+	CoachCards(ctx context.Context, key string) ([]kiffapi.CoachCard, error)
 }
 
 // Lister lists a remote server's tools.
@@ -79,6 +87,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/connections", h.authAs(h.create, mayCreate))
 	mux.HandleFunc("POST /v1/connections/batch", h.authAs(h.createBatch, mayCreate))
 	mux.HandleFunc("POST /v1/connections/batch/preview", h.authAs(h.previewBatch, mayCreate))
+	mux.HandleFunc("POST /v1/connections/coach", h.authAs(h.connectCoach, mayCreate))
 	mux.HandleFunc("POST /v1/connections/discover", h.auth(h.discover))
 	mux.HandleFunc("POST /v1/connections/{name}/test", h.auth(h.test))
 	mux.HandleFunc("PUT /v1/connections/{name}/credential", h.auth(notConnector(h.setCredential)))
@@ -751,6 +760,16 @@ func (h *Handler) applier(ctx context.Context, c caller) func([]gateway.Tool) er
 // audience a decide request names.
 func (h *Handler) targets(ctx context.Context, c caller) func([]gateway.Tool) error {
 	return func(tools []gateway.Tool) error {
+		if err := h.API.SetPermitTargets(ctx, c.key, permitTargets(tools)); err != nil {
+			return contractError{err}
+		}
+		return nil
+	}
+}
+
+// permitTargets are where each verify or relay tool's permit goes.
+func permitTargets(tools []gateway.Tool) []kiffapi.PermitTarget {
+	{
 		ts := []kiffapi.PermitTarget{}
 		for _, t := range tools {
 			if t.Mode == gateway.ModeVerify || t.Mode == gateway.ModeRelay {
@@ -768,10 +787,7 @@ func (h *Handler) targets(ctx context.Context, c caller) func([]gateway.Tool) er
 					AmountPath: t.AmountPath, ResourcePath: t.ResourcePath})
 			}
 		}
-		if err := h.API.SetPermitTargets(ctx, c.key, ts); err != nil {
-			return contractError{err}
-		}
-		return nil
+		return ts
 	}
 }
 
