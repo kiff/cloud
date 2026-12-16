@@ -225,7 +225,7 @@ func run(args []string) error {
 	// the origins KIFF_CONTROL_TRANSPORT_ORIGINS names (comma-separated
 	// https://host[:port]) and nowhere else. Either unset, none is sent.
 	controlTransport := os.Getenv("KIFF_CONTROL_TRANSPORT_SECRET")
-	remote := &mcp.Client{HTTP: mcp.WithOriginHeader(policy.Client(30*time.Second),
+	remote := &mcp.Client{HTTP: mcp.WithOriginHeader(toolClient(policy, os.Getenv("KIFF_PLANQUE_URLS")),
 		originSet(os.Getenv("KIFF_CONTROL_TRANSPORT_ORIGINS")), gateway.ControlTransportHeader, controlTransport), Version: version}
 	// The API decides a call in the gateway's domain only as the gateway
 	// signed it (gatewaysig): without the key, no call would be decided.
@@ -482,4 +482,15 @@ func checkCallKey(signing, verify string, now time.Time) (string, error) {
 		return "", fmt.Errorf("the gateway's call key %s doesn't verify with KIFF_GATEWAY_VERIFY_KEYS: the API would refuse every gateway call", k.ID)
 	}
 	return k.ID, nil
+}
+
+// toolClient is the client for every tool server a call goes to: vendors'
+// own and planque. The request's trace goes on (requestlog.Onward) only to
+// the planque origins KIFF_PLANQUE_URLS names, our own service; a vendor
+// never gets it.
+func toolClient(policy egress.Policy, planqueURLs string) *http.Client {
+	hc := policy.Client(30 * time.Second)
+	ours := originSet(planqueURLs)
+	hc.Transport = requestlog.Onward{Base: hc.Transport, Only: func(u *url.URL) bool { return ours[mcp.Origin(u.Scheme, u.Host)] }}
+	return hc
 }
