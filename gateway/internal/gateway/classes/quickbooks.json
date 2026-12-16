@@ -312,10 +312,11 @@
   },
   {
    "name": "QUICKBOOKS_GET_CREDIT_MEMO_PDF",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the printable PDF of a credit memo (the vendor list: download the printable PDF for its ID), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the customer's document, so it hands out a link and asks every call."
   },
   {
    "name": "QUICKBOOKS_GET_DEPARTMENT",
@@ -340,10 +341,11 @@
   },
   {
    "name": "QUICKBOOKS_GET_ESTIMATE_PDF",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the printable PDF of an estimate (the vendor list: download the printable PDF for its ID), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the customer's document, so it hands out a link and asks every call."
   },
   {
    "name": "QUICKBOOKS_GET_EXCHANGE_RATE",
@@ -368,10 +370,11 @@
   },
   {
    "name": "QUICKBOOKS_GET_INVOICE_PDF",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the printable PDF of an invoice (the vendor list: download the printable PDF for its ID), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the customer's document, so it hands out a link and asks every call."
   },
   {
    "name": "QUICKBOOKS_GET_ITEM",
@@ -445,10 +448,11 @@
   },
   {
    "name": "QUICKBOOKS_GET_PURCHASE_ORDER_PDF",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the printable PDF of a purchase order (the vendor list: download the printable PDF for its ID), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the customer's document, so it hands out a link and asks every call."
   },
   {
    "name": "QUICKBOOKS_GET_REFUND_RECEIPT",
@@ -550,10 +554,11 @@
   },
   {
    "name": "QUICKBOOKS_GET_SALESRECEIPT_PDF",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the printable PDF of a sales receipt (the vendor list: download the printable PDF for its ID), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the customer's document, so it hands out a link and asks every call."
   },
   {
    "name": "QUICKBOOKS_GET_SALES_RECEIPT",
