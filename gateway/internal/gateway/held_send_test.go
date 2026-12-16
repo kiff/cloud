@@ -181,6 +181,7 @@ func TestAHandsEndSettlesItsHeldCall(t *testing.T) {
 		{"another grant's answer", other, "hh_test1", "declined", "", false},
 		{"another hand", grant, "hh_test2", "declined", "", false},
 		{"another tool's answer", grant, "hh_test1", "declined", "", false},
+		{"an error answer", grant, "hh_test1", "declined", "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := newRig(t)
@@ -204,6 +205,10 @@ func TestAHandsEndSettlesItsHeldCall(t *testing.T) {
 				t.Fatalf("held %q, hand %q", in.ConnectionHeld, in.HeldHand)
 			}
 			r.tool.answer = handResult(tc.hand, tc.state)
+			if tc.name == "an error answer" {
+				// planque's error carrying a hand and a state never ends a hold.
+				r.tool.answer = json.RawMessage(`{"isError":true,"content":[{"type":"text","text":"Refused by planque."}],"structuredContent":{"hand":"` + tc.hand + `","state":"` + tc.state + `"}}`)
+			}
 			r.callNamed(t, "browse_hand_result", map[string]any{"hand": tc.hand})
 			in := recorded(t, r.store, "op-held")
 			if in.HeldEnd != tc.end {

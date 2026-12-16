@@ -400,7 +400,7 @@ func TestAHandedSendCountsOnceWhenThePersonSendsIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
-	for _, key := range []string{"h-sent", "h-declined", "h-waiting"} {
+	for _, key := range []string{"h-sent", "h-declined", "h-waiting", "h-other-free"} {
 		if _, err := pool.Exec(ctx, `INSERT INTO gateway.invocations (key, tenant_id, agent_id, tool, state, tool_outcome, tool_error, connection_held, updated_at)
 			VALUES ($1, 't-hand', 'taf-desk', 'browse_act', 'forwarded', 'error', 'Refused by planque: held.', 'held_send', $2)`, key, at); err != nil {
 			t.Fatal(err)
@@ -422,8 +422,13 @@ func TestAHandedSendCountsOnceWhenThePersonSendsIt(t *testing.T) {
 			t.Fatalf("%s before its end: counted %v, free %q", key, counted, free)
 		}
 	}
+	// A row free for another reason is never moved by a sent hand: only a row
+	// still free as held counts once its hand was sent.
+	if _, err := pool.Exec(ctx, `UPDATE cloud_meta.billable_calls SET free = $1 WHERE tenant_id = 't-hand' AND key = 'h-other-free'`, meter.FreeRead); err != nil {
+		t.Fatal(err)
+	}
 	sentAt := at.Add(5 * time.Minute)
-	for key, end := range map[string]string{"h-sent": "sent", "h-declined": "declined"} {
+	for key, end := range map[string]string{"h-sent": "sent", "h-declined": "declined", "h-other-free": "sent"} {
 		if _, err := pool.Exec(ctx, `UPDATE gateway.invocations SET held_end = $2, updated_at = $3 WHERE key = $1`, key, end, sentAt); err != nil {
 			t.Fatal(err)
 		}
@@ -438,6 +443,9 @@ func TestAHandedSendCountsOnceWhenThePersonSendsIt(t *testing.T) {
 		if counted, free, _ := row(key); counted || free != meter.FreeHeld {
 			t.Fatalf("%s: counted %v, free %q; want free as held", key, counted, free)
 		}
+	}
+	if counted, free, _ := row("h-other-free"); counted || free != meter.FreeRead {
+		t.Fatalf("a row free for another reason: counted %v, free %q; want it left free as %q", counted, free, meter.FreeRead)
 	}
 	// Once: a second Sync counts nothing more.
 	if n, err := m.Sync(ctx); err != nil || n != 0 {
