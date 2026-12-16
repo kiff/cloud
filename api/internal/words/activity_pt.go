@@ -35,7 +35,7 @@ func init() {
 		},
 		Sending: func(allowed string) string { return allowed + ", e enviada: à espera da resposta da ferramenta" },
 		HandedToYou: func(allowed string) string {
-			return allowed + ", e entregue a si: o envio espera que o envie a partir da sua vista, ou não"
+			return allowed + ", e entregue a si: o envio espera que o envie a partir do respetivo ecrã, ou não"
 		},
 		PaySending: func(allowed string) string {
 			return allowed + ", e enviada para pagamento: à espera de que a loja confirme a encomenda"
