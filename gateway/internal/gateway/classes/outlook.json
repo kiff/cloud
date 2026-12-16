@@ -878,9 +878,10 @@
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_SCHEDULE",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_VIEW",
@@ -1152,9 +1153,10 @@
   },
   {
    "name": "OUTLOOK_GET_SCHEDULE",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_SUPPORTED_LANGUAGES",

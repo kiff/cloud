@@ -104,7 +104,7 @@ var outlookPlainWrites = []string{
 }
 
 // outlookClassCounts are the table's rows per class; none is money.
-var outlookClassCounts = map[Class]int{ClassRead: 111, ClassWrite: 78, ClassIrreversible: 76, ClassDelete: 52, ClassMoney: 0}
+var outlookClassCounts = map[Class]int{ClassRead: 109, ClassWrite: 78, ClassIrreversible: 78, ClassDelete: 52, ClassMoney: 0}
 
 // outlookReviewed are rows that must never fall to a plain write, with what
 // the call does that its name doesn't say.
