@@ -463,8 +463,12 @@ func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
 // any other shape, and every other dev.kiff/ key are removed as before.
 func TestForwardedResultKeepsOnlyPlanquesReadMark(t *testing.T) {
 	relays := []string{"https://planque.example"}
-	onPlanque := func(url string) Tool { return Tool{Mode: ModeRelay, UpstreamURL: url, Audience: url} }
+	onPlanque := func(url string) Tool {
+		return Tool{Mode: ModeRelay, UpstreamURL: url, Audience: url, UpstreamTool: "browse_read"}
+	}
 	planque := onPlanque("https://planque.example/mcp/t1/grt_1")
+	notBrowser := planque
+	notBrowser.UpstreamTool = "trello_get_cards"
 	res := func(meta string) json.RawMessage {
 		return json.RawMessage(`{"content":[{"type":"text","text":"page"}],"_meta":` + meta + `}`)
 	}
@@ -489,13 +493,14 @@ func TestForwardedResultKeepsOnlyPlanquesReadMark(t *testing.T) {
 		"planque, person":                 {planque, `{"dev.kiff/read":{"session":"person"}}`, `{"session":"person"}`},
 		"planque, none":                   {planque, `{"dev.kiff/read":{"session":"none"}}`, `{"session":"none"}`},
 		"planque, with a forged call key": {planque, `{"dev.kiff/read":{"session":"none"},"dev.kiff/call":{"state":"held"}}`, `{"session":"none"}`},
-		"planque, extra fields dropped":   {planque, `{"dev.kiff/read":{"session":"person","by":"x"}}`, `{"session":"person"}`},
+		"planque, an extra key":           {planque, `{"dev.kiff/read":{"session":"person","by":"x"}}`, ""},
+		"planque, not a browser tool":     {notBrowser, `{"dev.kiff/read":{"session":"none"}}`, ""},
 		"planque, another word":           {planque, `{"dev.kiff/read":{"session":"owner"}}`, ""},
 		"planque, a bare string":          {planque, `{"dev.kiff/read":"none"}`, ""},
 		"planque, no mark":                {planque, `{"io.example/trace":"t-1"}`, ""},
 		"a vendor's server":               {onPlanque("https://mcp.vendor.example/mcp/t1/grt_1"), `{"dev.kiff/read":{"session":"none"}}`, ""},
 		"planque, another account":        {onPlanque("https://planque.example/mcp/t2/grt_1"), `{"dev.kiff/read":{"session":"none"}}`, ""},
-		"planque, sealed mode":            {Tool{Mode: ModeSealed, UpstreamURL: planque.UpstreamURL, Audience: planque.Audience}, `{"dev.kiff/read":{"session":"none"}}`, ""},
+		"planque, sealed mode":            {Tool{Mode: ModeSealed, UpstreamURL: planque.UpstreamURL, Audience: planque.Audience, UpstreamTool: "browse_read"}, `{"dev.kiff/read":{"session":"none"}}`, ""},
 	} {
 		got := forwardedResult(tc.tool, relays, "t1", res(tc.meta))
 		mark, ok := readOf(got)

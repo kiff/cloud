@@ -471,12 +471,13 @@ const ReadMetaKey = "dev.kiff/read"
 
 // forwardedResult is a tool's answer as KIFF keeps and hands it on: every
 // dev.kiff/ key removed (withoutKIFFMeta), then ReadMetaKey put back only for
-// a planque connection's tool for this account (connectionGrant) and only in
-// its one shape. Any other server's ReadMetaKey, any other value and every
+// a planque connection's browser tool for this account (connectionGrant, its
+// upstream tool named browse_...) and only in its one exact shape. Any other
+// server's or tool's ReadMetaKey, any other value or extra key, and every
 // other dev.kiff/ key stay removed.
 func forwardedResult(t Tool, relays []string, tenant string, raw json.RawMessage) json.RawMessage {
 	out := withoutKIFFMeta(raw)
-	if connectionGrant(t, relays, tenant) == "" {
+	if connectionGrant(t, relays, tenant) == "" || !strings.HasPrefix(t.UpstreamTool, "browse_") {
 		return out
 	}
 	session := readSession(raw)
@@ -503,9 +504,9 @@ func forwardedResult(t Tool, relays []string, tenant string, raw json.RawMessage
 }
 
 // readSession is the session raw's _meta[ReadMetaKey] names, "person" or
-// "none", or "" for anything else: no _meta, another shape, another word, or
-// a key given twice (the last copy decides, as json.Unmarshal reads it, and
-// it must still be exactly one of the two words).
+// "none", or "" for anything else: no _meta, another shape, another word, any
+// key beside "session", or a key given twice (the last copy decides, as
+// json.Unmarshal reads it, and it must still be exactly one of the two words).
 func readSession(raw json.RawMessage) string {
 	var r struct {
 		Meta map[string]json.RawMessage `json:"_meta"`
@@ -513,15 +514,17 @@ func readSession(raw json.RawMessage) string {
 	if json.Unmarshal(raw, &r) != nil || r.Meta == nil {
 		return ""
 	}
-	var v struct {
-		Session string `json:"session"`
-	}
+	var v map[string]json.RawMessage
 	b, ok := r.Meta[ReadMetaKey]
-	if !ok || json.Unmarshal(b, &v) != nil {
+	if !ok || json.Unmarshal(b, &v) != nil || len(v) != 1 {
 		return ""
 	}
-	if v.Session == "person" || v.Session == "none" {
-		return v.Session
+	var session string
+	if json.Unmarshal(v["session"], &session) != nil {
+		return ""
+	}
+	if session == "person" || session == "none" {
+		return session
 	}
 	return ""
 }
