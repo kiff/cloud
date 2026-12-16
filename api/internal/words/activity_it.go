@@ -37,6 +37,10 @@ func init() {
 		HandedToYou: func(allowed string) string {
 			return allowed + ", e affidata a te: l'invio aspetta che tu lo invii dalla sua vista, oppure no"
 		},
+		HandedSent: func(allowed string) string { return allowed + ", e affidata a te: l'hai inviata dalla sua vista" },
+		HandedNotSent: func(allowed string) string {
+			return allowed + ", e affidata a te: non è stata inviata, quindi non è partito nulla"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", e inviata per il pagamento: in attesa che il negozio confermi l'ordine"
 		},

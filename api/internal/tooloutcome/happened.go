@@ -85,7 +85,7 @@ type HappenedAnswer struct {
 // the gateway fixed on the call when it was decided (measure), so a later
 // change or removal of the connection never rewords it (connection profiles: a call keeps the profile it was decided under). A call from before that falls back to its profile revision, then to
 // the connection as it is now.
-const unprovenQuery = `SELECT i.key, i.agent_id, i.tool,
+const unprovenSelect = `SELECT i.key, i.agent_id, i.tool,
 	COALESCE(NULLIF(i.measure->>'title', ''), NULLIF(op->>'title', ''), NULLIF(t.title, ''), i.tool), i.state, COALESCE(i.tool_outcome, ''), d.amount,
 	COALESCE(i.measure->>'unit', op->'amount'->>'unit', t.amount_unit, ''),
 	COALESCE((i.measure->>'scale')::int, (op->'amount'->>'scale')::int, t.amount_scale, 0), i.updated_at,
@@ -97,7 +97,10 @@ const unprovenQuery = `SELECT i.key, i.agent_id, i.tool,
 	LEFT JOIN gateway.profiles p ON p.tenant_id = i.tenant_id AND p.revision = i.profile_revision
 	LEFT JOIN LATERAL (SELECT o FROM jsonb_array_elements(p.profile->'operations') o WHERE o->>'tool' = i.tool LIMIT 1) ops(op) ON true
 	LEFT JOIN cloud_meta.happened_checking c ON c.tenant_id = i.tenant_id AND c.proposal_id = i.key AND c.until_at > $4
-	WHERE i.tenant_id = $1
+	WHERE i.tenant_id = $1`
+
+// unprovenRest is the rest of unprovenQuery's filter, after its tenant.
+const unprovenRest = `
 	  AND (i.state = 'unknown' OR (i.state = 'forwarded' AND i.tool_outcome = 'error' AND i.no_effect_evidence IS NULL)
 	       OR (i.state = 'forwarded' AND i.tool_outcome = 'done' AND i.probation))
 	  AND ($3 OR (NOT EXISTS (SELECT 1 FROM cloud_meta.mandate_effect_releases r WHERE r.tenant_id = d.tenant_id AND r.mandate_id = d.mandate_id
@@ -126,15 +129,25 @@ func (p *Postgres) UnprovenCall(ctx context.Context, tenant, proposal string) (U
 // notHeld leaves out a call whose send the connection handed to the person
 // (connection_held): they answer it on the hand itself, so it's never asked
 // as "Did this happen?". Its draw stays as it is.
-const notHeld = "\n\tWHERE i.tenant_id = $1 AND i.connection_held = ''\n"
+const notHeld = `
+	  AND i.connection_held = ''`
+
+// unprovenQuery is the query that lists them: with held, a gateway that
+// keeps connection_held, it leaves out what was handed to the person.
+// The filter is part of the query's own text, never patched into it.
+func unprovenQuery(held bool) string {
+	if held {
+		return unprovenSelect + notHeld + unprovenRest
+	}
+	return unprovenSelect + unprovenRest
+}
 
 func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answered bool) ([]Unproven, error) {
-	q := unprovenQuery
-	if held, err := p.held(ctx); err != nil {
+	held, err := p.held(ctx)
+	if err != nil {
 		return nil, err
-	} else if held {
-		q = strings.Replace(q, "\n\tWHERE i.tenant_id = $1\n", notHeld, 1)
 	}
+	q := unprovenQuery(held)
 	rows, err := p.pool.Query(ctx, q, tenant, proposal, answered, p.clock())
 	if err != nil {
 		return nil, err

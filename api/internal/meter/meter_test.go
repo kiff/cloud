@@ -31,9 +31,11 @@ func TestClassifyCountsOnlyWhatGotDone(t *testing.T) {
 		"sent, how it ended not recorded":    {meter.Call{Taf: true, Record: rec("forwarded", "")}, false, meter.FreeFailed, meter.UnitTask},
 		// Handed to the person (d-2026-12-16-held-send-free): free, as it
 		// always was, under its own name, never as failed or done.
-		"its send handed to the person": {meter.Call{Taf: true, Record: tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ConnectionHeld: "held_send", At: at}}, false, meter.FreeHeld, meter.UnitTask},
-		"a read":                        {meter.Call{Taf: true, ReadOnly: true, Record: rec("forwarded", "done")}, false, meter.FreeRead, meter.UnitTask},
-		"Setup's read":                  {meter.Call{ReadOnly: true, SetupReader: true, Record: rec("forwarded", "done")}, false, meter.FreeSetup, meter.UnitAction},
+		"its send handed to the person":   {meter.Call{Taf: true, Record: tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ConnectionHeld: "held_send", At: at}}, false, meter.FreeHeld, meter.UnitTask},
+		"handed, then sent by the person": {meter.Call{Taf: true, Record: tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ConnectionHeld: "held_send", HeldEnd: "sent", At: at}}, true, "", meter.UnitTask},
+		"handed, then declined":           {meter.Call{Taf: true, Record: tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ConnectionHeld: "held_send", HeldEnd: "declined", At: at}}, false, meter.FreeHeld, meter.UnitTask},
+		"a read":                          {meter.Call{Taf: true, ReadOnly: true, Record: rec("forwarded", "done")}, false, meter.FreeRead, meter.UnitTask},
+		"Setup's read":                    {meter.Call{ReadOnly: true, SetupReader: true, Record: rec("forwarded", "done")}, false, meter.FreeSetup, meter.UnitAction},
 		// Coach, Setup's agent, acting for the owner (kiff/tafs#206): not billed.
 		"Setup's write, done":    {meter.Call{SetupReader: true, Record: rec("forwarded", "done")}, false, meter.FreeSetup, meter.UnitAction},
 		"Setup's write, failed":  {meter.Call{SetupReader: true, Record: rec("forwarded", "error")}, false, meter.FreeSetup, meter.UnitAction},

@@ -3,6 +3,7 @@ package gateway_test
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"testing"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -104,15 +105,30 @@ func TestAHandedRefundKeepsItsClaim(t *testing.T) {
 				t.Audience = t.UpstreamURL
 				return t
 			}
-			r.gw.Catalog = catalog{onPlanque(governedRefund), onPlanque(readTool("get_account")), onPlanque(readTool("get_charge")), onPlanque(readTool("list_refunds"))}
+			hand := readTool("browse_hand_result")
+			hand.InputSchema = json.RawMessage(`{"type":"object","properties":{"hand":{"type":"string"}}}`)
+			r.gw.Catalog = catalog{onPlanque(governedRefund), onPlanque(readTool("get_account")), onPlanque(readTool("get_charge")), onPlanque(readTool("list_refunds")), onPlanque(hand)}
 			r.gw.Relays = []string{"https://planque.example"}
-			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport", "t1/get_account": "relay-transport", "t1/get_charge": "relay-transport", "t1/list_refunds": "relay-transport"}
+			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport", "t1/get_account": "relay-transport", "t1/get_charge": "relay-transport", "t1/list_refunds": "relay-transport", "t1/browse_hand_result": "relay-transport"}
 			got := r.call(t, "agent-key", caseCall(200, "ticket-7", "op-held"))
 			if !got.isError || r.proc.refundWrites() != 1 {
 				t.Fatalf("isError=%v text=%q writes=%d", got.isError, got.text, r.proc.refundWrites())
 			}
 			if a := r.adjustment(t, "op-held"); a.Execution != tc.end {
 				t.Fatalf("thune execution = %s, want %s", a.Execution, tc.end)
+			}
+			if tc.end == thune.ExecUnknown {
+				// The person sends it from the hand: the refund's claim stays
+				// unknown, for the vendor's own read to settle, never done on
+				// planque's word alone.
+				r.proc.handAnswer = handResult("hh_test1", "sent")
+				r.callNamed(t, "browse_hand_result", map[string]any{"hand": "hh_test1"})
+				if in := recorded(t, r.store, "op-held"); in.HeldEnd != "sent" {
+					t.Fatalf("hand's end %q, want sent", in.HeldEnd)
+				}
+				if a := r.adjustment(t, "op-held"); a.Execution != thune.ExecUnknown {
+					t.Fatalf("thune execution after sent = %s, want unknown", a.Execution)
+				}
 			}
 			r.proc.refundAnswer = nil
 			r.call(t, "agent-key-2", caseCall(200, "ticket-7", "op-2"))
@@ -135,4 +151,97 @@ func recorded(t *testing.T, s *invocation.Store, op string) invocation.Invocatio
 		t.Fatal(err)
 	}
 	return in
+}
+
+// handResult is planque's answer to browse_hand_result: the hand, and how it
+// ended (planque chrome_hand.go, browseHandResult).
+func handResult(hand, state string) json.RawMessage {
+	return json.RawMessage(`{"content":[{"type":"text","text":"{}"}],"structuredContent":{"hand":"` + hand + `","state":"` + state + `"}}`)
+}
+
+// Invariant: a handed send ends where the person left it, and only on its own connection's word.
+// Category: money
+// Attack: a held send the person declines, or lets lapse, keeps its draw forever; or another connection's answer ends it
+// Refused: planque's own answer for that hand, on the same grant, ends it once: declined or expired gives the draw back, sent keeps it
+//
+// The taf reads the person's answer with browse_hand_result, through KIFF.
+// planque answers with the hand and its state; KIFF ends the held call by
+// it, once. Waiting changes nothing, and an answer from another grant, or
+// for another hand, never touches it.
+func TestAHandsEndSettlesItsHeldCall(t *testing.T) {
+	const grant, other = "https://planque.example/mcp/t1/grt_1", "https://planque.example/mcp/t1/grt_2"
+	for _, tc := range []struct {
+		name, url, hand, state, end string
+		release                     bool
+	}{
+		{"declined", grant, "hh_test1", "declined", "declined", true},
+		{"expired", grant, "hh_test1", "expired", "expired", true},
+		{"sent", grant, "hh_test1", "sent", "sent", false},
+		{"still waiting", grant, "hh_test1", "waiting", "", false},
+		{"another grant's answer", other, "hh_test1", "declined", "", false},
+		{"another hand", grant, "hh_test2", "declined", "", false},
+		{"another tool's answer", grant, "hh_test1", "declined", "", false},
+		{"an error answer", grant, "hh_test1", "declined", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := newRig(t)
+			a := &reconciliationAPI{fakeAPI: r.api}
+			onPlanque := func(tool gateway.Tool, url string) gateway.Tool {
+				tool.Mode, tool.UpstreamURL, tool.Audience = gateway.ModeRelay, url, url
+				return tool
+			}
+			read := gateway.Tool{Name: "browse_hand_result", InputSchema: json.RawMessage(`{"type":"object","properties":{"hand":{"type":"string"}}}`),
+				UpstreamTool: "browse_hand_result", ReadOnly: true}
+			if tc.name == "another tool's answer" {
+				// Another planque read whose answer carries a hand and a state.
+				read.UpstreamTool = "browse_page"
+			}
+			r.gw.API, r.gw.Relays = a, []string{"https://planque.example"}
+			r.gw.Catalog = catalog{onPlanque(refundTool, grant), onPlanque(read, tc.url)}
+			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport", "t1/browse_hand_result": "relay-transport"}
+			r.tool.answer = heldSend(true, false)
+			r.call(t, "agent-key", amount(500, "op-held"))
+			if in := recorded(t, r.store, "op-held"); in.ConnectionHeld != "held_send" || in.HeldHand != "hh_test1" {
+				t.Fatalf("held %q, hand %q", in.ConnectionHeld, in.HeldHand)
+			}
+			r.tool.answer = handResult(tc.hand, tc.state)
+			if tc.name == "an error answer" {
+				// planque's error carrying a hand and a state never ends a hold.
+				r.tool.answer = json.RawMessage(`{"isError":true,"content":[{"type":"text","text":"Refused by planque."}],"structuredContent":{"hand":"` + tc.hand + `","state":"` + tc.state + `"}}`)
+			}
+			r.callNamed(t, "browse_hand_result", map[string]any{"hand": tc.hand})
+			in := recorded(t, r.store, "op-held")
+			if in.HeldEnd != tc.end {
+				t.Fatalf("held call ended %q, want %q", in.HeldEnd, tc.end)
+			}
+			a.mu.Lock()
+			released := slices.Contains(a.releases, in.Key)
+			a.mu.Unlock()
+			if released != tc.release {
+				t.Fatalf("releases %v, want the held call's: %v", a.releases, tc.release)
+			}
+			// Once: a second answer never changes how it ended.
+			r.tool.answer = handResult(tc.hand, "sent")
+			r.callNamed(t, "browse_hand_result", map[string]any{"hand": tc.hand})
+			if again := recorded(t, r.store, "op-held"); again.HeldEnd != tc.end && tc.end != "" {
+				t.Fatalf("ended again: %q, was %q", again.HeldEnd, tc.end)
+			}
+			// The store records an end once, whoever asks second.
+			in = recorded(t, r.store, "op-held")
+			want := in.HeldEnd
+			if want == "" {
+				want = "declined"
+			}
+			first, err := r.store.EndHeld(context.Background(), in.Key, "declined")
+			if err != nil || first != (in.HeldEnd == "") {
+				t.Fatalf("store's end: %v %v, want recorded only when none was", first, err)
+			}
+			if second, err := r.store.EndHeld(context.Background(), in.Key, "sent"); err != nil || second {
+				t.Fatalf("store's second end: %v %v", second, err)
+			}
+			if again := recorded(t, r.store, "op-held"); again.HeldEnd != want {
+				t.Fatalf("ended %q after two ends", again.HeldEnd)
+			}
+		})
+	}
 }

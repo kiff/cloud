@@ -39,6 +39,10 @@ func init() {
 		HandedToYou: func(allowed string) string {
 			return allowed + ", i przekazane Tobie: wysyłka czeka, aż wyślesz ją z jej widoku albo nie"
 		},
+		HandedSent: func(allowed string) string { return allowed + ", i przekazane Tobie: zostało wysłane z jego widoku" },
+		HandedNotSent: func(allowed string) string {
+			return allowed + ", i przekazane Tobie: nie zostało wysłane, więc nic nie wyszło"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", i wysłane do płatności: czeka, aż sklep potwierdzi zamówienie"
 		},

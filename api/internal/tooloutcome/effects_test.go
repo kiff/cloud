@@ -3,6 +3,7 @@ package tooloutcome_test
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -156,6 +157,57 @@ func TestAConnectionRefusalIsEvidenceOfNoEffect(t *testing.T) {
 			}
 			if found && (e.ProposalID != tc.key || e.Subject != "agent-a" || e.Action != "reply_ticket" || e.Source == "" ||
 				e.Source == tooloutcome.SourceNotSent || e.EvidenceID == "" || e.Reason == "" || !e.At.Equal(at)) {
+				t.Fatalf("evidence: %+v", e)
+			}
+			if _, found, err := r.NoEffect(ctx, "t2", tc.key); found || err != nil {
+				t.Fatal("cross-tenant evidence", found, err)
+			}
+		})
+	}
+}
+
+// A send planque held and handed to the person, which the person declined or
+// let lapse, is evidence of no effect: the gateway records how the hand ended
+// (held_end) only from planque's own answer for that hand. One sent, one still
+// waiting, or one not handed at all is no evidence, and neither is another
+// tenant's.
+func TestAHandTheyDidntSendIsEvidenceOfNoEffect(t *testing.T) {
+	ctx := context.Background()
+	p, err := pgxpool.New(ctx, postgresURL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	withoutGatewaySchema(t, p)
+	r := tooloutcome.NewPostgres(p)
+	if _, err := p.Exec(ctx, `CREATE SCHEMA gateway; CREATE TABLE gateway.invocations (
+	 key text PRIMARY KEY, tenant_id text, agent_id text, tool text, state text, tool_outcome text,
+	 updated_at timestamptz, no_effect_evidence jsonb, connection_refusal text NOT NULL DEFAULT '',
+	 connection_held text NOT NULL DEFAULT '', held_end text NOT NULL DEFAULT '')`); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 12, 16, 7, 17, 17, 0, time.UTC)
+	for _, tc := range []struct {
+		key, held, end string
+		found          bool
+	}{
+		{"declined", "held_send", "declined", true},
+		{"expired", "held_send", "expired", true},
+		{"sent", "held_send", "sent", false},
+		{"waiting", "held_send", "", false},
+		{"not-handed", "", "declined", false},
+	} {
+		t.Run(tc.key, func(t *testing.T) {
+			if _, err := p.Exec(ctx, `INSERT INTO gateway.invocations (key, tenant_id, agent_id, tool, state, tool_outcome, updated_at, connection_held, held_end)
+				VALUES ($1,'t1','agent-a','browse_act','forwarded','error',$2,$3,$4)`, tc.key, at, tc.held, tc.end); err != nil {
+				t.Fatal(err)
+			}
+			e, found, err := r.NoEffect(ctx, "t1", tc.key)
+			if err != nil || found != tc.found {
+				t.Fatalf("found %v, want %v: %+v, %v", found, tc.found, e, err)
+			}
+			if found && (e.Source != tooloutcome.SourceHandEnded || e.ProposalID != tc.key || e.Subject != "agent-a" || e.Action != "browse_act" ||
+				e.EvidenceID != tc.key || !strings.Contains(e.Reason, tc.end) || !e.At.Equal(at)) {
 				t.Fatalf("evidence: %+v", e)
 			}
 			if _, found, err := r.NoEffect(ctx, "t2", tc.key); found || err != nil {

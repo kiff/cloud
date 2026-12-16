@@ -38,6 +38,10 @@ func init() {
 		HandedToYou: func(allowed string) string {
 			return allowed + ", and handed to you: its send waits for you to send it from its view, or not"
 		},
+		HandedSent: func(allowed string) string { return allowed + ", and handed to you: you sent it from its view" },
+		HandedNotSent: func(allowed string) string {
+			return allowed + ", and handed to you: it wasn't sent, so nothing went out"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", and sent for payment: waiting for the shop to confirm the order"
 		},
