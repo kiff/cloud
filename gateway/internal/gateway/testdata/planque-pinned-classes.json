@@ -31,6 +31,7 @@
   "one-drive.json",
   "phone.json",
   "pipedrive.json",
+  "quickbooks.json",
   "salesforce.json",
   "sentry.json",
   "shippo.json",
@@ -281,7 +282,7 @@
   {
    "file": "quickbooks.json",
    "sha256":
-    "46e6e64c009e7fa9b3f03e4372dbe8ec638b1ac82e194867b95b70fef1316851"
+    "17db01739028381773b873bc810f68aaf0bfb2bceaf05c06a28ba1660f73cbb9"
   },
   {
    "file": "salesforce.json",
