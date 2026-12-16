@@ -24,6 +24,10 @@ import (
 //     arguments ("Refund a payment order-42");
 //   - amount {minor, unit, scale} and amount_text ("$45"), when the call
 //     has one KIFF can name;
+//   - moves {read, minor, currency, scale, text}: for a call of class
+//     money, what it moves as KIFF read it (heldMoves), or {read: false}
+//     when KIFF couldn't read an amount in a currency; never from the
+//     taf's words;
 //   - reason_text: "$45 is over the $40 limit for one call", or the
 //     breach's own words when its amount isn't in one unit;
 //   - mail {to, cc, bcc, from, subject, body, format, attachments, ...}: a
@@ -65,6 +69,9 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		}
 		v["amount"] = map[string]any{"minor": amount.minor, "unit": unit, "scale": amount.scale}
 		v["amount_text"] = cardwords.Money(amount.minor, amount.unit, amount.scale, w)
+	}
+	if e.Request.Class == mandate.ClassMoney {
+		v["moves"] = heldMoves(amount, ok, v["amount_text"])
 	}
 	v["reason_text"] = heldReason(e, breaches, amount, ok, w)
 	// A value of the Card's scoped parameter (a recipient) is shown as the
@@ -525,6 +532,19 @@ func asksUnknownMoney(breaches []map[string]any) bool {
 		}
 	}
 	return false
+}
+
+// heldMoves is what a held money call moves, as KIFF's own fields: the
+// amount it read for the call, in the unit the tool declares, when that unit
+// is an ISO 4217 currency (readMoney), with its ISO code and amount_text; else
+// only {read: false}, so an app shows no amount for it and never draws one
+// from anywhere else.
+func heldMoves(amount heldMoney, hasAmount bool, text any) map[string]any {
+	if !readMoney(amount, hasAmount) {
+		return map[string]any{"read": false}
+	}
+	unit, _ := currency.ParseISO(amount.unit)
+	return map[string]any{"read": true, "minor": amount.minor, "currency": unit.String(), "scale": amount.scale, "text": text}
 }
 
 // readMoney is whether the hold's amount is money: one KIFF read, in a unit
