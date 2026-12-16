@@ -81,17 +81,19 @@ type fakeAPI struct {
 	// coachCards counts CoachCards calls; coachCardsErr is what it answers.
 	coachCards    int
 	coachCardsErr error
-	coachRefuse   bool
+	// writeBefore is what each contract and targets write said it replaces.
+	writeBefore []string
+	coachRefuse bool
 }
 
-func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, error) {
+func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.coachGrants = append(f.coachGrants, contract)
 	if f.coachRefuse {
-		return "", kiffapi.ErrNotSigned
+		return "", kiffapi.CoachGrantBefore{}, kiffapi.ErrNotSigned
 	}
-	return "kdg_test", nil
+	return "kdg_test", kiffapi.CoachGrantBefore{Contract: "c-before", Targets: "t-before"}, nil
 }
 
 func (f *fakeAPI) CoachCards(_ context.Context, key string) ([]kiffapi.CoachCard, error) {
@@ -177,6 +179,7 @@ func (f *fakeAPI) SetPermitTargets(ctx context.Context, key string, ts []kiffapi
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.writeBefore = append(f.writeBefore, "targets:"+kiffapi.WriteBeforeFrom(ctx))
 	if f.fail {
 		return errors.New("kiffapi: 403: forbidden")
 	}
@@ -216,6 +219,7 @@ func (f *fakeAPI) ApplyDomain(ctx context.Context, key, domain, yaml string) err
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.writeBefore = append(f.writeBefore, "contract:"+kiffapi.WriteBeforeFrom(ctx))
 	if f.fail {
 		return errors.New("kiffapi: 422: domain fails validation")
 	}

@@ -16,6 +16,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/executors"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/permit"
@@ -78,18 +79,25 @@ func TestACoachGrantAdmitsOnlyAListedCoachChange(t *testing.T) {
 	}
 	mux := http.NewServeMux()
 	handlers.NewCoachGrantHandler(made, source, targets).Register(mux)
-	for _, pattern := range []string{"PUT /v1/me/domains/{domain}", "PUT /v1/me/permit-targets"} {
-		mux.HandleFunc(pattern, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
-	}
+	handlers.NewDomainsHandler(source, executors.DefaultRegistry()).Register(mux)
+	handlers.NewPermitTargetsHandler(targets, nil).Register(mux)
 	policed := auth.DefaultRoutePolicy().WithSignedRequests(made).Wrap(mux)
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
 	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
 		DeviceKey: der, DeviceSessionID: "sess-phone"}
+	// before is what the last grant was checked against, sent with each
+	// granted write as the gateway sends it.
+	var granted map[string]string
 	call := func(id auth.Identity, method, path, grant string, body []byte) (int, []byte) {
 		req := httptest.NewRequest(method, path, bytes.NewReader(body))
 		if grant != "" {
 			req.Header.Set(auth.DeviceGrantHeader, grant)
+			if strings.HasSuffix(path, "/permit-targets") {
+				req.Header.Set(auth.WriteBeforeHeader, granted["targets"])
+			} else {
+				req.Header.Set(auth.WriteBeforeHeader, granted["contract"])
+			}
 		}
 		rec := httptest.NewRecorder()
 		withFakeIdentity(policed, id).ServeHTTP(rec, req)
@@ -99,12 +107,14 @@ func TestACoachGrantAdmitsOnlyAListedCoachChange(t *testing.T) {
 		b, _ := json.Marshal(map[string]any{"contract": contract, "targets": ts})
 		code, raw := call(phone, http.MethodPost, "/v1/me/coach-grant", "", b)
 		var got struct {
-			Grant string `json:"grant"`
+			Grant  string            `json:"grant"`
+			Before map[string]string `json:"before"`
 		}
 		_ = json.Unmarshal(raw, &got)
 		if code != http.StatusOK {
 			return code, string(raw)
 		}
+		granted = got.Before
 		return code, got.Grant
 	}
 	tsAfter := []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_dial", home)}
@@ -167,6 +177,41 @@ func TestACoachGrantAdmitsOnlyAListedCoachChange(t *testing.T) {
 	}
 	if c, _ := call(phone, http.MethodPut, "/v1/me/permit-targets", grant, targetsBody); c != http.StatusOK {
 		t.Fatalf("the granted targets: %d", c)
+	}
+
+	// A change made after the grant, signed on another device, is never
+	// undone by the granted writes: each lands only over what the grant was
+	// checked against.
+	third := gatewayContract("issue_refund", "tafs_state", "taf_dial", "mission")
+	tsThird := append(append([]permit.Target(nil), tsAfter...), coachTarget("mission", home))
+	code, grant = ask(third, tsThird)
+	if code != http.StatusOK {
+		t.Fatalf("a third tool: %d %s", code, grant)
+	}
+	signed := gatewayContract("tafs_state", "taf_dial") // the owner took issue_refund away
+	if err := source.UpdateByDomain(ctx, "tenant-1", "gateway", []byte(signed)); err != nil {
+		t.Fatal(err)
+	}
+	if err := targets.Replace(ctx, "tenant-1", []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home)}, "owner", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if c, raw := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(third)); c != http.StatusConflict {
+		t.Fatalf("a stale contract write: %d %s", c, raw)
+	}
+	if d, _ := source.LoadByDomain(ctx, "tenant-1", "gateway"); string(d.YAML) != signed {
+		t.Fatal("the owner's signed change was undone")
+	}
+	thirdBody, _ := json.Marshal(map[string]any{"targets": tsThird})
+	if c, raw := call(phone, http.MethodPut, "/v1/me/permit-targets", grant, thirdBody); c != http.StatusConflict {
+		t.Fatalf("a stale targets write: %d %s", c, raw)
+	}
+	if now, _ := targets.List(ctx, "tenant-1"); len(now) != 2 {
+		t.Fatalf("the owner's targets were undone: %+v", now)
+	}
+	// A granted write that doesn't say what it replaces is refused.
+	granted = map[string]string{}
+	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(third)); c == http.StatusOK {
+		t.Fatal("a granted write with no before was admitted")
 	}
 }
 

@@ -44,3 +44,45 @@ func TestPostgres_TargetsKeepTheResourceArgument(t *testing.T) {
 		t.Fatalf("list: %+v %v", ts, err)
 	}
 }
+
+// A conditional replace lands only over the targets it was checked against,
+// read under the lock every replace takes.
+func TestPostgres_ReplaceIfLandsOnlyOverTheTargetsItWasCheckedAgainst(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("set " + testdb.EnvVar + " to run Postgres tests")
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	if err := ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	s := PostgresTargets{Pool: pool}
+	at := time.Date(2026, 10, 12, 9, 0, 0, 0, time.UTC)
+	tenant := "t-if-" + time.Now().Format("150405.000000")
+	a := Target{Domain: "gateway", Action: "a", Tool: "a", Audience: "x"}
+	b := Target{Domain: "gateway", Action: "b", Tool: "b", Audience: "x"}
+	if err := s.Replace(ctx, tenant, []Target{b, a}, "owner", at); err != nil {
+		t.Fatal(err)
+	}
+	checked := TargetsSHA([]Target{a, b})                                    // the order doesn't matter
+	if err := s.Replace(ctx, tenant, []Target{a}, "owner", at); err != nil { // a signed change in between
+		t.Fatal(err)
+	}
+	if err := s.ReplaceIf(ctx, tenant, []Target{a, b}, "coach", at, checked); err != ErrTargetsChanged {
+		t.Fatalf("over changed targets: %v", err)
+	}
+	if ts, _ := s.List(ctx, tenant); len(ts) != 1 {
+		t.Fatalf("the signed change was undone: %+v", ts)
+	}
+	if err := s.ReplaceIf(ctx, tenant, []Target{a, b}, "coach", at, TargetsSHA([]Target{a})); err != nil {
+		t.Fatalf("over the targets as they are: %v", err)
+	}
+	if ts, _ := s.List(ctx, tenant); len(ts) != 2 {
+		t.Fatalf("not replaced: %+v", ts)
+	}
+}

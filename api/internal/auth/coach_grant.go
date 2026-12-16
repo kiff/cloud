@@ -28,9 +28,33 @@ const CoachGrantPrefix = "kcg_"
 // CoachGrantRoutes are the two writes a coach grant admits.
 var CoachGrantRoutes = []string{"PUT /v1/me/domains/gateway", "PUT /v1/me/permit-targets"}
 
-func coachGrantID(tenant, session, token, route, bodySHA string) []byte {
-	sum := sha256.Sum256([]byte("kiff.coach-grant.v1\n" + tenant + "\n" + session + "\n" + token + "\n" + route + "\n" + bodySHA))
+// WriteBeforeHeader names the digest of what a coach grant's write replaces,
+// as apps/api read it when it issued the grant: the stored contract's
+// (ContractSHA) or the stored targets' (permit.TargetsSHA). The grant is
+// bound to it, and the write lands only while what's stored still has it
+// (WritePrecondition), so a change made after the grant, signed on another
+// device, is never undone by it.
+const WriteBeforeHeader = "KIFF-Write-Before"
+
+func coachGrantID(tenant, session, token, route, bodySHA, beforeSHA string) []byte {
+	sum := sha256.Sum256([]byte("kiff.coach-grant.v2\n" + tenant + "\n" + session + "\n" + token + "\n" + route + "\n" + bodySHA + "\n" + beforeSHA))
 	return sum[:]
+}
+
+type writeBeforeKey struct{}
+
+// WritePrecondition is the digest a write admitted by a coach grant may
+// replace: the handler writes only while what's stored has it, read under
+// the write's own lock, and refuses with 409 otherwise. ok is false for
+// every other write.
+func WritePrecondition(ctx context.Context) (before string, ok bool) {
+	before, ok = ctx.Value(writeBeforeKey{}).(string)
+	return before, ok
+}
+
+// WithWritePrecondition is ctx with the digest a write may replace.
+func WithWritePrecondition(ctx context.Context, before string) context.Context {
+	return context.WithValue(ctx, writeBeforeKey{}, before)
 }
 
 func coachGrantUseID(issued []byte) []byte {
@@ -63,9 +87,10 @@ func ContractSHA(body []byte) string {
 }
 
 // IssueCoachGrant records a grant for id's phone session to write exactly the
-// contract and targets whose digests are given, once each, and returns its
-// token.
-func IssueCoachGrant(ctx context.Context, made SignedRequests, id Identity, contractSHA, targetsSHA string, now time.Time) (string, error) {
+// contract and targets whose digests are given, once each, each only over
+// the stored contract and targets whose digests are given (beforeContract,
+// beforeTargets), and returns its token.
+func IssueCoachGrant(ctx context.Context, made SignedRequests, id Identity, contractSHA, targetsSHA, beforeContract, beforeTargets string, now time.Time) (string, error) {
 	if len(id.DeviceKey) == 0 || id.DeviceSessionID == "" {
 		return "", errors.New("auth: a coach grant is for a phone's session")
 	}
@@ -75,8 +100,8 @@ func IssueCoachGrant(ctx context.Context, made SignedRequests, id Identity, cont
 	}
 	token := CoachGrantPrefix + base64.RawURLEncoding.EncodeToString(raw)
 	until := now.Add(DeviceGrantLife)
-	for route, sha := range map[string]string{CoachGrantRoutes[0]: contractSHA, CoachGrantRoutes[1]: targetsSHA} {
-		fresh, err := made.Use(ctx, coachGrantID(id.Tenant, id.DeviceSessionID, token, route, sha), now, until)
+	for route, sha := range map[string][2]string{CoachGrantRoutes[0]: {contractSHA, beforeContract}, CoachGrantRoutes[1]: {targetsSHA, beforeTargets}} {
+		fresh, err := made.Use(ctx, coachGrantID(id.Tenant, id.DeviceSessionID, token, route, sha[0], sha[1]), now, until)
 		if err != nil {
 			return "", err
 		}
@@ -121,7 +146,11 @@ func (p *RoutePolicy) useCoachGrant(w http.ResponseWriter, r *http.Request, id I
 	if p.now != nil {
 		now = p.now()
 	}
-	issued := coachGrantID(id.Tenant, id.DeviceSessionID, token, route, sha)
+	before := strings.TrimSpace(r.Header.Get(WriteBeforeHeader))
+	if before == "" {
+		return refuse(http.StatusForbidden, "this write doesn't say what it replaces")
+	}
+	issued := coachGrantID(id.Tenant, id.DeviceSessionID, token, route, sha, before)
 	live, err := p.made.Seen(r.Context(), issued, now)
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "device_grant_check_unavailable"})
@@ -138,5 +167,7 @@ func (p *RoutePolicy) useCoachGrant(w http.ResponseWriter, r *http.Request, id I
 	if !fresh {
 		return refuse(http.StatusConflict, "this grant already made this write")
 	}
+	// The write lands only over what the grant was checked against.
+	*r = *r.WithContext(WithWritePrecondition(r.Context(), before))
 	return true
 }

@@ -11,7 +11,7 @@ import (
 	"github.com/kiff/cloud/contract"
 )
 
-// A Card's signed ceiling (docs/coach-tools.md, "Coach's Cards"): the one
+// A Card's signed ceiling (the Coach tools design, "Coach's Cards"): the one
 // way a Card in force grows with no new signature. The owner signs a Card
 // whose ceiling is "Coach's listed tools", in the words the Card shows for
 // it. When KIFF's list for Coach (contract/coach.json) grows and the account

@@ -43,7 +43,7 @@ type API interface {
 	// CoachGrant asks apps/api to grant exactly this contract and these
 	// permit targets for the caller's session, which it does only when they
 	// add or replace Coach's listed tools and change nothing else.
-	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, error)
+	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error)
 	// CoachCards asks apps/api to give Coach's Cards signed with the ceiling
 	// "Coach's listed tools" the listed tools now connected, with no new
 	// signature and only inside that ceiling.

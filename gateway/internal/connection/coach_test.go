@@ -104,23 +104,40 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 	if got := r.api.coachGrants; len(got) != 1 {
 		t.Fatalf("apps/api was asked for %d grants, want 1 for the one contract", len(got))
 	}
+	// Each granted write says what it replaces, as the grant was checked.
+	if w := r.api.writeBefore; len(w) < 2 || w[len(w)-2] != "contract:c-before" || w[len(w)-1] != "targets:t-before" {
+		t.Fatalf("the writes said they replace %v", w)
+	}
 	// Refused, connecting nothing: a tool not on the list, one that stays a
 	// person's yes, a listed one with another read mark, one at another
 	// address, and a connector key.
+	// Each is the gateway's own refusal, before apps/api is asked for any grant.
 	for name, tc := range map[string]struct {
 		key  string
 		body map[string]any
+		why  string
 	}{
-		"unlisted":         {"phone-a", one(tool("taf_secret", false, open.URL))},
-		"a person's yes":   {"phone-a", one(tool("version_install", false, open.URL))},
-		"read mark":        {"phone-a", one(tool("taf_labels", true, open.URL))},
-		"another address":  {"phone-a", one(tool("mission", false, other.URL))},
-		"a connector key":  {"connector-a", one(tool("mission", false, open.URL))},
-		"not control":      {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "mission", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem"})},
-		"under a new name": {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "taf_task", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true})},
+		"unlisted":         {"phone-a", one(tool("taf_secret", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
+		"a person's yes":   {"phone-a", one(tool("version_install", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
+		"read mark":        {"phone-a", one(tool("taf_labels", true, open.URL)), "read mark isn't the one KIFF's list gives it"},
+		"another address":  {"phone-a", one(tool("mission", false, other.URL)), "is connected only where Coach's tools already are"},
+		"a connector key":  {"connector-a", one(tool("mission", false, open.URL)), "a connector key never connects Coach's tools"},
+		"not control":      {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "mission", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem"}), "every connection has control: true"},
+		"not verify":       {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "mission", "mode": "relay", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}), "control is only for the account's own server: verify mode"},
+		"under a new name": {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "taf_task", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}), "is connected only as the tool of that name"},
 	} {
-		if status, body := post(tc.key, "/v1/connections/coach", tc.body); status < 400 {
+		r.api.mu.Lock()
+		asked := len(r.api.coachGrants)
+		r.api.mu.Unlock()
+		status, body := post(tc.key, "/v1/connections/coach", tc.body)
+		if status < 400 || !strings.Contains(body, tc.why) {
 			t.Fatalf("%s: %d %s", name, status, body)
+		}
+		r.api.mu.Lock()
+		after := len(r.api.coachGrants)
+		r.api.mu.Unlock()
+		if after != asked {
+			t.Fatalf("%s: apps/api was asked for a grant", name)
 		}
 	}
 	for _, n := range []string{"taf_secret", "version_install", "taf_labels", "mission"} {

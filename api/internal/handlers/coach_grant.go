@@ -119,7 +119,10 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "targets is the permit targets' list"})
 		return
 	}
-	grant, err := auth.IssueCoachGrant(r.Context(), h.made, id, auth.ContractSHA([]byte(req.Contract)), targetsSHA, h.now())
+	// Bound to what it replaces: the writes land only over this contract and
+	// these targets (auth.WriteBeforeHeader).
+	before := map[string]string{"contract": domain.YAMLSHA(current.YAML), "targets": permit.TargetsSHA(now)}
+	grant, err := auth.IssueCoachGrant(r.Context(), h.made, id, auth.ContractSHA([]byte(req.Contract)), targetsSHA, before["contract"], before["targets"], h.now())
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the grant could not be recorded"})
 		return
@@ -127,7 +130,7 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 	// The account's record of it: Coach's tools updated, by name. Never the grant.
 	h.logger.InfoContext(r.Context(), "coach's tools updated", slog.String("event", "coach_tools_updated"),
 		slog.String("tenant", id.Tenant), slog.String("tools", strings.Join(added, ",")))
-	writeJSON(w, http.StatusOK, map[string]any{"grant": grant, "tools": added})
+	writeJSON(w, http.StatusOK, map[string]any{"grant": grant, "tools": added, "before": before})
 }
 
 // The control tool's action as the gateway writes it (gateway.Contract): no

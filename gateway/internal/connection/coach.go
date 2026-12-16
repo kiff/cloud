@@ -189,15 +189,17 @@ func (h *Handler) coachApplier(ctx context.Context, c caller) func([]gateway.Too
 			return contractError{err}
 		}
 		ts := permitTargets(tools)
-		grant, err := h.API.CoachGrant(ctx, c.key, y, ts)
+		grant, before, err := h.API.CoachGrant(ctx, c.key, y, ts)
 		if err != nil {
 			return contractError{err}
 		}
+		// Each write says what it replaces, as apps/api checked it: it lands
+		// only over that.
 		ctx := kiffapi.WithDeviceGrant(ctx, grant)
-		if err := h.API.ApplyDomain(ctx, c.key, gateway.Domain, y); err != nil {
+		if err := h.API.ApplyDomain(kiffapi.WithWriteBefore(ctx, before.Contract), c.key, gateway.Domain, y); err != nil {
 			return contractError{err}
 		}
-		if err := h.API.SetPermitTargets(ctx, c.key, ts); err != nil {
+		if err := h.API.SetPermitTargets(kiffapi.WithWriteBefore(ctx, before.Targets), c.key, ts); err != nil {
 			return contractError{err}
 		}
 		return nil

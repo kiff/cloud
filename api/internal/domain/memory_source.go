@@ -193,3 +193,25 @@ func (m *MemorySource) UpdateByDomain(_ context.Context, tenantID, domainID stri
 	}
 	return ErrDomainNotFound
 }
+
+// UpdateByDomainIf implements ConditionalUpdater under the source's lock.
+func (m *MemorySource) UpdateByDomainIf(_ context.Context, tenantID, domainID string, yaml []byte, before string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ds := m.all[tenantID]
+	for i := range ds {
+		existing := ds[i].DomainID
+		if existing == "" {
+			existing, _ = DeriveStorageIdentity(ds[i].YAML)
+		}
+		if existing == domainID {
+			if YAMLSHA(ds[i].YAML) != before {
+				return ErrDomainChanged
+			}
+			ds[i].YAML = append([]byte(nil), yaml...)
+			ds[i].Version++
+			return nil
+		}
+	}
+	return ErrDomainNotFound
+}
