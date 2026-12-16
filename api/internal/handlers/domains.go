@@ -652,9 +652,26 @@ func (h *DomainsHandler) update(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := h.source.UpdateByDomain(r.Context(), id.Tenant, target.DomainID, yamlBytes); err != nil {
+	// A write a coach grant admitted lands only over the contract the grant
+	// was checked against (auth.WritePrecondition): a change made since, signed
+	// elsewhere, is never undone by it.
+	update := func() error { return h.source.UpdateByDomain(r.Context(), id.Tenant, target.DomainID, yamlBytes) }
+	if before, ok := auth.WritePrecondition(r.Context()); ok {
+		update = func() error {
+			cu, ok := h.source.(domain.ConditionalUpdater)
+			if !ok {
+				return domain.ErrDomainChanged
+			}
+			return cu.UpdateByDomainIf(r.Context(), id.Tenant, target.DomainID, yamlBytes, before)
+		}
+	}
+	if err := update(); err != nil {
 		if errors.Is(err, domain.ErrDomainNotFound) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "domain not found"})
+			return
+		}
+		if errors.Is(err, domain.ErrDomainChanged) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "contract_changed", "message": "the contract changed since this write was checked; ask again"})
 			return
 		}
 		h.logger.ErrorContext(r.Context(), "domains: update failed",

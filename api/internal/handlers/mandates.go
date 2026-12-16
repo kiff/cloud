@@ -1815,7 +1815,8 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 	// because the movements are counted against the terms that were in
 	// force when each of them happened.
 	revView := make([]map[string]any, 0, len(revs))
-	for _, rev := range revs {
+	var titles map[string]string
+	for i, rev := range revs {
 		v := map[string]any{
 			"revision":   rev.Number,
 			"changed_at": rev.At,
@@ -1840,6 +1841,18 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 		}
 		if !rev.ValidUntil.IsZero() {
 			v["valid_until"] = rev.ValidUntil
+		}
+		if rev.Ceiling != "" {
+			v["ceiling"] = rev.Ceiling
+		}
+		// A revision KIFF wrote inside the Card's signed ceiling says each
+		// tool it added, in the reader's words: a Card grows only in plain
+		// sight.
+		if rev.By == mandate.CoachReissuedBy && i > 0 {
+			if titles == nil {
+				titles = h.toolTitles(r, tenantID)
+			}
+			v["added"] = coachToolsAdded(revs[i-1].Grants, rev.Grants, titles, wordsIn(replyLanguage(r)))
 		}
 		revView = append(revView, v)
 	}
@@ -2054,6 +2067,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 		return mandate.Mandate{}, err
 	}
 	m.Title = title
+	m.Ceiling = strings.TrimSpace(b.Ceiling)
 	if len(b.Subjects) > 0 {
 		for _, s := range b.Subjects {
 			m.Holders = append(m.Holders, strings.TrimSpace(s))
@@ -2259,6 +2273,9 @@ func mandateView(m mandate.Mandate, now time.Time) map[string]any {
 	if m.Title != "" {
 		v["title"] = m.Title
 	}
+	if m.Ceiling != "" {
+		v["ceiling"] = m.Ceiling
+	}
 	return v
 }
 
@@ -2455,4 +2472,22 @@ func withQuantityOf(lines []map[string]any) {
 			l["quantity_of"] = quantityOf(q)
 		}
 	}
+}
+
+// coachToolsAdded is each tool a revision inside a Card's ceiling added
+// over the one before it: its name and its line, the tool as the Card
+// writes it (its title when the account has one).
+func coachToolsAdded(before, after []mandate.Grant, titles map[string]string, w *words.Words) []map[string]string {
+	out := []map[string]string{}
+	for _, g := range after {
+		if slices.ContainsFunc(before, func(b mandate.Grant) bool { return strings.EqualFold(b.Action, g.Action) }) {
+			continue
+		}
+		name := g.Action
+		if t := titles[g.Action]; t != "" {
+			name = t
+		}
+		out = append(out, map[string]string{"tool": g.Action, "line": w.CoachToolAdded(name)})
+	}
+	return out
 }

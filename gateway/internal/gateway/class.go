@@ -590,8 +590,8 @@ func SetControlHosts(urls []string) {
 	controlHosts.Store(&hs)
 }
 
-// onControlHost says whether a tool's URL is on one of the platform's own control servers' hosts.
-func onControlHost(raw string) bool {
+// OnControlHost says whether a tool's URL is on one of the platform's own control servers' hosts.
+func OnControlHost(raw string) bool {
 	hs := controlHosts.Load()
 	return hs != nil && onRelayHost(raw, *hs)
 }
@@ -683,7 +683,7 @@ func (t Tool) ClassBy() (Class, string) {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL), Settable: t.settable()}
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -696,7 +696,7 @@ func (t Tool) classReviewed(c Class) bool {
 	if c != ClassIrreversible {
 		return false
 	}
-	if t.Control && onControlHost(t.UpstreamURL) {
+	if t.Control && OnControlHost(t.UpstreamURL) {
 		return true
 	}
 	tc, ok := tableClass(t.App, t.classedName())
@@ -713,7 +713,7 @@ func (t Tool) unproved() bool {
 	if t.ReviewedEffect {
 		return false
 	}
-	if t.Control && onControlHost(t.UpstreamURL) && controlNamed(ClassedTool{Name: t.classedName(), Control: true}) {
+	if t.Control && OnControlHost(t.UpstreamURL) && controlNamed(ClassedTool{Name: t.classedName(), Control: true}) {
 		return false
 	}
 	_, ok := tableEntry(t.App, t.classedName())

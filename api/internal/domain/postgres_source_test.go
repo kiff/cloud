@@ -428,3 +428,40 @@ func TestPostgresSourceUpdateByDomain(t *testing.T) {
 		t.Errorf("default disturbed: slug=%q v=%d", def.Slug, def.Version)
 	}
 }
+
+// A conditional update lands only over the YAML it was checked against: a
+// change made in between is never undone by it.
+func TestPostgresSourceUpdateByDomainIfLandsOnlyOverWhatItChecked(t *testing.T) {
+	pool := requirePostgres(t)
+	truncate(t, pool)
+	defer truncate(t, pool)
+	ctx := context.Background()
+	store := tenant.NewPostgresStore(pool)
+	tt := tenant.Tenant{ID: tenant.NewID(), Slug: "if-test", DisplayName: "if-test", Status: tenant.StatusProvisioning}
+	if err := store.Create(ctx, tt); err != nil {
+		t.Fatal(err)
+	}
+	src := domain.NewPostgresSource(pool)
+	a := []byte("domain: refund\nentity: Order\n")
+	if err := src.Save(ctx, tt.ID, a); err != nil {
+		t.Fatal(err)
+	}
+	checked := domain.YAMLSHA(a)
+	b := []byte("domain: refund\nentity: Order\nevents: [ORDER_PLACED]\n")
+	if err := src.UpdateByDomain(ctx, tt.ID, "refund", b); err != nil { // a signed change in between
+		t.Fatal(err)
+	}
+	c := []byte("domain: refund\nentity: Order\nevents: [ORDER_PAID]\n")
+	if err := src.UpdateByDomainIf(ctx, tt.ID, "refund", c, checked); !errors.Is(err, domain.ErrDomainChanged) {
+		t.Fatalf("over a changed contract: %v", err)
+	}
+	if td, _ := src.Load(ctx, tt.ID); string(td.YAML) != string(b) {
+		t.Fatal("the change in between was undone")
+	}
+	if err := src.UpdateByDomainIf(ctx, tt.ID, "refund", c, domain.YAMLSHA(b)); err != nil {
+		t.Fatalf("over the contract as it is: %v", err)
+	}
+	if err := src.UpdateByDomainIf(ctx, tt.ID, "nothing", c, checked); !errors.Is(err, domain.ErrDomainNotFound) {
+		t.Fatalf("no such domain: %v", err)
+	}
+}

@@ -40,7 +40,8 @@ func (c *Client) SignWith(k gatewaysig.Key) { c.sign = &k }
 // New returns a client for the API at base (e.g. http://127.0.0.1:8080).
 func New(base string, hc *http.Client) *Client {
 	if hc == nil {
-		hc = &http.Client{Timeout: 15 * time.Second}
+		// The request's trace goes on to KIFF's own api (requestlog.Onward).
+		hc = &http.Client{Timeout: 15 * time.Second, Transport: requestlog.Onward{}}
 	}
 	return &Client{base: strings.TrimRight(base, "/"), http: hc}
 }
@@ -278,6 +279,9 @@ func (c *Client) do(ctx context.Context, key, method, path string, body any) (in
 	if g := DeviceGrantFrom(ctx); g != "" {
 		req.Header.Set(DeviceGrantHeader, g)
 	}
+	if b := WriteBeforeFrom(ctx); b != "" {
+		req.Header.Set(WriteBeforeHeader, b)
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return 0, nil, err
@@ -383,7 +387,93 @@ func (c *Client) DeviceSigned(ctx context.Context, key, method, uri, bodySHA256 
 	return "", errors.Join(ErrNotSigned, apiError(status, raw))
 }
 
+// CoachGrant asks apps/api for a grant to write exactly this contract and
+// these permit targets with the caller's session, with no new signature:
+// apps/api grants it only when, against the account's contract now, they add
+// or replace Coach's tools on KIFF's list (contract's coach.json) and change
+// nothing else. The gateway then writes them with the grant
+// (WithDeviceGrant), as after a device's signature.
+func (c *Client) CoachGrant(ctx context.Context, key, contract string, targets []PermitTarget) (string, CoachGrantBefore, error) {
+	body := map[string]any{"contract": contract, "targets": targets}
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-grant", body)
+	switch {
+	case errors.Is(err, ErrUnauthorized):
+		return "", CoachGrantBefore{}, errors.Join(ErrNotSigned, err)
+	case err != nil:
+		return "", CoachGrantBefore{}, errors.Join(ErrUnavailable, err)
+	case status == http.StatusOK:
+		var out struct {
+			Grant  string           `json:"grant"`
+			Before CoachGrantBefore `json:"before"`
+		}
+		if err := json.Unmarshal(raw, &out); err != nil || out.Grant == "" || out.Before.Contract == "" || out.Before.Targets == "" {
+			return "", CoachGrantBefore{}, errors.Join(ErrUnavailable, errors.New("kiffapi: coach-grant answered without a grant"))
+		}
+		return out.Grant, out.Before, nil
+	case status >= 500:
+		return "", CoachGrantBefore{}, errors.Join(ErrUnavailable, apiError(status, raw))
+	}
+	return "", CoachGrantBefore{}, errors.Join(ErrNotSigned, apiError(status, raw))
+}
+
+// CoachCard is one of Coach's Cards apps/api grew inside its ceiling, with
+// the tools it added.
+type CoachCard struct {
+	ID    string   `json:"id"`
+	Added []string `json:"added"`
+}
+
+// CoachCards asks apps/api to give each of Coach's Cards signed with the
+// ceiling "Coach's listed tools" the listed tools the account now connects,
+// with no new signature (POST /v1/me/coach-cards). Nothing in the request
+// names a tool: apps/api reads its list, the contract and the Cards.
+func (c *Client) CoachCards(ctx context.Context, key string) ([]CoachCard, error) {
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-cards", nil)
+	switch {
+	case errors.Is(err, ErrUnauthorized):
+		return nil, errors.Join(ErrNotSigned, err)
+	case err != nil:
+		return nil, errors.Join(ErrUnavailable, err)
+	case status == http.StatusOK:
+		var out struct {
+			Cards []CoachCard `json:"cards"`
+		}
+		if err := json.Unmarshal(raw, &out); err != nil {
+			return nil, errors.Join(ErrUnavailable, errors.New("kiffapi: coach-cards answered without its Cards"))
+		}
+		return out.Cards, nil
+	case status >= 500:
+		return nil, errors.Join(ErrUnavailable, apiError(status, raw))
+	}
+	return nil, errors.Join(ErrNotSigned, apiError(status, raw))
+}
+
 type deviceGrantKey struct{}
+
+// WriteBeforeHeader carries the digest of what a coach grant's write
+// replaces, as apps/api checked it: the write lands only over it.
+const WriteBeforeHeader = "KIFF-Write-Before"
+
+type writeBeforeKey struct{}
+
+// WithWriteBefore has every call to apps/api made with ctx say what it
+// replaces (WriteBeforeHeader).
+func WithWriteBefore(ctx context.Context, before string) context.Context {
+	return context.WithValue(ctx, writeBeforeKey{}, before)
+}
+
+// WriteBeforeFrom returns the digest ctx carries, or "".
+func WriteBeforeFrom(ctx context.Context) string {
+	b, _ := ctx.Value(writeBeforeKey{}).(string)
+	return b
+}
+
+// CoachGrantBefore is what a coach grant's two writes replace, as apps/api
+// checked it: the stored contract's digest and the stored targets'.
+type CoachGrantBefore struct {
+	Contract string `json:"contract"`
+	Targets  string `json:"targets"`
+}
 
 // WithDeviceGrant has every call to apps/api made with ctx carry grant.
 func WithDeviceGrant(ctx context.Context, grant string) context.Context {
@@ -789,6 +879,9 @@ func (c *Client) yaml(ctx context.Context, key, method, path, body string) (rawR
 	}
 	if g := DeviceGrantFrom(ctx); g != "" {
 		req.Header.Set(DeviceGrantHeader, g)
+	}
+	if b := WriteBeforeFrom(ctx); b != "" {
+		req.Header.Set(WriteBeforeHeader, b)
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {

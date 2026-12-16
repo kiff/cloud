@@ -116,7 +116,8 @@ var glossaryForms = map[Lang]map[string][]string{
 		"oczekujące":     {"oczekującą", "oczekująca"}, // "a held action", as object and subject
 		"zatwierdzający": {"zatwierdzającą", "zatwierdzającego"},
 		"limit wydatków": {"limitu wydatków"},
-		"prośba":         {"prośby"}, // "no request": the genitive after a negation
+		"prośba":         {"prośby"},           // "no request": the genitive after a negation
+		"wersja":         {"wersji", "wersję"}, // "trying a version", "never makes a version live": the genitive, as tafs's words test has it
 	},
 }
 

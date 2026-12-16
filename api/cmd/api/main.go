@@ -1979,6 +1979,15 @@ func newRouter(deps routerDeps) http.Handler {
 			asksHandler.Register(authed)
 		}
 		sigs.Register(authed)
+		// Coach's listed tools, connected with no new signature once the
+		// account's first consent gave Coach its tools: a grant for exactly
+		// the gateway's two writes, checked against the contract now.
+		if deps.domainSource != nil && deps.permitTargets != nil {
+			handlers.NewCoachGrantHandler(deps.signedRequests, deps.domainSource, deps.permitTargets).WithLogger(deps.logger).Register(authed)
+			if cards, ok := deps.mandateStore.(handlers.CeilingCards); ok {
+				handlers.NewCoachCardsHandler(cards, deps.domainSource).WithLogger(deps.logger).Register(authed)
+			}
+		}
 		// The approval window (kiff/tafs#494): opened by the approval key,
 		// read and closed by the phone.
 		if deps.windows != nil {
