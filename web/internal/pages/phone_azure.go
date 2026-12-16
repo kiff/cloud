@@ -40,10 +40,18 @@ func mustPhoneAzure(b []byte) map[string]phoneAzureItem {
 	return m
 }
 
+// PhoneLiveCalls is whether a taf's phone line answers live calls through
+// Microsoft's voice service. It doesn't yet: a line takes voicemail alone
+// (Amazon Connect records, Amazon Transcribe writes it down), so Microsoft's
+// row says nothing of phone lines even once they're offered to customers. It
+// turns on in the change that builds the live voice layer, with its words.
+var PhoneLiveCalls = false
+
 // phoneAzureWords is what Microsoft's speech row adds for a taf's phone line in
-// lang, or nothing while phone lines aren't offered to customers.
+// lang, or nothing while phone lines aren't offered to customers or don't
+// answer live calls.
 func phoneAzureWords(lang string) phoneAzureItem {
-	if !PhoneLinesForCustomers {
+	if !PhoneLinesForCustomers || !PhoneLiveCalls {
 		return phoneAzureItem{}
 	}
 	return phoneAzureText[lang]

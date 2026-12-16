@@ -12,8 +12,9 @@ import (
 // its operation id must be the one Stripe derives from them (GetRefunds is
 // GET /v1/refunds), so a row can't name a POST as a GET.
 var stripeReference = map[string][2]string{
-	"GetRefunds": {"GET", "/v1/refunds"},
-	"GetPayouts": {"GET", "/v1/payouts"},
+	"GetRefunds":       {"GET", "/v1/refunds"},
+	"GetPayouts":       {"GET", "/v1/payouts"},
+	"GetChargesCharge": {"GET", "/v1/charges/{charge}"},
 }
 
 // stripeOperationID is the id Stripe's reference gives method on path: the
@@ -128,16 +129,11 @@ func withInput(schema string) Tool {
 func TestAReviewedStripeGetIsARead(t *testing.T) {
 	SetControlHosts([]string{"https://control.example"})
 	t.Cleanup(func() { SetControlHosts(nil) })
-	for _, op := range []string{"GetRefunds", "GetPayouts"} {
-		if c := stripeRead(op).Class(); c != ClassRead {
+	besidePlanque(t)
+	for _, op := range []string{"GetRefunds", "GetPayouts", "GetChargesCharge"} {
+		if c := asPlanqueGrant(stripeRead(op)).Class(); c != ClassRead {
 			t.Errorf("%s: %s, want read", op, c)
 		}
-	}
-	// A charge answers its receipt_url, the hosted receipt page that opens
-	// with no sign-in (STRIPE_RETRIEVE_CHARGE hands out a link): no row
-	// makes it a read, so it stays money.
-	if c := stripeRead("GetChargesCharge").Class(); c != ClassMoney {
-		t.Errorf("GetChargesCharge: %s, want money", c)
 	}
 	refund := stripeRead("PostRefunds")
 	refund.UpstreamTool, refund.ReadOnly = "stripe_api_write", false

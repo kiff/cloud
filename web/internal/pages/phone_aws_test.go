@@ -43,10 +43,18 @@ func TestAWSRowsHaveThePhoneLine(t *testing.T) {
 		if !strings.Contains(it.USOff, "CloudFront") || !strings.Contains(it.USOn, "CloudFront") {
 			t.Errorf("%s: both region sentences keep CloudFront's certificates", lang)
 		}
+		// A line takes voicemail alone: Connect records it and Transcribe writes it down. No live voice is passed on.
 		for _, part := range []string{it.USOn, it.Purpose} {
-			for _, name := range []string{"Amazon Connect", "Amazon Chime SDK Voice Connector", "Amazon Transcribe"} {
+			for _, name := range []string{"Amazon Connect", "Amazon Transcribe"} {
 				if !strings.Contains(part, name) {
 					t.Errorf("%s: %q doesn't name %s", lang, part, name)
+				}
+			}
+		}
+		for _, part := range []string{it.USOn, it.Purpose, it.Data} {
+			for _, name := range []string{"Chime", "Microsoft"} {
+				if strings.Contains(part, name) {
+					t.Errorf("%s: %q names %s, which isn't on a voicemail's path", lang, part, name)
 				}
 			}
 		}
@@ -116,5 +124,12 @@ func TestAzureSpeechRowsHaveThePhoneLine(t *testing.T) {
 		if !PhoneLinesForCustomers && phoneAzureWords(lang) != (phoneAzureItem{}) {
 			t.Errorf("%s: phone words drawn while off", lang)
 		}
+		// Offered to customers but voicemail alone: Microsoft's row still says nothing of phone lines.
+		saved, live := PhoneLinesForCustomers, PhoneLiveCalls
+		PhoneLinesForCustomers, PhoneLiveCalls = true, false
+		if phoneAzureWords(lang) != (phoneAzureItem{}) {
+			t.Errorf("%s: Microsoft's row names phone lines while they take voicemail alone", lang)
+		}
+		PhoneLinesForCustomers, PhoneLiveCalls = saved, live
 	}
 }
