@@ -80,6 +80,11 @@ the alias, unknown and closed. Nothing stored changes.
    and asks every call, mark or not. So are its folder's shared link change and a web link's shared link add and
    change (`box_folder_weblink_sign_reads_test.go`), and its Box Sign request read and list, whose signers'
    `embed_url` is the "URL to direct a signer to for signing": whoever holds it signs as that signer.
+   Dropbox's file requests and its shared-link list have rows too (`dropbox.json`), held by
+   `dropbox_file_request_links_test.go`: a file request's create, read, list, next page and change each answer its `url`,
+   with which anyone uploads into the account with no sign-in (the change can reopen a closed one), and the shared-link
+   list answers each link's `url`, which opens with no sign-in when the link is public. Each is `hands_out: link` and
+   asks every call, mark or not.
    So do the calls that make a link to something private, or a link that lets people in: Supabase Storage's signed
    download URL and URLs (`createSignedUrl`, `createSignedUrls`), like its signed upload URL; Salesforce's file share link
    (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets

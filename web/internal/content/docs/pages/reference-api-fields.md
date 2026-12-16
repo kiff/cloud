@@ -40,6 +40,12 @@ draft; a Card last issued directly has none.
 - `kind`: `hold`, or `card_unit` for calls refused because the Card has
   no limit in their unit. A `card_unit` can't be approved once: change
   the Card or dismiss it.
+- `askable`: whether a computer may ask the person's phone to approve
+  the call once (`POST /v1/me/asks`), by the rule the ask is held to.
+  Show "Ask your phone" from it alone. When it's `false`,
+  `askable_reason` says why: `not_held`, `expired`,
+  `not_approvable_once`, `install`, `phone_only` (a purchase or a sealed
+  fill, answered on the phone) or `unchecked`.
 
 ## Activity
 
