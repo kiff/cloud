@@ -5,12 +5,30 @@ import (
 	"testing"
 )
 
-// pinnedCharge is stripe_api_read pinned to op, as planque's refunds
-// connection and a Coach-drafted direct connection make the charge read.
+// testPlanque is the planque the charge read's tests run beside.
+const testPlanque = "https://planque.example"
+
+// besidePlanque runs the rest of a test with KIFF beside testPlanque.
+func besidePlanque(t *testing.T) {
+	t.Helper()
+	SetPlanqueURLs([]string{" " + testPlanque + "/ ", ""})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+}
+
+// asPlanqueGrant is tool as one of planque's grants: relayed, its upstream
+// planque's /mcp/<account>/<grant>, and its permit audience that address.
+func asPlanqueGrant(tool Tool) Tool {
+	tool.Mode, tool.UpstreamURL = ModeRelay, testPlanque+"/mcp/ten_1/grt_refunds"
+	tool.Audience = tool.UpstreamURL
+	return tool
+}
+
+// pinnedCharge is stripe_api_read pinned to op on planque's refunds
+// connection, as planque's refunds recipe makes the charge read.
 func pinnedCharge(op string) Tool {
-	return Tool{Name: "get_charge", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true, Universal: true,
+	return asPlanqueGrant(Tool{Name: "get_charge", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true, Universal: true,
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"` + op + `","livemode":false}`),
-		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`)}
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`)})
 }
 
 // Invariant: stripe_api_read pinned to GetChargesCharge is a read by its reviewed row: planque answers only the
@@ -20,6 +38,7 @@ func pinnedCharge(op string) Tool {
 // Attack: the refund job's lookup waits for the owner on every call (its answer no longer holds a link), or the row
 // lowers a spelling, a tool or an app it doesn't name
 func TestThePinnedChargeReadIsARead(t *testing.T) {
+	besidePlanque(t)
 	pin := pinnedCharge("GetChargesCharge")
 	if c, by := pin.ClassBy(); c != ClassRead || by != "" {
 		t.Errorf("the pinned charge read: %s (%q), want read", c, by)
@@ -63,5 +82,62 @@ func TestThePinnedChargeReadIsARead(t *testing.T) {
 		if c, _ := tool.ClassBy(); c == ClassRead {
 			t.Errorf("%s: read, want it classed as without the row", name)
 		}
+	}
+}
+
+// Invariant: the charge read's row lowers it only on one of planque's grants, the one place its answer is cut to an
+// allow-list. The same pinned read anywhere else (a verify-mode or sealed connection on planque's host, a relay that
+// isn't planque, a path that isn't a grant's, an audience that isn't the grant, or KIFF beside no planque) or with
+// expand open answers the charge whole, receipt_url included: it hands out a link and asks on every call, as the
+// charge read did before the row
+// Category: money and sends
+// Attack: a server that isn't planque's grant, given app stripe, reads a charge unasked and hands its receipt link to
+// the agent
+func TestTheChargeReadLowersOnlyOnPlanquesGrant(t *testing.T) {
+	besidePlanque(t)
+	if !reviewedRead(pinnedCharge("GetChargesCharge").classedTool()) {
+		t.Fatal("the charge read on planque's grant: not a reviewed read")
+	}
+	off := func(change func(*Tool)) Tool {
+		tool := pinnedCharge("GetChargesCharge")
+		change(&tool)
+		return tool
+	}
+	cases := map[string]Tool{
+		"verify on planque's host": off(func(t *Tool) { t.Mode = ModeVerify }),
+		"sealed on planque's host": off(func(t *Tool) { t.Mode = ModeSealed }),
+		"a relay that isn't planque": off(func(t *Tool) {
+			t.UpstreamURL = "https://relay.example/mcp/ten_1/grt_refunds"
+			t.Audience = t.UpstreamURL
+		}),
+		"planque's host, not a grant": off(func(t *Tool) { t.UpstreamURL = testPlanque + "/v1/relay"; t.Audience = t.UpstreamURL }),
+		"a grant's path, one deeper":  off(func(t *Tool) { t.UpstreamURL += "/x"; t.Audience = t.UpstreamURL }),
+		"another audience":            off(func(t *Tool) { t.Audience = testPlanque + "/mcp/ten_1/grt_other" }),
+		"expand open": off(func(t *Tool) {
+			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"expand":{"type":"array"}},"additionalProperties":false}`)
+		}),
+	}
+	for name, tool := range cases {
+		if c, _ := tool.ClassBy(); c == ClassRead {
+			t.Errorf("%s: read, want it classed as without the row", name)
+		}
+		if !tool.handsOut() || tool.ownerAsk() != OwnerAskEachCall {
+			t.Errorf("%s: hands out %v, asks %q; want a link handed out, asked each call", name, tool.handsOut(), tool.ownerAsk())
+		}
+	}
+	// A refund case's own read hands nothing out wherever it runs: its answer never reaches the agent.
+	caseRead := off(func(t *Tool) { t.Mode = ModeVerify })
+	caseRead.caseRead = true
+	if caseRead.handsOut() {
+		t.Error("a refund case's own read hands out a link")
+	}
+	// KIFF beside no planque lowers it nowhere.
+	SetPlanqueURLs(nil)
+	if tool := pinnedCharge("GetChargesCharge"); reviewedRead(tool.classedTool()) || tool.ownerAsk() != OwnerAskEachCall {
+		t.Error("beside no planque: still a reviewed read, or it doesn't ask each call")
+	}
+	// The refunds list's row needs no cut: it's a read on any connection that keeps its app.
+	if c := stripeRead("GetRefunds").Class(); c != ClassRead {
+		t.Errorf("GetRefunds off planque: %s, want read", c)
 	}
 }

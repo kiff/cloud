@@ -199,8 +199,19 @@ func allowedWait(t Tool, w *Wait, relays []string, tenant string) *Wait {
 // whose permit audience is that same address. "" for any other tool, a
 // sealed or verify one, or one naming another account, included.
 func connectionGrant(t Tool, relays []string, tenant string) string {
+	if account, grant := planqueGrant(t, relays); account == tenant && tenant != "" {
+		return grant
+	}
+	return ""
+}
+
+// planqueGrant is the account and grant of t's planque address, for any
+// account: a relay tool whose upstream is <planque>/mcp/<account>/<grant> on
+// one of relays, with that address as its permit audience. Both "" for any
+// other tool.
+func planqueGrant(t Tool, relays []string) (account, grant string) {
 	if t.Mode != ModeRelay || t.UpstreamURL == "" || t.Audience != t.UpstreamURL {
-		return ""
+		return "", ""
 	}
 	for _, r := range relays {
 		base := strings.TrimRight(r, "/") + "/mcp/"
@@ -209,11 +220,11 @@ func connectionGrant(t Tool, relays []string, tenant string) string {
 			continue
 		}
 		parts := strings.Split(rest, "/")
-		if len(parts) == 2 && parts[0] == tenant && tenant != "" && parts[1] != "" {
-			return parts[1]
+		if len(parts) == 2 && parts[0] != "" && parts[1] != "" {
+			return parts[0], parts[1]
 		}
 	}
-	return ""
+	return "", ""
 }
 
 // Retry hints, in seconds.

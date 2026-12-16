@@ -76,6 +76,9 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// Planque: the tool is one of planque's grants (onPlanqueGrant), whose
+	// answers planque cuts to its allow-lists.
+	Planque bool
 }
 
 // ClassByUnknown is why a call is irreversible when only the universal
@@ -590,6 +593,33 @@ func SetControlHosts(urls []string) {
 	controlHosts.Store(&hs)
 }
 
+// planqueURLs are the planques this KIFF runs beside (KIFF_PLANQUE_URLS), set once at start. A reviewed row that holds
+// only by planque's cut lowers a tool only on one of their grants. None set: no tool is one.
+var planqueURLs atomic.Pointer[[]string]
+
+// SetPlanqueURLs sets the planques this KIFF runs beside (blank entries name none).
+func SetPlanqueURLs(urls []string) {
+	var ps []string
+	for _, u := range urls {
+		if u = strings.TrimSpace(u); u != "" {
+			ps = append(ps, u)
+		}
+	}
+	planqueURLs.Store(&ps)
+}
+
+// onPlanqueGrant says whether t is one of planque's grants, for any account: relayed to <planque>/mcp/<account>/<grant>
+// on a planque this KIFF runs beside, with that address as its permit audience (planqueGrant). A verify-mode or sealed
+// tool on planque's host is none: KIFF can't tell its answers come from a grant.
+func onPlanqueGrant(t Tool) bool {
+	ps := planqueURLs.Load()
+	if ps == nil {
+		return false
+	}
+	_, grant := planqueGrant(t, *ps)
+	return grant != ""
+}
+
 // OnControlHost says whether a tool's URL is on one of the platform's own control servers' hosts.
 func OnControlHost(raw string) bool {
 	hs := controlHosts.Load()
@@ -683,7 +713,7 @@ func (t Tool) ClassBy() (Class, string) {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable()}
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: onPlanqueGrant(t)}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -1419,6 +1449,12 @@ func (t Tool) handsOut() bool {
 	// (pinnedTwin): the same answer, the same link. A refund case's own read
 	// hands nothing out: its answer never reaches the agent.
 	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+		return true
+	}
+	// A pinned read whose row holds only by planque's cut hands out a link
+	// wherever the row doesn't lower it: off planque's grants, or with a held
+	// argument open, its answer comes whole (operationRow.PlanqueCut).
+	if o, ok := operationEntry(app, t.classedName(), t.pinnedOperation()); ok && o.PlanqueCut && !t.caseRead && !reviewedRead(t.classedTool()) {
 		return true
 	}
 	// A spelling no twin can be matched to, on a tool that has twins, hands
