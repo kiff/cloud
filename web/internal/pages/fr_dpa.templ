@@ -803,6 +803,14 @@ templ dpaAnnex4FR() {
 						<td>Le jeton push de chaque appareil enregistré et la personne qui l'a enregistré</td>
 						<td>Jusqu'à ce que cette personne se déconnecte, que l'appareil soit retiré, ou qu'Apple ou Google signale que le jeton n'existe plus</td>
 					</tr>
+					if PhoneLinesForCustomers {
+						<tr>
+							<td>{ phoneDPAWords("fr").Data }</td>
+							<td>{ phoneDPAWords("fr").Where }</td>
+							<td>{ phoneDPAWords("fr").Contains }</td>
+							<td>{ phoneDPAWords("fr").Kept }</td>
+						</tr>
+					}
 					<tr>
 						<td>Le jeton ou la clé d'une connexion dans planque</td>
 						<td>planque (AWS, eu-west-1), chiffré avec AWS KMS</td>
