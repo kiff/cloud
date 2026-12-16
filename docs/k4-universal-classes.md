@@ -31,13 +31,37 @@ the alias, unknown and closed. Nothing stored changes.
      that would otherwise be unknown (step 6) with no word after `query_` that starts a verb any rule knows: it turns
      that one case into `read` and lowers nothing else (`query_delete_rows` keeps `delete`, `query_and_update_rows` stays
      unknown and closed). Without the hint it is no verb at all.
-3. **The nouns in the tool's name**, generic and never per vendor, each raising whatever the verb, on any tool that isn't
-   a read by step 4 (a two-signal read stays a read whatever its name says: `list_cards` lists cards and moves no money,
-   as today):
+3. **The nouns in the tool's name**, generic and never per vendor, each raising whatever the verb. A two-signal read
+   (step 4) is still raised by them: the name is read a second time whole, without the read-only mark, and the worse
+   class stands, so a read of users, members or roles stays raised (cloud#615), and so would `list_cards` on any app
+   whose cards aren't payment cards. An app's own reviewed table may say a noun means something else there (`nouns`,
+   `nounRow` in `nouns.go`):
    - **money nouns** give `money`: `transfer`, `payment`, `payout`, `refund`, `charge`, `card` (a payment card), `debit`
      (direct debit, SEPA), `sepa`, `beneficiar` (beneficiary), `payment_link`, `invoice_pay`;
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
+   - **an app's noun row** names one of these nouns, what it means in that app, the vendor's own reference and why. On a
+     tool of that app (the connection's own app, which only planque's relay sets, and a name cut by that app's own
+     name), the noun doesn't raise: on every tool (`all`) for a money noun, on a two-signal read only (`reads`) for a
+     people and access noun, since a write of people lets one in. Nothing else lowers: every verb, irreversible word and
+     other noun, the vendor's destructive mark, a tool that hands out access and every reviewed row still raise, and a
+     read still needs both signals. A name holding a credential or access-grant word (`token`, `secret`, `password`,
+     `credential`, `api_key`, `_key`, `oauth`, `session`, `webhook`, `invite`, `invitation`, `permission`,
+     `bank_account`) keeps every
+     noun's raise. A sealed or direct connection keeps no app, so no row reaches it. The gateway doesn't start on a row
+     that names a credential, access-grant or irreversible word, a noun in the app's own name, a people and access noun
+     on `all`, or no meaning, link or why. A row is reviewed as a money row is: Security, and a Money ✅. Trello's is the
+     first (`classes/trello.json`): `card` is a card on a board, a to-do item, and Trello has no payment cards;
+     `member` is the path segment a member's own boards, cards and Workspaces hang from. So
+     `TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER` and a list's cards are reads and `TRELLO_ADD_CARDS` is a write. A read
+     that answers people (a board's, a Workspace's or a card's members, member search, a profile, the signed-in
+     person's own included) is an access read on every app, so each has its own held row; it and
+     `TRELLO_GET_MEMBERS_TOKENS_BY_ID_MEMBER` and every write of members stay raised (`trello_nouns_test.go`,
+     `TestTrellosCardsAndBoardsRunOnACountedCard`).
+     GitHub's is the second (`classes/github.json`): `user` on reads is the path segment a person's own packages,
+     events, repositories, projects and subscriptions hang from, and `card` is a project board's card. Its 18 reads
+     that answer people (a profile, the signed-in person's own, emails, followers, social accounts, a search of users,
+     who's blocked, who may push to a protected branch) each have their own held row (`github_nouns_test.go`).
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
    the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
    temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it
@@ -422,7 +446,18 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
     rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
     doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
-    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`); else `none`.
+    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`; or planque's
+    `browse_act` and `browse_open`, whose call can carry a value from the person's records out to a site,
+    `TestABrowserToolMaySendARecordOut`); else `none`.
+  - **A browser call that carries a value from the person's records asks every call.** The agents runtime marks where
+    each value a browser call types came from, in the call's `_meta` (`dev.kiff/provenance`): the person's own words
+    (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
+    `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
+    as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
+    for those calls (above), and the card lines draw them as data leaving, asked first. The job's own words typed into
+    a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
+    `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
+    `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
     It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
     other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
     before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a

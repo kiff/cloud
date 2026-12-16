@@ -7,12 +7,13 @@ import "strings"
 // (handsOut: its row or its pinned twin's, a spelling no twin matches, a
 // draft's mark, an output schema that hands out); a hands_out_unless rule
 // names it, which hands out unless a call's own select leaves the link out;
-// or its app has a hands_out_when rule. A call reaches handsOutOnCall with
+// or its app has a hands_out_when rule; or it is a browser tool whose call
+// can carry a value from the person's records out (mayCarryARecord). A call reaches handsOutOnCall with
 // whatever arguments it sends: the gateway holds only planque's browse tools
 // to their input schema (schemaChecked), so a schema that lists none of a
 // rule's arguments, closed or not, doesn't keep a call from sending one.
 func (t Tool) MayHandOut() bool {
-	if t.handsOut() {
+	if t.handsOut() || t.mayCarryARecord() {
 		return true
 	}
 	tablesOnce.Do(loadTables)
