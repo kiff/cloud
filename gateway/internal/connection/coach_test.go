@@ -1,6 +1,8 @@
 package connection_test
 
 import (
+	"github.com/kiff/cloud/gateway/internal/kiffapi"
+
 	"bytes"
 	"context"
 	"encoding/json"
@@ -77,9 +79,25 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 		t.Fatalf("first batch: %d %s", status, body)
 	}
 	// A listed tool, read mark as listed, where Coach's tools are: connected, unsigned.
-	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusCreated || !strings.Contains(body, `"connected":["taf_dial"]`) {
+	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusCreated || !strings.Contains(body, `"connected":["taf_dial"]`) ||
+		!strings.Contains(body, `"cards":[{"id":"coach-own","added":["web_read"]}]`) {
 		t.Fatalf("listed: %d %s", status, body)
 	}
+	// Coach's Cards are grown once the tool is connected, and asking again
+	// grows them if that failed, with the tool connected already.
+	r.api.mu.Lock()
+	grown := r.api.coachCards
+	r.api.coachCardsErr = kiffapi.ErrUnavailable
+	r.api.mu.Unlock()
+	if grown != 1 {
+		t.Fatalf("Coach's Cards were asked to grow %d times, want 1", grown)
+	}
+	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusOK || !strings.Contains(body, `"already":["taf_dial"]`) || !strings.Contains(body, `"cards_error"`) {
+		t.Fatalf("again, the Cards unavailable: %d %s", status, body)
+	}
+	r.api.mu.Lock()
+	r.api.coachCardsErr = nil
+	r.api.mu.Unlock()
 	if conn, err := r.store.Get(context.Background(), "tenant-a", "taf_dial"); err != nil || !conn.Control {
 		t.Fatalf("stored %+v %v", conn, err)
 	}

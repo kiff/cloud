@@ -44,6 +44,10 @@ type API interface {
 	// permit targets for the caller's session, which it does only when they
 	// add or replace Coach's listed tools and change nothing else.
 	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, error)
+	// CoachCards asks apps/api to give Coach's Cards signed with the ceiling
+	// "Coach's listed tools" the listed tools now connected, with no new
+	// signature and only inside that ceiling.
+	CoachCards(ctx context.Context, key string) ([]kiffapi.CoachCard, error)
 }
 
 // Lister lists a remote server's tools.

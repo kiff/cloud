@@ -78,7 +78,10 @@ type fakeAPI struct {
 	// makes apps/api refuse them, as it does a change that isn't only
 	// Coach's listed tools.
 	coachGrants []string
-	coachRefuse bool
+	// coachCards counts CoachCards calls; coachCardsErr is what it answers.
+	coachCards    int
+	coachCardsErr error
+	coachRefuse   bool
 }
 
 func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, error) {
@@ -89,6 +92,16 @@ func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []
 		return "", kiffapi.ErrNotSigned
 	}
 	return "kdg_test", nil
+}
+
+func (f *fakeAPI) CoachCards(_ context.Context, key string) ([]kiffapi.CoachCard, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.coachCards++
+	if f.coachCardsErr != nil {
+		return nil, f.coachCardsErr
+	}
+	return []kiffapi.CoachCard{{ID: "coach-own", Added: []string{"web_read"}}}, nil
 }
 
 type fakePreview struct {

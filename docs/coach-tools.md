@@ -42,11 +42,33 @@ person's own session writes them as its batch does.
   session or a second use is refused.
 - Each grant logs `coach's tools updated` with `event=coach_tools_updated` and the tools' names, never the grant.
 
+## Coach's Cards: the signed ceiling
+
+- **Signed once.** At the first consent, Coach's Card can carry `ceiling: "coach_listed"`. The Card shows what that
+  means in the owner's language ("Coach's own tools": the kinds it may hold, and what Coach never does with them), and
+  the owner signs it with the Card. Giving an existing Card the ceiling is a widening: it needs the approval key.
+- **Checked where it's signed** (`mandate.Validate`): a Card with the ceiling holds only tools on the list, and a
+  `reduce` tool only on a Card that asks the owner on every call (a count of 0, held for the owner).
+- **Grown with no new signature: `POST /v1/me/coach-cards` (apps/api).** No body, and nothing in it names a tool. The
+  gateway calls it after `POST /v1/connections/coach` connects a tool. For each Card in force with the ceiling, apps/api
+  adds every tool that is:
+  - on the list as deployed, of a kind the ceiling allows;
+  - declared by the account's contract (connected);
+  - on no other Card for the same agent, whether in force, revoked or ended, and on no earlier revision of this Card.
+    So a tool the owner took away, or revoked with its Card, stays theirs to give again.
+- **Under the Card's lock** (`ReissueInCeiling`), the store reads the Card and refuses with `ErrCardRevised` unless its
+  latest revision is the one the caller read. `CheckCeilingReissue` refuses unless the Card is in force (not revoked,
+  ended or archived) and the change only appends bare grants of tools the ceiling allows. Everything else stays as
+  signed: counts and the uses already spent, windows, expiry, title, holders, policy and the ceiling itself. A revoke
+  takes the same lock, so a revoke that commits first leaves nothing to add to.
+- **In plain sight.** The revision is recorded as made by `kiff:coach-listed`. The Card's statement shows each tool it
+  added, in the reader's words ("KIFF added … to Coach's own tools, …, with no new signature"). Each re-issue logs
+  `event=coach_card_reissued` with the Card and the tools.
+
 ## Not here yet
 
-- Coach's Cards re-issued with no new signature, only when KIFF's widening diff finds them no wider.
 - The Record line "Coach's tools updated".
 - Disconnecting a tool taken off the list.
-- tafs cloud asking for it from `coachTools`.
+- tafs cloud drafting Coach's Card with the ceiling, and asking for `/v1/connections/coach` from `coachTools`.
 
 Each comes in the next pull request.

@@ -912,7 +912,7 @@ var (
 // holding its lock, the same lock a revoke takes, so a revoke that
 // commits first leaves nothing to add to, and the new revision never
 // lands on a revoked Card. It returns the tools added.
-func (s *PostgresStore) ReissueInCeiling(ctx context.Context, tenantID, mandateID string, add func(cur Mandate) Mandate, at time.Time) ([]string, error) {
+func (s *PostgresStore) ReissueInCeiling(ctx context.Context, tenantID, mandateID string, expect int64, add func(cur Mandate) Mandate, at time.Time) ([]string, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("reissue in ceiling: begin: %w", err)
@@ -933,6 +933,14 @@ func (s *PostgresStore) ReissueInCeiling(ctx context.Context, tenantID, mandateI
 		return nil, ErrNotFound
 	}
 	cur := ms[0]
+	var latest int64
+	if err := tx.QueryRow(ctx, `SELECT COALESCE(MAX(revision), 0) FROM cloud_meta.mandate_revisions WHERE tenant_id = $1 AND mandate_id = $2`,
+		tenantID, mandateID).Scan(&latest); err != nil {
+		return nil, fmt.Errorf("reissue in ceiling: read revision: %w", err)
+	}
+	if latest != expect {
+		return nil, ErrCardRevised
+	}
 	next := add(cur)
 	added, err := CheckCeilingReissue(cur, next, at)
 	if err != nil {

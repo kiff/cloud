@@ -39,7 +39,7 @@ func specsFor(names ...string) []domain.ActionSpec {
 // ceilingStore is a store that grows a Card inside its signed ceiling.
 type ceilingStore interface {
 	mandate.Store
-	ReissueInCeiling(ctx context.Context, tenantID, mandateID string, add func(cur mandate.Mandate) mandate.Mandate, at time.Time) ([]string, error)
+	ReissueInCeiling(ctx context.Context, tenantID, mandateID string, expect int64, add func(cur mandate.Mandate) mandate.Mandate, at time.Time) ([]string, error)
 }
 
 // coachCard is Coach's own tools as the owner signs them: a listed read,
@@ -94,7 +94,7 @@ func TestACeilingCardGainsAListedToolWithItsCountsKept(t *testing.T) {
 			if d, err := a.Authorize(ctx, tenant, "p-web-0", coachCall("web_read")); err != nil || d.Outcome != mandate.OutcomeNotCovered {
 				t.Fatalf("web_read before it's added: %+v %v", d, err)
 			}
-			added, err := s.ReissueInCeiling(ctx, tenant, "coach-own", adding("web_read"), base)
+			added, err := s.ReissueInCeiling(ctx, tenant, "coach-own", 1, adding("web_read"), base)
 			if err != nil || len(added) != 1 || added[0] != "web_read" {
 				t.Fatalf("reissue: %v %v", added, err)
 			}
@@ -105,6 +105,10 @@ func TestACeilingCardGainsAListedToolWithItsCountsKept(t *testing.T) {
 			}
 			if d, err := a.Authorize(ctx, tenant, "p-web-c", coachCall("web_read")); err != nil || d.Allowed() || d.Used != 5 {
 				t.Fatalf("the sixth call must find the five spent: %+v %v", d, err)
+			}
+			// Read before the last revision: refused, nothing added.
+			if _, err := s.ReissueInCeiling(ctx, tenant, "coach-own", 1, adding("taf_check"), base); !errors.Is(err, mandate.ErrCardRevised) {
+				t.Fatalf("a re-issue on a stale read: %v", err)
 			}
 			rs := revisionsOf(t, s, tenant, "coach-own")
 			last := rs[len(rs)-1]
@@ -186,7 +190,7 @@ func TestACeilingReissueRefusesAnythingButListedTools(t *testing.T) {
 			if err := s.Issue(ctx, coachCard(tenantID), "owner@x"); err != nil {
 				t.Fatal(err)
 			}
-			if added, err := s.ReissueInCeiling(ctx, tenantID, "coach-own", change, base); !errors.Is(err, mandate.ErrOutsideCeiling) {
+			if added, err := s.ReissueInCeiling(ctx, tenantID, "coach-own", 1, change, base); !errors.Is(err, mandate.ErrOutsideCeiling) {
 				t.Fatalf("added %v, err %v", added, err)
 			}
 			if rs := revisionsOf(t, s, tenantID, "coach-own"); len(rs) != 1 {
@@ -207,7 +211,7 @@ func TestACeilingReissueRefusesAnythingButListedTools(t *testing.T) {
 		m.Ceiling = mandate.CeilingCoachListed
 		return m
 	}
-	if _, err := s.ReissueInCeiling(context.Background(), tenantID, "coach-own", withCeiling, base); !errors.Is(err, mandate.ErrOutsideCeiling) {
+	if _, err := s.ReissueInCeiling(context.Background(), tenantID, "coach-own", 1, withCeiling, base); !errors.Is(err, mandate.ErrOutsideCeiling) {
 		t.Fatalf("a Card without the ceiling gained a tool: %v", err)
 	}
 
@@ -218,7 +222,7 @@ func TestACeilingReissueRefusesAnythingButListedTools(t *testing.T) {
 	if err := s.Issue(context.Background(), asks, "owner@x"); err != nil {
 		t.Fatal(err)
 	}
-	if added, err := s.ReissueInCeiling(context.Background(), tenantID, "coach-reduce", adding("taf_pause"), base); err != nil || len(added) != 1 {
+	if added, err := s.ReissueInCeiling(context.Background(), tenantID, "coach-reduce", 1, adding("taf_pause"), base); err != nil || len(added) != 1 {
 		t.Fatalf("a pause on a Card that asks every call: %v %v", added, err)
 	}
 }
@@ -270,14 +274,14 @@ func TestACeilingReissueNeverRevivesACard(t *testing.T) {
 				t.Fatal(err)
 			}
 			// Ended: past its expiry.
-			if _, err := s.ReissueInCeiling(ctx, tenant, "coach-own", adding("web_read"), base.Add(25*time.Hour)); !errors.Is(err, mandate.ErrNotInForce) {
+			if _, err := s.ReissueInCeiling(ctx, tenant, "coach-own", 1, adding("web_read"), base.Add(25*time.Hour)); !errors.Is(err, mandate.ErrNotInForce) {
 				t.Fatalf("an ended Card: %v", err)
 			}
 			// The two at once: the revoke taken while the re-issue holds
 			// the Card's lock waits for it, and the Card ends revoked.
 			var wg sync.WaitGroup
 			var revokeErr error
-			_, err := s.ReissueInCeiling(ctx, tenant, "coach-own", func(cur mandate.Mandate) mandate.Mandate {
+			_, err := s.ReissueInCeiling(ctx, tenant, "coach-own", 1, func(cur mandate.Mandate) mandate.Mandate {
 				wg.Add(1)
 				go func() { defer wg.Done(); revokeErr = s.Revoke(ctx, tenant, "coach-own", base) }()
 				time.Sleep(50 * time.Millisecond)
@@ -293,7 +297,7 @@ func TestACeilingReissueNeverRevivesACard(t *testing.T) {
 			}
 			// Revoked: nothing more is added.
 			before := len(revisionsOf(t, s, tenant, "coach-own"))
-			if _, err := s.ReissueInCeiling(ctx, tenant, "coach-own", adding("taf_check"), base); !errors.Is(err, mandate.ErrNotInForce) {
+			if _, err := s.ReissueInCeiling(ctx, tenant, "coach-own", int64(before), adding("taf_check"), base); !errors.Is(err, mandate.ErrNotInForce) {
 				t.Fatalf("a revoked Card: %v", err)
 			}
 			if after := len(revisionsOf(t, s, tenant, "coach-own")); after != before {

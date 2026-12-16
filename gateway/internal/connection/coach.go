@@ -137,7 +137,19 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 	if replaced == nil {
 		replaced = []string{}
 	}
-	writeJSON(w, status, map[string]any{"connected": made, "already": kept, "replaced": replaced})
+	out := map[string]any{"connected": made, "already": kept, "replaced": replaced}
+	// Coach's Cards signed with the ceiling gain what's now connected, inside
+	// it. The tools stay connected if this fails: asking again grows them.
+	if cards, err := h.API.CoachCards(r.Context(), c.key); err != nil {
+		h.log(r, "coach's cards not grown", c, "", slog.String("err", err.Error()))
+		out["cards_error"] = "Coach's Cards didn't gain the tools yet; ask again"
+	} else {
+		if cards == nil {
+			cards = []kiffapi.CoachCard{}
+		}
+		out["cards"] = cards
+	}
+	writeJSON(w, status, out)
 }
 
 // coachHome is the one address the account's listed Coach tools are at, on a
