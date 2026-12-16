@@ -1,0 +1,67 @@
+package gateway
+
+import (
+	"context"
+
+	"github.com/kiff/cloud/gateway/internal/mcp"
+)
+
+// Where a value a call types came from (gap 7, work's
+// design/search-through-the-site-box.md §3.2). The agents runtime marks
+// each browser act in the call's _meta, under MetaProvenance, by the ref
+// of the field each value fills: "request" (the person's own words in this
+// run), "records" (a value read from their records) or "unknown". The
+// runtime sets it itself and strips any the model writes (kiff/agents
+// agent/provenance.go); it carries no value.
+//
+// KIFF reads it in two places only:
+//
+//   - a fill whose own ref is marked request may submit nothing
+//     (stepSubmitsNothing), so a search through a site's own box is a
+//     write, not irreversible. The marks count only on a person's run, one
+//     whose call carries the grant KIFF signed for them (KIFF-Run-Grant):
+//     KIFF checks that grant when it decides, and refuses the call if it
+//     fails. A call with no grant is no runtime run of ours, so its marks
+//     are unknown;
+//   - a browse_open with any value marked records is irreversible: an
+//     address carrying a record's value asks, instead of opening as a
+//     silent write. That raise holds on any call.
+//
+// Any other mark, or none, is unknown: today's careful rule.
+
+// MetaProvenance is the call's _meta key for the runtime's marks.
+const MetaProvenance = "dev.kiff/provenance"
+
+// provenance is the request's marks as KIFF counts them: all of them on a
+// person's run; only those marked records otherwise, since a raise is
+// never a risk.
+func (a *agent) provenance(ctx context.Context) map[string]string {
+	marks := mcp.CallerFrom(ctx).Provenance
+	if a.runGrant != "" || len(marks) == 0 {
+		return marks
+	}
+	var records map[string]string
+	for ref, m := range marks {
+		if m == MarkRecords {
+			if records == nil {
+				records = map[string]string{}
+			}
+			records[ref] = m
+		}
+	}
+	return records
+}
+
+// opensARecord says a browse_open call carries a record's value in its
+// address, as the runtime marked it: it asks, whatever the tool's class.
+func (t Tool) opensARecord(marks map[string]string) bool {
+	if t.classedName() != "browse_open" {
+		return false
+	}
+	for _, m := range marks {
+		if m == MarkRecords {
+			return true
+		}
+	}
+	return false
+}

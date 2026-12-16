@@ -172,6 +172,10 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
+	// marks are where each value the call types came from, by ref, as the
+	// agents runtime marked the request (provenance.go). Set only by
+	// callTool, from the request's _meta, never from the call's arguments.
+	marks map[string]string
 }
 
 // Custody modes.
@@ -1098,7 +1102,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
 	// apps/api decides on it only for an account K4 is on for.
-	class, classArgs, by := t.CallClassBy(args)
+	class, classArgs, by := t.callClassMarkedBy(args, t.marks)
 	params[ClassParam] = string(class)
 	if len(classArgs) > 0 {
 		params[ClassArgsParam] = classArgs
@@ -1147,6 +1151,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		return nil, "", err
 	}
 	t.caseRead = isCaseRead(ctx)
+	t.marks = a.provenance(ctx)
 	args, op, words, err := splitArgs(raw)
 	if err == nil && t.Paused != "" && !t.ReadOnly {
 		// Its verify read didn't check out: nothing is sent through it until

@@ -26,6 +26,11 @@ type Caller struct {
 	// TaskRequested: the tools/call carries a task parameter, asking to
 	// run as an MCP task.
 	TaskRequested bool
+	// Provenance is the call's _meta dev.kiff/provenance, as the agents
+	// runtime marked it: where each value a browser act types came from,
+	// by the ref of the field it fills ("request", "records", "unknown").
+	// Only string marks are kept; nil when the call carries none.
+	Provenance map[string]string
 }
 
 // URLElicitation asks the client to open URL for a person to act there.
@@ -81,6 +86,7 @@ func callerOf(raw json.RawMessage, modern bool) Caller {
 			Caps struct {
 				Elicitation map[string]json.RawMessage `json:"elicitation"`
 			} `json:"io.modelcontextprotocol/clientCapabilities"`
+			Provenance map[string]json.RawMessage `json:"dev.kiff/provenance"`
 		} `json:"_meta"`
 		InputResponses map[string]struct {
 			Action string `json:"action"`
@@ -91,6 +97,16 @@ func callerOf(raw json.RawMessage, modern bool) Caller {
 	c := Caller{Name: p.Meta.Info.Name, Version: p.Meta.Info.Version, Modern: modern,
 		TaskRequested: len(p.Task) > 0 && string(p.Task) != "null"}
 	_, c.URLElicitation = p.Meta.Caps.Elicitation["url"]
+	for ref, raw := range p.Meta.Provenance {
+		var mark string
+		if json.Unmarshal(raw, &mark) != nil || ref == "" {
+			continue
+		}
+		if c.Provenance == nil {
+			c.Provenance = make(map[string]string, len(p.Meta.Provenance))
+		}
+		c.Provenance[ref] = mark
+	}
 	if len(p.InputResponses) > 0 {
 		c.Responses = make(map[string]string, len(p.InputResponses))
 		for id, r := range p.InputResponses {

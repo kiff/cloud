@@ -1460,7 +1460,24 @@ func (t Tool) CallClass(callArgs map[string]any) (Class, map[string]string) {
 // names an amount or a currency (namesMoney) is money: whatever the person
 // signed, it asks each call.
 func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, string) {
-	c, args, by := t.callClassBy(callArgs)
+	return t.callClassMarkedBy(callArgs, nil)
+}
+
+// CallClassMarked is CallClass for a call the agents runtime marked with
+// where each typed value came from, by ref (provenance.go): MarkRequest on
+// a fill's ref lets that short, one-line fill submit nothing; any other
+// mark, or none, keeps it irreversible. The marks are the runtime's, read
+// from the request's _meta, never from the call's arguments.
+func (t Tool) CallClassMarked(callArgs map[string]any, marks map[string]string) (Class, map[string]string) {
+	c, args, _ := t.callClassMarkedBy(callArgs, marks)
+	return c, args
+}
+
+func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
+	c, args, by := t.callClassBy(callArgs, marks)
+	if t.opensARecord(marks) {
+		c, by = worse(c, ClassIrreversible), ""
+	}
 	if t.handsOutOnCall(callArgs) {
 		c, by = worse(c, ClassIrreversible), ""
 	}
@@ -1557,7 +1574,7 @@ func moneyArgName(name string) bool {
 	return false
 }
 
-func (t Tool) callClassBy(callArgs map[string]any) (Class, map[string]string, string) {
+func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
 	c, by := t.ClassBy()
 	tt, ok := tableEntry(t.App, t.classedName())
 	if !ok {
@@ -1590,7 +1607,7 @@ func (t Tool) callClassBy(callArgs map[string]any) (Class, map[string]string, st
 		if cond.Steps {
 			// A list the call states, never one a pin signs: the permit
 			// signs the call's own arguments, steps included.
-			if stepsSubmitNothing(callArgs[cond.Argument]) {
+			if stepsSubmitNothingMarked(callArgs[cond.Argument], marks) {
 				c = worse(cond.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money}))
 			}
 			if c != ClassIrreversible {
