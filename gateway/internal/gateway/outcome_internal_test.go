@@ -13,12 +13,13 @@ func TestOutcomeClassAndStatus(t *testing.T) {
 		in    invocation.Invocation
 		class string
 	}{
-		"done":               {invocation.Invocation{State: invocation.StateForwarded}, ClassDone},
-		"vendor error":       {invocation.Invocation{State: invocation.StateForwarded, ToolError: "Stripe answered 404: No such invoice"}, ClassVendorError},
-		"connection refusal": {invocation.Invocation{State: invocation.StateForwarded, ToolError: "Refused by planque", ConnectionRefusal: "halted"}, ClassConnectionRefusal},
-		"refused":            {invocation.Invocation{State: invocation.StateRefused, Reasons: []string{"run_grant"}}, ClassRefused},
-		"failed":             {invocation.Invocation{State: invocation.StateFailed}, ClassFailed},
-		"unknown":            {invocation.Invocation{State: invocation.StateUnknown}, ClassUnknown},
+		"done":                {invocation.Invocation{State: invocation.StateForwarded}, ClassDone},
+		"vendor error":        {invocation.Invocation{State: invocation.StateForwarded, ToolError: "Stripe answered 404: No such invoice"}, ClassVendorError},
+		"connection refusal":  {invocation.Invocation{State: invocation.StateForwarded, ToolError: "Refused by planque", ConnectionRefusal: "halted"}, ClassConnectionRefusal},
+		"held for the person": {invocation.Invocation{State: invocation.StateForwarded, ToolError: "Refused by planque", ConnectionHeld: "held_send"}, ClassHeldForPerson},
+		"refused":             {invocation.Invocation{State: invocation.StateRefused, Reasons: []string{"run_grant"}}, ClassRefused},
+		"failed":              {invocation.Invocation{State: invocation.StateFailed}, ClassFailed},
+		"unknown":             {invocation.Invocation{State: invocation.StateUnknown}, ClassUnknown},
 	} {
 		if got := outcomeClass(tc.in); got != tc.class {
 			t.Errorf("%s: class %q, want %q", name, got, tc.class)

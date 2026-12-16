@@ -36,6 +36,9 @@ func init() {
 			return allowed + ", maar het kon niet worden verzonden: er kwam niets bij de tool aan" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", en verzonden: wacht op het antwoord van de tool" },
+		HandedToYou: func(allowed string) string {
+			return allowed + ", en aan jou overgedragen: het verzenden wacht tot jij het vanuit de weergave verstuurt, of niet"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", en verzonden voor betaling: wacht tot de winkel de bestelling bevestigt"
 		},
