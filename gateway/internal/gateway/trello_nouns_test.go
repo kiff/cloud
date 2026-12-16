@@ -92,21 +92,21 @@ func TestTrelloTableNamesCardAndMember(t *testing.T) {
 		t.Fatal(err)
 	}
 	var tb struct {
-		Nouns []map[string]string `json:"nouns"`
+		Nouns []nounRow `json:"nouns"`
 	}
 	if err := json.Unmarshal(raw, &tb); err != nil {
 		t.Fatal(err)
 	}
 	on := map[string]string{}
 	for _, n := range tb.Nouns {
-		on[n["noun"]] = n["on"]
-		for _, k := range []string{"means", "reference", "why"} {
-			if strings.TrimSpace(n[k]) == "" {
-				t.Errorf("noun %q: no %s", n["noun"], k)
+		on[n.Noun] = n.On
+		for k, v := range map[string]string{"means": n.Means, "reference": n.Reference, "why": n.Why} {
+			if strings.TrimSpace(v) == "" {
+				t.Errorf("noun %q: no %s", n.Noun, k)
 			}
 		}
-		if !strings.HasPrefix(n["reference"], "https://developer.atlassian.com/cloud/trello/") {
-			t.Errorf("noun %q: reference %q isn't Trello's own", n["noun"], n["reference"])
+		if !strings.HasPrefix(n.Reference, "https://developer.atlassian.com/cloud/trello/") {
+			t.Errorf("noun %q: reference %q isn't Trello's own", n.Noun, n.Reference)
 		}
 	}
 	if len(on) != 2 || on["card"] != "all" || on["member"] != "reads" {
@@ -118,7 +118,10 @@ func TestTrelloTableNamesCardAndMember(t *testing.T) {
 // gateway doesn't start.
 func TestANounRowThatIsntOneIsRefused(t *testing.T) {
 	row := func(noun, on string) string {
-		return `{"noun": "` + noun + `", "on": "` + on + `", "means": "a thing", "reference": "https://example.com/ref", "why": "it isn't what the noun says"}`
+		return `{"noun": "` + noun + `", "on": "` + on + `", "means": "a thing", "reference": "https://example.com/ref", "why": "it isn't what the noun says", "tools": ["ACME_GET_` + strings.ToUpper(noun) + `S"]}`
+	}
+	listing := func(tools string) string {
+		return `{"noun": "card", "on": "all", "means": "a thing", "reference": "https://example.com/ref", "why": "w", "tools": ` + tools + `}`
 	}
 	nouns := func(app string, rows ...string) string {
 		return `{"app": "` + app + `", "tools": [], "nouns": [` + strings.Join(rows, ",") + `]}`
@@ -145,6 +148,12 @@ func TestANounRowThatIsntOneIsRefused(t *testing.T) {
 		"no means":                         nouns("acme", `{"noun": "card", "on": "all", "reference": "https://example.com/ref", "why": "w"}`),
 		"no reference":                     nouns("acme", `{"noun": "card", "on": "all", "means": "a thing", "why": "w"}`),
 		"a reference that's no link":       nouns("acme", `{"noun": "card", "on": "all", "means": "a thing", "reference": "the docs", "why": "w"}`),
+		// A noun row covers only the tools it lists: one listing none, a tool
+		// whose name doesn't hold the noun, or the same tool twice.
+		"no tools":                nouns("acme", listing(`[]`)),
+		"tools left out":          nouns("acme", `{"noun": "card", "on": "all", "means": "a thing", "reference": "https://example.com/ref", "why": "w"}`),
+		"a tool without the noun": nouns("acme", listing(`["ACME_GET_BOARDS"]`)),
+		"a tool twice":            nouns("acme", listing(`["ACME_GET_CARDS", "ACME_GET_CARDS"]`)),
 	} {
 		if err := withTables(t, map[string]string{"acme.json": body}); err == nil {
 			t.Errorf("%s: loaded", name)
