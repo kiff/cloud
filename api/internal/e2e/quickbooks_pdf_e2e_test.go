@@ -24,7 +24,12 @@ import (
 //	(a) each of the five, through the relay (permit mode), and the invoice's
 //	    PDF through a server the gateway verifies too, is held for its owner
 //	    with KIFF's each-call ask on every call, and never reaches the tool;
-//	(b) control: on the same Card, the invoice's own record read
+//	(b) the payment and refund receipt PDFs (money by name, the same link),
+//	    on a Card that opens money, as a refund job's does, are held the
+//	    same way (a Card that only counts holds money on every call anyway:
+//	    the link these hand out is in the gateway's own marks, which
+//	    TestQuickBooksMoneyPDFDownloadsHandOutALink reads);
+//	(c) control: on the same Card, the invoice's own record read
 //	    (QUICKBOOKS_READ_INVOICE) reaches its tool within the count.
 //
 // Category: authority
@@ -49,10 +54,11 @@ func TestQuickBooksPDFReadsAreHeldOnEveryCall(t *testing.T) {
 
 	pdfs := []string{"QUICKBOOKS_GET_INVOICE_PDF", "QUICKBOOKS_GET_ESTIMATE_PDF", "QUICKBOOKS_GET_PURCHASE_ORDER_PDF",
 		"QUICKBOOKS_GET_CREDIT_MEMO_PDF", "QUICKBOOKS_GET_SALESRECEIPT_PDF"}
+	moneyPDFs := []string{"QUICKBOOKS_GET_PAYMENT_PDF", "QUICKBOOKS_GET_REFUND_RECEIPT_PDF"}
 	const record = "QUICKBOOKS_READ_INVOICE"
 	schema := `{"type":"object","properties":{"id":{"type":"string"},"op":{"type":"string"}}}`
 	var listed []string
-	for _, name := range append(append([]string{}, pdfs...), record) {
+	for _, name := range append(append(append([]string{}, pdfs...), moneyPDFs...), record) {
 		listed = append(listed, `{"name":"`+name+`","inputSchema":`+schema+`,"readOnlyHint":true}`)
 	}
 	tools := filepath.Join(t.TempDir(), "tools.json")
@@ -86,9 +92,15 @@ func TestQuickBooksPDFReadsAreHeldOnEveryCall(t *testing.T) {
 	agent := key(map[string]any{"label": "agent", "agent_id": "agt_qb", "roles": []string{"gateway_agent"}})
 
 	type conn struct{ name, tool, mode, url string }
+	money := map[string]bool{}
 	conns := []conn{{"qb_invoice_pdf_verify", "QUICKBOOKS_GET_INVOICE_PDF", "verify", verifiedURL}, {"qb_record", record, "relay", relayURL}}
 	for _, p := range pdfs {
 		conns = append(conns, conn{"qb_" + strings.ToLower(strings.TrimPrefix(p, "QUICKBOOKS_GET_")), p, "relay", relayURL})
+	}
+	for _, p := range moneyPDFs {
+		name := "qb_" + strings.ToLower(strings.TrimPrefix(p, "QUICKBOOKS_GET_"))
+		conns = append(conns, conn{name, p, "relay", relayURL})
+		money[name] = true
 	}
 	irreversible := []map[string]any{{"class": "irreversible"}}
 	var grants []map[string]any
@@ -101,7 +113,11 @@ func TestQuickBooksPDFReadsAreHeldOnEveryCall(t *testing.T) {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", c.name, code, out)
 		}
-		grants = append(grants, map[string]any{"action": c.name, "opens": irreversible})
+		opens := irreversible
+		if money[c.name] {
+			opens = []map[string]any{{"class": "money"}}
+		}
+		grants = append(grants, map[string]any{"action": c.name, "opens": opens})
 	}
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-qb-count", "subject": "agt_qb", "domain": "gateway",
 		"grants": grants, "aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
@@ -125,7 +141,8 @@ func TestQuickBooksPDFReadsAreHeldOnEveryCall(t *testing.T) {
 		return kiff, string(raw), reachedAt(t, relay)+reachedAt(t, verified) > before
 	}
 
-	// (a) Each PDF read, both ways for the invoice's: held on every call, never sent.
+	// (a) and (b) Each PDF read, both ways for the invoice's, and the two money ones on a Card that opens money: held on
+	// every call, never sent.
 	for _, c := range conns {
 		if c.tool == record {
 			continue
@@ -137,8 +154,8 @@ func TestQuickBooksPDFReadsAreHeldOnEveryCall(t *testing.T) {
 			}
 		}
 	}
-	// (b) The control: the invoice's record read runs inside the same Card's count.
+	// (c) The control: the invoice's record read runs inside the same Card's count.
 	if kiff, raw, reached := try("qb_record"); !reached || kiff["state"] == "held" || kiff["sent"] == "no" {
-		t.Errorf("(b) the invoice's record read on the same Card: not sent within its count: %s", raw)
+		t.Errorf("(c) the invoice's record read on the same Card: not sent within its count: %s", raw)
 	}
 }
