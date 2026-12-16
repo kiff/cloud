@@ -132,3 +132,68 @@ func TestGitHubTableNamesUserAndCard(t *testing.T) {
 		t.Errorf("github's nouns: %v, want user on reads and card on all", on)
 	}
 }
+
+// GitHub's served reads that answer people with no "user", "member" or
+// "team" in their names: who can get into a repository, a project, a
+// protected branch or an enterprise, who was invited, and the lists of
+// people a repository or a pull request names. A read of people is an
+// access read on every app, so each has its own reviewed held row.
+var githubPeopleReadsHeld = []string{
+	"GITHUB_LIST_REPOSITORY_COLLABORATORS",
+	"GITHUB_LIST_OUTSIDE_COLLABORATORS_FOR_AN_ORGANIZATION",
+	"GITHUB_LIST_PROJECT_COLLABORATORS",
+	"GITHUB_LIST_REPOSITORY_INVITATIONS",
+	"GITHUB_LOOKUP_ENTERPRISE_ADMINISTRATOR_INVITATION",
+	"GITHUB_LIST_ASSIGNEES",
+	"GITHUB_GET_ACCESS_RESTRICTIONS",
+	"GITHUB_LIST_STARGAZERS",
+	"GITHUB_LIST_WATCHERS",
+	"GITHUB_LIST_REPOSITORY_CONTRIBUTORS",
+	"GITHUB_GET_ALL_CONTRIBUTOR_COMMIT_ACTIVITY",
+	"GITHUB_LIST_SPONSORABLES",
+	"GITHUB_LIST_REQUESTED_REVIEWERS_FOR_A_PULL_REQUEST",
+}
+
+func TestGitHubsReadsOfPeopleWithNoPeopleWordAreHeld(t *testing.T) {
+	for _, name := range githubPeopleReadsHeld {
+		if c := githubTool(name, true).Class(); c != ClassIrreversible {
+			t.Errorf("%s: %s, want irreversible", name, c)
+		}
+		// As the classifier is called on a relay call, by the vendor's name.
+		if c := Classify(ClassedTool{Name: name, App: "github", ReadOnly: true, Universal: true}); c != ClassIrreversible {
+			t.Errorf("%s through Classify: %s, want irreversible", name, c)
+		}
+	}
+}
+
+// Each held row's why says what the read answers and that it is held as a
+// read of people.
+func TestGitHubPeopleReadRowsSayWhy(t *testing.T) {
+	raw, err := fs.ReadFile(classFS, "classes/github.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tbl struct {
+		Tools []struct {
+			Name, Class, Kind, Does, Why string
+		} `json:"tools"`
+	}
+	if err := json.Unmarshal(raw, &tbl); err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]int{}
+	for i, r := range tbl.Tools {
+		rows[r.Name] = i
+	}
+	for _, name := range githubPeopleReadsHeld {
+		i, ok := rows[name]
+		if !ok {
+			t.Errorf("%s: no row", name)
+			continue
+		}
+		r := tbl.Tools[i]
+		if r.Class != "irreversible" || r.Kind != "irreversible" || r.Does != "held" || !strings.HasPrefix(r.Why, "Held: answers ") || !strings.Contains(r.Why, "A read of people is an access read") {
+			t.Errorf("%s: row %+v", name, r)
+		}
+	}
+}

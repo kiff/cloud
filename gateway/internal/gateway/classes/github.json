@@ -823,6 +823,97 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the people a search by name, login or email finds (GET /search/users): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_REPOSITORY_COLLABORATORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers who can get into a repository and with what permission (GET /repos/{owner}/{repo}/collaborators): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_OUTSIDE_COLLABORATORS_FOR_AN_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people outside an organization who can get into its repositories (GET /orgs/{org}/outside_collaborators): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_PROJECT_COLLABORATORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers who can get into a classic project board and with what permission (GET /projects/{project_id}/collaborators): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_REPOSITORY_INVITATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people invited into a repository, who invited them and the permission offered (GET /repos/{owner}/{repo}/invitations): people and the access they're offered. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LOOKUP_ENTERPRISE_ADMINISTRATOR_INVITATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a named person has been invited as an enterprise owner or billing manager (enterprise_slug, role, user_login): a person and the access they're offered. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_ASSIGNEES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who can be assigned in a repository, that is, who has push access there (GET /repos/{owner}/{repo}/assignees): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_GET_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people, teams and apps allowed to push to a protected branch (GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions): people and their access, as GITHUB_GET_USERS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH already is. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_STARGAZERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who starred a repository (GET /repos/{owner}/{repo}/stargazers): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_WATCHERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who watch a repository (GET /repos/{owner}/{repo}/subscribers): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_REPOSITORY_CONTRIBUTORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who committed to a repository, and with anon the names and email addresses of those with no account (GET /repos/{owner}/{repo}/contributors): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_GET_ALL_CONTRIBUTOR_COMMIT_ACTIVITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers each contributor's account beside their weekly commits (GET /repos/{owner}/{repo}/stats/contributors): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_SPONSORABLES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people and organizations that can be sponsored (GitHub's sponsorables list): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_REQUESTED_REVIEWERS_FOR_A_PULL_REQUEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people and teams asked to review a pull request (GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers): a list of people. A read of people is an access read, raised on every app."
   }
  ],
  "nouns": [
