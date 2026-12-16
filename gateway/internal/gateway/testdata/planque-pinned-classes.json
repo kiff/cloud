@@ -6,6 +6,7 @@
   "ashby.json",
   "cal.json",
   "calendly.json",
+  "canva.json",
   "clickup.json",
   "confluence.json",
   "discordbot.json",
@@ -88,6 +89,11 @@
    "file": "calendly.json",
    "sha256":
     "5411b43b86e7a079740a1e6a8c53b7d5e7bdc66fdc8e9456b319afe0492c4b12"
+  },
+  {
+   "file": "canva.json",
+   "sha256":
+    "15344d8491f95072709e98bc009b36fafb4ff95d99a8d252271a91712e532105"
   },
   {
    "file": "clickup.json",
