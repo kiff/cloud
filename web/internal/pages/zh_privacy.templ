@@ -412,6 +412,9 @@ templ privacyContactZH() {
 		<p>
 			隱私問題與權利請求：<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>。
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("zh") }</p>
+		}
 		<p>
 			寄給 Kiff Agents OÜ 的正式法律通知：<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>，或郵寄至 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。
 		</p>

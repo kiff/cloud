@@ -739,6 +739,9 @@ templ privacyContactSL() {
 			Vprašanja o zasebnosti in zahteve za uveljavljanje pravic:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("sl") }</p>
+		}
 		<p>
 			Uradna pravna obvestila za Kiff Agents OÜ:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>

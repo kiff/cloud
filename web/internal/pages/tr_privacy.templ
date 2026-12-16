@@ -412,6 +412,9 @@ templ privacyContactTR() {
 		<p>
 			Gizlilik soruları ve hak talepleri: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("tr") }</p>
+		}
 		<p>
 			Kiff Agents OÜ'ye resmî hukuki bildirimler: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a> veya posta yoluyla Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonya adresine.
 		</p>

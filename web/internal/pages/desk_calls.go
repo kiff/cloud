@@ -41,7 +41,8 @@ func mustDeskCalls(b []byte) deskCalls {
 }
 
 // deskCallsWords is /privacy's desk-calls paragraph in lang, or English's
-// where lang has none yet.
+// where lang has none yet. Every language is written before the switch turns
+// on: TestDeskCallsParagraph fails a shown page without its own words.
 func deskCallsWords(lang string) string {
 	if w := deskCallsText[lang]; w != "" {
 		return w

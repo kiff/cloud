@@ -622,6 +622,9 @@ templ privacyContactTK() {
 			Gizlinlik soraglary we hukuk haýyşlary:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("tk") }</p>
+		}
 		<p>
 			Kiff Agents OÜ-e resmi hukuk habarnamalary:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>,
