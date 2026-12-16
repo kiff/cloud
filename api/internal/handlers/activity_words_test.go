@@ -76,8 +76,8 @@ func TestACallSaysItselfInTheReadersWords(t *testing.T) {
 	// lapsed is not done, each in its own words.
 	for end, want := range map[string][2]string{
 		"sent":     {"done", "Allowed by its Card, and handed to you: you sent it from its view"},
-		"declined": {"not_done", "Allowed by its Card, and handed to you: it wasn't sent, so nothing left"},
-		"expired":  {"not_done", "Allowed by its Card, and handed to you: it wasn't sent, so nothing left"},
+		"declined": {"not_done", "Allowed by its Card, and handed to you: it wasn't sent, so nothing went out"},
+		"expired":  {"not_done", "Allowed by its Card, and handed to you: it wasn't sent, so nothing went out"},
 	} {
 		r := row("allowed", false, tooloutcome.HeldForPerson, usd, nil)
 		r.ToolOutcome.Code, r.ToolOutcome.Ended = "held_send", end
