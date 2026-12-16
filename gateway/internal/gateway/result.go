@@ -463,6 +463,72 @@ func withCall(raw json.RawMessage, c Call) json.RawMessage {
 	return b
 }
 
+// ReadMetaKey is the one dev.kiff/ key a planque connection may write on
+// its own browser results: whether the page was read with the person's
+// session ({"session": "person"|"none"}). The agents runtime reads it to tell
+// the person's records from a site's public words.
+const ReadMetaKey = "dev.kiff/read"
+
+// forwardedResult is a tool's answer as KIFF keeps and hands it on: every
+// dev.kiff/ key removed (withoutKIFFMeta), then ReadMetaKey put back only for
+// a planque connection's browser tool for this account (connectionGrant, its
+// upstream tool named browse_...) and only in its one exact shape. Any other
+// server's or tool's ReadMetaKey, any other value or extra key, and every
+// other dev.kiff/ key stay removed.
+func forwardedResult(t Tool, relays []string, tenant string, raw json.RawMessage) json.RawMessage {
+	out := withoutKIFFMeta(raw)
+	if connectionGrant(t, relays, tenant) == "" || !strings.HasPrefix(t.UpstreamTool, "browse_") {
+		return out
+	}
+	session := readSession(raw)
+	if session == "" {
+		return out
+	}
+	var m map[string]json.RawMessage
+	if json.Unmarshal(out, &m) != nil || m == nil {
+		return out
+	}
+	meta := map[string]json.RawMessage{}
+	if mb, ok := m["_meta"]; ok && json.Unmarshal(mb, &meta) != nil {
+		return out
+	}
+	rb, _ := json.Marshal(map[string]string{"session": session})
+	meta[ReadMetaKey] = rb
+	mb, _ := json.Marshal(meta)
+	m["_meta"] = mb
+	b, err := json.Marshal(m)
+	if err != nil {
+		return out
+	}
+	return b
+}
+
+// readSession is the session raw's _meta[ReadMetaKey] names, "person" or
+// "none", or "" for anything else: no _meta, another shape, another word, any
+// key beside "session", or a key given twice (the last copy decides, as
+// json.Unmarshal reads it, and it must still be exactly one of the two words).
+func readSession(raw json.RawMessage) string {
+	var r struct {
+		Meta map[string]json.RawMessage `json:"_meta"`
+	}
+	if json.Unmarshal(raw, &r) != nil || r.Meta == nil {
+		return ""
+	}
+	var v map[string]json.RawMessage
+	b, ok := r.Meta[ReadMetaKey]
+	if !ok || json.Unmarshal(b, &v) != nil || len(v) != 1 {
+		return ""
+	}
+	var session string
+	if json.Unmarshal(v["session"], &session) != nil {
+		return ""
+	}
+	if session == "person" || session == "none" {
+		return session
+	}
+	return ""
+}
+
 // withoutKIFFMeta removes every dev.kiff/ key from a forwarded tool's
 // result _meta, keeping the tool's other keys. dev.kiff/ is the gateway's
 // namespace: a client reading _meta[MetaKey] must be able to trust that the
