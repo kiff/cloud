@@ -2,7 +2,8 @@
  "app": "zendesk",
  "what": "Zendesk (zendesk): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "tools": [
   {
@@ -185,6 +186,27 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Marks tickets as spam: they are suspended and their submitters are blocked; Zendesk calls it irreversible."
+  },
+  {
+   "name": "ZENDESK_GET_TICKET_COLLABORATORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the people copied on a ticket (its collaborators), with their names and addresses: who sees the ticket's updates. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
+  },
+  {
+   "name": "ZENDESK_LIST_ZENDESK_ACCESS_RULES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the account's access rules: who may see or get into what. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
+  },
+  {
+   "name": "ZENDESK_SHOW_ACCESS_RULE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers an access rule: who may see or get into what. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
   }
  ]
 }
