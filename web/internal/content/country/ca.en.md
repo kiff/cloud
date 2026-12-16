@@ -17,8 +17,10 @@ Withdrawing a consent the service needs means we can no longer provide that part
 
 Your personal information is stored and processed outside Canada: in Ireland (our hosting), and in the United States
 and the other countries `/subprocessors` lists. While it's there, the courts and authorities of those countries may
-be able to get access to it under their laws. In each case a written agreement requires the recipient to protect it
-at a level comparable to ours.
+be able to get access to it under their laws. Where a provider processes it for us, a written agreement requires the
+provider to protect it at a level comparable to ours. Two receive it under their own terms only: Apple, which delivers
+push notifications and gets a device token and the notification's text (the taf, and for a door's message, who
+wrote); and Google, whose mailbox receives mail sent to kiff.dev addresses other than support, privacy and legal.
 
 **Quebec:** before personal information about someone in Quebec leaves Quebec, we assess whether it will be
 adequately protected, taking into account its sensitivity, the purpose, the safeguards, and the legal framework where

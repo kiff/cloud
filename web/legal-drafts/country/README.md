@@ -15,7 +15,7 @@ and the owner has approved the text. Lines marked **[owner]** need a fact only t
 |---|---|---|
 | `kr.en.md`, `kr.ko.md` | Korea (PIPA, AI Basic Act) | draft, live market |
 | `us.en.md` | United States (CCPA/CPRA and the state laws) | served |
-| `ca.en.md`, `ca.fr.md` | Canada (PIPEDA, Quebec Law 25), en and fr-CA | draft |
+| `ca.en.md`, `ca.fr.md` | Canada (PIPEDA, Quebec Law 25), en and fr-CA | served. Quebec's transfer assessment (Law 25 s. 17) is signed by the owner (16 Dec). Each US recipient's written terms were read as for Switzerland. Apple (push delivery) and Google's Gmail (mail to kiff.dev addresses other than support, privacy and legal) give no processor agreement, and §2 says so by name. In Quebec the French text binds |
 | `au-nz.en.md` | Australia and New Zealand (APP, IPP) | served |
 | `sg.en.md` | Singapore (PDPA) | served |
 | `gb.en.md` | United Kingdom (UK GDPR, Data Protection Act 2018, PECR) | draft, not served: needs the owner's UK representative (Art. 27) and the transfer line's check (A3). §9's 30-day acknowledgement is the Data Protection Act 2018 s. 164A, added by the Data (Use and Access) Act 2025 s. 103, in force for complaints received from 19 June 2026 (the ICO: every provision of the 2025 Act is in force from that date, so §5's rule that the month starts once we have what we need is too) |
