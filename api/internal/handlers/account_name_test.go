@@ -40,6 +40,9 @@ func TestAccountNamePermissionsAndValidation(t *testing.T) {
 		{"two lines", owner(), `{"name":"Acme\nLtd"}`, 400, ""},
 		{"extra object", owner(), `{"name":"Acme"} {}`, 400, ""},
 		{"unknown field", owner(), `{"name":"Acme","slug":"acme"}`, 400, ""},
+		// The body is read up to 4 KiB: a valid name with JSON whitespace around it is taken up to that size, and refused past it.
+		{"just under 4 KiB", owner(), `{"name":"Acme"` + strings.Repeat(" ", 4096-len(`{"name":"Acme"}`)) + `}`, 200, "Acme"},
+		{"past 4 KiB", owner(), `{"name":"Acme"` + strings.Repeat(" ", 4097-len(`{"name":"Acme"}`)) + `}`, 400, ""},
 		{"unauthenticated", auth.Identity{}, `{"name":"Acme"}`, 401, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
