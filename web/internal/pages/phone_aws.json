@@ -1,0 +1,50 @@
+{
+ "en": {
+  "purpose": ". For a taf's phone line: carrying its calls and numbers (Amazon Connect), answering them with a voice model (Amazon Nova Sonic) and writing voicemail down (Amazon Transcribe)",
+  "data": ". For a taf's phone line: each call's record (when it was, the caller's number, the number called, how long it lasted and how it was routed), kept 24 months; what the caller and the taf say, while it's said; and a voicemail's recording, deleted once it's written down, within a day at most",
+  "us_on": "In the United States (us-east-1): a taf's phone line, with its calls, their records and voicemail until it's written down (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); what's written down is kept in Ireland. Beyond that, only the certificates CloudFront requires there, which hold no customer data",
+  "us_off": "The only thing in the United States (us-east-1) is the certificates CloudFront requires there, which hold no customer data"
+ },
+ "de": {
+  "purpose": ". Für die Telefonleitung eines tafs: ihre Anrufe und Nummern vermitteln (Amazon Connect), sie mit einem Sprachmodell beantworten (Amazon Nova Sonic) und Sprachnachrichten verschriftlichen (Amazon Transcribe)",
+  "data": ". Für die Telefonleitung eines tafs: der Datensatz jedes Anrufs (wann er war, die Nummer des Anrufers, die angerufene Nummer, wie lange er dauerte und wie er weitergeleitet wurde), 24 Monate aufbewahrt; was der Anrufer und der taf sagen, während es gesagt wird; und die Aufnahme einer Sprachnachricht, gelöscht, sobald sie verschriftlicht ist, spätestens nach einem Tag",
+  "us_on": "In den Vereinigten Staaten (us-east-1): die Telefonleitung eines tafs, mit ihren Anrufen, deren Datensätzen und Sprachnachrichten, bis sie verschriftlicht sind (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); das Verschriftlichte wird in Irland aufbewahrt. Darüber hinaus nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten",
+  "us_off": "In den Vereinigten Staaten (us-east-1) liegen nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten"
+ },
+ "es": {
+  "purpose": ". Para la línea telefónica de un taf: cursar sus llamadas y números (Amazon Connect), atenderlas con un modelo de voz (Amazon Nova Sonic) y transcribir los mensajes de voz (Amazon Transcribe)",
+  "data": ". Para la línea telefónica de un taf: el registro de cada llamada (cuándo fue, el número de quien llama, el número llamado, cuánto duró y cómo se encaminó), conservado 24 meses; lo que dicen quien llama y el taf, mientras se dice; y la grabación de un mensaje de voz, borrada en cuanto se transcribe, como máximo en un día",
+  "us_on": "En Estados Unidos (us-east-1): la línea telefónica de un taf, con sus llamadas, sus registros y los mensajes de voz hasta que se transcriben (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); lo transcrito se conserva en Irlanda. Aparte de eso, solo los certificados que CloudFront exige allí, que no contienen datos de clientes",
+  "us_off": "Lo único que hay en Estados Unidos (us-east-1) son los certificados que CloudFront exige allí, que no contienen datos de clientes"
+ },
+ "fr": {
+  "purpose": ". Pour la ligne téléphonique d'un taf : acheminer ses appels et ses numéros (Amazon Connect), y répondre avec un modèle vocal (Amazon Nova Sonic) et transcrire les messages vocaux (Amazon Transcribe)",
+  "data": ". Pour la ligne téléphonique d'un taf : la fiche de chaque appel (quand il a eu lieu, le numéro de l'appelant, le numéro appelé, sa durée et son acheminement), conservée 24 mois ; ce que disent l'appelant et le taf, pendant que c'est dit ; et l'enregistrement d'un message vocal, supprimé dès qu'il est transcrit, au plus tard en un jour",
+  "us_on": "Aux États-Unis (us-east-1) : la ligne téléphonique d'un taf, avec ses appels, leurs fiches et les messages vocaux jusqu'à leur transcription (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe) ; ce qui est transcrit est conservé en Irlande. Au-delà, seulement les certificats que CloudFront exige là-bas, qui ne contiennent aucune donnée de client",
+  "us_off": "La seule chose située aux États-Unis (us-east-1), ce sont les certificats que CloudFront exige là-bas, et ils ne contiennent aucune donnée de client"
+ },
+ "it": {
+  "purpose": ". Per la linea telefonica di un taf: instradare le sue chiamate e i suoi numeri (Amazon Connect), rispondere con un modello vocale (Amazon Nova Sonic) e trascrivere i messaggi vocali (Amazon Transcribe)",
+  "data": ". Per la linea telefonica di un taf: il registro di ogni chiamata (quando è avvenuta, il numero di chi chiama, il numero chiamato, quanto è durata e come è stata instradata), conservato 24 mesi; ciò che dicono chi chiama e il taf, mentre lo dicono; e la registrazione di un messaggio vocale, cancellata appena trascritta, al massimo entro un giorno",
+  "us_on": "Negli Stati Uniti (us-east-1): la linea telefonica di un taf, con le sue chiamate, i loro registri e i messaggi vocali finché non sono trascritti (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); il testo trascritto è conservato in Irlanda. Oltre a questo, solo i certificati che CloudFront richiede lì, che non contengono dati dei clienti",
+  "us_off": "L'unica cosa negli Stati Uniti (us-east-1) sono i certificati che CloudFront richiede lì, che non contengono dati dei clienti"
+ },
+ "nl": {
+  "purpose": ". Voor de telefoonlijn van een taf: de gesprekken en nummers ervan doorschakelen (Amazon Connect), ze beantwoorden met een spraakmodel (Amazon Nova Sonic) en voicemail uitschrijven (Amazon Transcribe)",
+  "data": ". Voor de telefoonlijn van een taf: het gegevensrecord van elk gesprek (wanneer het was, het nummer van de beller, het gebelde nummer, hoe lang het duurde en hoe het werd doorgeschakeld), 24 maanden bewaard; wat de beller en het taf zeggen, terwijl het gezegd wordt; en de opname van een voicemail, verwijderd zodra die is uitgeschreven, uiterlijk binnen een dag",
+  "us_on": "In de Verenigde Staten (us-east-1): de telefoonlijn van een taf, met de gesprekken, hun gegevensrecords en voicemail tot die is uitgeschreven (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); wat is uitgeschreven, wordt in Ierland bewaard. Verder alleen de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens",
+  "us_off": "Het enige in de Verenigde Staten (us-east-1) zijn de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens"
+ },
+ "pl": {
+  "purpose": ". Dla linii telefonicznej tafa: przekazywanie jej połączeń i numerów (Amazon Connect), odbieranie ich za pomocą modelu głosowego (Amazon Nova Sonic) i spisywanie wiadomości głosowych (Amazon Transcribe)",
+  "data": ". Dla linii telefonicznej tafa: zapis każdego połączenia (kiedy było, numer dzwoniącego, wybrany numer, jak długo trwało i jak zostało przekierowane), przechowywany 24 miesiące; to, co mówią dzwoniący i taf, w trakcie mówienia; oraz nagranie wiadomości głosowej, usuwane, gdy tylko zostanie spisane, najpóźniej w ciągu jednego dnia",
+  "us_on": "W Stanach Zjednoczonych (us-east-1): linia telefoniczna tafa, z jej połączeniami, ich zapisami i wiadomościami głosowymi do czasu ich spisania (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); to, co spisane, jest przechowywane w Irlandii. Poza tym tylko certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów",
+  "us_off": "Jedyne, co znajduje się w Stanach Zjednoczonych (us-east-1), to certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów"
+ },
+ "pt": {
+  "purpose": ". Para a linha telefónica de um taf: encaminhar as suas chamadas e números (Amazon Connect), atendê-las com um modelo de voz (Amazon Nova Sonic) e transcrever as mensagens de voz (Amazon Transcribe)",
+  "data": ". Para a linha telefónica de um taf: o registo de cada chamada (quando foi, o número de quem liga, o número chamado, quanto durou e como foi encaminhada), conservado 24 meses; o que dizem quem liga e o taf, enquanto é dito; e a gravação de uma mensagem de voz, apagada assim que é transcrita, no máximo num dia",
+  "us_on": "Nos Estados Unidos (us-east-1): a linha telefónica de um taf, com as suas chamadas, os respetivos registos e as mensagens de voz até serem transcritas (Amazon Connect, Amazon Nova Sonic, Amazon Transcribe); o que é transcrito é conservado na Irlanda. Além disso, apenas os certificados que o CloudFront exige nessa região, que não contêm dados de clientes",
+  "us_off": "A única coisa nos Estados Unidos (us-east-1) são os certificados que o CloudFront exige nessa região, que não contêm dados de clientes"
+ }
+}
