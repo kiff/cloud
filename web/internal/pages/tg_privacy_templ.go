@@ -627,7 +627,30 @@ func privacyContactTG() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Тамос бо мо</h2><p>Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.</p><p>Мақоми асосии назоратӣ барои шикоятҳо: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Нусхаи ҳуҷҷат:</strong> v0.1.<br><strong>Навсозии охирин:</strong> 16 декабри 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Тамос бо мо</h2><p>Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if DeskCallsShown {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<p id=\"desk-calls\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var22 string
+			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(deskCallsWords("tg"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_privacy.templ`, Line: 427, Col: 44}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.</p><p>Мақоми асосии назоратӣ барои шикоятҳо: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Нусхаи ҳуҷҷат:</strong> v0.1.<br><strong>Навсозии охирин:</strong> 16 декабри 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

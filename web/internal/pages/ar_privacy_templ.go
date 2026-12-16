@@ -627,7 +627,30 @@ func privacyContactAR() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. تواصل معنا</h2><p>أسئلة الخصوصية وطلبات الحقوق: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>الإشعارات القانونية الرسمية إلى Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>، أو بالبريد إلى Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.</p><p>السلطة الرقابية الرئيسية للشكاوى: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">مفتشية حماية البيانات الإستونية (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>إصدار الوثيقة:</strong> v0.1.<br><strong>آخر تحديث:</strong> 16 ديسمبر 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. تواصل معنا</h2><p>أسئلة الخصوصية وطلبات الحقوق: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if DeskCallsShown {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<p id=\"desk-calls\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var22 string
+			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(deskCallsWords("ar"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_privacy.templ`, Line: 416, Col: 44}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>الإشعارات القانونية الرسمية إلى Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>، أو بالبريد إلى Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.</p><p>السلطة الرقابية الرئيسية للشكاوى: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">مفتشية حماية البيانات الإستونية (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>إصدار الوثيقة:</strong> v0.1.<br><strong>آخر تحديث:</strong> 16 ديسمبر 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

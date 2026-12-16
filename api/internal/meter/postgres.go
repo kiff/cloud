@@ -34,9 +34,10 @@ type Postgres struct {
 	pool  *pgxpool.Pool
 	now   func() time.Time
 	gates *creditGates
-	// hasHeld is set once gateway.invocations has connection_held: a
-	// column is never dropped, so it isn't looked up again.
-	hasHeld atomic.Bool
+	// hasHeld is set once gateway.invocations has connection_held, and
+	// hasEnd once it has held_end: a column is never dropped, so it isn't
+	// looked up again.
+	hasHeld, hasEnd atomic.Bool
 }
 
 // NewPostgres keeps the meter through pool; the caller applies the schema.
@@ -60,23 +61,40 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 	if err := p.pool.QueryRow(ctx, `SELECT to_regclass('gateway.invocations') IS NOT NULL AND to_regclass('gateway.tools') IS NOT NULL`).Scan(&exists); err != nil || !exists {
 		return 0, err
 	}
-	// A gateway older than connection_held has no handed send: its calls
-	// read as before.
-	held := `''`
-	if !p.hasHeld.Load() {
-		var has bool
-		if err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM information_schema.columns
-			WHERE table_schema = 'gateway' AND table_name = 'invocations' AND column_name = 'connection_held')`).Scan(&has); err != nil {
-			return 0, fmt.Errorf("meter: read calls: %w", err)
-		}
-		p.hasHeld.Store(has)
+	// A gateway older than connection_held has no handed send, and one
+	// older than held_end no hand's end: its calls read as before.
+	held, end := `''`, `''`
+	hasHeld, err := p.column(ctx, "connection_held", &p.hasHeld)
+	if err != nil {
+		return 0, fmt.Errorf("meter: read calls: %w", err)
 	}
-	if p.hasHeld.Load() {
+	if hasHeld {
 		held = `i.connection_held`
+	}
+	hasEnd, err := p.column(ctx, "held_end", &p.hasEnd)
+	if err != nil {
+		return 0, fmt.Errorf("meter: read calls: %w", err)
+	}
+	if hasEnd {
+		end = `i.held_end`
+	}
+	// A handed send recorded free as held, which the person then sent: that
+	// send is the counted task, once, at the time it was sent. Only a row
+	// still free as held moves, so it never counts twice.
+	moved := 0
+	if hasEnd {
+		tag, err := p.pool.Exec(ctx, `UPDATE cloud_meta.billable_calls b SET counted = true, free = '', at = i.updated_at
+			  FROM gateway.invocations i
+			 WHERE b.tenant_id = i.tenant_id AND b.key = i.key AND b.free = $1 AND NOT b.counted
+			   AND i.connection_held <> '' AND i.held_end = 'sent' AND i.updated_at > $2`, FreeHeld, p.now().Add(-lookback))
+		if err != nil {
+			return 0, fmt.Errorf("meter: count sent hands: %w", err)
+		}
+		moved = int(tag.RowsAffected())
 	}
 	// isError is compared as JSON, never cast, as tooloutcome reads it.
 	rows, err := p.pool.Query(ctx, `
-		SELECT i.tenant_id, i.key, i.agent_id, i.tool, i.state, i.message, i.tool_error, i.tool_outcome, `+held+`, i.updated_at,
+		SELECT i.tenant_id, i.key, i.agent_id, i.tool, i.state, i.message, i.tool_error, i.tool_outcome, `+held+`, `+end+`, i.updated_at,
 		       i.result IS NOT NULL, COALESCE(i.result->'isError' NOT IN ('false'::jsonb, 'null'::jsonb), false),
 		       i.exception_id, i.reasons,
 		       COALESCE(t.read_only, false), COALESCE(t.title, ''),
@@ -100,7 +118,7 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 	for rows.Next() {
 		var c Call
 		if err := rows.Scan(&c.Tenant, &c.Key, &c.Agent, &c.Tool, &c.Record.State, &c.Record.Message,
-			&c.Record.ToolError, &c.Record.ToolOutcome, &c.Record.ConnectionHeld, &c.Record.At, &c.Record.HasResult, &c.Record.ResultError,
+			&c.Record.ToolError, &c.Record.ToolOutcome, &c.Record.ConnectionHeld, &c.Record.HeldEnd, &c.Record.At, &c.Record.HasResult, &c.Record.ResultError,
 			&c.ExceptionID, &c.Reasons, &c.ReadOnly, &c.ToolTitle, &c.Taf, &c.SetupReader, &c.AskedBy); err != nil {
 			rows.Close()
 			return 0, fmt.Errorf("meter: read calls: %w", err)
@@ -114,7 +132,7 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 		return 0, fmt.Errorf("meter: read calls: %w", err)
 	}
 	if len(entries) == 0 {
-		return 0, nil
+		return moved, nil
 	}
 	b := &pgx.Batch{}
 	for _, e := range entries {
@@ -125,7 +143,22 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 	if err := p.pool.SendBatch(ctx, b).Close(); err != nil {
 		return 0, fmt.Errorf("meter: record calls: %w", err)
 	}
-	return len(entries), nil
+	return moved + len(entries), nil
+}
+
+// column reports whether gateway.invocations has name, remembering a yes in
+// seen: a column is never dropped, so it isn't looked up again.
+func (p *Postgres) column(ctx context.Context, name string, seen *atomic.Bool) (bool, error) {
+	if seen.Load() {
+		return true, nil
+	}
+	var has bool
+	if err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+		WHERE table_schema = 'gateway' AND table_name = 'invocations' AND column_name = $1)`, name).Scan(&has); err != nil {
+		return false, err
+	}
+	seen.Store(has)
+	return has, nil
 }
 
 // Totals is one meter over a period.

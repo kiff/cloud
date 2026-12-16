@@ -69,9 +69,14 @@ func (a *agent) reconcileEffects(ctx context.Context, in invocation.Invocation) 
 	// evidence of no effect too: apps/api reads that record itself, never
 	// this process's say-so (tooloutcome: not sent, refused by the
 	// connection).
-	// A send the connection handed to the person is never such evidence:
-	// they may still send it.
-	if in.ConnectionHeld != "" || (len(in.NoEffectEvidence) == 0 && in.State != invocation.StateFailed && in.ConnectionRefusal == "") {
+	// A send the connection handed to the person is such evidence only once
+	// planque said the person declined it or let it lapse: until then they
+	// may still send it, and once sent it's done.
+	if in.ConnectionHeld != "" {
+		if in.HeldEnd != HeldDeclined && in.HeldEnd != HeldExpired {
+			return
+		}
+	} else if len(in.NoEffectEvidence) == 0 && in.State != invocation.StateFailed && in.ConnectionRefusal == "" {
 		return
 	}
 	r, ok := a.g.API.(effectReconciler)
@@ -81,4 +86,41 @@ func (a *agent) reconcileEffects(ctx context.Context, in invocation.Invocation) 
 	if err := r.ReconcileEffects(ctx, a.key, in.Key); err != nil && a.g.Logger != nil {
 		a.g.Logger.WarnContext(ctx, "gateway: effect reconciliation pending", slog.String("invocation", in.Key), slog.String("err", err.Error()))
 	}
+}
+
+// heldStore finds and ends held calls by their hand (invocation.Store).
+type heldStore interface {
+	HeldByHand(ctx context.Context, tenant, hand string) (invocation.Invocation, error)
+	EndHeld(ctx context.Context, key, end string) (bool, error)
+}
+
+// endHeld ends the held call handed to the person as hand, as planque
+// answered the read of it on t's connection: only a call held on that same
+// grant, and only once. Declined or expired gives its Card's room back.
+func (a *agent) endHeld(ctx context.Context, t Tool, hand, end string) {
+	hs, ok := a.g.Store.(heldStore)
+	if !ok {
+		return
+	}
+	in, err := hs.HeldByHand(ctx, a.me.TenantID, hand)
+	if err != nil {
+		return
+	}
+	held, err := a.tool(ctx, in.Tool)
+	if err != nil || connectionGrant(held, a.g.Relays, a.me.TenantID) != connectionGrant(t, a.g.Relays, a.me.TenantID) {
+		return
+	}
+	won, err := hs.EndHeld(ctx, in.Key, end)
+	if err != nil || !won {
+		if err != nil && a.g.Logger != nil {
+			a.g.Logger.WarnContext(ctx, "gateway: a handed send's end was not recorded", slog.String("invocation", in.Key), slog.String("err", err.Error()))
+		}
+		return
+	}
+	in.HeldEnd = end
+	if a.g.Logger != nil {
+		a.g.Logger.InfoContext(ctx, "gateway: a handed send ended", slog.String("event", "gateway_held_end"),
+			slog.String("invocation", in.Key), slog.String("held_end", end))
+	}
+	a.reconcileEffects(ctx, in)
 }

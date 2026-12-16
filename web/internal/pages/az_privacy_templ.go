@@ -627,7 +627,30 @@ func privacyContactAZ() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Bizimlə əlaqə</h2><p>Məxfilik sualları və hüquq sorğuları: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ-yə rəsmi hüquqi bildirişlər: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> ya da poçtla Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniya ünvanına.</p><p>Şikayətlər üçün aparıcı nəzarət orqanı: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniya Məlumatların Müdafiəsi İnspektoratı (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Sənəd versiyası:</strong> v0.1.<br><strong>Son yenilənmə:</strong> 16 dekabr 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Bizimlə əlaqə</h2><p>Məxfilik sualları və hüquq sorğuları: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if DeskCallsShown {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<p id=\"desk-calls\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var22 string
+			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(deskCallsWords("az"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_privacy.templ`, Line: 416, Col: 44}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Kiff Agents OÜ-yə rəsmi hüquqi bildirişlər: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> ya da poçtla Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniya ünvanına.</p><p>Şikayətlər üçün aparıcı nəzarət orqanı: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniya Məlumatların Müdafiəsi İnspektoratı (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Sənəd versiyası:</strong> v0.1.<br><strong>Son yenilənmə:</strong> 16 dekabr 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

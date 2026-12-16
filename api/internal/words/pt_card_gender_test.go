@@ -38,3 +38,23 @@ func TestPortugueseHandedSendNamesItsOwnScreen(t *testing.T) {
 		t.Errorf("pt HandedToYou = %q, want %q", got, want)
 	}
 }
+
+// A hand the person sent names the send's own screen too, as HandedToYou
+// does: "da sua vista" read as "your" view beside "a si".
+func TestPortugueseHandedSentNamesItsOwnScreen(t *testing.T) {
+	got := Of(PT).Activity.HandedSent("Permitida pelo seu Card")
+	want := "Permitida pelo seu Card, e entregue a si: enviou-a a partir do respetivo ecrã"
+	if got != want {
+		t.Errorf("pt HandedSent = %q, want %q", got, want)
+	}
+}
+
+// A hand the person didn't send says nothing went out, as every other
+// language does: "nothing left" reads as "nothing remained".
+func TestEnglishHandedNotSentSaysNothingWentOut(t *testing.T) {
+	got := Of(EN).Activity.HandedNotSent("Allowed by your Card")
+	want := "Allowed by your Card, and handed to you: it wasn't sent, so nothing went out"
+	if got != want {
+		t.Errorf("en HandedNotSent = %q, want %q", got, want)
+	}
+}

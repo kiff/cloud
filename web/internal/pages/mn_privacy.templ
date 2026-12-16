@@ -412,6 +412,9 @@ templ privacyContactMN() {
 		<p>
 			Нууцлалын асуулт, эрхийн хүсэлт: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("mn") }</p>
+		}
 		<p>
 			Kiff Agents OÜ-д албан ёсны хуулийн мэдэгдэл: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>, эсвэл шуудангаар Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстони.
 		</p>

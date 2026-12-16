@@ -39,6 +39,12 @@ func init() {
 		HandedToYou: func(allowed string) string {
 			return allowed + ", en aan jou overgedragen: het verzenden wacht tot jij het vanuit de weergave verstuurt, of niet"
 		},
+		HandedSent: func(allowed string) string {
+			return allowed + ", en aan jou overgedragen: je hebt het vanuit de weergave verstuurd"
+		},
+		HandedNotSent: func(allowed string) string {
+			return allowed + ", en aan jou overgedragen: het is niet verstuurd, dus er is niets vertrokken"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", en verzonden voor betaling: wacht tot de winkel de bestelling bevestigt"
 		},

@@ -423,6 +423,9 @@ templ privacyContactTA() {
 		<p>
 			தனியுரிமைக் கேள்விகளும் உரிமைக் கோரிக்கைகளும்: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("ta") }</p>
+		}
 		<p>
 			Kiff Agents OÜ க்கு முறையான சட்ட அறிவிப்புகள்: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>, அல்லது அஞ்சல் மூலம் Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, எஸ்தோனியா என்ற முகவரிக்கு.
 		</p>

@@ -135,6 +135,10 @@ func Classify(c Call) (Entry, bool) {
 		e.Free = FreeRead
 	case o.Status == tooloutcome.Done:
 		e.Counted = true
+	case o.Status == tooloutcome.HeldForPerson && o.Ended == "sent":
+		// The person sent it from the hand: that send is the counted task,
+		// once (d-2026-12-16-held-send-free).
+		e.Counted = true
 	case o.Status == tooloutcome.HeldForPerson:
 		e.Free = FreeHeld
 	default:

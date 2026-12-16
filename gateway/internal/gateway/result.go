@@ -582,8 +582,14 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 // so nothing is known to have left or not. "" for anything else, a held send
 // that wasn't handed included: that one never leaves, and is a refusal.
 func connectionHeld(t Tool, relays []string, tenant string, res json.RawMessage) string {
+	code, _ := heldHand(t, relays, tenant, res)
+	return code
+}
+
+// heldHand is connectionHeld with the hand planque gave the person.
+func heldHand(t Tool, relays []string, tenant string, res json.RawMessage) (code, hand string) {
 	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
-		return ""
+		return "", ""
 	}
 	var r struct {
 		Structured struct {
@@ -595,10 +601,46 @@ func connectionHeld(t Tool, relays []string, tenant string, res json.RawMessage)
 	}
 	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != "connection" || r.Structured.Code != CodeHeldSend ||
 		r.Structured.State != "handed" || !handID(r.Structured.Hand) {
-		return ""
+		return "", ""
 	}
-	return CodeHeldSend
+	return CodeHeldSend, r.Structured.Hand
 }
+
+// Ends of a handed send, as planque answers the taf's read of its hand.
+const (
+	HeldSent     = "sent"
+	HeldDeclined = "declined"
+	HeldExpired  = "expired"
+)
+
+// handEnd is the hand and how it ended when res is a planque connection's
+// answer, for this account, to the read of a hand (browse_hand_result):
+// not an error, a well-formed hh_ hand, and state sent, declined or
+// expired. "" for anything else, a hand still waiting included, and for
+// any other tool's answer, so a later planque tool that answers {hand,
+// state} never ends a hold.
+func handEnd(t Tool, relays []string, tenant string, res json.RawMessage) (hand, end string) {
+	if t.UpstreamTool != HandResultTool || connectionGrant(t, relays, tenant) == "" || toolError(res) != "" {
+		return "", ""
+	}
+	var r struct {
+		Structured struct {
+			Hand  string `json:"hand"`
+			State string `json:"state"`
+		} `json:"structuredContent"`
+	}
+	if json.Unmarshal(res, &r) != nil || !handID(r.Structured.Hand) {
+		return "", ""
+	}
+	switch r.Structured.State {
+	case HeldSent, HeldDeclined, HeldExpired:
+		return r.Structured.Hand, r.Structured.State
+	}
+	return "", ""
+}
+
+// HandResultTool is planque's read of how a hand ended (chrome_hand.go).
+const HandResultTool = "browse_hand_result"
 
 // CodeHeldSend is planque's code for a send it held (browser.CodeHeldSend).
 const CodeHeldSend = "held_send"

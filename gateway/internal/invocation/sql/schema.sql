@@ -373,3 +373,11 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_describes inte
 -- it's no evidence of no effect, its Card's room stays drawn and a refund's
 -- claim is kept (thune: unknown). Kept when the result is purged.
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NOT NULL DEFAULT '';
+
+-- A held call's hand (connection_held): the id planque gave the person for
+-- it, and how it ended, as planque later answered for that hand to the
+-- taf's read on the same connection: 'sent', 'declined' or 'expired'; ''
+-- until then. Set once. Declined or expired is evidence of no effect.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_hand text NOT NULL DEFAULT '';
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS invocations_held_hand ON gateway.invocations (tenant_id, held_hand) WHERE held_hand <> '';
