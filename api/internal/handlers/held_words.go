@@ -246,6 +246,22 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
 				return w.HeldRunRecord
 			}
+			// A call that asks every call for what its answer hands out, or
+			// for a value from the owner's records it carries out, says which
+			// (Request.EachCallWhy), and never that it moves money: in a
+			// language without its line, each call asks.
+			switch e.Request.EachCallWhy {
+			case eachCallWhyHandsOutRead:
+				if line := w.HeldHandsOutRead(); line != "" {
+					return line
+				}
+				return w.EachCallAsks
+			case eachCallWhyRecords:
+				if line := w.HeldRecordsOut(); line != "" {
+					return line
+				}
+				return w.EachCallAsks
+			}
 			// An irreversible call no review classed, whose amount KIFF didn't
 			// read, says why it asks: KIFF can't tell whether it moves money.
 			// Its code is the request's; a Card that already asks each call

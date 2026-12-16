@@ -30,7 +30,11 @@ import (
 // before. The Card's served gate for the tool is "asks" for the calls that
 // carry data out (gate_why access) and the Card's own gate for the rest;
 // off a relay KIFF can't know the tool's kind, so every call there asks, as
-// on main, and a records fill is held all the same.
+// on main, and a records fill is held all the same. The agent reads why a
+// records call waits, and the owner's hold says a value from their records
+// goes to a site. Stripe's named charge read, through the relay and declared
+// read-only, is held every call for its receipt link, and its hold says it
+// only reads, never that it moves money.
 func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -57,7 +61,13 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 		return f
 	}
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act"))
+	// The relay serves browse_act and Stripe's named charge read.
+	relayTools := filepath.Join(t.TempDir(), "relay-tools.json")
+	if err := os.WriteFile(relayTools, []byte(`[{"name":"browse_act","inputSchema":{"type":"object","properties":{"url":{"type":"string"},"op":{"type":"string"},"steps":{"type":"array","items":{"type":"object"}}}}},`+
+		`{"name":"STRIPE_RETRIEVE_CHARGE","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"charge":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", relayTools)
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
 	// The same tool on a server the gateway verifies, not a relay.
 	direct := freeAddr(t)
@@ -88,6 +98,14 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "act_relay", "url": relayURL, "tool": "browse_act",
 		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "browser"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's browse_act: %d %v", code, out)
+	}
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "charge_read", "url": relayURL, "tool": "STRIPE_RETRIEVE_CHARGE",
+		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "stripe", "read_only": true}); code != http.StatusCreated {
+		t.Fatalf("connect the relay's charge read: %d %v", code, out)
+	}
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-charge", "subject": "agt_records", "domain": "gateway",
+		"grants": []map[string]any{{"action": "charge_read", "opens": []map[string]any{{"class": "money"}}}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the charge read's Card: %d %v", code, out)
 	}
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "act_direct", "url": "http://" + direct + "/",
 		"tool": "browse_act", "mode": "verify", "audience": "http://" + direct + "/", "idempotency_argument": "op", "app": "browser"}); code != http.StatusCreated {
@@ -181,6 +199,17 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 			if reached || kiff["state"] != "held" || kiff["sent"] != "no" {
 				t.Errorf("%s: %s, on a Card that opens it within a count: not held: %s", tool, c.name, raw)
 			}
+			// The agent reads why, never "every call of this tool"; the
+			// owner's hold says a value from their records goes to a site.
+			if why, _ := kiff["why"].(string); !strings.Contains(why, "a value from the person's records") {
+				t.Errorf("%s: %s: the agent reads %q", tool, c.name, why)
+			}
+			if id, _ := kiff["exception_id"].(string); id != "" {
+				code, hold := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+id, owner, nil)
+				if r, _ := hold["reason_text"].(string); code != http.StatusOK || !strings.HasPrefix(r, "This sends a value from your records to a site") {
+					t.Errorf("%s: %s: the owner's hold reads %d %q", tool, c.name, code, r)
+				}
+			}
 		}
 		// The same fill with no mark: through the relay the Card's count
 		// answers it, as before; off a relay KIFF can't know the tool's kind,
@@ -189,6 +218,38 @@ func TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts(t *testing.T) 
 		if ran := reached && kiff["state"] != "held" && kiff["sent"] != "no"; ran != (tool == "act_relay") {
 			t.Errorf("%s: an unmarked fill on a Card that opens it within a count: %s", tool, raw)
 		}
+	}
+
+	// Stripe's named charge read: held every call, and the owner reads that it
+	// only reads but its answer holds a link, never that it moves money.
+	n++
+	before := calls()
+	b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call", "params": map[string]any{"name": "charge_read",
+		"arguments": map[string]any{"charge": "ch_1", "op": fmt.Sprintf("op-records-%d", n)}}})
+	req, _ := http.NewRequest(http.MethodPost, gw+"/mcp", bytes.NewReader(b))
+	req.Header.Set("Authorization", "Bearer "+agentKey)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	var got map[string]any
+	_ = json.Unmarshal(raw, &got)
+	res, _ := got["result"].(map[string]any)
+	meta, _ := res["_meta"].(map[string]any)
+	kiff, _ := meta["dev.kiff/call"].(map[string]any)
+	if kiff["state"] != "held" || calls() != before {
+		t.Fatalf("Stripe's charge read: not held: %s", raw)
+	}
+	if why, _ := kiff["why"].(string); !strings.Contains(why, "holds a link or a key that opens without signing in") {
+		t.Errorf("Stripe's charge read: the agent reads %q", why)
+	}
+	id, _ := kiff["exception_id"].(string)
+	code, hold := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+id, owner, nil)
+	if r, _ := hold["reason_text"].(string); code != http.StatusOK || !strings.HasPrefix(r, "This only reads, but its answer holds a link or a key") || strings.Contains(r, "moves money") {
+		t.Errorf("Stripe's charge read: the owner's hold reads %d %q", code, r)
 	}
 
 	// The Card's served gate: asks for the calls that carry data out, the Card's own for the rest.

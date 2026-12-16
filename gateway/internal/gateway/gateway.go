@@ -322,6 +322,36 @@ func (t Tool) ownerAsk() string {
 	return ""
 }
 
+// EachCallWhyParam says why a call that asks every call (each_call) asks,
+// when it isn't what "every call of this tool" says: EachCallWhyHandsOutRead
+// for a read whose answer hands out access, EachCallWhyRecords for a browser
+// call carrying a value from the person's records. apps/api words the
+// owner's hold and the agent's line from it, never "moves money"; it takes no
+// part in the decision (GatewayEachCallWhyParam).
+const EachCallWhyParam = "kiff_each_call_why"
+
+// The values of EachCallWhyParam.
+const (
+	EachCallWhyHandsOutRead = "hands_out_read"
+	EachCallWhyRecords      = "records"
+)
+
+// eachCallWhy is EachCallWhyParam for a call sent with params: "" unless it
+// asks each_call for a records value, or as a read (the owner declared the
+// tool only reads) whose answer hands out access.
+func (t Tool) eachCallWhy(args, params map[string]any) string {
+	if params[OwnerAskParam] != OwnerAskEachCall {
+		return ""
+	}
+	switch {
+	case t.carriesARecord(t.marks):
+		return EachCallWhyRecords
+	case t.ReadOnly && (t.handsOut() || t.handsOutOnCall(args)):
+		return EachCallWhyHandsOutRead
+	}
+	return ""
+}
+
 // OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the
 // code the call asks its owner with on its own (each_call, sealed_money, a
 // refund's or an invoice's), so KIFF still refuses it where a Card set to
@@ -1100,6 +1130,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		// hands one out is (ownerAsk). So is a browser call carrying a value
 		// from the person's records to a site (carriesARecord).
 		params[OwnerAskParam] = OwnerAskEachCall
+	}
+	if why := t.eachCallWhy(args, params); why != "" {
+		params[EachCallWhyParam] = why
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
 	// apps/api decides on it only for an account K4 is on for.

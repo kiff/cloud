@@ -434,6 +434,15 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
+  - **A call that asks every call says why.** Beside `each_call`, the gateway sends `kiff_each_call_why`: `records` for
+    a call carrying a value from the person's records, or `hands_out_read` for a tool planque marks read-only whose
+    answer hands out a link or a key (`eachCallWhy`). apps/api reads it only on the gateway's signed call (`takeClass`,
+    those two values alone) and keeps it on the request for display (`EachCallWhy`), never in its fingerprint. The
+    owner's hold then reads "This sends a value from your records to a site" or "This only reads, but its answer holds
+    a link or a key that opens without signing in", in place of "This moves money" for a money-class read that hands
+    out, or "Each call asks you first"; the agent reads the same reason. A language without the line falls back to
+    "Each call asks you first". Held by `TestACallThatAsksEveryCallSaysWhy`, `TestAHeldCallSaysWhyItAsksEveryCall`,
+    `TestTheAgentReadsWhyItsCallWaits` and the records e2e above.
     It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
     other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
     before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a
