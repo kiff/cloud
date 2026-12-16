@@ -790,6 +790,14 @@ templ dpaAnnex4DE() {
 						<td>Das Push-Token jedes registrierten Geräts und die Person, die es registriert hat</td>
 						<td>Bis sich diese Person abmeldet, das Gerät entfernt wird oder Apple oder Google meldet, dass es das Token nicht mehr gibt</td>
 					</tr>
+					if PhoneLinesForCustomers {
+						<tr>
+							<td>{ phoneDPAWords("de").Data }</td>
+							<td>{ phoneDPAWords("de").Where }</td>
+							<td>{ phoneDPAWords("de").Contains }</td>
+							<td>{ phoneDPAWords("de").Kept }</td>
+						</tr>
+					}
 					<tr>
 						<td>Das Token oder der Schlüssel einer Verbindung in planque</td>
 						<td>planque (AWS, eu-west-1), verschlüsselt mit AWS KMS</td>
