@@ -49,7 +49,10 @@ In `GET /v1/me/activity`, each call has `name`, `kind` (`done`,
 with `refused_by: "connection"`, nothing reached the tool. With `status:
 "held_for_person"` (code `held_send`), the connection held the call's send
 and handed it to the person, who sends it from its view exactly as held, or
-not: its `kind` is `held`, and it still counts. Show `detail`.
+not: its `kind` is `held`, and it still counts. Once planque says how the
+hand ended, `tool_outcome.ended` is `sent` (its `kind` is then `done`),
+`declined` or `expired` (its `kind` is then `not_done`, and the Card gives
+its room back); it's absent while the hand waits. Show `detail`.
 `tool_outcome.counted` is `false` when the tool refused the call (or it was
 never sent) and the Card gave its room back, so the call does not count
 toward the day's limit. It is absent for every other call and when KIFF
