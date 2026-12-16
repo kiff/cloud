@@ -1528,7 +1528,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// A send the connection held and handed to the person is theirs to
 		// make or not: never a refusal, never proof of no effect, and not
 		// looked for at the vendor (the person may send it later).
-		held := connectionHeld(t, a.g.Relays, a.me.TenantID, answered)
+		held, hand := heldHand(t, a.g.Relays, a.me.TenantID, answered)
 		if held != "" {
 			noEffect, refusal = nil, ""
 		}
@@ -1542,7 +1542,14 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
-				ConnectionRefusal: refusal, ConnectionHeld: held}, nil)
+				ConnectionRefusal: refusal, ConnectionHeld: held, HeldHand: hand}, nil)
+		// The taf's read of a hand it gave the person: the held call it was
+		// given for ends as planque says, once.
+		if err == nil && moved {
+			if h, end := handEnd(t, a.g.Relays, a.me.TenantID, answered); h != "" {
+				a.endHeld(ctx, t, h, end)
+			}
+		}
 		// Only the call that recorded this answer hands it on: a row moved
 		// first (to unknown, by RecoverStale) is answered as that row says.
 		if err == nil && moved && media {

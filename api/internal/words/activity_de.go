@@ -39,6 +39,12 @@ func init() {
 		HandedToYou: func(allowed string) string {
 			return allowed + ", und an dich übergeben: das Senden wartet darauf, dass du es aus seiner Ansicht sendest oder nicht"
 		},
+		HandedSent: func(allowed string) string {
+			return allowed + ", und an dich übergeben: du hast es aus seiner Ansicht gesendet"
+		},
+		HandedNotSent: func(allowed string) string {
+			return allowed + ", und an dich übergeben: es wurde nicht gesendet, also ist nichts rausgegangen"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", und zur Zahlung gesendet: wartet darauf, dass der Shop die Bestellung bestätigt"
 		},

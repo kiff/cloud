@@ -128,6 +128,12 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 		}
 	case tooloutcome.HeldForPerson:
 		// Handed to the person: theirs to send or not, never "not done".
+		switch row.ToolOutcome.Ended {
+		case "sent":
+			return "done", w.HandedSent(allowed)
+		case "declined", "expired":
+			return "not_done", w.HandedNotSent(allowed)
+		}
 		return "held", w.HandedToYou(allowed)
 	case tooloutcome.NotSent:
 		return "not_done", w.NotSentToTool(allowed, why)

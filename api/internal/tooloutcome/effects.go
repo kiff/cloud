@@ -56,7 +56,37 @@ func (p *Postgres) NoEffect(ctx context.Context, tenant, proposal string) (manda
 	if e, found, err = p.refusedByConnection(ctx, tenant, proposal); found || err != nil {
 		return e, found, err
 	}
+	if e, found, err = p.handEnded(ctx, tenant, proposal); found || err != nil {
+		return e, found, err
+	}
 	return p.refundFailed(ctx, tenant, proposal)
+}
+
+// SourceHandEnded is the evidence of a call whose send its relay connection
+// held and handed to the person, and which the person declined or let lapse:
+// the gateway recorded the end (held_end) only from planque's own answer for
+// that hand, on the same connection, once. Nothing left, so the Card's room
+// comes back.
+const SourceHandEnded = "gateway:hand_ended"
+
+// handEnded is the evidence of a handed send the person declined or let lapse.
+func (p *Postgres) handEnded(ctx context.Context, tenant, proposal string) (mandate.NoEffectEvidence, bool, error) {
+	if has, err := p.column(ctx, "held_end", &p.hasEnd); err != nil || !has {
+		return mandate.NoEffectEvidence{}, false, err
+	}
+	var agent, action, end string
+	var at time.Time
+	err := p.pool.QueryRow(ctx, `SELECT agent_id,tool,updated_at,held_end FROM gateway.invocations
+		WHERE tenant_id=$1 AND key=$2 AND state='forwarded' AND connection_held <> '' AND held_end IN ('declined','expired')`,
+		tenant, proposal).Scan(&agent, &action, &at, &end)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return mandate.NoEffectEvidence{}, false, nil
+	}
+	if err != nil {
+		return mandate.NoEffectEvidence{}, false, err
+	}
+	return mandate.NoEffectEvidence{TenantID: tenant, ProposalID: proposal, Subject: agent, Action: action, Source: SourceHandEnded,
+		EvidenceID: proposal, Reason: "it was handed to the person, who didn't send it (" + end + ")", At: at}, true, nil
 }
 
 // refusedByConnection is the evidence of a delivered call its relay

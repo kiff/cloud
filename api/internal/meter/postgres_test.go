@@ -383,3 +383,64 @@ func TestASetupRoleOnATafsKeyIsCounted(t *testing.T) {
 		t.Errorf("Setup's own call: free %v, counted %d", tasks.FreeByAgent["setup"], tasks.ByAgent["setup"])
 	}
 }
+
+// A send planque handed to the person is free as held until the person sends
+// it from the hand: then that send is the counted task, once, at the time it
+// was sent (d-2026-12-16-held-send-free). One they declined, or that lapsed,
+// stays free as held. A row already counted is never counted again.
+func TestAHandedSendCountsOnceWhenThePersonSendsIt(t *testing.T) {
+	ctx := context.Background()
+	pool := fixture(t)
+	if _, err := pool.Exec(ctx, `
+		ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NOT NULL DEFAULT '';
+		ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
+		INSERT INTO cloud_meta.tenants VALUES ('t-hand') ON CONFLICT DO NOTHING;
+		INSERT INTO cloud_meta.agents VALUES ('t-hand', 'taf-desk', 'taf') ON CONFLICT DO NOTHING;
+		INSERT INTO gateway.tools (tenant_id, name, read_only) VALUES ('t-hand', 'browse_act', false) ON CONFLICT DO NOTHING`); err != nil {
+		t.Fatal(err)
+	}
+	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
+	for _, key := range []string{"h-sent", "h-declined", "h-waiting"} {
+		if _, err := pool.Exec(ctx, `INSERT INTO gateway.invocations (key, tenant_id, agent_id, tool, state, tool_outcome, tool_error, connection_held, updated_at)
+			VALUES ($1, 't-hand', 'taf-desk', 'browse_act', 'forwarded', 'error', 'Refused by planque: held.', 'held_send', $2)`, key, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m := meter.NewPostgres(pool)
+	if _, err := m.Sync(ctx); err != nil {
+		t.Fatal(err)
+	}
+	row := func(key string) (counted bool, free string, when time.Time) {
+		t.Helper()
+		if err := pool.QueryRow(ctx, `SELECT counted, free, at FROM cloud_meta.billable_calls WHERE tenant_id = 't-hand' AND key = $1`, key).Scan(&counted, &free, &when); err != nil {
+			t.Fatalf("%s: %v", key, err)
+		}
+		return
+	}
+	for _, key := range []string{"h-sent", "h-declined", "h-waiting"} {
+		if counted, free, _ := row(key); counted || free != meter.FreeHeld {
+			t.Fatalf("%s before its end: counted %v, free %q", key, counted, free)
+		}
+	}
+	sentAt := at.Add(5 * time.Minute)
+	for key, end := range map[string]string{"h-sent": "sent", "h-declined": "declined"} {
+		if _, err := pool.Exec(ctx, `UPDATE gateway.invocations SET held_end = $2, updated_at = $3 WHERE key = $1`, key, end, sentAt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n, err := m.Sync(ctx); err != nil || n != 1 {
+		t.Fatalf("sync after the ends: %d %v; want the sent one counted", n, err)
+	}
+	if counted, free, when := row("h-sent"); !counted || free != "" || !when.Equal(sentAt) {
+		t.Fatalf("sent: counted %v, free %q, at %v; want counted at %v", counted, free, when, sentAt)
+	}
+	for _, key := range []string{"h-declined", "h-waiting"} {
+		if counted, free, _ := row(key); counted || free != meter.FreeHeld {
+			t.Fatalf("%s: counted %v, free %q; want free as held", key, counted, free)
+		}
+	}
+	// Once: a second Sync counts nothing more.
+	if n, err := m.Sync(ctx); err != nil || n != 0 {
+		t.Fatalf("sync again: %d %v", n, err)
+	}
+}

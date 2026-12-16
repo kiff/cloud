@@ -39,6 +39,12 @@ func init() {
 		HandedToYou: func(allowed string) string {
 			return allowed + ", et vous a été confié : l'envoi attend que vous l'envoyiez depuis son aperçu, ou non"
 		},
+		HandedSent: func(allowed string) string {
+			return allowed + ", et vous a été confié : vous l'avez envoyé depuis son aperçu"
+		},
+		HandedNotSent: func(allowed string) string {
+			return allowed + ", et vous a été confié : il n'a pas été envoyé, donc rien n'est parti"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", et envoyé pour paiement : en attente de la confirmation de la commande par la boutique"
 		},

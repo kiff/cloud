@@ -66,6 +66,10 @@ type Outcome struct {
 	// status read found it at the vendor by its operation id
 	// (kiff/tafs#498).
 	Found bool `json:"found,omitempty"`
+	// Ended is how a HeldForPerson call's hand ended, as planque answered
+	// for it: "sent", "declined" or "expired"; absent while it waits, and
+	// for every other status.
+	Ended string `json:"ended,omitempty"`
 	// Counted is false when the call did nothing and its Card gave the room
 	// back (a release exists for it): the apps then say it doesn't count toward
 	// the day's limit. Absent otherwise: a call that counts, one KIFF can't
@@ -107,6 +111,9 @@ type Record struct {
 	// ConnectionHeld is the connection's code for a call whose send it
 	// handed to the person; "" otherwise.
 	ConnectionHeld string
+	// HeldEnd is how that hand ended ("sent", "declined" or "expired"); ""
+	// while it waits.
+	HeldEnd string
 	// Found: the gateway's status read found the call at the vendor.
 	Found bool
 	// HasResult and ResultError are the tool's own result while it is kept
@@ -130,7 +137,7 @@ func FromRecord(r Record) (Outcome, bool) {
 	case "forwarded":
 		switch {
 		case r.ConnectionHeld != "":
-			return Outcome{Status: HeldForPerson, Message: r.ToolError, Code: r.ConnectionHeld, At: at}, true
+			return Outcome{Status: HeldForPerson, Message: r.ToolError, Code: r.ConnectionHeld, Ended: r.HeldEnd, At: at}, true
 		case r.ToolOutcome == "error" && r.ConnectionRefusal != "":
 			return Outcome{Status: RefusedByTool, Message: r.ToolError, RefusedBy: "connection", Code: r.ConnectionRefusal, At: at}, true
 		case r.ToolOutcome == "error":
@@ -159,7 +166,7 @@ type Postgres struct {
 	// hasRefusal is set once connection_refusal is seen, and hasFound once
 	// status_evidence is: a column is never dropped, so it isn't looked up
 	// again.
-	hasRefusal, hasFound, hasHeld atomic.Bool
+	hasRefusal, hasFound, hasHeld, hasEnd atomic.Bool
 	// now is the clock "Did this happen?" reads its marks by; nil is the
 	// wall clock.
 	now func() time.Time
@@ -229,6 +236,15 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 	if hasHeld {
 		held = `connection_held`
 	}
+	hasEnd, err := p.column(ctx, "held_end", &p.hasEnd)
+	if err != nil {
+		return nil, err
+	}
+	if hasEnd {
+		held += `, held_end`
+	} else {
+		held += `, '' AS held_end`
+	}
 	found := `false`
 	if hasFound {
 		found = `status_evidence IS NOT NULL`
@@ -252,7 +268,7 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 	for rows.Next() {
 		var key string
 		var r Record
-		if err := rows.Scan(&key, &r.State, &r.Message, &r.ToolError, &r.ToolOutcome, &r.ConnectionRefusal, &r.ConnectionHeld, &r.Found, &r.At,
+		if err := rows.Scan(&key, &r.State, &r.Message, &r.ToolError, &r.ToolOutcome, &r.ConnectionRefusal, &r.ConnectionHeld, &r.HeldEnd, &r.Found, &r.At,
 			&r.HasResult, &r.ResultError, &r.ResultText); err != nil {
 			return nil, err
 		}
@@ -266,15 +282,21 @@ func (p *Postgres) Outcomes(ctx context.Context, tenantID string, proposalIDs []
 // held reports whether gateway.invocations has connection_held. A gateway
 // older than it has none: its calls read as before.
 func (p *Postgres) held(ctx context.Context) (bool, error) {
-	if p.hasHeld.Load() {
+	return p.column(ctx, "connection_held", &p.hasHeld)
+}
+
+// column reports whether gateway.invocations has name, remembering a yes in
+// seen: a column is never dropped, so it isn't looked up again.
+func (p *Postgres) column(ctx context.Context, name string, seen *atomic.Bool) (bool, error) {
+	if seen.Load() {
 		return true, nil
 	}
 	var has bool
 	if err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM information_schema.columns
-		WHERE table_schema = 'gateway' AND table_name = 'invocations' AND column_name = 'connection_held')`).Scan(&has); err != nil {
+		WHERE table_schema = 'gateway' AND table_name = 'invocations' AND column_name = $1)`, name).Scan(&has); err != nil {
 		return false, err
 	}
-	p.hasHeld.Store(has)
+	seen.Store(has)
 	return has, nil
 }
 
