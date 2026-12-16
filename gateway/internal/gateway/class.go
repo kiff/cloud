@@ -201,12 +201,12 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 			whole := c
 			restTool := ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}
 			if bySlug {
-				restTool.dropped = droppedNouns(t.App, rest, false)
+				restTool.dropped = droppedNouns(t.App, t.Name, rest, false)
 			}
 			c = nameClass(restTool, rest)
 			if bySlug {
 				first, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(strings.TrimSpace(t.App)), "-", "_"), "_")
-				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal, dropped: droppedNouns(t.App, rest, c == ClassRead)}, first+"_"+rest)
+				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal, dropped: droppedNouns(t.App, t.Name, rest, c == ClassRead)}, first+"_"+rest)
 			}
 			decisive = rest
 			if whole != ClassWrite {

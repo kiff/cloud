@@ -40,9 +40,11 @@ the alias, unknown and closed. Nothing stored changes.
      (direct debit, SEPA), `sepa`, `beneficiar` (beneficiary), `payment_link`, `invoice_pay`;
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
-   - **an app's noun row** names one of these nouns, what it means in that app, the vendor's own reference and why. On a
-     tool of that app (the connection's own app, which only planque's relay sets, and a name cut by that app's own
-     name), the noun doesn't raise: on every tool (`all`) for a money noun, on a two-signal read only (`reads`) for a
+   - **an app's noun row** names one of these nouns, what it means in that app, the vendor's own reference, why, and the
+     exact tools it was reviewed for (`tools`, by the vendor's name, taken from planque's served catalog). On a tool the
+     row lists (the connection's own app, which only planque's relay sets, and a name cut by that app's own name), the
+     noun doesn't raise. A tool the row doesn't list keeps every raise, so a read the vendor adds later is never lowered
+     until a review lists it, and a row that lists no tools stops the tables loading: on every tool (`all`) for a money noun, on a two-signal read only (`reads`) for a
      people and access noun, since a write of people lets one in. Nothing else lowers: every verb, irreversible word and
      other noun, the vendor's destructive mark, a tool that hands out access and every reviewed row still raise, and a
      read still needs both signals. A name holding a credential or access-grant word (`token`, `secret`, `password`,

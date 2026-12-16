@@ -147,7 +147,7 @@
   {
    "file": "github.json",
    "sha256":
-    "d26c69d772b8cb512a94f2deed3882d0a88c766cc059ead1c16d229eedcf4fdc"
+    "565386215564dbaa80ec5f06db08ce6adefcfe92532d958bc8740ecee721c675"
   },
   {
    "file": "gmail.json",
@@ -262,7 +262,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "a442ce98966c162bc0b4604ef321381393793e83dc0dd4c82da7ee48f37c9627"
+    "43a9819222740bdaf1be6c7e05da7f3a31adec2fde42c0d9ee381e79eb80e216"
   },
   {
    "file": "phone.json",
@@ -332,7 +332,7 @@
   {
    "file": "trello.json",
    "sha256":
-    "2eb0a22b6a8d91c54a0dc350cc5ac86c928c2c283380924b4a617aec1bc3a2fb"
+    "805ef4e317cd5e35005f607a44f2355910282fa522627750b19fee74dcabf4bf"
   },
   {
    "file": "typeform.json",

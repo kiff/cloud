@@ -72,16 +72,16 @@ func TestOutlookTableNamesUser(t *testing.T) {
 		t.Fatal(err)
 	}
 	var tb struct {
-		Nouns []map[string]string `json:"nouns"`
+		Nouns []nounRow `json:"nouns"`
 	}
 	if err := json.Unmarshal(raw, &tb); err != nil {
 		t.Fatal(err)
 	}
 	on := map[string]string{}
 	for _, n := range tb.Nouns {
-		on[n["noun"]] = n["on"]
-		if !strings.HasPrefix(n["reference"], "https://learn.microsoft.com/en-us/graph/") {
-			t.Errorf("noun %q: reference %q isn't Microsoft's own", n["noun"], n["reference"])
+		on[n.Noun] = n.On
+		if !strings.HasPrefix(n.Reference, "https://learn.microsoft.com/en-us/graph/") {
+			t.Errorf("noun %q: reference %q isn't Microsoft's own", n.Noun, n.Reference)
 		}
 	}
 	if len(on) != 1 || on["user"] != "reads" {

@@ -1985,7 +1985,22 @@
    "on": "reads",
    "means": "The path segment a mailbox's own calendars, events, messages and attachments hang from (GET /users/{id}/calendar/events: that mailbox's events). Never the directory, a person's profile or their contacts: those reads have their own held rows.",
    "reference": "https://learn.microsoft.com/en-us/graph/api/resources/user",
-   "why": "A read of what hangs from a user answers the mailbox's own mail and calendar and changes nothing, as the same reads under /me already do. A read that answers people (the directory, a person by address, a person's contacts) keeps its raise through its own reviewed row, and one that names a permission or a role keeps it through its words. A write under a user sends, changes or deletes mail and events, and its verb says so; the row covers reads only."
+   "why": "A read of what hangs from a user answers the mailbox's own mail and calendar and changes nothing, as the same reads under /me already do. A read that answers people (the directory, a person by address, a person's contacts) keeps its raise through its own reviewed row, and one that names a permission or a role keeps it through its words. A write under a user sends, changes or deletes mail and events, and its verb says so; the row covers reads only.",
+   "tools": [
+    "OUTLOOK_GET_USER_CALENDAR",
+    "OUTLOOK_GET_USER_CALENDAR_EVENT",
+    "OUTLOOK_GET_USER_CALENDAR_GROUP_EVENT",
+    "OUTLOOK_GET_USER_CALENDAR_GROUP_EVENT_ATTACHMENT",
+    "OUTLOOK_GET_USER_CHILD_FOLDER_MESSAGE",
+    "OUTLOOK_GET_USER_EVENT_EXTENSION",
+    "OUTLOOK_GET_USER_MESSAGES_ATTACHMENTS",
+    "OUTLOOK_LIST_USER_CALENDARS_EVENTS",
+    "OUTLOOK_LIST_USER_CALENDAR_EVENTS_ATTACHMENTS",
+    "OUTLOOK_LIST_USER_CALENDAR_EVENT_INSTANCES",
+    "OUTLOOK_LIST_USER_CALENDAR_GROUPS_CALENDAR_VIEW",
+    "OUTLOOK_LIST_USER_CALENDAR_GROUP_EVENT_INSTANCES",
+    "OUTLOOK_LIST_USER_CALENDAR_VIEW"
+   ]
   }
  ]
 }
