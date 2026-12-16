@@ -113,7 +113,13 @@ func TargetsSHA(ts []Target) string {
 }
 
 // PostgresTargets keeps targets in cloud_meta.permit_targets.
-type PostgresTargets struct{ Pool *pgxpool.Pool }
+type PostgresTargets struct {
+	Pool *pgxpool.Pool
+	// beforeCommit runs inside a replace's transaction, its writes made and
+	// its lock held, just before it commits; nil in production. A test pauses
+	// a replace there to race another against it.
+	beforeCommit func()
+}
 
 func (s PostgresTargets) Replace(ctx context.Context, tenantID string, ts []Target, by string, at time.Time) error {
 	return s.replace(ctx, tenantID, ts, by, at, nil)
@@ -154,6 +160,9 @@ func (s PostgresTargets) replace(ctx context.Context, tenantID string, ts []Targ
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`, tenantID, t.Domain, t.Action, t.Tool, t.Audience, t.AmountArg, t.ResourceArg, t.AmountLookedUp, at.UTC(), by, t.AmountDecimal, t.AmountScale, t.AmountPath, t.ResourcePath); err != nil {
 			return err
 		}
+	}
+	if s.beforeCommit != nil {
+		s.beforeCommit()
 	}
 	return tx.Commit(ctx)
 }
