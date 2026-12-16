@@ -107,7 +107,7 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 				}
 			}
 			return nil
-		}, h.coachApplier(r.Context(), c))
+		}, h.coachWriter(r.Context(), c))
 		if errors.Is(err, ErrExists) {
 			writeErr(w, http.StatusConflict, "a tool was connected meanwhile; ask again")
 			return
@@ -154,6 +154,16 @@ func coachHome(existing []Connection) string {
 		home = e.URL
 	}
 	return home
+}
+
+// coachWriter is how a Coach change is written: a phone's session only with
+// apps/api's grant for it (coachApplier); a person's own session writes the
+// contract itself, as its batch does, with no grant to ask for.
+func (h *Handler) coachWriter(ctx context.Context, c caller) func([]gateway.Tool) error {
+	if c.me.DeviceSession {
+		return h.coachApplier(ctx, c)
+	}
+	return h.applier(ctx, c)
 }
 
 // coachApplier writes the account's contract and permit targets as the batch
