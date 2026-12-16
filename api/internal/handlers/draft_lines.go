@@ -10,6 +10,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // A draft's lines (cardlines): the Card as
@@ -58,6 +59,14 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 	// category KIFF can't name: unclear, never skipped.
 	var opened []string
 	held := map[string]bool{}
+	open := func(c string, hold bool) {
+		if !slices.Contains(opened, c) {
+			opened = append(opened, c)
+			held[c] = hold
+			return
+		}
+		held[c] = held[c] && hold
+	}
 	for _, m := range cards {
 		if !strings.EqualFold(m.Domain, gatewayDomain) {
 			continue
@@ -66,31 +75,34 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 		every := holdsEveryCallJSON(shown)
 		grants := jsonObjects(shown["grants"])
 		for i, g := range m.Grants {
-			var c string
-			hold := every
-			if tc, ok := toolClassOf(classes, g.Action); ok && (tc.Class != "" || tc.Unknown) {
+			tc, ok := toolClassOf(classes, g.Action)
+			if !ok || (tc.Class == "" && !tc.Unknown) {
+				// No class KIFF can find: the gateway closes a tool no rule
+				// knows, so it's gated as one (irreversible, unknown), in
+				// its browser category or unclear.
+				ok = false
+				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
+			}
+			var gv gateView
+			if i < len(grants) {
+				gv = gateOf(shown, grants[i], tc)
+			}
+			c := cardlines.CategoryOf(g.Action, "", false, false)
+			if ok {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
-				if i < len(grants) {
-					gv := gateOf(shown, grants[i], tc)
-					switch gv.gate {
-					case gateAsks, gateClosed:
-						hold = true
-					}
-					// A tool whose calls hand out access opens data leaving,
-					// as gate_why says on the Card the apps and tafs cloud read.
-					if !tc.Unknown && gv.why == gateWhyAccess {
-						c = cardlines.DataOut
-					}
+			}
+			if !tc.Unknown && gv.why == gateWhyAccess {
+				// Calls that hand out access open data leaving, as gate_why
+				// says on the Card tafs cloud and the apps read. Where only
+				// some do, the others open the tool's own category too, held
+				// by what KIFF does with them (gate_else).
+				open(cardlines.DataOut, every || stops(gv.gate))
+				if gv.otherwise == "" {
+					continue
 				}
-			} else {
-				c = cardlines.CategoryOf(g.Action, "", false, false)
+				gv.gate = gv.otherwise
 			}
-			if !slices.Contains(opened, c) {
-				opened = append(opened, c)
-				held[c] = hold
-			} else {
-				held[c] = held[c] && hold
-			}
+			open(c, every || stops(gv.gate))
 		}
 	}
 	if c, bad := cardlines.Understates(lines, opened, held); bad {
@@ -132,3 +144,7 @@ func zeroLimit(v any) bool {
 	}
 	return false
 }
+
+// stops says whether a gate stops every call before it runs: KIFF asks its
+// owner, or the grant doesn't open the call.
+func stops(gate string) bool { return gate == gateAsks || gate == gateClosed }

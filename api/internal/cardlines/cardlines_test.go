@@ -90,10 +90,14 @@ func TestUnderstatesRefusesAnOpenedCategoryDrawnAsCantOrLeftOut(t *testing.T) {
 	if c, bad := Understates(hands, []string{"send"}, nil); !bad || c != "send" {
 		t.Fatalf("hands to you for a send that runs: got %q, %v", c, bad)
 	}
-	// Search, identity, data leaving and unclear aren't a Card gate's: asks first draws them.
-	for _, c := range []string{"search", "identity", "data_out", "unclear"} {
-		if got, bad := Understates([]Line{{Group: AsksFirst, Category: c, Words: "x"}}, []string{c}, nil); bad {
-			t.Errorf("asks first for %s: understates %s", c, got)
+	// No category is exempt: asks first for search, data leaving or unclear needs Cards that hold every call too.
+	for _, c := range []string{"search", "data_out", "unclear", "identity"} {
+		if got, bad := Understates([]Line{{Group: AsksFirst, Category: c, Words: "x"}}, []string{c}, nil); !bad || got != c {
+			t.Errorf("asks first for %s that runs: got %q, %v", c, got, bad)
 		}
+	}
+	// A hand-over to the person is true of identity by the tool's nature.
+	if got, bad := Understates([]Line{{Group: HandsToYou, Category: "identity", Words: "x"}}, []string{"identity"}, nil); bad {
+		t.Errorf("hands to you for identity: understates %s", got)
 	}
 }

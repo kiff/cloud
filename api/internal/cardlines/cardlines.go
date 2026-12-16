@@ -32,6 +32,9 @@ const (
 	Cant       = "cant"
 )
 
+// Identity is the category of the person's own sign-in, card or code.
+const Identity = "identity"
+
 // DataOut is the category of a call that hands out access or lets data leave.
 const DataOut = "data_out"
 
@@ -128,16 +131,10 @@ func browserTool(action string) string {
 	return action
 }
 
-// cardGated are the categories a Card's gate decides (KIFF's own ask): a
-// line may say one asks first only where the Cards hold every call of it.
-// Search, identity, data leaving and unclear aren't decided by a Card's
-// gate, so any group but can't draws them.
-var cardGated = map[string]bool{"read": true, "change": true, "send": true, "money": true}
-
 // Understates is the first category the Cards open (opened) that the lines
 // leave out, draw as one the taf can't do, or draw as asking first (or
 // handing to the person) where the Cards don't hold every call of it
-// (held): a draft's lines that say less than its Cards let through. A draft
+// (held), whatever the category: a draft's lines that say less than its Cards let through. A draft
 // with no lines understates nothing; it is drawn from its Cards as before.
 func Understates(lines []Line, opened []string, held map[string]bool) (string, bool) {
 	if len(lines) == 0 {
@@ -152,7 +149,9 @@ func Understates(lines []Line, opened []string, held map[string]bool) (string, b
 		case GoesAhead:
 			drawn[l.Category] = true
 		case AsksFirst, HandsToYou:
-			if held[l.Category] || !cardGated[l.Category] {
+			// A hand-over to the person is true of identity by the tool's
+			// nature (browse_hand); every other ask needs Cards that hold.
+			if held[l.Category] || l.Group == HandsToYou && l.Category == Identity {
 				drawn[l.Category] = true
 			}
 		}
