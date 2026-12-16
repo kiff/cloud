@@ -70,6 +70,22 @@ with `409 read_again`, and the person reads the Cards again. A draft an
 agent submits needs no digest: the person reads its openings in the draft
 before they confirm it.
 
+A draft may also carry `lines` at the top level of its body, next to
+`cards`: what its owner reads, by category. Each line has a `group`
+(`goes_ahead`, `asks_first`, `hands_to_you` or `cant`), a `category`
+(`read`, `search`, `change`, `send`, `identity`, `data_out`, `money`,
+`closed` or `unclear`), its `words` (one line of up to 300 characters),
+and for a replying door's line, the `door` it's for. There are at most 30;
+any other shape is refused with `400`.
+They're part of the draft's version, so what the person confirms is what
+they read, and the draft answers them back. They never change what a Card
+enforces. KIFF checks one thing: every category its Cards open, by the
+class KIFF enforces for each tool, is drawn as one the agent may do. A
+draft whose lines leave one out or put it under `cant` is refused with
+`422 lines_understate`. If the account's tools can't be read to check
+that, it's refused with `503`. A draft with no lines is drawn from its
+Cards as before.
+
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one
 reply per ticket, ever" would stop the agent after its first ticket. It's
