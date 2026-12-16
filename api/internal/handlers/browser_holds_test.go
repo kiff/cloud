@@ -292,3 +292,39 @@ func TestABrowserHoldThatCantReadTheCreditsRefuses(t *testing.T) {
 		t.Fatal("held while the credits were unread")
 	}
 }
+
+// Invariant: planque names a session's run on its hold, and the run's sessions are charged together, rounded once
+// with the run's AI credits, only within the key's own account; a run that isn't a run's id is refused.
+// Category: money
+// Attack: five short calls in one run charged a credit each; a run id that smuggles another account's or a path
+// Refused: 400 for a malformed run, nothing held; five 5-second calls in one run, reported with no AI, use 1 credit
+func TestARunsBrowserSessionsAreChargedOnceThroughTheRoute(t *testing.T) {
+	r := newBrowserRig(t, solo)
+	for _, bad := range []string{"run 1", "../t2/run-1", strings.Repeat("r", 129)} {
+		body := fmt.Sprintf(`{"session":"sess-bad","bound_seconds":300,"run":%q}`, bad)
+		if code, _ := r.send(r.authed, "/v1/browser/holds", "", body); code != http.StatusBadRequest {
+			t.Fatalf("run %q: %d", bad, code)
+		}
+	}
+	for i := range 5 {
+		code, out := r.send(r.authed, "/v1/browser/holds", "", fmt.Sprintf(`{"session":"sess-%d","bound_seconds":300,"run":"run-1"}`, i))
+		if code != http.StatusCreated {
+			t.Fatalf("hold %d: %d %v", i, code, out)
+		}
+		r.now = r.now.Add(5 * time.Second)
+		code, out = r.send(r.public, "/v1/browser/holds/"+out["id"].(string)+"/settle", out["key"].(string), `{"seconds":5}`)
+		if code != http.StatusOK || out["run"] != "run-1" || out["credits"] != float64(0) {
+			t.Fatalf("settle %d: %d %v", i, code, out)
+		}
+	}
+	if tot := r.totals(); tot.Credits != 0 || tot.Held != 1 {
+		t.Fatalf("before the report: credits %d held %d, want 0 and 1", tot.Credits, tot.Held)
+	}
+	if _, _, err := r.meter.KeepRun(r.ctx, meter.RunReport{Tenant: r.tenantID, Run: "run-1", Agent: "agt_x", Status: "COMPLETED",
+		Started: r.now.Add(-time.Minute), Ended: r.now}, r.from, r.to); err != nil {
+		t.Fatal(err)
+	}
+	if tot := r.totals(); tot.Credits != 1 || tot.Held != 0 {
+		t.Fatalf("after the report: credits %d held %d, want 1 and 0", tot.Credits, tot.Held)
+	}
+}

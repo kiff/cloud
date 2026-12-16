@@ -95,6 +95,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds collaborators to a whiteboard project, by email: they see its whiteboards."
+  },
+  {
+   "name": "ZOOM_GET_MEETING_INVITATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Zoom's GET /meetings/{meetingId}/invitation answers the invitation's text, which carries the join link with the meeting's passcode embedded (?pwd=) and the passcode itself (\"Passcode:\" in Zoom's own example): whoever holds them joins the account's meeting, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOOM_LIST_UPCOMING_MEETINGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but Zoom's GET /users/{userId}/upcoming_meetings answers each meeting's join_url with its passcode (\"passcode string, The meeting passcode.\"): whoever holds the two joins the account's meetings, as the recordings list's play passcode opens its recordings, so it hands out a link and asks every call."
   }
  ]
 }

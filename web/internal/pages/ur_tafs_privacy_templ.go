@@ -182,7 +182,43 @@ func TafsPrivacyUR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>کسی اور ایپلیکیشن سے:</strong> جب کوئی دروازہ کھولا جائے تاکہ کوئی اور ایپلیکیشن کسی taf کو کام سونپ سکے، تو tafs سروس اس کی ہر کلید کو پوری کلید کے فنگر پرنٹ سے رکھتی ہے، آپ کے دیے ہوئے نام، اس کے آخری چار حروف، یہ کب بنی اور آخری بار کب استعمال ہوئی، اور کب اور کس نے اسے منسوخ کیا، کے ساتھ؛ خود کلید کبھی نہیں، جو صرف ایک بار، آپ کے فون پر دکھائی جاتی ہے۔ منسوخ کی گئی کلید اب دروازہ نہیں کھولتی؛ آخری 20 منسوخ کلیدوں کا نام اور آخری چار حروف دروازے پر رہتے ہیں، تاکہ آپ دیکھ سکیں کہ ہر درخواست کس کلید نے بھیجی۔ جب دروازہ یا taf ہٹایا جائے تو یہ سب ہٹ جاتا ہے۔ Coach آپ کی ہاں کے لیے جو دروازہ تیار کرتا ہے وہ 7 دن رکھا جاتا ہے۔ tafs سروس جو بھی درخواست قبول کرتی ہے وہ 30 دن رکھی جاتی ہے: ایپلیکیشن کے بھیجے ہوئے فیلڈز (زیادہ سے زیادہ 20، ہر ایک 4,000 حروف تک)، وہ لیبل جو اس نے بھیجا تاکہ وہی درخواست کبھی دو بار نہ چلے، اگر بھیجا ہو تو درخواست کے لیے اس کا اپنا حوالہ، اس کا شروع کیا ہوا رن اور taf کا جواب۔ دروازہ یا taf ہٹانے پر اس کی درخواستیں پھر پڑھی نہیں جا سکتیں اور تھوڑی دیر بعد حذف کر دی جاتی ہیں؛ آپ کا اکاؤنٹ حذف کرنے سے بھی وہ حذف ہو جاتی ہیں۔ 10 دسمبر 2026 کو یا اس سے پہلے قبول کی گئی درخواست پورے 30 دن رکھی جاتی ہے۔ رد کی گئی درخواست کچھ نہیں رکھتی۔</li><li><strong>خریداریاں:</strong> Solo اور کریڈٹ پیک Apple کی طرف سے App Store کے ذریعے، یا Google کی طرف سے Google Play کی بلنگ سے بیچے جاتے ہیں۔ وہ ہمیں بتاتے ہیں کہ کیا خریدا گیا، کس KIFF اکاؤنٹ کے لیے (ایک بے ترتیب id)، کب، اور ان کے لین دین یا آرڈر کے حوالے۔ وہ ہمیں آپ کا Apple ID یا Google اکاؤنٹ، نام، ای میل پتہ یا کارڈ نہیں دیتے۔</li></ul><p>ایپ میں کوئی اینالیٹکس یا اشتہاری ٹریکر نہیں ہیں۔</p></section><section id=\"ai\"><h2>5. tafs میں AI</h2><p>tafs، Coach اور آپ کے tafs کے لیے Anthropic کا Claude AI استعمال کرتا ہے۔ اسے ہمارے لیے Anthropic یا ہمارے سب پروسیسرز کے صفحے پر موجود کلاؤڈ فراہم کنندگان میں سے کوئی ایک چلاتا ہے۔ وہ صفحہ بتاتا ہے کہ کون اور کہاں۔ اسے کچھ بھی جانے سے پہلے ایپ آپ سے پوچھتی ہے۔</p><ul><li>اسے کیا بھیجا جاتا ہے: Coach اور آپ کے tafs کو لکھی گئی باتیں، آپ کی جوڑی ہوئی فائلیں، کام کرتے وقت آپ کی جڑی ایپس taf کو جو لوٹاتی ہیں، اور ایپ میں Coach آپ کی مدد کرتے وقت آپ کی اسکرین پر کیا ہے۔</li><li>Chrome سے: سامنے والا صفحہ، جب ایکسٹینشن کے سائیڈ پینل میں Coach کو لکھا جائے، جب وہاں Coach کو صفحات پڑھنے کی اجازت دی جا چکی ہو۔ وہاں اپنی کسی سائٹ پر موجود taf کو لکھنے پر بھی۔</li><li>جو کبھی نہیں بھیجا جاتا: آپ کی جڑی ایپس کے استعمال کیے گئے پاس ورڈ اور کلیدیں، یا آپ کا فنگر پرنٹ۔</li><li>اسے چلانے والی کمپنی اسے جواب دینے کے لیے استعمال کرتی ہے اور 30 دن کے اندر حذف کر دیتی ہے، جب تک کہ اسے اس کمپنی کے استعمال کے قواعد کی خلاف ورزی کے طور پر نشان زد نہ کیا جائے یا قانون اسے رکھنے کا تقاضا نہ کرے۔</li><li>آپ کے اجازت دینے تک کچھ نہیں بھیجا جاتا۔ اجازت اکاؤنٹ میں واپس لی جا سکتی ہے۔</li></ul><p>واپس لینے پر، Coach اور آپ کے tafs آپ کو جواب دینا بند کر دیتے ہیں، اور وہ taf جس کے رن آپ کی رضامندی پر ٹکے ہیں تھم جاتا ہے۔ آپ نے کس بات پر رضامندی دی، یہ دکھانے کے لیے tafs آپ کی دی گئی یا واپس لی گئی ہر رضامندی کا ریکارڈ، کب اور اس کے الفاظ کے کس ورژن کے ساتھ، اس کی آخری تبدیلی سے 10 سال تک رکھتا ہے؛ آپ کا اکاؤنٹ حذف کرنے سے وہ پہلے ہی حذف ہو جاتا ہے۔ تفصیل <a href=\"/ur/privacy#ai-in-tafs\">KIFF کی رازداری کی پالیسی</a> میں ہے۔</p><p>جو جواب کوئی taf کسی دروازے سے خود بھیجتا ہے، اور اس کا Slack یا Telegram بوٹ جو بھی پوسٹ کرتا ہے، وہ ایک سطر سے شروع ہوتے ہیں جو بتاتی ہے کہ انہیں ایک AI ایجنٹ نے لکھا اور کس کی جانب سے: taf کی کمپنی اگر مقرر ہو، ورنہ وہ نام جو آپ دکھانے کے لیے چنیں، اور وہ بھی نہ ہو تو آپ کے اکاؤنٹ کی کمپنی کا نام۔ اگر ان میں سے کچھ بھی مقرر نہ ہو، جیسے Solo پر کوئی نام چننے سے پہلے، تو یہ سطر کسی کا نام نہیں لیتی۔ جو جواب آپ خود بھیجیں، چاہے taf نے اسے تیار کیا ہو، اس میں یہ سطر نہیں ہوتی۔</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>کسی اور ایپلیکیشن سے:</strong> جب کوئی دروازہ کھولا جائے تاکہ کوئی اور ایپلیکیشن کسی taf کو کام سونپ سکے، تو tafs سروس اس کی ہر کلید کو پوری کلید کے فنگر پرنٹ سے رکھتی ہے، آپ کے دیے ہوئے نام، اس کے آخری چار حروف، یہ کب بنی اور آخری بار کب استعمال ہوئی، اور کب اور کس نے اسے منسوخ کیا، کے ساتھ؛ خود کلید کبھی نہیں، جو صرف ایک بار، آپ کے فون پر دکھائی جاتی ہے۔ منسوخ کی گئی کلید اب دروازہ نہیں کھولتی؛ آخری 20 منسوخ کلیدوں کا نام اور آخری چار حروف دروازے پر رہتے ہیں، تاکہ آپ دیکھ سکیں کہ ہر درخواست کس کلید نے بھیجی۔ جب دروازہ یا taf ہٹایا جائے تو یہ سب ہٹ جاتا ہے۔ Coach آپ کی ہاں کے لیے جو دروازہ تیار کرتا ہے وہ 7 دن رکھا جاتا ہے۔ tafs سروس جو بھی درخواست قبول کرتی ہے وہ 30 دن رکھی جاتی ہے: ایپلیکیشن کے بھیجے ہوئے فیلڈز (زیادہ سے زیادہ 20، ہر ایک 4,000 حروف تک)، وہ لیبل جو اس نے بھیجا تاکہ وہی درخواست کبھی دو بار نہ چلے، اگر بھیجا ہو تو درخواست کے لیے اس کا اپنا حوالہ، اس کا شروع کیا ہوا رن اور taf کا جواب۔ دروازہ یا taf ہٹانے پر اس کی درخواستیں پھر پڑھی نہیں جا سکتیں اور تھوڑی دیر بعد حذف کر دی جاتی ہیں؛ آپ کا اکاؤنٹ حذف کرنے سے بھی وہ حذف ہو جاتی ہیں۔ 10 دسمبر 2026 کو یا اس سے پہلے قبول کی گئی درخواست پورے 30 دن رکھی جاتی ہے۔ رد کی گئی درخواست کچھ نہیں رکھتی۔</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ur").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 58, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ur").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 58, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>خریداریاں:</strong> Solo اور کریڈٹ پیک Apple کی طرف سے App Store کے ذریعے، یا Google کی طرف سے Google Play کی بلنگ سے بیچے جاتے ہیں۔ وہ ہمیں بتاتے ہیں کہ کیا خریدا گیا، کس KIFF اکاؤنٹ کے لیے (ایک بے ترتیب id)، کب، اور ان کے لین دین یا آرڈر کے حوالے۔ وہ ہمیں آپ کا Apple ID یا Google اکاؤنٹ، نام، ای میل پتہ یا کارڈ نہیں دیتے۔</li></ul><p>ایپ میں کوئی اینالیٹکس یا اشتہاری ٹریکر نہیں ہیں۔</p></section><section id=\"ai\"><h2>5. tafs میں AI</h2><p>tafs، Coach اور آپ کے tafs کے لیے Anthropic کا Claude AI استعمال کرتا ہے۔ اسے ہمارے لیے Anthropic یا ہمارے سب پروسیسرز کے صفحے پر موجود کلاؤڈ فراہم کنندگان میں سے کوئی ایک چلاتا ہے۔ وہ صفحہ بتاتا ہے کہ کون اور کہاں۔ اسے کچھ بھی جانے سے پہلے ایپ آپ سے پوچھتی ہے۔</p><ul><li>اسے کیا بھیجا جاتا ہے: Coach اور آپ کے tafs کو لکھی گئی باتیں، آپ کی جوڑی ہوئی فائلیں، کام کرتے وقت آپ کی جڑی ایپس taf کو جو لوٹاتی ہیں، اور ایپ میں Coach آپ کی مدد کرتے وقت آپ کی اسکرین پر کیا ہے۔</li><li>Chrome سے: سامنے والا صفحہ، جب ایکسٹینشن کے سائیڈ پینل میں Coach کو لکھا جائے، جب وہاں Coach کو صفحات پڑھنے کی اجازت دی جا چکی ہو۔ وہاں اپنی کسی سائٹ پر موجود taf کو لکھنے پر بھی۔</li><li>جو کبھی نہیں بھیجا جاتا: آپ کی جڑی ایپس کے استعمال کیے گئے پاس ورڈ اور کلیدیں، یا آپ کا فنگر پرنٹ۔</li><li>اسے چلانے والی کمپنی اسے جواب دینے کے لیے استعمال کرتی ہے اور 30 دن کے اندر حذف کر دیتی ہے، جب تک کہ اسے اس کمپنی کے استعمال کے قواعد کی خلاف ورزی کے طور پر نشان زد نہ کیا جائے یا قانون اسے رکھنے کا تقاضا نہ کرے۔</li><li>آپ کے اجازت دینے تک کچھ نہیں بھیجا جاتا۔ اجازت اکاؤنٹ میں واپس لی جا سکتی ہے۔</li></ul><p>واپس لینے پر، Coach اور آپ کے tafs آپ کو جواب دینا بند کر دیتے ہیں، اور وہ taf جس کے رن آپ کی رضامندی پر ٹکے ہیں تھم جاتا ہے۔ آپ نے کس بات پر رضامندی دی، یہ دکھانے کے لیے tafs آپ کی دی گئی یا واپس لی گئی ہر رضامندی کا ریکارڈ، کب اور اس کے الفاظ کے کس ورژن کے ساتھ، اس کی آخری تبدیلی سے 10 سال تک رکھتا ہے؛ آپ کا اکاؤنٹ حذف کرنے سے وہ پہلے ہی حذف ہو جاتا ہے۔ تفصیل <a href=\"/ur/privacy#ai-in-tafs\">KIFF کی رازداری کی پالیسی</a> میں ہے۔</p><p>جو جواب کوئی taf کسی دروازے سے خود بھیجتا ہے، اور اس کا Slack یا Telegram بوٹ جو بھی پوسٹ کرتا ہے، وہ ایک سطر سے شروع ہوتے ہیں جو بتاتی ہے کہ انہیں ایک AI ایجنٹ نے لکھا اور کس کی جانب سے: taf کی کمپنی اگر مقرر ہو، ورنہ وہ نام جو آپ دکھانے کے لیے چنیں، اور وہ بھی نہ ہو تو آپ کے اکاؤنٹ کی کمپنی کا نام۔ اگر ان میں سے کچھ بھی مقرر نہ ہو، جیسے Solo پر کوئی نام چننے سے پہلے، تو یہ سطر کسی کا نام نہیں لیتی۔ جو جواب آپ خود بھیجیں، چاہے taf نے اسے تیار کیا ہو، اس میں یہ سطر نہیں ہوتی۔</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,98 +226,136 @@ func TafsPrivacyUR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. ڈیٹا اور کس کو ملتا ہے</h2><p>ہم آپ کا ذاتی ڈیٹا نہیں بیچتے، اور اشتہار کے لیے شیئر نہیں کرتے۔</p><p>tafs کے لیے ہم یہ کمپنیاں استعمال کرتے ہیں: Amazon Web Services (ہوسٹنگ، جس میں tafs کا اسٹور اور planque کے کنکشنز شامل ہیں)، Clerk (KIFF اکاؤنٹس کے لیے سائن اِن)، Anthropic (AI ماڈل، جسے Anthropic، Amazon Web Services، Google Cloud یا Microsoft Azure چلاتا ہے)، Composio (منظم کنکشنز کے سائن اِن، اور وہ کالز جو planque اس سے کرواتا ہے)، Apple (push الرٹس)، Google (Android پر push الرٹس، اور Google Play کی بلنگ)، اور Amazon SES (taf کا ای میل دروازہ; رپورٹ کیے گئے جوابات، جو KIFF کی ٹیم کو بھیجے جاتے ہیں)۔ سرکاری، موجودہ فہرست، ہر ایک کیا چھوتا ہے اور کہاں کے ساتھ، <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر ہے۔</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. ڈیٹا اور کس کو ملتا ہے</h2><p>ہم آپ کا ذاتی ڈیٹا نہیں بیچتے، اور اشتہار کے لیے شیئر نہیں کرتے۔</p><p>tafs کے لیے ہم یہ کمپنیاں استعمال کرتے ہیں: Amazon Web Services (ہوسٹنگ، جس میں tafs کا اسٹور اور planque کے کنکشنز شامل ہیں)، Clerk (KIFF اکاؤنٹس کے لیے سائن اِن)، Anthropic (AI ماڈل، جسے Anthropic، Amazon Web Services، Google Cloud یا Microsoft Azure چلاتا ہے)، Composio (منظم کنکشنز کے سائن اِن، اور وہ کالز جو planque اس سے کرواتا ہے)، Apple (push الرٹس)، Google (Android پر push الرٹس، اور Google Play کی بلنگ)، اور Amazon SES (taf کا ای میل دروازہ; رپورٹ کیے گئے جوابات، جو KIFF کی ٹیم کو بھیجے جاتے ہیں)۔ سرکاری، موجودہ فہرست، ہر ایک کیا چھوتا ہے اور کہاں کے ساتھ، <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر ہے۔</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ur").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 80, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>ان میں سے کچھ یورپی اقتصادی علاقے سے باہر ہیں، زیادہ تر ریاستہائے متحدہ میں۔ ان منتقلیوں کی حفاظت کیسے کی جاتی ہے، یہ <a href=\"/ur/privacy#transfers\">KIFF کی رازداری کی پالیسی</a> بتاتی ہے۔</p><p><strong>آپ کا ملک۔</strong> کچھ ممالک کے قوانین اس پالیسی سے زیادہ مانگتے ہیں۔ وہ جو شامل کرتے ہیں، انگریزی میں اور اس ملک کی زبان میں، <a href=\"/privacy/countries\">آپ کا ملک</a> (انگریزی میں) پر ہے۔</p></section><section id=\"retention\"><h2>8. ہم اسے کتنی دیر رکھتے ہیں</h2><ul><li>آپ کے ٹولز taf کو جو لوٹاتے ہیں: صرف رن ختم ہونے تک۔ چیٹ میں، جو اس نے صرف پڑھا وہ اس کے اگلے پیغامات کے لیے خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔</li><li>taf کے رن اور چیٹس، چیٹ کے خلاصے کے ساتھ: 30 دن۔ اس کے میموری نوٹس: taf کے ہٹائے جانے تک۔ Coach کے ساتھ آپ کی کوئی چیٹ اس سے پہلے بھی حذف کی جا سکتی ہے: اس کے پیغامات اور آپ کی شامل کی ہوئی فائلیں فوراً حذف ہو جاتی ہیں، جبکہ اس کا ہر رن ہونے، کب ہونے اور کتنی لاگت آنے کا ریکارڈ ان 30 دنوں تک رہتا ہے۔ اگر کسی جواب کی رپورٹ کی جائے تو KIFF وہ جواب، آپ کی وجہ اور آپ کا نوٹ 180 دن رکھتا ہے، یا جب تک آپ وہ چیٹ یا اپنا اکاؤنٹ حذف نہ کریں۔ KIFF انہیں رپورٹس پڑھنے والی ٹیم کو ای میل بھی کرتا ہے، جہاں وہ ای میل KIFF کی سپورٹ میل کی طرح رکھی جاتی ہے۔</li><li>Coach کے اگلے جواب کے لیے مختصر نوٹس، جیسے چیٹ میں کنکشن کیوں نہ بن سکا، یا Card منظور ہوا: اس جواب کے انہیں لینے تک، زیادہ سے زیادہ 7 دن؛ اس کے بعد، اس چیٹ کے حصے کے طور پر، جب تک چیٹ رکھی جاتی ہے۔ دوبارہ بھیجے گئے پیغام کو وہی نوٹ ملے، اس لیے ایک کاپی 24 گھنٹے رکھی جاتی ہے۔ چیٹ کا نوٹ صرف اسی چیٹ میں استعمال ہوتا ہے۔</li><li>taf یا Coach کو آپ کے بھیجے گئے پیغامات کے فنگر پرنٹ: ہر ایک اپنے پیغام سے 30 دن تک استعمال ہوتا ہے، پھر اس پیغام سے تقریباً دو مہینے کے اندر خود بخود حذف ہو جاتا ہے۔ tafs ہر taf کے لیے زیادہ سے زیادہ سب سے نئے 200 رکھتا ہے۔ فنگر پرنٹ ایک کلید والا ہیش (hash) ہے، کبھی آپ کے الفاظ نہیں، اور اسے اس کے ساتھ رکھا جاتا ہے کہ پیغام کس نے بھیجا، کس چیٹ اور رن میں، اور کب، تاکہ کسی taf کا Card جو کہتا ہے کہ وہ کیا کر سکتا ہے، وہ صرف آپ کے اپنے لکھے ہوئے سے آئے، کبھی کسی صفحے یا کسی اور کے پیغام سے نہیں۔ کوئی چیٹ حذف کرنے سے اس کے فنگر پرنٹ حذف ہو جاتے ہیں، اور taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے سب حذف ہو جاتے ہیں۔</li><li>چیٹ میں آپ کی جوڑی ہوئی فائلیں: جس پیغام سے جڑی ہیں اس کے ساتھ، 30 دن، یا چیٹ ہٹنے پر اس سے پہلے، اور ہر صورت میں 38 دن کے اندر۔ جس فائل کو کوئی پیغام استعمال نہیں کرتا وہ اپ لوڈ کے تقریباً ایک گھنٹے بعد ہٹا دی جاتی ہے۔ اکاؤنٹ حذف کرنے سے وہ مٹ جاتی ہیں۔</li><li>آپ کے tafs کی فراہم کردہ فائلیں: رن کے انہیں بنانے سے 30 دن، پھر ایک دن کے اندر خود بخود مٹا دی جاتی ہیں۔ آپ کے اکاؤنٹ کا کوئی بھی شخص اسے ابھی حذف کریں سے پہلے حذف کر سکتا ہے: فائل خود فوراً چلی جاتی ہے، کوئی کاپی نہیں رکھی جاتی؛ اس کا نام، سائز اور اسے بنانے والا taf اور رن tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتے ہیں، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتے ہیں۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے اس کی فائلیں مٹ جاتی ہیں۔ فائل شیئر کرنے سے فائل خود بھیجی جاتی ہے، اور آپ کی شیئر کی ہوئی کاپی اس ایپ کے پاس رہتی ہے جسے آپ نے بھیجی۔ فائل ڈاؤن لوڈ کرنے کے لیے ہم آپ کے اکاؤنٹ کے سائن اِن رکن کے لیے ایک لنک بناتے ہیں جو ایک منٹ بعد کام کرنا بند کر دیتا ہے؛ اس کا کوئی اور لنک نہیں بناتے۔</li><li id=\"items-kept\">کسی taf کے آئٹمز، ہر ایک اپنے آخری 10 ورژنز کے ساتھ: جو آئٹم مکمل نہیں ہوا، وہ تب تک رکھا جاتا ہے جب تک اسے مکمل نشان زد نہ کیا جائے۔ مکمل آئٹم اپنی آخری تبدیلی کے بعد 30 دن رکھا جاتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے وہ پہلے ہی مٹ جاتے ہیں۔ مٹایا گیا آئٹم tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتا ہے، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتی ہیں۔ آپ کے ڈیٹا کی جو کاپی آپ مانگیں اس میں وہ آئٹمز شامل ہوتے ہیں جو آپ کو دکھائی دیتے ہیں۔</li><li>planque کے ہر کال کے ریکارڈ میں ٹول نے جو لوٹایا: 24 گھنٹے۔ اس کے بعد ریکارڈ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں، تاکہ وہ کبھی دو بار نہ بھیجی جائے۔</li><li>منظم کنکشن میں، کال کرنے والا Composio اس کا اِن پٹ اور سروس کا جواب بھی اپنے لاگز میں ایک سال تک، امریکہ میں رکھ سکتا ہے۔</li><li>planque میں کنکشن کا ٹوکن یا key، یا Composio پر منظم کنکشن کا سائن اِن: آپ کے ڈسکنیکٹ کرنے تک۔ اگر آپ کا کوئی اور کنکشن اس وینڈر پر وہی اکاؤنٹ استعمال کر سکتا ہو، تو وہ، غیر استعمال شدہ، تب تک رکھا جاتا ہے جب تک وہ بھی ڈسکنیکٹ نہ ہو جائے، پھر منسوخ کر دیا جاتا ہے۔ ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ur"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 97, Col: 486}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " اس کی منظوریوں کا ریکارڈ: اکاؤنٹ ختم ہونے تک۔</li><li>آلے کا push ٹوکن: آپ کے ایپ سے سائن آؤٹ کرنے، آلہ ہٹانے، یا Apple یا Google کے ٹوکن کے جانے کی اطلاع دینے تک۔ آلے کی عوامی کلید، نام، پلیٹ فارم اور تاریخیں: جب تک یہ استعمال میں ہے؛ اسے سائن آؤٹ کرنے کے بعد وہ ہٹایا ہوا نشان زد ہوتا ہے اور اکاؤنٹ حذف ہونے تک رکھا جاتا ہے، تاکہ KIFF اس سے دیر سے آیا جواب مسترد کر سکے اور دکھا سکے کہ پہلے والے پر کس آلے نے دستخط کیے تھے۔ Passkey کی عوامی کلید، id اور نام: اس کے آلے کی طرح۔ کمپیوٹر کا سیشن: 90 دن تک، یا آپ کے سائن آؤٹ کرنے تک۔</li><li>آپ کا اکاؤنٹ: اس کے حذف ہونے تک۔ سروس لاگز: 30 دن۔ tafs اور planque کے اسٹورز خفیہ کردہ پوائنٹ ان ٹائم کاپیاں 35 دن رکھتے ہیں، صرف ناکامی کے بعد اسٹور بحال کرنے کے لیے استعمال ہوتی ہیں۔</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ur").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ur").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 101, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 83, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ur").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ur").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 104, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 86, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>باقی سب کچھ <a href=\"/ur/privacy#retention\">KIFF کے برقرار رکھنے کے حصے</a> میں ہے۔</p></section><section id=\"lawful-bases\"><h2>9. قانونی بنیادیں</h2><p>معاہدے کی تکمیل، آپ کے اکاؤنٹ اور آپ کے tafs کو چلانے کے لیے۔ جائز مفادات، سیکیورٹی، دھوکہ دہی کی روک تھام اور غلط استعمال کی نشاندہی کے لیے۔ رضامندی، tafs میں AI کے لیے (<a href=\"#ai\">حصہ 5</a>)۔ قانونی ذمہ داری، ٹیکس ریکارڈ کے لیے۔ تفصیل <a href=\"/ur/privacy#lawful-bases\">KIFF کی رازداری کی پالیسی</a> میں ہے۔</p></section><section id=\"rights\"><h2>10. آپ کے حقوق</h2><p>GDPR کے تحت آپ کو اپنے ڈیٹا تک رسائی، اس کی درستی، مٹانے، پابندی یا قابلِ منتقلی کاپی کی درخواست کرنے، جائز مفادات پر مبنی پراسیسنگ پر اعتراض کرنے، اور رضامندی واپس لینے کا حق ہے۔ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> پر ای میل کریں؛ ہم بلاوجہ تاخیر کے بغیر اور زیادہ سے زیادہ ایک ماہ کے اندر جواب دیتے ہیں؛ پیچیدہ درخواست میں ہمیں دو ماہ مزید لگ سکتے ہیں، اور یہ ہم آپ کو پہلے ماہ کے اندر بتا دیتے ہیں۔ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>ان میں سے کچھ یورپی اقتصادی علاقے سے باہر ہیں، زیادہ تر ریاستہائے متحدہ میں۔ ان منتقلیوں کی حفاظت کیسے کی جاتی ہے، یہ <a href=\"/ur/privacy#transfers\">KIFF کی رازداری کی پالیسی</a> بتاتی ہے۔</p><p><strong>آپ کا ملک۔</strong> کچھ ممالک کے قوانین اس پالیسی سے زیادہ مانگتے ہیں۔ وہ جو شامل کرتے ہیں، انگریزی میں اور اس ملک کی زبان میں، <a href=\"/privacy/countries\">آپ کا ملک</a> (انگریزی میں) پر ہے۔</p></section><section id=\"retention\"><h2>8. ہم اسے کتنی دیر رکھتے ہیں</h2><ul><li>آپ کے ٹولز taf کو جو لوٹاتے ہیں: صرف رن ختم ہونے تک۔ چیٹ میں، جو اس نے صرف پڑھا وہ اس کے اگلے پیغامات کے لیے خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔</li><li>taf کے رن اور چیٹس، چیٹ کے خلاصے کے ساتھ: 30 دن۔ اس کے میموری نوٹس: taf کے ہٹائے جانے تک۔ Coach کے ساتھ آپ کی کوئی چیٹ اس سے پہلے بھی حذف کی جا سکتی ہے: اس کے پیغامات اور آپ کی شامل کی ہوئی فائلیں فوراً حذف ہو جاتی ہیں، جبکہ اس کا ہر رن ہونے، کب ہونے اور کتنی لاگت آنے کا ریکارڈ ان 30 دنوں تک رہتا ہے۔ اگر کسی جواب کی رپورٹ کی جائے تو KIFF وہ جواب، آپ کی وجہ اور آپ کا نوٹ 180 دن رکھتا ہے، یا جب تک آپ وہ چیٹ یا اپنا اکاؤنٹ حذف نہ کریں۔ KIFF انہیں رپورٹس پڑھنے والی ٹیم کو ای میل بھی کرتا ہے، جہاں وہ ای میل KIFF کی سپورٹ میل کی طرح رکھی جاتی ہے۔</li><li>Coach کے اگلے جواب کے لیے مختصر نوٹس، جیسے چیٹ میں کنکشن کیوں نہ بن سکا، یا Card منظور ہوا: اس جواب کے انہیں لینے تک، زیادہ سے زیادہ 7 دن؛ اس کے بعد، اس چیٹ کے حصے کے طور پر، جب تک چیٹ رکھی جاتی ہے۔ دوبارہ بھیجے گئے پیغام کو وہی نوٹ ملے، اس لیے ایک کاپی 24 گھنٹے رکھی جاتی ہے۔ چیٹ کا نوٹ صرف اسی چیٹ میں استعمال ہوتا ہے۔</li><li>taf یا Coach کو آپ کے بھیجے گئے پیغامات کے فنگر پرنٹ: ہر ایک اپنے پیغام سے 30 دن تک استعمال ہوتا ہے، پھر اس پیغام سے تقریباً دو مہینے کے اندر خود بخود حذف ہو جاتا ہے۔ tafs ہر taf کے لیے زیادہ سے زیادہ سب سے نئے 200 رکھتا ہے۔ فنگر پرنٹ ایک کلید والا ہیش (hash) ہے، کبھی آپ کے الفاظ نہیں، اور اسے اس کے ساتھ رکھا جاتا ہے کہ پیغام کس نے بھیجا، کس چیٹ اور رن میں، اور کب، تاکہ کسی taf کا Card جو کہتا ہے کہ وہ کیا کر سکتا ہے، وہ صرف آپ کے اپنے لکھے ہوئے سے آئے، کبھی کسی صفحے یا کسی اور کے پیغام سے نہیں۔ کوئی چیٹ حذف کرنے سے اس کے فنگر پرنٹ حذف ہو جاتے ہیں، اور taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے سب حذف ہو جاتے ہیں۔</li><li>چیٹ میں آپ کی جوڑی ہوئی فائلیں: جس پیغام سے جڑی ہیں اس کے ساتھ، 30 دن، یا چیٹ ہٹنے پر اس سے پہلے، اور ہر صورت میں 38 دن کے اندر۔ جس فائل کو کوئی پیغام استعمال نہیں کرتا وہ اپ لوڈ کے تقریباً ایک گھنٹے بعد ہٹا دی جاتی ہے۔ اکاؤنٹ حذف کرنے سے وہ مٹ جاتی ہیں۔</li><li>آپ کے tafs کی فراہم کردہ فائلیں: رن کے انہیں بنانے سے 30 دن، پھر ایک دن کے اندر خود بخود مٹا دی جاتی ہیں۔ آپ کے اکاؤنٹ کا کوئی بھی شخص اسے ابھی حذف کریں سے پہلے حذف کر سکتا ہے: فائل خود فوراً چلی جاتی ہے، کوئی کاپی نہیں رکھی جاتی؛ اس کا نام، سائز اور اسے بنانے والا taf اور رن tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتے ہیں، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتے ہیں۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے اس کی فائلیں مٹ جاتی ہیں۔ فائل شیئر کرنے سے فائل خود بھیجی جاتی ہے، اور آپ کی شیئر کی ہوئی کاپی اس ایپ کے پاس رہتی ہے جسے آپ نے بھیجی۔ فائل ڈاؤن لوڈ کرنے کے لیے ہم آپ کے اکاؤنٹ کے سائن اِن رکن کے لیے ایک لنک بناتے ہیں جو ایک منٹ بعد کام کرنا بند کر دیتا ہے؛ اس کا کوئی اور لنک نہیں بناتے۔</li><li id=\"items-kept\">کسی taf کے آئٹمز، ہر ایک اپنے آخری 10 ورژنز کے ساتھ: جو آئٹم مکمل نہیں ہوا، وہ تب تک رکھا جاتا ہے جب تک اسے مکمل نشان زد نہ کیا جائے۔ مکمل آئٹم اپنی آخری تبدیلی کے بعد 30 دن رکھا جاتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے وہ پہلے ہی مٹ جاتے ہیں۔ مٹایا گیا آئٹم tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتا ہے، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتی ہیں۔ آپ کے ڈیٹا کی جو کاپی آپ مانگیں اس میں وہ آئٹمز شامل ہوتے ہیں جو آپ کو دکھائی دیتے ہیں۔</li><li>planque کے ہر کال کے ریکارڈ میں ٹول نے جو لوٹایا: 24 گھنٹے۔ اس کے بعد ریکارڈ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں، تاکہ وہ کبھی دو بار نہ بھیجی جائے۔</li><li>منظم کنکشن میں، کال کرنے والا Composio اس کا اِن پٹ اور سروس کا جواب بھی اپنے لاگز میں ایک سال تک، امریکہ میں رکھ سکتا ہے۔</li><li>planque میں کنکشن کا ٹوکن یا key، یا Composio پر منظم کنکشن کا سائن اِن: آپ کے ڈسکنیکٹ کرنے تک۔ اگر آپ کا کوئی اور کنکشن اس وینڈر پر وہی اکاؤنٹ استعمال کر سکتا ہو، تو وہ، غیر استعمال شدہ، تب تک رکھا جاتا ہے جب تک وہ بھی ڈسکنیکٹ نہ ہو جائے، پھر منسوخ کر دیا جاتا ہے۔ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ur"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ur"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 115, Col: 736}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 103, Col: 486}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>اپنا tafs اکاؤنٹ حذف کرنے کے لیے ایپ کھولیں، اکاؤنٹ پر جائیں اور <em>اکاؤنٹ حذف کریں</em> پر ٹیپ کریں، پھر تصدیق کریں۔ اسے واپس نہیں کیا جا سکتا۔ کیا اور کب حذف ہوتا ہے، اور ای میل سے کیسے درخواست کریں، یہ <a href=\"/ur/privacy#delete-account\">KIFF کی رازداری کی پالیسی</a> بتاتی ہے۔</p><p>آپ کو <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ایسٹونیا کے ڈیٹا پروٹیکشن انسپکٹوریٹ (Andmekaitse Inspektsioon)</a> سے، یا اپنی رہائش کی جگہ کے نگران ادارے سے شکایت کرنے کا حق ہے۔</p><p><strong>آپ کا ملک۔</strong> کچھ ممالک کے قوانین اس پالیسی سے زیادہ مانگتے ہیں۔ وہ جو شامل کرتے ہیں، انگریزی میں اور اس ملک کی زبان میں، <a href=\"/privacy/countries\">آپ کا ملک</a> (انگریزی میں) پر ہے۔</p></section><section id=\"more\"><h2>11. سیکیورٹی، بچے اور تبدیلیاں</h2><p>ہمارے سیکیورٹی اقدامات <a href=\"/security\">/security</a> (انگریزی میں) پر ہیں۔ tafs بچوں کے لیے نہیں ہے، اور ہم جان بوجھ کر 16 سال سے کم عمر کے بچوں سے ذاتی ڈیٹا جمع نہیں کرتے۔ ہم اس پالیسی کو اسی طرح بدلتے ہیں جیسا <a href=\"/ur/privacy#changes\">KIFF کی رازداری کی پالیسی</a> اپنے لیے کہتی ہے۔</p></section><section id=\"contact\"><h2>12. رابطہ</h2><p>رازداری سے متعلق سوالات اور درخواستیں: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔ رسمی قانونی نوٹسز: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>۔ ایپ کی اپنی شرائط <a href=\"/ur/tafs/terms\">/tafs/terms</a> پر ہیں۔</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " اس کی منظوریوں کا ریکارڈ: اکاؤنٹ ختم ہونے تک۔</li><li>آلے کا push ٹوکن: آپ کے ایپ سے سائن آؤٹ کرنے، آلہ ہٹانے، یا Apple یا Google کے ٹوکن کے جانے کی اطلاع دینے تک۔ آلے کی عوامی کلید، نام، پلیٹ فارم اور تاریخیں: جب تک یہ استعمال میں ہے؛ اسے سائن آؤٹ کرنے کے بعد وہ ہٹایا ہوا نشان زد ہوتا ہے اور اکاؤنٹ حذف ہونے تک رکھا جاتا ہے، تاکہ KIFF اس سے دیر سے آیا جواب مسترد کر سکے اور دکھا سکے کہ پہلے والے پر کس آلے نے دستخط کیے تھے۔ Passkey کی عوامی کلید، id اور نام: اس کے آلے کی طرح۔ کمپیوٹر کا سیشن: 90 دن تک، یا آپ کے سائن آؤٹ کرنے تک۔</li><li>آپ کا اکاؤنٹ: اس کے حذف ہونے تک۔ سروس لاگز: 30 دن۔ tafs اور planque کے اسٹورز خفیہ کردہ پوائنٹ ان ٹائم کاپیاں 35 دن رکھتے ہیں، صرف ناکامی کے بعد اسٹور بحال کرنے کے لیے استعمال ہوتی ہیں۔</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ur").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 107, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ur").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 110, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ur").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 113, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>باقی سب کچھ <a href=\"/ur/privacy#retention\">KIFF کے برقرار رکھنے کے حصے</a> میں ہے۔</p></section><section id=\"lawful-bases\"><h2>9. قانونی بنیادیں</h2><p>معاہدے کی تکمیل، آپ کے اکاؤنٹ اور آپ کے tafs کو چلانے کے لیے۔ جائز مفادات، سیکیورٹی، دھوکہ دہی کی روک تھام اور غلط استعمال کی نشاندہی کے لیے۔ رضامندی، tafs میں AI کے لیے (<a href=\"#ai\">حصہ 5</a>)۔ قانونی ذمہ داری، ٹیکس ریکارڈ کے لیے۔ تفصیل <a href=\"/ur/privacy#lawful-bases\">KIFF کی رازداری کی پالیسی</a> میں ہے۔</p></section><section id=\"rights\"><h2>10. آپ کے حقوق</h2><p>GDPR کے تحت آپ کو اپنے ڈیٹا تک رسائی، اس کی درستی، مٹانے، پابندی یا قابلِ منتقلی کاپی کی درخواست کرنے، جائز مفادات پر مبنی پراسیسنگ پر اعتراض کرنے، اور رضامندی واپس لینے کا حق ہے۔ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> پر ای میل کریں؛ ہم بلاوجہ تاخیر کے بغیر اور زیادہ سے زیادہ ایک ماہ کے اندر جواب دیتے ہیں؛ پیچیدہ درخواست میں ہمیں دو ماہ مزید لگ سکتے ہیں، اور یہ ہم آپ کو پہلے ماہ کے اندر بتا دیتے ہیں۔ ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ur"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 124, Col: 736}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>اپنا tafs اکاؤنٹ حذف کرنے کے لیے ایپ کھولیں، اکاؤنٹ پر جائیں اور <em>اکاؤنٹ حذف کریں</em> پر ٹیپ کریں، پھر تصدیق کریں۔ اسے واپس نہیں کیا جا سکتا۔ کیا اور کب حذف ہوتا ہے، اور ای میل سے کیسے درخواست کریں، یہ <a href=\"/ur/privacy#delete-account\">KIFF کی رازداری کی پالیسی</a> بتاتی ہے۔</p><p>آپ کو <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ایسٹونیا کے ڈیٹا پروٹیکشن انسپکٹوریٹ (Andmekaitse Inspektsioon)</a> سے، یا اپنی رہائش کی جگہ کے نگران ادارے سے شکایت کرنے کا حق ہے۔</p><p><strong>آپ کا ملک۔</strong> کچھ ممالک کے قوانین اس پالیسی سے زیادہ مانگتے ہیں۔ وہ جو شامل کرتے ہیں، انگریزی میں اور اس ملک کی زبان میں، <a href=\"/privacy/countries\">آپ کا ملک</a> (انگریزی میں) پر ہے۔</p></section><section id=\"more\"><h2>11. سیکیورٹی، بچے اور تبدیلیاں</h2><p>ہمارے سیکیورٹی اقدامات <a href=\"/security\">/security</a> (انگریزی میں) پر ہیں۔ tafs بچوں کے لیے نہیں ہے، اور ہم جان بوجھ کر 16 سال سے کم عمر کے بچوں سے ذاتی ڈیٹا جمع نہیں کرتے۔ ہم اس پالیسی کو اسی طرح بدلتے ہیں جیسا <a href=\"/ur/privacy#changes\">KIFF کی رازداری کی پالیسی</a> اپنے لیے کہتی ہے۔</p></section><section id=\"contact\"><h2>12. رابطہ</h2><p>رازداری سے متعلق سوالات اور درخواستیں: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔ رسمی قانونی نوٹسز: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>۔ ایپ کی اپنی شرائط <a href=\"/ur/tafs/terms\">/tafs/terms</a> پر ہیں۔</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -314,347 +388,347 @@ func tafsPrivacyGoogleUR() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google صارف ڈیٹا</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Google صارف ڈیٹا</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>آپ کے کہنے پر، tafs کسی taf کو آپ کے Google اکاؤنٹ سے جوڑتا ہے، جیسے اس کے کام میں استعمال ہونے والی Google Sheets یا Google Calendar سے، ایپ کے Connect apps میں۔ یہ حصہ بتاتا ہے کہ tafs اس ڈیٹا کے ساتھ کیا کرتا ہے جو اسے Google سے ملتا ہے۔</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>آپ کے کہنے پر، tafs کسی taf کو آپ کے Google اکاؤنٹ سے جوڑتا ہے، جیسے اس کے کام میں استعمال ہونے والی Google Sheets یا Google Calendar سے، ایپ کے Connect apps میں۔ یہ حصہ بتاتا ہے کہ tafs اس ڈیٹا کے ساتھ کیا کرتا ہے جو اسے Google سے ملتا ہے۔</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>آپ کے کہنے پر، tafs کسی taf کو آپ کے Google اکاؤنٹ سے جوڑتا ہے، جیسے آپ کے Gmail سے، یا اس کے کام میں استعمال ہونے والی Google Calendar یا Google Sheets سے، ایپ کے Connect apps میں۔ یہ حصہ بتاتا ہے کہ tafs اس ڈیٹا کے ساتھ کیا کرتا ہے جو اسے Google سے ملتا ہے۔</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>آپ کے کہنے پر، tafs کسی taf کو آپ کے Google اکاؤنٹ سے جوڑتا ہے، جیسے آپ کے Gmail سے، یا اس کے کام میں استعمال ہونے والی Google Calendar یا Google Sheets سے، ایپ کے Connect apps میں۔ یہ حصہ بتاتا ہے کہ tafs اس ڈیٹا کے ساتھ کیا کرتا ہے جو اسے Google سے ملتا ہے۔</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>وہ کیا پڑھتا اور لکھتا ہے:</strong> جو taf کے کام کے لیے درکار ہے: جو اسپریڈ شیٹس وہ اپ ڈیٹ رکھتا ہے، یا جن کیلنڈرز کی وہ دیکھ بھال کرتا ہے ان کے ایونٹس۔ وہ انہیں صرف وہیں بدلتا ہے جہاں taf کا Card اجازت دیتا ہے، اور Card کی حدوں سے اوپر کچھ بھی Card کے مطابق آپ کی منظوری کا انتظار کرتا ہے یا مسترد کر دیا جاتا ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>وہ کیا پڑھتا اور لکھتا ہے:</strong> جو taf کے کام کے لیے درکار ہے: جو اسپریڈ شیٹس وہ اپ ڈیٹ رکھتا ہے، یا جن کیلنڈرز کی وہ دیکھ بھال کرتا ہے ان کے ایونٹس۔ وہ انہیں صرف وہیں بدلتا ہے جہاں taf کا Card اجازت دیتا ہے، اور Card کی حدوں سے اوپر کچھ بھی Card کے مطابق آپ کی منظوری کا انتظار کرتا ہے یا مسترد کر دیا جاتا ہے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>وہ کیا پڑھتا اور لکھتا ہے:</strong> جو taf کے کام کے لیے درکار ہے۔ آپ کے Gmail میں وہ ان پیغامات اور تھریڈز کو پڑھتا ہے جن کا جواب چاہیے، اور مسودے لکھتا ہے؛ وہ میل صرف وہیں بھیجتا ہے جہاں taf کا Card اجازت دیتا ہے۔ Google Calendar اور Google Sheets میں وہ جن کیلنڈرز کی دیکھ بھال کرتا ہے ان کے ایونٹس، یا جو اسپریڈ شیٹس اپ ڈیٹ رکھتا ہے انہیں پڑھتا ہے، اور انہیں صرف وہیں بدلتا ہے جہاں taf کا Card اجازت دیتا ہے۔ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>وہ کیا پڑھتا اور لکھتا ہے:</strong> جو taf کے کام کے لیے درکار ہے۔ آپ کے Gmail میں وہ ان پیغامات اور تھریڈز کو پڑھتا ہے جن کا جواب چاہیے، اور مسودے لکھتا ہے؛ وہ میل صرف وہیں بھیجتا ہے جہاں taf کا Card اجازت دیتا ہے۔ Google Calendar اور Google Sheets میں وہ جن کیلنڈرز کی دیکھ بھال کرتا ہے ان کے ایونٹس، یا جو اسپریڈ شیٹس اپ ڈیٹ رکھتا ہے انہیں پڑھتا ہے، اور انہیں صرف وہیں بدلتا ہے جہاں taf کا Card اجازت دیتا ہے۔ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Google Tasks میں وہ جن ٹاسک لسٹس کی دیکھ بھال کرتا ہے انہیں پڑھتا ہے، اور ٹاسکس صرف وہیں شامل کرتا، مکمل کرتا، منتقل کرتا یا حذف کرتا ہے جہاں taf کا Card اجازت دیتا ہے۔ ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "Google Tasks میں وہ جن ٹاسک لسٹس کی دیکھ بھال کرتا ہے انہیں پڑھتا ہے، اور ٹاسکس صرف وہیں شامل کرتا، مکمل کرتا، منتقل کرتا یا حذف کرتا ہے جہاں taf کا Card اجازت دیتا ہے۔ ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Card کی حدوں سے اوپر کچھ بھی Card کے مطابق آپ کی منظوری کا انتظار کرتا ہے یا مسترد کر دیا جاتا ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "Card کی حدوں سے اوپر کچھ بھی Card کے مطابق آپ کی منظوری کا انتظار کرتا ہے یا مسترد کر دیا جاتا ہے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>کیوں:</strong> صرف اس taf کے لیے آپ کے طے کیے کام کو کرنے کے لیے، اور آپ کو یہ دکھانے کے لیے کہ وہ کس Google اکاؤنٹ سے جڑا ہے: اس کا ای میل پتہ، جو کنکشن کے ساتھ آپ کے ڈسکنیکٹ کرنے تک رکھا جاتا ہے۔</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>کیوں:</strong> صرف اس taf کے لیے آپ کے طے کیے کام کو کرنے کے لیے، اور آپ کو یہ دکھانے کے لیے کہ وہ کس Google اکاؤنٹ سے جڑا ہے: اس کا ای میل پتہ، جو کنکشن کے ساتھ آپ کے ڈسکنیکٹ کرنے تک رکھا جاتا ہے۔</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>ہر Google ایپ کیسے جڑتی ہے:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>ہر Google ایپ کیسے جڑتی ہے:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>ہمارے سائن اِن ساتھی کے ذریعے، جو <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 159, Col: 184}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("ur")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>tafs کے اپنے Google سائن اِن کے ذریعے، بیچ میں کسی اور کمپنی کے بغیر: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 162, Col: 156}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("ur") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 166, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ur"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 166, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li>ہمارے سائن اِن ساتھی کے ذریعے، جو <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ur").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 166, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 168, Col: 184}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("ur")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>tafs کے اپنے Google سائن اِن کے ذریعے، بیچ میں کسی اور کمپنی کے بغیر: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ur").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 167, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 171, Col: 156}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 170, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 170, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "جو ایپ دونوں کے تحت نامزد ہے وہ آپ کے اکاؤنٹ کے مطابق ایک یا دوسرے طریقے سے جڑتی ہے۔ Google کا اپنا سائن اِن صفحہ دکھاتا ہے کہ اجازت کسے دی جا رہی ہے۔")
+			for _, a := range googlePending("ur") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>آپ کی طرف سے کیا اجازت دی جاتی ہے:</strong> سائن اِن Google کے اپنے صفحے پر ہوتا ہے، اور کیا اجازت دینی ہے، یہ وہیں آپ چنیں۔<ul><li><strong>ہمارے سائن اِن ساتھی کے ذریعے:</strong> tafs صرف وہی رسائی مانگتا ہے جو taf کے ٹولز کو چاہیے۔ اگر وہ تنگ رسائی ممکن نہ ہو، تو وہ ایپ کی عام رسائی مانگتا ہے، اور سائن اِن سے پہلے یہ بتاتا ہے۔ اگر عام رسائی میں ایسا ذاتی ڈیٹا آئے جو taf استعمال نہیں کرتا، تو tafs نہیں جوڑتا۔</li><li><strong>tafs کے اپنے Google سائن اِن کے ذریعے:</strong> سائن اِن اس ایپ کے لیے نیچے درج ساری رسائی ایک ساتھ مانگتا ہے، چاہے taf صرف پڑھتا ہو۔</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>آپ کی طرف سے کیا اجازت دی جاتی ہے:</strong> سائن اِن Google کے اپنے صفحے پر ہوتا ہے، اور کیا اجازت دینی ہے، یہ وہیں آپ چنیں۔ سائن اِن اس ایپ کے لیے نیچے درج ساری رسائی ایک ساتھ مانگتا ہے، چاہے taf صرف پڑھتا ہو۔</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>آپ کی طرف سے کیا اجازت دی جاتی ہے:</strong> سائن اِن Google کے اپنے صفحے پر ہوتا ہے، اور کیا اجازت دینی ہے، یہ وہیں آپ چنیں۔ tafs صرف وہی رسائی مانگتا ہے جو taf کے ٹولز کو چاہیے۔ اگر وہ تنگ رسائی ممکن نہ ہو، تو وہ ایپ کی عام رسائی مانگتا ہے، اور سائن اِن سے پہلے یہ بتاتا ہے۔ اگر عام رسائی میں ایسا ذاتی ڈیٹا آئے جو taf استعمال نہیں کرتا، تو tafs نہیں جوڑتا۔</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>taf اسے کیسے استعمال کرتا ہے:</strong> taf صرف اپنے Card پر منظور شدہ ٹولز استعمال کرتا ہے۔ بھیجنے سے پہلے ہر کال کو اسی ٹول اور انہی دلائل کے لیے ایک اجازت نامے سے جانچا جاتا ہے، اور آپ کی دی ہوئی رسائی سے باہر کی کال مسترد کی جاتی ہے۔ کون سے اعمال ہر بار آپ کی منظوری مانگتے ہیں، یہ Card پر طے ہے۔</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>tafs کے اپنے Google سائن اِن کی مانگی ہوئی رسائی:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 175, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>tafs کی مانگی ہوئی رسائی:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ur"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("ur") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ur").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 205, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 175, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ur").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 176, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 208, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 208, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 179, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 179, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>سائن اِن جتنی بھی اجازت دے، taf صرف اپنے Card کے ٹولز استعمال کرتا ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "جو ایپ دونوں کے تحت نامزد ہے وہ آپ کے اکاؤنٹ کے مطابق ایک یا دوسرے طریقے سے جڑتی ہے۔ Google کا اپنا سائن اِن صفحہ دکھاتا ہے کہ اجازت کسے دی جا رہی ہے۔")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>آپ کا سائن اِن کون رکھتا ہے:</strong><ul><li><strong>ہمارے سائن اِن ساتھی کے ذریعے:</strong> آپ کا Google سائن اِن ہمارا سائن اِن ساتھی رکھتا ہے، جو <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے، اور وہ کبھی کسی taf یا planque کو نہیں دیا جاتا۔ نہ taf، نہ tafs آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li><li><strong>tafs کے اپنے Google سائن اِن کے ذریعے:</strong> tafs کی اپنی کنکشن سروس planque آپ کا Google ٹوکن آپ کی کمپنی کے لیے یورپی یونین (آئرلینڈ) میں AWS KMS سے خفیہ کر کے رکھتی ہے، اور اسے صرف ایسی کال کرنے کے لیے استعمال کرتی ہے جس کی taf کا Card اجازت دیتا ہے۔ وہ کبھی کسی taf کو نہیں دیا جاتا، اور نہ taf، نہ AI ماڈل آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>آپ کی طرف سے کیا اجازت دی جاتی ہے:</strong> سائن اِن Google کے اپنے صفحے پر ہوتا ہے، اور کیا اجازت دینی ہے، یہ وہیں آپ چنیں۔<ul><li><strong>ہمارے سائن اِن ساتھی کے ذریعے:</strong> tafs صرف وہی رسائی مانگتا ہے جو taf کے ٹولز کو چاہیے۔ اگر وہ تنگ رسائی ممکن نہ ہو، تو وہ ایپ کی عام رسائی مانگتا ہے، اور سائن اِن سے پہلے یہ بتاتا ہے۔ اگر عام رسائی میں ایسا ذاتی ڈیٹا آئے جو taf استعمال نہیں کرتا، تو tafs نہیں جوڑتا۔</li><li><strong>tafs کے اپنے Google سائن اِن کے ذریعے:</strong> سائن اِن اس ایپ کے لیے نیچے درج ساری رسائی ایک ساتھ مانگتا ہے، چاہے taf صرف پڑھتا ہو۔</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>آپ کا سائن اِن کون رکھتا ہے:</strong> tafs کی اپنی کنکشن سروس planque آپ کا Google ٹوکن آپ کی کمپنی کے لیے یورپی یونین (آئرلینڈ) میں AWS KMS سے خفیہ کر کے رکھتی ہے، اور اسے صرف ایسی کال کرنے کے لیے استعمال کرتی ہے جس کی taf کا Card اجازت دیتا ہے۔ وہ کبھی کسی taf کو نہیں دیا جاتا، اور نہ taf، نہ AI ماڈل آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>آپ کی طرف سے کیا اجازت دی جاتی ہے:</strong> سائن اِن Google کے اپنے صفحے پر ہوتا ہے، اور کیا اجازت دینی ہے، یہ وہیں آپ چنیں۔ سائن اِن اس ایپ کے لیے نیچے درج ساری رسائی ایک ساتھ مانگتا ہے، چاہے taf صرف پڑھتا ہو۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>آپ کا سائن اِن کون رکھتا ہے:</strong> آپ کا Google سائن اِن ہمارا سائن اِن ساتھی رکھتا ہے، جو <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے، اور وہ کبھی کسی taf یا planque کو نہیں دیا جاتا۔ نہ taf، نہ tafs آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>آپ کی طرف سے کیا اجازت دی جاتی ہے:</strong> سائن اِن Google کے اپنے صفحے پر ہوتا ہے، اور کیا اجازت دینی ہے، یہ وہیں آپ چنیں۔ tafs صرف وہی رسائی مانگتا ہے جو taf کے ٹولز کو چاہیے۔ اگر وہ تنگ رسائی ممکن نہ ہو، تو وہ ایپ کی عام رسائی مانگتا ہے، اور سائن اِن سے پہلے یہ بتاتا ہے۔ اگر عام رسائی میں ایسا ذاتی ڈیٹا آئے جو taf استعمال نہیں کرتا، تو tafs نہیں جوڑتا۔</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>taf اسے کیسے استعمال کرتا ہے:</strong> taf صرف اپنے Card پر منظور شدہ ٹولز استعمال کرتا ہے۔ بھیجنے سے پہلے ہر کال کو اسی ٹول اور انہی دلائل کے لیے ایک اجازت نامے سے جانچا جاتا ہے، اور آپ کی دی ہوئی رسائی سے باہر کی کال مسترد کی جاتی ہے۔ کون سے اعمال ہر بار آپ کی منظوری مانگتے ہیں، یہ Card پر طے ہے۔</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("ur")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>tafs کے اپنے Google سائن اِن کی مانگی ہوئی رسائی:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>tafs کی مانگی ہوئی رسائی:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("ur") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 214, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 217, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 217, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>سائن اِن جتنی بھی اجازت دے، taf صرف اپنے Card کے ٹولز استعمال کرتا ہے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>اسے اور کون پاتا ہے:</strong> taf جو Google سے پڑھتا ہے وہ، صرف آپ کے اجازت دینے کے بعد (دیکھیں: <a href=\"#ai\">tafs میں AI</a>)، taf کو چلانے والے AI ماڈل کو جاتا ہے، جو اسے اپنے فراہم کنندہ کی شرائط کے تحت 30 دن تک رکھتا ہے۔<ul><li><strong>ہمارے سائن اِن ساتھی کے ذریعے:</strong> وہ ہر کال کرنے والے ہمارے سائن اِن ساتھی سے بھی ہو کر گزرتا ہے۔</li><li><strong>tafs کے اپنے Google سائن اِن کے ذریعے:</strong> planque خود Google کو کال کرتا ہے، اس لیے کوئی اور کمپنی کال نہیں کرتی یا آپ کا سائن اِن نہیں رکھتی۔</li></ul>دونوں <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہیں۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>آپ کا سائن اِن کون رکھتا ہے:</strong><ul><li><strong>ہمارے سائن اِن ساتھی کے ذریعے:</strong> آپ کا Google سائن اِن ہمارا سائن اِن ساتھی رکھتا ہے، جو <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے، اور وہ کبھی کسی taf یا planque کو نہیں دیا جاتا۔ نہ taf، نہ tafs آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li><li><strong>tafs کے اپنے Google سائن اِن کے ذریعے:</strong> tafs کی اپنی کنکشن سروس planque آپ کا Google ٹوکن آپ کی کمپنی کے لیے یورپی یونین (آئرلینڈ) میں AWS KMS سے خفیہ کر کے رکھتی ہے، اور اسے صرف ایسی کال کرنے کے لیے استعمال کرتی ہے جس کی taf کا Card اجازت دیتا ہے۔ وہ کبھی کسی taf کو نہیں دیا جاتا، اور نہ taf، نہ AI ماڈل آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>اسے اور کون پاتا ہے:</strong> taf جو Google سے پڑھتا ہے وہ، صرف آپ کے اجازت دینے کے بعد (دیکھیں: <a href=\"#ai\">tafs میں AI</a>)، taf کو چلانے والے AI ماڈل کو جاتا ہے، جو اسے اپنے فراہم کنندہ کی شرائط کے تحت 30 دن تک رکھتا ہے۔ planque خود Google کو کال کرتا ہے، اس لیے کوئی اور کمپنی کال نہیں کرتی یا آپ کا سائن اِن نہیں رکھتی۔ AI ماڈل کا فراہم کنندہ <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>آپ کا سائن اِن کون رکھتا ہے:</strong> tafs کی اپنی کنکشن سروس planque آپ کا Google ٹوکن آپ کی کمپنی کے لیے یورپی یونین (آئرلینڈ) میں AWS KMS سے خفیہ کر کے رکھتی ہے، اور اسے صرف ایسی کال کرنے کے لیے استعمال کرتی ہے جس کی taf کا Card اجازت دیتا ہے۔ وہ کبھی کسی taf کو نہیں دیا جاتا، اور نہ taf، نہ AI ماڈل آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>اسے اور کون پاتا ہے:</strong> taf جو Google سے پڑھتا ہے وہ، صرف آپ کے اجازت دینے کے بعد (دیکھیں: <a href=\"#ai\">tafs میں AI</a>)، taf کو چلانے والے AI ماڈل کو جاتا ہے، جو اسے اپنے فراہم کنندہ کی شرائط کے تحت 30 دن تک رکھتا ہے۔ وہ ہر کال کرنے والے ہمارے سائن اِن ساتھی سے بھی ہو کر گزرتا ہے۔ دونوں <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہیں۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>آپ کا سائن اِن کون رکھتا ہے:</strong> آپ کا Google سائن اِن ہمارا سائن اِن ساتھی رکھتا ہے، جو <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے، اور وہ کبھی کسی taf یا planque کو نہیں دیا جاتا۔ نہ taf، نہ tafs آپ کا پاس ورڈ یا Google ٹوکنز دیکھتا ہے۔ وہی رسائی چاہنے والا آپ کا کوئی اور taf سائن اِن کا دوبارہ استعمال کرتا ہے، اور ہر taf صرف وہی ٹولز استعمال کرتا ہے جو آپ نے اس کے لیے منظور کیے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI کی تربیت:</strong> Google صارف ڈیٹا AI ماڈلز کی تربیت کے لیے استعمال نہیں ہوتا۔</li><li><strong>تصاویر:</strong> tafs تصاویر یا ویڈیو نہیں بناتا یا ایڈٹ کرتا: اس کا AI ٹیکسٹ لکھتا ہے۔ وہ Google APIs یا Google صارف ڈیٹا کو کبھی کسی کی قریبی تصاویر (بغیر رضامندی کی قریبی تصاویر، NCII)، یا کسی شخص کی کوئی اور تصویر بنانے، ایڈٹ کرنے یا شیئر کرنے کے لیے استعمال نہیں کرتا۔</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>اسے اور کون پاتا ہے:</strong> taf جو Google سے پڑھتا ہے وہ، صرف آپ کے اجازت دینے کے بعد (دیکھیں: <a href=\"#ai\">tafs میں AI</a>)، taf کو چلانے والے AI ماڈل کو جاتا ہے، جو اسے اپنے فراہم کنندہ کی شرائط کے تحت 30 دن تک رکھتا ہے۔<ul><li><strong>ہمارے سائن اِن ساتھی کے ذریعے:</strong> وہ ہر کال کرنے والے ہمارے سائن اِن ساتھی سے بھی ہو کر گزرتا ہے۔</li><li><strong>tafs کے اپنے Google سائن اِن کے ذریعے:</strong> planque خود Google کو کال کرتا ہے، اس لیے کوئی اور کمپنی کال نہیں کرتی یا آپ کا سائن اِن نہیں رکھتی۔</li></ul>دونوں <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہیں۔</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("ur")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>اسے اور کون پاتا ہے:</strong> taf جو Google سے پڑھتا ہے وہ، صرف آپ کے اجازت دینے کے بعد (دیکھیں: <a href=\"#ai\">tafs میں AI</a>)، taf کو چلانے والے AI ماڈل کو جاتا ہے، جو اسے اپنے فراہم کنندہ کی شرائط کے تحت 30 دن تک رکھتا ہے۔ planque خود Google کو کال کرتا ہے، اس لیے کوئی اور کمپنی کال نہیں کرتی یا آپ کا سائن اِن نہیں رکھتی۔ AI ماڈل کا فراہم کنندہ <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہے۔</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>اسے اور کون پاتا ہے:</strong> taf جو Google سے پڑھتا ہے وہ، صرف آپ کے اجازت دینے کے بعد (دیکھیں: <a href=\"#ai\">tafs میں AI</a>)، taf کو چلانے والے AI ماڈل کو جاتا ہے، جو اسے اپنے فراہم کنندہ کی شرائط کے تحت 30 دن تک رکھتا ہے۔ وہ ہر کال کرنے والے ہمارے سائن اِن ساتھی سے بھی ہو کر گزرتا ہے۔ دونوں <a href=\"/subprocessors\">/subprocessors</a> (انگریزی میں) پر درج ہیں۔</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>AI کی تربیت:</strong> Google صارف ڈیٹا AI ماڈلز کی تربیت کے لیے استعمال نہیں ہوتا۔</li><li><strong>تصاویر:</strong> tafs تصاویر یا ویڈیو نہیں بناتا یا ایڈٹ کرتا: اس کا AI ٹیکسٹ لکھتا ہے۔ وہ Google APIs یا Google صارف ڈیٹا کو کبھی کسی کی قریبی تصاویر (بغیر رضامندی کی قریبی تصاویر، NCII)، یا کسی شخص کی کوئی اور تصویر بنانے، ایڈٹ کرنے یا شیئر کرنے کے لیے استعمال نہیں کرتا۔</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>کتنی دیر، اور کہاں:</strong> آپ کی اسپریڈ شیٹس اور ایونٹس آپ کے Google اکاؤنٹ میں رہتے ہیں۔ tafs کے اپنے اسٹور میں، ٹول جو لوٹاتا ہے وہ صرف taf کے رن ختم ہونے تک رکھا جاتا ہے۔ planque، جو ہر کال آگے بڑھاتا ہے، Google جو لوٹاتا ہے اسے 24 گھنٹے رکھتا ہے، تاکہ دہرائی گئی کال کو وہی جواب ملے اور وہ کبھی دو بار نہ بھیجی جائے؛ اس کے بعد وہ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں۔ چیٹ میں، جو صرف پڑھا گیا وہ خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ رن کا ریکارڈ اور اس کی چیٹ 30 دن رکھے جاتے ہیں، اور taf کے نوٹس آپ کے taf کو ہٹانے تک (دیکھیں: <a href=\"#retention\">ہم اسے کتنی دیر رکھتے ہیں</a>)۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>کتنی دیر، اور کہاں:</strong> آپ کی اسپریڈ شیٹس اور ایونٹس آپ کے Google اکاؤنٹ میں رہتے ہیں۔ tafs کے اپنے اسٹور میں، ٹول جو لوٹاتا ہے وہ صرف taf کے رن ختم ہونے تک رکھا جاتا ہے۔ planque، جو ہر کال آگے بڑھاتا ہے، Google جو لوٹاتا ہے اسے 24 گھنٹے رکھتا ہے، تاکہ دہرائی گئی کال کو وہی جواب ملے اور وہ کبھی دو بار نہ بھیجی جائے؛ اس کے بعد وہ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں۔ چیٹ میں، جو صرف پڑھا گیا وہ خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ رن کا ریکارڈ اور اس کی چیٹ 30 دن رکھے جاتے ہیں، اور taf کے نوٹس آپ کے taf کو ہٹانے تک (دیکھیں: <a href=\"#retention\">ہم اسے کتنی دیر رکھتے ہیں</a>)۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>کتنی دیر، اور کہاں:</strong> آپ کے مسودے، ایونٹس اور اسپریڈ شیٹس آپ کے Google اکاؤنٹ میں رہتے ہیں۔ tafs کے اپنے اسٹور میں، ٹول جو لوٹاتا ہے وہ صرف taf کے رن ختم ہونے تک رکھا جاتا ہے۔ planque، جو ہر کال آگے بڑھاتا ہے، Google جو لوٹاتا ہے اسے 24 گھنٹے رکھتا ہے، تاکہ دہرائی گئی کال کو وہی جواب ملے اور وہ کبھی دو بار نہ بھیجی جائے؛ اس کے بعد وہ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں۔ چیٹ میں، جو صرف پڑھا گیا وہ خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ رن کا ریکارڈ اور اس کی چیٹ 30 دن رکھے جاتے ہیں، اور taf کے نوٹس آپ کے taf کو ہٹانے تک (دیکھیں: <a href=\"#retention\">ہم اسے کتنی دیر رکھتے ہیں</a>)۔ ہر کال کرنے والا ہمارا سائن اِن ساتھی بھی جو بھیجا گیا اور جو Google نے لوٹایا، اسے اپنے لاگز میں ایک سال تک، امریکہ میں رکھ سکتا ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>کتنی دیر، اور کہاں:</strong> آپ کے مسودے، ایونٹس اور اسپریڈ شیٹس آپ کے Google اکاؤنٹ میں رہتے ہیں۔ tafs کے اپنے اسٹور میں، ٹول جو لوٹاتا ہے وہ صرف taf کے رن ختم ہونے تک رکھا جاتا ہے۔ planque، جو ہر کال آگے بڑھاتا ہے، Google جو لوٹاتا ہے اسے 24 گھنٹے رکھتا ہے، تاکہ دہرائی گئی کال کو وہی جواب ملے اور وہ کبھی دو بار نہ بھیجی جائے؛ اس کے بعد وہ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں۔ چیٹ میں، جو صرف پڑھا گیا وہ خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ رن کا ریکارڈ اور اس کی چیٹ 30 دن رکھے جاتے ہیں، اور taf کے نوٹس آپ کے taf کو ہٹانے تک (دیکھیں: <a href=\"#retention\">ہم اسے کتنی دیر رکھتے ہیں</a>)۔ ہر کال کرنے والا ہمارا سائن اِن ساتھی بھی جو بھیجا گیا اور جو Google نے لوٹایا، اسے اپنے لاگز میں ایک سال تک، امریکہ میں رکھ سکتا ہے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>اسے روکنا:</strong><ul><li>ایپ میں، Connect apps میں یا taf کے Card ٹیب پر، Google کو ڈسکنیکٹ کریں۔ اس کے Google ٹولز فوراً رک جاتے ہیں، اور tafs Google سے سائن اِن فوراً منسوخ کرنے کو کہتا ہے؛ یہ تھوڑی دیر بعد مکمل ہو سکتا ہے۔</li><li>کسی taf کو ہٹائیں، اور اس کے کنکشنز اس کے ساتھ ختم ہو جاتے ہیں۔ جس Google سائن اِن کا آپ کا کوئی اور taf اب بھی استعمال کرتا ہے، وہ آخری taf کے جانے تک رہتا ہے۔</li><li>tafs کی رسائی کسی بھی وقت اپنے Google Account میں ہٹائیں، <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> پر۔ آپ کے tafs Google تک پہنچنا بند کر دیتے ہیں، اور ایپ آپ کو بتاتی ہے کہ Google کنکشن سائن آؤٹ ہے۔</li><li>اپنا اکاؤنٹ حذف کریں: اس کے taf، چیٹس، نوٹس، فائلیں اور کنکشنز فوراً مٹ جاتے ہیں، اور ان کی پوائنٹ ان ٹائم کاپیوں سے 35 دن کے اندر، اور اس کے Google ٹوکنز وہاں منسوخ کر دیے جاتے ہیں جہاں Google اجازت دیتا ہے۔</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>اسے روکنا:</strong><ul><li>ایپ میں، Connect apps میں یا taf کے Card ٹیب پر، Google کو ڈسکنیکٹ کریں۔ اس کے Google ٹولز فوراً رک جاتے ہیں، اور tafs Google سے سائن اِن فوراً منسوخ کرنے کو کہتا ہے؛ یہ تھوڑی دیر بعد مکمل ہو سکتا ہے۔</li><li>کسی taf کو ہٹائیں، اور اس کے کنکشنز اس کے ساتھ ختم ہو جاتے ہیں۔ جس Google سائن اِن کا آپ کا کوئی اور taf اب بھی استعمال کرتا ہے، وہ آخری taf کے جانے تک رہتا ہے۔</li><li>tafs کی رسائی کسی بھی وقت اپنے Google Account میں ہٹائیں، <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> پر۔ آپ کے tafs Google تک پہنچنا بند کر دیتے ہیں، اور ایپ آپ کو بتاتی ہے کہ Google کنکشن سائن آؤٹ ہے۔</li><li>اپنا اکاؤنٹ حذف کریں: اس کے taf، چیٹس، نوٹس، فائلیں اور کنکشنز فوراً مٹ جاتے ہیں، اور ان کی پوائنٹ ان ٹائم کاپیوں سے 35 دن کے اندر، اور اس کے Google ٹوکنز وہاں منسوخ کر دیے جاتے ہیں جہاں Google اجازت دیتا ہے۔</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

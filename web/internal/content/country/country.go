@@ -33,33 +33,39 @@ type Section struct {
 
 // Served are the countries served, each with its languages, English first.
 var Served = map[string][]string{
-	"cm": {"en", "fr"},
-	"kr": {"en", "ko"},
-	"mc": {"en", "fr"},
-	"ni": {"en", "es"},
-	"sm": {"en", "it"},
-	"sv": {"en", "es"},
-	"mr": {"en", "ar"},
-	"md": {"en", "ro"},
-	"rs": {"en", "sr"},
-	"al": {"en", "sq"},
-	"lb": {"en", "ar"},
-	"jo": {"en", "ar"},
-	"om": {"en", "ar"},
-	"eg": {"en", "ar"},
-	"bh": {"en", "ar"},
-	"qa": {"en", "ar"},
-	"ae": {"en", "ar"},
-	"sa": {"en", "ar"},
-	"tw": {"en", "zh"},
-	"vn": {"en", "vi"},
-	"th": {"en", "th"},
-	"id": {"en", "id"},
-	"tr": {"en", "tr"},
-	"bn": {"en"},
-	"lk": {"en", "si", "ta"},
-	"tj": {"en", "tg"},
-	"ca": {"en", "fr"},
+	"cm":    {"en", "fr"},
+	"kr":    {"en", "ko"},
+	"mc":    {"en", "fr"},
+	"ni":    {"en", "es"},
+	"sm":    {"en", "it"},
+	"sv":    {"en", "es"},
+	"mr":    {"en", "ar"},
+	"md":    {"en", "ro"},
+	"rs":    {"en", "sr"},
+	"al":    {"en", "sq"},
+	"lb":    {"en", "ar"},
+	"jo":    {"en", "ar"},
+	"om":    {"en", "ar"},
+	"eg":    {"en", "ar"},
+	"bh":    {"en", "ar"},
+	"qa":    {"en", "ar"},
+	"ae":    {"en", "ar"},
+	"sa":    {"en", "ar"},
+	"tw":    {"en", "zh"},
+	"vn":    {"en", "vi"},
+	"th":    {"en", "th"},
+	"id":    {"en", "id"},
+	"tr":    {"en", "tr"},
+	"bn":    {"en"},
+	"lk":    {"en", "si", "ta"},
+	"tj":    {"en", "tg"},
+	"us":    {"en"},
+	"sg":    {"en"},
+	"au-nz": {"en"},
+	"pe":    {"en", "es"},
+	"in":    {"en"},
+	"mx":    {"en", "es"},
+	"ca":    {"en", "fr"},
 }
 
 // Notice is a legal notice served from these drafts outside the "Your
@@ -78,7 +84,7 @@ var Notices = map[string]Notice{
 }
 
 // Names are each served country's name in English, for the index.
-var Names = map[string]string{"bn": "Brunei", "lk": "Sri Lanka", "tj": "Tajikistan", "cm": "Cameroon", "kr": "Korea", "mc": "Monaco", "ni": "Nicaragua", "sm": "San Marino", "sv": "El Salvador", "tr": "Türkiye", "id": "Indonesia", "th": "Thailand", "vn": "Vietnam", "tw": "Taiwan", "sa": "Saudi Arabia", "ae": "United Arab Emirates", "qa": "Qatar", "bh": "Bahrain", "eg": "Egypt", "om": "Oman", "jo": "Jordan", "lb": "Lebanon", "mr": "Mauritania", "md": "Moldova", "rs": "Serbia", "al": "Albania", "ca": "Canada"}
+var Names = map[string]string{"bn": "Brunei", "lk": "Sri Lanka", "tj": "Tajikistan", "cm": "Cameroon", "kr": "Korea", "mc": "Monaco", "ni": "Nicaragua", "sm": "San Marino", "sv": "El Salvador", "tr": "Türkiye", "id": "Indonesia", "th": "Thailand", "vn": "Vietnam", "tw": "Taiwan", "sa": "Saudi Arabia", "ae": "United Arab Emirates", "qa": "Qatar", "bh": "Bahrain", "eg": "Egypt", "om": "Oman", "jo": "Jordan", "lb": "Lebanon", "mr": "Mauritania", "md": "Moldova", "rs": "Serbia", "al": "Albania", "us": "United States", "sg": "Singapore", "au-nz": "Australia and New Zealand", "pe": "Peru", "in": "India", "mx": "Mexico", "ca": "Canada"}
 
 var (
 	once     sync.Once
