@@ -101,6 +101,8 @@ type Revision struct {
 	// Reask is the digest of the re-ask of Setup's reads this issuance
 	// answered, signed by the owner's approval key; "" for every other.
 	Reask string
+	// Ceiling is the Card's ceiling after this issuance (Mandate.Ceiling).
+	Ceiling string
 }
 
 // ErrProposalSpent is returned by RecordAll when the proposal id has

@@ -468,6 +468,14 @@ ALTER TABLE cloud_meta.mandate_revisions
 ALTER TABLE cloud_meta.mandates
     ADD COLUMN IF NOT EXISTS draft_id TEXT;
 
+-- What KIFF may add to a Card with no new signature: 'coach_listed', the
+-- tools on KIFF's list for Coach, or '' for nothing (mandate/coach_ceiling.go).
+-- Signed with the Card's terms, so each revision records it too.
+ALTER TABLE cloud_meta.mandates
+    ADD COLUMN IF NOT EXISTS ceiling TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.mandate_revisions
+    ADD COLUMN IF NOT EXISTS ceiling TEXT NOT NULL DEFAULT '';
+
 -- A held sealed fill's release (tafs-chrome/release/v1), kept from the
 -- approve-once that carried it until the gateway sends the call: taken once,
 -- never listed, and cleared by the hold sweep once its exp is past
