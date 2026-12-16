@@ -17,12 +17,15 @@ import (
 )
 
 // Stripe's read tool pinned to an operation KIFF's reviewed rows class as a
-// read (GetRefunds) reaches its tool through the gateway, permitGate and
-// decide on a relay's call (permit mode), under a Card that opens nothing.
-// The same tool on a sealed connection keeps no app (only a vendor relay's
-// tool does), so no row reaches it: it stays money and closed. The tool
-// pinned to the charge read (no row: a charge hands out its receipt link)
-// stays money and closed. A call to the reviewed read that sends expand, by
+// read (GetRefunds, GetChargesCharge) reaches its tool through the gateway,
+// permitGate and decide on a relay's call (permit mode), under a Card that
+// opens nothing. The charge read is one only on one of planque's grants,
+// which answers it from an allow-list with no receipt link: the same pinned
+// read in verify mode on planque's host gets its answer whole, so it hands
+// out a link and asks every call. The same tool on a sealed connection
+// keeps no app (only a vendor relay's tool does), so no row reaches it: it
+// stays money and closed. The tool pinned to the charges list (no row: each
+// charge in it hands out its receipt link) stays money and closed. A call to the reviewed read that sends expand, by
 // any spelling, or any argument its schema doesn't name, is refused before
 // anything is decided. Nothing closed or refused reaches its tool.
 func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
@@ -42,7 +45,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 
 	_, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
-	direct, relay := freeAddr(t), freeAddr(t)
+	direct, relay, grant := freeAddr(t), freeAddr(t), freeAddr(t)
 	// Stripe's read tool as planque narrows it: read-only, its input closed
 	// to the operation KIFF pins, the charge and the idempotency key.
 	extra := filepath.Join(t.TempDir(), "tools.json")
@@ -52,15 +55,19 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct, "-tools", extra)
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-tools", extra)
 	relayURL := "http://" + relay + "/v1/relay"
+	// One of planque's grants: relayed to <planque>/mcp/<account>/<grant>.
+	start(t, toolBin, nil, "http://"+grant+"/calls", "-addr", grant, "-token", relayToken, "-tools", extra)
+	grantURL := "http://" + grant + "/mcp/" + tenantID + "/grt_refunds"
+	planques := "KIFF_PLANQUE_URLS=http://" + relay + ",http://" + grant
 
 	universal := "KIFF_K4_UNIVERSAL=" + tenantID + "@" + time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL,
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), planques,
 		universal, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, universal, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", planques, universal, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
 	key := func(body map[string]any) string {
@@ -77,19 +84,29 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	pin := func(op string) json.RawMessage {
 		return json.RawMessage(`{"stripe_api_operation_id":"` + op + `"}`)
 	}
-	for name, op := range map[string]string{"list_refunds": "GetRefunds", "read_charge": "GetChargesCharge"} {
-		body := map[string]any{"name": name, "url": relayURL, "tool": "stripe_api_read", "vendor_tool": "stripe_api_read", "mode": "verify", "audience": relayURL,
+	for name, op := range map[string]string{"list_refunds": "GetRefunds", "charge_off_grant": "GetChargesCharge", "list_charges": "GetCharges"} {
+		url := relayURL
+		if name == "charge_off_grant" {
+			// A grant's address on planque's host, but in verify mode: no grant of planque's.
+			url = "http://" + relay + "/mcp/" + tenantID + "/grt_refunds"
+		}
+		body := map[string]any{"name": name, "url": url, "tool": "stripe_api_read", "vendor_tool": "stripe_api_read", "mode": "verify", "audience": url,
 			"idempotency_argument": "idempotency_key", "app": "stripe", "read_only": true, "fixed_arguments": pin(op)}
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
+	}
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "read_charge", "url": grantURL, "tool": "stripe_api_read",
+		"vendor_tool": "stripe_api_read", "mode": "relay", "credential": relayToken, "audience": grantURL, "idempotency_argument": "idempotency_key",
+		"app": "stripe", "read_only": true, "fixed_arguments": pin("GetChargesCharge")}); code != http.StatusCreated {
+		t.Fatalf("connect read_charge on planque's grant: %d %v", code, out)
 	}
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "refunds_direct", "url": "http://" + direct + "/",
 		"tool": "stripe_api_read", "app": "stripe", "read_only": true, "fixed_arguments": pin("GetRefunds")}); code != http.StatusCreated {
 		t.Fatalf("connect refunds_direct: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-rows", "subject": "agt_rows", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "refunds_direct"}},
+		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -126,13 +143,13 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		return calls.Received + calls.Calls
 	}
 
-	// Closed: the charge read (money, no row) and the sealed GetRefunds (no
+	// Closed: the charges list (money, no row) and the sealed GetRefunds (no
 	// app).
 	for _, c := range []struct {
 		name string
 		args map[string]any
 	}{
-		{"read_charge", map[string]any{"charge": "ch_1"}},
+		{"list_charges", map[string]any{"charge": "ch_1"}},
 		{"refunds_direct", map[string]any{"charge": "ch_1"}},
 	} {
 		if ok, text := callTool(c.name, c.args); ok || !strings.Contains(text, "mandate_category_closed") {
@@ -152,16 +169,26 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 			t.Fatalf("%s sent beside the pin: %v %s", k, ok, text)
 		}
 	}
-	if received(direct) != 0 || received(relay) != 0 {
-		t.Fatal("a closed or refused call reached its tool")
+	// The charge read off planque's grants gets its answer whole, receipt link included: on a Card that opens its
+	// money, it's held for the owner on every call, and doesn't reach its tool.
+	for range 2 {
+		if ok, text := callTool("charge_off_grant", map[string]any{"charge": "ch_1"}); ok || !strings.Contains(text, `"state":"held"`) {
+			t.Fatalf("the charge read off planque's grant should ask each call: %v %s", ok, text)
+		}
+	}
+	if received(direct) != 0 || received(relay) != 0 || received(grant) != 0 {
+		t.Fatal("a closed, refused or asked call reached its tool")
 	}
 
-	// The reviewed read is a read on the relay: it reaches its tool.
-	if ok, text := callTool("list_refunds", map[string]any{"charge": "ch_1"}); !ok || strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("the relayed reviewed read: %v %s", ok, text)
-	}
-	if received(relay) != 1 {
-		t.Fatalf("the relayed reviewed read didn't reach its tool: %d", received(relay))
+	// The reviewed reads are reads: the refunds list on the relay, the charge read on planque's grant. Each reaches
+	// its tool.
+	for name, addr := range map[string]string{"list_refunds": relay, "read_charge": grant} {
+		if ok, text := callTool(name, map[string]any{"charge": "ch_1"}); !ok || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("the reviewed read %s: %v %s", name, ok, text)
+		}
+		if received(addr) != 1 {
+			t.Fatalf("the reviewed read %s didn't reach its tool: %d", name, received(addr))
+		}
 	}
 	if received(direct) != 0 {
 		t.Fatalf("the sealed GetRefunds reached its tool: %d", received(direct))

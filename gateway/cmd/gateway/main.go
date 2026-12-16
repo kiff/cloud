@@ -244,6 +244,9 @@ func run(args []string) error {
 			relays = append(relays, u)
 		}
 	}
+	// A reviewed row that holds only by planque's cut lowers a tool only on
+	// one of these planques' grants.
+	gateway.SetPlanqueURLs(relays)
 	store := invocation.NewStore(pool)
 	refunds := thune.NewStore(pool)
 	purchases, purchaseFor, purchasesOff := purchasesOn(os.Getenv)
