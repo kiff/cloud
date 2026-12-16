@@ -88,3 +88,66 @@ func TestOutlookTableNamesUser(t *testing.T) {
 		t.Errorf("outlook's nouns: %v, want user on reads", on)
 	}
 }
+
+// Every read that answers people, or a person's address book, is an access
+// read on every app, so each has its own held row: a contact, a list or a
+// change feed of contacts, the folders of a person's address book (a list of
+// them can expand each folder's contacts), a contact's extensions and photo
+// details, a search of the people the signed-in person works with, and other
+// people's free/busy.
+func TestOutlooksReadsOfContactsAndPeopleAreHeld(t *testing.T) {
+	for _, name := range outlookPeopleReads {
+		if c := outlookTool(name, true).Class(); c != ClassIrreversible {
+			t.Errorf("%s: %s, want irreversible", name, c)
+		}
+		row, ok := tableRow("outlook", name)
+		if !ok || row.Does != "held" || !strings.HasPrefix(row.Why, "Held: answers ") {
+			t.Errorf("%s: no reviewed held row (%+v)", name, row)
+		}
+	}
+}
+
+var outlookPeopleReads = []string{
+	"OUTLOOK_GET_ME_CONTACTS",
+	"OUTLOOK_GET_CONTACT_FROM_FOLDER",
+	"OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER",
+	"OUTLOOK_LIST_CHILD_FOLDER_CONTACTS",
+	"OUTLOOK_LIST_CONTACTS_DELTA",
+	"OUTLOOK_GET_CONTACT_FOLDER",
+	"OUTLOOK_GET_CONTACT_FOLDERS",
+	"OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER",
+	"OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS",
+	"OUTLOOK_LIST_CONTACT_FOLDERS_DELTA",
+	"OUTLOOK_GET_CONTACT_EXTENSION",
+	"OUTLOOK_GET_ME_CONTACTS_EXTENSIONS",
+	"OUTLOOK_GET_CONTACT_PHOTO_METADATA",
+	"OUTLOOK_SEARCH_PEOPLE",
+	"OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
+}
+
+type outlookRow struct {
+	Name  string `json:"name"`
+	Class string `json:"class"`
+	Does  string `json:"does"`
+	Why   string `json:"why"`
+}
+
+// tableRow is app's reviewed row for the tool, as its table file holds it.
+func tableRow(app, name string) (outlookRow, bool) {
+	raw, err := fs.ReadFile(classFiles, "classes/"+app+".json")
+	if err != nil {
+		return outlookRow{}, false
+	}
+	var tb struct {
+		Tools []outlookRow `json:"tools"`
+	}
+	if json.Unmarshal(raw, &tb) != nil {
+		return outlookRow{}, false
+	}
+	for _, r := range tb.Tools {
+		if r.Name == name {
+			return r, true
+		}
+	}
+	return outlookRow{}, false
+}
