@@ -739,7 +739,7 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 // nonce. It answers and says true when it finished the pairing, or refused
 // it for a reason of its own; false leaves the caller's already_paired.
 //
-// qa-kiff's four conditions: (a) only for the device the claimed pairing
+// Four conditions: (a) only for the device the claimed pairing
 // made, and only while that pairing's own code would still be valid; past
 // that, KIFF revokes the device itself, so the next code pairs anew as one
 // device; (b) once, marked on the pairing; (c) the device key's own proof,
