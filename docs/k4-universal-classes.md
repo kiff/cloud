@@ -72,6 +72,12 @@ the alias, unknown and closed. Nothing stored changes.
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Slack's and Slackbot's file downloads answer a publicly accessible URL to the file, so they hand out a link too
    (`slack.json`, `slackbot.json`).
+   Box has a table of its own (`box.json`), held by `box_link_reads_test.go`: its shared link's add (to a file or a
+   folder), change and two reads, whose `url` with access open "provides access to this item to anyone with this link";
+   its zip download's create, whose `download_url` streams the items to whoever requests it; its file request's read,
+   copy and change, whose `url` lets anyone holding it upload into the folder; and its file and zip archive downloads
+   and its thumbnail read, files the connection service stages behind a presigned URL. Each is `hands_out: link`
+   and asks every call, mark or not.
    So do the calls that make a link to something private, or a link that lets people in: Supabase Storage's signed
    download URL and URLs (`createSignedUrl`, `createSignedUrls`), like its signed upload URL; Salesforce's file share link
    (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets
