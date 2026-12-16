@@ -922,14 +922,63 @@
    "on": "reads",
    "means": "The path segment a person's own packages, events, repositories, projects, organizations, codespaces and subscriptions hang from (GET /users/{username}/repos, GET /user/packages). Never a list of people or a person's profile: those reads have their own held rows.",
    "reference": "https://docs.github.com/en/rest/users",
-   "why": "A read of what hangs from a person answers repositories, packages, events and project items and changes nothing. A read that answers people keeps its raise through its own reviewed row, and one that names a key, a secret, a webhook, a permission or an invitation keeps it through its words. A write of users (adding a collaborator, a team member, an organization role) lets a person in, so the noun still raises every write."
+   "why": "A read of what hangs from a person answers repositories, packages, events and project items and changes nothing. A read that answers people keeps its raise through its own reviewed row, and one that names a key, a secret, a webhook, a permission or an invitation keeps it through its words. A write of users (adding a collaborator, a team member, an organization role) lets a person in, so the noun still raises every write.",
+   "tools": [
+    "GITHUB_GET_A_PACKAGE_FOR_A_USER",
+    "GITHUB_GET_A_PACKAGE_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_GET_A_PACKAGE_VERSION_FOR_A_USER",
+    "GITHUB_GET_A_PACKAGE_VERSION_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_GET_A_THREAD_SUBSCRIPTION_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_GET_BILLING_USAGE_REPORT_USER",
+    "GITHUB_GET_GITHUB_BILLING_PREMIUM_REQUEST_USAGE_REPORT_USER",
+    "GITHUB_GET_GITHUB_BILLING_USAGE_SUMMARY_FOR_USER",
+    "GITHUB_GET_USERS_ATTESTATIONS",
+    "GITHUB_GET_USERS_PROJECTS_V2",
+    "GITHUB_GET_USER_PROJECT_ITEM",
+    "GITHUB_LIST_CODESPACES_FOR_A_USER_IN_ORGANIZATION",
+    "GITHUB_LIST_CODESPACES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_EVENTS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_EVENTS_FOR_USER",
+    "GITHUB_LIST_EVENTS_RECEIVED_BY_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_GISTS_FOR_A_USER",
+    "GITHUB_LIST_ISSUES_ASSIGNED_TO_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_ORGANIZATIONS_FOR_A_USER",
+    "GITHUB_LIST_ORGANIZATIONS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_ORGANIZATIONS_FOR_USER",
+    "GITHUB_LIST_ORGANIZATION_EVENTS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_ORG_ISSUES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_PACKAGES_FOR_A_USER",
+    "GITHUB_LIST_PACKAGES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_PACKAGE_VERSIONS_FOR_A_PACKAGE_OWNED_BY_A_USER",
+    "GITHUB_LIST_PROJECT_FIELDS_FOR_USER",
+    "GITHUB_LIST_PROJECT_ITEMS_FOR_USER",
+    "GITHUB_LIST_PROJECT_VIEW_ITEMS_FOR_USER",
+    "GITHUB_LIST_PUBLIC_EVENTS_FOR_A_USER",
+    "GITHUB_LIST_PUBLIC_EVENTS_RECEIVED_BY_A_USER",
+    "GITHUB_LIST_REPOSITORIES_FOR_A_USER",
+    "GITHUB_LIST_REPOSITORIES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_REPOSITORIES_STARRED_BY_A_USER",
+    "GITHUB_LIST_REPOSITORIES_STARRED_BY_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_REPOSITORIES_WATCHED_BY_A_USER",
+    "GITHUB_LIST_REPOSITORIES_WATCHED_BY_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_REPO_DEV_CONTAINER_CONFIGS_FOR_USER",
+    "GITHUB_LIST_REPO_NOTIFICATIONS_FOR_AUTH_USER",
+    "GITHUB_LIST_STARRED_REPOSITORIES_FOR_USER",
+    "GITHUB_LIST_SUBSCRIPTIONS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_SUBSCRIPTIONS_FOR_THE_AUTHENTICATED_USER_STUBBED",
+    "GITHUB_LIST_USER_PROJECTS"
+   ]
   },
   {
    "noun": "card",
    "on": "all",
    "means": "A card on a classic project board: a note or an issue placed in a column.",
    "reference": "https://docs.github.com/en/rest/projects/cards",
-   "why": "GitHub's tools that name a card work on project board cards (GET /projects/columns/cards/{card_id}, POST /projects/columns/{column_id}/cards). GitHub's API has no payment card; sponsorships are paid with the account's own payment method, and no tool names a card for it."
+   "why": "GitHub's tools that name a card work on project board cards (GET /projects/columns/cards/{card_id}, POST /projects/columns/{column_id}/cards). GitHub's API has no payment card; sponsorships are paid with the account's own payment method, and no tool names a card for it.",
+   "tools": [
+    "GITHUB_CREATE_A_PROJECT_CARD",
+    "GITHUB_GET_A_PROJECT_CARD"
+   ]
   }
  ]
 }

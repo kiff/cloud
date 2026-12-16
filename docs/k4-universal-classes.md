@@ -40,9 +40,11 @@ the alias, unknown and closed. Nothing stored changes.
      (direct debit, SEPA), `sepa`, `beneficiar` (beneficiary), `payment_link`, `invoice_pay`;
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
-   - **an app's noun row** names one of these nouns, what it means in that app, the vendor's own reference and why. On a
-     tool of that app (the connection's own app, which only planque's relay sets, and a name cut by that app's own
-     name), the noun doesn't raise: on every tool (`all`) for a money noun, on a two-signal read only (`reads`) for a
+   - **an app's noun row** names one of these nouns, what it means in that app, the vendor's own reference, why, and the
+     exact tools it was reviewed for (`tools`, by the vendor's name, taken from planque's served catalog). On a tool the
+     row lists (the connection's own app, which only planque's relay sets, and a name cut by that app's own name), the
+     noun doesn't raise. A tool the row doesn't list keeps every raise, so a read the vendor adds later is never lowered
+     until a review lists it, and a row that lists no tools stops the tables loading: on every tool (`all`) for a money noun, on a two-signal read only (`reads`) for a
      people and access noun, since a write of people lets one in. Nothing else lowers: every verb, irreversible word and
      other noun, the vendor's destructive mark, a tool that hands out access and every reviewed row still raise, and a
      read still needs both signals. A name holding a credential or access-grant word (`token`, `secret`, `password`,
@@ -67,6 +69,11 @@ the alias, unknown and closed. Nothing stored changes.
      assignees, access restrictions), who was invited (repository invitations, an enterprise owner's invitation), and
      the people a repository or a pull request names (stargazers, watchers, contributors and their commit activity,
      sponsorables, requested reviewers) (`TestGitHubsReadsOfPeopleWithNoPeopleWordAreHeld`).
+     Outlook's is the third (`classes/outlook.json`): `user` on reads is the path segment a mailbox's own calendars,
+     events, messages and attachments hang from (`/users/{id}/...`), as the same reads under `/me` already are. Its
+     three reads that answer people (the directory, a person found by address, a person's contacts) each have their
+     own held row, and a read of a calendar's permissions or sharing roles keeps its raise by its words
+     (`outlook_nouns_test.go`).
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
    the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
    temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it
