@@ -30,6 +30,7 @@ draft; a Card last issued directly has none.
 
 - `summary`: the tool's title ("Refund a payment");
 - `amount` (`{minor, unit, scale}`) and `amount_text` ("$45");
+- `moves`, on a call of class money only: what it moves, as KIFF read it. `{read: true, minor, currency, scale, text}` when KIFF read the call's amount in a currency (`currency` is the ISO 4217 code, `text` is `amount_text`), or `{read: false}` when it couldn't, and `reason_text` then says so. It never comes from the agent's words. Absent for any other call;
 - `reason_text`: why it's held ("$45 is over the $40 limit for one call");
 - `details`: every argument written out in full, never shortened: a plain value on its line (`charge: ch_1`), a list's items (`1`, `2`, ...) and an object's fields below its name, two spaces deeper each level, keys sorted. A line break in a value is a space. A held browser call's steps are listed one by one;
 - `mail`: a held mail send in its parts, from the call's own arguments, so the card shows the message as it will leave:
