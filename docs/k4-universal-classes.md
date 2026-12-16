@@ -62,6 +62,11 @@ the alias, unknown and closed. Nothing stored changes.
      events, repositories, projects and subscriptions hang from, and `card` is a project board's card. Its 18 reads
      that answer people (a profile, the signed-in person's own, emails, followers, social accounts, a search of users,
      who's blocked, who may push to a protected branch) each have their own held row (`github_nouns_test.go`).
+     Outlook's is the third (`classes/outlook.json`): `user` on reads is the path segment a mailbox's own calendars,
+     events, messages and attachments hang from (`/users/{id}/...`), as the same reads under `/me` already are. Its
+     three reads that answer people (the directory, a person found by address, a person's contacts) each have their
+     own held row, and a read of a calendar's permissions or sharing roles keeps its raise by its words
+     (`outlook_nouns_test.go`).
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
    the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
    temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it

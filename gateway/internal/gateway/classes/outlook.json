@@ -20,7 +20,8 @@
   "A tool is classed by the worst its arguments can do: creating or changing an event with attendees mails them, so every event create and update is irreversible.",
   "A draft is a write: nothing leaves the mailbox until a send tool sends it, and each send is its own irreversible row.",
   "A call that answers with a link that lets its holder in with no sign-in (an upload session's uploadUrl until it expires) hands out access, so it is irreversible.",
-  "A tool not in this list gets its class from the rules and is never a read by default. A tool Outlook adds later is never approved automatically."
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Outlook adds later is never approved automatically.",
+  "\"user\" in a read planque marks read-only is the path segment a mailbox's own calendars, events, messages and attachments hang from (/users/{id}/...), so it doesn't raise that read (nouns); a read that answers people (the directory, a person found by address, a person's contacts) has its own held row, a read of a calendar's permissions or sharing roles keeps its raise through its words, and a write of a user's mail or calendar stays what its verb says."
  ],
  "to_check": "Checked against planque's generated Outlook catalog (deploy/guides/generated/outlook.md on main, 12 Dec 2026): 317 tools, 137 marked read and 180 write, and every one is here. Each write was classed from what Microsoft Graph's reference says the operation does. Tools that take user_id act on the mailbox the sign-in reaches, which is the person's own unless they were given another's.",
  "tools": [
@@ -1165,9 +1166,10 @@
   },
   {
    "name": "OUTLOOK_GET_USER_BY_EMAIL",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers a person in the organization's directory, found by their address (GET /users/{address}): their name, title, phone and office. A read of people is an access read, raised on every app; the user noun row covers only the path segment.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR",
@@ -1519,9 +1521,10 @@
   },
   {
    "name": "OUTLOOK_LIST_USERS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the organization's whole directory (GET /users): every person's name, address and title. A read of people is an access read, raised on every app; the user noun row covers only the path segment.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDARS_CALENDAR_PERMISSIONS",
@@ -1567,9 +1570,10 @@
   },
   {
    "name": "OUTLOOK_LIST_USER_CONTACTS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers a person's contacts (GET /users/{id}/contacts): names, addresses and phone numbers of the people in their address book. A read of people is an access read, raised on every app; the user noun row covers only the path segment.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_MOVE_MAIL_FOLDER",
@@ -1973,6 +1977,15 @@
    ],
    "hands_out": "link",
    "why": "Answers a driveItem (the same Graph endpoint as OneDrive's item read), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: it hands out the link unless the call's own select, sent as select, leaves downloadUrl out and nothing is expanded."
+  }
+ ],
+ "nouns": [
+  {
+   "noun": "user",
+   "on": "reads",
+   "means": "The path segment a mailbox's own calendars, events, messages and attachments hang from (GET /users/{id}/calendar/events: that mailbox's events). Never the directory, a person's profile or their contacts: those reads have their own held rows.",
+   "reference": "https://learn.microsoft.com/en-us/graph/api/resources/user",
+   "why": "A read of what hangs from a user answers the mailbox's own mail and calendar and changes nothing, as the same reads under /me already do. A read that answers people (the directory, a person by address, a person's contacts) keeps its raise through its own reviewed row, and one that names a permission or a role keeps it through its words. A write under a user sends, changes or deletes mail and events, and its verb says so; the row covers reads only."
   }
  ]
 }
