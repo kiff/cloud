@@ -35,6 +35,14 @@ type Cards struct {
 	KindYouSaidOnlyReads func(tool string) string
 	KindRunsOnItsOwn     string
 	KindAsksEachTime     string
+	// A Card signed with the ceiling "Coach's listed tools" says what the
+	// ceiling is and can never do: CoachOwnToolsTitle above its lines,
+	// CoachOwnToolsLine under them. Its history says each tool KIFF added
+	// inside that ceiling with no new signature: CoachToolAdded, with the
+	// tool's name as the Card writes it.
+	CoachOwnToolsTitle string
+	CoachOwnToolsLine  string
+	CoachToolAdded     func(tool string) string
 	// CallCount is a number of calls ("1 call", "20 calls"); a total ends
 	// with its window's words, by window: an amount's (WindowAmount, "in
 	// total a day") or a count's (WindowCount, "a day"). ForEach ends a
