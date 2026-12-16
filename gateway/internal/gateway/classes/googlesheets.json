@@ -30,7 +30,8 @@
   "Writing over values already in cells takes them out: what was there is gone from the sheet, so it is delete, as clearing them is.",
   "Anything that puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder) lets them in, so it is irreversible.",
   "A read whose name has no read verb KIFF's rule knows (VALUES_GET, BATCH_GET) is a plain write here, since a table can't make it a read; on the universal classes it stays closed as unknown until the rule reads it.",
-  "A tool not in this list gets its class from the rules and is never a read by default. A tool Google Sheets adds later is never approved automatically."
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Google Sheets adds later is never approved automatically.",
+  "A call that answers a file answers a link anyone holding it can open with no sign-in (the connection service stages the file and answers a presigned URL), so an export is irreversible and asks its owner on every call (hands_out link)."
  ],
  "to_check": "Checked against planque's generated Google Sheets catalog (deploy/guides/generated/googlesheets.md on main, 12 Dec 2026): 50 tools, 17 marked read and 33 write, and every one is here. Each write was classed from what the Google Sheets API reference says the operation does.",
  "tools": [
@@ -148,17 +149,19 @@
   },
   {
    "name": "GOOGLESHEETS_EXPORT_DRIVE_FILE",
+   "hands_out": "link",
    "class": "irreversible",
-   "kind": "irreversible",
+   "kind": "hands_out",
    "does": "lets_in",
-   "why": "Gives a copy of the file in another format to the caller: the data leaves the spreadsheet and its sharing."
+   "why": "Answers the whole spreadsheet as a file (XLSX, ODS, PDF, ZIP, CSV or TSV), the same file shape as GOOGLEDOCS_EXPORT_DOCUMENT_AS_PDF, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the spreadsheet's data, so it hands out a link and asks every call."
   },
   {
    "name": "GOOGLESHEETS_EXPORT_SHEET_AS_PDF",
+   "hands_out": "link",
    "class": "irreversible",
-   "kind": "irreversible",
+   "kind": "hands_out",
    "does": "lets_in",
-   "why": "Gives a PDF copy of the sheet to the caller: the data leaves the spreadsheet and its sharing."
+   "why": "Answers one tab as a PDF file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the tab's data, so it hands out a link and asks every call."
   },
   {
    "name": "GOOGLESHEETS_FIND_REPLACE",

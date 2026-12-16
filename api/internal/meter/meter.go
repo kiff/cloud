@@ -46,6 +46,11 @@ const (
 	FreeHalted      = "halted"
 	FreeFailed      = "failed"
 	FreeInvalid     = "invalid"
+	// FreeHeld is a call whose send the connection held and handed to the
+	// person (tooloutcome.HeldForPerson): not a failure, and not done by
+	// the call; free, as it always was, under its own name
+	// (d-2026-12-16-held-send-free).
+	FreeHeld = "held"
 	// FreeRetry is a retry of a call already made. A retry reaches the
 	// gateway under the call's own key and is answered from it, so it
 	// never makes a second record: it is never counted, and the meter has
@@ -62,7 +67,7 @@ const (
 
 // FreeKinds are every free case, in the usage read's order. A case with
 // nothing is 0, never missing.
-var FreeKinds = []string{FreeRefused, FreeHeldRefused, FreeHalted, FreeFailed, FreeInvalid, FreeRetry, FreeRead, FreeTrial, FreeSetup}
+var FreeKinds = []string{FreeRefused, FreeHeldRefused, FreeHalted, FreeFailed, FreeInvalid, FreeRetry, FreeRead, FreeTrial, FreeSetup, FreeHeld}
 
 // Call is one gateway call, as the meter reads it.
 type Call struct {
@@ -130,6 +135,8 @@ func Classify(c Call) (Entry, bool) {
 		e.Free = FreeRead
 	case o.Status == tooloutcome.Done:
 		e.Counted = true
+	case o.Status == tooloutcome.HeldForPerson:
+		e.Free = FreeHeld
 	default:
 		// A tool error, a lost answer, never sent, or how it ended
 		// wasn't recorded: nothing is known to be done, so it's free.

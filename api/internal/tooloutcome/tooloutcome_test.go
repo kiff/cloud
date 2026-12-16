@@ -26,6 +26,10 @@ func TestFromRecord(t *testing.T) {
 		"recorded refusal":    {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "card declined"}), tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "card declined", At: at}, true},
 		"refused by the connection": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "Refused by planque: no.", ConnectionRefusal: "halt_unknown"}),
 			tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "Refused by planque: no.", RefusedBy: "connection", Code: "halt_unknown", At: at}, true},
+		// A send the connection handed to the person: neither refused nor
+		// not sent, whatever else the record says.
+		"handed to the person": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "Refused by planque: held.", ConnectionHeld: "held_send"}),
+			tooloutcome.Outcome{Status: tooloutcome.HeldForPerson, Message: "Refused by planque: held.", Code: "held_send", At: at}, true},
 		// Rows from before tool_outcome, or from an older
 		// gateway during a rollout, are read from their result while it is
 		// kept, and as not recorded once it is purged, never as done.
@@ -141,6 +145,21 @@ func TestPostgresReadsTheGatewayRecord(t *testing.T) {
 	got, err = r.Outcomes(ctx, "t1", []string{"tc-found", "tc-done"})
 	if err != nil || got["tc-found"].Status != tooloutcome.Done || !got["tc-found"].Found || got["tc-done"].Found {
 		t.Errorf("with status_evidence: %+v %v", got, err)
+	}
+
+	// And with connection_held: a send the connection handed to the
+	// person reads as held for them, never as refused; a connection's
+	// refusal next to it is still one.
+	if _, err := pool.Exec(ctx, `
+		ALTER TABLE gateway.invocations ADD COLUMN connection_held text NOT NULL DEFAULT '';
+		INSERT INTO gateway.invocations (key, tenant_id, state, tool_error, tool_outcome, connection_held, result, updated_at) VALUES
+			('tc-handed', 't1', 'forwarded', 'Refused by planque: held.', 'error', 'held_send', NULL, now())`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.Outcomes(ctx, "t1", []string{"tc-handed", "tc-conn"})
+	if err != nil || got["tc-handed"].Status != tooloutcome.HeldForPerson || got["tc-handed"].Code != "held_send" || got["tc-handed"].RefusedBy != "" ||
+		got["tc-conn"].Status != tooloutcome.RefusedByTool || got["tc-conn"].RefusedBy != "connection" {
+		t.Errorf("with connection_held: %+v %v", got, err)
 	}
 }
 
@@ -336,6 +355,7 @@ func TestForReaderKeepsOnlyAnAppsOwnWords(t *testing.T) {
 	}{
 		{tooloutcome.Outcome{Status: tooloutcome.NotSent, Message: "x"}, false},
 		{tooloutcome.Outcome{Status: tooloutcome.Unknown, Message: "x"}, false},
+		{tooloutcome.Outcome{Status: tooloutcome.HeldForPerson, Code: "held_send", Message: "x"}, false},
 		{tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, RefusedBy: "connection", Code: "app_closed", Message: "x"}, false},
 		{tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "x"}, true},
 		{tooloutcome.Outcome{Status: tooloutcome.Done, Message: "x"}, true},

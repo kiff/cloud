@@ -149,4 +149,25 @@ func TestPostgres_DidThisHappen(t *testing.T) {
 	if err != nil || b.Released != 40000 || b.Net != 4*40000 {
 		t.Fatalf("balance %+v %v: want the lost call's room back only", b, err)
 	}
+	// A send the connection handed to the person (connection_held) is never
+	// asked: they answer it on the hand. A tool's error next to it still is.
+	for _, op := range []string{"handed", "erred"} {
+		if d, err := a.Authorize(ctx, tenant, op, r); err != nil || !d.Allowed() {
+			t.Fatal(op, d, err)
+		}
+	}
+	if _, err := p.Exec(ctx, `ALTER TABLE gateway.invocations ADD COLUMN connection_held text NOT NULL DEFAULT ''`); err != nil {
+		t.Fatal(err)
+	}
+	for key, held := range map[string]string{"handed": "held_send", "erred": ""} {
+		if _, err := p.Exec(ctx, `INSERT INTO gateway.invocations (key, tenant_id, agent_id, tool, state, tool_outcome, updated_at, profile_revision, connection_held)
+			VALUES ($1,$2,$3,$4,'forwarded','error',$5,1,$6)`, key, tenant, r.Subject, r.Action, base.Add(4*time.Second), held); err != nil {
+			t.Fatal(err)
+		}
+	}
+	o = tooloutcome.NewPostgres(p)
+	o.SetClock(func() time.Time { return now })
+	if calls, err := o.Unproven(ctx, tenant, ""); err != nil || len(calls) != 1 || calls[0].Proposal != "erred" {
+		t.Fatalf("with connection_held: %+v %v; want only the tool's error asked", calls, err)
+	}
 }

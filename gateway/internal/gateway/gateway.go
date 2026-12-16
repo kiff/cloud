@@ -1525,9 +1525,16 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// Read from the answer itself, so what the kept copy leaves out
 		// never decides them.
 		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, a.g.Relays, a.me.TenantID, answered)
+		// A send the connection held and handed to the person is theirs to
+		// make or not: never a refusal, never proof of no effect, and not
+		// looked for at the vendor (the person may send it later).
+		held := connectionHeld(t, a.g.Relays, a.me.TenantID, answered)
+		if held != "" {
+			noEffect, refusal = nil, ""
+		}
 		// The vendor's error, with nothing proving no effect and not the
 		// connection's own refusal: looked for at the vendor first.
-		if te != "" && len(noEffect) == 0 && refusal == "" && a.checks(t) {
+		if te != "" && len(noEffect) == 0 && refusal == "" && held == "" && a.checks(t) {
 			if ev := a.checkFirst(ctx, t, in, "error"); ev != nil {
 				return a.found(ctx, in.Key, forwarding, ev, te)
 			}
@@ -1535,7 +1542,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
-				ConnectionRefusal: refusal}, nil)
+				ConnectionRefusal: refusal, ConnectionHeld: held}, nil)
 		// Only the call that recorded this answer hands it on: a row moved
 		// first (to unknown, by RecoverStale) is answered as that row says.
 		if err == nil && moved && media {
@@ -1647,6 +1654,10 @@ func (a *agent) logOutcome(ctx context.Context, in invocation.Invocation) {
 	switch class {
 	case ClassDone:
 		level = slog.LevelInfo
+	case ClassHeldForPerson:
+		// Handed to the person: theirs to send or not, not a failure.
+		level = slog.LevelInfo
+		attrs = append(attrs, slog.String("connection_held", in.ConnectionHeld))
 	case ClassVendorError, ClassConnectionRefusal:
 		if st := statusOf(in.ToolError); st != "" {
 			attrs = append(attrs, slog.String("status", st))

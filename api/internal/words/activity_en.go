@@ -35,6 +35,9 @@ func init() {
 			return allowed + ", but it couldn't be sent: nothing reached the tool" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", and sent: waiting for the tool's answer" },
+		HandedToYou: func(allowed string) string {
+			return allowed + ", and handed to you: its send waits for you to send it from its view, or not"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", and sent for payment: waiting for the shop to confirm the order"
 		},

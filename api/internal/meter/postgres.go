@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
+	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -33,6 +34,9 @@ type Postgres struct {
 	pool  *pgxpool.Pool
 	now   func() time.Time
 	gates *creditGates
+	// hasHeld is set once gateway.invocations has connection_held: a
+	// column is never dropped, so it isn't looked up again.
+	hasHeld atomic.Bool
 }
 
 // NewPostgres keeps the meter through pool; the caller applies the schema.
@@ -56,9 +60,23 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 	if err := p.pool.QueryRow(ctx, `SELECT to_regclass('gateway.invocations') IS NOT NULL AND to_regclass('gateway.tools') IS NOT NULL`).Scan(&exists); err != nil || !exists {
 		return 0, err
 	}
+	// A gateway older than connection_held has no handed send: its calls
+	// read as before.
+	held := `''`
+	if !p.hasHeld.Load() {
+		var has bool
+		if err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+			WHERE table_schema = 'gateway' AND table_name = 'invocations' AND column_name = 'connection_held')`).Scan(&has); err != nil {
+			return 0, fmt.Errorf("meter: read calls: %w", err)
+		}
+		p.hasHeld.Store(has)
+	}
+	if p.hasHeld.Load() {
+		held = `i.connection_held`
+	}
 	// isError is compared as JSON, never cast, as tooloutcome reads it.
 	rows, err := p.pool.Query(ctx, `
-		SELECT i.tenant_id, i.key, i.agent_id, i.tool, i.state, i.message, i.tool_error, i.tool_outcome, i.updated_at,
+		SELECT i.tenant_id, i.key, i.agent_id, i.tool, i.state, i.message, i.tool_error, i.tool_outcome, `+held+`, i.updated_at,
 		       i.result IS NOT NULL, COALESCE(i.result->'isError' NOT IN ('false'::jsonb, 'null'::jsonb), false),
 		       i.exception_id, i.reasons,
 		       COALESCE(t.read_only, false), COALESCE(t.title, ''),
@@ -82,7 +100,7 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 	for rows.Next() {
 		var c Call
 		if err := rows.Scan(&c.Tenant, &c.Key, &c.Agent, &c.Tool, &c.Record.State, &c.Record.Message,
-			&c.Record.ToolError, &c.Record.ToolOutcome, &c.Record.At, &c.Record.HasResult, &c.Record.ResultError,
+			&c.Record.ToolError, &c.Record.ToolOutcome, &c.Record.ConnectionHeld, &c.Record.At, &c.Record.HasResult, &c.Record.ResultError,
 			&c.ExceptionID, &c.Reasons, &c.ReadOnly, &c.ToolTitle, &c.Taf, &c.SetupReader, &c.AskedBy); err != nil {
 			rows.Close()
 			return 0, fmt.Errorf("meter: read calls: %w", err)
