@@ -1,5 +1,5 @@
 // Package cardlines reads the lines a draft's owner reads: the Card as lines
-// by category (kiff/work design/card-lines.md, building protect-the-job §4).
+// by category (its design builds protect-the-job §4).
 // A draft may carry them beside its Cards; they are part of what the owner
 // confirms (the draft's version names them), and they never change what a
 // Card enforces. KIFF's one check is that no line understates its Cards: a

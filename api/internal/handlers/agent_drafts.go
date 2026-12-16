@@ -133,6 +133,9 @@ type agentDraftBody struct {
 	// carries it whenever KIFF fills anything, and a submit carrying one is
 	// taken only while KIFF fills exactly those: otherwise read_again.
 	OpeningsDigest string `json:"openings_digest,omitempty"`
+	// Lines are the lines its owner reads (cardlines): the Card as lines by
+	// category. Part of the draft's version; never what a Card enforces.
+	Lines json.RawMessage `json:"lines,omitempty"`
 }
 
 // draftPlan is what a draft would issue: its Cards, and for an agent that
@@ -433,6 +436,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	// The person who may confirm it has, by submitting it: then the openings
 	// KIFF fills are the ones they read, or nothing is taken.
 	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
+	r = withDraftLines(r, body.Lines)
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
 }
 
@@ -593,6 +597,10 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
 	}
+	lines, status, msg := h.draftLines(r, tenantID, plan.cards)
+	if status != 0 {
+		return agentdrafts.D{}, "", status, msg
+	}
 	if raw == nil {
 		raw = []json.RawMessage{}
 	}
@@ -615,7 +623,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		retiring[i] = rv.ID
 	}
 	d := agentdrafts.D{ID: "drf_" + ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(), TenantID: tenantID,
-		AgentID: agentID, Label: label, Cards: cards, Version: agentdrafts.VersionOf(agentID, label, cards, retiring...), Status: agentdrafts.Draft,
+		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
 		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retireRest, FromHold: fromHold}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
@@ -638,6 +646,9 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 	}
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
+	}
+	if len(d.Lines) > 0 {
+		v["lines"] = d.Lines // what its owner reads, by category (cardlines)
 	}
 	if len(d.Retires) > 0 {
 		retires := make([]map[string]any, len(d.Retires))
