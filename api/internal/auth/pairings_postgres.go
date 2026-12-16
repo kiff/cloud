@@ -38,6 +38,22 @@ func NewPostgresPairingStore(pool *pgxpool.Pool) *PostgresPairingStore {
 
 const sqlPairingColumns = `id, tenant_id, subject, approved_by, public_key, approval_public_key, name, platform, kind, nonce_hash, expires_at, created_at, claimed_at, credential_id, credential_public_key, device_kind, key_store`
 
+// sqlPairingRead is sqlPairingColumns and late_claimed_at, as scanPairing reads them.
+const sqlPairingRead = sqlPairingColumns + `, late_claimed_at`
+
+func scanPairing(row pgx.Row) (Pairing, error) {
+	var p Pairing
+	err := row.Scan(&p.ID, &p.Tenant, &p.Subject, &p.ApprovedBy, &p.PublicKey, &p.ApprovalKey, &p.Name, &p.Platform, &p.Kind, &p.NonceHash,
+		&p.Expires, &p.CreatedAt, &p.ClaimedAt, &p.CredentialID, &p.CredentialKey, &p.DeviceKind, &p.KeyStore, &p.LateClaimedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Pairing{}, ErrPairingNotFound
+	}
+	if err != nil {
+		return Pairing{}, fmt.Errorf("read pairing: %w", err)
+	}
+	return p, nil
+}
+
 func (s *PostgresPairingStore) Insert(ctx context.Context, p Pairing) error {
 	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.pairings (`+sqlPairingColumns+`)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NULL, $13, $14, $15, $16)`,
@@ -54,16 +70,7 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NULL, $13, $14, $15, 
 }
 
 func (s *PostgresPairingStore) ByNonce(ctx context.Context, nonceHash []byte) (Pairing, error) {
-	var p Pairing
-	err := s.pool.QueryRow(ctx, `SELECT `+sqlPairingColumns+` FROM cloud_meta.pairings WHERE nonce_hash = $1`, nonceHash).Scan(
-		&p.ID, &p.Tenant, &p.Subject, &p.ApprovedBy, &p.PublicKey, &p.ApprovalKey, &p.Name, &p.Platform, &p.Kind, &p.NonceHash, &p.Expires, &p.CreatedAt, &p.ClaimedAt, &p.CredentialID, &p.CredentialKey, &p.DeviceKind, &p.KeyStore)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return Pairing{}, ErrPairingNotFound
-	}
-	if err != nil {
-		return Pairing{}, fmt.Errorf("read pairing: %w", err)
-	}
-	return p, nil
+	return scanPairing(s.pool.QueryRow(ctx, `SELECT `+sqlPairingRead+` FROM cloud_meta.pairings WHERE nonce_hash = $1`, nonceHash))
 }
 
 func (s *PostgresPairingStore) Claim(ctx context.Context, id string, at time.Time) error {
@@ -99,10 +106,10 @@ func (s *PostgresPairingStore) DeleteExpired(ctx context.Context, before time.Ti
 }
 
 func (s *PostgresPairingStore) Refuse(ctx context.Context, r PairingRefusal) error {
-	if _, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.pairing_refusals (nonce_hash, pub_hash, reason, expires_at, created_at)
-VALUES ($1, $2, $3, $4, $5)
-ON CONFLICT (nonce_hash) DO UPDATE SET pub_hash = EXCLUDED.pub_hash, reason = EXCLUDED.reason, expires_at = EXCLUDED.expires_at, created_at = EXCLUDED.created_at`,
-		r.NonceHash, r.PubHash, r.Reason, r.Expires.UTC(), r.CreatedAt.UTC()); err != nil {
+	if _, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.pairing_refusals (nonce_hash, pub_hash, reason, expires_at, created_at, pairing_id)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (nonce_hash) DO UPDATE SET pub_hash = EXCLUDED.pub_hash, reason = EXCLUDED.reason, expires_at = EXCLUDED.expires_at, created_at = EXCLUDED.created_at, pairing_id = EXCLUDED.pairing_id`,
+		r.NonceHash, r.PubHash, r.Reason, r.Expires.UTC(), r.CreatedAt.UTC(), r.PairingID); err != nil {
 		return fmt.Errorf("keep pairing refusal: %w", err)
 	}
 	return nil
@@ -110,8 +117,8 @@ ON CONFLICT (nonce_hash) DO UPDATE SET pub_hash = EXCLUDED.pub_hash, reason = EX
 
 func (s *PostgresPairingStore) RefusalByNonce(ctx context.Context, nonceHash []byte, now time.Time) (PairingRefusal, error) {
 	var r PairingRefusal
-	err := s.pool.QueryRow(ctx, `SELECT nonce_hash, pub_hash, reason, expires_at, created_at FROM cloud_meta.pairing_refusals
-WHERE nonce_hash = $1 AND expires_at >= $2`, nonceHash, now.UTC()).Scan(&r.NonceHash, &r.PubHash, &r.Reason, &r.Expires, &r.CreatedAt)
+	err := s.pool.QueryRow(ctx, `SELECT nonce_hash, pub_hash, reason, expires_at, created_at, pairing_id FROM cloud_meta.pairing_refusals
+WHERE nonce_hash = $1 AND expires_at >= $2`, nonceHash, now.UTC()).Scan(&r.NonceHash, &r.PubHash, &r.Reason, &r.Expires, &r.CreatedAt, &r.PairingID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return PairingRefusal{}, ErrPairingNotRefused
 	}
@@ -145,4 +152,40 @@ func (s *PostgresPairingStore) ApproverOf(ctx context.Context, tenant string, pu
 		return "", fmt.Errorf("auth: pairing approver: %w", err)
 	}
 	return by, nil
+}
+
+// ByID returns the pairing with this id.
+func (s *PostgresPairingStore) ByID(ctx context.Context, id string) (Pairing, error) {
+	return scanPairing(s.pool.QueryRow(ctx, `SELECT `+sqlPairingRead+` FROM cloud_meta.pairings WHERE id = $1`, id))
+}
+
+// LatestClaimed is the newest claimed pairing of the computer with
+// publicKey on tenant.
+func (s *PostgresPairingStore) LatestClaimed(ctx context.Context, tenant string, publicKey []byte) (Pairing, error) {
+	if len(publicKey) == 0 {
+		return Pairing{}, ErrPairingNotFound
+	}
+	return scanPairing(s.pool.QueryRow(ctx, `SELECT `+sqlPairingRead+` FROM cloud_meta.pairings
+		WHERE tenant_id = $1 AND public_key = $2 AND claimed_at IS NOT NULL ORDER BY claimed_at DESC LIMIT 1`, tenant, publicKey))
+}
+
+// ClaimLate marks a claimed pairing finished late, once.
+func (s *PostgresPairingStore) ClaimLate(ctx context.Context, id string, at time.Time) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.pairings SET late_claimed_at = $2
+		WHERE id = $1 AND claimed_at IS NOT NULL AND late_claimed_at IS NULL`, id, at.UTC())
+	if err != nil {
+		return fmt.Errorf("claim pairing late: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrPairingClaimed
+	}
+	return nil
+}
+
+// UnclaimLate gives a late claim back when its session couldn't be kept.
+func (s *PostgresPairingStore) UnclaimLate(ctx context.Context, id string) error {
+	if _, err := s.pool.Exec(ctx, `UPDATE cloud_meta.pairings SET late_claimed_at = NULL WHERE id = $1`, id); err != nil {
+		return fmt.Errorf("unclaim late pairing: %w", err)
+	}
+	return nil
 }

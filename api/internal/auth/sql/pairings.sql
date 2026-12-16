@@ -67,3 +67,13 @@ CREATE TABLE IF NOT EXISTS cloud_meta.pairing_refusals (
     expires_at  TIMESTAMPTZ NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- A computer whose claim answer was lost (the claim landed, its session
+-- never reached it) finishes its pairing with a later code, once, while the
+-- first code would still be valid: when it did. NULL until then.
+ALTER TABLE cloud_meta.pairings ADD COLUMN IF NOT EXISTS late_claimed_at TIMESTAMPTZ;
+
+-- For an already_paired refusal: the id of the claimed pairing that made the
+-- computer's device, so a claim proving the key can finish it late. '' for
+-- any other refusal. An id, not an account or a person.
+ALTER TABLE cloud_meta.pairing_refusals ADD COLUMN IF NOT EXISTS pairing_id TEXT NOT NULL DEFAULT '';
