@@ -4,7 +4,7 @@
  "rule": [
   "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
   "A call that adds someone to a board or Workspace, raises their role, or makes either public lets a person in: it's irreversible, as the other apps' membership rows are.",
-  "A card in Trello is a card on a board, a to-do item in a list; Trello has no payment cards, so \"card\" never makes a Trello tool money (nouns). A member is the Trello account a board or a card hangs from, so a read planque marks read-only doesn't ask for it; a write of members still lets a person in or changes their role, and stays raised."
+  "A card in Trello is a card on a board, a to-do item in a list; Trello has no payment cards, so \"card\" never makes a Trello tool money (nouns). \"member\" in a read planque marks read-only is the path segment a member's boards, cards and Workspaces hang from, so it doesn't raise that read; a read that answers people (a board's, a Workspace's or a card's members, member search, a profile) has its own held row, and a write of members still lets a person in or changes their role, so it stays raised."
  ],
  "tools": [
   {
@@ -89,6 +89,118 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Deactivates a Workspace member: they lose its boards."
+  },
+  {
+   "name": "TRELLO_GET_BOARDS_MEMBERS_BY_ID_BOARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people on a board (GET /1/boards/{id}/members): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_ORGANIZATIONS_MEMBERS_BY_ID_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people in a Workspace (GET /1/organizations/{id}/members): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_CARDS_MEMBERS_BY_ID_CARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people on a card (GET /1/cards/{id}/members): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_CARDS_MEMBERS_VOTED_BY_ID_CARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who voted on a card (GET /1/cards/{id}/membersVoted): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_SEARCH_MEMBERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people a search by name or username finds (GET /1/search/members): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_MEMBERS_BY_ID_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a person's profile, by id or username (GET /1/members/{id}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_MEMBERS_BY_ID_MEMBER_BY_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of a person's profile (GET /1/members/{id}/{field}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_MEMBERS_ME",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the signed-in person's own profile (GET /1/members/me): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_ACTIONS_MEMBER_BY_ID_ACTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the profile of the person an action is about (GET /1/actions/{id}/member): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_ACTIONS_MEMBER_BY_ID_ACTION_BY_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of the profile of the person an action is about (GET /1/actions/{id}/member/{field}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_ACTIONS_MEMBER_CREATOR_BY_ID_ACTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the profile of the person who made an action (GET /1/actions/{id}/memberCreator): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_ACTIONS_MEMBER_CREATOR_BY_ID_ACTION_BY_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of the profile of the person who made an action (GET /1/actions/{id}/memberCreator/{field}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_NOTIFICATIONS_MEMBER_BY_ID_NOTIFICATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the profile of the person a notification is about (GET /1/notifications/{id}/member): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_NOTIFICATIONS_MEMBER_BY_ID_NOTIFICATION_BY_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of the profile of the person a notification is about (GET /1/notifications/{id}/member/{field}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_NOTIFICATIONS_MEMBER_CREATOR_BY_ID_NOTIFICATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the profile of the person who caused a notification (GET /1/notifications/{id}/memberCreator): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_NOTIFICATIONS_MEMBER_CREATOR_BY_ID_NOTIFICATION_B",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of the profile of the person who caused a notification (GET /1/notifications/{id}/memberCreator/{field}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
   }
  ],
  "nouns": [
@@ -102,9 +214,9 @@
   {
    "noun": "member",
    "on": "reads",
-   "means": "A Trello account, as the path a board, a card or a Workspace hangs from (GET /1/members/{id}/boards: the boards that account belongs to, the signed-in person's own by default).",
+   "means": "The path segment a member's own boards, cards, Workspaces and settings hang from (GET /1/members/{id}/boards: the boards that account belongs to, the signed-in person's own by default). Never a list of people or a person's profile: those reads have their own held rows.",
    "reference": "https://developer.atlassian.com/cloud/trello/rest/api-group-members/",
-   "why": "A read of a member, or of what hangs from one, answers names, boards and cards and changes nothing; a read that names a token, an invitation or a webhook keeps the raise. A write of members (adding someone to a board, changing a Workspace role) lets a person in, so the noun still raises every write."
+   "why": "A read of what hangs from a member answers boards, cards and settings and changes nothing. A read that answers people (a board's, a Workspace's or a card's members, member search, a profile) keeps its raise through its own reviewed row, and one that names a token, an invitation or a webhook keeps it through its words. A write of members (adding someone to a board, changing a Workspace role) lets a person in, so the noun still raises every write."
   }
  ]
 }

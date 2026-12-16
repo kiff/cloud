@@ -16,8 +16,8 @@ func trelloTool(name string, readOnly bool) Tool {
 // Trello's reviewed table names two of the universal nouns that mean
 // something else in Trello: "card" is a card on a board, a to-do item, never
 // a payment card; "member" is the Trello account a board or card hangs from.
-// The four tools the owner's lead-triage taf calls, as integrations-prover
-// read them on the desk account, take the class their verbs give.
+// The four tools the owner's lead-triage taf calls, as planque serves them
+// on a Trello grant, take the class their verbs give.
 func TestTrellosCardsAndMembersAreWhatTheirVerbsSay(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
@@ -148,6 +148,52 @@ func TestANounRowThatIsntOneIsRefused(t *testing.T) {
 	} {
 		if err := withTables(t, map[string]string{"acme.json": body}); err == nil {
 			t.Errorf("%s: loaded", name)
+		}
+	}
+}
+
+// "member" is the path segment a member's own boards, cards and Workspaces
+// hang from, so those reads are reads. A read that answers people (a
+// board's, a Workspace's or a card's members, member search, a profile, the
+// signed-in person's own included) keeps its raise through its own reviewed
+// held row: a list of people is an access read on every app. Every served
+// Trello read of people is pinned here.
+func TestTrellosReadsOfPeopleStayRaised(t *testing.T) {
+	for _, name := range []string{
+		"TRELLO_GET_BOARDS_MEMBERS_BY_ID_BOARD",
+		"TRELLO_GET_ORGANIZATIONS_MEMBERS_BY_ID_ORG",
+		"TRELLO_GET_CARDS_MEMBERS_BY_ID_CARD",
+		"TRELLO_GET_CARDS_MEMBERS_VOTED_BY_ID_CARD",
+		"TRELLO_GET_SEARCH_MEMBERS",
+		"TRELLO_GET_MEMBERS_BY_ID_MEMBER",
+		"TRELLO_GET_MEMBERS_BY_ID_MEMBER_BY_FIELD",
+		"TRELLO_GET_MEMBERS_ME",
+		"TRELLO_GET_ACTIONS_MEMBER_BY_ID_ACTION",
+		"TRELLO_GET_ACTIONS_MEMBER_BY_ID_ACTION_BY_FIELD",
+		"TRELLO_GET_ACTIONS_MEMBER_CREATOR_BY_ID_ACTION",
+		"TRELLO_GET_ACTIONS_MEMBER_CREATOR_BY_ID_ACTION_BY_FIELD",
+		"TRELLO_GET_NOTIFICATIONS_MEMBER_BY_ID_NOTIFICATION",
+		"TRELLO_GET_NOTIFICATIONS_MEMBER_BY_ID_NOTIFICATION_BY_FIELD",
+		"TRELLO_GET_NOTIFICATIONS_MEMBER_CREATOR_BY_ID_NOTIFICATION",
+		"TRELLO_GET_NOTIFICATIONS_MEMBER_CREATOR_BY_ID_NOTIFICATION_B",
+		// Raised by their own words, row or no row.
+		"TRELLO_GET_BOARDS_MEMBERSHIPS_BY_ID_BOARD",
+		"TRELLO_GET_ORGANIZATIONS_MEMBERSHIPS_BY_ID_ORG",
+		"TRELLO_GET_ORGANIZATIONS_MEMBERS_INVITED_BY_ID_ORG",
+	} {
+		if c := trelloTool(name, true).Class(); c != ClassIrreversible {
+			t.Errorf("%s: %s, want irreversible", name, c)
+		}
+	}
+	for _, name := range []string{
+		"TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER",
+		"TRELLO_GET_MEMBERS_CARDS_BY_ID_MEMBER",
+		"TRELLO_GET_MEMBERS_ORGANIZATIONS_BY_ID_MEMBER",
+		"TRELLO_GET_MEMBERS_BOARD_STARS_BY_ID_MEMBER",
+		"TRELLO_GET_BOARDS_MEMBERS_CARDS_BY_ID_BOARD_BY_ID_MEMBER",
+	} {
+		if c := trelloTool(name, true).Class(); c != ClassRead {
+			t.Errorf("%s: %s, want read", name, c)
 		}
 	}
 }

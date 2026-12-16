@@ -51,9 +51,12 @@ the alias, unknown and closed. Nothing stored changes.
      that names a credential, access-grant or irreversible word, a noun in the app's own name, a people and access noun
      on `all`, or no meaning, link or why. A row is reviewed as a money row is: Security, and a Money ✅. Trello's is the
      first (`classes/trello.json`): `card` is a card on a board, a to-do item, and Trello has no payment cards;
-     `member` is the account a board or card hangs from. So `TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER` and a list's
-     cards are reads and `TRELLO_ADD_CARDS` is a write, while `TRELLO_GET_MEMBERS_TOKENS_BY_ID_MEMBER` and every
-     write of members stay raised (`trello_nouns_test.go`, `TestTrellosCardsAndBoardsRunOnACountedCard`).
+     `member` is the path segment a member's own boards, cards and Workspaces hang from. So
+     `TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER` and a list's cards are reads and `TRELLO_ADD_CARDS` is a write. A read
+     that answers people (a board's, a Workspace's or a card's members, member search, a profile, the signed-in
+     person's own included) is an access read on every app, so each has its own held row; it and
+     `TRELLO_GET_MEMBERS_TOKENS_BY_ID_MEMBER` and every write of members stay raised (`trello_nouns_test.go`,
+     `TestTrellosCardsAndBoardsRunOnACountedCard`).
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
    the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
    temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it
