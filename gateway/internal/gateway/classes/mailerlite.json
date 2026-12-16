@@ -2,7 +2,8 @@
  "app": "mailerlite",
  "what": "MailerLite (mailerlite): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are."
+  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
+  "A read that answers a webhook's signing secret hands out a credential: whoever holds it can sign events as MailerLite, so it is irreversible and asks its owner on every call (hands_out credential), as Agent Mail's and Cal.com's webhook reads are."
  ],
  "tools": [
   {
@@ -18,6 +19,22 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Re-points or widens a webhook: subscriber events then carry the whole subscriber to the URL the call names."
+  },
+  {
+   "name": "MAILERLITE_GET_WEBHOOKS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "read",
+   "why": "Lists the account's webhooks, each with its signing secret in full (MailerLite's webhooks reference: the list response carries \"secret\"). MailerLite signs every delivery with it, so whoever holds it can send the receiver an event that reads as MailerLite's own, and a taf's door would start work on it: it hands out a credential and asks every call."
+  },
+  {
+   "name": "MAILERLITE_GET_WEBHOOK",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "read",
+   "why": "Answers one webhook with its signing secret in full (MailerLite's webhooks reference: the get response carries \"secret\"). Whoever holds it can send the receiver an event that reads as MailerLite's own, so it hands out a credential and asks every call."
   }
  ]
 }
