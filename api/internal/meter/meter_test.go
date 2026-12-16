@@ -29,8 +29,11 @@ func TestClassifyCountsOnlyWhatGotDone(t *testing.T) {
 		"the answer was lost":                {meter.Call{Taf: true, Record: rec("unknown", "")}, false, meter.FreeFailed, meter.UnitTask},
 		"never sent":                         {meter.Call{Taf: true, Record: rec("failed", "")}, false, meter.FreeFailed, meter.UnitTask},
 		"sent, how it ended not recorded":    {meter.Call{Taf: true, Record: rec("forwarded", "")}, false, meter.FreeFailed, meter.UnitTask},
-		"a read":                             {meter.Call{Taf: true, ReadOnly: true, Record: rec("forwarded", "done")}, false, meter.FreeRead, meter.UnitTask},
-		"Setup's read":                       {meter.Call{ReadOnly: true, SetupReader: true, Record: rec("forwarded", "done")}, false, meter.FreeSetup, meter.UnitAction},
+		// Handed to the person (d-2026-12-16-held-send-free): free, as it
+		// always was, under its own name, never as failed or done.
+		"its send handed to the person": {meter.Call{Taf: true, Record: tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ConnectionHeld: "held_send", At: at}}, false, meter.FreeHeld, meter.UnitTask},
+		"a read":                        {meter.Call{Taf: true, ReadOnly: true, Record: rec("forwarded", "done")}, false, meter.FreeRead, meter.UnitTask},
+		"Setup's read":                  {meter.Call{ReadOnly: true, SetupReader: true, Record: rec("forwarded", "done")}, false, meter.FreeSetup, meter.UnitAction},
 		// Coach, Setup's agent, acting for the owner (kiff/tafs#206): not billed.
 		"Setup's write, done":    {meter.Call{SetupReader: true, Record: rec("forwarded", "done")}, false, meter.FreeSetup, meter.UnitAction},
 		"Setup's write, failed":  {meter.Call{SetupReader: true, Record: rec("forwarded", "error")}, false, meter.FreeSetup, meter.UnitAction},
@@ -52,7 +55,7 @@ func TestClassifyCountsOnlyWhatGotDone(t *testing.T) {
 			t.Errorf("%s was classified before it ended", state)
 		}
 	}
-	if len(meter.FreeKinds) != 9 {
+	if len(meter.FreeKinds) != 10 || meter.FreeKinds[9] != meter.FreeHeld {
 		t.Errorf("free kinds: %v", meter.FreeKinds)
 	}
 }

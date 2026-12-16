@@ -1,0 +1,34 @@
+{
+ "en": {
+  "purpose": ". For a taf's phone line: answering its live calls, which Amazon Web Services passes on from the United States",
+  "data": ". For a taf's phone line: what the caller and the taf say during a live call, which tafs keeps only as text"
+ },
+ "de": {
+  "purpose": ". Für die Telefonleitung eines tafs: ihre Live-Anrufe beantworten, die Amazon Web Services aus den Vereinigten Staaten weitergibt",
+  "data": ". Für die Telefonleitung eines tafs: was der Anrufer und der taf während eines Live-Anrufs sagen; tafs behält es nur als Text"
+ },
+ "es": {
+  "purpose": ". Para la línea telefónica de un taf: atender sus llamadas en vivo, que Amazon Web Services le pasa desde Estados Unidos",
+  "data": ". Para la línea telefónica de un taf: lo que dicen quien llama y el taf durante una llamada en vivo, que tafs guarda solo como texto"
+ },
+ "fr": {
+  "purpose": ". Pour la ligne téléphonique d'un taf : répondre à ses appels en direct, qu'Amazon Web Services lui transmet depuis les États-Unis",
+  "data": ". Pour la ligne téléphonique d'un taf : ce que disent l'appelant et le taf pendant un appel en direct, que tafs ne conserve que sous forme de texte"
+ },
+ "it": {
+  "purpose": ". Per la linea telefonica di un taf: rispondere alle sue chiamate dal vivo, che Amazon Web Services gli passa dagli Stati Uniti",
+  "data": ". Per la linea telefonica di un taf: ciò che dicono chi chiama e il taf durante una chiamata dal vivo, che tafs conserva solo come testo"
+ },
+ "nl": {
+  "purpose": ". Voor de telefoonlijn van een taf: de live gesprekken beantwoorden, die Amazon Web Services vanuit de Verenigde Staten doorgeeft",
+  "data": ". Voor de telefoonlijn van een taf: wat de beller en het taf zeggen tijdens een live gesprek, dat tafs alleen als tekst bewaart"
+ },
+ "pl": {
+  "purpose": ". Dla linii telefonicznej tafa: odbieranie jej połączeń na żywo, które Amazon Web Services przekazuje ze Stanów Zjednoczonych",
+  "data": ". Dla linii telefonicznej tafa: to, co mówią dzwoniący i taf podczas połączenia na żywo, które tafs przechowuje tylko jako tekst"
+ },
+ "pt": {
+  "purpose": ". Para a linha telefónica de um taf: atender as suas chamadas em direto, que a Amazon Web Services lhe passa a partir dos Estados Unidos",
+  "data": ". Para a linha telefónica de um taf: o que dizem quem liga e o taf durante uma chamada em direto, que o tafs guarda apenas como texto"
+ }
+}

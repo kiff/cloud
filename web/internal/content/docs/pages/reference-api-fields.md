@@ -46,7 +46,10 @@ draft; a Card last issued directly has none.
 In `GET /v1/me/activity`, each call has `name`, `kind` (`done`,
 `approved`, `not_done`, `sending`, `unknown`, `held` or `refused`),
 `detail` and `amount_text`. `tool_outcome` is what the tool reported;
-with `refused_by: "connection"`, nothing reached the tool. Show `detail`.
+with `refused_by: "connection"`, nothing reached the tool. With `status:
+"held_for_person"` (code `held_send`), the connection held the call's send
+and handed it to the person, who sends it from its view exactly as held, or
+not: its `kind` is `held`, and it still counts. Show `detail`.
 `tool_outcome.counted` is `false` when the tool refused the call (or it was
 never sent) and the Card gave its room back, so the call does not count
 toward the day's limit. It is absent for every other call and when KIFF

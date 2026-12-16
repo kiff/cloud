@@ -365,3 +365,11 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_block text;
 -- "<call>:describe", each one after it "<call>:describe:<n>", n from 2 to 9999,
 -- so each describe is its own decision and planque reads n as the pay's own.
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_describes integer NOT NULL DEFAULT 1;
+
+-- A call whose send the connection held and handed to the person, who sees
+-- what it would send and sends it exactly as held, or not (planque's
+-- held_send with state "handed"): the connection's code. Empty otherwise.
+-- Never also a connection_refusal: nothing is known to have left or not, so
+-- it's no evidence of no effect, its Card's room stays drawn and a refund's
+-- claim is kept (thune: unknown). Kept when the result is purged.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NOT NULL DEFAULT '';

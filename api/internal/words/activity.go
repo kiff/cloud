@@ -33,6 +33,9 @@ type Activity struct {
 	AppRefusedOther   string
 	NotSentToTool     func(allowed, why string) string
 	Sending           func(allowed string) string
+	// HandedToYou: the connection held the call's send and handed it to
+	// the person, who sends it from its view exactly as held, or not.
+	HandedToYou func(allowed string) string
 	// PaySending: a pay handed over to buy, whose purchase hasn't ended;
 	// PayUnknown: one whose purchase can't tell whether the card was
 	// charged; NotBought: one whose purchase ended with nothing bought.

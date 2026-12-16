@@ -6,10 +6,16 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/requestlog"
+)
+
+var (
+	hex32 = regexp.MustCompile(`^[0-9a-f]{32}$`)
+	hex16 = regexp.MustCompile(`^[0-9a-f]{16}$`)
 )
 
 // lines are the JSON log lines buf holds.
@@ -98,9 +104,15 @@ func TestOneLinePerRequestWithTheRouteNotThePath(t *testing.T) {
 		if _, ok := l["duration_ms"].(float64); !ok {
 			t.Errorf("line %d has no duration: %v", i, l)
 		}
-		// route, status, duration, plus slog's time, level and msg: nothing else.
-		if len(l) != 6 {
-			t.Errorf("line %d has fields beyond route, status and duration: %v", i, l)
+		// route, status, duration, the trace and this hop's span, plus slog's time, level and msg: nothing else.
+		if len(l) != 8 {
+			t.Errorf("line %d has fields beyond route, status, duration, trace and span: %v", i, l)
+		}
+		if tr, _ := l["trace"].(string); !hex32.MatchString(tr) {
+			t.Errorf("line %d's trace isn't 32 hex: %v", i, l["trace"])
+		}
+		if sp, _ := l["span"].(string); !hex16.MatchString(sp) {
+			t.Errorf("line %d's span isn't 16 hex: %v", i, l["span"])
 		}
 	}
 	for _, secret := range []string{"drf_01M7J02JSECRETID", "tnt_example9", "/nowhere"} {

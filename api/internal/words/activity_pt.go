@@ -34,6 +34,9 @@ func init() {
 			return allowed + ", mas não foi possível enviá-la: nada chegou à ferramenta" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", e enviada: à espera da resposta da ferramenta" },
+		HandedToYou: func(allowed string) string {
+			return allowed + ", e entregue a si: o envio espera que o envie a partir do respetivo ecrã, ou não"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", e enviada para pagamento: à espera de que a loja confirme a encomenda"
 		},
