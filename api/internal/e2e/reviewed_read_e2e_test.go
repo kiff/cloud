@@ -17,12 +17,13 @@ import (
 )
 
 // Stripe's read tool pinned to an operation KIFF's reviewed rows class as a
-// read (GetRefunds) reaches its tool through the gateway, permitGate and
-// decide on a relay's call (permit mode), under a Card that opens nothing.
-// The same tool on a sealed connection keeps no app (only a vendor relay's
-// tool does), so no row reaches it: it stays money and closed. The tool
-// pinned to the charge read (no row: a charge hands out its receipt link)
-// stays money and closed. A call to the reviewed read that sends expand, by
+// read (GetRefunds, GetChargesCharge) reaches its tool through the gateway,
+// permitGate and decide on a relay's call (permit mode), under a Card that
+// opens nothing. The charge read is one: planque answers it from an
+// allow-list with no receipt link. The same tool on a sealed connection
+// keeps no app (only a vendor relay's tool does), so no row reaches it: it
+// stays money and closed. The tool pinned to the charges list (no row: each
+// charge in it hands out its receipt link) stays money and closed. A call to the reviewed read that sends expand, by
 // any spelling, or any argument its schema doesn't name, is refused before
 // anything is decided. Nothing closed or refused reaches its tool.
 func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
@@ -77,7 +78,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	pin := func(op string) json.RawMessage {
 		return json.RawMessage(`{"stripe_api_operation_id":"` + op + `"}`)
 	}
-	for name, op := range map[string]string{"list_refunds": "GetRefunds", "read_charge": "GetChargesCharge"} {
+	for name, op := range map[string]string{"list_refunds": "GetRefunds", "read_charge": "GetChargesCharge", "list_charges": "GetCharges"} {
 		body := map[string]any{"name": name, "url": relayURL, "tool": "stripe_api_read", "vendor_tool": "stripe_api_read", "mode": "verify", "audience": relayURL,
 			"idempotency_argument": "idempotency_key", "app": "stripe", "read_only": true, "fixed_arguments": pin(op)}
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, body); code != http.StatusCreated {
@@ -89,7 +90,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		t.Fatalf("connect refunds_direct: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-rows", "subject": "agt_rows", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "refunds_direct"}},
+		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "list_charges"}, {"action": "refunds_direct"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -126,13 +127,13 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		return calls.Received + calls.Calls
 	}
 
-	// Closed: the charge read (money, no row) and the sealed GetRefunds (no
+	// Closed: the charges list (money, no row) and the sealed GetRefunds (no
 	// app).
 	for _, c := range []struct {
 		name string
 		args map[string]any
 	}{
-		{"read_charge", map[string]any{"charge": "ch_1"}},
+		{"list_charges", map[string]any{"charge": "ch_1"}},
 		{"refunds_direct", map[string]any{"charge": "ch_1"}},
 	} {
 		if ok, text := callTool(c.name, c.args); ok || !strings.Contains(text, "mandate_category_closed") {
@@ -156,12 +157,14 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		t.Fatal("a closed or refused call reached its tool")
 	}
 
-	// The reviewed read is a read on the relay: it reaches its tool.
-	if ok, text := callTool("list_refunds", map[string]any{"charge": "ch_1"}); !ok || strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("the relayed reviewed read: %v %s", ok, text)
-	}
-	if received(relay) != 1 {
-		t.Fatalf("the relayed reviewed read didn't reach its tool: %d", received(relay))
+	// The reviewed reads are reads on the relay: each reaches its tool.
+	for i, name := range []string{"list_refunds", "read_charge"} {
+		if ok, text := callTool(name, map[string]any{"charge": "ch_1"}); !ok || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("the relayed reviewed read %s: %v %s", name, ok, text)
+		}
+		if received(relay) != i+1 {
+			t.Fatalf("the relayed reviewed read %s didn't reach its tool: %d", name, received(relay))
+		}
 	}
 	if received(direct) != 0 {
 		t.Fatalf("the sealed GetRefunds reached its tool: %d", received(direct))

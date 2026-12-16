@@ -66,6 +66,17 @@
     "expand"
    ],
    "why": "A GET in Stripe's own API reference: it reads and moves nothing, and its answer carries no link (a refund or a payout has no hosted page). Its name holds a money word, so the rules alone class it money. expand returns a linked object whole (a refund's charge, with its receipt_url), so a grant that fixes or opens it, or a call that sends it, isn't this read."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetChargesCharge",
+   "method": "GET",
+   "path": "/v1/charges/{charge}",
+   "class": "read",
+   "held_arguments": [
+    "expand"
+   ],
+   "why": "A GET in Stripe's own API reference: it reads one charge and moves nothing. Its name holds a money word, so the rules alone class it money. Stripe's charge carries its receipt_url, a hosted receipt page that opens with no sign-in, but planque answers this read on a direct Stripe connection with only the charge's own fields from an allow-list (id, amounts, currency, status, paid, captured, refunded, disputed, created, livemode, customer, payment_intent, failure_code): no receipt_url, billing details, card or metadata, and an answer it can't read as one charge is withheld. So it hands out nothing. expand returns a linked object whole, so a grant that fixes or opens it, or a call that sends it, isn't this read. STRIPE_RETRIEVE_CHARGE, the same call by a managed connector, isn't cut and stays money with its link."
   }
  ],
  "tools": [
@@ -2746,12 +2757,6 @@
    "operation": "GetCharges",
    "twin": "STRIPE_LIST_CHARGES",
    "why": "stripe_api_read pinned to GetCharges is the same call in Stripe's API as STRIPE_LIST_CHARGES, so it answers the same objects with the same links; it asks as STRIPE_LIST_CHARGES does."
-  },
-  {
-   "tool": "stripe_api_read",
-   "operation": "GetChargesCharge",
-   "twin": "STRIPE_RETRIEVE_CHARGE",
-   "why": "stripe_api_read pinned to GetChargesCharge is the same call in Stripe's API as STRIPE_RETRIEVE_CHARGE, so it answers the same objects with the same links; it asks as STRIPE_RETRIEVE_CHARGE does."
   },
   {
    "tool": "stripe_api_read",

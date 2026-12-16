@@ -133,9 +133,10 @@ the alias, unknown and closed. Nothing stored changes.
    (`twinUnsure`): a vendor that folds Unicode case or compatibility forms may run `GetInvoıces` (dotless i),
    `GetInvoiceſ` (long s) or `GetＩnvoices` (fullwidth) as `GetInvoices`, which folds to no twin. A reviewed read row, which lowers, still matches only the exact operation, so another
    spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
-   its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
-   charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each
-   call. Its class is the twin's as on any call. Nor is a case read held by a Card that asks the owner, whether before
+   its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so it tells KIFF
+   no ask, while the agent's own call of that read asks each call. Its class is the twin's as on any call. (planque's
+   charge read pinned to `GetChargesCharge` has no twin: planque answers it from an allow-list with no link, so it is a
+   reviewed read, in the table below.) Nor is a case read held by a Card that asks the owner, whether before
    each call (a count of 0) or past a total or a per-call cap: the gateway marks it `kiff_case_read` (`CaseReadParam`, set only
    from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
    (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
@@ -516,10 +517,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Qonto | a bank-account write | noun `bank_account` | `irreversible` |
 | Qonto | `show_view` | readOnlyHint, verb `show_` | `read` (two agree) |
 | Stripe | `stripe_api_write` pinned to `PostInvoicesInvoiceVoid` | operation verb `void` | `irreversible` |
-| Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
+| Stripe | `stripe_api_read` pinned to `GetRefunds`, `GetPayouts` or `GetChargesCharge` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund`, `payout` and `charge`: `money`) |
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
-| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | a pinned twin, `STRIPE_RETRIEVE_CHARGE`: a charge answers `receipt_url`, a hosted page with no sign-in | `money`, asked every call |
-| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 14 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | planque answers only the charge's own fields from an allow-list on a direct Stripe connection: no `receipt_url`, billing details, card or metadata, so it hands nothing out | `read`, by the row above; `STRIPE_RETRIEVE_CHARGE`, by a managed connector whose answer isn't cut, stays `money`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 17 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |
