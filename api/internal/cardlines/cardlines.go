@@ -125,18 +125,33 @@ func browserTool(action string) string {
 	return action
 }
 
+// cardGated are the categories a Card's gate decides (KIFF's own ask): a
+// line may say one asks first only where the Cards hold every call of it.
+// Search, identity, data leaving and unclear aren't decided by a Card's
+// gate, so any group but can't draws them.
+var cardGated = map[string]bool{"read": true, "change": true, "send": true, "money": true}
+
 // Understates is the first category the Cards open (opened) that the lines
-// draw as one the taf can't do, or leave out: a draft's lines that say less
-// than its Cards let through. A draft with no lines understates nothing; it
-// is drawn from its Cards as before.
-func Understates(lines []Line, opened []string) (string, bool) {
+// leave out, draw as one the taf can't do, or draw as asking first (or
+// handing to the person) where the Cards don't hold every call of it
+// (held): a draft's lines that say less than its Cards let through. A draft
+// with no lines understates nothing; it is drawn from its Cards as before.
+func Understates(lines []Line, opened []string, held map[string]bool) (string, bool) {
 	if len(lines) == 0 {
 		return "", false
 	}
 	drawn := map[string]bool{}
 	for _, l := range lines {
-		if l.Group != Cant && l.Door == "" {
+		if l.Door != "" {
+			continue
+		}
+		switch l.Group {
+		case GoesAhead:
 			drawn[l.Category] = true
+		case AsksFirst, HandsToYou:
+			if held[l.Category] || !cardGated[l.Category] {
+				drawn[l.Category] = true
+			}
 		}
 	}
 	for _, c := range opened {

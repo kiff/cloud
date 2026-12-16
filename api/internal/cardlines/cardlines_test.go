@@ -60,22 +60,40 @@ func TestUnderstatesRefusesAnOpenedCategoryDrawnAsCantOrLeftOut(t *testing.T) {
 		{Group: GoesAhead, Category: "read", Words: "Looks up the payments"},
 		{Group: Cant, Category: "unclear", Words: "Anything it can't read clearly, it doesn't do"},
 	}
-	if c, bad := Understates(lines, []string{"money", "read"}); bad {
+	if c, bad := Understates(lines, []string{"money", "read"}, nil); bad {
 		t.Fatalf("understates %s", c)
 	}
 	can := append([]Line{{Group: Cant, Category: "money", Words: "Never refunds"}}, lines[1:]...)
-	if c, bad := Understates(can, []string{"money", "read"}); !bad || c != "money" {
+	if c, bad := Understates(can, []string{"money", "read"}, nil); !bad || c != "money" {
 		t.Fatalf("a Can't line for money the Cards open: got %q, %v", c, bad)
 	}
-	if c, bad := Understates(lines[1:], []string{"money", "read"}); !bad || c != "money" {
+	if c, bad := Understates(lines[1:], []string{"money", "read"}, nil); !bad || c != "money" {
 		t.Fatalf("money left out: got %q, %v", c, bad)
 	}
 	// A replying door's line is the door's, never a Card's category.
 	door := append([]Line{{Group: GoesAhead, Category: "money", Door: "email", Words: "x"}}, lines[1:]...)
-	if c, bad := Understates(door, []string{"money", "read"}); !bad || c != "money" {
+	if c, bad := Understates(door, []string{"money", "read"}, nil); !bad || c != "money" {
 		t.Fatalf("a door's line stood for money: got %q, %v", c, bad)
 	}
-	if _, bad := Understates(nil, []string{"money"}); bad {
+	if _, bad := Understates(nil, []string{"money"}, nil); bad {
 		t.Fatal("a draft with no lines is drawn from its Cards, never refused for them")
+	}
+	// Asks first (or hands to you) for a category a Card's gate decides draws it only where the Cards hold every call.
+	asks := []Line{{Group: AsksFirst, Category: "change", Words: "Changes a note; asks you first"}, lines[2]}
+	if c, bad := Understates(asks, []string{"change"}, map[string]bool{"change": false}); !bad || c != "change" {
+		t.Fatalf("asks first for a change that runs: got %q, %v", c, bad)
+	}
+	if c, bad := Understates(asks, []string{"change"}, map[string]bool{"change": true}); bad {
+		t.Fatalf("asks first for a change held every call: understates %s", c)
+	}
+	hands := []Line{{Group: HandsToYou, Category: "send", Words: "Hands the reply to you"}, lines[2]}
+	if c, bad := Understates(hands, []string{"send"}, nil); !bad || c != "send" {
+		t.Fatalf("hands to you for a send that runs: got %q, %v", c, bad)
+	}
+	// Search, identity, data leaving and unclear aren't a Card gate's: asks first draws them.
+	for _, c := range []string{"search", "identity", "data_out", "unclear"} {
+		if got, bad := Understates([]Line{{Group: AsksFirst, Category: c, Words: "x"}}, []string{c}, nil); bad {
+			t.Errorf("asks first for %s: understates %s", c, got)
+		}
 	}
 }

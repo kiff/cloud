@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -51,25 +52,77 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 			return nil, http.StatusServiceUnavailable, "the account's tools can't be read now, so the lines can't be checked; try again"
 		}
 	}
+	// What the Cards open, by category, and whether every tool of a category
+	// is stopped each call before it runs: KIFF's own gate on the grant (asks,
+	// or closed), or a Card that counts 0 calls a day. A tool with no class KIFF can find is a
+	// category KIFF can't name: unclear, never skipped.
 	var opened []string
+	held := map[string]bool{}
 	for _, m := range cards {
 		if !strings.EqualFold(m.Domain, gatewayDomain) {
 			continue
 		}
-		for _, g := range m.Grants {
-			tc, ok := toolClassOf(classes, g.Action)
-			if !ok || (tc.Class == "" && !tc.Unknown) {
-				continue
+		shown := cardJSON(m, h.now())
+		every := holdsEveryCallJSON(shown)
+		grants := jsonObjects(shown["grants"])
+		for i, g := range m.Grants {
+			var c string
+			hold := every
+			if tc, ok := toolClassOf(classes, g.Action); ok && (tc.Class != "" || tc.Unknown) {
+				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
+				if i < len(grants) {
+					switch gateOf(shown, grants[i], tc).gate {
+					case gateAsks, gateClosed:
+						hold = true
+					}
+				}
+			} else {
+				c = cardlines.CategoryOf(g.Action, "", false, false)
 			}
-			c := cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
 			if !slices.Contains(opened, c) {
 				opened = append(opened, c)
+				held[c] = hold
+			} else {
+				held[c] = held[c] && hold
 			}
 		}
 	}
-	if c, bad := cardlines.Understates(lines, opened); bad {
-		return nil, http.StatusUnprocessableEntity, "lines_understate: the Cards open " + c + ", and no line says the taf may do it"
+	if c, bad := cardlines.Understates(lines, opened, held); bad {
+		return nil, http.StatusUnprocessableEntity, "lines_understate: the Cards open " + c + ", and no line says what KIFF does with it (a line asks first only where the Cards hold every call)"
 	}
 	out, _ := json.Marshal(lines)
 	return out, 0, ""
+}
+
+// cardJSON is m as KIFF shows a Card, for the gate it serves (gateOf).
+func cardJSON(m mandate.Mandate, now time.Time) map[string]any {
+	var out map[string]any
+	b, _ := json.Marshal(mandateView(m, now))
+	_ = json.Unmarshal(b, &out)
+	return out
+}
+
+// holdsEveryCallJSON says whether card stops every call before it runs: a
+// count of 0 calls a calendar day over every call. Past its limit a call is
+// held for its owner or refused, as the Card's policy says; either way no
+// call runs unasked, so a line that asks first says no less than the Card.
+func holdsEveryCallJSON(card map[string]any) bool {
+	for _, a := range jsonObjects(card["aggregates"]) {
+		if strings.EqualFold(jsonStr(a["quantity"]), "count") && jsonStr(a["per"]) == "" && jsonStr(a["window"]) == "calendar_day" && zeroLimit(a["limit"]) {
+			return true
+		}
+	}
+	return false
+}
+
+// zeroLimit says whether a count's limit is a number and 0.
+func zeroLimit(v any) bool {
+	switch n := v.(type) {
+	case float64:
+		return n == 0
+	case json.Number:
+		f, err := n.Float64()
+		return err == nil && f == 0
+	}
+	return false
 }

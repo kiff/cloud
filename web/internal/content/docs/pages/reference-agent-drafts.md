@@ -80,8 +80,12 @@ any other shape is refused with `400`.
 They're part of the draft's version, so what the person confirms is what
 they read, and the draft answers them back. They never change what a Card
 enforces. KIFF checks one thing: every category its Cards open, by the
-class KIFF enforces for each tool, is drawn as one the agent may do. A
-draft whose lines leave one out or put it under `cant` is refused with
+class KIFF enforces for each tool, is drawn as one the agent may do. A tool
+KIFF has no class for counts as `unclear`. A line puts reading, changing,
+sending or money under `asks_first` or `hands_to_you` only where the Cards
+stop every call of it before it runs: KIFF asks its owner each call, or the
+Card allows none a day. A draft whose lines leave a category out, put it
+under `cant`, or promise an ask KIFF won't make is refused with
 `422 lines_understate`. If the account's tools can't be read to check
 that, it's refused with `503`. A draft with no lines is drawn from its
 Cards as before.

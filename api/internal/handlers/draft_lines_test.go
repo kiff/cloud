@@ -81,3 +81,108 @@ func TestADraftsLinesAreRefusedWhenTheClassesCantBeRead(t *testing.T) {
 	}
 	_ = tooloutcome.ToolClass{}
 }
+
+// A line under "asks you first" promises an ask: KIFF takes it only where
+// its Cards hold every call of that category (gate asks or closed, or a
+// count of 0 a day), never for a category its Cards let run. Search,
+// identity and data leaving aren't decided by a Card's gate (tafs cloud
+// draws them under asks first while their enforcement isn't live), so those
+// keep any group but can't.
+// Category: authority
+// Attack: a draft draws a write its Cards let run as one the taf asks about first, and the owner confirms an ask that never comes
+func TestADraftsAsksFirstLineNeedsACardThatHolds(t *testing.T) {
+	t.Parallel()
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}, "update_note": {Class: "write", Known: true, HandsOutRead: true},
+		"browse_act_ab12": {Class: "write", Known: true, HandsOutRead: true}}))
+	tenADay := map[string]any{"quantity": "count", "limit": 10, "window": "calendar_day"}
+	unclear := map[string]any{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}
+	note := func(aggregates ...map[string]any) map[string]any {
+		if len(aggregates) == 0 {
+			aggregates = []map[string]any{tenADay}
+		}
+		return map[string]any{"id": "rae-note", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}}, "aggregates": aggregates}
+	}
+	line := func(group, category string) map[string]any {
+		return map[string]any{"group": group, "category": category, "words": "A line the owner reads"}
+	}
+	submit := func(cards []any, lines ...map[string]any) (int, map[string]any) {
+		return r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "lines": append(lines, unclear)})
+	}
+
+	// A write the Card lets run: asks first understates it, goes ahead doesn't.
+	if code, out := submit([]any{note()}, line("asks_first", "change")); code != http.StatusUnprocessableEntity || !strings.Contains(out["error"].(string), "lines_understate") {
+		t.Errorf("asks first for a write that runs: %d %v", code, out)
+	}
+	if code, out := submit([]any{note()}, line("hands_to_you", "change")); code != http.StatusUnprocessableEntity {
+		t.Errorf("hands to you for a write that runs: %d %v", code, out)
+	}
+	if code, out := submit([]any{note()}, line("goes_ahead", "change")); code != http.StatusCreated {
+		t.Errorf("goes ahead for a write that runs: %d %v", code, out)
+	}
+	// The same write held every call (a count of 0 a day): asks first is what KIFF does.
+	held := note(map[string]any{"quantity": "count", "limit": 0, "window": "calendar_day"})
+	if code, out := submit([]any{held}, line("asks_first", "change")); code != http.StatusCreated {
+		t.Errorf("asks first for a write held every call: %d %v", code, out)
+	}
+	// Money always asks its owner.
+	refund := card("rae-refund", "rae")
+	refund["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
+	if code, out := submit([]any{refund}, line("asks_first", "money")); code != http.StatusCreated {
+		t.Errorf("asks first for money: %d %v", code, out)
+	}
+	// One category, two tools, one held and one not: its one line speaks for both, so it can't say asks first.
+	if code, out := submit([]any{held, map[string]any{"id": "rae-note2", "subject": "rae", "domain": "gateway",
+		"grants": []map[string]any{{"action": "update_note"}}, "aggregates": []map[string]any{tenADay}}}, line("asks_first", "change")); code != http.StatusUnprocessableEntity {
+		t.Errorf("asks first for a category one Card holds and another lets run: %d %v", code, out)
+	}
+	// Search isn't a Card gate's: asks first is taken as tafs cloud draws it.
+	act := map[string]any{"id": "rae-act", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "browse_act_ab12"}}, "aggregates": []map[string]any{tenADay}}
+	if code, out := submit([]any{act}, line("asks_first", "search")); code != http.StatusCreated {
+		t.Errorf("asks first for search: %d %v", code, out)
+	}
+}
+
+// A grant whose tool KIFF finds no class for is a category KIFF can't name:
+// it counts as unclear, so the lines must say so, never skip it.
+// Category: authority
+// Attack: a draft grants a tool KIFF has no class for, and the lines leave it out
+func TestADraftsLinesCountAToolWithNoClassAsUnclear(t *testing.T) {
+	t.Parallel()
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}}))
+	mystery := map[string]any{"id": "rae-mystery", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "mystery_tool"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{mystery},
+		"lines": []map[string]any{{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}}})
+	if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "unclear") {
+		t.Errorf("a tool with no class, unclear under can't: %d %v", code, out)
+	}
+	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{mystery},
+		"lines": []map[string]any{{"group": "asks_first", "category": "unclear", "words": "Anything it can't read clearly, it asks you first"}}})
+	if code != http.StatusCreated {
+		t.Errorf("a tool with no class, unclear under asks first: %d %v", code, out)
+	}
+}
+
+func fmtAny(v any) string { s, _ := v.(string); return s }
+
+// linesYAML is the refund domain with a write, a browser act and a tool no
+// class is stored for.
+var linesYAML = strings.Replace(strings.Replace(refundCentsYAML, "permissions:\n", `  - name: update_note
+    allowed_states: [requested]
+    required_permissions: [tools.update_note]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: browse_act_ab12
+    allowed_states: [requested]
+    required_permissions: [tools.browse_act_ab12]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: mystery_tool
+    allowed_states: [requested]
+    required_permissions: [tools.mystery_tool]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+permissions:
+`, 1), "[tools.refund]\n`", "[tools.refund, tools.update_note, tools.browse_act_ab12, tools.mystery_tool]\n`", 1)
