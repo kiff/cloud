@@ -2,6 +2,7 @@ package tooloutcome
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -51,5 +52,22 @@ func TestCounterpartyKeepsOnlyWhatReadsAsAnID(t *testing.T) {
 		if c := counterpartyOf(resource, []byte(`{}`), tc.words); c == nil || c.Words != tc.want {
 			t.Fatalf("words %q: %+v", tc.words, c)
 		}
+	}
+}
+
+// "Did this happen?" leaves out a send handed to the person by the query's
+// own filter, built in: a reworded WHERE line can never silently drop it,
+// and a gateway without connection_held is asked the query that never
+// names it.
+func TestUnprovenQueryBuildsItsHeldFilterIn(t *testing.T) {
+	held, plain := unprovenQuery(true), unprovenQuery(false)
+	if !strings.Contains(held, "WHERE i.tenant_id = $1\n\t  AND i.connection_held = ''\n\t  AND (i.state") {
+		t.Fatalf("the held filter isn't in the tenant's WHERE:\n%s", held)
+	}
+	if strings.Contains(plain, "connection_held") {
+		t.Fatalf("a gateway without connection_held is asked for it:\n%s", plain)
+	}
+	if strings.Replace(held, notHeld, "", 1) != plain {
+		t.Fatal("the held query differs from the plain one by more than its filter")
 	}
 }
