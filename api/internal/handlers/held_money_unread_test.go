@@ -33,12 +33,23 @@ func TestAHeldMoneyCallWithNoAmountReadSaysSo(t *testing.T) {
 	if got := heldReason(other, ask, heldMoney{}, false, en); got != en.EachCallAsks {
 		t.Errorf("a reviewed irreversible call: %q, want each_call's", got)
 	}
-	de := wordsIn("de")
-	if de.HeldMoneyAmountUnread() != "" {
-		if got := heldReason(e, ask, heldMoney{}, false, de); got != de.HeldMoneyAmountUnread() {
-			t.Errorf("de: %q", got)
+	// Every language KIFF writes a hold's reason in: its own line, or none and
+	// then each_call's, never English in its place.
+	for _, lang := range []string{"de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ar", "sl", "zh", "ka", "el"} {
+		w := wordsIn(lang)
+		got := heldReason(e, ask, heldMoney{}, false, w)
+		switch line := w.HeldMoneyAmountUnread(); {
+		case line == "":
+			if got != w.EachCallAsks {
+				t.Errorf("%s without its line: %q, want each_call's", lang, got)
+			}
+		case line == en.HeldMoneyAmountUnread():
+			t.Errorf("%s: its line is English", lang)
+		case got != line:
+			t.Errorf("%s: %q, want its own line %q", lang, got, line)
 		}
-	} else if got := heldReason(e, ask, heldMoney{}, false, de); got != de.EachCallAsks {
-		t.Errorf("de without its line: %q, want each_call's, never English", got)
+		if got == en.HeldMoneyAmountUnread() {
+			t.Errorf("%s: the hold reads in English: %q", lang, got)
+		}
 	}
 }
