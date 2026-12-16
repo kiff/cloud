@@ -21,7 +21,7 @@ import (
 // grant is for (planque's browser scale-out design, section 8):
 //
 //	POST /v1/browser/holds/check      {bounds}                 before a session joins the line: nothing is held
-//	POST /v1/browser/holds            {session, bound_seconds} at the session's lease: its whole bound held, or refused
+//	POST /v1/browser/holds            {session, bound_seconds, run?} at the session's lease: its whole bound held, or refused
 //	POST /v1/browser/holds/{id}/settle {seconds}               at its close, once, with the hold's own key
 //
 // The account is always the key's own, never one named in the body. The
@@ -29,6 +29,11 @@ import (
 // once when the hold is made, is its only credential, and it must be the key
 // of the hold the path names. The key is never logged. An answer planque
 // doesn't get is a refusal there: no answer is never credit.
+//
+// run is the run the session's call was made in, as KIFF signed it into the
+// call's permit (planque sends the permit's run): a run's sessions are
+// charged together, rounded once with the run's AI credits, within the
+// key's own account only; a session with none is rounded on its own.
 
 // BrowserHoldStore is the meter's side of the holds.
 type BrowserHoldStore interface {
@@ -167,11 +172,12 @@ func (h *BrowserHoldsHandler) make(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Session string `json:"session"`
 		Bound   int64  `json:"bound_seconds"`
+		Run     string `json:"run"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10))
 	dec.DisallowUnknownFields()
-	if dec.Decode(&body) != nil || !validBrowserSession(body.Session) {
-		browserRefusal(w, http.StatusBadRequest, "invalid_hold", "send {session, bound_seconds}: planque's session id and its longest lease")
+	if dec.Decode(&body) != nil || !validBrowserSession(body.Session) || (body.Run != "" && !validBrowserSession(body.Run)) {
+		browserRefusal(w, http.StatusBadRequest, "invalid_hold", "send {session, bound_seconds, run}: planque's session id, its longest lease and, when its call was made in a run, the permit's run")
 		return
 	}
 	now := h.now().UTC()
@@ -196,7 +202,7 @@ func (h *BrowserHoldsHandler) make(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		hold = meter.BrowserHold{ID: "bh_" + ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(), Tenant: tenant,
-			Session: body.Session, PeriodStart: from.UTC(), PeriodEnd: to.UTC(), Made: now, Seconds: c.Seconds, HeldCredits: c.HeldCredits}
+			Session: body.Session, Run: body.Run, PeriodStart: from.UTC(), PeriodEnd: to.UTC(), Made: now, Seconds: c.Seconds, HeldCredits: c.HeldCredits}
 		return h.holds.InsertBrowserHold(r.Context(), tx, hold, hash)
 	})
 	switch {
@@ -252,12 +258,17 @@ func (h *BrowserHoldsHandler) settle(w http.ResponseWriter, r *http.Request) {
 		h.logger.ErrorContext(r.Context(), "browser hold: settle failed", slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "browser hold unavailable"})
 	default:
-		writeJSON(w, http.StatusOK, map[string]any{"id": got.ID, "seconds": got.Used, "credits": got.Credits, "settled": got.Settled != nil})
+		out := map[string]any{"id": got.ID, "seconds": got.Used, "credits": got.Credits, "settled": got.Settled != nil}
+		if got.Run != "" {
+			out["run"] = got.Run // its seconds are charged with the run's, so the session's own credits are 0
+		}
+		writeJSON(w, http.StatusOK, out)
 	}
 }
 
-// SweepBrowserHolds settles the holds no close came for, every interval,
-// and prunes old ones hourly, until ctx ends.
+// SweepBrowserHolds settles the holds no close came for, charges the
+// browser seconds of runs whose report never came once their period ended,
+// every interval, and prunes old ones hourly, until ctx ends.
 func SweepBrowserHolds(ctx context.Context, m *meter.Postgres, interval time.Duration, logger *slog.Logger) {
 	if m == nil {
 		return
@@ -276,6 +287,11 @@ func SweepBrowserHolds(ctx context.Context, m *meter.Postgres, interval time.Dur
 			logger.ErrorContext(ctx, "browser holds: sweep failed", slog.String("err", err.Error()))
 		} else if n > 0 {
 			logger.InfoContext(ctx, "browser holds: swept", slog.Int("holds", n))
+		}
+		if n, err := m.SweepRunBrowser(ctx, now); err != nil {
+			logger.ErrorContext(ctx, "browser holds: runs' seconds sweep failed", slog.String("err", err.Error()))
+		} else if n > 0 {
+			logger.InfoContext(ctx, "browser holds: runs with no report charged alone", slog.Int("runs", n))
 		}
 		if now.Sub(pruned) >= time.Hour {
 			if err := m.PruneBrowser(ctx, now); err != nil {

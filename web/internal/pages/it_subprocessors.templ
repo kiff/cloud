@@ -25,7 +25,7 @@ templ subprocessorsHeadIT() {
 		<p class="legal-badge">Sub-responsabili del trattamento · v0.1</p>
 		<h1>Sub-responsabili del trattamento</h1>
 		<p class="legal-meta">
-			<strong>Ultimo aggiornamento:</strong> 11 dicembre 2026.
+			<strong>Ultimo aggiornamento:</strong> 16 dicembre 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Le aziende di cui Kiff Agents OÜ si serve per far funzionare
@@ -54,9 +54,9 @@ templ subprocessorsListIT() {
 				<tbody>
 					<tr id="aws">
 						<td>Amazon Web Services</td>
-						<td>Hosting: i server, il database e i suoi backup, la gestione delle chiavi, i segreti e il monitoraggio. Per tafs, il suo archivio, i collegamenti di planque, il browser che planque esegue per un taf al posto del Chrome della persona, e chutchut, il servizio di posta di KIFF che riceve ciò che le persone inviano alla porta email di un taf e invia le risposte del taf. Per tafs, una risposta che qualcuno segnala dall'app, inviata al team di KIFF</td>
-						<td>Tutto ciò che KIFF conserva: gli account e le persone che accedono, le Card, le decisioni, le ricevute, i log. Per tafs, le esecuzioni, le chat, le note di memoria, i token dei collegamenti (cifrati), i cookie che un sito imposta in quel browser, sigillati per il loro collegamento ed eliminati quando viene scollegato, la pagina di pagamento che un taf legge prima di un pagamento, in quel browser o nel Chrome della persona, con articoli, totale, negozio e indirizzo di consegna, eliminata con il suo collegamento, e i messaggi di una porta email, i loro mittenti e gli allegati, conservati così come sono arrivati per 30 giorni, e, una volta attivati gli screenshot di Chrome, l'immagine scattata prima di un passaggio di Chrome, sigillata e conservata al massimo 30 giorni. Per una risposta segnalata, il nome del taf, il testo della risposta, che può contenere dati personali di quella chat, il motivo e la nota aggiunta dalla persona, con gli identificativi di account, taf, chat e messaggio; chi la segnala è indicato solo da un identificativo, mai dal nome o dall'indirizzo email</td>
-						<td>Irlanda (eu-west-1): KIFF Cloud, il servizio tafs, le esecuzioni, le chat e le chiamate al modello di tafs, e planque, con tutto ciò che conservano. Dall'Irlanda vengono serviti anche le demo pubbliche di KIFF e i video del sito. L'unica cosa negli Stati Uniti (us-east-1) sono i certificati che CloudFront richiede lì, che non contengono dati dei clienti</td>
+						<td>Hosting: i server, il database e i suoi backup, la gestione delle chiavi, i segreti e il monitoraggio. Per tafs, il suo archivio, i collegamenti di planque, il browser che planque esegue per un taf al posto del Chrome della persona, e chutchut, il servizio di posta di KIFF che riceve ciò che le persone inviano alla porta email di un taf e invia le risposte del taf. Per tafs, una risposta che qualcuno segnala dall'app, inviata al team di KIFF{ phoneAWSWords("it").Purpose }</td>
+						<td>Tutto ciò che KIFF conserva: gli account e le persone che accedono, le Card, le decisioni, le ricevute, i log. Per tafs, le esecuzioni, le chat, le note di memoria, i token dei collegamenti (cifrati), i cookie che un sito imposta in quel browser, sigillati per il loro collegamento ed eliminati quando viene scollegato, la pagina di pagamento che un taf legge prima di un pagamento, in quel browser o nel Chrome della persona, con articoli, totale, negozio e indirizzo di consegna, eliminata con il suo collegamento, e i messaggi di una porta email, i loro mittenti e gli allegati, conservati così come sono arrivati per 30 giorni, e, una volta attivati gli screenshot di Chrome, l'immagine scattata prima di un passaggio di Chrome, sigillata e conservata al massimo 30 giorni. Per una risposta segnalata, il nome del taf, il testo della risposta, che può contenere dati personali di quella chat, il motivo e la nota aggiunta dalla persona, con gli identificativi di account, taf, chat e messaggio; chi la segnala è indicato solo da un identificativo, mai dal nome o dall'indirizzo email{ phoneAWSWords("it").Data }</td>
+						<td>Irlanda (eu-west-1): KIFF Cloud, il servizio tafs, le esecuzioni, le chat e le chiamate al modello di tafs, e planque, con tutto ciò che conservano. Dall'Irlanda vengono serviti anche le demo pubbliche di KIFF e i video del sito. { awsUSWords("it") }</td>
 					</tr>
 					<tr id="clerk">
 						<td>Clerk</td>
@@ -78,15 +78,15 @@ templ subprocessorsListIT() {
 					</tr>
 					<tr id="cloudflare">
 						<td>Cloudflare</td>
-						<td>Email: riceve la posta inviata agli indirizzi kiff.dev, come le richieste di assistenza e sulla privacy, e la inoltra alle caselle del team (Email Routing)</td>
+						<td>Email: riceve la posta inviata agli indirizzi kiff.dev e la inoltra (Email Routing): le richieste di assistenza, privacy e affari legali al servizio di risposta di KIFF, e la posta agli altri indirizzi alla casella del team presso Google</td>
 						<td>I messaggi inviati agli indirizzi kiff.dev: mittente, destinatari, oggetto, testo e allegati</td>
 						<td>Stati Uniti, sulla rete mondiale di Cloudflare</td>
 					</tr>
 					<tr id="google-workspace">
-						<td>Google Workspace</td>
-						<td>Email: le caselle del team, dove arriva la posta inviata agli indirizzi kiff.dev dopo che Cloudflare la inoltra, comprese le richieste di assistenza e sulla privacy</td>
+						<td>Google (Gmail)</td>
+						<td>Email: la casella del team, dove arriva la posta inviata agli indirizzi kiff.dev diversi da quelli di assistenza, privacy e affari legali, dopo che Cloudflare la inoltra</td>
 						<td>I messaggi inviati agli indirizzi kiff.dev: mittente, destinatari, oggetto, testo e allegati</td>
-						<td>Stati Uniti e gli altri paesi in cui Google conserva i dati di Workspace</td>
+						<td>Stati Uniti e gli altri paesi in cui Google conserva i dati di Gmail</td>
 					</tr>
 					<tr id="composio">
 						<td>Composio</td>
@@ -190,7 +190,7 @@ templ subprocessorsChangesIT() {
 
 		<p class="legal-footnote">
 			<strong>Versione del documento:</strong> v0.1.<br/>
-			<strong>Ultimo aggiornamento:</strong> 11 dicembre 2026.
+			<strong>Ultimo aggiornamento:</strong> 16 dicembre 2026.
 		</p>
 	</section>
 }
