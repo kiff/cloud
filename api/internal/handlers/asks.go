@@ -439,20 +439,12 @@ func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string
 		}
 		return false
 	}
-	if e.TenantID != tenant || e.Status != mandate.ExceptionHeld || e.Expired(now) || !e.CanApproveOnce() {
-		return false
-	}
-	// Coach's install, a purchase and a sealed fill are answered on the phone itself, over what it drew: never asked
-	// for. A hold KIFF can't check, or with no way to check, isn't either.
-	if e.Action == installAction || h.phoneOnly == nil {
-		return false
-	}
-	only, err := h.phoneOnly.PhoneOnly(ctx, tenant, e)
+	// The card exceptions serve the same answer as askable (heldAskable).
+	ok, _, err := heldAskable(ctx, tenant, e, now, h.phoneOnly)
 	if err != nil {
 		h.logger.WarnContext(ctx, "asks: checking a held call failed", slog.String("err", err.Error()))
-		return false
 	}
-	return !only
+	return ok
 }
 
 // askingPlatforms are the computers that ask a phone: a phone or tablet
