@@ -7,9 +7,9 @@ import (
 )
 
 // PhoneLinesForCustomers is true once a phone line a taf answers is charged
-// to customers' accounts in credits: a month's credits with call minutes
-// included, then a rate a minute (the owner's ask: "get your line for 2000
-// credits"). The tafs Terms say so only then. It's page first, like the
+// to customers' accounts in credits (the owner's ask: "get your line for 2000
+// credits"); minutes and their rate join the sentence only once a meter
+// charges them. The tafs Terms say so only then. It's page first, like the
 // browser's minutes: phone_lines.json turns true, and that deploy is live,
 // before any line that isn't KIFF's own or a test account is charged. That
 // change also moves the tafs Terms' "Last updated" line in every language to
