@@ -465,8 +465,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     owner's hold then reads "This sends a value from your records to a site" or "This only reads, but its answer holds
     a link or a key that opens without signing in", in place of "This moves money" for a money-class read that hands
     out, or "Each call asks you first"; the agent reads the same reason. A language without the line falls back to
-    "Each call asks you first". Held by `TestACallThatAsksEveryCallSaysWhy`, `TestAHeldCallSaysWhyItAsksEveryCall`,
-    `TestTheAgentReadsWhyItsCallWaits` and the records e2e above.
+    "Each call asks you first". The records line gives way to a money line: a browser step no review classed still
+    says KIFF can't tell what it does on the page, a call KIFF can't tell moves money says that, and a money call with
+    no amount read says so, whatever record each carries, so a pay click after a records fill never reads as only
+    sending a record (`TestARecordsCallKIFFCantTellMovesMoneySaysTheMoneyLine`). Held by
+    `TestACallThatAsksEveryCallSaysWhy`, `TestAHeldCallSaysWhyItAsksEveryCall`, `TestTheAgentReadsWhyItsCallWaits` and
+    the records e2e above.
     It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
     other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
     before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a

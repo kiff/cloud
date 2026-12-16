@@ -117,3 +117,48 @@ func TestTheAgentReadsWhyItsCallWaits(t *testing.T) {
 		t.Errorf("under a run's hold: %q", req.OwnerAskWhy)
 	}
 }
+
+// Invariant: a records call that KIFF also can't tell moves money keeps the money line: a browser step no review classed says the page-step line, a call with unknown money says the unknown-money line, and a money call with no amount read says that line, whatever records value it carries; the records line is said only when no money line applies
+// Category: words
+// Attack: on a checkout page, the taf fills an address from the person's records, then clicks pay; the owner reads only "This sends a value from your records to a site" and approves a step that may move money
+// Refused: with a records why, HeldUnknownPageStep, HeldUnknownMoney and HeldMoneyAmountUnread still win; an amount in a currency, or no money ask, gives the records line back
+func TestARecordsCallKIFFCantTellMovesMoneySaysTheMoneyLine(t *testing.T) {
+	for _, lang := range []string{"en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ar", "sl", "zh", "ka", "el"} {
+		w := wordsIn(lang)
+		step := mandate.Exception{Breaches: []mandate.Breach{{Outcome: mandate.OutcomeLimitReached}}}
+		step.Request.Action, step.Request.Class, step.Request.EachCallWhy = "browse_act", mandate.ClassIrreversible, eachCallWhyRecords
+		step.Request.OwnerAsk = words.OwnerAskUnknownMoney
+		unknown := []map[string]any{askBreach(words.OwnerAskUnknownMoney)}
+		if want := w.HeldUnknownPageStep; want != "" {
+			if got := heldReason(step, unknown, heldMoney{}, false, w); got != want {
+				t.Errorf("%s: a records step on a page no review classed: %q, want the page-step line %q", lang, got, want)
+			}
+		}
+		other := step
+		other.Request.Action = "submit_form"
+		if want := w.HeldUnknownMoney; want != "" {
+			if got := heldReason(other, unknown, heldMoney{}, false, w); got != want {
+				t.Errorf("%s: a records call with unknown money: %q, want %q", lang, got, want)
+			}
+		}
+		money := step
+		money.Request.Action, money.Request.Class, money.Request.OwnerAsk = "stripe_charge", mandate.ClassMoney, words.OwnerAskEachCall
+		each := []map[string]any{askBreach(words.OwnerAskEachCall)}
+		if want := w.HeldMoneyAmountUnread(); want != "" {
+			if got := heldReason(money, each, heldMoney{}, false, w); got != want {
+				t.Errorf("%s: a records money call with no amount read: %q, want %q", lang, got, want)
+			}
+		}
+		// The records line comes back once no money line applies.
+		if want := w.HeldRecordsOut(); want != "" {
+			if got := heldReason(step, unknown, heldMoney{minor: 500, unit: "EUR", scale: 2}, true, w); got != want {
+				t.Errorf("%s: an amount in a currency: %q, want the records line", lang, got)
+			}
+			plain := step
+			plain.Request.OwnerAsk = words.OwnerAskEachCall
+			if got := heldReason(plain, each, heldMoney{}, false, w); got != want {
+				t.Errorf("%s: no money ask: %q, want the records line", lang, got)
+			}
+		}
+	}
+}
