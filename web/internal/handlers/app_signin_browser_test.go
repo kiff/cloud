@@ -34,6 +34,38 @@ import (
 // The pages, the callback and the request's checks are the web's own. It runs where a Chrome is found
 // (findChrome: KIFF_TEST_CHROME, else a Chrome installed); on CI a missing Chrome fails it, and elsewhere it's skipped.
 func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *testing.T) {
+	appSignInInABrowser(t, standInProviderScript)
+}
+
+// The owner's repro, 16 Dec: the app's sign-in showed the provider's sign-up step, the person took its "Sign in" link,
+// signed in with their password, and the tab landed on the site's home, the app's request lost. The provider's sign-up
+// step links to the provider's own sign-in page unless the page told the provider its sign-in is here (a sign-in URL of
+// this site, with no sign-up URL: one page for both), and that page ends on the provider's after-sign-in URL, the
+// site's home. Both ways between the two steps stay on this page and come back to the app.
+func TestAppSignInInABrowserFromTheSignUpStepComesBackToTheApp(t *testing.T) {
+	appSignInInABrowser(t, standInProviderScript+standInFromSignUp)
+}
+
+// standInFromSignUp makes the stand-in's form start on its sign-up step, as the provider's does: its "Sign in" link
+// stays on the page only when the page loaded the provider with a sign-in URL of this site and no sign-up URL; else it
+// goes to the provider's own sign-in page, which, signed in, leaves for the after-sign-in URL, the site's home.
+const standInFromSignUp = `(function () {
+  var load = window.Clerk.load;
+  window.Clerk.load = async function (opts) { window.Clerk.opts = opts || {}; return load(opts); };
+  var mount = window.Clerk.mountSignIn;
+  window.Clerk.mountSignIn = function (box, opts) {
+    var o = window.Clerk.opts || {};
+    var here = typeof o.signInUrl === "string" && o.signInUrl.charAt(0) === "/" && o.signInUrl.charAt(1) !== "/" && !o.signUpUrl;
+    if (!here) {
+      setTimeout(function () { localStorage.setItem("stand-in-provider", "signed"); window.location.href = "/"; }, 100);
+      return;
+    }
+    return mount(box, opts);
+  };
+})();`
+
+func appSignInInABrowser(t *testing.T, script string) {
+	t.Helper()
 	chrome := findChrome()
 	if chrome == "" {
 		// On CI (its runners have a Chrome) it must run, never pass by skipping.
@@ -100,7 +132,7 @@ func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *tes
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		switch {
 		case strings.HasPrefix(r.URL.Path, "/npm/@clerk/clerk-js@") && strings.HasSuffix(r.URL.Path, "/dist/clerk.browser.js"):
-			_, _ = w.Write([]byte(standInProviderScript))
+			_, _ = w.Write([]byte(script))
 		case strings.HasPrefix(r.URL.Path, "/npm/@clerk/ui@") && strings.HasSuffix(r.URL.Path, "/dist/ui.browser.js"):
 			_, _ = w.Write([]byte(`window.__internal_ClerkUICtor = function () {};`))
 		default:
