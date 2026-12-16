@@ -263,6 +263,11 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 					return w.HeldUnknownMoney
 				}
 			}
+			// A money call KIFF read no amount for says so: the approval
+			// would otherwise show neither an amount nor why there's none.
+			if !readMoney(amount, hasAmount) && e.Request.Class == mandate.ClassMoney && w.HeldMoneyAmountUnread() != "" {
+				return w.HeldMoneyAmountUnread()
+			}
 			return w.EachCallAsks
 		}
 		window, _ := b["window"].(string)
