@@ -32,6 +32,9 @@ const (
 	Cant       = "cant"
 )
 
+// DataOut is the category of a call that hands out access or lets data leave.
+const DataOut = "data_out"
+
 var groups = map[string]bool{GoesAhead: true, AsksFirst: true, HandsToYou: true, Cant: true}
 
 var categories = map[string]bool{"read": true, "search": true, "change": true, "send": true, "identity": true,

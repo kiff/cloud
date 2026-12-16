@@ -162,6 +162,30 @@ func TestADraftsLinesCountAToolWithNoClassAsUnclear(t *testing.T) {
 	}
 }
 
+// A tool whose calls hand out access (a share link, an invite) opens data
+// leaving, as tafs cloud reads it from gate_why, whatever the tool's class:
+// KIFF asks its owner for those calls, and the lines say so under data_out.
+// Category: authority
+// Attack: a draft's lines draw a tool that hands out access as a plain change, and the two sides refuse each other or the owner never reads that data leaves
+func TestADraftsLinesDrawAHandOutAsDataLeaving(t *testing.T) {
+	t.Parallel()
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
+		"update_note": {Class: "write", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}}))
+	share := map[string]any{"id": "rae-share", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
+	unclear := map[string]any{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share},
+		"lines": []map[string]any{{"group": "goes_ahead", "category": "change", "words": "Changes a note"}, unclear}})
+	if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "data_out") {
+		t.Errorf("a hand-out drawn as a change: %d %v", code, out)
+	}
+	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share},
+		"lines": []map[string]any{{"group": "asks_first", "category": "data_out", "words": "Sharing a note asks you first"}, unclear}})
+	if code != http.StatusCreated {
+		t.Errorf("a hand-out drawn as data leaving, asks first: %d %v", code, out)
+	}
+}
+
 func fmtAny(v any) string { s, _ := v.(string); return s }
 
 // linesYAML is the refund domain with a write, a browser act and a tool no

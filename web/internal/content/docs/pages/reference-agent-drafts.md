@@ -81,7 +81,8 @@ They're part of the draft's version, so what the person confirms is what
 they read, and the draft answers them back. They never change what a Card
 enforces. KIFF checks one thing: every category its Cards open, by the
 class KIFF enforces for each tool, is drawn as one the agent may do. A tool
-KIFF has no class for counts as `unclear`. A line puts reading, changing,
+KIFF has no class for counts as `unclear`, and one whose calls hand out
+access (`gate_why` `access`) as `data_out`. A line puts reading, changing,
 sending or money under `asks_first` or `hands_to_you` only where the Cards
 stop every call of it before it runs: KIFF asks its owner each call, or the
 Card allows none a day. A draft whose lines leave a category out, put it

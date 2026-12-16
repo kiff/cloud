@@ -71,9 +71,15 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 			if tc, ok := toolClassOf(classes, g.Action); ok && (tc.Class != "" || tc.Unknown) {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
 				if i < len(grants) {
-					switch gateOf(shown, grants[i], tc).gate {
+					gv := gateOf(shown, grants[i], tc)
+					switch gv.gate {
 					case gateAsks, gateClosed:
 						hold = true
+					}
+					// A tool whose calls hand out access opens data leaving,
+					// as gate_why says on the Card the apps and tafs cloud read.
+					if !tc.Unknown && gv.why == gateWhyAccess {
+						c = cardlines.DataOut
 					}
 				}
 			} else {
