@@ -10,7 +10,7 @@ package words
 // EachCallAsks, never English and never that the call moves money.
 var handsOutRead = map[*Words]string{
 	&en: "This only reads, but its answer holds a link or a key that opens without signing in, so check what it reads before you approve it",
-	&de: "Damit wird nur gelesen, aber die Antwort enthält einen Link oder Schlüssel, der sich ohne Anmeldung öffnen lässt. Prüfe also, was gelesen wird, bevor du es genehmigst",
+	&de: "Damit wird nur gelesen, aber die Antwort enthält einen Link oder Schlüssel, der sich ohne Anmeldung öffnen lässt; prüfe also, was gelesen wird, bevor du es genehmigst",
 	&es: "Esto solo lee, pero su respuesta contiene un enlace o una clave que se abre sin iniciar sesión, así que comprueba qué lee antes de aprobarlo",
 	&fr: "Ceci ne fait que lire, mais sa réponse contient un lien ou une clé qui s'ouvre sans connexion, alors vérifiez ce qu'il lit avant de l'approuver",
 	&it: "Questo legge soltanto, ma la sua risposta contiene un link o una chiave che si apre senza accedere, quindi controlla cosa legge prima di approvarlo",
@@ -21,12 +21,12 @@ var handsOutRead = map[*Words]string{
 
 var recordsOut = map[*Words]string{
 	&en: "This sends a value from your records to a site, so check what it sends before you approve it",
-	&de: "Damit wird ein Wert aus deinen Unterlagen an eine Website gesendet. Prüfe also, was gesendet wird, bevor du es genehmigst",
+	&de: "Damit wird ein Wert aus deinen Unterlagen an eine Website gesendet; prüfe also, was gesendet wird, bevor du es genehmigst",
 	&es: "Esto envía un dato de tus registros a un sitio, así que comprueba qué envía antes de aprobarlo",
 	&fr: "Ceci envoie une valeur de vos dossiers à un site, alors vérifiez ce qu'il envoie avant de l'approuver",
 	&it: "Questo invia un dato dei tuoi archivi a un sito, quindi controlla cosa invia prima di approvarlo",
 	&nl: "Dit stuurt een gegeven uit je administratie naar een site, dus controleer wat het verstuurt voordat je het goedkeurt",
-	&pl: "To wysyła wartość z twoich danych do witryny, więc sprawdź, co wysyła, zanim to zatwierdzisz",
+	&pl: "To wysyła wartość z Twoich danych do witryny, więc sprawdź, co wysyła, zanim to zatwierdzisz",
 	&pt: "Isto envia um dado dos seus registos para um site, por isso verifique o que envia antes de o aprovar",
 }
 
