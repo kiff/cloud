@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/permit"
+	"github.com/kiff/cloud/api/internal/requestlog"
 )
 
 // Receiver is one service that takes the steps. URL is the route the steps
@@ -55,7 +56,8 @@ func (r Receiver) Step(ctx context.Context, tenantID, step string) error {
 	req.Header.Set("Content-Type", "application/json")
 	client := r.Client
 	if client == nil {
-		client = &http.Client{Timeout: 30 * time.Second}
+		// The request's trace goes on to our own services, tafs cloud and planque (requestlog.Onward).
+		client = &http.Client{Timeout: 30 * time.Second, Transport: requestlog.Onward{}}
 	}
 	res, err := client.Do(req)
 	if err != nil {

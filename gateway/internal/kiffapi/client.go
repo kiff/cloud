@@ -40,7 +40,8 @@ func (c *Client) SignWith(k gatewaysig.Key) { c.sign = &k }
 // New returns a client for the API at base (e.g. http://127.0.0.1:8080).
 func New(base string, hc *http.Client) *Client {
 	if hc == nil {
-		hc = &http.Client{Timeout: 15 * time.Second}
+		// The request's trace goes on to KIFF's own api (requestlog.Onward).
+		hc = &http.Client{Timeout: 15 * time.Second, Transport: requestlog.Onward{}}
 	}
 	return &Client{base: strings.TrimRight(base, "/"), http: hc}
 }
