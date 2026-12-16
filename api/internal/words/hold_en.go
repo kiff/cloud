@@ -38,5 +38,29 @@ func init() {
 		},
 		PurchasesNotForAccount: "Cards that buy aren't available for this account yet.",
 		PurchasesNotSetUp:      "Cards that buy aren't set up for this account yet.",
+		HoldOrderTitle:         "Order and pay",
+		HoldOrderAction:        func(total string) string { return "Order and pay " + total },
+		HoldAsPerson:           "Bought as a person",
+		HoldAsBusiness:         func(company string) string { return "Bought as a business: " + company },
+		HoldSellerDetails:      "Seller details",
+		HoldSellerUnread:       "The seller's details weren't read.",
+		HoldTermsAccept:        func(shop string) string { return "By approving, you order and accept " + shop + "'s terms of sale." },
+		HoldWithdrawConsumer:   "You can withdraw within 14 days of delivery.",
+		HoldShopGivesDays:      func(shop, days string) string { return shop + " gives " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Bought for " + company + ": no legal right to withdraw. " + shop + "'s own returns: " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Bought for " + company + ": no legal right to withdraw, and the shop takes no returns."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string { return "Bought for " + company + ": no legal right to withdraw." },
+		HoldWithdrawUnknown:      func(shop, days string) string { return "Returns and withdrawal: " + shop + "'s terms (" + days + ")." },
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Returns and withdrawal: " + shop + "'s terms." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 day"
+			}
+			return en.Count(n) + " days"
+		},
 	}
 }

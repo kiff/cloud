@@ -31,7 +31,8 @@ func TestCountryPages(t *testing.T) {
 	if w := get("/privacy/countries/kr/en"); w.Code != http.StatusMovedPermanently || w.Header().Get("Location") != "/privacy/countries/kr" {
 		t.Errorf("kr/en: %d %s", w.Code, w.Header().Get("Location"))
 	}
-	for _, p := range []string{"/privacy/countries/us", "/privacy/countries/kr/ja", "/privacy/countries/..%2fx"} {
+	// The UK isn't served until its representative is appointed.
+	for _, p := range []string{"/privacy/countries/gb", "/privacy/countries/kr/ja", "/privacy/countries/..%2fx"} {
 		if w := get(p); w.Code != 404 {
 			t.Errorf("%s: %d, want 404", p, w.Code)
 		}

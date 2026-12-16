@@ -421,3 +421,50 @@ func TestTheWaysToPayAreTheOwnersOnTheCard(t *testing.T) {
 		}
 	}
 }
+
+// Whether the rule's purchases are made as a person or a business is the owner's, signed with the Card: one of the
+// two, a business only with an invoice that names it, and a change listed as the invoice's is.
+func TestAPurchaseRuleSaysWhetherItBuysAsAPersonOrABusiness(t *testing.T) {
+	whole := within
+	whole.DeliverTo = &lyon
+	whole.Invoice = &mandate.PurchaseInvoice{Name: "Acme OÜ", Address: tallinn, VATNumber: "EE101234567"}
+	for _, as := range []string{"", mandate.BuysAsPerson, mandate.BuysAsBusiness} {
+		r := whole
+		r.As = as
+		if err := mandate.ValidatePurchaseForTest("buy", buying(r)); err != nil {
+			t.Errorf("%q: %v", as, err)
+		}
+	}
+	for name, f := range map[string]func(r *mandate.PurchaseRule){
+		"neither":                       func(r *mandate.PurchaseRule) { r.As = "consumer" },
+		"a business with no invoice":    func(r *mandate.PurchaseRule) { r.As, r.Invoice = mandate.BuysAsBusiness, nil },
+		"a capital letter it can't say": func(r *mandate.PurchaseRule) { r.As = "Business" },
+	} {
+		r := whole
+		f(&r)
+		if err := mandate.ValidatePurchaseForTest("buy", buying(r)); !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	card := func(rule mandate.PurchaseRule) mandate.Mandate {
+		m := spendMandate(500000)
+		m.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+		m.Grants[0].Purchase = &rule
+		return m
+	}
+	person := whole
+	person.As = mandate.BuysAsPerson
+	cur := card(person)
+	business := whole
+	business.As = mandate.BuysAsBusiness
+	listed := false
+	for _, w := range mandate.Widens(&cur, card(business)) {
+		listed = listed || (w.Kind == "purchase" && strings.Contains(w.Words, "invoices say"))
+	}
+	if !listed {
+		t.Error("a person's Card made a business's isn't listed")
+	}
+	if ws := mandate.Widens(&cur, card(person)); len(ws) != 0 {
+		t.Errorf("the same answer: %+v", ws)
+	}
+}

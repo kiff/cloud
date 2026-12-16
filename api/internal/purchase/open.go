@@ -55,6 +55,9 @@ type CardRule struct {
 	Mode       string
 	Categories []string
 	PriceRule  *PriceRule
+	// Buyer is whom the Card's purchases are made as (BuyerOf); nil when
+	// the Card doesn't say.
+	Buyer *Buyer
 }
 
 // Opening is who a case is for.
@@ -63,6 +66,8 @@ type Opening struct {
 	Payer                            Payer
 	// PayerMarket is the payer's country.
 	PayerMarket string
+	// Seller is KIFF's row for the checkout's shop (ShopRows.For), or nil.
+	Seller *Seller
 }
 
 // ErrCheckout: the read can't be a case (its parts don't add up, an amount
@@ -118,6 +123,18 @@ func FromCheckout(o Opening, read CheckoutRead, rule CardRule) (Case, error) {
 		c.Price.Max += rule.PriceRule.UpTo
 	}
 	c.Grant = Grant{Kind: "single_use_card", Cap: c.Price.Max, Categories: rule.Categories, Uses: 1}
+	if rule.Buyer != nil {
+		b := *rule.Buyer
+		c.Buyer = &b
+	}
+	if o.Seller != nil {
+		s := *o.Seller
+		if s.ReturnsDays != nil {
+			n := *s.ReturnsDays
+			s.ReturnsDays = &n
+		}
+		c.Seller = &s
+	}
 	if err := c.Check(); err != nil {
 		return Case{}, err
 	}

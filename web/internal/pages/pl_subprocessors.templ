@@ -25,7 +25,7 @@ templ subprocessorsHeadPL() {
 		<p class="legal-badge">Podmioty podprzetwarzające · v0.1</p>
 		<h1>Podmioty podprzetwarzające</h1>
 		<p class="legal-meta">
-			<strong>Ostatnia aktualizacja:</strong> 11 grudnia 2026.
+			<strong>Ostatnia aktualizacja:</strong> 16 grudnia 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Firmy, z których Kiff Agents OÜ korzysta, aby prowadzić KIFF
@@ -55,9 +55,9 @@ templ subprocessorsListPL() {
 				<tbody>
 					<tr id="aws">
 						<td>Amazon Web Services</td>
-						<td>Hosting: serwery, baza danych i jej kopie zapasowe, zarządzanie kluczami, sekrety i monitoring. Dla tafs: jego własny magazyn danych, połączenia planque, przeglądarka, którą planque uruchamia dla tafa zamiast własnego Chrome danej osoby, i chutchut, usługa pocztowa KIFF, która odbiera to, co ludzie wysyłają do drzwi e-mailowych tafa, i wysyła odpowiedzi tafa. Dla tafs: odpowiedź, którą ktoś zgłasza z aplikacji, wysyłana do zespołu KIFF</td>
-						<td>Wszystko, co przechowuje KIFF: konta i osoby, które się logują, Card, decyzje, potwierdzenia, logi. Dla tafs: uruchomienia, czaty, notatki pamięci, tokeny połączeń (zaszyfrowane), pliki cookie, które strona zapisuje w tej przeglądarce, zapieczętowane dla ich połączenia i usuwane po jego rozłączeniu, strona płatności, którą taf odczytuje przed płatnością, w tej przeglądarce lub we własnym Chrome danej osoby, z pozycjami, sumą, sklepem i adresem dostawy, usuwana wraz z jej połączeniem, i wiadomości drzwi e-mailowych, ich nadawcy i załączniki, przechowywane przez 30 dni w postaci, w jakiej przyszły, oraz, po włączeniu zrzutów ekranu Chrome, obraz zrobiony przed krokiem Chrome, zapieczętowany i przechowywany najwyżej 30 dni. W przypadku zgłoszonej odpowiedzi: nazwa tafa, tekst odpowiedzi, który może zawierać dane osobowe z tego czatu, powód i notatka dodana przez osobę, z identyfikatorami konta, tafa, czatu i wiadomości; osoba zgłaszająca jest oznaczona tylko identyfikatorem, nigdy imieniem i nazwiskiem ani adresem e-mail</td>
-						<td>Irlandia (eu-west-1): KIFF Cloud, usługa tafs, uruchomienia, czaty i wywołania modelu tafs oraz planque, ze wszystkim, co przechowują. Z Irlandii działają też publiczne wersje demonstracyjne KIFF i filmy na stronie. Jedyne, co znajduje się w Stanach Zjednoczonych (us-east-1), to certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów</td>
+						<td>Hosting: serwery, baza danych i jej kopie zapasowe, zarządzanie kluczami, sekrety i monitoring. Dla tafs: jego własny magazyn danych, połączenia planque, przeglądarka, którą planque uruchamia dla tafa zamiast własnego Chrome danej osoby, i chutchut, usługa pocztowa KIFF, która odbiera to, co ludzie wysyłają do drzwi e-mailowych tafa, i wysyła odpowiedzi tafa. Dla tafs: odpowiedź, którą ktoś zgłasza z aplikacji, wysyłana do zespołu KIFF{ phoneAWSWords("pl").Purpose }</td>
+						<td>Wszystko, co przechowuje KIFF: konta i osoby, które się logują, Card, decyzje, potwierdzenia, logi. Dla tafs: uruchomienia, czaty, notatki pamięci, tokeny połączeń (zaszyfrowane), pliki cookie, które strona zapisuje w tej przeglądarce, zapieczętowane dla ich połączenia i usuwane po jego rozłączeniu, strona płatności, którą taf odczytuje przed płatnością, w tej przeglądarce lub we własnym Chrome danej osoby, z pozycjami, sumą, sklepem i adresem dostawy, usuwana wraz z jej połączeniem, i wiadomości drzwi e-mailowych, ich nadawcy i załączniki, przechowywane przez 30 dni w postaci, w jakiej przyszły, oraz, po włączeniu zrzutów ekranu Chrome, obraz zrobiony przed krokiem Chrome, zapieczętowany i przechowywany najwyżej 30 dni. W przypadku zgłoszonej odpowiedzi: nazwa tafa, tekst odpowiedzi, który może zawierać dane osobowe z tego czatu, powód i notatka dodana przez osobę, z identyfikatorami konta, tafa, czatu i wiadomości; osoba zgłaszająca jest oznaczona tylko identyfikatorem, nigdy imieniem i nazwiskiem ani adresem e-mail{ phoneAWSWords("pl").Data }</td>
+						<td>Irlandia (eu-west-1): KIFF Cloud, usługa tafs, uruchomienia, czaty i wywołania modelu tafs oraz planque, ze wszystkim, co przechowują. Z Irlandii działają też publiczne wersje demonstracyjne KIFF i filmy na stronie. { awsUSWords("pl") }</td>
 					</tr>
 					<tr id="clerk">
 						<td>Clerk</td>
@@ -79,15 +79,15 @@ templ subprocessorsListPL() {
 					</tr>
 					<tr id="cloudflare">
 						<td>Cloudflare</td>
-						<td>E-mail: odbiera pocztę wysłaną na adresy kiff.dev, np. prośby o pomoc i wnioski dotyczące prywatności, i przekazuje ją do skrzynek zespołu (Email Routing)</td>
+						<td>E-mail: odbiera pocztę wysłaną na adresy kiff.dev i ją przekazuje (Email Routing): prośby o pomoc, wnioski dotyczące prywatności i sprawy prawne do własnego biura odpowiedzi KIFF, a pocztę na inne adresy do skrzynki zespołu w Google</td>
 						<td>Wiadomości wysyłane na adresy kiff.dev: nadawca, odbiorcy, temat, treść i załączniki</td>
 						<td>Stany Zjednoczone, w ogólnoświatowej sieci Cloudflare</td>
 					</tr>
 					<tr id="google-workspace">
-						<td>Google Workspace</td>
-						<td>E-mail: skrzynki zespołu, do których trafia poczta wysłana na adresy kiff.dev po przekazaniu przez Cloudflare, w tym prośby o pomoc i wnioski dotyczące prywatności</td>
+						<td>Google (Gmail)</td>
+						<td>E-mail: skrzynka zespołu, do której trafia poczta wysłana na adresy kiff.dev inne niż adresy pomocy, prywatności i spraw prawnych, po przekazaniu przez Cloudflare</td>
 						<td>Wiadomości wysyłane na adresy kiff.dev: nadawca, odbiorcy, temat, treść i załączniki</td>
-						<td>Stany Zjednoczone i inne kraje, w których Google przechowuje dane Workspace</td>
+						<td>Stany Zjednoczone i inne kraje, w których Google przechowuje dane Gmaila</td>
 					</tr>
 					<tr id="composio">
 						<td>Composio</td>
@@ -192,7 +192,7 @@ templ subprocessorsChangesPL() {
 
 		<p class="legal-footnote">
 			<strong>Wersja dokumentu:</strong> v0.1.<br/>
-			<strong>Ostatnia aktualizacja:</strong> 11 grudnia 2026.
+			<strong>Ostatnia aktualizacja:</strong> 16 grudnia 2026.
 		</p>
 	</section>
 }

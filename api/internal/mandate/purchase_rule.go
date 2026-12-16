@@ -42,6 +42,12 @@ type PurchaseRule struct {
 	// Invoice is what the shop's invoice says: a name, an address and, for a
 	// company, its VAT number, signed with the Card.
 	Invoice *PurchaseInvoice `json:",omitempty"`
+	// As is whether the rule's purchases are made as a person or a business
+	// (BuysAsPerson, BuysAsBusiness), the owner's answer from their buying
+	// profile, signed with the Card. A business's is named by the Invoice.
+	// Empty is no answer: the order screen then claims no right to withdraw
+	// either way (design/purchase-companion-eu.md §0).
+	As string `json:",omitempty"`
 	// Ways are the ways a purchase under this rule may be paid, in the
 	// owner's order, signed with the Card (tafs's contracts/payment-ways.json):
 	// shop_system, card_on_page, chrome_ready, shop_page. A purchase takes the
@@ -61,6 +67,12 @@ const (
 
 // PurchaseWays are the ways, strongest first.
 var PurchaseWays = []string{WayShopSystem, WayCardOnPage, WayChromeReady, WayShopPage}
+
+// Whom a rule's purchases are made as (PurchaseRule.As).
+const (
+	BuysAsPerson   = "person"
+	BuysAsBusiness = "business"
+)
 
 // PurchaseBuyer is who a rule's orders are in the name of.
 type PurchaseBuyer struct {
@@ -246,6 +258,12 @@ func validatePurchase(action string, g Grant) error {
 			return bad("its VAT number is its country's letters, then its digits")
 		}
 	}
+	switch {
+	case p.As != "" && p.As != BuysAsPerson && p.As != BuysAsBusiness:
+		return bad(fmt.Sprintf("it buys as %q or %q", BuysAsPerson, BuysAsBusiness))
+	case p.As == BuysAsBusiness && p.Invoice == nil:
+		return bad("a business's purchases have the invoice that names it")
+	}
 	return nil
 }
 
@@ -333,7 +351,8 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		if n.Buyer != nil && (w.Buyer == nil || *n.Buyer != *w.Buyer) {
 			out = append(out, phrase{"Changes who %s's orders are in the name of", []any{g.Action}})
 		}
-		if n.Invoice != nil && (w.Invoice == nil || *n.Invoice != *w.Invoice) {
+		// Whom it buys as decides whose invoice it is, so it's listed as one.
+		if (n.Invoice != nil && (w.Invoice == nil || *n.Invoice != *w.Invoice)) || n.As != w.As {
 			out = append(out, phrase{"Changes what %s's invoices say", []any{g.Action}})
 		}
 	}

@@ -38,5 +38,33 @@ func init() {
 		},
 		PurchasesNotForAccount: "Le Card che acquistano non sono ancora disponibili per questo account.",
 		PurchasesNotSetUp:      "Le Card che acquistano non sono ancora configurate per questo account.",
+		HoldOrderTitle:         "Ordina e paga",
+		HoldOrderAction:        func(total string) string { return "Ordina e paga " + total },
+		HoldAsPerson:           "Acquistato come privato",
+		HoldAsBusiness:         func(company string) string { return "Acquistato come azienda: " + company },
+		HoldSellerDetails:      "Dati del venditore",
+		HoldSellerUnread:       "I dati del venditore non sono stati letti.",
+		HoldTermsAccept: func(shop string) string {
+			return "Approvando, ordini e accetti le condizioni di vendita di " + shop + "."
+		},
+		HoldWithdrawConsumer: "Puoi recedere entro 14 giorni dalla consegna.",
+		HoldShopGivesDays:    func(shop, days string) string { return shop + " concede " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Acquistato per " + company + ": nessun diritto di recesso per legge. Resi propri di " + shop + ": " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Acquistato per " + company + ": nessun diritto di recesso per legge, e il negozio non accetta resi."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string {
+			return "Acquistato per " + company + ": nessun diritto di recesso per legge."
+		},
+		HoldWithdrawUnknown:      func(shop, days string) string { return "Resi e recesso: condizioni di " + shop + " (" + days + ")." },
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Resi e recesso: condizioni di " + shop + "." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 giorno"
+			}
+			return it.Count(n) + " giorni"
+		},
 	}
 }

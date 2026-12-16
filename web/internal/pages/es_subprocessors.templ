@@ -25,7 +25,7 @@ templ subprocessorsHeadES() {
 		<p class="legal-badge">Subencargados del tratamiento · v0.1</p>
 		<h1>Subencargados del tratamiento</h1>
 		<p class="legal-meta">
-			<strong>Última actualización:</strong> 11 de diciembre de 2026.
+			<strong>Última actualización:</strong> 16 de diciembre de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Las empresas que Kiff Agents OÜ usa para operar KIFF Cloud y
@@ -54,9 +54,9 @@ templ subprocessorsListES() {
 				<tbody>
 					<tr id="aws">
 						<td>Amazon Web Services</td>
-						<td>Alojamiento: los servidores, la base de datos y sus copias de seguridad, la gestión de claves, los secretos y la supervisión. Para tafs, su propio almacén, las conexiones de planque, el navegador que planque ejecuta para un taf en lugar del Chrome de la propia persona, y chutchut, el servicio de correo de KIFF que recibe lo que la gente envía a la puerta de correo de un taf y envía las respuestas del taf. Para tafs, una respuesta que alguien denuncia desde la app, enviada al equipo de KIFF</td>
-						<td>Todo lo que KIFF guarda: las cuentas y las personas que inician sesión, las Cards, las decisiones, los recibos y los logs. Para tafs, las ejecuciones, los chats, las notas de memoria, los tokens de conexión (cifrados), las cookies que un sitio pone en ese navegador, selladas para su conexión y eliminadas cuando se desconecta, la página de pago que un taf lee antes de un pago, en ese navegador o en el Chrome de la propia persona, con sus artículos, el total, la tienda y la dirección de entrega, eliminada con su conexión, y los mensajes de una puerta de correo, sus remitentes y sus archivos adjuntos, guardados tal como llegaron durante 30 días, y, cuando se activan las capturas de Chrome, la imagen tomada antes de un paso de Chrome, sellada y guardada como máximo 30 días. Para una respuesta denunciada, el nombre del taf, el texto de la respuesta, que puede incluir datos personales de ese chat, el motivo y la nota que añade la persona, con los identificadores de la cuenta, el taf, el chat y el mensaje; quien la denuncia figura solo con un identificador, nunca con su nombre ni su dirección de correo</td>
-						<td>Irlanda (eu-west-1): KIFF Cloud, el servicio de tafs, las ejecuciones, los chats y las llamadas al modelo de tafs, y planque, con todo lo que almacenan. Irlanda también sirve las demos públicas de KIFF y los vídeos del sitio. Lo único que hay en Estados Unidos (us-east-1) son los certificados que CloudFront exige allí, que no contienen datos de clientes</td>
+						<td>Alojamiento: los servidores, la base de datos y sus copias de seguridad, la gestión de claves, los secretos y la supervisión. Para tafs, su propio almacén, las conexiones de planque, el navegador que planque ejecuta para un taf en lugar del Chrome de la propia persona, y chutchut, el servicio de correo de KIFF que recibe lo que la gente envía a la puerta de correo de un taf y envía las respuestas del taf. Para tafs, una respuesta que alguien denuncia desde la app, enviada al equipo de KIFF{ phoneAWSWords("es").Purpose }</td>
+						<td>Todo lo que KIFF guarda: las cuentas y las personas que inician sesión, las Cards, las decisiones, los recibos y los logs. Para tafs, las ejecuciones, los chats, las notas de memoria, los tokens de conexión (cifrados), las cookies que un sitio pone en ese navegador, selladas para su conexión y eliminadas cuando se desconecta, la página de pago que un taf lee antes de un pago, en ese navegador o en el Chrome de la propia persona, con sus artículos, el total, la tienda y la dirección de entrega, eliminada con su conexión, y los mensajes de una puerta de correo, sus remitentes y sus archivos adjuntos, guardados tal como llegaron durante 30 días, y, cuando se activan las capturas de Chrome, la imagen tomada antes de un paso de Chrome, sellada y guardada como máximo 30 días. Para una respuesta denunciada, el nombre del taf, el texto de la respuesta, que puede incluir datos personales de ese chat, el motivo y la nota que añade la persona, con los identificadores de la cuenta, el taf, el chat y el mensaje; quien la denuncia figura solo con un identificador, nunca con su nombre ni su dirección de correo{ phoneAWSWords("es").Data }</td>
+						<td>Irlanda (eu-west-1): KIFF Cloud, el servicio de tafs, las ejecuciones, los chats y las llamadas al modelo de tafs, y planque, con todo lo que almacenan. Irlanda también sirve las demos públicas de KIFF y los vídeos del sitio. { awsUSWords("es") }</td>
 					</tr>
 					<tr id="clerk">
 						<td>Clerk</td>
@@ -78,15 +78,15 @@ templ subprocessorsListES() {
 					</tr>
 					<tr id="cloudflare">
 						<td>Cloudflare</td>
-						<td>Correo: recibe el correo enviado a direcciones de kiff.dev, como las solicitudes de soporte y de privacidad, y lo reenvía a los buzones del equipo (Email Routing)</td>
+						<td>Correo: recibe el correo enviado a direcciones de kiff.dev y lo reenvía (Email Routing): las solicitudes de soporte, privacidad y asuntos legales, al propio servicio de respuesta de KIFF, y el correo a otras direcciones, al buzón del equipo en Google</td>
 						<td>Los mensajes que se envían a direcciones de kiff.dev: remitente, destinatarios, asunto, cuerpo y adjuntos</td>
 						<td>Estados Unidos, en la red mundial de Cloudflare</td>
 					</tr>
 					<tr id="google-workspace">
-						<td>Google Workspace</td>
-						<td>Correo: los buzones del equipo, adonde llega el correo enviado a direcciones de kiff.dev una vez que Cloudflare lo reenvía, entre ellos las solicitudes de soporte y de privacidad</td>
+						<td>Google (Gmail)</td>
+						<td>Correo: el buzón del equipo, adonde llega el correo enviado a direcciones de kiff.dev distintas de las de soporte, privacidad y asuntos legales una vez que Cloudflare lo reenvía</td>
 						<td>Los mensajes que se envían a direcciones de kiff.dev: remitente, destinatarios, asunto, cuerpo y adjuntos</td>
-						<td>Estados Unidos y los demás países donde Google guarda los datos de Workspace</td>
+						<td>Estados Unidos y los demás países donde Google guarda los datos de Gmail</td>
 					</tr>
 					<tr id="composio">
 						<td>Composio</td>
@@ -191,7 +191,7 @@ templ subprocessorsChangesES() {
 
 		<p class="legal-footnote">
 			<strong>Versión del documento:</strong> v0.1.<br/>
-			<strong>Última actualización:</strong> 11 de diciembre de 2026.
+			<strong>Última actualización:</strong> 16 de diciembre de 2026.
 		</p>
 	</section>
 }
