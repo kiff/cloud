@@ -9,6 +9,13 @@ package words
 // says EachCallAsks, never English in its place.
 var moneyAmountUnread = map[*Words]string{
 	&en: "This moves money, and KIFF couldn't read how much, so check what it acts on before you approve it",
+	&de: "Damit wird Geld bewegt, und KIFF konnte nicht lesen, wie viel. Prüfe also, worauf es wirkt, bevor du es genehmigst",
+	&es: "Esto mueve dinero y KIFF no pudo leer cuánto, así que comprueba sobre qué actúa antes de aprobarlo",
+	&fr: "Ceci déplace de l'argent et KIFF n'a pas pu lire combien, alors vérifiez sur quoi il agit avant de l'approuver",
+	&it: "Questo sposta denaro e KIFF non è riuscito a leggere quanto, quindi controlla su cosa agisce prima di approvarlo",
+	&nl: "Dit verplaatst geld en KIFF kon niet lezen hoeveel, dus controleer waarop het werkt voordat je het goedkeurt",
+	&pl: "To przenosi pieniądze, a KIFF nie odczytał kwoty, więc sprawdź, na co działa, zanim to zatwierdzisz",
+	&pt: "Isto movimenta dinheiro e a KIFF não conseguiu ler quanto, por isso verifique sobre o que atua antes de o aprovar",
 }
 
 // HeldMoneyAmountUnread is w's line for a held money call with no amount
