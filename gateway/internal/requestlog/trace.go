@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"net/http"
+	"net/url"
 	"regexp"
 )
 
@@ -70,14 +71,21 @@ func TraceFrom(ctx context.Context) (Trace, bool) {
 // calls our own next service (planque, kiff/agents, KIFF's own api) and no
 // one else: a vendor's API, a model provider or a page never gets it. With no
 // trace in the request's context, nothing is added.
-type Onward struct{ Base http.RoundTripper }
+//
+// Only, when set, narrows it to the requests it accepts: a client that calls
+// our own services and vendors alike (the gateway's tool client) sends the
+// trace to ours alone.
+type Onward struct {
+	Base http.RoundTripper
+	Only func(*url.URL) bool
+}
 
 func (o Onward) RoundTrip(r *http.Request) (*http.Response, error) {
 	base := o.Base
 	if base == nil {
 		base = http.DefaultTransport
 	}
-	if t, ok := TraceFrom(r.Context()); ok {
+	if t, ok := TraceFrom(r.Context()); ok && (o.Only == nil || o.Only(r.URL)) {
 		r = r.Clone(r.Context())
 		r.Header.Set("traceparent", t.Header())
 	}
