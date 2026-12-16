@@ -56,7 +56,9 @@ func TestEveryPrivacyPageHasThePhoneLine(t *testing.T) {
 }
 
 // Every language holds English's figures and no others, in ASCII digits: the
-// caller's last 4 digits, the 30 days and Connect's 24 months.
+// caller's last 4 digits, the 30 days (said where the number is kept and in
+// how long) and Connect's 24 months. The three minutes and the one day are
+// words, as English says them.
 func TestPhonePrivacyFiguresMatchEnglish(t *testing.T) {
 	digits := regexp.MustCompile(`\d+`)
 	figures := func(it phonePrivacyItem) string {
@@ -74,8 +76,8 @@ func TestPhonePrivacyFiguresMatchEnglish(t *testing.T) {
 		return strings.Join(f, " ")
 	}
 	want := sorted(figures(phonePrivacyText["en"]))
-	if want != "24 30 4 4" {
-		t.Fatalf("English figures %q, want 24 30 4 4", want)
+	if want != "24 30 30 4 4" {
+		t.Fatalf("English figures %q, want 24 30 30 4 4", want)
 	}
 	for lang, it := range phonePrivacyText {
 		if got := sorted(figures(it)); got != want {
@@ -122,22 +124,26 @@ func TestPhonePrivacyClaimsNoTraining(t *testing.T) {
 	}
 }
 
-// Every language names the call's path as it is built: Amazon Connect and
-// the Chime SDK Voice Connector carry it, Microsoft answers its voice, and
-// no voice model of Amazon's is named.
+// Every language names the call's path as it is built: a voicemail, taken by
+// Amazon Connect and written down by Amazon Transcribe. No live call is
+// answered, so no live voice service is named (Microsoft, Amazon Chime SDK
+// Voice Connector, Nova Sonic), and Amazon Web Services is one of the two
+// processors of a customer's calls.
 func TestPhonePrivacyNamesTheVoicePath(t *testing.T) {
 	for lang, p := range phonePrivacyText {
-		for _, w := range []string{"Amazon Connect", "Amazon Chime SDK Voice Connector", "Amazon Transcribe", "Microsoft"} {
+		for _, w := range []string{"Amazon Connect", "Amazon Transcribe"} {
 			if !strings.Contains(p.Sharing, w) {
 				t.Errorf("%s: the sharing paragraph should name %q", lang, w)
 			}
 		}
-		// Twice: the live voice goes through Microsoft, and Microsoft is one of the processors of a customer's calls.
-		if strings.Count(p.Text, "Microsoft") < 2 {
-			t.Errorf("%s: what we collect should say the voice goes through Microsoft, and name it among the processors", lang)
+		for _, w := range []string{"Microsoft", "Chime", "Nova"} {
+			if strings.Contains(p.Sharing+p.Text+p.Kept, w) {
+				t.Errorf("%s: %q isn't on a voicemail's path", lang, w)
+			}
 		}
-		if strings.Contains(p.Sharing+p.Text, "Nova") {
-			t.Errorf("%s: Nova Sonic is no longer on the call's path", lang)
+		// Twice: Amazon Web Services records the message, and it is one of the processors of a customer's calls.
+		if strings.Count(p.Text, "Amazon Web Services") < 3 {
+			t.Errorf("%s: what we collect should name Amazon Web Services for the number, the recording and as a processor", lang)
 		}
 	}
 }
