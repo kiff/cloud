@@ -574,6 +574,42 @@ func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessa
 	return code
 }
 
+// connectionHeld is the connection's code when res says it held the call's
+// send and handed it to the person: planque's held_send, with state "handed"
+// and the hand it gave the person (heldSendAnswer). Read only from a planque
+// connection's tool for this account, as connectionRefusal is. Steps before
+// the send may have run (sent true): the send itself is the person's to make,
+// so nothing is known to have left or not. "" for anything else, a held send
+// that wasn't handed included: that one never leaves, and is a refusal.
+func connectionHeld(t Tool, relays []string, tenant string, res json.RawMessage) string {
+	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
+		return ""
+	}
+	var r struct {
+		Structured struct {
+			RefusedBy string `json:"refused_by"`
+			Code      string `json:"code"`
+			State     string `json:"state"`
+			Hand      string `json:"hand"`
+		} `json:"structuredContent"`
+	}
+	if json.Unmarshal(res, &r) != nil || r.Structured.RefusedBy != "connection" || r.Structured.Code != CodeHeldSend ||
+		r.Structured.State != "handed" || !handID(r.Structured.Hand) {
+		return ""
+	}
+	return CodeHeldSend
+}
+
+// CodeHeldSend is planque's code for a send it held (browser.CodeHeldSend).
+const CodeHeldSend = "held_send"
+
+// handID reports whether h reads as planque's hand id: hh_ and at most 64
+// letters, digits, _ or -.
+func handID(h string) bool {
+	rest, ok := strings.CutPrefix(h, "hh_")
+	return ok && rest != "" && len(rest) <= 64 && strings.Trim(rest, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == ""
+}
+
 // toolErrorText is msg as kept on the record: one line, at most
 // maxToolError characters, never empty.
 func toolErrorText(msg string) string {

@@ -38,6 +38,9 @@ type processorTool struct {
 	lose bool
 	// noDisputeFlag leaves the dispute flag out of every charge read.
 	noDisputeFlag bool
+	// refundAnswer, when set, answers every refund write in its place, as
+	// written: the write is counted, and no refund is made.
+	refundAnswer json.RawMessage
 }
 
 type procRefund struct {
@@ -82,6 +85,9 @@ func (p *processorTool) CallTool(ctx context.Context, _, _, tool string, args js
 		return answer(map[string]any{"data": data})
 	case "refund":
 		p.writes = append(p.writes, a)
+		if p.refundAnswer != nil {
+			return p.refundAnswer, nil
+		}
 		n, _ := a["amount_eur"].(json.Number).Int64()
 		r := procRefund{ID: fmt.Sprintf("re_%d", len(p.refunds)+1), Charge: fmt.Sprint(a["charge"]), Status: "pending", Amount: n,
 			Marker: fmt.Sprint(a["idempotency_key"])}

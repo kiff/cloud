@@ -515,6 +515,11 @@ func (a *agent) caseAfter(ctx context.Context, t Tool, id thune.Identity, key st
 	case invocation.StateForwarded:
 		end := thune.ExecSent
 		switch {
+		case in.ConnectionHeld != "":
+			// The connection held its send and handed it to the person, who
+			// may still send it: unknown, and watched. The request's claim
+			// is kept, and KIFF never sends it again.
+			end = thune.ExecUnknown
 		case in.ConnectionRefusal != "":
 			// The connection refused it and says it sent nothing: not sent,
 			// and the request's claim is released for another call.

@@ -64,6 +64,21 @@ func TestACallSaysItselfInTheReadersWords(t *testing.T) {
 			t.Errorf("refused by the connection, %s: %q %q", code, r.Kind, r.Detail)
 		}
 	}
+	// The connection held its send and handed it to the person: theirs to
+	// send or not, never "not sent" or refused.
+	r := row("allowed", false, tooloutcome.HeldForPerson, usd, nil)
+	r.ToolOutcome.Code = "held_send"
+	withCallWords(&r, wordsIn(langEN))
+	if r.Kind != "held" || r.Detail != "Allowed by its Card, and handed to you: its send waits for you to send it from its view, or not" {
+		t.Errorf("handed to the person: %q %q", r.Kind, r.Detail)
+	}
+	for _, lang := range words.All {
+		r := row("allowed", false, tooloutcome.HeldForPerson, usd, nil)
+		withCallWords(&r, wordsIn(string(lang)))
+		if r.Kind != "held" || r.Detail == "" || r.Detail == wordsIn(string(lang)).Activity.NotRecorded(wordsIn(string(lang)).Activity.AllowedByCard) {
+			t.Errorf("%s, handed to the person: %q %q", lang, r.Kind, r.Detail)
+		}
+	}
 	if got := cardwords.MoneyDecimal("1250.5", "EUR", wordsIn(langEN)); got != "€1,250.50" {
 		t.Errorf("MoneyDecimal: %q", got)
 	}
@@ -85,6 +100,7 @@ func TestAConnectionsOwnTextNeverReachesTheReader(t *testing.T) {
 			// KIFF's wording of the same fact).
 			"refused by its connection": {Status: tooloutcome.RefusedByTool, RefusedBy: "connection", Code: "halt_unknown", Message: said},
 			"its answer lost":           {Status: tooloutcome.Unknown, Message: said},
+			"handed to the person":      {Status: tooloutcome.HeldForPerson, Code: "held_send", Message: said},
 		} {
 			kept := o
 			var r proposals.CallRow

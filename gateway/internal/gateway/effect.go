@@ -69,7 +69,9 @@ func (a *agent) reconcileEffects(ctx context.Context, in invocation.Invocation) 
 	// evidence of no effect too: apps/api reads that record itself, never
 	// this process's say-so (tooloutcome: not sent, refused by the
 	// connection).
-	if len(in.NoEffectEvidence) == 0 && in.State != invocation.StateFailed && in.ConnectionRefusal == "" {
+	// A send the connection handed to the person is never such evidence:
+	// they may still send it.
+	if in.ConnectionHeld != "" || (len(in.NoEffectEvidence) == 0 && in.State != invocation.StateFailed && in.ConnectionRefusal == "") {
 		return
 	}
 	r, ok := a.g.API.(effectReconciler)

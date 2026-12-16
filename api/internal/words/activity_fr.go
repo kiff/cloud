@@ -36,6 +36,9 @@ func init() {
 			return allowed + ", mais il n'a pas pu être envoyé : rien n'a atteint l'outil" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", et envoyé : en attente de la réponse de l'outil" },
+		HandedToYou: func(allowed string) string {
+			return allowed + ", et confié à vous : l'envoi attend que vous l'envoyiez depuis son aperçu, ou non"
+		},
 		PaySending: func(allowed string) string {
 			return allowed + ", et envoyé pour paiement : en attente de la confirmation de la commande par la boutique"
 		},
