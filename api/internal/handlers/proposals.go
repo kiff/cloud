@@ -1068,9 +1068,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 
 	// A person's run: the call is theirs if their run grant says so and
 	// they may still use the agent; a grant that fails refuses the call.
-	if grant := strings.TrimSpace(req.RunGrant); grant != "" && h.runGrants != nil {
+	// So does one KIFF can't check (no permit key, so none was minted
+	// here): it fails closed, never decided as if it held.
+	if grant := strings.TrimSpace(req.RunGrant); grant != "" {
 		reason := ""
-		if !id.APIKey || id.AgentID == "" || prop.ActorID != id.AgentID {
+		if h.runGrants == nil {
+			reason = "run_grant"
+		} else if !id.APIKey || id.AgentID == "" || prop.ActorID != id.AgentID {
 			reason = "run_grant_needs_agent_key"
 		} else if sub, err := h.runGrants.Check(ctx, id.Tenant, id.AgentID, grant); err != nil {
 			reason = "run_grant"
@@ -2118,6 +2122,22 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 				slog.String("proposal_id", prop.ID),
 				slog.String("err", err.Error()),
 			)
+		}
+	}
+
+	// A class the person's own words lowered (a search through a site's
+	// box) holds only on a person's run whose grant KIFF checked here: the
+	// marks and the grant header are the caller's, and only the check says
+	// whose run it is. With no grant, or one KIFF can't check (no permit
+	// key), the call is refused and nothing is sent.
+	if class.words && runGrantSubjectOf(ctx) == "" {
+		reasons := []string{"run_grant_unchecked"}
+		h.recordOutcome(ctx, id, prop, outcomeInvalid, reasons)
+		return proposalResponse{
+			ProposalID: prop.ID,
+			Outcome:    string(outcomeInvalid),
+			Reasons:    reasons,
+			Message:    "this call was lowered on the person's own words, which KIFF takes only on a run grant it checked; nothing was sent",
 		}
 	}
 
