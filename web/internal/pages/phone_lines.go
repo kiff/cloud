@@ -17,18 +17,15 @@ import (
 var PhoneLinesForCustomers = mustPhoneLines(phoneLinesJSON).Customers
 
 // phone_lines.json holds the switch and, per language, the Terms sentence.
-// Each part of the sentence must rest on tafs cloud's line billing before the
-// switch turns true: the month's credits and included minutes are the ones
-// the Card shows (the line's offer, per country and type), taken at the claim
-// and then on the claim's day of each month, or the 28th for a claim on the
-// 29th, 30th or 31st; no line is claimed when the balance can't cover the
-// first month, even with the Card approved (the credits are held before the
-// claim, and the hold becomes the charge only once the claim succeeds);
-// included minutes don't carry over; calls are counted by
-// the second; past the included minutes, 20 credits a minute, rounded up to a
-// whole credit once per call; with no credits left, calls go to voicemail; and
-// when the credits can't cover the next month, 7 days of voicemail only, then
-// the number is released.
+// Each part of the sentence rests on what tafs cloud and KIFF build today,
+// and is true before the switch turns true: the month's credits are the ones
+// the Card shows (the line's offer, per country and type), held before the
+// claim and taken once the claim succeeds; no line is claimed when the
+// balance can't cover the first month, even with the Card approved; and the
+// line takes voice messages of up to 3 minutes, which no meter charges. The
+// monthly renewal, the minutes' rate and the release of an unpaid line are
+// not built, so the sentence says none of them; each comes back with the
+// code that does it.
 //
 //go:embed phone_lines.json
 var phoneLinesJSON []byte

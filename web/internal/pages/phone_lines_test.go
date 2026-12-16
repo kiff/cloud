@@ -45,7 +45,9 @@ func TestEveryLanguageHasItsPhoneLine(t *testing.T) {
 }
 
 // Every language's sentence holds English's figures and no others, in ASCII
-// digits: the day rule (28, 29, 30, 31), the rate (20) and the grace (7).
+// digits: a voice message's longest length (3). The monthly renewal, the
+// minutes' rate and the unpaid month's grace come back with the code that
+// charges them, and their figures with them.
 func TestPhoneLineFiguresMatchEnglish(t *testing.T) {
 	digits := regexp.MustCompile(`\d+`)
 	figures := func(s string) string {
@@ -64,8 +66,8 @@ func TestPhoneLineFiguresMatchEnglish(t *testing.T) {
 		return strings.Join(f, " ")
 	}
 	want := sorted(figures(phoneLinesText["en"]))
-	if want != "20 28 29 30 31 7" {
-		t.Fatalf("English figures %q, want 20 28 29 30 31 7", want)
+	if want != "3" {
+		t.Fatalf("English figures %q, want 3", want)
 	}
 	for lang, s := range phoneLinesText {
 		if got := sorted(figures(s)); got != want {
