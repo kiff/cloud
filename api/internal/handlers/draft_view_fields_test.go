@@ -17,23 +17,36 @@ import (
 // refused, the Cards the refusal prescribed included (the owner's "Coach gets
 // stuck", kiff/tafs#3528). So a field added here is added to that list in the
 // same change.
-var shownOnGrant = []string{"app", "gate", "gate_else", "gate_from", "gate_limit", "gate_why", "kind_floor", "kind_known", "kind_unknown", "title", "tool_class"}
+var shownOnGrant = []string{"app", "gate", "gate_else", "gate_from", "gate_limit", "gate_when", "gate_why", "kind_floor", "kind_known", "kind_unknown", "title", "tool_class"}
 
 // A grant field a draft-view writer sets ("g[...] =", one or two on a line).
 var grantWrite = regexp.MustCompile(`g\["([a-z_]+)"\](?:,\s*g\["([a-z_]+)"\])?\s*=[^=]`)
 
 func TestEveryGrantFieldTheDraftViewWritesIsNamedForTafsCloud(t *testing.T) {
-	src, err := os.ReadFile("card_kind_floor.go")
-	if err != nil {
-		t.Fatal(err)
-	}
 	got := map[string]bool{"title": true} // withTitles (mandates.go): each grant's tool title
-	for _, m := range grantWrite.FindAllStringSubmatch(string(src), -1) {
-		for _, f := range m[1:] {
-			if f != "" {
-				got[f] = true
+	// The draft view's grant writers: withKindFloors and withGateWhen.
+	for _, file := range []string{"card_kind_floor.go", "card_gate.go"} {
+		src, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range grantWrite.FindAllStringSubmatch(string(src), -1) {
+			for _, f := range m[1:] {
+				if f != "" {
+					got[f] = true
+				}
 			}
 		}
+	}
+	// KIFF's own list of them (inForceGrantKeys, card_lines.go), which a Card in
+	// force is shown with: the same fields, plus the title.
+	for _, f := range inForceGrantKeys {
+		if !got[f] {
+			t.Errorf("inForceGrantKeys names %q, which no draft-view writer read here sets: read its writer too", f)
+		}
+	}
+	if len(got) != len(inForceGrantKeys)+1 {
+		t.Errorf("the draft view's writers set %d grant fields, inForceGrantKeys names %d (plus the title): keep the two lists equal", len(got), len(inForceGrantKeys))
 	}
 	for f := range got {
 		if !slices.Contains(shownOnGrant, f) {
