@@ -81,6 +81,20 @@
    "kind": "irreversible",
    "why": "Held: answers the organization's invitations: who was invited, by address, and their state. A read of who was invited is an access read, held on every app.",
    "does": "held"
+  },
+  {
+   "name": "CALENDLY_GET_GROUP_RELATIONSHIP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers who is in a group, and as owner, admin or member. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
+  },
+  {
+   "name": "CALENDLY_LIST_GROUP_RELATIONSHIPS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers who is in each group, and as owner, admin or member. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
   }
  ]
 }

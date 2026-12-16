@@ -136,6 +136,13 @@
    "kind": "irreversible",
    "why": "Held: answers the people the signed-in person works and talks with most (GET /me/people), ranked, with their addresses, titles and phone numbers. A read of a person's address book or a directory of people is held on every app.",
    "does": "held"
+  },
+  {
+   "name": "MICROSOFT_TEAMS_LIST_SERVICE_PRINCIPALS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the apps let into the tenant (its service principals). A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
   }
  ],
  "hands_out_when": [

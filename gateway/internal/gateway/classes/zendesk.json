@@ -207,6 +207,13 @@
    "kind": "irreversible",
    "why": "Held: answers an access rule: who may see or get into what. A read of who can see or get in is an access read, held on every app.",
    "does": "held"
+  },
+  {
+   "name": "ZENDESK_GET_ZENDESK_SHARING_AGREEMENTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the other accounts tickets are shared with. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
   }
  ]
 }

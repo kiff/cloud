@@ -101,7 +101,7 @@
   {
    "file": "calendly.json",
    "sha256":
-    "0b1b8fbeb2dce45ebc01f15d300f5cf7b422ef2d62a4841c1832d351b7c6814d"
+    "9b37af655bf42bee30aeb330b496d8e8675f37505bf31f019a7550370e0e801f"
   },
   {
    "file": "canva.json",
@@ -126,7 +126,7 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "5f1d61074e488ea9e0c2b79bed259da1a1568241bb34f044fb54bfbbc92dfcad"
+    "7ae6e4bc0cd90c023068f919e645907ca24dca1c43d23499b7fb6fcfe1f51d99"
   },
   {
    "file": "dynamics365.json",
@@ -151,7 +151,7 @@
   {
    "file": "github.json",
    "sha256":
-    "ba65e9ec20ce0a0d552740c30012f3a891017f16f67295c9a8947d6b3c2cd934"
+    "2ec1f58fe9596b172b0819890850d5776cfa5ad6f72b71784b2dce5d79e23e15"
   },
   {
    "file": "gmail.json",
@@ -246,7 +246,7 @@
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "711d58dcb0b85d0680821ba9730932c233c2655d2ffc1b49cf1a73d26eb26e41"
+    "f28e826822e57183884a7d3d40da5850b49a76ae602d7e9277251add42694562"
   },
   {
    "file": "monday.json",
@@ -321,7 +321,7 @@
   {
    "file": "slack.json",
    "sha256":
-    "d6b3495a826e6caf98b965dafd83302df211724013c5eec662ca228784a96cb3"
+    "fbc1d6d5d9071918a8aee5b1df5a72fb30c339a40f42858b461ce13b8cfcc7c9"
   },
   {
    "file": "slackbot.json",
@@ -366,7 +366,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "dcaa9ef8eebc2462de3d9b146d55e8d5a51c747fbc8066c6a7d071361a14e3f5"
+    "9e2083ab0e0dd08ce63360d90cde228ecac7e4f57665bd81ca6653449f15e5a9"
   },
   {
    "file": "zoho-books.json",
