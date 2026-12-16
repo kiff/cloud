@@ -192,8 +192,12 @@ and the phone's approve answers `already_paired`. The computer's next
 claim on that new code, proving the same key, then finishes the first
 pairing once: `200` with the same `device_id` and a fresh session, and
 the lost answer's session is revoked. This holds only within the first
-pairing's code window, only once, only for the same person, and only
-while the approving phone is still theirs (else `403 approver_removed`).
+pairing's code window, only once, only for the same person while
+they're still an active member of the account (else `403
+member_removed`), and only while the device that approved is still
+theirs (else `403 approver_removed`). A computer removed in the
+meantime gets no session: the claim answers `409 already_paired`, and
+the next code pairs it anew.
 Past the window, the claim answers `409 already_paired` and the device
 the lost claim made is removed, so the next code pairs anew.
 

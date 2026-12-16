@@ -189,4 +189,33 @@ func TestALateClaimNeedsTheDevicesOwnProof(t *testing.T) {
 			t.Fatalf("the claim after the phone was removed: %d %v", code, out)
 		}
 	})
+
+	t.Run("the computer removed after the refusal", func(t *testing.T) {
+		t.Parallel()
+		r := newPairRig(t)
+		device, _ := lostAnswer(t, r)
+		q := r.qr()
+		if code, out := r.approve(q); code != http.StatusOK || out["status"] != "already_paired" {
+			t.Fatalf("the approve: %d %v", code, out)
+		}
+		// The person removes the computer while its code is still valid.
+		if err := r.devices.Revoke(ctx, device, r.now); err != nil {
+			t.Fatal(err)
+		}
+		code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+		if code != http.StatusConflict || out["error"] != "already_paired" || out["access_token"] != nil || out["device_id"] != nil {
+			t.Fatalf("the claim after the computer was removed: %d %v", code, out)
+		}
+		if n := liveDevicesWithKey(t, r); n != 0 {
+			t.Fatalf("live devices with the computer's key: %d, want 0", n)
+		}
+		// Removed, its key pairs anew with the next code.
+		next := r.qr()
+		if code, out := r.approve(next); code != http.StatusCreated {
+			t.Fatalf("the next code's approve: %d %v", code, out)
+		}
+		if code, out := r.claim(next["nonce"].(string), r.pcDER, r.pcKey); code != http.StatusOK || out["device_id"] == device {
+			t.Fatalf("the next code's claim: %d %v", code, out)
+		}
+	})
 }
