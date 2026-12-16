@@ -537,8 +537,8 @@ func asksUnknownMoney(breaches []map[string]any) bool {
 // heldMoves is what a held money call moves, as KIFF's own fields: the
 // amount it read for the call, in the unit the tool declares, when that unit
 // is an ISO 4217 currency (readMoney), with its ISO code and amount_text; else
-// only {read: false}, so an app says KIFF couldn't read how much (reason_text
-// then says so too) and never draws an amount from anywhere else.
+// only {read: false}, so an app shows no amount for it and never draws one
+// from anywhere else.
 func heldMoves(amount heldMoney, hasAmount bool, text any) map[string]any {
 	if !readMoney(amount, hasAmount) {
 		return map[string]any{"read": false}
