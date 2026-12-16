@@ -41,6 +41,8 @@ type processorTool struct {
 	// refundAnswer, when set, answers every refund write in its place, as
 	// written: the write is counted, and no refund is made.
 	refundAnswer json.RawMessage
+	// handAnswer, when set, is planque's answer to browse_hand_result.
+	handAnswer json.RawMessage
 }
 
 type procRefund struct {
@@ -83,6 +85,10 @@ func (p *processorTool) CallTool(ctx context.Context, _, _, tool string, args js
 			}
 		}
 		return answer(map[string]any{"data": data})
+	case "browse_hand_result":
+		if p.handAnswer != nil {
+			return p.handAnswer, nil
+		}
 	case "refund":
 		p.writes = append(p.writes, a)
 		if p.refundAnswer != nil {

@@ -105,15 +105,30 @@ func TestAHandedRefundKeepsItsClaim(t *testing.T) {
 				t.Audience = t.UpstreamURL
 				return t
 			}
-			r.gw.Catalog = catalog{onPlanque(governedRefund), onPlanque(readTool("get_account")), onPlanque(readTool("get_charge")), onPlanque(readTool("list_refunds"))}
+			hand := readTool("browse_hand_result")
+			hand.InputSchema = json.RawMessage(`{"type":"object","properties":{"hand":{"type":"string"}}}`)
+			r.gw.Catalog = catalog{onPlanque(governedRefund), onPlanque(readTool("get_account")), onPlanque(readTool("get_charge")), onPlanque(readTool("list_refunds")), onPlanque(hand)}
 			r.gw.Relays = []string{"https://planque.example"}
-			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport", "t1/get_account": "relay-transport", "t1/get_charge": "relay-transport", "t1/list_refunds": "relay-transport"}
+			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport", "t1/get_account": "relay-transport", "t1/get_charge": "relay-transport", "t1/list_refunds": "relay-transport", "t1/browse_hand_result": "relay-transport"}
 			got := r.call(t, "agent-key", caseCall(200, "ticket-7", "op-held"))
 			if !got.isError || r.proc.refundWrites() != 1 {
 				t.Fatalf("isError=%v text=%q writes=%d", got.isError, got.text, r.proc.refundWrites())
 			}
 			if a := r.adjustment(t, "op-held"); a.Execution != tc.end {
 				t.Fatalf("thune execution = %s, want %s", a.Execution, tc.end)
+			}
+			if tc.end == thune.ExecUnknown {
+				// The person sends it from the hand: the refund's claim stays
+				// unknown, for the vendor's own read to settle, never done on
+				// planque's word alone.
+				r.proc.handAnswer = handResult("hh_test1", "sent")
+				r.callNamed(t, "browse_hand_result", map[string]any{"hand": "hh_test1"})
+				if in := recorded(t, r.store, "op-held"); in.HeldEnd != "sent" {
+					t.Fatalf("hand's end %q, want sent", in.HeldEnd)
+				}
+				if a := r.adjustment(t, "op-held"); a.Execution != thune.ExecUnknown {
+					t.Fatalf("thune execution after sent = %s, want unknown", a.Execution)
+				}
 			}
 			r.proc.refundAnswer = nil
 			r.call(t, "agent-key-2", caseCall(200, "ticket-7", "op-2"))
