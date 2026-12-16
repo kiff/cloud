@@ -1558,8 +1558,9 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 	case err == nil:
 		// The tool's answer is stored and replayed to the agent; a tool
 		// that echoes its credential must not hand it to either, and it
-		// cannot speak for KIFF in the dev.kiff/ _meta namespace.
-		answered := withoutKIFFMeta(secret.RedactJSON(res, credential, a.g.ControlTransport))
+		// cannot speak for KIFF in the dev.kiff/ _meta namespace, but for a
+		// planque connection's word on the session a page was read with.
+		answered := forwardedResult(t, a.g.Relays, a.me.TenantID, secret.RedactJSON(res, credential, a.g.ControlTransport))
 		// What KIFF keeps (and replays) has no image in it; the agent gets
 		// this answer's images once, below.
 		stored, media := keptWithoutMedia(answered)
