@@ -208,6 +208,25 @@ func TestACoachGrantAdmitsOnlyAListedCoachChange(t *testing.T) {
 	if now, _ := targets.List(ctx, "tenant-1"); len(now) != 2 {
 		t.Fatalf("the owner's targets were undone: %+v", now)
 	}
+	// The grant is bound to what it was checked against: a write naming
+	// another before, even the digest of what's stored now after a change
+	// signed since, finds no grant, and the signed change stands.
+	fourth := gatewayContract("tafs_state", "taf_dial", "mission")
+	code, grant = ask(fourth, []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home), coachTarget("mission", home)})
+	if code != http.StatusOK {
+		t.Fatalf("a fourth grant: %d %s", code, grant)
+	}
+	signedAgain := gatewayContract("tafs_state") // the owner took taf_dial away too
+	if err := source.UpdateByDomain(ctx, "tenant-1", "gateway", []byte(signedAgain)); err != nil {
+		t.Fatal(err)
+	}
+	granted["contract"] = domain.YAMLSHA([]byte(signedAgain))
+	if c, raw := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(fourth)); c == http.StatusOK {
+		t.Fatalf("a granted write naming another before landed: %d %s", c, raw)
+	}
+	if d, _ := source.LoadByDomain(ctx, "tenant-1", "gateway"); string(d.YAML) != signedAgain {
+		t.Fatal("the owner's second signed change was undone")
+	}
 	// A granted write that doesn't say what it replaces is refused.
 	granted = map[string]string{}
 	if c, _ := call(phone, http.MethodPut, "/v1/me/domains/gateway", grant, []byte(third)); c == http.StatusOK {
