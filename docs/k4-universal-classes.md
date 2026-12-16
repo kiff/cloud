@@ -77,7 +77,9 @@ the alias, unknown and closed. Nothing stored changes.
    its zip download's create, whose `download_url` streams the items to whoever requests it; its file request's read,
    copy and change, whose `url` lets anyone holding it upload into the folder; and its file and zip archive downloads
    and its thumbnail read, files the connection service stages behind a presigned URL. Each is `hands_out: link`
-   and asks every call, mark or not.
+   and asks every call, mark or not. So are its folder's shared link change and a web link's shared link add and
+   change (`box_folder_weblink_sign_reads_test.go`), and its Box Sign request read and list, whose signers'
+   `embed_url` is the "URL to direct a signer to for signing": whoever holds it signs as that signer.
    So do the calls that make a link to something private, or a link that lets people in: Supabase Storage's signed
    download URL and URLs (`createSignedUrl`, `createSignedUrls`), like its signed upload URL; Salesforce's file share link
    (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets
