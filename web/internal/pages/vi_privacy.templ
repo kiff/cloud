@@ -412,6 +412,9 @@ templ privacyContactVI() {
 		<p>
 			Câu hỏi về quyền riêng tư và yêu cầu về quyền: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("vi") }</p>
+		}
 		<p>
 			Thông báo pháp lý chính thức gửi Kiff Agents OÜ: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>, hoặc qua đường bưu điện đến Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.
 		</p>

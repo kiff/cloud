@@ -627,7 +627,30 @@ func privacyContactTK() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Biz bilen habarlaşyň</h2><p>Gizlinlik soraglary we hukuk haýyşlary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ-e resmi hukuk habarnamalary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ýa-da poçta arkaly Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniýa.</p><p>Arzalar üçin esasy gözegçilik edarasy: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniýanyň Maglumatlary goramak inspeksiýasy (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Resminamanyň wersiýasy:</strong> v0.1.<br><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 16-nji dekabry.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Biz bilen habarlaşyň</h2><p>Gizlinlik soraglary we hukuk haýyşlary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if DeskCallsShown {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<p id=\"desk-calls\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var22 string
+			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(deskCallsWords("tk"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_privacy.templ`, Line: 626, Col: 44}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Kiff Agents OÜ-e resmi hukuk habarnamalary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ýa-da poçta arkaly Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniýa.</p><p>Arzalar üçin esasy gözegçilik edarasy: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniýanyň Maglumatlary goramak inspeksiýasy (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Resminamanyň wersiýasy:</strong> v0.1.<br><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 16-nji dekabry.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
