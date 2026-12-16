@@ -48,6 +48,12 @@ type Case struct {
 	Payer           Payer     `json:"payer"`
 	Markets         Markets   `json:"markets"`
 	Grant           Grant     `json:"grant"`
+	// Buyer is whom the purchase is made as, from the Card the owner signed;
+	// nil when the Card doesn't say. Seller is the shop's row KIFF keeps
+	// (ShopRows); nil when KIFF has none for the shop. Both are signed, and a
+	// case with neither is a case as it was before them.
+	Buyer  *Buyer  `json:"buyer,omitempty"`
+	Seller *Seller `json:"seller,omitempty"`
 }
 
 // CardRef is the Card that allows the purchase, at the version it had.
@@ -229,6 +235,21 @@ func (c Case) Check() error {
 	}
 	if c.Merchant.Match.NameKey == "" || c.Merchant.Match.NameKey != Fold(c.Merchant.Name) || c.Merchant.Country == "" {
 		return bad("the merchant's match isn't its folded name")
+	}
+	if b := c.Buyer; b != nil {
+		switch {
+		case b.As != BuyerPerson && b.As != BuyerBusiness:
+			return bad("buyer.as %q", b.As)
+		case b.As == BuyerBusiness && strings.TrimSpace(b.Company) == "":
+			return bad("a business buyer is named")
+		case b.As == BuyerPerson && b.Company != "":
+			return bad("a person buyer names no company")
+		}
+	}
+	if s := c.Seller; s != nil {
+		if why := s.problem(); why != "" {
+			return bad("the seller's row: %s", why)
+		}
 	}
 	return nil
 }

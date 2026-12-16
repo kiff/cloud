@@ -88,6 +88,9 @@ type purchaseOpening struct {
 	// tenants are the accounts purchases are on for (purchase.Scope);
 	// any other account's pay is decided as with purchases off.
 	tenants purchase.Tenants
+	// shops are KIFF's rows for the shops it can name the seller of
+	// (purchase.ShopRows): a case's seller is its shop's row, never the page's.
+	shops purchase.ShopRows
 }
 
 // WithProposalsPurchaseTenants narrows purchases to tenants (a test phase on
@@ -107,7 +110,7 @@ func WithProposalsPurchaseTenants(tenants purchase.Tenants) ProposalsOption {
 func WithProposalsPurchaseOpening(cases PurchaseOpener, rules PurchaseRules, cardFill bool) ProposalsOption {
 	return func(h *ProposalsHandler) {
 		if cases != nil && rules != nil {
-			h.purchaseOpening = &purchaseOpening{cases: cases, rules: rules, cardFill: cardFill, verify: verifyPlanqueCheckout}
+			h.purchaseOpening = &purchaseOpening{cases: cases, rules: rules, cardFill: cardFill, verify: verifyPlanqueCheckout, shops: purchase.DefaultShopRows()}
 		}
 	}
 }
@@ -368,10 +371,19 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	}
 	read.Delivery = *saved
 	cr := purchase.CardRule{Card: purchase.CardRef{ID: card.ID, Version: revision}, Mode: rule.Mode, Categories: rule.Categories}
+	// Whom it's bought as is the Card's, a business named by its invoice
+	// (design/purchase-companion-eu.md §0); who sells is KIFF's row for the
+	// checkout's shop. The order screen's EU lines are drawn from these alone.
+	invoiceName := ""
+	if rule.Invoice != nil {
+		invoiceName = rule.Invoice.Name
+	}
+	cr.Buyer = purchase.BuyerOf(rule.As, invoiceName)
 	if rule.PriceRule != nil {
 		cr.PriceRule = &purchase.PriceRule{UpTo: rule.PriceRule.UpTo, For: rule.PriceRule.For}
 	}
-	c, err := purchase.FromCheckout(purchase.Opening{Tenant: id.Tenant, Agent: prop.ActorID, Checkout: b.URL, Request: b.Ref, Payer: purchase.Payer{Kind: "account", ID: id.Tenant}}, read, cr)
+	c, err := purchase.FromCheckout(purchase.Opening{Tenant: id.Tenant, Agent: prop.ActorID, Checkout: b.URL, Request: b.Ref, Payer: purchase.Payer{Kind: "account", ID: id.Tenant},
+		Seller: po.shops.For(read.Site, read.Country)}, read, cr)
 	if err != nil {
 		return refuse(reasonPurchaseCheckout, "the checkout can't be a purchase ("+err.Error()+"); nothing was bought")
 	}

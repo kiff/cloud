@@ -364,13 +364,13 @@
     ]
   },
   "approval": {
-    "about": "What the apps draw on a held purchase, every line in KIFF's words. Show more is closed each time and opens every line, and the toggle then says `show_less`; the signature covers the version, so approving with the lines closed approves exactly those lines. Never offers extra room. `lines` and `charges` together add up to `total`; `delivery` is drawn under the total. `bought_for` says who sells it and who buys it; `card` names the Card it's bought under, only when the Card has a name; `statement` says what the owner's statement will show, from the issuer's name for the shop as KIFF learned it on its first settled order there, and otherwise (a first purchase there, or a read that failed) says only that it isn't known yet, never a guess (needs-from-kiff item 15). `seller` and `returns` come once planque's signed checkout read carries them.",
+    "about": "What the apps draw on a held purchase, every line in KIFF's words. Show more is closed each time and opens every line, and the toggle then says `show_less`; the signature covers the version, so approving with the lines closed approves exactly those lines. Never offers extra room. `lines` and `charges` together add up to `total`; `delivery` is drawn under the total. `bought_for` says who sells it and who buys it; `card` names the Card it's bought under, only when the Card has a name; `statement` says what the owner's statement will show, from the issuer's name for the shop as KIFF learned it on its first settled order there, and otherwise (a first purchase there, or a read that failed) says only that it isn't known yet, never a guess (needs-from-kiff item 15). The order screen (design/purchase-companion-eu.md §3): `title` and `prompt` say that it orders and pays; `terms` says that approving accepts the shop's terms of sale, linked by `terms_url` when KIFF has the shop's row; `withdrawal` is one line, picked from whom it's bought as and the shop's row, never assumed. `buyer_as` is whom it's bought as, only when the Card says (the case's `buyer`). `seller_name`, `seller_details` and `seller_details_url` are the seller's legal name and the link to its address and contact, only from KIFF's row for the shop (the case's `seller`), never the page's; with no row, `seller_details` says the seller's details weren't read, and nothing is linked.",
     "value": {
       "case_id": "pc_01JD8Q7M2K4T9V6X3B5N8R1Y0Z",
       "version": 1,
       "digest": "af3b704800fe0adb304c81960f63a9040306b03597984a511d781c1c775981fc",
       "words": {
-        "title": "Buy from Papeterie Lumière",
+        "title": "Order and pay",
         "subtitle": "Stationery · France",
         "total": "€84.20",
         "total_note": "With shipping and VAT, as the checkout shows it",
@@ -400,9 +400,12 @@
         "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
         "nothing_until": "Nothing is bought until you approve.",
         "reason": "Your Card asks you each time.",
-        "prompt": "Buy from Papeterie Lumière · €84.20",
+        "prompt": "Order and pay €84.20",
         "bought_for": "Sold by Papeterie Lumière, bought for you by tafs.",
-        "statement": "The name on your statement isn't known yet."
+        "statement": "The name on your statement isn't known yet.",
+        "seller_details": "The seller's details weren't read.",
+        "terms": "By approving, you order and accept Papeterie Lumière's terms of sale.",
+        "withdrawal": "Returns and withdrawal: Papeterie Lumière's terms."
       }
     }
   },

@@ -38,5 +38,33 @@ func init() {
 		},
 		PurchasesNotForAccount: "Cards die kopen zijn nog niet beschikbaar voor dit account.",
 		PurchasesNotSetUp:      "Cards die kopen zijn nog niet ingesteld voor dit account.",
+		HoldOrderTitle:         "Bestellen en betalen",
+		HoldOrderAction:        func(total string) string { return "Bestellen en betalen: " + total },
+		HoldAsPerson:           "Gekocht als particulier",
+		HoldAsBusiness:         func(company string) string { return "Gekocht als bedrijf: " + company },
+		HoldSellerDetails:      "Gegevens van de verkoper",
+		HoldSellerUnread:       "De gegevens van de verkoper zijn niet gelezen.",
+		HoldTermsAccept: func(shop string) string {
+			return "Door goed te keuren bestel je en ga je akkoord met de verkoopvoorwaarden van " + shop + "."
+		},
+		HoldWithdrawConsumer: "Je kunt binnen 14 dagen na de levering herroepen.",
+		HoldShopGivesDays:    func(shop, days string) string { return shop + " geeft " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Gekocht voor " + company + ": geen wettelijk herroepingsrecht. Eigen retouren van " + shop + ": " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Gekocht voor " + company + ": geen wettelijk herroepingsrecht, en de winkel neemt niets terug."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string { return "Gekocht voor " + company + ": geen wettelijk herroepingsrecht." },
+		HoldWithdrawUnknown: func(shop, days string) string {
+			return "Retourneren en herroepen: voorwaarden van " + shop + " (" + days + ")."
+		},
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Retourneren en herroepen: voorwaarden van " + shop + "." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 dag"
+			}
+			return nl.Count(n) + " dagen"
+		},
 	}
 }

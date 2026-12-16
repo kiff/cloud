@@ -38,5 +38,35 @@ func init() {
 		},
 		PurchasesNotForAccount: "Les Cards qui achètent ne sont pas encore disponibles pour ce compte.",
 		PurchasesNotSetUp:      "Les Cards qui achètent ne sont pas encore configurées pour ce compte.",
+		HoldOrderTitle:         "Commander et payer",
+		HoldOrderAction:        func(total string) string { return "Commander et payer " + total },
+		HoldAsPerson:           "Acheté en tant que particulier",
+		HoldAsBusiness:         func(company string) string { return "Acheté en tant qu'entreprise : " + company },
+		HoldSellerDetails:      "Informations sur le vendeur",
+		HoldSellerUnread:       "Les informations sur le vendeur n'ont pas été lues.",
+		HoldTermsAccept: func(shop string) string {
+			return "En approuvant, vous commandez et acceptez les conditions de vente de " + shop + "."
+		},
+		HoldWithdrawConsumer: "Vous pouvez vous rétracter dans les 14 jours suivant la livraison.",
+		HoldShopGivesDays:    func(shop, days string) string { return shop + " accorde " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Acheté pour " + company + " : pas de droit légal de rétractation. Retours propres à " + shop + " : " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Acheté pour " + company + " : pas de droit légal de rétractation, et la boutique ne reprend rien."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string {
+			return "Acheté pour " + company + " : pas de droit légal de rétractation."
+		},
+		HoldWithdrawUnknown: func(shop, days string) string {
+			return "Retours et rétractation : conditions de " + shop + " (" + days + ")."
+		},
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Retours et rétractation : conditions de " + shop + "." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 jour"
+			}
+			return fr.Count(n) + " jours"
+		},
 	}
 }
