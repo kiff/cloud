@@ -1,12 +1,18 @@
 {
  "app": "trello",
- "what": "Trello (trello): the reviewed rows for the tools whose class their names and their read-only marks get wrong, and the reviewed reads their names raise. A tool not listed here is classed by the rules, as before.",
+ "what": "Trello (trello): the reviewed rows for the tools whose class their names and their read-only marks get wrong, and the universal nouns that mean something else in Trello. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
   "A call that adds someone to a board or Workspace, raises their role, or makes either public lets a person in: it's irreversible, as the other apps' membership rows are.",
-  "A call that lists a member's boards is a read: Trello's reference gives it as GET /1/members/{id}/boards, and \"members\" there is the path the boards hang from, not a list of people, so the people and access noun doesn't raise it (reviewed_reads). Every other read of members stays raised."
+  "A card in Trello is a card on a board, a to-do item in a list; Trello has no payment cards, so \"card\" never makes a Trello tool money (nouns). A member is the Trello account a board or a card hangs from, so a read planque marks read-only doesn't ask for it; a write of members still lets a person in or changes their role, and stays raised."
  ],
  "tools": [
+  {
+   "name": "TRELLO_ADD_CARDS",
+   "class": "write",
+   "kind": "write",
+   "why": "Creates a card in a list on a board the account can already open (Trello's POST /1/cards). It moves no money and reaches no one outside the board's own members; it can be archived or deleted."
+  },
   {
    "name": "TRELLO_CREATE_WEBHOOK",
    "class": "irreversible",
@@ -85,13 +91,20 @@
    "why": "Deactivates a Workspace member: they lose its boards."
   }
  ],
- "reviewed_reads": [
+ "nouns": [
   {
-   "tool": "TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER",
-   "method": "GET",
-   "path": "/1/members/{id}/boards",
-   "class": "read",
-   "why": "Lists the boards a member belongs to, the signed-in person's own by default (Trello's GET /1/members/{id}/boards). It answers each board's name, description, lists and settings; nothing in it opens a board without signing in, and it changes nothing. \"members\" in its name is the path the boards hang from, not a list of people, so the noun that raises reads of people and access doesn't apply."
+   "noun": "card",
+   "on": "all",
+   "means": "A card on a Trello board: a to-do item in a list, with its name, description, labels, due date and checklists.",
+   "reference": "https://developer.atlassian.com/cloud/trello/rest/api-group-cards/",
+   "why": "Every Trello tool that names a card works on these items (GET /1/cards/{id}, GET /1/lists/{id}/cards, POST /1/cards). Trello's API has no payment card, charge or payment method, so the money noun doesn't apply to its own tools."
+  },
+  {
+   "noun": "member",
+   "on": "reads",
+   "means": "A Trello account, as the path a board, a card or a Workspace hangs from (GET /1/members/{id}/boards: the boards that account belongs to, the signed-in person's own by default).",
+   "reference": "https://developer.atlassian.com/cloud/trello/rest/api-group-members/",
+   "why": "A read of a member, or of what hangs from one, answers names, boards and cards and changes nothing; a read that names a token, an invitation or a webhook keeps the raise. A write of members (adding someone to a board, changing a Workspace role) lets a person in, so the noun still raises every write."
   }
  ]
 }

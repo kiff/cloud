@@ -31,13 +31,29 @@ the alias, unknown and closed. Nothing stored changes.
      that would otherwise be unknown (step 6) with no word after `query_` that starts a verb any rule knows: it turns
      that one case into `read` and lowers nothing else (`query_delete_rows` keeps `delete`, `query_and_update_rows` stays
      unknown and closed). Without the hint it is no verb at all.
-3. **The nouns in the tool's name**, generic and never per vendor, each raising whatever the verb, on any tool that isn't
-   a read by step 4 (a two-signal read stays a read whatever its name says: `list_cards` lists cards and moves no money,
-   as today):
+3. **The nouns in the tool's name**, generic and never per vendor, each raising whatever the verb. A two-signal read
+   (step 4) is still raised by them: the name is read a second time whole, without the read-only mark, and the worse
+   class stands, so a read of users, members or roles stays raised (cloud#615), and so would `list_cards` on any app
+   whose cards aren't payment cards. An app's own reviewed table may say a noun means something else there (`nouns`,
+   `nounRow` in `nouns.go`):
    - **money nouns** give `money`: `transfer`, `payment`, `payout`, `refund`, `charge`, `card` (a payment card), `debit`
      (direct debit, SEPA), `sepa`, `beneficiar` (beneficiary), `payment_link`, `invoice_pay`;
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
+   - **an app's noun row** names one of these nouns, what it means in that app, the vendor's own reference and why. On a
+     tool of that app (the connection's own app, which only planque's relay sets, and a name cut by that app's own
+     name), the noun doesn't raise: on every tool (`all`) for a money noun, on a two-signal read only (`reads`) for a
+     people and access noun, since a write of people lets one in. Nothing else lowers: every verb, irreversible word and
+     other noun, the vendor's destructive mark, a tool that hands out access and every reviewed row still raise, and a
+     read still needs both signals. A name holding a credential or access-grant word (`token`, `secret`, `password`,
+     `credential`, `api_key`, `_key`, `oauth`, `session`, `webhook`, `invite`, `permission`, `bank_account`) keeps every
+     noun's raise. A sealed or direct connection keeps no app, so no row reaches it. The gateway doesn't start on a row
+     that names a credential, access-grant or irreversible word, a noun in the app's own name, a people and access noun
+     on `all`, or no meaning, link or why. A row is reviewed as a money row is: Security, and a Money ✅. Trello's is the
+     first (`classes/trello.json`): `card` is a card on a board, a to-do item, and Trello has no payment cards;
+     `member` is the account a board or card hangs from. So `TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER` and a list's
+     cards are reads and `TRELLO_ADD_CARDS` is a write, while `TRELLO_GET_MEMBERS_TOKENS_BY_ID_MEMBER` and every
+     write of members stay raised (`trello_nouns_test.go`, `TestTrellosCardsAndBoardsRunOnACountedCard`).
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
    the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
    temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it
@@ -122,17 +138,6 @@ the alias, unknown and closed. Nothing stored changes.
    that takes arguments it doesn't name, lowers nothing, and a call that sends a held argument is classed as without the
    row. A reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
-   A named tool's reviewed read (`reviewed_reads` in an app's table, `readFault` and `reviewedReadEntry` in
-   `operation_rows.go`) is the same row with no operation: the vendor's tool, a GET with its path from the vendor's own
-   reference, classed `read`, and its why. It lowers under the same conditions (planque's read-only mark, no
-   destructive or money mark, not on the control server, its input known and closed, no held argument set), matched on
-   the exact vendor name and app, and a call that sends an argument the input doesn't name, or a held one, is classed as
-   without the row. A row stops the gateway starting unless the name, after its app, starts with a read verb and holds
-   no write, delete, money, irreversible or hand-out word: so it lowers only what a people and access noun raised.
-   Trello's list of a member's boards (`TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER`, GET `/1/members/{id}/boards`) is the
-   first: "members" there is the path the boards hang from, not a list of people. Every other read of members stays
-   raised, Microsoft Teams' list of a team's members included (`trello_board_reads_test.go`,
-   `TestTrellosBoardListIsAReadOnEveryRelayedCall`).
    A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
    operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
    (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or

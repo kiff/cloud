@@ -16,17 +16,17 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
-// Trello's list of a member's boards, as planque serves it under the taf's
-// own name (trello_list_boards) with its read-only mark, is a read by its
-// reviewed row: through the gateway, permitGate and decide, under a Card that
-// grants it with a count and opens nothing, it reaches its tool on a relay's
-// call (permit mode, on one of planque's grants) and on a verified call to
-// the relay. The same tool on a sealed connection keeps no app, so no row
-// reaches it: it stays irreversible and closed. The member's own profile
-// read, which has no row, stays raised and closed. A call that sends an
-// argument the tool's input doesn't name is classed as without the row, and
-// closed. Nothing closed reaches its tool.
-func TestTrellosBoardListIsAReadOnEveryRelayedCall(t *testing.T) {
+// The owner's lead-triage taf on Trello, as planque serves it under the
+// taf's own names: the board list and a list's cards are reads, and adding a
+// card is a write, by Trello's reviewed noun rows ("card" is a card on a
+// board, "member" the account a board hangs from). Through the gateway,
+// permitGate and decide, under a Card that grants each with a count and
+// opens nothing, they reach their tools on a relay's call (permit mode, on
+// one of planque's grants) and on a verified call to the relay. On a sealed
+// connection the same card add keeps no app, so no noun row reaches it: it's
+// money and closed. A read of a member's tokens keeps its raise: closed.
+// Nothing closed reaches its tool.
+func TestTrellosCardsAndBoardsRunOnACountedCard(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -44,13 +44,15 @@ func TestTrellosBoardListIsAReadOnEveryRelayedCall(t *testing.T) {
 	_, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 	direct, relay, grant := freeAddr(t), freeAddr(t), freeAddr(t)
-	// Trello's two reads as planque registers them: read-only, each input
-	// closed (additionalProperties false).
-	const boards, me = "TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER", "TRELLO_GET_MEMBERS_ME"
+	// Trello's tools as planque registers them, each input closed
+	// (additionalProperties false): three read-only, the card add not.
+	const boards, cards, add, tokens = "TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER", "TRELLO_GET_LISTS_CARDS_BY_ID_LIST", "TRELLO_ADD_CARDS", "TRELLO_GET_MEMBERS_TOKENS_BY_ID_MEMBER"
 	extra := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(extra, []byte(`[
-		{"name":"`+boards+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"idMember":{"type":"string"},"filter":{"type":"string"},"fields":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},
-		{"name":"`+me+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"fields":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}}]`), 0o600); err != nil {
+		{"name":"`+boards+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"idMember":{"type":"string"},"filter":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},
+		{"name":"`+cards+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"idList":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},
+		{"name":"`+add+`","inputSchema":{"type":"object","properties":{"idList":{"type":"string"},"name":{"type":"string"},"desc":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},
+		{"name":"`+tokens+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"idMember":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct, "-tools", extra)
@@ -88,16 +90,24 @@ func TestTrellosBoardListIsAReadOnEveryRelayedCall(t *testing.T) {
 		}
 	}
 	// The taf's own names, as Coach's request gives them on planque's grant.
-	connect(connector, map[string]any{"name": "trello_list_boards", "url": grantURL, "tool": boards, "vendor_tool": boards, "mode": "relay", "credential": relayToken,
-		"audience": grantURL, "idempotency_argument": "idempotency_key", "app": "trello", "read_only": true})
-	connect(connector, map[string]any{"name": "trello_me", "url": grantURL, "tool": me, "vendor_tool": me, "mode": "relay", "credential": relayToken,
-		"audience": grantURL, "idempotency_argument": "idempotency_key", "app": "trello", "read_only": true})
-	connect(connector, map[string]any{"name": "trello_boards_verify", "url": relayURL, "tool": boards, "vendor_tool": boards, "mode": "verify",
-		"audience": relayURL, "idempotency_argument": "idempotency_key", "app": "trello", "read_only": true})
-	connect(ownerKey, map[string]any{"name": "trello_boards_direct", "url": "http://" + direct + "/", "tool": boards, "app": "trello", "read_only": true})
-	// Coach's Card for a read: each tool granted, a count, nothing opened.
-	card := map[string]any{"id": "card-leads", "subject": "agt_leads", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "trello_list_boards"}, {"action": "trello_me"}, {"action": "trello_boards_verify"}, {"action": "trello_boards_direct"}},
+	relayed := func(name, tool string, readOnly bool) {
+		connect(connector, map[string]any{"name": name, "url": grantURL, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken,
+			"audience": grantURL, "idempotency_argument": "idempotency_key", "app": "trello", "read_only": readOnly})
+	}
+	relayed("trello_list_boards", boards, true)
+	relayed("trello_list_cards", cards, true)
+	relayed("trello_add_card", add, false)
+	relayed("trello_tokens", tokens, true)
+	connect(connector, map[string]any{"name": "trello_add_card_verify", "url": relayURL, "tool": add, "vendor_tool": add, "mode": "verify",
+		"audience": relayURL, "idempotency_argument": "idempotency_key", "app": "trello"})
+	connect(ownerKey, map[string]any{"name": "trello_add_card_direct", "url": "http://" + direct + "/", "tool": add, "app": "trello"})
+	connect(ownerKey, map[string]any{"name": "trello_cards_direct", "url": "http://" + direct + "/", "tool": cards, "app": "trello", "read_only": true})
+	// Coach's Card: each tool granted, a count, nothing opened.
+	var grants []map[string]any
+	for _, a := range []string{"trello_list_boards", "trello_list_cards", "trello_add_card", "trello_tokens", "trello_add_card_verify", "trello_add_card_direct", "trello_cards_direct"} {
+		grants = append(grants, map[string]any{"action": a})
+	}
+	card := map[string]any{"id": "card-leads", "subject": "agt_leads", "domain": "gateway", "grants": grants,
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -134,44 +144,49 @@ func TestTrellosBoardListIsAReadOnEveryRelayedCall(t *testing.T) {
 		return calls.Received + calls.Calls
 	}
 
-	// Closed: the sealed list (no app, so no row) and the member's profile
-	// read (no row: its noun raises it).
+	// Closed: the sealed card add and card list (no app, so no noun row),
+	// and the member's tokens read (a credential word keeps its raise).
 	for _, c := range []struct {
 		name string
 		args map[string]any
 	}{
-		{"trello_boards_direct", map[string]any{"idMember": "me"}},
-		{"trello_me", map[string]any{}},
+		{"trello_add_card_direct", map[string]any{"idList": "l1", "name": "Lead: Acme"}},
+		{"trello_cards_direct", map[string]any{"idList": "l1"}},
+		{"trello_tokens", map[string]any{"idMember": "me"}},
 	} {
 		if ok, text := callTool(c.name, c.args); ok || !strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s should be closed: %v %s", c.name, ok, text)
 		}
 	}
-	// A call that sends an argument the input doesn't name is no reviewed
-	// read: classed as without the row, so it's closed.
-	if ok, text := callTool("trello_list_boards", map[string]any{"idMember": "me", "callbackURL": "https://hooks.example"}); ok || !strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("an unnamed argument sent to the board list: %v %s", ok, text)
-	}
 	if received(direct) != 0 || received(grant) != 0 || received(relay) != 0 {
 		t.Fatal("a closed call reached its tool")
 	}
 
-	// The board list is a read on planque's grant (permit mode): it reaches
-	// its tool, as the owner's lead triage first asks.
-	if ok, text := callTool("trello_list_boards", map[string]any{"idMember": "me", "filter": "open"}); !ok || strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("the relayed board list: %v %s", ok, text)
+	// On planque's grant (permit mode) the board list, a list's cards and
+	// the card add each reach their tool, as the owner's lead triage runs.
+	for i, c := range []struct {
+		name string
+		args map[string]any
+	}{
+		{"trello_list_boards", map[string]any{"idMember": "me", "filter": "open"}},
+		{"trello_list_cards", map[string]any{"idList": "l1"}},
+		{"trello_add_card", map[string]any{"idList": "l1", "name": "Lead: Acme", "desc": "From the Contact us form"}},
+	} {
+		if ok, text := callTool(c.name, c.args); !ok || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("the relayed %s: %v %s", c.name, ok, text)
+		}
+		if got := received(grant); got != i+1 {
+			t.Fatalf("the relayed %s didn't reach its tool: %d", c.name, got)
+		}
 	}
-	if received(grant) != 1 {
-		t.Fatalf("the relayed board list didn't reach its tool: %d", received(grant))
-	}
-	// And on a verified call to the relay.
-	if ok, text := callTool("trello_boards_verify", map[string]any{"idMember": "me"}); !ok || strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("the verified board list: %v %s", ok, text)
+	// And the card add on a verified call to the relay.
+	if ok, text := callTool("trello_add_card_verify", map[string]any{"idList": "l1", "name": "Lead: Acme"}); !ok || strings.Contains(text, "mandate_category_closed") {
+		t.Fatalf("the verified card add: %v %s", ok, text)
 	}
 	if received(relay) != 1 {
-		t.Fatalf("the verified board list didn't reach its tool: %d", received(relay))
+		t.Fatalf("the verified card add didn't reach its tool: %d", received(relay))
 	}
 	if received(direct) != 0 {
-		t.Fatalf("the sealed board list reached its tool: %d", received(direct))
+		t.Fatalf("a sealed call reached its tool: %d", received(direct))
 	}
 }

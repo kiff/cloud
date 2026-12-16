@@ -76,6 +76,9 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// dropped are the nouns that don't raise this one name (droppedNouns):
+	// its app's reviewed noun rows, on the name cut by that app's own name.
+	dropped []string
 }
 
 // ClassByUnknown is why a call is irreversible when only the universal
@@ -192,12 +195,19 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 			// app's name, not words about the tool (microsoft_teams holds
 			// "team"), so the whole name is read without them. Its first word
 			// still raises, as it always did (chargebee holds "charge").
+			// Cut by its app's own name, the app's reviewed noun rows say
+			// which nouns mean something else there (droppedNouns): Trello's
+			// card is on every tool, its member on a two-signal read only.
 			whole := c
+			restTool := ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}
+			if bySlug {
+				restTool.dropped = droppedNouns(t.App, rest, false)
+			}
+			c = nameClass(restTool, rest)
 			if bySlug {
 				first, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(strings.TrimSpace(t.App)), "-", "_"), "_")
-				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal}, first+"_"+rest)
+				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal, dropped: droppedNouns(t.App, rest, c == ClassRead)}, first+"_"+rest)
 			}
-			c = nameClass(ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}, rest)
 			decisive = rest
 			if whole != ClassWrite {
 				c = worse(c, whole)
@@ -301,12 +311,12 @@ func nameClass(t ClassedTool, n string) Class {
 		// for a delete (above).
 		c = worse(c, ClassIrreversible)
 	}
-	if t.Universal && containsAny(n, accessNouns) {
+	if t.Universal && containsAny(n, without(accessNouns, t.dropped)) {
 		// People and access: who may act in the account, and where its data
 		// goes (universal classes, step 3).
 		c = worse(c, ClassIrreversible)
 	}
-	if containsAny(n, moneyWords) || (t.Universal && containsAny(n, universalMoneyNouns)) || n == "approve_request" || n == "decline_request" {
+	if containsAny(n, without(moneyWords, t.dropped)) || (t.Universal && containsAny(n, without(universalMoneyNouns, t.dropped))) || n == "approve_request" || n == "decline_request" {
 		c = worse(c, ClassMoney)
 	}
 	return c
@@ -887,9 +897,9 @@ type ClassTable struct {
 	// Operations are the app's reviewed operations of a broad tool, each a
 	// GET in the vendor's own API reference (operationRow).
 	Operations []operationRow `json:"reviewed_operations"`
-	// Reads are the app's reviewed reads of named tools, each a GET in the
-	// vendor's own API reference (operationRow with no operation, readFault).
-	Reads []operationRow `json:"reviewed_reads"`
+	// Nouns are the universal nouns that mean something else in this app
+	// (nounRow): Trello's card is a card on a board, not a payment card.
+	Nouns []nounRow `json:"nouns"`
 	// Twins are the app's pinned operations of a broad tool that answer what
 	// a reviewed named tool of the same table answers (pinnedTwin): they take
 	// that tool's class and hands_out, and only ever raise.
@@ -1072,8 +1082,8 @@ var (
 	// operations are each app's reviewed operation rows, by tool and
 	// operation (operationKey).
 	operations map[string]map[string]operationRow
-	// namedReads are each app's reviewed reads of named tools, by tool.
-	namedReads map[string]map[string]operationRow
+	// appNouns are each app's reviewed noun rows (nounRow), by app.
+	appNouns map[string][]nounRow
 	// twins are each app's pinned twins, by tool and operation
 	// (operationKey): the named tool each one answers as.
 	twins     map[string]map[string]string
@@ -1086,7 +1096,7 @@ func loadTables() {
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
 	operations = map[string]map[string]operationRow{}
-	namedReads = map[string]map[string]operationRow{}
+	appNouns = map[string][]nounRow{}
 	twins = map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1231,19 +1241,18 @@ func loadTables() {
 			}
 			operations[app][k] = o
 		}
-		for _, o := range t.Reads {
-			if msg := o.readFault(app); msg != "" {
-				tablesErr = fmt.Errorf("classes/%s: reviewed read %s %s", e.Name(), o.Tool, msg)
+		for i, n := range t.Nouns {
+			if msg := n.fault(app); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: noun %q %s", e.Name(), n.Noun, msg)
 				return
 			}
-			if namedReads[app] == nil {
-				namedReads[app] = map[string]operationRow{}
+			for _, before := range t.Nouns[:i] {
+				if before.Noun == n.Noun {
+					tablesErr = fmt.Errorf("classes/%s: noun %q has two rows", e.Name(), n.Noun)
+					return
+				}
 			}
-			if _, twice := namedReads[app][o.Tool]; twice {
-				tablesErr = fmt.Errorf("classes/%s: reviewed read %s has two rows", e.Name(), o.Tool)
-				return
-			}
-			namedReads[app][o.Tool] = o
+			appNouns[app] = append(appNouns[app], n)
 		}
 		for _, w := range t.Twins {
 			if msg := w.fault(m, dm, operations[app]); msg != "" {

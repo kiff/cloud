@@ -94,10 +94,6 @@ func reviewedRead(t ClassedTool) bool {
 		return false
 	}
 	o, ok := operationEntry(t.App, t.Name, t.Operation)
-	if t.Operation == "" {
-		// A named tool, pinned to nothing: its own reviewed read row.
-		o, ok = reviewedReadEntry(t.App, t.Name)
-	}
 	if !ok {
 		return false
 	}
@@ -109,58 +105,9 @@ func reviewedRead(t ClassedTool) bool {
 	return true
 }
 
-// operationRow is t's reviewed operation row, if it has one: its pinned
-// operation's, or, pinned to none, its own reviewed read row.
+// operationRow is t's reviewed operation row, if it has one.
 func (t Tool) operationRow() (operationRow, bool) {
-	if op := t.pinnedOperation(); op != "" {
-		return operationEntry(t.App, t.classedName(), op)
-	}
-	return reviewedReadEntry(t.App, t.classedName())
-}
-
-// reviewedReadEntry is the reviewed read row for the named tool on app,
-// matched exactly: renamed, or on another app, it has none.
-func reviewedReadEntry(app, tool string) (operationRow, bool) {
-	tablesOnce.Do(loadTables)
-	if tablesErr != nil || app == "" || tool == "" {
-		return operationRow{}, false
-	}
-	o, ok := namedReads[strings.ToLower(app)][tool]
-	return o, ok
-}
-
-// readFault says what's wrong with a reviewed read row on a named tool of
-// app, or "". It is an operation row with no operation (a GET in the
-// vendor's reference, classed read, with its why), on a name that is a read
-// by its words: after its app it starts with a read verb, and it holds no
-// write, delete, money, irreversible or hand-out word. So the row lowers
-// only what a people and access noun raised (Trello's GET
-// /1/members/{id}/boards, where "members" is the path the boards hang from);
-// everything else a name says still raises it.
-func (o operationRow) readFault(app string) string {
-	if o.Operation != "" {
-		return "names an operation: a reviewed read is a named tool's own"
-	}
-	o.Operation = "-"
-	if msg := o.fault(); msg != "" {
-		return msg
-	}
-	rest, bySlug, ok := withoutApp(app, o.Tool)
-	if !ok || !bySlug {
-		return "isn't a tool of " + app
-	}
-	n := strings.ToLower(o.Tool)
-	switch {
-	case !hasPrefix(rest, readVerbs):
-		return "doesn't start with a read verb after its app"
-	case hasPrefix(rest, deleteVerbs) || hasPrefix(rest, irreversibleVerbs) || containsAny(n, irreversibleWords):
-		return "holds a delete or irreversible word"
-	case containsAny(n, moneyWords) || containsAny(n, universalMoneyNouns):
-		return "holds a money word"
-	case handsOutAccess(rest):
-		return "ends in what hands out access"
-	}
-	return ""
+	return operationEntry(t.App, t.classedName(), t.pinnedOperation())
 }
 
 // settable are the arguments t's grant fixes or lets the agent set, at any
