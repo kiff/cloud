@@ -201,6 +201,27 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers one field of the profile of the person who caused a notification (GET /1/notifications/{id}/memberCreator/{field}): a list of people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the member noun row covers only the path segment."
+  },
+  {
+   "name": "TRELLO_GET_TOKENS_BY_TOKEN",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a token's details: the account it acts for, what it may read and write, and when it expires (GET /1/tokens/{token}). A read of a credential is no plain read, whatever its read-only mark."
+  },
+  {
+   "name": "TRELLO_GET_TOKENS_BY_TOKEN_BY_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of a token's details, its permissions or its account included (GET /1/tokens/{token}/{field}). A read of a credential is no plain read, whatever its read-only mark."
+  },
+  {
+   "name": "TRELLO_GET_ORG_NEW_BILLABLE_GUESTS_BY_BOARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the guests on a board who would become billable in a Workspace (GET /1/organizations/{id}/newBillableGuests/{idBoard}): a list of people, an access read raised on every app."
   }
  ],
  "nouns": [

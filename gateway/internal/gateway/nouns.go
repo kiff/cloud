@@ -38,7 +38,7 @@ const (
 // credential or who can get in: a name holding one keeps every noun's
 // raise, whatever its app's noun rows say (Trello's
 // GET_MEMBERS_TOKENS_BY_ID_MEMBER).
-var credentialWords = []string{"token", "secret", "password", "credential", "api_key", "apikey", "_key", "oauth", "session", "webhook", "invite", "permission", "bank_account"}
+var credentialWords = []string{"token", "secret", "password", "credential", "api_key", "apikey", "_key", "oauth", "session", "webhook", "invite", "invitation", "permission", "bank_account"}
 
 // fault says what's wrong with the noun row on app's table, or "".
 func (n nounRow) fault(app string) string {

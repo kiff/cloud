@@ -180,6 +180,11 @@ func TestTrellosReadsOfPeopleStayRaised(t *testing.T) {
 		"TRELLO_GET_BOARDS_MEMBERSHIPS_BY_ID_BOARD",
 		"TRELLO_GET_ORGANIZATIONS_MEMBERSHIPS_BY_ID_ORG",
 		"TRELLO_GET_ORGANIZATIONS_MEMBERS_INVITED_BY_ID_ORG",
+		// Read at main with no noun or row: a token's details, and the
+		// guests a board would bill.
+		"TRELLO_GET_TOKENS_BY_TOKEN",
+		"TRELLO_GET_TOKENS_BY_TOKEN_BY_FIELD",
+		"TRELLO_GET_ORG_NEW_BILLABLE_GUESTS_BY_BOARD",
 	} {
 		if c := trelloTool(name, true).Class(); c != ClassIrreversible {
 			t.Errorf("%s: %s, want irreversible", name, c)
