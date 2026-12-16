@@ -6,7 +6,7 @@ import (
 )
 
 var shopRow = &Seller{LegalName: "Papeterie Lumière SARL", Notice: "https://papeterie-lumiere.example/mentions-legales",
-	Terms: "https://papeterie-lumiere.example/cgv", ReturnsDays: days(30), ReadOn: "2026-12-15"}
+	Terms: "https://papeterie-lumiere.example/cgv", ReturnsDays: days(30), ReadOn: "2026-12-15", Withdrawal14: true}
 
 func days(n int) *int { return &n }
 
@@ -113,6 +113,7 @@ func TestTheOrderScreenSaysWhoBuysTheSellerTheTermsAndTheWithdrawal(t *testing.T
 	person := &Buyer{As: BuyerPerson}
 	row := func(n int) *Seller { s := *shopRow; s.ReturnsDays = days(n); return &s }
 	unread := func() *Seller { s := *shopRow; s.ReturnsDays = nil; return &s }
+	noWithdrawal := func(n int) *Seller { s := *shopRow; s.ReturnsDays, s.Withdrawal14 = days(n), false; return &s }
 	for name, tc := range map[string]struct {
 		buyer      *Buyer
 		seller     *Seller
@@ -121,15 +122,19 @@ func TestTheOrderScreenSaysWhoBuysTheSellerTheTermsAndTheWithdrawal(t *testing.T
 	}{
 		"a person, the shop gives more than 14 days": {person, row(30), "Bought as a person",
 			"You can withdraw within 14 days of delivery. Papeterie Lumière gives 30 days."},
-		"a person, the shop gives 14":    {person, row(14), "Bought as a person", "You can withdraw within 14 days of delivery."},
-		"a person, no row":               {person, nil, "Bought as a person", "You can withdraw within 14 days of delivery."},
-		"a business, the shop's returns": {business, row(30), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw. Papeterie Lumière's own returns: 30 days."},
-		"a business, one day":            {business, row(1), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw. Papeterie Lumière's own returns: 1 day."},
-		"a business, no returns":         {business, row(0), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw, and the shop takes no returns."},
-		"a business, no row":             {business, nil, "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw."},
-		"not known who buys, the row":    {nil, row(30), "", "Returns and withdrawal: Papeterie Lumière's terms (30 days)."},
-		"not known who buys, no row":     {nil, nil, "", "Returns and withdrawal: Papeterie Lumière's terms."},
-		"not known who buys, no returns": {nil, row(0), "", "Returns and withdrawal: Papeterie Lumière's terms."},
+		"a person, the shop gives 14": {person, row(14), "Bought as a person", "You can withdraw within 14 days of delivery."},
+		// A person's right to withdraw is said only where a reviewed row says the shop's own terms grant it: outside the
+		// EU, or for an item the law excludes, it may not hold, so with no such row the line is the shop's terms.
+		"a person, no row":                      {person, nil, "Bought as a person", "Returns and withdrawal: Papeterie Lumière's terms."},
+		"a person, terms that don't grant it":   {person, noWithdrawal(30), "Bought as a person", "Returns and withdrawal: Papeterie Lumière's terms (30 days)."},
+		"a person, terms not granting, no days": {person, noWithdrawal(0), "Bought as a person", "Returns and withdrawal: Papeterie Lumière's terms."},
+		"a business, the shop's returns":        {business, row(30), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw. Papeterie Lumière's own returns: 30 days."},
+		"a business, one day":                   {business, row(1), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw. Papeterie Lumière's own returns: 1 day."},
+		"a business, no returns":                {business, row(0), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw, and the shop takes no returns."},
+		"a business, no row":                    {business, nil, "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw."},
+		"not known who buys, the row":           {nil, row(30), "", "Returns and withdrawal: Papeterie Lumière's terms (30 days)."},
+		"not known who buys, no row":            {nil, nil, "", "Returns and withdrawal: Papeterie Lumière's terms."},
+		"not known who buys, no returns":        {nil, row(0), "", "Returns and withdrawal: Papeterie Lumière's terms."},
 		// A row whose returns weren't read says nothing of the shop's days.
 		"a person, returns not read":   {person, unread(), "Bought as a person", "You can withdraw within 14 days of delivery."},
 		"a business, returns not read": {business, unread(), "Bought as a business: Acme SAS", "Bought for Acme SAS: no legal right to withdraw."},
