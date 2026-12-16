@@ -1068,9 +1068,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 
 	// A person's run: the call is theirs if their run grant says so and
 	// they may still use the agent; a grant that fails refuses the call.
-	if grant := strings.TrimSpace(req.RunGrant); grant != "" && h.runGrants != nil {
+	// So does one KIFF can't check (no permit key, so none was minted
+	// here): it fails closed, never decided as if it held.
+	if grant := strings.TrimSpace(req.RunGrant); grant != "" {
 		reason := ""
-		if !id.APIKey || id.AgentID == "" || prop.ActorID != id.AgentID {
+		if h.runGrants == nil {
+			reason = "run_grant"
+		} else if !id.APIKey || id.AgentID == "" || prop.ActorID != id.AgentID {
 			reason = "run_grant_needs_agent_key"
 		} else if sub, err := h.runGrants.Check(ctx, id.Tenant, id.AgentID, grant); err != nil {
 			reason = "run_grant"
