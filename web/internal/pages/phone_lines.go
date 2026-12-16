@@ -73,17 +73,15 @@ func phoneTermsWords(lang string) string {
 // companies; Kept is the item in "How long we keep it", after a door's
 // cases. Each part rests on the phone door's design
 // (design/2026-12-15-phone-door.md, sections 1, 2 and 4): the greeting comes
-// first; no live call is recorded; a voicemail's audio stays in us-east-1
-// and is deleted once Amazon Transcribe has written it down, with the
-// bucket's 1-day expiry behind it; the case in tafs cloud holds the text and
-// the caller's last 4 digits; KIFF's mail service (chutchut) keeps the call's
-// record with the full number like a mail door's message, 30 days or with
-// its case; and Amazon Connect keeps its contact record for its default 24
-// months. A live call reaches Amazon Connect through an Amazon Chime SDK
-// Voice Connector, and its voice is answered by Microsoft's voice service in
-// the EU, as for voice in tafs. It says nothing about training: that waits
-// until the AI services opt-out and Microsoft's handling of the audio are
-// both read.
+// first; a line takes voicemail alone, of at most 3 minutes (chutchut's
+// call.ts); a voicemail's audio stays in us-east-1 and is deleted once
+// Amazon Transcribe has written it down, with the bucket's 1-day expiry
+// behind it; the case in tafs cloud holds the text and the caller's last 4
+// digits; KIFF's mail service (chutchut) files the call with the full number
+// and purges it after 30 days, as it does mail; and Amazon Connect keeps its
+// contact record for its default 24 months. No live call is answered, so no
+// live voice service is named (PhoneLiveCalls). It says nothing about
+// training: that waits until the AI services opt-out is read.
 //
 //go:embed phone_privacy.json
 var phonePrivacyJSON []byte
