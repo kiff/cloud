@@ -887,6 +887,9 @@ type ClassTable struct {
 	// Operations are the app's reviewed operations of a broad tool, each a
 	// GET in the vendor's own API reference (operationRow).
 	Operations []operationRow `json:"reviewed_operations"`
+	// Reads are the app's reviewed reads of named tools, each a GET in the
+	// vendor's own API reference (operationRow with no operation, readFault).
+	Reads []operationRow `json:"reviewed_reads"`
 	// Twins are the app's pinned operations of a broad tool that answer what
 	// a reviewed named tool of the same table answers (pinnedTwin): they take
 	// that tool's class and hands_out, and only ever raise.
@@ -1069,6 +1072,8 @@ var (
 	// operations are each app's reviewed operation rows, by tool and
 	// operation (operationKey).
 	operations map[string]map[string]operationRow
+	// namedReads are each app's reviewed reads of named tools, by tool.
+	namedReads map[string]map[string]operationRow
 	// twins are each app's pinned twins, by tool and operation
 	// (operationKey): the named tool each one answers as.
 	twins     map[string]map[string]string
@@ -1081,6 +1086,7 @@ func loadTables() {
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
 	operations = map[string]map[string]operationRow{}
+	namedReads = map[string]map[string]operationRow{}
 	twins = map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1224,6 +1230,20 @@ func loadTables() {
 				return
 			}
 			operations[app][k] = o
+		}
+		for _, o := range t.Reads {
+			if msg := o.readFault(app); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: reviewed read %s %s", e.Name(), o.Tool, msg)
+				return
+			}
+			if namedReads[app] == nil {
+				namedReads[app] = map[string]operationRow{}
+			}
+			if _, twice := namedReads[app][o.Tool]; twice {
+				tablesErr = fmt.Errorf("classes/%s: reviewed read %s has two rows", e.Name(), o.Tool)
+				return
+			}
+			namedReads[app][o.Tool] = o
 		}
 		for _, w := range t.Twins {
 			if msg := w.fault(m, dm, operations[app]); msg != "" {

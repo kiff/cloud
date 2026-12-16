@@ -122,6 +122,17 @@ the alias, unknown and closed. Nothing stored changes.
    that takes arguments it doesn't name, lowers nothing, and a call that sends a held argument is classed as without the
    row. A reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
+   A named tool's reviewed read (`reviewed_reads` in an app's table, `readFault` and `reviewedReadEntry` in
+   `operation_rows.go`) is the same row with no operation: the vendor's tool, a GET with its path from the vendor's own
+   reference, classed `read`, and its why. It lowers under the same conditions (planque's read-only mark, no
+   destructive or money mark, not on the control server, its input known and closed, no held argument set), matched on
+   the exact vendor name and app, and a call that sends an argument the input doesn't name, or a held one, is classed as
+   without the row. A row stops the gateway starting unless the name, after its app, starts with a read verb and holds
+   no write, delete, money, irreversible or hand-out word: so it lowers only what a people and access noun raised.
+   Trello's list of a member's boards (`TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER`, GET `/1/members/{id}/boards`) is the
+   first: "members" there is the path the boards hang from, not a list of people. Every other read of members stays
+   raised, Microsoft Teams' list of a team's members included (`trello_board_reads_test.go`,
+   `TestTrellosBoardListIsAReadOnEveryRelayedCall`).
    A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
    operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
    (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or

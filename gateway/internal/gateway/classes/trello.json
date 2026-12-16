@@ -1,9 +1,10 @@
 {
  "app": "trello",
- "what": "Trello (trello): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "what": "Trello (trello): the reviewed rows for the tools whose class their names and their read-only marks get wrong, and the reviewed reads their names raise. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
-  "A call that adds someone to a board or Workspace, raises their role, or makes either public lets a person in: it's irreversible, as the other apps' membership rows are."
+  "A call that adds someone to a board or Workspace, raises their role, or makes either public lets a person in: it's irreversible, as the other apps' membership rows are.",
+  "A call that lists a member's boards is a read: Trello's reference gives it as GET /1/members/{id}/boards, and \"members\" there is the path the boards hang from, not a list of people, so the people and access noun doesn't raise it (reviewed_reads). Every other read of members stays raised."
  ],
  "tools": [
   {
@@ -82,6 +83,15 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Deactivates a Workspace member: they lose its boards."
+  }
+ ],
+ "reviewed_reads": [
+  {
+   "tool": "TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER",
+   "method": "GET",
+   "path": "/1/members/{id}/boards",
+   "class": "read",
+   "why": "Lists the boards a member belongs to, the signed-in person's own by default (Trello's GET /1/members/{id}/boards). It answers each board's name, description, lists and settings; nothing in it opens a board without signing in, and it changes nothing. \"members\" in its name is the path the boards hang from, not a list of people, so the noun that raises reads of people and access doesn't apply."
   }
  ]
 }
