@@ -4,6 +4,7 @@
  "awaiting_pin": [
   "asana.json",
   "ashby.json",
+  "box.json",
   "cal.json",
   "calendly.json",
   "canva.json",
@@ -65,6 +66,11 @@
    "file": "ashby.json",
    "sha256":
     "2c60fbff122be4643dfc842b6ac59368dfa7fd97b29dd9d7ebcc16d0283b6486"
+  },
+  {
+   "file": "box.json",
+   "sha256":
+    "9292223b8386e769a5e911db43e073f91c5406d5bb0a133038c23ee42f73de66"
   },
   {
    "file": "bexio.json",
