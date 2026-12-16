@@ -234,6 +234,34 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Gmail's users.settings.filters.create, as GMAIL_CREATE_FILTER: a filter's action can forward every later mail it matches to another address."
+  },
+  {
+   "name": "GOOGLESUPER_PATCH_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file's permission (Drive v2 permissions.patch): raises a role, or makes someone the file's owner with transferOwnership."
+  },
+  {
+   "name": "GOOGLESUPER_UPDATE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a file's permission (Drive v3 permissions.update): raises a role, or transfers the file's ownership."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_PERMISSIONS_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares many files at once (permissions.create): with a user, group, domain or anyone, up to writer."
+  },
+  {
+   "name": "GOOGLESUPER_FIND_REPLACE",
+   "class": "delete",
+   "kind": "delete",
+   "does": "takes_out",
+   "why": "The combined toolkit's Sheets find and replace: it overwrites every matching cell, across the whole spreadsheet if asked, as GOOGLESHEETS_FIND_REPLACE does."
   }
  ]
 }

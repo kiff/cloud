@@ -190,7 +190,7 @@ func (i *Issuer) Mint(ctx context.Context, tenantID, sub, op, card, act, run, ap
 	c := Claims{
 		Iss: i.Iss, Aud: b.Audience, Sub: sub, Iat: now.Unix(), Exp: now.Add(life).Unix(), Jti: NewJTI(),
 		Details: []Detail{{Type: DetailType, Tenant: tenantID, Tool: b.Tool, ArgsSHA256: b.ArgsSHA256,
-			Op: op, Card: card, Decision: op, Approval: approval, Run: run, Pins: signedPins(b.Pins, op)}},
+			Op: op, Card: card, Decision: op, Approval: approval, Run: run, Hold: HoldOf(ctx), Pins: signedPins(b.Pins, op)}},
 	}
 	if act != "" {
 		c.Act = &Actor{Sub: act}
@@ -239,4 +239,18 @@ func atPath(raw json.RawMessage, path string) (json.RawMessage, bool) {
 		cur = v
 	}
 	return cur, true
+}
+
+type holdKey struct{}
+
+// WithHold marks ctx as minting a permit for a call whose price KIFF's
+// meter holds as hold: the permit names it (Detail.Hold).
+func WithHold(ctx context.Context, hold string) context.Context {
+	return context.WithValue(ctx, holdKey{}, hold)
+}
+
+// HoldOf is the hold ctx mints a permit for, or "".
+func HoldOf(ctx context.Context) string {
+	s, _ := ctx.Value(holdKey{}).(string)
+	return s
 }

@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -317,7 +318,10 @@ var nextSteps = map[string]struct {
 	// The owner halted the agent, or its account:
 	// nothing of it is sent until they resume it, and nothing asked before
 	// the halt is sent after it.
-	"halted":           {"The owner halted this agent, or the whole account. Nothing was sent, and nothing will be until they resume it. Don't retry: stop and say so.", "none"},
+	"halted": {"The owner halted this agent, or the whole account. Nothing was sent, and nothing will be until they resume it. Don't retry: stop and say so.", "none"},
+	// A refund refused on what an unasked charge read found: the agent is
+	// told nothing of the charge, so no other amount is worth a try.
+	ReasonCaseRefused:  {"Don't try other amounts: the owner can see why in KIFF.", "none"},
 	"halt_unavailable": {"KIFF couldn't check whether this agent is halted, so nothing was sent. Call again with a new " + OperationArg + " shortly.", "new_call"},
 }
 
@@ -363,8 +367,14 @@ func utc(t *time.Time) *time.Time {
 
 // callOf is the Call for an invocation's recorded state.
 func callOf(in invocation.Invocation) Call {
+	reasons := in.Reasons
+	if slices.Contains(reasons, ReasonCaseRefused) {
+		// A refund refused on what an unasked charge read found: thune's
+		// codes stay on KIFF's record, and the agent gets this one alone.
+		reasons = []string{ReasonCaseRefused}
+	}
 	c := Call{State: string(in.State), Invocation: in.Key, OperationID: in.OperationID,
-		Reasons: in.Reasons, ExceptionID: in.ExceptionID, ReviewURL: in.ReviewURL, HoldExpiresAt: utc(in.HoldExpiresAt),
+		Reasons: reasons, ExceptionID: in.ExceptionID, ReviewURL: in.ReviewURL, HoldExpiresAt: utc(in.HoldExpiresAt),
 		ConnectionRefusal: in.ConnectionRefusal}
 	switch in.State {
 	case invocation.StateHeld:
@@ -379,7 +389,7 @@ func callOf(in invocation.Invocation) Call {
 		// Never re-sent; the agent checks the tool before a new attempt.
 		c.Sent, c.Retry = "unknown", "none"
 	case invocation.StateRefused:
-		_, c.Retry = nextStep(in.Reasons)
+		_, c.Retry = nextStep(reasons)
 		c.Sent = "no"
 	default: // failed
 		c.Sent, c.Retry = "no", "new_call"

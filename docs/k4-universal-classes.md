@@ -117,11 +117,38 @@ the alias, unknown and closed. Nothing stored changes.
    spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
    its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
    charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each
-   call. Its class is the twin's as on any call. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   call. Its class is the twin's as on any call. Nor is a case read held by a Card that asks the owner, whether before
+   each call (a count of 0) or past a total or a per-call cap: the gateway marks it `kiff_case_read` (`CaseReadParam`, set only
+   from `caseReader`, never from the agent's arguments), apps/api reads the mark only on the gateway's signed call
+   (`takeClass`), and the authorizer allows it as `case_read_unasked` after every refusal, drawing nothing on a Card
+   that would have asked; other Cards covering the read still draw it, and its decision record keeps the reason. A Card
+   set to stop still refuses it. Each case read is its own call, under an operation id of its own (`kiff-case-` and 16
+   random bytes): a read with no operation id joins an identical one still held, and the agent's own lookup of the same
+   charge would otherwise lend it its proposal, refused for good once its hold expired. A case refused on facts read so (over or nothing left, a dispute, another currency, a
+   change while held) tells the agent none of them, in words (`caseRefusalUnasked`) or in codes: its `_meta` reasons are
+   `refund_case_refused` alone, retry `none`, while KIFF's record keeps thune's codes after it; the owner sees them in KIFF. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
    whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
    out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an
    operation with a twin has no reviewed read row: the table refuses to load otherwise.
+   The same holds on the owner's own connection to the vendor's server. A tool registered off a relay keeps no app
+   (`relayApp`), since a table row can lower a class, so the hands-out checks alone (`handsOut`, `handsOutOnCall`,
+   `MayHandOut`) read its app from the server's host (`raiseApp`, `appHosts`: `mcp.stripe.com` is `stripe`): a
+   twin's or a row's `hands_out` and a `hands_out_when` rule only add an ask, so `stripe_api_read` pinned to
+   `GetInvoices` or `GetCheckoutSessions` there asks on every call as through the relay. Only an https URL on that
+   host counts (any case; one trailing dot or the default port 443, however written, allowed; no user and no other port). No class, opening or lowering reads it, which
+   `TestOnlyTheHandsOutChecksReadRaiseApp` holds; `TestAnOwnerKeyPinnedReadThatHandsOutIsHeldOnEveryCall` (api e2e)
+   holds the hold, sealed and relayed.
+   Other vendors' own servers name their tools their own way, not the relay's (`get_secret_scanning_alert`, not
+   `GITHUB_…`), so a host alone raises nothing there. Each such server's tools that answer a key or a no-sign-in link
+   have rows under those names in the app's table, with `hands_out` and class `irreversible`, and the server's host is
+   in `appHosts`: GitHub's (`api.githubcopilot.com`), Atlassian's (as `confluence`), Asana's, Notion's, Sentry's,
+   Supabase's, monday's, Dropbox's, Figma's, Slack's, Calendly's, Cal.com's and Wrike's. Those rows only add an ask:
+   a relay never uses those names, and on any other server they match nothing.
+   `TestEachOwnerKeyServersHandOutToolAsksEveryCall` holds each of the 40, and
+   `TestAnOwnerKeyServerToolThatHandsOutIsHeldOnEveryCall` (api e2e) holds Figma's `get_comments`, sealed and relayed.
+   Servers that wrap any call in one tool (Atlassian's `executeRead` and `executeWrite`, a dispatch that takes any
+   API path) can't be read by name, so they have no row here.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
    `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the
@@ -340,6 +367,18 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
       pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
       `TestTheServedGateSaysWhenAndWhy`.
+    - **`gate_from: "person_read"`: the person's signed read is why it runs.** A tool no rule knows, whose floor is a
+      read, is irreversible by "unknown is closed", so each call asks. Once the person signs that it only reads
+      (`kind: read`, `kind_from: person`), KIFF runs its calls within the Card's count (`gateClassOf`), and the
+      grant's `limits` gate shows `gate_from: "person_read"`. The apps draw "you said it
+      only reads" from it, never "asks you each time", and never work it out from `kind` and `kind_from` again.
+      Where the calls still ask (no count, an opening that doesn't cover the class, or the gateway's word on handing
+      out not yet read), the mark isn't served, since the read changes nothing there. Nor where `limits` is only the
+      `gate_else` of a tool some of whose calls may hand out access: those calls still ask (`gate_why: "access"`), and
+      the mark is one field for the whole row. A signed read on a tool KIFF
+      knows, on a read class or on money never reaches `limits`, so it never carries the mark. A Card in force
+      carries it as a draft does (`inForceGrantKeys`). Held by `TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns`,
+      which checks the marked shape and the unmarked ones against `classInto` and `mandate.CardsAnswer`.
   - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.

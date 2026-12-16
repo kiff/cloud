@@ -11,6 +11,48 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each asset's public_url, which monday.com's assets reference says is valid for an hour and \"will allow users without a monday.com user profile to see the file directly\": anyone holding it opens the file with no sign-in, so the read hands out access."
+  },
+  {
+   "name": "MONDAY_UPDATE_EMAIL_DOMAIN",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Moves the named users' sign-in email to a new domain, so whoever reads mail there gets their password resets."
+  },
+  {
+   "name": "MONDAY_UPDATE_USERS_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes users' roles, to admin included."
+  },
+  {
+   "name": "get_assets",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each asset's public URL, which opens with no sign-in for an hour."
+  },
+  {
+   "name": "fetch_file_content",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the file's public URL, which opens with no sign-in for an hour."
+  },
+  {
+   "name": "get_asset_upload_url",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers an upload URL: whoever holds it writes to the account."
+  },
+  {
+   "name": "MONDAY_DEACTIVATE_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deactivates users: they lose the account, and their integrations and automations stop too."
   }
  ]
 }

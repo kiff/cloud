@@ -61,7 +61,7 @@ func TafsPrivacyPT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Um PC Windows sem TPM não pode iniciar sessão no tafs. O KIFF guarda a metade pública da chave, o nome e a plataforma do dispositivo, e quando foi adicionado e usado pela última vez, para poder verificar as suas respostas a chamadas retidas e as suas aprovações de ligações.</li><li><strong>O seu relógio:</strong> um relógio não tem palavra-passe nem chave, comunica apenas com o telemóvel emparelhado e, numa chamada, com o relé do tafs cloud, e nunca aprova. Numa chamada com um taf, iniciada quando o seu relógio consegue chegar ao seu telemóvel, o que o microfone do relógio ouve vai, através do relé do tafs cloud, para a Microsoft Azure na UE, como no seu telemóvel, e o relógio não guarda nada disso, nem o bilhete de uso único da chamada quando esta termina. Fora de uma chamada, envia o que diz ao Coach, ou ao taf que escolheu, apenas como texto, através do telemóvel, depois de ter autorizado a IA. O próprio serviço de voz do relógio, da Apple ou da Google, converte as suas palavras nesse texto. No Wear OS, se parar antes de terminar, é o reconhecimento de voz do telemóvel que o faz, no próprio telemóvel. Só pode recusar, bloquear ou enviar ao Coach ou a um taf enquanto tiver um bloqueio de ecrã ou um código de acesso e estiver desbloqueado. O que envia a um taf vai para o chat desse taf, como se o tivesse escrito no telemóvel. A conversa de um taf, montantes incluídos, é lida através do telemóvel sempre que está aberta, e o relógio guarda apenas as mensagens recentes que a sua secção abaixo descreve. Com as apps fechadas, o telemóvel passa as novas respostas e mensagens ao relógio pela ligação própria do sistema entre telemóvel e relógio (a da Apple num Apple Watch, a dos serviços Google Play no Wear OS), que as guarda no telemóvel e no relógio apenas até o relógio as receber; a notificação que acorda o telemóvel não leva palavras. Uma resposta que chegue enquanto não está a olhar para o relógio também aparece como notificação, no iPhone e no Apple Watch ou no relógio Wear OS, com as suas palavras mas sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, e fica até a dispensar; um relógio Wear OS bloqueado mostra apenas que há uma resposta pronta.</li><li><strong>Apple Watch:</strong> mostra a página de cada taf sem a guardar. Para abrir de imediato, guarda o nome de cada taf e se está parado ou em pausa, num ficheiro que não consegue ler enquanto está bloqueado, e só enquanto o relógio tiver código. Isso desaparece quando você ou o seu iPhone terminam sessão, da próxima vez que a app abrir ou fechar sem código, e ao fim de 24 horas. Guarda a sua Caixa de entrada, num ficheiro que não consegue ler enquanto está bloqueado: cada chamada retida como o nome do seu taf e o que pede, sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, e as respostas do Coach ao que enviou a partir do relógio, como texto. Se terminar a sessão no relógio, guarda também que o fez, até voltar a iniciar sessão no relógio. Fora isso, não guarda nada se o relógio não tiver código de acesso. A Caixa de entrada é apagada quando termina a sessão no relógio ou o iPhone termina a sessão, ou da próxima vez que a app abre ou fecha sem código de acesso. As únicas notificações que mostra são as do iPhone. Quando toca no microfone num relógio com código, grava o que diz, durante 30 segundos no máximo, e envia a gravação só para o iPhone emparelhado. O iPhone transforma-a em texto com o seu próprio reconhecimento de fala, no iPhone, e depois apaga-a: nenhuma gravação vai para a KIFF nem para qualquer serviço de fala, e todas as cópias desaparecem em 2 minutos no máximo. Se uma app fechar ou passar para segundo plano antes disso, a sua cópia é apagada até 2 minutos depois de a app voltar a funcionar. Lê o texto no relógio antes de o enviar. Com o reconhecimento de fala desativado para o tafs no iPhone (Definições › Privacidade e segurança › Reconhecimento de fala), nada passa a texto, e pode escrever a mensagem em vez disso. O que dita com o teclado passa pelo serviço de fala do próprio relógio, como indicado acima. Para que uma conversa abra de imediato, guarda também as últimas 30 mensagens de cada uma de até 20 conversas que abriu nele, do Coach e dos seus tafs, só como texto e sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, bloqueadas como a Caixa de entrada; são apagadas quando a Caixa de entrada é apagada e quando uma conversa não é aberta há 30 dias. Se guardar uma mensagem ao Coach para mais tarde, também guarda essa única mensagem, como texto, num ficheiro próprio, bloqueado como o da Caixa de entrada, e envia-a quando o iPhone voltar a estar disponível. É apagada depois de enviada, quando a apagar, quando o utilizador ou o iPhone terminarem a sessão, ou se o relógio deixar de ter código.</li><li><strong>Wear OS:</strong> mostra o email da sua conta e o calendário de hoje sem os guardar. Para abrir de imediato, guarda, cifrados, o número do que espera por si, e o nome de cada taf e se está bloqueado ou em pausa: nunca um montante, os detalhes de uma chamada retida ou a conversa de um taf. Isso é apagado quando termina a sessão, quando o relógio bloqueia ou o tira do pulso, e ao fim de 24 horas. Guarda a sua Caixa de entrada, onde cada linha é o nome de um taf e o que diz, sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, e uma mensagem guardada para mais tarde, como texto. Terminar a sessão, no relógio ou no telemóvel, apaga tudo isso. Para o seu mosaico, guarda também o número do que espera por si, mostrado apenas enquanto o relógio está desbloqueado, e apagado quando termina a sessão, ou da próxima vez que o mosaico é mostrado enquanto o relógio está bloqueado ou não tem bloqueio de ecrã. Para o seu mosaico «Falar», guarda também, encriptados, os nomes de até quatro tafs, os que fixou ou os dois últimos para quem ligou a partir do relógio, mostrados apenas enquanto o relógio está desbloqueado, e apagados quando termina a sessão, ou da próxima vez que um mosaico é mostrado enquanto o relógio está bloqueado ou não tem bloqueio de ecrã. O mosaico ainda os pode mostrar durante até 2 minutos depois de o relógio bloquear. Os tafs que fixou e os dois últimos para quem ligou a partir do relógio, guarda-os apenas como identificadores, até terminar a sessão. Depois de terminar a sessão no relógio, guarda uma nota disso, até voltar a iniciar sessão. A Caixa de entrada também é apagada da próxima vez que a app abre ou fecha enquanto o relógio está bloqueado ou não tem bloqueio de ecrã. Uma mensagem guardada para mais tarde fica até a enviar ou eliminar, já que pediu que fosse enviada. Se o serviço de voz do relógio parar antes de terminar, o relógio envia a gravação para o telemóvel, que a converte em texto no próprio telemóvel, nunca num servidor. A gravação é apagada em ambos assim que o texto regressa ou cancela, e no máximo ao fim de 2 minutos. Só o texto segue para o Coach ou para o seu taf. O resultado de um taf pode ficar nas notificações do relógio até o dispensar ou terminar a sessão no relógio. Para que uma conversa abra de imediato, guarda também as últimas 30 mensagens de cada uma de até 20 conversas que abriu nele, do Coach e dos seus tafs, só como texto e sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, encriptadas; são apagadas quando termina sessão, no relógio ou no telemóvel, e quando uma conversa não é aberta há 30 dias, e um relógio sem bloqueio de ecrã não guarda nenhuma. Uma mensagem guardada para mais tarde também é apagada se o relógio deixar de ter bloqueio de ecrã.</li><li><strong>Chaves de acesso:</strong> quando aprova com uma chave de acesso no seu computador, como o Windows Hello ou uma chave de segurança, o seu rosto, impressão digital ou PIN fica no próprio sistema do computador. O KIFF guarda a chave pública da chave de acesso, o seu ID, um contador e um nome, nunca nada secreto, e recusa uma chave de acesso que se sincronize com outros dispositivos.</li><li><strong>Alertas:</strong> num telemóvel, num tablet ou num Mac que execute a app para iPad, se os ativar, guardamos o token push do dispositivo com o seu ID de pessoa no KIFF, e a língua que a app mostrou. Um alerta passa pela Apple ou pela Google apenas com qual o taf e o que pretende e, no alerta de uma porta, o nome ou o endereço de email de quem escreveu: nunca um montante nem os detalhes de um pedido. A app acrescenta-os no próprio dispositivo, a partir do KIFF, pelo que o alerta de um telemóvel desbloqueado pode mostrar um montante, um comerciante ou uma pessoa. Um relógio que replica esse alerta pode mostrar o mesmo. Num telemóvel Android bloqueado, mostra apenas «Um taf precisa de si», e num iPhone bloqueado também, a menos que tenha definido as pré-visualizações para serem mostradas sempre. Num PC Windows, num computador Linux ou num Mac com a app para macOS 12, os alertas são criados pela própria app enquanto está em execução, sem token push e sem passar por nenhuma outra empresa. No Windows e no Linux, mostram qual o taf, o que pretende fazer, o montante, o motivo e o prazo; na app para macOS 12, mostram as palavras do KIFF para a chamada, depois de os ativar, e um ecrã bloqueado mostra o que a definição de pré-visualização do Mac permitir. No Windows, estão desativados até os ativar e, com o ecrã bloqueado, mostram apenas «Um taf precisa de si». Um alerta mostrado antes de o ecrã ser bloqueado mantém os seus detalhes na lista de notificações do Windows. No Linux, estão ativados até os desativar, e o que um ecrã bloqueado mostra depende do seu ambiente de trabalho. Um telemóvel que passa atualizações para um relógio mantém o seu token push registado mesmo com os alertas desativados, apenas para que uma notificação push silenciosa o possa acordar e passar as atualizações para o relógio; essa notificação não leva palavras e não mostra nada.</li><li><strong>Língua:</strong> o serviço tafs guarda a língua da conta, a de quem falou por último com o Coach, durante três meses, no máximo, para que os relatórios de um taf cheguem nessa língua.</li><li><strong>As suas ferramentas:</strong> quando liga uma ferramenta, inicia sessão no próprio fornecedor da ferramenta. Numa app em que o planque inicia sessão por si próprio, como o Stripe, ou com uma chave que você dá, o planque guarda esse token ou essa chave para a sua empresa, encriptados. Numa ligação gerida, a Composio, o serviço de ligações com que o planque trabalha, guarda o início de sessão, e o planque guarda apenas o registo da ligação e as ferramentas que aprovou (ver <a href=\"#google\">Dados de utilizador do Google</a>). O registo de uma ligação pode incluir a conta com que foi iniciada a sessão (o nome ou o email, e o identificador que o seu fornecedor, ou a Composio numa ligação gerida, lhe dá; num banco, o nome da organização, o seu país e os últimos caracteres do seu identificador), lida no fornecedor quando inicia sessão, para que a app lhe possa mostrar qual é, para que um início de sessão recomeçado só termine com essa mesma conta e, num banco, para que uma fatura leve só os campos que o seu país prevê. O KIFF usa ligações geridas apenas para as apps indicadas em <a href=\"/pt/subprocessors#composio\">/subprocessors</a>.</li><li id=\"app-events\"><strong>Eventos de apps:</strong> se aprovar um evento de uma app para um taf, como uma nova encomenda, a app comunica-o à Composio, o serviço de ligação, que o comunica ao planque. O planque transmite ao tafs o que aconteceu e guarda-o apenas até ser entregue; a Composio pode guardá-lo nos seus registos até um ano, nos Estados Unidos, como faz com a entrada e a resposta de uma chamada gerida. A execução do taf lê-o como lê o que uma ferramenta devolve, por isso vai para o modelo de IA com essa execução e é guardado como ela. Um evento que chega pouco antes de o taf estar pronto para o ler espera até 10 minutos. Um que chega enquanto a conta não tem créditos, ou enquanto o taf aguarda o seu consentimento para o uso de IA, espera até 48 horas, depois é indicado como sem resposta e apagado no dia seguinte.</li><li><strong>O seu navegador (Chrome):</strong> se associar a extensão tafs ao seu telemóvel, um taf pode trabalhar no perfil do Chrome que associou, apenas nos sites que a sua ligação indica. Se o aprovar no seu telemóvel, pode em vez disso abrir e ler qualquer site público, dentro dos limites do seu Card. Nunca abre os nossos próprios sites nem uma página onde inicia sessão numa conta ou usa a consola de uma cloud. Abre e-mail, ficheiros e mensagens, sites de saúde, da administração pública e sensíveis apenas onde o seu Card os indica. Inicia sessão, envia um formulário ou carrega um ficheiro apenas num site que o seu Card indica para isso, e em qualquer outro lado pergunta-lhe primeiro. Abre os seus próprios separadores num grupo de separadores que pode ver, pausar ou parar, e pausa quando toca num deles. Um taf que inicie a partir do painel lateral da extensão trabalha antes no separador em que está nessa janela, se estiver numa página que pode abrir: o separador junta-se ao seu grupo e é tratado como um dos seus, e fica aberto quando o taf para. Só se junta a esse separador quando essa página é a primeira de que precisa. Aí pode clicar e escrever, só nos seus próprios sites ou, com acesso a qualquer site, só onde o seu Card permite esse passo. Nesse separador lê a página onde está, e abre qualquer outra página num separador próprio; só um passo que dê aí, como um clique, pode mudar o seu separador de página, e apenas para uma página que pode abrir. Lê essas páginas como texto e campos de formulário, sem os campos de palavra-passe, cartão e código, nunca os seus outros separadores. Nesse texto, os números de cartão são cortados aos últimos quatro dígitos, e as chaves, os tokens, os IBAN e as ligações que contêm uma palavra-passe ou um token são ocultados quando podem ser reconhecidos. Esse texto vai para o nosso fornecedor de IA como parte da execução e é guardado com a execução como o resultado de qualquer ferramenta. Cada passo fica no Registo com o seu site e o nome do campo, nunca com o que foi escrito num campo secreto. Por cada alteração que um taf faz, o KIFF guarda a página antes e depois, como texto sem esses campos, durante 30 dias no máximo, e apaga-a antes se desligar a ligação ou eliminar a sua conta. Estas páginas podem mostrar dados de outras pessoas, como os seus clientes; o KIFF trata-os por si, como subcontratante. A extensão guarda no seu computador a sua própria chave, a sua sessão na KIFF e a lista dos chats com o Coach iniciados nela, nunca as suas palavras-passe: numa página de início de sessão, o taf para e pede-lhe que inicie sessão você mesmo, no seu próprio separador. Também pode falar com o Coach a partir do painel lateral da extensão. O Coach só lê a página depois de o permitir na extensão, com um consentimento próprio que pode retirar aí, e pode sempre enviar uma mensagem sem a página. Quando lhe envia uma mensagem a partir daí, a página da frente vai com essa mensagem, só como o seu texto visível, nunca o que escreveu, exceto num site de finanças, para adultos ou de pirataria, num gestor de palavras-passe ou num site que desativou para o Coach. Os valores dos campos e as palavras-passe não são lidos; os números de cartão são cortados aos últimos quatro dígitos; as chaves e os segredos identificados são ocultados. Os códigos de utilização única identificados como tal em inglês, francês, espanhol ou alemão no texto da página também são ocultados. Vai para o nosso fornecedor de IA só para essa mensagem; o tafs guarda a página só até a resposta estar feita, e guarda o nome do site com o seu chat, mostrado como «A ler:», durante 30 dias. A resposta do Coach pode citar a página e é guardada com o seu chat como qualquer resposta. O mesmo vale para uma mensagem que envie aí a um taf, com o mesmo consentimento, mas só num dos sites desse taf: noutros nada é lido, nessa vez o taf só lê, e a resposta dele pode citar a página. Num taf, o texto da página é guardado com a sua execução apenas até essa execução terminar. O painel lateral mostra os chats iniciados nesse Chrome desde que o associou; os seus outros chats ficam no telemóvel e nos seus outros dispositivos. Quando um taf trabalha nesse Chrome por uma mensagem que enviou de outro dispositivo, o painel mostra também essa execução: a mensagem, os seus passos e a sua resposta, nunca o resto desse chat, até eliminar esse chat, desassociar o Chrome ou mudar o taf para outro Chrome. Também pode anexar ficheiros a uma mensagem lá: tal como os ficheiros anexados nas apps tafs, vão para o nosso fornecedor de IA com essa mensagem e são guardados com ela 30 dias, ou menos se o chat for removido (um ficheiro que nenhuma mensagem usa, cerca de uma hora), e só quem anexou um ficheiro o pode abrir. Guarda também a associação com o seu telemóvel, os sites que desativou para o Coach e um identificador aleatório deste perfil do Chrome, enviado à KIFF a cada associação para que o seu telemóvel reconheça este Chrome. Desinstalar apaga tudo; desassociar apaga tudo exceto esse identificador e os sites desativados para o Coach. Um taf nunca paga sem a sua aprovação no telemóvel. Por cada passo que age (um clique, escrever, enviar), incluindo um que aprovou, guarda também uma captura de ecrã da página, tirada mesmo antes da ação, para o registo; nunca de uma página que apenas lê, nunca num site de finanças, para adultos ou de pirataria, nem num gestor de palavras-passe, e com os campos de palavra-passe, cartão e código ocultos antes de a tirar. Também é tapado o texto que parece um número de cartão ou uma chave, mas algo escrito de outra forma pode continuar visível. As capturas de ecrã são guardadas em armazenamento cifrado, ligadas a esse passo, durante 30 dias, e depois apagadas automaticamente, ou mais cedo quando desliga a ligação, desassocia este Chrome ou elimina a sua conta. Essas capturas de ecrã guardadas nunca vão para o nosso fornecedor de IA. A pessoa que associou esse Chrome e os administradores da conta veem cada uma sob o seu passo na Atividade do taf. Mostram só os passos do próprio taf, nunca a sua própria navegação. Estas capturas de ecrã guardadas só são tiradas num Chrome em que a pessoa que o associou ativou as imagens dos passos, ao associá-lo ou mais tarde. Qualquer administrador pode desativá-las em todos os Chrome da conta, o que também apaga as guardadas. Um taf trabalha no seu Chrome sem elas. Se o consentimento de IA da sua conta abranger imagens, a menos que um administrador o tenha desativado nos Chrome da conta, um taf pode também enviar ao nosso fornecedor de IA uma captura de ecrã de uma página em que trabalha, tirada da mesma forma: com os campos de palavra-passe, cartão e código ocultos, e nunca num site de finanças, para adultos ou de pirataria, nem num gestor de palavras-passe. Dessa captura só se guarda uma impressão digital (um hash), sob o seu passo. O tafs reconhece os sites de finanças (bancos, pagamentos, investimento, cripto e carteiras), os sites para adultos e de pirataria e os gestores de palavras-passe por uma lista e por palavras do seu endereço, por isso um site que não reconheça é tratado como qualquer outro. Os sites de correio, saúde e administração pública não estão entre eles: um taf só trabalha num deles quando o seu Card o nomeia, como em qualquer outro site.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Um PC Windows sem TPM não pode iniciar sessão no tafs. O KIFF guarda a metade pública da chave, o nome e a plataforma do dispositivo, e quando foi adicionado e usado pela última vez, para poder verificar as suas respostas a chamadas retidas e as suas aprovações de ligações.</li><li><strong>O seu relógio:</strong> um relógio não tem palavra-passe nem chave, comunica apenas com o telemóvel emparelhado e, numa chamada, com o relé do tafs cloud, e nunca aprova. Numa chamada com um taf, iniciada quando o seu relógio consegue chegar ao seu telemóvel, o que o microfone do relógio ouve vai, através do relé do tafs cloud, para a Microsoft Azure na UE, como no seu telemóvel, e o relógio não guarda nada disso, nem o bilhete de uso único da chamada quando esta termina. Fora de uma chamada, envia o que diz ao Coach, ou ao taf que escolheu, apenas como texto, através do telemóvel, depois de ter autorizado a IA. O próprio serviço de voz do relógio, da Apple ou da Google, converte as suas palavras nesse texto. No Wear OS, se parar antes de terminar, é o reconhecimento de voz do telemóvel que o faz, no próprio telemóvel. Só pode recusar, bloquear ou enviar ao Coach ou a um taf enquanto tiver um bloqueio de ecrã ou um código de acesso e estiver desbloqueado. O que envia a um taf vai para o chat desse taf, como se o tivesse escrito no telemóvel. A conversa de um taf, montantes incluídos, é lida através do telemóvel sempre que está aberta, e o relógio guarda apenas as mensagens recentes que a sua secção abaixo descreve. Com as apps fechadas, o telemóvel passa as novas respostas e mensagens ao relógio pela ligação própria do sistema entre telemóvel e relógio (a da Apple num Apple Watch, a dos serviços Google Play no Wear OS), que as guarda no telemóvel e no relógio apenas até o relógio as receber; a notificação que acorda o telemóvel não leva palavras. Uma resposta que chegue enquanto não está a olhar para o relógio também aparece como notificação, no iPhone e no Apple Watch ou no relógio Wear OS, com as suas palavras mas sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, e fica até a dispensar; um relógio Wear OS bloqueado mostra apenas que há uma resposta pronta.</li><li><strong>Apple Watch:</strong> mostra a página de cada taf sem a guardar. Para abrir de imediato, guarda o nome de cada taf e se está parado ou em pausa, num ficheiro que não consegue ler enquanto está bloqueado, e só enquanto o relógio tiver código. Isso desaparece quando você ou o seu iPhone terminam sessão, da próxima vez que a app abrir ou fechar sem código, e ao fim de 24 horas. Guarda a sua Caixa de entrada, num ficheiro que não consegue ler enquanto está bloqueado: cada chamada retida como o nome do seu taf e o que pede, sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, e as respostas do Coach ao que enviou a partir do relógio, como texto. Se terminar a sessão no relógio, guarda também que o fez, até voltar a iniciar sessão no relógio. Fora isso, não guarda nada se o relógio não tiver código de acesso. A Caixa de entrada é apagada quando termina a sessão no relógio ou o iPhone termina a sessão, ou da próxima vez que a app abre ou fecha sem código de acesso. As únicas notificações que mostra são as do iPhone. Quando toca no microfone num relógio com código, grava o que diz, durante 30 segundos no máximo, e envia a gravação só para o iPhone emparelhado. O iPhone transforma-a em texto com o seu próprio reconhecimento de fala, no iPhone, e depois apaga-a: nenhuma gravação vai para a KIFF nem para qualquer serviço de fala, e todas as cópias desaparecem em 2 minutos no máximo. Se uma app fechar ou passar para segundo plano antes disso, a sua cópia é apagada até 2 minutos depois de a app voltar a funcionar. Lê o texto no relógio antes de o enviar. Com o reconhecimento de fala desativado para o tafs no iPhone (Definições › Privacidade e segurança › Reconhecimento de fala), nada passa a texto, e pode escrever a mensagem em vez disso. O que dita com o teclado passa pelo serviço de fala do próprio relógio, como indicado acima. Para que uma conversa abra de imediato, guarda também as últimas 30 mensagens de cada uma de até 20 conversas que abriu nele, do Coach e dos seus tafs, só como texto e sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, bloqueadas como a Caixa de entrada; são apagadas quando a Caixa de entrada é apagada e quando uma conversa não é aberta há 30 dias. Se guardar uma mensagem ao Coach para mais tarde, também guarda essa única mensagem, como texto, num ficheiro próprio, bloqueado como o da Caixa de entrada, e envia-a quando o iPhone voltar a estar disponível. É apagada depois de enviada, quando a apagar, quando o utilizador ou o iPhone terminarem a sessão, ou se o relógio deixar de ter código.</li><li><strong>Wear OS:</strong> mostra o email da sua conta e o calendário de hoje sem os guardar. Para abrir de imediato, guarda, cifrados, o número do que espera por si, e o nome de cada taf e se está bloqueado ou em pausa: nunca um montante, os detalhes de uma chamada retida ou a conversa de um taf. Isso é apagado quando termina a sessão, quando o relógio bloqueia ou o tira do pulso, e ao fim de 24 horas. Guarda a sua Caixa de entrada, onde cada linha é o nome de um taf e o que diz, sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, e uma mensagem guardada para mais tarde, como texto. Terminar a sessão, no relógio ou no telemóvel, apaga tudo isso. Para o seu mosaico, guarda também o número do que espera por si, mostrado apenas enquanto o relógio está desbloqueado, e apagado quando termina a sessão, ou da próxima vez que o mosaico é mostrado enquanto o relógio está bloqueado ou não tem bloqueio de ecrã. Para o seu mosaico «Falar», guarda também, encriptados, os nomes de até quatro tafs, os que fixou ou os dois últimos para quem ligou a partir do relógio, mostrados apenas enquanto o relógio está desbloqueado, e apagados quando termina a sessão, ou da próxima vez que um mosaico é mostrado enquanto o relógio está bloqueado ou não tem bloqueio de ecrã. O mosaico ainda os pode mostrar durante até 2 minutos depois de o relógio bloquear. Os tafs que fixou e os dois últimos para quem ligou a partir do relógio, guarda-os apenas como identificadores, até terminar a sessão. Depois de terminar a sessão no relógio, guarda uma nota disso, até voltar a iniciar sessão. A Caixa de entrada também é apagada da próxima vez que a app abre ou fecha enquanto o relógio está bloqueado ou não tem bloqueio de ecrã. Uma mensagem guardada para mais tarde fica até a enviar ou eliminar, já que pediu que fosse enviada. Se o serviço de voz do relógio parar antes de terminar, o relógio envia a gravação para o telemóvel, que a converte em texto no próprio telemóvel, nunca num servidor. A gravação é apagada em ambos assim que o texto regressa ou cancela, e no máximo ao fim de 2 minutos. Só o texto segue para o Coach ou para o seu taf. O resultado de um taf pode ficar nas notificações do relógio até o dispensar ou terminar a sessão no relógio. Para que uma conversa abra de imediato, guarda também as últimas 30 mensagens de cada uma de até 20 conversas que abriu nele, do Coach e dos seus tafs, só como texto e sem nenhum montante que a app reconheça pelo símbolo, código ou nome da moeda, encriptadas; são apagadas quando termina sessão, no relógio ou no telemóvel, e quando uma conversa não é aberta há 30 dias, e um relógio sem bloqueio de ecrã não guarda nenhuma. Uma mensagem guardada para mais tarde também é apagada se o relógio deixar de ter bloqueio de ecrã.</li><li><strong>Chaves de acesso:</strong> quando aprova com uma chave de acesso no seu computador, como o Windows Hello ou uma chave de segurança, o seu rosto, impressão digital ou PIN fica no próprio sistema do computador. O KIFF guarda a chave pública da chave de acesso, o seu ID, um contador e um nome, nunca nada secreto, e recusa uma chave de acesso que se sincronize com outros dispositivos.</li><li><strong>Alertas:</strong> num telemóvel, num tablet ou num Mac que execute a app para iPad, se os ativar, guardamos o token push do dispositivo com o seu ID de pessoa no KIFF, e a língua que a app mostrou. Um alerta passa pela Apple ou pela Google apenas com qual o taf e o que pretende e, no alerta de uma porta, o nome ou o endereço de email de quem escreveu: nunca um montante nem os detalhes de um pedido. A app acrescenta-os no próprio dispositivo, a partir do KIFF, pelo que o alerta de um telemóvel desbloqueado pode mostrar um montante, um comerciante ou uma pessoa. Um relógio que replica esse alerta pode mostrar o mesmo. Num telemóvel Android bloqueado, mostra apenas «Um taf precisa de si», e num iPhone bloqueado também, a menos que tenha definido as pré-visualizações para serem mostradas sempre. Num PC Windows, num computador Linux ou num Mac com a app para macOS 12, os alertas são criados pela própria app enquanto está em execução, sem token push e sem passar por nenhuma outra empresa. No Windows e no Linux, mostram qual o taf, o que pretende fazer, o montante, o motivo e o prazo; na app para macOS 12, mostram as palavras do KIFF para a chamada, depois de os ativar, e um ecrã bloqueado mostra o que a definição de pré-visualização do Mac permitir. No Windows, estão desativados até os ativar e, com o ecrã bloqueado, mostram apenas «Um taf precisa de si». Um alerta mostrado antes de o ecrã ser bloqueado mantém os seus detalhes na lista de notificações do Windows. No Linux, estão ativados até os desativar, e o que um ecrã bloqueado mostra depende do seu ambiente de trabalho. Um telemóvel que passa atualizações para um relógio mantém o seu token push registado mesmo com os alertas desativados, apenas para que uma notificação push silenciosa o possa acordar e passar as atualizações para o relógio; essa notificação não leva palavras e não mostra nada.</li><li><strong>Língua:</strong> o serviço tafs guarda a língua da conta, a de quem falou por último com o Coach, durante três meses, no máximo, para que os relatórios de um taf cheguem nessa língua.</li><li><strong>As suas ferramentas:</strong> quando liga uma ferramenta, inicia sessão no próprio fornecedor da ferramenta. Numa app em que o planque inicia sessão por si próprio, como o Stripe, ou com uma chave que você dá, o planque guarda esse token ou essa chave para a sua empresa, encriptados. Numa ligação gerida, a Composio, o serviço de ligações com que o planque trabalha, guarda o início de sessão, e o planque guarda apenas o registo da ligação e as ferramentas que aprovou (ver <a href=\"#google\">Dados de utilizador do Google</a>). O registo de uma ligação pode incluir a conta com que foi iniciada a sessão (o nome ou o email, e o identificador que o seu fornecedor, ou a Composio numa ligação gerida, lhe dá; num banco, o nome da organização, o seu país e os últimos caracteres do seu identificador), lida no fornecedor quando inicia sessão, para que a app lhe possa mostrar qual é, para que um início de sessão recomeçado só termine com essa mesma conta e, num banco, para que uma fatura leve só os campos que o seu país prevê. O KIFF usa ligações geridas apenas para as apps indicadas em <a href=\"/pt/subprocessors#composio\">/subprocessors</a>.</li><li id=\"app-events\"><strong>Eventos de apps:</strong> se aprovar um evento de uma app para um taf, como uma nova encomenda, a app comunica-o à Composio, o serviço de ligação, que o comunica ao planque. O planque transmite ao tafs o que aconteceu e guarda-o apenas até ser entregue; a Composio pode guardá-lo nos seus registos até um ano, nos Estados Unidos, como faz com a entrada e a resposta de uma chamada gerida. A execução do taf lê-o como lê o que uma ferramenta devolve, por isso vai para o modelo de IA com essa execução e é guardado como ela. Um evento que chega pouco antes de o taf estar pronto para o ler espera até 10 minutos. Um que chega enquanto a conta não tem créditos, ou enquanto o taf aguarda o seu consentimento para o uso de IA, ou enquanto o taf ou a conta estão bloqueados, espera até 48 horas, depois é indicado como sem resposta e apagado no dia seguinte.</li><li><strong>O seu navegador (Chrome):</strong> se associar a extensão tafs ao seu telemóvel, um taf pode trabalhar no perfil do Chrome que associou, apenas nos sites que a sua ligação indica. Se o aprovar no seu telemóvel, pode em vez disso abrir e ler qualquer site público, dentro dos limites do seu Card. Nunca abre os nossos próprios sites nem uma página onde inicia sessão numa conta ou usa a consola de uma cloud. Abre e-mail, ficheiros e mensagens, sites de saúde, da administração pública e sensíveis apenas onde o seu Card os indica. Inicia sessão, envia um formulário ou carrega um ficheiro apenas num site que o seu Card indica para isso, e em qualquer outro lado pergunta-lhe primeiro. Abre os seus próprios separadores num grupo de separadores que pode ver, pausar ou parar, e pausa quando toca num deles. Um taf que inicie a partir do painel lateral da extensão trabalha antes no separador em que está nessa janela, se estiver numa página que pode abrir: o separador junta-se ao seu grupo e é tratado como um dos seus, e fica aberto quando o taf para. Só se junta a esse separador quando essa página é a primeira de que precisa. Aí pode clicar e escrever, só nos seus próprios sites ou, com acesso a qualquer site, só onde o seu Card permite esse passo. Nesse separador lê a página onde está, e abre qualquer outra página num separador próprio; só um passo que dê aí, como um clique, pode mudar o seu separador de página, e apenas para uma página que pode abrir. Lê essas páginas como texto e campos de formulário, sem os campos de palavra-passe, cartão e código, nunca os seus outros separadores. Nesse texto, os números de cartão são cortados aos últimos quatro dígitos, e as chaves, os tokens, os IBAN e as ligações que contêm uma palavra-passe ou um token são ocultados quando podem ser reconhecidos. Esse texto vai para o nosso fornecedor de IA como parte da execução e é guardado com a execução como o resultado de qualquer ferramenta. Cada passo fica no Registo com o seu site e o nome do campo, nunca com o que foi escrito num campo secreto. Por cada alteração que um taf faz, o KIFF guarda a página antes e depois, como texto sem esses campos, durante 30 dias no máximo, e apaga-a antes se desligar a ligação ou eliminar a sua conta. Estas páginas podem mostrar dados de outras pessoas, como os seus clientes; o KIFF trata-os por si, como subcontratante. A extensão guarda no seu computador a sua própria chave, a sua sessão na KIFF e a lista dos chats com o Coach iniciados nela, nunca as suas palavras-passe: numa página de início de sessão, o taf para e pede-lhe que inicie sessão você mesmo, no seu próprio separador. Também pode falar com o Coach a partir do painel lateral da extensão. O Coach só lê a página depois de o permitir na extensão, com um consentimento próprio que pode retirar aí, e pode sempre enviar uma mensagem sem a página. Quando lhe envia uma mensagem a partir daí, a página da frente vai com essa mensagem, só como o seu texto visível, nunca o que escreveu, exceto num site de finanças, para adultos ou de pirataria, num gestor de palavras-passe ou num site que desativou para o Coach. Os valores dos campos e as palavras-passe não são lidos; os números de cartão são cortados aos últimos quatro dígitos; as chaves e os segredos identificados são ocultados. Os códigos de utilização única identificados como tal em inglês, francês, espanhol ou alemão no texto da página também são ocultados. Vai para o nosso fornecedor de IA só para essa mensagem; o tafs guarda a página só até a resposta estar feita, e guarda o nome do site com o seu chat, mostrado como «A ler:», durante 30 dias. A resposta do Coach pode citar a página e é guardada com o seu chat como qualquer resposta. O mesmo vale para uma mensagem que envie aí a um taf, com o mesmo consentimento, mas só num dos sites desse taf: noutros nada é lido, nessa vez o taf só lê, e a resposta dele pode citar a página. Num taf, o texto da página é guardado com a sua execução apenas até essa execução terminar. O painel lateral mostra os chats iniciados nesse Chrome desde que o associou; os seus outros chats ficam no telemóvel e nos seus outros dispositivos. Quando um taf trabalha nesse Chrome por uma mensagem que enviou de outro dispositivo, o painel mostra também essa execução: a mensagem, os seus passos e a sua resposta, nunca o resto desse chat, até eliminar esse chat, desassociar o Chrome ou mudar o taf para outro Chrome. Também pode anexar ficheiros a uma mensagem lá: tal como os ficheiros anexados nas apps tafs, vão para o nosso fornecedor de IA com essa mensagem e são guardados com ela 30 dias, ou menos se o chat for removido (um ficheiro que nenhuma mensagem usa, cerca de uma hora), e só quem anexou um ficheiro o pode abrir. Guarda também a associação com o seu telemóvel, os sites que desativou para o Coach e um identificador aleatório deste perfil do Chrome, enviado à KIFF a cada associação para que o seu telemóvel reconheça este Chrome. Desinstalar apaga tudo; desassociar apaga tudo exceto esse identificador e os sites desativados para o Coach. Um taf nunca paga sem a sua aprovação no telemóvel. Por cada passo que age (um clique, escrever, enviar), incluindo um que aprovou, guarda também uma captura de ecrã da página, tirada mesmo antes da ação, para o registo; nunca de uma página que apenas lê, nunca num site de finanças, para adultos ou de pirataria, nem num gestor de palavras-passe, e com os campos de palavra-passe, cartão e código ocultos antes de a tirar. Também é tapado o texto que parece um número de cartão ou uma chave, mas algo escrito de outra forma pode continuar visível. As capturas de ecrã são guardadas em armazenamento cifrado, ligadas a esse passo, durante 30 dias, e depois apagadas automaticamente, ou mais cedo quando desliga a ligação, desassocia este Chrome ou elimina a sua conta. Essas capturas de ecrã guardadas nunca vão para o nosso fornecedor de IA. A pessoa que associou esse Chrome e os administradores da conta veem cada uma sob o seu passo na Atividade do taf. Mostram só os passos do próprio taf, nunca a sua própria navegação. Estas capturas de ecrã guardadas só são tiradas num Chrome em que a pessoa que o associou ativou as imagens dos passos, ao associá-lo ou mais tarde. Qualquer administrador pode desativá-las em todos os Chrome da conta, o que também apaga as guardadas. Um taf trabalha no seu Chrome sem elas. Se o consentimento de IA da sua conta abranger imagens, a menos que um administrador o tenha desativado nos Chrome da conta, um taf pode também enviar ao nosso fornecedor de IA uma captura de ecrã de uma página em que trabalha, tirada da mesma forma: com os campos de palavra-passe, cartão e código ocultos, e nunca num site de finanças, para adultos ou de pirataria, nem num gestor de palavras-passe. Dessa captura só se guarda uma impressão digital (um hash), sob o seu passo. O tafs reconhece os sites de finanças (bancos, pagamentos, investimento, cripto e carteiras), os sites para adultos e de pirataria e os gestores de palavras-passe por uma lista e por palavras do seu endereço, por isso um site que não reconheça é tratado como qualquer outro. Os sites de correio, saúde e administração pública não estão entre eles: um taf só trabalha num deles quando o seu Card o nomeia, como em qualquer outro site. Se aceitou, os separadores do próprio taf também pedem a cada site que não venda nem partilhe os seus dados, com o sinal Global Privacy Control. É o site que decide se o respeita. Um taf nunca responde a um aviso de cookies por si: a resposta é sempre sua.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -181,7 +181,43 @@ func TafsPrivacyPT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>A partir de outra aplicação:</strong> quando abre uma porta para que outra aplicação possa entregar trabalho a um taf, o serviço tafs guarda cada uma das suas chaves por uma impressão digital da chave inteira, com o nome que lhe der, os seus últimos quatro caracteres, quando foi criada e usada pela última vez, e quando e por quem foi revogada; nunca a própria chave, que é mostrada uma única vez, no seu telemóvel. Uma chave revogada deixa de abrir a porta; as últimas 20 chaves revogadas mantêm o nome e os últimos quatro caracteres na porta, para que continue a ver que chave enviou cada pedido. Tudo isto é apagado quando remove a porta ou o taf. Uma porta que o Coach prepara para o seu sim é guardada 7 dias. Cada pedido que o serviço tafs aceita é guardado 30 dias: os campos que a aplicação enviou (no máximo 20, de até 4000 caracteres cada), a etiqueta que enviou para que o mesmo pedido nunca seja executado duas vezes, a sua própria referência para o pedido, se a enviou, a execução que iniciou e a resposta do taf. Quando remove a porta ou o taf, os seus pedidos deixam de poder ser lidos e são apagados pouco depois; eliminar a sua conta também os apaga. Um pedido aceite até 10 de dezembro de 2026, inclusive, é guardado os 30 dias completos. Um pedido recusado não guarda nada.</li><li><strong>Compras:</strong> o Solo e os pacotes de créditos são vendidos pela Apple através da App Store, ou pela Google através da faturação do Google Play. Dizem-nos o que foi comprado, para que conta KIFF (um ID aleatório), quando, e as respetivas referências de transação ou de encomenda. Não nos dão o seu ID Apple ou a sua conta Google, nome, endereço de email nem cartão.</li></ul><p>A app não tem rastreadores de análise nem de publicidade.</p></section><section id=\"ai\"><h2>5. A IA no tafs</h2><p>O tafs usa a IA Claude da Anthropic para o Coach e os seus tafs. A Anthropic, ou um dos fornecedores de nuvem da nossa página de subcontratantes, executa-a para nós. Essa página diz qual, e onde. A app pede-lhe autorização antes de qualquer coisa seguir para ela.</p><ul><li>O que lhe é enviado: o que escreve ao Coach e aos seus tafs, os ficheiros que anexa, o que as suas apps ligadas devolvem a um taf enquanto trabalha e o que está no seu ecrã enquanto o Coach o ajuda na app.</li><li>A partir do Chrome: a página da frente, quando escreve ao Coach no painel lateral da extensão, depois de deixar o Coach ler páginas aí. Também quando escreve aí a um taf, num dos sites dele.</li><li>O que nunca é enviado: as palavras-passe e chaves que as suas apps ligadas usam, nem a sua impressão digital.</li><li>A empresa que a executa usa-o para responder e apaga-o no prazo de 30 dias, salvo se for assinalado como contrário às suas regras de utilização ou se a lei exigir que seja guardado.</li><li>Nada é enviado até que o permita. Pode retirar a autorização em Conta.</li></ul><p>Quando retira a autorização, o Coach e os seus tafs deixam de lhe responder, e um taf cujas execuções dependem do seu consentimento fica em pausa. O tafs guarda um registo de cada consentimento que dá ou retira, com a data e a versão do seu texto, durante 10 anos a partir da última alteração, para mostrar o que aceitou; eliminar a sua conta apaga-o mais cedo. A <a href=\"/pt/privacy#ai-in-tafs\">Política de Privacidade do KIFF</a> tem os detalhes.</p><p>Uma resposta que um taf envia por si através de uma porta, e cada publicação do seu bot do Slack ou do Telegram, começam com uma linha a dizer que foram escritas por um agente de IA e em nome de quem: a empresa do taf, se estiver definida, caso contrário o nome que escolher mostrar e, na falta deste, o nome da empresa da sua conta. Se nenhum estiver definido, como no Solo enquanto não escolher um nome, a linha não nomeia ninguém. Uma resposta que envia pessoalmente, mesmo redigida pelo taf, não a tem.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>A partir de outra aplicação:</strong> quando abre uma porta para que outra aplicação possa entregar trabalho a um taf, o serviço tafs guarda cada uma das suas chaves por uma impressão digital da chave inteira, com o nome que lhe der, os seus últimos quatro caracteres, quando foi criada e usada pela última vez, e quando e por quem foi revogada; nunca a própria chave, que é mostrada uma única vez, no seu telemóvel. Uma chave revogada deixa de abrir a porta; as últimas 20 chaves revogadas mantêm o nome e os últimos quatro caracteres na porta, para que continue a ver que chave enviou cada pedido. Tudo isto é apagado quando remove a porta ou o taf. Uma porta que o Coach prepara para o seu sim é guardada 7 dias. Cada pedido que o serviço tafs aceita é guardado 30 dias: os campos que a aplicação enviou (no máximo 20, de até 4000 caracteres cada), a etiqueta que enviou para que o mesmo pedido nunca seja executado duas vezes, a sua própria referência para o pedido, se a enviou, a execução que iniciou e a resposta do taf. Quando remove a porta ou o taf, os seus pedidos deixam de poder ser lidos e são apagados pouco depois; eliminar a sua conta também os apaga. Um pedido aceite até 10 de dezembro de 2026, inclusive, é guardado os 30 dias completos. Um pedido recusado não guarda nada.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("pt").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 57, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("pt").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 57, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Compras:</strong> o Solo e os pacotes de créditos são vendidos pela Apple através da App Store, ou pela Google através da faturação do Google Play. Dizem-nos o que foi comprado, para que conta KIFF (um ID aleatório), quando, e as respetivas referências de transação ou de encomenda. Não nos dão o seu ID Apple ou a sua conta Google, nome, endereço de email nem cartão.</li></ul><p>A app não tem rastreadores de análise nem de publicidade.</p></section><section id=\"ai\"><h2>5. A IA no tafs</h2><p>O tafs usa a IA Claude da Anthropic para o Coach e os seus tafs. A Anthropic, ou um dos fornecedores de nuvem da nossa página de subcontratantes, executa-a para nós. Essa página diz qual, e onde. A app pede-lhe autorização antes de qualquer coisa seguir para ela.</p><ul><li>O que lhe é enviado: o que escreve ao Coach e aos seus tafs, os ficheiros que anexa, o que as suas apps ligadas devolvem a um taf enquanto trabalha e o que está no seu ecrã enquanto o Coach o ajuda na app.</li><li>A partir do Chrome: a página da frente, quando escreve ao Coach no painel lateral da extensão, depois de deixar o Coach ler páginas aí. Também quando escreve aí a um taf, num dos sites dele.</li><li>O que nunca é enviado: as palavras-passe e chaves que as suas apps ligadas usam, nem a sua impressão digital.</li><li>A empresa que a executa usa-o para responder e apaga-o no prazo de 30 dias, salvo se for assinalado como contrário às suas regras de utilização ou se a lei exigir que seja guardado.</li><li>Nada é enviado até que o permita. Pode retirar a autorização em Conta.</li></ul><p>Quando retira a autorização, o Coach e os seus tafs deixam de lhe responder, e um taf cujas execuções dependem do seu consentimento fica em pausa. O tafs guarda um registo de cada consentimento que dá ou retira, com a data e a versão do seu texto, durante 10 anos a partir da última alteração, para mostrar o que aceitou; eliminar a sua conta apaga-o mais cedo. A <a href=\"/pt/privacy#ai-in-tafs\">Política de Privacidade do KIFF</a> tem os detalhes.</p><p>Uma resposta que um taf envia por si através de uma porta, e cada publicação do seu bot do Slack ou do Telegram, começam com uma linha a dizer que foram escritas por um agente de IA e em nome de quem: a empresa do taf, se estiver definida, caso contrário o nome que escolher mostrar e, na falta deste, o nome da empresa da sua conta. Se nenhum estiver definido, como no Solo enquanto não escolher um nome, a linha não nomeia ninguém. Uma resposta que envia pessoalmente, mesmo redigida pelo taf, não a tem.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,98 +225,136 @@ func TafsPrivacyPT() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Quem mais recebe dados</h2><p>Não vendemos os seus dados pessoais nem os partilhamos para fins publicitários.</p><p>Para o tafs, recorremos a estas empresas: Amazon Web Services (alojamento, incluindo o armazenamento do tafs e as ligações do planque), Clerk (início de sessão nas contas KIFF), Anthropic (o modelo de IA, executado pela Anthropic, Amazon Web Services, Google Cloud ou Microsoft Azure), Composio (os inícios de sessão das ligações geridas, e as chamadas que o planque lhe pede para fazer), Apple (alertas push), Google (alertas push no Android, e a faturação do Google Play) e Amazon SES (a porta de email de um taf; as respostas denunciadas, enviadas à equipa da KIFF). A lista oficial e atual, com o que cada uma trata e onde, está em <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. Quem mais recebe dados</h2><p>Não vendemos os seus dados pessoais nem os partilhamos para fins publicitários.</p><p>Para o tafs, recorremos a estas empresas: Amazon Web Services (alojamento, incluindo o armazenamento do tafs e as ligações do planque), Clerk (início de sessão nas contas KIFF), Anthropic (o modelo de IA, executado pela Anthropic, Amazon Web Services, Google Cloud ou Microsoft Azure), Composio (os inícios de sessão das ligações geridas, e as chamadas que o planque lhe pede para fazer), Apple (alertas push), Google (alertas push no Android, e a faturação do Google Play) e Amazon SES (a porta de email de um taf; as respostas denunciadas, enviadas à equipa da KIFF). A lista oficial e atual, com o que cada uma trata e onde, está em <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("pt").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 79, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Algumas delas estão fora do Espaço Económico Europeu, sobretudo nos Estados Unidos. A <a href=\"/pt/privacy#transfers\">Política de Privacidade do KIFF</a> diz como essas transferências são salvaguardadas.</p><p><strong>O seu país.</strong> Em alguns países, a lei pede mais do que esta política diz. O que acrescenta está, em inglês e na língua do país, em <a href=\"/privacy/countries\">O seu país</a>.</p></section><section id=\"retention\"><h2>8. Durante quanto tempo os guardamos</h2><ul><li>O que as suas ferramentas devolvem a um taf: só até a execução terminar. Num chat, o que ele apenas leu é guardado, encriptado, para as mensagens seguintes, usado até o chat estar uma hora inativo e, no máximo, quatro horas após a leitura, sendo depois eliminado automaticamente, no prazo de alguns dias.</li><li>As execuções e os chats de um taf, com o resumo de cada chat: 30 dias. As suas notas de memória: até o taf ser removido. Pode eliminar mais cedo um chat seu com o Coach: as mensagens e os ficheiros que adicionou são eliminados de imediato, enquanto o registo de que cada uma das suas execuções aconteceu, quando e quanto custou fica durante esses 30 dias. Se denunciar uma resposta, a KIFF guarda essa resposta, o seu motivo e a sua nota durante 180 dias, ou até eliminar esse chat ou a sua conta. A KIFF também os envia por email à equipa que lê as denúncias, onde esse email é guardado como o correio de apoio da KIFF.</li><li>As notas curtas do Coach para a sua próxima resposta, por exemplo porque não foi possível fazer uma ligação num chat, ou que um Card foi aprovado: até essa resposta as recolher, no máximo 7 dias; depois, como parte desse chat, enquanto o chat for guardado. Uma cópia fica 24 horas para que uma mensagem reenviada receba a mesma nota. A nota de um chat só é usada nesse chat.</li><li>Impressões digitais das mensagens que envia a um taf ou ao Coach: cada uma é usada durante 30 dias a partir da sua mensagem e depois eliminada automaticamente, no prazo de cerca de dois meses a partir dela. O tafs guarda no máximo as 200 mais recentes de cada taf. Uma impressão digital é um hash com chave, nunca as suas palavras, guardada com quem enviou a mensagem, em que chat e execução, e quando, para que aquilo que a Card de um taf diz que ele pode fazer venha apenas do que escreveu pessoalmente, nunca de uma página nem da mensagem de outra pessoa. Eliminar um chat elimina as suas impressões digitais, e remover o taf ou eliminar a sua conta elimina-as todas.</li><li>Os ficheiros que anexa num chat: com a mensagem a que estão anexados, 30 dias, ou menos se o chat for removido, e em qualquer caso no prazo de 38 dias. Um ficheiro que nenhuma mensagem usa é removido cerca de uma hora depois de o carregar. Eliminar a sua conta elimina-os.</li><li>Ficheiros entregues pelos seus tafs: 30 dias a partir da execução que os criou, depois apagados automaticamente no prazo de um dia. Qualquer membro da sua conta pode eliminar um mais cedo com «Eliminar agora»: o próprio ficheiro desaparece de imediato, sem ficar nenhuma cópia; o seu nome, o seu tamanho e o taf e a execução que o criaram podem ficar até 35 dias nas cópias encriptadas de recuperação para um ponto no tempo do armazenamento do tafs, usadas apenas para o restaurar após uma falha. Remover um taf ou eliminar a sua conta elimina os seus ficheiros. Partilhar um ficheiro envia o próprio ficheiro, e a cópia partilhada fica na app com que a partilhou. Para descarregar um ficheiro, criamos para um membro da sua conta com sessão iniciada uma ligação que deixa de funcionar ao fim de um minuto; não criamos nenhuma outra ligação para ele.</li><li id=\"items-kept\">Os elementos de um taf, cada um com as suas 10 últimas versões: um elemento que não está concluído é guardado até ser marcado como concluído. Um elemento concluído é guardado 30 dias após a sua última alteração, depois apagado automaticamente em poucos dias. Remover o taf ou eliminar a sua conta elimina-os mais cedo. Um elemento eliminado pode ficar até 35 dias nas cópias encriptadas de recuperação para um ponto no tempo do armazenamento do tafs, usadas apenas para o restaurar após uma falha. Uma cópia dos seus dados que peça inclui os elementos que pode ver.</li><li>O que uma ferramenta devolveu, no registo do planque de cada chamada: 24 horas. Depois disso, o registo guarda apenas se a chamada foi enviada, para que nunca seja enviada duas vezes.</li><li>Numa ligação gerida, a Composio, que faz a chamada, pode também guardar a entrada e a resposta do serviço nos seus registos até um ano, nos Estados Unidos.</li><li>O token ou a chave de uma ligação no planque, ou o início de sessão de uma ligação gerida na Composio: até você a desligar. Se outra das suas ligações puder usar a mesma conta nesse fornecedor, é guardado, sem ser usado, até desligar também essa, e depois revogado. ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("pt"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 96, Col: 311}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " O registo das suas aprovações: até a conta terminar.</li><li>O token push de um dispositivo: até terminar a sessão na app, remover o dispositivo ou a Apple ou a Google comunicarem que o token deixou de existir. A chave pública, o nome, a plataforma e as datas de um dispositivo: enquanto o usa; depois de terminar a sessão desse dispositivo, é marcado como removido e guardado até a conta ser eliminada, para que o KIFF possa recusar uma resposta tardia dele e mostrar que dispositivo assinou uma resposta anterior. A chave pública, o ID e o nome de uma chave de acesso: tal como os do seu dispositivo. A sessão de um computador: até 90 dias, ou até terminar a sessão.</li><li>A sua conta: até ser eliminada. Registos dos serviços: 30 dias. Os armazenamentos do tafs e do planque guardam durante 35 dias cópias encriptadas de recuperação para um ponto no tempo, usadas apenas para restaurar um armazenamento após uma falha.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("pt").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("pt").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 100, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 82, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("pt").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("pt").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 103, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 85, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Tudo o resto está na <a href=\"/pt/privacy#retention\">secção de Conservação do KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Fundamentos de licitude</h2><p>Execução de um contrato, para operar a sua conta e os seus tafs. Interesses legítimos, para a segurança, a prevenção de fraude e a deteção de abusos. Consentimento, para a IA no tafs (<a href=\"#ai\">secção 5</a>). Obrigação jurídica, para os registos fiscais. A <a href=\"/pt/privacy#lawful-bases\">Política de Privacidade do KIFF</a> tem os detalhes.</p></section><section id=\"rights\"><h2>10. Os seus direitos</h2><p>Ao abrigo do RGPD, pode pedir o acesso aos seus dados, a sua retificação, o seu apagamento, a limitação do tratamento ou uma cópia portável, opor-se ao tratamento baseado em interesses legítimos e retirar o consentimento. Envie um email para <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; respondemos sem demora injustificada e, no máximo, no prazo de um mês; num pedido complexo podemos precisar de mais dois meses, e dizemos-lhe isso dentro do primeiro mês. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Algumas delas estão fora do Espaço Económico Europeu, sobretudo nos Estados Unidos. A <a href=\"/pt/privacy#transfers\">Política de Privacidade do KIFF</a> diz como essas transferências são salvaguardadas.</p><p><strong>O seu país.</strong> Em alguns países, a lei pede mais do que esta política diz. O que acrescenta está, em inglês e na língua do país, em <a href=\"/privacy/countries\">O seu país</a>.</p></section><section id=\"retention\"><h2>8. Durante quanto tempo os guardamos</h2><ul><li>O que as suas ferramentas devolvem a um taf: só até a execução terminar. Num chat, o que ele apenas leu é guardado, encriptado, para as mensagens seguintes, usado até o chat estar uma hora inativo e, no máximo, quatro horas após a leitura, sendo depois eliminado automaticamente, no prazo de alguns dias.</li><li>As execuções e os chats de um taf, com o resumo de cada chat: 30 dias. As suas notas de memória: até o taf ser removido. Pode eliminar mais cedo um chat seu com o Coach: as mensagens e os ficheiros que adicionou são eliminados de imediato, enquanto o registo de que cada uma das suas execuções aconteceu, quando e quanto custou fica durante esses 30 dias. Se denunciar uma resposta, a KIFF guarda essa resposta, o seu motivo e a sua nota durante 180 dias, ou até eliminar esse chat ou a sua conta. A KIFF também os envia por email à equipa que lê as denúncias, onde esse email é guardado como o correio de apoio da KIFF.</li><li>As notas curtas do Coach para a sua próxima resposta, por exemplo porque não foi possível fazer uma ligação num chat, ou que um Card foi aprovado: até essa resposta as recolher, no máximo 7 dias; depois, como parte desse chat, enquanto o chat for guardado. Uma cópia fica 24 horas para que uma mensagem reenviada receba a mesma nota. A nota de um chat só é usada nesse chat.</li><li>Impressões digitais das mensagens que envia a um taf ou ao Coach: cada uma é usada durante 30 dias a partir da sua mensagem e depois eliminada automaticamente, no prazo de cerca de dois meses a partir dela. O tafs guarda no máximo as 200 mais recentes de cada taf. Uma impressão digital é um hash com chave, nunca as suas palavras, guardada com quem enviou a mensagem, em que chat e execução, e quando, para que aquilo que a Card de um taf diz que ele pode fazer venha apenas do que escreveu pessoalmente, nunca de uma página nem da mensagem de outra pessoa. Eliminar um chat elimina as suas impressões digitais, e remover o taf ou eliminar a sua conta elimina-as todas.</li><li>Os ficheiros que anexa num chat: com a mensagem a que estão anexados, 30 dias, ou menos se o chat for removido, e em qualquer caso no prazo de 38 dias. Um ficheiro que nenhuma mensagem usa é removido cerca de uma hora depois de o carregar. Eliminar a sua conta elimina-os.</li><li>Ficheiros entregues pelos seus tafs: 30 dias a partir da execução que os criou, depois apagados automaticamente no prazo de um dia. Qualquer membro da sua conta pode eliminar um mais cedo com «Eliminar agora»: o próprio ficheiro desaparece de imediato, sem ficar nenhuma cópia; o seu nome, o seu tamanho e o taf e a execução que o criaram podem ficar até 35 dias nas cópias encriptadas de recuperação para um ponto no tempo do armazenamento do tafs, usadas apenas para o restaurar após uma falha. Remover um taf ou eliminar a sua conta elimina os seus ficheiros. Partilhar um ficheiro envia o próprio ficheiro, e a cópia partilhada fica na app com que a partilhou. Para descarregar um ficheiro, criamos para um membro da sua conta com sessão iniciada uma ligação que deixa de funcionar ao fim de um minuto; não criamos nenhuma outra ligação para ele.</li><li id=\"items-kept\">Os elementos de um taf, cada um com as suas 10 últimas versões: um elemento que não está concluído é guardado até ser marcado como concluído. Um elemento concluído é guardado 30 dias após a sua última alteração, depois apagado automaticamente em poucos dias. Remover o taf ou eliminar a sua conta elimina-os mais cedo. Um elemento eliminado pode ficar até 35 dias nas cópias encriptadas de recuperação para um ponto no tempo do armazenamento do tafs, usadas apenas para o restaurar após uma falha. Uma cópia dos seus dados que peça inclui os elementos que pode ver.</li><li>O que uma ferramenta devolveu, no registo do planque de cada chamada: 24 horas. Depois disso, o registo guarda apenas se a chamada foi enviada, para que nunca seja enviada duas vezes.</li><li>Numa ligação gerida, a Composio, que faz a chamada, pode também guardar a entrada e a resposta do serviço nos seus registos até um ano, nos Estados Unidos.</li><li>O token ou a chave de uma ligação no planque, ou o início de sessão de uma ligação gerida na Composio: até você a desligar. Se outra das suas ligações puder usar a mesma conta nesse fornecedor, é guardado, sem ser usado, até desligar também essa, e depois revogado. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("pt"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("pt"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 114, Col: 510}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 102, Col: 311}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>Para eliminar a sua conta tafs, abra a app, vá a Conta e toque em <em>Eliminar conta</em>, e depois confirme. Não pode ser desfeito. A <a href=\"/pt/privacy#delete-account\">Política de Privacidade do KIFF</a> diz o que é eliminado e quando, e como o pedir por email.</p><p>Pode apresentar uma reclamação à <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspeção de Proteção de Dados da Estónia (Andmekaitse Inspektsioon)</a>, ou à autoridade de controlo do local onde vive.</p><p><strong>O seu país.</strong> Em alguns países, a lei pede mais do que esta política diz. O que acrescenta está, em inglês e na língua do país, em <a href=\"/privacy/countries\">O seu país</a>.</p></section><section id=\"more\"><h2>11. Segurança, crianças e alterações</h2><p>As nossas medidas de segurança estão em <a href=\"/pt/security\">/pt/security</a>. O tafs não se dirige a crianças, e não recolhemos conscientemente dados pessoais de crianças com menos de 16 anos. Alteramos esta política da forma que a <a href=\"/pt/privacy#changes\">Política de Privacidade do KIFF</a> prevê para a sua própria.</p></section><section id=\"contact\"><h2>12. Contacto</h2><p>Perguntas e pedidos sobre privacidade: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Notificações legais formais: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Os termos da própria app estão em <a href=\"/pt/tafs/terms\">/pt/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " O registo das suas aprovações: até a conta terminar.</li><li>O token push de um dispositivo: até terminar a sessão na app, remover o dispositivo ou a Apple ou a Google comunicarem que o token deixou de existir. A chave pública, o nome, a plataforma e as datas de um dispositivo: enquanto o usa; depois de terminar a sessão desse dispositivo, é marcado como removido e guardado até a conta ser eliminada, para que o KIFF possa recusar uma resposta tardia dele e mostrar que dispositivo assinou uma resposta anterior. A chave pública, o ID e o nome de uma chave de acesso: tal como os do seu dispositivo. A sessão de um computador: até 90 dias, ou até terminar a sessão.</li><li>A sua conta: até ser eliminada. Registos dos serviços: 30 dias. Os armazenamentos do tafs e do planque guardam durante 35 dias cópias encriptadas de recuperação para um ponto no tempo, usadas apenas para restaurar um armazenamento após uma falha.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("pt").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 106, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("pt").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 109, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("pt").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 112, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>Tudo o resto está na <a href=\"/pt/privacy#retention\">secção de Conservação do KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Fundamentos de licitude</h2><p>Execução de um contrato, para operar a sua conta e os seus tafs. Interesses legítimos, para a segurança, a prevenção de fraude e a deteção de abusos. Consentimento, para a IA no tafs (<a href=\"#ai\">secção 5</a>). Obrigação jurídica, para os registos fiscais. A <a href=\"/pt/privacy#lawful-bases\">Política de Privacidade do KIFF</a> tem os detalhes.</p></section><section id=\"rights\"><h2>10. Os seus direitos</h2><p>Ao abrigo do RGPD, pode pedir o acesso aos seus dados, a sua retificação, o seu apagamento, a limitação do tratamento ou uma cópia portável, opor-se ao tratamento baseado em interesses legítimos e retirar o consentimento. Envie um email para <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; respondemos sem demora injustificada e, no máximo, no prazo de um mês; num pedido complexo podemos precisar de mais dois meses, e dizemos-lhe isso dentro do primeiro mês. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("pt"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 123, Col: 510}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>Para eliminar a sua conta tafs, abra a app, vá a Conta e toque em <em>Eliminar conta</em>, e depois confirme. Não pode ser desfeito. A <a href=\"/pt/privacy#delete-account\">Política de Privacidade do KIFF</a> diz o que é eliminado e quando, e como o pedir por email.</p><p>Pode apresentar uma reclamação à <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspeção de Proteção de Dados da Estónia (Andmekaitse Inspektsioon)</a>, ou à autoridade de controlo do local onde vive.</p><p><strong>O seu país.</strong> Em alguns países, a lei pede mais do que esta política diz. O que acrescenta está, em inglês e na língua do país, em <a href=\"/privacy/countries\">O seu país</a>.</p></section><section id=\"more\"><h2>11. Segurança, crianças e alterações</h2><p>As nossas medidas de segurança estão em <a href=\"/pt/security\">/pt/security</a>. O tafs não se dirige a crianças, e não recolhemos conscientemente dados pessoais de crianças com menos de 16 anos. Alteramos esta política da forma que a <a href=\"/pt/privacy#changes\">Política de Privacidade do KIFF</a> prevê para a sua própria.</p></section><section id=\"contact\"><h2>12. Contacto</h2><p>Perguntas e pedidos sobre privacidade: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Notificações legais formais: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Os termos da própria app estão em <a href=\"/pt/tafs/terms\">/pt/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -312,347 +386,347 @@ func tafsPrivacyGooglePT() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Dados de utilizador do Google</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Dados de utilizador do Google</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Quando lho pede, o tafs liga um taf à sua conta Google, por exemplo às Google Sheets ou ao Google Calendar que o seu trabalho usa, em Ligar apps, na app. Esta secção diz o que o tafs faz com os dados que recebe da Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>Quando lho pede, o tafs liga um taf à sua conta Google, por exemplo às Google Sheets ou ao Google Calendar que o seu trabalho usa, em Ligar apps, na app. Esta secção diz o que o tafs faz com os dados que recebe da Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Quando lho pede, o tafs liga um taf à sua conta Google, por exemplo ao seu Gmail, ou ao Google Calendar ou às Google Sheets que o seu trabalho usa, em Ligar apps, na app. Esta secção diz o que o tafs faz com os dados que recebe da Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>Quando lho pede, o tafs liga um taf à sua conta Google, por exemplo ao seu Gmail, ou ao Google Calendar ou às Google Sheets que o seu trabalho usa, em Ligar apps, na app. Esta secção diz o que o tafs faz com os dados que recebe da Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa: as folhas de cálculo que mantém atualizadas, ou os eventos dos calendários de que trata. Só os altera quando o Card do taf o permite, e o que passar dos limites do Card espera pela sua aprovação ou é recusado, conforme o Card indica.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa: as folhas de cálculo que mantém atualizadas, ou os eventos dos calendários de que trata. Só os altera quando o Card do taf o permite, e o que passar dos limites do Card espera pela sua aprovação ou é recusado, conforme o Card indica.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa. No seu Gmail, lê as suas mensagens e conversas para encontrar as que precisam de resposta, e escreve rascunhos; só envia emails quando o Card do taf o permite. No Google Calendar e nas Google Sheets, lê os eventos dos calendários de que trata, ou as folhas de cálculo que mantém atualizadas, e só os altera quando o Card do taf o permite. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa. No seu Gmail, lê as suas mensagens e conversas para encontrar as que precisam de resposta, e escreve rascunhos; só envia emails quando o Card do taf o permite. No Google Calendar e nas Google Sheets, lê os eventos dos calendários de que trata, ou as folhas de cálculo que mantém atualizadas, e só os altera quando o Card do taf o permite. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "No Google Tasks, lê as listas de tarefas de que trata, e só adiciona, conclui, move ou apaga tarefas quando o Card do taf o permite. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "No Google Tasks, lê as listas de tarefas de que trata, e só adiciona, conclui, move ou apaga tarefas quando o Card do taf o permite. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "O que passar dos limites do Card espera pela sua aprovação ou é recusado, conforme o Card indica.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "O que passar dos limites do Card espera pela sua aprovação ou é recusado, conforme o Card indica.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Porquê:</strong> apenas para fazer o trabalho que configurou para esse taf, e para lhe mostrar a que conta Google está ligado: o respetivo email, guardado com a ligação até a desligar.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>Porquê:</strong> apenas para fazer o trabalho que configurou para esse taf, e para lhe mostrar a que conta Google está ligado: o respetivo email, guardado com a ligação até a desligar.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Como se liga cada app Google:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>Como se liga cada app Google:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Através do nosso parceiro de início de sessão, que consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 157, Col: 152}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("pt")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>Através do próprio início de sessão Google do tafs, sem nenhuma outra empresa pelo meio: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 160, Col: 135}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("pt") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 164, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("pt"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 164, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li>Através do nosso parceiro de início de sessão, que consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("pt").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 164, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 166, Col: 152}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("pt")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>Através do próprio início de sessão Google do tafs, sem nenhuma outra empresa pelo meio: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("pt").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 165, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 169, Col: 135}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 168, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 168, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Uma app que conste de ambos liga-se de uma forma ou de outra, consoante a sua conta. A própria página de início de sessão da Google mostra a qual dá permissão.")
+			for _, a := range googlePending("pt") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>O que permite:</strong> inicia sessão na própria página da Google e escolhe o que permitir.<ul><li><strong>Através do nosso parceiro de início de sessão:</strong> o tafs pede apenas o acesso de que as ferramentas do taf precisam. Se esse acesso mais restrito não for possível, pede o acesso habitual da app, e di-lo antes de iniciar sessão. Se o acesso habitual incluir dados pessoais que o taf não usa, o tafs não liga.</li><li><strong>Através do próprio início de sessão Google do tafs:</strong> o início de sessão pede de uma só vez todo o acesso indicado abaixo para essa app, mesmo quando o taf apenas lê.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>O que permite:</strong> inicia sessão na própria página da Google e escolhe o que permitir. O início de sessão pede de uma só vez todo o acesso indicado abaixo para essa app, mesmo quando o taf apenas lê.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>O que permite:</strong> inicia sessão na própria página da Google e escolhe o que permitir. O tafs pede apenas o acesso de que as ferramentas do taf precisam. Se esse acesso mais restrito não for possível, pede o acesso habitual da app, e di-lo antes de iniciar sessão. Se o acesso habitual incluir dados pessoais que o taf não usa, o tafs não liga.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Como um taf os usa:</strong> um taf usa apenas as ferramentas aprovadas no seu Card. Cada chamada é verificada face a uma autorização para essa ferramenta exata e esses argumentos antes de qualquer coisa ser enviada, e uma chamada fora do acesso que deu é recusada. As ações que pedem a sua aprovação de cada vez são definidas no Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>O acesso que o próprio início de sessão Google do tafs pede:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 173, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>O acesso que o tafs pede:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("pt"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 173, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("pt") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("pt").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 203, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 173, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("pt").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 174, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 206, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 206, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 177, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 177, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Por muito que um início de sessão permita, o taf só usa as ferramentas do seu Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "Uma app que conste de ambos liga-se de uma forma ou de outra, consoante a sua conta. A própria página de início de sessão da Google mostra a qual dá permissão.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Quem guarda o seu início de sessão:</strong><ul><li><strong>Através do nosso parceiro de início de sessão:</strong> o seu início de sessão Google é guardado pelo nosso parceiro de início de sessão, que consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>, e nunca é dado a um taf nem ao planque. Nem o taf nem o tafs veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li><li><strong>Através do próprio início de sessão Google do tafs:</strong> o planque, o serviço de ligações do próprio tafs, guarda o seu token Google para a sua empresa, encriptado com AWS KMS na União Europeia (Irlanda), e usa-o apenas para fazer uma chamada que o Card do taf permite. Nunca é dado a um taf, e nem o taf nem o modelo de IA veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>O que permite:</strong> inicia sessão na própria página da Google e escolhe o que permitir.<ul><li><strong>Através do nosso parceiro de início de sessão:</strong> o tafs pede apenas o acesso de que as ferramentas do taf precisam. Se esse acesso mais restrito não for possível, pede o acesso habitual da app, e di-lo antes de iniciar sessão. Se o acesso habitual incluir dados pessoais que o taf não usa, o tafs não liga.</li><li><strong>Através do próprio início de sessão Google do tafs:</strong> o início de sessão pede de uma só vez todo o acesso indicado abaixo para essa app, mesmo quando o taf apenas lê.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Quem guarda o seu início de sessão:</strong> o planque, o serviço de ligações do próprio tafs, guarda o seu token Google para a sua empresa, encriptado com AWS KMS na União Europeia (Irlanda), e usa-o apenas para fazer uma chamada que o Card do taf permite. Nunca é dado a um taf, e nem o taf nem o modelo de IA veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>O que permite:</strong> inicia sessão na própria página da Google e escolhe o que permitir. O início de sessão pede de uma só vez todo o acesso indicado abaixo para essa app, mesmo quando o taf apenas lê.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Quem guarda o seu início de sessão:</strong> o seu início de sessão Google é guardado pelo nosso parceiro de início de sessão, que consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>, e nunca é dado a um taf nem ao planque. Nem o taf nem o tafs veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>O que permite:</strong> inicia sessão na própria página da Google e escolhe o que permitir. O tafs pede apenas o acesso de que as ferramentas do taf precisam. Se esse acesso mais restrito não for possível, pede o acesso habitual da app, e di-lo antes de iniciar sessão. Se o acesso habitual incluir dados pessoais que o taf não usa, o tafs não liga.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Como um taf os usa:</strong> um taf usa apenas as ferramentas aprovadas no seu Card. Cada chamada é verificada face a uma autorização para essa ferramenta exata e esses argumentos antes de qualquer coisa ser enviada, e uma chamada fora do acesso que deu é recusada. As ações que pedem a sua aprovação de cada vez são definidas no Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("pt")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>O acesso que o próprio início de sessão Google do tafs pede:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>O acesso que o tafs pede:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("pt") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 212, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 215, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_tafs_privacy.templ`, Line: 215, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>Por muito que um início de sessão permita, o taf só usa as ferramentas do seu Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Quem mais os recebe:</strong> o que um taf lê da Google vai para o modelo de IA que faz funcionar o taf, só depois de o permitir (ver <a href=\"#ai\">A IA no tafs</a>), que o guarda até 30 dias ao abrigo dos termos do seu fornecedor.<ul><li><strong>Através do nosso parceiro de início de sessão:</strong> passa também pelo nosso parceiro de início de sessão, que faz cada chamada.</li><li><strong>Através do próprio início de sessão Google do tafs:</strong> o planque chama a Google diretamente, por isso nenhuma outra empresa faz a chamada nem guarda o seu início de sessão.</li></ul>Ambos constam de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Quem guarda o seu início de sessão:</strong><ul><li><strong>Através do nosso parceiro de início de sessão:</strong> o seu início de sessão Google é guardado pelo nosso parceiro de início de sessão, que consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>, e nunca é dado a um taf nem ao planque. Nem o taf nem o tafs veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li><li><strong>Através do próprio início de sessão Google do tafs:</strong> o planque, o serviço de ligações do próprio tafs, guarda o seu token Google para a sua empresa, encriptado com AWS KMS na União Europeia (Irlanda), e usa-o apenas para fazer uma chamada que o Card do taf permite. Nunca é dado a um taf, e nem o taf nem o modelo de IA veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Quem mais os recebe:</strong> o que um taf lê da Google vai para o modelo de IA que faz funcionar o taf, só depois de o permitir (ver <a href=\"#ai\">A IA no tafs</a>), que o guarda até 30 dias ao abrigo dos termos do seu fornecedor. O planque chama a Google diretamente, por isso nenhuma outra empresa faz a chamada nem guarda o seu início de sessão. O fornecedor do modelo de IA consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Quem guarda o seu início de sessão:</strong> o planque, o serviço de ligações do próprio tafs, guarda o seu token Google para a sua empresa, encriptado com AWS KMS na União Europeia (Irlanda), e usa-o apenas para fazer uma chamada que o Card do taf permite. Nunca é dado a um taf, e nem o taf nem o modelo de IA veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Quem mais os recebe:</strong> o que um taf lê da Google vai para o modelo de IA que faz funcionar o taf, só depois de o permitir (ver <a href=\"#ai\">A IA no tafs</a>), que o guarda até 30 dias ao abrigo dos termos do seu fornecedor. Passa também pelo nosso parceiro de início de sessão, que faz cada chamada. Ambos constam de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>Quem guarda o seu início de sessão:</strong> o seu início de sessão Google é guardado pelo nosso parceiro de início de sessão, que consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>, e nunca é dado a um taf nem ao planque. Nem o taf nem o tafs veem a sua palavra-passe ou os seus tokens Google. Outro dos seus tafs que precise do mesmo acesso reutiliza o início de sessão, e cada taf usa apenas as ferramentas que aprovou para ele.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Treino de IA:</strong> os dados de utilizador do Google não são usados para treinar modelos de IA.</li><li><strong>Imagens:</strong> o tafs não cria nem edita imagens ou vídeos: a sua IA escreve texto. Nunca usa as APIs do Google nem os dados de utilizador do Google para criar, editar ou partilhar imagens íntimas de alguém (imagens íntimas não consentidas, NCII), nem qualquer outra imagem de uma pessoa.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>Quem mais os recebe:</strong> o que um taf lê da Google vai para o modelo de IA que faz funcionar o taf, só depois de o permitir (ver <a href=\"#ai\">A IA no tafs</a>), que o guarda até 30 dias ao abrigo dos termos do seu fornecedor.<ul><li><strong>Através do nosso parceiro de início de sessão:</strong> passa também pelo nosso parceiro de início de sessão, que faz cada chamada.</li><li><strong>Através do próprio início de sessão Google do tafs:</strong> o planque chama a Google diretamente, por isso nenhuma outra empresa faz a chamada nem guarda o seu início de sessão.</li></ul>Ambos constam de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("pt")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>Quem mais os recebe:</strong> o que um taf lê da Google vai para o modelo de IA que faz funcionar o taf, só depois de o permitir (ver <a href=\"#ai\">A IA no tafs</a>), que o guarda até 30 dias ao abrigo dos termos do seu fornecedor. O planque chama a Google diretamente, por isso nenhuma outra empresa faz a chamada nem guarda o seu início de sessão. O fornecedor do modelo de IA consta de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>Quem mais os recebe:</strong> o que um taf lê da Google vai para o modelo de IA que faz funcionar o taf, só depois de o permitir (ver <a href=\"#ai\">A IA no tafs</a>), que o guarda até 30 dias ao abrigo dos termos do seu fornecedor. Passa também pelo nosso parceiro de início de sessão, que faz cada chamada. Ambos constam de <a href=\"/pt/subprocessors\">/pt/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>Treino de IA:</strong> os dados de utilizador do Google não são usados para treinar modelos de IA.</li><li><strong>Imagens:</strong> o tafs não cria nem edita imagens ou vídeos: a sua IA escreve texto. Nunca usa as APIs do Google nem os dados de utilizador do Google para criar, editar ou partilhar imagens íntimas de alguém (imagens íntimas não consentidas, NCII), nem qualquer outra imagem de uma pessoa.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("pt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Durante quanto tempo, e onde:</strong> as suas folhas de cálculo e os seus eventos ficam na sua conta Google. No armazenamento do próprio tafs, o que uma ferramenta devolve só é guardado até a execução do taf terminar. O planque, que transmite cada chamada, guarda o que a Google devolve durante 24 horas, para que uma chamada repetida obtenha a mesma resposta e nunca seja enviada duas vezes; depois disso, guarda apenas se a chamada foi enviada. Num chat, o que foi apenas lido é guardado, encriptado, usado até o chat estar uma hora inativo e, no máximo, quatro horas após a leitura, sendo depois eliminado automaticamente, no prazo de alguns dias. O registo de uma execução e o seu chat são guardados 30 dias, e as notas de um taf até remover o taf (ver <a href=\"#retention\">Durante quanto tempo os guardamos</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>Durante quanto tempo, e onde:</strong> as suas folhas de cálculo e os seus eventos ficam na sua conta Google. No armazenamento do próprio tafs, o que uma ferramenta devolve só é guardado até a execução do taf terminar. O planque, que transmite cada chamada, guarda o que a Google devolve durante 24 horas, para que uma chamada repetida obtenha a mesma resposta e nunca seja enviada duas vezes; depois disso, guarda apenas se a chamada foi enviada. Num chat, o que foi apenas lido é guardado, encriptado, usado até o chat estar uma hora inativo e, no máximo, quatro horas após a leitura, sendo depois eliminado automaticamente, no prazo de alguns dias. O registo de uma execução e o seu chat são guardados 30 dias, e as notas de um taf até remover o taf (ver <a href=\"#retention\">Durante quanto tempo os guardamos</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Durante quanto tempo, e onde:</strong> os seus rascunhos, eventos e folhas de cálculo ficam na sua conta Google. No armazenamento do próprio tafs, o que uma ferramenta devolve só é guardado até a execução do taf terminar. O planque, que transmite cada chamada, guarda o que a Google devolve durante 24 horas, para que uma chamada repetida obtenha a mesma resposta e nunca seja enviada duas vezes; depois disso, guarda apenas se a chamada foi enviada. Num chat, o que foi apenas lido é guardado, encriptado, usado até o chat estar uma hora inativo e, no máximo, quatro horas após a leitura, sendo depois eliminado automaticamente, no prazo de alguns dias. O registo de uma execução e o seu chat são guardados 30 dias, e as notas de um taf até remover o taf (ver <a href=\"#retention\">Durante quanto tempo os guardamos</a>). O nosso parceiro de início de sessão, que faz cada chamada, pode também guardar o que foi enviado e o que a Google devolveu nos seus registos até um ano, nos Estados Unidos.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>Durante quanto tempo, e onde:</strong> os seus rascunhos, eventos e folhas de cálculo ficam na sua conta Google. No armazenamento do próprio tafs, o que uma ferramenta devolve só é guardado até a execução do taf terminar. O planque, que transmite cada chamada, guarda o que a Google devolve durante 24 horas, para que uma chamada repetida obtenha a mesma resposta e nunca seja enviada duas vezes; depois disso, guarda apenas se a chamada foi enviada. Num chat, o que foi apenas lido é guardado, encriptado, usado até o chat estar uma hora inativo e, no máximo, quatro horas após a leitura, sendo depois eliminado automaticamente, no prazo de alguns dias. O registo de uma execução e o seu chat são guardados 30 dias, e as notas de um taf até remover o taf (ver <a href=\"#retention\">Durante quanto tempo os guardamos</a>). O nosso parceiro de início de sessão, que faz cada chamada, pode também guardar o que foi enviado e o que a Google devolveu nos seus registos até um ano, nos Estados Unidos.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Pôr-lhe fim:</strong><ul><li>Desligue a Google na app, em Ligar apps ou no separador Card do taf. As suas ferramentas Google param de imediato, e o tafs pede de imediato à Google que revogue o início de sessão; isso pode concluir-se um pouco mais tarde.</li><li>Remova um taf, e as suas ligações terminam com ele. Um início de sessão Google que outro dos seus tafs ainda usa mantém-se até o último deles ser removido.</li><li>Retire o acesso do tafs em qualquer altura na sua Conta Google, em <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Os seus tafs deixam de chegar à Google, e a app indica-lhe que a sessão da ligação à Google foi terminada.</li><li>Elimine a sua conta: os seus tafs, chats, notas, ficheiros e ligações são apagados de imediato, e das suas cópias de recuperação para um ponto no tempo no prazo de 35 dias, e os seus tokens Google são revogados quando a Google o permite.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>Pôr-lhe fim:</strong><ul><li>Desligue a Google na app, em Ligar apps ou no separador Card do taf. As suas ferramentas Google param de imediato, e o tafs pede de imediato à Google que revogue o início de sessão; isso pode concluir-se um pouco mais tarde.</li><li>Remova um taf, e as suas ligações terminam com ele. Um início de sessão Google que outro dos seus tafs ainda usa mantém-se até o último deles ser removido.</li><li>Retire o acesso do tafs em qualquer altura na sua Conta Google, em <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Os seus tafs deixam de chegar à Google, e a app indica-lhe que a sessão da ligação à Google foi terminada.</li><li>Elimine a sua conta: os seus tafs, chats, notas, ficheiros e ligações são apagados de imediato, e das suas cópias de recuperação para um ponto no tempo no prazo de 35 dias, e os seus tokens Google são revogados quando a Google o permite.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

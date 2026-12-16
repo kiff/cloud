@@ -2,6 +2,8 @@ package gateway
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -33,7 +35,13 @@ const RequestArg = "kiff_request_id"
 // Reasons a refund is refused for before KIFF decides it.
 const (
 	ReasonCaseUnreadable = "refund_case_unreadable"
-	ReasonChargeBusy     = thune.ReasonChargeBusy
+	// ReasonCaseReadUnasked is apps/api's reason for a case read it allowed
+	// that a Card would have held for its owner (mandate.ReasonCaseReadUnasked).
+	ReasonCaseReadUnasked = "case_read_unasked"
+	ReasonChargeBusy      = thune.ReasonChargeBusy
+	// ReasonCaseRefused is the one code the agent gets for a case refused on
+	// what an unasked charge read found: thune's own codes would tell it.
+	ReasonCaseRefused = "refund_case_refused"
 )
 
 var requestSchema = map[string]any{
@@ -151,6 +159,15 @@ func (r caseReader) read(ctx context.Context, tool string, args map[string]strin
 			in[k] = v
 		}
 	}
+	// Its own operation id, new each time: a case read is never the
+	// agent's identical lookup (a read with no operation id joins one still
+	// held), so it is always decided as KIFF's own case read, under a
+	// proposal of its own.
+	op := make([]byte, 16)
+	if _, err := rand.Read(op); err != nil {
+		return nil, fmt.Errorf("the read %s couldn't be given its own id", tool)
+	}
+	in[OperationArg] = "kiff-case-" + hex.EncodeToString(op)
 	raw, _ := json.Marshal(in)
 	// Its answer stays here (thune's facts): no pinned twin raises it, so a
 	// charge read pinned to GetChargesCharge asks no one, as before.
@@ -339,6 +356,24 @@ func ownerAskCode(c thune.Case) string {
 	return ""
 }
 
+// caseRefusalUnasked is the agent's words for a case thune refused after a
+// case read KIFF made without asking the owner (caseNote.Unasked): none of
+// the charge's facts.
+const caseRefusalUnasked = "Not sent: KIFF's check of the charge refused this refund. The owner can see why in KIFF; do not try other amounts."
+
+// tellsChargeFacts says whether a case's refusal words carry what its charge
+// read found: what is left, nothing left, a dispute, or a change since. A
+// claim by another call, or an amount of 0, says nothing of the charge.
+func tellsChargeFacts(reasons []string) bool {
+	for _, r := range reasons {
+		switch r {
+		case thune.ReasonOverRemainder, thune.ReasonNothingLeft, thune.ReasonDisputeOpen, thune.ReasonFactsChanged, thune.ReasonCurrency:
+			return true
+		}
+	}
+	return false
+}
+
 // caseRefusal is the agent's words for a case thune refused.
 func caseRefusal(c thune.Case, holder thune.ClaimResult) string {
 	f := c.Facts
@@ -366,6 +401,9 @@ func caseRefusal(c thune.Case, holder thune.ClaimResult) string {
 // refundFirst decides a governed refund's first call: its case first, then
 // KIFF's decision on the authorized amount, then how it ended.
 func (a *agent) refundFirst(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, from []invocation.State) (json.RawMessage, error) {
+	// What the case reads learn of their decisions: one a Card would have
+	// held for its owner keeps the charge's facts out of the agent's words.
+	ctx, note := withCaseNote(ctx)
 	id, ask, why := a.caseIdentity(ctx, t, in, params)
 	if why != "" {
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
@@ -384,8 +422,17 @@ func (a *agent) refundFirst(ctx context.Context, t Tool, in invocation.Invocatio
 			Reasons: []string{ReasonCaseUnreadable}}, nil)
 	}
 	if b.Case.Verdict == thune.VerdictRefuse {
+		words, reasons := caseRefusal(b.Case, b.Claim), b.Case.Reasons
+		if note.Unasked && tellsChargeFacts(b.Case.Reasons) {
+			// The charge was read for this refund without its owner being
+			// asked, though a Card asks before each such read: the agent learns
+			// none of what the read found (what is left, a dispute), in words
+			// or in codes. KIFF's record keeps thune's codes after
+			// ReasonCaseRefused, which is all the agent is answered (callOf).
+			words, reasons = caseRefusalUnasked, append([]string{ReasonCaseRefused}, reasons...)
+		}
 		out, err := a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
-			Message: caseRefusal(b.Case, b.Claim), Reasons: b.Case.Reasons}, nil)
+			Message: words, Reasons: reasons}, nil)
 		a.caseAfter(ctx, t, id, in.Key)
 		return out, err
 	}
@@ -415,6 +462,9 @@ func (a *agent) watchAccount(ctx context.Context, t Tool, id thune.Identity) {
 // refundRetry re-reads a held refund's charge before it is decided again:
 // a changed charge voids the approval.
 func (a *agent) refundRetry(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any) (json.RawMessage, error) {
+	// The retry reads the charge again, as the first call did: a read KIFF
+	// made unasked is noted, so its void tells the agent none of what it found.
+	ctx, note := withCaseNote(ctx)
 	held := []invocation.State{invocation.StateHeld}
 	id, ask, why := a.caseIdentity(ctx, t, in, params)
 	if why != "" {
@@ -426,8 +476,12 @@ func (a *agent) refundRetry(ctx context.Context, t Tool, in invocation.Invocatio
 		return a.heldResult(ctx, in), nil
 	}
 	if b.Void {
+		words, reasons := caseRefusal(b.Case, b.Claim), []string{thune.ReasonFactsChanged}
+		if note.Unasked && tellsChargeFacts(b.Case.Reasons) {
+			words, reasons = caseRefusalUnasked, append([]string{ReasonCaseRefused}, reasons...)
+		}
 		out, err := a.finish(ctx, in.Key, held, invocation.StateRefused, invocation.Update{
-			Message: caseRefusal(b.Case, b.Claim), Reasons: []string{thune.ReasonFactsChanged}}, nil)
+			Message: words, Reasons: reasons}, nil)
 		a.caseAfter(ctx, t, id, in.Key)
 		return out, err
 	}

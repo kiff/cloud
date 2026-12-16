@@ -1,8 +1,9 @@
 # India
 
 This section applies if you live in India. It adds what the Digital Personal Data Protection Act, 2023 (DPDP Act) and
-its Rules ask, beyond KIFF's Privacy Policy and the tafs Privacy Policy. **[ops]** Check which of the Rules'
-phases are in force today; the text below is written for all of them.
+its Rules ask, beyond KIFF's Privacy Policy and the tafs Privacy Policy. The Rules came into force in phases from
+November 2025, and most of the duties below, such as this notice and your rights, apply from May 2027. We already
+do what this section says.
 
 ## 1. Notice
 
@@ -18,8 +19,7 @@ We process your personal data, with your consent, for these purposes:
 
 You can withdraw your consent at any time, as easily as you gave it: in Account (for the AI) or at privacy@kiff.dev
 (for everything else). Withdrawing doesn't affect what was done before. Where the service needs that data, it stops
-for you, and we tell you what stops before we act. You can also give, manage or withdraw consent through a consent
-manager registered with the Data Protection Board of India.
+for you, and we tell you what stops before we act.
 
 ## 2. Age
 
@@ -49,4 +49,3 @@ If a breach affects your personal data, we tell you and the Data Protection Boar
 ## 7. Languages
 
 You can ask for this notice in English or in any language in the Eighth Schedule to the Constitution of India.
-**[translation]** Hindi first, on request.

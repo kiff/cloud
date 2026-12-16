@@ -6,7 +6,7 @@ KIFF's Privacy Policy and the tafs Privacy Policy.
 ## 1. Purposes and consent
 
 We collect, use and disclose your personal data only for the purposes in the two policies, with your consent when
-you sign up and tick the box, or as the PDPA otherwise allows. You can withdraw consent at privacy@kiff.dev; we tell
+you sign up and tick the box, or as the PDPA otherwise allows. Sending anything to the AI also asks you first, and you can withdraw that in Account. You can withdraw consent at privacy@kiff.dev; we tell
 you what withdrawing means for the service before we act on it.
 
 ## 2. Outside Singapore

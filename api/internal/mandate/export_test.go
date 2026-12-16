@@ -33,3 +33,7 @@ func SetWarningUnlockSQL(sql string) func() {
 
 // PlainFieldForTest is plainField, for the buying vector's hidden set.
 var PlainFieldForTest = plainField
+
+// WithOwnerAskForTest is withOwnerAsk, for a test that hands it Cards the
+// store would have filtered out (out of force, for another action).
+var WithOwnerAskForTest = withOwnerAsk

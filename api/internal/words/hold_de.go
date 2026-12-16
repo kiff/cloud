@@ -37,5 +37,34 @@ func init() {
 			return fmt.Sprintf("Cards, die einkaufen, gibt es für das Land deines Unternehmens (%s) noch nicht.", country)
 		},
 		PurchasesNotForAccount: "Cards, die einkaufen, gibt es für dieses Konto noch nicht.",
+		PurchasesNotSetUp:      "Cards, die einkaufen, sind für dieses Konto noch nicht eingerichtet.",
+		HoldOrderTitle:         "Zahlungspflichtig bestellen",
+		HoldOrderAction:        func(total string) string { return "Zahlungspflichtig bestellen: " + total },
+		HoldAsPerson:           "Als Privatperson gekauft",
+		HoldAsBusiness:         func(company string) string { return "Als Unternehmen gekauft: " + company },
+		HoldSellerDetails:      "Angaben zum Verkäufer",
+		HoldSellerUnread:       "Die Angaben zum Verkäufer wurden nicht gelesen.",
+		HoldTermsAccept: func(shop string) string {
+			return "Mit deiner Genehmigung bestellst du und akzeptierst die Verkaufsbedingungen von " + shop + "."
+		},
+		HoldWithdrawConsumer: "Du kannst innerhalb von 14 Tagen nach der Lieferung widerrufen.",
+		HoldShopGivesDays:    func(shop, days string) string { return shop + " gewährt " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Für " + company + " gekauft: kein gesetzliches Widerrufsrecht. Eigene Rückgabe bei " + shop + ": " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Für " + company + " gekauft: kein gesetzliches Widerrufsrecht, und der Shop nimmt nichts zurück."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string { return "Für " + company + " gekauft: kein gesetzliches Widerrufsrecht." },
+		HoldWithdrawUnknown: func(shop, days string) string {
+			return "Rückgabe und Widerruf: nach den Bedingungen von " + shop + " (" + days + ")."
+		},
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Rückgabe und Widerruf: nach den Bedingungen von " + shop + "." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 Tag"
+			}
+			return de.Count(n) + " Tage"
+		},
 	}
 }

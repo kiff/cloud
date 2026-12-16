@@ -37,5 +37,36 @@ func init() {
 			return fmt.Sprintf("Las Cards que compran aún no están disponibles para el país de tu empresa (%s).", country)
 		},
 		PurchasesNotForAccount: "Las Cards que compran aún no están disponibles para esta cuenta.",
+		PurchasesNotSetUp:      "Las Cards que compran aún no están configuradas para esta cuenta.",
+		HoldOrderTitle:         "Pedir y pagar",
+		HoldOrderAction:        func(total string) string { return "Pedir y pagar " + total },
+		HoldAsPerson:           "Comprado como particular",
+		HoldAsBusiness:         func(company string) string { return "Comprado como empresa: " + company },
+		HoldSellerDetails:      "Datos del vendedor",
+		HoldSellerUnread:       "No se han leído los datos del vendedor.",
+		HoldTermsAccept: func(shop string) string {
+			return "Al aprobar, haces el pedido y aceptas las condiciones de venta de " + shop + "."
+		},
+		HoldWithdrawConsumer: "Puedes desistir en los 14 días siguientes a la entrega.",
+		HoldShopGivesDays:    func(shop, days string) string { return shop + " da " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Comprado para " + company + ": sin derecho legal de desistimiento. Devoluciones propias de " + shop + ": " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Comprado para " + company + ": sin derecho legal de desistimiento, y la tienda no acepta devoluciones."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string {
+			return "Comprado para " + company + ": sin derecho legal de desistimiento."
+		},
+		HoldWithdrawUnknown: func(shop, days string) string {
+			return "Devoluciones y desistimiento: condiciones de " + shop + " (" + days + ")."
+		},
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Devoluciones y desistimiento: condiciones de " + shop + "." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 día"
+			}
+			return es.Count(n) + " días"
+		},
 	}
 }

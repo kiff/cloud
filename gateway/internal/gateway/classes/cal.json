@@ -233,6 +233,55 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Subscribes a subscriberUrl to a platform client's events. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "CAL_CREATE_MEMBERSHIP_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to the organization, and can accept the membership on their behalf."
+  },
+  {
+   "name": "CAL_ADD_MEMBER_TO_TEAM_USING_ORG_AND_TEAM_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team in the organization, with a role up to owner."
+  },
+  {
+   "name": "CAL_CREATE_TEAM_MEMBERSHIP_WITH_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team with a role, up to owner."
+  },
+  {
+   "name": "create_cal_event_phone_invite_link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes and answers an invite link anyone holding it can use."
+  },
+  {
+   "name": "create_team_invite",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: makes a team invite and may answer its link, which lets whoever holds it join the team."
+  },
+  {
+   "name": "CAL_MODIFY_ORGANIZATION_MEMBERSHIP_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes an organization membership (PATCH /v2/organizations/{orgId}/memberships/{membershipId}): its role can go from member to admin or owner."
+  },
+  {
+   "name": "CAL_UPDATE_TEAM_MEMBERSHIP_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a team membership (PATCH /v2/teams/{teamId}/memberships/{membershipId}): its role can go from member to admin or owner."
   }
  ]
 }

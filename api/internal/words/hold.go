@@ -45,7 +45,34 @@ type PurchaseHold struct {
 	DeliveryNoAddress string
 	// Why an account can't have Cards that buy (purchase.AvailabilityWords):
 	// its business's country isn't served yet, named in the reader's
-	// language, or no country is known for it yet.
+	// language, or no country is known for it yet; or, PurchasesNotSetUp,
+	// no account at the issuer is recorded for it, which is its setup.
 	PurchasesNotInCountry  func(country string) string
 	PurchasesNotForAccount string
+	PurchasesNotSetUp      string
+	// The order screen (design/purchase-companion-eu.md §3): its title and the
+	// action beside the fingerprint, which say that it orders and pays.
+	HoldOrderTitle  string
+	HoldOrderAction func(total string) string
+	// Who buys, from the Card: a person, or a business named by its invoice.
+	HoldAsPerson   string
+	HoldAsBusiness func(company string) string
+	// The link to the seller's address and contact, from KIFF's row for the
+	// shop, and the line that approving accepts the shop's terms of sale.
+	HoldSellerDetails string
+	HoldSellerUnread  string
+	HoldTermsAccept   func(shop string) string
+	// The withdrawal line, one of these, picked from who buys and the shop's
+	// row: a person's statutory 14 days, and the shop's own days after it only
+	// when they're more; a business's, with the shop's returns, none, or none
+	// known; and, with who buys unknown, the shop's terms, claiming no right
+	// either way. HoldDays is a count of days, in the language's plural.
+	HoldWithdrawConsumer     string
+	HoldShopGivesDays        func(shop, days string) string
+	HoldWithdrawBusiness     func(company, shop, days string) string
+	HoldWithdrawBusinessNone func(company string) string
+	HoldWithdrawBusinessOnly func(company string) string
+	HoldWithdrawUnknown      func(shop, days string) string
+	HoldWithdrawUnknownTerms func(shop string) string
+	HoldDays                 func(n int64) string
 }

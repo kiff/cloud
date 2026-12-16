@@ -72,6 +72,48 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Takes a replacement notification_url, pointing a standing stream of a chat's or a channel's messages at another URL: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_TEAM_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a team, as a member or an owner."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_TEAM_MEMBERS_BULK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds several people to a team at once, as members or owners."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_MEMBER_TO_CHANNEL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a channel, as a member or an owner."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_CHAT_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a chat, who can then see its history from the date it gives."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_GROUP_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a person to a group, with its mailbox and files."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_ADD_MEMBER_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team, an owner role included: they read its channels and files."
   }
  ],
  "hands_out_when": [

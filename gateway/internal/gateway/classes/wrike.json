@@ -50,6 +50,20 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Resumes a suspended webhook, which then sends every later event to its hookUrl again: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "prepare_attachment",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a signed upload URL: whoever holds it writes to the account."
+  },
+  {
+   "name": "prefill_requestform",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a prefilled request form link that anyone holding it can submit."
   }
  ]
 }

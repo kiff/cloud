@@ -331,6 +331,8 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		p.Type = "kiff.session.ended"
 	case AskWaiting:
 		p.Type = "kiff.ask.waiting"
+	case AskEnded:
+		p.Type = "kiff.ask.ended"
 	}
 	return p
 }

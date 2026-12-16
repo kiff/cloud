@@ -31,7 +31,7 @@ func (s *MemoryStore) end(a Ask, status string, at time.Time) Ask {
 // expire marks expired the open asks past their time. Under mu.
 func (s *MemoryStore) expire(now time.Time) {
 	for _, a := range s.asks {
-		if a.Status == StatusOpen && !now.Before(a.ExpiresAt) {
+		if a.Pending() && !now.Before(a.ExpiresAt) {
 			s.end(a, StatusExpired, a.ExpiresAt)
 		}
 	}
@@ -58,7 +58,7 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	defer s.mu.Unlock()
 	s.expire(now)
 	for _, o := range s.asks {
-		if o.Tenant == a.Tenant && o.Computer == a.Computer && o.Status == StatusOpen {
+		if o.Tenant == a.Tenant && o.Computer == a.Computer && o.Pending() {
 			return ErrOpen
 		}
 	}
@@ -117,7 +117,7 @@ func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA2
 	if !ok || a.Phone != phone {
 		return Ask{}, false, ErrNotFound
 	}
-	if a.Status != StatusOpen || a.Method != method || a.Path != path || a.BodySHA256 != bodySHA256 {
+	if !a.Pending() || a.Method != method || a.Path != path || a.BodySHA256 != bodySHA256 {
 		return copyAsk(a), false, nil
 	}
 	return s.end(a, StatusDone, now), true, nil
@@ -129,7 +129,7 @@ func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.
 	s.expire(now)
 	n := 0
 	for _, a := range s.asks {
-		if a.Tenant == tenant && a.Status == StatusOpen && (a.Computer == device || a.Phone == device) {
+		if a.Tenant == tenant && a.Pending() && (a.Computer == device || a.Phone == device) {
 			s.end(a, StatusEnded, now)
 			n++
 		}
@@ -149,5 +149,46 @@ func (s *MemoryStore) LiftPause(_ context.Context, tenant, computer string, now 
 	defer s.mu.Unlock()
 	s.expire(now)
 	s.lifted[tenant+"/"+computer] = now.UTC()
+	return nil
+}
+
+func (s *MemoryStore) Cancel(_ context.Context, id, tenant, computer string, now time.Time) (Ask, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok || a.Tenant != tenant || a.Computer != computer {
+		return Ask{}, ErrNotFound
+	}
+	if a.Status != StatusOpen {
+		return copyAsk(a), ErrNotOpen
+	}
+	return s.end(a, StatusCancelled, now), nil
+}
+
+func (s *MemoryStore) Take(_ context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok || a.Phone != phone {
+		return Ask{}, false, ErrNotFound
+	}
+	if a.Status != StatusOpen || a.Method != method || a.Path != path || a.BodySHA256 != bodySHA256 {
+		return copyAsk(a), false, nil
+	}
+	a.Status = StatusAnswering
+	s.asks[id] = a
+	return copyAsk(a), true, nil
+}
+
+func (s *MemoryStore) Release(_ context.Context, id, phone string, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	if a, ok := s.asks[id]; ok && a.Phone == phone && a.Status == StatusAnswering {
+		a.Status = StatusOpen
+		s.asks[id] = a
+	}
 	return nil
 }

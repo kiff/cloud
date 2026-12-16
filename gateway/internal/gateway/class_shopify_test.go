@@ -137,8 +137,8 @@ func TestShopifyRowsClassMatchesWhatTheyDo(t *testing.T) {
 	if err := json.Unmarshal(raw, &table); err != nil {
 		t.Fatal(err)
 	}
-	if table.App != "shopify" || len(table.Tools) != 387 {
-		t.Fatalf("app %q with %d tools, want shopify with 387", table.App, len(table.Tools))
+	if table.App != "shopify" || len(table.Tools) != 389 {
+		t.Fatalf("app %q with %d tools, want shopify with 389", table.App, len(table.Tools))
 	}
 	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "held": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
 	seen := map[string]bool{}
@@ -172,8 +172,9 @@ var shopifyPlainWrites = []string{
 }
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
-// class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 191, ClassWrite: 27, ClassIrreversible: 80, ClassDelete: 41, ClassMoney: 48}
+// class to another changes them. Irreversible is 82 since the REST
+// abandoned-checkouts list's row (each checkout's recovery URL, handed out).
+var shopifyClassCounts = map[Class]int{ClassRead: 191, ClassWrite: 27, ClassIrreversible: 82, ClassDelete: 41, ClassMoney: 48}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")

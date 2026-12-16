@@ -26,7 +26,7 @@ var cardLimitsRefused = map[string]string{
 	"es":   "espera tu aprobación o se rechaza, según diga la Card",
 	"et":   "ootab teie kinnitust või lükatakse tagasi, nagu Card ütleb",
 	"fr":   "attend votre approbation ou est refusé, selon ce que dit la Card",
-	"he":   "ממתין לאישורכם או נדחה, כפי שהכרטיס קובע",
+	"he":   "ממתין לאישור שלך או נדחה, כפי שהכרטיס קובע",
 	"hi":   "Card के अनुसार आपकी मंज़ूरी का इंतज़ार करता है या अस्वीकार कर दिया जाता है",
 	"hr":   "čeka vaše odobrenje ili se odbija, kako Card određuje",
 	"hu":   "az Ön jóváhagyására vár, vagy elutasításra kerül, ahogy a Card előírja",

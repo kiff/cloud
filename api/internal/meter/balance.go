@@ -74,7 +74,7 @@ type BalanceIn struct {
 	// settled in the period: credits runs used past the balance, which
 	// nothing pays for.
 	Used, Over int64
-	// Held are the credits open voice calls hold: used, for what's left,
+	// Held are the credits open voice calls and browser sessions hold: used, for what's left,
 	// until each settles.
 	Held int64
 	// PacksDrawn are the pack credits drawn for the period's runs, and
@@ -121,7 +121,7 @@ type Balance struct {
 	// Included are the period's included credits; Used its counted ones.
 	Included int64 `json:"included"`
 	Used     int64 `json:"used"`
-	// Held are the credits open voice calls hold: not used yet, but not
+	// Held are the credits open voice calls and browser sessions hold: not used yet, but not
 	// left either.
 	Held int64 `json:"held"`
 	// Left is what's left to use: on Solo the included and pack credits,

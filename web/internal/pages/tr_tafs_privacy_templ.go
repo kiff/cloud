@@ -61,7 +61,7 @@ func TafsPrivacyTR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". TPM'i olmayan bir Windows bilgisayar tafs'a giriş yapamaz. KIFF, bekletilen çağrılara verdiğiniz yanıtları ve bağlantı onaylarınızı denetleyebilmek için anahtarın açık yarısını, cihazın adını ve platformunu, ne zaman eklendiğini ve en son ne zaman kullanıldığını tutar.</li><li><strong>Saatiniz:</strong> bir saat parola veya anahtar tutmaz, yalnızca eşleştirilmiş telefonunuzla ve bir arama sırasında tafs cloud'un aktarıcısıyla konuşur ve asla onay vermez. Saatiniz telefonunuza ulaşabilirken başlatılan bir taf aramasında, saatin mikrofonunun duyduğu her şey, telefonunuzda olduğu gibi, tafs cloud'un aktarıcısı üzerinden AB'deki Microsoft Azure'a gider ve saat bundan hiçbir şey saklamaz, arama bittikten sonra aramanın tek kullanımlık biletini de. Arama dışında, Coach'a veya seçtiğiniz taf'a söylediklerinizi, yapay zekâya izin verdikten sonra, yalnızca metin olarak, telefon üzerinden gönderir. Sözlerinizi o metne saatin kendi konuşma hizmeti, Apple'ınki veya Google'ınki, dönüştürür. Wear OS'ta, siz bitirmeden durursa, bunu bunun yerine telefonunuzun kendi tanıyıcısı telefonda yapar. Saat, yalnızca ekran kilidi veya parolası varsa ve kilidi açıksa reddedebilir, durdurabilir veya Coach'a ya da bir taf'a gönderebilir. Bir taf'a gönderdiğiniz şey, telefonunuzda yazmışsınız gibi o taf'ın kendi sohbetine girer. Bir taf'ın sohbeti, tutarlar dahil, her açıldığında telefon üzerinden okunur ve saat yalnızca aşağıdaki kendi bölümünün anlattığı son mesajları tutar. Uygulamalar kapalıyken telefonunuz yeni yanıtları ve mesajları sistemin kendi telefon-saat bağlantısıyla saate iletir (Apple Watch'ta Apple'ınki, Wear OS'ta Google Play hizmetlerininki); bu bağlantı onları telefonda ve saatte yalnızca saat onları alana kadar tutar; telefonunuzu uyandıran bildirim hiçbir kelime taşımaz. Saate bakmadığınız sırada gelen bir yanıt bildirim olarak da görünür, iPhone ve Apple Watch'unuzda ya da Wear OS saatinizde, sözleriyle ama uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, ve siz kapatana kadar kalır; kilitli bir Wear OS saati yalnızca bir yanıtın hazır olduğunu gösterir.</li><li><strong>Apple Watch:</strong> her taf'ın sayfasını saklamadan gösterir. Hemen açılabilmek için her taf'ın adını ve durdurulmuş ya da duraklatılmış olup olmadığını, kilitliyken okuyamadığı bir dosyada ve yalnızca saatte parola varken saklar. Bu, siz ya da iPhone'unuz oturumu kapattığında, uygulama bir dahaki sefere parola olmadan açıldığında ya da kapandığında ve 24 saat sonra silinir. Gelen Kutunuzu, kilitliyken okuyamayacağı bir dosyada tutar: bekletilen her çağrıyı taf'ının adı ve ne istediği olarak, uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, ve Coach'un saatten gönderdiklerinize yanıtlarını metin olarak. Saatte oturumu kapatırsanız, saatte yeniden giriş yapana kadar bunu yaptığınızı da tutar. Bunun dışında, saatin bir parolası yoksa hiçbir şey tutmaz. Gelen Kutusu, saatte oturumu kapattığınızda veya iPhone'unuzun oturumu kapandığında ya da uygulama bir sonraki kez parolasız açıldığında veya kapandığında gider. Gösterdiği tek bildirimler iPhone'unuzunkilerdir. Parolası olan bir saatte mikrofona dokunduğunuzda söylediklerinizi en fazla 30 saniye kaydeder ve kaydı yalnızca eşlenmiş iPhone'unuza gönderir. iPhone'unuz onu kendi konuşma tanımasıyla, iPhone'da metne çevirir, sonra siler: hiçbir kayıt KIFF'e ya da herhangi bir konuşma hizmetine gitmez ve her kopya en geç 2 dakika içinde silinir. Bir uygulama bundan önce kapanır ya da arka plana geçerse, kopyası uygulama yeniden çalıştıktan sonra 2 dakika içinde silinir. Metni göndermeden önce saatte okursunuz. iPhone'unuzda tafs için konuşma tanıma kapalıyken (Ayarlar › Gizlilik ve Güvenlik › Konuşma Tanıma), hiçbir şey metne çevrilmez ve mesajınızı bunun yerine yazabilirsiniz. Klavyeyle dikte ettikleriniz, yukarıda belirtildiği gibi saatin kendi konuşma hizmetinden geçer. Bir sohbet hemen açılsın diye, onda açtığınız en fazla 20 sohbetin her birinin son 30 mesajını da, Coach'unkileri ve taf'larınızınkileri, yalnızca metin olarak ve uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, Gelen Kutusu gibi kilitli tutar; bunlar Gelen Kutusu silindiğinde ve bir sohbet 30 gün açılmadığında silinir. Coach'a bir mesajı sonrası için saklarsanız, o tek mesajı da metin olarak, Gelen kutusununki gibi kilitli kendi dosyasında saklar ve iPhone'unuz geri geldiğinde gönderir. Mesaj gönderildiğinde, siz sildiğinizde, siz ya da iPhone'unuz oturumu kapattığınızda veya saatin artık parolası olmadığında silinir.</li><li><strong>Wear OS:</strong> hesabınızın e-postasını ve bugünün takvimini tutmadan gösterir. Hemen açılabilmesi için, sizi bekleyenlerin sayısını ve her taf'ın adını ve durdurulmuş ya da duraklatılmış olup olmadığını şifreli olarak tutar: asla bir tutarı, bekletilen bir çağrının ayrıntılarını veya bir taf'ın sohbetini değil. Bu, oturumu kapattığınızda, saat kilitlendiğinde veya bileğinizden çıkarıldığında ve 24 saat sonra temizlenir. Her satırın bir taf'ın adı ve ne dediği olduğu Gelen Kutunuzu, uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, ve daha sonrası için tutulan bir mesajı metin olarak tutar. Saatte veya telefonda oturumu kapatmak hepsini temizler. Kutucuğu (tile) için ayrıca sizi bekleyenlerin sayısını tutar; yalnızca saatin kilidi açıkken gösterilir ve oturumu kapattığınızda veya kutucuğun saat kilitliyken ya da ekran kilidi yokken bir sonraki gösterilişinde temizlenir. “Konuş” kutucuğu için ayrıca, şifrelenmiş olarak, en fazla dört taf'ın adını tutar: sabitledikleriniz ya da saatten son aradığınız ikisi; yalnızca saatin kilidi açıkken gösterilir ve oturumu kapattığınızda veya bir kutucuğun saat kilitliyken ya da ekran kilidi yokken bir sonraki gösterilişinde temizlenir. Kutucuk bunları saat kilitlendikten sonra 2 dakikaya kadar göstermeye devam edebilir. Hangi taf'ları sabitlediğinizi ve saatten son aradığınız ikisini, oturumu kapatana kadar yalnızca kimlik olarak tutar. Saatte oturumu kapattıktan sonra, yeniden giriş yapana kadar bunu yaptığınıza dair bir not tutar. Gelen Kutusu ayrıca, uygulama saat kilitliyken veya ekran kilidi yokken bir sonraki açıldığında ya da kapandığında da gider. Daha sonrası için tutulan bir mesaj, gönderilmesini istediğiniz için siz gönderene veya silene kadar kalır. Saatin konuşma hizmeti siz bitirmeden durursa, saat kaydı telefonunuza gönderir; telefon bunu metne asla bir sunucuda değil, telefonun kendisinde dönüştürür. Kayıt, metin geri geldiğinde veya vazgeçtiğinizde ve en geç 2 dakika sonra her ikisinde de silinir. Coach'a veya taf'ınıza yalnızca metin iletilir. Bir taf'ın sonucu, siz kapatana veya saatte oturumu kapatana kadar saatin bildirimlerinde kalabilir. Bir sohbet hemen açılsın diye, onda açtığınız en fazla 20 sohbetin her birinin son 30 mesajını da, Coach'unkileri ve taf'larınızınkileri, yalnızca metin olarak ve uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, şifreli tutar; bunlar saatte veya telefonda oturumu kapattığınızda ve bir sohbet 30 gün açılmadığında silinir, ekran kilidi olmayan bir saat ise hiçbirini tutmaz. Sonrası için saklanan mesaj, saatin artık ekran kilidi yoksa da silinir.</li><li><strong>Geçiş anahtarları (passkey):</strong> bilgisayarınızda bir geçiş anahtarıyla, örneğin Windows Hello veya bir güvenlik anahtarıyla onayladığınızda, yüzünüz, parmak iziniz veya PIN'iniz bilgisayarın kendi sisteminde kalır. KIFF, geçiş anahtarının açık anahtarını, kimliğini, bir sayacı ve bir adı tutar; asla gizli hiçbir şeyi tutmaz ve diğer cihazlara senkronize olan bir geçiş anahtarını reddeder.</li><li><strong>Bildirimler:</strong> bir telefonda, tabletta veya iPad uygulamasını çalıştıran bir Mac'te, bunları açtığınızda, cihazın anlık bildirim jetonunu KIFF kişi kimliğinizle ve uygulamanın gösterdiği dille birlikte tutarız. Bir bildirim Apple veya Google üzerinden yalnızca hangi taf'ın ve ne istediğinin bilgisiyle, bir kapının bildiriminde ise yazan kişinin adı veya e-posta adresiyle gider: asla bir tutar veya bir isteğin ayrıntılarıyla değil. Uygulama bunları cihazın kendisinde, KIFF'ten ekler; böylece kilidi açık bir telefonun bildirimi bir tutarı, bir tüccarı veya bir kişiyi gösterebilir. Böyle bir bildirimi yansıtan bir saat de aynısını gösterebilir. Kilitli bir Android telefonda yalnızca “Bir taf'ın size ihtiyacı var” gösterir, kilitli bir iPhone'da da öyledir; ön izlemelerini her zaman gösterecek şekilde ayarlamadıysanız. Bir Windows bilgisayarda, bir Linux bilgisayarda veya macOS 12 uygulamalı bir Mac'te bildirimleri uygulamanın kendisi çalışırken oluşturur; anlık bildirim jetonu yoktur ve başka hiçbir şirket üzerinden geçmez. Windows'ta ve Linux'ta hangi taf'ın, ne yapmak istediğini, tutarı, nedenini ve ne zamana kadar olduğunu gösterirler; macOS 12 uygulamasında bunları açtığınızda çağrı için KIFF'in sözlerini gösterirler ve kilitli bir ekran Mac'in ön izleme ayarının izin verdiğini gösterir. Windows'ta siz açana kadar kapalıdırlar ve ekran kilitliyken yalnızca “Bir taf'ın size ihtiyacı var” gösterirler. Ekran kilitlenmeden önce gösterilmiş olan biri, ayrıntılarını Windows'un bildirim listesinde tutar. Linux'ta siz kapatana kadar açıktırlar ve kilitli bir ekranın ne gösterdiği masaüstünüze bağlıdır. Bir saate güncelleme aktaran telefon, bildirimler kapalı olsa bile anlık bildirim jetonunu kayıtlı tutar; bu yalnızca sessiz bir anlık bildirim telefonu uyandırıp güncellemeleri saate aktarabilsin diyedir. Bu bildirim hiçbir kelime taşımaz ve hiçbir şey göstermez.</li><li><strong>Dil:</strong> tafs hizmeti, hesabın dilini, Coach ile en son kimin sohbet ettiğine göre, en fazla üç ay tutar; böylece bir taf'ın raporları o dilde gelir.</li><li><strong>Araçlarınız:</strong> bir aracı bağladığınızda, araca kendi sağlayıcısında giriş yaparsınız. planque'in kendisinin giriş yaptığı bir uygulama için, örneğin Stripe için, veya verdiğiniz bir anahtar için, planque o jetonu veya anahtarı şirketiniz için şifreli olarak tutar. Yönetilen bir bağlantı için, planque'in birlikte çalıştığı bağlantı hizmeti Composio girişi tutar ve planque yalnızca bağlantının kaydını ve onayladığınız araçları tutar (bkz. <a href=\"#google\">Google kullanıcı verileri</a>). Bir bağlantının kaydı, giriş yaptığınızda sağlayıcıdan okunan, giriş yapılan hesabı (adını veya e-postasını ve sağlayıcısının ya da yönetilen bir bağlantıda Composio'nun ona verdiği kimliği; banka için kuruluşun adını, ülkesini ve kimliğinin son karakterlerini) içerebilir; böylece uygulama size hangisi olduğunu gösterebilir, yeniden başlatılan bir giriş yalnızca aynı hesapla tamamlanır ve banka için bir fatura yalnızca ülkesinin istediği alanları taşır. KIFF, yönetilen bağlantıları yalnızca <a href=\"/subprocessors#composio\">/subprocessors</a> (İngilizce) sayfasında adı geçen uygulamalar için kullanır.</li><li id=\"app-events\"><strong>Uygulama olayları:</strong> bir taf için bir uygulamanın olayını onaylarsanız, örneğin yeni bir siparişi, uygulama bunu bağlantı hizmeti Composio'ya, o da planque'e bildirir. planque olanı tafs'e iletir ve yalnızca teslim edilene kadar saklar; Composio, yönetilen bir çağrının girdisi ve yanıtı gibi, bunu kendi kayıtlarında Amerika Birleşik Devletleri'nde bir yıla kadar saklayabilir. Taf'ın çalıştırması bunu bir aracın döndürdüğünü okuduğu gibi okur; bu yüzden o çalıştırmayla birlikte yapay zekâ modeline gider ve çalıştırma gibi saklanır. Taf okumaya hazır olmadan hemen önce gelen bir olay 10 dakikaya kadar bekler. Hesapta kredi yokken ya da taf yapay zekâ kullanımı için onayınızı beklerken gelen bir olay 48 saate kadar bekler, sonra yanıtsız olarak bildirilir ve sonraki gün içinde silinir.</li><li><strong>Tarayıcınız (Chrome):</strong> tafs uzantısını telefonunuzla eşleştirdiğinizde, bir taf eşleştirdiğiniz Chrome profilinde, yalnızca bağlantısının listelediği sitelerde çalışabilir. Telefonunuzda onaylarsanız, bunun yerine Card'ının sınırları içinde herhangi bir herkese açık siteyi açıp okuyabilir. Kendi sitelerimizi ya da bir hesaba giriş yaptığınız veya bir bulutun konsolunu kullandığınız bir sayfayı asla açmaz. E-postayı, dosyaları ve mesajları, sağlık, kamu ve hassas siteleri yalnızca Card'ı onları adlandırdığı yerde açar. Yalnızca Card'ının bunun için adlandırdığı bir sitede giriş yapar, form gönderir veya dosya yükler; başka her yerde önce size sorar. Görebileceğiniz, duraklatabileceğiniz veya durdurabileceğiniz bir sekme grubunda kendi sekmelerini açar ve siz bunlardan birine dokunduğunuzda duraklar. Uzantının yan panelinden başlattığınız bir taf, bunun yerine o pencerede bulunduğunuz sekmede çalışır, eğer o sekme açabileceği bir sayfadaysa: sekme onun grubuna katılır ve onun kendi sekmesi gibi ele alınır, taf durduğunda da açık kalır. O sekmeye yalnızca o sayfa ihtiyaç duyduğu ilk sayfa olduğunda katılır. Orada yalnızca kendi sitelerinde, herhangi bir siteye erişimi olduğunda ise yalnızca Card'ının o adıma izin verdiği yerde tıklayabilir ve yazabilir. O sekmede sayfayı bulunduğu yerde okur ve başka her sayfayı kendi sekmesinde açar; sekmenizi yalnızca orada attığı bir adım, örneğin bir tıklama, taşıyabilir, o da yalnızca açabileceği bir sayfaya. O sayfaları metin ve form alanları olarak okur; parola, kart ve kod alanları çıkarılır, diğer sekmelerinizi asla okumaz. Bu metinde kart numaraları son dört hanesine kadar kısaltılır; anahtarlar, token'lar, IBAN'lar ve parola ya da token içeren bağlantılar tanınabildiği yerde maskelenir. Bu metin, çalıştırmanın bir parçası olarak yapay zekâ sağlayıcımıza gider ve herhangi bir aracın sonucu gibi çalıştırmayla birlikte tutulur. Her adım, sitesi ve alanın adıyla Kayıt'a işlenir; gizli bir alana yazılan şey asla işlenmez. Bir taf'ın yaptığı her değişiklik için KIFF, sayfanın öncesini ve sonrasını, o alanlar çıkarılmış metin olarak en fazla 30 gün tutar; bağlantıyı kestiğinizde veya hesabınızı sildiğinizde daha erken siler. Bu sayfalar başkalarının bilgilerini, örneğin müşterilerinizin bilgilerini gösterebilir; KIFF bunları sizin için, veri işleyen olarak işler. Uzantı bilgisayarınızda kendi anahtarını, KIFF oturumunu ve içinde başlatılan Coach sohbetlerinin listesini saklar, parolalarınızı asla: bir oturum açma sayfasında taf durur ve sizden kendi sekmenizde kendiniz oturum açmanızı ister. Coach ile uzantının yan panelinden de konuşabilirsiniz. Coach sayfayı yalnızca uzantıda izin verdikten sonra okur; bu, orada geri çekebileceğiniz ayrı bir onaydır ve her zaman sayfa olmadan mesaj gönderebilirsiniz. Oradan ona bir mesaj gönderdiğinizde, öndeki sayfa yalnızca görünen metni olarak o mesajla birlikte gider, yazdıklarınız asla gitmez; finans, yetişkin veya korsan içerik siteleri, parola yöneticileri ya da Coach için kapattığınız siteler hariç. Alan değerleri ve parolalar okunmaz; kart numaraları son dört hanesine kadar kısaltılır; anahtarlar ve etiketli gizli bilgiler maskelenir. Sayfanın metninde İngilizce, Fransızca, İspanyolca veya Almanca olarak tek kullanımlık kod diye adlandırılan kodlar da maskelenir. Yalnızca o mesaj için yapay zekâ sağlayıcımıza gider; tafs sayfayı yalnızca yanıt bitene kadar tutar ve sitenin adını “Okunuyor:” olarak sohbetinizle birlikte 30 gün tutar. Coach'un yanıtı sayfadan alıntı yapabilir ve her yanıt gibi sohbetinizle birlikte tutulur. Aynısı, orada bir taf'a gönderdiğiniz mesaj için de geçerlidir, aynı onayla, ama yalnızca o taf'ın kendi sitelerinden birinde: başka yerde hiçbir şey okunmaz, o turda taf yalnızca okur ve yanıtı sayfadan alıntı yapabilir. Bir taf için sayfanın metni, çalışmasıyla birlikte yalnızca o çalışma bitene kadar saklanır. Yan panel, o Chrome'u eşleştirdiğinizden beri orada başlatılan sohbetleri gösterir; diğer sohbetleriniz telefonunuzda ve diğer cihazlarınızda kalır. Bir taf, başka bir cihazdan gönderdiğiniz bir mesaj için o Chrome'da çalıştığında panel o çalıştırmayı da gösterir: mesajı, adımlarını ve yanıtını; o sohbetin geri kalanını asla göstermez. Bu, o sohbeti silene, Chrome'un eşleştirmesini kaldırana ya da taf'ı başka bir Chrome'a taşıyana kadar sürer. Oradan bir mesaja dosya da ekleyebilirsiniz: tafs uygulamalarında eklenen dosyalar gibi, bu dosyalar o mesajla yapay zekâ sağlayıcımıza gider ve onunla birlikte 30 gün, sohbet kaldırılırsa daha kısa süre tutulur (hiçbir mesajın kullanmadığı bir dosya yaklaşık bir saat) ve bir dosyayı yalnızca onu ekleyen kişi açabilir. Ayrıca telefonunuzla eşleştirmesini, Coach için kapattığınız siteleri ve bu Chrome profili için rastgele bir kimliği saklar; bu kimlik, telefonunuz bu Chrome'u tanısın diye her eşleştirmede KIFF'e gider. Uzantıyı kaldırmak hepsini siler; eşleştirmeyi kaldırmak bu kimlik ve Coach için kapatılan siteler dışında hepsini siler. Bir taf, telefonunuzdaki onayınız olmadan asla ödeme yapmaz. Eylemde bulunan her adım (bir tıklama, yazma, gönderme), onayladığınız adım dahil, kayıt amacıyla sayfanın eylemden hemen önce alınmış bir ekran görüntüsünü de saklar; yalnızca okuduğu bir sayfa için asla, finans, yetişkin veya korsan içerik sitelerinde ya da parola yöneticilerinde asla ve parola, kart ve kod alanları görüntü alınmadan önce gizlenir. Kart numarası veya anahtar gibi görünen metin de karartılır, ancak başka bir biçimde yazılmış bir şey yine de görünebilir. Ekran görüntüleri, o adıma bağlı olarak şifreli depolamada 30 gün saklanır, ardından otomatik olarak silinir ya da bağlantıyı kestiğinizde, bu Chrome'un eşleşmesini kaldırdığınızda veya hesabınızı sildiğinizde daha erken silinir. Saklanan bu ekran görüntüleri yapay zekâ sağlayıcımıza asla gitmez. O Chrome'u eşleştiren kişi ve hesabın yöneticileri her birini tafın Etkinlik bölümünde kendi adımının altında görür. Bunlar yalnızca tafın kendi adımlarını gösterir, asla sizin kendi gezinmenizi göstermez. Saklanan bu ekran görüntüleri yalnızca, onu eşleştiren kişinin eşleştirirken veya daha sonra adım görüntülerini açtığı bir Chrome'da alınır. Herhangi bir yönetici bunları hesaptaki her Chrome için kapatabilir; bu, saklananları da siler. Taf, Chrome'unuzda bunlar olmadan da çalışır. Hesabınızın yapay zekâ onayı görüntüleri kapsıyorsa ve bir yönetici bunu hesabın Chrome'ları için kapatmadıysa, taf üzerinde çalıştığı sayfanın ekran görüntüsünü yapay zekâ sağlayıcımıza da gönderebilir; görüntü aynı şekilde alınır: parola, kart ve kod alanları gizlenir ve finans, yetişkin veya korsan içerik sitelerinde ya da parola yöneticilerinde asla alınmaz. O ekran görüntüsünden yalnızca dijital parmak izi (hash) kendi adımının altında saklanır. tafs finans sitelerini (banka, ödeme, yatırım, kripto ve cüzdan), yetişkin ve korsan içerik sitelerini ve parola yöneticilerini bir listeden ve adreslerindeki sözcüklerden tanır; tanımadığı bir site diğerleri gibi işlenir. E-posta, sağlık ve devlet siteleri bunlardan değildir: bir taf bunlardan birinde yalnızca Card'ı o siteyi adlandırdığında çalışır, diğer her sitede olduğu gibi.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". TPM'i olmayan bir Windows bilgisayar tafs'a giriş yapamaz. KIFF, bekletilen çağrılara verdiğiniz yanıtları ve bağlantı onaylarınızı denetleyebilmek için anahtarın açık yarısını, cihazın adını ve platformunu, ne zaman eklendiğini ve en son ne zaman kullanıldığını tutar.</li><li><strong>Saatiniz:</strong> bir saat parola veya anahtar tutmaz, yalnızca eşleştirilmiş telefonunuzla ve bir arama sırasında tafs cloud'un aktarıcısıyla konuşur ve asla onay vermez. Saatiniz telefonunuza ulaşabilirken başlatılan bir taf aramasında, saatin mikrofonunun duyduğu her şey, telefonunuzda olduğu gibi, tafs cloud'un aktarıcısı üzerinden AB'deki Microsoft Azure'a gider ve saat bundan hiçbir şey saklamaz, arama bittikten sonra aramanın tek kullanımlık biletini de. Arama dışında, Coach'a veya seçtiğiniz taf'a söylediklerinizi, yapay zekâya izin verdikten sonra, yalnızca metin olarak, telefon üzerinden gönderir. Sözlerinizi o metne saatin kendi konuşma hizmeti, Apple'ınki veya Google'ınki, dönüştürür. Wear OS'ta, siz bitirmeden durursa, bunu bunun yerine telefonunuzun kendi tanıyıcısı telefonda yapar. Saat, yalnızca ekran kilidi veya parolası varsa ve kilidi açıksa reddedebilir, durdurabilir veya Coach'a ya da bir taf'a gönderebilir. Bir taf'a gönderdiğiniz şey, telefonunuzda yazmışsınız gibi o taf'ın kendi sohbetine girer. Bir taf'ın sohbeti, tutarlar dahil, her açıldığında telefon üzerinden okunur ve saat yalnızca aşağıdaki kendi bölümünün anlattığı son mesajları tutar. Uygulamalar kapalıyken telefonunuz yeni yanıtları ve mesajları sistemin kendi telefon-saat bağlantısıyla saate iletir (Apple Watch'ta Apple'ınki, Wear OS'ta Google Play hizmetlerininki); bu bağlantı onları telefonda ve saatte yalnızca saat onları alana kadar tutar; telefonunuzu uyandıran bildirim hiçbir kelime taşımaz. Saate bakmadığınız sırada gelen bir yanıt bildirim olarak da görünür, iPhone ve Apple Watch'unuzda ya da Wear OS saatinizde, sözleriyle ama uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, ve siz kapatana kadar kalır; kilitli bir Wear OS saati yalnızca bir yanıtın hazır olduğunu gösterir.</li><li><strong>Apple Watch:</strong> her taf'ın sayfasını saklamadan gösterir. Hemen açılabilmek için her taf'ın adını ve durdurulmuş ya da duraklatılmış olup olmadığını, kilitliyken okuyamadığı bir dosyada ve yalnızca saatte parola varken saklar. Bu, siz ya da iPhone'unuz oturumu kapattığında, uygulama bir dahaki sefere parola olmadan açıldığında ya da kapandığında ve 24 saat sonra silinir. Gelen Kutunuzu, kilitliyken okuyamayacağı bir dosyada tutar: bekletilen her çağrıyı taf'ının adı ve ne istediği olarak, uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, ve Coach'un saatten gönderdiklerinize yanıtlarını metin olarak. Saatte oturumu kapatırsanız, saatte yeniden giriş yapana kadar bunu yaptığınızı da tutar. Bunun dışında, saatin bir parolası yoksa hiçbir şey tutmaz. Gelen Kutusu, saatte oturumu kapattığınızda veya iPhone'unuzun oturumu kapandığında ya da uygulama bir sonraki kez parolasız açıldığında veya kapandığında gider. Gösterdiği tek bildirimler iPhone'unuzunkilerdir. Parolası olan bir saatte mikrofona dokunduğunuzda söylediklerinizi en fazla 30 saniye kaydeder ve kaydı yalnızca eşlenmiş iPhone'unuza gönderir. iPhone'unuz onu kendi konuşma tanımasıyla, iPhone'da metne çevirir, sonra siler: hiçbir kayıt KIFF'e ya da herhangi bir konuşma hizmetine gitmez ve her kopya en geç 2 dakika içinde silinir. Bir uygulama bundan önce kapanır ya da arka plana geçerse, kopyası uygulama yeniden çalıştıktan sonra 2 dakika içinde silinir. Metni göndermeden önce saatte okursunuz. iPhone'unuzda tafs için konuşma tanıma kapalıyken (Ayarlar › Gizlilik ve Güvenlik › Konuşma Tanıma), hiçbir şey metne çevrilmez ve mesajınızı bunun yerine yazabilirsiniz. Klavyeyle dikte ettikleriniz, yukarıda belirtildiği gibi saatin kendi konuşma hizmetinden geçer. Bir sohbet hemen açılsın diye, onda açtığınız en fazla 20 sohbetin her birinin son 30 mesajını da, Coach'unkileri ve taf'larınızınkileri, yalnızca metin olarak ve uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, Gelen Kutusu gibi kilitli tutar; bunlar Gelen Kutusu silindiğinde ve bir sohbet 30 gün açılmadığında silinir. Coach'a bir mesajı sonrası için saklarsanız, o tek mesajı da metin olarak, Gelen kutusununki gibi kilitli kendi dosyasında saklar ve iPhone'unuz geri geldiğinde gönderir. Mesaj gönderildiğinde, siz sildiğinizde, siz ya da iPhone'unuz oturumu kapattığınızda veya saatin artık parolası olmadığında silinir.</li><li><strong>Wear OS:</strong> hesabınızın e-postasını ve bugünün takvimini tutmadan gösterir. Hemen açılabilmesi için, sizi bekleyenlerin sayısını ve her taf'ın adını ve durdurulmuş ya da duraklatılmış olup olmadığını şifreli olarak tutar: asla bir tutarı, bekletilen bir çağrının ayrıntılarını veya bir taf'ın sohbetini değil. Bu, oturumu kapattığınızda, saat kilitlendiğinde veya bileğinizden çıkarıldığında ve 24 saat sonra temizlenir. Her satırın bir taf'ın adı ve ne dediği olduğu Gelen Kutunuzu, uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, ve daha sonrası için tutulan bir mesajı metin olarak tutar. Saatte veya telefonda oturumu kapatmak hepsini temizler. Kutucuğu (tile) için ayrıca sizi bekleyenlerin sayısını tutar; yalnızca saatin kilidi açıkken gösterilir ve oturumu kapattığınızda veya kutucuğun saat kilitliyken ya da ekran kilidi yokken bir sonraki gösterilişinde temizlenir. “Konuş” kutucuğu için ayrıca, şifrelenmiş olarak, en fazla dört taf'ın adını tutar: sabitledikleriniz ya da saatten son aradığınız ikisi; yalnızca saatin kilidi açıkken gösterilir ve oturumu kapattığınızda veya bir kutucuğun saat kilitliyken ya da ekran kilidi yokken bir sonraki gösterilişinde temizlenir. Kutucuk bunları saat kilitlendikten sonra 2 dakikaya kadar göstermeye devam edebilir. Hangi taf'ları sabitlediğinizi ve saatten son aradığınız ikisini, oturumu kapatana kadar yalnızca kimlik olarak tutar. Saatte oturumu kapattıktan sonra, yeniden giriş yapana kadar bunu yaptığınıza dair bir not tutar. Gelen Kutusu ayrıca, uygulama saat kilitliyken veya ekran kilidi yokken bir sonraki açıldığında ya da kapandığında da gider. Daha sonrası için tutulan bir mesaj, gönderilmesini istediğiniz için siz gönderene veya silene kadar kalır. Saatin konuşma hizmeti siz bitirmeden durursa, saat kaydı telefonunuza gönderir; telefon bunu metne asla bir sunucuda değil, telefonun kendisinde dönüştürür. Kayıt, metin geri geldiğinde veya vazgeçtiğinizde ve en geç 2 dakika sonra her ikisinde de silinir. Coach'a veya taf'ınıza yalnızca metin iletilir. Bir taf'ın sonucu, siz kapatana veya saatte oturumu kapatana kadar saatin bildirimlerinde kalabilir. Bir sohbet hemen açılsın diye, onda açtığınız en fazla 20 sohbetin her birinin son 30 mesajını da, Coach'unkileri ve taf'larınızınkileri, yalnızca metin olarak ve uygulamanın para birimi simgesi, kodu veya adıyla tanıdığı bir tutar olmadan, şifreli tutar; bunlar saatte veya telefonda oturumu kapattığınızda ve bir sohbet 30 gün açılmadığında silinir, ekran kilidi olmayan bir saat ise hiçbirini tutmaz. Sonrası için saklanan mesaj, saatin artık ekran kilidi yoksa da silinir.</li><li><strong>Geçiş anahtarları (passkey):</strong> bilgisayarınızda bir geçiş anahtarıyla, örneğin Windows Hello veya bir güvenlik anahtarıyla onayladığınızda, yüzünüz, parmak iziniz veya PIN'iniz bilgisayarın kendi sisteminde kalır. KIFF, geçiş anahtarının açık anahtarını, kimliğini, bir sayacı ve bir adı tutar; asla gizli hiçbir şeyi tutmaz ve diğer cihazlara senkronize olan bir geçiş anahtarını reddeder.</li><li><strong>Bildirimler:</strong> bir telefonda, tabletta veya iPad uygulamasını çalıştıran bir Mac'te, bunları açtığınızda, cihazın anlık bildirim jetonunu KIFF kişi kimliğinizle ve uygulamanın gösterdiği dille birlikte tutarız. Bir bildirim Apple veya Google üzerinden yalnızca hangi taf'ın ve ne istediğinin bilgisiyle, bir kapının bildiriminde ise yazan kişinin adı veya e-posta adresiyle gider: asla bir tutar veya bir isteğin ayrıntılarıyla değil. Uygulama bunları cihazın kendisinde, KIFF'ten ekler; böylece kilidi açık bir telefonun bildirimi bir tutarı, bir tüccarı veya bir kişiyi gösterebilir. Böyle bir bildirimi yansıtan bir saat de aynısını gösterebilir. Kilitli bir Android telefonda yalnızca “Bir taf'ın size ihtiyacı var” gösterir, kilitli bir iPhone'da da öyledir; ön izlemelerini her zaman gösterecek şekilde ayarlamadıysanız. Bir Windows bilgisayarda, bir Linux bilgisayarda veya macOS 12 uygulamalı bir Mac'te bildirimleri uygulamanın kendisi çalışırken oluşturur; anlık bildirim jetonu yoktur ve başka hiçbir şirket üzerinden geçmez. Windows'ta ve Linux'ta hangi taf'ın, ne yapmak istediğini, tutarı, nedenini ve ne zamana kadar olduğunu gösterirler; macOS 12 uygulamasında bunları açtığınızda çağrı için KIFF'in sözlerini gösterirler ve kilitli bir ekran Mac'in ön izleme ayarının izin verdiğini gösterir. Windows'ta siz açana kadar kapalıdırlar ve ekran kilitliyken yalnızca “Bir taf'ın size ihtiyacı var” gösterirler. Ekran kilitlenmeden önce gösterilmiş olan biri, ayrıntılarını Windows'un bildirim listesinde tutar. Linux'ta siz kapatana kadar açıktırlar ve kilitli bir ekranın ne gösterdiği masaüstünüze bağlıdır. Bir saate güncelleme aktaran telefon, bildirimler kapalı olsa bile anlık bildirim jetonunu kayıtlı tutar; bu yalnızca sessiz bir anlık bildirim telefonu uyandırıp güncellemeleri saate aktarabilsin diyedir. Bu bildirim hiçbir kelime taşımaz ve hiçbir şey göstermez.</li><li><strong>Dil:</strong> tafs hizmeti, hesabın dilini, Coach ile en son kimin sohbet ettiğine göre, en fazla üç ay tutar; böylece bir taf'ın raporları o dilde gelir.</li><li><strong>Araçlarınız:</strong> bir aracı bağladığınızda, araca kendi sağlayıcısında giriş yaparsınız. planque'in kendisinin giriş yaptığı bir uygulama için, örneğin Stripe için, veya verdiğiniz bir anahtar için, planque o jetonu veya anahtarı şirketiniz için şifreli olarak tutar. Yönetilen bir bağlantı için, planque'in birlikte çalıştığı bağlantı hizmeti Composio girişi tutar ve planque yalnızca bağlantının kaydını ve onayladığınız araçları tutar (bkz. <a href=\"#google\">Google kullanıcı verileri</a>). Bir bağlantının kaydı, giriş yaptığınızda sağlayıcıdan okunan, giriş yapılan hesabı (adını veya e-postasını ve sağlayıcısının ya da yönetilen bir bağlantıda Composio'nun ona verdiği kimliği; banka için kuruluşun adını, ülkesini ve kimliğinin son karakterlerini) içerebilir; böylece uygulama size hangisi olduğunu gösterebilir, yeniden başlatılan bir giriş yalnızca aynı hesapla tamamlanır ve banka için bir fatura yalnızca ülkesinin istediği alanları taşır. KIFF, yönetilen bağlantıları yalnızca <a href=\"/subprocessors#composio\">/subprocessors</a> (İngilizce) sayfasında adı geçen uygulamalar için kullanır.</li><li id=\"app-events\"><strong>Uygulama olayları:</strong> bir taf için bir uygulamanın olayını onaylarsanız, örneğin yeni bir siparişi, uygulama bunu bağlantı hizmeti Composio'ya, o da planque'e bildirir. planque olanı tafs'e iletir ve yalnızca teslim edilene kadar saklar; Composio, yönetilen bir çağrının girdisi ve yanıtı gibi, bunu kendi kayıtlarında Amerika Birleşik Devletleri'nde bir yıla kadar saklayabilir. Taf'ın çalıştırması bunu bir aracın döndürdüğünü okuduğu gibi okur; bu yüzden o çalıştırmayla birlikte yapay zekâ modeline gider ve çalıştırma gibi saklanır. Taf okumaya hazır olmadan hemen önce gelen bir olay 10 dakikaya kadar bekler. Hesapta kredi yokken ya da taf yapay zekâ kullanımı için onayınızı beklerken veya taf ya da hesap durdurulmuşken gelen bir olay 48 saate kadar bekler, sonra yanıtsız olarak bildirilir ve sonraki gün içinde silinir.</li><li><strong>Tarayıcınız (Chrome):</strong> tafs uzantısını telefonunuzla eşleştirdiğinizde, bir taf eşleştirdiğiniz Chrome profilinde, yalnızca bağlantısının listelediği sitelerde çalışabilir. Telefonunuzda onaylarsanız, bunun yerine Card'ının sınırları içinde herhangi bir herkese açık siteyi açıp okuyabilir. Kendi sitelerimizi ya da bir hesaba giriş yaptığınız veya bir bulutun konsolunu kullandığınız bir sayfayı asla açmaz. E-postayı, dosyaları ve mesajları, sağlık, kamu ve hassas siteleri yalnızca Card'ı onları adlandırdığı yerde açar. Yalnızca Card'ının bunun için adlandırdığı bir sitede giriş yapar, form gönderir veya dosya yükler; başka her yerde önce size sorar. Görebileceğiniz, duraklatabileceğiniz veya durdurabileceğiniz bir sekme grubunda kendi sekmelerini açar ve siz bunlardan birine dokunduğunuzda duraklar. Uzantının yan panelinden başlattığınız bir taf, bunun yerine o pencerede bulunduğunuz sekmede çalışır, eğer o sekme açabileceği bir sayfadaysa: sekme onun grubuna katılır ve onun kendi sekmesi gibi ele alınır, taf durduğunda da açık kalır. O sekmeye yalnızca o sayfa ihtiyaç duyduğu ilk sayfa olduğunda katılır. Orada yalnızca kendi sitelerinde, herhangi bir siteye erişimi olduğunda ise yalnızca Card'ının o adıma izin verdiği yerde tıklayabilir ve yazabilir. O sekmede sayfayı bulunduğu yerde okur ve başka her sayfayı kendi sekmesinde açar; sekmenizi yalnızca orada attığı bir adım, örneğin bir tıklama, taşıyabilir, o da yalnızca açabileceği bir sayfaya. O sayfaları metin ve form alanları olarak okur; parola, kart ve kod alanları çıkarılır, diğer sekmelerinizi asla okumaz. Bu metinde kart numaraları son dört hanesine kadar kısaltılır; anahtarlar, token'lar, IBAN'lar ve parola ya da token içeren bağlantılar tanınabildiği yerde maskelenir. Bu metin, çalıştırmanın bir parçası olarak yapay zekâ sağlayıcımıza gider ve herhangi bir aracın sonucu gibi çalıştırmayla birlikte tutulur. Her adım, sitesi ve alanın adıyla Kayıt'a işlenir; gizli bir alana yazılan şey asla işlenmez. Bir taf'ın yaptığı her değişiklik için KIFF, sayfanın öncesini ve sonrasını, o alanlar çıkarılmış metin olarak en fazla 30 gün tutar; bağlantıyı kestiğinizde veya hesabınızı sildiğinizde daha erken siler. Bu sayfalar başkalarının bilgilerini, örneğin müşterilerinizin bilgilerini gösterebilir; KIFF bunları sizin için, veri işleyen olarak işler. Uzantı bilgisayarınızda kendi anahtarını, KIFF oturumunu ve içinde başlatılan Coach sohbetlerinin listesini saklar, parolalarınızı asla: bir oturum açma sayfasında taf durur ve sizden kendi sekmenizde kendiniz oturum açmanızı ister. Coach ile uzantının yan panelinden de konuşabilirsiniz. Coach sayfayı yalnızca uzantıda izin verdikten sonra okur; bu, orada geri çekebileceğiniz ayrı bir onaydır ve her zaman sayfa olmadan mesaj gönderebilirsiniz. Oradan ona bir mesaj gönderdiğinizde, öndeki sayfa yalnızca görünen metni olarak o mesajla birlikte gider, yazdıklarınız asla gitmez; finans, yetişkin veya korsan içerik siteleri, parola yöneticileri ya da Coach için kapattığınız siteler hariç. Alan değerleri ve parolalar okunmaz; kart numaraları son dört hanesine kadar kısaltılır; anahtarlar ve etiketli gizli bilgiler maskelenir. Sayfanın metninde İngilizce, Fransızca, İspanyolca veya Almanca olarak tek kullanımlık kod diye adlandırılan kodlar da maskelenir. Yalnızca o mesaj için yapay zekâ sağlayıcımıza gider; tafs sayfayı yalnızca yanıt bitene kadar tutar ve sitenin adını “Okunuyor:” olarak sohbetinizle birlikte 30 gün tutar. Coach'un yanıtı sayfadan alıntı yapabilir ve her yanıt gibi sohbetinizle birlikte tutulur. Aynısı, orada bir taf'a gönderdiğiniz mesaj için de geçerlidir, aynı onayla, ama yalnızca o taf'ın kendi sitelerinden birinde: başka yerde hiçbir şey okunmaz, o turda taf yalnızca okur ve yanıtı sayfadan alıntı yapabilir. Bir taf için sayfanın metni, çalışmasıyla birlikte yalnızca o çalışma bitene kadar saklanır. Yan panel, o Chrome'u eşleştirdiğinizden beri orada başlatılan sohbetleri gösterir; diğer sohbetleriniz telefonunuzda ve diğer cihazlarınızda kalır. Bir taf, başka bir cihazdan gönderdiğiniz bir mesaj için o Chrome'da çalıştığında panel o çalıştırmayı da gösterir: mesajı, adımlarını ve yanıtını; o sohbetin geri kalanını asla göstermez. Bu, o sohbeti silene, Chrome'un eşleştirmesini kaldırana ya da taf'ı başka bir Chrome'a taşıyana kadar sürer. Oradan bir mesaja dosya da ekleyebilirsiniz: tafs uygulamalarında eklenen dosyalar gibi, bu dosyalar o mesajla yapay zekâ sağlayıcımıza gider ve onunla birlikte 30 gün, sohbet kaldırılırsa daha kısa süre tutulur (hiçbir mesajın kullanmadığı bir dosya yaklaşık bir saat) ve bir dosyayı yalnızca onu ekleyen kişi açabilir. Ayrıca telefonunuzla eşleştirmesini, Coach için kapattığınız siteleri ve bu Chrome profili için rastgele bir kimliği saklar; bu kimlik, telefonunuz bu Chrome'u tanısın diye her eşleştirmede KIFF'e gider. Uzantıyı kaldırmak hepsini siler; eşleştirmeyi kaldırmak bu kimlik ve Coach için kapatılan siteler dışında hepsini siler. Bir taf, telefonunuzdaki onayınız olmadan asla ödeme yapmaz. Eylemde bulunan her adım (bir tıklama, yazma, gönderme), onayladığınız adım dahil, kayıt amacıyla sayfanın eylemden hemen önce alınmış bir ekran görüntüsünü de saklar; yalnızca okuduğu bir sayfa için asla, finans, yetişkin veya korsan içerik sitelerinde ya da parola yöneticilerinde asla ve parola, kart ve kod alanları görüntü alınmadan önce gizlenir. Kart numarası veya anahtar gibi görünen metin de karartılır, ancak başka bir biçimde yazılmış bir şey yine de görünebilir. Ekran görüntüleri, o adıma bağlı olarak şifreli depolamada 30 gün saklanır, ardından otomatik olarak silinir ya da bağlantıyı kestiğinizde, bu Chrome'un eşleşmesini kaldırdığınızda veya hesabınızı sildiğinizde daha erken silinir. Saklanan bu ekran görüntüleri yapay zekâ sağlayıcımıza asla gitmez. O Chrome'u eşleştiren kişi ve hesabın yöneticileri her birini tafın Etkinlik bölümünde kendi adımının altında görür. Bunlar yalnızca tafın kendi adımlarını gösterir, asla sizin kendi gezinmenizi göstermez. Saklanan bu ekran görüntüleri yalnızca, onu eşleştiren kişinin eşleştirirken veya daha sonra adım görüntülerini açtığı bir Chrome'da alınır. Herhangi bir yönetici bunları hesaptaki her Chrome için kapatabilir; bu, saklananları da siler. Taf, Chrome'unuzda bunlar olmadan da çalışır. Hesabınızın yapay zekâ onayı görüntüleri kapsıyorsa ve bir yönetici bunu hesabın Chrome'ları için kapatmadıysa, taf üzerinde çalıştığı sayfanın ekran görüntüsünü yapay zekâ sağlayıcımıza da gönderebilir; görüntü aynı şekilde alınır: parola, kart ve kod alanları gizlenir ve finans, yetişkin veya korsan içerik sitelerinde ya da parola yöneticilerinde asla alınmaz. O ekran görüntüsünden yalnızca dijital parmak izi (hash) kendi adımının altında saklanır. tafs finans sitelerini (banka, ödeme, yatırım, kripto ve cüzdan), yetişkin ve korsan içerik sitelerini ve parola yöneticilerini bir listeden ve adreslerindeki sözcüklerden tanır; tanımadığı bir site diğerleri gibi işlenir. E-posta, sağlık ve devlet siteleri bunlardan değildir: bir taf bunlardan birinde yalnızca Card'ı o siteyi adlandırdığında çalışır, diğer her sitede olduğu gibi. Buna evet dediyseniz, taf'ın kendi sekmeleri de Global Privacy Control sinyaliyle her siteden verilerinizi satmamasını veya paylaşmamasını ister. Buna uyup uymayacağına site karar verir. Bir taf, çerez bildirimini hiçbir zaman sizin yerinize yanıtlamaz: onu siz yanıtlarsınız.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -181,7 +181,43 @@ func TafsPrivacyTR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Başka bir uygulamadan:</strong> başka bir uygulamanın bir taf'a iş verebilmesi için bir kapı açtığınızda, tafs hizmeti o uygulamanın her anahtarını anahtarın tamamının dijital parmak iziyle, verdiğiniz adla, son dört karakteriyle, ne zaman oluşturulduğu ve en son ne zaman kullanıldığıyla, ne zaman ve kim tarafından iptal edildiğiyle birlikte saklar; anahtarın kendisini asla saklamaz, o yalnızca bir kez, telefonunuzda gösterilir. İptal edilen bir anahtar artık kapıyı açmaz; iptal edilen son 20 anahtarın adı ve son dört karakteri kapıda kalır, böylece her isteği hangi anahtarın gönderdiğini görmeye devam edersiniz. Kapıyı veya taf'ı kaldırdığınızda bunların hepsi silinir. Coach'un onayınız için hazırladığı bir kapı 7 gün saklanır. tafs hizmetinin kabul ettiği her istek 30 gün saklanır: uygulamanın gönderdiği alanlar (en fazla 20, her biri en fazla 4.000 karakter), aynı isteğin hiçbir zaman iki kez çalışmaması için gönderdiği etiket, gönderdiyse isteğe kendi verdiği referans, isteğin başlattığı çalıştırma ve taf'ın yanıtı. Kapıyı veya taf'ı kaldırdığınızda, istekleri artık okunamaz ve kısa süre sonra silinir; hesabınızı silmek de onları siler. 10 Aralık 2026'da veya daha önce kabul edilen bir istek 30 günün tamamı boyunca saklanır. Reddedilen bir istekten hiçbir şey saklanmaz.</li><li><strong>Satın almalar:</strong> Solo ve kredi paketleri Apple tarafından App Store üzerinden veya Google tarafından Google Play faturalandırması üzerinden satılır. Bize ne satın alındığını, hangi KIFF hesabı için (rastgele bir kimlik), ne zaman ve işlem veya sipariş referanslarını bildirirler. Bize Apple Kimliğinizi veya Google hesabınızı, adınızı, e-posta adresinizi ya da kartınızı vermezler.</li></ul><p>Uygulamada analiz veya reklam izleyicileri yoktur.</p></section><section id=\"ai\"><h2>5. tafs'taki yapay zekâ</h2><p>tafs, Coach ve taf'larınız için Anthropic'in Claude yapay zekâsını kullanır. Claude'u bizim için Anthropic veya alt işleyenler sayfamızdaki bulut sağlayıcılarından biri çalıştırır. O sayfa hangisi olduğunu ve nerede çalıştığını söyler. Ona herhangi bir şey gitmeden önce uygulama size sorar.</p><ul><li>Ona gönderilenler: Coach'a ve taf'larınıza yazdıklarınız, eklediğiniz dosyalar, bağladığınız uygulamaların bir taf çalışırken ona döndürdükleri ve Coach uygulamada size yardım ederken ekranınızda olanlar.</li><li>Chrome'dan: uzantının yan panelinde Coach'a yazdığınızda öndeki sayfa, orada Coach'un sayfaları okumasına izin verdikten sonra. Orada kendi sitelerinden birindeki bir taf'a yazdığınızda da.</li><li>Asla gönderilmeyenler: bağladığınız uygulamaların kullandığı parolalar ve anahtarlar veya parmak iziniz.</li><li>Onu çalıştıran şirket bunu yanıt vermek için kullanır ve 30 gün içinde siler; şirketin kullanım kurallarını ihlal ettiği işaretlenirse veya yasa saklanmasını gerektirirse bu geçerli değildir.</li><li>Siz izin verene kadar hiçbir şey gönderilmez. Hesap bölümünden izninizi geri çekebilirsiniz.</li></ul><p>İzninizi geri çektiğinizde Coach ve taf'larınız size yanıt vermeyi bırakır ve çalıştırmaları onayınıza dayanan bir taf duraklar. tafs, neyi kabul ettiğinizi göstermek için verdiğiniz veya geri çektiğiniz her onayın kaydını, ne zaman ve metninin hangi sürümüyle olduğunu, son değişikliğinden itibaren 10 yıl tutar; hesabınızı silmek bunu daha erken siler. Ayrıntılar <a href=\"/tr/privacy#ai-in-tafs\">KIFF Gizlilik Politikası</a> bölümündedir.</p><p>Bir taf'ın bir kapıdan kendi başına gönderdiği bir yanıt ve Slack ya da Telegram botunun her gönderisi, bunları bir yapay zekâ ajanının yazdığını ve kimin adına yazdığını söyleyen bir satırla başlar: ayarlanmışsa taf'ın şirketi, değilse göstermeyi seçtiğiniz ad, o da yoksa hesabınızın şirket adı. Bunların hiçbiri ayarlı değilse, Solo'da bir ad seçmeden önce olduğu gibi, satır kimseyi adlandırmaz. Kendiniz gönderdiğiniz bir yanıtta, taslağını taf yazmış olsa bile, bu satır olmaz.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Başka bir uygulamadan:</strong> başka bir uygulamanın bir taf'a iş verebilmesi için bir kapı açtığınızda, tafs hizmeti o uygulamanın her anahtarını anahtarın tamamının dijital parmak iziyle, verdiğiniz adla, son dört karakteriyle, ne zaman oluşturulduğu ve en son ne zaman kullanıldığıyla, ne zaman ve kim tarafından iptal edildiğiyle birlikte saklar; anahtarın kendisini asla saklamaz, o yalnızca bir kez, telefonunuzda gösterilir. İptal edilen bir anahtar artık kapıyı açmaz; iptal edilen son 20 anahtarın adı ve son dört karakteri kapıda kalır, böylece her isteği hangi anahtarın gönderdiğini görmeye devam edersiniz. Kapıyı veya taf'ı kaldırdığınızda bunların hepsi silinir. Coach'un onayınız için hazırladığı bir kapı 7 gün saklanır. tafs hizmetinin kabul ettiği her istek 30 gün saklanır: uygulamanın gönderdiği alanlar (en fazla 20, her biri en fazla 4.000 karakter), aynı isteğin hiçbir zaman iki kez çalışmaması için gönderdiği etiket, gönderdiyse isteğe kendi verdiği referans, isteğin başlattığı çalıştırma ve taf'ın yanıtı. Kapıyı veya taf'ı kaldırdığınızda, istekleri artık okunamaz ve kısa süre sonra silinir; hesabınızı silmek de onları siler. 10 Aralık 2026'da veya daha önce kabul edilen bir istek 30 günün tamamı boyunca saklanır. Reddedilen bir istekten hiçbir şey saklanmaz.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("tr").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 57, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("tr").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 57, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Satın almalar:</strong> Solo ve kredi paketleri Apple tarafından App Store üzerinden veya Google tarafından Google Play faturalandırması üzerinden satılır. Bize ne satın alındığını, hangi KIFF hesabı için (rastgele bir kimlik), ne zaman ve işlem veya sipariş referanslarını bildirirler. Bize Apple Kimliğinizi veya Google hesabınızı, adınızı, e-posta adresinizi ya da kartınızı vermezler.</li></ul><p>Uygulamada analiz veya reklam izleyicileri yoktur.</p></section><section id=\"ai\"><h2>5. tafs'taki yapay zekâ</h2><p>tafs, Coach ve taf'larınız için Anthropic'in Claude yapay zekâsını kullanır. Claude'u bizim için Anthropic veya alt işleyenler sayfamızdaki bulut sağlayıcılarından biri çalıştırır. O sayfa hangisi olduğunu ve nerede çalıştığını söyler. Ona herhangi bir şey gitmeden önce uygulama size sorar.</p><ul><li>Ona gönderilenler: Coach'a ve taf'larınıza yazdıklarınız, eklediğiniz dosyalar, bağladığınız uygulamaların bir taf çalışırken ona döndürdükleri ve Coach uygulamada size yardım ederken ekranınızda olanlar.</li><li>Chrome'dan: uzantının yan panelinde Coach'a yazdığınızda öndeki sayfa, orada Coach'un sayfaları okumasına izin verdikten sonra. Orada kendi sitelerinden birindeki bir taf'a yazdığınızda da.</li><li>Asla gönderilmeyenler: bağladığınız uygulamaların kullandığı parolalar ve anahtarlar veya parmak iziniz.</li><li>Onu çalıştıran şirket bunu yanıt vermek için kullanır ve 30 gün içinde siler; şirketin kullanım kurallarını ihlal ettiği işaretlenirse veya yasa saklanmasını gerektirirse bu geçerli değildir.</li><li>Siz izin verene kadar hiçbir şey gönderilmez. Hesap bölümünden izninizi geri çekebilirsiniz.</li></ul><p>İzninizi geri çektiğinizde Coach ve taf'larınız size yanıt vermeyi bırakır ve çalıştırmaları onayınıza dayanan bir taf duraklar. tafs, neyi kabul ettiğinizi göstermek için verdiğiniz veya geri çektiğiniz her onayın kaydını, ne zaman ve metninin hangi sürümüyle olduğunu, son değişikliğinden itibaren 10 yıl tutar; hesabınızı silmek bunu daha erken siler. Ayrıntılar <a href=\"/tr/privacy#ai-in-tafs\">KIFF Gizlilik Politikası</a> bölümündedir.</p><p>Bir taf'ın bir kapıdan kendi başına gönderdiği bir yanıt ve Slack ya da Telegram botunun her gönderisi, bunları bir yapay zekâ ajanının yazdığını ve kimin adına yazdığını söyleyen bir satırla başlar: ayarlanmışsa taf'ın şirketi, değilse göstermeyi seçtiğiniz ad, o da yoksa hesabınızın şirket adı. Bunların hiçbiri ayarlı değilse, Solo'da bir ad seçmeden önce olduğu gibi, satır kimseyi adlandırmaz. Kendiniz gönderdiğiniz bir yanıtta, taslağını taf yazmış olsa bile, bu satır olmaz.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,98 +225,136 @@ func TafsPrivacyTR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Verileri başka kimler alır</h2><p>Kişisel verilerinizi satmayız ve reklam için paylaşmayız.</p><p>tafs için şu şirketleri kullanırız: Amazon Web Services (barındırma; tafs'ın deposu ve planque'in bağlantıları dahil), Clerk (KIFF hesapları için giriş), Anthropic (yapay zekâ modeli, Anthropic, Amazon Web Services, Google Cloud veya Microsoft Azure tarafından çalıştırılır), Composio (yönetilen bağlantıların girişleri ve planque'in ondan yapmasını istediği çağrılar), Apple (anlık bildirimler), Google (Android'de anlık bildirimler ve Google Play faturalandırması) ve Amazon SES (bir taf'ın e-posta kapısı; KIFF ekibine giden bildirilmiş yanıtlar). Her birinin neye dokunduğunu ve nerede olduğunu gösteren resmî, güncel liste <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasındadır.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. Verileri başka kimler alır</h2><p>Kişisel verilerinizi satmayız ve reklam için paylaşmayız.</p><p>tafs için şu şirketleri kullanırız: Amazon Web Services (barındırma; tafs'ın deposu ve planque'in bağlantıları dahil), Clerk (KIFF hesapları için giriş), Anthropic (yapay zekâ modeli, Anthropic, Amazon Web Services, Google Cloud veya Microsoft Azure tarafından çalıştırılır), Composio (yönetilen bağlantıların girişleri ve planque'in ondan yapmasını istediği çağrılar), Apple (anlık bildirimler), Google (Android'de anlık bildirimler ve Google Play faturalandırması) ve Amazon SES (bir taf'ın e-posta kapısı; KIFF ekibine giden bildirilmiş yanıtlar). Her birinin neye dokunduğunu ve nerede olduğunu gösteren resmî, güncel liste <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasındadır.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tr").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 79, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Bunlardan bazıları, çoğunlukla Amerika Birleşik Devletleri'nde olmak üzere, Avrupa Ekonomik Alanı dışındadır. Bu aktarımların nasıl güvence altına alındığını <a href=\"/tr/privacy#transfers\">KIFF Gizlilik Politikası</a> anlatır.</p><p><strong>Ülkeniz.</strong> Bazı ülkelerin yasaları bu politikanın söylediğinden fazlasını ister. Bunların eklediklerini, İngilizce ve ülkenin dilinde, <a href=\"/privacy/countries\">Ülkeniz</a> (İngilizce) sayfasında bulabilirsiniz.</p></section><section id=\"retention\"><h2>8. Ne kadar süre saklarız</h2><ul><li>Araçlarınızın bir taf'a döndürdüğü: yalnızca çalıştırma bitene kadar. Bir sohbette, yalnızca okuduğu şey sonraki mesajları için şifreli olarak saklanır; sohbet bir saat boşta kalana kadar ve okumadan en fazla dört saat sonrasına kadar kullanılır, sonra birkaç gün içinde otomatik olarak silinir.</li><li>Bir taf'ın çalıştırmaları ve sohbetleri, bir sohbetin özetiyle birlikte: 30 gün. Hafıza notları: taf kaldırılana kadar. Coach'la olan kendi sohbetlerinizden birini daha önce silebilirsiniz: mesajları ve eklediğiniz dosyalar hemen silinir; her çalıştırmasının gerçekleştiğine, ne zaman ve ne kadara mal olduğuna dair kayıt ise o 30 gün boyunca kalır. Bir yanıtı bildirirseniz, KIFF o yanıtı, nedeninizi ve notunuzu 180 gün ya da o sohbeti veya hesabınızı silene kadar saklar. KIFF bunları bildirimleri okuyan ekibe e-postayla da gönderir ve bu e-posta KIFF'in destek postası gibi saklanır.</li><li>Coach'un sonraki yanıtı için kısa notları, örneğin bir sohbette bir bağlantının neden kurulamadığı veya bir Card'ın onaylandığı: yanıt bunları alana kadar, en fazla 7 gün; ondan sonra, o sohbetin parçası olarak, sohbet tutulduğu sürece. Yeniden gönderilen bir mesajın aynı notu alması için bir kopya 24 saat tutulur. Bir sohbetin notu yalnızca o sohbette kullanılır.</li><li>Bir taf'a veya Coach'a gönderdiğiniz mesajların dijital parmak izleri: her biri kendi mesajından itibaren 30 gün kullanılır, ardından o mesajdan itibaren yaklaşık iki ay içinde otomatik olarak silinir. tafs her taf için en fazla en yeni 200 tanesini saklar. Parmak izi anahtarlı bir hash'tir, asla sizin sözleriniz değildir; mesajı kimin gönderdiği, hangi sohbette ve çalıştırmada ve ne zaman gönderildiğiyle birlikte saklanır. Böylece bir taf'ın Card'ının onun ne yapabileceği hakkında söyledikleri yalnızca sizin kendi yazdıklarınızdan gelir, asla bir sayfadan veya başkasının mesajından gelmez. Bir sohbeti silmek onun parmak izlerini siler; taf'ı kaldırmak veya hesabınızı silmek hepsini siler.</li><li>Bir sohbete eklediğiniz dosyalar: eklendikleri mesajla birlikte, 30 gün veya sohbet kaldırılırsa daha erken ve her durumda 38 gün içinde. Hiçbir mesajın kullanmadığı bir dosya, yüklemenizden yaklaşık bir saat sonra kaldırılır. Hesabınızı silmek bunları siler.</li><li>taf'larınızın teslim ettiği dosyalar: çalıştırmanın onları oluşturduğu andan itibaren 30 gün, sonra bir gün içinde otomatik olarak silinir. Hesabınızdaki herkes birini Şimdi sil ile daha erken silebilir: dosyanın kendisi hemen gider, hiçbir kopya tutulmaz; adı, boyutu ve onu üreten taf ile çalıştırma, tafs'ın deposunun şifreli belirli an kopyalarında 35 güne kadar kalabilir ve yalnızca bir arızadan sonra geri yüklemek için kullanılır. Bir taf'ı kaldırmak veya hesabınızı silmek dosyalarını siler. Bir dosyayı paylaşmak dosyanın kendisini gönderir ve paylaştığınız kopya, paylaştığınız uygulamada kalır. Bir dosyayı indirmek için, hesabınızda oturum açmış bir üye için bir dakika sonra çalışmayı bırakan bir bağlantı oluştururuz; ona başka hiçbir bağlantı oluşturmayız.</li><li id=\"items-kept\">Bir taf'ın öğeleri, her biri son 10 sürümüyle: tamamlanmamış bir öğe, tamamlandı olarak işaretlenene kadar saklanır. Tamamlanmış bir öğe son değişikliğinden sonra 30 gün saklanır, sonra birkaç gün içinde otomatik olarak silinir. taf'ı kaldırmak veya hesabınızı silmek onları daha erken siler. Silinen bir öğe, tafs'ın deposunun şifreli belirli an kopyalarında 35 güne kadar kalabilir ve yalnızca bir arızadan sonra geri yüklemek için kullanılır. İstediğiniz verilerinizin bir kopyası, görebildiğiniz öğeleri de içerir.</li><li>Bir aracın döndürdüğü, planque'in her çağrı kaydında: 24 saat. Ondan sonra kayıt yalnızca çağrının gönderilip gönderilmediğini tutar; böylece asla iki kez gönderilmez.</li><li>Yönetilen bir bağlantıda çağrıyı yapan Composio, çağrının girdisini ve hizmetin yanıtını da kendi günlüklerinde bir yıla kadar, Amerika Birleşik Devletleri'nde saklayabilir.</li><li>planque'teki bir bağlantının jetonu veya anahtarı ya da Composio'daki yönetilen bir bağlantının girişi: siz bağlantıyı kesene kadar. Diğer bağlantılarınızdan biri o satıcıdaki aynı hesabı kullanabiliyorsa, kullanılmadan, o da kesilene kadar tutulur, sonra iptal edilir. ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tr"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 96, Col: 324}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Onaylarının kaydı: hesap sona erene kadar.</li><li>Bir cihazın anlık bildirim jetonu: uygulamadan çıkış yapana, cihazı kaldırana veya Apple ya da Google jetonun gittiğini bildirene kadar. Bir cihazın açık anahtarı, adı, platformu ve tarihleri: onu kullandığınız sürece; çıkış yaptırdığınızda kaldırılmış olarak işaretlenir ve hesap silinene kadar tutulur; böylece KIFF ondan gelen geç bir yanıtı reddedebilir ve daha önceki bir yanıtı hangi cihazın imzaladığını gösterebilir. Bir geçiş anahtarının açık anahtarı, kimliği ve adı: cihazınınki gibi. Bir bilgisayarın oturumu: en fazla 90 gün veya siz çıkış yapana kadar.</li><li>Hesabınız: silinene kadar. Hizmet günlükleri: 30 gün. tafs ve planque'in depoları, şifreli belirli an kopyalarını 35 gün tutar ve bunlar yalnızca bir arızadan sonra bir depoyu geri yüklemek için kullanılır.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("tr").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tr").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 100, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 82, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tr").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("tr").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 103, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 85, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Geri kalan her şey <a href=\"/tr/privacy#retention\">KIFF'in Saklama bölümündedir</a>.</p></section><section id=\"lawful-bases\"><h2>9. Hukuki dayanaklar</h2><p>Hesabınızı ve taf'larınızı işletmek için sözleşmenin ifası. Güvenlik, dolandırıcılığın önlenmesi ve kötüye kullanımın tespiti için meşru menfaatler. tafs'taki yapay zekâ için açık rıza (<a href=\"#ai\">bölüm 5</a>). Vergi kayıtları için hukuki yükümlülük. Ayrıntılar <a href=\"/tr/privacy#lawful-bases\">KIFF Gizlilik Politikası</a> bölümündedir.</p></section><section id=\"rights\"><h2>10. Haklarınız</h2><p>GDPR uyarınca verilerinize erişim, düzeltme, silme, kısıtlama veya taşınabilir bir kopya talep edebilir, meşru menfaatlere dayanan işlemeye itiraz edebilir ve rızanızı geri çekebilirsiniz. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> adresine e-posta gönderin; gereksiz gecikme olmadan ve en geç bir ay içinde yanıt veririz; karmaşık bir talep için iki ay daha gerekebilir ve bunu size ilk ay içinde bildiririz. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Bunlardan bazıları, çoğunlukla Amerika Birleşik Devletleri'nde olmak üzere, Avrupa Ekonomik Alanı dışındadır. Bu aktarımların nasıl güvence altına alındığını <a href=\"/tr/privacy#transfers\">KIFF Gizlilik Politikası</a> anlatır.</p><p><strong>Ülkeniz.</strong> Bazı ülkelerin yasaları bu politikanın söylediğinden fazlasını ister. Bunların eklediklerini, İngilizce ve ülkenin dilinde, <a href=\"/privacy/countries\">Ülkeniz</a> (İngilizce) sayfasında bulabilirsiniz.</p></section><section id=\"retention\"><h2>8. Ne kadar süre saklarız</h2><ul><li>Araçlarınızın bir taf'a döndürdüğü: yalnızca çalıştırma bitene kadar. Bir sohbette, yalnızca okuduğu şey sonraki mesajları için şifreli olarak saklanır; sohbet bir saat boşta kalana kadar ve okumadan en fazla dört saat sonrasına kadar kullanılır, sonra birkaç gün içinde otomatik olarak silinir.</li><li>Bir taf'ın çalıştırmaları ve sohbetleri, bir sohbetin özetiyle birlikte: 30 gün. Hafıza notları: taf kaldırılana kadar. Coach'la olan kendi sohbetlerinizden birini daha önce silebilirsiniz: mesajları ve eklediğiniz dosyalar hemen silinir; her çalıştırmasının gerçekleştiğine, ne zaman ve ne kadara mal olduğuna dair kayıt ise o 30 gün boyunca kalır. Bir yanıtı bildirirseniz, KIFF o yanıtı, nedeninizi ve notunuzu 180 gün ya da o sohbeti veya hesabınızı silene kadar saklar. KIFF bunları bildirimleri okuyan ekibe e-postayla da gönderir ve bu e-posta KIFF'in destek postası gibi saklanır.</li><li>Coach'un sonraki yanıtı için kısa notları, örneğin bir sohbette bir bağlantının neden kurulamadığı veya bir Card'ın onaylandığı: yanıt bunları alana kadar, en fazla 7 gün; ondan sonra, o sohbetin parçası olarak, sohbet tutulduğu sürece. Yeniden gönderilen bir mesajın aynı notu alması için bir kopya 24 saat tutulur. Bir sohbetin notu yalnızca o sohbette kullanılır.</li><li>Bir taf'a veya Coach'a gönderdiğiniz mesajların dijital parmak izleri: her biri kendi mesajından itibaren 30 gün kullanılır, ardından o mesajdan itibaren yaklaşık iki ay içinde otomatik olarak silinir. tafs her taf için en fazla en yeni 200 tanesini saklar. Parmak izi anahtarlı bir hash'tir, asla sizin sözleriniz değildir; mesajı kimin gönderdiği, hangi sohbette ve çalıştırmada ve ne zaman gönderildiğiyle birlikte saklanır. Böylece bir taf'ın Card'ının onun ne yapabileceği hakkında söyledikleri yalnızca sizin kendi yazdıklarınızdan gelir, asla bir sayfadan veya başkasının mesajından gelmez. Bir sohbeti silmek onun parmak izlerini siler; taf'ı kaldırmak veya hesabınızı silmek hepsini siler.</li><li>Bir sohbete eklediğiniz dosyalar: eklendikleri mesajla birlikte, 30 gün veya sohbet kaldırılırsa daha erken ve her durumda 38 gün içinde. Hiçbir mesajın kullanmadığı bir dosya, yüklemenizden yaklaşık bir saat sonra kaldırılır. Hesabınızı silmek bunları siler.</li><li>taf'larınızın teslim ettiği dosyalar: çalıştırmanın onları oluşturduğu andan itibaren 30 gün, sonra bir gün içinde otomatik olarak silinir. Hesabınızdaki herkes birini Şimdi sil ile daha erken silebilir: dosyanın kendisi hemen gider, hiçbir kopya tutulmaz; adı, boyutu ve onu üreten taf ile çalıştırma, tafs'ın deposunun şifreli belirli an kopyalarında 35 güne kadar kalabilir ve yalnızca bir arızadan sonra geri yüklemek için kullanılır. Bir taf'ı kaldırmak veya hesabınızı silmek dosyalarını siler. Bir dosyayı paylaşmak dosyanın kendisini gönderir ve paylaştığınız kopya, paylaştığınız uygulamada kalır. Bir dosyayı indirmek için, hesabınızda oturum açmış bir üye için bir dakika sonra çalışmayı bırakan bir bağlantı oluştururuz; ona başka hiçbir bağlantı oluşturmayız.</li><li id=\"items-kept\">Bir taf'ın öğeleri, her biri son 10 sürümüyle: tamamlanmamış bir öğe, tamamlandı olarak işaretlenene kadar saklanır. Tamamlanmış bir öğe son değişikliğinden sonra 30 gün saklanır, sonra birkaç gün içinde otomatik olarak silinir. taf'ı kaldırmak veya hesabınızı silmek onları daha erken siler. Silinen bir öğe, tafs'ın deposunun şifreli belirli an kopyalarında 35 güne kadar kalabilir ve yalnızca bir arızadan sonra geri yüklemek için kullanılır. İstediğiniz verilerinizin bir kopyası, görebildiğiniz öğeleri de içerir.</li><li>Bir aracın döndürdüğü, planque'in her çağrı kaydında: 24 saat. Ondan sonra kayıt yalnızca çağrının gönderilip gönderilmediğini tutar; böylece asla iki kez gönderilmez.</li><li>Yönetilen bir bağlantıda çağrıyı yapan Composio, çağrının girdisini ve hizmetin yanıtını da kendi günlüklerinde bir yıla kadar, Amerika Birleşik Devletleri'nde saklayabilir.</li><li>planque'teki bir bağlantının jetonu veya anahtarı ya da Composio'daki yönetilen bir bağlantının girişi: siz bağlantıyı kesene kadar. Diğer bağlantılarınızdan biri o satıcıdaki aynı hesabı kullanabiliyorsa, kullanılmadan, o da kesilene kadar tutulur, sonra iptal edilir. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tr"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 114, Col: 474}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 102, Col: 324}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>tafs hesabınızı silmek için uygulamayı açın, Hesap'a gidin ve <em>Hesabı sil</em>'e dokunun, sonra onaylayın. Geri alınamaz. Nelerin ne zaman silindiğini ve e-postayla nasıl talep edeceğinizi <a href=\"/tr/privacy#delete-account\">KIFF Gizlilik Politikası</a> anlatır.</p><p><a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonya Veri Koruma Müfettişliği'ne (Andmekaitse Inspektsioon)</a> veya yaşadığınız yerdeki denetim otoritesine şikâyette bulunabilirsiniz.</p><p><strong>Ülkeniz.</strong> Bazı ülkelerin yasaları bu politikanın söylediğinden fazlasını ister. Bunların eklediklerini, İngilizce ve ülkenin dilinde, <a href=\"/privacy/countries\">Ülkeniz</a> (İngilizce) sayfasında bulabilirsiniz.</p></section><section id=\"more\"><h2>11. Güvenlik, çocuklar ve değişiklikler</h2><p>Güvenlik önlemlerimiz <a href=\"/security\">/security</a> (İngilizce) sayfasındadır. tafs çocuklara yönelik değildir ve 16 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız. Bu politikayı, <a href=\"/tr/privacy#changes\">KIFF Gizlilik Politikası</a>'nın kendisi için söylediği şekilde değiştiririz.</p></section><section id=\"contact\"><h2>12. İletişim</h2><p>Gizlilik soruları ve talepleri: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Resmî hukuki bildirimler: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Uygulamanın kendi koşulları şurada: <a href=\"/tr/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " Onaylarının kaydı: hesap sona erene kadar.</li><li>Bir cihazın anlık bildirim jetonu: uygulamadan çıkış yapana, cihazı kaldırana veya Apple ya da Google jetonun gittiğini bildirene kadar. Bir cihazın açık anahtarı, adı, platformu ve tarihleri: onu kullandığınız sürece; çıkış yaptırdığınızda kaldırılmış olarak işaretlenir ve hesap silinene kadar tutulur; böylece KIFF ondan gelen geç bir yanıtı reddedebilir ve daha önceki bir yanıtı hangi cihazın imzaladığını gösterebilir. Bir geçiş anahtarının açık anahtarı, kimliği ve adı: cihazınınki gibi. Bir bilgisayarın oturumu: en fazla 90 gün veya siz çıkış yapana kadar.</li><li>Hesabınız: silinene kadar. Hizmet günlükleri: 30 gün. tafs ve planque'in depoları, şifreli belirli an kopyalarını 35 gün tutar ve bunlar yalnızca bir arızadan sonra bir depoyu geri yüklemek için kullanılır.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("tr").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 106, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("tr").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 109, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tr").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 112, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>Geri kalan her şey <a href=\"/tr/privacy#retention\">KIFF'in Saklama bölümündedir</a>.</p></section><section id=\"lawful-bases\"><h2>9. Hukuki dayanaklar</h2><p>Hesabınızı ve taf'larınızı işletmek için sözleşmenin ifası. Güvenlik, dolandırıcılığın önlenmesi ve kötüye kullanımın tespiti için meşru menfaatler. tafs'taki yapay zekâ için açık rıza (<a href=\"#ai\">bölüm 5</a>). Vergi kayıtları için hukuki yükümlülük. Ayrıntılar <a href=\"/tr/privacy#lawful-bases\">KIFF Gizlilik Politikası</a> bölümündedir.</p></section><section id=\"rights\"><h2>10. Haklarınız</h2><p>GDPR uyarınca verilerinize erişim, düzeltme, silme, kısıtlama veya taşınabilir bir kopya talep edebilir, meşru menfaatlere dayanan işlemeye itiraz edebilir ve rızanızı geri çekebilirsiniz. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> adresine e-posta gönderin; gereksiz gecikme olmadan ve en geç bir ay içinde yanıt veririz; karmaşık bir talep için iki ay daha gerekebilir ve bunu size ilk ay içinde bildiririz. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tr"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 123, Col: 474}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>tafs hesabınızı silmek için uygulamayı açın, Hesap'a gidin ve <em>Hesabı sil</em>'e dokunun, sonra onaylayın. Geri alınamaz. Nelerin ne zaman silindiğini ve e-postayla nasıl talep edeceğinizi <a href=\"/tr/privacy#delete-account\">KIFF Gizlilik Politikası</a> anlatır.</p><p><a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonya Veri Koruma Müfettişliği'ne (Andmekaitse Inspektsioon)</a> veya yaşadığınız yerdeki denetim otoritesine şikâyette bulunabilirsiniz.</p><p><strong>Ülkeniz.</strong> Bazı ülkelerin yasaları bu politikanın söylediğinden fazlasını ister. Bunların eklediklerini, İngilizce ve ülkenin dilinde, <a href=\"/privacy/countries\">Ülkeniz</a> (İngilizce) sayfasında bulabilirsiniz.</p></section><section id=\"more\"><h2>11. Güvenlik, çocuklar ve değişiklikler</h2><p>Güvenlik önlemlerimiz <a href=\"/security\">/security</a> (İngilizce) sayfasındadır. tafs çocuklara yönelik değildir ve 16 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız. Bu politikayı, <a href=\"/tr/privacy#changes\">KIFF Gizlilik Politikası</a>'nın kendisi için söylediği şekilde değiştiririz.</p></section><section id=\"contact\"><h2>12. İletişim</h2><p>Gizlilik soruları ve talepleri: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Resmî hukuki bildirimler: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Uygulamanın kendi koşulları şurada: <a href=\"/tr/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -313,347 +387,347 @@ func tafsPrivacyGoogleTR() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google kullanıcı verileri</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Google kullanıcı verileri</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>İstediğinizde tafs, bir taf'ı Google hesabınıza bağlar; örneğin işinin kullandığı Google Sheets'e veya Google Calendar'a, uygulamanın Uygulamaları bağla bölümünde. Bu bölüm, tafs'ın Google'dan aldığı verilerle ne yaptığını anlatır.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>İstediğinizde tafs, bir taf'ı Google hesabınıza bağlar; örneğin işinin kullandığı Google Sheets'e veya Google Calendar'a, uygulamanın Uygulamaları bağla bölümünde. Bu bölüm, tafs'ın Google'dan aldığı verilerle ne yaptığını anlatır.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>İstediğinizde tafs, bir taf'ı Google hesabınıza bağlar; örneğin Gmail'inize veya işinin kullandığı Google Calendar'a ya da Google Sheets'e, uygulamanın Uygulamaları bağla bölümünde. Bu bölüm, tafs'ın Google'dan aldığı verilerle ne yaptığını anlatır.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>İstediğinizde tafs, bir taf'ı Google hesabınıza bağlar; örneğin Gmail'inize veya işinin kullandığı Google Calendar'a ya da Google Sheets'e, uygulamanın Uygulamaları bağla bölümünde. Bu bölüm, tafs'ın Google'dan aldığı verilerle ne yaptığını anlatır.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini: güncel tuttuğu e-tabloları veya baktığı takvimlerdeki etkinlikleri. Bunları yalnızca taf'ın Card'ının izin verdiği yerde değiştirir ve Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini: güncel tuttuğu e-tabloları veya baktığı takvimlerdeki etkinlikleri. Bunları yalnızca taf'ın Card'ının izin verdiği yerde değiştirir ve Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini. Gmail'inizde, yanıt gerektirenleri bulmak için iletilerinizi ve konuşmalarınızı okur ve taslaklar yazar; yalnızca taf'ın Card'ının izin verdiği yerde e-posta gönderir. Google Calendar'da ve Google Sheets'te baktığı takvimlerdeki etkinlikleri veya güncel tuttuğu e-tabloları okur ve yalnızca taf'ın Card'ının izin verdiği yerde değiştirir. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini. Gmail'inizde, yanıt gerektirenleri bulmak için iletilerinizi ve konuşmalarınızı okur ve taslaklar yazar; yalnızca taf'ın Card'ının izin verdiği yerde e-posta gönderir. Google Calendar'da ve Google Sheets'te baktığı takvimlerdeki etkinlikleri veya güncel tuttuğu e-tabloları okur ve yalnızca taf'ın Card'ının izin verdiği yerde değiştirir. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Google Tasks'te baktığı görev listelerini okur ve görevleri yalnızca taf'ın Card'ının izin verdiği yerde ekler, tamamlar, taşır veya siler. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "Google Tasks'te baktığı görev listelerini okur ve görevleri yalnızca taf'ın Card'ının izin verdiği yerde ekler, tamamlar, taşır veya siler. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Neden:</strong> yalnızca o taf için kurduğunuz işi yapmak ve bağlı olduğu Google hesabını size göstermek için: bağlantıyla birlikte, siz bağlantıyı kesene kadar tutulan e-posta adresi.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>Neden:</strong> yalnızca o taf için kurduğunuz işi yapmak ve bağlı olduğu Google hesabını size göstermek için: bağlantıyla birlikte, siz bağlantıyı kesene kadar tutulan e-posta adresi.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Her Google uygulaması nasıl bağlanır:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>Her Google uygulaması nasıl bağlanır:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li><a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenen giriş ortağımız üzerinden: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 158, Col: 149}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("tr")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>araya başka bir şirket girmeden, tafs'ın kendi Google girişi üzerinden: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 161, Col: 119}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("tr") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 165, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tr"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 165, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li><a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenen giriş ortağımız üzerinden: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tr").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 165, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 167, Col: 149}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("tr")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>araya başka bir şirket girmeden, tafs'ın kendi Google girişi üzerinden: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tr").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 166, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 170, Col: 119}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 169, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 169, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Her iki başlık altında adı geçen bir uygulama, hesabınıza bağlı olarak bir yoldan ya da diğerinden bağlanır. Google'ın kendi giriş sayfası hangisine izin verdiğinizi gösterir.")
+			for _, a := range googlePending("tr") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Neye izin verirsiniz:</strong> Google'ın kendi sayfasında giriş yapar ve neye izin vereceğinizi seçersiniz.<ul><li><strong>Giriş ortağımız üzerinden:</strong> tafs yalnızca taf'ın araçlarının gerektirdiği erişimi ister. Bu daha dar erişim mümkün değilse uygulamanın olağan erişimini ister ve giriş yapmadan önce bunu söyler. Olağan erişim, taf'ın kullanmadığı kişisel verileri de kapsıyorsa tafs bağlanmaz.</li><li><strong>tafs'ın kendi Google girişi üzerinden:</strong> giriş, taf yalnızca okusa bile, o uygulama için aşağıda listelenen erişimin tamamını bir kerede ister.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Neye izin verirsiniz:</strong> Google'ın kendi sayfasında giriş yapar ve neye izin vereceğinizi seçersiniz. Giriş, taf yalnızca okusa bile, o uygulama için aşağıda listelenen erişimin tamamını bir kerede ister.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Neye izin verirsiniz:</strong> Google'ın kendi sayfasında giriş yapar ve neye izin vereceğinizi seçersiniz. tafs yalnızca taf'ın araçlarının gerektirdiği erişimi ister. Bu daha dar erişim mümkün değilse uygulamanın olağan erişimini ister ve giriş yapmadan önce bunu söyler. Olağan erişim, taf'ın kullanmadığı kişisel verileri de kapsıyorsa tafs bağlanmaz.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Bir taf bunu nasıl kullanır:</strong> bir taf yalnızca Card'ında onaylanan araçları kullanır. Her çağrı, herhangi bir şey gönderilmeden önce tam o araç ve o argümanlar için bir izne karşı denetlenir ve verdiğiniz erişimin dışındaki bir çağrı reddedilir. Hangi eylemlerin her seferinde onayınızı istediği Card'da belirlenir.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>tafs'ın kendi Google girişinin istediği erişim:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 174, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>tafs'ın istediği erişim:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tr"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 174, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("tr") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tr").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 204, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 174, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tr").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 175, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 207, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 207, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 178, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 178, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Bir giriş ne kadar izin verirse versin, taf yalnızca Card'ındaki araçları kullanır.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "Her iki başlık altında adı geçen bir uygulama, hesabınıza bağlı olarak bir yoldan ya da diğerinden bağlanır. Google'ın kendi giriş sayfası hangisine izin verdiğinizi gösterir.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Girişinizi kim tutar:</strong><ul><li><strong>Giriş ortağımız üzerinden:</strong> Google girişiniz, <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenen giriş ortağımız tarafından tutulur ve bir taf'a veya planque'e asla verilmez. Ne taf ne de tafs parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li><li><strong>tafs'ın kendi Google girişi üzerinden:</strong> tafs'ın kendi bağlantı hizmeti planque, Google jetonunuzu şirketiniz için Avrupa Birliği'nde (İrlanda) AWS KMS ile şifreli olarak tutar ve yalnızca taf'ın Card'ının izin verdiği bir çağrıyı yapmak için kullanır. Asla bir taf'a verilmez; ne taf ne de yapay zekâ modeli parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>Neye izin verirsiniz:</strong> Google'ın kendi sayfasında giriş yapar ve neye izin vereceğinizi seçersiniz.<ul><li><strong>Giriş ortağımız üzerinden:</strong> tafs yalnızca taf'ın araçlarının gerektirdiği erişimi ister. Bu daha dar erişim mümkün değilse uygulamanın olağan erişimini ister ve giriş yapmadan önce bunu söyler. Olağan erişim, taf'ın kullanmadığı kişisel verileri de kapsıyorsa tafs bağlanmaz.</li><li><strong>tafs'ın kendi Google girişi üzerinden:</strong> giriş, taf yalnızca okusa bile, o uygulama için aşağıda listelenen erişimin tamamını bir kerede ister.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Girişinizi kim tutar:</strong> tafs'ın kendi bağlantı hizmeti planque, Google jetonunuzu şirketiniz için Avrupa Birliği'nde (İrlanda) AWS KMS ile şifreli olarak tutar ve yalnızca taf'ın Card'ının izin verdiği bir çağrıyı yapmak için kullanır. Asla bir taf'a verilmez; ne taf ne de yapay zekâ modeli parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Neye izin verirsiniz:</strong> Google'ın kendi sayfasında giriş yapar ve neye izin vereceğinizi seçersiniz. Giriş, taf yalnızca okusa bile, o uygulama için aşağıda listelenen erişimin tamamını bir kerede ister.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Girişinizi kim tutar:</strong> Google girişiniz, <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenen giriş ortağımız tarafından tutulur ve bir taf'a veya planque'e asla verilmez. Ne taf ne de tafs parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Neye izin verirsiniz:</strong> Google'ın kendi sayfasında giriş yapar ve neye izin vereceğinizi seçersiniz. tafs yalnızca taf'ın araçlarının gerektirdiği erişimi ister. Bu daha dar erişim mümkün değilse uygulamanın olağan erişimini ister ve giriş yapmadan önce bunu söyler. Olağan erişim, taf'ın kullanmadığı kişisel verileri de kapsıyorsa tafs bağlanmaz.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Bir taf bunu nasıl kullanır:</strong> bir taf yalnızca Card'ında onaylanan araçları kullanır. Her çağrı, herhangi bir şey gönderilmeden önce tam o araç ve o argümanlar için bir izne karşı denetlenir ve verdiğiniz erişimin dışındaki bir çağrı reddedilir. Hangi eylemlerin her seferinde onayınızı istediği Card'da belirlenir.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("tr")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>tafs'ın kendi Google girişinin istediği erişim:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>tafs'ın istediği erişim:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("tr") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 213, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 216, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 216, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>Bir giriş ne kadar izin verirse versin, taf yalnızca Card'ındaki araçları kullanır.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Başka kimler alır:</strong> bir taf'ın Google'dan okuduğu, yalnızca siz izin verdikten sonra, taf'ı çalıştıran yapay zekâ modeline gider (bkz. <a href=\"#ai\">tafs'taki yapay zekâ</a>); model sağlayıcısının koşulları uyarınca en fazla 30 gün saklanır.<ul><li><strong>Giriş ortağımız üzerinden:</strong> her çağrıyı yapan giriş ortağımızdan da geçer.</li><li><strong>tafs'ın kendi Google girişi üzerinden:</strong> planque Google'ı kendisi çağırır; böylece çağrıyı başka hiçbir şirket yapmaz ve girişinizi tutmaz.</li></ul>İkisi de <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenmiştir.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Girişinizi kim tutar:</strong><ul><li><strong>Giriş ortağımız üzerinden:</strong> Google girişiniz, <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenen giriş ortağımız tarafından tutulur ve bir taf'a veya planque'e asla verilmez. Ne taf ne de tafs parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li><li><strong>tafs'ın kendi Google girişi üzerinden:</strong> tafs'ın kendi bağlantı hizmeti planque, Google jetonunuzu şirketiniz için Avrupa Birliği'nde (İrlanda) AWS KMS ile şifreli olarak tutar ve yalnızca taf'ın Card'ının izin verdiği bir çağrıyı yapmak için kullanır. Asla bir taf'a verilmez; ne taf ne de yapay zekâ modeli parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Başka kimler alır:</strong> bir taf'ın Google'dan okuduğu, yalnızca siz izin verdikten sonra, taf'ı çalıştıran yapay zekâ modeline gider (bkz. <a href=\"#ai\">tafs'taki yapay zekâ</a>); model sağlayıcısının koşulları uyarınca en fazla 30 gün saklanır. planque Google'ı kendisi çağırır; böylece çağrıyı başka hiçbir şirket yapmaz ve girişinizi tutmaz. Yapay zekâ modelinin sağlayıcısı <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenmiştir.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Girişinizi kim tutar:</strong> tafs'ın kendi bağlantı hizmeti planque, Google jetonunuzu şirketiniz için Avrupa Birliği'nde (İrlanda) AWS KMS ile şifreli olarak tutar ve yalnızca taf'ın Card'ının izin verdiği bir çağrıyı yapmak için kullanır. Asla bir taf'a verilmez; ne taf ne de yapay zekâ modeli parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Başka kimler alır:</strong> bir taf'ın Google'dan okuduğu, yalnızca siz izin verdikten sonra, taf'ı çalıştıran yapay zekâ modeline gider (bkz. <a href=\"#ai\">tafs'taki yapay zekâ</a>); model sağlayıcısının koşulları uyarınca en fazla 30 gün saklanır. Ayrıca her çağrıyı yapan giriş ortağımızdan da geçer. İkisi de <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenmiştir.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>Girişinizi kim tutar:</strong> Google girişiniz, <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenen giriş ortağımız tarafından tutulur ve bir taf'a veya planque'e asla verilmez. Ne taf ne de tafs parolanızı veya Google jetonlarınızı görür. Aynı erişime ihtiyaç duyan başka bir taf'ınız girişi yeniden kullanır ve her taf yalnızca kendisi için onayladığınız araçları kullanır.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Yapay zekâ eğitimi:</strong> Google kullanıcı verileri yapay zekâ modellerini eğitmek için kullanılmaz.</li><li><strong>Görseller:</strong> tafs görsel veya video oluşturmaz ya da düzenlemez: yapay zekâsı metin yazar. Google API'lerini veya Google kullanıcı verilerini asla kimsenin mahrem görsellerini (rızasız mahrem görüntüler, NCII) ya da bir kişinin başka herhangi bir görselini oluşturmak, düzenlemek veya paylaşmak için kullanmaz.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>Başka kimler alır:</strong> bir taf'ın Google'dan okuduğu, yalnızca siz izin verdikten sonra, taf'ı çalıştıran yapay zekâ modeline gider (bkz. <a href=\"#ai\">tafs'taki yapay zekâ</a>); model sağlayıcısının koşulları uyarınca en fazla 30 gün saklanır.<ul><li><strong>Giriş ortağımız üzerinden:</strong> her çağrıyı yapan giriş ortağımızdan da geçer.</li><li><strong>tafs'ın kendi Google girişi üzerinden:</strong> planque Google'ı kendisi çağırır; böylece çağrıyı başka hiçbir şirket yapmaz ve girişinizi tutmaz.</li></ul>İkisi de <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenmiştir.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("tr")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>Başka kimler alır:</strong> bir taf'ın Google'dan okuduğu, yalnızca siz izin verdikten sonra, taf'ı çalıştıran yapay zekâ modeline gider (bkz. <a href=\"#ai\">tafs'taki yapay zekâ</a>); model sağlayıcısının koşulları uyarınca en fazla 30 gün saklanır. planque Google'ı kendisi çağırır; böylece çağrıyı başka hiçbir şirket yapmaz ve girişinizi tutmaz. Yapay zekâ modelinin sağlayıcısı <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenmiştir.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>Başka kimler alır:</strong> bir taf'ın Google'dan okuduğu, yalnızca siz izin verdikten sonra, taf'ı çalıştıran yapay zekâ modeline gider (bkz. <a href=\"#ai\">tafs'taki yapay zekâ</a>); model sağlayıcısının koşulları uyarınca en fazla 30 gün saklanır. Ayrıca her çağrıyı yapan giriş ortağımızdan da geçer. İkisi de <a href=\"/subprocessors\">/subprocessors</a> (İngilizce) sayfasında listelenmiştir.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>Yapay zekâ eğitimi:</strong> Google kullanıcı verileri yapay zekâ modellerini eğitmek için kullanılmaz.</li><li><strong>Görseller:</strong> tafs görsel veya video oluşturmaz ya da düzenlemez: yapay zekâsı metin yazar. Google API'lerini veya Google kullanıcı verilerini asla kimsenin mahrem görsellerini (rızasız mahrem görüntüler, NCII) ya da bir kişinin başka herhangi bir görselini oluşturmak, düzenlemek veya paylaşmak için kullanmaz.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Ne kadar süre ve nerede:</strong> e-tablolarınız ve etkinlikleriniz Google hesabınızda kalır. tafs'ın kendi deposunda bir aracın döndürdüğü yalnızca taf'ın çalıştırması bitene kadar saklanır. Her çağrıyı ileten planque, Google'ın döndürdüğünü 24 saat tutar; böylece tekrarlanan bir çağrı aynı yanıtı alır ve asla iki kez gönderilmez; ondan sonra yalnızca çağrının gönderilip gönderilmediğini tutar. Bir sohbette, yalnızca okunan şey şifreli olarak saklanır; sohbet bir saat boşta kalana kadar ve okumadan en fazla dört saat sonrasına kadar kullanılır, sonra birkaç gün içinde otomatik olarak silinir. Bir çalıştırmanın kaydı ve sohbeti 30 gün, bir taf'ın notları ise taf'ı kaldırana kadar saklanır (bkz. <a href=\"#retention\">Ne kadar süre saklarız</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>Ne kadar süre ve nerede:</strong> e-tablolarınız ve etkinlikleriniz Google hesabınızda kalır. tafs'ın kendi deposunda bir aracın döndürdüğü yalnızca taf'ın çalıştırması bitene kadar saklanır. Her çağrıyı ileten planque, Google'ın döndürdüğünü 24 saat tutar; böylece tekrarlanan bir çağrı aynı yanıtı alır ve asla iki kez gönderilmez; ondan sonra yalnızca çağrının gönderilip gönderilmediğini tutar. Bir sohbette, yalnızca okunan şey şifreli olarak saklanır; sohbet bir saat boşta kalana kadar ve okumadan en fazla dört saat sonrasına kadar kullanılır, sonra birkaç gün içinde otomatik olarak silinir. Bir çalıştırmanın kaydı ve sohbeti 30 gün, bir taf'ın notları ise taf'ı kaldırana kadar saklanır (bkz. <a href=\"#retention\">Ne kadar süre saklarız</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Ne kadar süre ve nerede:</strong> taslaklarınız, etkinlikleriniz ve e-tablolarınız Google hesabınızda kalır. tafs'ın kendi deposunda bir aracın döndürdüğü yalnızca taf'ın çalıştırması bitene kadar saklanır. Her çağrıyı ileten planque, Google'ın döndürdüğünü 24 saat tutar; böylece tekrarlanan bir çağrı aynı yanıtı alır ve asla iki kez gönderilmez; ondan sonra yalnızca çağrının gönderilip gönderilmediğini tutar. Bir sohbette, yalnızca okunan şey şifreli olarak saklanır; sohbet bir saat boşta kalana kadar ve okumadan en fazla dört saat sonrasına kadar kullanılır, sonra birkaç gün içinde otomatik olarak silinir. Bir çalıştırmanın kaydı ve sohbeti 30 gün, bir taf'ın notları ise taf'ı kaldırana kadar saklanır (bkz. <a href=\"#retention\">Ne kadar süre saklarız</a>). Her çağrıyı yapan giriş ortağımız da gönderileni ve Google'ın döndürdüğünü kendi günlüklerinde bir yıla kadar, Amerika Birleşik Devletleri'nde saklayabilir.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>Ne kadar süre ve nerede:</strong> taslaklarınız, etkinlikleriniz ve e-tablolarınız Google hesabınızda kalır. tafs'ın kendi deposunda bir aracın döndürdüğü yalnızca taf'ın çalıştırması bitene kadar saklanır. Her çağrıyı ileten planque, Google'ın döndürdüğünü 24 saat tutar; böylece tekrarlanan bir çağrı aynı yanıtı alır ve asla iki kez gönderilmez; ondan sonra yalnızca çağrının gönderilip gönderilmediğini tutar. Bir sohbette, yalnızca okunan şey şifreli olarak saklanır; sohbet bir saat boşta kalana kadar ve okumadan en fazla dört saat sonrasına kadar kullanılır, sonra birkaç gün içinde otomatik olarak silinir. Bir çalıştırmanın kaydı ve sohbeti 30 gün, bir taf'ın notları ise taf'ı kaldırana kadar saklanır (bkz. <a href=\"#retention\">Ne kadar süre saklarız</a>). Her çağrıyı yapan giriş ortağımız da gönderileni ve Google'ın döndürdüğünü kendi günlüklerinde bir yıla kadar, Amerika Birleşik Devletleri'nde saklayabilir.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Durdurmak:</strong><ul><li>Uygulamada Google bağlantısını, Uygulamaları bağla bölümünde veya taf'ın Card sekmesinde kesin. Google araçları hemen durur ve tafs Google'dan girişi hemen iptal etmesini ister; bu biraz sonra tamamlanabilir.</li><li>Bir taf'ı kaldırın, bağlantıları da onunla birlikte sona erer. Başka bir taf'ınızın hâlâ kullandığı bir Google girişi, sonuncusu gidene kadar kalır.</li><li>tafs'ın erişimini istediğiniz zaman Google Hesabınızda, <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> adresinde kaldırın. taf'larınız Google'a ulaşmayı bırakır ve uygulama Google bağlantısının oturumunun kapatıldığını söyler.</li><li>Hesabınızı silin: taf'ları, sohbetleri, notları, dosyaları ve bağlantıları hemen silinir, belirli an kopyalarından 35 gün içinde silinir ve Google jetonları, Google'ın izin verdiği yerde iptal edilir.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>Durdurmak:</strong><ul><li>Uygulamada Google bağlantısını, Uygulamaları bağla bölümünde veya taf'ın Card sekmesinde kesin. Google araçları hemen durur ve tafs Google'dan girişi hemen iptal etmesini ister; bu biraz sonra tamamlanabilir.</li><li>Bir taf'ı kaldırın, bağlantıları da onunla birlikte sona erer. Başka bir taf'ınızın hâlâ kullandığı bir Google girişi, sonuncusu gidene kadar kalır.</li><li>tafs'ın erişimini istediğiniz zaman Google Hesabınızda, <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> adresinde kaldırın. taf'larınız Google'a ulaşmayı bırakır ve uygulama Google bağlantısının oturumunun kapatıldığını söyler.</li><li>Hesabınızı silin: taf'ları, sohbetleri, notları, dosyaları ve bağlantıları hemen silinir, belirli an kopyalarından 35 gün içinde silinir ve Google jetonları, Google'ın izin verdiği yerde iptal edilir.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -316,3 +316,165 @@ func stores(t *testing.T) map[string]func() Store {
 	}
 	return out
 }
+
+// A computer may ask its phone to approve one held call once, and nothing
+// else about the hold: approve-once is askable; changing the Card, allowing a
+// draft and reading the hold are never askable (each widens a Card, which a
+// draft's confirm already asks for with its own frame, or reads what the
+// phone shows); rejecting is neither, since a computer never needs it.
+func TestApproveOnceIsTheOnlyHoldActAComputerMayAsk(t *testing.T) {
+	const once = "/v1/me/card-exceptions/{id}/approve-once"
+	path := concrete(once)
+	if !Matches(Askable, ServiceKIFF, http.MethodPost, path) {
+		t.Errorf("POST %s isn't askable", once)
+	}
+	for _, never := range []Route{
+		{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/change-card"},
+		{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/allow-draft"},
+		{ServiceKIFF, http.MethodGet, "/v1/me/card-exceptions/{id}"},
+	} {
+		if !Matches(NeverAskable, never.Service, never.Method, concrete(never.Path)) {
+			t.Errorf("NeverAskable doesn't name %s %s", never.Method, never.Path)
+		}
+		if Matches(Askable, never.Service, never.Method, concrete(never.Path)) {
+			t.Errorf("%s %s is askable", never.Method, never.Path)
+		}
+	}
+	if Matches(Askable, ServiceKIFF, http.MethodPost, concrete("/v1/me/card-exceptions/{id}/reject")) {
+		t.Error("reject is askable")
+	}
+}
+
+// A computer's Cancel, in each store: only its own computer, final, and one
+// miss toward the pause whatever happens after.
+func TestOnlyItsComputerCancelsAnAskAndItsAMiss(t *testing.T) {
+	ctx := context.Background()
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			if err := s.Open(ctx, ask("c1", "dev_mac", t0), t0); err != nil {
+				t.Fatal(err)
+			}
+			for _, who := range []struct{ tenant, computer string }{{"t1", "dev_phone"}, {"t1", "dev_linux"}, {"t2", "dev_mac"}} {
+				if _, err := s.Cancel(ctx, "c1", who.tenant, who.computer, t0); !errors.Is(err, ErrNotFound) {
+					t.Errorf("%s on %s cancels: %v; want ErrNotFound", who.computer, who.tenant, err)
+				}
+			}
+			got, err := s.Cancel(ctx, "c1", "t1", "dev_mac", t0.Add(time.Minute))
+			if err != nil || got.Status != StatusCancelled || got.Body != nil || got.EndedAt == nil || !got.Missed() {
+				t.Fatalf("its computer cancels: %+v %v", got, err)
+			}
+			if _, err := s.Cancel(ctx, "c1", "t1", "dev_mac", t0.Add(2*time.Minute)); !errors.Is(err, ErrNotOpen) {
+				t.Errorf("cancelled again: %v; want ErrNotOpen", err)
+			}
+			if _, done, err := s.Close(ctx, "c1", "dev_phone", "POST", ask("c1", "dev_mac", t0).Path, ask("c1", "dev_mac", t0).BodySHA256, t0.Add(2*time.Minute)); err != nil || done {
+				t.Errorf("the phone's answer after the cancel closed it: %v %v", done, err)
+			}
+			if a, _ := s.Get(ctx, "c1", t0.Add(3*time.Minute)); a.Status != StatusCancelled {
+				t.Errorf("after the phone's answer: %q; want cancelled", a.Status)
+			}
+		})
+	}
+}
+
+// An answer takes its ask before it acts, in one step, so the computer's
+// Cancel and the phone's answer never both win: a cancel after the take is
+// refused as not open, and a take after the cancel takes nothing. An answer
+// that doesn't go through gives the ask back; one that does closes it done.
+// A taken ask still runs out at its time.
+func TestAnAnswerTakesItsAskSoACancelLosesTheRace(t *testing.T) {
+	ctx := context.Background()
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			a := ask("r1", "dev_mac", t0)
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			if _, took, err := s.Take(ctx, "r1", "dev_phone", "POST", a.Path+"x", a.BodySHA256, t0); err != nil || took {
+				t.Errorf("another request took it: %v %v", took, err)
+			}
+			if _, _, err := s.Take(ctx, "r1", "dev_other", "POST", a.Path, a.BodySHA256, t0); !errors.Is(err, ErrNotFound) {
+				t.Errorf("another phone: %v; want ErrNotFound", err)
+			}
+			got, took, err := s.Take(ctx, "r1", "dev_phone", "POST", a.Path, a.BodySHA256, t0)
+			if err != nil || !took || got.Status != StatusAnswering {
+				t.Fatalf("its answer takes it: %+v %v %v", got, took, err)
+			}
+			if _, err := s.Cancel(ctx, "r1", "t1", "dev_mac", t0); !errors.Is(err, ErrNotOpen) {
+				t.Errorf("a cancel after the take: %v; want ErrNotOpen", err)
+			}
+			if open, err := s.OpenFor(ctx, "t1", "dev_phone", t0); err != nil || len(open) != 0 {
+				t.Errorf("the phone's open asks list the taken one: %v %v", open, err)
+			}
+			if _, err := s.Decline(ctx, "r1", "t1", "dev_phone", t0); !errors.Is(err, ErrNotOpen) {
+				t.Errorf("a decline after the take: %v; want ErrNotOpen", err)
+			}
+			if _, took, _ := s.Take(ctx, "r1", "dev_phone", "POST", a.Path, a.BodySHA256, t0); took {
+				t.Error("taken twice")
+			}
+			// The answer didn't go through: open again, and the computer may cancel.
+			if err := s.Release(ctx, "r1", "dev_phone", t0); err != nil {
+				t.Fatal(err)
+			}
+			if g, _ := s.Get(ctx, "r1", t0); g.Status != StatusOpen {
+				t.Fatalf("released: %q; want open", g.Status)
+			}
+			if _, err := s.Cancel(ctx, "r1", "t1", "dev_mac", t0); err != nil {
+				t.Fatal(err)
+			}
+			if g, took, err := s.Take(ctx, "r1", "dev_phone", "POST", a.Path, a.BodySHA256, t0); err != nil || took || g.Status != StatusCancelled {
+				t.Errorf("a take after the cancel: %q %v %v; want cancelled, not taken", g.Status, took, err)
+			}
+
+			// Taken, then the answer went through: done.
+			b := ask("r2", "dev_mac2", t0)
+			if err := s.Open(ctx, b, t0); err != nil {
+				t.Fatal(err)
+			}
+			if _, took, err := s.Take(ctx, "r2", "dev_phone", "POST", b.Path, b.BodySHA256, t0); err != nil || !took {
+				t.Fatalf("take: %v %v", took, err)
+			}
+			if g, done, err := s.Close(ctx, "r2", "dev_phone", "POST", b.Path, b.BodySHA256, t0); err != nil || !done || g.Status != StatusDone {
+				t.Errorf("close after the take: %q %v %v", g.Status, done, err)
+			}
+
+			// Taken and never answered: it runs out at its time.
+			c := ask("r3", "dev_mac3", t0)
+			if err := s.Open(ctx, c, t0); err != nil {
+				t.Fatal(err)
+			}
+			if _, took, err := s.Take(ctx, "r3", "dev_phone", "POST", c.Path, c.BodySHA256, t0); err != nil || !took {
+				t.Fatalf("take: %v %v", took, err)
+			}
+			if g, _ := s.Get(ctx, "r3", c.ExpiresAt.Add(time.Second)); g.Status != StatusExpired {
+				t.Errorf("a taken ask past its time: %q; want expired", g.Status)
+			}
+		})
+	}
+}
+
+// Only the ask's own phone, on its account, reads that its computer
+// cancelled it: for any other phone or account it's no ask of theirs.
+func TestOnlyTheAsksPhoneReadsItsCancel(t *testing.T) {
+	ctx := context.Background()
+	s := NewMemoryStore()
+	t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+	if err := s.Open(ctx, ask("k1", "dev_mac", t0), t0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Cancel(ctx, "k1", "t1", "dev_mac", t0); err != nil {
+		t.Fatal(err)
+	}
+	c := Closer{Store: s}
+	for _, who := range []struct{ tenant, phone string }{{"t2", "dev_phone"}, {"t1", "dev_other"}} {
+		if got, err := c.Cancelled(ctx, "k1", who.tenant, who.phone, t0); err != nil || got {
+			t.Errorf("%s on %s reads a cancel: %v %v", who.phone, who.tenant, got, err)
+		}
+	}
+	if got, err := c.Cancelled(ctx, "k1", "t1", "dev_phone", t0); err != nil || !got {
+		t.Errorf("its phone: %v %v; want cancelled", got, err)
+	}
+}

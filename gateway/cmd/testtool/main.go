@@ -68,6 +68,8 @@ type refunds struct {
 	v2 bool
 	// extra are more tools to list, from -tools (a test's vector cases).
 	extra []mcp.Tool
+	// proc is a payment processor's tools (-processor); nil: none listed.
+	proc *processor
 	// received counts every tool call that reaches this process, a tool it
 	// doesn't know included: what KIFF let through, whatever the tool says.
 	received atomic.Int64
@@ -244,6 +246,9 @@ func savedStep(args json.RawMessage) bool {
 
 func (r *refunds) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 	tools, err := r.ownTools(ctx)
+	if r.proc != nil {
+		tools = append(tools, processorTools...)
+	}
 	return append(tools, r.extra...), err
 }
 
@@ -359,6 +364,11 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 	}
 	if out, ok := r.invoiceTool(name, args); ok {
 		return out, nil
+	}
+	if r.proc != nil {
+		if out, ok := r.proc.call(name, args); ok {
+			return out, nil
+		}
 	}
 	if name == "connection_refuses" {
 		// A call refused before anything was sent, as a connection says it: whether KIFF names the refusal depends on
@@ -532,8 +542,12 @@ func main() {
 	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
 	control := flag.String("control-transport", "", "the control transport (KIFF-Control-Transport) callers must present, as tafs cloud's control server does; empty accepts none")
 	extra := flag.String("tools", "", "a JSON file of more tools to list ([{name, inputSchema, readOnlyHint}]); a call to one answers ok")
+	withProcessor := flag.Bool("processor", false, "list a payment processor's tools too (get_account, get_charge, list_refunds, issue_refund); GET /processor counts their calls")
 	flag.Parse()
 	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36), transport: *control}
+	if *withProcessor {
+		h.proc = newProcessor()
+	}
 	if *extra != "" {
 		b, err := os.ReadFile(*extra)
 		var ts []struct {
@@ -579,6 +593,14 @@ func main() {
 	})
 	// GET /sealed is the fills that reached browse_act, each with the
 	// KIFF-Sealed-Release it carried.
+	mux.HandleFunc("GET /processor", func(w http.ResponseWriter, _ *http.Request) {
+		if h.proc == nil {
+			http.NotFound(w, nil)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(h.proc.counts())
+	})
 	mux.HandleFunc("GET /sealed", func(w http.ResponseWriter, _ *http.Request) {
 		h.fillsMu.Lock()
 		defer h.fillsMu.Unlock()

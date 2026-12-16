@@ -37,5 +37,32 @@ func init() {
 			return fmt.Sprintf("Cards, które kupują, nie są jeszcze dostępne dla kraju Twojej firmy (%s).", country)
 		},
 		PurchasesNotForAccount: "Cards, które kupują, nie są jeszcze dostępne dla tego konta.",
+		PurchasesNotSetUp:      "Cards, które kupują, nie są jeszcze skonfigurowane dla tego konta.",
+		HoldOrderTitle:         "Zamawiam i płacę",
+		HoldOrderAction:        func(total string) string { return "Zamawiam i płacę " + total },
+		HoldAsPerson:           "Kupione jako osoba prywatna",
+		HoldAsBusiness:         func(company string) string { return "Kupione jako firma: " + company },
+		HoldSellerDetails:      "Dane sprzedawcy",
+		HoldSellerUnread:       "Dane sprzedawcy nie zostały odczytane.",
+		HoldTermsAccept: func(shop string) string {
+			return "Zatwierdzając, składasz zamówienie i akceptujesz regulamin sprzedaży " + shop + "."
+		},
+		HoldWithdrawConsumer: "Możesz odstąpić od umowy w ciągu 14 dni od dostawy.",
+		HoldShopGivesDays:    func(shop, days string) string { return shop + " daje " + days + "." },
+		HoldWithdrawBusiness: func(company, shop, days string) string {
+			return "Kupione dla " + company + ": brak ustawowego prawa odstąpienia. Własne zwroty " + shop + ": " + days + "."
+		},
+		HoldWithdrawBusinessNone: func(company string) string {
+			return "Kupione dla " + company + ": brak ustawowego prawa odstąpienia, a sklep nie przyjmuje zwrotów."
+		},
+		HoldWithdrawBusinessOnly: func(company string) string { return "Kupione dla " + company + ": brak ustawowego prawa odstąpienia." },
+		HoldWithdrawUnknown:      func(shop, days string) string { return "Zwroty i odstąpienie: regulamin " + shop + " (" + days + ")." },
+		HoldWithdrawUnknownTerms: func(shop string) string { return "Zwroty i odstąpienie: regulamin " + shop + "." },
+		HoldDays: func(n int64) string {
+			if n == 1 {
+				return "1 dzień"
+			}
+			return pl.Count(n) + " dni"
+		},
 	}
 }

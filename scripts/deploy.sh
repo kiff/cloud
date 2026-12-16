@@ -295,6 +295,18 @@ KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
 # Product pictures from any site (KIFF_PICTURE_HOSTS=on): the API serves POST /v1/commerce/picture-hosts and the thumb
 # route from a registered, live host (api/cmd/api/main.go, commercePictures). Empty: off, neither route is served.
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS:-}"
+# The hosts a computer's ask to its phone may name (the api's asks.Hosts, api/internal/asks): KIFF_ASK_HOST_KIFF is
+# KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, each one bare lowercase host (api.kiff.dev), never a URL. The api
+# takes an ask only when its URL's host is one of them, exactly. "-" or unset: empty, and every ask naming that service
+# is refused. Anything else stops the deploy, so a value can never add a line to api.env.
+for v in KIFF_ASK_HOST_KIFF KIFF_ASK_HOST_TAFS; do
+	h="${!v:-}"
+	if [ "$h" = "-" ]; then h=""; fi
+	if [ -n "$h" ] && { [[ "$h" == *$'\n'* ]] || ! [[ "$h" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; }; then
+		fail "$v must be a bare lowercase host, such as api.kiff.dev; refusing to deploy" 2
+	fi
+	printf -v "$v" '%s' "$h"
+done
 # The integration proofs' runner: the OIDC claims KIFF accepts
 # from it, the managed test tenants, the test phone's keys, a runner-version allow-list and the
 # release-anyway switch. None is a secret; all ten are environment variables of `production`
@@ -623,6 +635,8 @@ KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
 KIFF_STORE_STATE="${KIFF_STORE_STATE}"
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS}"
+KIFF_ASK_HOST_KIFF="${KIFF_ASK_HOST_KIFF}"
+KIFF_ASK_HOST_TAFS="${KIFF_ASK_HOST_TAFS}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -937,6 +951,8 @@ KIFF_ANCHOR_CONTRACT=\${KIFF_ANCHOR_CONTRACT}
 KIFF_ANCHOR_INTERVAL=\${KIFF_ANCHOR_INTERVAL}
 KIFF_OPS_SUBJECTS=\${KIFF_OPS_SUBJECTS}
 KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
+KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}
+KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}
 RESEND_API_KEY=\${resend_key}
 KIFF_STRIPE_WEBHOOK_SECRET=\${stripe_webhook_secret}
 KIFF_STRIPE_SECRET_KEY=\${stripe_secret_key}
@@ -966,6 +982,7 @@ KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
 KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
 KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
+KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}

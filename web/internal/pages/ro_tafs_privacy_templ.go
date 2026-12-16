@@ -62,7 +62,7 @@ func TafsPrivacyRO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Un PC cu Windows fără TPM nu se poate autentifica în tafs. KIFF păstrează jumătatea publică a cheii, numele și platforma dispozitivului, precum și momentul în care a fost adăugat și ultima dată când a fost utilizat, pentru a putea verifica răspunsurile dumneavoastră la apelurile reținute și aprobările dumneavoastră pentru conexiuni.</li><li><strong>Ceasul dumneavoastră:</strong> un ceas nu păstrează nicio parolă sau cheie, comunică numai cu telefonul asociat și, în timpul unui apel, cu releul tafs cloud, și nu aprobă niciodată. Într-un apel cu un taf, pornit cât timp ceasul dumneavoastră poate ajunge la telefonul dumneavoastră, ce aude microfonul ceasului ajunge prin releul tafs cloud la Microsoft Azure în UE, ca pe telefonul dumneavoastră, iar ceasul nu păstrează nimic din acestea, nici biletul de unică folosință al apelului după ce acesta se încheie. În afara unui apel, trimite ceea ce spuneți către Coach sau către taful ales numai sub formă de text, prin telefon, după ce ați permis utilizarea IA. Serviciul de vorbire propriu al ceasului, al Apple sau al Google, transformă cuvintele dumneavoastră în acest text. Pe Wear OS, dacă acesta se oprește înainte să terminați, recunoașterea vocală proprie a telefonului o face în locul său, pe telefon. Ceasul poate refuza, opri sau trimite către Coach ori către un taf numai dacă are o blocare a ecranului sau un cod de acces și este deblocat. Ceea ce trimiteți unui taf ajunge în conversația proprie a acelui taf, ca și cum ați fi scris-o pe telefon. Conversația unui taf, inclusiv sumele, este citită prin telefon de fiecare dată când este deschisă, iar ceasul păstrează doar mesajele recente pe care le descrie secțiunea sa de mai jos. Cu aplicațiile închise, telefonul transmite ceasului răspunsurile și mesajele noi prin legătura proprie a sistemului dintre telefon și ceas (cea a Apple pe un Apple Watch, cea a serviciilor Google Play pe Wear OS), care le păstrează pe telefon și pe ceas doar până când ceasul le preia; notificarea care trezește telefonul nu conține cuvinte. Un răspuns care sosește în timp ce nu vă uitați la ceas apare și ca notificare, pe iPhone și Apple Watch sau pe ceasul Wear OS, cu cuvintele sale, dar fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, și rămâne până îl închideți; un ceas Wear OS blocat arată doar că un răspuns este gata.</li><li><strong>Apple Watch:</strong> afișează pagina fiecărui taf fără să o păstreze. Ca să se deschidă imediat, păstrează numele fiecărui taf și dacă este oprit sau pus pe pauză, într-un fișier pe care nu îl poate citi cât timp este blocat, și doar cât timp ceasul are un cod de acces. Acestea dispar când dumneavoastră sau iPhone-ul vă deconectați, data următoare când aplicația se deschide sau se închide fără cod de acces, și după 24 de ore. Păstrează Mesajele primite, într-un fișier pe care nu îl poate citi cât timp este blocat: fiecare apel reținut sub forma numelui tafului său și a ceea ce solicită, fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, precum și răspunsurile Coach la ceea ce ați trimis de pe ceas, sub formă de text. Dacă vă deconectați pe ceas, păstrează și faptul că ați făcut acest lucru, până când vă autentificați din nou pe ceas. În afară de acestea, nu păstrează nimic dacă ceasul nu are un cod de acces. Mesajele primite dispar atunci când vă deconectați pe ceas sau când iPhone-ul dumneavoastră se deconectează, ori data următoare când aplicația se deschide sau se închide fără un cod de acces. Singurele notificări pe care le afișează sunt cele ale iPhone-ului dumneavoastră. Când atingeți microfonul pe un ceas cu cod de acces, înregistrează ce spuneți, cel mult 30 de secunde, și trimite înregistrarea doar iPhone-ului asociat. iPhone-ul o transformă în text cu propria recunoaștere a vorbirii, pe iPhone, apoi o șterge: nicio înregistrare nu ajunge la KIFF sau la vreun serviciu de vorbire, iar orice copie dispare în cel mult 2 minute. Dacă o aplicație se închide sau trece în fundal înainte, copia ei se șterge în cel mult 2 minute după ce aplicația rulează din nou. Citiți textul pe ceas înainte să îl trimiteți. Cu recunoașterea vorbirii dezactivată pentru tafs pe iPhone (Configurări › Confidențialitate și securitate › Recunoaștere vorbire), nimic nu devine text, iar mesajul îl puteți scrie în schimb. Ce dictați cu tastatura trece prin serviciul de vorbire al ceasului, cum se arată mai sus. Dacă păstrați un mesaj către Coach pentru mai târziu, ceasul păstrează și acel singur mesaj, ca text, într-un fișier propriu, blocat ca cel al Căsuței, și îl trimite când iPhone-ul este din nou disponibil. Mesajul se șterge după trimitere, când îl ștergeți, când dumneavoastră sau iPhone-ul vă deconectați ori dacă ceasul nu mai are cod de acces. Pentru ca o conversație să se deschidă imediat, păstrează și ultimele 30 de mesaje din fiecare dintre cel mult 20 de conversații deschise pe el, ale lui Coach și ale tafs-urilor dumneavoastră, doar ca text și fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, blocate ca Mesajele primite; sunt șterse odată cu Mesajele primite și când o conversație nu a fost deschisă 30 de zile.</li><li><strong>Wear OS:</strong> afișează adresa de e-mail a contului dumneavoastră și calendarul zilei fără să le păstreze. Pentru a se deschide imediat, păstrează, criptat, numărul elementelor care vă așteaptă, precum și numele fiecărui taf și dacă este oprit sau pe pauză: niciodată o sumă, detaliile unui apel reținut sau conversația unui taf. Acestea sunt șterse atunci când vă deconectați, când ceasul se blochează sau este scos de pe încheietură și după 24 de ore. Păstrează Mesajele primite, unde fiecare rând este numele unui taf și ceea ce spune acesta, fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, precum și un mesaj păstrat pentru mai târziu, sub formă de text. Deconectarea, pe ceas sau pe telefon, le șterge pe toate. Pentru dala sa, păstrează și numărul elementelor care vă așteaptă, afișat numai cât timp ceasul este deblocat și șters atunci când vă deconectați sau data următoare când dala este afișată în timp ce ceasul este blocat ori nu are blocare a ecranului. Pentru placa sa „Vorbiți”, păstrează și, criptate, numele a cel mult patru tafs, cele fixate de dvs. sau ultimele două pe care le-ați apelat de pe ceas, afișate doar cât timp ceasul este deblocat și șterse când vă deconectați sau data următoare când o placă se afișează cât timp ceasul este blocat ori nu are blocare a ecranului. Placa le mai poate afișa până la 2 minute după blocarea ceasului. Ce tafs ați fixat și ultimele două pe care le-ați apelat de pe ceas le păstrează doar ca identificatori, până când vă deconectați. După ce vă deconectați pe ceas, păstrează o notă că ați făcut acest lucru, până când vă autentificați din nou. Mesajele primite dispar și data următoare când aplicația se deschide sau se închide în timp ce ceasul este blocat ori nu are blocare a ecranului. Un mesaj păstrat pentru mai târziu rămâne până când îl trimiteți sau îl ștergeți, deoarece ați cerut să fie trimis. Dacă serviciul de vorbire al ceasului se oprește înainte să terminați, ceasul trimite înregistrarea către telefon, care o transformă în text pe telefonul însuși, niciodată pe un server. Înregistrarea este ștearsă de pe ambele, după ce textul a revenit sau după ce anulați, și cel mult după 2 minute. Numai textul este transmis mai departe către Coach sau către taful dumneavoastră. Rezultatul unui taf poate rămâne în notificările ceasului până când îl închideți sau vă deconectați pe ceas. Pentru ca o conversație să se deschidă imediat, păstrează și ultimele 30 de mesaje din fiecare dintre cel mult 20 de conversații deschise pe el, ale lui Coach și ale tafs-urilor dumneavoastră, doar ca text și fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, criptate; sunt șterse când vă deconectați, pe ceas sau pe telefon, și când o conversație nu a fost deschisă 30 de zile, iar un ceas fără blocarea ecranului nu păstrează niciuna. Un mesaj păstrat pentru mai târziu se șterge și dacă ceasul nu mai are blocarea ecranului.</li><li><strong>Chei de acces:</strong> atunci când aprobați cu o cheie de acces pe computer, cum ar fi Windows Hello sau o cheie de securitate, fața, amprenta sau codul PIN rămân în sistemul propriu al computerului. KIFF păstrează cheia publică a cheii de acces, identificatorul acesteia, un contor și un nume, niciodată ceva secret, și refuză o cheie de acces care se sincronizează cu alte dispozitive.</li><li><strong>Alerte:</strong> pe un telefon, o tabletă sau un Mac care rulează aplicația pentru iPad, atunci când le activați, păstrăm tokenul push al dispozitivului împreună cu identificatorul dumneavoastră de persoană KIFF și limba pe care a afișat-o aplicația. O alertă trece prin Apple sau Google numai cu informația despre ce taf este vorba și ce dorește acesta, iar în alerta unei uși, numele sau adresa de e-mail a celui care a scris: niciodată o sumă sau detaliile unei cereri. Aplicația le adaugă pe dispozitivul însuși, de la KIFF, astfel încât alerta unui telefon deblocat poate afișa o sumă, un comerciant sau o persoană. Un ceas care preia o astfel de alertă poate afișa același lucru. Pe un telefon Android blocat, afișează numai „Un taf are nevoie de dumneavoastră”, la fel și pe un iPhone blocat, cu excepția cazului în care ați setat previzualizările să fie afișate întotdeauna. Pe un PC cu Windows, pe un computer cu Linux sau pe un Mac cu aplicația pentru macOS 12, alertele sunt create de aplicația însăși cât timp rulează, fără token push și fără a trece prin nicio altă companie. Pe Windows și Linux, acestea arată despre ce taf este vorba, ce vrea să facă, suma, motivul și termenul; în aplicația pentru macOS 12, arată formularea KIFF pentru apel, după ce le activați, iar un ecran blocat arată ceea ce permite setarea de previzualizare a Mac-ului. Pe Windows sunt dezactivate până când le activați și afișează numai „Un taf are nevoie de dumneavoastră” cât timp ecranul este blocat. O alertă afișată înainte de blocarea ecranului își păstrează detaliile în lista de notificări a Windows. Pe Linux sunt activate până când le dezactivați, iar ceea ce arată un ecran blocat depinde de mediul dumneavoastră desktop. Un telefon care transmite actualizări unui ceas își păstrează tokenul push înregistrat chiar și cu alertele dezactivate, doar pentru ca o notificare push silențioasă să-l poată trezi ca să transmită actualizările ceasului; această notificare nu conține cuvinte și nu afișează nimic.</li><li><strong>Limba:</strong> serviciul tafs păstrează limba contului, a persoanei care a conversat ultima dată cu Coach, timp de cel mult trei luni, astfel încât rapoartele unui taf să fie redactate în această limbă.</li><li><strong>Instrumentele dumneavoastră:</strong> atunci când conectați un instrument, vă autentificați la furnizorul instrumentului respectiv. Pentru o aplicație în care planque se autentifică el însuși, cum ar fi Stripe, sau pentru o cheie pe care o furnizați, planque păstrează acel token sau acea cheie pentru compania dumneavoastră, criptat. Pentru o conexiune gestionată, Composio, serviciul de conectare cu care lucrează planque, păstrează autentificarea, iar planque păstrează numai înregistrarea conexiunii și instrumentele pe care le-ați aprobat (a se vedea <a href=\"#google\">Datele utilizatorilor Google</a>). Înregistrarea unei conexiuni poate include contul în care este autentificată (numele sau adresa de e-mail a acestuia și identificatorul pe care i-l dă furnizorul său sau, la o conexiune gestionată, Composio; pentru o bancă, numele organizației, țara ei și ultimele caractere ale identificatorului ei), citit de la furnizor când vă autentificați, astfel încât aplicația să vă poată arăta care este, o autentificare reluată să se încheie doar cu același cont și, pentru o bancă, o factură să conțină doar câmpurile cerute de țara ei. KIFF utilizează conexiuni gestionate numai pentru aplicațiile enumerate pe <a href=\"/subprocessors#composio\">/subprocessors</a> (în engleză).</li><li id=\"app-events\"><strong>Evenimente din aplicații:</strong> dacă aprobați un eveniment al unei aplicații pentru un taf, de exemplu o comandă nouă, aplicația îl comunică lui Composio, serviciul de conectare, care îl comunică lui planque. planque transmite către tafs ce s-a întâmplat și îl păstrează doar până când este livrat; Composio îl poate păstra în jurnalele sale până la un an, în Statele Unite, așa cum face cu intrarea și răspunsul unui apel gestionat. Rularea tafului îl citește așa cum citește ce returnează un instrument, deci ajunge la modelul de IA cu acea rulare și este păstrat ca ea. Un eveniment care sosește chiar înainte ca taful să fie gata să-l citească așteaptă până la 10 minute. Unul care sosește cât timp contul nu are credite sau cât timp taful așteaptă consimțământul dumneavoastră pentru utilizarea IA așteaptă până la 48 de ore, apoi este raportat ca fără răspuns și șters în ziua următoare.</li><li><strong>Browserul dumneavoastră (Chrome):</strong> Când asociați extensia tafs cu telefonul dumneavoastră, un taf poate lucra în profilul Chrome asociat, numai pe site-urile pe care le enumeră conexiunea sa. Dacă aprobați pe telefon, poate în schimb să deschidă și să citească orice site public, în limitele Card-ului său. Nu deschide niciodată site-urile noastre sau o pagină unde vă conectați la un cont ori folosiți consola unui cloud. Deschide e-mailul, fișierele și mesajele, site-urile de sănătate, guvernamentale și sensibile doar acolo unde Card-ul său le numește. Se conectează, trimite un formular sau încarcă un fișier doar pe un site pe care Card-ul său îl numește pentru asta și, în rest, vă întreabă mai întâi. Își deschide propriile file într-un grup de file pe care îl vedeți și pe care îl puteți pune în pauză sau opri, și se oprește când atingeți una dintre ele. Un taf pe care îl porniți din panoul lateral al extensiei lucrează în schimb în fila în care vă aflați în acea fereastră, dacă este pe o pagină pe care o poate deschide: fila intră în grupul său și este tratată ca una dintre ale sale, iar când taf-ul se oprește, rămâne deschisă. Preia acea filă doar când acea pagină este prima de care are nevoie. Acolo poate face clic și tasta, doar pe site-urile sale sau, cu acces la orice site, doar acolo unde Card-ul său permite acel pas. În acea filă citește pagina acolo unde este și deschide orice altă pagină într-o filă proprie; doar un pas pe care îl face acolo, cum ar fi un clic, vă poate muta fila, și doar către o pagină pe care o poate deschide. Citește acele pagini ca text și câmpuri de formular, fără câmpurile de parolă, de card și de cod, niciodată celelalte file ale dumneavoastră. În acel text, numerele de card sunt reduse la ultimele patru cifre, iar cheile, tokenurile, codurile IBAN și linkurile care conțin o parolă sau un token sunt mascate atunci când pot fi recunoscute. Acel text merge, ca parte a rulării, la furnizorul nostru de AI și este păstrat împreună cu rularea, ca rezultatul oricărui instrument. Fiecare pas intră în jurnal cu site-ul și numele câmpului, niciodată cu ceea ce s-a tastat într-un câmp secret. Pentru fiecare modificare pe care o face un taf, KIFF păstrează pagina înainte și după, ca text fără acele câmpuri, cel mult 30 de zile, și o șterge mai devreme când deconectați sau vă ștergeți contul. Aceste pagini pot arăta datele altor persoane, de exemplu ale clienților dumneavoastră; KIFF le prelucrează pentru dumneavoastră, ca persoană împuternicită. Extensia păstrează pe computerul dumneavoastră propria cheie, sesiunea sa cu KIFF și lista conversațiilor cu Coach începute în ea, niciodată parolele dumneavoastră: pe o pagină de autentificare, taf-ul se oprește și vă cere să vă autentificați singur, în propria filă. Puteți vorbi cu Coach și din panoul lateral al extensiei. Coach citește pagina doar după ce i-ați permis acest lucru în extensie, printr-un consimțământ separat pe care îl puteți retrage acolo, și puteți trimite oricând un mesaj fără pagină. Când îi trimiteți un mesaj de acolo, pagina din față pleacă împreună cu acel mesaj doar ca textul ei vizibil, niciodată ce ați tastat, cu excepția unui site de finanțe, pentru adulți sau de piraterie, a unui manager de parole sau a unui site pe care l-ați dezactivat pentru Coach. Valorile câmpurilor și parolele nu sunt citite; numerele de card sunt reduse la ultimele patru cifre; cheile și secretele etichetate sunt mascate. Sunt mascate și codurile de unică folosință numite astfel în engleză, franceză, spaniolă sau germană în textul paginii. Ajunge la furnizorul nostru de IA doar pentru acel mesaj; tafs păstrează pagina doar până când răspunsul este gata și păstrează numele site-ului cu conversația dumneavoastră, afișat ca „Citește:”, timp de 30 de zile. Răspunsul lui Coach poate cita pagina și se păstrează cu conversația dumneavoastră ca orice răspuns. La fel pentru un mesaj pe care îl trimiteți acolo unui taf, cu același consimțământ, dar doar pe unul dintre site-urile proprii ale acelui taf: în altă parte nu se citește nimic, în acea tură taf-ul doar citește, iar răspunsul lui poate cita pagina. Pentru un taf, textul paginii este păstrat cu rularea sa doar până când acea rulare se încheie. Panoul lateral arată conversațiile începute în acel Chrome de când l-ați asociat; celelalte conversații rămân pe telefonul și pe celelalte dispozitive ale dumneavoastră. Când un taf lucrează în acel Chrome pentru un mesaj trimis de pe alt dispozitiv, panoul arată și acea rulare: mesajul, pașii și răspunsul ei, niciodată restul conversației, până când ștergeți acea conversație, anulați asocierea acelui Chrome sau mutați taf-ul în alt Chrome. Acolo puteți atașa și fișiere la un mesaj: la fel ca fișierele atașate în aplicațiile tafs, ele ajung la furnizorul nostru de IA cu acel mesaj și se păstrează cu el 30 de zile, sau mai puțin dacă conversația este eliminată (un fișier pe care nu îl folosește niciun mesaj, aproximativ o oră), și doar persoana care a atașat un fișier îl poate deschide. Păstrează și asocierea cu telefonul dumneavoastră, site-urile pe care le-ați dezactivat pentru Coach și un identificator aleatoriu al acestui profil Chrome, trimis la KIFF la fiecare asociere ca telefonul să recunoască acest Chrome. Dezinstalarea șterge tot; disocierea șterge tot, mai puțin acest identificator și site-urile dezactivate pentru Coach. Un taf nu plătește niciodată fără aprobarea dumneavoastră pe telefon. Pentru fiecare pas care acționează (un clic, o tastare, o trimitere), inclusiv pentru unul aprobat de dumneavoastră, păstrează și o captură de ecran a paginii, făcută chiar înainte de acțiune, pentru jurnal; niciodată pentru o pagină pe care doar o citește, niciodată pe un site de finanțe, pentru adulți sau de piraterie și nici într-un manager de parole, iar câmpurile de parolă, card și cod sunt ascunse înainte de a fi făcută. Textul care arată ca un număr de card sau o cheie este și el înnegrit, dar ceva scris în alt fel poate totuși să se vadă. Capturile de ecran sunt păstrate în stocare criptată, legate de acel pas, timp de 30 de zile, apoi șterse automat, sau mai devreme când întrerupeți conexiunea, disociați acest Chrome sau ștergeți contul. Aceste capturi păstrate nu merg niciodată la furnizorul nostru de IA. Persoana care a asociat acel Chrome și administratorii contului le văd pe fiecare sub pasul său, în Activitatea tafului. Ele arată doar pașii tafului însuși, niciodată navigarea dumneavoastră. Aceste capturi păstrate se fac doar într-un Chrome în care persoana care l-a asociat a activat imaginile pașilor, la asociere sau mai târziu. Orice administrator le poate dezactiva pentru fiecare Chrome din cont, ceea ce șterge și capturile păstrate. Un taf lucrează în Chrome-ul dumneavoastră și fără ele. Dacă consimțământul pentru IA al contului dumneavoastră acoperă imaginile, cu excepția cazului în care un administrator a dezactivat acest lucru pentru Chrome-urile contului, un taf poate trimite și furnizorului nostru de IA o captură de ecran a unei pagini pe care lucrează, făcută în același fel: cu câmpurile de parolă, card și cod ascunse și niciodată pe un site de finanțe, pentru adulți sau de piraterie și nici într-un manager de parole. Din acea captură se păstrează doar o amprentă digitală (un hash), sub pasul ei. tafs recunoaște site-urile financiare (bănci, plăți, investiții, cripto și portofele), site-urile pentru adulți și de piraterie și managerii de parole după o listă și după cuvintele din adresa lor, așa că un site pe care nu îl recunoaște e tratat ca oricare altul. Site-urile de e-mail, sănătate și ale autorităților nu sunt printre ele: un taf lucrează pe unul dintre ele doar când Cardul lui îl numește, ca pe orice alt site.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Un PC cu Windows fără TPM nu se poate autentifica în tafs. KIFF păstrează jumătatea publică a cheii, numele și platforma dispozitivului, precum și momentul în care a fost adăugat și ultima dată când a fost utilizat, pentru a putea verifica răspunsurile dumneavoastră la apelurile reținute și aprobările dumneavoastră pentru conexiuni.</li><li><strong>Ceasul dumneavoastră:</strong> un ceas nu păstrează nicio parolă sau cheie, comunică numai cu telefonul asociat și, în timpul unui apel, cu releul tafs cloud, și nu aprobă niciodată. Într-un apel cu un taf, pornit cât timp ceasul dumneavoastră poate ajunge la telefonul dumneavoastră, ce aude microfonul ceasului ajunge prin releul tafs cloud la Microsoft Azure în UE, ca pe telefonul dumneavoastră, iar ceasul nu păstrează nimic din acestea, nici biletul de unică folosință al apelului după ce acesta se încheie. În afara unui apel, trimite ceea ce spuneți către Coach sau către taful ales numai sub formă de text, prin telefon, după ce ați permis utilizarea IA. Serviciul de vorbire propriu al ceasului, al Apple sau al Google, transformă cuvintele dumneavoastră în acest text. Pe Wear OS, dacă acesta se oprește înainte să terminați, recunoașterea vocală proprie a telefonului o face în locul său, pe telefon. Ceasul poate refuza, opri sau trimite către Coach ori către un taf numai dacă are o blocare a ecranului sau un cod de acces și este deblocat. Ceea ce trimiteți unui taf ajunge în conversația proprie a acelui taf, ca și cum ați fi scris-o pe telefon. Conversația unui taf, inclusiv sumele, este citită prin telefon de fiecare dată când este deschisă, iar ceasul păstrează doar mesajele recente pe care le descrie secțiunea sa de mai jos. Cu aplicațiile închise, telefonul transmite ceasului răspunsurile și mesajele noi prin legătura proprie a sistemului dintre telefon și ceas (cea a Apple pe un Apple Watch, cea a serviciilor Google Play pe Wear OS), care le păstrează pe telefon și pe ceas doar până când ceasul le preia; notificarea care trezește telefonul nu conține cuvinte. Un răspuns care sosește în timp ce nu vă uitați la ceas apare și ca notificare, pe iPhone și Apple Watch sau pe ceasul Wear OS, cu cuvintele sale, dar fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, și rămâne până îl închideți; un ceas Wear OS blocat arată doar că un răspuns este gata.</li><li><strong>Apple Watch:</strong> afișează pagina fiecărui taf fără să o păstreze. Ca să se deschidă imediat, păstrează numele fiecărui taf și dacă este oprit sau pus pe pauză, într-un fișier pe care nu îl poate citi cât timp este blocat, și doar cât timp ceasul are un cod de acces. Acestea dispar când dumneavoastră sau iPhone-ul vă deconectați, data următoare când aplicația se deschide sau se închide fără cod de acces, și după 24 de ore. Păstrează Mesajele primite, într-un fișier pe care nu îl poate citi cât timp este blocat: fiecare apel reținut sub forma numelui tafului său și a ceea ce solicită, fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, precum și răspunsurile Coach la ceea ce ați trimis de pe ceas, sub formă de text. Dacă vă deconectați pe ceas, păstrează și faptul că ați făcut acest lucru, până când vă autentificați din nou pe ceas. În afară de acestea, nu păstrează nimic dacă ceasul nu are un cod de acces. Mesajele primite dispar atunci când vă deconectați pe ceas sau când iPhone-ul dumneavoastră se deconectează, ori data următoare când aplicația se deschide sau se închide fără un cod de acces. Singurele notificări pe care le afișează sunt cele ale iPhone-ului dumneavoastră. Când atingeți microfonul pe un ceas cu cod de acces, înregistrează ce spuneți, cel mult 30 de secunde, și trimite înregistrarea doar iPhone-ului asociat. iPhone-ul o transformă în text cu propria recunoaștere a vorbirii, pe iPhone, apoi o șterge: nicio înregistrare nu ajunge la KIFF sau la vreun serviciu de vorbire, iar orice copie dispare în cel mult 2 minute. Dacă o aplicație se închide sau trece în fundal înainte, copia ei se șterge în cel mult 2 minute după ce aplicația rulează din nou. Citiți textul pe ceas înainte să îl trimiteți. Cu recunoașterea vorbirii dezactivată pentru tafs pe iPhone (Configurări › Confidențialitate și securitate › Recunoaștere vorbire), nimic nu devine text, iar mesajul îl puteți scrie în schimb. Ce dictați cu tastatura trece prin serviciul de vorbire al ceasului, cum se arată mai sus. Dacă păstrați un mesaj către Coach pentru mai târziu, ceasul păstrează și acel singur mesaj, ca text, într-un fișier propriu, blocat ca cel al Căsuței, și îl trimite când iPhone-ul este din nou disponibil. Mesajul se șterge după trimitere, când îl ștergeți, când dumneavoastră sau iPhone-ul vă deconectați ori dacă ceasul nu mai are cod de acces. Pentru ca o conversație să se deschidă imediat, păstrează și ultimele 30 de mesaje din fiecare dintre cel mult 20 de conversații deschise pe el, ale lui Coach și ale tafs-urilor dumneavoastră, doar ca text și fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, blocate ca Mesajele primite; sunt șterse odată cu Mesajele primite și când o conversație nu a fost deschisă 30 de zile.</li><li><strong>Wear OS:</strong> afișează adresa de e-mail a contului dumneavoastră și calendarul zilei fără să le păstreze. Pentru a se deschide imediat, păstrează, criptat, numărul elementelor care vă așteaptă, precum și numele fiecărui taf și dacă este oprit sau pe pauză: niciodată o sumă, detaliile unui apel reținut sau conversația unui taf. Acestea sunt șterse atunci când vă deconectați, când ceasul se blochează sau este scos de pe încheietură și după 24 de ore. Păstrează Mesajele primite, unde fiecare rând este numele unui taf și ceea ce spune acesta, fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, precum și un mesaj păstrat pentru mai târziu, sub formă de text. Deconectarea, pe ceas sau pe telefon, le șterge pe toate. Pentru dala sa, păstrează și numărul elementelor care vă așteaptă, afișat numai cât timp ceasul este deblocat și șters atunci când vă deconectați sau data următoare când dala este afișată în timp ce ceasul este blocat ori nu are blocare a ecranului. Pentru placa sa „Vorbiți”, păstrează și, criptate, numele a cel mult patru tafs, cele fixate de dvs. sau ultimele două pe care le-ați apelat de pe ceas, afișate doar cât timp ceasul este deblocat și șterse când vă deconectați sau data următoare când o placă se afișează cât timp ceasul este blocat ori nu are blocare a ecranului. Placa le mai poate afișa până la 2 minute după blocarea ceasului. Ce tafs ați fixat și ultimele două pe care le-ați apelat de pe ceas le păstrează doar ca identificatori, până când vă deconectați. După ce vă deconectați pe ceas, păstrează o notă că ați făcut acest lucru, până când vă autentificați din nou. Mesajele primite dispar și data următoare când aplicația se deschide sau se închide în timp ce ceasul este blocat ori nu are blocare a ecranului. Un mesaj păstrat pentru mai târziu rămâne până când îl trimiteți sau îl ștergeți, deoarece ați cerut să fie trimis. Dacă serviciul de vorbire al ceasului se oprește înainte să terminați, ceasul trimite înregistrarea către telefon, care o transformă în text pe telefonul însuși, niciodată pe un server. Înregistrarea este ștearsă de pe ambele, după ce textul a revenit sau după ce anulați, și cel mult după 2 minute. Numai textul este transmis mai departe către Coach sau către taful dumneavoastră. Rezultatul unui taf poate rămâne în notificările ceasului până când îl închideți sau vă deconectați pe ceas. Pentru ca o conversație să se deschidă imediat, păstrează și ultimele 30 de mesaje din fiecare dintre cel mult 20 de conversații deschise pe el, ale lui Coach și ale tafs-urilor dumneavoastră, doar ca text și fără nicio sumă pe care aplicația o recunoaște după simbolul, codul sau numele monedei, criptate; sunt șterse când vă deconectați, pe ceas sau pe telefon, și când o conversație nu a fost deschisă 30 de zile, iar un ceas fără blocarea ecranului nu păstrează niciuna. Un mesaj păstrat pentru mai târziu se șterge și dacă ceasul nu mai are blocarea ecranului.</li><li><strong>Chei de acces:</strong> atunci când aprobați cu o cheie de acces pe computer, cum ar fi Windows Hello sau o cheie de securitate, fața, amprenta sau codul PIN rămân în sistemul propriu al computerului. KIFF păstrează cheia publică a cheii de acces, identificatorul acesteia, un contor și un nume, niciodată ceva secret, și refuză o cheie de acces care se sincronizează cu alte dispozitive.</li><li><strong>Alerte:</strong> pe un telefon, o tabletă sau un Mac care rulează aplicația pentru iPad, atunci când le activați, păstrăm tokenul push al dispozitivului împreună cu identificatorul dumneavoastră de persoană KIFF și limba pe care a afișat-o aplicația. O alertă trece prin Apple sau Google numai cu informația despre ce taf este vorba și ce dorește acesta, iar în alerta unei uși, numele sau adresa de e-mail a celui care a scris: niciodată o sumă sau detaliile unei cereri. Aplicația le adaugă pe dispozitivul însuși, de la KIFF, astfel încât alerta unui telefon deblocat poate afișa o sumă, un comerciant sau o persoană. Un ceas care preia o astfel de alertă poate afișa același lucru. Pe un telefon Android blocat, afișează numai „Un taf are nevoie de dumneavoastră”, la fel și pe un iPhone blocat, cu excepția cazului în care ați setat previzualizările să fie afișate întotdeauna. Pe un PC cu Windows, pe un computer cu Linux sau pe un Mac cu aplicația pentru macOS 12, alertele sunt create de aplicația însăși cât timp rulează, fără token push și fără a trece prin nicio altă companie. Pe Windows și Linux, acestea arată despre ce taf este vorba, ce vrea să facă, suma, motivul și termenul; în aplicația pentru macOS 12, arată formularea KIFF pentru apel, după ce le activați, iar un ecran blocat arată ceea ce permite setarea de previzualizare a Mac-ului. Pe Windows sunt dezactivate până când le activați și afișează numai „Un taf are nevoie de dumneavoastră” cât timp ecranul este blocat. O alertă afișată înainte de blocarea ecranului își păstrează detaliile în lista de notificări a Windows. Pe Linux sunt activate până când le dezactivați, iar ceea ce arată un ecran blocat depinde de mediul dumneavoastră desktop. Un telefon care transmite actualizări unui ceas își păstrează tokenul push înregistrat chiar și cu alertele dezactivate, doar pentru ca o notificare push silențioasă să-l poată trezi ca să transmită actualizările ceasului; această notificare nu conține cuvinte și nu afișează nimic.</li><li><strong>Limba:</strong> serviciul tafs păstrează limba contului, a persoanei care a conversat ultima dată cu Coach, timp de cel mult trei luni, astfel încât rapoartele unui taf să fie redactate în această limbă.</li><li><strong>Instrumentele dumneavoastră:</strong> atunci când conectați un instrument, vă autentificați la furnizorul instrumentului respectiv. Pentru o aplicație în care planque se autentifică el însuși, cum ar fi Stripe, sau pentru o cheie pe care o furnizați, planque păstrează acel token sau acea cheie pentru compania dumneavoastră, criptat. Pentru o conexiune gestionată, Composio, serviciul de conectare cu care lucrează planque, păstrează autentificarea, iar planque păstrează numai înregistrarea conexiunii și instrumentele pe care le-ați aprobat (a se vedea <a href=\"#google\">Datele utilizatorilor Google</a>). Înregistrarea unei conexiuni poate include contul în care este autentificată (numele sau adresa de e-mail a acestuia și identificatorul pe care i-l dă furnizorul său sau, la o conexiune gestionată, Composio; pentru o bancă, numele organizației, țara ei și ultimele caractere ale identificatorului ei), citit de la furnizor când vă autentificați, astfel încât aplicația să vă poată arăta care este, o autentificare reluată să se încheie doar cu același cont și, pentru o bancă, o factură să conțină doar câmpurile cerute de țara ei. KIFF utilizează conexiuni gestionate numai pentru aplicațiile enumerate pe <a href=\"/subprocessors#composio\">/subprocessors</a> (în engleză).</li><li id=\"app-events\"><strong>Evenimente din aplicații:</strong> dacă aprobați un eveniment al unei aplicații pentru un taf, de exemplu o comandă nouă, aplicația îl comunică lui Composio, serviciul de conectare, care îl comunică lui planque. planque transmite către tafs ce s-a întâmplat și îl păstrează doar până când este livrat; Composio îl poate păstra în jurnalele sale până la un an, în Statele Unite, așa cum face cu intrarea și răspunsul unui apel gestionat. Rularea tafului îl citește așa cum citește ce returnează un instrument, deci ajunge la modelul de IA cu acea rulare și este păstrat ca ea. Un eveniment care sosește chiar înainte ca taful să fie gata să-l citească așteaptă până la 10 minute. Unul care sosește cât timp contul nu are credite sau cât timp taful așteaptă consimțământul dumneavoastră pentru utilizarea IA sau cât timp taful ori contul este oprit așteaptă până la 48 de ore, apoi este raportat ca fără răspuns și șters în ziua următoare.</li><li><strong>Browserul dumneavoastră (Chrome):</strong> Când asociați extensia tafs cu telefonul dumneavoastră, un taf poate lucra în profilul Chrome asociat, numai pe site-urile pe care le enumeră conexiunea sa. Dacă aprobați pe telefon, poate în schimb să deschidă și să citească orice site public, în limitele Card-ului său. Nu deschide niciodată site-urile noastre sau o pagină unde vă conectați la un cont ori folosiți consola unui cloud. Deschide e-mailul, fișierele și mesajele, site-urile de sănătate, guvernamentale și sensibile doar acolo unde Card-ul său le numește. Se conectează, trimite un formular sau încarcă un fișier doar pe un site pe care Card-ul său îl numește pentru asta și, în rest, vă întreabă mai întâi. Își deschide propriile file într-un grup de file pe care îl vedeți și pe care îl puteți pune în pauză sau opri, și se oprește când atingeți una dintre ele. Un taf pe care îl porniți din panoul lateral al extensiei lucrează în schimb în fila în care vă aflați în acea fereastră, dacă este pe o pagină pe care o poate deschide: fila intră în grupul său și este tratată ca una dintre ale sale, iar când taf-ul se oprește, rămâne deschisă. Preia acea filă doar când acea pagină este prima de care are nevoie. Acolo poate face clic și tasta, doar pe site-urile sale sau, cu acces la orice site, doar acolo unde Card-ul său permite acel pas. În acea filă citește pagina acolo unde este și deschide orice altă pagină într-o filă proprie; doar un pas pe care îl face acolo, cum ar fi un clic, vă poate muta fila, și doar către o pagină pe care o poate deschide. Citește acele pagini ca text și câmpuri de formular, fără câmpurile de parolă, de card și de cod, niciodată celelalte file ale dumneavoastră. În acel text, numerele de card sunt reduse la ultimele patru cifre, iar cheile, tokenurile, codurile IBAN și linkurile care conțin o parolă sau un token sunt mascate atunci când pot fi recunoscute. Acel text merge, ca parte a rulării, la furnizorul nostru de AI și este păstrat împreună cu rularea, ca rezultatul oricărui instrument. Fiecare pas intră în jurnal cu site-ul și numele câmpului, niciodată cu ceea ce s-a tastat într-un câmp secret. Pentru fiecare modificare pe care o face un taf, KIFF păstrează pagina înainte și după, ca text fără acele câmpuri, cel mult 30 de zile, și o șterge mai devreme când deconectați sau vă ștergeți contul. Aceste pagini pot arăta datele altor persoane, de exemplu ale clienților dumneavoastră; KIFF le prelucrează pentru dumneavoastră, ca persoană împuternicită. Extensia păstrează pe computerul dumneavoastră propria cheie, sesiunea sa cu KIFF și lista conversațiilor cu Coach începute în ea, niciodată parolele dumneavoastră: pe o pagină de autentificare, taf-ul se oprește și vă cere să vă autentificați singur, în propria filă. Puteți vorbi cu Coach și din panoul lateral al extensiei. Coach citește pagina doar după ce i-ați permis acest lucru în extensie, printr-un consimțământ separat pe care îl puteți retrage acolo, și puteți trimite oricând un mesaj fără pagină. Când îi trimiteți un mesaj de acolo, pagina din față pleacă împreună cu acel mesaj doar ca textul ei vizibil, niciodată ce ați tastat, cu excepția unui site de finanțe, pentru adulți sau de piraterie, a unui manager de parole sau a unui site pe care l-ați dezactivat pentru Coach. Valorile câmpurilor și parolele nu sunt citite; numerele de card sunt reduse la ultimele patru cifre; cheile și secretele etichetate sunt mascate. Sunt mascate și codurile de unică folosință numite astfel în engleză, franceză, spaniolă sau germană în textul paginii. Ajunge la furnizorul nostru de IA doar pentru acel mesaj; tafs păstrează pagina doar până când răspunsul este gata și păstrează numele site-ului cu conversația dumneavoastră, afișat ca „Citește:”, timp de 30 de zile. Răspunsul lui Coach poate cita pagina și se păstrează cu conversația dumneavoastră ca orice răspuns. La fel pentru un mesaj pe care îl trimiteți acolo unui taf, cu același consimțământ, dar doar pe unul dintre site-urile proprii ale acelui taf: în altă parte nu se citește nimic, în acea tură taf-ul doar citește, iar răspunsul lui poate cita pagina. Pentru un taf, textul paginii este păstrat cu rularea sa doar până când acea rulare se încheie. Panoul lateral arată conversațiile începute în acel Chrome de când l-ați asociat; celelalte conversații rămân pe telefonul și pe celelalte dispozitive ale dumneavoastră. Când un taf lucrează în acel Chrome pentru un mesaj trimis de pe alt dispozitiv, panoul arată și acea rulare: mesajul, pașii și răspunsul ei, niciodată restul conversației, până când ștergeți acea conversație, anulați asocierea acelui Chrome sau mutați taf-ul în alt Chrome. Acolo puteți atașa și fișiere la un mesaj: la fel ca fișierele atașate în aplicațiile tafs, ele ajung la furnizorul nostru de IA cu acel mesaj și se păstrează cu el 30 de zile, sau mai puțin dacă conversația este eliminată (un fișier pe care nu îl folosește niciun mesaj, aproximativ o oră), și doar persoana care a atașat un fișier îl poate deschide. Păstrează și asocierea cu telefonul dumneavoastră, site-urile pe care le-ați dezactivat pentru Coach și un identificator aleatoriu al acestui profil Chrome, trimis la KIFF la fiecare asociere ca telefonul să recunoască acest Chrome. Dezinstalarea șterge tot; disocierea șterge tot, mai puțin acest identificator și site-urile dezactivate pentru Coach. Un taf nu plătește niciodată fără aprobarea dumneavoastră pe telefon. Pentru fiecare pas care acționează (un clic, o tastare, o trimitere), inclusiv pentru unul aprobat de dumneavoastră, păstrează și o captură de ecran a paginii, făcută chiar înainte de acțiune, pentru jurnal; niciodată pentru o pagină pe care doar o citește, niciodată pe un site de finanțe, pentru adulți sau de piraterie și nici într-un manager de parole, iar câmpurile de parolă, card și cod sunt ascunse înainte de a fi făcută. Textul care arată ca un număr de card sau o cheie este și el înnegrit, dar ceva scris în alt fel poate totuși să se vadă. Capturile de ecran sunt păstrate în stocare criptată, legate de acel pas, timp de 30 de zile, apoi șterse automat, sau mai devreme când întrerupeți conexiunea, disociați acest Chrome sau ștergeți contul. Aceste capturi păstrate nu merg niciodată la furnizorul nostru de IA. Persoana care a asociat acel Chrome și administratorii contului le văd pe fiecare sub pasul său, în Activitatea tafului. Ele arată doar pașii tafului însuși, niciodată navigarea dumneavoastră. Aceste capturi păstrate se fac doar într-un Chrome în care persoana care l-a asociat a activat imaginile pașilor, la asociere sau mai târziu. Orice administrator le poate dezactiva pentru fiecare Chrome din cont, ceea ce șterge și capturile păstrate. Un taf lucrează în Chrome-ul dumneavoastră și fără ele. Dacă consimțământul pentru IA al contului dumneavoastră acoperă imaginile, cu excepția cazului în care un administrator a dezactivat acest lucru pentru Chrome-urile contului, un taf poate trimite și furnizorului nostru de IA o captură de ecran a unei pagini pe care lucrează, făcută în același fel: cu câmpurile de parolă, card și cod ascunse și niciodată pe un site de finanțe, pentru adulți sau de piraterie și nici într-un manager de parole. Din acea captură se păstrează doar o amprentă digitală (un hash), sub pasul ei. tafs recunoaște site-urile financiare (bănci, plăți, investiții, cripto și portofele), site-urile pentru adulți și de piraterie și managerii de parole după o listă și după cuvintele din adresa lor, așa că un site pe care nu îl recunoaște e tratat ca oricare altul. Site-urile de e-mail, sănătate și ale autorităților nu sunt printre ele: un taf lucrează pe unul dintre ele doar când Cardul lui îl numește, ca pe orice alt site. Dacă ați fost de acord, filele proprii ale unui taf cer și ele fiecărui site să nu vândă și să nu partajeze datele dumneavoastră, prin semnalul Global Privacy Control. Site-ul decide dacă îl respectă. Un taf nu răspunde niciodată în locul dumneavoastră la un banner despre cookie-uri: la el răspundeți dumneavoastră.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -182,7 +182,43 @@ func TafsPrivacyRO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Dintr-o altă aplicație:</strong> când deschideți o ușă pentru ca o altă aplicație să poată da de lucru unui taf, serviciul tafs păstrează fiecare dintre cheile ei printr-o amprentă digitală a întregii chei, cu numele pe care i-l dați, ultimele ei patru caractere, când a fost creată și folosită ultima dată, și când și de cine a fost revocată; niciodată cheia însăși, care este afișată o singură dată, pe telefonul dumneavoastră. O cheie revocată nu mai deschide ușa; ultimele 20 de chei revocate își păstrează numele și ultimele patru caractere pe ușă, ca să vedeți în continuare ce cheie a trimis fiecare cerere. Toate acestea dispar când eliminați ușa sau taf-ul. O ușă pe care Coach o pregătește pentru acordul dumneavoastră este păstrată 7 zile. Fiecare cerere acceptată de serviciul tafs este păstrată 30 de zile: câmpurile trimise de aplicație (cel mult 20, de până la 4.000 de caractere fiecare), eticheta trimisă pentru ca aceeași cerere să nu ruleze niciodată de două ori, propria referință pentru cerere, dacă a trimis una, execuția pe care a pornit-o și răspunsul taf-ului. Când eliminați ușa sau taf-ul, cererile sale nu mai pot fi citite și sunt șterse la scurt timp după aceea; ștergerea contului dumneavoastră le șterge și ea. O cerere acceptată pe 10 decembrie 2026 sau mai devreme este păstrată toate cele 30 de zile. O cerere refuzată nu păstrează nimic.</li><li><strong>Achiziții:</strong> Solo și pachetele de credite sunt vândute de Apple prin App Store sau de Google prin sistemul de facturare Google Play. Aceștia ne comunică ce s-a cumpărat, pentru ce cont KIFF (un identificator aleatoriu), când, precum și referințele tranzacției sau ale comenzii. Nu ne comunică ID-ul Apple sau contul Google, numele, adresa de e-mail sau cardul dumneavoastră.</li></ul><p>Aplicația nu are instrumente de urmărire în scop de analiză sau publicitate.</p></section><section id=\"ai\"><h2>5. IA din tafs</h2><p>tafs utilizează IA Claude a Anthropic pentru Coach și pentru tafurile dumneavoastră. Anthropic sau unul dintre furnizorii de cloud de pe pagina noastră de subprocesatori o rulează pentru noi. Pagina aceea spune care și unde. Aplicația vă întreabă înainte ca orice informație să îi fie trimisă.</p><ul><li>Ce i se trimite: ceea ce scrieți către Coach și către tafurile dumneavoastră, fișierele pe care le atașați, ceea ce aplicațiile dumneavoastră conectate returnează unui taf în timp ce lucrează și ceea ce se află pe ecran în timp ce Coach vă ajută în aplicație.</li><li>Din Chrome: pagina din față, când îi scrieți lui Coach în panoul lateral al extensiei, după ce i-ați permis lui Coach să citească pagini acolo. Și când îi scrieți acolo unui taf, pe unul dintre site-urile sale.</li><li>Ce nu se trimite niciodată: parolele și cheile utilizate de aplicațiile dumneavoastră conectate sau amprenta dumneavoastră.</li><li>Compania care o rulează o folosește ca să răspundă și o șterge în 30 de zile, cu excepția cazului în care e semnalată ca încălcând regulile ei de utilizare sau legea cere păstrarea.</li><li>Nu se trimite nimic până când nu permiteți acest lucru. Vă puteți retrage consimțământul în Cont.</li></ul><p>Când vă retrageți consimțământul, Coach și tafurile dumneavoastră nu vă mai răspund, iar un taf ale cărui rulări se bazează pe consimțământul dumneavoastră este pus pe pauză. tafs păstrează o evidență a fiecărui consimțământ pe care îl dați sau îl retrageți, cu data și versiunea textului, timp de 10 ani de la ultima modificare, pentru a arăta la ce ați consimțit; ștergerea contului o șterge mai devreme. <a href=\"/ro/privacy#ai-in-tafs\">Politica de confidențialitate KIFF</a> conține detaliile.</p><p>Un răspuns pe care un taf îl trimite singur printr-o ușă și fiecare postare a botului său de Slack sau Telegram încep cu un rând care spune că le-a scris un agent AI și în numele cui: compania taf-ului, dacă este setată, altfel numele pe care alegeți să-l afișați, altfel numele companiei contului dumneavoastră. Dacă nu este setat niciunul, ca pe Solo până când alegeți un nume, rândul nu numește pe nimeni. Un răspuns pe care îl trimiteți chiar dumneavoastră, chiar redactat de taf, nu îl are.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Dintr-o altă aplicație:</strong> când deschideți o ușă pentru ca o altă aplicație să poată da de lucru unui taf, serviciul tafs păstrează fiecare dintre cheile ei printr-o amprentă digitală a întregii chei, cu numele pe care i-l dați, ultimele ei patru caractere, când a fost creată și folosită ultima dată, și când și de cine a fost revocată; niciodată cheia însăși, care este afișată o singură dată, pe telefonul dumneavoastră. O cheie revocată nu mai deschide ușa; ultimele 20 de chei revocate își păstrează numele și ultimele patru caractere pe ușă, ca să vedeți în continuare ce cheie a trimis fiecare cerere. Toate acestea dispar când eliminați ușa sau taf-ul. O ușă pe care Coach o pregătește pentru acordul dumneavoastră este păstrată 7 zile. Fiecare cerere acceptată de serviciul tafs este păstrată 30 de zile: câmpurile trimise de aplicație (cel mult 20, de până la 4.000 de caractere fiecare), eticheta trimisă pentru ca aceeași cerere să nu ruleze niciodată de două ori, propria referință pentru cerere, dacă a trimis una, execuția pe care a pornit-o și răspunsul taf-ului. Când eliminați ușa sau taf-ul, cererile sale nu mai pot fi citite și sunt șterse la scurt timp după aceea; ștergerea contului dumneavoastră le șterge și ea. O cerere acceptată pe 10 decembrie 2026 sau mai devreme este păstrată toate cele 30 de zile. O cerere refuzată nu păstrează nimic.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ro").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 58, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ro").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 58, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Achiziții:</strong> Solo și pachetele de credite sunt vândute de Apple prin App Store sau de Google prin sistemul de facturare Google Play. Aceștia ne comunică ce s-a cumpărat, pentru ce cont KIFF (un identificator aleatoriu), când, precum și referințele tranzacției sau ale comenzii. Nu ne comunică ID-ul Apple sau contul Google, numele, adresa de e-mail sau cardul dumneavoastră.</li></ul><p>Aplicația nu are instrumente de urmărire în scop de analiză sau publicitate.</p></section><section id=\"ai\"><h2>5. IA din tafs</h2><p>tafs utilizează IA Claude a Anthropic pentru Coach și pentru tafurile dumneavoastră. Anthropic sau unul dintre furnizorii de cloud de pe pagina noastră de subprocesatori o rulează pentru noi. Pagina aceea spune care și unde. Aplicația vă întreabă înainte ca orice informație să îi fie trimisă.</p><ul><li>Ce i se trimite: ceea ce scrieți către Coach și către tafurile dumneavoastră, fișierele pe care le atașați, ceea ce aplicațiile dumneavoastră conectate returnează unui taf în timp ce lucrează și ceea ce se află pe ecran în timp ce Coach vă ajută în aplicație.</li><li>Din Chrome: pagina din față, când îi scrieți lui Coach în panoul lateral al extensiei, după ce i-ați permis lui Coach să citească pagini acolo. Și când îi scrieți acolo unui taf, pe unul dintre site-urile sale.</li><li>Ce nu se trimite niciodată: parolele și cheile utilizate de aplicațiile dumneavoastră conectate sau amprenta dumneavoastră.</li><li>Compania care o rulează o folosește ca să răspundă și o șterge în 30 de zile, cu excepția cazului în care e semnalată ca încălcând regulile ei de utilizare sau legea cere păstrarea.</li><li>Nu se trimite nimic până când nu permiteți acest lucru. Vă puteți retrage consimțământul în Cont.</li></ul><p>Când vă retrageți consimțământul, Coach și tafurile dumneavoastră nu vă mai răspund, iar un taf ale cărui rulări se bazează pe consimțământul dumneavoastră este pus pe pauză. tafs păstrează o evidență a fiecărui consimțământ pe care îl dați sau îl retrageți, cu data și versiunea textului, timp de 10 ani de la ultima modificare, pentru a arăta la ce ați consimțit; ștergerea contului o șterge mai devreme. <a href=\"/ro/privacy#ai-in-tafs\">Politica de confidențialitate KIFF</a> conține detaliile.</p><p>Un răspuns pe care un taf îl trimite singur printr-o ușă și fiecare postare a botului său de Slack sau Telegram încep cu un rând care spune că le-a scris un agent AI și în numele cui: compania taf-ului, dacă este setată, altfel numele pe care alegeți să-l afișați, altfel numele companiei contului dumneavoastră. Dacă nu este setat niciunul, ca pe Solo până când alegeți un nume, rândul nu numește pe nimeni. Un răspuns pe care îl trimiteți chiar dumneavoastră, chiar redactat de taf, nu îl are.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,98 +226,136 @@ func TafsPrivacyRO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Cine mai primește date</h2><p>Nu vindem datele dumneavoastră cu caracter personal și nu le divulgăm în scopuri publicitare.</p><p>Pentru tafs, utilizăm următoarele companii: Amazon Web Services (găzduire, inclusiv spațiul de stocare al tafs și conexiunile planque), Clerk (autentificarea pentru conturile KIFF), Anthropic (modelul IA, rulat de Anthropic, Amazon Web Services, Google Cloud sau Microsoft Azure), Composio (autentificările conexiunilor gestionate și apelurile pe care planque îi cere să le efectueze), Apple (alerte push), Google (alerte push pe Android și sistemul de facturare Google Play) și Amazon SES (ușa de e-mail a unui taf; răspunsurile raportate, trimise echipei KIFF). Lista oficială și actualizată, cu ceea ce prelucrează fiecare și unde, se află pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. Cine mai primește date</h2><p>Nu vindem datele dumneavoastră cu caracter personal și nu le divulgăm în scopuri publicitare.</p><p>Pentru tafs, utilizăm următoarele companii: Amazon Web Services (găzduire, inclusiv spațiul de stocare al tafs și conexiunile planque), Clerk (autentificarea pentru conturile KIFF), Anthropic (modelul IA, rulat de Anthropic, Amazon Web Services, Google Cloud sau Microsoft Azure), Composio (autentificările conexiunilor gestionate și apelurile pe care planque îi cere să le efectueze), Apple (alerte push), Google (alerte push pe Android și sistemul de facturare Google Play) și Amazon SES (ușa de e-mail a unui taf; răspunsurile raportate, trimise echipei KIFF). Lista oficială și actualizată, cu ceea ce prelucrează fiecare și unde, se află pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ro").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 80, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Unele dintre acestea se află în afara Spațiului Economic European, în principal în Statele Unite. <a href=\"/ro/privacy#transfers\">Politica de confidențialitate KIFF</a> explică modul în care sunt protejate aceste transferuri.</p><p><strong>Țara dumneavoastră.</strong> Legile unor țări cer mai mult decât prevede această politică. Ceea ce adaugă acestea, în limba engleză și în limba țării respective, se găsește pe pagina <a href=\"/privacy/countries\">Țara dumneavoastră</a>.</p></section><section id=\"retention\"><h2>8. Cât timp le păstrăm</h2><ul><li>Ceea ce instrumentele dumneavoastră returnează unui taf: numai până la încheierea rulării. Într-o conversație, ceea ce a fost doar citit este păstrat criptat pentru mesajele următoare, utilizat până când conversația a fost inactivă timp de o oră și cel mult patru ore după citire, apoi șters automat, în câteva zile.</li><li>Rulările și conversațiile unui taf, împreună cu rezumatul unei conversații: 30 de zile. Notele sale de memorie: până la eliminarea tafului. Puteți șterge mai devreme o conversație proprie cu Coach: mesajele ei și fișierele pe care le-ați adăugat se șterg imediat, iar evidența că fiecare rulare a ei a avut loc, când și cât a costat rămâne în acele 30 de zile. Dacă raportați un răspuns, KIFF păstrează acel răspuns, motivul și nota dvs. 180 de zile sau până când ștergeți acea conversație ori contul. KIFF le trimite și prin e-mail echipei care citește rapoartele, unde acel e-mail este păstrat ca mesajele de asistență ale KIFF.</li><li>Notele scurte ale Coach pentru următorul său răspuns, cum ar fi motivul pentru care o conexiune nu a putut fi realizată într-o conversație sau faptul că un Card a fost aprobat: până când acel răspuns le preia, cel mult 7 zile; după aceea, ca parte a conversației respective, cât timp este păstrată conversația. O copie este păstrată 24 de ore, astfel încât un mesaj retrimis să primească aceeași notă. Nota unei conversații este utilizată numai în acea conversație.</li><li>Amprente digitale ale mesajelor pe care le trimiteți unui taf sau lui Coach: fiecare este folosită 30 de zile de la mesajul ei, apoi este ștearsă automat, în circa două luni de la acesta. tafs păstrează cel mult cele mai noi 200 pentru fiecare taf. O amprentă este un hash cu cheie, niciodată cuvintele dvs., păstrată împreună cu cine a trimis mesajul, în ce conversație și rulare și când, pentru ca ceea ce Cardul unui taf spune că poate face să provină doar din ce ați scris dvs., niciodată dintr-o pagină sau din mesajul altcuiva. Ștergerea unei conversații îi șterge amprentele, iar eliminarea tafului sau ștergerea contului dvs. le șterge pe toate.</li><li>Fișierele pe care le atașați într-o conversație: împreună cu mesajul la care sunt atașate, 30 de zile sau mai puțin dacă conversația este eliminată și, în orice caz, în termen de 38 de zile. Un fișier pe care nu îl utilizează niciun mesaj este eliminat la aproximativ o oră după ce îl încărcați. Ștergerea contului le șterge.</li><li>Fișierele livrate de tafurile dumneavoastră: 30 de zile de la momentul în care rularea le-a creat, apoi șterse automat în termen de o zi. Orice persoană din contul dumneavoastră poate șterge un fișier mai devreme cu Ștergeți acum: fișierul în sine dispare imediat, fără a se păstra vreo copie; numele, dimensiunea acestuia și taful și rularea care l-au creat pot rămâne în copiile criptate pentru recuperarea la un moment dat ale spațiului de stocare al tafs timp de cel mult 35 de zile, utilizate numai pentru restaurare după o defecțiune. Eliminarea unui taf sau ștergerea contului îi șterge fișierele. Partajarea unui fișier trimite fișierul în sine, iar copia pe care o partajați rămâne în aplicația cu care ați partajat-o. Pentru a descărca un fișier, creăm pentru un membru autentificat al contului dumneavoastră un link care nu mai funcționează după un minut; nu creăm niciun alt link către acesta.</li><li id=\"items-kept\">Elementele unui taf, fiecare cu ultimele sale 10 versiuni: un element care nu e gata este păstrat până când e marcat ca gata. Un element gata este păstrat 30 de zile după ultima lui modificare, apoi șters automat în câteva zile. Eliminarea tafului sau ștergerea contului le șterge mai devreme. Un element șters poate rămâne în copiile criptate pentru recuperarea la un moment dat ale spațiului de stocare al tafs timp de cel mult 35 de zile, utilizate numai pentru restaurare după o defecțiune. O copie a datelor dumneavoastră pe care o cereți include elementele pe care le puteți vedea.</li><li>Ceea ce a returnat un instrument, în înregistrarea planque a fiecărui apel: 24 de ore. După aceea, înregistrarea păstrează numai dacă apelul a fost trimis, astfel încât acesta să nu fie niciodată trimis de două ori.</li><li>La o conexiune gestionată, Composio, care efectuează apelul, poate păstra și intrarea acestuia și răspunsul serviciului în jurnalele sale până la un an, în Statele Unite.</li><li>Tokenul sau cheia unei conexiuni în planque ori autentificarea unei conexiuni gestionate la Composio: până când deconectați conexiunea. Dacă o altă conexiune a dumneavoastră poate utiliza același cont la acel furnizor, acestea sunt păstrate, neutilizate, până când este deconectată și aceasta, apoi sunt revocate. ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ro"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 97, Col: 361}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Înregistrarea aprobărilor sale: până la încetarea contului.</li><li>Tokenul push al unui dispozitiv: până când vă deconectați din aplicație, eliminați dispozitivul sau Apple ori Google raportează că tokenul nu mai există. Cheia publică, numele, platforma și datele unui dispozitiv: cât timp îl utilizați; după ce îl deconectați, este marcat ca eliminat și păstrat până la ștergerea contului, astfel încât KIFF să poată refuza un răspuns întârziat de pe acesta și să poată arăta ce dispozitiv a semnat un răspuns anterior. Cheia publică, identificatorul și numele unei chei de acces: la fel ca cele ale dispozitivului său. Sesiunea unui computer: cel mult 90 de zile sau până când vă deconectați.</li><li>Contul dumneavoastră: până la ștergerea acestuia. Jurnalele serviciului: 30 de zile. Spațiile de stocare ale tafs și planque păstrează copii criptate pentru recuperarea la un moment dat timp de 35 de zile, utilizate numai pentru a restaura un spațiu de stocare după o defecțiune.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ro").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ro").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 101, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 83, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ro").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ro").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 104, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 86, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Toate celelalte informații se găsesc în <a href=\"/ro/privacy#retention\">secțiunea privind păstrarea datelor din politica KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Temeiuri juridice</h2><p>Executarea unui contract, pentru gestionarea contului și a tafurilor dumneavoastră. Interese legitime, pentru securitate, prevenirea fraudei și detectarea abuzurilor. Consimțământul, pentru IA din tafs (<a href=\"#ai\">secțiunea 5</a>). Obligația legală, pentru evidențele fiscale. <a href=\"/ro/privacy#lawful-bases\">Politica de confidențialitate KIFF</a> conține detaliile.</p></section><section id=\"rights\"><h2>10. Drepturile dumneavoastră</h2><p>În temeiul RGPD, puteți solicita accesul la datele dumneavoastră, rectificarea, ștergerea, restricționarea prelucrării acestora sau o copie portabilă, vă puteți opune prelucrării bazate pe interese legitime și vă puteți retrage consimțământul. Scrieți la <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; răspundem fără întârzieri nejustificate și cel târziu în termen de o lună; pentru o cerere complexă ne pot trebui încă două luni și vă anunțăm în prima lună. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Unele dintre acestea se află în afara Spațiului Economic European, în principal în Statele Unite. <a href=\"/ro/privacy#transfers\">Politica de confidențialitate KIFF</a> explică modul în care sunt protejate aceste transferuri.</p><p><strong>Țara dumneavoastră.</strong> Legile unor țări cer mai mult decât prevede această politică. Ceea ce adaugă acestea, în limba engleză și în limba țării respective, se găsește pe pagina <a href=\"/privacy/countries\">Țara dumneavoastră</a>.</p></section><section id=\"retention\"><h2>8. Cât timp le păstrăm</h2><ul><li>Ceea ce instrumentele dumneavoastră returnează unui taf: numai până la încheierea rulării. Într-o conversație, ceea ce a fost doar citit este păstrat criptat pentru mesajele următoare, utilizat până când conversația a fost inactivă timp de o oră și cel mult patru ore după citire, apoi șters automat, în câteva zile.</li><li>Rulările și conversațiile unui taf, împreună cu rezumatul unei conversații: 30 de zile. Notele sale de memorie: până la eliminarea tafului. Puteți șterge mai devreme o conversație proprie cu Coach: mesajele ei și fișierele pe care le-ați adăugat se șterg imediat, iar evidența că fiecare rulare a ei a avut loc, când și cât a costat rămâne în acele 30 de zile. Dacă raportați un răspuns, KIFF păstrează acel răspuns, motivul și nota dvs. 180 de zile sau până când ștergeți acea conversație ori contul. KIFF le trimite și prin e-mail echipei care citește rapoartele, unde acel e-mail este păstrat ca mesajele de asistență ale KIFF.</li><li>Notele scurte ale Coach pentru următorul său răspuns, cum ar fi motivul pentru care o conexiune nu a putut fi realizată într-o conversație sau faptul că un Card a fost aprobat: până când acel răspuns le preia, cel mult 7 zile; după aceea, ca parte a conversației respective, cât timp este păstrată conversația. O copie este păstrată 24 de ore, astfel încât un mesaj retrimis să primească aceeași notă. Nota unei conversații este utilizată numai în acea conversație.</li><li>Amprente digitale ale mesajelor pe care le trimiteți unui taf sau lui Coach: fiecare este folosită 30 de zile de la mesajul ei, apoi este ștearsă automat, în circa două luni de la acesta. tafs păstrează cel mult cele mai noi 200 pentru fiecare taf. O amprentă este un hash cu cheie, niciodată cuvintele dvs., păstrată împreună cu cine a trimis mesajul, în ce conversație și rulare și când, pentru ca ceea ce Cardul unui taf spune că poate face să provină doar din ce ați scris dvs., niciodată dintr-o pagină sau din mesajul altcuiva. Ștergerea unei conversații îi șterge amprentele, iar eliminarea tafului sau ștergerea contului dvs. le șterge pe toate.</li><li>Fișierele pe care le atașați într-o conversație: împreună cu mesajul la care sunt atașate, 30 de zile sau mai puțin dacă conversația este eliminată și, în orice caz, în termen de 38 de zile. Un fișier pe care nu îl utilizează niciun mesaj este eliminat la aproximativ o oră după ce îl încărcați. Ștergerea contului le șterge.</li><li>Fișierele livrate de tafurile dumneavoastră: 30 de zile de la momentul în care rularea le-a creat, apoi șterse automat în termen de o zi. Orice persoană din contul dumneavoastră poate șterge un fișier mai devreme cu Ștergeți acum: fișierul în sine dispare imediat, fără a se păstra vreo copie; numele, dimensiunea acestuia și taful și rularea care l-au creat pot rămâne în copiile criptate pentru recuperarea la un moment dat ale spațiului de stocare al tafs timp de cel mult 35 de zile, utilizate numai pentru restaurare după o defecțiune. Eliminarea unui taf sau ștergerea contului îi șterge fișierele. Partajarea unui fișier trimite fișierul în sine, iar copia pe care o partajați rămâne în aplicația cu care ați partajat-o. Pentru a descărca un fișier, creăm pentru un membru autentificat al contului dumneavoastră un link care nu mai funcționează după un minut; nu creăm niciun alt link către acesta.</li><li id=\"items-kept\">Elementele unui taf, fiecare cu ultimele sale 10 versiuni: un element care nu e gata este păstrat până când e marcat ca gata. Un element gata este păstrat 30 de zile după ultima lui modificare, apoi șters automat în câteva zile. Eliminarea tafului sau ștergerea contului le șterge mai devreme. Un element șters poate rămâne în copiile criptate pentru recuperarea la un moment dat ale spațiului de stocare al tafs timp de cel mult 35 de zile, utilizate numai pentru restaurare după o defecțiune. O copie a datelor dumneavoastră pe care o cereți include elementele pe care le puteți vedea.</li><li>Ceea ce a returnat un instrument, în înregistrarea planque a fiecărui apel: 24 de ore. După aceea, înregistrarea păstrează numai dacă apelul a fost trimis, astfel încât acesta să nu fie niciodată trimis de două ori.</li><li>La o conexiune gestionată, Composio, care efectuează apelul, poate păstra și intrarea acestuia și răspunsul serviciului în jurnalele sale până la un an, în Statele Unite.</li><li>Tokenul sau cheia unei conexiuni în planque ori autentificarea unei conexiuni gestionate la Composio: până când deconectați conexiunea. Dacă o altă conexiune a dumneavoastră poate utiliza același cont la acel furnizor, acestea sunt păstrate, neutilizate, până când este deconectată și aceasta, apoi sunt revocate. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ro"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ro"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 115, Col: 536}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 103, Col: 361}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>Pentru a vă șterge contul tafs, deschideți aplicația, accesați Cont și atingeți <em>Ștergeți contul</em>, apoi confirmați. Operațiunea nu poate fi anulată. <a href=\"/ro/privacy#delete-account\">Politica de confidențialitate KIFF</a> precizează ce se șterge și când, precum și cum puteți solicita acest lucru prin e-mail.</p><p>Puteți depune o plângere la <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspectoratul Estonian pentru Protecția Datelor (Andmekaitse Inspektsioon)</a> sau la autoritatea de supraveghere din țara în care locuiți.</p><p><strong>Țara dumneavoastră.</strong> Legile unor țări cer mai mult decât prevede această politică. Ceea ce adaugă acestea, în limba engleză și în limba țării respective, se găsește pe pagina <a href=\"/privacy/countries\">Țara dumneavoastră</a>.</p></section><section id=\"more\"><h2>11. Securitate, copii și modificări</h2><p>Măsurile noastre de securitate sunt descrise pe <a href=\"/security\">/security</a> (în engleză). tafs nu se adresează copiilor și nu colectăm în mod intenționat date cu caracter personal de la copii cu vârsta sub 16 ani. Modificăm această politică în modul în care <a href=\"/ro/privacy#changes\">Politica de confidențialitate KIFF</a> prevede pentru ea însăși.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Întrebări și cereri privind confidențialitatea: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Notificări juridice oficiale: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Termenii proprii ai aplicației se găsesc la <a href=\"/ro/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " Înregistrarea aprobărilor sale: până la încetarea contului.</li><li>Tokenul push al unui dispozitiv: până când vă deconectați din aplicație, eliminați dispozitivul sau Apple ori Google raportează că tokenul nu mai există. Cheia publică, numele, platforma și datele unui dispozitiv: cât timp îl utilizați; după ce îl deconectați, este marcat ca eliminat și păstrat până la ștergerea contului, astfel încât KIFF să poată refuza un răspuns întârziat de pe acesta și să poată arăta ce dispozitiv a semnat un răspuns anterior. Cheia publică, identificatorul și numele unei chei de acces: la fel ca cele ale dispozitivului său. Sesiunea unui computer: cel mult 90 de zile sau până când vă deconectați.</li><li>Contul dumneavoastră: până la ștergerea acestuia. Jurnalele serviciului: 30 de zile. Spațiile de stocare ale tafs și planque păstrează copii criptate pentru recuperarea la un moment dat timp de 35 de zile, utilizate numai pentru a restaura un spațiu de stocare după o defecțiune.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ro").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 107, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("ro").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 110, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ro").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 113, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>Toate celelalte informații se găsesc în <a href=\"/ro/privacy#retention\">secțiunea privind păstrarea datelor din politica KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Temeiuri juridice</h2><p>Executarea unui contract, pentru gestionarea contului și a tafurilor dumneavoastră. Interese legitime, pentru securitate, prevenirea fraudei și detectarea abuzurilor. Consimțământul, pentru IA din tafs (<a href=\"#ai\">secțiunea 5</a>). Obligația legală, pentru evidențele fiscale. <a href=\"/ro/privacy#lawful-bases\">Politica de confidențialitate KIFF</a> conține detaliile.</p></section><section id=\"rights\"><h2>10. Drepturile dumneavoastră</h2><p>În temeiul RGPD, puteți solicita accesul la datele dumneavoastră, rectificarea, ștergerea, restricționarea prelucrării acestora sau o copie portabilă, vă puteți opune prelucrării bazate pe interese legitime și vă puteți retrage consimțământul. Scrieți la <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; răspundem fără întârzieri nejustificate și cel târziu în termen de o lună; pentru o cerere complexă ne pot trebui încă două luni și vă anunțăm în prima lună. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ro"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 124, Col: 536}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>Pentru a vă șterge contul tafs, deschideți aplicația, accesați Cont și atingeți <em>Ștergeți contul</em>, apoi confirmați. Operațiunea nu poate fi anulată. <a href=\"/ro/privacy#delete-account\">Politica de confidențialitate KIFF</a> precizează ce se șterge și când, precum și cum puteți solicita acest lucru prin e-mail.</p><p>Puteți depune o plângere la <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspectoratul Estonian pentru Protecția Datelor (Andmekaitse Inspektsioon)</a> sau la autoritatea de supraveghere din țara în care locuiți.</p><p><strong>Țara dumneavoastră.</strong> Legile unor țări cer mai mult decât prevede această politică. Ceea ce adaugă acestea, în limba engleză și în limba țării respective, se găsește pe pagina <a href=\"/privacy/countries\">Țara dumneavoastră</a>.</p></section><section id=\"more\"><h2>11. Securitate, copii și modificări</h2><p>Măsurile noastre de securitate sunt descrise pe <a href=\"/security\">/security</a> (în engleză). tafs nu se adresează copiilor și nu colectăm în mod intenționat date cu caracter personal de la copii cu vârsta sub 16 ani. Modificăm această politică în modul în care <a href=\"/ro/privacy#changes\">Politica de confidențialitate KIFF</a> prevede pentru ea însăși.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Întrebări și cereri privind confidențialitatea: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Notificări juridice oficiale: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Termenii proprii ai aplicației se găsesc la <a href=\"/ro/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -313,347 +387,347 @@ func tafsPrivacyGoogleRO() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Datele utilizatorilor Google</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Datele utilizatorilor Google</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Atunci când îi cereți acest lucru, tafs conectează un taf la contul dumneavoastră Google, de exemplu la Google Sheets sau la Google Calendar pe care le utilizează sarcina sa, în secțiunea Conectează aplicații din aplicație. Această secțiune precizează ce face tafs cu datele pe care le primește de la Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>Atunci când îi cereți acest lucru, tafs conectează un taf la contul dumneavoastră Google, de exemplu la Google Sheets sau la Google Calendar pe care le utilizează sarcina sa, în secțiunea Conectează aplicații din aplicație. Această secțiune precizează ce face tafs cu datele pe care le primește de la Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Atunci când îi cereți acest lucru, tafs conectează un taf la contul dumneavoastră Google, de exemplu la Gmail-ul dumneavoastră sau la Google Calendar ori Google Sheets pe care le utilizează sarcina sa, în secțiunea Conectează aplicații din aplicație. Această secțiune precizează ce face tafs cu datele pe care le primește de la Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>Atunci când îi cereți acest lucru, tafs conectează un taf la contul dumneavoastră Google, de exemplu la Gmail-ul dumneavoastră sau la Google Calendar ori Google Sheets pe care le utilizează sarcina sa, în secțiunea Conectează aplicații din aplicație. Această secțiune precizează ce face tafs cu datele pe care le primește de la Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului: foile de calcul pe care le ține la zi sau evenimentele din calendarele de care se ocupă. Le modifică numai acolo unde Cardul tafului permite acest lucru, iar orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului: foile de calcul pe care le ține la zi sau evenimentele din calendarele de care se ocupă. Le modifică numai acolo unde Cardul tafului permite acest lucru, iar orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului. În Gmail, citește mesajele și firele de discuție pentru a le găsi pe cele care necesită un răspuns și scrie ciorne; trimite e-mailuri numai acolo unde Cardul tafului permite acest lucru. În Google Calendar și Google Sheets, citește evenimentele din calendarele de care se ocupă sau foile de calcul pe care le ține la zi și le modifică numai acolo unde Cardul tafului permite acest lucru. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului. În Gmail, citește mesajele și firele de discuție pentru a le găsi pe cele care necesită un răspuns și scrie ciorne; trimite e-mailuri numai acolo unde Cardul tafului permite acest lucru. În Google Calendar și Google Sheets, citește evenimentele din calendarele de care se ocupă sau foile de calcul pe care le ține la zi și le modifică numai acolo unde Cardul tafului permite acest lucru. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "În Google Tasks, citește listele de sarcini de care se ocupă și adaugă, finalizează, mută sau șterge sarcini numai acolo unde Cardul tafului permite acest lucru. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "În Google Tasks, citește listele de sarcini de care se ocupă și adaugă, finalizează, mută sau șterge sarcini numai acolo unde Cardul tafului permite acest lucru. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "Orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>De ce:</strong> numai pentru a îndeplini sarcina pe care ați configurat-o pentru acel taf și pentru a vă arăta la ce cont Google este conectat: adresa de e-mail a acestuia, păstrată împreună cu conexiunea până când o deconectați.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>De ce:</strong> numai pentru a îndeplini sarcina pe care ați configurat-o pentru acel taf și pentru a vă arăta la ce cont Google este conectat: adresa de e-mail a acestuia, păstrată împreună cu conexiunea până când o deconectați.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Cum se conectează fiecare aplicație Google:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>Cum se conectează fiecare aplicație Google:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Prin partenerul nostru de autentificare, enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză): ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 158, Col: 150}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("ro")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>Prin autentificarea Google proprie a tafs, fără nicio altă companie intermediară: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 161, Col: 128}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("ro") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 165, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ro"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 165, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li>Prin partenerul nostru de autentificare, enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză): ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ro").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 165, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 167, Col: 150}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("ro")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>Prin autentificarea Google proprie a tafs, fără nicio altă companie intermediară: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ro").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 166, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 170, Col: 128}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 169, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 169, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "O aplicație enumerată la ambele se conectează într-un fel sau altul, în funcție de contul dumneavoastră. Pagina de autentificare proprie a Google arată pe care o permiteți.")
+			for _, a := range googlePending("ro") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Ce permiteți:</strong> vă autentificați pe pagina proprie a Google și alegeți ce permiteți.<ul><li><strong>Prin partenerul nostru de autentificare:</strong> tafs solicită numai accesul de care au nevoie instrumentele tafului. Dacă acest acces mai restrâns nu este posibil, solicită accesul obișnuit al aplicației și spune acest lucru înainte să vă autentificați. Dacă accesul obișnuit ar include date cu caracter personal pe care taful nu le utilizează, tafs nu se conectează.</li><li><strong>Prin autentificarea Google proprie a tafs:</strong> autentificarea solicită dintr-odată tot accesul enumerat mai jos pentru aplicația respectivă, chiar și atunci când taful doar citește.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Ce permiteți:</strong> vă autentificați pe pagina proprie a Google și alegeți ce permiteți. Autentificarea solicită dintr-odată tot accesul enumerat mai jos pentru aplicația respectivă, chiar și atunci când taful doar citește.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Ce permiteți:</strong> vă autentificați pe pagina proprie a Google și alegeți ce permiteți. tafs solicită numai accesul de care au nevoie instrumentele tafului. Dacă acest acces mai restrâns nu este posibil, solicită accesul obișnuit al aplicației și spune acest lucru înainte să vă autentificați. Dacă accesul obișnuit ar include date cu caracter personal pe care taful nu le utilizează, tafs nu se conectează.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Cum le utilizează un taf:</strong> un taf utilizează numai instrumentele aprobate pe Cardul său. Fiecare apel este verificat în raport cu o autorizație pentru exact acel instrument și acele argumente înainte de a se trimite ceva, iar un apel din afara accesului pe care l-ați acordat este refuzat. Ce acțiuni solicită aprobarea dumneavoastră de fiecare dată se stabilește pe Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>Accesul solicitat de autentificarea Google proprie a tafs:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 174, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>Accesul solicitat de tafs:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ro"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 174, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("ro") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ro").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 204, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 174, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ro").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 175, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 207, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 207, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 178, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 178, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Indiferent cât de mult permite o autentificare, taful utilizează numai instrumentele de pe Cardul său.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "O aplicație enumerată la ambele se conectează într-un fel sau altul, în funcție de contul dumneavoastră. Pagina de autentificare proprie a Google arată pe care o permiteți.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Cine vă păstrează autentificarea:</strong><ul><li><strong>Prin partenerul nostru de autentificare:</strong> autentificarea dumneavoastră Google este păstrată de partenerul nostru de autentificare, enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză), și nu este dată niciodată unui taf sau lui planque. Nici taful, nici tafs nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li><li><strong>Prin autentificarea Google proprie a tafs:</strong> planque, serviciul de conectare propriu al tafs, păstrează tokenul dumneavoastră Google pentru compania dumneavoastră, criptat cu AWS KMS în Uniunea Europeană (Irlanda), și îl utilizează numai pentru a efectua un apel permis de Cardul tafului. Acesta nu este dat niciodată unui taf, iar nici taful, nici modelul IA nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>Ce permiteți:</strong> vă autentificați pe pagina proprie a Google și alegeți ce permiteți.<ul><li><strong>Prin partenerul nostru de autentificare:</strong> tafs solicită numai accesul de care au nevoie instrumentele tafului. Dacă acest acces mai restrâns nu este posibil, solicită accesul obișnuit al aplicației și spune acest lucru înainte să vă autentificați. Dacă accesul obișnuit ar include date cu caracter personal pe care taful nu le utilizează, tafs nu se conectează.</li><li><strong>Prin autentificarea Google proprie a tafs:</strong> autentificarea solicită dintr-odată tot accesul enumerat mai jos pentru aplicația respectivă, chiar și atunci când taful doar citește.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Cine vă păstrează autentificarea:</strong> planque, serviciul de conectare propriu al tafs, păstrează tokenul dumneavoastră Google pentru compania dumneavoastră, criptat cu AWS KMS în Uniunea Europeană (Irlanda), și îl utilizează numai pentru a efectua un apel permis de Cardul tafului. Acesta nu este dat niciodată unui taf, iar nici taful, nici modelul IA nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Ce permiteți:</strong> vă autentificați pe pagina proprie a Google și alegeți ce permiteți. Autentificarea solicită dintr-odată tot accesul enumerat mai jos pentru aplicația respectivă, chiar și atunci când taful doar citește.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Cine vă păstrează autentificarea:</strong> autentificarea dumneavoastră Google este păstrată de partenerul nostru de autentificare, enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză), și nu este dată niciodată unui taf sau lui planque. Nici taful, nici tafs nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Ce permiteți:</strong> vă autentificați pe pagina proprie a Google și alegeți ce permiteți. tafs solicită numai accesul de care au nevoie instrumentele tafului. Dacă acest acces mai restrâns nu este posibil, solicită accesul obișnuit al aplicației și spune acest lucru înainte să vă autentificați. Dacă accesul obișnuit ar include date cu caracter personal pe care taful nu le utilizează, tafs nu se conectează.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Cum le utilizează un taf:</strong> un taf utilizează numai instrumentele aprobate pe Cardul său. Fiecare apel este verificat în raport cu o autorizație pentru exact acel instrument și acele argumente înainte de a se trimite ceva, iar un apel din afara accesului pe care l-ați acordat este refuzat. Ce acțiuni solicită aprobarea dumneavoastră de fiecare dată se stabilește pe Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("ro")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>Accesul solicitat de autentificarea Google proprie a tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>Accesul solicitat de tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("ro") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 213, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 216, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ro_tafs_privacy.templ`, Line: 216, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>Indiferent cât de mult permite o autentificare, taful utilizează numai instrumentele de pe Cardul său.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Cine le mai primește:</strong> ceea ce citește un taf din Google ajunge la modelul IA care rulează taful, numai după ce permiteți acest lucru (a se vedea <a href=\"#ai\">IA din tafs</a>), care le păstrează cel mult 30 de zile în conformitate cu termenii furnizorului său.<ul><li><strong>Prin partenerul nostru de autentificare:</strong> datele trec și prin partenerul nostru de autentificare, care efectuează fiecare apel.</li><li><strong>Prin autentificarea Google proprie a tafs:</strong> planque apelează el însuși Google, astfel încât nicio altă companie nu efectuează apelul și nu păstrează autentificarea dumneavoastră.</li></ul>Ambele sunt enumerate pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Cine vă păstrează autentificarea:</strong><ul><li><strong>Prin partenerul nostru de autentificare:</strong> autentificarea dumneavoastră Google este păstrată de partenerul nostru de autentificare, enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză), și nu este dată niciodată unui taf sau lui planque. Nici taful, nici tafs nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li><li><strong>Prin autentificarea Google proprie a tafs:</strong> planque, serviciul de conectare propriu al tafs, păstrează tokenul dumneavoastră Google pentru compania dumneavoastră, criptat cu AWS KMS în Uniunea Europeană (Irlanda), și îl utilizează numai pentru a efectua un apel permis de Cardul tafului. Acesta nu este dat niciodată unui taf, iar nici taful, nici modelul IA nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Cine le mai primește:</strong> ceea ce citește un taf din Google ajunge la modelul IA care rulează taful, numai după ce permiteți acest lucru (a se vedea <a href=\"#ai\">IA din tafs</a>), care le păstrează cel mult 30 de zile în conformitate cu termenii furnizorului său. planque apelează el însuși Google, astfel încât nicio altă companie nu efectuează apelul și nu păstrează autentificarea dumneavoastră. Furnizorul modelului IA este enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Cine vă păstrează autentificarea:</strong> planque, serviciul de conectare propriu al tafs, păstrează tokenul dumneavoastră Google pentru compania dumneavoastră, criptat cu AWS KMS în Uniunea Europeană (Irlanda), și îl utilizează numai pentru a efectua un apel permis de Cardul tafului. Acesta nu este dat niciodată unui taf, iar nici taful, nici modelul IA nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Cine le mai primește:</strong> ceea ce citește un taf din Google ajunge la modelul IA care rulează taful, numai după ce permiteți acest lucru (a se vedea <a href=\"#ai\">IA din tafs</a>), care le păstrează cel mult 30 de zile în conformitate cu termenii furnizorului său. Datele trec și prin partenerul nostru de autentificare, care efectuează fiecare apel. Ambii sunt enumerați pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>Cine vă păstrează autentificarea:</strong> autentificarea dumneavoastră Google este păstrată de partenerul nostru de autentificare, enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză), și nu este dată niciodată unui taf sau lui planque. Nici taful, nici tafs nu vă văd parola sau tokenurile Google. Un alt taf al dumneavoastră care are nevoie de același acces reutilizează autentificarea, iar fiecare taf utilizează numai instrumentele pe care le-ați aprobat pentru el.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Antrenarea IA:</strong> datele utilizatorilor Google nu sunt utilizate pentru antrenarea modelelor IA.</li><li><strong>Imagini:</strong> tafs nu creează și nu editează imagini sau videoclipuri: IA sa scrie text. Nu utilizează niciodată API-urile Google sau datele utilizatorilor Google pentru a crea, edita sau partaja imagini intime ale cuiva (imagini intime fără consimțământ, NCII) ori orice altă imagine a unei persoane.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>Cine le mai primește:</strong> ceea ce citește un taf din Google ajunge la modelul IA care rulează taful, numai după ce permiteți acest lucru (a se vedea <a href=\"#ai\">IA din tafs</a>), care le păstrează cel mult 30 de zile în conformitate cu termenii furnizorului său.<ul><li><strong>Prin partenerul nostru de autentificare:</strong> datele trec și prin partenerul nostru de autentificare, care efectuează fiecare apel.</li><li><strong>Prin autentificarea Google proprie a tafs:</strong> planque apelează el însuși Google, astfel încât nicio altă companie nu efectuează apelul și nu păstrează autentificarea dumneavoastră.</li></ul>Ambele sunt enumerate pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("ro")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>Cine le mai primește:</strong> ceea ce citește un taf din Google ajunge la modelul IA care rulează taful, numai după ce permiteți acest lucru (a se vedea <a href=\"#ai\">IA din tafs</a>), care le păstrează cel mult 30 de zile în conformitate cu termenii furnizorului său. planque apelează el însuși Google, astfel încât nicio altă companie nu efectuează apelul și nu păstrează autentificarea dumneavoastră. Furnizorul modelului IA este enumerat pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>Cine le mai primește:</strong> ceea ce citește un taf din Google ajunge la modelul IA care rulează taful, numai după ce permiteți acest lucru (a se vedea <a href=\"#ai\">IA din tafs</a>), care le păstrează cel mult 30 de zile în conformitate cu termenii furnizorului său. Datele trec și prin partenerul nostru de autentificare, care efectuează fiecare apel. Ambii sunt enumerați pe <a href=\"/subprocessors\">/subprocessors</a> (în engleză).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>Antrenarea IA:</strong> datele utilizatorilor Google nu sunt utilizate pentru antrenarea modelelor IA.</li><li><strong>Imagini:</strong> tafs nu creează și nu editează imagini sau videoclipuri: IA sa scrie text. Nu utilizează niciodată API-urile Google sau datele utilizatorilor Google pentru a crea, edita sau partaja imagini intime ale cuiva (imagini intime fără consimțământ, NCII) ori orice altă imagine a unei persoane.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Cât timp și unde:</strong> foile de calcul și evenimentele dumneavoastră rămân în contul dumneavoastră Google. În spațiul de stocare propriu al tafs, ceea ce returnează un instrument este păstrat numai până la încheierea rulării tafului. planque, care transmite mai departe fiecare apel, păstrează ceea ce returnează Google timp de 24 de ore, astfel încât un apel repetat să primească același răspuns și să nu fie niciodată trimis de două ori; după aceea, păstrează numai dacă apelul a fost trimis. Într-o conversație, ceea ce a fost doar citit este păstrat criptat, utilizat până când conversația a fost inactivă timp de o oră și cel mult patru ore după citire, apoi șters automat, în câteva zile. Înregistrarea unei rulări și conversația acesteia sunt păstrate 30 de zile, iar notele unui taf până când eliminați taful (a se vedea <a href=\"#retention\">Cât timp le păstrăm</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>Cât timp și unde:</strong> foile de calcul și evenimentele dumneavoastră rămân în contul dumneavoastră Google. În spațiul de stocare propriu al tafs, ceea ce returnează un instrument este păstrat numai până la încheierea rulării tafului. planque, care transmite mai departe fiecare apel, păstrează ceea ce returnează Google timp de 24 de ore, astfel încât un apel repetat să primească același răspuns și să nu fie niciodată trimis de două ori; după aceea, păstrează numai dacă apelul a fost trimis. Într-o conversație, ceea ce a fost doar citit este păstrat criptat, utilizat până când conversația a fost inactivă timp de o oră și cel mult patru ore după citire, apoi șters automat, în câteva zile. Înregistrarea unei rulări și conversația acesteia sunt păstrate 30 de zile, iar notele unui taf până când eliminați taful (a se vedea <a href=\"#retention\">Cât timp le păstrăm</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Cât timp și unde:</strong> ciornele, evenimentele și foile de calcul ale dumneavoastră rămân în contul dumneavoastră Google. În spațiul de stocare propriu al tafs, ceea ce returnează un instrument este păstrat numai până la încheierea rulării tafului. planque, care transmite mai departe fiecare apel, păstrează ceea ce returnează Google timp de 24 de ore, astfel încât un apel repetat să primească același răspuns și să nu fie niciodată trimis de două ori; după aceea, păstrează numai dacă apelul a fost trimis. Într-o conversație, ceea ce a fost doar citit este păstrat criptat, utilizat până când conversația a fost inactivă timp de o oră și cel mult patru ore după citire, apoi șters automat, în câteva zile. Înregistrarea unei rulări și conversația acesteia sunt păstrate 30 de zile, iar notele unui taf până când eliminați taful (a se vedea <a href=\"#retention\">Cât timp le păstrăm</a>). Partenerul nostru de autentificare, care efectuează fiecare apel, poate păstra și ce s-a trimis și ce a returnat Google în jurnalele sale până la un an, în Statele Unite.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>Cât timp și unde:</strong> ciornele, evenimentele și foile de calcul ale dumneavoastră rămân în contul dumneavoastră Google. În spațiul de stocare propriu al tafs, ceea ce returnează un instrument este păstrat numai până la încheierea rulării tafului. planque, care transmite mai departe fiecare apel, păstrează ceea ce returnează Google timp de 24 de ore, astfel încât un apel repetat să primească același răspuns și să nu fie niciodată trimis de două ori; după aceea, păstrează numai dacă apelul a fost trimis. Într-o conversație, ceea ce a fost doar citit este păstrat criptat, utilizat până când conversația a fost inactivă timp de o oră și cel mult patru ore după citire, apoi șters automat, în câteva zile. Înregistrarea unei rulări și conversația acesteia sunt păstrate 30 de zile, iar notele unui taf până când eliminați taful (a se vedea <a href=\"#retention\">Cât timp le păstrăm</a>). Partenerul nostru de autentificare, care efectuează fiecare apel, poate păstra și ce s-a trimis și ce a returnat Google în jurnalele sale până la un an, în Statele Unite.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Oprirea:</strong><ul><li>Deconectați Google în aplicație, în Conectează aplicații sau în fila Card a tafului. Instrumentele Google ale acestuia se opresc imediat, iar tafs îi cere imediat Google să revoce autentificarea; aceasta se poate finaliza puțin mai târziu.</li><li>Eliminați un taf, iar conexiunile sale încetează odată cu el. O autentificare Google pe care o mai utilizează un alt taf al dumneavoastră rămâne până la eliminarea ultimului dintre ele.</li><li>Eliminați oricând accesul tafs din contul dumneavoastră Google, la <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Tafurile dumneavoastră nu mai ajung la Google, iar aplicația vă anunță că conexiunea Google este deconectată.</li><li>Ștergeți-vă contul: tafurile, conversațiile, notele, fișierele și conexiunile acestuia sunt șterse imediat, și din copiile acestora pentru recuperarea la un moment dat în termen de 35 de zile, iar tokenurile sale Google sunt revocate acolo unde Google permite acest lucru.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>Oprirea:</strong><ul><li>Deconectați Google în aplicație, în Conectează aplicații sau în fila Card a tafului. Instrumentele Google ale acestuia se opresc imediat, iar tafs îi cere imediat Google să revoce autentificarea; aceasta se poate finaliza puțin mai târziu.</li><li>Eliminați un taf, iar conexiunile sale încetează odată cu el. O autentificare Google pe care o mai utilizează un alt taf al dumneavoastră rămâne până la eliminarea ultimului dintre ele.</li><li>Eliminați oricând accesul tafs din contul dumneavoastră Google, la <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Tafurile dumneavoastră nu mai ajung la Google, iar aplicația vă anunță că conexiunea Google este deconectată.</li><li>Ștergeți-vă contul: tafurile, conversațiile, notele, fișierele și conexiunile acestuia sunt șterse imediat, și din copiile acestora pentru recuperarea la un moment dat în termen de 35 de zile, iar tokenurile sale Google sunt revocate acolo unde Google permite acest lucru.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -386,13 +386,23 @@ func (p *Postgres) PruneVoice(ctx context.Context, now time.Time) error {
 }
 
 // heldCredits are the credits tenantID's open holds that opened in
-// [from, to) hold.
+// [from, to) hold: voice calls', hosted browser sessions' and phone lines'
+// claims', and a run's settled browser seconds while its report hasn't come
+// (each run rounded on its own, as it would be charged alone).
 func (p *Postgres) heldCredits(ctx context.Context, tenantID string, from, to time.Time) (int64, error) {
 	var held int64
-	if err := p.pool.QueryRow(ctx, `SELECT COALESCE(SUM(held_credits), 0)::bigint FROM cloud_meta.voice_holds
-		 WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3`,
-		tenantID, from.UTC(), to.UTC()).Scan(&held); err != nil {
-		return 0, fmt.Errorf("meter: held voice credits: %w", err)
+	if err := p.pool.QueryRow(ctx, `SELECT
+		(SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.voice_holds
+		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)
+		+ (SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.browser_holds
+		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)
+		+ (SELECT COALESCE(SUM(held_credits), 0) FROM cloud_meta.phone_holds
+		  WHERE tenant_id = $1 AND settled_at IS NULL AND period_start >= $2 AND period_start < $3)
+		+ (SELECT COALESCE(SUM((rb.seconds * $4 + 59) / 60), 0) FROM cloud_meta.run_browser rb
+		  WHERE rb.tenant_id = $1 AND NOT rb.alone AND rb.period_start >= $2 AND rb.period_start < $3
+		    AND NOT EXISTS (SELECT 1 FROM cloud_meta.billable_runs br WHERE br.tenant_id = rb.tenant_id AND br.run_id = rb.run_id))`,
+		tenantID, from.UTC(), to.UTC(), BrowserCreditsPerMinute).Scan(&held); err != nil {
+		return 0, fmt.Errorf("meter: held credits: %w", err)
 	}
 	return held, nil
 }

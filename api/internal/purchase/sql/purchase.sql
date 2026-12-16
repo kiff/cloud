@@ -60,8 +60,14 @@ CREATE TABLE IF NOT EXISTS purchase.authorizations (
 -- cardholder: an authorization counts only on its tenant's account.
 CREATE TABLE IF NOT EXISTS purchase.accounts (
     tenant_id TEXT PRIMARY KEY,
-    account   TEXT NOT NULL UNIQUE
+    account   TEXT NOT NULL
 );
+-- A real connected account is one tenant's. The platform's own test account
+-- ('platform', PlatformAccount) serves every test tenant recorded on it: an
+-- issuer event on it names its tenant by the card's case, never by the
+-- account. A table made before keeps its plain unique key until this drops it.
+ALTER TABLE purchase.accounts DROP CONSTRAINT IF EXISTS accounts_account_key;
+CREATE UNIQUE INDEX IF NOT EXISTS purchase_accounts_account ON purchase.accounts (account) WHERE account <> 'platform';
 
 -- The issuer's events, once each: a replayed event id is refused.
 CREATE TABLE IF NOT EXISTS purchase.events (

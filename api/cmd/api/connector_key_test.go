@@ -113,7 +113,7 @@ type connectorWorld struct {
 
 // connectorRouter is the real router with memberships on: the owner is
 // the account's admin and minted a connector key and an admin key.
-func connectorRouter(t *testing.T) connectorWorld {
+func connectorRouter(t *testing.T, opts ...func(*routerDeps)) connectorWorld {
 	t.Helper()
 	ctx := context.Background()
 	tenants := tenant.NewMemoryStore()
@@ -146,11 +146,12 @@ func connectorRouter(t *testing.T) connectorWorld {
 	}
 	resolver := auth.NewMapResolver()
 	resolver.Set("person-owner", actor.Actor{ID: "actor-owner", Type: actor.TypeHuman, DisplayName: "owner"}, connectorTenant)
+	resolver.Set("person-viewer", actor.Actor{ID: "actor-viewer", Type: actor.TypeHuman, DisplayName: "viewer"}, connectorTenant)
 	targets := permit.NewMemoryTargets()
 	owners := &fakeOwners{m: map[string]string{}}
 	registry := executors.DefaultRegistry()
 	rt := cloudruntime.New(cloudruntime.NewMemoryResolver(tenants, source, registry))
-	h := newRouter(routerDeps{
+	deps := routerDeps{
 		provider: auth.NewStubProvider(resolver), apiKeyStore: keys,
 		walletNonceStore: auth.NewMemoryWalletNonceStore(), walletStore: auth.NewMemoryWalletStore(),
 		receiptStore: receipt.NewMemoryStore(), tenantStore: tenants, domainSource: source,
@@ -160,7 +161,12 @@ func connectorRouter(t *testing.T) connectorWorld {
 		agentStore: agents.NewMemoryStore(), broker: stream.NewBroker(), memberStore: members, permitTargets: targets,
 		executorRegistry: registry, runtimeResetter: rt, gatewayOwners: owners,
 		resolver: resolver, tenantRuntime: rt, logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
-	})
+	}
+	for _, o := range opts {
+		o(&deps)
+	}
+	h := newRouter(deps)
+	plain["person"], plain["viewer"] = "person-owner", "person-viewer"
 	return connectorWorld{h: h, keys: plain, members: members, source: source, targets: targets, owners: owners}
 }
 

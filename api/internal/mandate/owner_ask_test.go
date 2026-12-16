@@ -3,6 +3,7 @@ package mandate_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -228,5 +229,163 @@ func TestARefusalBeforeSendClosesTheCallsHold(t *testing.T) {
 	}
 	if es, _ := r.store.Exceptions(context.Background(), tenantID, ""); len(es) != 0 {
 		t.Fatalf("a refusal held something: %+v", es)
+	}
+}
+
+// refundCards is Coach's shape for a money tool: a Card set to refuse with
+// the ceilings (each call and a day's total), and a Card that comes home,
+// asking the owner each call (a count of 0 a day).
+func refundCards(perAction, day int64) (ceilings, asks mandate.Mandate) {
+	ceilings = homeCard("card-ceilings", perAction, day)
+	ceilings.OnExceed = mandate.OnExceedRefuse
+	asks = homeCard("card-asks", perAction, day)
+	asks.Aggregates = append(asks.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay})
+	return ceilings, asks
+}
+
+func (r *rig) decideAskingCode(proposalID, code string, amount int64) mandate.Decision {
+	r.t.Helper()
+	req := refund(amount)
+	req.OwnerAsk, req.OwnerAskWhy = code, "this refund names no request: it goes to you"
+	d, err := r.a.Authorize(context.Background(), tenantID, proposalID, req)
+	if err != nil {
+		r.t.Fatalf("authorize %s: %v", proposalID, err)
+	}
+	return d
+}
+
+// Invariant: a refund that asks its owner (no request named, or a second
+// refund on a charge), under its Cards' ceilings, is held for the owner when
+// a Card covering it comes home, even beside a Card set to refuse that holds
+// the ceilings. The refuse Card's own figures still refuse what goes past
+// them, an approval never escapes them, and with no Card coming home for
+// the call (none, one out of force, or one for another action) the refuse
+// Card still refuses the ask.
+// Category: money
+// Attack: none from outside; a person asks a taf in its chat for a €20 refund
+// under every ceiling, and the refuse Card turned the owner's ask into a
+// refusal worded as a spent limit, so no refund was ever asked of the owner
+// Refused: past €204 a call or €408 a day, refused; an approved refund whose
+// day total was spent since, refused at its redeem
+func TestAnOwnerAskBesideARefuseCardIsHeldByTheCardThatComesHome(t *testing.T) {
+	for _, code := range []string{"no_request_id", "second_refund"} {
+		ceilings, asks := refundCards(20400, 40800)
+		r := newRig(t, ceilings, asks)
+		d := r.decideAskingCode("p1-"+code, code, 2000)
+		if d.Outcome != mandate.OutcomeOwnerRequired || d.ExceptionID == "" {
+			t.Fatalf("%s under the ceilings: %+v; want held for the owner", code, d)
+		}
+		e, _ := r.store.Exception(context.Background(), tenantID, d.ExceptionID)
+		if !e.CanApproveOnce() {
+			t.Fatalf("%s: the hold can't be approved once: %+v", code, e.Breaches)
+		}
+		for _, b := range e.Breaches {
+			if b.MandateID == "card-ceilings" {
+				t.Errorf("%s: the refuse Card carries the ask: %+v", code, b)
+			}
+		}
+		if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+			t.Fatal(err)
+		}
+		if got := r.decideAskingCode("p1-"+code, code, 2000); !got.Allowed() {
+			t.Fatalf("%s approved once: %+v", code, got)
+		}
+		// Past the ceiling a call: refused, never held.
+		if got := r.decideAskingCode("p2-"+code, code, 25000); got.Allowed() || got.Outcome == mandate.OutcomeOwnerRequired {
+			t.Errorf("%s past €204: %+v; want refused", code, got)
+		}
+	}
+
+	// An approval never escapes the day's ceiling: approved while there was
+	// room, redeemed once two other approved refunds spent it.
+	ceilings, asks := refundCards(20400, 40800)
+	r := newRig(t, ceilings, asks)
+	small := r.decideAskingCode("s1", "no_request_id", 2000)
+	if small.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("the small refund: %+v", small)
+	}
+	if _, err := r.store.ApproveOnce(context.Background(), tenantID, small.ExceptionID, "owner@x", r.clock); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{"big1", "big2"} {
+		d := r.decideAskingCode(p, "no_request_id", 20400)
+		if d.Outcome != mandate.OutcomeOwnerRequired {
+			t.Fatalf("%s: %+v", p, d)
+		}
+		if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+			t.Fatal(err)
+		}
+		if got := r.decideAskingCode(p, "no_request_id", 20400); !got.Allowed() {
+			t.Fatalf("%s approved: %+v", p, got)
+		}
+	}
+	if got := r.decideAskingCode("s1", "no_request_id", 2000); got.Allowed() || got.Outcome == mandate.OutcomeOwnerRequired {
+		t.Errorf("an approval redeemed past the day's ceiling: %+v; want refused", got)
+	}
+
+	// No Card comes home for this call: the refuse Card still refuses the ask.
+	expired := func() mandate.Mandate {
+		_, a := refundCards(20400, 40800)
+		a.ValidFrom, a.ValidUntil = base.Add(-48*time.Hour), base.Add(-time.Hour)
+		return a
+	}
+	other := func() mandate.Mandate {
+		_, a := refundCards(20400, 40800)
+		a.Grants[0].Action = "REFUND_SUBSCRIPTION"
+		return a
+	}
+	for name, a := range map[string]*mandate.Mandate{"no Card comes home": nil, "the asking Card's time is over": ptr(expired()), "the asking Card is for another action": ptr(other())} {
+		c, _ := refundCards(20400, 40800)
+		cards := []mandate.Mandate{c}
+		if a != nil {
+			cards = append(cards, *a)
+		}
+		rr := newRig(t, cards...)
+		if got := rr.decideAskingCode("q-"+name, "no_request_id", 2000); got.Allowed() || got.Outcome != mandate.OutcomeLimitReached {
+			t.Errorf("%s: %+v; want the refuse Card's refusal", name, got)
+		}
+	}
+}
+
+func ptr[T any](v T) *T { return &v }
+
+// Invariant: only a Card in force for this very call takes the owner's ask
+// from a Card set to refuse beside it. A Card that comes home but is out of
+// force, or covers another action, leaves the ask on the refuse Card, which
+// refuses it, even when the Cards handed in weren't filtered first.
+// Category: money
+// Attack: a Card that comes home, expired or drafted for another action,
+// left beside the ceilings so a refund the refuse Card would refuse is held
+// for an approval instead
+// Refused: the refuse Card carries the ask whenever no Card in force for
+// the call comes home
+func TestOnlyACardInForceForTheCallTakesTheAskFromTheRefuseCard(t *testing.T) {
+	req := refund(2000)
+	req.OwnerAsk, req.OwnerAskWhy = "no_request_id", "this refund names no request: it goes to you"
+	ceilings, asks := refundCards(20400, 40800)
+	expired := asks
+	expired.ValidFrom, expired.ValidUntil = base.Add(-48*time.Hour), base.Add(-time.Hour)
+	other := asks
+	other.Grants = append([]mandate.Grant(nil), asks.Grants...)
+	other.Grants[0].Action = "REFUND_SUBSCRIPTION"
+	for _, c := range []struct {
+		name       string
+		home       mandate.Mandate
+		refuseAsks bool
+	}{
+		{"in force for the call", asks, false},
+		{"out of force", expired, true},
+		{"for another action", other, true},
+	} {
+		bs := mandate.WithOwnerAskForTest(nil, []mandate.Mandate{ceilings, c.home}, req, base)
+		got := false
+		for _, b := range bs {
+			if b.MandateID == ceilings.ID && b.OwnerAsk == "no_request_id" {
+				got = true
+			}
+		}
+		if got != c.refuseAsks {
+			t.Errorf("home Card %s: the refuse Card carries the ask %v, want %v: %+v", c.name, got, c.refuseAsks, bs)
+		}
 	}
 }

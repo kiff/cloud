@@ -1,0 +1,87 @@
+{
+ "app": "trello",
+ "what": "Trello (trello): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
+  "A call that adds someone to a board or Workspace, raises their role, or makes either public lets a person in: it's irreversible, as the other apps' membership rows are."
+ ],
+ "tools": [
+  {
+   "name": "TRELLO_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Each action on the board or card then posts the action and the updated model, comments included, to the callback URL the call names. A standing send: from then on, every event it names goes to the address the call gives, an address nobody checks is the account's."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points a webhook, widens it to another model, or turns it back on: each action then posts to the callback URL it holds."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_CALLBACK_URL_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points a webhook: each action on its model then posts to the new callback URL."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_ID_MODEL_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Widens a webhook to another board or card: each action there then posts to its callback URL."
+  },
+  {
+   "name": "TRELLO_UPDATE_WEBHOOKS_ACTIVE_BY_ID_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Turns a webhook back on: each action on its model then posts to its callback URL again."
+  },
+  {
+   "name": "TRELLO_UPDATE_BOARDS_PREFS_PERMISSION_LEVEL_BY_ID_BOARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a board's visibility, public included: visible to anyone on the internet."
+  },
+  {
+   "name": "TRELLO_UPDATE_BOARDS_MEMBERS_BY_ID_BOARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites an email address to the board, as admin, normal or observer."
+  },
+  {
+   "name": "TRELLO_UPDATE_BOARDS_MEMBERS_BY_ID_BOARD_BY_ID_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a member to the board or changes their type, admin included."
+  },
+  {
+   "name": "TRELLO_UPDATE_ORGANIZATIONS_MEMBERS_BY_ID_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an email address to the Workspace, as admin or normal."
+  },
+  {
+   "name": "TRELLO_UPDATE_ORGANIZATIONS_PREFS_PERMISSION_LEVEL_BY_ID_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the Workspace's page visibility, public included."
+  },
+  {
+   "name": "TRELLO_UPDATE_ORGANIZATIONS_MEMBERS_DEACTIVATION_BY_ID_ORG_B",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deactivates a Workspace member: they lose its boards."
+  }
+ ]
+}

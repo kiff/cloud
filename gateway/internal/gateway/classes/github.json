@@ -119,6 +119,13 @@
    "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
   },
   {
+   "name": "GITHUB_DEPENDENCY_GRAPH_FETCH_SBOM_REPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but GitHub answers the SBOM fetch with a redirect to a pre-signed download URL for the repository's whole SPDX document, which opens with no sign-in until it expires, whatever the repository's visibility: whoever holds the URL reads the repository's dependency list, so it hands out a link and asks every call."
+  },
+  {
    "name": "GITHUB_DOWNLOAD_AN_ARTIFACT",
    "hands_out": "link",
    "class": "irreversible",
@@ -328,6 +335,367 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Creates the Pages site or moves it to another source_branch: that branch is then public on the internet, even when the repository is private, so it can't be undone."
+  },
+  {
+   "name": "GITHUB_ADD_EMAIL_ADDRESS_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an email to the account: once verified it's a backup address that can ask for a new password."
+  },
+  {
+   "name": "GITHUB_ASSIGN_ORGANIZATION_ROLE_TO_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a member or an outside collaborator an organization role, such as admin on every repository."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_REPOSITORY_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a team's permission on a repository, admin included."
+  },
+  {
+   "name": "GITHUB_ADD_SELECTED_REPOSITORY_TO_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an organization secret's selected repositories: every workflow in that repository can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_TO_ORG_SECRET_WITH_SELECTED_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an Actions, Codespaces or Dependabot organization secret's selected repositories: every workflow in it can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_TO_ORG_SECRET_WITH_SELECTED_VISIBILITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to an organization secret's selected repositories: every workflow in it can then use the secret, so anyone who can push a workflow there reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_SET_SELECTED_REPOSITORIES_FOR_AN_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces every repository an organization secret reaches with a new list: each listed repository's workflows can use it, so anyone who can push a workflow to one of them reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_REPLACE_ORG_SECRET_VISIBILITY_TO_SELECTED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories an organization secret reaches: each listed repository's workflows can use it, so anyone who can push a workflow to one of them reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_REPLACE_REPO_ACCESS_ON_ORG_DEV_ENV_SECRET_SET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories an organization Codespaces secret reaches: each listed repository's codespaces can use it, so anyone who opens one reads it, which lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_AN_ORGANIZATION_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or replaces an organization secret and sets which repositories reach it, every repository with visibility all: each one's workflows can then use it, and a replaced value can't be put back, so it lets people outside the secret's set in."
+  },
+  {
+   "name": "GITHUB_CREATE_UPDATE_ORG_SECRET_WITH_LIB_SODIUM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or replaces an organization secret, encrypted with libsodium, and sets which repositories reach it, every repository with visibility all: each one's workflows can then use it, and a replaced value can't be put back."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_A_REPOSITORY_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a repository secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next workflow run uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_REPO_SECRET_WITH_ENCRYPTED_VALUE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a repository secret from an encrypted value: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next workflow run uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_AN_ENVIRONMENT_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Creates or replaces a deployment environment's secret: GitHub lists secrets without their encrypted values, so a replaced deploy credential is gone for good and the next deployment uses what the call wrote."
+  },
+  {
+   "name": "GITHUB_ADD_USER_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds users who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_USER_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the users who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_ADD_TEAM_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds teams who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_TEAM_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the teams who may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_ADD_APP_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds apps that may push to a protected branch."
+  },
+  {
+   "name": "GITHUB_SET_APP_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets the apps that may push to a protected branch."
+  },
+  {
+   "name": "get_secret_scanning_alert",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers the alert with the leaked secret itself unless the call hides it: whoever holds it uses it."
+  },
+  {
+   "name": "list_secret_scanning_alerts",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "credential",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each alert with its leaked secret unless the call hides it: whoever holds them uses them."
+  },
+  {
+   "name": "get_job_logs",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers a URL that downloads the job's logs with no sign-in, unless the call asks for the content itself."
+  },
+  {
+   "name": "actions_get",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: one of its methods answers an artifact download or a logs URL that opens with no sign-in, so every call of it asks."
+  },
+  {
+   "name": "GITHUB_ADD_SELECTED_REPOSITORY_TO_USER_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a repository to a codespaces secret of the person's own (PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}): that repository's codespaces then read it, and taking the repository back off doesn't unread it."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_A_SECRET_FOR_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Creates or writes over a codespaces secret of the person's own (PUT /user/codespaces/secrets/{secret_name}): a value written over is gone, and selected_repository_ids opens it to those repositories' codespaces."
+  },
+  {
+   "name": "GITHUB_SET_SELECTED_REPOSITORIES_FOR_A_USER_SECRET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces the repositories whose codespaces read a secret of the person's own (PUT /user/codespaces/secrets/{secret_name}/repositories), any number at once."
+  },
+  {
+   "name": "GITHUB_ASSIGN_ORGANIZATION_ROLE_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a team an organization role (PUT /orgs/{org}/organization-roles/teams/{team}/{role}), such as admin on every repository, for each of its members."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_PROJECT_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a team read, write or admin on a project (PUT /orgs/{org}/teams/{team}/projects/{project}), as its repository permission call does on a repository."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_DELETE_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a Copilot Space with its resources and settings; GitHub says deleting a Space is permanent and can't be undone."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_DELETE_RESOURCE_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a resource from a Copilot Space; it is gone from the Space for everyone who uses it, with no restore."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_REMOVE_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a collaborator from a Copilot Space: they lose it at once and have to be invited again."
+  },
+  {
+   "name": "GITHUB_COPILOT_DELETE_COPILOT_TEAM_CUSTOMIZATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a team's Copilot customization; it is gone for the whole team, with no restore."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_DELETE_ARCHIVE_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes a user migration archive; GitHub keeps no copy, so a new migration has to be run to get it back."
+  },
+  {
+   "name": "GITHUB_PROJECTS_DELETE_ITEM_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an item from a user's project, with its field values; deleted items can't be restored through the API."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BULK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes artifact attestations in bulk; the provenance they record is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an artifact attestation by its id; the provenance it records is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ATTESTATIONS_BY_SUBJECT_DIGEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes every artifact attestation for a subject digest; the provenance they record is gone and can't be restored."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ISSUE_FIELD_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an issue field; its values come off every issue that carried it."
+  },
+  {
+   "name": "GITHUB_USERS_DELETE_ISSUE_TYPE_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Deletes an issue type; it comes off every issue that carried it."
+  },
+  {
+   "name": "GITHUB_ORGS_REMOVE_MEMBERSHIP_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Removes a user from an organization: they lose its repositories at once, and their forks of its private repositories are deleted."
+  },
+  {
+   "name": "GITHUB_UPDATE_TOKEN_ORG_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Revokes a fine-grained token's access to the organization; the token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_UPDATE_RESOURCE_ACCESS_WITH_TOKENS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Revokes several fine-grained tokens' access to the organization; each token's owner has to ask for access again."
+  },
+  {
+   "name": "GITHUB_ADD_USERS_TO_CODESPACES_ACCESS_FOR_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives members Codespaces access billed to the organization."
+  },
+  {
+   "name": "GITHUB_COPILOT_SPACES_ADD_COLLABORATOR_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a collaborator to a Copilot Space: they see its resources."
+  },
+  {
+   "name": "GITHUB_SET_WORKFLOW_EXTERNAL_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets which outside workflows may use a repository's actions and reusable workflows."
+  },
+  {
+   "name": "GITHUB_ADD_REPO_ACCESS_TO_SELFHOSTED_RUNNER_GROUP_IN_ORG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a repository use a self-hosted runner group: its jobs run on those machines."
+  },
+  {
+   "name": "GITHUB_CONVERT_ORG_MEMBER_TO_OUTSIDE_COLLABORATOR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Converts an organization member to an outside collaborator: they lose the organization's teams and the access those gave."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels users' Copilot seats: they lose Copilot at the end of the billing cycle."
+  },
+  {
+   "name": "GITHUB_COPILOT_CANCEL_COPILOT_SEAT_ASSIGNMENT_FOR_TEAMS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Cancels the Copilot seats of every member of the teams."
+  },
+  {
+   "name": "GITHUB_LIST_STARRED_GISTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every gist the signed-in account starred, secret ones included, each with its html_url and each file's raw_url (GitHub's reference). On a secret gist those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say, and a read on a test account answered a starred secret gist with its raw_url. The tool takes nothing that leaves the links or the secret gists out, so it hands out access, as GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER does."
+  },
+  {
+   "name": "GITHUB_LIST_GIST_FORKS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each fork of a gist as a gist (GitHub's reference: an array of gist-simple), with its html_url, its git_pull_url and each file's raw_url. On a secret fork those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access, as GITHUB_LIST_STARRED_GISTS does."
   }
  ]
 }

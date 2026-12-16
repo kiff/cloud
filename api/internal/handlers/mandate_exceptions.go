@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -595,10 +597,21 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 				return
 			}
 		}
+		// The computer's ask this approval answers is taken before anything is
+		// written, so a cancel that landed first stops it, and one that lands
+		// after finds the ask no longer open.
+		taken := false
+		if answer == "approve-once" {
+			var stop bool
+			if taken, stop = h.takeApproveOnceAsk(w, r, ident, tenantID, id, device, now); stop {
+				return
+			}
+		}
 		// A held purchase's case is decided with the answer: approving
 		// reserves the Card's room first, and a room another purchase took
 		// approves nothing.
 		if stop := h.decidePurchase(w, r, tenantID, id, answer); stop {
+			h.releaseApproveOnceAsk(r, ident, tenantID, taken, now)
 			return
 		}
 		var e mandate.Exception
@@ -610,6 +623,9 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 			e, err = h.store.Reject(r.Context(), tenantID, id, by, now, refusal)
 		case "change-card":
 			e, err = h.store.ChangeCard(r.Context(), tenantID, id, by, now)
+		}
+		if err != nil {
+			h.releaseApproveOnceAsk(r, ident, tenantID, taken, now)
 		}
 		switch {
 		case errors.Is(err, mandate.ErrNextStepNotOnCard):
@@ -663,9 +679,88 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 			rw := wordsIn(replyLanguage(r))
 			kind, detail := answeredWords(answer, rw.ByYou, rw)
 			v["record"] = map[string]string{"kind": kind, "detail": detail}
+			if answer == "approve-once" {
+				h.closeApproveOnceAsk(w, r, ident, tenantID, id, device, now)
+			}
 			writeJSON(w, http.StatusOK, v)
 		}
 	}
+}
+
+// approveOnceAsks reports whether the approval is the one a computer's ask
+// (the Kiff-Ask header) can name: the ask's phone, signed with its approval
+// key.
+func (h *MandatesHandler) approveOnceAsks(r *http.Request, ident auth.Identity, device *membership.DeviceProof) (string, bool) {
+	ask := r.Header.Get(auth.AskHeader)
+	if ask == "" || h.asks == nil || device == nil || ident.DeviceID == "" || len(ident.ApprovalKey) == 0 ||
+		!bytes.Equal(device.PublicKey, ident.ApprovalKey) {
+		return ask, false
+	}
+	return ask, true
+}
+
+// takeApproveOnceAsk takes the computer's ask an approve-once answers, before
+// it acts. A cancel that landed first refuses the approval (409
+// ask_cancelled, stop); any other ask the approval isn't runs it as the
+// phone's own act.
+func (h *MandatesHandler) takeApproveOnceAsk(w http.ResponseWriter, r *http.Request, ident auth.Identity, tenantID, id string,
+	device *membership.DeviceProof, now time.Time) (taken, stop bool) {
+	ask, ok := h.approveOnceAsks(r, ident, device)
+	if !ok {
+		return false, false
+	}
+	status, err := h.asks.TakeAsk(r.Context(), ask, tenantID, ident.DeviceID, asks.ServiceKIFF, http.MethodPost,
+		"/v1/me/card-exceptions/"+id+"/approve-once", asks.BodySHA256(nil), now)
+	if err != nil {
+		slog.WarnContext(r.Context(), "asks: taking an approve-once ask failed", slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return false, true
+	}
+	if status == asks.ClosedCancelled {
+		w.Header().Set(auth.AskStatusHeader, asks.ClosedCancelled)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_cancelled",
+			"detail": "the computer cancelled this ask: nothing was approved"})
+		return false, true
+	}
+	return status == asks.Taken, false
+}
+
+// releaseApproveOnceAsk gives the ask back, open, when the approval that took
+// it didn't go through.
+func (h *MandatesHandler) releaseApproveOnceAsk(r *http.Request, ident auth.Identity, tenantID string, taken bool, now time.Time) {
+	if !taken {
+		return
+	}
+	if err := h.asks.ReleaseAsk(r.Context(), r.Header.Get(auth.AskHeader), tenantID, ident.DeviceID, now); err != nil {
+		slog.WarnContext(r.Context(), "asks: giving back an approve-once ask failed", slog.String("err", err.Error()))
+	}
+}
+
+// closeApproveOnceAsk closes the computer's ask (the Kiff-Ask header) that
+// this approval answers, by meaning rather than bytes: the phone's answer is
+// its own signature over KIFF's record of the hold, so the ask, which has no
+// body, is closed as the request it named: this hold's approve-once, with no
+// body. Only an approval signed with the phone's own approval key closes one
+// (never a window's tap or the device key), and only the ask's own phone, for
+// the hold its path names; anything else leaves it as it was. It runs once
+// the approval has gone through, and never changes the answer.
+func (h *MandatesHandler) closeApproveOnceAsk(w http.ResponseWriter, r *http.Request, ident auth.Identity, tenantID, id string,
+	device *membership.DeviceProof, now time.Time) {
+	ask, ok := h.approveOnceAsks(r, ident, device)
+	if ask == "" || h.asks == nil {
+		return
+	}
+	if !ok {
+		w.Header().Set(auth.AskStatusHeader, asks.ClosedChanged)
+		return
+	}
+	status, err := h.asks.CloseAsk(r.Context(), ask, tenantID, ident.DeviceID, asks.ServiceKIFF, http.MethodPost,
+		"/v1/me/card-exceptions/"+id+"/approve-once", asks.BodySHA256(nil), now)
+	if err != nil {
+		slog.WarnContext(r.Context(), "asks: closing an approve-once ask failed", slog.String("err", err.Error()))
+		return
+	}
+	w.Header().Set(auth.AskStatusHeader, status)
 }
 
 // changeCardMayWrite refuses a change-card answer whose hold breached one of

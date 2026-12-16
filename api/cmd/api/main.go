@@ -747,6 +747,13 @@ func run() error {
 		// A voice call whose relay or tafs cloud went away is settled at
 		// what its checks showed (meter.VoiceHold.SweptSeconds).
 		go handlers.SweepVoiceHolds(ctx, meterStore, 30*time.Second, logger)
+		// A browser session that planque never closed is settled at its
+		// whole bound (meter.BrowserHold.Abandoned).
+		go handlers.SweepBrowserHolds(ctx, meterStore, 30*time.Second, logger)
+		// A phone line's hold is charged when its claim went through at the
+		// relay, released when it didn't, and released at its bound when
+		// nothing says (the phone door's §0b condition 7).
+		go (&handlers.PhoneHoldWatch{Holds: meterStore, Outcomes: tooloutcome.NewPostgres(pool), Logger: logger}).Run(ctx, 30*time.Second)
 	}
 
 	// Task packs: the one-time top-ups of tafs tasks, their ledger and the
@@ -1708,6 +1715,12 @@ type routerDeps struct {
 // public, /v1/* sits behind the auth middleware. Pure function so
 // the test can drive it with stub stores.
 func newRouter(deps routerDeps) http.Handler {
+	// The meter's holds for phone lines: their balance is the credits
+	// handler's, set once it's built, and until then nothing is claimed.
+	phoneLines := &handlers.PhoneLines{}
+	if deps.meter != nil {
+		phoneLines.Holds = deps.meter
+	}
 	if deps.passkeyRP.ID == "" {
 		deps.passkeyRP = auth.KiffRelyingParty
 	}
@@ -1949,6 +1962,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deviceAuth != nil {
 		deviceAuth.RegisterAuthenticated(authed)
 	}
+	// A computer's asks; told below which held calls only the phone answers.
+	var asksHandler *handlers.AsksHandler
 	// planque checks a person's device signature with KIFF.
 	if deps.deviceStore != nil {
 		var members auth.Memberships
@@ -1960,7 +1975,8 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
 			// A computer's asks to its phone, and the phone's answers.
-			handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).Register(authed)
+			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool))
+			asksHandler.Register(authed)
 		}
 		sigs.Register(authed)
 		// The approval window (kiff/tafs#494): opened by the approval key,
@@ -2298,6 +2314,9 @@ func newRouter(deps routerDeps) http.Handler {
 		propOpts = append(propOpts, handlers.WithProposalsGatewayKeys(deps.gatewayKeys))
 		if deps.meter != nil {
 			propOpts = append(propOpts, handlers.WithProposalsCallRequesters(deps.meter))
+			// A phone line's claim holds its month from the balance the
+			// credits handler reads (set below), before its permit.
+			propOpts = append(propOpts, handlers.WithProposalsPhoneHolds(phoneLines))
 		}
 		if deps.permitTargets != nil {
 			propOpts = append(propOpts, handlers.WithProposalsPermitTargets(deps.permitTargets))
@@ -2325,7 +2344,11 @@ func newRouter(deps routerDeps) http.Handler {
 			}
 		}
 		if deps.meter != nil && deps.tenantStore != nil {
-			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter)))
+			// The platform's own control servers (KIFF_CONTROL_HOSTS, as the
+			// gateway has them): on an account with no plan, their run_stop and
+			// taf_pause still go through. Unset: none does.
+			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter).
+				WithControlHosts(strings.Split(os.Getenv("KIFF_CONTROL_HOSTS"), ","))))
 		}
 		// Thune: purchases, off unless KIFF_PURCHASES=on, and in the test
 		// phase only for the accounts named (purchasesOn). On, issue_card's
@@ -2516,6 +2539,7 @@ func newRouter(deps routerDeps) http.Handler {
 			credits.WithBillingChangeMail(changeMail)
 			meterUsage.WithBillingChangeMail(changeMail)
 		}
+		phoneLines.Credits = credits
 		credits.Register(authed)
 		// A voice call's hold, made with its session from these credits, and
 		// its open, check, settle and extend, whose credential is the hold's key.
@@ -2525,6 +2549,12 @@ func newRouter(deps routerDeps) http.Handler {
 				deviceAuth.WithVoiceHolds(voiceMeter)
 			}
 			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).WithExtend(voiceMeter, sessionRenewer(deps.devSessionStore)).RegisterPublic(mux)
+			// A hosted browser session's hold, asked by planque with the
+			// account's connector key before the session starts, and its
+			// settle, whose credential is the hold's key.
+			browser := handlers.NewBrowserHoldsHandler(credits, deps.meter, deps.logger)
+			browser.Register(authed)
+			browser.RegisterPublic(mux)
 		}
 		// What each channel sells the account now, as GET /v1/offering
 		// answers it, for Coach: the permit KIFF issued for Coach's tool
@@ -2553,6 +2583,7 @@ func newRouter(deps routerDeps) http.Handler {
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
+			mandatesAsks(deps),
 			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),
 			handlers.WithMandatesApprovalWindows(deps.devSessionStore, deps.windows),
@@ -2563,6 +2594,13 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAppBaseURL(deps.appBaseURL),
 		)
 		mandatesHandler.Register(authed)
+		// A purchase or a sealed fill is answered on the phone, never asked for.
+		if asksHandler != nil {
+			asksHandler.WithPhoneOnly(mandatesHandler)
+		}
+		if builtMandates != nil {
+			builtMandates(mandatesHandler, asksHandler)
+		}
 		mandatesHandler.RegisterExternalApprover(mux)
 		mandatesHandler.RegisterAgentDraftClaim(mux)
 		// The held-action email says the call as the apps do.
@@ -5001,4 +5039,17 @@ func commercePictures(mux *http.ServeMux, deps routerDeps) bool {
 	thumb.Handler{Fetcher: thumb.New(), Hosts: hosts, Pace: thumb.NewPace(), Logger: deps.logger}.Register(mux)
 	thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(mux)
 	return true
+}
+
+// builtMandates, set only by tests, is handed the mandates and asks handlers
+// newRouter built, so a test reads how they were wired.
+var builtMandates func(*handlers.MandatesHandler, *handlers.AsksHandler)
+
+// mandatesAsks lets a phone's approve-once close the computer's ask it
+// answers, when KIFF keeps asks.
+func mandatesAsks(deps routerDeps) handlers.MandatesOption {
+	if deps.asks == nil {
+		return func(*handlers.MandatesHandler) {}
+	}
+	return handlers.WithMandatesAsks(asks.Closer{Store: deps.asks})
 }

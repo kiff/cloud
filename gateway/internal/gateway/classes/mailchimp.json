@@ -1,0 +1,65 @@
+{
+ "app": "mailchimp",
+ "what": "Mailchimp (mailchimp): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are."
+ ],
+ "tools": [
+  {
+   "name": "MAILCHIMP_ADD_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Each subscriber change then posts the subscriber's email and merge fields to the URL the call names. A standing send: from then on, every event it names goes to the address the call gives, an address nobody checks is the account's."
+  },
+  {
+   "name": "MAILCHIMP_UPDATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points or widens a list webhook: each subscriber change then posts the email and merge fields to the URL the call names."
+  },
+  {
+   "name": "MAILCHIMP_ADD_BATCH_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Each finished batch then posts a link to its results, member data included, to the URL the call names. A standing send: from then on, every event it names goes to the address the call gives, an address nobody checks is the account's."
+  },
+  {
+   "name": "MAILCHIMP_UPDATE_BATCH_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Re-points a batch webhook: each finished batch then posts a link to its results, member data included, to the URL the call names."
+  },
+  {
+   "name": "MAILCHIMP_ARCHIVE_AUTOMATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "takes_out",
+   "why": "Archives a classic automation; Mailchimp says archiving is irreversible and the automation can't be restarted."
+  },
+  {
+   "name": "MAILCHIMP_PUBLISH_LANDING_PAGE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Publishes a landing page: it is live at its public URL."
+  },
+  {
+   "name": "MAILCHIMP_LIST_BATCH_REQUESTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but each batch it lists carries a response_body_url: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access to every batch of the last seven days."
+  },
+  {
+   "name": "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Its answer carries the batch's response_body_url once it's done: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access."
+  }
+ ]
+}

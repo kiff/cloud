@@ -1,0 +1,16 @@
+{
+ "app": "dynamics365",
+ "what": "Dynamics 365 (dynamics365): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A security role given to a user raises what they may read and change: it lets a person in, irreversible, as a role given in any other app is."
+ ],
+ "tools": [
+  {
+   "name": "DYNAMICS365_ASSIGN_USER_SECURITY_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a user a security role (POST systemusers({id})/systemuserroles_association/$ref), raising what they may read and change across the organization's records."
+  }
+ ]
+}

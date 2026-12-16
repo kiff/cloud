@@ -62,7 +62,7 @@ func TafsPrivacySL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Računalnik z Windows brez TPM se v tafs ne more prijaviti. KIFF hrani javno polovico ključa, ime in platformo naprave ter kdaj je bila dodana in nazadnje uporabljena, da lahko preverja vaše odgovore na zadržane klice in vaše odobritve povezav.</li><li><strong>Vaša ura:</strong> ura ne hrani nobenega gesla ali ključa, komunicira samo z vašim seznanjenim telefonom in med klicem s posredniškim strežnikom tafs cloud ter nikoli ničesar ne odobri. Pri klicu s tafom, začetem, ko vaša ura lahko doseže vaš telefon, gre to, kar sliši mikrofon ure, prek posredniškega strežnika tafs cloud v Microsoft Azure v EU, tako kot pri vašem telefonu, ura pa od tega ne obdrži ničesar, niti enkratne vstopnice klica, ko se klic konča. Zunaj klica to, kar rečete Coachu ali tafu, ki ste ga izbrali, pošlje samo kot besedilo, prek telefona, in šele ko ste dovolili AI. Vaše besede v to besedilo pretvori lastna storitev za prepoznavanje govora ure, Applova ali Googlova. Če se v sistemu Wear OS ustavi, preden končate, to namesto nje opravi lastni prepoznavalnik vašega telefona, na telefonu. Zavrne, ustavi ali pošlje nekaj Coachu ali tafu lahko le, kadar ima zaklep zaslona ali kodo in je odklenjena. To, kar pošljete tafu, gre v lastni klepet tega tafa, kot da bi to napisali na telefonu. Klepet tafa, vključno z zneski, se ob vsakem odprtju bere prek telefona, ura pa hrani samo nedavna sporočila, ki jih opisuje njen razdelek spodaj. Ko so aplikacije zaprte, telefon nove odgovore in sporočila posreduje uri prek sistemove lastne povezave med telefonom in uro (Applove na Apple Watchu, povezave storitev Google Play na Wear OS), ki jih na telefonu in uri hrani le, dokler jih ura ne prevzame; obvestilo, ki zbudi telefon, ne vsebuje besed. Odgovor, ki pride, ko ne gledate ure, se prikaže tudi kot obvestilo, na vašem iPhonu in Apple Watchu ali na vaši uri z Wear OS, s svojimi besedami, a brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, in ostane, dokler ga ne opustite; zaklenjena ura z Wear OS pokaže le, da je odgovor pripravljen.</li><li><strong>Apple Watch:</strong> prikaže stran vsakega tafa, ne da bi jo hranila. Da se odpre takoj, hrani ime vsakega tafa in ali je ustavljen ali zaustavljen, v datoteki, ki je ne more brati, ko je zaklenjena, in le, dokler ima ura kodo. To izgine, ko se vi ali vaš iPhone odjavite, ko se aplikacija naslednjič odpre ali zapre brez kode, in po 24 urah. Hrani vaš Nabiralnik, v datoteki, ki je ne more brati, ko je zaklenjena: vsak zadržan klic kot ime njegovega tafa in to, kar prosi, brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, ter Coachove odgovore na to, kar ste poslali z ure, kot besedilo. Če se na uri odjavite, hrani tudi to, da ste se, dokler se na uri znova ne prijavite. Razen tega ne hrani ničesar, če ura nima kode. Nabiralnik izgine, ko se odjavite na uri ali se odjavi vaš iPhone, ali ko se aplikacija naslednjič odpre ali zapre brez kode. Edina obvestila, ki jih prikazuje, so obvestila vašega iPhona. Ko tapnete mikrofon na uri s kodo, posname, kar rečete, največ 30 sekund, in posnetek pošlje le vašemu seznanjenemu iPhonu. Vaš iPhone ga z lastnim prepoznavanjem govora spremeni v besedilo, na iPhonu, nato pa ga izbriše: noben posnetek ne gre h KIFF ali k storitvi za govor, vsaka kopija pa izgine najpozneje v 2 minutah. Če se aplikacija prej zapre ali preide v ozadje, se njena kopija izbriše v 2 minutah po tem, ko aplikacija spet teče. Besedilo preberete na uri, preden ga pošljete. Ko je prepoznavanje govora za tafs na vašem iPhonu izklopljeno (Nastavitve › Zasebnost in varnost › Prepoznavanje govora), nič ne postane besedilo, sporočilo pa lahko namesto tega natipkate. Kar narekujete s tipkovnico, gre prek lastne govorne storitve ure, kot je navedeno zgoraj. Da se pogovor odpre takoj, hrani tudi zadnjih 30 sporočil vsakega od največ 20 pogovorov, ki ste jih odprli na njej, Coachovih in vaših tafov, samo kot besedilo in brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, zaklenjena kot Nabiralnik; izbrišejo se skupaj z Nabiralnikom in ko pogovor 30 dni ni bil odprt. Če sporočilo za Coacha shranite za pozneje, shrani tudi to eno sporočilo kot besedilo v lastni datoteki, zaklenjeni kot datoteka Prejeto, in ga pošlje, ko je vaš iPhone spet na voljo. Izbriše se, ko je poslano, ko ga izbrišete, ko se vi ali vaš iPhone odjavite ali če ura nima več gesla.</li><li><strong>Wear OS:</strong> prikazuje e-poštni naslov vašega računa in današnji koledar, ne da bi ju hranila. Da se odpre takoj, šifrirano hrani število tega, kar vas čaka, ter ime vsakega tafa in ali je ustavljen ali začasno ustavljen: nikoli zneska, podrobnosti zadržanega klica ali klepeta tafa. To se izbriše, ko se odjavite, ko se ura zaklene ali jo snamete z zapestja, in po 24 urah. Hrani vaš Nabiralnik, kjer je vsaka vrstica ime tafa in to, kar pravi, brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, ter eno sporočilo, shranjeno za pozneje, kot besedilo. Odjava, na uri ali na telefonu, vse to izbriše. Za svojo ploščico hrani tudi število tega, kar vas čaka, prikazano le, ko je ura odklenjena, in izbrisano, ko se odjavite, ali ko se ploščica naslednjič prikaže, ko je ura zaklenjena ali nima zaklepa zaslona. Za svojo ploščico »Pogovor« hrani tudi, šifrirana, imena največ štirih tafs, tistih, ki ste jih pripeli, ali zadnjih dveh, ki ste ju poklicali z ure, prikazana le, ko je ura odklenjena, in izbrisana, ko se odjavite, ali ko se ploščica naslednjič prikaže, ko je ura zaklenjena ali nima zaklepa zaslona. Ploščica jih lahko prikazuje še do 2 minuti po tem, ko se ura zaklene. Katere tafs ste pripeli in katera dva ste nazadnje poklicali z ure, hrani le kot identifikatorje, dokler se ne odjavite. Po odjavi na uri hrani zapisek, da ste se odjavili, dokler se znova ne prijavite. Nabiralnik izgine tudi, ko se aplikacija naslednjič odpre ali zapre, ko je ura zaklenjena ali nima zaklepa zaslona. Sporočilo, shranjeno za pozneje, ostane, dokler ga ne pošljete ali izbrišete, ker ste zahtevali, da se pošlje. Če se storitev za prepoznavanje govora ure ustavi, preden končate, ura pošlje posnetek vašemu telefonu, ki ga pretvori v besedilo na samem telefonu, nikoli na strežniku. Posnetek se izbriše na obeh, ko se besedilo vrne ali prekličete, in najpozneje po 2 minutah. Coachu ali vašemu tafu gre naprej samo besedilo. Rezultat tafa lahko ostane med obvestili ure, dokler ga ne zavrnete ali se na uri ne odjavite. Da se pogovor odpre takoj, hrani tudi zadnjih 30 sporočil vsakega od največ 20 pogovorov, ki ste jih odprli na njej, Coachovih in vaših tafov, samo kot besedilo in brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, šifrirana; izbrišejo se, ko se odjavite na uri ali telefonu, in ko pogovor 30 dni ni bil odprt, ura brez zaklepanja zaslona pa ne hrani nobenega. Sporočilo, shranjeno za pozneje, se izbriše tudi, če ura nima več zaklepanja zaslona.</li><li><strong>Ključi za dostop:</strong> ko odobrite s ključem za dostop na računalniku, na primer z Windows Hello ali varnostnim ključem, vaš obraz, prstni odtis ali PIN ostane v lastnem sistemu računalnika. KIFF hrani javni ključ ključa za dostop, njegov ID, števec in ime, nikoli nič skrivnega, in zavrne ključ za dostop, ki se sinhronizira z drugimi napravami.</li><li><strong>Opozorila:</strong> na telefonu, tablici ali Macu z aplikacijo za iPad, ko jih vklopite, hranimo potisni žeton naprave z vašim ID-jem osebe v KIFF in jezikom, ki ga je aplikacija prikazovala. Opozorilo gre prek Appla ali Googla samo s tem, za kateri taf gre in kaj želi, v opozorilu vrat pa z imenom ali e-poštnim naslovom tistega, ki je pisal: nikoli z zneskom ali podrobnostmi zahteve. Te doda aplikacija na sami napravi, od KIFF, tako da lahko opozorilo na odklenjenem telefonu prikaže znesek, trgovca ali osebo. Ura, ki takšno opozorilo zrcali, lahko prikaže enako. Na zaklenjenem telefonu z Androidom prikaže samo »Taf vas potrebuje«, na zaklenjenem iPhonu prav tako, razen če ste nastavili, da se predogledi prikazujejo vedno. Na računalniku z Windows, računalniku z Linuxom ali Macu z aplikacijo za macOS 12 opozorila ustvari aplikacija sama, dokler teče, brez potisnega žetona in brez katerega koli drugega podjetja. V Windows in Linuxu prikazujejo, za kateri taf gre, kaj želi narediti, znesek, zakaj in do kdaj; v aplikaciji za macOS 12 prikazujejo besede KIFF za klic, ko jih vklopite, zaklenjen zaslon pa prikaže to, kar dovoli nastavitev predogledov na Macu. V Windows so izklopljena, dokler jih ne vklopite, in ko je zaslon zaklenjen, prikazujejo samo »Taf vas potrebuje«. Opozorilo, prikazano pred zaklepom zaslona, ohrani svoje podrobnosti na seznamu obvestil Windows. V Linuxu so vklopljena, dokler jih ne izklopite, kaj prikaže zaklenjen zaslon, pa je odvisno od vašega namizja. Telefon, ki posreduje posodobitve uri, ohrani svoj potisni žeton registriran tudi pri izklopljenih opozorilih, samo da ga lahko tihi potisk zbudi in posreduje posodobitve uri; tak potisk ne vsebuje besed in ničesar ne prikaže.</li><li><strong>Jezik:</strong> storitev tafs hrani jezik računa, glede na to, kdo je nazadnje klepetal s Coachem, največ tri mesece, da poročila tafa prihajajo v tem jeziku.</li><li><strong>Vaša orodja:</strong> ko povežete orodje, se prijavite pri lastnem ponudniku orodja. Za aplikacijo, v katero se planque prijavi sam, na primer Stripe, ali za ključ, ki ga vnesete, planque ta žeton ali ključ za vaše podjetje hrani šifrirano. Pri upravljani povezavi prijavo hrani Composio, storitev za povezave, s katero sodeluje planque, planque pa hrani samo zapis povezave in orodja, ki ste jih odobrili (glejte <a href=\"#google\">Uporabniški podatki Google</a>). Zapis povezave lahko vključuje račun, v katerega je prijavljena (njegovo ime ali e-poštni naslov ter identifikator, ki mu ga da njegov ponudnik, ali pri upravljani povezavi Composio; pri banki ime organizacije, njeno državo in zadnje znake njenega identifikatorja), prebran pri ponudniku ob vaši prijavi, da vam aplikacija lahko pokaže, za katerega gre, da se znova začeta prijava konča le z istim računom in da pri banki račun vsebuje le polja, ki jih zahteva njena država. KIFF uporablja upravljane povezave samo za aplikacije, navedene na <a href=\"/subprocessors#composio\">/subprocessors</a> (v angleščini).</li><li id=\"app-events\"><strong>Dogodki aplikacij:</strong> če odobrite dogodek aplikacije za taf, na primer novo naročilo, ga aplikacija sporoči storitvi Composio, storitvi za povezave, ta pa planque. planque posreduje tafs, kaj se je zgodilo, in to hrani le do dostave; Composio ga lahko hrani v svojih dnevnikih do enega leta, v Združenih državah, tako kot vhod in odgovor upravljanega klica. Izvajanje tafa ga prebere tako, kot prebere, kar vrne orodje, zato gre s tem izvajanjem v model UI in se hrani kot izvajanje. Dogodek, ki prispe tik preden je taf pripravljen, da ga prebere, čaka do 10 minut. Dogodek, ki prispe, ko račun nima kreditov ali ko taf čaka na vašo privolitev v uporabo UI, čaka do 48 ur, nato je sporočen kot neodgovorjen in izbrisan v naslednjem dnevu.</li><li><strong>Vaš brskalnik (Chrome):</strong> Ko seznanite razširitev tafs s svojim telefonom, lahko taf dela v seznanjenem profilu Chrome, samo na spletnih mestih, ki jih navaja njegova povezava. Če to odobrite v telefonu, lahko namesto tega odpre in prebere katero koli javno spletno mesto, v mejah svoje Card. Nikoli ne odpre naših lastnih spletnih mest ali strani, kjer se prijavite v račun ali upravljate konzolo oblaka. E-pošto, datoteke in sporočila ter zdravstvena, državna in občutljiva spletna mesta odpre le tam, kjer jih njegova Card navaja. Prijavi se, odda obrazec ali naloži datoteko le na spletnem mestu, ki ga njegova Card za to navaja, drugod pa vas najprej vpraša. Odpira lastne zavihke v skupini zavihkov, ki jo vidite in jo lahko začasno ustavite ali ustavite, in se začasno ustavi, ko se dotaknete enega od njih. Taf, ki ga zaženete iz stranske plošče razširitve, namesto tega dela v zavihku, na katerem ste v tem oknu, če je na strani, ki jo sme odpreti: zavihek se pridruži njegovi skupini in velja za njegovega, ko se taf ustavi, pa ostane odprt. Ta zavihek prevzame le, ko je ta stran prva, ki jo potrebuje. Tam lahko klika in tipka, le na svojih spletnih mestih ali, z dostopom do vseh spletnih mest, le tam, kjer njegova Card ta korak dovoli. V tem zavihku bere stran tam, kjer je, vsako drugo stran pa odpre v svojem zavihku; vaš zavihek lahko premakne le korak, ki ga tam naredi, na primer klik, in to le na stran, ki jo sme odpreti. Te strani bere kot besedilo in polja obrazcev, brez polj za geslo, kartico in kodo, nikoli vaših drugih zavihkov. V tem besedilu se številke kartic skrajšajo na zadnje štiri števke, ključi, žetoni, IBAN-i in povezave, ki vsebujejo geslo ali žeton, pa se zakrijejo, kadar jih je mogoče prepoznati. To besedilo gre kot del zagona našemu ponudniku AI in se hrani z zagonom kot rezultat vsakega orodja. Vsak korak se zapiše v dnevnik s spletnim mestom in imenom polja, nikoli s tem, kar je bilo vpisano v skrito polje. Za vsako spremembo, ki jo naredi taf, KIFF hrani stran pred in po, kot besedilo brez teh polj, največ 30 dni, in jo izbriše prej, če povezavo prekinete ali izbrišete svoj račun. Te strani lahko prikazujejo podatke drugih oseb, na primer vaših strank; KIFF jih obdeluje za vas kot obdelovalec. Razširitev v vašem računalniku hrani svoj ključ, svojo sejo pri KIFF in seznam klepetov s Coachem, začetih v njej, nikoli vaših gesel: na strani za prijavo se taf ustavi in vas prosi, da se prijavite sami, v svojem zavihku. S Coachem se lahko pogovarjate tudi iz stranske plošče razširitve. Coach stran bere šele, ko mu to dovolite v razširitvi, z ločeno privolitvijo, ki jo lahko tam prekličete, sporočilo brez strani pa lahko pošljete vedno. Ko mu od tam pošljete sporočilo, gre sprednja stran s tem sporočilom samo kot njeno vidno besedilo, nikoli tisto, kar ste vtipkali, razen na finančnem spletnem mestu, mestu za odrasle ali piratskem mestu, v upravitelju gesel ali na spletnem mestu, ki ste ga za Coacha izklopili. Vrednosti polj in gesla se ne berejo; številke kartic se skrajšajo na zadnje štiri števke; ključi in označene skrivnosti se zakrijejo. Zakrijejo se tudi enkratne kode, ki jih besedilo strani tako imenuje v angleščini, francoščini, španščini ali nemščini. Gre k našemu ponudniku umetne inteligence samo za to sporočilo; tafs stran hrani le, dokler odgovor ni končan, ime spletnega mesta pa hrani z vašim klepetom, prikazano kot „Bere:“, 30 dni. Coachev odgovor lahko citira stran in se hrani z vašim klepetom kot vsak odgovor. Enako velja za sporočilo, ki ga tam pošljete tafu, z isto privolitvijo, vendar le na enem od lastnih spletnih mest tega tafa: drugod se nič ne bere, v tem koraku taf samo bere, njegov odgovor pa lahko stran citira. Pri tafu se besedilo strani hrani z njegovim izvajanjem le do konca tega izvajanja. Stranska plošča prikaže klepete, začete v tem Chromu, odkar ste ga seznanili; vaši drugi klepeti ostanejo na telefonu in drugih napravah. Ko taf dela v tem Chromu zaradi sporočila, ki ste ga poslali z druge naprave, plošča prikaže tudi ta zagon: sporočilo, njegove korake in odgovor, nikoli preostanka tega klepeta, dokler tega klepeta ne izbrišete, ne prekličete seznanitve Chroma ali tafa ne premaknete v drug Chrome. Tam lahko sporočilu priložite tudi datoteke: tako kot datoteke, priložene v aplikacijah tafs, gredo s tem sporočilom k našemu ponudniku umetne inteligence in se z njim hranijo 30 dni ali manj, če je klepet odstranjen (datoteka, ki je ne uporablja nobeno sporočilo, približno uro), datoteko pa lahko odpre samo oseba, ki jo je priložila. Hrani tudi svojo seznanitev z vašim telefonom, strani, ki ste jih izklopili za Coacha, in naključni identifikator tega profila Chrome, ki gre h KIFF ob vsaki seznanitvi, da vaš telefon prepozna ta Chrome. Odstranitev izbriše vse; prekinitev seznanitve izbriše vse razen tega identifikatorja in strani, izklopljenih za Coacha. Taf nikoli ne plača brez vaše odobritve v telefonu. Za vsak korak, ki kaj naredi (klik, vnos, oddaja), tudi za tistega, ki ste ga odobrili, shrani tudi en posnetek zaslona strani, narejen tik pred dejanjem, za dnevnik; nikoli za stran, ki jo le bere, nikoli na finančnem spletnem mestu, mestu za odrasle ali piratskem mestu ali v upravitelju gesel, in s skritimi polji za geslo, kartico in kodo, preden je narejen. Tudi besedilo, ki izgleda kot številka kartice ali ključ, je počrnjeno, vendar je nekaj, zapisano drugače, še vedno lahko vidno. Posnetki zaslona se hranijo v šifrirani shrambi, vezani na ta korak, 30 dni, nato se samodejno izbrišejo, ali prej, če prekinete povezavo, prekinete seznanitev tega Chroma ali izbrišete svoj račun. Ti hranjeni posnetki zaslona nikoli ne gredo našemu ponudniku UI. Oseba, ki je ta Chrome seznanila, in skrbniki računa vidijo vsakega pod njegovim korakom v Dejavnosti tafa. Prikazujejo le korake samega tafa, nikoli vašega lastnega brskanja. Ti hranjeni posnetki zaslona se naredijo le v Chromu, v katerem je oseba, ki ga je seznanila, vklopila slike korakov, ob seznanitvi ali pozneje. Vsak skrbnik jih lahko izklopi za vsak Chrome v računu, s čimer se izbrišejo tudi hranjeni. Taf v vašem Chromu dela tudi brez njih. Če soglasje za UI vašega računa zajema slike in tega noben skrbnik ni izklopil za Chrome v računu, lahko taf našemu ponudniku UI pošlje tudi posnetek zaslona strani, na kateri dela, narejen na enak način: s skritimi polji za geslo, kartico in kodo in nikoli na finančnem spletnem mestu, mestu za odrasle ali piratskem mestu ali v upravitelju gesel. Od tega posnetka se hrani le njegov digitalni prstni odtis (zgoščena vrednost), pod njegovim korakom. tafs prepozna finančne strani (banke, plačila, naložbe, kripto in denarnice), strani za odrasle in piratske strani ter upravitelje gesel po seznamu in po besedah v njihovem naslovu, zato se stran, ki je ne prepozna, obravnava kot vsaka druga. Strani pošte, zdravstva in oblasti niso med njimi: taf dela na kateri od njih le, ko jo njegova Card imenuje, kot na vsaki drugi strani.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Računalnik z Windows brez TPM se v tafs ne more prijaviti. KIFF hrani javno polovico ključa, ime in platformo naprave ter kdaj je bila dodana in nazadnje uporabljena, da lahko preverja vaše odgovore na zadržane klice in vaše odobritve povezav.</li><li><strong>Vaša ura:</strong> ura ne hrani nobenega gesla ali ključa, komunicira samo z vašim seznanjenim telefonom in med klicem s posredniškim strežnikom tafs cloud ter nikoli ničesar ne odobri. Pri klicu s tafom, začetem, ko vaša ura lahko doseže vaš telefon, gre to, kar sliši mikrofon ure, prek posredniškega strežnika tafs cloud v Microsoft Azure v EU, tako kot pri vašem telefonu, ura pa od tega ne obdrži ničesar, niti enkratne vstopnice klica, ko se klic konča. Zunaj klica to, kar rečete Coachu ali tafu, ki ste ga izbrali, pošlje samo kot besedilo, prek telefona, in šele ko ste dovolili AI. Vaše besede v to besedilo pretvori lastna storitev za prepoznavanje govora ure, Applova ali Googlova. Če se v sistemu Wear OS ustavi, preden končate, to namesto nje opravi lastni prepoznavalnik vašega telefona, na telefonu. Zavrne, ustavi ali pošlje nekaj Coachu ali tafu lahko le, kadar ima zaklep zaslona ali kodo in je odklenjena. To, kar pošljete tafu, gre v lastni klepet tega tafa, kot da bi to napisali na telefonu. Klepet tafa, vključno z zneski, se ob vsakem odprtju bere prek telefona, ura pa hrani samo nedavna sporočila, ki jih opisuje njen razdelek spodaj. Ko so aplikacije zaprte, telefon nove odgovore in sporočila posreduje uri prek sistemove lastne povezave med telefonom in uro (Applove na Apple Watchu, povezave storitev Google Play na Wear OS), ki jih na telefonu in uri hrani le, dokler jih ura ne prevzame; obvestilo, ki zbudi telefon, ne vsebuje besed. Odgovor, ki pride, ko ne gledate ure, se prikaže tudi kot obvestilo, na vašem iPhonu in Apple Watchu ali na vaši uri z Wear OS, s svojimi besedami, a brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, in ostane, dokler ga ne opustite; zaklenjena ura z Wear OS pokaže le, da je odgovor pripravljen.</li><li><strong>Apple Watch:</strong> prikaže stran vsakega tafa, ne da bi jo hranila. Da se odpre takoj, hrani ime vsakega tafa in ali je ustavljen ali zaustavljen, v datoteki, ki je ne more brati, ko je zaklenjena, in le, dokler ima ura kodo. To izgine, ko se vi ali vaš iPhone odjavite, ko se aplikacija naslednjič odpre ali zapre brez kode, in po 24 urah. Hrani vaš Nabiralnik, v datoteki, ki je ne more brati, ko je zaklenjena: vsak zadržan klic kot ime njegovega tafa in to, kar prosi, brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, ter Coachove odgovore na to, kar ste poslali z ure, kot besedilo. Če se na uri odjavite, hrani tudi to, da ste se, dokler se na uri znova ne prijavite. Razen tega ne hrani ničesar, če ura nima kode. Nabiralnik izgine, ko se odjavite na uri ali se odjavi vaš iPhone, ali ko se aplikacija naslednjič odpre ali zapre brez kode. Edina obvestila, ki jih prikazuje, so obvestila vašega iPhona. Ko tapnete mikrofon na uri s kodo, posname, kar rečete, največ 30 sekund, in posnetek pošlje le vašemu seznanjenemu iPhonu. Vaš iPhone ga z lastnim prepoznavanjem govora spremeni v besedilo, na iPhonu, nato pa ga izbriše: noben posnetek ne gre h KIFF ali k storitvi za govor, vsaka kopija pa izgine najpozneje v 2 minutah. Če se aplikacija prej zapre ali preide v ozadje, se njena kopija izbriše v 2 minutah po tem, ko aplikacija spet teče. Besedilo preberete na uri, preden ga pošljete. Ko je prepoznavanje govora za tafs na vašem iPhonu izklopljeno (Nastavitve › Zasebnost in varnost › Prepoznavanje govora), nič ne postane besedilo, sporočilo pa lahko namesto tega natipkate. Kar narekujete s tipkovnico, gre prek lastne govorne storitve ure, kot je navedeno zgoraj. Da se pogovor odpre takoj, hrani tudi zadnjih 30 sporočil vsakega od največ 20 pogovorov, ki ste jih odprli na njej, Coachovih in vaših tafov, samo kot besedilo in brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, zaklenjena kot Nabiralnik; izbrišejo se skupaj z Nabiralnikom in ko pogovor 30 dni ni bil odprt. Če sporočilo za Coacha shranite za pozneje, shrani tudi to eno sporočilo kot besedilo v lastni datoteki, zaklenjeni kot datoteka Prejeto, in ga pošlje, ko je vaš iPhone spet na voljo. Izbriše se, ko je poslano, ko ga izbrišete, ko se vi ali vaš iPhone odjavite ali če ura nima več gesla.</li><li><strong>Wear OS:</strong> prikazuje e-poštni naslov vašega računa in današnji koledar, ne da bi ju hranila. Da se odpre takoj, šifrirano hrani število tega, kar vas čaka, ter ime vsakega tafa in ali je ustavljen ali začasno ustavljen: nikoli zneska, podrobnosti zadržanega klica ali klepeta tafa. To se izbriše, ko se odjavite, ko se ura zaklene ali jo snamete z zapestja, in po 24 urah. Hrani vaš Nabiralnik, kjer je vsaka vrstica ime tafa in to, kar pravi, brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, ter eno sporočilo, shranjeno za pozneje, kot besedilo. Odjava, na uri ali na telefonu, vse to izbriše. Za svojo ploščico hrani tudi število tega, kar vas čaka, prikazano le, ko je ura odklenjena, in izbrisano, ko se odjavite, ali ko se ploščica naslednjič prikaže, ko je ura zaklenjena ali nima zaklepa zaslona. Za svojo ploščico »Pogovor« hrani tudi, šifrirana, imena največ štirih tafs, tistih, ki ste jih pripeli, ali zadnjih dveh, ki ste ju poklicali z ure, prikazana le, ko je ura odklenjena, in izbrisana, ko se odjavite, ali ko se ploščica naslednjič prikaže, ko je ura zaklenjena ali nima zaklepa zaslona. Ploščica jih lahko prikazuje še do 2 minuti po tem, ko se ura zaklene. Katere tafs ste pripeli in katera dva ste nazadnje poklicali z ure, hrani le kot identifikatorje, dokler se ne odjavite. Po odjavi na uri hrani zapisek, da ste se odjavili, dokler se znova ne prijavite. Nabiralnik izgine tudi, ko se aplikacija naslednjič odpre ali zapre, ko je ura zaklenjena ali nima zaklepa zaslona. Sporočilo, shranjeno za pozneje, ostane, dokler ga ne pošljete ali izbrišete, ker ste zahtevali, da se pošlje. Če se storitev za prepoznavanje govora ure ustavi, preden končate, ura pošlje posnetek vašemu telefonu, ki ga pretvori v besedilo na samem telefonu, nikoli na strežniku. Posnetek se izbriše na obeh, ko se besedilo vrne ali prekličete, in najpozneje po 2 minutah. Coachu ali vašemu tafu gre naprej samo besedilo. Rezultat tafa lahko ostane med obvestili ure, dokler ga ne zavrnete ali se na uri ne odjavite. Da se pogovor odpre takoj, hrani tudi zadnjih 30 sporočil vsakega od največ 20 pogovorov, ki ste jih odprli na njej, Coachovih in vaših tafov, samo kot besedilo in brez zneska, ki ga aplikacija prepozna po simbolu, kodi ali imenu valute, šifrirana; izbrišejo se, ko se odjavite na uri ali telefonu, in ko pogovor 30 dni ni bil odprt, ura brez zaklepanja zaslona pa ne hrani nobenega. Sporočilo, shranjeno za pozneje, se izbriše tudi, če ura nima več zaklepanja zaslona.</li><li><strong>Ključi za dostop:</strong> ko odobrite s ključem za dostop na računalniku, na primer z Windows Hello ali varnostnim ključem, vaš obraz, prstni odtis ali PIN ostane v lastnem sistemu računalnika. KIFF hrani javni ključ ključa za dostop, njegov ID, števec in ime, nikoli nič skrivnega, in zavrne ključ za dostop, ki se sinhronizira z drugimi napravami.</li><li><strong>Opozorila:</strong> na telefonu, tablici ali Macu z aplikacijo za iPad, ko jih vklopite, hranimo potisni žeton naprave z vašim ID-jem osebe v KIFF in jezikom, ki ga je aplikacija prikazovala. Opozorilo gre prek Appla ali Googla samo s tem, za kateri taf gre in kaj želi, v opozorilu vrat pa z imenom ali e-poštnim naslovom tistega, ki je pisal: nikoli z zneskom ali podrobnostmi zahteve. Te doda aplikacija na sami napravi, od KIFF, tako da lahko opozorilo na odklenjenem telefonu prikaže znesek, trgovca ali osebo. Ura, ki takšno opozorilo zrcali, lahko prikaže enako. Na zaklenjenem telefonu z Androidom prikaže samo »Taf vas potrebuje«, na zaklenjenem iPhonu prav tako, razen če ste nastavili, da se predogledi prikazujejo vedno. Na računalniku z Windows, računalniku z Linuxom ali Macu z aplikacijo za macOS 12 opozorila ustvari aplikacija sama, dokler teče, brez potisnega žetona in brez katerega koli drugega podjetja. V Windows in Linuxu prikazujejo, za kateri taf gre, kaj želi narediti, znesek, zakaj in do kdaj; v aplikaciji za macOS 12 prikazujejo besede KIFF za klic, ko jih vklopite, zaklenjen zaslon pa prikaže to, kar dovoli nastavitev predogledov na Macu. V Windows so izklopljena, dokler jih ne vklopite, in ko je zaslon zaklenjen, prikazujejo samo »Taf vas potrebuje«. Opozorilo, prikazano pred zaklepom zaslona, ohrani svoje podrobnosti na seznamu obvestil Windows. V Linuxu so vklopljena, dokler jih ne izklopite, kaj prikaže zaklenjen zaslon, pa je odvisno od vašega namizja. Telefon, ki posreduje posodobitve uri, ohrani svoj potisni žeton registriran tudi pri izklopljenih opozorilih, samo da ga lahko tihi potisk zbudi in posreduje posodobitve uri; tak potisk ne vsebuje besed in ničesar ne prikaže.</li><li><strong>Jezik:</strong> storitev tafs hrani jezik računa, glede na to, kdo je nazadnje klepetal s Coachem, največ tri mesece, da poročila tafa prihajajo v tem jeziku.</li><li><strong>Vaša orodja:</strong> ko povežete orodje, se prijavite pri lastnem ponudniku orodja. Za aplikacijo, v katero se planque prijavi sam, na primer Stripe, ali za ključ, ki ga vnesete, planque ta žeton ali ključ za vaše podjetje hrani šifrirano. Pri upravljani povezavi prijavo hrani Composio, storitev za povezave, s katero sodeluje planque, planque pa hrani samo zapis povezave in orodja, ki ste jih odobrili (glejte <a href=\"#google\">Uporabniški podatki Google</a>). Zapis povezave lahko vključuje račun, v katerega je prijavljena (njegovo ime ali e-poštni naslov ter identifikator, ki mu ga da njegov ponudnik, ali pri upravljani povezavi Composio; pri banki ime organizacije, njeno državo in zadnje znake njenega identifikatorja), prebran pri ponudniku ob vaši prijavi, da vam aplikacija lahko pokaže, za katerega gre, da se znova začeta prijava konča le z istim računom in da pri banki račun vsebuje le polja, ki jih zahteva njena država. KIFF uporablja upravljane povezave samo za aplikacije, navedene na <a href=\"/subprocessors#composio\">/subprocessors</a> (v angleščini).</li><li id=\"app-events\"><strong>Dogodki aplikacij:</strong> če odobrite dogodek aplikacije za taf, na primer novo naročilo, ga aplikacija sporoči storitvi Composio, storitvi za povezave, ta pa planque. planque posreduje tafs, kaj se je zgodilo, in to hrani le do dostave; Composio ga lahko hrani v svojih dnevnikih do enega leta, v Združenih državah, tako kot vhod in odgovor upravljanega klica. Izvajanje tafa ga prebere tako, kot prebere, kar vrne orodje, zato gre s tem izvajanjem v model UI in se hrani kot izvajanje. Dogodek, ki prispe tik preden je taf pripravljen, da ga prebere, čaka do 10 minut. Dogodek, ki prispe, ko račun nima kreditov ali ko taf čaka na vašo privolitev v uporabo UI ali ko je taf ali račun ustavljen, čaka do 48 ur, nato je sporočen kot neodgovorjen in izbrisan v naslednjem dnevu.</li><li><strong>Vaš brskalnik (Chrome):</strong> Ko seznanite razširitev tafs s svojim telefonom, lahko taf dela v seznanjenem profilu Chrome, samo na spletnih mestih, ki jih navaja njegova povezava. Če to odobrite v telefonu, lahko namesto tega odpre in prebere katero koli javno spletno mesto, v mejah svoje Card. Nikoli ne odpre naših lastnih spletnih mest ali strani, kjer se prijavite v račun ali upravljate konzolo oblaka. E-pošto, datoteke in sporočila ter zdravstvena, državna in občutljiva spletna mesta odpre le tam, kjer jih njegova Card navaja. Prijavi se, odda obrazec ali naloži datoteko le na spletnem mestu, ki ga njegova Card za to navaja, drugod pa vas najprej vpraša. Odpira lastne zavihke v skupini zavihkov, ki jo vidite in jo lahko začasno ustavite ali ustavite, in se začasno ustavi, ko se dotaknete enega od njih. Taf, ki ga zaženete iz stranske plošče razširitve, namesto tega dela v zavihku, na katerem ste v tem oknu, če je na strani, ki jo sme odpreti: zavihek se pridruži njegovi skupini in velja za njegovega, ko se taf ustavi, pa ostane odprt. Ta zavihek prevzame le, ko je ta stran prva, ki jo potrebuje. Tam lahko klika in tipka, le na svojih spletnih mestih ali, z dostopom do vseh spletnih mest, le tam, kjer njegova Card ta korak dovoli. V tem zavihku bere stran tam, kjer je, vsako drugo stran pa odpre v svojem zavihku; vaš zavihek lahko premakne le korak, ki ga tam naredi, na primer klik, in to le na stran, ki jo sme odpreti. Te strani bere kot besedilo in polja obrazcev, brez polj za geslo, kartico in kodo, nikoli vaših drugih zavihkov. V tem besedilu se številke kartic skrajšajo na zadnje štiri števke, ključi, žetoni, IBAN-i in povezave, ki vsebujejo geslo ali žeton, pa se zakrijejo, kadar jih je mogoče prepoznati. To besedilo gre kot del zagona našemu ponudniku AI in se hrani z zagonom kot rezultat vsakega orodja. Vsak korak se zapiše v dnevnik s spletnim mestom in imenom polja, nikoli s tem, kar je bilo vpisano v skrito polje. Za vsako spremembo, ki jo naredi taf, KIFF hrani stran pred in po, kot besedilo brez teh polj, največ 30 dni, in jo izbriše prej, če povezavo prekinete ali izbrišete svoj račun. Te strani lahko prikazujejo podatke drugih oseb, na primer vaših strank; KIFF jih obdeluje za vas kot obdelovalec. Razširitev v vašem računalniku hrani svoj ključ, svojo sejo pri KIFF in seznam klepetov s Coachem, začetih v njej, nikoli vaših gesel: na strani za prijavo se taf ustavi in vas prosi, da se prijavite sami, v svojem zavihku. S Coachem se lahko pogovarjate tudi iz stranske plošče razširitve. Coach stran bere šele, ko mu to dovolite v razširitvi, z ločeno privolitvijo, ki jo lahko tam prekličete, sporočilo brez strani pa lahko pošljete vedno. Ko mu od tam pošljete sporočilo, gre sprednja stran s tem sporočilom samo kot njeno vidno besedilo, nikoli tisto, kar ste vtipkali, razen na finančnem spletnem mestu, mestu za odrasle ali piratskem mestu, v upravitelju gesel ali na spletnem mestu, ki ste ga za Coacha izklopili. Vrednosti polj in gesla se ne berejo; številke kartic se skrajšajo na zadnje štiri števke; ključi in označene skrivnosti se zakrijejo. Zakrijejo se tudi enkratne kode, ki jih besedilo strani tako imenuje v angleščini, francoščini, španščini ali nemščini. Gre k našemu ponudniku umetne inteligence samo za to sporočilo; tafs stran hrani le, dokler odgovor ni končan, ime spletnega mesta pa hrani z vašim klepetom, prikazano kot „Bere:“, 30 dni. Coachev odgovor lahko citira stran in se hrani z vašim klepetom kot vsak odgovor. Enako velja za sporočilo, ki ga tam pošljete tafu, z isto privolitvijo, vendar le na enem od lastnih spletnih mest tega tafa: drugod se nič ne bere, v tem koraku taf samo bere, njegov odgovor pa lahko stran citira. Pri tafu se besedilo strani hrani z njegovim izvajanjem le do konca tega izvajanja. Stranska plošča prikaže klepete, začete v tem Chromu, odkar ste ga seznanili; vaši drugi klepeti ostanejo na telefonu in drugih napravah. Ko taf dela v tem Chromu zaradi sporočila, ki ste ga poslali z druge naprave, plošča prikaže tudi ta zagon: sporočilo, njegove korake in odgovor, nikoli preostanka tega klepeta, dokler tega klepeta ne izbrišete, ne prekličete seznanitve Chroma ali tafa ne premaknete v drug Chrome. Tam lahko sporočilu priložite tudi datoteke: tako kot datoteke, priložene v aplikacijah tafs, gredo s tem sporočilom k našemu ponudniku umetne inteligence in se z njim hranijo 30 dni ali manj, če je klepet odstranjen (datoteka, ki je ne uporablja nobeno sporočilo, približno uro), datoteko pa lahko odpre samo oseba, ki jo je priložila. Hrani tudi svojo seznanitev z vašim telefonom, strani, ki ste jih izklopili za Coacha, in naključni identifikator tega profila Chrome, ki gre h KIFF ob vsaki seznanitvi, da vaš telefon prepozna ta Chrome. Odstranitev izbriše vse; prekinitev seznanitve izbriše vse razen tega identifikatorja in strani, izklopljenih za Coacha. Taf nikoli ne plača brez vaše odobritve v telefonu. Za vsak korak, ki kaj naredi (klik, vnos, oddaja), tudi za tistega, ki ste ga odobrili, shrani tudi en posnetek zaslona strani, narejen tik pred dejanjem, za dnevnik; nikoli za stran, ki jo le bere, nikoli na finančnem spletnem mestu, mestu za odrasle ali piratskem mestu ali v upravitelju gesel, in s skritimi polji za geslo, kartico in kodo, preden je narejen. Tudi besedilo, ki izgleda kot številka kartice ali ključ, je počrnjeno, vendar je nekaj, zapisano drugače, še vedno lahko vidno. Posnetki zaslona se hranijo v šifrirani shrambi, vezani na ta korak, 30 dni, nato se samodejno izbrišejo, ali prej, če prekinete povezavo, prekinete seznanitev tega Chroma ali izbrišete svoj račun. Ti hranjeni posnetki zaslona nikoli ne gredo našemu ponudniku UI. Oseba, ki je ta Chrome seznanila, in skrbniki računa vidijo vsakega pod njegovim korakom v Dejavnosti tafa. Prikazujejo le korake samega tafa, nikoli vašega lastnega brskanja. Ti hranjeni posnetki zaslona se naredijo le v Chromu, v katerem je oseba, ki ga je seznanila, vklopila slike korakov, ob seznanitvi ali pozneje. Vsak skrbnik jih lahko izklopi za vsak Chrome v računu, s čimer se izbrišejo tudi hranjeni. Taf v vašem Chromu dela tudi brez njih. Če soglasje za UI vašega računa zajema slike in tega noben skrbnik ni izklopil za Chrome v računu, lahko taf našemu ponudniku UI pošlje tudi posnetek zaslona strani, na kateri dela, narejen na enak način: s skritimi polji za geslo, kartico in kodo in nikoli na finančnem spletnem mestu, mestu za odrasle ali piratskem mestu ali v upravitelju gesel. Od tega posnetka se hrani le njegov digitalni prstni odtis (zgoščena vrednost), pod njegovim korakom. tafs prepozna finančne strani (banke, plačila, naložbe, kripto in denarnice), strani za odrasle in piratske strani ter upravitelje gesel po seznamu in po besedah v njihovem naslovu, zato se stran, ki je ne prepozna, obravnava kot vsaka druga. Strani pošte, zdravstva in oblasti niso med njimi: taf dela na kateri od njih le, ko jo njegova Card imenuje, kot na vsaki drugi strani. Če ste se s tem strinjali, lastni zavihki tafa prav tako prosijo vsako spletno mesto, naj vaših podatkov ne prodaja in ne deli, s signalom Global Privacy Control. Ali ga bo upoštevalo, odloči spletno mesto. Taf nikoli ne odgovori na pasico o piškotkih namesto vas: nanjo odgovarjate vi.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -182,7 +182,43 @@ func TafsPrivacySL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Iz druge aplikacije:</strong> ko odprete vrata, da lahko druga aplikacija tafu predaja delo, storitev tafs hrani vsakega od njenih ključev po digitalnem prstnem odtisu celotnega ključa, z imenom, ki mu ga daste, njegovimi zadnjimi štirimi znaki, kdaj je bil ustvarjen in nazadnje uporabljen ter kdaj in kdo ga je preklical; nikoli samega ključa, ki se prikaže enkrat, na vašem telefonu. Preklican ključ ne odpre več vrat; zadnjih 20 preklicanih ključev obdrži na vratih ime in zadnje štiri znake, da še vedno vidite, kateri ključ je poslal katero zahtevo. Vse to izgine, ko odstranite vrata ali tafa. Vrata, ki jih Coach pripravi za vašo privolitev, se hranijo 7 dni. Vsaka zahteva, ki jo storitev tafs sprejme, se hrani 30 dni: polja, ki jih je aplikacija poslala (največ 20, vsako do 4000 znakov), oznaka, ki jo je poslala, da se ista zahteva nikoli ne izvede dvakrat, njena lastna sklicna oznaka za zahtevo, če jo je poslala, izvajanje, ki ga je zagnala, in odgovor tafa. Ko odstranite vrata ali taf, njihovih zahtev ni več mogoče prebrati in se kmalu zatem izbrišejo; izbris vašega računa jih prav tako izbriše. Zahteva, sprejeta 10. decembra 2026 ali prej, se hrani polnih 30 dni. Zavrnjena zahteva ne hrani ničesar.</li><li><strong>Nakupi:</strong> Solo in pakete kreditov prodaja Apple prek App Store ali Google prek obračunavanja Google Play. Sporočita nam, kaj je bilo kupljeno, za kateri račun KIFF (naključni ID), kdaj, ter sklice svoje transakcije ali naročila. Ne sporočita nam vašega Apple ID-ja ali računa Google, imena, e-poštnega naslova ali kartice.</li></ul><p>Aplikacija nima analitičnih ali oglaševalskih sledilnikov.</p></section><section id=\"ai\"><h2>5. AI v tafs</h2><p>tafs za Coacha in vaše tafe uporablja AI Claude podjetja Anthropic. Za nas ga poganja Anthropic ali eden od ponudnikov oblaka na naši strani s podobdelovalci. Ta stran pove, kateri in kje. Aplikacija vas vpraša, preden karkoli gre k njej.</p><ul><li>Kaj se ji pošlje: kar pišete Coachu in svojim tafom, datoteke, ki jih priložite, kar vaše povezane aplikacije vrnejo tafu med delom, in kar je na vašem zaslonu, ko vam Coach pomaga v aplikaciji.</li><li>Iz Chroma: sprednja stran, ko pišete Coachu v stranski plošči razširitve, ko Coachu tam dovolite branje strani. Tudi ko tam pišete tafu, na enem od njegovih lastnih spletnih mest.</li><li>Česa se nikoli ne pošlje: gesel in ključev, ki jih uporabljajo vaše povezane aplikacije, ali vašega prstnega odtisa.</li><li>Podjetje, ki ga poganja, to uporabi za odgovor in izbriše v 30 dneh, razen če je označeno kot kršitev njegovih pravil uporabe ali zakon zahteva hrambo.</li><li>Nič se ne pošlje, dokler tega ne dovolite. Privolitev lahko prekličete v Računu.</li></ul><p>Ko privolitev prekličete, vam Coach in vaši tafi prenehajo odgovarjati, taf, katerega zagoni temeljijo na vaši privolitvi, pa se začasno ustavi. tafs hrani zapis o vsaki privolitvi, ki jo daste ali umaknete, s časom in različico njenega besedila, 10 let od zadnje spremembe, da pokaže, s čim ste se strinjali; izbris računa ga izbriše prej. Podrobnosti so v <a href=\"/sl/privacy#ai-in-tafs\">pravilniku o zasebnosti KIFF</a>.</p><p>Odgovor, ki ga taf pošlje sam skozi vrata, in vsaka objava njegovega bota v Slacku ali Telegramu se začneta z vrstico, da ju je napisal agent umetne inteligence, in v čigavem imenu: podjetje tafa, če je nastavljeno, sicer ime, ki ga izberete za prikaz, sicer ime podjetja vašega računa. Če ni nastavljeno nič od tega, kot pri Solo, dokler ne izberete imena, vrstica ne navaja nikogar. Odgovor, ki ga pošljete sami, tudi če ga je taf pripravil kot osnutek, je nima.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Iz druge aplikacije:</strong> ko odprete vrata, da lahko druga aplikacija tafu predaja delo, storitev tafs hrani vsakega od njenih ključev po digitalnem prstnem odtisu celotnega ključa, z imenom, ki mu ga daste, njegovimi zadnjimi štirimi znaki, kdaj je bil ustvarjen in nazadnje uporabljen ter kdaj in kdo ga je preklical; nikoli samega ključa, ki se prikaže enkrat, na vašem telefonu. Preklican ključ ne odpre več vrat; zadnjih 20 preklicanih ključev obdrži na vratih ime in zadnje štiri znake, da še vedno vidite, kateri ključ je poslal katero zahtevo. Vse to izgine, ko odstranite vrata ali tafa. Vrata, ki jih Coach pripravi za vašo privolitev, se hranijo 7 dni. Vsaka zahteva, ki jo storitev tafs sprejme, se hrani 30 dni: polja, ki jih je aplikacija poslala (največ 20, vsako do 4000 znakov), oznaka, ki jo je poslala, da se ista zahteva nikoli ne izvede dvakrat, njena lastna sklicna oznaka za zahtevo, če jo je poslala, izvajanje, ki ga je zagnala, in odgovor tafa. Ko odstranite vrata ali taf, njihovih zahtev ni več mogoče prebrati in se kmalu zatem izbrišejo; izbris vašega računa jih prav tako izbriše. Zahteva, sprejeta 10. decembra 2026 ali prej, se hrani polnih 30 dni. Zavrnjena zahteva ne hrani ničesar.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("sl").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 58, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("sl").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 58, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Nakupi:</strong> Solo in pakete kreditov prodaja Apple prek App Store ali Google prek obračunavanja Google Play. Sporočita nam, kaj je bilo kupljeno, za kateri račun KIFF (naključni ID), kdaj, ter sklice svoje transakcije ali naročila. Ne sporočita nam vašega Apple ID-ja ali računa Google, imena, e-poštnega naslova ali kartice.</li></ul><p>Aplikacija nima analitičnih ali oglaševalskih sledilnikov.</p></section><section id=\"ai\"><h2>5. AI v tafs</h2><p>tafs za Coacha in vaše tafe uporablja AI Claude podjetja Anthropic. Za nas ga poganja Anthropic ali eden od ponudnikov oblaka na naši strani s podobdelovalci. Ta stran pove, kateri in kje. Aplikacija vas vpraša, preden karkoli gre k njej.</p><ul><li>Kaj se ji pošlje: kar pišete Coachu in svojim tafom, datoteke, ki jih priložite, kar vaše povezane aplikacije vrnejo tafu med delom, in kar je na vašem zaslonu, ko vam Coach pomaga v aplikaciji.</li><li>Iz Chroma: sprednja stran, ko pišete Coachu v stranski plošči razširitve, ko Coachu tam dovolite branje strani. Tudi ko tam pišete tafu, na enem od njegovih lastnih spletnih mest.</li><li>Česa se nikoli ne pošlje: gesel in ključev, ki jih uporabljajo vaše povezane aplikacije, ali vašega prstnega odtisa.</li><li>Podjetje, ki ga poganja, to uporabi za odgovor in izbriše v 30 dneh, razen če je označeno kot kršitev njegovih pravil uporabe ali zakon zahteva hrambo.</li><li>Nič se ne pošlje, dokler tega ne dovolite. Privolitev lahko prekličete v Računu.</li></ul><p>Ko privolitev prekličete, vam Coach in vaši tafi prenehajo odgovarjati, taf, katerega zagoni temeljijo na vaši privolitvi, pa se začasno ustavi. tafs hrani zapis o vsaki privolitvi, ki jo daste ali umaknete, s časom in različico njenega besedila, 10 let od zadnje spremembe, da pokaže, s čim ste se strinjali; izbris računa ga izbriše prej. Podrobnosti so v <a href=\"/sl/privacy#ai-in-tafs\">pravilniku o zasebnosti KIFF</a>.</p><p>Odgovor, ki ga taf pošlje sam skozi vrata, in vsaka objava njegovega bota v Slacku ali Telegramu se začneta z vrstico, da ju je napisal agent umetne inteligence, in v čigavem imenu: podjetje tafa, če je nastavljeno, sicer ime, ki ga izberete za prikaz, sicer ime podjetja vašega računa. Če ni nastavljeno nič od tega, kot pri Solo, dokler ne izberete imena, vrstica ne navaja nikogar. Odgovor, ki ga pošljete sami, tudi če ga je taf pripravil kot osnutek, je nima.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,98 +226,136 @@ func TafsPrivacySL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Kdo še prejme podatke</h2><p>Vaših osebnih podatkov ne prodajamo in jih ne delimo za oglaševanje.</p><p>Za tafs uporabljamo ta podjetja: Amazon Web Services (gostovanje, vključno s shrambo tafs in povezavami planque), Clerk (prijava za račune KIFF), Anthropic (model AI, ki ga poganja Anthropic, Amazon Web Services, Google Cloud ali Microsoft Azure), Composio (prijave upravljanih povezav in klici, za katere ga prosi planque), Apple (potisna opozorila), Google (potisna opozorila v Androidu in obračunavanje Google Play) in Amazon SES (e-poštna vrata tafa; prijavljeni odgovori, ki gredo ekipi KIFF). Uradni, aktualni seznam, s tem, česa se posamezno podjetje dotika in kje, je na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. Kdo še prejme podatke</h2><p>Vaših osebnih podatkov ne prodajamo in jih ne delimo za oglaševanje.</p><p>Za tafs uporabljamo ta podjetja: Amazon Web Services (gostovanje, vključno s shrambo tafs in povezavami planque), Clerk (prijava za račune KIFF), Anthropic (model AI, ki ga poganja Anthropic, Amazon Web Services, Google Cloud ali Microsoft Azure), Composio (prijave upravljanih povezav in klici, za katere ga prosi planque), Apple (potisna opozorila), Google (potisna opozorila v Androidu in obračunavanje Google Play) in Amazon SES (e-poštna vrata tafa; prijavljeni odgovori, ki gredo ekipi KIFF). Uradni, aktualni seznam, s tem, česa se posamezno podjetje dotika in kje, je na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sl").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 80, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Nekatera od njih so zunaj Evropskega gospodarskega prostora, večinoma v Združenih državah. <a href=\"/sl/privacy#transfers\">Pravilnik o zasebnosti KIFF</a> pove, kako so ti prenosi zavarovani.</p><p><strong>Vaša država.</strong> Zakoni nekaterih držav zahtevajo več, kot pove ta pravilnik. Kaj dodajajo, v angleščini in v jeziku države, je na strani <a href=\"/privacy/countries\">Vaša država</a>.</p></section><section id=\"retention\"><h2>8. Kako dolgo jih hranimo</h2><ul><li>Kar vaša orodja vrnejo tafu: samo do konca zagona. V klepetu se to, kar je le prebral, hrani šifrirano za njegova naslednja sporočila, uporablja se, dokler klepet ni eno uro nedejaven, in največ štiri ure po branju, nato se samodejno izbriše, v nekaj dneh.</li><li>Zagoni in klepeti tafa, s povzetkom klepeta: 30 dni. Njegovi zapiski v spominu: dokler taf ni odstranjen. Svoj klepet s Coachem lahko izbrišete tudi prej: njegova sporočila in datoteke, ki ste jih dodali, se izbrišejo takoj, zapis, da je vsak njegov zagon potekal, kdaj in koliko je stal, pa ostane tistih 30 dni. Če prijavite odgovor, KIFF ta odgovor, vaš razlog in opombo hrani 180 dni ali dokler ne izbrišete tega klepeta ali svojega računa. KIFF jih po e-pošti pošlje tudi ekipi, ki bere prijave, kjer se to sporočilo hrani kot pošta podpore KIFF.</li><li>Coachovi kratki zapiski za naslednji odgovor, na primer zakaj povezave v klepetu ni bilo mogoče vzpostaviti ali da je bil Card odobren: dokler jih ta odgovor ne prevzame, največ 7 dni; po tem kot del tega klepeta, dokler se klepet hrani. Kopija se hrani 24 ur, da ponovno poslano sporočilo dobi isti zapisek. Zapisek klepeta se uporablja samo v tem klepetu.</li><li>Digitalni prstni odtisi sporočil, ki jih pošiljate tafu ali Coachu: vsak se uporablja 30 dni od svojega sporočila, nato pa se samodejno izbriše, v približno dveh mesecih od njega. tafs za vsak taf hrani največ 200 najnovejših. Odtis je zgoščena vrednost s ključem (hash), nikoli vaše besede, in se hrani skupaj s tem, kdo je poslal sporočilo, v katerem klepetu in zagonu ter kdaj, da bi to, kar Card tafa pravi, da sme početi, izhajalo samo iz tega, kar ste napisali sami, nikoli s strani ali iz sporočila nekoga drugega. Izbris klepeta izbriše njegove odtise, odstranitev tafa ali izbris vašega računa pa izbriše vse.</li><li>Datoteke, ki jih priložite v klepetu: s sporočilom, ki so mu priložene, 30 dni, ali prej, če je klepet odstranjen, in v vsakem primeru v 38 dneh. Datoteka, ki je ne uporablja nobeno sporočilo, se odstrani približno eno uro po nalaganju. Izbris računa jih izbriše.</li><li>Datoteke, ki jih dostavijo vaši tafi: 30 dni od trenutka, ko jih je zagon ustvaril, nato se samodejno izbrišejo v enem dnevu. Kdor koli v vašem računu lahko eno izbriše prej z Izbriši zdaj: sama datoteka izgine takoj, brez shranjene kopije; njeno ime, velikost ter taf in zagon, ki sta jo ustvarila, lahko ostanejo v šifriranih kopijah shrambe tafs na določeno točko v času največ 35 dni, uporabljajo pa se samo za obnovitev po okvari. Odstranitev tafa ali izbris računa izbriše njegove datoteke. Deljenje datoteke pošlje samo datoteko, kopija, ki jo delite, pa ostane v aplikaciji, s katero ste jo delili. Za prenos datoteke ustvarimo povezavo za prijavljenega člana vašega računa, ki preneha delovati po eni minuti; nobene druge povezave do nje ne ustvarimo.</li><li id=\"items-kept\">Elementi tafa, vsak s svojimi zadnjimi 10 različicami: element, ki ni opravljen, se hrani, dokler ga ne označite kot opravljenega. Opravljen element se hrani 30 dni po zadnji spremembi, nato se samodejno izbriše v nekaj dneh. Odstranitev tafa ali izbris računa jih izbriše prej. Izbrisan element lahko ostane v šifriranih kopijah shrambe tafs na določeno točko v času največ 35 dni, uporabljajo pa se samo za obnovitev po okvari. Kopija vaših podatkov, ki jo zahtevate, vključuje elemente, ki jih vidite.</li><li>Kar je orodje vrnilo, v zapisu planque o vsakem klicu: 24 ur. Po tem zapis hrani samo, ali je bil klic poslan, da se nikoli ne pošlje dvakrat.</li><li>Pri upravljani povezavi lahko Composio, ki izvede klic, hrani tudi njegov vnos in odgovor storitve v svojih dnevnikih do enega leta, v Združenih državah.</li><li>Žeton ali ključ povezave v planque ali prijava upravljane povezave pri Composiu: dokler je ne prekinete. Če lahko isti račun pri tem ponudniku uporablja druga od vaših povezav, se hrani, neuporabljen, dokler ne prekinete tudi te, nato se prekliče. ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sl"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 97, Col: 286}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Zapis njenih odobritev: do konca računa.</li><li>Potisni žeton naprave: dokler se ne odjavite iz aplikacije, ne odstranite naprave ali Apple ali Google ne sporoči, da žetona ni več. Javni ključ, ime, platforma in datumi naprave: dokler jo uporabljate; ko jo odjavite, se označi kot odstranjena in hrani do izbrisa računa, da lahko KIFF zavrne njen pozni odgovor in pokaže, katera naprava je podpisala prejšnjega. Javni ključ, ID in ime ključa za dostop: kot podatki njegove naprave. Seja računalnika: največ 90 dni ali do odjave.</li><li>Vaš račun: dokler ni izbrisan. Dnevniki storitev: 30 dni. Shrambi tafs in planque hranita šifrirane kopije na določeno točko v času 35 dni, ki se uporabljajo samo za obnovitev shrambe po okvari.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("sl").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sl").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 101, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 83, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("sl").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("sl").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 104, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 86, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Vse drugo je v <a href=\"/sl/privacy#retention\">razdelku o hrambi v pravilniku KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Pravne podlage</h2><p>Izvajanje pogodbe, za upravljanje vašega računa in vaših tafov. Zakoniti interesi, za varnost, preprečevanje goljufij in odkrivanje zlorab. Privolitev, za AI v tafs (<a href=\"#ai\">razdelek 5</a>). Pravna obveznost, za davčne evidence. Podrobnosti so v <a href=\"/sl/privacy#lawful-bases\">pravilniku o zasebnosti KIFF</a>.</p></section><section id=\"rights\"><h2>10. Vaše pravice</h2><p>V skladu z GDPR lahko zahtevate dostop do svojih podatkov, njihov popravek, izbris, omejitev ali prenosljivo kopijo, ugovarjate obdelavi na podlagi zakonitih interesov in prekličete privolitev. Pišite na <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; odgovorimo brez nepotrebnega odlašanja in najpozneje v enem mesecu; za zapleteno zahtevo lahko potrebujemo še dva meseca, o čemer vas obvestimo v prvem mesecu. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Nekatera od njih so zunaj Evropskega gospodarskega prostora, večinoma v Združenih državah. <a href=\"/sl/privacy#transfers\">Pravilnik o zasebnosti KIFF</a> pove, kako so ti prenosi zavarovani.</p><p><strong>Vaša država.</strong> Zakoni nekaterih držav zahtevajo več, kot pove ta pravilnik. Kaj dodajajo, v angleščini in v jeziku države, je na strani <a href=\"/privacy/countries\">Vaša država</a>.</p></section><section id=\"retention\"><h2>8. Kako dolgo jih hranimo</h2><ul><li>Kar vaša orodja vrnejo tafu: samo do konca zagona. V klepetu se to, kar je le prebral, hrani šifrirano za njegova naslednja sporočila, uporablja se, dokler klepet ni eno uro nedejaven, in največ štiri ure po branju, nato se samodejno izbriše, v nekaj dneh.</li><li>Zagoni in klepeti tafa, s povzetkom klepeta: 30 dni. Njegovi zapiski v spominu: dokler taf ni odstranjen. Svoj klepet s Coachem lahko izbrišete tudi prej: njegova sporočila in datoteke, ki ste jih dodali, se izbrišejo takoj, zapis, da je vsak njegov zagon potekal, kdaj in koliko je stal, pa ostane tistih 30 dni. Če prijavite odgovor, KIFF ta odgovor, vaš razlog in opombo hrani 180 dni ali dokler ne izbrišete tega klepeta ali svojega računa. KIFF jih po e-pošti pošlje tudi ekipi, ki bere prijave, kjer se to sporočilo hrani kot pošta podpore KIFF.</li><li>Coachovi kratki zapiski za naslednji odgovor, na primer zakaj povezave v klepetu ni bilo mogoče vzpostaviti ali da je bil Card odobren: dokler jih ta odgovor ne prevzame, največ 7 dni; po tem kot del tega klepeta, dokler se klepet hrani. Kopija se hrani 24 ur, da ponovno poslano sporočilo dobi isti zapisek. Zapisek klepeta se uporablja samo v tem klepetu.</li><li>Digitalni prstni odtisi sporočil, ki jih pošiljate tafu ali Coachu: vsak se uporablja 30 dni od svojega sporočila, nato pa se samodejno izbriše, v približno dveh mesecih od njega. tafs za vsak taf hrani največ 200 najnovejših. Odtis je zgoščena vrednost s ključem (hash), nikoli vaše besede, in se hrani skupaj s tem, kdo je poslal sporočilo, v katerem klepetu in zagonu ter kdaj, da bi to, kar Card tafa pravi, da sme početi, izhajalo samo iz tega, kar ste napisali sami, nikoli s strani ali iz sporočila nekoga drugega. Izbris klepeta izbriše njegove odtise, odstranitev tafa ali izbris vašega računa pa izbriše vse.</li><li>Datoteke, ki jih priložite v klepetu: s sporočilom, ki so mu priložene, 30 dni, ali prej, če je klepet odstranjen, in v vsakem primeru v 38 dneh. Datoteka, ki je ne uporablja nobeno sporočilo, se odstrani približno eno uro po nalaganju. Izbris računa jih izbriše.</li><li>Datoteke, ki jih dostavijo vaši tafi: 30 dni od trenutka, ko jih je zagon ustvaril, nato se samodejno izbrišejo v enem dnevu. Kdor koli v vašem računu lahko eno izbriše prej z Izbriši zdaj: sama datoteka izgine takoj, brez shranjene kopije; njeno ime, velikost ter taf in zagon, ki sta jo ustvarila, lahko ostanejo v šifriranih kopijah shrambe tafs na določeno točko v času največ 35 dni, uporabljajo pa se samo za obnovitev po okvari. Odstranitev tafa ali izbris računa izbriše njegove datoteke. Deljenje datoteke pošlje samo datoteko, kopija, ki jo delite, pa ostane v aplikaciji, s katero ste jo delili. Za prenos datoteke ustvarimo povezavo za prijavljenega člana vašega računa, ki preneha delovati po eni minuti; nobene druge povezave do nje ne ustvarimo.</li><li id=\"items-kept\">Elementi tafa, vsak s svojimi zadnjimi 10 različicami: element, ki ni opravljen, se hrani, dokler ga ne označite kot opravljenega. Opravljen element se hrani 30 dni po zadnji spremembi, nato se samodejno izbriše v nekaj dneh. Odstranitev tafa ali izbris računa jih izbriše prej. Izbrisan element lahko ostane v šifriranih kopijah shrambe tafs na določeno točko v času največ 35 dni, uporabljajo pa se samo za obnovitev po okvari. Kopija vaših podatkov, ki jo zahtevate, vključuje elemente, ki jih vidite.</li><li>Kar je orodje vrnilo, v zapisu planque o vsakem klicu: 24 ur. Po tem zapis hrani samo, ali je bil klic poslan, da se nikoli ne pošlje dvakrat.</li><li>Pri upravljani povezavi lahko Composio, ki izvede klic, hrani tudi njegov vnos in odgovor storitve v svojih dnevnikih do enega leta, v Združenih državah.</li><li>Žeton ali ključ povezave v planque ali prijava upravljane povezave pri Composiu: dokler je ne prekinete. Če lahko isti račun pri tem ponudniku uporablja druga od vaših povezav, se hrani, neuporabljen, dokler ne prekinete tudi te, nato se prekliče. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("sl"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 115, Col: 456}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 103, Col: 286}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>Za izbris računa tafs odprite aplikacijo, pojdite v Račun in tapnite <em>Izbriši račun</em>, nato potrdite. Tega ni mogoče razveljaviti. <a href=\"/sl/privacy#delete-account\">Pravilnik o zasebnosti KIFF</a> pove, kaj se izbriše in kdaj ter kako to zahtevate po e-pošti.</p><p>Pritožbo lahko vložite pri <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">estonskem inšpektoratu za varstvo podatkov (Andmekaitse Inspektsioon)</a> ali pri nadzornem organu v kraju, kjer živite.</p><p><strong>Vaša država.</strong> Zakoni nekaterih držav zahtevajo več, kot pove ta pravilnik. Kaj dodajajo, v angleščini in v jeziku države, je na strani <a href=\"/privacy/countries\">Vaša država</a>.</p></section><section id=\"more\"><h2>11. Varnost, otroci in spremembe</h2><p>Naši varnostni ukrepi so na <a href=\"/security\">/security</a> (v angleščini). tafs ni namenjen otrokom in zavestno ne zbiramo osebnih podatkov otrok, mlajših od 16 let. Ta pravilnik spreminjamo tako, kot <a href=\"/sl/privacy#changes\">pravilnik o zasebnosti KIFF</a> določa za svojega.</p></section><section id=\"contact\"><h2>12. Kontakt</h2><p>Vprašanja in zahteve glede zasebnosti: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Uradna pravna obvestila: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Lastni pogoji aplikacije so na <a href=\"/sl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " Zapis njenih odobritev: do konca računa.</li><li>Potisni žeton naprave: dokler se ne odjavite iz aplikacije, ne odstranite naprave ali Apple ali Google ne sporoči, da žetona ni več. Javni ključ, ime, platforma in datumi naprave: dokler jo uporabljate; ko jo odjavite, se označi kot odstranjena in hrani do izbrisa računa, da lahko KIFF zavrne njen pozni odgovor in pokaže, katera naprava je podpisala prejšnjega. Javni ključ, ID in ime ključa za dostop: kot podatki njegove naprave. Seja računalnika: največ 90 dni ali do odjave.</li><li>Vaš račun: dokler ni izbrisan. Dnevniki storitev: 30 dni. Shrambi tafs in planque hranita šifrirane kopije na določeno točko v času 35 dni, ki se uporabljajo samo za obnovitev shrambe po okvari.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("sl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 107, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("sl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 110, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("sl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 113, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>Vse drugo je v <a href=\"/sl/privacy#retention\">razdelku o hrambi v pravilniku KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Pravne podlage</h2><p>Izvajanje pogodbe, za upravljanje vašega računa in vaših tafov. Zakoniti interesi, za varnost, preprečevanje goljufij in odkrivanje zlorab. Privolitev, za AI v tafs (<a href=\"#ai\">razdelek 5</a>). Pravna obveznost, za davčne evidence. Podrobnosti so v <a href=\"/sl/privacy#lawful-bases\">pravilniku o zasebnosti KIFF</a>.</p></section><section id=\"rights\"><h2>10. Vaše pravice</h2><p>V skladu z GDPR lahko zahtevate dostop do svojih podatkov, njihov popravek, izbris, omejitev ali prenosljivo kopijo, ugovarjate obdelavi na podlagi zakonitih interesov in prekličete privolitev. Pišite na <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; odgovorimo brez nepotrebnega odlašanja in najpozneje v enem mesecu; za zapleteno zahtevo lahko potrebujemo še dva meseca, o čemer vas obvestimo v prvem mesecu. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("sl"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 124, Col: 456}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>Za izbris računa tafs odprite aplikacijo, pojdite v Račun in tapnite <em>Izbriši račun</em>, nato potrdite. Tega ni mogoče razveljaviti. <a href=\"/sl/privacy#delete-account\">Pravilnik o zasebnosti KIFF</a> pove, kaj se izbriše in kdaj ter kako to zahtevate po e-pošti.</p><p>Pritožbo lahko vložite pri <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">estonskem inšpektoratu za varstvo podatkov (Andmekaitse Inspektsioon)</a> ali pri nadzornem organu v kraju, kjer živite.</p><p><strong>Vaša država.</strong> Zakoni nekaterih držav zahtevajo več, kot pove ta pravilnik. Kaj dodajajo, v angleščini in v jeziku države, je na strani <a href=\"/privacy/countries\">Vaša država</a>.</p></section><section id=\"more\"><h2>11. Varnost, otroci in spremembe</h2><p>Naši varnostni ukrepi so na <a href=\"/security\">/security</a> (v angleščini). tafs ni namenjen otrokom in zavestno ne zbiramo osebnih podatkov otrok, mlajših od 16 let. Ta pravilnik spreminjamo tako, kot <a href=\"/sl/privacy#changes\">pravilnik o zasebnosti KIFF</a> določa za svojega.</p></section><section id=\"contact\"><h2>12. Kontakt</h2><p>Vprašanja in zahteve glede zasebnosti: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Uradna pravna obvestila: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Lastni pogoji aplikacije so na <a href=\"/sl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -313,347 +387,347 @@ func tafsPrivacyGoogleSL() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Uporabniški podatki Google</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Uporabniški podatki Google</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Ko to zahtevate, tafs poveže taf z vašim računom Google, na primer z Google Sheets ali Google Calendar, ki ju uporablja njegova naloga, v razdelku aplikacije Poveži aplikacije. Ta razdelek pove, kaj tafs počne s podatki, ki jih prejme od Googla.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>Ko to zahtevate, tafs poveže taf z vašim računom Google, na primer z Google Sheets ali Google Calendar, ki ju uporablja njegova naloga, v razdelku aplikacije Poveži aplikacije. Ta razdelek pove, kaj tafs počne s podatki, ki jih prejme od Googla.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Ko to zahtevate, tafs poveže taf z vašim računom Google, na primer z vašim Gmailom ali z Google Calendar ali Google Sheets, ki ju uporablja njegova naloga, v razdelku aplikacije Poveži aplikacije. Ta razdelek pove, kaj tafs počne s podatki, ki jih prejme od Googla.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>Ko to zahtevate, tafs poveže taf z vašim računom Google, na primer z vašim Gmailom ali z Google Calendar ali Google Sheets, ki ju uporablja njegova naloga, v razdelku aplikacije Poveži aplikacije. Ta razdelek pove, kaj tafs počne s podatki, ki jih prejme od Googla.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa: preglednice, ki jih posodablja, ali dogodke v koledarjih, za katere skrbi. Spreminja jih samo tam, kjer to dovoli Card tafa, vse, kar presega omejitve Card, pa čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa: preglednice, ki jih posodablja, ali dogodke v koledarjih, za katere skrbi. Spreminja jih samo tam, kjer to dovoli Card tafa, vse, kar presega omejitve Card, pa čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa. V vašem Gmailu bere vaša sporočila in niti, da najde tista, na katera je treba odgovoriti, in piše osnutke; pošto pošlje samo tam, kjer to dovoli Card tafa. V Google Calendar in Google Sheets bere dogodke v koledarjih, za katere skrbi, ali preglednice, ki jih posodablja, in jih spreminja samo tam, kjer to dovoli Card tafa. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa. V vašem Gmailu bere vaša sporočila in niti, da najde tista, na katera je treba odgovoriti, in piše osnutke; pošto pošlje samo tam, kjer to dovoli Card tafa. V Google Calendar in Google Sheets bere dogodke v koledarjih, za katere skrbi, ali preglednice, ki jih posodablja, in jih spreminja samo tam, kjer to dovoli Card tafa. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "V Google Tasks bere sezname opravil, za katere skrbi, ter dodaja, dokonča, premika ali briše opravila samo tam, kjer to dovoli Card tafa. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "V Google Tasks bere sezname opravil, za katere skrbi, ter dodaja, dokonča, premika ali briše opravila samo tam, kjer to dovoli Card tafa. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Vse, kar presega omejitve Card, čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "Vse, kar presega omejitve Card, čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Zakaj:</strong> samo za opravljanje naloge, ki ste jo nastavili za ta taf, in da vam pokaže, s katerim računom Google je povezan: njegov e-poštni naslov, ki se hrani s povezavo, dokler je ne prekinete.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>Zakaj:</strong> samo za opravljanje naloge, ki ste jo nastavili za ta taf, in da vam pokaže, s katerim računom Google je povezan: njegov e-poštni naslov, ki se hrani s povezavo, dokler je ne prekinete.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Kako se poveže posamezna aplikacija Google:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>Kako se poveže posamezna aplikacija Google:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Prek našega partnerja za prijavo, navedenega na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini): ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 158, Col: 148}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("sl")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>Prek lastne prijave Google aplikacije tafs, brez drugega podjetja vmes: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 161, Col: 114}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("sl") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 165, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sl"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 165, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li>Prek našega partnerja za prijavo, navedenega na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini): ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sl").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 165, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 167, Col: 148}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("sl")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>Prek lastne prijave Google aplikacije tafs, brez drugega podjetja vmes: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sl").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 166, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 170, Col: 114}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 169, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 169, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Aplikacija, navedena v obeh, se poveže na en ali drug način, odvisno od vašega računa. Googlova lastna stran za prijavo pokaže, kateri dovolite.")
+			for _, a := range googlePending("sl") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Kaj dovolite:</strong> prijavite se na Googlovi lastni strani in izberete, kaj boste dovolili.<ul><li><strong>Prek našega partnerja za prijavo:</strong> tafs zahteva samo dostop, ki ga potrebujejo orodja tafa. Če ožji dostop ni mogoč, zahteva običajni dostop aplikacije in to pove, preden se prijavite. Če bi običajni dostop vključeval osebne podatke, ki jih taf ne uporablja, se tafs ne poveže.</li><li><strong>Prek lastne prijave Google aplikacije tafs:</strong> prijava naenkrat zahteva ves spodaj naveden dostop za to aplikacijo, tudi kadar taf samo bere.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Kaj dovolite:</strong> prijavite se na Googlovi lastni strani in izberete, kaj boste dovolili. Prijava naenkrat zahteva ves spodaj naveden dostop za to aplikacijo, tudi kadar taf samo bere.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Kaj dovolite:</strong> prijavite se na Googlovi lastni strani in izberete, kaj boste dovolili. tafs zahteva samo dostop, ki ga potrebujejo orodja tafa. Če ožji dostop ni mogoč, zahteva običajni dostop aplikacije in to pove, preden se prijavite. Če bi običajni dostop vključeval osebne podatke, ki jih taf ne uporablja, se tafs ne poveže.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Kako jih taf uporablja:</strong> taf uporablja samo orodja, odobrena v njegovem Card. Vsak klic se preveri glede na dovoljenje za točno to orodje in te argumente, preden se karkoli pošlje, klic zunaj dostopa, ki ste ga dali, pa se zavrne. Katera dejanja vsakič zahtevajo vašo odobritev, je določeno v Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>Dostop, ki ga zahteva lastna prijava Google aplikacije tafs:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 174, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>Dostop, ki ga zahteva tafs:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sl"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 174, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("sl") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sl").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 204, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 174, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sl").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 175, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 207, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 207, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 178, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 178, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Ne glede na to, koliko prijava dovoli, taf uporablja samo orodja v svojem Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "Aplikacija, navedena v obeh, se poveže na en ali drug način, odvisno od vašega računa. Googlova lastna stran za prijavo pokaže, kateri dovolite.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Kdo hrani vašo prijavo:</strong><ul><li><strong>Prek našega partnerja za prijavo:</strong> vašo prijavo Google hrani naš partner za prijavo, naveden na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini), in je nikoli ne da tafu ali planque. Ne taf ne tafs ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li><li><strong>Prek lastne prijave Google aplikacije tafs:</strong> planque, lastna storitev za povezave tafs, hrani vaš žeton Google za vaše podjetje, šifriran z AWS KMS v Evropski uniji (Irska), in ga uporablja samo za klic, ki ga dovoli Card tafa. Nikoli ga ne da tafu, ne taf ne model AI pa ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>Kaj dovolite:</strong> prijavite se na Googlovi lastni strani in izberete, kaj boste dovolili.<ul><li><strong>Prek našega partnerja za prijavo:</strong> tafs zahteva samo dostop, ki ga potrebujejo orodja tafa. Če ožji dostop ni mogoč, zahteva običajni dostop aplikacije in to pove, preden se prijavite. Če bi običajni dostop vključeval osebne podatke, ki jih taf ne uporablja, se tafs ne poveže.</li><li><strong>Prek lastne prijave Google aplikacije tafs:</strong> prijava naenkrat zahteva ves spodaj naveden dostop za to aplikacijo, tudi kadar taf samo bere.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Kdo hrani vašo prijavo:</strong> planque, lastna storitev za povezave tafs, hrani vaš žeton Google za vaše podjetje, šifriran z AWS KMS v Evropski uniji (Irska), in ga uporablja samo za klic, ki ga dovoli Card tafa. Nikoli ga ne da tafu, ne taf ne model AI pa ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Kaj dovolite:</strong> prijavite se na Googlovi lastni strani in izberete, kaj boste dovolili. Prijava naenkrat zahteva ves spodaj naveden dostop za to aplikacijo, tudi kadar taf samo bere.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Kdo hrani vašo prijavo:</strong> vašo prijavo Google hrani naš partner za prijavo, naveden na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini), in je nikoli ne da tafu ali planque. Ne taf ne tafs ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Kaj dovolite:</strong> prijavite se na Googlovi lastni strani in izberete, kaj boste dovolili. tafs zahteva samo dostop, ki ga potrebujejo orodja tafa. Če ožji dostop ni mogoč, zahteva običajni dostop aplikacije in to pove, preden se prijavite. Če bi običajni dostop vključeval osebne podatke, ki jih taf ne uporablja, se tafs ne poveže.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Kako jih taf uporablja:</strong> taf uporablja samo orodja, odobrena v njegovem Card. Vsak klic se preveri glede na dovoljenje za točno to orodje in te argumente, preden se karkoli pošlje, klic zunaj dostopa, ki ste ga dali, pa se zavrne. Katera dejanja vsakič zahtevajo vašo odobritev, je določeno v Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("sl")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>Dostop, ki ga zahteva lastna prijava Google aplikacije tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>Dostop, ki ga zahteva tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("sl") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 213, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 216, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_privacy.templ`, Line: 216, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>Ne glede na to, koliko prijava dovoli, taf uporablja samo orodja v svojem Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Kdo jih še prejme:</strong> kar taf prebere od Googla, gre k modelu AI, ki poganja taf, šele ko to dovolite (glejte <a href=\"#ai\">AI v tafs</a>), ta pa to hrani največ 30 dni v skladu s pogoji svojega ponudnika.<ul><li><strong>Prek našega partnerja za prijavo:</strong> gre tudi skozi našega partnerja za prijavo, ki izvede vsak klic.</li><li><strong>Prek lastne prijave Google aplikacije tafs:</strong> planque kliče Google sam, zato klica ne izvede in vaše prijave ne hrani nobeno drugo podjetje.</li></ul>Oba sta navedena na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Kdo hrani vašo prijavo:</strong><ul><li><strong>Prek našega partnerja za prijavo:</strong> vašo prijavo Google hrani naš partner za prijavo, naveden na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini), in je nikoli ne da tafu ali planque. Ne taf ne tafs ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li><li><strong>Prek lastne prijave Google aplikacije tafs:</strong> planque, lastna storitev za povezave tafs, hrani vaš žeton Google za vaše podjetje, šifriran z AWS KMS v Evropski uniji (Irska), in ga uporablja samo za klic, ki ga dovoli Card tafa. Nikoli ga ne da tafu, ne taf ne model AI pa ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Kdo jih še prejme:</strong> kar taf prebere od Googla, gre k modelu AI, ki poganja taf, šele ko to dovolite (glejte <a href=\"#ai\">AI v tafs</a>), ta pa to hrani največ 30 dni v skladu s pogoji svojega ponudnika. planque kliče Google sam, zato klica ne izvede in vaše prijave ne hrani nobeno drugo podjetje. Ponudnik modela AI je naveden na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Kdo hrani vašo prijavo:</strong> planque, lastna storitev za povezave tafs, hrani vaš žeton Google za vaše podjetje, šifriran z AWS KMS v Evropski uniji (Irska), in ga uporablja samo za klic, ki ga dovoli Card tafa. Nikoli ga ne da tafu, ne taf ne model AI pa ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Kdo jih še prejme:</strong> kar taf prebere od Googla, gre k modelu AI, ki poganja taf, šele ko to dovolite (glejte <a href=\"#ai\">AI v tafs</a>), ta pa to hrani največ 30 dni v skladu s pogoji svojega ponudnika. Gre tudi skozi našega partnerja za prijavo, ki izvede vsak klic. Oba sta navedena na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>Kdo hrani vašo prijavo:</strong> vašo prijavo Google hrani naš partner za prijavo, naveden na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini), in je nikoli ne da tafu ali planque. Ne taf ne tafs ne vidita vašega gesla ali vaših žetonov Google. Drug vaš taf, ki potrebuje enak dostop, prijavo uporabi znova, vsak taf pa uporablja samo orodja, ki ste mu jih odobrili.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Učenje AI:</strong> uporabniški podatki Google se ne uporabljajo za učenje modelov AI.</li><li><strong>Slike:</strong> tafs ne ustvarja in ne ureja slik ali videoposnetkov: njegova AI piše besedilo. Nikoli ne uporablja API-jev Google ali uporabniških podatkov Google za ustvarjanje, urejanje ali deljenje intimnih podob kogar koli (intimne podobe brez privolitve, NCII) ali katere koli druge podobe osebe.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>Kdo jih še prejme:</strong> kar taf prebere od Googla, gre k modelu AI, ki poganja taf, šele ko to dovolite (glejte <a href=\"#ai\">AI v tafs</a>), ta pa to hrani največ 30 dni v skladu s pogoji svojega ponudnika.<ul><li><strong>Prek našega partnerja za prijavo:</strong> gre tudi skozi našega partnerja za prijavo, ki izvede vsak klic.</li><li><strong>Prek lastne prijave Google aplikacije tafs:</strong> planque kliče Google sam, zato klica ne izvede in vaše prijave ne hrani nobeno drugo podjetje.</li></ul>Oba sta navedena na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("sl")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>Kdo jih še prejme:</strong> kar taf prebere od Googla, gre k modelu AI, ki poganja taf, šele ko to dovolite (glejte <a href=\"#ai\">AI v tafs</a>), ta pa to hrani največ 30 dni v skladu s pogoji svojega ponudnika. planque kliče Google sam, zato klica ne izvede in vaše prijave ne hrani nobeno drugo podjetje. Ponudnik modela AI je naveden na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>Kdo jih še prejme:</strong> kar taf prebere od Googla, gre k modelu AI, ki poganja taf, šele ko to dovolite (glejte <a href=\"#ai\">AI v tafs</a>), ta pa to hrani največ 30 dni v skladu s pogoji svojega ponudnika. Gre tudi skozi našega partnerja za prijavo, ki izvede vsak klic. Oba sta navedena na <a href=\"/subprocessors\">/subprocessors</a> (v angleščini).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>Učenje AI:</strong> uporabniški podatki Google se ne uporabljajo za učenje modelov AI.</li><li><strong>Slike:</strong> tafs ne ustvarja in ne ureja slik ali videoposnetkov: njegova AI piše besedilo. Nikoli ne uporablja API-jev Google ali uporabniških podatkov Google za ustvarjanje, urejanje ali deljenje intimnih podob kogar koli (intimne podobe brez privolitve, NCII) ali katere koli druge podobe osebe.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Kako dolgo in kje:</strong> vaše preglednice in dogodki ostanejo v vašem računu Google. V lastni shrambi tafs se to, kar vrne orodje, hrani samo do konca zagona tafa. planque, ki vsak klic posreduje naprej, hrani to, kar vrne Google, 24 ur, da ponovljen klic dobi enak odgovor in se nikoli ne pošlje dvakrat; po tem hrani samo, ali je bil klic poslan. V klepetu se to, kar je bilo le prebrano, hrani šifrirano, uporablja se, dokler klepet ni eno uro nedejaven, in največ štiri ure po branju, nato se samodejno izbriše, v nekaj dneh. Zapis zagona in njegov klepet se hranita 30 dni, zapiski tafa pa, dokler taf ne odstranite (glejte <a href=\"#retention\">Kako dolgo jih hranimo</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>Kako dolgo in kje:</strong> vaše preglednice in dogodki ostanejo v vašem računu Google. V lastni shrambi tafs se to, kar vrne orodje, hrani samo do konca zagona tafa. planque, ki vsak klic posreduje naprej, hrani to, kar vrne Google, 24 ur, da ponovljen klic dobi enak odgovor in se nikoli ne pošlje dvakrat; po tem hrani samo, ali je bil klic poslan. V klepetu se to, kar je bilo le prebrano, hrani šifrirano, uporablja se, dokler klepet ni eno uro nedejaven, in največ štiri ure po branju, nato se samodejno izbriše, v nekaj dneh. Zapis zagona in njegov klepet se hranita 30 dni, zapiski tafa pa, dokler taf ne odstranite (glejte <a href=\"#retention\">Kako dolgo jih hranimo</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Kako dolgo in kje:</strong> vaši osnutki, dogodki in preglednice ostanejo v vašem računu Google. V lastni shrambi tafs se to, kar vrne orodje, hrani samo do konca zagona tafa. planque, ki vsak klic posreduje naprej, hrani to, kar vrne Google, 24 ur, da ponovljen klic dobi enak odgovor in se nikoli ne pošlje dvakrat; po tem hrani samo, ali je bil klic poslan. V klepetu se to, kar je bilo le prebrano, hrani šifrirano, uporablja se, dokler klepet ni eno uro nedejaven, in največ štiri ure po branju, nato se samodejno izbriše, v nekaj dneh. Zapis zagona in njegov klepet se hranita 30 dni, zapiski tafa pa, dokler taf ne odstranite (glejte <a href=\"#retention\">Kako dolgo jih hranimo</a>). Naš partner za prijavo, ki izvede vsak klic, lahko hrani tudi poslano in to, kar je vrnil Google, v svojih dnevnikih do enega leta, v Združenih državah.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>Kako dolgo in kje:</strong> vaši osnutki, dogodki in preglednice ostanejo v vašem računu Google. V lastni shrambi tafs se to, kar vrne orodje, hrani samo do konca zagona tafa. planque, ki vsak klic posreduje naprej, hrani to, kar vrne Google, 24 ur, da ponovljen klic dobi enak odgovor in se nikoli ne pošlje dvakrat; po tem hrani samo, ali je bil klic poslan. V klepetu se to, kar je bilo le prebrano, hrani šifrirano, uporablja se, dokler klepet ni eno uro nedejaven, in največ štiri ure po branju, nato se samodejno izbriše, v nekaj dneh. Zapis zagona in njegov klepet se hranita 30 dni, zapiski tafa pa, dokler taf ne odstranite (glejte <a href=\"#retention\">Kako dolgo jih hranimo</a>). Naš partner za prijavo, ki izvede vsak klic, lahko hrani tudi poslano in to, kar je vrnil Google, v svojih dnevnikih do enega leta, v Združenih državah.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Kako to ustavite:</strong><ul><li>Prekinite povezavo z Googlom v aplikaciji, v Poveži aplikacije ali na zavihku Card tafa. Njegova orodja Google se takoj ustavijo, tafs pa Google takoj zaprosi za preklic prijave; to se lahko dokonča nekoliko pozneje.</li><li>Odstranite taf in njegove povezave se končajo z njim. Prijava Google, ki jo še uporablja drug vaš taf, ostane, dokler ne izgine zadnji.</li><li>Dostop tafs lahko kadar koli odstranite v svojem računu Google, na <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Vaši tafi ne dosežejo več Googla, aplikacija pa vam pove, da je povezava Google odjavljena.</li><li>Izbrišite svoj račun: njegovi tafi, klepeti, zapiski, datoteke in povezave se takoj izbrišejo, iz kopij na določeno točko v času pa v 35 dneh, njegovi žetoni Google pa se prekličejo, kjer Google to dovoli.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>Kako to ustavite:</strong><ul><li>Prekinite povezavo z Googlom v aplikaciji, v Poveži aplikacije ali na zavihku Card tafa. Njegova orodja Google se takoj ustavijo, tafs pa Google takoj zaprosi za preklic prijave; to se lahko dokonča nekoliko pozneje.</li><li>Odstranite taf in njegove povezave se končajo z njim. Prijava Google, ki jo še uporablja drug vaš taf, ostane, dokler ne izgine zadnji.</li><li>Dostop tafs lahko kadar koli odstranite v svojem računu Google, na <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Vaši tafi ne dosežejo več Googla, aplikacija pa vam pove, da je povezava Google odjavljena.</li><li>Izbrišite svoj račun: njegovi tafi, klepeti, zapiski, datoteke in povezave se takoj izbrišejo, iz kopij na določeno točko v času pa v 35 dneh, njegovi žetoni Google pa se prekličejo, kjer Google to dovoli.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -61,7 +61,7 @@ func TafsPrivacyNL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Een Windows-pc zonder TPM kan niet bij tafs inloggen. KIFF bewaart de publieke helft van de sleutel, de naam en het platform van het apparaat, en wanneer het is toegevoegd en voor het laatst is gebruikt, zodat het je antwoorden op vastgehouden aanroepen en je goedkeuringen van koppelingen kan controleren.</li><li><strong>Je horloge:</strong> een horloge bevat geen wachtwoord of sleutel, praat alleen met je gekoppelde telefoon en, tijdens een gesprek, met de relay van tafs cloud, en keurt nooit goed. Bij een gesprek met een taf, gestart terwijl je horloge je telefoon kan bereiken, gaat wat de microfoon van het horloge hoort via de relay van tafs cloud naar Microsoft Azure in de EU, net als op je telefoon, en het horloge houdt er niets van, ook niet het eenmalige ticket van het gesprek zodra het eindigt. Buiten een gesprek stuurt het wat je tegen Coach of tegen het gekozen taf zegt alleen als tekst, via de telefoon, zodra je de AI hebt toegestaan. De eigen spraakdienst van het horloge, die van Apple of van Google, zet je woorden om in die tekst. Op Wear OS doet de spraakherkenning van je telefoon dat, op de telefoon zelf, als die dienst stopt voordat je klaar bent. Het kan alleen weigeren, stilzetten of naar Coach of een taf sturen zolang het een schermvergrendeling of toegangscode heeft en ontgrendeld is. Wat je naar een taf stuurt, komt in de eigen chat van dat taf, alsof je het op je telefoon had geschreven. De chat van een taf, bedragen inbegrepen, wordt elke keer dat hij open is via de telefoon gelezen, en het horloge bewaart alleen de recente berichten die zijn eigen deel hieronder beschrijft. Met de apps gesloten geeft je telefoon nieuwe antwoorden en berichten door aan het horloge via de eigen telefoon-horlogeverbinding van het systeem (die van Apple op een Apple Watch, die van Google Play-services op Wear OS), die ze op telefoon en horloge alleen bewaart tot het horloge ze heeft opgehaald; de pushmelding die je telefoon wekt, bevat geen woorden. Een antwoord dat binnenkomt terwijl je niet naar het horloge kijkt, verschijnt ook als melding, op je iPhone en Apple Watch of op je Wear OS-horloge, met zijn woorden maar zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, en blijft staan tot je het wegveegt; een vergrendeld Wear OS-horloge toont alleen dat er een antwoord klaarstaat.</li><li><strong>Apple Watch:</strong> Het toont de pagina van elk taf zonder die te bewaren. Om meteen te openen bewaart het de naam van elk taf en of het gestopt of gepauzeerd is, in een bestand dat het niet kan lezen zolang het vergrendeld is, en alleen zolang het horloge een toegangscode heeft. Dat verdwijnt wanneer jij of je iPhone uitlogt, de volgende keer dat de app opent of sluit zonder toegangscode, en na 24 uur. Het bewaart je Inbox, in een bestand dat het niet kan lezen zolang het vergrendeld is: elke vastgehouden aanroep als de naam van zijn taf en wat het vraagt, zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, en de antwoorden van Coach op wat je vanaf het horloge stuurde, als tekst. Als je op het horloge uitlogt, bewaart het ook dat je dat deed, tot je op het horloge weer inlogt. Verder bewaart het niets als het horloge geen toegangscode heeft. De Inbox verdwijnt als je op het horloge uitlogt of je iPhone uitlogt, of de volgende keer dat de app opent of sluit zonder toegangscode. De enige meldingen die het toont zijn die van je iPhone. Als je op een horloge met een toegangscode op de microfoon tikt, neemt het op wat je zegt, maximaal 30 seconden, en stuurt het de opname alleen naar je gekoppelde iPhone. Je iPhone maakt er tekst van met zijn eigen spraakherkenning, op de iPhone, en verwijdert de opname dan: geen opname gaat naar KIFF of naar een spraakdienst, en elke kopie is binnen 2 minuten weg. Sluit een app eerder of gaat die naar de achtergrond, dan wordt zijn kopie binnen 2 minuten nadat de app weer draait verwijderd. Je leest de tekst op het horloge voordat je hem verstuurt. Staat spraakherkenning uit voor tafs op je iPhone (Instellingen › Privacy en beveiliging › Spraakherkenning), dan wordt er niets tekst, en kun je je bericht in plaats daarvan typen. Wat je met het toetsenbord dicteert, gaat via de eigen spraakdienst van het horloge, zoals hierboven staat. Zodat een gesprek meteen opent, bewaart het ook de laatste 30 berichten van elk van maximaal 20 gesprekken die je erop hebt geopend, van Coach en je tafs, alleen als tekst en zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, vergrendeld zoals de Inbox; ze verdwijnen met de Inbox, en als een gesprek 30 dagen niet is geopend. Als je een bericht aan Coach bewaart voor later, bewaart hij ook dat ene bericht, als tekst, in een eigen bestand, vergrendeld zoals dat van de Inbox, en verstuurt hij het als je iPhone weer bereikbaar is. Het wordt verwijderd zodra het verstuurd is, als je het verwijdert, als jij of je iPhone uitlogt, of als het horloge geen toegangscode meer heeft.</li><li><strong>Wear OS:</strong> het toont het e-mailadres van je account en de agenda van vandaag zonder ze te bewaren. Om meteen te openen, bewaart het, versleuteld, het aantal van wat op je wacht, en de naam van elk taf en of het stilgezet of gepauzeerd is: nooit een bedrag, de details van een vastgehouden aanroep of de chat van een taf. Dat wordt gewist als je uitlogt, als het horloge vergrendelt of van je pols gaat, en na 24 uur. Het bewaart je Inbox, waarin elke regel de naam van een taf is en wat het zegt, zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, en één bericht dat voor later is bewaard, als tekst. Uitloggen, op het horloge of op de telefoon, wist dat allemaal. Voor de tegel bewaart het ook hoeveel er op je wacht, alleen getoond zolang het horloge ontgrendeld is, en gewist als je uitlogt, of de volgende keer dat de tegel wordt getoond terwijl het horloge vergrendeld is of geen schermvergrendeling heeft. Voor de tegel ‘Praten’ bewaart het ook, versleuteld, de namen van maximaal vier tafs, de tafs die je hebt vastgezet of de laatste twee die je vanaf het horloge hebt gebeld, alleen getoond zolang het horloge ontgrendeld is, en gewist als je uitlogt, of de volgende keer dat een tegel wordt getoond terwijl het horloge vergrendeld is of geen schermvergrendeling heeft. De tegel kan ze nog tot 2 minuten tonen nadat het horloge vergrendelt. Welke tafs je hebt vastgezet en de laatste twee die je vanaf het horloge hebt gebeld, bewaart het alleen als id's, tot je uitlogt. Nadat je op het horloge hebt uitgelogd, bewaart het een notitie daarvan, tot je weer inlogt. De Inbox verdwijnt ook de volgende keer dat de app opent of sluit terwijl het horloge vergrendeld is of geen schermvergrendeling heeft. Een bericht dat voor later is bewaard, blijft tot je het verstuurt of verwijdert, omdat je hebt gevraagd het te versturen. Stopt de spraakdienst van het horloge voordat je klaar bent, dan stuurt het horloge de opname naar je telefoon, die er op de telefoon zelf tekst van maakt, nooit op een server. De opname wordt op beide gewist zodra de tekst terug is of je annuleert, en uiterlijk na 2 minuten. Alleen de tekst gaat naar Coach of je taf. Het resultaat van een taf kan in de meldingen van het horloge blijven tot je het wegveegt of op het horloge uitlogt. Zodat een gesprek meteen opent, bewaart het ook de laatste 30 berichten van elk van maximaal 20 gesprekken die je erop hebt geopend, van Coach en je tafs, alleen als tekst en zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, versleuteld; ze verdwijnen als je uitlogt, op het horloge of op de telefoon, en als een gesprek 30 dagen niet is geopend, en een horloge zonder schermvergrendeling bewaart er geen. Een bericht dat voor later is bewaard, wordt ook verwijderd als het horloge geen schermvergrendeling meer heeft.</li><li><strong>Passkeys:</strong> als je goedkeurt met een passkey op je computer, zoals Windows Hello of een beveiligingssleutel, blijven je gezicht, vingerafdruk of pincode bij het eigen systeem van de computer. KIFF bewaart de publieke sleutel van de passkey, de id ervan, een teller en een naam, nooit iets geheims, en weigert een passkey die met andere apparaten synchroniseert.</li><li><strong>Meldingen:</strong> op een telefoon, een tablet of een Mac met de iPad-app bewaren we, als je ze aanzet, het pushtoken van het apparaat bij je persoons-id van KIFF, en de taal die de app toonde. Een melding gaat via Apple of Google met alleen welk taf en wat het wil, en bij de melding van een deur de naam of het e-mailadres van wie er schreef: nooit een bedrag of de details van een verzoek. De app voegt die op het apparaat zelf toe, vanuit KIFF, zodat de melding van een ontgrendelde telefoon een bedrag, een handelaar of een persoon kan tonen. Een horloge dat zo'n melding overneemt, kan hetzelfde tonen. Op een vergrendelde Android-telefoon toont die alleen “Een taf wacht op jou”, en op een vergrendelde iPhone ook, tenzij je de voorvertoningen ervan op altijd tonen hebt gezet. Op een Windows-pc, een Linux-computer of een Mac met de macOS 12-app maakt de app de meldingen zelf terwijl die draait, zonder pushtoken en niet via een ander bedrijf. Op Windows en Linux tonen ze welk taf, wat het wil doen, het bedrag, waarom en tot wanneer; in de macOS 12-app tonen ze de woorden van KIFF voor de aanroep, zodra je ze aanzet, en toont een vergrendeld scherm wat de voorvertoningsinstelling van de Mac toestaat. Op Windows staan ze uit tot je ze aanzet, en tonen ze alleen “Een taf wacht op jou” terwijl het scherm vergrendeld is. Een melding die werd getoond voordat het scherm werd vergrendeld, houdt haar details in de meldingenlijst van Windows. Op Linux staan ze aan tot je ze uitzet, en wat een vergrendeld scherm toont, hangt af van je desktop. Een telefoon die updates aan een horloge doorgeeft, houdt zijn pushtoken geregistreerd, ook als meldingen uit staan, alleen zodat een stille push hem kan wekken om updates aan het horloge door te geven; die push bevat geen woorden en toont niets.</li><li><strong>Taal:</strong> de tafs-dienst bewaart de taal van het account, van wie het laatst met Coach chatte, maximaal drie maanden, zodat de rapporten van een taf in die taal komen.</li><li><strong>Je tools:</strong> als je een tool koppelt, log je in bij de eigen aanbieder van de tool. Voor een app waarbij planque zelf inlogt, zoals Stripe, of een sleutel die je opgeeft, bewaart planque dat token of die sleutel voor je bedrijf, versleuteld. Bij een beheerde koppeling bewaart Composio, de koppelingsdienst waarmee planque werkt, de login, en bewaart planque alleen het logboek van de koppeling en de tools die je hebt goedgekeurd (zie <a href=\"#google\">Google-gebruikersgegevens</a>). Het logboek van een koppeling kan het account bevatten waarmee is ingelogd (de naam of het e-mailadres en de id die de aanbieder, of Composio bij een beheerde koppeling, het geeft; bij een bank de naam van de organisatie, haar land en de laatste tekens van haar id), gelezen bij de aanbieder wanneer je inlogt, zodat de app je kan laten zien welk account het is, zodat een opnieuw begonnen aanmelding alleen met datzelfde account wordt afgerond en, bij een bank, zodat een factuur alleen de velden bevat die haar land vraagt. KIFF gebruikt beheerde koppelingen alleen voor de apps die op <a href=\"/nl/subprocessors#composio\">/subprocessors</a> staan.</li><li id=\"app-events\"><strong>App-gebeurtenissen:</strong> als je een gebeurtenis van een app voor een taf goedkeurt, zoals een nieuwe bestelling, meldt de app die aan Composio, de verbindingsdienst, die haar aan planque meldt. planque geeft door wat er gebeurde aan tafs en bewaart het alleen tot het is afgeleverd; Composio kan het tot een jaar in zijn logboeken bewaren, in de Verenigde Staten, zoals de invoer en het antwoord van een beheerde aanroep. De run van het taf leest het zoals hij leest wat een tool teruggeeft, dus het gaat met die run naar het AI-model en wordt bewaard zoals de run. Een gebeurtenis die binnenkomt vlak voordat het taf klaar is om haar te lezen, wacht tot 10 minuten. Een die binnenkomt terwijl het account geen tegoed heeft, of terwijl het taf wacht op je toestemming voor AI-gebruik, wacht tot 48 uur, wordt dan als onbeantwoord gemeld en binnen een dag daarna verwijderd.</li><li><strong>Je browser (Chrome):</strong> als je de tafs-extensie aan je telefoon koppelt, kan een taf werken in het Chrome-profiel dat je hebt gekoppeld, alleen op de sites die de koppeling noemt. Als je het op je telefoon goedkeurt, kan het in plaats daarvan elke openbare website openen en lezen, binnen de grenzen van zijn Card. Het opent nooit onze eigen sites of een pagina waar je inlogt op een account of de console van een cloud bedient. E-mail, bestanden en berichten, gezondheids-, overheids- en gevoelige sites opent het alleen waar zijn Card ze noemt. Het logt in, verstuurt een formulier of uploadt een bestand alleen op een site die zijn Card daarvoor noemt, en vraagt het je overal elders eerst. Het opent eigen tabbladen in een tabbladgroep die je kunt zien, pauzeren of stoppen, en het pauzeert als je er een aanraakt. Een taf dat je vanuit het zijpaneel van de extensie start, werkt in plaats daarvan in het tabblad waarop je in dat venster bent, als het op een pagina staat die hij mag openen: het tabblad komt in zijn groep en wordt behandeld als een van de zijne, en het blijft open als het taf stopt. Het neemt dat tabblad alleen over als die pagina de eerste is die het nodig heeft. Daar kan hij klikken en typen, alleen op zijn eigen sites of, met toegang tot elke site, alleen waar zijn Card die stap toestaat. In dat tabblad leest hij de pagina waar die is, en opent hij elke andere pagina in een eigen tabblad; alleen een stap die hij daar zet, zoals een klik, kan je tabblad verplaatsen, en alleen naar een pagina die hij mag openen. Het leest die pagina's als tekst en formuliervelden, zonder wachtwoord-, kaart- en codevelden, nooit je andere tabbladen. In die tekst worden kaartnummers ingekort tot hun laatste vier cijfers, en sleutels, tokens, IBAN's en links met een wachtwoord of token erin worden gemaskeerd waar ze herkend kunnen worden. Die tekst gaat als deel van de run naar onze AI-aanbieder en wordt met de run bewaard, zoals het resultaat van elke tool. Elke stap komt in het Logboek met de site en de naam van het veld, nooit met wat in een geheim veld is getypt. Voor elke wijziging die een taf maakt, bewaart KIFF de pagina ervoor en erna, als tekst zonder die velden, hoogstens 30 dagen, en verwijdert die eerder als je de koppeling verbreekt of je account verwijdert. Deze pagina's kunnen gegevens van anderen tonen, zoals je klanten; KIFF verwerkt ze voor jou, als verwerker. De extensie bewaart op je computer haar eigen sleutel, haar sessie bij KIFF en welke chats met Coach erin zijn begonnen, nooit je wachtwoorden: op een inlogpagina stopt het taf en vraagt je zelf in te loggen, in je eigen tabblad. Je kunt ook met Coach praten vanuit het zijpaneel van de extensie. Coach leest de pagina pas als je dat in de extensie hebt toegestaan, met een eigen toestemming die je daar kunt intrekken, en je kunt altijd een bericht zonder de pagina sturen. Als je hem daar een bericht stuurt, gaat de voorste pagina met dat bericht mee, alleen als zichtbare tekst, nooit wat je hebt getypt, behalve op een financiële site, een site voor volwassenen of een piraterijsite, een wachtwoordmanager of een site die je voor Coach hebt uitgezet. Veldwaarden en wachtwoorden worden niet gelezen; kaartnummers worden ingekort tot hun laatste vier cijfers; sleutels en als geheim gelabelde waarden worden gemaskeerd. Ook eenmalige codes die de tekst van de pagina in het Engels, Frans, Spaans of Duits zo noemt, worden gemaskeerd. Die gaat alleen voor dat bericht naar onze AI-aanbieder; tafs bewaart de pagina alleen tot het antwoord klaar is, en bewaart de naam van de site bij je chat, getoond als „Gelezen:”, 30 dagen lang. Het antwoord van Coach kan de pagina citeren en wordt zoals elk antwoord bij je chat bewaard. Hetzelfde geldt voor een bericht dat je daar aan een taf stuurt, met dezelfde toestemming, maar alleen op een van de eigen sites van dat taf: elders wordt niets gelezen, in die beurt leest het taf alleen, en zijn antwoord kan uit de pagina citeren. Bij een taf wordt de tekst van de pagina alleen bij zijn run bewaard tot die run eindigt. Het zijpaneel toont de chats die in die Chrome zijn begonnen sinds je hem hebt gekoppeld; je andere chats blijven op je telefoon en je andere apparaten. Als een taf in die Chrome werkt voor een bericht dat je vanaf een ander apparaat hebt gestuurd, toont het zijpaneel ook die run: het bericht, de stappen en het antwoord, nooit de rest van die chat, totdat je die chat verwijdert, die Chrome ontkoppelt of het taf naar een andere Chrome verplaatst. Je kunt daar ook bestanden aan een bericht toevoegen: net als bestanden die je in de tafs-apps toevoegt, gaan ze met dat bericht naar onze AI-aanbieder en worden ze er 30 dagen mee bewaard, of korter als de chat wordt verwijderd (een bestand dat geen bericht gebruikt, ongeveer een uur), en alleen wie een bestand heeft toegevoegd, kan het openen. Ze bewaart ook haar koppeling met je telefoon, de sites die je voor Coach hebt uitgezet en een willekeurige id voor dit Chrome-profiel, die bij elke koppeling naar KIFF gaat zodat je telefoon deze Chrome herkent. Verwijderen wist alles; ontkoppelen wist alles behalve die id en de voor Coach uitgezette sites. Een taf betaalt nooit zonder je goedkeuring op je telefoon. Voor elke stap die iets doet (een klik, typen, verzenden), ook een die je hebt goedgekeurd, bewaart het ook één screenshot van de pagina, vlak vóór de handeling gemaakt, voor het logboek; nooit voor een pagina die het alleen leest, nooit op een financiële site, een site voor volwassenen of een piraterijsite, of in een wachtwoordmanager, en met wachtwoord-, kaart- en codevelden verborgen voordat het wordt gemaakt. Ook tekst die op een kaartnummer of een sleutel lijkt wordt zwartgemaakt, maar iets wat op een andere manier is geschreven kan toch zichtbaar blijven. Screenshots worden bewaard in versleutelde opslag, gekoppeld aan die stap, 30 dagen lang, en daarna automatisch verwijderd, of eerder als je de koppeling verbreekt, deze Chrome ontkoppelt of je account verwijdert. Die bewaarde screenshots gaan nooit naar onze AI-aanbieder. De persoon die die Chrome koppelde en de beheerders van het account zien elk onder zijn stap in de Activiteit van het taf. Ze tonen alleen de eigen stappen van een taf, nooit je eigen surfen. Deze bewaarde screenshots worden alleen gemaakt in een Chrome waar de persoon die hem koppelde afbeeldingen van stappen aanzette, bij het koppelen of later. Elke beheerder kan ze uitzetten voor elke Chrome in het account, waarmee ook de bewaarde worden verwijderd. Een taf werkt in je Chrome ook zonder. Als de AI-toestemming van je account afbeeldingen dekt en geen beheerder dit voor de Chromes van het account heeft uitgezet, kan een taf onze AI-aanbieder ook een screenshot sturen van een pagina waarop het werkt, op dezelfde manier gemaakt: met wachtwoord-, kaart- en codevelden verborgen, en nooit op een financiële site, een site voor volwassenen of een piraterijsite, of in een wachtwoordmanager. Van die screenshot wordt alleen een digitale vingerafdruk (een hash) bewaard, onder de stap. tafs herkent financiële sites (banken, betalingen, beleggen, crypto en wallets), sites voor volwassenen en piraterijsites, en wachtwoordmanagers aan een lijst en aan woorden in hun adres, dus een site die het niet herkent, wordt als elke andere behandeld. Mail-, gezondheids- en overheidssites horen daar niet bij: een taf werkt op zo'n site alleen als zijn Card die noemt, zoals op elke andere site.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". Een Windows-pc zonder TPM kan niet bij tafs inloggen. KIFF bewaart de publieke helft van de sleutel, de naam en het platform van het apparaat, en wanneer het is toegevoegd en voor het laatst is gebruikt, zodat het je antwoorden op vastgehouden aanroepen en je goedkeuringen van koppelingen kan controleren.</li><li><strong>Je horloge:</strong> een horloge bevat geen wachtwoord of sleutel, praat alleen met je gekoppelde telefoon en, tijdens een gesprek, met de relay van tafs cloud, en keurt nooit goed. Bij een gesprek met een taf, gestart terwijl je horloge je telefoon kan bereiken, gaat wat de microfoon van het horloge hoort via de relay van tafs cloud naar Microsoft Azure in de EU, net als op je telefoon, en het horloge houdt er niets van, ook niet het eenmalige ticket van het gesprek zodra het eindigt. Buiten een gesprek stuurt het wat je tegen Coach of tegen het gekozen taf zegt alleen als tekst, via de telefoon, zodra je de AI hebt toegestaan. De eigen spraakdienst van het horloge, die van Apple of van Google, zet je woorden om in die tekst. Op Wear OS doet de spraakherkenning van je telefoon dat, op de telefoon zelf, als die dienst stopt voordat je klaar bent. Het kan alleen weigeren, stilzetten of naar Coach of een taf sturen zolang het een schermvergrendeling of toegangscode heeft en ontgrendeld is. Wat je naar een taf stuurt, komt in de eigen chat van dat taf, alsof je het op je telefoon had geschreven. De chat van een taf, bedragen inbegrepen, wordt elke keer dat hij open is via de telefoon gelezen, en het horloge bewaart alleen de recente berichten die zijn eigen deel hieronder beschrijft. Met de apps gesloten geeft je telefoon nieuwe antwoorden en berichten door aan het horloge via de eigen telefoon-horlogeverbinding van het systeem (die van Apple op een Apple Watch, die van Google Play-services op Wear OS), die ze op telefoon en horloge alleen bewaart tot het horloge ze heeft opgehaald; de pushmelding die je telefoon wekt, bevat geen woorden. Een antwoord dat binnenkomt terwijl je niet naar het horloge kijkt, verschijnt ook als melding, op je iPhone en Apple Watch of op je Wear OS-horloge, met zijn woorden maar zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, en blijft staan tot je het wegveegt; een vergrendeld Wear OS-horloge toont alleen dat er een antwoord klaarstaat.</li><li><strong>Apple Watch:</strong> Het toont de pagina van elk taf zonder die te bewaren. Om meteen te openen bewaart het de naam van elk taf en of het gestopt of gepauzeerd is, in een bestand dat het niet kan lezen zolang het vergrendeld is, en alleen zolang het horloge een toegangscode heeft. Dat verdwijnt wanneer jij of je iPhone uitlogt, de volgende keer dat de app opent of sluit zonder toegangscode, en na 24 uur. Het bewaart je Inbox, in een bestand dat het niet kan lezen zolang het vergrendeld is: elke vastgehouden aanroep als de naam van zijn taf en wat het vraagt, zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, en de antwoorden van Coach op wat je vanaf het horloge stuurde, als tekst. Als je op het horloge uitlogt, bewaart het ook dat je dat deed, tot je op het horloge weer inlogt. Verder bewaart het niets als het horloge geen toegangscode heeft. De Inbox verdwijnt als je op het horloge uitlogt of je iPhone uitlogt, of de volgende keer dat de app opent of sluit zonder toegangscode. De enige meldingen die het toont zijn die van je iPhone. Als je op een horloge met een toegangscode op de microfoon tikt, neemt het op wat je zegt, maximaal 30 seconden, en stuurt het de opname alleen naar je gekoppelde iPhone. Je iPhone maakt er tekst van met zijn eigen spraakherkenning, op de iPhone, en verwijdert de opname dan: geen opname gaat naar KIFF of naar een spraakdienst, en elke kopie is binnen 2 minuten weg. Sluit een app eerder of gaat die naar de achtergrond, dan wordt zijn kopie binnen 2 minuten nadat de app weer draait verwijderd. Je leest de tekst op het horloge voordat je hem verstuurt. Staat spraakherkenning uit voor tafs op je iPhone (Instellingen › Privacy en beveiliging › Spraakherkenning), dan wordt er niets tekst, en kun je je bericht in plaats daarvan typen. Wat je met het toetsenbord dicteert, gaat via de eigen spraakdienst van het horloge, zoals hierboven staat. Zodat een gesprek meteen opent, bewaart het ook de laatste 30 berichten van elk van maximaal 20 gesprekken die je erop hebt geopend, van Coach en je tafs, alleen als tekst en zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, vergrendeld zoals de Inbox; ze verdwijnen met de Inbox, en als een gesprek 30 dagen niet is geopend. Als je een bericht aan Coach bewaart voor later, bewaart hij ook dat ene bericht, als tekst, in een eigen bestand, vergrendeld zoals dat van de Inbox, en verstuurt hij het als je iPhone weer bereikbaar is. Het wordt verwijderd zodra het verstuurd is, als je het verwijdert, als jij of je iPhone uitlogt, of als het horloge geen toegangscode meer heeft.</li><li><strong>Wear OS:</strong> het toont het e-mailadres van je account en de agenda van vandaag zonder ze te bewaren. Om meteen te openen, bewaart het, versleuteld, het aantal van wat op je wacht, en de naam van elk taf en of het stilgezet of gepauzeerd is: nooit een bedrag, de details van een vastgehouden aanroep of de chat van een taf. Dat wordt gewist als je uitlogt, als het horloge vergrendelt of van je pols gaat, en na 24 uur. Het bewaart je Inbox, waarin elke regel de naam van een taf is en wat het zegt, zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, en één bericht dat voor later is bewaard, als tekst. Uitloggen, op het horloge of op de telefoon, wist dat allemaal. Voor de tegel bewaart het ook hoeveel er op je wacht, alleen getoond zolang het horloge ontgrendeld is, en gewist als je uitlogt, of de volgende keer dat de tegel wordt getoond terwijl het horloge vergrendeld is of geen schermvergrendeling heeft. Voor de tegel ‘Praten’ bewaart het ook, versleuteld, de namen van maximaal vier tafs, de tafs die je hebt vastgezet of de laatste twee die je vanaf het horloge hebt gebeld, alleen getoond zolang het horloge ontgrendeld is, en gewist als je uitlogt, of de volgende keer dat een tegel wordt getoond terwijl het horloge vergrendeld is of geen schermvergrendeling heeft. De tegel kan ze nog tot 2 minuten tonen nadat het horloge vergrendelt. Welke tafs je hebt vastgezet en de laatste twee die je vanaf het horloge hebt gebeld, bewaart het alleen als id's, tot je uitlogt. Nadat je op het horloge hebt uitgelogd, bewaart het een notitie daarvan, tot je weer inlogt. De Inbox verdwijnt ook de volgende keer dat de app opent of sluit terwijl het horloge vergrendeld is of geen schermvergrendeling heeft. Een bericht dat voor later is bewaard, blijft tot je het verstuurt of verwijdert, omdat je hebt gevraagd het te versturen. Stopt de spraakdienst van het horloge voordat je klaar bent, dan stuurt het horloge de opname naar je telefoon, die er op de telefoon zelf tekst van maakt, nooit op een server. De opname wordt op beide gewist zodra de tekst terug is of je annuleert, en uiterlijk na 2 minuten. Alleen de tekst gaat naar Coach of je taf. Het resultaat van een taf kan in de meldingen van het horloge blijven tot je het wegveegt of op het horloge uitlogt. Zodat een gesprek meteen opent, bewaart het ook de laatste 30 berichten van elk van maximaal 20 gesprekken die je erop hebt geopend, van Coach en je tafs, alleen als tekst en zonder bedrag dat de app herkent aan het valutateken, de valutacode of de valutanaam, versleuteld; ze verdwijnen als je uitlogt, op het horloge of op de telefoon, en als een gesprek 30 dagen niet is geopend, en een horloge zonder schermvergrendeling bewaart er geen. Een bericht dat voor later is bewaard, wordt ook verwijderd als het horloge geen schermvergrendeling meer heeft.</li><li><strong>Passkeys:</strong> als je goedkeurt met een passkey op je computer, zoals Windows Hello of een beveiligingssleutel, blijven je gezicht, vingerafdruk of pincode bij het eigen systeem van de computer. KIFF bewaart de publieke sleutel van de passkey, de id ervan, een teller en een naam, nooit iets geheims, en weigert een passkey die met andere apparaten synchroniseert.</li><li><strong>Meldingen:</strong> op een telefoon, een tablet of een Mac met de iPad-app bewaren we, als je ze aanzet, het pushtoken van het apparaat bij je persoons-id van KIFF, en de taal die de app toonde. Een melding gaat via Apple of Google met alleen welk taf en wat het wil, en bij de melding van een deur de naam of het e-mailadres van wie er schreef: nooit een bedrag of de details van een verzoek. De app voegt die op het apparaat zelf toe, vanuit KIFF, zodat de melding van een ontgrendelde telefoon een bedrag, een handelaar of een persoon kan tonen. Een horloge dat zo'n melding overneemt, kan hetzelfde tonen. Op een vergrendelde Android-telefoon toont die alleen “Een taf wacht op jou”, en op een vergrendelde iPhone ook, tenzij je de voorvertoningen ervan op altijd tonen hebt gezet. Op een Windows-pc, een Linux-computer of een Mac met de macOS 12-app maakt de app de meldingen zelf terwijl die draait, zonder pushtoken en niet via een ander bedrijf. Op Windows en Linux tonen ze welk taf, wat het wil doen, het bedrag, waarom en tot wanneer; in de macOS 12-app tonen ze de woorden van KIFF voor de aanroep, zodra je ze aanzet, en toont een vergrendeld scherm wat de voorvertoningsinstelling van de Mac toestaat. Op Windows staan ze uit tot je ze aanzet, en tonen ze alleen “Een taf wacht op jou” terwijl het scherm vergrendeld is. Een melding die werd getoond voordat het scherm werd vergrendeld, houdt haar details in de meldingenlijst van Windows. Op Linux staan ze aan tot je ze uitzet, en wat een vergrendeld scherm toont, hangt af van je desktop. Een telefoon die updates aan een horloge doorgeeft, houdt zijn pushtoken geregistreerd, ook als meldingen uit staan, alleen zodat een stille push hem kan wekken om updates aan het horloge door te geven; die push bevat geen woorden en toont niets.</li><li><strong>Taal:</strong> de tafs-dienst bewaart de taal van het account, van wie het laatst met Coach chatte, maximaal drie maanden, zodat de rapporten van een taf in die taal komen.</li><li><strong>Je tools:</strong> als je een tool koppelt, log je in bij de eigen aanbieder van de tool. Voor een app waarbij planque zelf inlogt, zoals Stripe, of een sleutel die je opgeeft, bewaart planque dat token of die sleutel voor je bedrijf, versleuteld. Bij een beheerde koppeling bewaart Composio, de koppelingsdienst waarmee planque werkt, de login, en bewaart planque alleen het logboek van de koppeling en de tools die je hebt goedgekeurd (zie <a href=\"#google\">Google-gebruikersgegevens</a>). Het logboek van een koppeling kan het account bevatten waarmee is ingelogd (de naam of het e-mailadres en de id die de aanbieder, of Composio bij een beheerde koppeling, het geeft; bij een bank de naam van de organisatie, haar land en de laatste tekens van haar id), gelezen bij de aanbieder wanneer je inlogt, zodat de app je kan laten zien welk account het is, zodat een opnieuw begonnen aanmelding alleen met datzelfde account wordt afgerond en, bij een bank, zodat een factuur alleen de velden bevat die haar land vraagt. KIFF gebruikt beheerde koppelingen alleen voor de apps die op <a href=\"/nl/subprocessors#composio\">/subprocessors</a> staan.</li><li id=\"app-events\"><strong>App-gebeurtenissen:</strong> als je een gebeurtenis van een app voor een taf goedkeurt, zoals een nieuwe bestelling, meldt de app die aan Composio, de verbindingsdienst, die haar aan planque meldt. planque geeft door wat er gebeurde aan tafs en bewaart het alleen tot het is afgeleverd; Composio kan het tot een jaar in zijn logboeken bewaren, in de Verenigde Staten, zoals de invoer en het antwoord van een beheerde aanroep. De run van het taf leest het zoals hij leest wat een tool teruggeeft, dus het gaat met die run naar het AI-model en wordt bewaard zoals de run. Een gebeurtenis die binnenkomt vlak voordat het taf klaar is om haar te lezen, wacht tot 10 minuten. Een die binnenkomt terwijl het account geen tegoed heeft, of terwijl het taf wacht op je toestemming voor AI-gebruik, of terwijl het taf of het account is stilgezet, wacht tot 48 uur, wordt dan als onbeantwoord gemeld en binnen een dag daarna verwijderd.</li><li><strong>Je browser (Chrome):</strong> als je de tafs-extensie aan je telefoon koppelt, kan een taf werken in het Chrome-profiel dat je hebt gekoppeld, alleen op de sites die de koppeling noemt. Als je het op je telefoon goedkeurt, kan het in plaats daarvan elke openbare website openen en lezen, binnen de grenzen van zijn Card. Het opent nooit onze eigen sites of een pagina waar je inlogt op een account of de console van een cloud bedient. E-mail, bestanden en berichten, gezondheids-, overheids- en gevoelige sites opent het alleen waar zijn Card ze noemt. Het logt in, verstuurt een formulier of uploadt een bestand alleen op een site die zijn Card daarvoor noemt, en vraagt het je overal elders eerst. Het opent eigen tabbladen in een tabbladgroep die je kunt zien, pauzeren of stoppen, en het pauzeert als je er een aanraakt. Een taf dat je vanuit het zijpaneel van de extensie start, werkt in plaats daarvan in het tabblad waarop je in dat venster bent, als het op een pagina staat die hij mag openen: het tabblad komt in zijn groep en wordt behandeld als een van de zijne, en het blijft open als het taf stopt. Het neemt dat tabblad alleen over als die pagina de eerste is die het nodig heeft. Daar kan hij klikken en typen, alleen op zijn eigen sites of, met toegang tot elke site, alleen waar zijn Card die stap toestaat. In dat tabblad leest hij de pagina waar die is, en opent hij elke andere pagina in een eigen tabblad; alleen een stap die hij daar zet, zoals een klik, kan je tabblad verplaatsen, en alleen naar een pagina die hij mag openen. Het leest die pagina's als tekst en formuliervelden, zonder wachtwoord-, kaart- en codevelden, nooit je andere tabbladen. In die tekst worden kaartnummers ingekort tot hun laatste vier cijfers, en sleutels, tokens, IBAN's en links met een wachtwoord of token erin worden gemaskeerd waar ze herkend kunnen worden. Die tekst gaat als deel van de run naar onze AI-aanbieder en wordt met de run bewaard, zoals het resultaat van elke tool. Elke stap komt in het Logboek met de site en de naam van het veld, nooit met wat in een geheim veld is getypt. Voor elke wijziging die een taf maakt, bewaart KIFF de pagina ervoor en erna, als tekst zonder die velden, hoogstens 30 dagen, en verwijdert die eerder als je de koppeling verbreekt of je account verwijdert. Deze pagina's kunnen gegevens van anderen tonen, zoals je klanten; KIFF verwerkt ze voor jou, als verwerker. De extensie bewaart op je computer haar eigen sleutel, haar sessie bij KIFF en welke chats met Coach erin zijn begonnen, nooit je wachtwoorden: op een inlogpagina stopt het taf en vraagt je zelf in te loggen, in je eigen tabblad. Je kunt ook met Coach praten vanuit het zijpaneel van de extensie. Coach leest de pagina pas als je dat in de extensie hebt toegestaan, met een eigen toestemming die je daar kunt intrekken, en je kunt altijd een bericht zonder de pagina sturen. Als je hem daar een bericht stuurt, gaat de voorste pagina met dat bericht mee, alleen als zichtbare tekst, nooit wat je hebt getypt, behalve op een financiële site, een site voor volwassenen of een piraterijsite, een wachtwoordmanager of een site die je voor Coach hebt uitgezet. Veldwaarden en wachtwoorden worden niet gelezen; kaartnummers worden ingekort tot hun laatste vier cijfers; sleutels en als geheim gelabelde waarden worden gemaskeerd. Ook eenmalige codes die de tekst van de pagina in het Engels, Frans, Spaans of Duits zo noemt, worden gemaskeerd. Die gaat alleen voor dat bericht naar onze AI-aanbieder; tafs bewaart de pagina alleen tot het antwoord klaar is, en bewaart de naam van de site bij je chat, getoond als „Gelezen:”, 30 dagen lang. Het antwoord van Coach kan de pagina citeren en wordt zoals elk antwoord bij je chat bewaard. Hetzelfde geldt voor een bericht dat je daar aan een taf stuurt, met dezelfde toestemming, maar alleen op een van de eigen sites van dat taf: elders wordt niets gelezen, in die beurt leest het taf alleen, en zijn antwoord kan uit de pagina citeren. Bij een taf wordt de tekst van de pagina alleen bij zijn run bewaard tot die run eindigt. Het zijpaneel toont de chats die in die Chrome zijn begonnen sinds je hem hebt gekoppeld; je andere chats blijven op je telefoon en je andere apparaten. Als een taf in die Chrome werkt voor een bericht dat je vanaf een ander apparaat hebt gestuurd, toont het zijpaneel ook die run: het bericht, de stappen en het antwoord, nooit de rest van die chat, totdat je die chat verwijdert, die Chrome ontkoppelt of het taf naar een andere Chrome verplaatst. Je kunt daar ook bestanden aan een bericht toevoegen: net als bestanden die je in de tafs-apps toevoegt, gaan ze met dat bericht naar onze AI-aanbieder en worden ze er 30 dagen mee bewaard, of korter als de chat wordt verwijderd (een bestand dat geen bericht gebruikt, ongeveer een uur), en alleen wie een bestand heeft toegevoegd, kan het openen. Ze bewaart ook haar koppeling met je telefoon, de sites die je voor Coach hebt uitgezet en een willekeurige id voor dit Chrome-profiel, die bij elke koppeling naar KIFF gaat zodat je telefoon deze Chrome herkent. Verwijderen wist alles; ontkoppelen wist alles behalve die id en de voor Coach uitgezette sites. Een taf betaalt nooit zonder je goedkeuring op je telefoon. Voor elke stap die iets doet (een klik, typen, verzenden), ook een die je hebt goedgekeurd, bewaart het ook één screenshot van de pagina, vlak vóór de handeling gemaakt, voor het logboek; nooit voor een pagina die het alleen leest, nooit op een financiële site, een site voor volwassenen of een piraterijsite, of in een wachtwoordmanager, en met wachtwoord-, kaart- en codevelden verborgen voordat het wordt gemaakt. Ook tekst die op een kaartnummer of een sleutel lijkt wordt zwartgemaakt, maar iets wat op een andere manier is geschreven kan toch zichtbaar blijven. Screenshots worden bewaard in versleutelde opslag, gekoppeld aan die stap, 30 dagen lang, en daarna automatisch verwijderd, of eerder als je de koppeling verbreekt, deze Chrome ontkoppelt of je account verwijdert. Die bewaarde screenshots gaan nooit naar onze AI-aanbieder. De persoon die die Chrome koppelde en de beheerders van het account zien elk onder zijn stap in de Activiteit van het taf. Ze tonen alleen de eigen stappen van een taf, nooit je eigen surfen. Deze bewaarde screenshots worden alleen gemaakt in een Chrome waar de persoon die hem koppelde afbeeldingen van stappen aanzette, bij het koppelen of later. Elke beheerder kan ze uitzetten voor elke Chrome in het account, waarmee ook de bewaarde worden verwijderd. Een taf werkt in je Chrome ook zonder. Als de AI-toestemming van je account afbeeldingen dekt en geen beheerder dit voor de Chromes van het account heeft uitgezet, kan een taf onze AI-aanbieder ook een screenshot sturen van een pagina waarop het werkt, op dezelfde manier gemaakt: met wachtwoord-, kaart- en codevelden verborgen, en nooit op een financiële site, een site voor volwassenen of een piraterijsite, of in een wachtwoordmanager. Van die screenshot wordt alleen een digitale vingerafdruk (een hash) bewaard, onder de stap. tafs herkent financiële sites (banken, betalingen, beleggen, crypto en wallets), sites voor volwassenen en piraterijsites, en wachtwoordmanagers aan een lijst en aan woorden in hun adres, dus een site die het niet herkent, wordt als elke andere behandeld. Mail-, gezondheids- en overheidssites horen daar niet bij: een taf werkt op zo'n site alleen als zijn Card die noemt, zoals op elke andere site. Als je daar ja op hebt gezegd, vragen de eigen tabbladen van een taf ook elke site om je gegevens niet te verkopen of te delen, met het signaal Global Privacy Control. De site beslist of hij zich daaraan houdt. Een taf beantwoordt nooit een cookiebanner voor jou: die beantwoord je zelf.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -181,7 +181,43 @@ func TafsPrivacyNL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Vanuit een andere applicatie:</strong> als je een deur opent zodat een andere applicatie een taf werk kan geven, bewaart de tafs-dienst elk van haar sleutels via een vingerafdruk van de hele sleutel, met de naam die je hem geeft, zijn laatste vier tekens, wanneer hij is gemaakt en het laatst is gebruikt, en wanneer en door wie hij is ingetrokken; nooit de sleutel zelf, die één keer wordt getoond, op je telefoon. Een ingetrokken sleutel opent de deur niet meer; de laatste 20 ingetrokken sleutels houden hun naam en laatste vier tekens op de deur, zodat je kunt blijven zien welke sleutel elk verzoek stuurde. Dat alles verdwijnt als je de deur of het taf verwijdert. Een deur die Coach ontwerpt voor jouw ja wordt 7 dagen bewaard. Elk verzoek dat de tafs-dienst aanneemt wordt 30 dagen bewaard: de velden die de applicatie stuurde (hoogstens 20, van elk hoogstens 4.000 tekens), het label dat het meestuurde zodat hetzelfde verzoek nooit twee keer loopt, zijn eigen kenmerk voor het verzoek, als het er een stuurde, de run die het startte en het antwoord van het taf. Als je de deur of het taf verwijdert, kunnen de verzoeken ervan niet meer worden gelezen en worden ze kort daarna gewist; als je je account verwijdert, ook. Een verzoek dat op of vóór 10 december 2026 is aangenomen, wordt de volle 30 dagen bewaard. Een geweigerd verzoek bewaart niets.</li><li><strong>Aankopen:</strong> Solo en creditpakketten worden verkocht door Apple via de App Store, of door Google via de facturering van Google Play. Zij vertellen ons wat er is gekocht, voor welk KIFF-account (een willekeurige id), wanneer, en hun transactie- of orderreferenties. Ze geven ons niet je Apple ID of Google-account, naam, e-mailadres of kaart.</li></ul><p>De app heeft geen trackers voor analyse of advertenties.</p></section><section id=\"ai\"><h2>5. De AI in tafs</h2><p>tafs gebruikt de AI Claude van Anthropic voor Coach en je tafs. Anthropic, of een van de cloudaanbieders op onze pagina met subverwerkers, draait die voor ons. Die pagina zegt welke, en waar. De app vraagt het je voordat er iets naartoe gaat.</p><ul><li>Wat ernaartoe gaat: wat je aan Coach en je tafs schrijft, de bestanden die je bijvoegt, wat je gekoppelde apps een taf teruggeven terwijl het werkt, en wat er op je scherm staat terwijl Coach je in de app helpt.</li><li>Uit Chrome: de voorste pagina, als je Coach schrijft in het zijpaneel van de extensie, zodra je Coach daar pagina's laat lezen. Ook als je daar een taf schrijft, op een van zijn eigen sites.</li><li>Wat nooit wordt verzonden: de wachtwoorden en sleutels die je gekoppelde apps gebruiken, of je vingerafdruk.</li><li>Het bedrijf dat hem draait, gebruikt het om te antwoorden en verwijdert het binnen 30 dagen, tenzij het wordt gemarkeerd als in strijd met zijn gebruiksregels of de wet vereist dat het bewaard blijft.</li><li>Er wordt niets verzonden voordat je het toestaat. Je kunt het intrekken bij Account.</li></ul><p>Als je je toestemming intrekt, antwoorden Coach en je tafs je niet meer, en wordt een taf waarvan de runs op jouw toestemming rusten, gepauzeerd. tafs bewaart van elke toestemming die je geeft of intrekt een registratie, met wanneer en welke versie van de tekst, 10 jaar vanaf de laatste wijziging, om te laten zien waarmee je hebt ingestemd; als je je account verwijdert, wordt die eerder gewist. Het <a href=\"/nl/privacy#ai-in-tafs\">privacybeleid van KIFF</a> geeft de details.</p><p>Een antwoord dat een taf zelf via een deur verstuurt, en elk bericht dat zijn Slack- of Telegram-bot plaatst, begint met een regel die zegt dat een AI-agent het schreef en namens wie: het bedrijf van het taf, als dat is ingesteld, anders de naam die je kiest om te tonen, anders de bedrijfsnaam van je account. Is geen van deze ingesteld, zoals bij Solo zolang je geen naam kiest, dan noemt de regel niemand. Een antwoord dat je zelf verstuurt, ook een dat het taf als concept schreef, heeft die regel niet.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Vanuit een andere applicatie:</strong> als je een deur opent zodat een andere applicatie een taf werk kan geven, bewaart de tafs-dienst elk van haar sleutels via een vingerafdruk van de hele sleutel, met de naam die je hem geeft, zijn laatste vier tekens, wanneer hij is gemaakt en het laatst is gebruikt, en wanneer en door wie hij is ingetrokken; nooit de sleutel zelf, die één keer wordt getoond, op je telefoon. Een ingetrokken sleutel opent de deur niet meer; de laatste 20 ingetrokken sleutels houden hun naam en laatste vier tekens op de deur, zodat je kunt blijven zien welke sleutel elk verzoek stuurde. Dat alles verdwijnt als je de deur of het taf verwijdert. Een deur die Coach ontwerpt voor jouw ja wordt 7 dagen bewaard. Elk verzoek dat de tafs-dienst aanneemt wordt 30 dagen bewaard: de velden die de applicatie stuurde (hoogstens 20, van elk hoogstens 4.000 tekens), het label dat het meestuurde zodat hetzelfde verzoek nooit twee keer loopt, zijn eigen kenmerk voor het verzoek, als het er een stuurde, de run die het startte en het antwoord van het taf. Als je de deur of het taf verwijdert, kunnen de verzoeken ervan niet meer worden gelezen en worden ze kort daarna gewist; als je je account verwijdert, ook. Een verzoek dat op of vóór 10 december 2026 is aangenomen, wordt de volle 30 dagen bewaard. Een geweigerd verzoek bewaart niets.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("nl").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 57, Col: 49}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("nl").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 57, Col: 91}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Aankopen:</strong> Solo en creditpakketten worden verkocht door Apple via de App Store, of door Google via de facturering van Google Play. Zij vertellen ons wat er is gekocht, voor welk KIFF-account (een willekeurige id), wanneer, en hun transactie- of orderreferenties. Ze geven ons niet je Apple ID of Google-account, naam, e-mailadres of kaart.</li></ul><p>De app heeft geen trackers voor analyse of advertenties.</p></section><section id=\"ai\"><h2>5. De AI in tafs</h2><p>tafs gebruikt de AI Claude van Anthropic voor Coach en je tafs. Anthropic, of een van de cloudaanbieders op onze pagina met subverwerkers, draait die voor ons. Die pagina zegt welke, en waar. De app vraagt het je voordat er iets naartoe gaat.</p><ul><li>Wat ernaartoe gaat: wat je aan Coach en je tafs schrijft, de bestanden die je bijvoegt, wat je gekoppelde apps een taf teruggeven terwijl het werkt, en wat er op je scherm staat terwijl Coach je in de app helpt.</li><li>Uit Chrome: de voorste pagina, als je Coach schrijft in het zijpaneel van de extensie, zodra je Coach daar pagina's laat lezen. Ook als je daar een taf schrijft, op een van zijn eigen sites.</li><li>Wat nooit wordt verzonden: de wachtwoorden en sleutels die je gekoppelde apps gebruiken, of je vingerafdruk.</li><li>Het bedrijf dat hem draait, gebruikt het om te antwoorden en verwijdert het binnen 30 dagen, tenzij het wordt gemarkeerd als in strijd met zijn gebruiksregels of de wet vereist dat het bewaard blijft.</li><li>Er wordt niets verzonden voordat je het toestaat. Je kunt het intrekken bij Account.</li></ul><p>Als je je toestemming intrekt, antwoorden Coach en je tafs je niet meer, en wordt een taf waarvan de runs op jouw toestemming rusten, gepauzeerd. tafs bewaart van elke toestemming die je geeft of intrekt een registratie, met wanneer en welke versie van de tekst, 10 jaar vanaf de laatste wijziging, om te laten zien waarmee je hebt ingestemd; als je je account verwijdert, wordt die eerder gewist. Het <a href=\"/nl/privacy#ai-in-tafs\">privacybeleid van KIFF</a> geeft de details.</p><p>Een antwoord dat een taf zelf via een deur verstuurt, en elk bericht dat zijn Slack- of Telegram-bot plaatst, begint met een regel die zegt dat een AI-agent het schreef en namens wie: het bedrijf van het taf, als dat is ingesteld, anders de naam die je kiest om te tonen, anders de bedrijfsnaam van je account. Is geen van deze ingesteld, zoals bij Solo zolang je geen naam kiest, dan noemt de regel niemand. Een antwoord dat je zelf verstuurt, ook een dat het taf als concept schreef, heeft die regel niet.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,98 +225,136 @@ func TafsPrivacyNL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Wie er nog meer gegevens ontvangt</h2><p>We verkopen je persoonsgegevens niet en delen ze niet voor advertenties.</p><p>Voor tafs gebruiken we deze bedrijven: Amazon Web Services (hosting, inclusief de opslag van tafs en de koppelingen van planque), Clerk (inloggen voor KIFF-accounts), Anthropic (het AI-model, gedraaid door Anthropic, Amazon Web Services, Google Cloud of Microsoft Azure), Composio (de logins van beheerde koppelingen, en de aanroepen die planque het laat doen), Apple (pushmeldingen), Google (pushmeldingen op Android, en de facturering van Google Play) en Amazon SES (de e-maildeur van een taf; gemelde antwoorden, die naar het team van KIFF gaan). De officiële, actuele lijst, met wat elk ervan raakt en waar, staat op <a href=\"/nl/subprocessors\">/subprocessors</a>.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<section id=\"sharing\"><h2>7. Wie er nog meer gegevens ontvangt</h2><p>We verkopen je persoonsgegevens niet en delen ze niet voor advertenties.</p><p>Voor tafs gebruiken we deze bedrijven: Amazon Web Services (hosting, inclusief de opslag van tafs en de koppelingen van planque), Clerk (inloggen voor KIFF-accounts), Anthropic (het AI-model, gedraaid door Anthropic, Amazon Web Services, Google Cloud of Microsoft Azure), Composio (de logins van beheerde koppelingen, en de aanroepen die planque het laat doen), Apple (pushmeldingen), Google (pushmeldingen op Android, en de facturering van Google Play) en Amazon SES (de e-maildeur van een taf; gemelde antwoorden, die naar het team van KIFF gaan). De officiële, actuele lijst, met wat elk ervan raakt en waar, staat op <a href=\"/nl/subprocessors\">/subprocessors</a>.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if VoiceForCustomers {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("nl").Sharing)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 79, Col: 34}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Sommige ervan bevinden zich buiten de Europese Economische Ruimte, vooral in de Verenigde Staten. Het <a href=\"/nl/privacy#transfers\">privacybeleid van KIFF</a> zegt hoe die doorgiften worden gewaarborgd.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"retention\"><h2>8. Hoe lang we het bewaren</h2><ul><li>Wat je tools een taf teruggeven: alleen tot de run eindigt. In een chat wordt wat het alleen heeft gelezen versleuteld bewaard voor zijn volgende berichten, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen.</li><li>De runs en chats van een taf, met de samenvatting van een chat: 30 dagen. Zijn geheugennotities: tot het taf wordt verwijderd. Je kunt een eigen chat met Coach eerder verwijderen: de berichten en de bestanden die je hebt toegevoegd, worden meteen verwijderd, terwijl de vastlegging dat elke run ervan plaatsvond, wanneer en wat die kostte, die 30 dagen blijft. Als je een antwoord meldt, bewaart KIFF dat antwoord, je reden en je notitie 180 dagen, of totdat je die chat of je account verwijdert. KIFF mailt ze ook naar het team dat meldingen leest, waar die mail wordt bewaard zoals de supportmail van KIFF.</li><li>De korte notities van Coach voor zijn volgende antwoord, zoals waarom een koppeling in een chat niet lukte, of dat een Card is goedgekeurd: tot dat antwoord ze opneemt, hoogstens 7 dagen; daarna als deel van die chat, zolang de chat wordt bewaard. Een kopie blijft 24 uur, zodat een opnieuw verzonden bericht dezelfde notitie krijgt. De notitie van een chat wordt alleen in die chat gebruikt.</li><li>Vingerafdrukken van de berichten die je naar een taf of naar Coach stuurt: elke vingerafdruk wordt 30 dagen vanaf zijn bericht gebruikt en daarna automatisch verwijderd, binnen ongeveer twee maanden na dat bericht. tafs bewaart per taf hoogstens de nieuwste 200. Een vingerafdruk is een hash met een sleutel, nooit je woorden, en wordt bewaard met wie het bericht stuurde, in welke chat en run, en wanneer, zodat wat de Card van een taf zegt dat het mag doen alleen komt uit wat je zelf schreef, nooit van een pagina of uit het bericht van iemand anders. Een chat verwijderen verwijdert de vingerafdrukken ervan, en het taf verwijderen of je account verwijderen verwijdert ze allemaal.</li><li>Bestanden die je in een chat bijvoegt: met het bericht waarbij ze horen, 30 dagen, of korter als de chat wordt verwijderd, en in elk geval binnen 38 dagen. Een bestand dat geen bericht gebruikt, wordt ongeveer een uur na het uploaden verwijderd. Als je je account verwijdert, worden ze verwijderd.</li><li>Bestanden die je tafs afleveren: 30 dagen vanaf de run die ze maakte, daarna binnen een dag automatisch verwijderd. Iedereen in je account kan er eerder een verwijderen met ‘Nu verwijderen’: het bestand zelf is meteen weg, zonder dat er een kopie blijft; de naam, de grootte en het taf en de run die het maakten, kunnen tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om die na een storing te herstellen. Een taf verwijderen of je account verwijderen, verwijdert de bestanden ervan. Een bestand delen verstuurt het bestand zelf, en de gedeelde kopie blijft bij de app waarmee je het deelde. Om een bestand te downloaden, maken we voor een ingelogd lid van je account een link die na één minuut niet meer werkt; een andere link ernaar maken we niet.</li><li id=\"items-kept\">Onderdelen van een taf, elk met zijn laatste 10 versies: een onderdeel dat niet klaar is, blijft bewaard tot het als klaar is gemarkeerd. Een onderdeel dat klaar is, blijft 30 dagen na zijn laatste wijziging bewaard en wordt daarna binnen een paar dagen automatisch verwijderd. Het taf verwijderen of je account verwijderen, verwijdert ze eerder. Een verwijderd onderdeel kan tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om het na een storing te herstellen. Een kopie van je gegevens die je opvraagt, bevat de onderdelen die je kunt zien.</li><li>Wat een tool teruggaf, in het logboek van planque van elke aanroep: 24 uur. Daarna bewaart het logboek alleen of de aanroep is verzonden, zodat die nooit twee keer wordt verzonden.</li><li>Bij een beheerde verbinding kan Composio, dat de aanroep doet, ook de invoer en het antwoord van de dienst tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li><li>Het token of de sleutel van een koppeling in planque, of de login van een beheerde koppeling bij Composio: tot je die ontkoppelt. Als een andere koppeling van je hetzelfde account bij die leverancier kan gebruiken, blijft die, ongebruikt, bewaard tot je ook die ontkoppelt, en wordt dan ingetrokken. ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var13 string
-			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("nl"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 96, Col: 332}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Het logboek van de goedkeuringen ervan: tot het account eindigt.</li><li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li><li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if DoorCasesShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("nl").Kept)
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("nl").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 100, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 82, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			if DataExportShown {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("nl").Kept)
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("nl").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 103, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 85, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Al het andere staat in het <a href=\"/nl/privacy#retention\">onderdeel Bewaartermijnen van KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Rechtsgronden</h2><p>Uitvoering van een overeenkomst, om je account en je tafs te laten werken. Gerechtvaardigde belangen, voor beveiliging, fraudepreventie en het opsporen van misbruik. Toestemming, voor de AI in tafs (<a href=\"#ai\">sectie 5</a>). Wettelijke verplichting, voor de belastingadministratie. Het <a href=\"/nl/privacy#lawful-bases\">privacybeleid van KIFF</a> geeft de details.</p></section><section id=\"rights\"><h2>10. Je rechten</h2><p>Op grond van de AVG kun je vragen om inzage in je gegevens, rectificatie, wissing, beperking of een overdraagbare kopie, bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen, en je toestemming intrekken. Mail naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; we antwoorden zonder onnodige vertraging en uiterlijk binnen één maand; voor een ingewikkeld verzoek hebben we soms twee maanden extra nodig, en dat laten we je binnen de eerste maand weten. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Sommige ervan bevinden zich buiten de Europese Economische Ruimte, vooral in de Verenigde Staten. Het <a href=\"/nl/privacy#transfers\">privacybeleid van KIFF</a> zegt hoe die doorgiften worden gewaarborgd.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"retention\"><h2>8. Hoe lang we het bewaren</h2><ul><li>Wat je tools een taf teruggeven: alleen tot de run eindigt. In een chat wordt wat het alleen heeft gelezen versleuteld bewaard voor zijn volgende berichten, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen.</li><li>De runs en chats van een taf, met de samenvatting van een chat: 30 dagen. Zijn geheugennotities: tot het taf wordt verwijderd. Je kunt een eigen chat met Coach eerder verwijderen: de berichten en de bestanden die je hebt toegevoegd, worden meteen verwijderd, terwijl de vastlegging dat elke run ervan plaatsvond, wanneer en wat die kostte, die 30 dagen blijft. Als je een antwoord meldt, bewaart KIFF dat antwoord, je reden en je notitie 180 dagen, of totdat je die chat of je account verwijdert. KIFF mailt ze ook naar het team dat meldingen leest, waar die mail wordt bewaard zoals de supportmail van KIFF.</li><li>De korte notities van Coach voor zijn volgende antwoord, zoals waarom een koppeling in een chat niet lukte, of dat een Card is goedgekeurd: tot dat antwoord ze opneemt, hoogstens 7 dagen; daarna als deel van die chat, zolang de chat wordt bewaard. Een kopie blijft 24 uur, zodat een opnieuw verzonden bericht dezelfde notitie krijgt. De notitie van een chat wordt alleen in die chat gebruikt.</li><li>Vingerafdrukken van de berichten die je naar een taf of naar Coach stuurt: elke vingerafdruk wordt 30 dagen vanaf zijn bericht gebruikt en daarna automatisch verwijderd, binnen ongeveer twee maanden na dat bericht. tafs bewaart per taf hoogstens de nieuwste 200. Een vingerafdruk is een hash met een sleutel, nooit je woorden, en wordt bewaard met wie het bericht stuurde, in welke chat en run, en wanneer, zodat wat de Card van een taf zegt dat het mag doen alleen komt uit wat je zelf schreef, nooit van een pagina of uit het bericht van iemand anders. Een chat verwijderen verwijdert de vingerafdrukken ervan, en het taf verwijderen of je account verwijderen verwijdert ze allemaal.</li><li>Bestanden die je in een chat bijvoegt: met het bericht waarbij ze horen, 30 dagen, of korter als de chat wordt verwijderd, en in elk geval binnen 38 dagen. Een bestand dat geen bericht gebruikt, wordt ongeveer een uur na het uploaden verwijderd. Als je je account verwijdert, worden ze verwijderd.</li><li>Bestanden die je tafs afleveren: 30 dagen vanaf de run die ze maakte, daarna binnen een dag automatisch verwijderd. Iedereen in je account kan er eerder een verwijderen met ‘Nu verwijderen’: het bestand zelf is meteen weg, zonder dat er een kopie blijft; de naam, de grootte en het taf en de run die het maakten, kunnen tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om die na een storing te herstellen. Een taf verwijderen of je account verwijderen, verwijdert de bestanden ervan. Een bestand delen verstuurt het bestand zelf, en de gedeelde kopie blijft bij de app waarmee je het deelde. Om een bestand te downloaden, maken we voor een ingelogd lid van je account een link die na één minuut niet meer werkt; een andere link ernaar maken we niet.</li><li id=\"items-kept\">Onderdelen van een taf, elk met zijn laatste 10 versies: een onderdeel dat niet klaar is, blijft bewaard tot het als klaar is gemarkeerd. Een onderdeel dat klaar is, blijft 30 dagen na zijn laatste wijziging bewaard en wordt daarna binnen een paar dagen automatisch verwijderd. Het taf verwijderen of je account verwijderen, verwijdert ze eerder. Een verwijderd onderdeel kan tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om het na een storing te herstellen. Een kopie van je gegevens die je opvraagt, bevat de onderdelen die je kunt zien.</li><li>Wat een tool teruggaf, in het logboek van planque van elke aanroep: 24 uur. Daarna bewaart het logboek alleen of de aanroep is verzonden, zodat die nooit twee keer wordt verzonden.</li><li>Bij een beheerde verbinding kan Composio, dat de aanroep doet, ook de invoer en het antwoord van de dienst tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li><li>Het token of de sleutel van een koppeling in planque, of de login van een beheerde koppeling bij Composio: tot je die ontkoppelt. Als een andere koppeling van je hetzelfde account bij die leverancier kan gebruiken, blijft die, ongebruikt, bewaard tot je ook die ontkoppelt, en wordt dan ingetrokken. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
-			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("nl"))
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 114, Col: 511}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 102, Col: 332}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>Om je tafs-account te verwijderen, open je de app, ga je naar Account en tik je op <em>Account verwijderen</em>, en bevestig je. Dat kan niet ongedaan worden gemaakt. Het <a href=\"/nl/privacy#delete-account\">privacybeleid van KIFF</a> zegt wat er wordt verwijderd en wanneer, en hoe je het per e-mail vraagt.</p><p>Je kunt een klacht indienen bij de <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estse Inspectie voor gegevensbescherming (Andmekaitse Inspektsioon)</a>, of bij de toezichthoudende autoriteit waar je woont.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"more\"><h2>11. Beveiliging, kinderen en wijzigingen</h2><p>Onze beveiligingsmaatregelen staan op <a href=\"/nl/security\">/security</a>. tafs is niet op kinderen gericht, en we verzamelen niet bewust persoonsgegevens van kinderen onder de 16. We wijzigen dit beleid zoals het <a href=\"/nl/privacy#changes\">privacybeleid van KIFF</a> dat voor zichzelf bepaalt.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Vragen en verzoeken over privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Formele juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. De eigen voorwaarden van de app staan op <a href=\"/nl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, " Het logboek van de goedkeuringen ervan: tot het account eindigt.</li><li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li><li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DoorCasesShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("nl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 106, Col: 37}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if PhoneLinesForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("nl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 109, Col: 40}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var19 string
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("nl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 112, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</ul><p>Al het andere staat in het <a href=\"/nl/privacy#retention\">onderdeel Bewaartermijnen van KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Rechtsgronden</h2><p>Uitvoering van een overeenkomst, om je account en je tafs te laten werken. Gerechtvaardigde belangen, voor beveiliging, fraudepreventie en het opsporen van misbruik. Toestemming, voor de AI in tafs (<a href=\"#ai\">sectie 5</a>). Wettelijke verplichting, voor de belastingadministratie. Het <a href=\"/nl/privacy#lawful-bases\">privacybeleid van KIFF</a> geeft de details.</p></section><section id=\"rights\"><h2>10. Je rechten</h2><p>Op grond van de AVG kun je vragen om inzage in je gegevens, rectificatie, wissing, beperking of een overdraagbare kopie, bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen, en je toestemming intrekken. Mail naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; we antwoorden zonder onnodige vertraging en uiterlijk binnen één maand; voor een ingewikkeld verzoek hebben we soms twee maanden extra nodig, en dat laten we je binnen de eerste maand weten. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var20 string
+			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("nl"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 123, Col: 511}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</p><p>Om je tafs-account te verwijderen, open je de app, ga je naar Account en tik je op <em>Account verwijderen</em>, en bevestig je. Dat kan niet ongedaan worden gemaakt. Het <a href=\"/nl/privacy#delete-account\">privacybeleid van KIFF</a> zegt wat er wordt verwijderd en wanneer, en hoe je het per e-mail vraagt.</p><p>Je kunt een klacht indienen bij de <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estse Inspectie voor gegevensbescherming (Andmekaitse Inspektsioon)</a>, of bij de toezichthoudende autoriteit waar je woont.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"more\"><h2>11. Beveiliging, kinderen en wijzigingen</h2><p>Onze beveiligingsmaatregelen staan op <a href=\"/nl/security\">/security</a>. tafs is niet op kinderen gericht, en we verzamelen niet bewust persoonsgegevens van kinderen onder de 16. We wijzigen dit beleid zoals het <a href=\"/nl/privacy#changes\">privacybeleid van KIFF</a> dat voor zichzelf bepaalt.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Vragen en verzoeken over privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Formele juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. De eigen voorwaarden van de app staan op <a href=\"/nl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -313,347 +387,347 @@ func tafsPrivacyGoogleNL() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var17 == nil {
-			templ_7745c5c3_Var17 = templ.NopComponent
+		templ_7745c5c3_Var21 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var21 == nil {
+			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google-gebruikersgegevens</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<section id=\"google\"><h2>6. Google-gebruikersgegevens</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan de Google Sheets of de Google Calendar die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan de Google Sheets of de Google Calendar die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan je Gmail, of aan de Google Calendar of de Google Sheets die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan je Gmail, of aan de Google Calendar of de Google Sheets die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft. In je Gmail leest het je berichten en threads om die te vinden die een antwoord nodig hebben, en schrijft het concepten; het verstuurt alleen mail waar de Card van het taf dat toestaat. In Google Calendar en Google Sheets leest het de afspraken in de agenda's waar het voor zorgt, of de spreadsheets die het bijhoudt, en wijzigt het ze alleen waar de Card van het taf dat toestaat. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft. In je Gmail leest het je berichten en threads om die te vinden die een antwoord nodig hebben, en schrijft het concepten; het verstuurt alleen mail waar de Card van het taf dat toestaat. In Google Calendar en Google Sheets leest het de afspraken in de agenda's waar het voor zorgt, of de spreadsheets die het bijhoudt, en wijzigt het ze alleen waar de Card van het taf dat toestaat. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "In Google Tasks leest het de takenlijsten waar het voor zorgt; taken toevoegen, afvinken, verplaatsen of verwijderen doet het alleen waar de Card van het taf dat toestaat. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "In Google Tasks leest het de takenlijsten waar het voor zorgt; taken toevoegen, afvinken, verplaatsen of verwijderen doet het alleen waar de Card van het taf dat toestaat. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "Alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Waarom:</strong> alleen om de taak te doen die je voor dat taf hebt ingesteld, en om je te laten zien aan welk Google-account het gekoppeld is: het e-mailadres daarvan, dat bij de koppeling blijft tot je die verbreekt.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<li><strong>Waarom:</strong> alleen om de taak te doen die je voor dat taf hebt ingesteld, en om je te laten zien aan welk Google-account het gekoppeld is: het e-mailadres daarvan, dat bij de koppeling blijft tot je die verbreekt.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Hoe elke Google-app koppelt:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><strong>Hoe elke Google-app koppelt:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Via onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 158, Col: 121}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("nl")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>Via de eigen Google-login van tafs, zonder ander bedrijf ertussen: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 161, Col: 109}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("nl") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 165, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("nl"))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 165, Col: 42}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li>Via onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").Line)
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 165, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 167, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("nl")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li>Via de eigen Google-login van tafs, zonder ander bedrijf ertussen: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var23 string
-				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").AsksFor)
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 166, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 170, Col: 109}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 169, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 169, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, ".</li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Een app die onder allebei staat, koppelt op de ene of de andere manier, afhankelijk van je account. De inlogpagina van Google zelf laat zien aan welke je toegang geeft.")
+			for _, a := range googlePending("nl") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat.<ul><li><strong>Via onze inlogpartner:</strong> tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li><li><strong>Via de eigen Google-login van tafs:</strong> de login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. De login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Hoe een taf ze gebruikt:</strong> een taf gebruikt alleen de tools die op zijn Card zijn goedgekeurd. Elke aanroep wordt getoetst aan een machtiging voor precies die tool en die argumenten voordat er iets wordt verzonden, en een aanroep buiten de toegang die je hebt gegeven, wordt geweigerd. Welke handelingen elke keer om je goedkeuring vragen, staat op de Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>De toegang die de eigen Google-login van tafs vraagt:</strong>")
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 174, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>De toegang die tafs vraagt:</strong>")
+				var templ_7745c5c3_Var25 string
+				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("nl"))
 				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 174, Col: 42}
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("nl") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var26 string
-				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 204, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 174, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var27 string
+				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 175, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var27 string
-					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 207, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var28 string
-					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 207, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 178, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var29 string
+					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 178, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Hoeveel een login ook toestaat, het taf gebruikt alleen de tools op zijn Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "Een app die onder allebei staat, koppelt op de ene of de andere manier, afhankelijk van je account. De inlogpagina van Google zelf laat zien aan welke je toegang geeft.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Wie je login bewaart:</strong><ul><li><strong>Via onze inlogpartner:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat.<ul><li><strong>Via onze inlogpartner:</strong> tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li><li><strong>Via de eigen Google-login van tafs:</strong> de login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Wie je login bewaart:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. De login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Wie je login bewaart:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Hoe een taf ze gebruikt:</strong> een taf gebruikt alleen de tools die op zijn Card zijn goedgekeurd. Elke aanroep wordt getoetst aan een machtiging voor precies die tool en die argumenten voordat er iets wordt verzonden, en een aanroep buiten de toegang die je hebt gegeven, wordt geweigerd. Welke handelingen elke keer om je goedkeuring vragen, staat op de Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("nl")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<strong>De toegang die de eigen Google-login van tafs vraagt:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<strong>De toegang die tafs vraagt:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("nl") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var30 string
+				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 213, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var31 string
+					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 216, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var32 string
+					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 216, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "</ul>Hoeveel een login ook toestaat, het taf gebruikt alleen de tools op zijn Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder.<ul><li><strong>Via onze inlogpartner:</strong> het gaat ook via onze inlogpartner, die elke aanroep doet.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login.</li></ul>Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Wie je login bewaart:</strong><ul><li><strong>Via onze inlogpartner:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login. De aanbieder van het AI-model staat op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Wie je login bewaart:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. Het gaat ook via onze inlogpartner, die elke aanroep doet. Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 74, "<li><strong>Wie je login bewaart:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI-training:</strong> Google-gebruikersgegevens worden niet gebruikt om AI-modellen te trainen.</li><li><strong>Afbeeldingen:</strong> tafs maakt en bewerkt geen afbeeldingen of video's: zijn AI schrijft tekst. Het gebruikt Google-API's of Google-gebruikersgegevens nooit om intieme beelden van iemand te maken, te bewerken of te delen (intieme beelden zonder toestemming, NCII), of welke andere afbeelding van een persoon ook.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 75, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder.<ul><li><strong>Via onze inlogpartner:</strong> het gaat ook via onze inlogpartner, die elke aanroep doet.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login.</li></ul>Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("nl")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 76, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login. De aanbieder van het AI-model staat op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 77, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. Het gaat ook via onze inlogpartner, die elke aanroep doet. Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<li><strong>AI-training:</strong> Google-gebruikersgegevens worden niet gebruikt om AI-modellen te trainen.</li><li><strong>Afbeeldingen:</strong> tafs maakt en bewerkt geen afbeeldingen of video's: zijn AI schrijft tekst. Het gebruikt Google-API's of Google-gebruikersgegevens nooit om intieme beelden van iemand te maken, te bewerken of te delen (intieme beelden zonder toestemming, NCII), of welke andere afbeelding van een persoon ook.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Hoe lang, en waar:</strong> je spreadsheets en afspraken blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 79, "<li><strong>Hoe lang, en waar:</strong> je spreadsheets en afspraken blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Hoe lang, en waar:</strong> je concepten, afspraken en spreadsheets blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>). Onze inlogpartner, die elke aanroep doet, kan ook wat verstuurd is en wat Google teruggaf tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 80, "<li><strong>Hoe lang, en waar:</strong> je concepten, afspraken en spreadsheets blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>). Onze inlogpartner, die elke aanroep doet, kan ook wat verstuurd is en wat Google teruggaf tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Stoppen:</strong><ul><li>Ontkoppel Google in de app, bij Apps koppelen of op het tabblad Card van het taf. De Google-tools ervan stoppen meteen, en tafs vraagt Google de login meteen in te trekken; dat kan iets later voltooid zijn.</li><li>Verwijder een taf, en zijn koppelingen eindigen mee. Een Google-login die een ander taf van je nog gebruikt, blijft tot het laatste verdwijnt.</li><li>Trek de toegang van tafs op elk moment in in je Google-account, op <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Je tafs bereiken Google niet meer, en de app laat je weten dat de koppeling met Google is verbroken.</li><li>Verwijder je account: de tafs, chats, notities, bestanden en koppelingen ervan worden meteen gewist, en uit hun point-in-time-kopieën binnen 35 dagen, en de Google-tokens ervan worden ingetrokken waar Google dat toestaat.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 81, "<li><strong>Stoppen:</strong><ul><li>Ontkoppel Google in de app, bij Apps koppelen of op het tabblad Card van het taf. De Google-tools ervan stoppen meteen, en tafs vraagt Google de login meteen in te trekken; dat kan iets later voltooid zijn.</li><li>Verwijder een taf, en zijn koppelingen eindigen mee. Een Google-login die een ander taf van je nog gebruikt, blijft tot het laatste verdwijnt.</li><li>Trek de toegang van tafs op elk moment in in je Google-account, op <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Je tafs bereiken Google niet meer, en de app laat je weten dat de koppeling met Google is verbroken.</li><li>Verwijder je account: de tafs, chats, notities, bestanden en koppelingen ervan worden meteen gewist, en uit hun point-in-time-kopieën binnen 35 dagen, en de Google-tokens ervan worden ingetrokken waar Google dat toestaat.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

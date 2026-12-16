@@ -90,6 +90,13 @@ const AskStatusHeader = "Kiff-Ask-Status"
 // AskCloser closes a computer's ask (asks.Closer).
 type AskCloser interface {
 	CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+	// Cancelled reports whether ask id, waiting on phone in tenant, was
+	// cancelled by its computer.
+	Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error)
+	// TakeAsk takes the ask for an answer about to act (asks.Closer.TakeAsk);
+	// ReleaseAsk gives it back when the answer didn't go through.
+	TakeAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+	ReleaseAsk(ctx context.Context, id, tenant, phone string, now time.Time) error
 }
 
 // WithAsks closes the asks KIFF's own routes answer, through closer.
@@ -104,35 +111,56 @@ func (p *RoutePolicy) WithAsks(closer AskCloser) *RoutePolicy {
 // tap): each ask is one act and one signature. It never stops the request,
 // which runs as the phone's own act, signed for what it is; it tells the
 // phone how the ask went (AskStatusHeader).
-func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) {
+func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) bool {
 	ask := r.Header.Get(AskHeader)
 	if ask == "" || p.asks == nil {
-		return
+		return true
+	}
+	now := time.Now()
+	if p.now != nil {
+		now = p.now()
+	}
+	// The computer's Cancel is final: an answer that names a cancelled ask
+	// never runs, whatever signed it.
+	if cancelled, err := p.asks.Cancelled(r.Context(), ask, id.Tenant, id.DeviceID, now); err != nil || cancelled {
+		if err != nil {
+			slog.WarnContext(r.Context(), "asks: reading an ask failed", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+			return false
+		}
+		w.Header().Set(AskStatusHeader, "cancelled")
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_cancelled",
+			"detail": "the computer cancelled this ask: nothing was sent"})
+		return false
 	}
 	if !with.Critical() || with.Window != "" {
 		w.Header().Set(AskStatusHeader, "changed")
-		return
+		return true
 	}
 	var body []byte
 	if r.Body != nil {
 		b, err := io.ReadAll(io.LimitReader(r.Body, maxSignedBody+1))
 		if err != nil {
-			return
+			return true
 		}
 		body = b
 		r.Body = io.NopCloser(bytes.NewReader(b))
 	}
 	sum := sha256.Sum256(body)
-	now := time.Now()
-	if p.now != nil {
-		now = p.now()
-	}
 	status, err := p.asks.CloseAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), now)
 	if err != nil {
 		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))
-		return
+		return true
 	}
 	w.Header().Set(AskStatusHeader, status)
+	// The cancel landed between the read above and the close: the close
+	// and the cancel are one write each on an open ask, so only one wins.
+	if status == "cancelled" {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_cancelled",
+			"detail": "the computer cancelled this ask: nothing was sent"})
+		return false
+	}
+	return true
 }
 
 // PhoneApprovalRules are the signed calls that grant authority
@@ -327,11 +355,12 @@ var PhoneSignedRules = []string{
 	// behind Face ID like the other billing routes. Approving is buying the
 	// pack: Apple's signed transaction is its own proof.
 	"POST /v1/me/pack-requests/{id}/decline",
-	// A computer in phone mode asks its phone to approve an act, signed by
-	// the computer's own device key: a stolen token alone asks nothing. The
-	// phone's decline and the pause's lift take its approval key
-	// (PhoneApprovalRules).
+	// A computer asks its phone to approve an act, and cancels its own ask,
+	// signed by the computer's own device key: a stolen token alone asks or
+	// cancels nothing. The phone's decline and the pause's lift take its
+	// approval key (PhoneApprovalRules).
 	"POST /v1/me/asks",
+	"POST /v1/me/asks/{id}/cancel",
 	"POST /v1/me/asks/{id}/decline",
 	"POST /v1/me/devices/{id}/lift-ask-pause",
 	// Archiving an agent the phone made, once it's done: the Eval's
@@ -741,7 +770,9 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 			}
 			if signed {
 				r = r.WithContext(WithSignedWith(r.Context(), with))
-				p.closeAsk(w, r, id, with)
+				if !p.closeAsk(w, r, id, with) {
+					return
+				}
 			}
 		}
 		if err == nil && id.ReadOnlyAccountKey() {
@@ -881,6 +912,7 @@ var DefaultRules = map[string]membership.Capability{
 	"DELETE /v1/me/passkeys/{id}":             membership.CapPersonal,
 	"DELETE /v1/me/devices/{id}":              membership.CapPersonal,
 	"POST /v1/me/asks":                        membership.CapPersonal,
+	"POST /v1/me/asks/{id}/cancel":            membership.CapPersonal,
 	"POST /v1/me/asks/{id}/decline":           membership.CapPersonal,
 	"POST /v1/me/devices/{id}/lift-ask-pause": membership.CapPersonal,
 	"POST /v1/me/wallet/nonce":                membership.CapPersonal,
@@ -990,6 +1022,11 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key finds the Chrome extension it paired by its
 	// key; the handler serves only a connector key, and only that device.
 	"POST /v1/devices/by-key": membership.CapToolsConnect,
+	// planque's connector key holds a hosted browser session's credits
+	// before it starts, and checks they cover the sessions in line; the
+	// handler serves only a connector key.
+	"POST /v1/browser/holds":       membership.CapToolsConnect,
+	"POST /v1/browser/holds/check": membership.CapToolsConnect,
 	// Another KIFF service asks whether the caller's phone signed a request
 	// it received: the gateway, connecting the account's control server
 	// (kiff/tafs#206), which only someone who may connect tools does.
@@ -1102,11 +1139,14 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/account-deletions/finish": membership.CapRead,
 	// These public routes authenticate only a voice call's hold key, which
 	// tafs cloud keeps; no session reaches them.
-	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
-	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
-	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
-	"POST /v1/voice/holds/{id}/extend":  membership.CapRead,
-	"POST /v1/account-deletions/status": membership.CapRead,
+	"POST /v1/voice/holds/{id}/open":   membership.CapRead,
+	"POST /v1/voice/holds/{id}/check":  membership.CapRead,
+	"POST /v1/voice/holds/{id}/settle": membership.CapRead,
+	"POST /v1/voice/holds/{id}/extend": membership.CapRead,
+	// This public route authenticates only a browser session's hold key,
+	// which planque keeps; no session reaches it.
+	"POST /v1/browser/holds/{id}/settle": membership.CapRead,
+	"POST /v1/account-deletions/status":  membership.CapRead,
 	// This public route authenticates only the token in a dashboard
 	// deletion's emailed restore link; no session reaches it, and it makes
 	// none.

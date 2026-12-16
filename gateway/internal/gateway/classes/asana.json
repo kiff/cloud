@@ -31,6 +31,76 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Changes a webhook's filters, which can widen what it sends to its target from then on: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "ASANA_ADD_MEMBERS_TO_PROJECT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds users as members of a project, private projects included."
+  },
+  {
+   "name": "ASANA_ADD_FOLLOWERS_TO_PROJECT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds followers to a project; a follower who isn't a member becomes one."
+  },
+  {
+   "name": "ASANA_ADD_FOLLOWERS_TO_TASK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds collaborators to a task, who then read it and its comments, in a private project too."
+  },
+  {
+   "name": "ASANA_ADD_FOLLOWERS_TO_GOAL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds collaborators to a goal, who can then see and edit it."
+  },
+  {
+   "name": "ASANA_ADD_MEMBERS_FOR_PORTFOLIO",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds members to a portfolio, who then see it and what it rolls up."
+  },
+  {
+   "name": "ASANA_ADD_USER_TO_TEAM",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a user to a team and its team-visible projects."
+  },
+  {
+   "name": "ASANA_CREATE_MEMBERSHIP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a user or team a membership on a goal, project or portfolio, at an access level up to admin."
+  },
+  {
+   "name": "ASANA_UPDATE_MEMBERSHIP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Raises a membership's access level, so a commenter can edit or administer."
+  },
+  {
+   "name": "get_attachments",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "hands_out": "link",
+   "why": "On the vendor's own server, reached with the owner's own key: answers each attachment's download and view URLs, which open with no sign-in."
+  },
+  {
+   "name": "ASANA_APPROVE_ACCESS_REQUEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Approves an access request: the requester gets the project or portfolio at once."
   }
  ]
 }

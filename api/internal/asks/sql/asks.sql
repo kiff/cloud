@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_asks (
     path          TEXT        NOT NULL,
     body          BYTEA       NULL,
     body_sha256   TEXT        NOT NULL,
-    status        TEXT        NOT NULL CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended')),
+    status        TEXT        NOT NULL CONSTRAINT device_asks_status_check CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled')),
     created_at    TIMESTAMPTZ NOT NULL,
     expires_at    TIMESTAMPTZ NOT NULL,
     ended_at      TIMESTAMPTZ NULL,
@@ -26,7 +26,13 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_asks (
 -- One open ask per computer.
 CREATE UNIQUE INDEX IF NOT EXISTS device_asks_one_open ON cloud_meta.device_asks (tenant_id, computer_id) WHERE status = 'open';
 CREATE INDEX IF NOT EXISTS device_asks_phone_open ON cloud_meta.device_asks (tenant_id, phone_id) WHERE status = 'open';
-CREATE INDEX IF NOT EXISTS device_asks_misses ON cloud_meta.device_asks (tenant_id, computer_id, ended_at) WHERE status IN ('declined', 'expired');
+-- A computer's Cancel is a status of its own (it withdrew the ask) and a
+-- miss: a table made before it takes the wider check here.
+ALTER TABLE cloud_meta.device_asks DROP CONSTRAINT IF EXISTS device_asks_status_check;
+ALTER TABLE cloud_meta.device_asks ADD CONSTRAINT device_asks_status_check
+    CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled'));
+DROP INDEX IF EXISTS cloud_meta.device_asks_misses;
+CREATE INDEX IF NOT EXISTS device_asks_missed ON cloud_meta.device_asks (tenant_id, computer_id, ended_at) WHERE status IN ('declined', 'expired', 'cancelled');
 
 -- When the person last lifted a computer's ask pause, on the phone: only the
 -- misses after it count toward the next pause.
@@ -36,3 +42,7 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_ask_pauses (
     lifted_at   TIMESTAMPTZ NOT NULL,
     PRIMARY KEY (tenant_id, computer_id)
 );
+-- The phone's answer takes an open ask before it acts (taken_at), so the
+-- computer's Cancel and the answer never both win: a taken ask is still open,
+-- and only an untaken one is cancelled or declined.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS taken_at TIMESTAMPTZ NULL;

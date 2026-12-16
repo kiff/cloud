@@ -138,3 +138,65 @@ CREATE TABLE IF NOT EXISTS cloud_meta.voice_included (
     used_seconds BIGINT      NOT NULL DEFAULT 0,
     PRIMARY KEY (tenant_id, period_start)
 );
+
+-- A hosted browser session's hold (meter.BrowserHold): made by planque when
+-- the session takes its leases, for the session's longest lease, the whole
+-- of it held in credits; settled once, at the close, to the seconds from
+-- lease to close; swept to its whole bound if no close comes. Its key is
+-- answered once, to planque; only its hash is kept. Deleted 30 days after
+-- it settles.
+CREATE TABLE IF NOT EXISTS cloud_meta.browser_holds (
+    id            TEXT        PRIMARY KEY,
+    tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    session_id    TEXT        NOT NULL, -- planque's session
+    key_hash      BYTEA       NOT NULL UNIQUE, -- SHA-256 of the hold's key
+    period_start  TIMESTAMPTZ NOT NULL, -- the period it was made in
+    period_end    TIMESTAMPTZ NOT NULL,
+    made_at       TIMESTAMPTZ NOT NULL,
+    bound_seconds BIGINT      NOT NULL, -- the session's longest lease
+    held_credits  BIGINT      NOT NULL,
+    settled_at    TIMESTAMPTZ NULL,
+    seconds       BIGINT      NOT NULL DEFAULT 0, -- what the session used, once settled
+    credits       BIGINT      NOT NULL DEFAULT 0,
+    UNIQUE (tenant_id, session_id)
+);
+CREATE INDEX IF NOT EXISTS browser_holds_open ON cloud_meta.browser_holds (tenant_id) WHERE settled_at IS NULL;
+
+-- A session's run, as KIFF signed it into its call's permit ('' for a
+-- session in no run): a run's sessions are charged together, once.
+ALTER TABLE cloud_meta.browser_holds ADD COLUMN IF NOT EXISTS run_id TEXT NOT NULL DEFAULT '';
+
+-- A run's browser seconds, from its settled holds, rounded once with its AI
+-- credits when its report is kept (billable_runs' row of the same run_id),
+-- or on their own once its first hold's period has ended with no report.
+-- charged: the browser credits already kept as rows (browser-run:<run>:<n>).
+CREATE TABLE IF NOT EXISTS cloud_meta.run_browser (
+    tenant_id    TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    run_id       TEXT        NOT NULL,
+    period_start TIMESTAMPTZ NOT NULL, -- its first hold's period
+    period_end   TIMESTAMPTZ NOT NULL,
+    first_at     TIMESTAMPTZ NOT NULL,
+    last_at      TIMESTAMPTZ NOT NULL,
+    seconds      BIGINT      NOT NULL DEFAULT 0,
+    charged      BIGINT      NOT NULL DEFAULT 0,
+    alone        BOOLEAN     NOT NULL DEFAULT FALSE, -- charged with no report, after its period
+    PRIMARY KEY (tenant_id, run_id)
+);
+
+-- A phone line's claim (the phone door's design, §0b condition 7): the
+-- line's month in credits, held from the balance before KIFF sends the
+-- claim, once per approval; charged only when the claim succeeds.
+CREATE TABLE IF NOT EXISTS cloud_meta.phone_holds (
+    id            TEXT        PRIMARY KEY,
+    tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    approval_id   TEXT        NOT NULL, -- the owner's approval the claim runs on
+    operation_id  TEXT        NOT NULL, -- the claim's operation, whose outcome settles the hold
+    period_start  TIMESTAMPTZ NOT NULL, -- the period it was made in
+    period_end    TIMESTAMPTZ NOT NULL,
+    made_at       TIMESTAMPTZ NOT NULL,
+    held_credits  BIGINT      NOT NULL CHECK (held_credits > 0),
+    settled_at    TIMESTAMPTZ NULL,
+    charged       BOOLEAN     NOT NULL DEFAULT FALSE, -- the claim succeeded, so its credits were used
+    UNIQUE (tenant_id, approval_id)
+);
+CREATE INDEX IF NOT EXISTS phone_holds_open ON cloud_meta.phone_holds (tenant_id) WHERE settled_at IS NULL;

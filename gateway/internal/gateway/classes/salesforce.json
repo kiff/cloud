@@ -32,6 +32,76 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Creates a ContentDistribution for a file and answers its DistributionPublicUrl: anyone holding that link views and downloads the file with no sign-in, and it stays open until it's deleted or expires. So it hands out a link and asks every call, like SALESFORCE_GET_FILE_CONTENT."
+  },
+  {
+   "name": "SALESFORCE_SET_USER_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Sets a user's password to the one given, or resets it and answers the new one: whoever holds it signs in as that user."
+  },
+  {
+   "name": "SALESFORCE_SET_SELF_SERVICE_USER_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Sets a self-service user's password to the one the caller chose: whoever holds it signs in as that user."
+  },
+  {
+   "name": "SALESFORCE_RESET_SELF_SERVICE_USER_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Resets a self-service user's password and answers the new one: whoever holds it signs in as that user."
+  },
+  {
+   "name": "SALESFORCE_CREATE_FOLDER_SHARES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a report or dashboard folder at View, Edit or Manage with a user, group, role, the whole org, or partner and portal users."
+  },
+  {
+   "name": "SALESFORCE_REPLACE_FOLDER_SHARES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Replaces a report or dashboard folder's shares, so it can share it at View, Edit or Manage with a user, group, role, the whole org, or partner and portal users."
+  },
+  {
+   "name": "SALESFORCE_UPDATE_FOLDER_SHARE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a folder share's access, up to Manage."
+  },
+  {
+   "name": "SALESFORCE_SHARE_FILE_WITH_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a file with users: they can open it."
+  },
+  {
+   "name": "SALESFORCE_ADD_CHATTER_GROUP_MEMBER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a member to a Chatter group: they read the group's feed and files."
+  },
+  {
+   "name": "SALESFORCE_GET_RICH_TEXT_IMAGE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the image it downloads from a rich text field, the same blob read as SALESFORCE_DOWNLOAD_ATTACHMENT_BODY, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SALESFORCE_GET_ENHANCED_NOTE_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an Enhanced Note's Content blob as a downloaded file, the same blob read as SALESFORCE_DOWNLOAD_ATTACHMENT_BODY, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }
