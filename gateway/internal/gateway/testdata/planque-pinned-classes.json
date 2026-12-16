@@ -4,6 +4,7 @@
  "awaiting_pin": [
   "asana.json",
   "ashby.json",
+  "box.json",
   "cal.json",
   "calendly.json",
   "canva.json",
@@ -65,6 +66,11 @@
    "file": "ashby.json",
    "sha256":
     "2c60fbff122be4643dfc842b6ac59368dfa7fd97b29dd9d7ebcc16d0283b6486"
+  },
+  {
+   "file": "box.json",
+   "sha256":
+    "9292223b8386e769a5e911db43e073f91c5406d5bb0a133038c23ee42f73de66"
   },
   {
    "file": "bexio.json",
@@ -249,7 +255,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "5087001ee2018ef75f9000879953539fc15fdad45f45fc30bc24476156ac171c"
+    "6c9d75dd17684259c6d7bf00cb1cbc00c78c8f091f58e2423b47d8687d691a77"
   },
   {
    "file": "outlook.json",

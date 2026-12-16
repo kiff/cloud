@@ -709,6 +709,9 @@ templ privacyContactKO() {
 			개인정보 관련 문의와 권리 행사 요청:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("ko") }</p>
+		}
 		<p>
 			Kiff Agents OÜ에 대한 공식 법적 통지:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>,

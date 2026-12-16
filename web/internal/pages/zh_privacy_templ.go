@@ -627,7 +627,30 @@ func privacyContactZH() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. 聯絡我們</h2><p>隱私問題與權利請求：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>寄給 Kiff Agents OÜ 的正式法律通知：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>，或郵寄至 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。</p><p>申訴的主要監管機關：<a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">愛沙尼亞資料保護監察局（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文件版本：</strong>v0.1。<br><strong>最後更新：</strong>2026 年十二月 16 日。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. 聯絡我們</h2><p>隱私問題與權利請求：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if DeskCallsShown {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<p id=\"desk-calls\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var22 string
+			templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(deskCallsWords("zh"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_privacy.templ`, Line: 416, Col: 44}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</p>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>寄給 Kiff Agents OÜ 的正式法律通知：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>，或郵寄至 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。</p><p>申訴的主要監管機關：<a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">愛沙尼亞資料保護監察局（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文件版本：</strong>v0.1。<br><strong>最後更新：</strong>2026 年十二月 16 日。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

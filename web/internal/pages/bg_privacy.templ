@@ -756,6 +756,9 @@ templ privacyContactBG() {
 			Въпроси относно поверителността и искания за упражняване на права:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("bg") }</p>
+		}
 		<p>
 			Официални правни уведомления до Kiff Agents OÜ:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>

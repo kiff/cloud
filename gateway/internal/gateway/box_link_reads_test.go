@@ -55,3 +55,11 @@ func TestABoxFileRequestCopyAsksEveryCall(t *testing.T) {
 func TestABoxFileRequestChangeAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "box", "BOX_UPDATE_FILE_REQUEST", "can reopen a public upload link", map[string]any{"file_request_id": "1"})
 }
+
+// Box's thumbnail read answers the image itself, which the connection service
+// stages and answers as a presigned URL that opens with no sign-in, as for
+// every file a tool returns. Box's file download asks every call; its
+// thumbnail runs free.
+func TestABoxThumbnailReadAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "box", "BOX_GET_FILE_THUMBNAIL", "answers a thumbnail image", map[string]any{"file_id": "12345", "extension": "png"})
+}

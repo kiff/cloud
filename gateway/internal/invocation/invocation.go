@@ -86,6 +86,10 @@ type Invocation struct {
 	// handed); "" otherwise. Never also a refusal: nothing is known to have
 	// left or not.
 	ConnectionHeld string
+	// HeldHand is the hand planque gave the person for a held call
+	// (ConnectionHeld), and HeldEnd how it ended, as planque later answered
+	// for that hand: "sent", "declined" or "expired"; "" until then. Set once.
+	HeldHand, HeldEnd string
 	// ProfileRevision is the connection profile the call was decided
 	// under (connection profiles: a call keeps the profile it was decided under), or nil for a tool without one.
 	ProfileRevision *int64
@@ -207,7 +211,7 @@ func (s *Store) Pool() *pgxpool.Pool { return s.pool }
 func (s *Store) SetClock(now func() time.Time) { s.now = now }
 
 const cols = `key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments,
-	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_block, connection_held`
+	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_block, connection_held, held_hand, held_end`
 
 func scan(row pgx.Row) (Invocation, error) {
 	var in Invocation
@@ -215,7 +219,7 @@ func scan(row pgx.Row) (Invocation, error) {
 	var pins *string
 	err := row.Scan(&in.Key, &in.TenantID, &in.CredentialID, &in.AgentID, &in.Tool, &in.OperationID,
 		&in.ArgsHash, &args, &in.State, &in.ExceptionID, &in.ReviewURL, &in.Message, &in.Reasons, &result,
-		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass, &pins, &in.ConnectionHeld)
+		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass, &pins, &in.ConnectionHeld, &in.HeldHand, &in.HeldEnd)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Invocation{}, ErrNotFound
 	}
@@ -455,6 +459,8 @@ type Update struct {
 	// ConnectionHeld replaces the recorded one when non-empty: the
 	// connection's code for a call whose send it handed to the person.
 	ConnectionHeld string
+	// HeldHand replaces the recorded one when non-empty: the hand it gave.
+	HeldHand string
 	// StatusEvidence is what the profile's status read found, kept once:
 	// the call was found at the vendor by its operation id (kiff/tafs#498).
 	StatusEvidence json.RawMessage
@@ -541,9 +547,10 @@ func (s *Store) Transition(ctx context.Context, key string, from []State, to Sta
 		       verify_evidence = CASE WHEN $16 THEN COALESCE(verify_evidence, '{"result":"pending"}'::jsonb) ELSE verify_evidence END,
 		       connection_refusal = CASE WHEN $17 = '' THEN connection_refusal ELSE $17 END,
 		       status_evidence = COALESCE(status_evidence, $18::jsonb),
-		       connection_held = CASE WHEN $19 = '' THEN connection_held ELSE $19 END
+		       connection_held = CASE WHEN $19 = '' THEN connection_held ELSE $19 END,
+		       held_hand = CASE WHEN $20 = '' THEN held_hand ELSE $20 END
 		 WHERE key = $1 AND state = ANY($2)`,
-		key, fromS, string(to), u.ExceptionID, u.ReviewURL, u.Message, result, s.now().UTC(), u.Reasons, u.HoldExpiresAt, finishedStates, u.ToolError, u.ToolOutcome, nullableJSON(u.NoEffectEvidence), nullableJSON(u.ExecutionBinding), u.VerifyPending, u.ConnectionRefusal, nullableJSON(u.StatusEvidence), u.ConnectionHeld)
+		key, fromS, string(to), u.ExceptionID, u.ReviewURL, u.Message, result, s.now().UTC(), u.Reasons, u.HoldExpiresAt, finishedStates, u.ToolError, u.ToolOutcome, nullableJSON(u.NoEffectEvidence), nullableJSON(u.ExecutionBinding), u.VerifyPending, u.ConnectionRefusal, nullableJSON(u.StatusEvidence), u.ConnectionHeld, u.HeldHand)
 	if err != nil {
 		return false, err
 	}
@@ -742,4 +749,24 @@ func claimCounts(state State, taken time.Time, holdExpires *time.Time, now time.
 		return taken.Add(lease).After(now)
 	}
 	return false
+}
+
+// HeldByHand is the tenant's held call whose send was handed to the person
+// as hand, not yet ended; ErrNotFound when there is none.
+func (s *Store) HeldByHand(ctx context.Context, tenant, hand string) (Invocation, error) {
+	return scan(s.pool.QueryRow(ctx, `SELECT `+cols+` FROM gateway.invocations
+		WHERE tenant_id = $1 AND held_hand = $2 AND held_hand <> '' AND connection_held <> '' AND held_end = '' AND state = $3
+		ORDER BY updated_at DESC LIMIT 1`, tenant, hand, string(StateForwarded)))
+}
+
+// EndHeld records how key's handed send ended, once, and reports whether
+// this caller recorded it. A call that isn't held for the person, or whose
+// end is recorded already, is left as it is.
+func (s *Store) EndHeld(ctx context.Context, key, end string) (bool, error) {
+	tag, err := s.pool.Exec(ctx, `UPDATE gateway.invocations SET held_end = $2, updated_at = $3
+		WHERE key = $1 AND connection_held <> '' AND held_end = '' AND state = $4`, key, end, s.now().UTC(), string(StateForwarded))
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() == 1, nil
 }

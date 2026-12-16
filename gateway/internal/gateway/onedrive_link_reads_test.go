@@ -18,11 +18,3 @@ func TestAOneDriveThumbnailsReadAsksEveryCall(t *testing.T) {
 func TestASharePointItemPermissionsListAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "one-drive", "ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS", "lists permissions with their sharing links", map[string]any{"site_id": "contoso.sharepoint.com,1,2", "list_id": "L1", "item_id": "7"})
 }
-
-// Box's thumbnail read answers the image itself, which the connection service
-// stages and answers as a presigned URL that opens with no sign-in, as for
-// every file a tool returns. Box's file download asks every call; its
-// thumbnail runs free.
-func TestABoxThumbnailReadAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "box", "BOX_GET_FILE_THUMBNAIL", "answers a thumbnail image", map[string]any{"file_id": "12345", "extension": "png"})
-}

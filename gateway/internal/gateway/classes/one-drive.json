@@ -191,6 +191,20 @@
    "why": "Lists a driveItem's permissions, and Microsoft Graph's list-permissions reference answers each sharing link's webUrl to a caller who can create sharing permissions, which the item's owner's connection is. An anonymous link means \"Anyone with the link has access, without needing to sign in\". The tool takes no argument to leave the link out, so whoever holds its answer can open the item: it hands out a link and asks every call."
   },
   {
+   "name": "ONE_DRIVE_GET_ITEM_THUMBNAILS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each thumbnail's url, and Microsoft Graph's list-thumbnails reference shows a thumbnail's content answered as a redirect to a files.1drv.com URL the caller opens with no bearer token: whoever holds the url sees the file's image. The tool takes no argument to leave the url out, so it hands out a link and asks every call, as the thumbnail's download does."
+  },
+  {
+   "name": "ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Lists a SharePoint list or list item's permissions, and Microsoft Graph's permission resource answers each sharing link's webUrl; a link of scope anonymous \"works for anyone, without needing to sign in\". Its select can name link as well as leave it out, so whoever holds its answer can open the item: it hands out a link and asks every call, as the driveItem's permissions list does."
+  },
+  {
    "name": "ONE_DRIVE_GET_FOLLOWED_ITEM",
    "hands_out": "link",
    "class": "irreversible",

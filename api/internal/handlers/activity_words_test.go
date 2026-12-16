@@ -72,6 +72,20 @@ func TestACallSaysItselfInTheReadersWords(t *testing.T) {
 	if r.Kind != "held" || r.Detail != "Allowed by its Card, and handed to you: its send waits for you to send it from its view, or not" {
 		t.Errorf("handed to the person: %q %q", r.Kind, r.Detail)
 	}
+	// How the hand ended, once planque said: sent is done, declined or
+	// lapsed is not done, each in its own words.
+	for end, want := range map[string][2]string{
+		"sent":     {"done", "Allowed by its Card, and handed to you: you sent it from its view"},
+		"declined": {"not_done", "Allowed by its Card, and handed to you: it wasn't sent, so nothing went out"},
+		"expired":  {"not_done", "Allowed by its Card, and handed to you: it wasn't sent, so nothing went out"},
+	} {
+		r := row("allowed", false, tooloutcome.HeldForPerson, usd, nil)
+		r.ToolOutcome.Code, r.ToolOutcome.Ended = "held_send", end
+		withCallWords(&r, wordsIn(langEN))
+		if r.Kind != want[0] || r.Detail != want[1] {
+			t.Errorf("handed, %s: %q %q", end, r.Kind, r.Detail)
+		}
+	}
 	for _, lang := range words.All {
 		r := row("allowed", false, tooloutcome.HeldForPerson, usd, nil)
 		withCallWords(&r, wordsIn(string(lang)))

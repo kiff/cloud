@@ -740,6 +740,9 @@ templ privacyContactHR() {
 			Pitanja o privatnosti i zahtjevi za ostvarivanje prava:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("hr") }</p>
+		}
 		<p>
 			Službene pravne obavijesti za Kiff Agents OÜ:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>

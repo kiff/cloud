@@ -1,0 +1,93 @@
+{
+ "app": "box",
+ "what": "Box (box): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "BOX_ADD_SHARED_LINK_TO_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Adds a shared link to a file. In Box's API reference a shared link with access open \"provides access to this item to anyone with this link\", and its url is answered: whoever holds it opens the file with no sign-in. A Card's count can't say who ends up holding the link, so it asks every call."
+  },
+  {
+   "name": "BOX_ADD_SHARED_LINK_TO_FOLDER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Adds a shared link to a folder, and Box's reference says a shared link with access open \"provides access to this item to anyone with this link\": whoever holds the answered url opens the folder and everything in it with no sign-in. It asks every call, as the file's does."
+  },
+  {
+   "name": "BOX_UPDATE_SHARED_LINK_ON_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Changes a file's shared link, and its access can be set to open, which in Box's reference gives \"access to this item to anyone with this link\"; the link's url is answered, and whoever holds it opens the file with no sign-in. A change that can open a link to anyone hands out a link, so it asks every call."
+  },
+  {
+   "name": "BOX_GET_SHARED_LINK_FOR_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads a file's shared link and answers its url. With access open, Box's reference says the link \"provides access to this item to anyone with this link\", so whoever holds the answer opens the file with no sign-in. The tool takes no argument to leave the url out: it hands out a link and asks every call."
+  },
+  {
+   "name": "BOX_GET_SHARED_LINK_FOR_FOLDER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads a folder's shared link and answers its url; with access open it gives \"access to this item to anyone with this link\" (Box's reference), so whoever holds the answer opens the folder with no sign-in. It hands out a link and asks every call, as the file's read does."
+  },
+  {
+   "name": "BOX_CREATE_ZIP_DOWNLOAD",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Creates a zip download and answers its download_url, which in Box's reference streams the zipped items to whoever requests it while it's valid, with no sign-in. Whoever holds the url takes the files, so it hands out a link and asks every call, as Dropbox's zip does."
+  },
+  {
+   "name": "BOX_DOWNLOAD_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a file, and the connection service stages every file a tool returns behind a presigned URL that opens with no sign-in, valid an hour by default and up to a day. Whoever holds the answer opens the file, so a person can never say it only reads: it hands out a link and asks every call."
+  },
+  {
+   "name": "BOX_DOWNLOAD_ZIP_ARCHIVE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Downloads a zip archive's contents, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns. Whoever holds the answer takes the zipped files, so it hands out a link and asks every call."
+  },
+  {
+   "name": "BOX_GET_FILE_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads a file request and answers its url, which in Box's reference \"can be shared with users to let them upload files to the associated folder\": whoever holds it uploads into the folder with no sign-in. The tool takes no argument to leave the url out, so it hands out a link and asks every call."
+  },
+  {
+   "name": "BOX_COPY_FILE_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Copies a file request onto another folder and answers the new request's url, which Box's reference says \"can be shared with users to let them upload files to the associated folder\": a public upload link made by the call, so whoever holds it uploads with no sign-in. It hands out a link and asks every call."
+  },
+  {
+   "name": "BOX_UPDATE_FILE_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Changes a file request, and its status can be set back to active, which reopens its url, a link that in Box's reference lets anyone holding it \"upload files to the associated folder\". The request's url is answered, so it hands out a link and asks every call."
+  },
+  {
+   "name": "BOX_GET_FILE_THUMBNAIL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file's thumbnail image, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns: whoever holds the answer sees the file's image. It hands out a link and asks every call, as the file's download does."
+  }
+ ]
+}

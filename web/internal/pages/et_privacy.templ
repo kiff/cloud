@@ -731,6 +731,9 @@ templ privacyContactET() {
 			Privaatsusküsimused ja õiguste kasutamise taotlused:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("et") }</p>
+		}
 		<p>
 			Ametlikud õiguslikud teated Kiff Agents OÜ-le:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>

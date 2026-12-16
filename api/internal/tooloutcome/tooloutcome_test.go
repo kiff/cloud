@@ -30,6 +30,8 @@ func TestFromRecord(t *testing.T) {
 		// not sent, whatever else the record says.
 		"handed to the person": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ToolError: "Refused by planque: held.", ConnectionHeld: "held_send"}),
 			tooloutcome.Outcome{Status: tooloutcome.HeldForPerson, Message: "Refused by planque: held.", Code: "held_send", At: at}, true},
+		"handed, then sent": {rec(tooloutcome.Record{State: "forwarded", ToolOutcome: "error", ConnectionHeld: "held_send", HeldEnd: "sent"}),
+			tooloutcome.Outcome{Status: tooloutcome.HeldForPerson, Code: "held_send", Ended: "sent", At: at}, true},
 		// Rows from before tool_outcome, or from an older
 		// gateway during a rollout, are read from their result while it is
 		// kept, and as not recorded once it is purged, never as done.
@@ -160,6 +162,17 @@ func TestPostgresReadsTheGatewayRecord(t *testing.T) {
 	if err != nil || got["tc-handed"].Status != tooloutcome.HeldForPerson || got["tc-handed"].Code != "held_send" || got["tc-handed"].RefusedBy != "" ||
 		got["tc-conn"].Status != tooloutcome.RefusedByTool || got["tc-conn"].RefusedBy != "connection" {
 		t.Errorf("with connection_held: %+v %v", got, err)
+	}
+
+	// And with held_end: how the hand ended, once planque said.
+	if _, err := pool.Exec(ctx, `
+		ALTER TABLE gateway.invocations ADD COLUMN held_end text NOT NULL DEFAULT '';
+		UPDATE gateway.invocations SET held_end = 'declined' WHERE key = 'tc-handed'`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.Outcomes(ctx, "t1", []string{"tc-handed"})
+	if err != nil || got["tc-handed"].Status != tooloutcome.HeldForPerson || got["tc-handed"].Ended != "declined" {
+		t.Errorf("with held_end: %+v %v", got, err)
 	}
 }
 
