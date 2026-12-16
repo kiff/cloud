@@ -15,6 +15,6 @@
   {"name": "business_context", "kind": "draft", "why": "Keeps the notes about the business that tafs read, in the account: shares nothing outside."},
   {"name": "version_try", "kind": "trial", "why": "Tries a version, sending nothing: a trial never acts outside."},
   {"name": "run_stop", "kind": "reduce", "why": "Stops a run: it only ever sends less. Held for the owner on every call."},
-  {"name": "taf_pause", "kind": "reduce", "why": "Pauses or resumes a schedule: it only stops a taf starting on its own. Held for the owner on every call."}
+  {"name": "taf_pause", "kind": "reduce", "why": "Pauses a schedule: it only stops a taf starting on its own. Resuming is its own tool, off this list, because a resume runs the mail held during a halt. Held for the owner on every call."}
  ]
 }

@@ -118,6 +118,7 @@ func TestACoachGrantAdmitsOnlyAListedCoachChange(t *testing.T) {
 		ts       []permit.Target
 	}{
 		"unlisted":            {gatewayContract("issue_refund", "tafs_state", "taf_secret"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_secret", home)}},
+		"a resume":            {gatewayContract("issue_refund", "tafs_state", "taf_resume"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("taf_resume", home)}},
 		"a person's yes":      {gatewayContract("issue_refund", "tafs_state", "version_install"), []permit.Target{vendor, coachTarget("tafs_state", home), coachTarget("version_install", home)}},
 		"a vendor's changed":  {strings.Replace(after, "min: 0", "min: 1", 1), tsAfter},
 		"a removal":           {gatewayContract("tafs_state", "taf_dial"), []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home)}},

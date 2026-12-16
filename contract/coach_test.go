@@ -5,7 +5,9 @@ import "testing"
 // The list is the Security read's: only helping kinds, and never a tool that
 // sends, moves money, deletes, shares, acts in an app or makes a version live.
 func TestCoachsListHoldsOnlyHelpingKinds(t *testing.T) {
-	never := []string{"version_install", "taf_task", "taf_results", "app_act"}
+	// taf_resume restarts what runs, and runs the mail held during a halt
+	// first: a send, so never a reduction.
+	never := []string{"version_install", "taf_task", "taf_results", "app_act", "taf_resume"}
 	for _, n := range never {
 		if _, ok := CoachListed(n); ok {
 			t.Fatalf("%s is on Coach's list, but it stays a person's yes", n)
