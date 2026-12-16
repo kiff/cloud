@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/permit"
+	"github.com/kiff/cloud/api/internal/requestlog"
 )
 
 // Confirmer asks planque to confirm it sees a halt: planque reads the halt
@@ -36,7 +37,8 @@ type Planques struct {
 func (p *Planques) Confirm(ctx context.Context, tenant, agent string, haltedAt time.Time) error {
 	hc := p.HTTP
 	if hc == nil {
-		hc = &http.Client{Timeout: 5 * time.Second}
+		// The request's trace goes on to planque, our own next service (requestlog.Onward).
+		hc = &http.Client{Timeout: 5 * time.Second, Transport: requestlog.Onward{}}
 	}
 	body, _ := json.Marshal(map[string]any{"agent": agent, "halted_at": haltedAt.UTC().Format(time.RFC3339Nano)})
 	var signed string

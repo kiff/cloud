@@ -1,5 +1,6 @@
 // Package requestlog writes one line per API request once it's answered:
-// the route it matched, its status and how long it took. A route is the
+// its trace (trace.go), the route it matched, its status and how long it
+// took. A route is the
 // pattern a ServeMux matched ("GET /v1/agents/{id}"), never the path, so no
 // id, tenant, subject, header or body is ever in the line. Before it, KIFF's
 // log had a line for each gateway call and none for the apps' own reads, so
@@ -34,7 +35,9 @@ func Wrap(h http.Handler, logger *slog.Logger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		held := &holder{}
-		r = r.WithContext(context.WithValue(r.Context(), ctxKey{}, held))
+		tr := traceOf(r)
+		ctx := context.WithValue(context.WithValue(r.Context(), ctxKey{}, held), traceKey{}, tr)
+		r = r.WithContext(ctx)
 		sw := &statusWriter{ResponseWriter: w}
 		h.ServeHTTP(sw, r)
 		route := held.route
@@ -52,10 +55,14 @@ func Wrap(h http.Handler, logger *slog.Logger) http.Handler {
 		if status == 0 {
 			status = http.StatusOK
 		}
-		logger.LogAttrs(r.Context(), slog.LevelInfo, Msg,
+		attrs := []slog.Attr{slog.String("trace", tr.ID), slog.String("span", tr.Span)}
+		if tr.Parent != "" {
+			attrs = append(attrs, slog.String("parent", tr.Parent))
+		}
+		logger.LogAttrs(r.Context(), slog.LevelInfo, Msg, append(attrs,
 			slog.String("route", route),
 			slog.Int("status", status),
-			slog.Int64("duration_ms", time.Since(start).Milliseconds()))
+			slog.Int64("duration_ms", time.Since(start).Milliseconds()))...)
 	})
 }
 
