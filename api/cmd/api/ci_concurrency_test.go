@@ -22,15 +22,18 @@ func TestCICancelsOnlyAPullRequestsOlderHead(t *testing.T) {
 		}
 	}
 
-	// The text check runs on edits too: an edit keeps the head, so it cancels nothing and is never cancelled.
+	// The text check runs on edits too: an edit keeps the head, so it cancels nothing and is never cancelled. A
+	// review's runs are one group per pull request, the newest cancelling any still waiting: the run that goes ahead
+	// reads every review on the pull request, so no review's words go unchecked.
 	const text = pr + " && github.event.action != 'edited'"
+	const review = "github.event_name == 'pull_request_review'"
 	group, cancel := topConcurrency(t, "../../../.github/workflows/public-text-pr.yml")
-	if cancel != "${{ "+text+" }}" {
-		t.Errorf("public-text-pr.yml: cancel-in-progress must leave edits out, got %q", cancel)
+	if cancel != "${{ ("+text+") || "+review+" }}" {
+		t.Errorf("public-text-pr.yml: cancel-in-progress must leave edits out and cover a review's runs, got %q", cancel)
 	}
-	for _, want := range []string{text + " && format(", "github.event.pull_request.number", "github.run_id"} {
+	for _, want := range []string{text + " && format(", "github.event.pull_request.number", review + " && format(", "github.run_id"} {
 		if !strings.Contains(group, want) {
-			t.Errorf("public-text-pr.yml: the group must key a head-moving pull request run on its number and every other run on its own run id: %q has no %s", group, want)
+			t.Errorf("public-text-pr.yml: the group must key a head-moving pull request run and a review's run on its number, and every other run on its own run id: %q has no %s", group, want)
 		}
 	}
 

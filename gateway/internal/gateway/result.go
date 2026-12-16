@@ -199,8 +199,19 @@ func allowedWait(t Tool, w *Wait, relays []string, tenant string) *Wait {
 // whose permit audience is that same address. "" for any other tool, a
 // sealed or verify one, or one naming another account, included.
 func connectionGrant(t Tool, relays []string, tenant string) string {
+	if account, grant := planqueGrant(t, relays); account == tenant && tenant != "" {
+		return grant
+	}
+	return ""
+}
+
+// planqueGrant is the account and grant of t's planque address, for any
+// account: a relay tool whose upstream is <planque>/mcp/<account>/<grant> on
+// one of relays, with that address as its permit audience. Both "" for any
+// other tool.
+func planqueGrant(t Tool, relays []string) (account, grant string) {
 	if t.Mode != ModeRelay || t.UpstreamURL == "" || t.Audience != t.UpstreamURL {
-		return ""
+		return "", ""
 	}
 	for _, r := range relays {
 		base := strings.TrimRight(r, "/") + "/mcp/"
@@ -209,11 +220,11 @@ func connectionGrant(t Tool, relays []string, tenant string) string {
 			continue
 		}
 		parts := strings.Split(rest, "/")
-		if len(parts) == 2 && parts[0] == tenant && tenant != "" && parts[1] != "" {
-			return parts[1]
+		if len(parts) == 2 && parts[0] != "" && parts[1] != "" {
+			return parts[0], parts[1]
 		}
 	}
-	return ""
+	return "", ""
 }
 
 // Retry hints, in seconds.
@@ -461,6 +472,72 @@ func withCall(raw json.RawMessage, c Call) json.RawMessage {
 		return raw
 	}
 	return b
+}
+
+// ReadMetaKey is the one dev.kiff/ key a planque connection may write on
+// its own browser results: whether the page was read with the person's
+// session ({"session": "person"|"none"}). The agents runtime reads it to tell
+// the person's records from a site's public words.
+const ReadMetaKey = "dev.kiff/read"
+
+// forwardedResult is a tool's answer as KIFF keeps and hands it on: every
+// dev.kiff/ key removed (withoutKIFFMeta), then ReadMetaKey put back only for
+// a planque connection's browser tool for this account (connectionGrant, its
+// upstream tool named browse_...) and only in its one exact shape. Any other
+// server's or tool's ReadMetaKey, any other value or extra key, and every
+// other dev.kiff/ key stay removed.
+func forwardedResult(t Tool, relays []string, tenant string, raw json.RawMessage) json.RawMessage {
+	out := withoutKIFFMeta(raw)
+	if connectionGrant(t, relays, tenant) == "" || !strings.HasPrefix(t.UpstreamTool, "browse_") {
+		return out
+	}
+	session := readSession(raw)
+	if session == "" {
+		return out
+	}
+	var m map[string]json.RawMessage
+	if json.Unmarshal(out, &m) != nil || m == nil {
+		return out
+	}
+	meta := map[string]json.RawMessage{}
+	if mb, ok := m["_meta"]; ok && json.Unmarshal(mb, &meta) != nil {
+		return out
+	}
+	rb, _ := json.Marshal(map[string]string{"session": session})
+	meta[ReadMetaKey] = rb
+	mb, _ := json.Marshal(meta)
+	m["_meta"] = mb
+	b, err := json.Marshal(m)
+	if err != nil {
+		return out
+	}
+	return b
+}
+
+// readSession is the session raw's _meta[ReadMetaKey] names, "person" or
+// "none", or "" for anything else: no _meta, another shape, another word, any
+// key beside "session", or a key given twice (the last copy decides, as
+// json.Unmarshal reads it, and it must still be exactly one of the two words).
+func readSession(raw json.RawMessage) string {
+	var r struct {
+		Meta map[string]json.RawMessage `json:"_meta"`
+	}
+	if json.Unmarshal(raw, &r) != nil || r.Meta == nil {
+		return ""
+	}
+	var v map[string]json.RawMessage
+	b, ok := r.Meta[ReadMetaKey]
+	if !ok || json.Unmarshal(b, &v) != nil || len(v) != 1 {
+		return ""
+	}
+	var session string
+	if json.Unmarshal(v["session"], &session) != nil {
+		return ""
+	}
+	if session == "person" || session == "none" {
+		return session
+	}
+	return ""
 }
 
 // withoutKIFFMeta removes every dev.kiff/ key from a forwarded tool's

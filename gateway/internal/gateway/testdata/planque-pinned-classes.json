@@ -31,6 +31,7 @@
   "one-drive.json",
   "phone.json",
   "pipedrive.json",
+  "quickbooks.json",
   "salesforce.json",
   "sentry.json",
   "shippo.json",
@@ -146,7 +147,7 @@
   {
    "file": "github.json",
    "sha256":
-    "cfe9efa4a4826def4aae2e56f76f82bdb50a89d9e4ca27699c8b98c1a4b1efe1"
+    "ba65e9ec20ce0a0d552740c30012f3a891017f16f67295c9a8947d6b3c2cd934"
   },
   {
    "file": "gmail.json",
@@ -261,7 +262,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "a5957105552e2b1ea538fff03787be205a5df4d170c9603d2aee00f692bdbe96"
+    "43a9819222740bdaf1be6c7e05da7f3a31adec2fde42c0d9ee381e79eb80e216"
   },
   {
    "file": "phone.json",
@@ -281,7 +282,7 @@
   {
    "file": "quickbooks.json",
    "sha256":
-    "46e6e64c009e7fa9b3f03e4372dbe8ec638b1ac82e194867b95b70fef1316851"
+    "17db01739028381773b873bc810f68aaf0bfb2bceaf05c06a28ba1660f73cbb9"
   },
   {
    "file": "salesforce.json",
@@ -321,7 +322,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "5553c9bf0d079370f6c757ddb7c82b69ed1b0130f8b6969c8e05caba56e5cedc"
+    "63cae4af4dda7f383c5322f36f2a0061564e65b8a8914cc9b70e81e3546473cd"
   },
   {
    "file": "supabase.json",
@@ -331,7 +332,7 @@
   {
    "file": "trello.json",
    "sha256":
-    "1f18cd3cdfac8fba3a97ac81cb8290f7680f060c7eee12626746c17112525a46"
+    "805ef4e317cd5e35005f607a44f2355910282fa522627750b19fee74dcabf4bf"
   },
   {
    "file": "typeform.json",

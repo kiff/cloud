@@ -79,7 +79,7 @@ var sheetsAndBooks = []tableCase{
 			"QUICKBOOKS_CUSTOMER_BALANCE_DETAIL", "QUICKBOOKS_CUSTOMER_BALANCE_REPORT",
 			"QUICKBOOKS_VENDOR_BALANCE_DETAIL", "QUICKBOOKS_VENDOR_BALANCE_REPORT",
 		},
-		counts: map[Class]int{ClassRead: 47, ClassWrite: 11, ClassIrreversible: 18, ClassDelete: 2, ClassMoney: 36},
+		counts: map[Class]int{ClassRead: 42, ClassWrite: 11, ClassIrreversible: 23, ClassDelete: 2, ClassMoney: 36},
 		reviewed: []reviewedRow{
 			{"QUICKBOOKS_CREATE_ACCOUNT", ClassMoney, "can post an opening balance"},
 			{"QUICKBOOKS_CREATE_BANK_ACCOUNT", ClassMoney, "stores a bank account that can be debited"},

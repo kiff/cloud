@@ -14,8 +14,8 @@ import (
 // United States. Each part rests on the phone door's design
 // (design/2026-12-15-phone-door.md, sections 4 and 4b): Amazon Connect
 // carries the calls in us-east-1 and keeps each contact record for its
-// default 24 months; Amazon Chime SDK Voice Connector passes a live call on
-// to Microsoft's voice service (phone_azure.go); a voicemail's
+// default 24 months; a line takes voicemail alone, so no live call is passed
+// on (PhoneLiveCalls, phone_azure.go); a voicemail's
 // audio stays in us-east-1 until Amazon Transcribe has written it down, then
 // it's deleted, with the bucket's 1-day expiry behind it; what's written down
 // is kept in Ireland. While the switch is off, the rows read as they did

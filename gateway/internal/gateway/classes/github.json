@@ -3,7 +3,8 @@
  "what": "GitHub (github): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A call that hands its caller a credential, or lets it set one it then holds, is irreversible and asks its owner on every call (hands_out credential).",
-  "A read that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A read that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "\"user\" in a read planque marks read-only is the path segment a person's own packages, events, repositories, projects, organizations and subscriptions hang from, so it doesn't raise that read (nouns); a read that answers people (a profile, the signed-in person's own, emails, followers, social accounts, a search of users, who's blocked, who may push to a protected branch) has its own held row, and a write of users still raises. \"card\" is a project board's card, never a payment card."
  ],
  "tools": [
   {
@@ -696,6 +697,288 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each fork of a gist as a gist (GitHub's reference: an array of gist-simple), with its html_url, its git_pull_url and each file's raw_url. On a secret fork those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access, as GITHUB_LIST_STARRED_GISTS does."
+  },
+  {
+   "name": "GITHUB_GET_A_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a person's public profile (GET /users/{username}): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_GET_CONTEXTUAL_INFORMATION_FOR_A_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers what GitHub shows about a person in a hovercard (GET /users/{username}/hovercard): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_GET_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the signed-in person's own profile, private fields included (GET /user): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_GET_USERS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who may push to a protected branch (GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_GET_USER_BY_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a person's public profile, by account id (GET /user/{account_id}): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_EMAIL_ADDRESSES_FOR_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the signed-in person's email addresses, private ones included (GET /user/emails): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_FOLLOWERS_OF_A_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who follow a person (GET /users/{username}/followers): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_FOLLOWERS_OF_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who follow the signed-in person (GET /user/followers): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_FOLLOWING_FOR_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people a person follows (GET /users/{username}/following): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_PUBLIC_EMAILS_FOR_AUTH_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the signed-in person's public email addresses (GET /user/public_emails): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_SOCIAL_ACCOUNTS_FOR_A_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a person's social accounts (GET /users/{username}/social_accounts): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_SOCIAL_ACCOUNTS_FOR_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the signed-in person's social accounts (GET /user/social_accounts): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_THE_PEOPLE_A_USER_FOLLOWS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people a person follows (GET /users/{username}/following): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_THE_PEOPLE_THE_AUTHENTICATED_USER_FOLLOWS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people the signed-in person follows (GET /user/following): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers every GitHub account, in sign-up order (GET /users): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_USERS_BLOCKED_BY_AN_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people an organization has blocked (GET /orgs/{org}/blocks): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_USERS_BLOCKED_BY_THE_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people the signed-in person has blocked (GET /user/blocks): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_SEARCH_USERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people a search by name, login or email finds (GET /search/users): people or a person's profile, not what hangs from one. A read of people is an access read, raised on every app; the user noun row covers only the path segment."
+  },
+  {
+   "name": "GITHUB_LIST_REPOSITORY_COLLABORATORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers who can get into a repository and with what permission (GET /repos/{owner}/{repo}/collaborators): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_OUTSIDE_COLLABORATORS_FOR_AN_ORGANIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people outside an organization who can get into its repositories (GET /orgs/{org}/outside_collaborators): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_PROJECT_COLLABORATORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers who can get into a classic project board and with what permission (GET /projects/{project_id}/collaborators): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_REPOSITORY_INVITATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people invited into a repository, who invited them and the permission offered (GET /repos/{owner}/{repo}/invitations): people and the access they're offered. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LOOKUP_ENTERPRISE_ADMINISTRATOR_INVITATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a named person has been invited as an enterprise owner or billing manager (enterprise_slug, role, user_login): a person and the access they're offered. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_ASSIGNEES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who can be assigned in a repository, that is, who has push access there (GET /repos/{owner}/{repo}/assignees): people and their access. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_GET_ACCESS_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people, teams and apps allowed to push to a protected branch (GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions): people and their access, as GITHUB_GET_USERS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH already is. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_STARGAZERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who starred a repository (GET /repos/{owner}/{repo}/stargazers): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_WATCHERS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who watch a repository (GET /repos/{owner}/{repo}/subscribers): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_REPOSITORY_CONTRIBUTORS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people who committed to a repository, and with anon the names and email addresses of those with no account (GET /repos/{owner}/{repo}/contributors): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_GET_ALL_CONTRIBUTOR_COMMIT_ACTIVITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers each contributor's account beside their weekly commits (GET /repos/{owner}/{repo}/stats/contributors): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_SPONSORABLES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people and organizations that can be sponsored (GitHub's sponsorables list): a list of people. A read of people is an access read, raised on every app."
+  },
+  {
+   "name": "GITHUB_LIST_REQUESTED_REVIEWERS_FOR_A_PULL_REQUEST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people and teams asked to review a pull request (GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers): a list of people. A read of people is an access read, raised on every app."
+  }
+ ],
+ "nouns": [
+  {
+   "noun": "user",
+   "on": "reads",
+   "means": "The path segment a person's own packages, events, repositories, projects, organizations, codespaces and subscriptions hang from (GET /users/{username}/repos, GET /user/packages). Never a list of people or a person's profile: those reads have their own held rows.",
+   "reference": "https://docs.github.com/en/rest/users",
+   "why": "A read of what hangs from a person answers repositories, packages, events and project items and changes nothing. A read that answers people keeps its raise through its own reviewed row, and one that names a key, a secret, a webhook, a permission or an invitation keeps it through its words. A write of users (adding a collaborator, a team member, an organization role) lets a person in, so the noun still raises every write.",
+   "tools": [
+    "GITHUB_GET_A_PACKAGE_FOR_A_USER",
+    "GITHUB_GET_A_PACKAGE_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_GET_A_PACKAGE_VERSION_FOR_A_USER",
+    "GITHUB_GET_A_PACKAGE_VERSION_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_GET_A_THREAD_SUBSCRIPTION_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_GET_BILLING_USAGE_REPORT_USER",
+    "GITHUB_GET_GITHUB_BILLING_PREMIUM_REQUEST_USAGE_REPORT_USER",
+    "GITHUB_GET_GITHUB_BILLING_USAGE_SUMMARY_FOR_USER",
+    "GITHUB_GET_USERS_ATTESTATIONS",
+    "GITHUB_GET_USERS_PROJECTS_V2",
+    "GITHUB_GET_USER_PROJECT_ITEM",
+    "GITHUB_LIST_CODESPACES_FOR_A_USER_IN_ORGANIZATION",
+    "GITHUB_LIST_CODESPACES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_EVENTS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_EVENTS_FOR_USER",
+    "GITHUB_LIST_EVENTS_RECEIVED_BY_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_GISTS_FOR_A_USER",
+    "GITHUB_LIST_ISSUES_ASSIGNED_TO_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_ORGANIZATIONS_FOR_A_USER",
+    "GITHUB_LIST_ORGANIZATIONS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_ORGANIZATIONS_FOR_USER",
+    "GITHUB_LIST_ORGANIZATION_EVENTS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_ORG_ISSUES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_PACKAGES_FOR_A_USER",
+    "GITHUB_LIST_PACKAGES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_PACKAGE_VERSIONS_FOR_A_PACKAGE_OWNED_BY_A_USER",
+    "GITHUB_LIST_PROJECT_FIELDS_FOR_USER",
+    "GITHUB_LIST_PROJECT_ITEMS_FOR_USER",
+    "GITHUB_LIST_PROJECT_VIEW_ITEMS_FOR_USER",
+    "GITHUB_LIST_PUBLIC_EVENTS_FOR_A_USER",
+    "GITHUB_LIST_PUBLIC_EVENTS_RECEIVED_BY_A_USER",
+    "GITHUB_LIST_REPOSITORIES_FOR_A_USER",
+    "GITHUB_LIST_REPOSITORIES_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_REPOSITORIES_STARRED_BY_A_USER",
+    "GITHUB_LIST_REPOSITORIES_STARRED_BY_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_REPOSITORIES_WATCHED_BY_A_USER",
+    "GITHUB_LIST_REPOSITORIES_WATCHED_BY_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_REPO_DEV_CONTAINER_CONFIGS_FOR_USER",
+    "GITHUB_LIST_REPO_NOTIFICATIONS_FOR_AUTH_USER",
+    "GITHUB_LIST_STARRED_REPOSITORIES_FOR_USER",
+    "GITHUB_LIST_SUBSCRIPTIONS_FOR_THE_AUTHENTICATED_USER",
+    "GITHUB_LIST_SUBSCRIPTIONS_FOR_THE_AUTHENTICATED_USER_STUBBED",
+    "GITHUB_LIST_USER_PROJECTS"
+   ]
+  },
+  {
+   "noun": "card",
+   "on": "all",
+   "means": "A card on a classic project board: a note or an issue placed in a column.",
+   "reference": "https://docs.github.com/en/rest/projects/cards",
+   "why": "GitHub's tools that name a card work on project board cards (GET /projects/columns/cards/{card_id}, POST /projects/columns/{column_id}/cards). GitHub's API has no payment card; sponsorships are paid with the account's own payment method, and no tool names a card for it.",
+   "tools": [
+    "GITHUB_CREATE_A_PROJECT_CARD",
+    "GITHUB_GET_A_PROJECT_CARD"
+   ]
   }
  ]
 }

@@ -76,6 +76,12 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// Planque: the tool is one of planque's grants (onPlanqueGrant), whose
+	// answers planque cuts to its allow-lists.
+	Planque bool
+	// dropped are the nouns that don't raise this one name (droppedNouns):
+	// its app's reviewed noun rows, on the name cut by that app's own name.
+	dropped []string
 }
 
 // ClassByUnknown is why a call is irreversible when only the universal
@@ -192,12 +198,19 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 			// app's name, not words about the tool (microsoft_teams holds
 			// "team"), so the whole name is read without them. Its first word
 			// still raises, as it always did (chargebee holds "charge").
+			// Cut by its app's own name, the app's reviewed noun rows say
+			// which nouns mean something else there (droppedNouns): Trello's
+			// card is on every tool, its member on a two-signal read only.
 			whole := c
+			restTool := ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}
+			if bySlug {
+				restTool.dropped = droppedNouns(t.App, t.Name, rest, false)
+			}
+			c = nameClass(restTool, rest)
 			if bySlug {
 				first, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(strings.TrimSpace(t.App)), "-", "_"), "_")
-				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal}, first+"_"+rest)
+				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal, dropped: droppedNouns(t.App, t.Name, rest, c == ClassRead)}, first+"_"+rest)
 			}
-			c = nameClass(ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}, rest)
 			decisive = rest
 			if whole != ClassWrite {
 				c = worse(c, whole)
@@ -301,12 +314,12 @@ func nameClass(t ClassedTool, n string) Class {
 		// for a delete (above).
 		c = worse(c, ClassIrreversible)
 	}
-	if t.Universal && containsAny(n, accessNouns) {
+	if t.Universal && containsAny(n, without(accessNouns, t.dropped)) {
 		// People and access: who may act in the account, and where its data
 		// goes (universal classes, step 3).
 		c = worse(c, ClassIrreversible)
 	}
-	if containsAny(n, moneyWords) || (t.Universal && containsAny(n, universalMoneyNouns)) || n == "approve_request" || n == "decline_request" {
+	if containsAny(n, without(moneyWords, t.dropped)) || (t.Universal && containsAny(n, without(universalMoneyNouns, t.dropped))) || n == "approve_request" || n == "decline_request" {
 		c = worse(c, ClassMoney)
 	}
 	return c
@@ -590,6 +603,33 @@ func SetControlHosts(urls []string) {
 	controlHosts.Store(&hs)
 }
 
+// planqueURLs are the planques this KIFF runs beside (KIFF_PLANQUE_URLS), set once at start. A reviewed row that holds
+// only by planque's cut lowers a tool only on one of their grants. None set: no tool is one.
+var planqueURLs atomic.Pointer[[]string]
+
+// SetPlanqueURLs sets the planques this KIFF runs beside (blank entries name none).
+func SetPlanqueURLs(urls []string) {
+	var ps []string
+	for _, u := range urls {
+		if u = strings.TrimSpace(u); u != "" {
+			ps = append(ps, u)
+		}
+	}
+	planqueURLs.Store(&ps)
+}
+
+// onPlanqueGrant says whether t is one of planque's grants, for any account: relayed to <planque>/mcp/<account>/<grant>
+// on a planque this KIFF runs beside, with that address as its permit audience (planqueGrant). A verify-mode or sealed
+// tool on planque's host is none: KIFF can't tell its answers come from a grant.
+func onPlanqueGrant(t Tool) bool {
+	ps := planqueURLs.Load()
+	if ps == nil {
+		return false
+	}
+	_, grant := planqueGrant(t, *ps)
+	return grant != ""
+}
+
 // OnControlHost says whether a tool's URL is on one of the platform's own control servers' hosts.
 func OnControlHost(raw string) bool {
 	hs := controlHosts.Load()
@@ -683,7 +723,7 @@ func (t Tool) ClassBy() (Class, string) {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable()}
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: onPlanqueGrant(t)}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -887,6 +927,9 @@ type ClassTable struct {
 	// Operations are the app's reviewed operations of a broad tool, each a
 	// GET in the vendor's own API reference (operationRow).
 	Operations []operationRow `json:"reviewed_operations"`
+	// Nouns are the universal nouns that mean something else in this app
+	// (nounRow): Trello's card is a card on a board, not a payment card.
+	Nouns []nounRow `json:"nouns"`
 	// Twins are the app's pinned operations of a broad tool that answer what
 	// a reviewed named tool of the same table answers (pinnedTwin): they take
 	// that tool's class and hands_out, and only ever raise.
@@ -1069,6 +1112,8 @@ var (
 	// operations are each app's reviewed operation rows, by tool and
 	// operation (operationKey).
 	operations map[string]map[string]operationRow
+	// appNouns are each app's reviewed noun rows (nounRow), by app.
+	appNouns map[string][]nounRow
 	// twins are each app's pinned twins, by tool and operation
 	// (operationKey): the named tool each one answers as.
 	twins     map[string]map[string]string
@@ -1081,6 +1126,7 @@ func loadTables() {
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
 	operations = map[string]map[string]operationRow{}
+	appNouns = map[string][]nounRow{}
 	twins = map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
@@ -1224,6 +1270,19 @@ func loadTables() {
 				return
 			}
 			operations[app][k] = o
+		}
+		for i, n := range t.Nouns {
+			if msg := n.fault(app); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: noun %q %s", e.Name(), n.Noun, msg)
+				return
+			}
+			for _, before := range t.Nouns[:i] {
+				if before.Noun == n.Noun {
+					tablesErr = fmt.Errorf("classes/%s: noun %q has two rows", e.Name(), n.Noun)
+					return
+				}
+			}
+			appNouns[app] = append(appNouns[app], n)
 		}
 		for _, w := range t.Twins {
 			if msg := w.fault(m, dm, operations[app]); msg != "" {
@@ -1419,6 +1478,12 @@ func (t Tool) handsOut() bool {
 	// (pinnedTwin): the same answer, the same link. A refund case's own read
 	// hands nothing out: its answer never reaches the agent.
 	if tt, ok := twinEntry(app, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+		return true
+	}
+	// A pinned read whose row holds only by planque's cut hands out a link
+	// wherever the row doesn't lower it: off planque's grants, or with a held
+	// argument open, its answer comes whole (operationRow.PlanqueCut).
+	if o, ok := operationEntry(app, t.classedName(), t.pinnedOperation()); ok && o.PlanqueCut && !t.caseRead && !reviewedRead(t.classedTool()) {
 		return true
 	}
 	// A spelling no twin can be matched to, on a tool that has twins, hands
