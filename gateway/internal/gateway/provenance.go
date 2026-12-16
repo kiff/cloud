@@ -25,7 +25,11 @@ import (
 //     are unknown;
 //   - a browse_open with any value marked records is irreversible: an
 //     address carrying a record's value asks, instead of opening as a
-//     silent write. That raise holds on any call.
+//     silent write. That raise holds on any call;
+//   - a browse_act or browse_open with any value marked records asks its
+//     owner every call (each_call), as a hand-out does: no Card's count
+//     answers it, since the value leaves for the site. That holds on any
+//     call too.
 //
 // Any other mark, or none, is unknown: today's careful rule.
 
@@ -71,7 +75,29 @@ func (a *agent) provenance(ctx context.Context) map[string]string {
 // opensARecord says a browse_open call carries a record's value in its
 // address, as the runtime marked it: it asks, whatever the tool's class.
 func (t Tool) opensARecord(marks map[string]string) bool {
-	if t.classedName() != "browse_open" {
+	return t.classedName() == "browse_open" && t.carriesARecord(marks)
+}
+
+// mayCarryARecord says some calls of t can carry a value from the person's
+// records out to a site: planque's browse_act (a fill) and browse_open (an
+// address). KIFF's served gate reads it as a tool that may hand out
+// (HandsOutCalls "some"), so a Card that opens it is served "asks" for those
+// calls, as a hand-out's are.
+func (t Tool) mayCarryARecord() bool {
+	switch t.classedName() {
+	case "browse_act", "browse_open":
+		return true
+	}
+	return false
+}
+
+// carriesARecord says the call carries a value from the person's records,
+// as the runtime marked it (any value marked records, on a run or not):
+// data leaving, so it asks its owner every call, as a hand-out does, whatever
+// a Card counts (params). A mark KIFF can't place on a field still counts:
+// unknown is closed.
+func (t Tool) carriesARecord(marks map[string]string) bool {
+	if !t.mayCarryARecord() {
 		return false
 	}
 	for _, m := range marks {

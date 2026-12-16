@@ -1094,10 +1094,11 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[OwnerAskParam] = OwnerAskSealedFill
 	} else if code := t.ownerAsk(); code != "" {
 		params[OwnerAskParam] = code
-	} else if t.handsOutOnCall(args) {
+	} else if t.handsOutOnCall(args) || t.carriesARecord(t.marks) {
 		// A read that asks for a bearer link (a select naming OneDrive's
 		// downloadUrl) hands it out: asked every call, as a tool that always
-		// hands one out is (ownerAsk).
+		// hands one out is (ownerAsk). So is a browser call carrying a value
+		// from the person's records to a site (carriesARecord).
 		params[OwnerAskParam] = OwnerAskEachCall
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
