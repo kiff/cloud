@@ -152,7 +152,9 @@ func withdrawal(c Case, h *words.Words) string {
 	}
 	days := func() string { return h.HoldDays(int64(n)) }
 	switch b := c.Buyer; {
-	case b != nil && b.As == BuyerPerson:
+	// A person's right to withdraw only where a reviewed row says the shop's own terms grant it; else the shop's terms,
+	// as for a buyer KIFF doesn't know, which is true anywhere.
+	case b != nil && b.As == BuyerPerson && c.Seller != nil && c.Seller.Withdrawal14:
 		if n > 14 {
 			return h.HoldWithdrawConsumer + " " + h.HoldShopGivesDays(shop, days())
 		}

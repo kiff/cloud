@@ -43,7 +43,10 @@ func BuyerOf(as, invoiceName string) *Buyer {
 // (0: it takes none; nil: not read, never a guess), and the day it was read.
 // Marketplace marks a shop that also sells for others: on a partner's item
 // the shop isn't the seller, so its row names no seller (For) until the
-// checkout itself says who sells.
+// checkout itself says who sells. Withdrawal14 is true only when the shop's
+// own terms, read that day, grant a person 14 days to withdraw: the order
+// screen says a person may withdraw only then, never from the law alone (it
+// doesn't hold outside the EU, nor for items the law excludes).
 type Seller struct {
 	LegalName   string `json:"legal_name"`
 	Notice      string `json:"notice"`
@@ -51,6 +54,8 @@ type Seller struct {
 	ReturnsDays *int   `json:"returns_days"`
 	ReadOn      string `json:"read_on"`
 	Marketplace bool   `json:"marketplace,omitempty"`
+	// omitempty: a row without it reads as before, so a case signed before it keeps its digest.
+	Withdrawal14 bool `json:"withdrawal_14,omitempty"`
 }
 
 // MaxReturnsDays bounds a row's returns window: a year.
