@@ -9,7 +9,7 @@ import (
 
 // markedRigCall sends one browser call with the given marks in its _meta
 // and the given grant, and gives the class KIFF was asked to decide it on.
-func markedRigCall(t *testing.T, i int, tool gateway.Tool, args map[string]any, marks any, grant string) string {
+func markedRigCall(t *testing.T, i int, tool gateway.Tool, args map[string]any, marks any, grant string) (string, bool) {
 	t.Helper()
 	r := newRig(t)
 	r.gw.Catalog = catalog{tool}
@@ -27,9 +27,10 @@ func markedRigCall(t *testing.T, i int, tool gateway.Tool, args map[string]any, 
 	}
 	for _, p := range r.api.params {
 		c, _ := p[gateway.ClassParam].(string)
-		return c
+		words, _ := p[gateway.ClassWordsParam].(bool)
+		return c, words
 	}
-	return ""
+	return "", false
 }
 
 func markedBoxSearch() map[string]any {
@@ -71,8 +72,16 @@ func TestTheRuntimesMarksAreReadFromTheCallsMetaOnAPersonsRun(t *testing.T) {
 		{"an open carrying a record", open, iban, rec, "krg_ana", gateway.ClassIrreversible},
 		{"an open carrying a record, no grant", open, map[string]any{"url": iban["url"]}, rec, "", gateway.ClassIrreversible},
 	} {
-		if got := markedRigCall(t, i, c.tool, c.args, c.marks, c.grant); got != string(c.want) {
+		got, words := markedRigCall(t, i, c.tool, c.args, c.marks, c.grant)
+		if got != string(c.want) {
 			t.Fatalf("%s: decided as %q, want %q", c.name, got, c.want)
+		}
+		// KIFF is told when the marks alone lowered the class, so it
+		// decides that call only on a grant it checked: the box search a
+		// request mark made a write, and nothing else (an open is a write
+		// with no mark at all).
+		if lowered := c.tool.Name == "browse_act" && got == string(gateway.ClassWrite); words != lowered {
+			t.Fatalf("%s: told the words lowered it %v, want %v", c.name, words, lowered)
 		}
 	}
 }

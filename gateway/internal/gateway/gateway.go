@@ -1104,6 +1104,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	// apps/api decides on it only for an account K4 is on for.
 	class, classArgs, by := t.callClassMarkedBy(args, t.marks)
 	params[ClassParam] = string(class)
+	if t.loweredByWords(args, class) {
+		params[ClassWordsParam] = true
+	}
 	if len(classArgs) > 0 {
 		params[ClassArgsParam] = classArgs
 	}

@@ -43,6 +43,12 @@ const (
 	// agent sending it on its own key is never decided as one
 	// (mandate.Request.CaseRead).
 	GatewayCaseReadParam = "kiff_case_read"
+	// GatewayClassWordsParam is true when the agents runtime's marks that a
+	// typed value is the person's own words alone lowered the call's class
+	// (gateway.ClassWordsParam). Such a call is decided only on a run grant
+	// KIFF checked (evaluate): with none, or one KIFF can't check, it is
+	// refused.
+	GatewayClassWordsParam = "kiff_class_words"
 )
 
 // callClass is a call's class as the gateway sent it.
@@ -54,6 +60,9 @@ type callClass struct {
 	floor    string
 	// caseRead: a refund case's own read (GatewayCaseReadParam).
 	caseRead bool
+	// words: the person's own words lowered the class
+	// (GatewayClassWordsParam).
+	words bool
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -69,12 +78,13 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reviewed, okReviewed := prop.Parameters[GatewayClassReviewedParam]
 	floor, okFloor := prop.Parameters[GatewayClassFloorParam]
 	caseRead, okCaseRead := prop.Parameters[GatewayCaseReadParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead {
+	words, okWords := prop.Parameters[GatewayClassWordsParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
-		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam {
+		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam {
 			params[k] = p
 		}
 	}
@@ -88,6 +98,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.reviewed, _ = reviewed.(bool)
 	out.floor, _ = floor.(string)
 	out.caseRead, _ = caseRead.(bool)
+	out.words, _ = words.(bool)
 	if m, ok := a.(map[string]any); ok {
 		out.args = map[string]string{}
 		for k, v := range m {

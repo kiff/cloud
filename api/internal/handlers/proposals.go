@@ -2121,6 +2121,22 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 		}
 	}
 
+	// A class the person's own words lowered (a search through a site's
+	// box) holds only on a person's run whose grant KIFF checked here: the
+	// marks and the grant header are the caller's, and only the check says
+	// whose run it is. With no grant, or one KIFF can't check (no permit
+	// key), the call is refused and nothing is sent.
+	if class.words && runGrantSubjectOf(ctx) == "" {
+		reasons := []string{"run_grant_unchecked"}
+		h.recordOutcome(ctx, id, prop, outcomeInvalid, reasons)
+		return proposalResponse{
+			ProposalID: prop.ID,
+			Outcome:    string(outcomeInvalid),
+			Reasons:    reasons,
+			Message:    "this call was lowered on the person's own words, which KIFF takes only on a run grant it checked; nothing was sent",
+		}
+	}
+
 	if rt.Actions == nil {
 		h.recordOutcome(ctx, id, prop, outcomeInvalid, []string{"actions_unavailable"})
 		return proposalResponse{

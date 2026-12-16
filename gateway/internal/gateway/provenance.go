@@ -32,6 +32,22 @@ import (
 // MetaProvenance is the call's _meta key for the runtime's marks.
 const MetaProvenance = "dev.kiff/provenance"
 
+// ClassWordsParam is true when the runtime's request marks alone lowered
+// the call's class (a box search that would be irreversible unmarked).
+// KIFF then decides it only on a run grant it checked, and refuses it
+// otherwise: the gateway reads the grant header but never trusts it.
+const ClassWordsParam = "kiff_class_words"
+
+// loweredByWords says the marks lowered the call's class below what it
+// is with none.
+func (t Tool) loweredByWords(args map[string]any, marked Class) bool {
+	if len(t.marks) == 0 {
+		return false
+	}
+	bare, _, _ := t.callClassMarkedBy(args, nil)
+	return classRank[bare] > classRank[marked]
+}
+
 // provenance is the request's marks as KIFF counts them: all of them on a
 // person's run; only those marked records otherwise, since a raise is
 // never a risk.
