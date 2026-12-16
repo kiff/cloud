@@ -27,3 +27,14 @@ func TestPortugueseCardIsMasculine(t *testing.T) {
 		}
 	}
 }
+
+// A send handed to the person is sent from its own screen. The pt file
+// addresses the person as "si", so "da sua vista" would read as the person's
+// own view; the line names the send's ("do respetivo ecrã").
+func TestPortugueseHandedSendNamesItsOwnScreen(t *testing.T) {
+	got := Of(PT).Activity.HandedToYou("Permitida pelo seu Card")
+	want := "Permitida pelo seu Card, e entregue a si: o envio espera que o envie a partir do respetivo ecrã, ou não"
+	if got != want {
+		t.Errorf("pt HandedToYou = %q, want %q", got, want)
+	}
+}

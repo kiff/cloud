@@ -123,8 +123,19 @@ func (p *Postgres) UnprovenCall(ctx context.Context, tenant, proposal string) (U
 	return calls[0], true, nil
 }
 
+// notHeld leaves out a call whose send the connection handed to the person
+// (connection_held): they answer it on the hand itself, so it's never asked
+// as "Did this happen?". Its draw stays as it is.
+const notHeld = "\n\tWHERE i.tenant_id = $1 AND i.connection_held = ''\n"
+
 func (p *Postgres) unproven(ctx context.Context, tenant, proposal string, answered bool) ([]Unproven, error) {
-	rows, err := p.pool.Query(ctx, unprovenQuery, tenant, proposal, answered, p.clock())
+	q := unprovenQuery
+	if held, err := p.held(ctx); err != nil {
+		return nil, err
+	} else if held {
+		q = strings.Replace(q, "\n\tWHERE i.tenant_id = $1\n", notHeld, 1)
+	}
+	rows, err := p.pool.Query(ctx, q, tenant, proposal, answered, p.clock())
 	if err != nil {
 		return nil, err
 	}

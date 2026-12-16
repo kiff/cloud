@@ -17,6 +17,7 @@
   "freshdesk.json",
   "github.json",
   "googledrive.json",
+  "googlesheets.json",
   "googlesuper.json",
   "hubspot.json",
   "intercom.json",
@@ -173,7 +174,7 @@
   {
    "file": "googlesheets.json",
    "sha256":
-    "9c38da500dae4d06701e85699faf2d8a401f0a74b180971da7090b5b7a319e69"
+    "3402aa82d62315180b4558a0c18dd7a19f28f8994c3d19b5fc73c92d4c6d7fbb"
   },
   {
    "file": "googlesuper.json",
@@ -223,7 +224,7 @@
   {
    "file": "mailerlite.json",
    "sha256":
-    "a122ea1cce44963bc16514ed2b2da06833abbc83ca457f6ded3571cae72944ef"
+    "4e2cbc69cd1d51bbc62c77f4017e52636ae09c314dcab33559e954e016b2c057"
   },
   {
    "file": "microsoft-teams.json",

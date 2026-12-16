@@ -126,6 +126,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 		default:
 			return "not_done", w.AppRefusedOther
 		}
+	case tooloutcome.HeldForPerson:
+		// Handed to the person: theirs to send or not, never "not done".
+		return "held", w.HandedToYou(allowed)
 	case tooloutcome.NotSent:
 		return "not_done", w.NotSentToTool(allowed, why)
 	case "sending":

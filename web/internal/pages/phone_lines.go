@@ -79,8 +79,11 @@ func phoneTermsWords(lang string) string {
 // the caller's last 4 digits; KIFF's mail service (chutchut) keeps the call's
 // record with the full number like a mail door's message, 30 days or with
 // its case; and Amazon Connect keeps its contact record for its default 24
-// months. It says nothing about training: that waits until the AI services
-// opt-out and Nova Sonic's handling of the audio are both read.
+// months. A live call reaches Amazon Connect through an Amazon Chime SDK
+// Voice Connector, and its voice is answered by Microsoft's voice service in
+// the EU, as for voice in tafs. It says nothing about training: that waits
+// until the AI services opt-out and Microsoft's handling of the audio are
+// both read.
 //
 //go:embed phone_privacy.json
 var phonePrivacyJSON []byte

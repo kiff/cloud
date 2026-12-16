@@ -220,6 +220,55 @@ func TestConnectionRefusal(t *testing.T) {
 	}
 }
 
+// A send planque held and handed to the person carries its code: planque's
+// held_send with state "handed" and a hand, whether or not earlier steps ran
+// (sent). One not handed, any other code, a vendor's claim, or the same claim
+// from a tool that isn't a planque connection's for this account carries none,
+// and a handed send is never also a refusal.
+func TestConnectionHeld(t *testing.T) {
+	held := func(structured string) json.RawMessage {
+		return json.RawMessage(`{"content":[{"type":"text","text":"Refused by planque: held."}],"isError":true,"structuredContent":` + structured + `}`)
+	}
+	relays := []string{"https://planque.example"}
+	onPlanque := func(url string) Tool { return Tool{Mode: ModeRelay, UpstreamURL: url, Audience: url} }
+	planque := onPlanque("https://planque.example/mcp/t1/grt_1")
+	for name, tc := range map[string]struct {
+		res           json.RawMessage
+		held, refusal string
+	}{
+		"handed":             {held(`{"refused_by":"connection","code":"held_send","sent":false,"hand":"hh_1","state":"handed"}`), "held_send", ""},
+		"handed, steps ran":  {held(`{"refused_by":"connection","code":"held_send","sent":true,"hand":"hh_1","state":"handed"}`), "held_send", ""},
+		"not handed":         {held(`{"refused_by":"connection","code":"held_send","sent":false}`), "", "held_send"},
+		"not handed, ran":    {held(`{"refused_by":"connection","code":"held_send","sent":true}`), "", ""},
+		"handed, no hand":    {held(`{"refused_by":"connection","code":"held_send","sent":false,"state":"handed"}`), "", "held_send"},
+		"a hand, not handed": {held(`{"refused_by":"connection","code":"held_send","sent":false,"hand":"hh_1"}`), "", "held_send"},
+		"odd hand":           {held(`{"refused_by":"connection","code":"held_send","sent":false,"hand":"hh_1 x","state":"handed"}`), "", "held_send"},
+		"another code":       {held(`{"refused_by":"connection","code":"halted","sent":false,"hand":"hh_1","state":"handed"}`), "", "halted"},
+		"by the vendor":      {held(`{"refused_by":"app","code":"held_send","sent":false,"hand":"hh_1","state":"handed"}`), "", ""},
+		"not an error":       {json.RawMessage(`{"content":[],"structuredContent":{"refused_by":"connection","code":"held_send","hand":"hh_1","state":"handed"}}`), "", ""},
+		"structured junk":    {held(`"held_send"`), "", ""},
+	} {
+		h := connectionHeld(planque, relays, "t1", tc.res)
+		r := ""
+		if h == "" {
+			r = connectionRefusal(planque, relays, "t1", tc.res)
+		}
+		if h != tc.held || r != tc.refusal {
+			t.Errorf("%s: held %q, refusal %q; want %q, %q", name, h, r, tc.held, tc.refusal)
+		}
+	}
+	claim := held(`{"refused_by":"connection","code":"held_send","sent":false,"hand":"hh_1","state":"handed"}`)
+	for name, tool := range map[string]Tool{
+		"sealed mode":                      {Mode: ModeSealed, UpstreamURL: planque.UpstreamURL, Audience: planque.Audience},
+		"relay mode on another server":     onPlanque("https://mcp.vendor.example/mcp/t1/grt_1"),
+		"planque, another account's grant": onPlanque("https://planque.example/mcp/t2/grt_1"),
+	} {
+		if got := connectionHeld(tool, relays, "t1", claim); got != "" {
+			t.Errorf("%s: %q, want the claim ignored", name, got)
+		}
+	}
+}
+
 // The kept copy of a result has every image, audio and blob resource replaced
 // by text, and the rest as it was; the answer gets the tool's content back.
 func TestKeptWithoutMedia(t *testing.T) {
