@@ -1,0 +1,16 @@
+{
+ "app": "canva",
+ "what": "Canva (canva): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "CANVA_GET_DESIGN_EXPORT_JOB_RESULT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a finished export job's urls. Canva's Connect reference (Get design export job): \"Download URL(s) for the completed export job. These URLs expire after 24 hours.\" Anyone holding one downloads the design's pages, with no sign-in, for a day: it hands out access, so it asks every call."
+  }
+ ]
+}
