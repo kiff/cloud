@@ -110,7 +110,7 @@ func TestPhonePrivacyShowsOnlyWithTheSwitch(t *testing.T) {
 	}
 }
 
-// Nothing on the page claims what the AI services opt-out and Nova Sonic's
+// Nothing on the page claims what the AI services opt-out and Microsoft's
 // handling of the audio haven't been read to show yet.
 func TestPhonePrivacyClaimsNoTraining(t *testing.T) {
 	en := phonePrivacyText["en"]
@@ -118,6 +118,25 @@ func TestPhonePrivacyClaimsNoTraining(t *testing.T) {
 	for _, w := range []string{"train", "improve"} {
 		if strings.Contains(all, w) {
 			t.Errorf("the English says %q: it waits on the opt-out's read-back", w)
+		}
+	}
+}
+
+// Every language names the call's path as it is built: Amazon Connect and
+// the Chime SDK Voice Connector carry it, Microsoft answers its voice, and
+// no voice model of Amazon's is named.
+func TestPhonePrivacyNamesTheVoicePath(t *testing.T) {
+	for lang, p := range phonePrivacyText {
+		for _, w := range []string{"Amazon Connect", "Amazon Chime SDK Voice Connector", "Amazon Transcribe", "Microsoft"} {
+			if !strings.Contains(p.Sharing, w) {
+				t.Errorf("%s: the sharing paragraph should name %q", lang, w)
+			}
+		}
+		if !strings.Contains(p.Text, "Microsoft") {
+			t.Errorf("%s: what we collect should say the voice goes through Microsoft", lang)
+		}
+		if strings.Contains(p.Sharing+p.Text, "Nova") {
+			t.Errorf("%s: Nova Sonic is no longer on the call's path", lang)
 		}
 	}
 }
