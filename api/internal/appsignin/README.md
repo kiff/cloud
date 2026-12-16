@@ -76,6 +76,11 @@ code without the person acting in this sheet, for this request:
     cookie bound to the request id (and when the form was shown) proves this
     browser was shown the form for this request. It's used once, and checked
     server-side before approve.
+    The page loads the sign-in service as its own sign-in page, for sign-up
+    too, and every sign-in on it ends at the callback: the service's sign-up
+    step links back to this page, never to the service's own sign-in page,
+    which ends on its after-sign-in URL, the site's home, where the request is
+    lost.
   - **A session already there:** a visible "Continue as …" screen. The
     person's tap is a same-origin POST, never automatic.
 - Approve also needs a recent sign-in, as below.

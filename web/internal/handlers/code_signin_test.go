@@ -212,6 +212,17 @@ func TestCodeSignIn_OffShowsNothingOnShowsTheLink(t *testing.T) {
 	if !strings.Contains(body, `id="email-code-link"`) || !strings.Contains(body, "mountSignIn") || !strings.Contains(body, "/sign-in/callback?next=%2Fcards") {
 		t.Errorf("/sign-in:\n%s", body)
 	}
+	// The provider is loaded with this page as its sign-in, for sign-up too, and every sign-in ending at the callback:
+	// else its sign-up step's "Sign in" link leaves for the provider's own page, which ends on the site's home
+	// (TestAppSignInInABrowserFromTheSignUpStepComesBackToTheApp, the same on the app's page).
+	for _, want := range []string{"signInUrl: window.location.pathname + window.location.search", "signInForceRedirectUrl: done", "signUpForceRedirectUrl: done"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("/sign-in doesn't load the provider with %q:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "signUpUrl") {
+		t.Errorf("/sign-in names a sign-up page of its own, so the provider's sign-up step leaves this page:\n%s", body)
+	}
 }
 
 func TestCodeSignIn_TheMoreLanguagesReadTheirOwnWords(t *testing.T) {
