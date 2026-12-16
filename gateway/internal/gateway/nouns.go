@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 )
@@ -26,6 +27,11 @@ type nounRow struct {
 	// Reference is the vendor's own page that shows it.
 	Reference string `json:"reference"`
 	Why       string `json:"why"`
+	// Tools are the exact tools, by the vendor's name, the row was reviewed
+	// for: the noun doesn't raise these and no other. A tool the vendor adds
+	// later that names the noun keeps every raise until a review lists it
+	// here (sr-vendor-live-list). A row with none stops the tables loading.
+	Tools []string `json:"tools"`
 }
 
 // Where a noun row applies (nounRow.On).
@@ -64,21 +70,35 @@ func (n nounRow) fault(app string) string {
 		return "has no link to the vendor's reference"
 	case strings.TrimSpace(n.Why) == "":
 		return "has no why"
+	case len(n.Tools) == 0:
+		return "names no tools: a noun row covers only the tools it lists"
+	}
+	for i, tool := range n.Tools {
+		switch {
+		case !strings.Contains(strings.ToLower(tool), n.Noun):
+			return fmt.Sprintf("lists %s, whose name doesn't hold the noun", tool)
+		case slices.Contains(n.Tools[:i], tool):
+			return fmt.Sprintf("lists %s twice", tool)
+		}
 	}
 	return ""
 }
 
-// droppedNouns are the nouns that don't raise the name rest, cut by app's
-// own name: app's reviewed noun rows on every tool, and with read (rest is
-// a two-signal read) those on reads too. None on a name holding a
+// droppedNouns are the nouns that don't raise the tool name, whose rest is
+// cut by app's own name: app's reviewed noun rows that list name on every
+// tool, and with read (rest is a two-signal read) those on reads too. A row
+// that doesn't list name drops nothing for it. None on a name holding a
 // credential word, and none with no app (a sealed or direct connection).
-func droppedNouns(app, rest string, read bool) []string {
+func droppedNouns(app, name, rest string, read bool) []string {
 	tablesOnce.Do(loadTables)
 	if tablesErr != nil || app == "" || containsAny(rest, credentialWords) {
 		return nil
 	}
 	var out []string
 	for _, n := range appNouns[strings.ToLower(app)] {
+		if !slices.Contains(n.Tools, name) {
+			continue
+		}
 		if n.On == nounOnAll || (n.On == nounOnReads && read) {
 			out = append(out, n.Noun)
 		}
