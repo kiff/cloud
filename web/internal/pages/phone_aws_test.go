@@ -70,3 +70,24 @@ func TestAWSRowsUnchangedWhileThePhoneLineIsOff(t *testing.T) {
 		}
 	}
 }
+
+// Each language's sentence while the switch is off is the one the pages carry
+// today, word for word, so phone_aws.json can't change live legal text with
+// no test failing.
+func TestAWSRegionSentenceWhileOffIsTodays(t *testing.T) {
+	today := map[string]string{
+		"en": "The only thing in the United States (us-east-1) is the certificates CloudFront requires there, which hold no customer data",
+		"de": "In den Vereinigten Staaten (us-east-1) liegen nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten",
+		"es": "Lo único que hay en Estados Unidos (us-east-1) son los certificados que CloudFront exige allí, que no contienen datos de clientes",
+		"fr": "La seule chose située aux États-Unis (us-east-1), ce sont les certificats que CloudFront exige là-bas, et ils ne contiennent aucune donnée de client",
+		"it": "L'unica cosa negli Stati Uniti (us-east-1) sono i certificati che CloudFront richiede lì, che non contengono dati dei clienti",
+		"nl": "Het enige in de Verenigde Staten (us-east-1) zijn de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens",
+		"pl": "Jedyne, co znajduje się w Stanach Zjednoczonych (us-east-1), to certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów",
+		"pt": "A única coisa nos Estados Unidos (us-east-1) são os certificados que o CloudFront exige nessa região, que não contêm dados de clientes",
+	}
+	for _, lang := range phoneAWSLangs {
+		if got := phoneAWSText[lang].USOff; got != today[lang] {
+			t.Errorf("%s: us_off is %q, want today's %q", lang, got, today[lang])
+		}
+	}
+}
