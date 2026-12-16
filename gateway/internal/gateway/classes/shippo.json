@@ -1,0 +1,23 @@
+{
+ "app": "shippo",
+ "what": "Shippo (shippo): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "tools": [
+  {
+   "name": "GetTransaction",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads one shipping label. Shippo answers its label_url, in Shippo's reference \"A URL pointing directly to the label\", signed with an Expires query parameter, and its commercial_invoice_url and qr_code_url, links of the same kind: whoever holds one opens the paid postage label, with the recipient's name and address, with no sign-in, so the read hands out access."
+  },
+  {
+   "name": "ListTransactions",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Lists the shipping labels. Each transaction is answered with its label_url, in Shippo's reference \"A URL pointing directly to the label\", signed with an Expires query parameter, and its commercial_invoice_url and qr_code_url: whoever holds one opens that paid postage label, with the recipient's name and address, with no sign-in, so the list hands out access for every label."
+  }
+ ]
+}

@@ -33,6 +33,7 @@
   "pipedrive.json",
   "salesforce.json",
   "sentry.json",
+  "shippo.json",
   "shopify.json",
   "slack.json",
   "stripe.json",
@@ -296,6 +297,11 @@
    "file": "sevdesk.json",
    "sha256":
     "394c3e826b4c55baa3f0c1ab244ae804c6d7f64e2d037b6943062c96e02d1ce2"
+  },
+  {
+   "file": "shippo.json",
+   "sha256":
+    "3ed4afec4f81eb105352367be54decf8f5517bad5b15defae16b86396666328e"
   },
   {
    "file": "shopify.json",
