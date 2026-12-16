@@ -162,6 +162,48 @@
    "why": "On the vendor's own server, reached with the owner's own key: makes a file request and answers its link: anyone holding it uploads to the account with no sign-in."
   },
   {
+   "name": "DROPBOX_CREATE_FILE_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Makes a file request and answers it, its url included. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. A Card's count can't say who ends up holding the link, so it asks every call, as the temporary upload link does."
+  },
+  {
+   "name": "DROPBOX_GET_FILE_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file request, its url included. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. A read that answers such a link is never a plain read, so it asks every call, mark or not."
+  },
+  {
+   "name": "DROPBOX_LIST_FILE_REQUESTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the account's file requests, each with its url. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. It asks every call, mark or not, as the vendor-server ListFileRequests row does."
+  },
+  {
+   "name": "DROPBOX_LIST_FILE_REQUESTS_CONTINUE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the next page of the account's file requests, each with its url, as DROPBOX_LIST_FILE_REQUESTS does. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. It asks every call, mark or not."
+  },
+  {
+   "name": "DROPBOX_UPDATE_FILE_REQUEST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Changes a file request and answers it, its url included, and open: true reopens a closed one. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. It asks every call."
+  },
+  {
+   "name": "DROPBOX_LIST_SHARED_LINKS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the user's shared links, each with its url (sharing/list_shared_links, shared_links.stone), and a public one opens with \"Login is not required\": whoever holds it opens the file or folder with no sign-in. It asks every call, mark or not, as the vendor-server ListSharedLinks row and Stripe's file link list do."
+  },
+  {
    "name": "DROPBOX_UPDATE_FILE_MEMBER",
    "class": "irreversible",
    "kind": "irreversible",
