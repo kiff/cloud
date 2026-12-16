@@ -27,7 +27,13 @@ type operationRow struct {
 	// its receipt_url): a grant that fixes one or lets the agent set it gets no
 	// lowering, and a call that sends one is classed as if there were no row.
 	HeldArgs []string `json:"held_arguments"`
-	Why      string   `json:"why"`
+	// PlanqueCut says the row is a read only because planque cuts the
+	// answer to an allow-list (a charge's own fields, never its receipt_url):
+	// it lowers the tool only on one of planque's grants (onPlanqueGrant).
+	// Anywhere else the answer comes whole, so the tool hands out a link and
+	// asks every call (handsOut).
+	PlanqueCut bool   `json:"planque_cut"`
+	Why        string `json:"why"`
 }
 
 // fault says what's wrong with the row, or "".
@@ -88,13 +94,15 @@ func operationEntry(app, tool, op string) (operationRow, bool) {
 //     destructive nor money, and it isn't on the control server;
 //   - the grant's settable arguments are known, and none of the row's held
 //     arguments (expand) is among them, nor does any object of its input take
-//     arguments it doesn't name.
+//     arguments it doesn't name;
+//   - a row that holds by planque's cut (PlanqueCut) is on one of planque's
+//     grants.
 func reviewedRead(t ClassedTool) bool {
 	if !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Settable == nil || t.Settable["*"] {
 		return false
 	}
 	o, ok := operationEntry(t.App, t.Name, t.Operation)
-	if !ok {
+	if !ok || o.PlanqueCut && !t.Planque {
 		return false
 	}
 	for _, a := range o.HeldArgs {

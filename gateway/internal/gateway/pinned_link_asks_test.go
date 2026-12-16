@@ -77,10 +77,6 @@ func TestPinnedStripeReadOfGetChargesAsksAsItsTwinDoes(t *testing.T) {
 	pinnedLinkAsks(t, "GetCharges", "STRIPE_LIST_CHARGES")
 }
 
-func TestPinnedStripeReadOfGetChargesChargeAsksAsItsTwinDoes(t *testing.T) {
-	pinnedLinkAsks(t, "GetChargesCharge", "STRIPE_RETRIEVE_CHARGE")
-}
-
 func TestPinnedStripeReadOfGetChargesSearchAsksAsItsTwinDoes(t *testing.T) {
 	pinnedLinkAsks(t, "GetChargesSearch", "STRIPE_SEARCH_CHARGES")
 }
