@@ -40,7 +40,18 @@ type Card struct {
 	// read are the ones they sign. A Card issued with a lowered kind carries
 	// it, or isn't issued; one that lowers none needs none.
 	KindsSaid string `json:"kinds_said,omitempty"`
+	// Ceiling is what KIFF may later add to the Card with no new signature.
+	// "coach_listed" (CardCeilingCoachListed): the tools on KIFF's list for
+	// Coach (coach.json), of the kinds that list allows, and nothing else;
+	// every other term stays as signed. Empty: nothing is ever added
+	// without the owner's signature. Signed with the Card: adding it is a
+	// widening, and a reissue without it takes it away, which only narrows.
+	Ceiling string `json:"ceiling,omitempty"`
 }
+
+// CardCeilingCoachListed is the ceiling of a Card that KIFF grows with the
+// tools it lists for Coach.
+const CardCeilingCoachListed = "coach_listed"
 
 // CardGrant is one action a Card allows, with what limits that action alone.
 type CardGrant struct {

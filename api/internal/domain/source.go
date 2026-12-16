@@ -2,6 +2,8 @@ package domain
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 )
 
@@ -117,6 +119,24 @@ type TenantDomain struct {
 // ErrDomainNotFound is returned when a tenant has no domain YAML
 // uploaded yet.
 var ErrDomainNotFound = errors.New("domain: tenant has no domain configured")
+
+// ErrDomainChanged: the domain's stored YAML isn't the one a conditional
+// update was made over.
+var ErrDomainChanged = errors.New("domain: the contract changed since this write was checked")
+
+// YAMLSHA is the digest of a domain's stored YAML, as a coach grant binds
+// the contract it was checked against (UpdateByDomainIf).
+func YAMLSHA(yaml []byte) string {
+	sum := sha256.Sum256(yaml)
+	return hex.EncodeToString(sum[:])
+}
+
+// ConditionalUpdater updates a domain only while its stored YAML has the
+// digest before (YAMLSHA), read under the row's lock: ErrDomainChanged
+// otherwise.
+type ConditionalUpdater interface {
+	UpdateByDomainIf(ctx context.Context, tenantID, domainID string, yaml []byte, before string) error
+}
 
 // ErrDomainExists is returned by Source.Create when the tenant
 // already has a domain with the derived domain_id. Create never

@@ -818,6 +818,14 @@ templ dpaAnnex4NL() {
 						<td>Het pushtoken van elk geregistreerd apparaat en de persoon die het heeft geregistreerd</td>
 						<td>Tot die persoon uitlogt, het apparaat wordt verwijderd, of Apple of Google meldt dat het token weg is</td>
 					</tr>
+					if PhoneLinesForCustomers {
+						<tr>
+							<td>{ phoneDPAWords("nl").Data }</td>
+							<td>{ phoneDPAWords("nl").Where }</td>
+							<td>{ phoneDPAWords("nl").Contains }</td>
+							<td>{ phoneDPAWords("nl").Kept }</td>
+						</tr>
+					}
 					<tr>
 						<td>Het token of de sleutel van een koppeling in planque</td>
 						<td>planque (AWS, eu-west-1), versleuteld met AWS KMS</td>
