@@ -20,8 +20,11 @@ disons ce qui cesse.
 
 Vos renseignements personnels sont conservés et traités à l'extérieur du Canada : en Irlande (notre hébergement), ainsi
 qu'aux États-Unis et dans les autres pays indiqués sur `/subprocessors`. Pendant qu'ils s'y trouvent, les tribunaux et
-les autorités de ces pays peuvent y avoir accès en vertu de leurs lois. Dans chaque cas, une entente écrite oblige le
-destinataire à les protéger à un niveau comparable au nôtre.
+les autorités de ces pays peuvent y avoir accès en vertu de leurs lois. Lorsqu'un fournisseur les traite pour nous, une
+entente écrite l'oblige à les protéger à un niveau comparable au nôtre. Deux les reçoivent selon leurs seules conditions :
+Apple, qui livre les notifications push et reçoit un jeton d'appareil et le texte de la notification (le taf et, pour un
+message reçu par une porte, qui l'a écrit) ; et Google, dont la boîte aux lettres reçoit le courriel envoyé aux adresses
+kiff.dev autres que support, privacy et legal.
 
 **Québec :** avant que des renseignements personnels concernant une personne au Québec ne soient communiqués à
 l'extérieur du Québec, nous évaluons s'ils bénéficieront d'une protection adéquate, en tenant compte de leur
@@ -60,3 +63,7 @@ renseignements personnels.
 - Au Québec, la Commission d'accès à l'information du Québec : cai.gouv.qc.ca
 - En Alberta et en Colombie-Britannique, le commissaire à l'information et à la protection de la vie privée de la
   province.
+
+## 8. Français
+
+Au Québec, la présente politique, les conditions et l'application sont offertes en français.
