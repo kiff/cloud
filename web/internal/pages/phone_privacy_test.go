@@ -132,11 +132,25 @@ func TestPhonePrivacyNamesTheVoicePath(t *testing.T) {
 				t.Errorf("%s: the sharing paragraph should name %q", lang, w)
 			}
 		}
-		if !strings.Contains(p.Text, "Microsoft") {
-			t.Errorf("%s: what we collect should say the voice goes through Microsoft", lang)
+		// Twice: the live voice goes through Microsoft, and Microsoft is one of the processors of a customer's calls.
+		if strings.Count(p.Text, "Microsoft") < 2 {
+			t.Errorf("%s: what we collect should say the voice goes through Microsoft, and name it among the processors", lang)
 		}
 		if strings.Contains(p.Sharing+p.Text, "Nova") {
 			t.Errorf("%s: Nova Sonic is no longer on the call's path", lang)
+		}
+	}
+}
+
+// The day's counters per caller are said: a keyed hash of the number, kept two days (chutchut's gate).
+func TestPhonePrivacySaysTheCallerCounters(t *testing.T) {
+	const want = "counts each caller's calls per day under a keyed hash of their number, never the number itself, and keeps that count for two days"
+	if !strings.Contains(phonePrivacyText["en"].Kept, want) {
+		t.Errorf("the English kept line should say %q", want)
+	}
+	for lang, p := range phonePrivacyText {
+		if !strings.Contains(p.Kept, "KIFF") || len(p.Kept) <= len(phonePrivacyText[lang].Label) {
+			t.Errorf("%s: no kept line", lang)
 		}
 	}
 }
