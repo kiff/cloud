@@ -521,3 +521,51 @@ func jsonEqual(a, b json.RawMessage) bool {
 	var x, y any
 	return json.Unmarshal(a, &x) == nil && json.Unmarshal(b, &y) == nil && reflect.DeepEqual(x, y)
 }
+
+// Invariant: a held call's hand ends once, and only a held call still open is found by its hand.
+// Category: failure-modes
+// Attack: a second read of the hand (sent after declined, or a retry racing the first) rewrites how it ended
+// Refused: the store records the first end and refuses every later one; an ended or another tenant's hand isn't found
+func TestAHeldCallsHandEndsOnce(t *testing.T) {
+	s, now := newStore(t)
+	ctx := context.Background()
+	held := func(cred, op, hand string) invocation.Invocation {
+		t.Helper()
+		in, _, err := s.Begin(ctx, call(cred, op, `{"amount_eur":500}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.Transition(ctx, in.Key, []invocation.State{invocation.StateDeciding}, invocation.StateForwarding, invocation.Update{})
+		if ok, err := s.Transition(ctx, in.Key, []invocation.State{invocation.StateForwarding}, invocation.StateForwarded,
+			invocation.Update{ToolOutcome: "error", ConnectionHeld: "held_send", HeldHand: hand}); !ok || err != nil {
+			t.Fatal(ok, err)
+		}
+		return in
+	}
+	in := held("cred-hand", "op-hand", "hh_once1")
+	plain, _, _ := s.Begin(ctx, call("cred-hand", "op-plain", `{}`))
+	if got, err := s.HeldByHand(ctx, "t1", "hh_once1"); err != nil || got.Key != in.Key || got.HeldHand != "hh_once1" {
+		t.Fatalf("found by its hand: %+v %v", got, err)
+	}
+	if _, err := s.HeldByHand(ctx, "t2", "hh_once1"); err == nil {
+		t.Fatal("another tenant found the hand")
+	}
+	if won, err := s.EndHeld(ctx, plain.Key, "declined"); err != nil || won {
+		t.Fatalf("a call that isn't held was ended: %v %v", won, err)
+	}
+	*now = now.Add(time.Minute)
+	if won, err := s.EndHeld(ctx, in.Key, "declined"); err != nil || !won {
+		t.Fatalf("first end: %v %v", won, err)
+	}
+	for _, end := range []string{"sent", "declined"} {
+		if won, err := s.EndHeld(ctx, in.Key, end); err != nil || won {
+			t.Fatalf("a later end %q won: %v", end, err)
+		}
+	}
+	if got, _ := s.Get(ctx, in.Key); got.HeldEnd != "declined" {
+		t.Fatalf("ended %q, want the first end", got.HeldEnd)
+	}
+	if _, err := s.HeldByHand(ctx, "t1", "hh_once1"); err == nil {
+		t.Fatal("an ended hand is still found")
+	}
+}
