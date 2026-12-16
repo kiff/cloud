@@ -352,4 +352,8 @@ func TestPhoneHoldWatch_LogsAHoldReleasedWithItsAnswerUnknown(t *testing.T) {
 	if n := strings.Count(log, "level=WARN"); n != 2 {
 		t.Fatalf("%d warnings:\n%s", n, log)
 	}
+	// The ops alarm matches this key, never the warning's words: each warning carries it.
+	if n := strings.Count(log, "event="+handlers.PhoneClaimAnswerLost); n != 2 || handlers.PhoneClaimAnswerLost != "phone_claim_answer_lost" {
+		t.Fatalf("%d warnings carry event=%s:\n%s", n, handlers.PhoneClaimAnswerLost, log)
+	}
 }

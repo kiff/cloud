@@ -36,7 +36,7 @@ outcome as the gateway recorded it at the relay:
 | done | charged once: a `billable_runs` row (trigger `phone`, source `line`) for the month's credits |
 | refused by the tool (Connect refused or failed, or the number couldn't be made the door) | released |
 | never sent | released |
-| sending, or its answer lost | left open; the sweep releases it at its bound (10 minutes), never charged, and the watch logs a warning naming the account, the hold and the operation (never the number), so a line claimed with its month uncharged can be looked up |
+| sending, or its answer lost | left open; the sweep releases it at its bound (10 minutes), never charged, and the watch logs a warning naming the account, the hold and the operation (never the number), with `event=phone_claim_answer_lost`, which the ops alarm matches, so a line claimed with its month uncharged can be looked up |
 
 A hold settles once. A settled hold is kept 30 days (`PrunePhone`), and an account's
 erasure deletes its holds.

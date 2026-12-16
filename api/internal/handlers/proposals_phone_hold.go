@@ -325,6 +325,11 @@ func (w *PhoneHoldWatch) RunOnce(ctx context.Context) (charged, released int, er
 	return charged, released, errors.Join(errs...)
 }
 
+// PhoneClaimAnswerLost is the event key of the warning below: the ops alarm
+// for a line claimed with its month uncharged matches this key, never the
+// warning's words, so a rewording can't turn it off.
+const PhoneClaimAnswerLost = "phone_claim_answer_lost"
+
 // unanswered logs a hold the sweep releases with its claim's answer
 // unknown: no number, no argument, only the ids a person needs to look
 // the claim up at the relay and at Connect.
@@ -336,6 +341,7 @@ func (w *PhoneHoldWatch) unanswered(ctx context.Context, h meter.PhoneHold, stat
 		status = "none"
 	}
 	w.Logger.WarnContext(ctx, "phone holds: released at the bound with the claim's answer unknown; if the line was claimed, its month is uncharged",
+		slog.String("event", PhoneClaimAnswerLost),
 		slog.String("tenant", h.Tenant), slog.String("hold", h.ID), slog.String("operation", h.Operation),
 		slog.String("outcome", string(status)), slog.Time("made", h.Made))
 }
