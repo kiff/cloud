@@ -423,7 +423,18 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
     rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
     doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
-    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`); else `none`.
+    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`; or planque's
+    `browse_act` and `browse_open`, whose call can carry a value from the person's records out to a site,
+    `TestABrowserToolMaySendARecordOut`); else `none`.
+  - **A browser call that carries a value from the person's records asks every call.** The agents runtime marks where
+    each value a browser call types came from, in the call's `_meta` (`dev.kiff/provenance`): the person's own words
+    (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
+    `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
+    as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
+    for those calls (above), and the card lines draw them as data leaving, asked first. The job's own words typed into
+    a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
+    `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
+    `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
     It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
     other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
     before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a
