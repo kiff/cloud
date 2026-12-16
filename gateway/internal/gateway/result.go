@@ -616,9 +616,11 @@ const (
 // handEnd is the hand and how it ended when res is a planque connection's
 // answer, for this account, to the read of a hand (browse_hand_result):
 // not an error, a well-formed hh_ hand, and state sent, declined or
-// expired. "" for anything else, a hand still waiting included.
+// expired. "" for anything else, a hand still waiting included, and for
+// any other tool's answer, so a later planque tool that answers {hand,
+// state} never ends a hold.
 func handEnd(t Tool, relays []string, tenant string, res json.RawMessage) (hand, end string) {
-	if connectionGrant(t, relays, tenant) == "" || toolError(res) != "" {
+	if t.UpstreamTool != HandResultTool || connectionGrant(t, relays, tenant) == "" || toolError(res) != "" {
 		return "", ""
 	}
 	var r struct {
@@ -636,6 +638,9 @@ func handEnd(t Tool, relays []string, tenant string, res json.RawMessage) (hand,
 	}
 	return "", ""
 }
+
+// HandResultTool is planque's read of how a hand ended (chrome_hand.go).
+const HandResultTool = "browse_hand_result"
 
 // CodeHeldSend is planque's code for a send it held (browser.CodeHeldSend).
 const CodeHeldSend = "held_send"

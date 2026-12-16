@@ -180,6 +180,7 @@ func TestAHandsEndSettlesItsHeldCall(t *testing.T) {
 		{"still waiting", grant, "hh_test1", "waiting", "", false},
 		{"another grant's answer", other, "hh_test1", "declined", "", false},
 		{"another hand", grant, "hh_test2", "declined", "", false},
+		{"another tool's answer", grant, "hh_test1", "declined", "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := newRig(t)
@@ -190,6 +191,10 @@ func TestAHandsEndSettlesItsHeldCall(t *testing.T) {
 			}
 			read := gateway.Tool{Name: "browse_hand_result", InputSchema: json.RawMessage(`{"type":"object","properties":{"hand":{"type":"string"}}}`),
 				UpstreamTool: "browse_hand_result", ReadOnly: true}
+			if tc.name == "another tool's answer" {
+				// Another planque read whose answer carries a hand and a state.
+				read.UpstreamTool = "browse_page"
+			}
 			r.gw.API, r.gw.Relays = a, []string{"https://planque.example"}
 			r.gw.Catalog = catalog{onPlanque(refundTool, grant), onPlanque(read, tc.url)}
 			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport", "t1/browse_hand_result": "relay-transport"}
