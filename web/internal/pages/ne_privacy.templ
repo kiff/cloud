@@ -412,6 +412,9 @@ templ privacyContactNE() {
 		<p>
 			गोपनीयता प्रश्न र अधिकार अनुरोध: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>।
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("ne") }</p>
+		}
 		<p>
 			Kiff Agents OÜ लाई औपचारिक कानुनी सूचना: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>, वा हुलाकबाट Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, एस्टोनिया।
 		</p>

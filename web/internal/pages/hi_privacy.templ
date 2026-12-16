@@ -620,6 +620,9 @@ templ privacyContactHI() {
 			गोपनीयता संबंधी प्रश्न और अधिकारों के अनुरोध:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>।
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("hi") }</p>
+		}
 		<p>
 			Kiff Agents OÜ को औपचारिक कानूनी सूचनाएँ:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>,

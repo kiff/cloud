@@ -776,6 +776,9 @@ templ privacyContactHU() {
 			Adatvédelmi kérdések és a jogok gyakorlására irányuló kérelmek:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("hu") }</p>
+		}
 		<p>
 			Hivatalos jogi értesítések a Kiff Agents OÜ részére:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>,

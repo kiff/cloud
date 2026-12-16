@@ -412,6 +412,9 @@ templ privacyContactKA() {
 		<p>
 			კითხვები კონფიდენციალურობაზე და უფლებების მოთხოვნები: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("ka") }</p>
+		}
 		<p>
 			ოფიციალური სამართლებრივი შეტყობინებები Kiff Agents OÜ-სთვის: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a> ან ფოსტით მისამართზე Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ესტონეთი.
 		</p>

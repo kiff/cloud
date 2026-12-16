@@ -680,6 +680,9 @@ templ privacyContactJA() {
 			プライバシーに関するご質問と権利の行使の請求：
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>。
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("ja") }</p>
+		}
 		<p>
 			Kiff Agents OÜへの正式な法的通知：
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>、

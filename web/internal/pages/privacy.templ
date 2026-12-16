@@ -767,6 +767,9 @@ templ privacyContact() {
 			Privacy questions and rights requests:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("en") }</p>
+		}
 		<p>
 			Formal legal notices to Kiff Agents OÜ:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>,

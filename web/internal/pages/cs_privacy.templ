@@ -736,6 +736,9 @@ templ privacyContactCS() {
 			Dotazy k ochraně osobních údajů a žádosti o uplatnění práv:
 			<a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("cs") }</p>
+		}
 		<p>
 			Formální právní oznámení pro Kiff Agents OÜ:
 			<a href="mailto:legal@kiff.dev">legal@kiff.dev</a>

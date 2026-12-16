@@ -423,6 +423,9 @@ templ privacyContactTG() {
 		<p>
 			Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
 		</p>
+		if DeskCallsShown {
+			<p id="desk-calls">{ deskCallsWords("tg") }</p>
+		}
 		<p>
 			Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.
 		</p>
