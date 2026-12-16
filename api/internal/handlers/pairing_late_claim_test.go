@@ -219,3 +219,41 @@ func TestALateClaimNeedsTheDevicesOwnProof(t *testing.T) {
 		}
 	})
 }
+
+// Invariant: a late claim is only for a device that was never used; a computer that got its answer and used its device is left as it is
+// Category: authority
+// Attack: a computer that paired and has been in use shows a code again (a stale screen, a second Pair press), inside or past the first code's window
+// Refused: already_paired with no session, and the device in use not revoked
+func TestALateClaimLeavesAUsedDeviceAlone(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name  string
+		after time.Duration
+	}{{"inside the first code's window", time.Minute}, {"past the first code's window", 6 * time.Minute}} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			r := newPairRig(t)
+			device, _ := lostAnswer(t, r)
+			// The computer got its answer after all and used its device.
+			if err := r.devices.Touch(ctx, device, r.now.Add(30*time.Second)); err != nil {
+				t.Fatal(err)
+			}
+			r.now = r.now.Add(tc.after)
+			q := r.qr()
+			if code, out := r.approve(q); code != http.StatusOK || out["status"] != "already_paired" {
+				t.Fatalf("the approve: %d %v", code, out)
+			}
+			code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+			if code != http.StatusConflict || out["error"] != "already_paired" || out["access_token"] != nil || out["device_id"] != nil {
+				t.Fatalf("the used device's claim: %d %v", code, out)
+			}
+			if d, err := r.devices.Get(ctx, device); err != nil || d.IsRevoked() {
+				t.Fatalf("the device in use: %v revoked=%v, want left as it is", err, d.IsRevoked())
+			}
+			if n := liveDevicesWithKey(t, r); n != 1 {
+				t.Fatalf("live devices with the computer's key: %d, want 1", n)
+			}
+		})
+	}
+}

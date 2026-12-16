@@ -740,7 +740,7 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 // it for a reason of its own; false leaves the caller's already_paired.
 //
 // Four conditions: (a) only for the device the claimed pairing
-// made, and only while that pairing's own code would still be valid; past
+// made, never used, and only while that pairing's own code would still be valid; past
 // that, KIFF revokes the device itself, so the next code pairs anew as one
 // device; (b) once, marked on the pairing; (c) the device key's own proof,
 // the same account, never a revoked device; (d) logged as pair_claim_late,
@@ -759,6 +759,11 @@ func (h *DeviceAuthHandler) lateClaim(w http.ResponseWriter, r *http.Request, re
 	}
 	d, err := h.devices.FindByKeyInTenant(r.Context(), p.Tenant, p.PublicKey)
 	if err != nil || d.IsRevoked() || d.Subject != p.Subject {
+		return false
+	}
+	// A device that was ever used got its answer: the computer showing a
+	// code again (a stale screen, a second Pair press) is left as it is.
+	if d.LastUsedAt != nil {
 		return false
 	}
 	logLate := func(outcome string) {

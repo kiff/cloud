@@ -197,9 +197,11 @@ they're still an active member of the account (else `403
 member_removed`), and only while the device that approved is still
 theirs (else `403 approver_removed`). A computer removed in the
 meantime gets no session: the claim answers `409 already_paired`, and
-the next code pairs it anew.
+the next code pairs it anew. A device that was ever used got its
+answer, so its claim answers `409 already_paired` and the device is left
+as it is.
 Past the window, the claim answers `409 already_paired` and the device
-the lost claim made is removed, so the next code pairs anew.
+the lost claim made, never used, is removed, so the next code pairs anew.
 
 **A computer that asks its phone.** A computer whose device key is in
 software, with no security key, that a phone pairs (its approval key in
