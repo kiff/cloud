@@ -16,6 +16,11 @@ func init() {
 		KindYouSaidNoDelete:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },
 		KindRunsOnItsOwn:     "Es läuft selbstständig, für diesen Auftrag.",
 		KindAsksEachTime:     "Es fragt dich jedes Mal.",
+		CoachOwnToolsTitle:   "Coachs eigene Tools",
+		CoachOwnToolsLine:    "Die Tools, die KIFF für Coach auflistet, jetzt und wenn die Liste wächst, und nur dieser Arten: Lesen (deine tafs, ihre Läufe, die angebotenen Pläne, öffentliche Webseiten und der Bildschirm dieser App, während Coach sie für dich bedient); Entwerfen (Änderungen an einem taf, Labels, Missionen und Notizen zu deinem Unternehmen, die in deinem Konto bleiben); eine Version testen, ohne dass etwas gesendet wird; und einen taf pausieren oder stoppen, was dich jedes Mal fragt. Damit sendet, zahlt oder löscht Coach nie etwas, teilt deine Daten nie außerhalb deines Kontos und schaltet nie eine Version live.",
+		CoachToolAdded: func(tool string) string {
+			return "KIFF hat „" + tool + "“ zu Coachs eigenen Tools hinzugefügt, von den Arten, für die du unterschrieben hast, ohne neue Unterschrift. Sonst hat sich an der Card nichts geändert."
+		},
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 Aufruf"

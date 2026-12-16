@@ -17,6 +17,11 @@ func init() {
 		KindYouSaidNoDelete:  func(tool string) string { return "Disse que «" + tool + "» só altera, não apaga." },
 		KindRunsOnItsOwn:     "Faz sozinho, para esta tarefa.",
 		KindAsksEachTime:     "Pergunta-lhe de cada vez.",
+		CoachOwnToolsTitle:   "As ferramentas do Coach",
+		CoachOwnToolsLine:    "As ferramentas que a KIFF lista para o Coach, agora e à medida que a lista cresce, e só destes tipos: ler (os seus tafs, as respetivas execuções, os planos à venda, páginas web públicas e o ecrã desta app enquanto o Coach a usa por si); preparar (alterações a um taf, etiquetas, missões e notas sobre o seu negócio guardadas na sua conta); experimentar uma versão sem enviar nada; e pausar ou parar um taf, o que lhe é perguntado de cada vez. Com elas, o Coach nunca envia, paga nem apaga nada, nunca partilha os seus dados fora da sua conta nem põe uma versão em funcionamento.",
+		CoachToolAdded: func(tool string) string {
+			return "A KIFF adicionou «" + tool + "» às ferramentas do Coach, dos tipos que assinou, sem nova assinatura. Nada mais mudou no Card."
+		},
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 chamada"
