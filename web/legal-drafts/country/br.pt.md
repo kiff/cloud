@@ -15,9 +15,11 @@ Privacidade da KIFF e da Política de Privacidade do tafs.
 | Dados de cobrança | Cobrar um plano pago | Execução de contrato (V); obrigação legal (II) para registros fiscais |
 | Registros de acesso | Segurança e prevenção de abusos; registros de acesso guardados como exige o Marco Civil da Internet | Legítimo interesse (IX); obrigação legal (II) para os registros de acesso |
 
-**Registros de acesso.** Como exige o Marco Civil da Internet (art. 15), guardamos os registros de acesso de
-pessoas no Brasil (data, hora e endereço IP de cada acesso) por 6 meses, em ambiente seguro e sem outro uso, e depois
-os eliminamos.
+**Registros de acesso.** Como exige o Marco Civil da Internet (art. 15), quando você acessa o KIFF ou o tafs a partir
+do Brasil, guardamos um registro do acesso: sua conta e quem estava conectado, a data e a hora, e o endereço IP e a porta
+de origem, no máximo um registro por hora para cada conexão. Guardamos esses registros por seis meses (184 dias),
+separados de todo o resto e sem nenhum outro uso. Eles só são fornecidos mediante ordem judicial e são eliminados
+automaticamente ao fim do prazo.
 
 ## 2. Idade
 
