@@ -6,8 +6,8 @@
 # api/scripts/cafe.kiff.yaml; keep them in sync via
 # `make sync-templates` (see the api module's Makefile).
 #
-# The cloud's template apply path (POST /v1/me/domain/template)
-# loads this YAML through domain.ParseAndBuild, so the file must
+# A template comes into force only as a domain draft the person signs;
+# the draft path loads this YAML through domain.ParseAndBuild, so the file must
 # stay validatable against executors.DefaultRegistry().
 
 domain: ai-cafe-ops

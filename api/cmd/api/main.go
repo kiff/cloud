@@ -2132,9 +2132,8 @@ func newRouter(deps routerDeps) http.Handler {
 		).Register(authed)
 	}
 	if deps.domainSource != nil && deps.executorRegistry != nil {
-		handlers.NewTemplatesHandler(deps.domainSource, deps.executorRegistry, deps.runtimeResetter,
+		handlers.NewTemplatesHandler(
 			handlers.WithTemplatesLogger(deps.logger),
-			handlers.WithTemplatesControlStore(deps.controlStore),
 		).Register(authed)
 		handlers.NewDomainHandler(deps.domainSource, deps.executorRegistry, deps.runtimeResetter,
 			handlers.WithDomainLogger(deps.logger),

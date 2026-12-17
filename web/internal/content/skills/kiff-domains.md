@@ -200,7 +200,9 @@ Get the contract onto the tenant:
   they activate it with their own signature. If the person has a draft of
   their own open, your save is refused with 409 `persons_draft`: tell them,
   and don't replace it.
-- `POST /v1/me/domain/template` — apply a prebuilt template by slug.
+- A prebuilt template (`GET /v1/templates` lists them) comes into force only
+  as a draft the person signs, like any other domain: there's no route that
+  applies one directly.
 - **Multi-domain**: `POST /v1/me/domains` adds an additional (non-default)
   domain from validated YAML; `PUT /v1/me/domains/{slug}` re-authors one in
   place; `GET /v1/me/domains` lists them; `GET /v1/me/domains/{slug}/yaml`
