@@ -37,7 +37,7 @@ func TestACountsMoneyMaximumIsSaid(t *testing.T) {
 		t.Errorf("en: %q, want %q after the count", got, want)
 	}
 
-	for l, prefix := range map[words.Lang]string{"ja": "つまり上限: ", "ar": "أي بحدّ أقصى "} {
+	for l, prefix := range map[words.Lang]string{"ja": "つまり上限：", "ar": "أي بحدّ أقصى "} {
 		w := words.Of(l)
 		got, err := Lines(mostCard(500, day), nil, w)
 		if err != nil {

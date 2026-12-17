@@ -325,7 +325,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"CoachOwnToolsLine":     "KIFFがCoachのために挙げるツール（今あるものも、今後リストに加わるものも）で、次の種類に限ります。読み取り（あなたのtaf、その実行、販売中のプラン、公開ウェブページ、そしてCoachがあなたの代わりにこのアプリを操作している間のその画面）、下書き（tafへの変更、ラベル、ミッション、アカウント内に保管される事業についてのメモ）、何も送らずにバージョンを試すこと、そしてtafの一時停止・停止（毎回確認します）。これらでCoachが送信、支払い、削除をすること、あなたのデータをアカウントの外で共有すること、バージョンを公開することはありません。",
 		"CoachToolAdded":        "KIFFが「{0}」をCoach自身のツールに追加しました。あなたが署名した種類の範囲内で、新しい署名はありません。Cardのほかの部分は変わっていません。",
 		"ThenAsks":              "、それを超えるとあなたに確認します",
-		"AtMost":                "つまり上限: {0}",
+		"AtMost":                "つまり上限：{0}",
 		"SafetyCeiling":         "other=KIFF の安全上限: 1 日 {0} 回の呼び出し。",
 		"OverSafetyCeiling":     "other=KIFF の安全上限（1 日 {0} 回の呼び出し）を超えます: これは {1} になります",
 		"PendingCalls":          "other=そのうち {0} 件は、ツールが拒否した呼び出しです。何も起きなかったと KIFF が確認できるまで数えられます。",
@@ -428,7 +428,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"km": {
 		"UpToEach":              "រហូតដល់ {0} ក្នុងមួយ",
-		"LabelSep":              ": ",
+		"LabelSep":              "៖ ",
 		"ListSep":               ", ",
 		"MoreAsksFirst":         "; លើសពីនេះសួរអ្នកជាមុន",
 		"EachCallRefused":       "រាល់ការហៅនីមួយៗត្រូវបានបដិសេធ",

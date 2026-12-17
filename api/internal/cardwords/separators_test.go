@@ -10,7 +10,7 @@ import (
 // Invariant: a grant's line joins its name and its caps as the reader's language writes them, never with English punctuation in every language
 // Category: truth
 // Attack: a French, Japanese or Arabic Card reads "Rembourser: …, …" with English marks, as a line no one in that language wrote
-// Refused: the grant line takes the language's LabelSep and ListSep, pinned in English, French, Japanese, Arabic and Thai
+// Refused: the grant line takes the language's LabelSep and ListSep, pinned in English, French, Japanese, Arabic, Khmer and Thai
 func TestAGrantLineIsPunctuatedInItsLanguage(t *testing.T) {
 	c := Card{OnExceed: "owner", Grants: []Grant{{Action: "create_refund", Title: "Refund a payment", PerAction: []PerAction{
 		{Quantity: "sum(amount)", Max: 4000, Unit: "EUR", Scale: 2},
@@ -21,6 +21,7 @@ func TestAGrantLineIsPunctuatedInItsLanguage(t *testing.T) {
 		words.FR: "Refund a payment : jusqu'à 40\u00a0€ par appel, jusqu'à 5\u00a0€ par appel ; au-delà, votre accord est demandé d'abord",
 		"ja":     "Refund a payment：1件あたり最大€40、1件あたり最大€5、それ以上はまずあなたに確認します",
 		"ar":     "Refund a payment: حتى 40\u00a0€ لكل استدعاء، حتى 5\u00a0€ لكل استدعاء؛ وما زاد يسألك أولًا",
+		"km":     "Refund a payment៖ រហូតដល់ 40\u00a0€ ក្នុងមួយ, រហូតដល់ 5\u00a0€ ក្នុងមួយ; លើសពីនេះសួរអ្នកជាមុន",
 		"th":     "Refund a payment: สูงสุด €40 ต่อครั้ง สูงสุด €5 ต่อครั้ง; มากกว่านั้นจะถามคุณก่อน",
 	} {
 		got, err := Lines(c, Alike(c.Grants), words.Of(l))
