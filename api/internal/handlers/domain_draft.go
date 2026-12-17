@@ -196,13 +196,15 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	// Coach's setup key may save a draft (the owner's yes); it grants
 	// nothing until the person activates it, and it never replaces a draft
 	// the person prepared.
-	// Who wrote it, from the caller and never a body: only a person's
-	// session or an account key is the person.
+	// Who wrote it, from the caller and never a body: only the person's own
+	// session is the person. Coach's setup key is Coach, and any other API
+	// key (a runtime key, an account key an app or a script uses) saved
+	// what an app gave it: observed.
 	by := domain.PreparedByPerson
 	switch {
 	case auth.IsSetup(id):
 		by = domain.PreparedByCoach
-	case id.IsRuntimeKey():
+	case id.APIKey:
 		by = domain.PreparedByObserved
 	}
 	if err := h.drafts.Save(r.Context(), id.Tenant, yamlBytes, by); err != nil {

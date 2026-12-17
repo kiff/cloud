@@ -65,9 +65,9 @@ type TenantDraft struct {
 const (
 	PreparedByPerson = "person"
 	PreparedByCoach  = "coach"
-	// PreparedByObserved is a draft an unbound runtime key saved (KIFF
-	// Guard's observe mode): KIFF drafted it from what an agent did, never
-	// the person.
+	// PreparedByObserved is a draft an API key other than Coach's saved (a
+	// runtime key such as KIFF Guard's observe mode, or an account key an
+	// app uses): never the person's own words.
 	PreparedByObserved = "observed"
 )
 

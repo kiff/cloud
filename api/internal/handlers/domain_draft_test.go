@@ -450,6 +450,7 @@ func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 		"the person":             {auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}, domain.PreparedByPerson},
 		"Coach's setup key":      {auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}, APIKey: true}, domain.PreparedByCoach},
 		"an unbound runtime key": {auth.Identity{Tenant: "tenant-A", Subject: "guard", APIKey: true}, domain.PreparedByObserved},
+		"an account key":         {auth.Identity{Tenant: "tenant-A", Subject: "app", APIKey: true, Roles: []string{"admin"}}, domain.PreparedByObserved},
 	} {
 		drafts := domain.NewMemoryDraftSource()
 		h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil)
