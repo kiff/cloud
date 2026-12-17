@@ -28,7 +28,8 @@
   "Each row's class follows from what the call does (does): read is read, plain is write, outside, lets_in and held are irreversible, takes_out is delete, money is money.",
   "A tool is classed by the worst thing its arguments can do: a label change can add TRASH or SPAM, and a filter's action can forward.",
   "A row is plain only where Google's reference shows nothing else the call does.",
-  "A tool not in this list gets its class from the rules and is never a read by default. A tool Google or the catalog adds is never approved automatically."
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Google or the catalog adds is never approved automatically.",
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "to_check": "Checked against the managed catalog's Gmail list (61 tools: 28 marked read-only, 33 writes). 59 are here. CREATE_EMAIL_DRAFT and UPDATE_DRAFT (each GMAIL_) have no row yet, so they stay unproved and ask on every call: the list cuts their inputs short, so nothing yet shows that none of the hidden ones sends.",
  "tools": [
@@ -147,10 +148,10 @@
   },
   {
    "name": "GMAIL_GET_CONTACTS",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "does": "held"
   },
   {
    "name": "GMAIL_GET_DRAFT",
@@ -182,10 +183,10 @@
   },
   {
    "name": "GMAIL_GET_PEOPLE",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "does": "held"
   },
   {
    "name": "GMAIL_GET_PROFILE",
@@ -329,10 +330,10 @@
   },
   {
    "name": "GMAIL_SEARCH_PEOPLE",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "does": "held"
   },
   {
    "name": "GMAIL_SEND_DRAFT",

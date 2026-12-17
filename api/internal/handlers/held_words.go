@@ -248,6 +248,12 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 		// As the view built them (int64), or read back as JSON (float64, json.Number).
 		limit, used, draw := jsonInt(b["limit"]), jsonInt(b["used"]), jsonInt(b["draw"])
 		if limit == 0 {
+			// Coach's install of a version says what the approval is for,
+			// never only that each call asks: in a language without its line,
+			// each call asks.
+			if line := w.HeldInstall(); e.Action == installAction && line != "" {
+				return line
+			}
 			// A call its run asked KIFF to hold says so: another call in the
 			// task didn't go through. The run's code wins, as at the gateway.
 			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
