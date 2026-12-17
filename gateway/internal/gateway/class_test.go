@@ -17,8 +17,9 @@ func TestKIFFClassesQontoAsTheReviewerDoes(t *testing.T) {
 	}
 	var f struct {
 		Tools []struct {
-			Name  string `json:"name"`
-			Class Class  `json:"class"`
+			Name     string `json:"name"`
+			Class    Class  `json:"class"`
+			HandsOut string `json:"hands_out"`
 		} `json:"tools"`
 	}
 	if err := json.Unmarshal(raw, &f); err != nil {
@@ -32,7 +33,12 @@ func TestKIFFClassesQontoAsTheReviewerDoes(t *testing.T) {
 		if got := Classify(in); got != tool.Class {
 			t.Errorf("%s: KIFF says %s, the reviewer %s", tool.Name, got, tool.Class)
 		}
-		// Without the app's table, the rules alone never class it lower.
+		// Without the app's table, the rules alone never class it lower; but
+		// a row that hands out access is raised by its review alone, since no
+		// name says a read answers a link (qonto_link_reads_test.go pins each).
+		if tool.HandsOut != "" {
+			continue
+		}
 		if got := Classify(ClassedTool{Name: tool.Name, ReadOnly: tool.Class == ClassRead}); classRank[got] < classRank[tool.Class] {
 			t.Errorf("%s by the rules alone: %s, under the reviewer's %s", tool.Name, got, tool.Class)
 		}

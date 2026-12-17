@@ -138,7 +138,10 @@ func TestTheUniversalClasses(t *testing.T) {
 }
 
 // No tool classes lower under the universal rule than under today's
-// rules or Qonto's reviewed table, with the table or without it.
+// rules or Qonto's reviewed table, with the table or without it. A row that
+// hands out access is the exception without the table: no name says a read
+// answers a link, so only the table raises it (qonto_link_reads_test.go pins
+// each), and without the table it's held to today's rules without the table.
 func TestTheUniversalClassesNeverLowerQonto(t *testing.T) {
 	raw, err := os.ReadFile("classes/qonto.json")
 	if err != nil {
@@ -146,8 +149,9 @@ func TestTheUniversalClassesNeverLowerQonto(t *testing.T) {
 	}
 	var f struct {
 		Tools []struct {
-			Name  string `json:"name"`
-			Class Class  `json:"class"`
+			Name     string `json:"name"`
+			Class    Class  `json:"class"`
+			HandsOut string `json:"hands_out"`
 		} `json:"tools"`
 	}
 	if err := json.Unmarshal(raw, &f); err != nil {
@@ -158,6 +162,12 @@ func TestTheUniversalClassesNeverLowerQonto(t *testing.T) {
 		today := Classify(ClassedTool{App: "qonto", Name: tool.Name, ReadOnly: ro})
 		for _, app := range []string{"qonto", ""} {
 			got := Classify(ClassedTool{App: app, Name: tool.Name, ReadOnly: ro, Universal: true})
+			if app == "" && tool.HandsOut != "" {
+				if rules := Classify(ClassedTool{Name: tool.Name, ReadOnly: ro}); classRank[got] < classRank[rules] {
+					t.Errorf("%s (no table): universal %s, today's rules %s", tool.Name, got, rules)
+				}
+				continue
+			}
 			if classRank[got] < classRank[tool.Class] || classRank[got] < classRank[today] {
 				t.Errorf("%s (app %q): universal %s, table %s, today %s", tool.Name, app, got, tool.Class, today)
 			}
