@@ -56,10 +56,11 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 var errLinesUnread = errors.New("KIFF can't say yet what it does with every call")
 
 // drawLines is cardlines.Draw for the gateway Cards in cards: each tool by
-// its category, held where every call is held for the owner (a Card that
-// comes home counts 0 of its calls, or KIFF's gate asks) and shut where none
-// runs (a Card that doesn't come home counts 0 of its calls, or KIFF's gate
-// is closed). A tool with no class KIFF can find is gated as the gateway
+// its category, held where every call is held for the owner (on a Card that
+// comes home, it counts 0 of its calls or KIFF's gate asks) and shut where
+// none runs (KIFF's gate is closed, or, on a Card that doesn't come home, it
+// counts 0 of its calls or KIFF's gate asks: an ask there is a breach that
+// Card refuses, mandate's refuses). A tool with no class KIFF can find is gated as the gateway
 // gates it (irreversible, unknown), in its browser category or unclear.
 func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []mandate.Mandate, doors []cardlines.Door) ([]cardlines.Line, error) {
 	var tools []cardlines.Tool
@@ -104,7 +105,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
 			tool := func(category, gate string) cardlines.Tool {
 				return cardlines.Tool{Category: category, Pay: pay && category == "money",
-					Held: gate == gateAsks || (owner && zero), Shut: gate == gateClosed || (!owner && zero)}
+					Held: owner && (gate == gateAsks || zero), Shut: gate == gateClosed || (!owner && (gate == gateAsks || zero))}
 			}
 			if !tc.Unknown && gv.why == gateWhyAccess {
 				// Calls that hand out access open data leaving, as gate_why

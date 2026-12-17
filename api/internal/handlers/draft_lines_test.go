@@ -38,6 +38,7 @@ func TestADraftsLinesAreKIFFsKeptAndVersioned(t *testing.T) {
 	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}}))
 	refund := card("rae-refund", "rae")
 	refund["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
+	refund["on_exceed"] = "owner"
 	coach := []map[string]any{{"group": "cant", "category": "money", "words": "Never refunds"}}
 	code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{refund}, "lines": coach})
 	if code != http.StatusCreated {
@@ -92,6 +93,9 @@ func TestADraftsLinesAreInTheGroupKIFFsDecisionMakesTrue(t *testing.T) {
 	refusing["on_exceed"] = "refuse"
 	refund := card("rae-refund", "rae")
 	refund["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
+	refund["on_exceed"] = "owner"
+	refundRefusing := card("rae-refund", "rae")
+	refundRefusing["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
 	act := map[string]any{"id": "rae-act", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "browse_act_ab12"}}, "aggregates": []map[string]any{tenADay}}
 	for name, c := range map[string]struct {
 		cards    []any
@@ -103,8 +107,11 @@ func TestADraftsLinesAreInTheGroupKIFFsDecisionMakesTrue(t *testing.T) {
 		"a write refused every call": {[]any{refusing}, "change", "cant"},
 		"one held and one running":   {[]any{held, note("rae-note2")}, "change", "goes_ahead"},
 		"money KIFF asks for":        {[]any{refund}, "money", "asks_first"},
-		"a search that runs":         {[]any{act}, "search", "goes_ahead"},
-		"no Card opens it: no line":  {[]any{act}, "change", ""},
+		// KIFF's ask is a breach a Card that doesn't come home refuses
+		// (mandate's refuses): the call never reaches the owner.
+		"money KIFF asks for on a Card that refuses": {[]any{refundRefusing}, "money", "cant"},
+		"a search that runs":                         {[]any{act}, "search", "goes_ahead"},
+		"no Card opens it: no line":                  {[]any{act}, "change", ""},
 	} {
 		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
 		if code != http.StatusCreated {
