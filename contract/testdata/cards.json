@@ -277,7 +277,7 @@
     "aggregates": [
      {
       "quantity": "count",
-      "limit": 5000,
+      "limit": 10000,
       "window": "calendar_day"
      }
     ]
