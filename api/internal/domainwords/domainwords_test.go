@@ -172,3 +172,37 @@ func TestRunContextReadsWhatKIFFDoes(t *testing.T) {
 		t.Errorf("got %q\nwant %q", got[3], want)
 	}
 }
+
+// Invariant: an amount in cents reads in its currency's units, whether or not the domain names the unit or the scale
+// Category: truth
+// Attack: amount_cents with unit EUR and no scale reads 8000 as €8,000 on the screen the person signs, a hundred times its value
+// Refused: a cents parameter is hundredths: an unset scale is 2, and a scale that contradicts the name is ErrUnworded
+func TestCentsReadAsHundredths(t *testing.T) {
+	max := int64(8000)
+	for name, tc := range map[string]struct {
+		unit  string
+		scale int
+		want  string
+	}{
+		"no unit":         {"", 0, "the amount up to €80"},
+		"unit, no scale":  {"EUR", 0, "the amount up to €80"},
+		"unit and scale":  {"EUR", 2, "the amount up to €80"},
+		"a contradiction": {"EUR", 3, ""},
+	} {
+		spec := refunds(t)
+		spec.Actions = slices.Clone(spec.Actions)
+		a := spec.Actions[0]
+		a.Parameters = []domain.ParameterSpec{{Name: "amount_cents", Type: "int", Max: &max, Unit: tc.unit, Scale: tc.scale}}
+		spec.Actions[0] = a
+		got, err := Lines(spec, words.EN, coach)
+		if tc.want == "" {
+			if !errors.Is(err, ErrUnworded) {
+				t.Errorf("%s: %q, %v", name, got, err)
+			}
+			continue
+		}
+		if err != nil || !strings.Contains(got[2], tc.want) {
+			t.Errorf("%s: %q, %v", name, got, err)
+		}
+	}
+}

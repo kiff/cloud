@@ -208,9 +208,10 @@ func disposition(d, asks, refused string, say words.DomainLines, action string) 
 
 // figure is a bound in words: an amount in its currency when the parameter
 // is money, else the number. A parameter is money when the domain gives it a
-// unit, or its name says it counts minor units (_cents); money takes the
-// domain's unit, else the account's, and with neither it's an error, never
-// a bare "at least 1".
+// unit, or its name says it counts cents (_cents), which are hundredths
+// whether or not the domain names a unit; money takes the domain's unit,
+// else the account's, and with neither it's an error, never a bare "at
+// least 1".
 func figure(p domain.ParameterSpec, v int64, l words.Lang, c Context) (string, error) {
 	unit, scale := p.Unit, p.Scale
 	cents := strings.HasSuffix(p.Name, "_cents")
@@ -220,8 +221,15 @@ func figure(p domain.ParameterSpec, v int64, l words.Lang, c Context) (string, e
 	if unit == "" {
 		unit = c.Currency
 	}
-	if cents && p.Unit == "" {
-		scale = 2
+	if cents {
+		// A cents parameter counts hundredths whatever unit it names: an
+		// unset scale is 2, and any other scale contradicts the name.
+		if scale == 0 {
+			scale = 2
+		}
+		if scale != 2 {
+			return "", fmt.Errorf("%w: %s counts cents but its scale is %d", ErrUnworded, p.Name, scale)
+		}
 	}
 	if unit == "" {
 		return "", fmt.Errorf("%w: %s is money with no currency", ErrUnworded, p.Name)
