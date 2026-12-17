@@ -284,19 +284,25 @@ func (b *Backfill) logFailure(r backfillRow, err error) {
 		slog.String("host", host), slog.String("why", failureKind(err)))
 }
 
-var statusWords = regexp.MustCompile(`^status [1-5][0-9][0-9]\b`)
+// statusWords finds the relay's answer anywhere in a list's error: the
+// client wraps it with the step that met it ("discover: status 401",
+// "initialize: status 500"), and its RPC says "answer <code>". Only the code
+// is kept from it.
+var statusWords = regexp.MustCompile(`\b(?:status|answer) ([1-5][0-9][0-9])\b( unreadable)?`)
 
 // failureKind is why a list failed, in words that carry nothing of the
-// request: "timeout", "status <code>" (the relay's answer), "unreachable"
-// (no answer: a refused or reset connection, a name that doesn't resolve),
-// or "error".
+// request: "timeout", "status <code>" (the relay's answer, at whichever step
+// of the list it came), "status <code> unreadable" (an answer that wasn't
+// JSON-RPC), "unreachable" (no answer: a refused or reset connection, a name
+// that doesn't resolve), or "error".
 func failureKind(err error) string {
 	var ue *url.Error
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		return "timeout"
 	case statusWords.MatchString(err.Error()):
-		return statusWords.FindString(err.Error())
+		m := statusWords.FindStringSubmatch(err.Error())
+		return "status " + m[1] + m[2]
 	case errors.As(err, &ue):
 		if ue.Timeout() {
 			return "timeout"
