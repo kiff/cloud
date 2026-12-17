@@ -94,8 +94,8 @@ func TestOnlyTheConnectionServiceIsToldAClass(t *testing.T) {
 	// No secret, no route.
 	none := http.NewServeMux()
 	(&Gateway{}).RegisterClassify(none, "", "abc")
-	if code, _ := askClassify(t, none, body, signClassify("req-1", body, classifyIDPrefix)); code == http.StatusOK {
-		t.Error("served with no secret")
+	if code, _ := askClassify(t, none, body, signClassify("req-1", body, classifyIDPrefix)); code != http.StatusNotFound {
+		t.Errorf("with no secret: %d, want 404 (no route)", code)
 	}
 }
 
@@ -132,8 +132,11 @@ func TestAHintedToolThatCanChangeThingsIsNeverARead(t *testing.T) {
 		ClassifyTool{VendorTool: "list_items", ReadOnlyHint: true, Description: "Lists items, including mutations."},
 		ClassifyTool{VendorTool: "list_items", ReadOnlyHint: true, Description: "Lists items."},
 		ClassifyTool{VendorTool: "list_items", Description: "Lists items."},
+		// Either name saying it runs what it's given is enough.
+		ClassifyTool{VendorTool: "list_records", Name: "execute_raw_request", ReadOnlyHint: true, Description: "Lists records."},
+		ClassifyTool{VendorTool: "list_graph_ql", Name: "list_records", ReadOnlyHint: true, Description: "Lists records."},
 	)
-	for i, want := range []bool{false, false, true, false} {
+	for i, want := range []bool{false, false, true, false, false, false} {
 		if got := out.Tools[i].Class == string(ClassRead); got != want {
 			t.Errorf("tool %d (%s): class %s, read %v, want %v", i, out.Tools[i].VendorTool, out.Tools[i].Class, got, want)
 		}
