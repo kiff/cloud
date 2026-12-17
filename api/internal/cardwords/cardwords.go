@@ -259,19 +259,17 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		if alike[strings.ToLower(name)] {
 			action = name + " · " + ToolWords(g.Action)
 		}
-		if len(caps) > 0 {
-			action += ": " + strings.Join(caps, ", ")
+		// Beside a cap on the amount, the side caps go before "more asks
+		// first": KIFF asks past either and runs alone only within both.
+		// Alone, they say no more than what they cap.
+		switch {
+		case len(caps) > 0:
+			action += ": " + strings.Join(append(caps, side...), ", ")
 			if asks {
 				action += w.MoreAsksFirst
 			}
-		}
-		if len(side) > 0 {
-			if len(caps) > 0 {
-				action += ", "
-			} else {
-				action += ": "
-			}
-			action += strings.Join(side, ", ")
+		case len(side) > 0:
+			action += ": " + strings.Join(side, ", ")
 		}
 		if g.Resources != nil {
 			line, err := resourcesLine(*g.Resources, w)

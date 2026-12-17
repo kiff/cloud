@@ -146,6 +146,13 @@ func TestACapOnASideNumberNamesWhatItCaps(t *testing.T) {
 			t.Errorf("%s: %q %v, want %q first", name, got, err, c.want)
 		}
 	}
+	// Both: the side cap goes before "more asks first".
+	both := mostCard(500)
+	both.Grants[0].PerAction = append(both.Grants[0].PerAction, PerAction{Quantity: "sum(fee_cents)", Max: 100, Unit: "EUR", Scale: 2})
+	wantBoth := "Refund: up to " + Money(500, "EUR", 2, en) + " each, fee_cents up to " + Money(100, "EUR", 2, en) + " each; more asks you first"
+	if got, _ := Lines(both, nil, en); len(got) == 0 || got[0] != wantBoth {
+		t.Errorf("both caps: %q, want %q", got, wantBoth)
+	}
 	// A grant that opens no money keeps its cap as before.
 	plain := mostCard(500)
 	plain.Grants[0].Opens = nil
