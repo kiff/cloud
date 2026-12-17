@@ -245,6 +245,10 @@ func withKindFloorsBeside(card map[string]any, classes map[string]tooloutcome.To
 			if gv.otherwise != "" {
 				g["gate_else"] = gv.otherwise
 			}
+			delete(g, "gate_within")
+			if len(gv.within) > 0 {
+				g["gate_within"] = gv.within
+			}
 			// Where the limits gate comes from the person's signed read
 			// (gateFrom), so the apps say "you said it only reads", never
 			// that KIFF asks each time.

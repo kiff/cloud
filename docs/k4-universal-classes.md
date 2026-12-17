@@ -555,6 +555,16 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       knows, on a read class or on money never reaches `limits`, so it never carries the mark. A Card in force
       carries it as a draft does (`inForceGrantKeys`). Held by `TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns`,
       which checks the marked shape and the unmarked ones against `classInto` and `mandate.CardsAnswer`.
+    - **`gate_within`: the money openings whose calls run within the figures.** A money grant whose gate is `asks`
+      can still run some of its calls within the Cards' figures: one value opened `within` (EUR), another not (USD).
+      The grant then also shows `gate_within`, the indexes in `opens` of the money openings whose own calls run within
+      the Cards' figures, each read as the decision reads that call (`mandate.MoneyOpeningBounded`, the same bounds as
+      `BoundedMoney`). Those openings' lines say nothing of asking; the others keep "Each call asks you first"
+      (`shownCard`). A grant whose gate isn't `asks`, or whose every money opening asks, carries none. tafs cloud
+      sets it aside with KIFF's other shown fields (`KIFF_SHOWN_ON_GRANT`), and a Card in force carries it as a
+      draft does (`inForceGrantKeys`). Held by `TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes`
+      (each opening's read against the decision) and `TestTheServedGatesOfCardsInForceArePinned` (the `payout`
+      grant on every Card).
   - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
