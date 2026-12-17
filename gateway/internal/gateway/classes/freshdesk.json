@@ -85,6 +85,13 @@
    "why": "Answers a canned response with its title, content, folder and attachments (GET /api/v2/canned_responses/{id}); Freshdesk's canned-response samples give each attachment's attachment_url, the same CDN file URL as a ticket's attachments, which whoever holds the link opens with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access and asks every call."
   },
   {
+   "name": "FRESHDESK_GET_FOLDER_RESPONSES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every canned response in a folder (GET /api/v2/canned_response_folders/{id}/responses), each with its attachments as a single canned response gives them: attachment_url and thumb_url, the same CDN file URLs as a ticket's attachments, which whoever holds the link opens with no Freshdesk sign-in. planque takes no Freshdesk link out, and the tool takes nothing that leaves the links out, so it hands out access and asks every call, as FRESHDESK_VIEW_A_CANNED_RESPONSE does."
+  },
+  {
    "name": "FRESHDESK_CURRENTLY_AUTHENTICATED_AGENT",
    "class": "irreversible",
    "kind": "irreversible",
