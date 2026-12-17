@@ -127,8 +127,10 @@ names:                              # what the person reads, by language.
   (`lines_error: unworded`). Each name is plain words: not empty, no
   leading or trailing space, at most 64 characters, and no control, format
   (bidi marks, the zero-width space) or line-separator character, though the
-  zero-width joiner and non-joiner are allowed as spelling; otherwise the domain
-  gets no lines either. The names are in the bytes the person signs.
+  zero-width joiner and non-joiner are allowed as spelling. Two states, two
+  actions, two parameters or two roles may not read alike (the same name, or the
+  same but for a joiner). Otherwise the domain gets no lines either. The names
+  are in the bytes the person signs.
 - Validation accumulates **all** errors and reports them together, each with a
   field path (e.g. `actions[2].executor: unknown executor key ...`). A deeper
   build pass then checks state reachability and action-contract completeness.

@@ -13,6 +13,7 @@ package domainwords
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -399,10 +400,20 @@ func safeNames(n domain.NamesSpec) error {
 		}
 	}
 	for kind, m := range map[string]map[string]string{"states": n.States, "actions": n.Actions, "params": n.Params, "roles": n.Roles} {
-		for k, v := range m {
+		// Two of a kind that read alike (the same, or the same but for a
+		// joiner, which shows nothing) would let a line name one while the
+		// rules mean the other: "new → watered → watered".
+		seen := make(map[string]string, len(m))
+		for _, k := range slices.Sorted(maps.Keys(m)) {
+			v := m[k]
 			if err := check(kind+"."+k, v); err != nil {
 				return err
 			}
+			read := strings.NewReplacer(string(zwnj), "", string(zwj), "").Replace(v)
+			if other, ok := seen[read]; ok {
+				return fmt.Errorf("%s.%s reads as %s.%s", kind, k, kind, other)
+			}
+			seen[read] = k
 		}
 	}
 	return nil
