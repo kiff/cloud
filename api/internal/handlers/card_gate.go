@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -83,8 +84,29 @@ func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy 
 // the Card decoded once (shownMandate); a Card that doesn't decode is served
 // unknown, never a softer line.
 func gateOf(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass) gateView {
+	return gateOfBeside(m, g, tc, nil, time.Time{})
+}
+
+// gateOfBeside is gateOf with the Cards read beside m on a call (the account's
+// Cards in force, as listed): a money call is bounded as the decision bounds
+// it (mandate.MoneyBounded), its cap and its total possibly on different
+// Cards. A money grant that asks only because a Card covering it was signed
+// before the words that a money call runs within its bounds serves gate_why
+// signed_before_within: signed again under them, it would run within its
+// figures. beside nil reads m alone.
+func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
 	class, provedBy := gateClassOf(tc, g.Kind)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
+	if class == mandate.ClassMoney && (v.gate == gateAsks || v.gate == gateLimits) {
+		switch {
+		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, false):
+			v.gate = gateLimits
+		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, true):
+			v.gate, v.why = gateAsks, gateWhySignedBeforeWithin
+		default:
+			v.gate = gateAsks
+		}
+	}
 	// A call that hands out access (the gateway's handsOutOnCall) is
 	// irreversible at least, whatever its tool's class, and asks its owner
 	// each call whatever a count says: closed where the Card doesn't open
@@ -146,6 +168,13 @@ func accessGate(g mandate.Grant, class string) string {
 	}
 	return gateAsks
 }
+
+// gateWhySignedBeforeWithin is gate_why for a money grant that asks only
+// because a Card covering it was signed before the words that a money call
+// runs within its bounds (Opening.Within): its figures bound the call, and
+// signed again under those words, it would run within them. It changes no
+// gate.
+const gateWhySignedBeforeWithin = "signed_before_within"
 
 // gateWhyAccess is gate_why for a grant that asks only for the calls that
 // may hand out access: its other calls get gate_else.

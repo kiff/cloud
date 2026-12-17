@@ -1,6 +1,9 @@
 package mandate
 
-import "strings"
+import (
+	"strings"
+	"time"
+)
 
 // The predicates a Card's terms are read by, one set for the decision
 // (Evaluate, CountedOpening, BoundedMoney) and for the gate KIFF serves on a
@@ -149,4 +152,46 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 		}
 	}
 	return false
+}
+
+// MoneyBounded says whether a money call of grant g on card runs within the
+// Cards' bounds, as BoundedMoney reads a call: g, and each grant of g's
+// action on every Card of beside read with card on a call (held by card's
+// subject, in the same tenant, domain and environment, in force), opens money
+// under within, and together they bound it twice: a per-call cap on the
+// amount carried under arg, and an owner's total counting the action's calls.
+// The cap and the total may sit on different Cards, as a rule written as two
+// Cards is read as one. On card itself only g is read, as the served gate
+// reads each grant. A Card of beside with card's id is card itself, read as
+// given. beside nil reads card alone.
+//
+// assumeWithin reads every money opening as though it said within: whether
+// the call would run within its figures once signed again under those words
+// (the served reason signed_before_within).
+func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) bool {
+	opens := func(x Grant) bool { return x.OpensClass(ClassMoney) && (assumeWithin || x.OpensWithin()) }
+	if !opens(g) {
+		return false
+	}
+	perCall, total := g.CapsAmount(arg), card.OwnerTotalFor(g.Action, arg)
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
+			continue
+		}
+		covers := false
+		for _, x := range m.Grants {
+			if !strings.EqualFold(x.Action, g.Action) {
+				continue
+			}
+			covers = true
+			if !opens(x) {
+				return false
+			}
+			perCall = perCall || x.CapsAmount(arg)
+		}
+		if covers {
+			total = total || m.OwnerTotalFor(g.Action, arg)
+		}
+	}
+	return perCall && total
 }

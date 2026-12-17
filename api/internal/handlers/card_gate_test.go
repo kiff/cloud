@@ -518,7 +518,7 @@ func TestACardInForceCarriesItsGrantsClassesAndGates(t *testing.T) {
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}},
 		OnExceed:   mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 	v := mandateView(m, now)
-	withInForceLines(v, cardTools{}, classes, wordsIn("en"))
+	withInForceLines(v, cardTools{}, classes, wordsIn("en"), nil, time.Time{})
 	gs := v["grants"].([]map[string]any)
 	for i, want := range []struct{ class, gate, when any }{
 		{"money", gateAsks, nil},
@@ -567,5 +567,48 @@ func TestAMoneyOpeningsWithinIsKept(t *testing.T) {
 		if got := openingsBody(m.Grants[0].Opens)[0].Within; got != within {
 			t.Errorf("rebuilt within %v, want %v", got, within)
 		}
+	}
+}
+
+// Invariant: a Card in force's money gate is read with the Cards beside it, as the decision reads a call, and a money grant
+// that asks only because it was signed before within says so (gate_why signed_before_within), changing no gate
+// Category: authority
+// Attack: the gate says "asks" for a call KIFF runs within its figures (a cap and a total on two Cards), or a re-sign is
+// offered for a Card that would still ask
+// Refused: limits across two Cards; asks with signed_before_within only where signing again with within would bound it
+func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}
+	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
+	card := func(id string, within, caps bool, aggs ...mandate.Aggregate) mandate.Mandate {
+		g := mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Within: within}}}
+		if caps {
+			g.PerAction = cap500
+		}
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}
+	}
+	gate := func(m mandate.Mandate, beside ...mandate.Mandate) gateView {
+		return gateOfBeside(m, m.Grants[0], money, beside, now)
+	}
+	if v := gate(card("c", true, true, daySum)); v.gate != gateLimits || v.why != "" {
+		t.Errorf("one bounded Card: %+v", v)
+	}
+	if v := gate(card("c", false, true, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
+		t.Errorf("signed before within: %+v", v)
+	}
+	if v := gate(card("c", false, true)); v.gate != gateAsks || v.why != "" {
+		t.Errorf("no total: re-signing wouldn't bound it, so no reason: %+v", v)
+	}
+	capOnly, totalCard := card("c", true, true), card("d", true, false, daySum)
+	if v := gate(capOnly); v.gate != gateAsks {
+		t.Errorf("the cap alone, read alone: %+v", v)
+	}
+	if v := gate(capOnly, capOnly, totalCard); v.gate != gateLimits || v.why != "" {
+		t.Errorf("the cap and the total on two Cards: %+v", v)
+	}
+	if v := gate(card("c", false, true), card("d", false, false, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
+		t.Errorf("a pair signed before within: %+v", v)
 	}
 }

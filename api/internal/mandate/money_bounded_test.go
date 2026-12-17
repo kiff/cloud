@@ -1,0 +1,76 @@
+package mandate_test
+
+import (
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/mandate"
+)
+
+// Invariant: a money call's bounds are read as the decision reads them: the per-call cap and the owner's total may sit on
+// different Cards read beside each other, every grant of the action opens money under within, and a Card signed before
+// within is bounded once signed again
+// Category: authority
+// Attack: a served gate that says "asks" where the decision runs the call within its figures, or "limits" where it doesn't
+// Refused: MoneyBounded holds only with a cap and a total counting the action, from Cards of the same reader in force, each
+// grant opening money under within; assumeWithin answers the re-sign question alone
+func TestAMoneyCallsBoundsAreReadAcrossTheCardsBesideIt(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
+	grant := func(within bool, caps bool) mandate.Grant {
+		g := mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Within: within}}}
+		if caps {
+			g.PerAction = cap500
+		}
+		return g
+	}
+	card := func(id string, g mandate.Grant, aggs ...mandate.Aggregate) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", Environment: "prod",
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}
+	}
+	bounded := func(c mandate.Mandate, beside []mandate.Mandate, assume bool) bool {
+		return mandate.MoneyBounded(c, c.Grants[0], "amount_cents", beside, now, assume)
+	}
+
+	whole := card("c", grant(true, true), daySum)
+	if !bounded(whole, nil, false) {
+		t.Fatal("a Card with within, a cap and a total isn't bounded")
+	}
+	before := card("c", grant(false, true), daySum)
+	if bounded(before, nil, false) || !bounded(before, nil, true) {
+		t.Fatal("a Card signed before within: bounded only once signed again")
+	}
+	if bounded(card("c", grant(true, false), daySum), nil, true) || bounded(card("c", grant(true, true)), nil, true) {
+		t.Fatal("a cap alone, or a total alone, bounds the call")
+	}
+
+	// The cap on one Card, the total on another read beside it.
+	capOnly := card("c", grant(true, true))
+	totalCard := card("d", grant(true, false), daySum)
+	if !bounded(capOnly, []mandate.Mandate{capOnly, totalCard}, false) {
+		t.Fatal("a rule written as two Cards isn't read as one")
+	}
+	for name, change := range map[string]func(*mandate.Mandate){
+		"another subject":     func(m *mandate.Mandate) { m.Subject = "agent://b" },
+		"another environment": func(m *mandate.Mandate) { m.Environment = "test" },
+		"out of force":        func(m *mandate.Mandate) { m.ValidUntil = now.Add(-time.Minute) },
+		"a total for others": func(m *mandate.Mandate) {
+			m.Aggregates[0].Quantity.Actions = []string{"payout"}
+			m.Grants = append(m.Grants, mandate.Grant{Action: "payout"})
+		},
+		"signed before within":  func(m *mandate.Mandate) { m.Grants[0].Opens[0].Within = false },
+		"no money opened there": func(m *mandate.Mandate) { m.Grants[0].Opens = nil },
+	} {
+		d := card("d", grant(true, false), daySum)
+		change(&d)
+		if bounded(capOnly, []mandate.Mandate{d}, false) {
+			t.Errorf("%s: the other Card bounded the call", name)
+		}
+	}
+	// Signed again under within, a pair signed before it is bounded.
+	oldCap, oldTotal := card("c", grant(false, true)), card("d", grant(false, false), daySum)
+	if bounded(oldCap, []mandate.Mandate{oldTotal}, false) || !bounded(oldCap, []mandate.Mandate{oldTotal}, true) {
+		t.Fatal("a pair signed before within: bounded only once signed again")
+	}
+}

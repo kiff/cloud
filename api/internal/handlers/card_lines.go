@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -206,7 +207,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 // grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
 // so Coach and the apps read a Card in force's tool classes and gates as they
 // read a draft's, never working them out again.
-func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words) {
+func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -215,7 +216,7 @@ func withInForceLines(v map[string]any, unproved cardTools, classes map[string]t
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
-	withKindFloors(shown, classes)
+	withKindFloorsBeside(shown, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
