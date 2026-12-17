@@ -2,7 +2,8 @@
  "app": "jira",
  "what": "Jira (jira): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that adds users or groups to a project role lets them in: they get every permission the project's scheme gives that role, Browse included."
+  "A call that adds users or groups to a project role lets them in: they get every permission the project's scheme gives that role, Browse included.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Jira's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -25,6 +26,34 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connection's identity: for a sign-in, the Atlassian sites it can reach; for a key, the signed-in person's account id and name and the configured site's address, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: For a sign-in, Atlassian's accessible-resources read answers each site's id, name, scopes, url (the site, behind its sign-in) and avatarUrl (the site's picture); for a key, Jira's GET /rest/api/3/myself answers self (an API address), accountId, emailAddress, displayName and avatarUrls (the profile picture in four sizes). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "JIRA_ANALYSE_EXPRESSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: checks Jira expressions (POST /rest/api/3/expression/analyse): each one's validity, errors, type and complexity. It evaluates nothing, so it answers no issue data, no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "JIRA_BULK_FETCH_ISSUE_CHANGELOGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one page of changelogs for up to 1,000 issues (POST /rest/api/3/changelog/bulkfetch): each change's author, time, field, and the values before and after. An attachment change names the file and its id, not a link; it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "JIRA_EVALUATE_JIRA_EXPRESSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers what a Jira expression evaluates to over the issues, projects or users it names (POST /rest/api/3/expression/eval). The expression reaches the site's own records as the connection sees them; Jira's expression types give an attachment its id, name, size and type, not a link, and no type answers a token. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "JIRA_PARSE_JQL_QUERIES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the syntax tree of the JQL queries given, with any errors (POST /rest/api/3/jql/parse). It runs no query, so it answers no issue data, no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

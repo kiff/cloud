@@ -2,7 +2,8 @@
  "app": "dynamics365",
  "what": "Dynamics 365 (dynamics365): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A security role given to a user raises what they may read and change: it lets a person in, irreversible, as a role given in any other app is."
+  "A security role given to a user raises what they may read and change: it lets a person in, irreversible, as a role given in any other app is.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Dynamics 365's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -18,6 +19,27 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected Dataverse caller's identity ids (Dataverse's WhoAmI: the user, business unit and organization ids), as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Dataverse's WhoAmI answers UserId, BusinessUnitId and OrganizationId: no URL field. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DYNAMICS365_DYNAMICSCRM_GET_ALL_LEADS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one page of leads with the tool's own lead fields: a business's own records about people. Its continuation link is an API address behind the connection's sign-in; it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DYNAMICS365_DYNAMICSCRM_GET_A_INVOICE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one invoice: its number, dates, billing and shipping addresses, amounts and status, a business's own record. It moves no money and carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DYNAMICS365_DYNAMICSCRM_GET_A_LEAD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one lead's fields: a business's own record about a person. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

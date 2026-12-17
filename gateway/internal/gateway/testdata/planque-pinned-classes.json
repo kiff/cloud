@@ -103,7 +103,7 @@
   {
    "file": "cal.json",
    "sha256":
-    "3a2806edce45cd74c5e2a2331dc13c65b4e45380842fe66a71e755b0775e8d07"
+    "047c3b87792c8c37d5a898de25722875f50ee0d3e1535a17dd6020b32075f9a6"
   },
   {
    "file": "calendly.json",
@@ -138,7 +138,7 @@
   {
    "file": "dynamics365.json",
    "sha256":
-    "e6de26b835a6f979e053b86cbe6a548e5f4c384a3f15e25a329a92daa1a24aca"
+    "6a21754c19d91048348f0e1b8b21047ac82979de7a13716e9b4434cdc3bd9bfa"
   },
   {
    "file": "excel.json",
@@ -208,7 +208,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "04de5ff9f2a63ad4d2b311163505b7351faa40a6c079b438c02dd2343ea8cb6b"
+    "477aa9c3a694e2494a4339818a21575508da4452123512b5ee4f8f5c21cfe7b4"
   },
   {
    "file": "hubspot.json",
@@ -223,7 +223,7 @@
   {
    "file": "jira.json",
    "sha256":
-    "865d723c9c5c873dba144ba9ceee89f5089d2b015749d1979387c3f0bc15e43c"
+    "db77ae229ea636e2c67d6a2ab5ef1415fc3a237cc344126f32f305bc7e041dcf"
   },
   {
    "file": "kiff-eval-connect-desk.json",
@@ -283,7 +283,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "6c9d75dd17684259c6d7bf00cb1cbc00c78c8f091f58e2423b47d8687d691a77"
+    "581b30e6bce549f825c93647a70dbb4ecb47462a30bb781523a4c4db41afdb42"
   },
   {
    "file": "outlook.json",
@@ -318,7 +318,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "9020853f0256e4f045c29b84732e2c854548f60b6790da5afbbc05dd3b41aa42"
+    "3c3cbf56dcf4249b7132cc6360a72e7c74b71cec1d7b1e275e3f16b6fa8e3a33"
   },
   {
    "file": "sevdesk.json",
