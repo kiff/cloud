@@ -28,7 +28,7 @@ func TestEachCalendarEventReadHandsOutAndAsksEveryCall(t *testing.T) {
 	for app, prefix := range calendarApps {
 		for _, n := range calendarEventReads {
 			name := prefix + n
-			tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+			tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 			if c, _ := tool.ClassBy(); c != ClassIrreversible {
 				t.Errorf("%s %s: %s, want irreversible", app, name, c)
 			}
@@ -43,7 +43,7 @@ func TestEachHeldCalendarReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 	for app, prefix := range calendarApps {
 		for _, n := range calendarHeldReads {
 			name := prefix + n
-			tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+			tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 			if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 				t.Errorf("%s %s: %s by %q, want irreversible from a reviewed row", app, name, c, by)
 			}
@@ -60,7 +60,7 @@ func TestACalendarRowNeverLowersAnUnmarkedTool(t *testing.T) {
 	for app, prefix := range calendarApps {
 		for _, n := range append(append([]string{}, calendarEventReads...), calendarHeldReads...) {
 			name := prefix + n
-			tool := Tool{Name: name, VendorTool: name, App: app, Universal: true}
+			tool := Tool{Name: name, VendorTool: name, App: app}
 			if c, _ := tool.ClassBy(); c != ClassIrreversible {
 				t.Errorf("%s %s unmarked: %s, want irreversible", app, name, c)
 			}

@@ -3060,7 +3060,11 @@
    "DomainUntrustedPrivateRefused": "إذا قرأ أيضًا بياناتك الخاصة، فإنه يُرفض",
    "DomainUntrustedRefused": "إذا قرأ الوكيل شيئًا كتبه شخص آخر، أو لم يستطع KIFF معرفة ذلك، فإنه يُرفض",
    "DomainUpTo": "{param} حتى {amount}",
-   "DomainWhoMay": "مسموح لـ{role}: {actions}"
+   "DomainWhoMay": "مسموح لـ{role}: {actions}",
+   "DomainPreparedByCoachOwn": "كتب Coach هذه القواعد. لا يسري أيٌّ منها حتى توقّع.",
+   "DomainNamedByCoach": "كتب Coach الأسماء الواردة في هذه القواعد، لا KIFF. تأكّد أن كلًّا منها يقول ما تقصده.",
+   "DomainNamedByYou": "أنت من كتب الأسماء الواردة في هذه القواعد، لا KIFF.",
+   "DomainNamedByApp": "كتب الأسماءَ الواردة في هذه القواعد تطبيقٌ يستخدم مفتاح حسابك، لا KIFF. تأكّد أن كلًّا منها يقول ما تقصده."
   },
   "az": {
    "DomainAtLeast": "{param} ən azı {amount}",
@@ -3078,7 +3082,11 @@
    "DomainUntrustedPrivateRefused": "sizin şəxsi məlumatlarınızı da oxuyubsa, rədd edilir",
    "DomainUntrustedRefused": "agent başqasının yazdığı bir şeyi oxuyubsa və ya KIFF bunu bilə bilmirsə, rədd edilir",
    "DomainUpTo": "{param} ən çox {amount}",
-   "DomainWhoMay": "{role} – icazə verilir: {actions}"
+   "DomainWhoMay": "{role} – icazə verilir: {actions}",
+   "DomainPreparedByCoachOwn": "Bu qaydaları Coach yazıb. İmzalayana qədər onlardan heç biri qüvvədə deyil.",
+   "DomainNamedByCoach": "Bu qaydalardakı adları KIFF deyil, Coach yazıb. Hər birinin sizin nəzərdə tutduğunuzu dediyinə əmin olun.",
+   "DomainNamedByYou": "Bu qaydalardakı adları KIFF deyil, siz yazmısınız.",
+   "DomainNamedByApp": "Bu qaydalardakı adları KIFF deyil, hesabınızın açarından istifadə edən bir tətbiq yazıb. Hər birinin sizin nəzərdə tutduğunuzu dediyinə əmin olun."
   },
   "bg": {
    "DomainAtLeast": "{param} поне {amount}",
@@ -3096,7 +3104,11 @@
    "DomainUntrustedPrivateRefused": "ако е прочел и личните ви данни, то се отхвърля",
    "DomainUntrustedRefused": "ако агентът е прочел нещо, написано от някой друг, или KIFF не може да разбере, то се отхвърля",
    "DomainUpTo": "{param} до {amount}",
-   "DomainWhoMay": "{role} – разрешено: {actions}"
+   "DomainWhoMay": "{role} – разрешено: {actions}",
+   "DomainPreparedByCoachOwn": "Coach написа тези правила. Нищо от тях не важи, докато не подпишете.",
+   "DomainNamedByCoach": "Имената в тези правила ги написа Coach, не KIFF. Уверете се, че всяко казва това, което имате предвид.",
+   "DomainNamedByYou": "Имената в тези правила ги написахте вие, не KIFF.",
+   "DomainNamedByApp": "Имената в тези правила ги написа приложение с ключа на вашия акаунт, не KIFF. Уверете се, че всяко казва това, което имате предвид."
   },
   "bn": {
    "DomainAtLeast": "{param} অন্তত {amount}",
@@ -3114,7 +3126,11 @@
    "DomainUntrustedPrivateRefused": "সে যদি আপনার ব্যক্তিগত তথ্যও পড়ে থাকে, তবে তা প্রত্যাখ্যাত হয়",
    "DomainUntrustedRefused": "এজেন্ট যদি অন্য কারও লেখা কিছু পড়ে থাকে, বা KIFF তা জানতে না পারে, তবে তা প্রত্যাখ্যাত হয়",
    "DomainUpTo": "{param} সর্বোচ্চ {amount}",
-   "DomainWhoMay": "{role}-এর অনুমতি আছে: {actions}"
+   "DomainWhoMay": "{role}-এর অনুমতি আছে: {actions}",
+   "DomainPreparedByCoachOwn": "এই নিয়মগুলো Coach লিখেছে। আপনি সই না করা পর্যন্ত এর কিছুই প্রযোজ্য নয়।",
+   "DomainNamedByCoach": "এই নিয়মগুলোর নামগুলো Coach লিখেছে, KIFF নয়। প্রতিটি নাম আপনি যা বোঝাতে চান তা-ই বলছে কি না, নিশ্চিত হয়ে নিন।",
+   "DomainNamedByYou": "এই নিয়মগুলোর নামগুলো আপনি লিখেছেন, KIFF নয়।",
+   "DomainNamedByApp": "এই নিয়মগুলোর নামগুলো আপনার অ্যাকাউন্টের কী ব্যবহার করে একটি অ্যাপ লিখেছে, KIFF নয়। প্রতিটি নাম আপনি যা বোঝাতে চান তা-ই বলছে কি না, নিশ্চিত হয়ে নিন।"
   },
   "ca": {
    "DomainAtLeast": "{param} d'almenys {amount}",
@@ -3132,7 +3148,11 @@
    "DomainUntrustedPrivateRefused": "si també ha llegit les teves dades privades, es rebutja",
    "DomainUntrustedRefused": "si l'agent ha llegit alguna cosa que ha escrit una altra persona, o KIFF no ho pot saber, es rebutja",
    "DomainUpTo": "{param} de fins a {amount}",
-   "DomainWhoMay": "Permès per a {role}: {actions}"
+   "DomainWhoMay": "Permès per a {role}: {actions}",
+   "DomainPreparedByCoachOwn": "Coach ha escrit aquestes regles. Res no s'aplica fins que no signis.",
+   "DomainNamedByCoach": "Els noms d'aquestes regles els ha escrit Coach, no KIFF. Comprova que cadascun digui el que vols dir.",
+   "DomainNamedByYou": "Els noms d'aquestes regles els has escrit tu, no KIFF.",
+   "DomainNamedByApp": "Els noms d'aquestes regles els ha escrit una app que fa servir la clau del teu compte, no KIFF. Comprova que cadascun digui el que vols dir."
   },
   "cs": {
    "DomainAtLeast": "{param} alespoň {amount}",
@@ -3150,7 +3170,11 @@
    "DomainUntrustedPrivateRefused": "pokud četl i vaše soukromé údaje, je to odmítnuto",
    "DomainUntrustedRefused": "pokud agent četl něco, co napsal někdo jiný, nebo to KIFF nedokáže poznat, je to odmítnuto",
    "DomainUpTo": "{param} nejvýše {amount}",
-   "DomainWhoMay": "{role} – povoleno: {actions}"
+   "DomainWhoMay": "{role} – povoleno: {actions}",
+   "DomainPreparedByCoachOwn": "Tato pravidla napsal Coach. Nic z nich neplatí, dokud nepodepíšete.",
+   "DomainNamedByCoach": "Názvy v těchto pravidlech napsal Coach, ne KIFF. Ověřte, že každý říká to, co myslíte.",
+   "DomainNamedByYou": "Názvy v těchto pravidlech jste napsali vy, ne KIFF.",
+   "DomainNamedByApp": "Názvy v těchto pravidlech napsala aplikace s klíčem vašeho účtu, ne KIFF. Ověřte, že každý říká to, co myslíte."
   },
   "de": {
    "DomainAtLeast": "{param} mindestens {amount}",
@@ -3168,7 +3192,11 @@
    "DomainUntrustedPrivateRefused": "wenn er auch deine privaten Daten gelesen hat, wird es abgelehnt",
    "DomainUntrustedRefused": "wenn der Agent etwas gelesen hat, das jemand anderes geschrieben hat, oder KIFF es nicht erkennen kann, wird es abgelehnt",
    "DomainUpTo": "{param} höchstens {amount}",
-   "DomainWhoMay": "Erlaubt für {role}: {actions}"
+   "DomainWhoMay": "Erlaubt für {role}: {actions}",
+   "DomainPreparedByCoachOwn": "Coach hat diese Regeln geschrieben. Nichts davon gilt, bevor du unterschreibst.",
+   "DomainNamedByCoach": "Die Namen in diesen Regeln hat Coach geschrieben, nicht KIFF. Prüfe, ob jeder sagt, was du meinst.",
+   "DomainNamedByYou": "Die Namen in diesen Regeln hast du geschrieben, nicht KIFF.",
+   "DomainNamedByApp": "Die Namen in diesen Regeln hat eine App mit dem Schlüssel deines Kontos geschrieben, nicht KIFF. Prüfe, ob jeder sagt, was du meinst."
   },
   "el": {
    "DomainAtLeast": "{param} τουλάχιστον {amount}",
@@ -3186,7 +3214,11 @@
    "DomainUntrustedPrivateRefused": "αν διάβασε και τα προσωπικά σας δεδομένα, απορρίπτεται",
    "DomainUntrustedRefused": "αν ο πράκτορας διάβασε κάτι που έγραψε κάποιος άλλος, ή αν το KIFF δεν μπορεί να το ξέρει, απορρίπτεται",
    "DomainUpTo": "{param} έως {amount}",
-   "DomainWhoMay": "{role} – επιτρέπεται: {actions}"
+   "DomainWhoMay": "{role} – επιτρέπεται: {actions}",
+   "DomainPreparedByCoachOwn": "Ο Coach έγραψε αυτούς τους κανόνες. Τίποτα από αυτούς δεν ισχύει μέχρι να υπογράψετε.",
+   "DomainNamedByCoach": "Τα ονόματα σε αυτούς τους κανόνες τα έγραψε ο Coach, όχι το KIFF. Βεβαιωθείτε ότι το καθένα λέει αυτό που εννοείτε.",
+   "DomainNamedByYou": "Τα ονόματα σε αυτούς τους κανόνες τα γράψατε εσείς, όχι το KIFF.",
+   "DomainNamedByApp": "Τα ονόματα σε αυτούς τους κανόνες τα έγραψε μια εφαρμογή με το κλειδί του λογαριασμού σας, όχι το KIFF. Βεβαιωθείτε ότι το καθένα λέει αυτό που εννοείτε."
   },
   "en": {
    "DomainAtLeast": "{param} at least {amount}",
@@ -3204,7 +3236,11 @@
    "DomainUntrustedPrivateRefused": "if it also read your private records, it's refused",
    "DomainUntrustedRefused": "if the agent read something someone else wrote, or KIFF can't tell, it's refused",
    "DomainUpTo": "{param} up to {amount}",
-   "DomainWhoMay": "{role} may: {actions}"
+   "DomainWhoMay": "{role} may: {actions}",
+   "DomainPreparedByCoachOwn": "Coach wrote these rules. Nothing in them applies until you sign.",
+   "DomainNamedByCoach": "Coach wrote the names in these rules, not KIFF. Make sure each one says what you mean.",
+   "DomainNamedByYou": "You wrote the names in these rules, not KIFF.",
+   "DomainNamedByApp": "An app using your account's key wrote the names in these rules, not KIFF. Make sure each one says what you mean."
   },
   "es": {
    "DomainAtLeast": "{param} de al menos {amount}",
@@ -3222,7 +3258,11 @@
    "DomainUntrustedPrivateRefused": "si también leyó tus datos privados, se rechaza",
    "DomainUntrustedRefused": "si el agente leyó algo que escribió otra persona, o KIFF no puede saberlo, se rechaza",
    "DomainUpTo": "{param} de hasta {amount}",
-   "DomainWhoMay": "Permitido para {role}: {actions}"
+   "DomainWhoMay": "Permitido para {role}: {actions}",
+   "DomainPreparedByCoachOwn": "Coach escribió estas reglas. Nada de esto se aplica hasta que firmes.",
+   "DomainNamedByCoach": "Los nombres de estas reglas los escribió Coach, no KIFF. Comprueba que cada uno diga lo que quieres decir.",
+   "DomainNamedByYou": "Los nombres de estas reglas los escribiste tú, no KIFF.",
+   "DomainNamedByApp": "Los nombres de estas reglas los escribió una app que usa la clave de tu cuenta, no KIFF. Comprueba que cada uno diga lo que quieres decir."
   },
   "et": {
    "DomainAtLeast": "{param} vähemalt {amount}",
@@ -3240,7 +3280,11 @@
    "DomainUntrustedPrivateRefused": "kui ta luges ka sinu privaatseid andmeid, lükatakse see tagasi",
    "DomainUntrustedRefused": "kui agent luges midagi, mille kirjutas keegi teine, või KIFF ei saa seda teada, lükatakse see tagasi",
    "DomainUpTo": "{param} kuni {amount}",
-   "DomainWhoMay": "{role} – lubatud: {actions}"
+   "DomainWhoMay": "{role} – lubatud: {actions}",
+   "DomainPreparedByCoachOwn": "Need reeglid kirjutas Coach. Midagi neist ei kehti enne, kui sa allkirjastad.",
+   "DomainNamedByCoach": "Nende reeglite nimed kirjutas Coach, mitte KIFF. Veendu, et iga nimi ütleb seda, mida sa mõtled.",
+   "DomainNamedByYou": "Nende reeglite nimed kirjutasid sina, mitte KIFF.",
+   "DomainNamedByApp": "Nende reeglite nimed kirjutas rakendus sinu konto võtmega, mitte KIFF. Veendu, et iga nimi ütleb seda, mida sa mõtled."
   },
   "fr": {
    "DomainAtLeast": "{param} d'au moins {amount}",
@@ -3258,7 +3302,11 @@
    "DomainUntrustedPrivateRefused": "s'il a aussi lu vos données privées, c'est refusé",
    "DomainUntrustedRefused": "si l'agent a lu quelque chose écrit par quelqu'un d'autre, ou si KIFF ne peut pas le savoir, c'est refusé",
    "DomainUpTo": "{param} jusqu'à {amount}",
-   "DomainWhoMay": "Autorisé pour {role} : {actions}"
+   "DomainWhoMay": "Autorisé pour {role} : {actions}",
+   "DomainPreparedByCoachOwn": "Coach a écrit ces règles. Rien ne s'applique avant votre signature.",
+   "DomainNamedByCoach": "Les noms de ces règles ont été écrits par Coach, pas par KIFF. Vérifiez que chacun dit ce que vous voulez dire.",
+   "DomainNamedByYou": "Vous avez écrit les noms de ces règles, pas KIFF.",
+   "DomainNamedByApp": "Les noms de ces règles ont été écrits par une application utilisant la clé de votre compte, pas par KIFF. Vérifiez que chacun dit ce que vous voulez dire."
   },
   "he": {
    "DomainAtLeast": "{param} לפחות {amount}",
@@ -3276,7 +3324,11 @@
    "DomainUntrustedPrivateRefused": "אם הוא קרא גם את הנתונים הפרטיים שלכם, היא נדחית",
    "DomainUntrustedRefused": "אם הסוכן קרא משהו שמישהו אחר כתב, או ש-KIFF לא יכול לדעת, היא נדחית",
    "DomainUpTo": "{param} עד {amount}",
-   "DomainWhoMay": "מותר ל{role}: {actions}"
+   "DomainWhoMay": "מותר ל{role}: {actions}",
+   "DomainPreparedByCoachOwn": "Coach כתב את הכללים האלה. שום דבר מהם לא חל עד שתחתמו.",
+   "DomainNamedByCoach": "את השמות בכללים האלה כתב Coach, לא KIFF. ודאו שכל אחד מהם אומר מה שאתם מתכוונים.",
+   "DomainNamedByYou": "את השמות בכללים האלה כתבתם אתם, לא KIFF.",
+   "DomainNamedByApp": "את השמות בכללים האלה כתבה אפליקציה שמשתמשת במפתח של החשבון שלכם, לא KIFF. ודאו שכל אחד מהם אומר מה שאתם מתכוונים."
   },
   "hi": {
    "DomainAtLeast": "{param} कम से कम {amount}",
@@ -3294,7 +3346,11 @@
    "DomainUntrustedPrivateRefused": "अगर उसने आपका निजी डेटा भी पढ़ा, तो इसे अस्वीकार किया जाता है",
    "DomainUntrustedRefused": "अगर एजेंट ने किसी और का लिखा कुछ पढ़ा, या KIFF यह नहीं जान सकता, तो इसे अस्वीकार किया जाता है",
    "DomainUpTo": "{param} ज़्यादा से ज़्यादा {amount}",
-   "DomainWhoMay": "{role} को अनुमति है: {actions}"
+   "DomainWhoMay": "{role} को अनुमति है: {actions}",
+   "DomainPreparedByCoachOwn": "ये नियम Coach ने लिखे हैं। जब तक आप हस्ताक्षर नहीं करते, इनमें से कुछ भी लागू नहीं होता।",
+   "DomainNamedByCoach": "इन नियमों के नाम Coach ने लिखे हैं, KIFF ने नहीं। पक्का कर लें कि हर नाम वही कहता है जो आपका मतलब है।",
+   "DomainNamedByYou": "इन नियमों के नाम आपने लिखे हैं, KIFF ने नहीं।",
+   "DomainNamedByApp": "इन नियमों के नाम आपके खाते की कुंजी इस्तेमाल करने वाले एक ऐप ने लिखे हैं, KIFF ने नहीं। पक्का कर लें कि हर नाम वही कहता है जो आपका मतलब है।"
   },
   "hr": {
    "DomainAtLeast": "{param} najmanje {amount}",
@@ -3312,7 +3368,11 @@
    "DomainUntrustedPrivateRefused": "ako je pročitao i vaše privatne podatke, odbija se",
    "DomainUntrustedRefused": "ako je agent pročitao nešto što je napisao netko drugi, ili KIFF to ne može znati, odbija se",
    "DomainUpTo": "{param} najviše {amount}",
-   "DomainWhoMay": "{role} – dopušteno: {actions}"
+   "DomainWhoMay": "{role} – dopušteno: {actions}",
+   "DomainPreparedByCoachOwn": "Ova pravila napisao je Coach. Ništa od toga ne vrijedi dok ne potpišete.",
+   "DomainNamedByCoach": "Nazive u ovim pravilima napisao je Coach, a ne KIFF. Provjerite govori li svaki ono što mislite.",
+   "DomainNamedByYou": "Nazive u ovim pravilima napisali ste vi, a ne KIFF.",
+   "DomainNamedByApp": "Nazive u ovim pravilima napisala je aplikacija s ključem vašeg računa, a ne KIFF. Provjerite govori li svaki ono što mislite."
   },
   "hu": {
    "DomainAtLeast": "{param} legalább {amount}",
@@ -3330,7 +3390,11 @@
    "DomainUntrustedPrivateRefused": "ha a privát adataidat is olvasta, elutasításra kerül",
    "DomainUntrustedRefused": "ha az ügynök olyat olvasott, amit valaki más írt, vagy a KIFF ezt nem tudja megállapítani, elutasításra kerül",
    "DomainUpTo": "{param} legfeljebb {amount}",
-   "DomainWhoMay": "{role} – engedélyezett: {actions}"
+   "DomainWhoMay": "{role} – engedélyezett: {actions}",
+   "DomainPreparedByCoachOwn": "Ezeket a szabályokat a Coach írta. Semmi sem érvényes belőlük, amíg alá nem írod.",
+   "DomainNamedByCoach": "A szabályokban szereplő neveket a Coach írta, nem a KIFF. Ellenőrizd, hogy mindegyik azt mondja-e, amire gondolsz.",
+   "DomainNamedByYou": "A szabályokban szereplő neveket te írtad, nem a KIFF.",
+   "DomainNamedByApp": "A szabályokban szereplő neveket egy alkalmazás írta a fiókod kulcsával, nem a KIFF. Ellenőrizd, hogy mindegyik azt mondja-e, amire gondolsz."
   },
   "hy": {
    "DomainAtLeast": "{param} առնվազն {amount}",
@@ -3348,7 +3412,11 @@
    "DomainUntrustedPrivateRefused": "եթե այն կարդացել է նաև ձեր անձնական տվյալները, այն մերժվում է",
    "DomainUntrustedRefused": "եթե գործակալը կարդացել է մեկ ուրիշի գրածը, կամ KIFF-ը չի կարող իմանալ, այն մերժվում է",
    "DomainUpTo": "{param} առավելագույնը {amount}",
-   "DomainWhoMay": "{role} – թույլատրված է՝ {actions}"
+   "DomainWhoMay": "{role} – թույլատրված է՝ {actions}",
+   "DomainPreparedByCoachOwn": "Այս կանոնները գրել է Coach-ը։ Դրանցից ոչ մեկը չի գործում, քանի դեռ չեք ստորագրել։",
+   "DomainNamedByCoach": "Այս կանոնների անունները գրել է Coach-ը, ոչ թե KIFF-ը։ Համոզվեք, որ յուրաքանչյուրն ասում է այն, ինչ նկատի ունեք։",
+   "DomainNamedByYou": "Այս կանոնների անունները գրել եք դուք, ոչ թե KIFF-ը։",
+   "DomainNamedByApp": "Այս կանոնների անունները գրել է մի հավելված՝ ձեր հաշվի բանալիով, ոչ թե KIFF-ը։ Համոզվեք, որ յուրաքանչյուրն ասում է այն, ինչ նկատի ունեք։"
   },
   "id": {
    "DomainAtLeast": "{param} paling sedikit {amount}",
@@ -3366,7 +3434,11 @@
    "DomainUntrustedPrivateRefused": "jika ia juga membaca data pribadi Anda, panggilan ditolak",
    "DomainUntrustedRefused": "jika agen membaca sesuatu yang ditulis orang lain, atau KIFF tidak bisa mengetahuinya, panggilan ditolak",
    "DomainUpTo": "{param} paling banyak {amount}",
-   "DomainWhoMay": "{role} boleh: {actions}"
+   "DomainWhoMay": "{role} boleh: {actions}",
+   "DomainPreparedByCoachOwn": "Coach menulis aturan ini. Tidak ada yang berlaku sampai Anda menandatanganinya.",
+   "DomainNamedByCoach": "Nama-nama dalam aturan ini ditulis oleh Coach, bukan KIFF. Pastikan masing-masing mengatakan apa yang Anda maksud.",
+   "DomainNamedByYou": "Nama-nama dalam aturan ini Anda tulis sendiri, bukan KIFF.",
+   "DomainNamedByApp": "Nama-nama dalam aturan ini ditulis oleh aplikasi yang memakai kunci akun Anda, bukan KIFF. Pastikan masing-masing mengatakan apa yang Anda maksud."
   },
   "it": {
    "DomainAtLeast": "{param} di almeno {amount}",
@@ -3384,7 +3456,11 @@
    "DomainUntrustedPrivateRefused": "se ha letto anche i tuoi dati privati, viene rifiutato",
    "DomainUntrustedRefused": "se l'agente ha letto qualcosa scritto da altri, o KIFF non può saperlo, viene rifiutato",
    "DomainUpTo": "{param} fino a {amount}",
-   "DomainWhoMay": "Consentito a {role}: {actions}"
+   "DomainWhoMay": "Consentito a {role}: {actions}",
+   "DomainPreparedByCoachOwn": "Coach ha scritto queste regole. Nulla si applica finché non firmi.",
+   "DomainNamedByCoach": "I nomi in queste regole li ha scritti Coach, non KIFF. Controlla che ognuno dica ciò che intendi.",
+   "DomainNamedByYou": "I nomi in queste regole li hai scritti tu, non KIFF.",
+   "DomainNamedByApp": "I nomi in queste regole li ha scritti un'app che usa la chiave del tuo account, non KIFF. Controlla che ognuno dica ciò che intendi."
   },
   "ja": {
    "DomainAtLeast": "{param}は{amount}以上",
@@ -3402,7 +3478,11 @@
    "DomainUntrustedPrivateRefused": "さらにあなたの個人データも読んだ場合、拒否されます",
    "DomainUntrustedRefused": "エージェントが他の人が書いたものを読んだ場合、または KIFF がそれを判断できない場合、拒否されます",
    "DomainUpTo": "{param}は{amount}まで",
-   "DomainWhoMay": "{role}に許可: {actions}"
+   "DomainWhoMay": "{role}に許可: {actions}",
+   "DomainPreparedByCoachOwn": "このルールは Coach が書いたものです。署名するまで、どれも適用されません。",
+   "DomainNamedByCoach": "このルールの名前は KIFF ではなく Coach が書いたものです。それぞれがあなたの意図どおりか確認してください。",
+   "DomainNamedByYou": "このルールの名前は KIFF ではなくあなたが書いたものです。",
+   "DomainNamedByApp": "このルールの名前は KIFF ではなく、あなたのアカウントのキーを使うアプリが書いたものです。それぞれがあなたの意図どおりか確認してください。"
   },
   "ka": {
    "DomainAtLeast": "{param} მინიმუმ {amount}",
@@ -3420,7 +3500,11 @@
    "DomainUntrustedPrivateRefused": "თუ მან თქვენი პირადი მონაცემებიც წაიკითხა, უარყოფილია",
    "DomainUntrustedRefused": "თუ აგენტმა წაიკითხა რამე, რაც სხვამ დაწერა, ან KIFF-მა ამის გაგება ვერ შეძლო, უარყოფილია",
    "DomainUpTo": "{param} მაქსიმუმ {amount}",
-   "DomainWhoMay": "{role} – ნებადართულია: {actions}"
+   "DomainWhoMay": "{role} – ნებადართულია: {actions}",
+   "DomainPreparedByCoachOwn": "ეს წესები Coach-მა დაწერა. არცერთი მათგანი არ მოქმედებს, სანამ ხელს არ მოაწერთ.",
+   "DomainNamedByCoach": "ამ წესებში სახელები Coach-მა დაწერა და არა KIFF-მა. დარწმუნდით, რომ თითოეული იმას ამბობს, რასაც გულისხმობთ.",
+   "DomainNamedByYou": "ამ წესებში სახელები თქვენ დაწერეთ და არა KIFF-მა.",
+   "DomainNamedByApp": "ამ წესებში სახელები დაწერა აპმა, რომელიც თქვენი ანგარიშის გასაღებს იყენებს, და არა KIFF-მა. დარწმუნდით, რომ თითოეული იმას ამბობს, რასაც გულისხმობთ."
   },
   "km": {
    "DomainAtLeast": "{param}យ៉ាងតិច {amount}",
@@ -3438,7 +3522,11 @@
    "DomainUntrustedPrivateRefused": "ប្រសិនបើវាក៏បានអានទិន្នន័យឯកជនរបស់អ្នកដែរ វានឹងត្រូវបដិសេធ",
    "DomainUntrustedRefused": "ប្រសិនបើភ្នាក់ងារបានអានអ្វីដែលអ្នកផ្សេងសរសេរ ឬ KIFF មិនអាចដឹងបាន វានឹងត្រូវបដិសេធ",
    "DomainUpTo": "{param}មិនលើស {amount}",
-   "DomainWhoMay": "{role} អាច៖ {actions}"
+   "DomainWhoMay": "{role} អាច៖ {actions}",
+   "DomainPreparedByCoachOwn": "Coach បានសរសេរច្បាប់ទាំងនេះ។ គ្មានអ្វីមានប្រសិទ្ធភាពទេ រហូតដល់អ្នកចុះហត្ថលេខា។",
+   "DomainNamedByCoach": "ឈ្មោះក្នុងច្បាប់ទាំងនេះ Coach ជាអ្នកសរសេរ មិនមែន KIFF ទេ។ សូមប្រាកដថាឈ្មោះនីមួយៗនិយាយអ្វីដែលអ្នកចង់មានន័យ។",
+   "DomainNamedByYou": "ឈ្មោះក្នុងច្បាប់ទាំងនេះ អ្នកជាអ្នកសរសេរ មិនមែន KIFF ទេ។",
+   "DomainNamedByApp": "ឈ្មោះក្នុងច្បាប់ទាំងនេះ កម្មវិធីដែលប្រើសោគណនីរបស់អ្នកជាអ្នកសរសេរ មិនមែន KIFF ទេ។ សូមប្រាកដថាឈ្មោះនីមួយៗនិយាយអ្វីដែលអ្នកចង់មានន័យ។"
   },
   "ko": {
    "DomainAtLeast": "{param} 최소 {amount}",
@@ -3456,7 +3544,11 @@
    "DomainUntrustedPrivateRefused": "내 개인 데이터도 읽었다면, 거부됩니다",
    "DomainUntrustedRefused": "에이전트가 다른 사람이 쓴 내용을 읽었거나 KIFF가 이를 알 수 없으면, 거부됩니다",
    "DomainUpTo": "{param} 최대 {amount}",
-   "DomainWhoMay": "{role} 허용: {actions}"
+   "DomainWhoMay": "{role} 허용: {actions}",
+   "DomainPreparedByCoachOwn": "이 규칙은 Coach가 작성했습니다. 서명하기 전까지는 아무것도 적용되지 않습니다.",
+   "DomainNamedByCoach": "이 규칙의 이름은 KIFF가 아니라 Coach가 작성했습니다. 각 이름이 의도한 뜻을 말하는지 확인하세요.",
+   "DomainNamedByYou": "이 규칙의 이름은 KIFF가 아니라 직접 작성하셨습니다.",
+   "DomainNamedByApp": "이 규칙의 이름은 KIFF가 아니라 내 계정의 키를 사용하는 앱이 작성했습니다. 각 이름이 의도한 뜻을 말하는지 확인하세요."
   },
   "lo": {
    "DomainAtLeast": "{param}ຢ່າງໜ້ອຍ {amount}",
@@ -3474,7 +3566,11 @@
    "DomainUntrustedPrivateRefused": "ຖ້າມັນໄດ້ອ່ານຂໍ້ມູນສ່ວນຕົວຂອງທ່ານນຳ, ຈະຖືກປະຕິເສດ",
    "DomainUntrustedRefused": "ຖ້າເອເຈັນໄດ້ອ່ານສິ່ງທີ່ຄົນອື່ນຂຽນ, ຫຼື KIFF ບໍ່ສາມາດຮູ້ໄດ້, ຈະຖືກປະຕິເສດ",
    "DomainUpTo": "{param}ບໍ່ເກີນ {amount}",
-   "DomainWhoMay": "{role}ເຮັດໄດ້: {actions}"
+   "DomainWhoMay": "{role}ເຮັດໄດ້: {actions}",
+   "DomainPreparedByCoachOwn": "Coach ເປັນຜູ້ຂຽນກົດເຫຼົ່ານີ້. ບໍ່ມີຂໍ້ໃດມີຜົນຈົນກວ່າທ່ານຈະລົງນາມ.",
+   "DomainNamedByCoach": "ຊື່ໃນກົດເຫຼົ່ານີ້ Coach ເປັນຜູ້ຂຽນ, ບໍ່ແມ່ນ KIFF. ກະລຸນາກວດໃຫ້ແນ່ໃຈວ່າແຕ່ລະຊື່ບອກສິ່ງທີ່ທ່ານໝາຍເຖິງ.",
+   "DomainNamedByYou": "ຊື່ໃນກົດເຫຼົ່ານີ້ ທ່ານເປັນຜູ້ຂຽນ, ບໍ່ແມ່ນ KIFF.",
+   "DomainNamedByApp": "ຊື່ໃນກົດເຫຼົ່ານີ້ ແອັບທີ່ໃຊ້ກະແຈບັນຊີຂອງທ່ານເປັນຜູ້ຂຽນ, ບໍ່ແມ່ນ KIFF. ກະລຸນາກວດໃຫ້ແນ່ໃຈວ່າແຕ່ລະຊື່ບອກສິ່ງທີ່ທ່ານໝາຍເຖິງ."
   },
   "lt": {
    "DomainAtLeast": "{param} ne mažiau kaip {amount}",
@@ -3492,7 +3588,11 @@
    "DomainUntrustedPrivateRefused": "jei jis skaitė ir jūsų privačius duomenis, tai atmetama",
    "DomainUntrustedRefused": "jei agentas skaitė tai, ką parašė kažkas kitas, arba KIFF negali to nustatyti, tai atmetama",
    "DomainUpTo": "{param} iki {amount}",
-   "DomainWhoMay": "{role} – leidžiama: {actions}"
+   "DomainWhoMay": "{role} – leidžiama: {actions}",
+   "DomainPreparedByCoachOwn": "Šias taisykles parašė Coach. Niekas iš jų negalioja, kol nepasirašysite.",
+   "DomainNamedByCoach": "Šių taisyklių pavadinimus parašė Coach, ne KIFF. Įsitikinkite, kad kiekvienas sako tai, ką turite omenyje.",
+   "DomainNamedByYou": "Šių taisyklių pavadinimus parašėte jūs, ne KIFF.",
+   "DomainNamedByApp": "Šių taisyklių pavadinimus parašė programa su jūsų paskyros raktu, ne KIFF. Įsitikinkite, kad kiekvienas sako tai, ką turite omenyje."
   },
   "lv": {
    "DomainAtLeast": "{param} vismaz {amount}",
@@ -3510,7 +3610,11 @@
    "DomainUntrustedPrivateRefused": "ja tas lasīja arī tavus privātos datus, tas tiek noraidīts",
    "DomainUntrustedRefused": "ja aģents lasīja kaut ko, ko uzrakstīja kāds cits, vai KIFF to nevar zināt, tas tiek noraidīts",
    "DomainUpTo": "{param} līdz {amount}",
-   "DomainWhoMay": "{role} – atļauts: {actions}"
+   "DomainWhoMay": "{role} – atļauts: {actions}",
+   "DomainPreparedByCoachOwn": "Šos noteikumus uzrakstīja Coach. Nekas no tiem nav spēkā, kamēr tu neparakstīsi.",
+   "DomainNamedByCoach": "Nosaukumus šajos noteikumos uzrakstīja Coach, nevis KIFF. Pārliecinies, ka katrs saka to, ko tu domā.",
+   "DomainNamedByYou": "Nosaukumus šajos noteikumos uzrakstīji tu, nevis KIFF.",
+   "DomainNamedByApp": "Nosaukumus šajos noteikumos uzrakstīja lietotne ar tava konta atslēgu, nevis KIFF. Pārliecinies, ka katrs saka to, ko tu domā."
   },
   "mk": {
    "DomainAtLeast": "{param} најмалку {amount}",
@@ -3528,7 +3632,11 @@
    "DomainUntrustedPrivateRefused": "ако ги прочитал и вашите приватни податоци, се одбива",
    "DomainUntrustedRefused": "ако агентот прочитал нешто што го напишал некој друг, или KIFF не може да знае, се одбива",
    "DomainUpTo": "{param} најмногу {amount}",
-   "DomainWhoMay": "{role} – дозволено: {actions}"
+   "DomainWhoMay": "{role} – дозволено: {actions}",
+   "DomainPreparedByCoachOwn": "Coach ги напиша овие правила. Ништо од нив не важи додека не потпишете.",
+   "DomainNamedByCoach": "Имињата во овие правила ги напиша Coach, а не KIFF. Проверете дали секое го кажува она што го мислите.",
+   "DomainNamedByYou": "Имињата во овие правила ги напишавте вие, а не KIFF.",
+   "DomainNamedByApp": "Имињата во овие правила ги напиша апликација со клучот на вашата сметка, а не KIFF. Проверете дали секое го кажува она што го мислите."
   },
   "mn": {
    "DomainAtLeast": "{param} хамгийн багадаа {amount}",
@@ -3546,7 +3654,11 @@
    "DomainUntrustedPrivateRefused": "таны хувийн мэдээллийг бас уншсан бол татгалзана",
    "DomainUntrustedRefused": "агент өөр хүний бичсэн зүйлийг уншсан, эсвэл KIFF үүнийг мэдэж чадахгүй бол татгалзана",
    "DomainUpTo": "{param} хамгийн ихдээ {amount}",
-   "DomainWhoMay": "{role} – зөвшөөрөгдсөн: {actions}"
+   "DomainWhoMay": "{role} – зөвшөөрөгдсөн: {actions}",
+   "DomainPreparedByCoachOwn": "Эдгээр дүрмийг Coach бичсэн. Таныг гарын үсэг зурах хүртэл аль нь ч хүчингүй.",
+   "DomainNamedByCoach": "Эдгээр дүрмийн нэрсийг KIFF биш, Coach бичсэн. Нэр бүр таны хэлэх гэсэн зүйлийг хэлж байгаа эсэхийг шалгаарай.",
+   "DomainNamedByYou": "Эдгээр дүрмийн нэрсийг KIFF биш, та өөрөө бичсэн.",
+   "DomainNamedByApp": "Эдгээр дүрмийн нэрсийг KIFF биш, таны бүртгэлийн түлхүүрийг ашигладаг аппликейшн бичсэн. Нэр бүр таны хэлэх гэсэн зүйлийг хэлж байгаа эсэхийг шалгаарай."
   },
   "ne": {
    "DomainAtLeast": "{param} कम्तीमा {amount}",
@@ -3564,7 +3676,11 @@
    "DomainUntrustedPrivateRefused": "यदि उसले तपाईंको निजी डाटा पनि पढ्यो भने, यो अस्वीकार हुन्छ",
    "DomainUntrustedRefused": "यदि एजेन्टले अरू कसैले लेखेको केही पढ्यो, वा KIFF ले यो थाहा पाउन सक्दैन भने, यो अस्वीकार हुन्छ",
    "DomainUpTo": "{param} बढीमा {amount}",
-   "DomainWhoMay": "{role} लाई अनुमति छ: {actions}"
+   "DomainWhoMay": "{role} लाई अनुमति छ: {actions}",
+   "DomainPreparedByCoachOwn": "यी नियमहरू Coach ले लेखेको हो। तपाईंले हस्ताक्षर नगरेसम्म यीमध्ये केही पनि लागू हुँदैन।",
+   "DomainNamedByCoach": "यी नियमहरूका नामहरू KIFF ले होइन, Coach ले लेखेको हो। हरेक नामले तपाईंले भन्न खोजेको कुरा नै भन्छ भनी निश्चित गर्नुहोस्।",
+   "DomainNamedByYou": "यी नियमहरूका नामहरू KIFF ले होइन, तपाईंले लेख्नुभएको हो।",
+   "DomainNamedByApp": "यी नियमहरूका नामहरू KIFF ले होइन, तपाईंको खाताको साँचो प्रयोग गर्ने एउटा एपले लेखेको हो। हरेक नामले तपाईंले भन्न खोजेको कुरा नै भन्छ भनी निश्चित गर्नुहोस्।"
   },
   "nl": {
    "DomainAtLeast": "{param} minstens {amount}",
@@ -3582,7 +3698,11 @@
    "DomainUntrustedPrivateRefused": "als hij ook je privégegevens heeft gelezen, wordt het geweigerd",
    "DomainUntrustedRefused": "als de agent iets heeft gelezen dat iemand anders schreef, of KIFF dat niet kan weten, wordt het geweigerd",
    "DomainUpTo": "{param} hoogstens {amount}",
-   "DomainWhoMay": "Toegestaan voor {role}: {actions}"
+   "DomainWhoMay": "Toegestaan voor {role}: {actions}",
+   "DomainPreparedByCoachOwn": "Coach heeft deze regels geschreven. Niets ervan geldt tot je tekent.",
+   "DomainNamedByCoach": "De namen in deze regels zijn door Coach geschreven, niet door KIFF. Controleer of elke naam zegt wat je bedoelt.",
+   "DomainNamedByYou": "De namen in deze regels heb je zelf geschreven, niet KIFF.",
+   "DomainNamedByApp": "De namen in deze regels zijn geschreven door een app met de sleutel van je account, niet door KIFF. Controleer of elke naam zegt wat je bedoelt."
   },
   "pl": {
    "DomainAtLeast": "{param} co najmniej {amount}",
@@ -3600,7 +3720,11 @@
    "DomainUntrustedPrivateRefused": "jeśli przeczytał też Twoje prywatne dane, zostaje odrzucone",
    "DomainUntrustedRefused": "jeśli agent przeczytał coś, co napisał ktoś inny, lub KIFF nie może tego stwierdzić, zostaje odrzucone",
    "DomainUpTo": "{param} do {amount}",
-   "DomainWhoMay": "{role} – dozwolone: {actions}"
+   "DomainWhoMay": "{role} – dozwolone: {actions}",
+   "DomainPreparedByCoachOwn": "Te zasady napisał Coach. Nic z nich nie obowiązuje, dopóki nie podpiszesz.",
+   "DomainNamedByCoach": "Nazwy w tych zasadach napisał Coach, nie KIFF. Sprawdź, czy każda mówi to, co masz na myśli.",
+   "DomainNamedByYou": "Nazwy w tych zasadach są Twoje, nie KIFF.",
+   "DomainNamedByApp": "Nazwy w tych zasadach napisała aplikacja używająca klucza Twojego konta, nie KIFF. Sprawdź, czy każda mówi to, co masz na myśli."
   },
   "pt": {
    "DomainAtLeast": "{param} de pelo menos {amount}",
@@ -3618,7 +3742,11 @@
    "DomainUntrustedPrivateRefused": "se também leu os seus dados privados, é recusado",
    "DomainUntrustedRefused": "se o agente leu algo escrito por outra pessoa, ou se o KIFF não o puder saber, é recusado",
    "DomainUpTo": "{param} até {amount}",
-   "DomainWhoMay": "Permitido a {role}: {actions}"
+   "DomainWhoMay": "Permitido a {role}: {actions}",
+   "DomainPreparedByCoachOwn": "O Coach escreveu estas regras. Nada disto se aplica até assinar.",
+   "DomainNamedByCoach": "Os nomes nestas regras foram escritos pelo Coach, não pelo KIFF. Confirme que cada um diz o que pretende.",
+   "DomainNamedByYou": "Os nomes nestas regras foram escritos por si, não pelo KIFF.",
+   "DomainNamedByApp": "Os nomes nestas regras foram escritos por uma app que usa a chave da sua conta, não pelo KIFF. Confirme que cada um diz o que pretende."
   },
   "pt-BR": {
    "DomainAtLeast": "{param} de pelo menos {amount}",
@@ -3636,7 +3764,11 @@
    "DomainUntrustedPrivateRefused": "se ele também leu seus dados privados, é recusado",
    "DomainUntrustedRefused": "se o agente leu algo que outra pessoa escreveu, ou se o KIFF não consegue saber, é recusado",
    "DomainUpTo": "{param} de até {amount}",
-   "DomainWhoMay": "Permitido para {role}: {actions}"
+   "DomainWhoMay": "Permitido para {role}: {actions}",
+   "DomainPreparedByCoachOwn": "O Coach escreveu estas regras. Nada disso vale até você assinar.",
+   "DomainNamedByCoach": "Os nomes nestas regras foram escritos pelo Coach, não pelo KIFF. Confira se cada um diz o que você quer dizer.",
+   "DomainNamedByYou": "Os nomes nestas regras foram escritos por você, não pelo KIFF.",
+   "DomainNamedByApp": "Os nomes nestas regras foram escritos por um app que usa a chave da sua conta, não pelo KIFF. Confira se cada um diz o que você quer dizer."
   },
   "ro": {
    "DomainAtLeast": "{param} de cel puțin {amount}",
@@ -3654,7 +3786,11 @@
    "DomainUntrustedPrivateRefused": "dacă a citit și datele tale private, este refuzat",
    "DomainUntrustedRefused": "dacă agentul a citit ceva scris de altcineva sau KIFF nu poate ști, este refuzat",
    "DomainUpTo": "{param} de până la {amount}",
-   "DomainWhoMay": "{role} – permis: {actions}"
+   "DomainWhoMay": "{role} – permis: {actions}",
+   "DomainPreparedByCoachOwn": "Coach a scris aceste reguli. Nimic din ele nu se aplică până nu semnezi.",
+   "DomainNamedByCoach": "Numele din aceste reguli le-a scris Coach, nu KIFF. Verifică dacă fiecare spune ce vrei să spui.",
+   "DomainNamedByYou": "Numele din aceste reguli le-ai scris tu, nu KIFF.",
+   "DomainNamedByApp": "Numele din aceste reguli le-a scris o aplicație care folosește cheia contului tău, nu KIFF. Verifică dacă fiecare spune ce vrei să spui."
   },
   "sk": {
    "DomainAtLeast": "{param} aspoň {amount}",
@@ -3672,7 +3808,11 @@
    "DomainUntrustedPrivateRefused": "ak čítal aj vaše súkromné údaje, je to odmietnuté",
    "DomainUntrustedRefused": "ak agent čítal niečo, čo napísal niekto iný, alebo to KIFF nevie zistiť, je to odmietnuté",
    "DomainUpTo": "{param} najviac {amount}",
-   "DomainWhoMay": "{role} – povolené: {actions}"
+   "DomainWhoMay": "{role} – povolené: {actions}",
+   "DomainPreparedByCoachOwn": "Tieto pravidlá napísal Coach. Nič z nich neplatí, kým nepodpíšete.",
+   "DomainNamedByCoach": "Názvy v týchto pravidlách napísal Coach, nie KIFF. Overte, že každý hovorí to, čo myslíte.",
+   "DomainNamedByYou": "Názvy v týchto pravidlách ste napísali vy, nie KIFF.",
+   "DomainNamedByApp": "Názvy v týchto pravidlách napísala aplikácia s kľúčom vášho účtu, nie KIFF. Overte, že každý hovorí to, čo myslíte."
   },
   "sl": {
    "DomainAtLeast": "{param} najmanj {amount}",
@@ -3690,7 +3830,11 @@
    "DomainUntrustedPrivateRefused": "če je prebral tudi vaše zasebne podatke, je zavrnjeno",
    "DomainUntrustedRefused": "če je agent prebral nekaj, kar je napisal nekdo drug, ali KIFF tega ne more vedeti, je zavrnjeno",
    "DomainUpTo": "{param} največ {amount}",
-   "DomainWhoMay": "{role} – dovoljeno: {actions}"
+   "DomainWhoMay": "{role} – dovoljeno: {actions}",
+   "DomainPreparedByCoachOwn": "Ta pravila je napisal Coach. Nič od tega ne velja, dokler ne podpišete.",
+   "DomainNamedByCoach": "Imena v teh pravilih je napisal Coach, ne KIFF. Preverite, ali vsako pove, kar mislite.",
+   "DomainNamedByYou": "Imena v teh pravilih ste napisali vi, ne KIFF.",
+   "DomainNamedByApp": "Imena v teh pravilih je napisala aplikacija s ključem vašega računa, ne KIFF. Preverite, ali vsako pove, kar mislite."
   },
   "sq": {
    "DomainAtLeast": "{param} të paktën {amount}",
@@ -3708,7 +3852,11 @@
    "DomainUntrustedPrivateRefused": "nëse lexoi edhe të dhënat tuaja private, refuzohet",
    "DomainUntrustedRefused": "nëse agjenti lexoi diçka që e shkroi dikush tjetër, ose KIFF nuk mund ta dijë, refuzohet",
    "DomainUpTo": "{param} deri në {amount}",
-   "DomainWhoMay": "{role} – lejohet: {actions}"
+   "DomainWhoMay": "{role} – lejohet: {actions}",
+   "DomainPreparedByCoachOwn": "Këto rregulla i shkroi Coach. Asgjë prej tyre nuk vlen derisa të nënshkruani.",
+   "DomainNamedByCoach": "Emrat në këto rregulla i shkroi Coach, jo KIFF. Sigurohuni që secili thotë atë që keni parasysh.",
+   "DomainNamedByYou": "Emrat në këto rregulla i keni shkruar ju, jo KIFF.",
+   "DomainNamedByApp": "Emrat në këto rregulla i shkroi një aplikacion me çelësin e llogarisë suaj, jo KIFF. Sigurohuni që secili thotë atë që keni parasysh."
   },
   "sr": {
    "DomainAtLeast": "{param} najmanje {amount}",
@@ -3726,7 +3874,11 @@
    "DomainUntrustedPrivateRefused": "ako je pročitao i vaše privatne podatke, odbija se",
    "DomainUntrustedRefused": "ako je agent pročitao nešto što je napisao neko drugi, ili KIFF to ne može da zna, odbija se",
    "DomainUpTo": "{param} najviše {amount}",
-   "DomainWhoMay": "{role} – dozvoljeno: {actions}"
+   "DomainWhoMay": "{role} – dozvoljeno: {actions}",
+   "DomainPreparedByCoachOwn": "Ova pravila je napisao Coach. Ništa od toga ne važi dok ne potpišete.",
+   "DomainNamedByCoach": "Nazive u ovim pravilima napisao je Coach, a ne KIFF. Proverite da li svaki kaže ono što mislite.",
+   "DomainNamedByYou": "Nazive u ovim pravilima napisali ste vi, a ne KIFF.",
+   "DomainNamedByApp": "Nazive u ovim pravilima napisala je aplikacija sa ključem vašeg naloga, a ne KIFF. Proverite da li svaki kaže ono što mislite."
   },
   "th": {
    "DomainAtLeast": "{param}อย่างน้อย {amount}",
@@ -3744,7 +3896,11 @@
    "DomainUntrustedPrivateRefused": "ถ้าเอเจนต์อ่านข้อมูลส่วนตัวของคุณด้วย จะถูกปฏิเสธ",
    "DomainUntrustedRefused": "ถ้าเอเจนต์อ่านสิ่งที่คนอื่นเขียน หรือ KIFF ไม่สามารถรู้ได้ จะถูกปฏิเสธ",
    "DomainUpTo": "{param}ไม่เกิน {amount}",
-   "DomainWhoMay": "{role}ทำได้: {actions}"
+   "DomainWhoMay": "{role}ทำได้: {actions}",
+   "DomainPreparedByCoachOwn": "Coach เป็นผู้เขียนกฎเหล่านี้ ไม่มีข้อใดมีผลจนกว่าคุณจะลงนาม",
+   "DomainNamedByCoach": "ชื่อในกฎเหล่านี้ Coach เป็นผู้เขียน ไม่ใช่ KIFF โปรดตรวจให้แน่ใจว่าแต่ละชื่อสื่อถึงสิ่งที่คุณหมายถึง",
+   "DomainNamedByYou": "ชื่อในกฎเหล่านี้คุณเป็นผู้เขียน ไม่ใช่ KIFF",
+   "DomainNamedByApp": "ชื่อในกฎเหล่านี้ แอปที่ใช้คีย์ของบัญชีคุณเป็นผู้เขียน ไม่ใช่ KIFF โปรดตรวจให้แน่ใจว่าแต่ละชื่อสื่อถึงสิ่งที่คุณหมายถึง"
   },
   "tk": {
    "DomainAtLeast": "{param} azyndan {amount}",
@@ -3762,7 +3918,11 @@
    "DomainUntrustedPrivateRefused": "eger ol siziň şahsy maglumatlaryňyzy hem okan bolsa, ret edilýär",
    "DomainUntrustedRefused": "eger agent başga biriniň ýazan zadyny okan bolsa ýa-da KIFF muny bilip bilmese, ret edilýär",
    "DomainUpTo": "{param} köp bolsa {amount}",
-   "DomainWhoMay": "{role} – rugsat berilýär: {actions}"
+   "DomainWhoMay": "{role} – rugsat berilýär: {actions}",
+   "DomainPreparedByCoachOwn": "Bu düzgünleri Coach ýazdy. Gol çekýänçäňiz olaryň hiç biri güýje girmeýär.",
+   "DomainNamedByCoach": "Bu düzgünlerdäki atlary KIFF däl, Coach ýazdy. Olaryň her biriniň siziň göz öňünde tutýan zadyňyzy aýdýandygyna göz ýetiriň.",
+   "DomainNamedByYou": "Bu düzgünlerdäki atlary KIFF däl, siz ýazdyňyz.",
+   "DomainNamedByApp": "Bu düzgünlerdäki atlary KIFF däl, hasabyňyzyň açaryny ulanýan programma ýazdy. Olaryň her biriniň siziň göz öňünde tutýan zadyňyzy aýdýandygyna göz ýetiriň."
   },
   "tr": {
    "DomainAtLeast": "{param} en az {amount}",
@@ -3780,7 +3940,11 @@
    "DomainUntrustedPrivateRefused": "özel verilerinizi de okuduysa, reddedilir",
    "DomainUntrustedRefused": "ajan başkasının yazdığı bir şeyi okuduysa ya da KIFF bunu bilemiyorsa, reddedilir",
    "DomainUpTo": "{param} en fazla {amount}",
-   "DomainWhoMay": "{role} – izin verilir: {actions}"
+   "DomainWhoMay": "{role} – izin verilir: {actions}",
+   "DomainPreparedByCoachOwn": "Bu kuralları Coach yazdı. Siz imzalayana kadar hiçbiri geçerli değil.",
+   "DomainNamedByCoach": "Bu kurallardaki adları KIFF değil, Coach yazdı. Her birinin kastettiğiniz şeyi söylediğinden emin olun.",
+   "DomainNamedByYou": "Bu kurallardaki adları KIFF değil, siz yazdınız.",
+   "DomainNamedByApp": "Bu kurallardaki adları KIFF değil, hesabınızın anahtarını kullanan bir uygulama yazdı. Her birinin kastettiğiniz şeyi söylediğinden emin olun."
   },
   "ur": {
    "DomainAtLeast": "{param} کم از کم {amount}",
@@ -3798,7 +3962,11 @@
    "DomainUntrustedPrivateRefused": "اگر اس نے آپ کا نجی ڈیٹا بھی پڑھا، تو یہ رد کر دی جاتی ہے",
    "DomainUntrustedRefused": "اگر ایجنٹ نے کسی اور کا لکھا ہوا کچھ پڑھا، یا KIFF یہ نہیں جان سکتا، تو یہ رد کر دی جاتی ہے",
    "DomainUpTo": "{param} زیادہ سے زیادہ {amount}",
-   "DomainWhoMay": "{role} کو اجازت ہے: {actions}"
+   "DomainWhoMay": "{role} کو اجازت ہے: {actions}",
+   "DomainPreparedByCoachOwn": "یہ اصول Coach نے لکھے۔ جب تک آپ دستخط نہ کریں، ان میں سے کچھ بھی لاگو نہیں ہوتا۔",
+   "DomainNamedByCoach": "ان اصولوں کے نام Coach نے لکھے، KIFF نے نہیں۔ یقین کر لیں کہ ہر نام وہی کہتا ہے جو آپ کا مطلب ہے۔",
+   "DomainNamedByYou": "ان اصولوں کے نام آپ نے لکھے، KIFF نے نہیں۔",
+   "DomainNamedByApp": "ان اصولوں کے نام آپ کے اکاؤنٹ کی کلید استعمال کرنے والی ایک ایپ نے لکھے، KIFF نے نہیں۔ یقین کر لیں کہ ہر نام وہی کہتا ہے جو آپ کا مطلب ہے۔"
   },
   "vi": {
    "DomainAtLeast": "{param} ít nhất {amount}",
@@ -3816,7 +3984,11 @@
    "DomainUntrustedPrivateRefused": "nếu nó cũng đã đọc dữ liệu riêng tư của bạn, lệnh gọi bị từ chối",
    "DomainUntrustedRefused": "nếu tác tử đã đọc thứ do người khác viết, hoặc KIFF không thể biết, lệnh gọi bị từ chối",
    "DomainUpTo": "{param} tối đa {amount}",
-   "DomainWhoMay": "{role} được phép: {actions}"
+   "DomainWhoMay": "{role} được phép: {actions}",
+   "DomainPreparedByCoachOwn": "Coach đã viết các quy tắc này. Không điều nào có hiệu lực cho đến khi bạn ký.",
+   "DomainNamedByCoach": "Các tên trong những quy tắc này do Coach viết, không phải KIFF. Hãy chắc rằng mỗi tên nói đúng điều bạn muốn nói.",
+   "DomainNamedByYou": "Các tên trong những quy tắc này do bạn viết, không phải KIFF.",
+   "DomainNamedByApp": "Các tên trong những quy tắc này do một ứng dụng dùng khóa tài khoản của bạn viết, không phải KIFF. Hãy chắc rằng mỗi tên nói đúng điều bạn muốn nói."
   },
   "zh": {
    "DomainAtLeast": "{param}至少 {amount}",
@@ -3834,7 +4006,11 @@
    "DomainUntrustedPrivateRefused": "如果它也讀取了您的私人資料，將被拒絕",
    "DomainUntrustedRefused": "如果代理讀取了別人寫的內容，或 KIFF 無法判斷，將被拒絕",
    "DomainUpTo": "{param}最多 {amount}",
-   "DomainWhoMay": "允許{role}：{actions}"
+   "DomainWhoMay": "允許{role}：{actions}",
+   "DomainPreparedByCoachOwn": "這些規則是 Coach 寫的。在您簽署之前，其中任何內容都不會生效。",
+   "DomainNamedByCoach": "這些規則中的名稱是 Coach 寫的，不是 KIFF。請確認每個名稱都表達了您的意思。",
+   "DomainNamedByYou": "這些規則中的名稱是您寫的，不是 KIFF。",
+   "DomainNamedByApp": "這些規則中的名稱是一個使用您帳戶金鑰的應用程式寫的，不是 KIFF。請確認每個名稱都表達了您的意思。"
   }
  }
 }

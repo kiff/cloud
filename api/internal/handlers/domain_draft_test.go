@@ -414,12 +414,12 @@ func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
 	src := domain.NewMemorySource()
 	drafts := domain.NewMemoryDraftSource()
 	resetter := &fakeResetter{}
-	h := handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), resetter, nil)
+	h := handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), resetter, nil, handlers.WithDraftAccountUnits(oneEUR))
 	inner := http.NewServeMux()
 	h.Register(inner)
 	coach := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}})
 	rec := httptest.NewRecorder()
-	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft?template=support-desk", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Coach's save: %d %s", rec.Code, rec.Body.String())
 	}
@@ -430,7 +430,8 @@ func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &body)
 	saved.Digest, _ = body["digest"].(string)
 	saved.PreparedBy, _ = body["prepared_by"].(string)
-	if saved.PreparedBy != domain.PreparedByCoach || saved.Digest != domain.DraftDigest([]byte(validYAML)) {
+	stored, _ := drafts.Load(context.Background(), "tenant-A")
+	if saved.PreparedBy != domain.PreparedByCoach || saved.Digest != domain.DraftDigest(stored.YAML) {
 		t.Errorf("Coach's save served %+v", saved)
 	}
 	if _, err := src.Load(context.Background(), "tenant-A"); err == nil {
@@ -466,14 +467,66 @@ func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 		"an account key":         {auth.Identity{Tenant: "tenant-A", Subject: "app", APIKey: true, Roles: []string{"admin"}}, domain.PreparedByObserved},
 	} {
 		drafts := domain.NewMemoryDraftSource()
-		h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil)
+		h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil, handlers.WithDraftAccountUnits(oneEUR))
 		inner := http.NewServeMux()
 		h.Register(inner)
 		rec := httptest.NewRecorder()
-		withFakeIdentity(inner, c.id).ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+		// Coach's key saves only a standard domain by its slug; every other saver sends YAML.
+		req := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML))
+		if auth.IsSetup(c.id) {
+			req = httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft?template=invoices", nil)
+		}
+		withFakeIdentity(inner, c.id).ServeHTTP(rec, req)
 		td, err := drafts.Load(context.Background(), "tenant-A")
 		if rec.Code != http.StatusOK || err != nil || td.PreparedBy != c.want {
 			t.Errorf("%s: %d, prepared_by %q, want %q (%v)", name, rec.Code, td.PreparedBy, c.want, err)
+		}
+	}
+}
+
+// oneEUR is an account whose one connected money tool counts euros in cents.
+func oneEUR(context.Context, string) ([]handlers.AccountUnit, error) {
+	return []handlers.AccountUnit{{Unit: "EUR", Scale: 2}}, nil
+}
+
+// Invariant: a domain draft is activated only if KIFF can word it in the activator's language, so what's signed is what was read
+// Category: consent
+// Attack: a draft served with no lines (a custom domain unnamed, or named only in another language) is activated with the digest it was served beside, signed unread
+// Refused: activate is a 422 draft_unworded with the lines_error, and nothing becomes active; the same domain named in the activator's language activates
+func TestADraftKIFFCantWordIsNeverActivated(t *testing.T) {
+	t.Parallel()
+	unnamed := validYAML[:strings.Index(validYAML, "names:")]
+	frOnly := strings.Replace(validYAML, "names:\n  en:", "names:\n  fr:", 1)
+	for name, c := range map[string]struct {
+		yaml string
+		want int
+	}{
+		"unnamed":                  {unnamed, http.StatusUnprocessableEntity},
+		"named only in French":     {frOnly, http.StatusUnprocessableEntity},
+		"named in the activator's": {validYAML, http.StatusOK},
+		// A name is plain, bounded words, or nothing is worded.
+		"a bidi override in a name": {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: \"Do nothing\\u202E gnihton oD\"", 1), http.StatusUnprocessableEntity},
+		"a padded name":             {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: \"Do nothing \"", 1), http.StatusUnprocessableEntity},
+		"a name over 64 runes":      {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: "+strings.Repeat("x", 65), 1), http.StatusUnprocessableEntity},
+	} {
+		mux, src, _, _ := newDraftTestRig(t, "tenant-A")
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(c.yaml)))
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, activateReq(t, mux))
+		if rec.Code != c.want {
+			t.Errorf("%s: activate = %d, want %d: %s", name, rec.Code, c.want, rec.Body)
+			continue
+		}
+		_, err := src.Load(context.Background(), "tenant-A")
+		if c.want != http.StatusOK {
+			if !strings.Contains(rec.Body.String(), `"draft_unworded"`) || !strings.Contains(rec.Body.String(), `"lines_error":"unworded"`) {
+				t.Errorf("%s: body %s", name, rec.Body)
+			}
+			if !errors.Is(err, domain.ErrDomainNotFound) {
+				t.Errorf("%s: a domain became active: %v", name, err)
+			}
+		} else if err != nil {
+			t.Errorf("%s: nothing active: %v", name, err)
 		}
 	}
 }

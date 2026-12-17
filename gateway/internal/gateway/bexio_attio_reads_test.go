@@ -24,7 +24,7 @@ var attioHeldReads = []string{
 }
 
 func appTool(app, name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: app, ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: app, ReadOnly: readOnly}
 }
 
 func TestEachBexioReadThatAnswersANoSignInLinkAsksEveryCall(t *testing.T) {

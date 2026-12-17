@@ -38,7 +38,7 @@ func TestEachSeam5HeldReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 	for app, names := range seam5HeldReads {
 		for _, name := range names {
 			n++
-			tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+			tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 			if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 				t.Errorf("%s: %s by %q, want irreversible from a reviewed row", name, c, by)
 			}
@@ -61,7 +61,7 @@ func TestEachSeam5HeldReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 func TestEachSeam5ReadThatHandsOutAccessAsksEveryCall(t *testing.T) {
 	for _, c := range seam5HandOutReads {
 		for _, ro := range []bool{true, false} {
-			tool := Tool{Name: c.name, VendorTool: c.name, App: c.app, ReadOnly: ro, Universal: true}
+			tool := Tool{Name: c.name, VendorTool: c.name, App: c.app, ReadOnly: ro}
 			if cl, _ := tool.ClassBy(); cl != ClassIrreversible {
 				t.Errorf("%s (read-only %v): %s, want irreversible", c.name, ro, cl)
 			}

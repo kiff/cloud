@@ -21,7 +21,7 @@ var figmaHeldReads = []string{
 }
 
 func figmaTool(name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: "figma", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: "figma", ReadOnly: readOnly}
 }
 
 func TestEachFigmaReadThatAnswersAThumbnailURLAsksEveryCall(t *testing.T) {

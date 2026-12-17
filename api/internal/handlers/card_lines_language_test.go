@@ -121,9 +121,9 @@ func TestACardInForceIsWordedInTheReadersLanguage(t *testing.T) {
 		return out
 	}
 	for _, c := range []struct{ header, want string }{
-		{"ar, en;q=0.9", "20 استدعاءً في اليوم"},
-		{"de-DE, en;q=0.5", "20 Aufrufe pro Tag"},
-		{"en", "20 calls a day"},
+		{"ar, en;q=0.9", "20 استدعاءً في اليوم، ثم تُرفض الاستدعاءات"},
+		{"de-DE, en;q=0.5", "20 Aufrufe pro Tag, danach werden Aufrufe abgelehnt"},
+		{"en", "20 calls a day, then calls are refused"},
 	} {
 		list := getIn(t, mux, owner(), "/v1/me/mandates", c.header)["mandates"].([]any)
 		if len(list) != 1 {

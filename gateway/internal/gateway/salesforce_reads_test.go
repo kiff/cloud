@@ -29,7 +29,7 @@ var salesforceHeldReads = []string{
 }
 
 func salesforceTool(name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: "salesforce", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: "salesforce", ReadOnly: readOnly}
 }
 
 func TestEachSalesforceQueryThatCanReachAFileDeliveryAsksEveryCall(t *testing.T) {

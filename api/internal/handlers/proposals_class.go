@@ -19,9 +19,10 @@ import (
 // the arguments an opening can name.
 //
 // GatewayClassByParam says "unknown" when only the universal classes'
-// "unknown is closed" made the call irreversible (gateway.ClassByParam): the
-// one case a Card signed before the account's switch carries an opening
-// over for (mandate.CarriedOver).
+// "unknown is closed" made the call irreversible (gateway.ClassByParam): it
+// keeps that class unless the gateway's floor is a read, and a lower kind
+// the person signed never runs it free (classInto). A Card opens it by name,
+// as any class: nothing is carried over.
 //
 // GatewayClassReviewedParam is true when an irreversible call's class rests
 // on review (gateway.ClassReviewedParam): its app's reviewed table, or the
@@ -225,12 +226,6 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		case k != req.Class:
 			req.Class, byKind = k, true
 		}
-	}
-	// The universal classes' carry-over (mandate.CarriedOver): only for an
-	// account with a switch time, and only what the gateway says "unknown is
-	// closed" alone made irreversible.
-	if since, ok := h.k4Universal[tenant]; ok && c.by == mandate.ClassByUnknown {
-		req.ClassBy, req.UniversalSince = c.by, since
 	}
 	// A purchase's card was decided with its case (the owner's fingerprint,
 	// or KIFF within the Card's limits): never asked a second time.

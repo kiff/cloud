@@ -13,7 +13,7 @@ import (
 // reads, and what leaves with them is held where it leaves.
 func TestReadsOfAccessAndAddressBooksAreHeldOnEveryApp(t *testing.T) {
 	for _, tc := range peopleAccessReads {
-		tool := Tool{Name: strings.ToLower(tc.name), VendorTool: tc.name, App: tc.app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: strings.ToLower(tc.name), VendorTool: tc.name, App: tc.app, ReadOnly: true}
 		if c := tool.Class(); c != ClassIrreversible {
 			t.Errorf("%s/%s: %s, want irreversible", tc.app, tc.name, c)
 		}
@@ -39,7 +39,7 @@ func TestThePeopleARecordIsAboutStayReads(t *testing.T) {
 		{"hubspot", "HUBSPOT_READ_CONTACT"},
 		{"hubspot", "HUBSPOT_LIST_CONTACTS"},
 	} {
-		tool := Tool{Name: strings.ToLower(tc.name), VendorTool: tc.name, App: tc.app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: strings.ToLower(tc.name), VendorTool: tc.name, App: tc.app, ReadOnly: true}
 		if c := tool.Class(); c != ClassRead {
 			t.Errorf("%s/%s: %s, want read", tc.app, tc.name, c)
 		}

@@ -11,12 +11,12 @@ func TestAToolIsListedWithTheWorstClassAnyOfItsCallsTakes(t *testing.T) {
 		tool Tool
 		args []map[string]any
 	}{
-		{Tool{Name: "browse_act", UpstreamTool: "browse_act", App: "browser", Universal: true}, []map[string]any{
+		{Tool{Name: "browse_act", UpstreamTool: "browse_act", App: "browser"}, []map[string]any{
 			{"steps": []any{map[string]any{"read": "r1", "submits": false}}},
 			{"steps": []any{map[string]any{"press": "b1", "submits": true}}},
 			{},
 		}},
-		{Tool{Name: "create_client_invoice_q1", UpstreamTool: "create_client_invoice", App: "qonto", Universal: true}, []map[string]any{
+		{Tool{Name: "create_client_invoice_q1", UpstreamTool: "create_client_invoice", App: "qonto"}, []map[string]any{
 			{"status": "draft"}, {"status": "finalized"}, {},
 		}},
 	} {

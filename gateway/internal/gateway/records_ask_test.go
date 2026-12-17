@@ -10,7 +10,7 @@ func recordFill() map[string]any {
 }
 
 func browserOpen() Tool {
-	return Tool{Name: "browse_open_tjog", UpstreamTool: "browse_open", VendorTool: "browse_open", App: "browser", Universal: true}
+	return Tool{Name: "browse_open_tjog", UpstreamTool: "browse_open", VendorTool: "browse_open", App: "browser"}
 }
 
 // Invariant: a browser call that carries a value from the person's records (a browse_act fill or a browse_open address the runtime marked records) asks its owner every call, as a hand-out does, whatever a Card counts; the person's own words, or no records mark, don't

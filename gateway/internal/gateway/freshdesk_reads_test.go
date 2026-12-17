@@ -27,7 +27,7 @@ var freshdeskHeldReads = []string{
 }
 
 func freshdeskTool(name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: "freshdesk", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: "freshdesk", ReadOnly: readOnly}
 }
 
 func TestEachFreshdeskReadThatHandsOutAsksEveryCall(t *testing.T) {

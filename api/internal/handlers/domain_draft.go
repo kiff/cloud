@@ -8,8 +8,10 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -71,9 +73,21 @@ type DraftHandler struct {
 	runtimes RuntimeResetter
 	pool     *pgxpool.Pool
 	controls domain.ControlStore // may be nil; control records are best-effort
+	units    AccountUnits        // where a template draft's currency comes from; nil: none known
 	logger   *slog.Logger
 
 	maxYAMLBytes int64
+
+	// maxDomainsFor is the tenant's plan domain cap (<= 0 unlimited; nil
+	// unenforced), checked when a signed draft adds a domain.
+	maxDomainsFor func(ctx context.Context, tenantID string) int
+}
+
+// WithDraftMaxDomains enforces the plan's domain cap on activate: a
+// signed draft that adds a domain beside those in force is refused once
+// the tenant is at its cap, as create is.
+func WithDraftMaxDomains(fn func(ctx context.Context, tenantID string) int) DraftOption {
+	return func(h *DraftHandler) { h.maxDomainsFor = fn }
 }
 
 // DraftOption configures DraftHandler.
@@ -147,9 +161,8 @@ type draftResponse struct {
 	Issues     []validateIssueResponse `json:"issues,omitempty"`
 	// Lines is what the person reads before signing this draft
 	// (domainwords.Lines), in their language; LinesError says why there
-	// are none. An app shows a draft for signature only with its lines;
-	// activate still checks only the digest, so a draft KIFF can't word
-	// can be activated by a client that signs it without them.
+	// are none. activate refuses a draft without lines in the activator's
+	// language (422 draft_unworded), so what's signed is what was read.
 	Lines      []string `json:"lines,omitempty"`
 	LinesError string   `json:"lines_error,omitempty"`
 }
@@ -168,13 +181,14 @@ const (
 
 // draftLines are a parsed draft's lines in lang: who prepared it (from its
 // row), and that signing replaces the active domain exactly when one is.
-func (h *DraftHandler) draftLines(ctx context.Context, tenant string, spec domain.Spec, by, lang string) ([]string, string) {
-	// Signing replaces only the tenant's default domain (activate upserts
-	// the default row); a domain made by create beside it stays, so its
-	// presence alone isn't a replace.
+func (h *DraftHandler) draftLines(ctx context.Context, tenant string, yaml []byte, spec domain.Spec, by, lang string) ([]string, string) {
+	// Signing replaces exactly the domain the draft names, when it is in
+	// force (activate writes by the draft's own domain id); any other
+	// domain stays as it is, so its presence alone isn't a replace.
 	replaces := false
-	if active, err := h.source.Load(ctx, tenant); err == nil {
-		replaces = active.IsDefault
+	id, _ := domain.DeriveStorageIdentity(yaml) // the id activate writes
+	if _, err := h.source.LoadByDomain(ctx, tenant, id); err == nil {
+		replaces = true
 	} else if !errors.Is(err, domain.ErrDomainNotFound) {
 		h.logger.ErrorContext(ctx, "draft: active domain unread for lines",
 			slog.String("tenant", tenant),
@@ -221,7 +235,7 @@ func (h *DraftHandler) get(w http.ResponseWriter, r *http.Request) {
 	if parsed, perr := domain.ParseAndBuild(td.YAML, h.registry); perr == nil {
 		summary := summaryFromParse(parsed, 0)
 		resp.Parsed = &summary
-		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, parsed.Spec, td.PreparedBy, replyLanguage(r))
+		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, td.YAML, parsed.Spec, td.PreparedBy, replyLanguage(r))
 	} else {
 		resp.Issues = issuesFromError(perr)
 		resp.LinesError = linesInvalid
@@ -237,9 +251,36 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	yamlBytes, ok := h.readYAMLBody(w, r)
-	if !ok {
-		return
+	// A standard domain by its slug (?template=): KIFF's catalogue YAML,
+	// never the caller's. Coach's setup key saves only this way, and only
+	// one of the standard domains; any other YAML it would send is refused.
+	var yamlBytes []byte
+	if _, bySlug := r.URL.Query()["template"]; bySlug {
+		if yamlBytes, ok = templateDraft(w, r, auth.IsSetup(id)); !ok {
+			return
+		}
+		filled, err := withAccountUnit(r.Context(), h.units, id.Tenant, yamlBytes)
+		var unknown unitUnknown
+		switch {
+		case errors.As(err, &unknown):
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "account_unit_unknown", "reason": unknown.reason,
+				"message": "this domain's amounts need the account's currency, and its connected money tools don't name exactly one counted in cents; nothing was saved"})
+			return
+		case err != nil:
+			h.logger.ErrorContext(r.Context(), "draft: the account's unit couldn't be read", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account's money tools couldn't be read; try again"})
+			return
+		}
+		yamlBytes = filled
+	} else {
+		if auth.IsSetup(id) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "setup_key_saves_a_template",
+				"message": "Coach's key saves a standard domain by its slug (?template=), never YAML"})
+			return
+		}
+		if yamlBytes, ok = h.readYAMLBody(w, r); !ok {
+			return
+		}
 	}
 
 	// Coach's setup key may save a draft (the owner's yes); it grants
@@ -282,7 +323,7 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	if parsed, perr := domain.ParseAndBuild(yamlBytes, h.registry); perr == nil {
 		summary := summaryFromParse(parsed, 0)
 		resp.Parsed = &summary
-		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, parsed.Spec, by, replyLanguage(r))
+		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, yamlBytes, parsed.Spec, by, replyLanguage(r))
 	} else {
 		resp.Issues = issuesFromError(perr)
 		resp.LinesError = linesInvalid
@@ -366,10 +407,46 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	// The person signs only what they could read: a draft KIFF can't word
+	// in the activator's language (a custom domain named in another, a name
+	// missing, an amount with no unit) is refused, never activated unread.
+	if _, why := h.draftLines(r.Context(), id.Tenant, td.YAML, parsed.Spec, td.PreparedBy, replyLanguage(r)); why != "" {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "draft_unworded", "lines_error": why,
+			"message": "KIFF can't word this draft in your language, so it can't be signed: a custom domain is read only by the names it gives in the signer's language, every state, action, parameter and role named"})
+		return
+	}
+
+	// A signed draft that adds a domain beside those in force counts
+	// against the plan's cap, as create does; one that rewrites a domain
+	// in force adds nothing.
+	if h.maxDomainsFor != nil {
+		if max := h.maxDomainsFor(r.Context(), id.Tenant); max > 0 {
+			signed, _ := domain.DeriveStorageIdentity(td.YAML)
+			existing, lerr := h.source.List(r.Context(), id.Tenant)
+			if lerr != nil {
+				h.logger.ErrorContext(r.Context(), "draft: list failed on the cap check", slog.String("tenant", id.Tenant), slog.String("err", lerr.Error()))
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "activate draft failed"})
+				return
+			}
+			inForce := slices.ContainsFunc(existing, func(d domain.TenantDomain) bool { return d.DomainID == signed })
+			if !inForce && len(existing) >= max {
+				writeJSON(w, http.StatusForbidden, map[string]any{
+					"error":       "domain limit reached for this plan; delete a domain or upgrade",
+					"max_domains": max,
+					"count":       len(existing),
+				})
+				return
+			}
+		}
+	}
 
 	if err := h.commitActivate(r.Context(), id.Tenant, td.YAML); errors.Is(err, errDraftChanged) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "draft_changed",
 			"message": "the draft changed since it was shown; read it again and sign what it says now"})
+		return
+	} else if errors.Is(err, errNoDefaultDomain) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "no_default_domain",
+			"message": "this account has domains in force and none is its default, so KIFF won't choose one; nothing was activated"})
 		return
 	} else if err != nil {
 		h.logger.ErrorContext(r.Context(), "draft: activate failed",
@@ -399,9 +476,11 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Read the new version of the active row for the response.
+	// Read the new version of the row the signed bytes went to: the
+	// draft's own domain, not the default (activate writes by domain id).
 	version := 0
-	if active, lerr := h.source.Load(r.Context(), id.Tenant); lerr == nil {
+	signedID, _ := domain.DeriveStorageIdentity(td.YAML)
+	if active, lerr := h.source.LoadByDomain(r.Context(), id.Tenant, signedID); lerr == nil {
 		version = active.Version
 	}
 
@@ -425,11 +504,87 @@ func (h *DraftHandler) commitActivate(ctx context.Context, tenantID string, yaml
 	if h.pool != nil {
 		return h.commitActivateTx(ctx, tenantID, yaml)
 	}
-	if err := h.source.Save(ctx, tenantID, yaml); err != nil {
+	if err := h.activateByID(ctx, tenantID, yaml); err != nil {
 		return err
 	}
 	return h.drafts.Delete(ctx, tenantID)
 }
+
+// activateByID writes the signed bytes to the domain they name and to no
+// other: the default when it is that domain (or there is none yet), else
+// that domain's own row, made beside the default when it isn't in force.
+// Signing one domain never changes another; renaming the default is its
+// own act, never a side effect of signing a different domain.
+func (h *DraftHandler) activateByID(ctx context.Context, tenantID string, yaml []byte) error {
+	id, _ := domain.DeriveStorageIdentity(yaml)
+	def, err := h.source.Load(ctx, tenantID)
+	switch {
+	case errors.Is(err, domain.ErrDomainNotFound):
+		return h.source.Save(ctx, tenantID, yaml)
+	case err != nil:
+		return err
+	case def.IsDefault && def.DomainID == id:
+		return h.source.Save(ctx, tenantID, yaml)
+	}
+	_, lerr := h.source.LoadByDomain(ctx, tenantID, id)
+	switch {
+	case lerr != nil && !errors.Is(lerr, domain.ErrDomainNotFound):
+		return lerr
+	case !def.IsDefault:
+		// Domains in force, none the default (a gateway made by create on
+		// an account with no domain): the signed domain becomes the
+		// default, its own row promoted if it's among them; no other
+		// row changes.
+		if p, ok := h.source.(defaultPromoter); ok {
+			return p.SaveAsDefault(ctx, tenantID, yaml)
+		}
+		return errNoDefaultDomain
+	case lerr == nil:
+		return h.source.UpdateByDomain(ctx, tenantID, id, yaml)
+	}
+	return h.source.Create(ctx, tenantID, yaml)
+}
+
+// defaultPromoter is a Source that can make the signed domain the default
+// when none is, by its own domain_id, changing no other row.
+type defaultPromoter interface {
+	SaveAsDefault(ctx context.Context, tenantID string, yaml []byte) error
+}
+
+// errNoDefaultDomain is an activate KIFF can't write without choosing
+// rows it wasn't asked to: refused, nothing written.
+var errNoDefaultDomain = errors.New("domains in force, none the default")
+
+// activateAsDefaultSQL makes the signed domain the default when the tenant
+// has none: inserted, or its own row (by domain_id) updated and promoted.
+// No default exists (the caller locked and found none), so the
+// one-default index can't clash.
+const activateAsDefaultSQL = `
+	INSERT INTO ` + tenant.MetaSchema + `.tenant_domains AS td
+		(tenant_id, domain_id, slug, yaml, version, is_default, created_at, updated_at)
+	VALUES ($1, $2, $3, $4, 1, TRUE, NOW(), NOW())
+	ON CONFLICT (tenant_id, domain_id) DO UPDATE
+	SET yaml = EXCLUDED.yaml,
+	    version = td.version + 1,
+	    slug = EXCLUDED.slug,
+	    is_default = TRUE,
+	    updated_at = NOW()
+`
+
+// activateOtherSQL writes a signed domain that isn't the tenant's default
+// to its own row: inserted beside the default, or updated in place by its
+// domain_id. Never the default row (the caller checked).
+const activateOtherSQL = `
+	INSERT INTO ` + tenant.MetaSchema + `.tenant_domains AS td
+		(tenant_id, domain_id, slug, yaml, version, is_default, created_at, updated_at)
+	VALUES ($1, $2, $3, $4, 1, FALSE, NOW(), NOW())
+	ON CONFLICT (tenant_id, domain_id) DO UPDATE
+	SET yaml = EXCLUDED.yaml,
+	    version = td.version + 1,
+	    slug = EXCLUDED.slug,
+	    updated_at = NOW()
+	WHERE NOT td.is_default
+`
 
 // commitActivateTx runs the activate as a single Postgres
 // transaction. The active-row upsert reuses
@@ -459,14 +614,33 @@ func (h *DraftHandler) commitActivateTx(ctx context.Context, tenantID string, ya
 		return errDraftChanged
 	}
 	domainID, slug := domain.DeriveStorageIdentity(yaml)
-	if _, err := tx.Exec(ctx, domain.TenantDomainUpsertSQL, tenantID, domainID, slug, yaml); err != nil {
+	// The default row, locked: the signed bytes go to it only when it is
+	// the domain they name, or there is none yet (activateByID's rule).
+	write := domain.TenantDomainUpsertSQL
+	var def string
+	const lockDefault = `SELECT domain_id FROM ` + tenant.MetaSchema + `.tenant_domains WHERE tenant_id = $1 AND is_default FOR UPDATE`
+	switch err := tx.QueryRow(ctx, lockDefault, tenantID).Scan(&def); {
+	case errors.Is(err, pgx.ErrNoRows):
+		// No default: the signed domain becomes it, its own row promoted
+		// in place if it's already in force; no other row changes.
+		write = activateAsDefaultSQL
+	case err != nil:
 		return err
+	case def != domainID:
+		write = activateOtherSQL
+	}
+	tag, err := tx.Exec(ctx, write, tenantID, domainID, slug, yaml)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return errDraftChanged
 	}
 
 	// Only the row holding the bytes signed is deleted; any other is a
 	// draft saved since, kept, and the activate is refused.
 	const del = `DELETE FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1 AND yaml = $2`
-	tag, err := tx.Exec(ctx, del, tenantID, yaml)
+	tag, err = tx.Exec(ctx, del, tenantID, yaml)
 	if err != nil {
 		return err
 	}

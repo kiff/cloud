@@ -9,8 +9,12 @@ func init() {
 
 		UpToEach:             func(amount string) string { return "tot " + amount + " per aanroep" },
 		AtMost:               func(total string) string { return "dus hooguit " + total },
+		LabelSep:             ": ",
+		ListSep:              ", ",
 		MoreAsksFirst:        "; voor meer vraagt het je eerst",
 		ThenAsks:             ", daarna vraagt het je",
+		MoreRefused:          "; meer wordt geweigerd",
+		ThenRefused:          ", daarna worden aanroepen geweigerd",
 		EachCallAsks:         "Elke aanroep vraagt je eerst",
 		EachCallRefused:      "Elke aanroep wordt geweigerd",
 		KindYouSaidUndoable:  func(tool string) string { return "Je zei dat “" + tool + "” ongedaan kan worden gemaakt." },

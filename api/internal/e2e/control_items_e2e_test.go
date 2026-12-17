@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/kiff/cloud/api/internal/testdb"
 )
@@ -53,13 +52,12 @@ func TestATafsItemWritesRunOnTheirCardOnlyOnTheControlHost(t *testing.T) {
 	start(t, toolBin, nil, "http://"+control+"/calls", "-addr", control, "-control-transport", secret, "-tools", tools)
 	start(t, toolBin, nil, "http://"+mine+"/calls", "-addr", mine, "-tools", tools)
 
-	universal := "KIFF_K4_UNIVERSAL=" + tenantID + "@" + time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), universal, "KIFF_LOG_FORMAT=text"},
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_LOG_FORMAT=text"},
 		"http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }()), "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", universal, "KIFF_LOG_FORMAT=text", "KIFF_CONTROL_HOSTS=http://" + control,
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_LOG_FORMAT=text", "KIFF_CONTROL_HOSTS=http://" + control,
 		"KIFF_CONTROL_TRANSPORT_SECRET=" + secret, "KIFF_CONTROL_TRANSPORT_ORIGINS=http://" + control}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
