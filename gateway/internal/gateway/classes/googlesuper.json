@@ -304,7 +304,70 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the connected Google account's identity, its email and name, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the connected Google account's identity, its email and name, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Gmail's users.getProfile answers emailAddress, messagesTotal, threadsTotal and historyId: no URL field; Google's userinfo, where it's read instead, also answers picture (the profile picture). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_EVENTS_LIST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it answers a calendar's events, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
+  },
+  {
+   "name": "GOOGLESUPER_EVENTS_GET",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it answers one event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
+  },
+  {
+   "name": "GOOGLESUPER_EVENTS_INSTANCES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it answers the occurrences of a recurring event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
+  },
+  {
+   "name": "GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it answers the events of every selected calendar (the connection service lists and deduplicates them across calendars), and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
+  },
+  {
+   "name": "GOOGLESUPER_CALENDAR_LIST_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one entry of the user's calendar list, as Google's Calendar API returns it (CalendarList.get): the calendar's id, summary, description, time zone, colours, the user's accessRole on it, default reminders, notification settings and the conference types it allows. It carries no token, no file and no URL field. Which calendars a person reaches and their role on each is a read of who can get in, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_FREE_BUSY_QUERY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers, for each calendar or group asked for, its busy intervals between two times, as Google's Calendar API returns it (Freebusy.query): start and end times and any errors, no event titles. It carries no token, no file and no URL field. When a person is busy is a read about that person, held as other people reads are. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_COLORS_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers Calendar's colour palette, as Google's Calendar API returns it (Colors.get): each calendar and event colour id with its background and foreground hex. It carries no token, no file and no URL field, and nothing about a person. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_SETTINGS_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one of the user's Calendar settings, as Google's Calendar API returns it (Settings.get): its id and value (time zone, locale, week start, date and time format and the like). It carries no token, no file and no URL field. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_SETTINGS_LIST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers all of the user's Calendar settings, as Google's Calendar API returns them (Settings.list): each id and value (time zone, locale, week start, date and time format and the like). It carries no token, no file and no URL field. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

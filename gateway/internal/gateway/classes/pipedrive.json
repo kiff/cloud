@@ -37,7 +37,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the connected Pipedrive account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the connected Pipedrive account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Pipedrive's own identity read (GET /v1/users/me) also answers icon_url (the profile picture) and company_domain (the company's Pipedrive host, behind its sign-in). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
