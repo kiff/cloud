@@ -496,13 +496,16 @@ func TestOnlyCoachsSetupKeySavesADomainDraft(t *testing.T) {
 		if _, refused := callAs(t, h, keys[k], "PUT", "/v1/me/domain/draft"); refused {
 			t.Errorf("%s refused on the draft save", k)
 		}
+		if _, refused := callAs(t, h, keys[k], "PUT", "/v1/me/domain/draft?template=card-refund"); refused {
+			t.Errorf("%s refused on the template draft save", k)
+		}
 	}
 	for _, k := range []string{"runtime-agent", "runtime-agent-b", "gateway", "no-tools-agent", "taf-with-setup-role"} {
 		if code, _ := callAs(t, h, keys[k], "PUT", "/v1/me/domain/draft"); code != http.StatusForbidden {
 			t.Errorf("%s on the draft save = %d, want 403", k, code)
 		}
 	}
-	for _, route := range [][2]string{{"POST", "/v1/me/domain/draft/activate"}, {"DELETE", "/v1/me/domain/draft"}, {"PUT", "/v1/me/domain"}} {
+	for _, route := range [][2]string{{"POST", "/v1/me/domain/draft/activate"}, {"DELETE", "/v1/me/domain/draft"}, {"PUT", "/v1/me/domain"}, {"POST", "/v1/me/domain/template"}} {
 		if code, _ := callAs(t, h, keys["setup-reader"], route[0], route[1]); code != http.StatusForbidden {
 			t.Errorf("Coach's key on %s %s = %d, want 403", route[0], route[1], code)
 		}
