@@ -3,7 +3,8 @@
  "what": "Discord Bot (discordbot): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A read that answers a webhook's token is never a plain read: whoever holds the token posts as the webhook, with no sign-in, until the webhook is deleted.",
-  "A read that answers an invite code is never a plain read: the code adds whoever uses it to the server."
+  "A read that answers an invite code is never a plain read: the code adds whoever uses it to the server.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Discord's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -117,6 +118,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds a user to a thread: they read it, a private thread included."
+  },
+  {
+   "name": "DISCORDBOT_PREVIEW_PRUNE_GUILD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers how many members a prune would remove (GET /guilds/{guild.id}/prune): a count. It removes nobody, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DISCORDBOT_TEST_AUTH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the bot's own user (GET /users/@me): its id, name, avatar hash and flags, Discord's user object, which holds no token. It carries no file and no invite. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

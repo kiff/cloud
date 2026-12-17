@@ -2,7 +2,8 @@
  "app": "excel",
  "what": "Excel (excel): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Microsoft's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -82,6 +83,13 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected Microsoft account's identity, its email and name, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Microsoft Graph's GET /me answers id, displayName, mail, userPrincipalName and other directory fields: no URL field. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "EXCEL_CALCULATE_FUNCTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the value of one allowlisted workbook function over the arguments given (POST …/workbook/functions/{name}): a number, text or an error. The function list has no web call, and it writes no cell. It carries no token, no file and no downloadUrl. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ],
  "hands_out_when": [

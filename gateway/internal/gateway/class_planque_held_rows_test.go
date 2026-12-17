@@ -77,6 +77,7 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 			Class    Class  `json:"class"`
 			HandsOut string `json:"hands_out"`
 			Kind     string `json:"kind"`
+			Does     string `json:"does"`
 		} `json:"tools"`
 	}
 	if err := json.Unmarshal(raw, &f); err != nil {
@@ -111,10 +112,19 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 		// An unban lets a banned user rejoin, and a user added to a thread reads it, a
 		// private one included (does: lets_in).
 		botTool("UNBAN_USER_FROM_GUILD"): true, botTool("ADD_THREAD_MEMBER"): true}
-	if len(f.Tools) != len(want)+len(letsIn) {
-		t.Errorf("%d rows, want %d", len(f.Tools), len(want)+len(letsIn))
+	// A prune preview answers a count, and the token test answers the bot's own
+	// user: reads with no verb a rule knows, held by review (does: held).
+	held := map[string]bool{botTool("PREVIEW_PRUNE_GUILD"): true, botTool("TEST_AUTH"): true}
+	if len(f.Tools) != len(want)+len(letsIn)+len(held) {
+		t.Errorf("%d rows, want %d", len(f.Tools), len(want)+len(letsIn)+len(held))
 	}
 	for _, tool := range f.Tools {
+		if held[tool.Name] {
+			if tool.Class != ClassIrreversible || tool.HandsOut != "" || tool.Does != "held" {
+				t.Errorf("%s: %s hands_out %q does %q, want irreversible, no hands_out, held", tool.Name, tool.Class, tool.HandsOut, tool.Does)
+			}
+			continue
+		}
 		if letsIn[tool.Name] {
 			if tool.Class != ClassIrreversible || tool.HandsOut != "" || tool.Kind != string(ClassIrreversible) {
 				t.Errorf("%s: %s hands_out %q kind %q, want irreversible, no hands_out, kind irreversible", tool.Name, tool.Class, tool.HandsOut, tool.Kind)
