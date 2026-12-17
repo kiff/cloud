@@ -5,7 +5,9 @@
   "A read that answers a credential is never a plain read: whoever holds what it returns can act in the project, with no sign-in, until it's changed.",
   "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out.",
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
-  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads.",
+  "A query or function call whose tables the caller picks is classed by the worst it can reach: the read-only query runs with pg_read_all_data, and a SECURITY DEFINER function can read the auth schema, so each can answer its refresh tokens and MFA secrets: it hands out a credential and asks every call.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -235,6 +237,90 @@
    "kind": "irreversible",
    "why": "Held: answers the just-in-time database access a project grants: who may get in, with which roles, and until when. A read of who can see or get in is an access read, held on every app.",
    "does": "held"
+  },
+  {
+   "name": "SUPABASE_RUN_READ_ONLY_QUERY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs the SQL the caller writes as supabase_read_only_user (POST /v1/projects/{ref}/database/query/read-only). Supabase's access control page says that role \"has the predefined Postgres role pg_read_all_data\", which Postgres gives SELECT on every table and USAGE on every schema. A query can select auth.refresh_tokens' tokens, which start a session as their user, and auth.mfa_factors' TOTP secrets: whoever holds the answer signs in as that user, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_ALPHA_GET_THIRD_PARTY_INTEGRATION",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers one third-party auth integration (GET /v1/projects/{ref}/config/auth/third-party-auth/{tpa_id}): its type, oidc_issuer_url, jwks_url, custom_jwks and resolved_jwks. custom_jwks is the key set the owner uploaded, a JWK set can carry private members (d, p, q), and Supabase's reference doesn't show them stripped, so, as with SUPABASE_GET_PROJECT_SIGNING_KEYS, until a live read shows them public the read is taken as able to answer a shared signing key, and whoever holds one signs a token the project trusts. So it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_ALPHA_LIST_THIRD_PARTY_AUTH_INTEGRATIONS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the project's third-party auth integrations (GET /v1/projects/{ref}/config/auth/third-party-auth) with its type, oidc_issuer_url, jwks_url, custom_jwks and resolved_jwks. custom_jwks is the key set the owner uploaded, a JWK set can carry private members (d, p, q), and Supabase's reference doesn't show them stripped, so, as with SUPABASE_GET_PROJECT_SIGNING_KEYS, until a live read shows them public the read is taken as able to answer a shared signing key, and whoever holds one signs a token the project trusts. So it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_BETA_CHECK_VANITY_SUBDOMAIN_AVAILABILITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a vanity subdomain is free (POST /v1/projects/{ref}/vanity-subdomain/check-availability); the POST changes nothing. It carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_BETA_GET_PROJECT_NETWORK_BANS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the IP addresses the project's database has banned (POST /v1/projects/{ref}/network-bans/retrieve); the POST changes nothing. It carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_BETA_GET_PROJECT_NETWORK_RESTRICTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the address ranges allowed to connect to the project's database (GET /v1/projects/{ref}/network-restrictions), a read of who can get in, held on every app. It carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_BETA_GET_PROJECT_SSL_ENFORCEMENT_CONFIG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether the project's database requires SSL (GET /v1/projects/{ref}/ssl-enforcement). It carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_BETA_GET_VANITY_SUBDOMAIN_CONFIG",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the project's vanity subdomain and its status (GET /v1/projects/{ref}/vanity-subdomain). It carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the preflight headers of Storage's resumable upload signing (OPTIONS /storage/v1/upload/resumable/sign). An HTTP OPTIONS is a CORS preflight that answers the allowed methods and headers alone, with no body, so it carries no credential and no file link, and signs nothing. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS_WITH_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the preflight headers of Storage's resumable upload signing for one upload (OPTIONS /storage/v1/upload/resumable/sign/{id}). An HTTP OPTIONS is a CORS preflight that answers the allowed methods and headers alone, with no body, so it carries no credential and no file link, and signs nothing. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_SELECT_FROM_TABLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers rows of a table in the project's exposed schemas through its Data API (GET /rest/v1/{table}), with the columns, filters and order the caller picks. Those are the person's own tables, as a spreadsheet's cells are their own content; the auth schema isn't exposed there by default, and Supabase's docs warn against exposing it, so reaching it would take a project setting the owner chose, not the tool's arguments. It carries no Supabase credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SUPABASE_INVOKE_READ_ONLY_FUNCTION",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs the function the caller names in the project's exposed schemas through its Data API (GET /rest/v1/rpc/{function_name}), in a read-only transaction. A SECURITY DEFINER function runs with its owner's rights, and one that reads the auth schema (a user's email, a session) is a common Supabase pattern, so the argument can reach auth.refresh_tokens' tokens and auth.mfa_factors' TOTP secrets with no project setting in between: whoever holds such an answer signs in as that user. So it hands out a credential and asks every call, as SUPABASE_RUN_READ_ONLY_QUERY does."
   }
  ]
 }
