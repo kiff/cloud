@@ -52,3 +52,33 @@ func TestEachHeldGoogleReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 		}
 	}
 }
+
+// sheetValueReads read cells only (Google's Sheets API: spreadsheets.values
+// get and batchGet are GETs; batchGetByDataFilter is a POST that only reads).
+// A cell holds the person's own content, so each is held by review: never a
+// plain read, and a Card's count answers it. AGGREGATE_COLUMN_DATA isn't
+// here: the connection service doesn't say which calls it makes.
+var sheetValueReads = []string{
+	"googlesheets GOOGLESHEETS_VALUES_GET", "googlesheets GOOGLESHEETS_BATCH_GET",
+	"googlesheets GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
+	"googlesuper GOOGLESUPER_VALUES_GET", "googlesuper GOOGLESUPER_BATCH_GET",
+	"googlesuper GOOGLESUPER_BATCH_GET_SPREADSHEET_VALUES",
+	"googlesuper GOOGLESUPER_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
+	"googledrive GOOGLEDRIVE_BATCH_GET_SPREADSHEET_VALUES",
+}
+
+func TestEachSheetValueReadIsHeldNeverARead(t *testing.T) {
+	for _, e := range sheetValueReads {
+		app, name, _ := strings.Cut(e, " ")
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", e, c, by)
+		}
+		if tt, ok := tableEntry(app, name); !ok || tt.class != ClassIrreversible {
+			t.Errorf("%s: its row's class is %q, want irreversible", e, tt.class)
+		}
+		if got := tool.HandsOutCalls(); got != HandsOutNone {
+			t.Errorf("%s: hands out on %q calls, want none", e, got)
+		}
+	}
+}

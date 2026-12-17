@@ -193,7 +193,7 @@
   {
    "file": "googledrive.json",
    "sha256":
-    "73e71a93e0ae75ee584540e6c80ae2fc1318c1183a33b96e47692e4ddb36020e"
+    "45965365a9538830274234f2627a2c6f0e9651c26c43fb12d3b990a62904fab6"
   },
   {
    "file": "googlephotos.json",
@@ -203,12 +203,12 @@
   {
    "file": "googlesheets.json",
    "sha256":
-    "3402aa82d62315180b4558a0c18dd7a19f28f8994c3d19b5fc73c92d4c6d7fbb"
+    "0aecff889b7cf5303a9896ed232e12f10089cfc33ac83db435953c8ae09d0500"
   },
   {
    "file": "googlesuper.json",
    "sha256":
-    "7f67408e2fe34259766823eb4ee74a4d3a67e0c3f6fc789d32e45c2a5f930696"
+    "04de5ff9f2a63ad4d2b311163505b7351faa40a6c079b438c02dd2343ea8cb6b"
   },
   {
    "file": "hubspot.json",

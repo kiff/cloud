@@ -536,6 +536,34 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the 3D Tiles root tileset, as Google's Map Tiles API returns it: the tileset's bounding volumes and the child URIs, each with a session parameter; a child tile still needs the caller's own Maps key, which the answer doesn't carry. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_VALUES_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: the connection service describes it as \"Returns a range of values from a spreadsheet.\" Google's Sheets API call is spreadsheets.values.get, a GET: it reads one range's values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+  },
+  {
+   "name": "GOOGLESUPER_BATCH_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: the connection service describes it as \"Retrieves values from specified cell ranges in a Google Spreadsheet.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+  },
+  {
+   "name": "GOOGLESUPER_BATCH_GET_SPREADSHEET_VALUES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: the connection service describes it as \"Read multiple explicit ranges from one Google Spreadsheet in one request.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+  },
+  {
+   "name": "GOOGLESUPER_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: the connection service describes it as \"Retrieves one or more ranges of values from a Google Spreadsheet using data filters.\" Google's Sheets API call is spreadsheets.values.batchGetByDataFilter, a POST that only reads: the body names the data filters, and the answer is the matching ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
   }
  ]
 }
