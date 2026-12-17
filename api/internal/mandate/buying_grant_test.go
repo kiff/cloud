@@ -1,9 +1,11 @@
 package mandate_test
 
 import (
+	"errors"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
@@ -49,5 +51,31 @@ func TestAPurchaseFindsOnlyAGrantInItsCheckoutsCurrency(t *testing.T) {
 		if ok && r.Currency != c.currency {
 			t.Errorf("%s: the rule found is in %s", name, r.Currency)
 		}
+	}
+}
+
+// Invariant: a Card buys each action in one currency, so a total over that action's amounts never adds one currency to another
+// Category: money
+// Attack: a Card holds an EUR and a USD buying grant for one action, so a day's total of its purchases sums euros and dollars into one figure the owner never set
+// Refused: Validate refuses the Card (ErrInvalidMandate); a second currency is another Card
+func TestACardBuysEachActionInOneCurrency(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	specs := []domain.ActionSpec{{Name: "browse_pay"}, {Name: "browse_pay_other"}}
+	grant := func(action, cur string) mandate.Grant {
+		return mandate.Grant{Action: action, Opens: []mandate.Opening{{Class: mandate.ClassMoney}},
+			Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: cur, Categories: []string{"stationery"}}}
+	}
+	card := func(gs ...mandate.Grant) mandate.Mandate {
+		return mandate.Mandate{ID: "c", TenantID: "t1", Subject: "agent://buyer", Domain: "gateway", Grants: gs,
+			Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+	}
+	if err := mandate.Validate(card(grant("browse_pay", "EUR")), specs); err != nil {
+		t.Fatalf("one action in one currency: %v", err)
+	}
+	if err := mandate.Validate(card(grant("browse_pay", "EUR"), grant("browse_pay_other", "USD")), specs); err != nil {
+		t.Errorf("two actions, each in its own currency: %v", err)
+	}
+	if err := mandate.Validate(card(grant("browse_pay", "EUR"), grant("browse_pay", "USD")), specs); !errors.Is(err, mandate.ErrInvalidMandate) {
+		t.Errorf("one action in EUR and USD on one Card: %v", err)
 	}
 }

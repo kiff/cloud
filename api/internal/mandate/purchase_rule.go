@@ -193,6 +193,24 @@ func BuyingGrant(cards []Mandate, agent, action, currency string, now time.Time)
 	return Mandate{}, PurchaseRule{}, false
 }
 
+// oneCurrencyPerBuy refuses a Card that buys one action in two currencies:
+// a total over that action's amounts would add one currency to another, a
+// figure the owner never set in either. A second currency is another grant
+// on another Card, as a Card gains a currency as another action.
+func oneCurrencyPerBuy(m Mandate) error {
+	currencies := map[string]string{}
+	for _, g := range m.Grants {
+		if g.Purchase == nil {
+			continue
+		}
+		if c, ok := currencies[g.Action]; ok && c != g.Purchase.Currency {
+			return fmt.Errorf("%w: %s buys in %s and %s on one Card; a second currency is another Card", ErrInvalidMandate, g.Action, c, g.Purchase.Currency)
+		}
+		currencies[g.Action] = g.Purchase.Currency
+	}
+	return nil
+}
+
 func validatePurchase(action string, g Grant) error {
 	p := g.Purchase
 	if p == nil {
