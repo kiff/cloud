@@ -306,6 +306,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		CaseRead: classFrom(ctx).caseRead,
 	}
 	h.classInto(ctx, id.Tenant, &req)
+	withEachCallWhy(&req, classFrom(ctx).eachCallWhy)
 	return req
 }
 
