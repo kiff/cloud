@@ -139,7 +139,7 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 			// nothing: an owner's total at its figure or more is the guard
 			// made theirs, and anything else is the ceiling removed.
 			mine := slices.IndexFunc(next.Aggregates, func(b Aggregate) bool {
-				return b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Limit >= a.Limit
+				return b.Quantity.Same(a.Quantity) && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Limit >= a.Limit
 			})
 			if mine < 0 {
 				total(a, nil, "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
@@ -337,13 +337,13 @@ func matchingAggregate(next []Aggregate, a Aggregate) (Aggregate, bool) {
 	// ceiling: each is matched to its own first, so neither reads as the
 	// other relabelled.
 	for _, b := range next {
-		if b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Origin == a.Origin {
+		if b.Quantity.Same(a.Quantity) && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Origin == a.Origin {
 			return b, true
 		}
 	}
 	var found []Aggregate
 	for _, b := range next {
-		if b.Quantity == a.Quantity && measureOf(b) == measureOf(a) {
+		if b.Quantity.Same(a.Quantity) && measureOf(b) == measureOf(a) {
 			if b.Window == a.Window {
 				return b, true
 			}

@@ -218,7 +218,7 @@ func TestParseQuantity(t *testing.T) {
 			t.Errorf("ParseQuantity(%q) err = %v, wanted ok = %v", tc.in, err, tc.ok)
 			continue
 		}
-		if tc.ok && got != tc.want {
+		if tc.ok && !got.Same(tc.want) {
 			t.Errorf("ParseQuantity(%q) = %+v, want %+v", tc.in, got, tc.want)
 		}
 	}

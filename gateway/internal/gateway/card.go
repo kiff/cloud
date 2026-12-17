@@ -293,9 +293,21 @@ func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]
 			if l.Origin == "guard" {
 				continue
 			}
-			// A count is of calls to every tool the Card covers, not
-			// this tool's own budget.
+			// A total for some tools counts only their calls: one that
+			// doesn't list this tool is none of its business.
+			if len(l.Actions) > 0 && !slices.ContainsFunc(l.Actions, func(a string) bool { return strings.EqualFold(a, t.Name) }) {
+				continue
+			}
+			// A count is of calls to every tool the Card covers (or the
+			// tools it lists), not this tool's own budget.
 			num, unit, shared := func(n int64) string { return strconv.FormatInt(n, 10) }, "calls", ", shared by every tool this Card covers"
+			every := " (as it does every tool this Card covers)"
+			if len(l.Actions) > 0 {
+				shared, every = "", ""
+				if len(l.Actions) > 1 {
+					shared = ", shared by " + strings.Join(l.Actions, ", ")
+				}
+			}
 			if arg, ok := sumOf(l.Quantity); ok {
 				if !strings.EqualFold(arg, t.AmountArg) {
 					continue // a total this tool's calls do not add to
@@ -317,7 +329,7 @@ func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]
 				// person as "the daily limit is 0" (12 Dec, the owner's Chrome
 				// run 1), when the Card asks before each call.
 				limits = append(limits, "each call asks the owner first: propose it as usual, and KIFF holds it for the owner's approval"+
-					" (as it does every tool this Card covers). That is how the owner set this Card, not a limit: nothing is used up, so never call it a limit of 0 or a limit reached")
+					every+". That is how the owner set this Card, not a limit: nothing is used up, so never call it a limit of 0 or a limit reached")
 				continue
 			}
 			if l.Per != "" {

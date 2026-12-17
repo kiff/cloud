@@ -50,3 +50,23 @@ func TestEveryCardLanguageHasItsSeparators(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a total for some actions joins their names, and its line, as the reader's language writes them
+// Category: truth
+// Attack: a total scoped to two actions reads "Refund a payment, Look up an order: …" with English marks in a French or Japanese Card
+// Refused: the names take ListSep and the label LabelSep, pinned in French and Japanese against the separators themselves
+func TestATotalForSomeActionsIsPunctuatedInItsLanguage(t *testing.T) {
+	grants := []Grant{{Action: "create_refund", Title: "Refund a payment"}, {Action: "lookup", Title: "Look up an order"}}
+	c := Card{Grants: grants, Aggregates: []Aggregate{{Quantity: "count", Limit: 3, Window: "calendar_day", Actions: []string{"create_refund", "lookup"}}}}
+	for _, l := range []words.Lang{words.FR, "ja"} {
+		w := words.Of(l)
+		got, err := Lines(c, Alike(c.Grants), w)
+		if err != nil || len(got) != 3 {
+			t.Fatalf("%s: %q (%v)", l, got, err)
+		}
+		prefix := "Refund a payment" + w.ListSep + "Look up an order" + w.LabelSep
+		if len(got[2]) <= len(prefix) || got[2][:len(prefix)] != prefix {
+			t.Errorf("%s: %q doesn't start with %q", l, got[2], prefix)
+		}
+	}
+}
