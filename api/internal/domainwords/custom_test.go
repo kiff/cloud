@@ -2,6 +2,8 @@ package domainwords
 
 import (
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/domain"
@@ -127,5 +129,69 @@ func TestAStandardDomainKeepsItsReviewedNames(t *testing.T) {
 	got, err := Lines(spec, words.EN, coach)
 	if err != nil || got[0] != "Coach prepared these rules from KIFF's refunds rules. Nothing in them applies until you sign." {
 		t.Errorf("a standard domain read by its own names: %q, %v", got, err)
+	}
+}
+
+// A draft under a standard slug that isn't the template as shipped is
+// Coach's own: its first line never says it was prepared from KIFF's
+// rules, whatever was changed.
+func TestAChangedTemplateIsNotSaidToBeKIFFs(t *testing.T) {
+	own := "Coach wrote these rules. Nothing in them applies until you sign."
+	for what, change := range map[string]func(*domain.Spec){
+		"an allowed state": func(s *domain.Spec) {
+			s.Actions[0].AllowedStates = append(slices.Clone(s.Actions[0].AllowedStates), s.States[len(s.States)-1])
+		},
+		"an approval": func(s *domain.Spec) { s.Actions[0].Approval = "required" },
+		"a limit": func(s *domain.Spec) {
+			for i, a := range s.Actions {
+				for j, p := range a.Parameters {
+					if p.Min != nil {
+						m := *p.Min + 1
+						s.Actions[i].Parameters[j].Min = &m
+						return
+					}
+				}
+			}
+			t.Fatal("no limit to change")
+		},
+	} {
+		spec := standard(t, "invoices")
+		spec.Actions = slices.Clone(spec.Actions)
+		for i, a := range spec.Actions {
+			a.AllowedStates = slices.Clone(a.AllowedStates)
+			a.Parameters = slices.Clone(a.Parameters)
+			spec.Actions[i] = a
+		}
+		change(&spec)
+		got, err := Lines(spec, words.EN, coach)
+		if err != nil {
+			t.Fatalf("%s: %v", what, err)
+		}
+		if got[0] != own {
+			t.Errorf("invoices with %s changed: first line %q", what, got[0])
+		}
+	}
+}
+
+// The template's header asks Coach to write the account's unit and scale:
+// that alone keeps it KIFF's.
+func TestATemplateWithTheAccountsUnitIsStillKIFFs(t *testing.T) {
+	spec := standard(t, "support-desk")
+	spec.Actions = slices.Clone(spec.Actions)
+	for i, a := range spec.Actions {
+		a.Parameters = slices.Clone(a.Parameters)
+		for j := range a.Parameters {
+			a.Parameters[j].Unit, a.Parameters[j].Scale = "CHF", 2
+		}
+		spec.Actions[i] = a
+	}
+	got, err := Lines(spec, words.EN, coach)
+	if err != nil || !strings.Contains(got[0], "KIFF's") {
+		t.Fatalf("support-desk with the account's unit: %q, %v", got, err)
+	}
+	for _, slug := range []string{"invoices", "support-desk", "card-refund", "refund-ceiling"} {
+		if !asShipped(standard(t, slug)) {
+			t.Errorf("%s as shipped isn't asShipped", slug)
+		}
 	}
 }

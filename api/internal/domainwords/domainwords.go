@@ -72,7 +72,9 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 	}
 	var out []string
 	switch {
-	case c.PreparedBy == PreparedByCoach && custom:
+	case c.PreparedBy == PreparedByCoach && (custom || !asShipped(spec)):
+		// "from KIFF's … rules" is said only of a template as shipped;
+		// Coach's change to one makes the rules Coach's own.
 		out = append(out, say.Say("DomainPreparedByCoachOwn"))
 	case c.PreparedBy == PreparedByCoach:
 		out = append(out, say.Say("DomainPreparedByCoach", "template", names.Template))
