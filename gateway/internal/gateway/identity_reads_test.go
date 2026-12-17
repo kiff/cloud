@@ -27,7 +27,7 @@ func TestEachWhoAmIReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 	}
 	for _, e := range whoAmIReads {
 		app, name, _ := strings.Cut(e, " ")
-		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", e, c, by)
 		}
@@ -39,7 +39,7 @@ func TestEachWhoAmIReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 func TestAWhoAmIRowNeverLowersAnUnmarkedTool(t *testing.T) {
 	for _, e := range whoAmIReads {
 		app, name, _ := strings.Cut(e, " ")
-		tool := Tool{Name: name, VendorTool: name, App: app, Universal: true}
+		tool := Tool{Name: name, VendorTool: name, App: app}
 		if c, _ := tool.ClassBy(); c.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s unmarked: %s, want irreversible or worse", e, c)
 		}

@@ -31,7 +31,7 @@ func (p pinnedProc) CallTool(ctx context.Context, a, b, tool string, args json.R
 func TestARefundCasesPinnedChargeReadAsksNoOneButTheAgentsOwnCallDoes(t *testing.T) {
 	r := newRefundRig(t)
 	r.gw.Forward = pinnedProc{r.proc}
-	charge := gateway.Tool{Name: "get_charge", App: "stripe", UpstreamURL: procURL, UpstreamTool: "stripe_api_read", ReadOnly: true, Universal: true,
+	charge := gateway.Tool{Name: "get_charge", App: "stripe", UpstreamURL: procURL, UpstreamTool: "stripe_api_read", ReadOnly: true,
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"GetChargesCharge"}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"charge":{"type":"string"}}}`)}
 	r.gw.Catalog = catalog{governedRefund, readTool("get_account"), charge, readTool("list_refunds")}

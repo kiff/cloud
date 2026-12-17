@@ -22,7 +22,7 @@ func TestTheEvalConnectDesksTableHoldsOnlyUnderItsOwnApp(t *testing.T) {
 		return Class(p[ClassParam].(string)), m
 	}
 	desk := func(vendor, app string) Tool {
-		return Tool{Name: "t1234_reply_later", VendorTool: vendor, App: app, Universal: true}
+		return Tool{Name: "t1234_reply_later", VendorTool: vendor, App: app}
 	}
 	for _, c := range []struct {
 		name  string
@@ -31,7 +31,7 @@ func TestTheEvalConnectDesksTableHoldsOnlyUnderItsOwnApp(t *testing.T) {
 		mark  bool
 	}{
 		{"the desk's reply", desk(reply, app), ClassIrreversible, true},
-		{"the desk's fetch", Tool{Name: "t1234_fetch_ticket", VendorTool: fetch, App: app, ReadOnly: true, Universal: true}, ClassRead, false},
+		{"the desk's fetch", Tool{Name: "t1234_fetch_ticket", VendorTool: fetch, App: app, ReadOnly: true}, ClassRead, false},
 		// The same names anywhere else: the rules, unmarked.
 		{"the reply under the toolkit's own name", desk(reply, "evaldesk"), ClassIrreversible, false},
 		{"the reply with no app", desk(reply, ""), ClassIrreversible, false},
@@ -43,7 +43,7 @@ func TestTheEvalConnectDesksTableHoldsOnlyUnderItsOwnApp(t *testing.T) {
 		{"the reply shortened", desk("EVALDESK_SEND_REPLY", app), ClassIrreversible, false},
 		{"the reply lengthened", desk(reply+"_2", app), ClassIrreversible, false},
 		{"send_reply_later under another app", desk("send_reply_later", "zendesk"), ClassIrreversible, false},
-		{"the reply as its gateway name", Tool{Name: reply, UpstreamTool: reply, Universal: true}, ClassIrreversible, false},
+		{"the reply as its gateway name", Tool{Name: reply, UpstreamTool: reply}, ClassIrreversible, false},
 	} {
 		class, mark := marked(c.tool)
 		if class != c.class || mark != c.mark {

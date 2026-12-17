@@ -299,9 +299,9 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		// Alone, they say no more than what they cap.
 		switch {
 		case len(caps) > 0:
-			action = labelled(action, strings.Join(append(caps, side...), ", ")) + more
+			action = labelled(action, strings.Join(append(caps, side...), w.ListSep), w) + more
 		case len(side) > 0:
-			action = labelled(action, strings.Join(side, ", "))
+			action = labelled(action, strings.Join(side, w.ListSep), w)
 		}
 		if g.Resources != nil {
 			line, err := resourcesLine(*g.Resources, w)
@@ -366,8 +366,8 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		// reads as a total of every call: "Refund: 3 calls a day".
 		of := func(line string) string { return line }
 		if len(a.Actions) > 0 {
-			names := actionNames(c, a.Actions, alike)
-			of = func(line string) string { return labelled(names, line) }
+			names := actionNames(c, a.Actions, alike, w)
+			of = func(line string) string { return labelled(names, line, w) }
 		}
 		if IsSum(a.Quantity) {
 			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
@@ -585,14 +585,15 @@ func eachCallAsks(c Card, action string) bool {
 	return false
 }
 
-// labelled is text said of label: "Refund: up to €50 each". The one place a
-// grant's or a total's name is joined to what it says.
-func labelled(label, text string) string { return label + ": " + text }
+// labelled is text said of label, with the reader's own separator ("Refund:
+// up to €50 each" in English): the one place a grant's or a total's name is
+// joined to what it says.
+func labelled(label, text string, w *words.Words) string { return label + w.LabelSep + text }
 
 // actionNames is the names of actions, as their grants read on the Card (a
 // name more than one action reads as adds its action in words), in the
 // order the total lists them.
-func actionNames(c Card, actions []string, alike map[string]bool) string {
+func actionNames(c Card, actions []string, alike map[string]bool, w *words.Words) string {
 	names := make([]string, 0, len(actions))
 	for _, act := range actions {
 		name := ToolWords(act)
@@ -607,7 +608,7 @@ func actionNames(c Card, actions []string, alike map[string]bool) string {
 		}
 		names = append(names, name)
 	}
-	return strings.Join(names, ", ")
+	return strings.Join(names, w.ListSep)
 }
 
 // resourcesLine is a grant's scope in words: "only to: a@x.example,

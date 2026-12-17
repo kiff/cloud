@@ -106,13 +106,6 @@ type Request struct {
 	K4        bool              `json:",omitempty"`
 	Class     string            `json:",omitempty"`
 	ClassArgs map[string]string `json:",omitempty"`
-	// ClassBy is ClassByUnknown when the gateway says only the universal
-	// classes' "unknown is closed" made the call irreversible
-	// (kiff_class_by), and UniversalSince when the account went on them
-	// (KIFF_K4_UNIVERSAL); zero, the account has no switch time: nothing is
-	// carried over.
-	ClassBy        string    `json:",omitempty"`
-	UniversalSince time.Time `json:",omitempty"`
 	// ClassFloor is the lowest class a Card's Kind may give the call, as the
 	// gateway read its tables for this call (kiff_class_floor). Empty: the
 	// class itself.
@@ -385,7 +378,7 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 	// for this action, before anything is counted.
 	if req.K4 && GatedClass(req.Class) {
 		for _, m := range covering {
-			if !Opened(m, req) && !CarriedOver(m, req) {
+			if !Opened(m, req) {
 				return Decision{Outcome: OutcomeCategoryClosed, MandateID: m.ID,
 					Reason: fmt.Sprintf("this Card doesn't open %s calls for %s", req.Class, req.Action)}, nil
 			}
@@ -595,31 +588,8 @@ const ClassByUnknown = "unknown"
 // once, at setup (handlers classInto).
 const ClassByUnproved = "unproved"
 
-// CarriedOver says whether a Card opens a call it doesn't open by name, as
-// the universal classes' one carry-over (the universal classes contract): a
-// tool the switch raised from write to irreversible by "unknown is closed"
-// alone, on a Card whose terms were signed before the account's switch and
-// that grants that action. Never money or delete, never a tool any other
-// signal raised, and a revision after the switch drops it: that version
-// opens the class like any other.
-func CarriedOver(m Mandate, req Request) bool {
-	if req.Class != ClassIrreversible || req.ClassBy != ClassByUnknown || req.UniversalSince.IsZero() {
-		return false
-	}
-	if m.RevisedAt.IsZero() || !m.RevisedAt.Before(req.UniversalSince) {
-		return false
-	}
-	for _, g := range m.Grants {
-		if g.Action == req.Action {
-			return true
-		}
-	}
-	return false
-}
-
 // CountedOpening reports whether every Card of ms that covers req and is in
-// force opened req's class for it (Opened: a carry-over isn't an opening)
-// and holds a count total of the owner's above 0 for the whole Card (never
+// force opened req's class for it (Opened) and holds a count total of the owner's above 0 for the whole Card (never
 // KIFF's own ceiling): the owner chose how
 // many of these calls run on their own. No covering Card is false.
 func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
@@ -637,7 +607,7 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in
-// force opened money for it (Opened: a carry-over never opens money) under
+// force opened money for it (Opened) under
 // the words that it runs within the Card's bounds (Opening.Within: a money
 // Card signed before them asks each call until it's signed again), and
 // whether those Cards together bound it as the owner signed, twice: a
