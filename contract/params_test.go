@@ -7,6 +7,20 @@ import "testing"
 // Attack: a decide parameter a connection could name as its own argument, so the agent's value stands in for KIFF's; or two codes, or two parameters, read as one
 // Refused: each name is reserved (kiff_) and unique, and each owner-ask code is unique
 func TestTheContractsNamesAreReservedAndDistinct(t *testing.T) {
+	// Each value is the byte-for-byte string both sides wrote before the
+	// list: a moved name that changed would be a different parameter.
+	for got, want := range map[string]string{ParamClass: "kiff_class", ParamClassArgs: "kiff_class_args", ParamClassBy: "kiff_class_by",
+		ParamClassReviewed: "kiff_class_reviewed", ParamClassFloor: "kiff_class_floor", ParamCaseRead: "kiff_case_read",
+		ParamClassWords: "kiff_class_words", ParamEachCallWhy: "kiff_each_call_why", ParamOwnerAsk: "kiff_owner_ask",
+		ParamOwnerAskTool: "kiff_owner_ask_tool", ParamOwnerAskValues: "kiff_owner_ask_values", ParamInvoiceRefused: "kiff_invoice_refused",
+		ParamAmountUnit: "kiff_amount_unit", ParamAmountUnverified: "kiff_amount_unverified",
+		OwnerAskSealedMoney: "sealed_money", OwnerAskPurchase: "purchase", OwnerAskSecondRefund: "second_refund", OwnerAskNoRequestID: "no_request_id",
+		OwnerAskEachCall: "each_call", OwnerAskUnknownMoney: "unknown_money", OwnerAskRunRecord: "run_record", OwnerAskSealedFill: "sealed_fill",
+		OwnerAskInvoiceFinalise: "invoice_finalise", OwnerAskInvoiceSend: "invoice_send", OwnerAskOther: "other"} {
+		if got != want {
+			t.Errorf("%q, want %q", got, want)
+		}
+	}
 	params := []string{ParamClass, ParamClassArgs, ParamClassBy, ParamClassReviewed, ParamClassFloor, ParamCaseRead, ParamClassWords,
 		ParamEachCallWhy, ParamOwnerAsk, ParamOwnerAskTool, ParamOwnerAskValues, ParamInvoiceRefused, ParamAmountUnit, ParamAmountUnverified}
 	seen := map[string]bool{}

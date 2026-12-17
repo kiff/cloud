@@ -6,6 +6,8 @@ import (
 	"unicode"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A held mail send in its parts, so the card shows the message as it will
@@ -84,7 +86,7 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 		}
 	}
 	// The gateway's own arguments are said elsewhere, as in details.
-	for _, k := range []string{"kiff_operation_id", "kiff_reason", "kiff_about"} {
+	for _, k := range []string{contract.OperationArg, "kiff_reason", "kiff_about"} {
 		named[k] = true
 	}
 	// Every other argument is checked whatever it holds: a quiet one must
