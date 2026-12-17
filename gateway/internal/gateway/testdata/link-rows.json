@@ -3030,7 +3030,7 @@
    "kind": "named"
   }
  ],
- "cases_about": "Tools the cases sweep found with no reviewed row. Each must be raised by the universal rule alone (field), or held by the answer-time pass (value). They're never added as raise-only class rows.",
+ "cases_about": "Tools the cases sweep found with no reviewed row, or a reviewed row's link field its why doesn't name. Each must be raised by the universal rule alone (by: field, the default), or held by the answer-time pass (by: value, a name no signal matches). They're never added as raise-only class rows.",
  "cases": [
   {
    "app": "zoom",
@@ -3073,6 +3073,67 @@
    ],
    "why": "A help center article's attachments answer content_url; for a draft or restricted article the file is otherwise behind sign-in. The tool's slug is read from the catalog at the build.",
    "slug_from": "planque's served catalog, at the build"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_INVOICES",
+   "fields": [
+    "invoice_pdf"
+   ],
+   "by": "value",
+   "why": "An invoice answers invoice_pdf beside hosted_invoice_url: a pay.stripe.com link to the invoice's PDF that opens with no sign-in. The row names only hosted_invoice_url, and pdf matches no name signal, so the answer-time pass holds it."
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_GET_INVOICES_INVOICE",
+   "fields": [
+    "invoice_pdf"
+   ],
+   "by": "value",
+   "why": "An invoice answers invoice_pdf beside hosted_invoice_url: a pay.stripe.com link to the invoice's PDF that opens with no sign-in. The row names only hosted_invoice_url, and pdf matches no name signal, so the answer-time pass holds it."
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_SEARCH_INVOICES",
+   "fields": [
+    "invoice_pdf"
+   ],
+   "by": "value",
+   "why": "An invoice answers invoice_pdf beside hosted_invoice_url: a pay.stripe.com link to the invoice's PDF that opens with no sign-in. The row names only hosted_invoice_url, and pdf matches no name signal, so the answer-time pass holds it."
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_CREDIT_NOTES",
+   "fields": [
+    "pdf"
+   ],
+   "by": "value",
+   "why": "A credit note answers pdf, a link to its PDF on Stripe's file host that opens with no sign-in. pdf matches no name signal, so the answer-time pass holds it."
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_GET_CREDIT_NOTES_ID",
+   "fields": [
+    "pdf"
+   ],
+   "by": "value",
+   "why": "A credit note answers pdf, a link to its PDF on Stripe's file host that opens with no sign-in. pdf matches no name signal, so the answer-time pass holds it."
+  },
+  {
+   "app": "trello",
+   "tool": "TRELLO_GET_CARDS_ATTACHMENTS_BY_ID_CARD",
+   "fields": [
+    "url"
+   ],
+   "why": "A card's attachments answer each one's url: a file on Trello's download path, or any link a member attached. trello.com also serves public boards, so the host proves nothing and it isn't lowered. Trello had 10 unasked reads in 7 days, 7 with a URL, and no reviewed link row."
+  },
+  {
+   "app": "trello",
+   "tool": "TRELLO_GET_CARDS_ATTACHMENTS_BY_ID_CARD_BY_ID_ATTACHMENT",
+   "fields": [
+    "url"
+   ],
+   "why": "A card's attachments answer each one's url: a file on Trello's download path, or any link a member attached. trello.com also serves public boards, so the host proves nothing and it isn't lowered. Trello had 10 unasked reads in 7 days, 7 with a URL, and no reviewed link row."
   }
  ],
  "lowerings_about": "Two-signal lowering rows the build's TestALinkReadLowersOnlyWithTwoSignals starts from. Each names the field, the vendor's reference saying the link needs the account's own sign-in, and that host. The host is checked on every answer; a value on any other host is taken out. Values a person typed (a respondent's url answer) and public pages (a form's display link) are never lowered.",
