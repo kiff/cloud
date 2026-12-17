@@ -168,9 +168,12 @@ const (
 // draftLines are a parsed draft's lines in lang: who prepared it (from its
 // row), and that signing replaces the active domain exactly when one is.
 func (h *DraftHandler) draftLines(ctx context.Context, tenant string, spec domain.Spec, by, lang string) ([]string, string) {
+	// Signing replaces only the tenant's default domain (activate upserts
+	// the default row); a domain made by create beside it stays, so its
+	// presence alone isn't a replace.
 	replaces := false
-	if _, err := h.source.Load(ctx, tenant); err == nil {
-		replaces = true
+	if active, err := h.source.Load(ctx, tenant); err == nil {
+		replaces = active.IsDefault
 	} else if !errors.Is(err, domain.ErrDomainNotFound) {
 		h.logger.ErrorContext(ctx, "draft: active domain unread for lines",
 			slog.String("tenant", tenant),

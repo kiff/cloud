@@ -184,3 +184,42 @@ func TestASaveWordsItsOwnBytesAsItsSaver(t *testing.T) {
 		t.Errorf("PUT's lines:\n got %q (%q)\nwant %q", got.Lines, got.LinesError, want)
 	}
 }
+
+// Invariant: a draft's lines say signing replaces the rules in use only when the tenant has a default domain, the one activate replaces
+// Category: consent
+// Attack: a tenant whose only domain was made by create (not the default) reads that signing replaces it, while activate adds the draft beside it, so the person signs believing the other domain goes
+// Refused: with only a created domain the lines draw no replace line; with a default domain they do
+func TestTheReplaceLineFollowsTheDefaultDomain(t *testing.T) {
+	t.Parallel()
+	y := invoicesInEuros(t)
+	parsed, err := domain.ParseAndBuild(y, executors.DefaultRegistry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		make     func(*domain.MemorySource) error
+		replaces bool
+	}{
+		"a domain made by create only": {func(s *domain.MemorySource) error {
+			return s.Create(context.Background(), "tenant-A", []byte(validYAML))
+		}, false},
+		"the default domain": {func(s *domain.MemorySource) error { return s.Save(context.Background(), "tenant-A", []byte(validYAML)) }, true},
+	} {
+		src := domain.NewMemorySource()
+		if err := c.make(src); err != nil {
+			t.Fatal(err)
+		}
+		drafts := domain.NewMemoryDraftSource()
+		if err := drafts.Save(context.Background(), "tenant-A", y, domain.PreparedByCoach); err != nil {
+			t.Fatal(err)
+		}
+		got := readDraft(t, src, drafts, "")
+		want, err := domainwords.Lines(parsed.Spec, words.EN, domainwords.Context{PreparedBy: domainwords.PreparedByCoach, Replaces: c.replaces})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(got.Lines, want) {
+			t.Errorf("%s:\n got %q\nwant %q", name, got.Lines, want)
+		}
+	}
+}
