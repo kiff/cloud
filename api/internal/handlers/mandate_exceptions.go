@@ -810,6 +810,7 @@ func breachView(b mandate.Breach) map[string]any {
 		delete(bv, "quantity_of")
 		bv["resource"], bv["value"] = b.Resource, b.Value
 	}
+	withActions(bv, b.Quantity)
 	if b.Quantity.Per != "" {
 		// A per-item total: which parameter it counts by, and, for a total
 		// reached, the item the call was on ("invoice", "in_42"). A call
