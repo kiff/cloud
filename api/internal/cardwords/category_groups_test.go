@@ -83,3 +83,24 @@ func TestEachCategoryIsInTheGroupItsCardsMakeTrue(t *testing.T) {
 		t.Errorf("doors: %+v", doors)
 	}
 }
+
+// The closed line is the last cant line: "anything else" follows every
+// category drawn under cant, and the unclear line.
+func TestTheClosedLineIsLastOfCant(t *testing.T) {
+	lines, err := CategoryGroups([]Card{
+		{OnExceed: "refuse", Grants: []Grant{{Action: "update_order", Class: mandate.ClassWrite}, {Action: "mystery"}}, Aggregates: count(0)},
+		{OnExceed: "refuse", Grants: []Grant{{Action: "create_refund", Class: mandate.ClassMoney}}, Aggregates: count(5)},
+	}, nil, []Door{{ID: "email", Replies: DoorAsk}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := -1
+	for i, l := range lines {
+		if l.Group == GroupCant {
+			last = i
+		}
+	}
+	if last < 0 || lines[last].Category != CategoryClosed || groupOf(lines, CategoryChange)[0] != GroupCant || groupOf(lines, CategoryMoney)[0] != GroupCant || groupOf(lines, CategoryUnclear)[0] != GroupCant {
+		t.Errorf("lines: %+v", lines)
+	}
+}

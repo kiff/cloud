@@ -140,7 +140,6 @@ func CategoryGroups(cards []Card, readOnly map[string]bool, doors []Door) ([]Cat
 		}
 		out = append(out, CategoryLine{Group: group, Category: cat})
 	}
-	out = append(out, CategoryLine{Group: GroupCant, Category: CategoryClosed})
 	unclear := GroupCant
 	if s, ok := opened[CategoryUnclear]; ok {
 		if !s.held && !s.shut {
@@ -151,6 +150,17 @@ func CategoryGroups(cards []Card, readOnly map[string]bool, doors []Door) ([]Cat
 		}
 	}
 	out = append(out, CategoryLine{Group: unclear, Category: CategoryUnclear})
+	// The closed line is last of every cant line, so "anything else" follows
+	// all that's listed. It's true whatever the Cards' policy: an action no
+	// Card covers is refused on the gateway, never held (every gateway action
+	// requires authority, cmd/api TestConnectorKeyConnectsToolsAndNothingElse,
+	// and not_covered is a refusal, handlers
+	// TestRequiresAuthority_UncoveredIsRefused), and a class a covering Card
+	// hasn't opened is category_closed, refused. If either loosens, those
+	// tests go red, not these words. A browser page step under an opened
+	// browse_act is held (HeldUnknownPageStep), but it's under the search
+	// line, not "anything else".
+	out = append(out, CategoryLine{Group: GroupCant, Category: CategoryClosed})
 	for _, d := range doors {
 		switch d.Replies {
 		case DoorAuto:
