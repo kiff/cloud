@@ -188,9 +188,23 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	yamlBytes, ok := h.readYAMLBody(w, r)
-	if !ok {
-		return
+	// A standard domain by its slug (?template=): KIFF's catalogue YAML,
+	// never the caller's. Coach's setup key saves only this way, and only
+	// one of the standard domains; any other YAML it would send is refused.
+	var yamlBytes []byte
+	if _, bySlug := r.URL.Query()["template"]; bySlug {
+		if yamlBytes, ok = templateDraft(w, r, auth.IsSetup(id)); !ok {
+			return
+		}
+	} else {
+		if auth.IsSetup(id) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "setup_key_saves_a_template",
+				"message": "Coach's key saves a standard domain by its slug (?template=), never YAML"})
+			return
+		}
+		if yamlBytes, ok = h.readYAMLBody(w, r); !ok {
+			return
+		}
 	}
 
 	// Coach's setup key may save a draft (the owner's yes); it grants
