@@ -108,4 +108,10 @@ func TestAStateScopedCardMakesEveryCallAskOnlyWhereItCoversEveryState(t *testing
 			t.Errorf("%s: bounded %v, want %v", c.why, got, c.bounded)
 		}
 	}
+	// Card A, state-scoped with no within, beside Card B, within and bounded for every state: B is bounded, and A's own
+	// grant still asks, as it did read alone.
+	a, b := card("a", false, []string{"open"}), card("b", true, nil, daySum)
+	if !bounded(b, a, b) || bounded(a, a, b) {
+		t.Errorf("A beside B: B bounded %v, A bounded %v; want true, false", bounded(b, a, b), bounded(a, a, b))
+	}
 }
