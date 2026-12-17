@@ -342,7 +342,8 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 }
 
 // outcomeWords is what a breach is, in w's language: over the Card's limit
-// for one action, over its total, not one of its resources, or outside it.
+// for one action, over its total, each call asking (a count of 0), not one
+// of its resources, or outside it.
 // Each breach is served with them (outcome_text), so no app labels one
 // with its own copy.
 func outcomeWords(b map[string]any, w *words.Words) string {
@@ -350,6 +351,11 @@ func outcomeWords(b map[string]any, w *words.Words) string {
 	case string(mandate.OutcomePerActionExceeded):
 		return w.OverActionLimit
 	case string(mandate.OutcomeLimitReached):
+		// A count of 0 is a Card that asks on every call: nothing was over
+		// anything (heldReason's EachCallAsks).
+		if b["quantity"] == "count" && jsonInt(b["limit"]) == 0 {
+			return w.EachCallAsks
+		}
 		return w.OverCardTotal
 	case string(mandate.OutcomeResourceOutside):
 		return w.NotCardResource

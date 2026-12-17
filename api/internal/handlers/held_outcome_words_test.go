@@ -20,15 +20,22 @@ import (
 func TestEachBreachSaysWhatItIs(t *testing.T) {
 	for _, c := range []struct {
 		outcome mandate.Outcome
+		breach  map[string]any
 		en, de  string
 	}{
-		{mandate.OutcomePerActionExceeded, words.Of(words.EN).OverActionLimit, words.Of(words.DE).OverActionLimit},
-		{mandate.OutcomeLimitReached, words.Of(words.EN).OverCardTotal, words.Of(words.DE).OverCardTotal},
-		{mandate.OutcomeResourceOutside, words.Of(words.EN).NotCardResource, words.Of(words.DE).NotCardResource},
-		{mandate.Outcome("outside"), words.Of(words.EN).OutsideCard, words.Of(words.DE).OutsideCard},
+		{mandate.OutcomePerActionExceeded, nil, words.Of(words.EN).OverActionLimit, words.Of(words.DE).OverActionLimit},
+		{mandate.OutcomeLimitReached, map[string]any{"quantity": "count", "limit": int64(5)}, words.Of(words.EN).OverCardTotal, words.Of(words.DE).OverCardTotal},
+		{mandate.OutcomeResourceOutside, nil, words.Of(words.EN).NotCardResource, words.Of(words.DE).NotCardResource},
+		{mandate.Outcome("outside"), nil, words.Of(words.EN).OutsideCard, words.Of(words.DE).OutsideCard},
+		// A count of 0: the Card asks on every call, so nothing was over anything.
+		{mandate.OutcomeLimitReached, map[string]any{"quantity": "count", "limit": int64(0)}, words.Of(words.EN).EachCallAsks, words.Of(words.DE).EachCallAsks},
 	} {
 		for lang, want := range map[string]string{langEN: c.en, string(words.DE): c.de} {
-			v := withHeldWords(map[string]any{"breaches": []map[string]any{{"outcome": string(c.outcome)}}}, mandate.Exception{ID: "e", Action: "refund"}, "https://app.kiff.dev", wordsIn(lang))
+			b := map[string]any{"outcome": string(c.outcome)}
+			for k, x := range c.breach {
+				b[k] = x
+			}
+			v := withHeldWords(map[string]any{"breaches": []map[string]any{b}}, mandate.Exception{ID: "e", Action: "refund"}, "https://app.kiff.dev", wordsIn(lang))
 			if got := v["breaches"].([]map[string]any)[0]["outcome_text"]; got != want {
 				t.Errorf("%s in %s: outcome_text %q, want %q", c.outcome, lang, got, want)
 			}
@@ -50,6 +57,14 @@ func TestEachBreachSaysWhatItIs(t *testing.T) {
 		ID: "exc-total", TenantID: "t1", Subject: "claude", ProposalID: "p", Action: "refund", EntityID: "R-1", CreatedAt: at, ExpiresAt: &expires,
 		Request: mandate.Request{Domain: "shop-us", Parameters: map[string]int64{"amount_cents": 3500}}, Status: mandate.ExceptionHeld,
 		Breaches: []mandate.Breach{{MandateID: "mdt-r", Outcome: mandate.OutcomeLimitReached, Quantity: sum, Limit: 30000, Used: 28000, Draw: 3500}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	count := mandate.Quantity{Kind: mandate.KindCount}
+	if err := store.SaveException(context.Background(), mandate.Exception{
+		ID: "exc-each", TenantID: "t1", Subject: "claude", ProposalID: "p2", Action: "refund", EntityID: "R-2", CreatedAt: at, ExpiresAt: &expires,
+		Request: mandate.Request{Domain: "shop-us"}, Status: mandate.ExceptionHeld,
+		Breaches: []mandate.Breach{{MandateID: "mdt-r", Outcome: mandate.OutcomeLimitReached, Quantity: count, Limit: 0, Draw: 1, Window: mandate.WindowCalendarDay}},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -81,11 +96,22 @@ func TestEachBreachSaysWhatItIs(t *testing.T) {
 	if len(one.Breaches) != 1 || one.Breaches[0].OutcomeText != want {
 		t.Errorf("single read: %+v, want %q", one, want)
 	}
+	var each held
+	read("/v1/me/card-exceptions/exc-each", &each)
+	if want := words.Of(words.DE).EachCallAsks; len(each.Breaches) != 1 || each.Breaches[0].OutcomeText != want {
+		t.Errorf("a count of 0, served: %+v, want %q", each, want)
+	}
 	var list struct {
 		Exceptions []held `json:"exceptions"`
 	}
 	read("/v1/me/card-exceptions", &list)
-	if len(list.Exceptions) != 1 || len(list.Exceptions[0].Breaches) != 1 || list.Exceptions[0].Breaches[0].OutcomeText != want {
-		t.Errorf("list: %+v, want %q", list, want)
+	found := false
+	for _, x := range list.Exceptions {
+		for _, b := range x.Breaches {
+			found = found || b.OutcomeText == want
+		}
+	}
+	if len(list.Exceptions) != 2 || !found {
+		t.Errorf("list: %+v, want one breach %q", list, want)
 	}
 }
