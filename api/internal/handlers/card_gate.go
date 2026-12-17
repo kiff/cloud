@@ -106,7 +106,8 @@ func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
 // baseGate is what KIFF does with a call of class on the Card when the call
 // hands out nothing: none for a class K4 doesn't gate, closed where the
 // grant doesn't open it, asks for money and for an irreversible call the
-// Card's count can't answer, limits within a count of all its calls, open
+// owner's count can't answer (KIFF's own ceiling never does), limits within
+// a count of all its calls, open
 // for an opened delete nothing on the Card counts.
 func baseGate(card, g map[string]any, class string, provedBy bool) string {
 	switch {
@@ -116,7 +117,7 @@ func baseGate(card, g map[string]any, class string, provedBy bool) string {
 		return gateClosed
 	case class == mandate.ClassMoney:
 		return gateAsks
-	case class == mandate.ClassIrreversible && !(provedBy && countsCallsJSON(card)):
+	case class == mandate.ClassIrreversible && !(provedBy && ownerCountsCallsJSON(card)):
 		return gateAsks
 	case countsCallsJSON(card):
 		return gateLimits
