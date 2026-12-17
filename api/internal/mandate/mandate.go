@@ -494,12 +494,6 @@ type Mandate struct {
 	// empty when the Card was issued or reissued directly. Changing only
 	// holders, room or the title keeps it.
 	DraftID string `json:",omitempty"`
-	// RevisedAt is when the Card's latest revision was recorded: when its
-	// current terms were signed. K4's universal classes carry an opening
-	// over only for a Card whose terms were signed before the account's
-	// switch (CarriedOver), so a new revision drops it. Read only, never
-	// issued.
-	RevisedAt time.Time `json:"-"`
 	// Ceiling is what KIFF may later add with no new signature:
 	// CeilingCoachListed, or empty for nothing (coach_ceiling.go). Signed
 	// with the Card's terms; a Card without it never gets it by a reissue.

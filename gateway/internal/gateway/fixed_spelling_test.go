@@ -12,7 +12,7 @@ import (
 // value, and every other argument, are untouched.
 func TestAFixedArgumentByAnotherSpellingIsRefused(t *testing.T) {
 	read := stripeRead("GetRefunds")
-	refund := Tool{Name: "stripe_refund", App: "stripe", UpstreamTool: "stripe_api_write", Universal: true,
+	refund := Tool{Name: "stripe_refund", App: "stripe", UpstreamTool: "stripe_api_write",
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"PostRefunds","livemode":false}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"livemode":{"type":"boolean"},"charge":{"type":"string"},"amount":{"type":"integer"}},"additionalProperties":false}`)}
 	for name, tl := range map[string]Tool{"the read": read, "the refund": refund} {
@@ -47,7 +47,7 @@ func TestAFixedArgumentByAnotherSpellingIsRefused(t *testing.T) {
 // whatever a vendor's server would make of it, and a plain call still goes
 // with KIFF's values.
 func TestAFixedToolTakesOnlyTheArgumentsItsSchemaNames(t *testing.T) {
-	refund := Tool{Name: "stripe_refund", App: "stripe", UpstreamTool: "stripe_api_write", Universal: true,
+	refund := Tool{Name: "stripe_refund", App: "stripe", UpstreamTool: "stripe_api_write",
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"PostRefunds","livemode":false}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"livemode":{"type":"boolean"},"charge":{"type":"string"},"amount":{"type":"integer"}},"additionalProperties":false}`)}
 	for _, k := range []string{"livemode%5B%5D", "livemode%5b%5d", "%6Civemode", "livemode%255B%255D", "livemode.x", "livemode]",

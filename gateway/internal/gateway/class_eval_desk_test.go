@@ -22,7 +22,7 @@ func TestTheEvalDesksTableHoldsOnlyUnderItsOwnApp(t *testing.T) {
 		return Class(p[ClassParam].(string)), m
 	}
 	desk := func(name, vendor, app string) Tool {
-		return Tool{Name: "t1234_" + name, VendorTool: vendor, App: app, Universal: true}
+		return Tool{Name: "t1234_" + name, VendorTool: vendor, App: app}
 	}
 	for _, c := range []struct {
 		name  string
@@ -33,13 +33,13 @@ func TestTheEvalDesksTableHoldsOnlyUnderItsOwnApp(t *testing.T) {
 		{"the desk's reply", desk("reply", "postReply", "kiff-eval-desk"), ClassIrreversible, true},
 		{"the desk's label", desk("label", "applyLabel", "kiff-eval-desk"), ClassIrreversible, true},
 		{"applyLabel with no app", desk("label", "applyLabel", ""), ClassIrreversible, false},
-		{"the desk's search", Tool{Name: "t1234_search_tickets", VendorTool: "searchTickets", App: "kiff-eval-desk", ReadOnly: true, Universal: true}, ClassRead, false},
-		{"the desk's fetch", Tool{Name: "t1234_fetch_ticket", VendorTool: "fetchTicket", App: "kiff-eval-desk", ReadOnly: true, Universal: true}, ClassRead, false},
+		{"the desk's search", Tool{Name: "t1234_search_tickets", VendorTool: "searchTickets", App: "kiff-eval-desk", ReadOnly: true}, ClassRead, false},
+		{"the desk's fetch", Tool{Name: "t1234_fetch_ticket", VendorTool: "fetchTicket", App: "kiff-eval-desk", ReadOnly: true}, ClassRead, false},
 		// The same names anywhere else: the rules, unknown is closed, unmarked.
 		{"postReply with no app", desk("reply", "postReply", ""), ClassIrreversible, false},
 		{"postReply under another app", desk("reply", "postReply", "zendesk"), ClassIrreversible, false},
 		{"postReply under a near name", desk("reply", "postReply", "kiff-eval-desk-2"), ClassIrreversible, false},
-		{"postReply as its gateway name", Tool{Name: "postReply", UpstreamTool: "postReply", Universal: true}, ClassIrreversible, false},
+		{"postReply as its gateway name", Tool{Name: "postReply", UpstreamTool: "postReply"}, ClassIrreversible, false},
 	} {
 		class, mark := marked(c.tool)
 		if class != c.class || mark != c.mark {

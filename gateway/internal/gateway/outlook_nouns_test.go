@@ -8,7 +8,7 @@ import (
 )
 
 func outlookTool(name string, readOnly bool) Tool {
-	return Tool{Name: strings.ToLower(name), VendorTool: name, App: "outlook", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: strings.ToLower(name), VendorTool: name, App: "outlook", ReadOnly: readOnly}
 }
 
 // Outlook's reviewed noun row: "user" in a read planque marks read-only is

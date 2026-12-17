@@ -228,7 +228,7 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 		if conn.Title != "" {
 			titles[conn.Name] = conn.Title
 		}
-		if rec := classOf(conn, c.me.TenantID); rec.Class != "" {
+		if rec := classOf(conn); rec.Class != "" {
 			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown, Floor: rec.Floor}
 		}
 	}

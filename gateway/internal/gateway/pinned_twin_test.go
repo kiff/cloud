@@ -53,7 +53,7 @@ func TestEveryPinnedTwinAsksAsItsTwinDoes(t *testing.T) {
 		t.Fatal(tablesErr)
 	}
 	pin := func(app, tool, op string, readOnly bool) Tool {
-		return Tool{Name: "r_x1", App: app, UpstreamTool: tool, ReadOnly: readOnly, Universal: true,
+		return Tool{Name: "r_x1", App: app, UpstreamTool: tool, ReadOnly: readOnly,
 			FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"` + op + `","livemode":false}`),
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"additionalProperties":false}`)}
 	}

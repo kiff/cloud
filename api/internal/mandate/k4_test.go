@@ -151,7 +151,7 @@ func TestK4BrowseActRefusedUntilItsGrantOpensIrreversible(t *testing.T) {
 	}
 	fill := func(class string) mandate.Request {
 		return mandate.Request{Subject: "agent://browser", Domain: "billing", Environment: "prod", Action: "browse_act_4vxj",
-			K4: true, Class: class, ClassBy: mandate.ClassByUnknown}
+			K4: true, Class: class}
 	}
 	irreversible := []mandate.Opening{{Class: "irreversible"}}
 	// The Card as first drafted: 60 fills a day, nothing opened.

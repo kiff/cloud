@@ -91,7 +91,6 @@ func TestTheConnectionContract(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, tool := range tools {
-				tool.Universal = true
 				class, by := tool.ClassBy()
 				want, listed := c.Want.Classes[tool.Name]
 				switch {

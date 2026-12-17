@@ -15,7 +15,7 @@ var hubspotHeldReads = []string{
 }
 
 func hubspotTool(name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: "hubspot", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: "hubspot", ReadOnly: readOnly}
 }
 
 func TestEachHeldHubSpotReadIsHeldByReviewNotAsUnknown(t *testing.T) {

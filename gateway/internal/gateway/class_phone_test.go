@@ -3,7 +3,7 @@ package gateway
 import "testing"
 
 func phoneTool(name string) Tool {
-	return Tool{Name: name + "_p1", UpstreamTool: name, VendorTool: name, App: "phone", Universal: true}
+	return Tool{Name: name + "_p1", UpstreamTool: name, VendorTool: name, App: "phone"}
 }
 
 // Invariant: a phone line's claim and its release are money: a claim starts a monthly charge in credits and a release
