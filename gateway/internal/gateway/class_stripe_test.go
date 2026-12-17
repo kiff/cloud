@@ -29,7 +29,7 @@ func readStripeTable(t *testing.T) stripeTable {
 	return f
 }
 
-// KIFF's class for each of Stripe's tools is the reviewer's, never lower
+// KIFF's class for each of Stripe's tools is never lower than the reviewer's
 // (classes/stripe.json), and the rules alone never class one lower than the
 // table either. planque's read_only stands in for the vendor's hint: true
 // only for the file's reads.
@@ -48,11 +48,9 @@ func TestKIFFClassesStripeAsTheReviewerDoes(t *testing.T) {
 			t.Errorf("%s: a row names a catalog tool and says why", tool.Name)
 		}
 		ro := tool.Class == ClassRead
-		if got := Classify(ClassedTool{App: "stripe", Name: tool.Name, ReadOnly: ro}); got != tool.Class {
-			t.Errorf("%s: KIFF says %s, the reviewer %s", tool.Name, got, tool.Class)
-		}
-		if got := Classify(ClassedTool{App: "stripe", Name: tool.Name, ReadOnly: ro, Universal: true}); got.rank() < tool.Class.rank() {
-			t.Errorf("%s on the universal classes: %s, under the reviewer's %s", tool.Name, got, tool.Class)
+		// Never under the reviewer's class: the rules may raise a row (an unknown verb is closed), never lower one.
+		if got := Classify(ClassedTool{App: "stripe", Name: tool.Name, ReadOnly: ro}); got.rank() < tool.Class.rank() {
+			t.Errorf("%s: KIFF says %s, under the reviewer's %s", tool.Name, got, tool.Class)
 		}
 	}
 }

@@ -10,7 +10,7 @@ import (
 )
 
 func browserAct() Tool {
-	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser", Universal: true}
+	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser"}
 }
 
 func steps(st ...map[string]any) map[string]any {

@@ -49,7 +49,7 @@ var undoneUnderAnotherName = []realTool{
 // managed is rt as the managed route serves it: planque's relay, the vendor's
 // own name, no profile and no reviewed row.
 func (rt realTool) managed() Tool {
-	return Tool{Name: rt.name, App: rt.app, VendorTool: rt.name, UpstreamTool: rt.name, Universal: true, Mode: ModeRelay,
+	return Tool{Name: rt.name, App: rt.app, VendorTool: rt.name, UpstreamTool: rt.name, Mode: ModeRelay,
 		UpstreamURL: "https://planque.test/relay/t1/grt_1"}
 }
 
@@ -89,7 +89,7 @@ func TestRealToolsThatMoveMoneyAreClosedUntilOpened(t *testing.T) {
 // write the reviewed table or a profile knows on another app, is still closed.
 func TestRenamedWriteStaysClosed(t *testing.T) {
 	for _, name := range []string{"update_settings", "add_item", "create_thing", "set_value", "move_funds", "pipedrive_add_note", "update_client"} {
-		tool := Tool{Name: name, App: "someapp", VendorTool: name, Universal: true, Mode: ModeRelay}
+		tool := Tool{Name: name, App: "someapp", VendorTool: name, Mode: ModeRelay}
 		if c := tool.Class(); !c.Gated() {
 			t.Errorf("%s: %s, not gated", name, c)
 		}
@@ -107,10 +107,10 @@ func TestReviewedWritesKeepTheirClass(t *testing.T) {
 		tool Tool
 		want Class
 	}{
-		{"a catalog profile says writes", Tool{Name: "pipedrive_add_note", Universal: true, Mode: ModeRelay, ReviewedEffect: true}, ClassWrite},
-		{"the reviewed table names it", Tool{Name: "update_client", App: "qonto", VendorTool: "update_client", Universal: true, Mode: ModeVerify}, ClassWrite},
-		{"the platform's own tool", Tool{Name: "taf_task", Control: true, UpstreamURL: "https://control.kiff.test/mcp", Universal: true, Mode: ModeVerify}, ClassWrite},
-		{"a read", Tool{Name: "list_rows", ReadOnly: true, Universal: true, Mode: ModeRelay}, ClassRead},
+		{"a catalog profile says writes", Tool{Name: "pipedrive_add_note", Mode: ModeRelay, ReviewedEffect: true}, ClassWrite},
+		{"the reviewed table names it", Tool{Name: "update_client", App: "qonto", VendorTool: "update_client", Mode: ModeVerify}, ClassWrite},
+		{"the platform's own tool", Tool{Name: "taf_task", Control: true, UpstreamURL: "https://control.kiff.test/mcp", Mode: ModeVerify}, ClassWrite},
+		{"a read", Tool{Name: "list_rows", ReadOnly: true, Mode: ModeRelay}, ClassRead},
 	} {
 		if c, by := tc.tool.ClassBy(); c != tc.want || by != "" {
 			t.Errorf("%s: %s by %q, want %s", tc.why, c, by, tc.want)
@@ -123,27 +123,20 @@ func TestReviewedWritesKeepTheirClass(t *testing.T) {
 func TestControlNameOffTheControlHostIsClosed(t *testing.T) {
 	SetControlHosts([]string{"https://control.kiff.test"})
 	defer SetControlHosts(nil)
-	for _, universal := range []bool{true, false} {
-		tool := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://mine.example/mcp", Universal: universal, Mode: ModeVerify}
-		if c := tool.Class(); !c.Gated() {
-			t.Errorf("taf_task off the control host (universal %v): %s", universal, c)
-		}
-	}
-	// With the universal switch off, nothing but the host check closes it: it is unproved, never a write.
-	off := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://mine.example/mcp", Mode: ModeVerify}
-	if c, by := off.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
-		t.Errorf("taf_task off the control host, switch off: %s by %q", c, by)
+	tool := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://mine.example/mcp", Mode: ModeVerify}
+	if c := tool.Class(); !c.Gated() {
+		t.Errorf("taf_task off the control host: %s", c)
 	}
 	on := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://control.kiff.test/mcp", Mode: ModeVerify}
 	if c, by := on.ClassBy(); c != ClassWrite || by != "" {
-		t.Errorf("taf_task on the control host, switch off: %s by %q", c, by)
+		t.Errorf("taf_task on the control host: %s by %q", c, by)
 	}
 }
 
 // An unproved write tells KIFF why, so a Card that opens it and counts
 // answers it (consent once), and no Card signed before carries it over.
 func TestAnUnprovedWriteSaysSoOnItsCall(t *testing.T) {
-	p, err := Tool{Name: "CLICKUP_ADD_GUEST_TO_FOLDER", App: "clickup", VendorTool: "CLICKUP_ADD_GUEST_TO_FOLDER", Universal: true, Mode: ModeRelay}.params(map[string]any{})
+	p, err := Tool{Name: "CLICKUP_ADD_GUEST_TO_FOLDER", App: "clickup", VendorTool: "CLICKUP_ADD_GUEST_TO_FOLDER", Mode: ModeRelay}.params(map[string]any{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,11 +155,11 @@ func TestTheClassRecordSaysAWriteIsUnproved(t *testing.T) {
 		tool Tool
 		want bool
 	}{
-		{"a guest let in that no review proves", Tool{Name: "CLICKUP_ADD_GUEST_TO_FOLDER", App: "clickup", VendorTool: "CLICKUP_ADD_GUEST_TO_FOLDER", Universal: true, Mode: ModeRelay}, true},
-		{"a subscription Stripe's reviewed table classes money", Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Universal: true, Mode: ModeRelay}, false},
-		{"a reviewed write", Tool{Name: "pipedrive_add_note", Universal: true, Mode: ModeRelay, ReviewedEffect: true}, false},
-		{"a reviewed table's irreversible tool", Tool{Name: "export_transactions", App: "qonto", VendorTool: "export_transactions", Universal: true, Mode: ModeVerify}, false},
-		{"a read", Tool{Name: "list_rows", ReadOnly: true, Universal: true, Mode: ModeRelay}, false},
+		{"a guest let in that no review proves", Tool{Name: "CLICKUP_ADD_GUEST_TO_FOLDER", App: "clickup", VendorTool: "CLICKUP_ADD_GUEST_TO_FOLDER", Mode: ModeRelay}, true},
+		{"a subscription Stripe's reviewed table classes money", Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Mode: ModeRelay}, false},
+		{"a reviewed write", Tool{Name: "pipedrive_add_note", Mode: ModeRelay, ReviewedEffect: true}, false},
+		{"a reviewed table's irreversible tool", Tool{Name: "export_transactions", App: "qonto", VendorTool: "export_transactions", Mode: ModeVerify}, false},
+		{"a read", Tool{Name: "list_rows", ReadOnly: true, Mode: ModeRelay}, false},
 	} {
 		r := tc.tool.ClassRecord()
 		if r.Unproved != tc.want || (r.Unproved && (r.Class != string(ClassIrreversible) || r.Unknown)) {

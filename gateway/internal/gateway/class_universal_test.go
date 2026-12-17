@@ -13,7 +13,7 @@ import (
 // and a tool no rule classes is irreversible, said so (ClassByUnknown).
 func TestTheUniversalClasses(t *testing.T) {
 	u := func(name string, readOnly bool) (Class, string) {
-		return ClassifyBy(ClassedTool{Name: name, ReadOnly: readOnly, Universal: true})
+		return ClassifyBy(ClassedTool{Name: name, ReadOnly: readOnly})
 	}
 	for _, tc := range []struct {
 		name     string
@@ -119,21 +119,15 @@ func TestTheUniversalClasses(t *testing.T) {
 		}
 	}
 	// The money mark and the destructive hint are signals of their own.
-	if c, by := ClassifyBy(ClassedTool{Name: "do_thing", Money: true, Universal: true}); c != ClassMoney || by != "" {
+	if c, by := ClassifyBy(ClassedTool{Name: "do_thing", Money: true}); c != ClassMoney || by != "" {
 		t.Errorf("money mark: %s %q", c, by)
 	}
-	if c, by := ClassifyBy(ClassedTool{Name: "do_thing", Destructive: true, Universal: true}); c != ClassIrreversible || by != "" {
+	if c, by := ClassifyBy(ClassedTool{Name: "do_thing", Destructive: true}); c != ClassIrreversible || by != "" {
 		t.Errorf("destructive hint: %s %q", c, by)
 	}
 	// A pinned operation that raises is a signal too.
-	if c, by := ClassifyBy(ClassedTool{Name: "stripe_api_write", Operation: "PostInvoicesInvoiceVoid", Universal: true}); c != ClassIrreversible || by != "" {
+	if c, by := ClassifyBy(ClassedTool{Name: "stripe_api_write", Operation: "PostInvoicesInvoiceVoid"}); c != ClassIrreversible || by != "" {
 		t.Errorf("pinned void: %s %q", c, by)
-	}
-	// Off the universal classes, nothing changes: today's rules.
-	for name, want := range map[string]Class{"do_thing": ClassWrite, "create_team": ClassWrite, "add_beneficiary": ClassWrite, "show_view": ClassWrite} {
-		if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: name == "show_view"}); c != want || by != "" {
-			t.Errorf("%s off the switch: %s %q, want %s", name, c, by, want)
-		}
 	}
 }
 
@@ -161,7 +155,7 @@ func TestTheUniversalClassesNeverLowerQonto(t *testing.T) {
 		ro := tool.Class == ClassRead
 		today := Classify(ClassedTool{App: "qonto", Name: tool.Name, ReadOnly: ro})
 		for _, app := range []string{"qonto", ""} {
-			got := Classify(ClassedTool{App: app, Name: tool.Name, ReadOnly: ro, Universal: true})
+			got := Classify(ClassedTool{App: app, Name: tool.Name, ReadOnly: ro})
 			if app == "" && tool.HandsOut != "" {
 				if rules := Classify(ClassedTool{Name: tool.Name, ReadOnly: ro}); got.rank() < rules.rank() {
 					t.Errorf("%s (no table): universal %s, today's rules %s", tool.Name, got, rules)
@@ -178,7 +172,7 @@ func TestTheUniversalClassesNeverLowerQonto(t *testing.T) {
 // A call carries ClassByUnknown only when it's irreversible by "unknown"
 // alone; the parameters an agent sends never set it.
 func TestACallSaysWhenItsClassIsUnknownAlone(t *testing.T) {
-	unknown := Tool{Name: "do_thing_q1", UpstreamTool: "do_thing", Universal: true}
+	unknown := Tool{Name: "do_thing_q1", UpstreamTool: "do_thing"}
 	p, err := unknown.params(map[string]any{ClassByParam: "nothing"})
 	if err != nil {
 		t.Fatal(err)
@@ -187,9 +181,8 @@ func TestACallSaysWhenItsClassIsUnknownAlone(t *testing.T) {
 		t.Errorf("unknown: %v", p)
 	}
 	for _, tool := range []Tool{
-		{Name: "send_x", UpstreamTool: "send_client_invoice", Universal: true},
-		{Name: "create_client_q1", UpstreamTool: "create_client", Universal: true},
-		{Name: "do_thing_q1", UpstreamTool: "do_thing"},
+		{Name: "send_x", UpstreamTool: "send_client_invoice"},
+		{Name: "create_client_q1", UpstreamTool: "create_client"},
 	} {
 		p, err := tool.params(map[string]any{ClassByParam: ClassByUnknown})
 		if err != nil {
@@ -201,18 +194,9 @@ func TestACallSaysWhenItsClassIsUnknownAlone(t *testing.T) {
 		}
 	}
 	// A reviewed condition that lowers the call (a draft invoice) drops it.
-	draft := Tool{Name: "create_client_invoice_q1", UpstreamTool: "create_client_invoice", App: "qonto", Universal: true}
+	draft := Tool{Name: "create_client_invoice_q1", UpstreamTool: "create_client_invoice", App: "qonto"}
 	if c, _, by := draft.CallClassBy(map[string]any{"status": "draft"}); c != ClassWrite || by != "" {
 		t.Errorf("a draft invoice: %s %q", c, by)
-	}
-}
-
-// Every account is on the universal classes, with no list to name it.
-func TestEveryAccountIsOnTheUniversalClasses(t *testing.T) {
-	for _, tenant := range []string{"t_a", "t_new", ""} {
-		if !UniversalFor(tenant) {
-			t.Errorf("%q is off the universal classes", tenant)
-		}
 	}
 }
 
@@ -258,20 +242,20 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 		want Class
 		by   string
 	}{
-		{"its slug, its app", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
-		{"its slug, no app named", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, ReadOnly: true, Universal: true}, ClassRead, ""},
-		{"its slug, an app named otherwise", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "microsoft-outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
-		{"another app's slug on this app", Tool{Name: "GMAIL_FETCH_EMAILS", UpstreamTool: "GMAIL_FETCH_EMAILS", VendorTool: alias("gmail", "GMAIL_FETCH_EMAILS"), App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
-		{"its slug in lower case", Tool{Name: "outlook_get_message", UpstreamTool: "outlook_get_message", VendorTool: alias("outlook", "OUTLOOK_GET_MESSAGE"), App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
-		{"a second registration's suffix", Tool{Name: "OUTLOOK_QUERY_EMAILS_5vjs", UpstreamTool: "OUTLOOK_QUERY_EMAILS_5vjs", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
-		{"a suffix on a send's alias", Tool{Name: "OUTLOOK_SEND_EMAIL_5vjs", UpstreamTool: "OUTLOOK_SEND_EMAIL_5vjs", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
-		{"a draft by its slug: a write the app's table proves", Tool{Name: "OUTLOOK_CREATE_DRAFT_REPLY", UpstreamTool: "OUTLOOK_CREATE_DRAFT_REPLY", VendorTool: alias("outlook", "OUTLOOK_CREATE_DRAFT_REPLY"), App: "outlook", Universal: true}, ClassWrite, ""},
-		{"a write the app's table doesn't list: no review proves it, closed", Tool{Name: "OUTLOOK_CREATE_TODO_LIST", UpstreamTool: "OUTLOOK_CREATE_TODO_LIST", VendorTool: alias("outlook", "OUTLOOK_CREATE_TODO_LIST"), App: "outlook", Universal: true}, ClassIrreversible, ClassByUnproved},
-		{"a send by its slug: a known verb", Tool{Name: "OUTLOOK_SEND_EMAIL", UpstreamTool: "OUTLOOK_SEND_EMAIL", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
-		{"a read's name on a send's alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: send, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
-		{"a name the asker chose", Tool{Name: "find_emails", UpstreamTool: "find_emails", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
-		{"another toolkit's hash", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: alias("gmail", "OUTLOOK_QUERY_EMAILS"), App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
-		{"not an alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: "connector_" + query[len(query)-8:], App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"its slug, its app", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "outlook", ReadOnly: true}, ClassRead, ""},
+		{"its slug, no app named", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, ReadOnly: true}, ClassRead, ""},
+		{"its slug, an app named otherwise", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "microsoft-outlook", ReadOnly: true}, ClassIrreversible, ClassByUnknown},
+		{"another app's slug on this app", Tool{Name: "GMAIL_FETCH_EMAILS", UpstreamTool: "GMAIL_FETCH_EMAILS", VendorTool: alias("gmail", "GMAIL_FETCH_EMAILS"), App: "outlook", ReadOnly: true}, ClassIrreversible, ClassByUnknown},
+		{"its slug in lower case", Tool{Name: "outlook_get_message", UpstreamTool: "outlook_get_message", VendorTool: alias("outlook", "OUTLOOK_GET_MESSAGE"), App: "outlook", ReadOnly: true}, ClassRead, ""},
+		{"a second registration's suffix", Tool{Name: "OUTLOOK_QUERY_EMAILS_5vjs", UpstreamTool: "OUTLOOK_QUERY_EMAILS_5vjs", VendorTool: query, App: "outlook", ReadOnly: true}, ClassRead, ""},
+		{"a suffix on a send's alias", Tool{Name: "OUTLOOK_SEND_EMAIL_5vjs", UpstreamTool: "OUTLOOK_SEND_EMAIL_5vjs", VendorTool: send, App: "outlook"}, ClassIrreversible, "verb"},
+		{"a draft by its slug: a write the app's table proves", Tool{Name: "OUTLOOK_CREATE_DRAFT_REPLY", UpstreamTool: "OUTLOOK_CREATE_DRAFT_REPLY", VendorTool: alias("outlook", "OUTLOOK_CREATE_DRAFT_REPLY"), App: "outlook"}, ClassWrite, ""},
+		{"a write the app's table doesn't list: no review proves it, closed", Tool{Name: "OUTLOOK_CREATE_TODO_LIST", UpstreamTool: "OUTLOOK_CREATE_TODO_LIST", VendorTool: alias("outlook", "OUTLOOK_CREATE_TODO_LIST"), App: "outlook"}, ClassIrreversible, ClassByUnproved},
+		{"a send by its slug: a known verb", Tool{Name: "OUTLOOK_SEND_EMAIL", UpstreamTool: "OUTLOOK_SEND_EMAIL", VendorTool: send, App: "outlook"}, ClassIrreversible, "verb"},
+		{"a read's name on a send's alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: send, App: "outlook", ReadOnly: true}, ClassIrreversible, ClassByUnknown},
+		{"a name the asker chose", Tool{Name: "find_emails", UpstreamTool: "find_emails", VendorTool: query, App: "outlook", ReadOnly: true}, ClassIrreversible, ClassByUnknown},
+		{"another toolkit's hash", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: alias("gmail", "OUTLOOK_QUERY_EMAILS"), App: "outlook", ReadOnly: true}, ClassIrreversible, ClassByUnknown},
+		{"not an alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: "connector_" + query[len(query)-8:], App: "outlook", ReadOnly: true}, ClassIrreversible, ClassByUnknown},
 	} {
 		got, by := c.tool.ClassBy()
 		if got != c.want || (c.by == ClassByUnknown) != (by == ClassByUnknown) {
@@ -279,7 +263,7 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 		}
 	}
 	// A vendor tool that isn't an alias is classed as it is, whatever the name says.
-	if c := (Tool{Name: "send_x", VendorTool: "list_clients", ReadOnly: true, Universal: true}).Class(); c != ClassRead {
+	if c := (Tool{Name: "send_x", VendorTool: "list_clients", ReadOnly: true}).Class(); c != ClassRead {
 		t.Errorf("a vendor tool by its own name: %s", c)
 	}
 }
@@ -289,7 +273,7 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 // counts.
 func TestAnotherAppsProductDataStillAsksEveryCall(t *testing.T) {
 	for _, name := range []string{"product_data", "PRODUCT_DATA"} {
-		tool := Tool{Name: name, UpstreamTool: name, App: "acme-shop", Universal: true}
+		tool := Tool{Name: name, UpstreamTool: name, App: "acme-shop"}
 		p, err := tool.params(map[string]any{})
 		if err != nil {
 			t.Fatal(err)

@@ -101,9 +101,6 @@ type Tool struct {
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
-	// Universal: the tenant is on the universal classes (every account
-	// is), so its class follows that rule (the catalog sets it).
-	Universal bool
 	// Control: the account's own control server's tool (kiff/tafs#206),
 	// granted to SetupReaderRole too, read-only or not.
 	Control bool
@@ -1976,7 +1973,6 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			t.OutputSchema = output
 		}
 		t.FixedArgs = fixed
-		t.Universal = UniversalFor(tenantID)
 		out = append(out, t)
 	}
 	return out, rows.Err()

@@ -69,10 +69,6 @@ type ClassedTool struct {
 	// argument (stripe_api_write's PostInvoicesInvoiceVoid): it is classed
 	// too, and only raises, since the tool's own name says nothing of it.
 	Operation string
-	// Universal: the account is on the universal classes (every account
-	// is; the universal classes contract): the generic money and access
-	// nouns raise, and a tool no rule classes is irreversible.
-	Universal bool
 	// Control: the tool is on the account's own control server (the
 	// connection's control mark), the only place the platform's own tools
 	// are named (controlReads, controlWrites).
@@ -117,11 +113,6 @@ const ClassByParam = contract.ParamClassBy
 // verb on a route no one reviewed (a custom connector's send_funds), so it
 // asks its owner each time.
 const ClassReviewedParam = contract.ParamClassReviewed
-
-// UniversalFor says whether an account is on the universal classes: every
-// account is. Its switch time, which only says what an older Card carries
-// over, is KIFF's (apps/api, KIFF_K4_UNIVERSAL).
-func UniversalFor(string) bool { return true }
 
 // Classify is the tool's class: the worse of what the rules give and what a
 // reviewed table for its app says (classes/<app>.json). Neither can lower the
@@ -198,7 +189,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// any name does, with planque's read_only too (STRIPE_LIST_INVOICES).
 	if rest, bySlug, ok := withoutApp(t.App, name); ok {
 		n := strings.ToLower(name)
-		if !hasPrefix(n, allVerbs(t.Universal)) && hasPrefix(rest, allVerbs(t.Universal)) {
+		if !hasPrefix(n, allVerbs()) && hasPrefix(rest, allVerbs()) {
 			// The name without its app decides, and the whole name can
 			// only raise it (a money or irreversible word anywhere in it).
 			// Cut by the connection's own app, the slug's later words are that
@@ -209,14 +200,14 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 			// which nouns mean something else there (droppedNouns): Trello's
 			// card is on every tool, its member on a two-signal read only.
 			whole := c
-			restTool := ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}
+			restTool := ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive}
 			if bySlug {
 				restTool.dropped = droppedNouns(t.App, t.Name, rest, false)
 			}
 			c = nameClass(restTool, rest)
 			if bySlug {
 				first, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(strings.TrimSpace(t.App)), "-", "_"), "_")
-				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal, dropped: droppedNouns(t.App, t.Name, rest, c == ClassRead)}, first+"_"+rest)
+				whole = nameClass(ClassedTool{Destructive: t.Destructive, dropped: droppedNouns(t.App, t.Name, rest, c == ClassRead)}, first+"_"+rest)
 			}
 			decisive = rest
 			if whole != ClassWrite {
@@ -226,12 +217,12 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	}
 	op := ClassRead
 	if t.Operation != "" {
-		op = nameClass(ClassedTool{Universal: t.Universal}, snake(t.Operation))
+		op = nameClass(ClassedTool{}, snake(t.Operation))
 	}
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && op.rank() <= ClassWrite.rank() && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) && !controlNamed(t) {
+	if c == ClassWrite && op.rank() <= ClassWrite.rank() && !hasPrefix(decisive, allVerbs()) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) && !controlNamed(t) {
 		// A marked read verb (query_) on a tool planque marks read-only, with
 		// no other verb after it, is a read instead: the one case it changes,
 		// so no other class is ever lowered by it.
@@ -283,7 +274,7 @@ func slugCuts(a string) bool {
 	}
 	words := strings.Split(after, "_")
 	for i := range words {
-		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
 			return false
 		}
 	}
@@ -302,7 +293,7 @@ func nameClass(t ClassedTool, n string) Class {
 	// One that hands out access (it ends in a temporary, signed or share
 	// link, or a credential) is never a read, whatever its mark says.
 	access := handsOutAccess(n)
-	if !access && t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs)) || slices.Contains(browseReads, n) || (t.Control && slices.Contains(controlReads, n))) {
+	if !access && t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || hasPrefix(n, universalReadVerbs) || slices.Contains(browseReads, n) || (t.Control && slices.Contains(controlReads, n))) {
 		return ClassRead
 	}
 	c := ClassWrite
@@ -321,12 +312,12 @@ func nameClass(t ClassedTool, n string) Class {
 		// for a delete (above).
 		c = worse(c, ClassIrreversible)
 	}
-	if t.Universal && containsAny(n, without(accessNouns, t.dropped)) {
+	if containsAny(n, without(accessNouns, t.dropped)) {
 		// People and access: who may act in the account, and where its data
 		// goes (universal classes, step 3).
 		c = worse(c, ClassIrreversible)
 	}
-	if containsAny(n, without(moneyWords, t.dropped)) || (t.Universal && containsAny(n, without(universalMoneyNouns, t.dropped))) || n == "approve_request" || n == "decline_request" {
+	if containsAny(n, without(moneyWords, t.dropped)) || containsAny(n, without(universalMoneyNouns, t.dropped)) || n == "approve_request" || n == "decline_request" {
 		c = worse(c, ClassMoney)
 	}
 	return c
@@ -365,18 +356,14 @@ func handsOutAccess(n string) bool {
 // forWhat is what a name says its result is for: get_signed_url_for_upload.
 var forWhat = regexp.MustCompile(`_(for|to)_[a-z0-9_]+$`)
 
-// allVerbs are every verb a name's class is read from; on the universal
-// classes, the write verbs and show_ too, so a tool with none of them is
-// unknown.
-func allVerbs(universal bool) []string {
+// allVerbs are every verb a name's class is read from, the write verbs and
+// show_ included, so a tool with none of them is unknown.
+func allVerbs() []string {
 	out := append([]string{}, readVerbs...)
 	out = append(out, irreversibleVerbs...)
 	out = append(out, deleteVerbs...)
-	if universal {
-		out = append(out, universalReadVerbs...)
-		out = append(out, writeVerbs...)
-	}
-	return out
+	out = append(out, universalReadVerbs...)
+	return append(out, writeVerbs...)
 }
 
 // markedRead says whether name, or name without its app's name
@@ -397,7 +384,7 @@ func markedRead(app, name string) bool {
 			words := strings.Split(rest, "_")
 			known := false
 			for i := range words {
-				if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+				if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
 					known = true
 					break
 				}
@@ -453,7 +440,7 @@ func pinnedRead(t ClassedTool, decisive string) bool {
 	// Classed on the universal classes without the read-only mark, the
 	// operation is a plain write only when no irreversible, delete, money or
 	// access word is in it (get_invoices_invoice_void, get_payouts).
-	if nameClass(ClassedTool{Universal: true}, op) != ClassWrite {
+	if nameClass(ClassedTool{}, op) != ClassWrite {
 		return false
 	}
 	if _, rest, _ := strings.Cut(op, "_"); hasLaterVerb(rest) {
@@ -477,7 +464,7 @@ func pinnedRead(t ClassedTool, decisive string) bool {
 func hasLaterVerb(rest string) bool {
 	words := strings.Split(rest, "_")
 	for i := range words {
-		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs()) {
 			return true
 		}
 	}
@@ -730,7 +717,7 @@ func (t Tool) ClassBy() (Class, string) {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: onPlanqueGrant(t)}
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: onPlanqueGrant(t)}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:

@@ -30,7 +30,7 @@ var supabaseHeldReads = []string{
 }
 
 func supabaseTool(name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: "supabase", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: "supabase", ReadOnly: readOnly}
 }
 
 func TestEachSupabaseReadThatCanAnswerASecretAsksEveryCall(t *testing.T) {

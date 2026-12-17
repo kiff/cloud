@@ -12,16 +12,16 @@ import (
 // the door tools keep their class.
 func TestThePlatformsOwnToolsAreNamedOnTheControlServer(t *testing.T) {
 	for _, name := range controlReads {
-		if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: true, Universal: true, Control: true}); c != ClassRead || by != "" {
+		if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: true, Control: true}); c != ClassRead || by != "" {
 			t.Errorf("%s, read-only: %s %q", name, c, by)
 		}
-		if c, by := ClassifyBy(ClassedTool{Name: name, Universal: true, Control: true}); c != ClassWrite || by != "" {
+		if c, by := ClassifyBy(ClassedTool{Name: name, Control: true}); c != ClassWrite || by != "" {
 			t.Errorf("%s, not marked read-only: %s %q", name, c, by)
 		}
 	}
 	for _, name := range controlWrites {
 		for _, ro := range []bool{false, true} {
-			if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: ro, Universal: true, Control: true}); c != ClassWrite || by != "" {
+			if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: ro, Control: true}); c != ClassWrite || by != "" {
 				t.Errorf("%s (read-only %v): %s %q", name, ro, c, by)
 			}
 		}
@@ -30,29 +30,29 @@ func TestThePlatformsOwnToolsAreNamedOnTheControlServer(t *testing.T) {
 	// for a name with a write verb (create_item), as a write nothing proves.
 	for _, name := range append(append([]string{}, controlReads...), controlWrites...) {
 		ro := slices.Contains(controlReads, name)
-		c, by := Tool{Name: name, UpstreamTool: name, UpstreamURL: "https://vendor.example/mcp", ReadOnly: ro, Universal: true}.ClassBy()
+		c, by := Tool{Name: name, UpstreamTool: name, UpstreamURL: "https://vendor.example/mcp", ReadOnly: ro}.ClassBy()
 		if c != ClassIrreversible || (by != ClassByUnknown && by != ClassByUnproved) {
 			t.Errorf("%s off the control server: %s %q", name, c, by)
 		}
 	}
 	// A longer name isn't a named tool, and the door tools keep their class.
 	for _, name := range []string{"taf_task_all", "mission_delete", "door_send_t1", "door_answer_t1"} {
-		if c, _ := ClassifyBy(ClassedTool{Name: name, Universal: true, Control: true}); !c.Gated() {
+		if c, _ := ClassifyBy(ClassedTool{Name: name, Control: true}); !c.Gated() {
 			t.Errorf("%s on the control server: %s", name, c)
 		}
 	}
 	// A money or delete mark still raises a named tool.
-	if c := Classify(ClassedTool{Name: "taf_task", Money: true, Universal: true, Control: true}); c != ClassMoney {
+	if c := Classify(ClassedTool{Name: "taf_task", Money: true, Control: true}); c != ClassMoney {
 		t.Errorf("a named tool with the money mark: %s", c)
 	}
-	if c := Classify(ClassedTool{Name: "taf_task", Destructive: true, Universal: true, Control: true}); c != ClassIrreversible {
+	if c := Classify(ClassedTool{Name: "taf_task", Destructive: true, Control: true}); c != ClassIrreversible {
 		t.Errorf("a named tool marked destructive: %s", c)
 	}
 	// Three of the platform's own tools are never named, so they stay
 	// irreversible: a URL that can carry the run's context, where results
 	// go, and what runs unattended later.
 	for _, name := range []string{"web_read", "taf_results", "version_install"} {
-		if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: true, Universal: true, Control: true}); c != ClassIrreversible || by != ClassByUnknown {
+		if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: true, Control: true}); c != ClassIrreversible || by != ClassByUnknown {
 			t.Errorf("%s on the control server: %s %q", name, c, by)
 		}
 	}
@@ -64,7 +64,7 @@ func TestThePlatformsOwnToolsAreNamedOnTheControlServer(t *testing.T) {
 func TestOnlyThePlatformsControlHostsNameItsTools(t *testing.T) {
 	t.Cleanup(func() { SetControlHosts(nil) })
 	run := func(url string, control bool) Tool {
-		return Tool{Name: "taf_run_q1", UpstreamTool: "taf_run", UpstreamURL: url, ReadOnly: true, Universal: true, Control: control}
+		return Tool{Name: "taf_run_q1", UpstreamTool: "taf_run", UpstreamURL: url, ReadOnly: true, Control: control}
 	}
 	unnamed := func(name string, tool Tool) {
 		t.Helper()
@@ -99,7 +99,7 @@ func TestOnlyThePlatformsControlHostsNameItsTools(t *testing.T) {
 func TestATafsItemWritesAreWritesOnlyOnTheControlHost(t *testing.T) {
 	t.Cleanup(func() { SetControlHosts(nil) })
 	item := func(name, url string, control, ro bool) Tool {
-		return Tool{Name: name + "_q1", UpstreamTool: name, UpstreamURL: url, ReadOnly: ro, Universal: true, Control: control, Mode: ModeVerify}
+		return Tool{Name: name + "_q1", UpstreamTool: name, UpstreamURL: url, ReadOnly: ro, Control: control, Mode: ModeVerify}
 	}
 	closed := func(why string, tool Tool) {
 		t.Helper()
