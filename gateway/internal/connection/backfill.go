@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -130,7 +132,7 @@ func (b *Backfill) Run(ctx context.Context) (BackfillCounts, error) {
 		}
 		if l.err != nil {
 			c.Failed++
-			b.log("backfill: list failed", r)
+			b.logFailure(r, l.err)
 			continue
 		}
 		var schema json.RawMessage
@@ -264,4 +266,42 @@ func (b *Backfill) log(msg string, r backfillRow) {
 	if b.Logger != nil {
 		b.Logger.Info(msg, slog.String("tenant", r.tenant), slog.String("tool", r.name))
 	}
+}
+
+// logFailure logs a relay list that failed for r: its relay's host and the
+// failure's kind (failureKind), so a dry run's failures read as which relays
+// and why. Never the URL's path or query, the key, or the error's own words,
+// which can carry them.
+func (b *Backfill) logFailure(r backfillRow, err error) {
+	if b.Logger == nil {
+		return
+	}
+	host := ""
+	if u, perr := url.Parse(r.url); perr == nil {
+		host = u.Hostname()
+	}
+	b.Logger.Info("backfill: list failed", slog.String("tenant", r.tenant), slog.String("tool", r.name),
+		slog.String("host", host), slog.String("why", failureKind(err)))
+}
+
+var statusWords = regexp.MustCompile(`^status [1-5][0-9][0-9]\b`)
+
+// failureKind is why a list failed, in words that carry nothing of the
+// request: "timeout", "status <code>" (the relay's answer), "unreachable"
+// (no answer: a refused or reset connection, a name that doesn't resolve),
+// or "error".
+func failureKind(err error) string {
+	var ue *url.Error
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		return "timeout"
+	case statusWords.MatchString(err.Error()):
+		return statusWords.FindString(err.Error())
+	case errors.As(err, &ue):
+		if ue.Timeout() {
+			return "timeout"
+		}
+		return "unreachable"
+	}
+	return "error"
 }
