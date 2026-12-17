@@ -296,11 +296,17 @@ the alias, unknown and closed. Nothing stored changes.
    - **Where the schema comes from.** planque relays each managed tool's output schema in its `tools/list`
      (`outputSchema`, the part of the provider's answer a call carries, or `"unread"` when it couldn't be kept), and the
      gateway stores it at connect. Before this, the relay listed no output schema, so no shape rule ever read one.
-   - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. So
-     is a read on planque's managed route that lists no output schema, since planque holds one for every managed tool.
-     A tool connected before the relay listed schemas gets its schema at its next connect. A read whose schema can carry
-     a field it doesn't name (an object with open `additionalProperties`), or a read from another server that lists no
-     schema, is not raised by this rule. Instead, planque's answer-time pass (`withoutLinks`) takes out of its
+   - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. A
+     managed read that lists no output schema is not held until the schemas are in, in this order:
+     1. planque's relay lists each managed tool's output schema, from the provider's listing it already keeps, so a
+        tool connected before gets it on its next listing, with no reconnect;
+     2. the gateway backfills the stored schema of every connected managed tool from that listing, and the managed
+        reads still missing one are counted;
+     3. only then is a managed read that lists no output schema held, and anything still missing one gets it by a
+        reconnect.
+
+     Until step 3, and for a read whose schema can carry a field it doesn't name (an object with open
+     `additionalProperties`), or a read from another server that lists no schema, this rule doesn't raise it. Instead, planque's answer-time pass (`withoutLinks`) takes out of its
      answer every string under a key this rule names, and every string value that parses as an `http` or `https` URL,
      before it reaches the taf, unless a lowering below proves that host. The same names are read in both places, from one
      pinned list (`testdata/link-names.json`) that both repositories hold to.
