@@ -32,7 +32,7 @@ func TestAnAshbyReferralFormReadThatCanCreateIsNotAPlainRead(t *testing.T) {
 	c, by := tool.ClassBy()
 	// A row that names it isn't enough: a row that says read would pass that
 	// check. The class itself must be at least a write, whatever the table says.
-	if classRank[c] < classRank[ClassWrite] {
+	if c.rank() < ClassWrite.rank() {
 		t.Errorf("ASHBY_GET_REFERRAL_FORM: classed %s (by %s), though it creates the default referral form when there is none", c, by)
 	}
 	if tool.PersonMaySayRead(c, by) {

@@ -17,6 +17,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"unicode"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A call's class (K4): what the worst call of a
@@ -25,24 +27,29 @@ import (
 // read-only is never a read here.
 type Class string
 
+// The classes, as the contract lists them (contract.ClassRead…ClassMoney).
 const (
-	ClassRead         Class = "read"
-	ClassWrite        Class = "write"
-	ClassIrreversible Class = "irreversible" // finalise, send or share: can't be undone
-	ClassDelete       Class = "delete"
-	ClassMoney        Class = "money"
+	ClassRead         Class = contract.ClassRead
+	ClassWrite        Class = contract.ClassWrite
+	ClassIrreversible Class = contract.ClassIrreversible
+	ClassDelete       Class = contract.ClassDelete
+	ClassMoney        Class = contract.ClassMoney
 )
 
-// classRank orders the classes from least to most: a tool takes the worst
-// any rule gives it.
-var classRank = map[Class]int{ClassRead: 0, ClassWrite: 1, ClassIrreversible: 2, ClassDelete: 3, ClassMoney: 4}
+// rank orders the classes from least to most (contract.ClassRank): a tool
+// takes the worst any rule gives it, and a class the contract doesn't list
+// ranks above money.
+func (c Class) rank() int { return contract.ClassRank(string(c)) }
+
+// known says whether c is a class the contract lists.
+func (c Class) known() bool { return contract.KnownClass(string(c)) }
 
 // Gated reports whether K4 refuses the class until the owner opens it on the
 // Card: irreversible, delete and money.
-func (c Class) Gated() bool { return classRank[c] >= classRank[ClassIrreversible] }
+func (c Class) Gated() bool { return c.rank() >= ClassIrreversible.rank() }
 
 func worse(a, b Class) Class {
-	if classRank[b] > classRank[a] {
+	if b.rank() > a.rank() {
 		return b
 	}
 	return a
@@ -99,7 +106,7 @@ const ClassByUnproved = "unproved"
 
 // ClassByParam is the parameter KIFF is told that in (apps/api
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
-const ClassByParam = "kiff_class_by"
+const ClassByParam = contract.ParamClassBy
 
 // ClassReviewedParam tells KIFF (apps/api GatewayClassReviewedParam) that
 // an irreversible call's class rests on review (Tool.classReviewed): its
@@ -109,7 +116,7 @@ const ClassByParam = "kiff_class_by"
 // a rule's verb or by "unknown is closed" can be money moved under another
 // verb on a route no one reviewed (a custom connector's send_funds), so it
 // asks its owner each time.
-const ClassReviewedParam = "kiff_class_reviewed"
+const ClassReviewedParam = contract.ParamClassReviewed
 
 // UniversalFor says whether an account is on the universal classes: every
 // account is. Its switch time, which only says what an older Card carries
@@ -130,7 +137,7 @@ func Classify(t ClassedTool) Class {
 func ClassifyBy(t ClassedTool) (Class, string) {
 	c, unknown := ruleClassBy(t)
 	if tc, ok := tableClass(t.App, t.Name); ok {
-		if classRank[tc] > classRank[ClassWrite] {
+		if tc.rank() > ClassWrite.rank() {
 			// A reviewed table that says irreversible or worse is a signal
 			// of its own: the class no longer rests on "unknown" alone.
 			unknown = false
@@ -140,7 +147,7 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 	// A pinned operation that answers what a reviewed named tool answers
 	// takes that tool's class too (pinnedTwin): it only raises.
 	if tc, ok := twinClass(t.App, t.Name, t.Operation); ok {
-		if classRank[tc] > classRank[ClassWrite] {
+		if tc.rank() > ClassWrite.rank() {
 			unknown = false
 		}
 		c = worse(c, tc)
@@ -224,7 +231,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) && !controlNamed(t) {
+	if t.Universal && c == ClassWrite && op.rank() <= ClassWrite.rank() && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) && !controlNamed(t) {
 		// A marked read verb (query_) on a tool planque marks read-only, with
 		// no other verb after it, is a read instead: the one case it changes,
 		// so no other class is ever lowered by it.
@@ -673,14 +680,14 @@ func (t Tool) NarrowOpenings() []NarrowOpening {
 // ClassParam is the parameter KIFF is told the call's class in (K4). The
 // gateway sets it from the tool, after the agent's arguments, so an agent
 // can't name its own (apps/api GatewayClassParam).
-const ClassParam = "kiff_class"
+const ClassParam = contract.ParamClass
 
 // CaseReadParam tells KIFF the call is a refund case's own read
 // (caseReader), set only from the context caseReader marks, never from the
 // agent's arguments (params starts empty). apps/api reads it only on a call
 // whose body it verified as the gateway's own (GatewayCaseReadParam), and
 // then never holds that read for the owner: its answer stays in KIFF.
-const CaseReadParam = "kiff_case_read"
+const CaseReadParam = contract.ParamCaseRead
 
 // Class is the tool's class (Classify), from its name at the vendor, its
 // app, planque's read_only and the profile's money mark.
@@ -865,7 +872,7 @@ func (t Tool) aliasedSlug() string {
 
 // ClassArgsParam carries a call's values for the arguments an opening can
 // name (apps/api GatewayClassArgsParam).
-const ClassArgsParam = "kiff_class_args"
+const ClassArgsParam = contract.ParamClassArgs
 
 //go:embed classes/*.json
 var classFiles embed.FS
@@ -1191,7 +1198,7 @@ func loadTables() {
 		m := map[string]tableTool{}
 		dm := map[string]tableTool{}
 		for _, tool := range t.Tools {
-			if _, ok := classRank[tool.Class]; !ok {
+			if !tool.Class.known() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
@@ -1228,7 +1235,7 @@ func loadTables() {
 				return
 			}
 			if c := tool.Condition; c != nil {
-				if _, ok := classRank[c.Then]; !ok || c.Argument == "" || c.Steps && c.Equals != "" {
+				if !c.Then.known() || c.Argument == "" || c.Steps && c.Equals != "" {
 					tablesErr = fmt.Errorf("classes/%s: %s has a condition that isn't one", e.Name(), tool.Name)
 					return
 				}
@@ -1412,7 +1419,7 @@ func handsOutHolds(handsOut string, class Class) bool {
 	if handsOut == "" {
 		return true
 	}
-	return slices.Contains([]string{HandsOutCredential, HandsOutLink}, handsOut) && classRank[class] >= classRank[ClassIrreversible]
+	return slices.Contains([]string{HandsOutCredential, HandsOutLink}, handsOut) && class.rank() >= ClassIrreversible.rank()
 }
 
 // appHosts are the vendors' own servers whose tools answer as an app's
@@ -1556,7 +1563,7 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) {
 		ct := t.classedTool()
 		ct.Settable = nil
-		if uc, uby := ClassifyBy(ct); classRank[uc] > classRank[c] {
+		if uc, uby := ClassifyBy(ct); uc.rank() > c.rank() {
 			c, by = uc, uby
 		}
 	}

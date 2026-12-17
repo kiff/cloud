@@ -103,7 +103,7 @@ func (c Connection) ResourceChoices() []string {
 	}
 	var out []string
 	for name, p := range s.Properties {
-		if name == c.IdempotencyArg || name == c.AmountArg || name == "kiff_operation_id" || !hasType(p.Type, "string") {
+		if name == c.IdempotencyArg || name == c.AmountArg || name == contract.OperationArg || !hasType(p.Type, "string") {
 			continue
 		}
 		out = append(out, name)

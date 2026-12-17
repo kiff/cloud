@@ -65,7 +65,7 @@ func TestEveryPinnedTwinAsksAsItsTwinDoes(t *testing.T) {
 			for _, ro := range []bool{true, false} {
 				p := pin(app, tool, op, ro)
 				c, _ := p.ClassBy()
-				if classRank[c] < classRank[tt.class] || p.ownerAsk() != OwnerAskEachCall {
+				if c.rank() < tt.class.rank() || p.ownerAsk() != OwnerAskEachCall {
 					t.Errorf("%s %s pinned to %s (readOnly %v): %s, ask %q; its twin %s is %s and asks each call", app, tool, op, ro, c, p.ownerAsk(), twin, tt.class)
 				}
 			}
