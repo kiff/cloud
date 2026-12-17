@@ -32,6 +32,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each conversation it finds with its source, whose attachments carry their url (POST /conversations/search). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "INTERCOM_GET_TICKET",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a ticket (GET /tickets/{id}) with its ticket_attributes, whose file values are file attributes with a url, and its ticket_parts, each with attachments carrying their url as a conversation's parts do. Intercom's reference calls a file attribute's url \"a temporary URL and will expire after 30 minutes\", and its help centre says attachment urls are signed and stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "INTERCOM_SEARCH_TICKETS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each ticket it finds (POST /tickets/search) as a ticket_list of the same ticket objects INTERCOM_GET_TICKET answers, with their ticket_attributes' file values and their parts' attachments, each with its url. Intercom's reference calls a file attribute's url \"a temporary URL and will expire after 30 minutes\", and its help centre says attachment urls are signed and stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
   }
  ]
 }
