@@ -975,24 +975,24 @@
   },
   {
    "name": "GITHUB_CHECK_TOKEN",
+   "hands_out": "credential",
    "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: answers the authorization of the OAuth token the caller sends to an OAuth app (POST /applications/{client_id}/token): the token itself, its scopes, its app and its user. It answers nothing the caller didn't already hold, and the call needs the app's own client credentials. A read of who a token belongs to is a people read, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "kind": "hands_out",
+   "why": "Answers the authorization of the OAuth token the caller sends to an OAuth app (POST /applications/{client_id}/token): its scopes, its app, its user and token, the live token itself, which the answer puts in the run's record, where whoever holds the record holds the token. A row is classed by what its answer carries, wherever the token came from, and the call runs on the app's own client secret, so it hands out a credential and asks every call."
   },
   {
    "name": "GITHUB_COMPARE_TWO_COMMITS",
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the commits between two points and each changed file with its patch, blob_url, raw_url and contents_url (GET /repos/{owner}/{repo}/compare/{basehead}). On a private repository those are github.com pages and API addresses behind the repository's own sign-in, and none carries a token, unlike the contents read's download_url that GITHUB_GET_REPOSITORY_CONTENT's row holds. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the commits between two points and each changed file with its patch, the person's own content, and its blob_url, raw_url and contents_url (GET /repos/{owner}/{repo}/compare/{basehead}). On a private repository those are github.com pages and API addresses behind the repository's own sign-in, and none carries a token, unlike the contents read's download_url that GITHUB_GET_REPOSITORY_CONTENT's row holds. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   },
   {
    "name": "GITHUB_MANAGE_SECRETS_IN_SELECTED_REPOSITORIES",
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: whatever its name says, answers the repositories that can use an organization's Actions secret (GET /orgs/{org}/actions/secrets/{secret_name}/repositories), never the secret itself. Which repositories get a secret is a read of who can get in, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: whatever its name says, answers the repositories that can use an organization's Actions secret (GET /orgs/{org}/actions/secrets/{secret_name}/repositories), each with its name and URLs; GitHub's answer has no value field, so it never carries the secret itself. Which repositories get a secret is a read of who can get in, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   },
   {
    "name": "GITHUB_RENDER_A_MARKDOWN_DOCUMENT",
@@ -1003,10 +1003,10 @@
   },
   {
    "name": "GITHUB_VALIDATE_CREDENTIAL",
+   "hands_out": "credential",
    "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: checks the connection's credential with no arguments, as the connection service lists it (Validate credential, under the user and read:user scopes), and answers whether it works and whose it is. It answers no token. A read of who the signed-in person is is a people read, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "kind": "hands_out",
+   "why": "Checks the connection's credential with no arguments, as the connection service lists it (Validate credential, under the user and read:user scopes). Neither that listing nor a test call shows its answer is a status alone with no part of the credential echoed back, and GITHUB_CHECK_TOKEN's answer echoes the token it checks. Until one shows that, it is taken as able to answer the credential, so whoever holds the answer holds it: it hands out a credential and asks every call, as GITHUB_CHECK_TOKEN does."
   }
  ],
  "nouns": [
