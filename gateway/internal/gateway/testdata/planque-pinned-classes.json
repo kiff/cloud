@@ -123,7 +123,7 @@
   {
    "file": "canva.json",
    "sha256":
-    "15344d8491f95072709e98bc009b36fafb4ff95d99a8d252271a91712e532105"
+    "cbe175cd0d6e86638d8e6bc4844f4ae26ddc3403661dc551054f92c62dc9fd45"
   },
   {
    "file": "clay.json",
@@ -168,7 +168,7 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "78e35b69a58580d90d4aad5030a7222ff9f983849e055fe150c9ca496c2af60f"
+    "40d28b21ebb6be434057268b72ad3cd6cdb1b03c5651a78b69a6d9381aac49b6"
   },
   {
    "file": "github.json",

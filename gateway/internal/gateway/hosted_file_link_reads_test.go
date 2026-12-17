@@ -37,6 +37,36 @@ func TestAnAirtableRecordReadAnsweringAttachmentsIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "airtable", "AIRTABLE_GET_RECORD", "AIRTABLE_LIST_RECORDS")
 }
 
+// Canva answers a design, its pages, a folder's items, an asset and a brand
+// template each with a thumbnail url that "expires after 15 minutes" and
+// carries the query string that opens it with no sign-in. planque takes every
+// signed Canva link out of the answer, but only while KIFF doesn't mark the
+// read as handing it out: a hands_out row would turn the strip off and pass
+// the link to the taf. So each is a reviewed read row, never a hands_out one,
+// and the export job's result, whose job is the link, stays a link.
+func TestACanvaReadAnsweringThumbnailsIsAReviewedReadThatHandsOutNothing(t *testing.T) {
+	names := []string{
+		"CANVA_FETCH_DESIGN_METADATA_AND_ACCESS_INFORMATION", "CANVA_LIST_USER_DESIGNS",
+		"CANVA_LIST_DESIGN_PAGES_WITH_PAGINATION", "CANVA_LIST_FOLDER_ITEMS_BY_TYPE_WITH_SORTING",
+		"CANVA_RETRIEVE_ASSET_METADATA_BY_ID", "CANVA_RETRIEVE_CANVA_ENTERPRISE_BRAND_TEMPLATE_METADATA",
+	}
+	linkAnsweringReadIsReviewed(t, "canva", names...)
+	for _, name := range names {
+		tt, ok := tableEntry("canva", name)
+		if !ok || tt.handsOut != "" {
+			t.Errorf("%s: row %v, hands_out %q; want a read row with none, so planque keeps taking the link out", name, ok, tt.handsOut)
+		}
+		for _, ro := range []bool{true, false} {
+			if got := appTool("canva", name, ro).HandsOutCalls(); got == HandsOutEvery {
+				t.Errorf("%s (read-only %v): hands out on every call, want none", name, ro)
+			}
+		}
+	}
+	if tt, ok := tableEntry("canva", "CANVA_GET_DESIGN_EXPORT_JOB_RESULT"); !ok || tt.handsOut != HandsOutLink {
+		t.Errorf("CANVA_GET_DESIGN_EXPORT_JOB_RESULT: hands_out %q, want %q", tt.handsOut, HandsOutLink)
+	}
+}
+
 // Zoho's single-document reads take accept ("json/ pdf/ html") and print
 // ("Print the exported pdf"). With accept pdf or print, the answer is the
 // document as a PDF file, which the connection service hands out as a
