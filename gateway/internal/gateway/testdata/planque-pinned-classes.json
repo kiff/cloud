@@ -133,7 +133,7 @@
   {
    "file": "clickup.json",
    "sha256":
-    "d15087578bfc138ac0d2bdd45252ab8a28943b9eeeba03f6243bebc5a2d7c061"
+    "644d51f99caf01079742eb5ae2aa86bbd446b573e693e906801ab574b4da8086"
   },
   {
    "file": "confluence.json",
@@ -383,7 +383,7 @@
   {
    "file": "typeform.json",
    "sha256":
-    "3277e22edbcde742e080a941e65ad33131b7522f62fadecb95ef8ff5979c59a1"
+    "8352ee07eff5a715d7fb5b7083de2dca51c1dc56e9d675f5da090fd17fd29507"
   },
   {
    "file": "whatsapp.json",
