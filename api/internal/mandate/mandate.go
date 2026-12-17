@@ -308,8 +308,10 @@ type Grant struct {
 	// Opens are the categories of call the owner opened on this action
 	// (K4): irreversible, delete or money, each
 	// refused until opened, and optionally only for one value of one
-	// argument ("finalize" on status). A money opening never lets a pay run
-	// unasked: each is still the owner's to approve.
+	// argument ("finalize" on status). A money opening lets a call run on
+	// its own only within a per-action limit on its amount and a total the
+	// Card also holds (BoundedMoney); with either missing, each call is the
+	// owner's to approve.
 	Opens []Opening `json:",omitempty"`
 	// Purchase is how a purchase under this grant is decided (Thune): ask
 	// each time, or buy within these limits. Nil: no purchases.

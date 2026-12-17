@@ -70,6 +70,11 @@ func Allow(ms []Mandate, e Exception, round bool, now time.Time) (cards []Mandat
 	if e.Request.OwnerAsk != "" && !e.Request.OwnerAskUnlessCounted {
 		return nil, nil, 0, AllowNoneNoChange
 	}
+	// A money call's bounds are the Card's own figures, signed on the Card:
+	// "Allow this from now on" never changes them from a hold.
+	if e.Request.K4 && e.Request.Class == ClassMoney {
+		return nil, nil, 0, AllowNoneNoChange
+	}
 	byID := map[string]int{}
 	var exact, rounded int64
 	for _, b := range e.Breaches {

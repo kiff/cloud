@@ -341,10 +341,20 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 - A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**. The carry-over keeps it
   from being refused as closed; it never lets it run unasked.
 - **An irreversible call honours the Card** (the Card plan: the owner chooses per write). When every Card covering it
-  opened `irreversible` for it and holds a count above 0 for all its calls ("on its own, up to 10 a day"), it runs within
-  that count, and the call past it is outside the Card, as for any total. A Card that opens it with no count, a count of
-  0 or a count per value, and a carried-over call, ask the owner each time. **A money call always asks**, whatever the
-  Card opens or counts (`mandate.CardsAnswer`).
+  opened `irreversible` for it and holds a count of the owner's above 0 for all its calls ("on its own, up to 10 a
+  day"), it runs within that count, and the call past it is outside the Card, as for any total. A Card that opens it
+  with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`), and a carried-over call,
+  ask the owner each time.
+- **A money call honours the Card too** (the owner, 17 Dec: the Card is the rule, with no hidden rule beside it). When
+  every Card covering it opened `money` for it and bounds it twice, a per-action limit on the amount the call carries
+  ("up to €5 each") and a total of the owner's over a window that counts it ("up to €50 a day"), it runs within both on
+  its own; over the per-action amount or past the total it's outside the Card, held or refused as the Card says
+  (`mandate.BoundedMoney`, `mandate.CardsAnswer`). A Card that opens money with either bound missing, a call count
+  alone, only KIFF's own ceiling, a total per item or of 0, or a call with no amount that can be counted, asks the owner
+  each time, and a kind that can't be read keeps the ask. What the Cards answer is only the class's own ask: a tool's
+  own ask stays above every Card (a key KIFF holds, `sealed_money`; a link it hands out; the owner's profile; a refund's
+  case asks, `second_refund` and `no_request_id`), as do a refund's case refusals and the call's unit check.
+  "Allow this from now on" offers no change for a money hold: its bounds are the Card's own figures.
 - **Only a reviewed irreversible class is counted.** A Card's count answers an irreversible call only when its class
   rests on review: its app's reviewed table names it irreversible, or it's one of the platform's own tools on its own
   control host (`web_read`, `taf_results` and `version_install` included). The gateway says so in
@@ -435,7 +445,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       call as the gateway sends it.
     - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
       and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
-      shows `gate_limit: "guard"`. The ceiling counts the calls as any count does (`mandate.counted`), but it's never
+      shows `gate_limit: "guard"`. The ceiling counts the calls as any count does, but it's never
       a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
       pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
       `TestTheServedGateSaysWhenAndWhy`.
@@ -455,8 +465,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
   - **A money lookup that a Card refuses with no ask says so on `kiff_card`.** A tool that only reads but is classed
-    money (a charge or payment read) asks its owner on every call, as every money call does: KIFF's class sets
-    `each_call`, reads included (`proposals_class.go`). So on every Card that comes home and opens money for it, each
+    money (a charge or payment read) asks its owner on every call, as every money call its Card doesn't bound does:
+    KIFF's class sets `each_call`, reads included (`proposals_class.go`), and a lookup carries no amount for a
+    per-action limit to bound (`mandate.BoundedMoney`). So on every Card that comes home and opens money for it, each
     lookup asks, whatever the Card's totals or the tools it shares. Only a Card set to refuse (`on_exceed` refuse)
     refuses that ask, so KIFF refuses each lookup there with no ask (`mandate_limit_reached`, mandate `withOwnerAsk`).
     That was the Refunds desk's case: its lookups sat on the refund's refused Card. `kiff_card`'s line for the tool
@@ -569,7 +580,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - closed until a Card opens it for that tool. A draft fills that opening (below), so the owner signs it once, at
     setup, with the Card's other lines; a call no Card opens is refused as closed, and the taf asks;
   - a Card that opens it and holds a count **answers** its calls, as for a reviewed irreversible class: the owner
-    consented once. A money call still asks each time;
+    consented once. A money call is answered only by a Card that bounds its amount and a total, as any money call is;
   - never carried over from a Card signed before: that's only for `unknown`;
   - the Card says so: the gateway records it (`gateway.tools.class_unproved`), and when KIFF shows a Card its opening
     on that tool reads that its app doesn't say what it does, that it could charge you, send, delete or share, maybe

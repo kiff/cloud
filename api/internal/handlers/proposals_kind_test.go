@@ -80,6 +80,11 @@ func TestTheSignedKindDecidesTheCallsClass(t *testing.T) {
 	if unread.Class != "irreversible" || unread.OwnerAsk != words.OwnerAskEachCall || unread.OwnerAskUnlessCounted {
 		t.Errorf("unread: %s, ask %q, unless counted %v", unread.Class, unread.OwnerAsk, unread.OwnerAskUnlessCounted)
 	}
+	// Money whose kind can't be read keeps its ask: no Card's bounds answer it.
+	unreadMoney := run(&kindAuthorizer{err: errors.New("store down")}, callClass{class: "money", floor: "money"})
+	if unreadMoney.Class != "money" || unreadMoney.OwnerAsk != words.OwnerAskEachCall || unreadMoney.OwnerAskUnlessCounted {
+		t.Errorf("unread money: %s, ask %q, unless counted %v", unreadMoney.Class, unreadMoney.OwnerAsk, unreadMoney.OwnerAskUnlessCounted)
+	}
 	same := run(&kindAuthorizer{kind: "irreversible"}, callClass{class: "irreversible", floor: "write"})
 	if same.OwnerAsk != words.OwnerAskUnknownMoney || same.OwnerAskUnlessCounted {
 		t.Errorf("no kind change, unreviewed: ask %q, unless counted %v", same.OwnerAsk, same.OwnerAskUnlessCounted)
