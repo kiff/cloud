@@ -1,0 +1,312 @@
+{
+ "names": {
+  "card-refund": {
+   "de": {
+    "actions": {
+     "ISSUE_CREDIT": "Gutschrift geben",
+     "REFUND_ORDER": "Bestellung erstatten"
+    },
+    "lead": "Ablauf einer Bestellung",
+    "params": {
+     "amount_cents": "der Betrag"
+    },
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "neu",
+     "FULLY_REFUNDED": "vollständig erstattet",
+     "PAID": "bezahlt",
+     "PARTIALLY_REFUNDED": "teilweise erstattet"
+    },
+    "template": "Erstattungen",
+    "the": "die Bestellung"
+   },
+   "en": {
+    "actions": {
+     "ISSUE_CREDIT": "Give a credit",
+     "REFUND_ORDER": "Refund an order"
+    },
+    "lead": "An order goes",
+    "params": {
+     "amount_cents": "the amount"
+    },
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "new",
+     "FULLY_REFUNDED": "fully refunded",
+     "PAID": "paid",
+     "PARTIALLY_REFUNDED": "partly refunded"
+    },
+    "template": "refunds",
+    "the": "the order"
+   },
+   "es": {
+    "actions": {
+     "ISSUE_CREDIT": "Dar un crédito",
+     "REFUND_ORDER": "Reembolsar un pedido"
+    },
+    "lead": "Pasos de un pedido",
+    "params": {
+     "amount_cents": "el importe"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "support": "Soporte"
+    },
+    "states": {
+     "": "nuevo",
+     "FULLY_REFUNDED": "totalmente reembolsado",
+     "PAID": "pagado",
+     "PARTIALLY_REFUNDED": "parcialmente reembolsado"
+    },
+    "template": "reembolsos",
+    "the": "el pedido"
+   },
+   "fr": {
+    "actions": {
+     "ISSUE_CREDIT": "Accorder un avoir",
+     "REFUND_ORDER": "Rembourser une commande"
+    },
+    "lead": "Étapes d'une commande",
+    "params": {
+     "amount_cents": "le montant"
+    },
+    "roles": {
+     "admin": "les administrateurs",
+     "support": "le support"
+    },
+    "states": {
+     "": "nouvelle",
+     "FULLY_REFUNDED": "entièrement remboursée",
+     "PAID": "payée",
+     "PARTIALLY_REFUNDED": "partiellement remboursée"
+    },
+    "template": "les remboursements",
+    "the": "la commande"
+   },
+   "it": {
+    "actions": {
+     "ISSUE_CREDIT": "Concedere un credito",
+     "REFUND_ORDER": "Rimborsare un ordine"
+    },
+    "lead": "Passaggi di un ordine",
+    "params": {
+     "amount_cents": "l'importo"
+    },
+    "roles": {
+     "admin": "Amministratori",
+     "support": "Assistenza"
+    },
+    "states": {
+     "": "nuovo",
+     "FULLY_REFUNDED": "rimborsato del tutto",
+     "PAID": "pagato",
+     "PARTIALLY_REFUNDED": "rimborsato in parte"
+    },
+    "template": "i rimborsi",
+    "the": "l'ordine"
+   },
+   "nl": {
+    "actions": {
+     "ISSUE_CREDIT": "Een tegoed geven",
+     "REFUND_ORDER": "Een bestelling terugbetalen"
+    },
+    "lead": "Stappen van een bestelling",
+    "params": {
+     "amount_cents": "het bedrag"
+    },
+    "roles": {
+     "admin": "Beheerders",
+     "support": "Support"
+    },
+    "states": {
+     "": "nieuw",
+     "FULLY_REFUNDED": "volledig terugbetaald",
+     "PAID": "betaald",
+     "PARTIALLY_REFUNDED": "deels terugbetaald"
+    },
+    "template": "terugbetalingen",
+    "the": "de bestelling"
+   },
+   "pl": {
+    "actions": {
+     "ISSUE_CREDIT": "Przyznać środki na koncie",
+     "REFUND_ORDER": "Zwrócić pieniądze za zamówienie"
+    },
+    "lead": "Etapy zamówienia",
+    "params": {
+     "amount_cents": "kwota"
+    },
+    "roles": {
+     "admin": "Administratorzy",
+     "support": "Wsparcie"
+    },
+    "states": {
+     "": "nowe",
+     "FULLY_REFUNDED": "w pełni zwrócone",
+     "PAID": "opłacone",
+     "PARTIALLY_REFUNDED": "częściowo zwrócone"
+    },
+    "template": "zwrotów",
+    "the": "zamówienie"
+   },
+   "pt": {
+    "actions": {
+     "ISSUE_CREDIT": "Dar um crédito",
+     "REFUND_ORDER": "Reembolsar uma encomenda"
+    },
+    "lead": "Passos de uma encomenda",
+    "params": {
+     "amount_cents": "o valor"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "support": "Apoio"
+    },
+    "states": {
+     "": "nova",
+     "FULLY_REFUNDED": "totalmente reembolsada",
+     "PAID": "paga",
+     "PARTIALLY_REFUNDED": "parcialmente reembolsada"
+    },
+    "template": "reembolsos",
+    "the": "a encomenda"
+   }
+  }
+ },
+ "templates": {
+  "de": {
+   "DomainAtLeast": "{param} mindestens {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "nur mit einer Card, die es erlaubt",
+   "DomainOnlyWhen": "nur wenn {the} {states} ist",
+   "DomainOr": " oder ",
+   "DomainPreparedByCoach": "Coach hat diese Regeln aus KIFFs Regeln für {template} vorbereitet. Nichts davon gilt, bevor du unterschreibst.",
+   "DomainPreparedByYou": "Du hast diese Regeln geschrieben. Nichts davon gilt, bevor du unterschreibst.",
+   "DomainReplaces": "Mit deiner Unterschrift ersetzen sie die Regeln, die jetzt gelten.",
+   "DomainUntrustedAsks": "wenn der Agent etwas gelesen hat, das jemand anderes geschrieben hat, oder KIFF es nicht erkennen kann, wirst du bei jedem Aufruf zuerst gefragt",
+   "DomainUntrustedPrivateAsks": "wenn er auch deine privaten Daten gelesen hat, wirst du bei jedem Aufruf zuerst gefragt",
+   "DomainUntrustedPrivateRefused": "wenn er auch deine privaten Daten gelesen hat, wird es abgelehnt",
+   "DomainUntrustedRefused": "wenn der Agent etwas gelesen hat, das jemand anderes geschrieben hat, oder KIFF es nicht erkennen kann, wird es abgelehnt",
+   "DomainUpTo": "{param} höchstens {amount}",
+   "DomainWhoMay": "Erlaubt für {role}: {actions}"
+  },
+  "en": {
+   "DomainAtLeast": "{param} at least {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "only with a Card that allows it",
+   "DomainOnlyWhen": "only when {the} is {states}",
+   "DomainOr": " or ",
+   "DomainPreparedByCoach": "Coach prepared these rules from KIFF's {template} rules. Nothing in them applies until you sign.",
+   "DomainPreparedByYou": "You wrote these rules. Nothing in them applies until you sign.",
+   "DomainReplaces": "Signing replaces the rules in use now.",
+   "DomainUntrustedAsks": "if the agent read something someone else wrote, or KIFF can't tell, each call asks you first",
+   "DomainUntrustedPrivateAsks": "if it also read your private records, each call asks you first",
+   "DomainUntrustedPrivateRefused": "if it also read your private records, it's refused",
+   "DomainUntrustedRefused": "if the agent read something someone else wrote, or KIFF can't tell, it's refused",
+   "DomainUpTo": "{param} up to {amount}",
+   "DomainWhoMay": "{role} may: {actions}"
+  },
+  "es": {
+   "DomainAtLeast": "{param} de al menos {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "solo con una Card que lo permita",
+   "DomainOnlyWhen": "solo si {the} está {states}",
+   "DomainOr": " o ",
+   "DomainPreparedByCoach": "Coach preparó estas reglas a partir de las reglas de KIFF para {template}. Nada de esto se aplica hasta que firmes.",
+   "DomainPreparedByYou": "Tú escribiste estas reglas. Nada de esto se aplica hasta que firmes.",
+   "DomainReplaces": "Al firmar, sustituyen las reglas que se usan ahora.",
+   "DomainUntrustedAsks": "si el agente leyó algo que escribió otra persona, o KIFF no puede saberlo, cada llamada te pregunta antes",
+   "DomainUntrustedPrivateAsks": "si también leyó tus datos privados, cada llamada te pregunta antes",
+   "DomainUntrustedPrivateRefused": "si también leyó tus datos privados, se rechaza",
+   "DomainUntrustedRefused": "si el agente leyó algo que escribió otra persona, o KIFF no puede saberlo, se rechaza",
+   "DomainUpTo": "{param} de hasta {amount}",
+   "DomainWhoMay": "Permitido para {role}: {actions}"
+  },
+  "fr": {
+   "DomainAtLeast": "{param} d'au moins {amount}",
+   "DomainGoes": "{lead} : {states}",
+   "DomainNeedsCard": "uniquement avec une Card qui l'autorise",
+   "DomainOnlyWhen": "uniquement si {the} est {states}",
+   "DomainOr": " ou ",
+   "DomainPreparedByCoach": "Coach a préparé ces règles à partir des règles de KIFF pour {template}. Rien ne s'applique avant votre signature.",
+   "DomainPreparedByYou": "Vous avez écrit ces règles. Rien ne s'applique avant votre signature.",
+   "DomainReplaces": "Votre signature remplace les règles en vigueur.",
+   "DomainUntrustedAsks": "si l'agent a lu quelque chose écrit par quelqu'un d'autre, ou si KIFF ne peut pas le savoir, chaque appel attend d'abord votre accord",
+   "DomainUntrustedPrivateAsks": "s'il a aussi lu vos données privées, chaque appel attend d'abord votre accord",
+   "DomainUntrustedPrivateRefused": "s'il a aussi lu vos données privées, c'est refusé",
+   "DomainUntrustedRefused": "si l'agent a lu quelque chose écrit par quelqu'un d'autre, ou si KIFF ne peut pas le savoir, c'est refusé",
+   "DomainUpTo": "{param} jusqu'à {amount}",
+   "DomainWhoMay": "Autorisé pour {role} : {actions}"
+  },
+  "it": {
+   "DomainAtLeast": "{param} di almeno {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "solo con una Card che lo consenta",
+   "DomainOnlyWhen": "solo se {the} è {states}",
+   "DomainOr": " o ",
+   "DomainPreparedByCoach": "Coach ha preparato queste regole partendo dalle regole di KIFF per {template}. Nulla si applica finché non firmi.",
+   "DomainPreparedByYou": "Hai scritto tu queste regole. Nulla si applica finché non firmi.",
+   "DomainReplaces": "Firmando, sostituisci le regole in uso ora.",
+   "DomainUntrustedAsks": "se l'agente ha letto qualcosa scritto da altri, o KIFF non può saperlo, ogni chiamata ti chiede prima",
+   "DomainUntrustedPrivateAsks": "se ha letto anche i tuoi dati privati, ogni chiamata ti chiede prima",
+   "DomainUntrustedPrivateRefused": "se ha letto anche i tuoi dati privati, viene rifiutato",
+   "DomainUntrustedRefused": "se l'agente ha letto qualcosa scritto da altri, o KIFF non può saperlo, viene rifiutato",
+   "DomainUpTo": "{param} fino a {amount}",
+   "DomainWhoMay": "Consentito a {role}: {actions}"
+  },
+  "nl": {
+   "DomainAtLeast": "{param} minstens {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "alleen met een Card die het toestaat",
+   "DomainOnlyWhen": "alleen als {the} {states} is",
+   "DomainOr": " of ",
+   "DomainPreparedByCoach": "Coach heeft deze regels voorbereid op basis van KIFF's regels voor {template}. Niets ervan geldt tot je tekent.",
+   "DomainPreparedByYou": "Je hebt deze regels zelf geschreven. Niets ervan geldt tot je tekent.",
+   "DomainReplaces": "Als je tekent, vervangen ze de regels die nu gelden.",
+   "DomainUntrustedAsks": "als de agent iets heeft gelezen dat iemand anders schreef, of KIFF dat niet kan weten, vraagt elke aanroep je eerst",
+   "DomainUntrustedPrivateAsks": "als hij ook je privégegevens heeft gelezen, vraagt elke aanroep je eerst",
+   "DomainUntrustedPrivateRefused": "als hij ook je privégegevens heeft gelezen, wordt het geweigerd",
+   "DomainUntrustedRefused": "als de agent iets heeft gelezen dat iemand anders schreef, of KIFF dat niet kan weten, wordt het geweigerd",
+   "DomainUpTo": "{param} hoogstens {amount}",
+   "DomainWhoMay": "Toegestaan voor {role}: {actions}"
+  },
+  "pl": {
+   "DomainAtLeast": "{param} co najmniej {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "tylko z Card, która na to pozwala",
+   "DomainOnlyWhen": "tylko gdy {the} jest {states}",
+   "DomainOr": " lub ",
+   "DomainPreparedByCoach": "Coach przygotował te zasady na podstawie zasad KIFF dotyczących {template}. Nic z nich nie obowiązuje, dopóki nie podpiszesz.",
+   "DomainPreparedByYou": "To są Twoje własne zasady. Nic z nich nie obowiązuje, dopóki nie podpiszesz.",
+   "DomainReplaces": "Podpisanie zastąpi zasady, które obowiązują teraz.",
+   "DomainUntrustedAsks": "jeśli agent przeczytał coś, co napisał ktoś inny, lub KIFF nie może tego stwierdzić, każde wywołanie wymaga najpierw Twojej zgody",
+   "DomainUntrustedPrivateAsks": "jeśli przeczytał też Twoje prywatne dane, każde wywołanie wymaga najpierw Twojej zgody",
+   "DomainUntrustedPrivateRefused": "jeśli przeczytał też Twoje prywatne dane, zostaje odrzucone",
+   "DomainUntrustedRefused": "jeśli agent przeczytał coś, co napisał ktoś inny, lub KIFF nie może tego stwierdzić, zostaje odrzucone",
+   "DomainUpTo": "{param} do {amount}",
+   "DomainWhoMay": "{role} – dozwolone: {actions}"
+  },
+  "pt": {
+   "DomainAtLeast": "{param} de pelo menos {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "só com um Card que o permita",
+   "DomainOnlyWhen": "só se {the} estiver {states}",
+   "DomainOr": " ou ",
+   "DomainPreparedByCoach": "O Coach preparou estas regras a partir das regras do KIFF para {template}. Nada disto se aplica até assinar.",
+   "DomainPreparedByYou": "Foi o próprio a escrever estas regras. Nada disto se aplica até assinar.",
+   "DomainReplaces": "Ao assinar, substitui as regras em uso agora.",
+   "DomainUntrustedAsks": "se o agente leu algo escrito por outra pessoa, ou se o KIFF não o puder saber, cada chamada pergunta-lhe primeiro",
+   "DomainUntrustedPrivateAsks": "se também leu os seus dados privados, cada chamada pergunta-lhe primeiro",
+   "DomainUntrustedPrivateRefused": "se também leu os seus dados privados, é recusado",
+   "DomainUntrustedRefused": "se o agente leu algo escrito por outra pessoa, ou se o KIFF não o puder saber, é recusado",
+   "DomainUpTo": "{param} até {amount}",
+   "DomainWhoMay": "Permitido a {role}: {actions}"
+  }
+ }
+}

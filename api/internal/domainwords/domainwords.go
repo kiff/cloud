@@ -1,0 +1,294 @@
+// Package domainwords reads a domain to its owner before they sign it, in
+// their language: who prepared it and what signing replaces, how its entity
+// moves through its states, what each action may do, and who may act. The
+// lines come from the parsed domain.Spec alone, the same bytes a signature
+// binds, and the words from words.DomainLinesOf and words.DomainNamesOf.
+//
+// It fails closed, as cardwords does: a value KIFF can't word truly (a name
+// no one gave, an approval or a disposition it doesn't know, money with no
+// currency) is an error, and a domain with no lines can't be shown, so it
+// can't be signed unread. The lines word; they never decide.
+package domainwords
+
+import (
+	"errors"
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/words"
+)
+
+// PreparedBy says who wrote a draft, as its row records it.
+type PreparedBy string
+
+const (
+	PreparedByCoach  PreparedBy = "coach"
+	PreparedByPerson PreparedBy = "person"
+)
+
+// Context is what the lines need beyond the Spec: who prepared the draft,
+// whether signing it replaces an active domain, and the account's currency
+// for an amount the domain gives no unit.
+type Context struct {
+	PreparedBy PreparedBy
+	Replaces   bool
+	Currency   string
+}
+
+// ErrUnworded is why a domain has no lines.
+var ErrUnworded = errors.New("KIFF can't word this domain")
+
+// sep joins an action's clauses after its name, as a Card's line does.
+const sep = " · "
+
+// Lines are spec's lines in l, or an error when any part can't be worded.
+func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
+	say, ok := words.DomainLinesOf(l)
+	if !ok {
+		return nil, fmt.Errorf("%w: no domain lines in %s", ErrUnworded, l)
+	}
+	names, ok := words.DomainNamesOf(l, spec.Domain)
+	if !ok {
+		return nil, fmt.Errorf("%w: no reviewed names for %q in %s", ErrUnworded, spec.Domain, l)
+	}
+	var out []string
+	switch c.PreparedBy {
+	case PreparedByCoach:
+		out = append(out, say.Say("DomainPreparedByCoach", "template", names.Template))
+	case PreparedByPerson:
+		out = append(out, say.Say("DomainPreparedByYou"))
+	default:
+		return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)
+	}
+	if c.Replaces {
+		out = append(out, say.Say("DomainReplaces"))
+	}
+	flow, err := flowLine(spec, names, say)
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, flow)
+	for _, a := range spec.Actions {
+		line, err := actionLine(a, names, say, l, c)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, line)
+	}
+	who, err := whoMayLines(spec, names, say, l)
+	if err != nil {
+		return nil, err
+	}
+	return append(out, who...), nil
+}
+
+// flowLine is the entity's states in Transitions order, from the start ("")
+// when a transition begins there, each once.
+func flowLine(spec domain.Spec, n words.DomainNames, say words.DomainLines) (string, error) {
+	var order []string
+	seen := map[string]bool{}
+	add := func(s string) {
+		if !seen[s] {
+			seen[s] = true
+			order = append(order, s)
+		}
+	}
+	for _, t := range spec.Transitions {
+		if t.From == "" {
+			add("")
+		}
+	}
+	for _, t := range spec.Transitions {
+		if t.From != "" {
+			add(t.From)
+		}
+		add(t.To)
+	}
+	if len(order) == 0 {
+		for _, s := range spec.States {
+			add(s)
+		}
+	}
+	states := make([]string, 0, len(order))
+	for _, s := range order {
+		name, err := named(n.States, s, "state")
+		if err != nil {
+			return "", err
+		}
+		states = append(states, name)
+	}
+	return say.Say("DomainGoes", "lead", n.Lead, "states", strings.Join(states, " → ")), nil
+}
+
+// actionLine is an action's name, then each clause that applies.
+func actionLine(a domain.ActionSpec, n words.DomainNames, say words.DomainLines, l words.Lang, c Context) (string, error) {
+	name, err := named(n.Actions, a.Name, "action")
+	if err != nil {
+		return "", err
+	}
+	var clauses []string
+	if len(a.AllowedStates) > 0 {
+		states := make([]string, 0, len(a.AllowedStates))
+		for _, s := range a.AllowedStates {
+			sn, err := named(n.States, s, "state")
+			if err != nil {
+				return "", err
+			}
+			states = append(states, sn)
+		}
+		clauses = append(clauses, say.Say("DomainOnlyWhen", "the", n.The, "states", strings.Join(states, say["DomainOr"])))
+	}
+	for _, p := range a.Parameters {
+		if p.Min == nil && p.Max == nil {
+			continue
+		}
+		pn, err := named(n.Params, p.Name, "parameter")
+		if err != nil {
+			return "", err
+		}
+		if p.Min != nil {
+			amount, err := figure(p, *p.Min, l, c)
+			if err != nil {
+				return "", err
+			}
+			clauses = append(clauses, say.Say("DomainAtLeast", "param", pn, "amount", amount))
+		}
+		if p.Max != nil {
+			amount, err := figure(p, *p.Max, l, c)
+			if err != nil {
+				return "", err
+			}
+			clauses = append(clauses, say.Say("DomainUpTo", "param", pn, "amount", amount))
+		}
+	}
+	switch a.Approval {
+	case "", "never":
+	case "required":
+		clauses = append(clauses, words.Of(l).EachCallAsks)
+	default:
+		return "", fmt.Errorf("%w: approval %q on %s", ErrUnworded, a.Approval, a.Name)
+	}
+	if a.RequiresAuthority {
+		clauses = append(clauses, say.Say("DomainNeedsCard"))
+	}
+	if rc := a.RunContext; rc != nil {
+		cl, err := disposition(rc.OnUntrustedInput, "DomainUntrustedAsks", "DomainUntrustedRefused", say, a.Name)
+		if err != nil {
+			return "", err
+		}
+		clauses = append(clauses, cl...)
+		cl, err = disposition(rc.OnUntrustedSensitiveRead, "DomainUntrustedPrivateAsks", "DomainUntrustedPrivateRefused", say, a.Name)
+		if err != nil {
+			return "", err
+		}
+		clauses = append(clauses, cl...)
+	}
+	return strings.Join(append([]string{name}, clauses...), sep), nil
+}
+
+// disposition is a run-context rule's clause: none when unset, an error when
+// KIFF doesn't know it.
+func disposition(d, asks, refused string, say words.DomainLines, action string) ([]string, error) {
+	switch d {
+	case "":
+		return nil, nil
+	case domain.RunContextApproval:
+		return []string{say.Say(asks)}, nil
+	case domain.RunContextBlock:
+		return []string{say.Say(refused)}, nil
+	}
+	return nil, fmt.Errorf("%w: run-context disposition %q on %s", ErrUnworded, d, action)
+}
+
+// figure is a bound in words: an amount in its currency when the parameter
+// is money, else the number. A parameter is money when the domain gives it a
+// unit, or its name says it counts minor units (_cents); money takes the
+// domain's unit, else the account's, and with neither it's an error, never
+// a bare "at least 1".
+func figure(p domain.ParameterSpec, v int64, l words.Lang, c Context) (string, error) {
+	unit, scale := p.Unit, p.Scale
+	cents := strings.HasSuffix(p.Name, "_cents")
+	if unit == "" && !cents {
+		return strconv.FormatInt(v, 10), nil
+	}
+	if unit == "" {
+		unit = c.Currency
+	}
+	if cents && p.Unit == "" {
+		scale = 2
+	}
+	if unit == "" {
+		return "", fmt.Errorf("%w: %s is money with no currency", ErrUnworded, p.Name)
+	}
+	return cardwords.Money(v, unit, scale, words.Of(l)), nil
+}
+
+// whoMayLines are each role and the actions its permissions cover, in role
+// order; a role that covers none has no line.
+func whoMayLines(spec domain.Spec, n words.DomainNames, say words.DomainLines, l words.Lang) ([]string, error) {
+	roles := make([]string, 0, len(spec.Permissions.Roles))
+	for r := range spec.Permissions.Roles {
+		roles = append(roles, r)
+	}
+	sort.Strings(roles)
+	var out []string
+	for _, r := range roles {
+		has := map[string]bool{}
+		for _, p := range spec.Permissions.Roles[r] {
+			has[p] = true
+		}
+		var actions []string
+		for _, a := range spec.Actions {
+			if covers(has, a.RequiredPermissions) {
+				an, err := named(n.Actions, a.Name, "action")
+				if err != nil {
+					return nil, err
+				}
+				actions = append(actions, listed(an, l))
+			}
+		}
+		if len(actions) == 0 {
+			continue
+		}
+		rn, err := named(n.Roles, r, "role")
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, say.Say("DomainWhoMay", "role", rn, "actions", strings.Join(actions, ", ")))
+	}
+	return out, nil
+}
+
+func covers(has map[string]bool, need []string) bool {
+	for _, p := range need {
+		if !has[p] {
+			return false
+		}
+	}
+	return true
+}
+
+// listed is an action's name inside a list: its first letter lowered,
+// except in German, where a noun keeps its capital.
+func listed(name string, l words.Lang) string {
+	if l == words.DE {
+		return name
+	}
+	r, size := utf8.DecodeRuneInString(name)
+	return string(unicode.ToLower(r)) + name[size:]
+}
+
+// named is id's reviewed name, or an error: an identifier is never shown in
+// place of a name.
+func named(m map[string]string, id, what string) (string, error) {
+	if v := strings.TrimSpace(m[id]); v != "" {
+		return v, nil
+	}
+	return "", fmt.Errorf("%w: no name for %s %q", ErrUnworded, what, id)
+}
