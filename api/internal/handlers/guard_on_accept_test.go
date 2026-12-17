@@ -171,7 +171,14 @@ func (listFails) List(context.Context, string) ([]mandate.Mandate, error) {
 // Attack: the unmarked ceiling sent straight to issue or through an agent's draft, where the helper alone was checked; or a store read that fails and lets it through
 // Refused: 422 with the reason on issue and on a draft; 503 when the Cards in force can't be read; origin guard, and a revision keeping a signed one, are taken
 func TestEveryWayACardIsMadeRefusesAnUnmarkedCeiling(t *testing.T) {
-	r := newDraftRig(t)
+	// With KIFF's ceiling off, the shape unmarked is issued as before.
+	off := newDraftRig(t)
+	offCard := card("before", "refund-agent")
+	offCard["aggregates"] = []map[string]any{{"quantity": "count", "limit": mandate.GuardLimit, "window": "calendar_day"}}
+	if rr := doApproved(t, off.mux, admin(), http.MethodPost, "/v1/me/mandates", offCard); rr.Code != http.StatusCreated {
+		t.Errorf("with the switch off: %d %s", rr.Code, rr.Body.String())
+	}
+	r := newDraftRig(t, WithGuardOnAccept(true))
 	const why = "a count of 10000 calls a calendar_day is KIFF's own safety ceiling: send it with origin guard, or set a count of your own"
 	withCount := func(id, origin string) map[string]any {
 		c := card(id, "refund-agent")
@@ -185,8 +192,15 @@ func TestEveryWayACardIsMadeRefusesAnUnmarkedCeiling(t *testing.T) {
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withCount("direct", "")); rr.Code != http.StatusUnprocessableEntity || !strings.Contains(rr.Body.String(), why) {
 		t.Errorf("issued directly: %d %s", rr.Code, rr.Body.String())
 	}
-	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withCount("marked", "guard")); rr.Code != http.StatusCreated {
+	// KIFF's own ceiling, marked, is never this refusal (whether KIFF puts one there is guardRefusal's).
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withCount("marked-direct", "guard")); strings.Contains(rr.Body.String(), why) {
 		t.Errorf("KIFF's own ceiling, issued directly: %d %s", rr.Code, rr.Body.String())
+	}
+	// A Card in force with KIFF's marked ceiling: a revision that drops the mark adds the unmarked shape.
+	marked := mandate.Mandate{ID: "marked", TenantID: "t1", Subject: "refund-agent", Domain: "gateway", Grants: []mandate.Grant{{Action: "refund"}},
+		Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}}
+	if err := r.store.Issue(context.Background(), marked, "alice"); err != nil {
+		t.Fatal(err)
 	}
 	draft := func(c map[string]any) (int, string) {
 		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "refund-agent", "label": "Refunds", "cards": []any{c}})
