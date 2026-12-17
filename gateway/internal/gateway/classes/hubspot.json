@@ -2,7 +2,8 @@
  "app": "hubspot",
  "what": "HubSpot (hubspot): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without HubSpot's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -214,6 +215,55 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected HubSpot account, its portal id and domain (HubSpot's identity is the account's, not a person's), as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: HubSpot's account details (GET /account-info/v3/details) answer portalId, timeZone, companyCurrency, uiDomain (HubSpot's own app host, behind its sign-in) and dataHostingLocation. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_AUDIT_PIPELINE_CHANGES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a pipeline's audit log, newest first (GET /crm/v3/pipelines/{objectType}/{pipelineId}/audit): each change's action, time and the pipeline as it then stood. The account's own settings; it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_BATCH_READ_COMPANIES_BY_PROPERTIES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers up to 100 company records by id or by a unique property such as domain (POST /crm/v3/objects/companies/batch/read), with the properties and their history the caller names. The business's own records; a file property holds a file id, not a URL, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_BATCH_READ_WORKFLOWS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers workflow definitions by flow id (POST /automation/v4/flows/batch/read). In HubSpot's reference a webhook action's auth settings name the secret (secretName) and never hold its value, and a custom code action lists secretNames beside its source code, so the answer carries no stored secret; the URLs, query parameters and code are the account's own content, as written in the workflow. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_BATCH_READ_WORKFLOW_ID_MAPPINGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers current flow ids for legacy workflow ids and back (POST /automation/v4/workflow-id-mappings/batch/read): ids alone. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_MAP_LEGACY_LIST_ID",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the current list id for a legacy list id (GET /crm/v3/lists/idmapping): ids alone. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_RENDER_EVENT_DETAIL_TEMPLATE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a timeline event's detail rendered from its app's event template (GET /crm/v3/timeline/events/{eventTemplateId}/{eventId}/detail): text the template and the event's own tokens make. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_RENDER_EVENT_HEADER_OR_DETAIL_AS_HTML",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a timeline event's header or detail as HTML (GET /crm/v3/timeline/events/{eventTemplateId}/{eventId}/render): text the template and the event's own tokens make. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
