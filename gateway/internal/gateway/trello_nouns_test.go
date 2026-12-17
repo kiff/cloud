@@ -10,7 +10,7 @@ import (
 // trelloTool is a tool as planque's relay sends it on a Trello connection:
 // its vendor name, its app and planque's read-only mark.
 func trelloTool(name string, readOnly bool) Tool {
-	return Tool{Name: strings.ToLower(name), VendorTool: name, App: "trello", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: strings.ToLower(name), VendorTool: name, App: "trello", ReadOnly: readOnly}
 }
 
 // Trello's reviewed table names two of the universal nouns that mean
@@ -56,20 +56,20 @@ func TestTrellosNounRowLowersNothingElse(t *testing.T) {
 		{trelloTool("TRELLO_ADD_MEMBER_TO_CARD", false), ClassIrreversible},
 		// No read without planque's mark, or with the vendor's destructive one.
 		{trelloTool("TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER", false), ClassIrreversible},
-		{Tool{Name: "b", VendorTool: "TRELLO_GET_CARDS_BY_ID_CARD", App: "trello", ReadOnly: true, DestructiveHint: true, Universal: true}, ClassIrreversible},
+		{Tool{Name: "b", VendorTool: "TRELLO_GET_CARDS_BY_ID_CARD", App: "trello", ReadOnly: true, DestructiveHint: true}, ClassIrreversible},
 		// Verbs and the other words still decide.
 		{trelloTool("TRELLO_DELETE_CARDS_BY_ID_CARD", false), ClassDelete},
 		{trelloTool("TRELLO_ADD_CARDS_PAYMENT", false), ClassMoney},
 		{trelloTool("TRELLO_SEND_CARD", false), ClassIrreversible},
 		{trelloTool("TRELLO_CREATE_WEBHOOK", false), ClassIrreversible},
 		// Another app's card is a payment card.
-		{Tool{Name: "a", VendorTool: "ACME_ADD_CARDS", App: "acme", Universal: true}, ClassMoney},
-		{Tool{Name: "a", VendorTool: "ACME_GET_MEMBERS_BOARDS_BY_ID_MEMBER", App: "acme", ReadOnly: true, Universal: true}, ClassIrreversible},
+		{Tool{Name: "a", VendorTool: "ACME_ADD_CARDS", App: "acme"}, ClassMoney},
+		{Tool{Name: "a", VendorTool: "ACME_GET_MEMBERS_BOARDS_BY_ID_MEMBER", App: "acme", ReadOnly: true}, ClassIrreversible},
 		// A tool not cut by Trello's own name, on a Trello connection.
-		{Tool{Name: "a", VendorTool: "STRIPE_ADD_CARDS", App: "trello", Universal: true}, ClassMoney},
+		{Tool{Name: "a", VendorTool: "STRIPE_ADD_CARDS", App: "trello"}, ClassMoney},
 		// No app (a sealed or direct connection): the whole name, as before.
-		{Tool{Name: "a", VendorTool: "TRELLO_ADD_CARDS", Universal: true}, ClassMoney},
-		{Tool{Name: "a", VendorTool: "TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER", ReadOnly: true, Universal: true}, ClassIrreversible},
+		{Tool{Name: "a", VendorTool: "TRELLO_ADD_CARDS"}, ClassMoney},
+		{Tool{Name: "a", VendorTool: "TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER", ReadOnly: true}, ClassIrreversible},
 	} {
 		// The rules and the table alone, so an unproved write's own
 		// irreversible (a Card can open it) doesn't hide a noun that stopped

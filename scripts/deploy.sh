@@ -350,11 +350,6 @@ for v in KIFF_DELETION_TAFS_URL KIFF_DELETION_PLANQUE_URL; do
 	fi
 	printf -v "$v" '%s' "$u"
 done
-# Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
-# switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
-# "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
-KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL:-}"
-if [ "$KIFF_K4_UNIVERSAL" = "-" ]; then KIFF_K4_UNIVERSAL=""; fi
 # Optional, purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS names the accounts they're on
 # for (comma-separated), or "all" for every account, in the live phase only; "-" or unset is no account, in either
 # phase: an unset variable never opens purchases to everyone. KIFF_PURCHASES_LIVE=on is the issuer's live mode, and
@@ -651,7 +646,6 @@ KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
 KIFF_DELETION_TAFS_URL="${KIFF_DELETION_TAFS_URL}"
 KIFF_DELETION_PLANQUE_URL="${KIFF_DELETION_PLANQUE_URL}"
-KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
 KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
 KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
@@ -1002,7 +996,6 @@ KIFF_PROOF_OIDC_WORKFLOW=\${KIFF_PROOF_OIDC_WORKFLOW}
 KIFF_PROOF_TEST_TENANTS=\${KIFF_PROOF_TEST_TENANTS}
 KIFF_PROOF_TEST_KEYS=\${KIFF_PROOF_TEST_KEYS}
 KIFF_PROOF_SHORT_SESSION_TENANTS=\${KIFF_PROOF_SHORT_SESSION_TENANTS}
-KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
 KIFF_PROOF_RUNNER_VERSIONS=\${KIFF_PROOF_RUNNER_VERSIONS}
 KIFF_PROOF_RELEASE_ANYWAY=\${KIFF_PROOF_RELEASE_ANYWAY}
 KIFF_PROOF_STATE_TOKENS=\${proof_state_tokens}

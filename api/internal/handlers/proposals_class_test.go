@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"context"
+	"reflect"
 	"testing"
-	"time"
 
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -143,25 +143,14 @@ func TestTheUniversalCarryOverReachesTheDecisionOnlyForItsAccounts(t *testing.T)
 	if c, out := takeClass(withGatewaySigned(context.Background()), domain.Spec{Domain: "billing"}, prop); c.by != "" || len(out.Parameters) != 1 {
 		t.Errorf("another domain: %+v %v", c, out.Parameters)
 	}
+	// Every account's call is decided alike: no account carries an opening
+	// over, so which account it is changes nothing in the request.
 	h := &ProposalsHandler{}
-	WithProposalsK4Universal(" t_u@2026-11-28T16:00:00Z ", "t_notime", "t_bad@yesterday", "@2026-11-28T16:00:00Z")(h)
-	if len(h.k4Universal) != 1 || !h.k4Universal["t_u"].Equal(time.Date(2026, 11, 28, 16, 0, 0, 0, time.UTC)) {
-		t.Fatalf("switch times: %v", h.k4Universal)
-	}
 	ctx := withClass(context.Background(), c)
-	var on, off mandate.Request
-	h.classInto(ctx, "t_u", &on)
-	h.classInto(ctx, "t_k4", &off)
-	if on.ClassBy != mandate.ClassByUnknown || on.UniversalSince.IsZero() || on.OwnerAsk != words.OwnerAskUnknownMoney {
-		t.Errorf("on the universal classes: %+v", on)
-	}
-	if !off.K4 || off.ClassBy != "" || !off.UniversalSince.IsZero() || off.OwnerAsk != words.OwnerAskUnknownMoney {
-		t.Errorf("an account with no switch time: %+v", off)
-	}
-	// Any other word is never carried into the decision.
-	var other mandate.Request
-	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: "anything"}), "t_u", &other)
-	if other.ClassBy != "" {
-		t.Errorf("another word: %+v", other)
+	var one, two mandate.Request
+	h.classInto(ctx, "t_u", &one)
+	h.classInto(ctx, "t_k4", &two)
+	if !one.K4 || one.OwnerAsk != words.OwnerAskUnknownMoney || !reflect.DeepEqual(one, two) {
+		t.Errorf("two accounts: %+v, %+v", one, two)
 	}
 }

@@ -79,7 +79,7 @@ func TestKIFFsShapeListsHoldPlanquesNames(t *testing.T) {
 }
 
 func shapedRead(schema string) Tool {
-	t := Tool{Name: "ACME_GET_FILE", VendorTool: "ACME_GET_FILE", App: "acme", ReadOnly: true, Universal: true}
+	t := Tool{Name: "ACME_GET_FILE", VendorTool: "ACME_GET_FILE", App: "acme", ReadOnly: true}
 	if schema != "" {
 		t.OutputSchema = json.RawMessage(schema)
 	}
@@ -140,7 +140,7 @@ func TestAnOutputSchemaThatNamesNothingChangesNothing(t *testing.T) {
 		}
 	}
 	// A write keeps its class too, and a schema never lowers one.
-	w := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", Universal: true, OutputSchema: json.RawMessage(`{"type":"object"}`)}
+	w := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", OutputSchema: json.RawMessage(`{"type":"object"}`)}
 	if c, _ := w.ClassBy(); c != ClassDelete {
 		t.Errorf("ACME_DELETE_FILE with an empty schema: %s, want delete", c)
 	}
@@ -154,12 +154,12 @@ func TestTheClassRecordSaysWhetherReviewKnowsTheTool(t *testing.T) {
 		tool  Tool
 		known bool
 	}{
-		{Tool{Name: "ZOOM_GET_A_MEETING", VendorTool: "ZOOM_GET_A_MEETING", App: "zoom", ReadOnly: true, Universal: true}, true},
-		{Tool{Name: "ACME_UPDATE_NOTE", VendorTool: "ACME_UPDATE_NOTE", App: "acme", Universal: true}, false},
-		{Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true, Universal: true}, false},
+		{Tool{Name: "ZOOM_GET_A_MEETING", VendorTool: "ZOOM_GET_A_MEETING", App: "zoom", ReadOnly: true}, true},
+		{Tool{Name: "ACME_UPDATE_NOTE", VendorTool: "ACME_UPDATE_NOTE", App: "acme"}, false},
+		{Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true}, false},
 		{shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"}}}`), false},
-		{Tool{Name: "ACME_WIPE", VendorTool: "ACME_WIPE", App: "acme", Universal: true, DestructiveHint: true}, true},
-		{Tool{Name: "SLACK_DOWNLOAD_SLACK_FILE", VendorTool: "SLACK_DOWNLOAD_SLACK_FILE", App: "slack", ReadOnly: true, Universal: true}, true},
+		{Tool{Name: "ACME_WIPE", VendorTool: "ACME_WIPE", App: "acme", DestructiveHint: true}, true},
+		{Tool{Name: "SLACK_DOWNLOAD_SLACK_FILE", VendorTool: "SLACK_DOWNLOAD_SLACK_FILE", App: "slack", ReadOnly: true}, true},
 	} {
 		if got := c.tool.ClassRecord().Known; got != c.known {
 			t.Errorf("%s: known %v, want %v", c.tool.Name, got, c.known)
@@ -208,7 +208,7 @@ func TestTheShapeWalkFollowsEverySchemaThatHoldsASchema(t *testing.T) {
 // row's read, and the shape gave its irreversible. A reviewed row that itself
 // says irreversible stays known whatever the shape says.
 func TestAClassTheShapeRaisedIsNotKnown(t *testing.T) {
-	stripe := Tool{Name: "STRIPE_GET_ACCOUNT", VendorTool: "STRIPE_GET_ACCOUNT", App: "stripe", ReadOnly: true, Universal: true,
+	stripe := Tool{Name: "STRIPE_GET_ACCOUNT", VendorTool: "STRIPE_GET_ACCOUNT", App: "stripe", ReadOnly: true,
 		OutputSchema: json.RawMessage(`{"type":"object","properties":{"access_token":{"type":"string"}}}`)}
 	if tc, ok := tableClass("stripe", "STRIPE_GET_ACCOUNT"); !ok || tc != ClassRead {
 		t.Fatalf("STRIPE_GET_ACCOUNT's reviewed row: %s %v, want read", tc, ok)
@@ -216,7 +216,7 @@ func TestAClassTheShapeRaisedIsNotKnown(t *testing.T) {
 	if r := stripe.ClassRecord(); r.Class != string(ClassIrreversible) || r.Known {
 		t.Errorf("STRIPE_GET_ACCOUNT raised by its shape: %+v, want irreversible and not known", r)
 	}
-	zoom := Tool{Name: "ZOOM_GET_A_MEETING", VendorTool: "ZOOM_GET_A_MEETING", App: "zoom", ReadOnly: true, Universal: true,
+	zoom := Tool{Name: "ZOOM_GET_A_MEETING", VendorTool: "ZOOM_GET_A_MEETING", App: "zoom", ReadOnly: true,
 		OutputSchema: json.RawMessage(`{"type":"object","properties":{"start_url":{"type":"string"}}}`)}
 	if r := zoom.ClassRecord(); r.Class != string(ClassIrreversible) || !r.Known {
 		t.Errorf("ZOOM_GET_A_MEETING, reviewed irreversible with its start_url: %+v, want known", r)
@@ -268,7 +268,7 @@ func TestAnOutputSchemaPastTheWalksBoundsIsHeld(t *testing.T) {
 // a delete.
 func TestAMoneyToolWhoseOutputHandsOutAccessStaysMoney(t *testing.T) {
 	schema := json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"client_secret":{"type":"string"}}}`)
-	m := Tool{Name: "STRIPE_CREATE_PAYMENT_INTENT", VendorTool: "STRIPE_CREATE_PAYMENT_INTENT", App: "stripe", Universal: true, OutputSchema: schema}
+	m := Tool{Name: "STRIPE_CREATE_PAYMENT_INTENT", VendorTool: "STRIPE_CREATE_PAYMENT_INTENT", App: "stripe", OutputSchema: schema}
 	c, by := m.ClassBy()
 	if c != ClassMoney {
 		t.Errorf("class %s, want money", c)
@@ -279,7 +279,7 @@ func TestAMoneyToolWhoseOutputHandsOutAccessStaysMoney(t *testing.T) {
 	if !m.handsOut() {
 		t.Error("a money tool that hands out access doesn't ask every call")
 	}
-	d := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", Universal: true, OutputSchema: json.RawMessage(`{"type":"object","properties":{"download_url":{"type":"string"}}}`)}
+	d := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", OutputSchema: json.RawMessage(`{"type":"object","properties":{"download_url":{"type":"string"}}}`)}
 	if c, _ := d.ClassBy(); c != ClassDelete {
 		t.Errorf("a delete with a holder link: %s, want delete", c)
 	}
@@ -292,7 +292,7 @@ func TestAReadRowOnAToolHeldAsUnknownIsNotKnown(t *testing.T) {
 	if err := withTables(t, map[string]string{"acme.json": table("acme", `{"name": "ACME_PING_SERVER", "class": "read", "kind": "read"}`)}); err != nil {
 		t.Fatal(err)
 	}
-	tool := Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true, Universal: true}
+	tool := Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true}
 	if c, by := tool.ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
 		t.Fatalf("%s by %q, want irreversible by unknown", c, by)
 	}

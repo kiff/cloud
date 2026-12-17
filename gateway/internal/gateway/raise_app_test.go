@@ -15,20 +15,18 @@ import (
 // lower, and every opening still reads the tool's own app.
 func TestAVendorHostNeverLowersAClass(t *testing.T) {
 	pin := json.RawMessage(`{"stripe_api_operation_id":"GetCustomers"}`)
-	relay := Tool{Name: "list_customers", UpstreamTool: "list_customers", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true, Universal: true, FixedArgs: pin}
+	relay := Tool{Name: "list_customers", UpstreamTool: "list_customers", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true, FixedArgs: pin}
 	if c, _ := relay.ClassBy(); c != ClassRead {
 		t.Fatalf("through the relay the pinned customers read is %s, want read for this test to mean anything", c)
 	}
 	for _, readOnly := range []bool{true, false} {
-		for _, universal := range []bool{true, false} {
-			direct := Tool{Name: "list_customers", UpstreamTool: "stripe_api_read", ReadOnly: readOnly, Universal: universal, UpstreamURL: "https://mcp.stripe.com/", FixedArgs: pin}
-			elsewhere := direct
-			elsewhere.UpstreamURL = "https://tools.example/"
-			dc, dby := direct.ClassBy()
-			ec, eby := elsewhere.ClassBy()
-			if dc != ec || dby != eby || direct.ClassFloor(dc, dby) != elsewhere.ClassFloor(ec, eby) {
-				t.Errorf("readOnly %v, universal %v: on Stripe's own server %s by %q, on any other server %s by %q", readOnly, universal, dc, dby, ec, eby)
-			}
+		direct := Tool{Name: "list_customers", UpstreamTool: "stripe_api_read", ReadOnly: readOnly, UpstreamURL: "https://mcp.stripe.com/", FixedArgs: pin}
+		elsewhere := direct
+		elsewhere.UpstreamURL = "https://tools.example/"
+		dc, dby := direct.ClassBy()
+		ec, eby := elsewhere.ClassBy()
+		if dc != ec || dby != eby || direct.ClassFloor(dc, dby) != elsewhere.ClassFloor(ec, eby) {
+			t.Errorf("readOnly %v: on Stripe's own server %s by %q, on any other server %s by %q", readOnly, dc, dby, ec, eby)
 		}
 	}
 }

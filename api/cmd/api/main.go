@@ -213,12 +213,6 @@ const (
 	// else, unset included, is off: refused unless KIFF_GOOGLE_TEST_TENANTS
 	// lists the account.
 	envGoogleSandboxAny = "KIFF_GOOGLE_SANDBOX_ANY"
-	// envK4Universal gives accounts their switch time to K4's universal
-	// classes, each "tenant@<RFC 3339 switch time>" (the universal classes
-	// contract): a Card signed before it carries over an opening "unknown is
-	// closed" alone took away. K4 and the universal classes are on for every
-	// account; one with no entry carries nothing over.
-	envK4Universal = "KIFF_K4_UNIVERSAL"
 
 	// envPurchases turns purchases on (Thune): "on", or off.
 	envPurchases = "KIFF_PURCHASES"
@@ -2172,6 +2166,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.NewDraftHandler(deps.domainSource, deps.draftSource, deps.executorRegistry, deps.runtimeResetter, deps.pool,
 				handlers.WithDraftLogger(deps.logger),
 				handlers.WithDraftControlStore(deps.controlStore),
+				handlers.WithDraftAccountUnits(draftAccountUnits(deps.pool)),
 				// The same cap when a signed draft adds a domain.
 				handlers.WithDraftMaxDomains(maxDomains),
 			).Register(authed)
@@ -2420,11 +2415,6 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
 		}
-		// K4 decides every account's calls by their class. The universal
-		// classes' switch times: a Card signed before its account's carries
-		// an opening over only for a tool "unknown is closed" alone made
-		// irreversible.
-		propOpts = append(propOpts, handlers.WithProposalsK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...))
 		proposalsHandler = handlers.NewProposalsHandler(deps.tenantRuntime, propOpts...)
 		proposalsHandler.Register(authed)
 
@@ -2589,7 +2579,6 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			handlers.WithMandatesK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...),
 			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
 			// drafted Card and strips a draft's own (2.4). Off by default,
 			// until every live guard is matched by KIFF's rules or kept.
@@ -5073,4 +5062,13 @@ func mandatesAsks(deps routerDeps) handlers.MandatesOption {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesAsks(asks.Closer{Store: deps.asks})
+}
+
+// draftAccountUnits is where a template draft's currency comes from: the
+// account's connected money tools in gateway.tools, or none without a pool.
+func draftAccountUnits(pool *pgxpool.Pool) handlers.AccountUnits {
+	if pool == nil {
+		return nil
+	}
+	return handlers.PostgresAccountUnits(pool)
 }

@@ -140,7 +140,7 @@ func (a ClassifyTool) tool() Tool {
 	readOnly := a.ReadOnlyHint && !MayChange(a.VendorTool, a.Description, a.InputSchema) && !MayChange(name, a.Description, a.InputSchema)
 	t := Tool{Name: name, VendorTool: a.VendorTool, App: a.App, Description: a.Description, InputSchema: a.InputSchema,
 		OutputSchema: a.OutputSchema, ReadOnly: readOnly, DestructiveHint: a.DestructiveHint, Money: a.Money,
-		Universal: UniversalFor(""), Mode: ModeRelay, asked: true}
+		Mode: ModeRelay, asked: true}
 	if a.Operation != "" {
 		t.FixedArgs, _ = json.Marshal(map[string]string{operationArgs[0]: a.Operation})
 	}

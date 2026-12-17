@@ -23,7 +23,7 @@ func TestATotalForSomeActionsNamesThem(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"Refund a payment", "Look up an order",
-		"Refund a payment: 3 calls a day", "Look up an order: " + en.EachCallRefused, "20 calls a day"}
+		"Refund a payment: 3 calls a day" + en.ThenRefused, "Look up an order: " + en.EachCallRefused, "20 calls a day" + en.ThenRefused}
 	if !slices.Equal(got, want) || RefusesEveryCall(c) {
 		t.Fatalf("lines\n%q\nwant\n%q (refuses every call %v)", got, want, RefusesEveryCall(c))
 	}

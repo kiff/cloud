@@ -111,10 +111,10 @@ func TestAReviewedReadKindNeverLowersWhatTheNameSays(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c := Classify(ClassedTool{App: "acme", Name: "ACME_DELETE_NOTE", ReadOnly: true, Universal: true}); c != ClassDelete {
+	if c := Classify(ClassedTool{App: "acme", Name: "ACME_DELETE_NOTE", ReadOnly: true}); c != ClassDelete {
 		t.Errorf("ACME_DELETE_NOTE with a reviewed kind read: %s, want delete", c)
 	}
-	if c := Classify(ClassedTool{App: "acme", Name: "ACME_LIST_WORKSPACE_USERS", ReadOnly: true, Universal: true}); c != ClassIrreversible {
+	if c := Classify(ClassedTool{App: "acme", Name: "ACME_LIST_WORKSPACE_USERS", ReadOnly: true}); c != ClassIrreversible {
 		t.Errorf("ACME_LIST_WORKSPACE_USERS with a reviewed kind read: %s, want irreversible", c)
 	}
 }
@@ -133,7 +133,7 @@ func TestADraftRowOnlyRaises(t *testing.T) {
 		t.Fatal(err)
 	}
 	tool := func(name string, readOnly bool) Tool {
-		return Tool{Name: name, VendorTool: name, App: "acme", ReadOnly: readOnly, Universal: true}
+		return Tool{Name: name, VendorTool: name, App: "acme", ReadOnly: readOnly}
 	}
 	held := tool("ACME_WHO_AM_I", true)
 	if c, by := held.ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
@@ -196,7 +196,7 @@ func TestAReadRowOnAToolHeldAsUnknownIsListed(t *testing.T) {
 			if tool.Kind != string(ClassRead) {
 				continue
 			}
-			ct := ClassedTool{App: tb.App, Name: tool.Name, ReadOnly: true, Universal: true}
+			ct := ClassedTool{App: tb.App, Name: tool.Name, ReadOnly: true}
 			if _, unknown := ruleClassBy(ct); !unknown {
 				continue
 			}
@@ -235,7 +235,7 @@ func TestTheReadsHeldAsUnknownAreReviewedIrreversible(t *testing.T) {
 	}
 	for _, e := range reviewedHeldReads {
 		app, name, _ := strings.Cut(e, " ")
-		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", e, c, by)
 		}

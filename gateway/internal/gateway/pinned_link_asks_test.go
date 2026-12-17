@@ -12,10 +12,10 @@ import (
 // twin's class.
 func pinnedLinkAsks(t *testing.T, op, twin string) {
 	t.Helper()
-	pin := Tool{Name: "r_x1", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true, Universal: true,
+	pin := Tool{Name: "r_x1", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true,
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"` + op + `","livemode":false}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"additionalProperties":false}`)}
-	named := Tool{Name: twin, App: "stripe", ReadOnly: true, Universal: true}
+	named := Tool{Name: twin, App: "stripe", ReadOnly: true}
 	if named.ownerAsk() != OwnerAskEachCall {
 		t.Fatalf("%s no longer asks each call: the case needs its twin", twin)
 	}

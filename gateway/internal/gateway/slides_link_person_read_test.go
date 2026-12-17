@@ -43,7 +43,7 @@ func TestTheDocsAndSlidesStructuredReadsAreClassedByTheirRows(t *testing.T) {
 		if tc, ok := tableClass(r.app, r.name); !ok || tc != ClassRead {
 			t.Errorf("%s %s: its reviewed row says %q (found %v), want read", r.app, r.name, tc, ok)
 		}
-		tool := Tool{Name: r.name, VendorTool: r.name, App: r.app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: r.name, VendorTool: r.name, App: r.app, ReadOnly: true}
 		if c, _ := tool.ClassBy(); c != ClassRead {
 			t.Errorf("%s %s: %s, want read", r.app, r.name, c)
 		}
@@ -52,7 +52,7 @@ func TestTheDocsAndSlidesStructuredReadsAreClassedByTheirRows(t *testing.T) {
 		if !slices.Contains(reviewedHeldReads, "googlesuper "+name) {
 			t.Errorf("%s: not among the reviewed held reads", name)
 		}
-		tool := Tool{Name: name, VendorTool: name, App: "googlesuper", ReadOnly: true, Universal: true}
+		tool := Tool{Name: name, VendorTool: name, App: "googlesuper", ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from its reviewed row", name, c, by)
 		}

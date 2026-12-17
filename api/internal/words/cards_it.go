@@ -9,8 +9,12 @@ func init() {
 
 		UpToEach:             func(amount string) string { return "fino a " + amount + " per chiamata" },
 		AtMost:               func(total string) string { return "quindi al massimo " + total },
+		LabelSep:             ": ",
+		ListSep:              ", ",
 		MoreAsksFirst:        "; oltre, ti chiede prima",
 		ThenAsks:             ", poi ti chiede",
+		MoreRefused:          "; oltre, viene rifiutato",
+		ThenRefused:          ", poi le chiamate vengono rifiutate",
 		EachCallAsks:         "Ogni chiamata ti chiede prima",
 		EachCallRefused:      "Ogni chiamata viene rifiutata",
 		GroupGoesAhead:       "procede senza chiedere",

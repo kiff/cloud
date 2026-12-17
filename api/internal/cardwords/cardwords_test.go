@@ -67,11 +67,11 @@ func TestLines(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"Refund a payment: up to $40 each",
+		"Refund a payment: up to $40 each; more is refused",
 		"Read Stripe API data · stripe api read",
 		"Read Stripe API data · get balance",
-		"send note: up to 3 each",
-		"$300 in total a day",
+		"send note: up to 3 each; more is refused",
+		"$300 in total a day, then calls are refused",
 	}
 	if !slices.Equal(got, want) {
 		t.Fatalf("lines\n%q\nwant\n%q", got, want)
@@ -92,14 +92,16 @@ func TestLinesForEachWindow(t *testing.T) {
 			{Quantity: "sum(amount)", Limit: 30000, Window: c.window, Unit: "USD", Scale: 2},
 			{Quantity: "count", Limit: 20, Window: c.window},
 		}}, nil, en)
-		if err != nil || !slices.Equal(got, []string{c.amount, c.count}) {
+		// A Card with no policy refuses past its limits, and says so.
+		then := ", then calls are refused"
+		if err != nil || !slices.Equal(got, []string{c.amount + then, c.count + then}) {
 			t.Errorf("%s: %q %v, want %q, %q", c.window, got, err, c.amount, c.count)
 		}
 		if !KnownWindow(c.window) {
 			t.Errorf("%s isn't known", c.window)
 		}
 	}
-	if got, _ := Lines(Card{Aggregates: []Aggregate{{Quantity: "count", Limit: 1, Window: "rolling_1h"}}}, nil, en); !slices.Equal(got, []string{"1 call in any hour"}) {
+	if got, _ := Lines(Card{Aggregates: []Aggregate{{Quantity: "count", Limit: 1, Window: "rolling_1h"}}}, nil, en); !slices.Equal(got, []string{"1 call in any hour, then calls are refused"}) {
 		t.Errorf("one call: %q", got)
 	}
 	for _, w := range []string{"calendar_week", "", "month"} {
@@ -110,7 +112,7 @@ func TestLinesForEachWindow(t *testing.T) {
 }
 
 // A Card that holds for the owner says, for each limit, that past it the
-// call asks them; a Card that refuses reads as bare limits.
+// call asks them; a Card that refuses says the call is refused.
 func TestLinesOnACardThatAsks(t *testing.T) {
 	grants := []Grant{{Action: "create_refund", Title: "Refund a payment", PerAction: []PerAction{{Quantity: "sum(amount)", Max: 4000, Unit: "USD", Scale: 2}}}}
 	for _, c := range []struct {
@@ -126,8 +128,8 @@ func TestLinesOnACardThatAsks(t *testing.T) {
 		{"owner", 20, "lifetime", []string{"Refund a payment: up to $40 each; more asks you first", "$300 in total, then it asks you", "20 calls in total, then it asks you"}},
 		{"refuse", 0, "calendar_day", []string{"Refund a payment", "Each call is refused"}},
 		{"", 0, "rolling_7d", []string{"Refund a payment", "Each call is refused"}},
-		{"refuse", 20, "calendar_day", []string{"Refund a payment: up to $40 each", "$300 in total a day", "20 calls a day"}},
-		{"", 20, "calendar_day", []string{"Refund a payment: up to $40 each", "$300 in total a day", "20 calls a day"}},
+		{"refuse", 20, "calendar_day", []string{"Refund a payment: up to $40 each; more is refused", "$300 in total a day, then calls are refused", "20 calls a day, then calls are refused"}},
+		{"", 20, "calendar_day", []string{"Refund a payment: up to $40 each; more is refused", "$300 in total a day, then calls are refused", "20 calls a day, then calls are refused"}},
 	} {
 		got, err := Lines(Card{OnExceed: c.onExceed, Grants: grants, Aggregates: []Aggregate{
 			{Quantity: "sum(amount)", Limit: 30000, Window: c.window, Unit: "USD", Scale: 2},
@@ -154,19 +156,19 @@ func TestLinesOnACardThatAsks(t *testing.T) {
 	}
 	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
 		{Quantity: "count", Limit: 0, Window: "calendar_day", Origin: string(mandate.OriginGuard)},
-	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each"}) {
+	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each; more is refused"}) {
 		t.Errorf("guard of 0: %q", got)
 	}
 	// Extra room granted on the count lifts its ceiling past 0, so calls go
 	// through: the Card keeps its ordinary lines.
 	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
 		{Quantity: "count", Limit: 0, Window: "calendar_day", Room: true},
-	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each", "0 calls a day"}) {
+	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each; more is refused", "0 calls a day, then calls are refused"}) {
 		t.Errorf("a count of 0 with extra room: %q", got)
 	}
 	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
 		{Quantity: "count", Limit: 0, Window: "rolling_7d", Per: "invoice_id"},
-	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each", "0 calls in any 7 days for each invoice id"}) {
+	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each; more is refused", "0 calls in any 7 days for each invoice id, then calls are refused"}) {
 		t.Errorf("per-item count of 0: %q", got)
 	}
 	// A grant with no cap says nothing about asking: there's no limit to pass.
@@ -473,7 +475,7 @@ func TestAGrantsScopeIsOnItsLine(t *testing.T) {
 	sheets := Grant{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC", "2DeF"}}}
 	c := Card{Grants: []Grant{mail, sheet, sheets}, Aggregates: []Aggregate{{Quantity: "count", Limit: 5, Window: "calendar_day"}}}
 	for l, want := range map[words.Lang][]string{
-		words.EN: {"Send an email · only to: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · only when spreadsheet_id is 1AbC", "Read rows · only when spreadsheet_id is one of: 1AbC, 2DeF", "5 calls a day"},
+		words.EN: {"Send an email · only to: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · only when spreadsheet_id is 1AbC", "Read rows · only when spreadsheet_id is one of: 1AbC, 2DeF", "5 calls a day, then calls are refused"},
 		words.FR: {"Send an email · uniquement à : sandbox-operator@desk.example, b@y.example, " + long, "Add a row · uniquement si spreadsheet_id vaut 1AbC", "Read rows · uniquement si spreadsheet_id vaut l'une de ces valeurs : 1AbC, 2DeF"},
 		words.DE: {"Send an email · nur an: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · nur wenn spreadsheet_id 1AbC ist", "Read rows · nur wenn spreadsheet_id eines davon ist: 1AbC, 2DeF"},
 	} {
