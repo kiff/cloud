@@ -26,8 +26,13 @@ func counting(id, class string, n int64) mandate.Mandate {
 
 // Invariant: on K4, an irreversible call runs on its own only within a count the owner set on a Card that opens it; a count alone never answers money.
 // Category: authority
+<<<<<<< HEAD
 // Attack: a send or a finalise on a Card that never opened irreversible, opened it with no count or only KIFF's own ceiling, or only carries it over, hoping to skip the owner; or a money call on a Card that opens it and counts calls but bounds no amount
 // Refused: held for the owner each call unless every covering Card opened the class and holds a count of the owner's above 0 for all its calls; past the count, outside the Card; unopened, category_closed; money with no amount bound is held each call
+=======
+// Attack: a send or a finalise on a Card that never opened irreversible, opened it with no count or only KIFF's own ceiling, or only carries it over, hoping to skip the owner; or a money call on a Card that opens and counts it
+// Refused: held for the owner each call unless every covering Card opened the class and holds a count of the owner's above 0 for all its calls; past the count, outside the Card; unopened, category_closed; money is held each call whatever the Card says
+>>>>>>> origin/main
 func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	trial := func(ms []mandate.Mandate, r mandate.Request, n int64) mandate.Decision {
 		t.Helper()
