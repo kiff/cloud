@@ -153,6 +153,10 @@ type Aggregate struct {
 	// of the Card, since no call count is shown and it isn't the owner's
 	// limit. Anything else is the owner's.
 	Origin string
+	// Room: extra room was granted on this total (mandate.RoomGrant), so
+	// its ceiling may be above Limit. Any grant counts, expired or not:
+	// a count of 0 with room never reads as refusing every call.
+	Room bool
 }
 
 // Card is a Card's terms, as the owner reads them.
@@ -186,13 +190,14 @@ func Alike(grants []Grant) map[string]bool {
 
 // RefusesEveryCall reports whether c refuses each of its calls: it refuses
 // past its limits (it doesn't hold for the owner) and one of the owner's
-// counts, for no item, is 0. KIFF's own ceiling (a guard) is never it.
+// counts, for no item, is 0 with no extra room granted on it. KIFF's own
+// ceiling (a guard) is never it.
 func RefusesEveryCall(c Card) bool {
 	if c.OnExceed == mandate.OnExceedOwner {
 		return false
 	}
 	for _, a := range c.Aggregates {
-		if a.Origin != string(mandate.OriginGuard) && !IsSum(a.Quantity) && a.Limit == 0 && a.Per == "" {
+		if a.Origin != string(mandate.OriginGuard) && !IsSum(a.Quantity) && a.Limit == 0 && a.Per == "" && !a.Room {
 			return true
 		}
 	}

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"reflect"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
@@ -39,9 +40,19 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
-		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Origin: jsonStr(a["origin"])})
+		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Origin: jsonStr(a["origin"]),
+			// Any extra room granted, expired or not, or any active: the
+			// total's ceiling may be above its limit (fails safe).
+			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0})
 	}
 	return c
+}
+
+// hasItems reports whether v is a list with anything in it, as the Go value
+// a view holds (any slice) or as JSON read back ([]any).
+func hasItems(v any) bool {
+	r := reflect.ValueOf(v)
+	return r.IsValid() && (r.Kind() == reflect.Slice || r.Kind() == reflect.Array) && r.Len() > 0
 }
 
 // shownPurchase is a grant's purchase rule as shown (a Card body's or

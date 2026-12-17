@@ -157,6 +157,13 @@ func TestLinesOnACardThatAsks(t *testing.T) {
 	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each"}) {
 		t.Errorf("guard of 0: %q", got)
 	}
+	// Extra room granted on the count lifts its ceiling past 0, so calls go
+	// through: the Card keeps its ordinary lines.
+	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
+		{Quantity: "count", Limit: 0, Window: "calendar_day", Room: true},
+	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each", "0 calls a day"}) {
+		t.Errorf("a count of 0 with extra room: %q", got)
+	}
 	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
 		{Quantity: "count", Limit: 0, Window: "rolling_7d", Per: "invoice_id"},
 	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each", "0 calls in any 7 days for each invoice id"}) {
