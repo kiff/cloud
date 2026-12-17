@@ -580,7 +580,8 @@ var browseReads = []string{"browse_hand_result"}
 var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate", "taf_offering", "app_look"}
 
 // The writes: a task or message for a taf, which then acts under its own Cards (taf_task); stopping a run, whose held
-// calls are withdrawn and which only ever sends less (run_stop); pausing or resuming a schedule (taf_pause); drafting
+// calls are withdrawn and which only ever sends less (run_stop); pausing a schedule (taf_pause) and resuming it
+// (taf_resume, which never lifts a halt: only the person does, in tafs); drafting
 // a door, which makes nothing (taf_door_api); drafting a version, which runs nothing (taf_dial); trying one, which
 // sends nothing (version_try); labels (taf_labels); missions (mission_create, mission); what the tafs know of the
 // business (business_context); taps, typing and scrolling in the app during a drive, where the app refuses any touch
@@ -591,7 +592,7 @@ var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate"
 // Never named, so irreversible: web_read, whose URL goes to a host the call names and can carry the run's context in
 // its path and query; taf_results, which sets where results go; version_install, which changes what runs unattended
 // later. Their Cards open irreversible, with a count.
-var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_dial", "version_try", "taf_labels",
+var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_resume", "taf_door_api", "taf_dial", "version_try", "taf_labels",
 	"mission_create", "mission", "business_context", "app_act", "create_item", "update_item"}
 
 // controlHosts are the platform's own control servers (KIFF_CONTROL_HOSTS, URLs), set once at start. The control mark
