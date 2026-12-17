@@ -86,6 +86,17 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		row("delete_draft", "delete", "", gateOpen),
 		row("send_invoice", "irreversible", "", gateAsks),
 	}
+	// Case D, a Card whose only count is KIFF's own ceiling: it never
+	// answers an irreversible call's ask, which the owner never counted, and
+	// still bounds a delete.
+	guarded := []gateRow{
+		row("send_invoice", "irreversible", "", gateAsks),
+		row("update_note", "irreversible", "", gateAsks),
+		row("execute_order", "irreversible", "write", gateAsks),
+		row("delete_draft", "delete", "", gateLimits),
+	}
+	guard := map[string]any{"quantity": "count", "limit": float64(mandate.GuardLimit), "window": "calendar_day", "origin": string(mandate.OriginGuard)}
+	dayGuard := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}
 	sum := map[string]any{"quantity": "sum", "parameter": "amount_cents", "limit": float64(40800), "window": "calendar_day"}
 	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}
@@ -101,6 +112,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		{"A", desk, []any{sum}, []mandate.Aggregate{daySum}},
 		{"B", invoices, []any{count}, []mandate.Aggregate{dayCount}},
 		{"C", sums, []any{sum}, []mandate.Aggregate{daySum}},
+		{"D", guarded, []any{guard}, []mandate.Aggregate{dayGuard}},
 	} {
 		grants := make([]any, 0, len(c.rows))
 		for _, r := range c.rows {
@@ -370,7 +382,8 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 	// A limits row whose only count is KIFF's safety ceiling says so
 	// (gate_limit guard): the ceiling counts its calls but draws no line on
 	// the Card. With an owner's count beside it, the row's limit is the
-	// owner's and gate_limit is not served.
+	// owner's and gate_limit is not served. An irreversible call is never
+	// answered by the ceiling alone, so no irreversible row says it.
 	guard := map[string]any{"quantity": "count", "limit": float64(10000), "window": "calendar_day", "origin": "guard"}
 	for _, c := range []struct {
 		name string
@@ -379,7 +392,7 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 		want any
 	}{
 		{"delete, guard only", []any{guard}, grant("delete_note", open("delete")), gateLimitGuard},
-		{"access else, guard only", []any{guard}, grant("share_link", open("irreversible")), gateLimitGuard},
+		{"access else, guard only: its other irreversible calls ask too", []any{guard}, grant("share_link", open("irreversible")), nil},
 		{"delete, owner count and guard", []any{count, guard}, grant("delete_note", open("delete")), nil},
 		{"delete, owner count", []any{count}, grant("delete_note", open("delete")), nil},
 		{"plain read, guard only", []any{guard}, grant("plain_read"), nil},

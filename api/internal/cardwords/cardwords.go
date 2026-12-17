@@ -401,7 +401,7 @@ func opensEveryCall(g Grant) bool {
 // on its own (mandate.CountedOpening).
 func countsCalls(c Card) bool {
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" && a.Origin != string(mandate.OriginGuard) {
 			return true
 		}
 	}
@@ -413,7 +413,7 @@ func countsCalls(c Card) bool {
 // read asks each time, and its opening reads as any other.
 func callsCount(c Card, w *words.Words) string {
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" && a.Origin != string(mandate.OriginGuard) {
 			if line, ok := Calls(a.Limit, a.Window, w); ok {
 				return line
 			}

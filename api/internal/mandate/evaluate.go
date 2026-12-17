@@ -612,7 +612,8 @@ func CarriedOver(m Mandate, req Request) bool {
 
 // CountedOpening reports whether every Card of ms that covers req and is in
 // force opened req's class for it (Opened: a carry-over isn't an opening)
-// and holds a count total above 0 for the whole Card: the owner chose how
+// and holds a count total of the owner's above 0 for the whole Card (never
+// KIFF's own ceiling): the owner chose how
 // many of these calls run on their own. No covering Card is false.
 func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 	n := 0
@@ -628,12 +629,13 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 	return n > 0
 }
 
-// counted says whether m holds a count total above 0 over all its calls: a
-// count of 0 asks each call, and a count per value (Quantity.Per) bounds
-// each value, not the calls.
+// counted says whether m holds a count total of the owner's above 0 over all
+// its calls: a count of 0 asks each call, a count per value (Quantity.Per)
+// bounds each value, not the calls, and KIFF's own ceiling (Aggregate.Guard)
+// is never the owner's choice of how many calls run on their own.
 func counted(m Mandate) bool {
 	for _, a := range m.Aggregates {
-		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0 {
+		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0 && !a.Guard() {
 			return true
 		}
 	}
