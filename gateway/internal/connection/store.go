@@ -99,6 +99,15 @@ type Connection struct {
 	// Paused says why its verify read paused it; nothing is sent through it
 	// until the owner resumes it. "" when it runs.
 	Paused string `json:"paused,omitempty"`
+	// Class, ClassFloor and ClassUnknown are KIFF's class record for the tool,
+	// as stored when it was connected (classOf, gateway.ClassRecord): its class,
+	// the lowest kind a Card may sign for it, and whether no rule or reviewed row
+	// says what it does. Served so a builder of the account's Cards reads the
+	// class KIFF holds, never one it guesses from a name. "" for a row stored
+	// before the class record was kept. Read only: no request sets them.
+	Class        string `json:"class"`
+	ClassFloor   string `json:"class_floor"`
+	ClassUnknown bool   `json:"class_unknown"`
 }
 
 // Store keeps connections in gateway.tools.
@@ -122,14 +131,16 @@ const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount
 		 WHERE i.tenant_id = gateway.tools.tenant_id AND i.tool = gateway.tools.name AND i.verify_evidence IS NOT NULL
 		   AND i.updated_at > COALESCE(gateway.tools.resumed_at, '-infinity'::timestamptz)
 		   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
-		 ORDER BY i.updated_at DESC LIMIT 1), '')`
+		 ORDER BY i.updated_at DESC LIMIT 1), ''),
+	class, class_floor, class_unknown`
 
 func scanConn(row pgx.Row) (Connection, error) {
 	var c Connection
 	var schema, fixed, unit, amount, pins, output []byte
 	err := row.Scan(&c.Name, &c.Description, &c.URL, &c.UpstreamTool, &c.AmountArg, &c.AmountUnit, &c.AmountScale, &c.IdempotencyArg, &c.ReadOnly,
 		&c.Mode, &c.Audience, &c.HasCredential, &schema, &c.CreatedAt, &c.UpdatedAt, &c.OutcomeContract, &c.OutcomeLookupTool, &c.ResourceArg,
-		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &output, &c.Paused)
+		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &output, &c.Paused,
+		&c.Class, &c.ClassFloor, &c.ClassUnknown)
 	c.InputSchema = schema
 	if len(output) > 0 {
 		c.OutputSchema = output
