@@ -3211,7 +3211,7 @@
   {
    "app": "asana",
    "field": "download_url",
-   "why": "A temporary link to the file's bytes on a storage host (the reference's example is s3.amazonaws.com), valid for about two minutes. The reference names no sign-in for it, so whoever holds it while it lasts opens the file: it stays a raise."
+   "why": "A temporary link to the file's bytes on another service's storage host, valid for about two minutes. The reference names no sign-in for it, so whoever holds it while it lasts opens the file: it stays a raise."
   },
   {
    "app": "asana",
