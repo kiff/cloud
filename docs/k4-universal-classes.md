@@ -276,6 +276,49 @@ the alias, unknown and closed. Nothing stored changes.
    only raises: a tool with none, or one that names nothing that lets anyone in, classes as before. Held by
    `TestAReadWhoseOutputHandsOutAccessAsksEveryCall`, `TestAnOutputSchemaThatNamesNothingChangesNothing` and, through
    the relay and a verified server, `TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall` (api e2e).
+   **Links, by one rule for every app.** A read that hands out a no-sign-in link is kept safe by what
+   the vendor declares, never by its app's row. The 432 `hands_out: link` rows in 59 apps' tables were each written by
+   hand, and an app nobody reviewed handed its links out as plain reads. That made a per-app table needed for safety,
+   which this contract forbids. So:
+   - **The signal.** In the output schema the gateway already keeps (above), at any depth the walk above reads, a link
+     is handed out by:
+     - a string property (or one whose type isn't given, or an array of them) whose name, lowercased with `_`, `-` and
+       `.` removed, ends in `url`, `uri`, `link`, `links` or `href`, or holds `download` or `signed`;
+     - a string with `format: uri` or `format: uri-reference`;
+     - any string beside a property holding `expires`, in the same object. A boolean `is_signed`, or an `expires_at` on
+       its own, hands out nothing.
+
+     No expiry or holder name is needed beside a link: whether it expires changes how long someone keeps it, not
+     whether they get in.
+   - **What it gives.** The read is `irreversible`, `hands_out: link`, asks every call (`each_call`), floored at its
+     class, and isn't `kind_known`, exactly as the narrower shape rule above. It reads names only, never what a person
+     wrote, and is the same for every app.
+   - **What the schema doesn't say.** A managed tool whose output schema is unread (too big, or not JSON) is held, as
+     today. A read whose schema can carry a field it doesn't name (an object with open `additionalProperties`, or no
+     schema at all) is not raised by this rule. Instead, planque's answer-time pass (`withoutLinks`) takes out of its
+     answer every string under a key this rule names, and every string value that parses as an `http` or `https` URL,
+     before it reaches the taf, unless a lowering below proves that host. The same names are read in both places, from one
+     pinned list (`testdata/link-names.json`) that both repositories hold to.
+   - **Lowering needs two.** An app's row may lower a link field this rule raised only by naming the field, the
+     vendor's reference that says the link needs the person's own sign-in (an API self link that answers only with the
+     connection's bearer, or a page on the vendor's own sign-in-only host), and that host. The second signal is checked
+     on every answer, not trusted: planque reads the field's value, and a value whose host isn't the row's host is taken
+     out as above. A row that names no host, or a host anyone can open (a CDN, a storage bucket, a file host), stops the
+     tables loading. A field the row doesn't name keeps the raise, so a field a vendor adds later is never lowered until
+     a review names it.
+   - **The 432 rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`
+     loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
+     A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
+     the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
+     shrink.
+   - **The test set is the 59 reviewed apps.** Positive cases: every `hands_out: link` row, through
+     `TestEveryLinkRowIsRaisedByTheSchemaAlone`. Negative cases: every reviewed read whose why says its links need a
+     sign-in, or that planque takes them out. Each one either keeps its raise or lowers only through a two-signal row,
+     and `TestALinkReadLowersOnlyWithTwoSignals` holds that row's host check. The false positives (reads raised whose
+     links do need a sign-in) are counted on the managed catalog, by toolkit and by field name, before the build ships.
+     They decide which lowering rows come first, never whether the rule ships.
+   - **The cases sweep goes on.** Each finding becomes a case for these tests or a two-signal lowering, never a new
+     raise-only row.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
