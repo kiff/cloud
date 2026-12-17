@@ -366,3 +366,59 @@ func TestWithinIsMoneysAndAddingItWidens(t *testing.T) {
 		t.Errorf("the same Card again widens: %+v", ws)
 	}
 }
+
+// Invariant: for a gateway money call (no entity state), the served gate's read of the Cards beside each other bounds the
+// call exactly when the decision does: MoneyBounded on the Card's grant equals BoundedMoney on the same Cards
+// Category: authority
+// Attack: the served gate says "each call asks you first" while the decision runs the call within its figures (a state-scoped
+// Card without within beside it), or "limits" where the decision asks (a state-scoped total or cap the call never meets)
+// Refused: a beside grant counts only where it applies to a call with no entity state, as grantsFor applies it
+func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testing.T) {
+	// A gateway call: no entity state, on grants that name none.
+	gateway := func(id string) mandate.Mandate {
+		m := bounded(id, 500, 5000)
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].EntityStates = nil
+		return m
+	}
+	call := moneyAsk(100)
+	call.EntityState = ""
+	scoped := func(m mandate.Mandate, states ...string) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].EntityStates = states
+		return m
+	}
+	noWithin := func(m mandate.Mandate) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+		return m
+	}
+	noTotal := func(m mandate.Mandate) mandate.Mandate { m.Aggregates = nil; return m }
+	noCap := func(m mandate.Mandate) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].PerAction = nil
+		return m
+	}
+	a := gateway("a")
+	for _, c := range []struct {
+		why    string
+		card   mandate.Mandate
+		beside mandate.Mandate
+	}{
+		{"a bounded Card beside itself", a, a},
+		{"a state-scoped Card without within", a, noWithin(scoped(gateway("b"), "DISPUTED"))},
+		{"a Card without within for every state", a, noWithin(gateway("b"))},
+		{"a state-scoped Card with within", a, scoped(gateway("b"), "DISPUTED")},
+		{"the total on another Card for every state", noTotal(a), noCap(gateway("b"))},
+		{"the total on a state-scoped Card", noTotal(a), noCap(scoped(gateway("b"), "DISPUTED"))},
+		{"the cap on a state-scoped Card", noCap(a), noTotal(scoped(gateway("b"), "DISPUTED"))},
+		{"the cap on another Card for every state", noCap(a), noTotal(gateway("b"))},
+	} {
+		cards := []mandate.Mandate{c.card, c.beside}
+		served := mandate.MoneyBounded(c.card, c.card.Grants[0], "amount_cents", cards, base, false)
+		decided := mandate.BoundedMoney(cards, call, base)
+		if served != decided {
+			t.Errorf("%s: served bounded %v, decided %v", c.why, served, decided)
+		}
+	}
+}
