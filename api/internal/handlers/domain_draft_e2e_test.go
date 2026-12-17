@@ -385,6 +385,9 @@ func TestDraftSave_Postgres_CoachNeverReplacesThePersonsDraft(t *testing.T) {
 	if err := drafts.Save(ctx, tenantID, []byte("coach's"), domain.PreparedByCoach); !errors.Is(err, domain.ErrPersonsDraft) {
 		t.Fatalf("Coach over the person's draft: %v", err)
 	}
+	if err := drafts.Save(ctx, tenantID, []byte("observed"), domain.PreparedByObserved); !errors.Is(err, domain.ErrPersonsDraft) {
+		t.Fatalf("an observed save over the person's draft: %v", err)
+	}
 	if td, err := drafts.Load(ctx, tenantID); err != nil || string(td.YAML) != "theirs" || td.PreparedBy != domain.PreparedByPerson {
 		t.Fatalf("the person's draft: %q %q %v", td.YAML, td.PreparedBy, err)
 	}
@@ -399,4 +402,48 @@ func TestDraftSave_Postgres_CoachNeverReplacesThePersonsDraft(t *testing.T) {
 	if td, _ := drafts.Load(ctx, tenantID); string(td.YAML) != "p" || td.PreparedBy != domain.PreparedByPerson {
 		t.Fatalf("the person's save over Coach's: %q %q", td.YAML, td.PreparedBy)
 	}
+}
+
+// saveAtDelete saves other bytes after the activate's locked read and before
+// its delete would run: through another connection, it waits on the row's
+// lock; the delete then finds the row still the signed bytes, or, without the
+// lock, not.
+func TestDraftActivate_Postgres_TheDeleteTakesOnlyTheSignedBytes(t *testing.T) {
+	pool := requireDraftPostgres(t)
+	resetDraftCloudMeta(t, pool)
+	tenantID := "ten-e2e-delete"
+	seedTenantRow(t, pool, tenantID)
+	ctx := context.Background()
+	signed := []byte(strings.TrimSpace(validE2EYAML))
+	if err := domain.NewPostgresDraftSource(pool).Save(ctx, tenantID, signed, domain.PreparedByPerson); err != nil {
+		t.Fatal(err)
+	}
+	// The row now holds other bytes than the ones the delete is given.
+	if _, err := pool.Exec(ctx, `UPDATE cloud_meta.tenant_domain_drafts SET yaml = $2 WHERE tenant_id = $1`, tenantID, []byte(string(signed)+"\n# since")); err != nil {
+		t.Fatal(err)
+	}
+	h := handlers.NewDraftHandler(domain.NewPostgresSource(pool), &stale{PostgresDraftSource: domain.NewPostgresDraftSource(pool), yaml: signed},
+		executors.DefaultRegistry(), &fakeResetter{}, pool, handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))))
+	inner := http.NewServeMux()
+	h.Register(inner)
+	rec := httptest.NewRecorder()
+	withFakeIdentity(inner, auth.Identity{Tenant: tenantID, Subject: "subj", Roles: []string{"tenant_owner"}}).ServeHTTP(rec,
+		httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader(`{"digest":"`+domain.DraftDigest(signed)+`"}`)))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("activate over changed bytes: %d %s", rec.Code, rec.Body.String())
+	}
+	if d := readDraftYAML(t, pool, tenantID); !strings.HasSuffix(d, "# since") {
+		t.Fatalf("the newer draft was deleted: %q", d)
+	}
+}
+
+// stale is a draft store whose Load still serves the signed bytes after the
+// row changed: the read the handler checked the digest against.
+type stale struct {
+	*domain.PostgresDraftSource
+	yaml []byte
+}
+
+func (s *stale) Load(ctx context.Context, tenantID string) (domain.TenantDraft, error) {
+	return domain.TenantDraft{TenantID: tenantID, YAML: s.yaml, PreparedBy: domain.PreparedByPerson}, nil
 }

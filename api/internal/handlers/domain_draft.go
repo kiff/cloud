@@ -412,9 +412,15 @@ func (h *DraftHandler) commitActivateTx(ctx context.Context, tenantID string, ya
 		return err
 	}
 
-	const del = `DELETE FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1`
-	if _, err := tx.Exec(ctx, del, tenantID); err != nil {
+	// Only the row holding the bytes signed is deleted; any other is a
+	// draft saved since, kept, and the activate is refused.
+	const del = `DELETE FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1 AND yaml = $2`
+	tag, err := tx.Exec(ctx, del, tenantID, yaml)
+	if err != nil {
 		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return errDraftChanged
 	}
 	return tx.Commit(ctx)
 }

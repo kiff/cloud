@@ -74,8 +74,8 @@ func (p *PostgresDraftSource) Load(ctx context.Context, tenantID string) (Tenant
 
 // Save implements DraftSource. Upsert; last write wins.
 func (p *PostgresDraftSource) Save(ctx context.Context, tenantID string, yaml []byte, by string) error {
-	// Coach's save replaces only a draft Coach prepared; the person's
-	// replaces any. One statement, so a person's save landing first is
+	// Only the person's own save replaces a draft the person prepared;
+	// any save replaces one the person didn't. One statement, so a person's save landing first is
 	// never overwritten by Coach's.
 	const stmt = `
 		INSERT INTO ` + tenant.MetaSchema + `.tenant_domain_drafts
@@ -85,7 +85,7 @@ func (p *PostgresDraftSource) Save(ctx context.Context, tenantID string, yaml []
 		SET yaml = EXCLUDED.yaml,
 		    updated_at = NOW(),
 		    prepared_by = EXCLUDED.prepared_by
-		WHERE EXCLUDED.prepared_by <> 'coach' OR tenant_domain_drafts.prepared_by = 'coach'
+		WHERE EXCLUDED.prepared_by = 'person' OR tenant_domain_drafts.prepared_by <> 'person'
 	`
 	tag, err := p.pool.Exec(ctx, stmt, tenantID, yaml, by)
 	if err != nil {

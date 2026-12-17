@@ -383,6 +383,19 @@ func TestADomainDraftActivatesOnlyAsShown(t *testing.T) {
 	if err := drafts.Save(context.Background(), "tenant-A", []byte("c"), domain.PreparedByPerson); err != nil {
 		t.Fatal(err)
 	}
+	// An observed save never replaces the person's draft either; it may replace Coach's.
+	if err := drafts.Save(context.Background(), "tenant-A", []byte("o"), domain.PreparedByObserved); !errors.Is(err, domain.ErrPersonsDraft) {
+		t.Fatalf("an observed save over the person's draft: %v", err)
+	}
+	_ = drafts.Delete(context.Background(), "tenant-A")
+	for _, by := range []string{domain.PreparedByCoach, domain.PreparedByObserved, domain.PreparedByCoach} {
+		if err := drafts.Save(context.Background(), "tenant-A", []byte(by), by); err != nil {
+			t.Fatalf("%s over a draft no person wrote: %v", by, err)
+		}
+	}
+	if err := drafts.Save(context.Background(), "tenant-A", []byte("c"), domain.PreparedByPerson); err != nil {
+		t.Fatal(err)
+	}
 	// Activated as shown, it goes through.
 	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
 	rec := httptest.NewRecorder()

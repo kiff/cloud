@@ -41,8 +41,8 @@ type DraftSource interface {
 	// Save upserts the draft, prepared by by (PreparedByPerson or
 	// PreparedByCoach). The yaml may be invalid mid-edit; callers are
 	// responsible for validating before promoting to the active Source.
-	// Coach's save never replaces a draft the person prepared: it's
-	// refused with ErrPersonsDraft, and the person's draft is kept.
+	// Only the person's own save replaces a draft the person prepared;
+	// any other is refused with ErrPersonsDraft, and theirs is kept.
 	Save(ctx context.Context, tenantID string, yaml []byte, by string) error
 
 	// Delete removes the draft. Used inside the activate
@@ -71,8 +71,9 @@ const (
 	PreparedByObserved = "observed"
 )
 
-// ErrPersonsDraft is Coach's save refused because the person has a draft of
-// their own open: it's kept, never replaced without them.
+// ErrPersonsDraft is a save by anyone but the person refused because the
+// person has a draft of their own open: it's kept, never replaced without
+// them.
 var ErrPersonsDraft = errors.New("domain: the person has a draft of their own open; Coach's draft wasn't saved")
 
 // DraftDigest is the digest a person is shown and signs to activate a

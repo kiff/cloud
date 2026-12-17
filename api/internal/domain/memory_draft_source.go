@@ -38,7 +38,7 @@ func (m *MemoryDraftSource) Load(_ context.Context, tenantID string) (TenantDraf
 func (m *MemoryDraftSource) Save(_ context.Context, tenantID string, yaml []byte, by string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if old, ok := m.all[tenantID]; ok && by == PreparedByCoach && old.PreparedBy != PreparedByCoach {
+	if old, ok := m.all[tenantID]; ok && by != PreparedByPerson && old.PreparedBy == PreparedByPerson {
 		return ErrPersonsDraft
 	}
 	m.all[tenantID] = TenantDraft{
