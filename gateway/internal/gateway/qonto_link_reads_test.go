@@ -7,8 +7,9 @@ import "testing"
 // export's download and a quote's public link each open with no Qonto
 // sign-in, and an upload link lets whoever holds it write to the account's
 // storage. Its Business API reference adds an invoice's and a credit note's
-// public page, which open with no sign-in too, and a quote's on its list. Each of these hands out access, so each asks its owner on every
-// call, marked read-only or not, whatever a Card counts.
+// public page, which open with no sign-in too, and a quote's on its list.
+// Each of these hands out access, so each asks its owner on every call,
+// marked read-only or not, whatever a Card counts.
 func TestQontosReadsThatHandOutLinksAskEveryCall(t *testing.T) {
 	for _, name := range []string{
 		"get_attachment",               // "a short-lived presigned url"
@@ -20,7 +21,9 @@ func TestQontosReadsThatHandOutLinksAskEveryCall(t *testing.T) {
 		"export_transaction_attachments",
 		"request_attachment_upload", // "a short-lived write credential to object storage"
 		// Qonto's Business API reference, whose objects these answer whole:
-		"list_client_invoices", // invoice_url: "URL of the invoice public page, accessible without authentication for 180 days after issuance"
+		// invoice_url: "URL of the invoice public page, accessible without
+		// authentication for 180 days after issuance"
+		"list_client_invoices",
 		"get_client_invoice",
 		"list_credit_notes", // credit_note_url: "URL of the credit note public page, accessible without authentication."
 		"get_credit_note",
