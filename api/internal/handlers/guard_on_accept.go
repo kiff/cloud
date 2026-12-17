@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"slices"
@@ -98,6 +99,49 @@ func kiffWantsGuard(c mandate.Mandate, drafted, inForce []mandate.Mandate, class
 	return slices.ContainsFunc(inForce, func(o mandate.Mandate) bool {
 		return o.ID == c.ID && slices.ContainsFunc(o.Aggregates, mandate.Aggregate.Guard)
 	})
+}
+
+// ceilingNotKIFFs is why a signed draft, or a preview, is refused with the
+// switch on: KIFF's rules would change its ceiling, and a signed draft's Cards
+// are the bytes signed.
+const ceilingNotKIFFs = "these Cards' safety ceiling isn't the one KIFF's rules give (count, 10000, calendar_day, origin guard, only where they put it): draft them again as KIFF words them, then sign"
+
+// guardsForDraft is a draft's Cards with KIFF's ceiling as its rules give it
+// (guardsOnAccept), and whether that changed them. A signed draft, or a
+// preview of one to sign, is never rewritten: a change refuses it (409), so
+// the Cards stored are the bytes signed, never wider or narrower after the
+// signature. An unsigned draft is rewritten, and waits for its owner to
+// confirm it as it now reads.
+func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw []json.RawMessage, cards []mandate.Mandate, signed bool) ([]json.RawMessage, bool, int, string) {
+	existing, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		return nil, false, http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
+	}
+	inForce := slices.DeleteFunc(existing, func(m mandate.Mandate) bool { return !m.Active(h.now()) })
+	guarded, changed := guardsOnAccept(raw, cards, inForce, h.storedClassOf(r, tenantID), h.now())
+	if changed && signed {
+		return nil, false, http.StatusConflict, ceilingNotKIFFs
+	}
+	return guarded, changed, 0, ""
+}
+
+type rewriteMarkKey struct{}
+
+// withRewriteMark lets newDraft say it rewrote the draft (draftRewrote), for
+// the submit to read (rewroteDraft).
+func withRewriteMark(r *http.Request) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), rewriteMarkKey{}, new(bool)))
+}
+
+func draftRewrote(r *http.Request) {
+	if p, ok := r.Context().Value(rewriteMarkKey{}).(*bool); ok {
+		*p = true
+	}
+}
+
+func rewroteDraft(r *http.Request) bool {
+	p, ok := r.Context().Value(rewriteMarkKey{}).(*bool)
+	return ok && *p
 }
 
 // guardMismatch is why a Card issued directly is refused with the switch on:

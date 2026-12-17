@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -229,5 +231,74 @@ func TestADraftMadeFromACardKeepsEachTotalWhole(t *testing.T) {
 		if len(got) != 3 || got[0].Origin != string(mandate.OriginGuard) || got[1].Per != "invoice" || got[1].Origin != "" || got[2].Quantity != "sum(amount_cents)" || got[2].Per != "" {
 			t.Errorf("%s drafted the totals as %+v", name, got)
 		}
+	}
+}
+
+// Invariant: with KIFF's ceiling on, a signed draft's Cards are the bytes signed: KIFF never rewrites them after the
+// signature, its preview refuses what a signed submit would refuse, and a draft it does rewrite (unsigned) waits for its owner
+// Category: authority
+// Attack: an app signs a draft whose ceiling KIFF's rules would strip or add, and KIFF stores the Cards changed after the
+// signature (wider when it strips one), with the preview the app checked showing neither
+// Refused: 409 for the signed submit and for the preview, nothing stored; an unsigned submit is rewritten and not confirmed
+func TestASignedDraftIsNeverRewrittenAfterItsSignature(t *testing.T) {
+	r := newDraftRig(t, WithGuardOnAccept(true))
+	withGuard := func(id string) map[string]any {
+		c := card(id, "rae")
+		c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
+		return c
+	}
+	stored := func(id string) bool {
+		ds, _ := r.drafts.Waiting(context.Background(), "t1", r.now)
+		for _, d := range ds {
+			if strings.Contains(string(d.Cards), id) {
+				return true
+			}
+		}
+		return r.cardActive(id)
+	}
+	preview := func(c map[string]any) int {
+		return do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}}).Code
+	}
+
+	// A guard where KIFF's rules put none (the Card has the owner's own total): signed, it's refused, and so is its preview.
+	if code := preview(withGuard("rae-g")); code != http.StatusConflict {
+		t.Fatalf("preview of a ceiling KIFF would strip: %d", code)
+	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withGuard("rae-g")}})
+	if code != http.StatusConflict || !strings.Contains(fmt.Sprint(out["error"]), "safety ceiling") || stored("rae-g") {
+		t.Fatalf("signed submit KIFF would rewrite: %d %v, stored %v", code, out, stored("rae-g"))
+	}
+
+	// The same draft unsigned: rewritten, and waiting for its owner, never confirmed at once.
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withGuard("rae-u")}})
+	var d map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &d)
+	if rr.Code != http.StatusCreated || d["status"] != "draft" || strings.Contains(rr.Body.String(), `"origin":"guard"`) || r.cardActive("rae-u") {
+		t.Fatalf("unsigned rewrite: %d %s", rr.Code, rr.Body.String())
+	}
+
+	// The ceiling's shape with no origin: the preview refuses it as a submit does.
+	unmarked := card("rae-n", "rae")
+	unmarked["aggregates"] = append(unmarked["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day"})
+	if code := preview(unmarked); code != http.StatusUnprocessableEntity {
+		t.Fatalf("preview of an unmarked ceiling: %d", code)
+	}
+
+	// A draft KIFF wouldn't change: previewed, signed and stored byte for byte.
+	plain := card("rae-p", "rae")
+	if code := preview(plain); code != http.StatusOK {
+		t.Fatalf("preview of a draft KIFF keeps: %d", code)
+	}
+	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{plain}})
+	if code != http.StatusCreated || out["status"] != "confirmed" || !r.cardActive("rae-p") {
+		t.Fatalf("signed submit of a draft KIFF keeps: %d %v", code, out)
+	}
+	got, _ := r.drafts.Get(context.Background(), "t1", out["id"].(string))
+	want, _ := json.Marshal([]any{plain})
+	var a, b any
+	_ = json.Unmarshal(got.Cards, &a)
+	_ = json.Unmarshal(want, &b)
+	if !reflect.DeepEqual(a, b) {
+		t.Fatalf("stored %s, signed %s", got.Cards, want)
 	}
 }

@@ -504,6 +504,19 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
+	// As a signed submit is checked: the ceiling's shape without its mark, and,
+	// with the switch on, a ceiling other than KIFF's, are refused before
+	// anything is worded, so the words an app checks are the Cards stored.
+	if status, msg := h.unmarkedCeilingRefusal(r, tenantID, plan.cards); status != 0 {
+		writeJSON(w, status, map[string]string{"error": msg})
+		return
+	}
+	if h.guardOnAccept {
+		if _, _, status, msg := h.guardsForDraft(r, tenantID, body.Cards, plan.cards, true); status != 0 {
+			writeJSON(w, status, map[string]string{"error": msg})
+			return
+		}
+	}
 	raw := body.Cards
 	if raw == nil {
 		raw = []json.RawMessage{}
@@ -530,6 +543,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 // it where they see its terms, with the phone's signature. retireRest
 // retires the agent's Cards raw doesn't name (draftCards).
 func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, confirm, retireRest bool) {
+	r = withRewriteMark(r)
 	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retireRest, "")
 	if status != 0 {
 		if msg == errReadAgain {
@@ -544,6 +558,11 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	// it widens a Card in force and the approval key didn't sign the submit:
 	// then it waits, as a draft does, for the owner to confirm it with the
 	// fingerprint where they see its terms (the widening rule).
+	// A draft KIFF rewrote (its ceiling) is never confirmed at once: no one has
+	// read it as it now stands.
+	if rewroteDraft(r) {
+		confirm = false
+	}
 	if confirm && !criticallySigned(r) {
 		ws, _, status, msg := h.draftWidens(r, tenantID, d.ID, false, "")
 		if status != 0 {
@@ -602,17 +621,20 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	if h.guardOnAccept {
 		// KIFF's ceiling goes into the Cards before they're worded and
-		// versioned, so it's in what the person reads and signs.
-		existing, err := h.store.List(r.Context(), tenantID)
-		if err != nil {
-			return agentdrafts.D{}, "", http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
+		// versioned. A signed draft is never rewritten: its Cards are the
+		// bytes signed, so one KIFF would change is refused (guardsForDraft).
+		_, signed := auth.SignedWithFrom(r.Context())
+		guarded, changed, status, msg := h.guardsForDraft(r, tenantID, raw, plan.cards, signed)
+		if status != 0 {
+			return agentdrafts.D{}, "", status, msg
 		}
-		inForce := slices.DeleteFunc(existing, func(m mandate.Mandate) bool { return !m.Active(h.now()) })
-		if guarded, changed := guardsOnAccept(raw, plan.cards, inForce, h.storedClassOf(r, tenantID), h.now()); changed {
+		if changed {
 			raw = guarded
 			if plan, status, msg = h.draftCards(r, tenantID, agentID, raw, noTools, retireRest); status != 0 {
 				return agentdrafts.D{}, "", status, msg
 			}
+			// Rewritten, it waits for its owner to confirm it as KIFF now words it.
+			draftRewrote(r)
 		}
 	}
 	lines, status, msg := h.draftLines(r, tenantID, plan.cards)
