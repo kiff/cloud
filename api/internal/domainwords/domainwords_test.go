@@ -278,3 +278,60 @@ func TestActionsAreListedInTheLanguagesOwnWay(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: the invoices and support-desk standard domains read in plain words, with a held action said as the Card says it and listed under the roles that may propose it
+// Category: truth
+// Attack: a void that asks first reads as if it ran alone, or the billing role isn't shown as able to void because the approver's permission was counted as its own
+// Refused: both domains are pinned word for word in English
+func TestTheStandardDomainsRead(t *testing.T) {
+	read := func(slug string) []string {
+		tmpl, err := templates.Get(slug)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parsed, err := domain.ParseAndBuild(tmpl.YAML, executors.DefaultRegistry())
+		if err != nil {
+			t.Fatal(err)
+		}
+		spec := parsed.Spec
+		for i, a := range spec.Actions {
+			for j := range a.Parameters {
+				if a.Parameters[j].Name == "amount_cents" {
+					spec.Actions[i].Parameters[j].Unit, spec.Actions[i].Parameters[j].Scale = "EUR", 2
+				}
+			}
+		}
+		got, err := Lines(spec, words.EN, coach)
+		if err != nil {
+			t.Fatalf("%s: %v", slug, err)
+		}
+		return got
+	}
+	for slug, want := range map[string][]string{
+		"invoices": {
+			"Coach prepared these rules from KIFF's invoices rules. Nothing in them applies until you sign.",
+			"An invoice goes: new → draft → sent → paid",
+			"An invoice goes: draft → voided",
+			"An invoice goes: sent → voided",
+			"Send an invoice · only when the invoice is draft · the amount at least €0.01 · only with a Card that allows it",
+			"Send a reminder · only when the invoice is sent",
+			"Void an invoice · only when the invoice is draft or sent · Each call asks you first",
+			"Admins may: send an invoice, send a reminder, void an invoice",
+			"Billing may: send an invoice, send a reminder, void an invoice",
+		},
+		"support-desk": {
+			"Coach prepared these rules from KIFF's support desk rules. Nothing in them applies until you sign.",
+			"A ticket goes: new → open → answered → closed",
+			"A ticket goes: answered → open",
+			"Reply · only when the ticket is open or answered",
+			"Close a ticket · only when the ticket is answered",
+			"Give a goodwill credit · only when the ticket is open or answered · the amount at least €0.01 · only with a Card that allows it",
+			"Admins may: reply, close a ticket, give a goodwill credit",
+			"Support may: reply, close a ticket",
+		},
+	} {
+		if got := read(slug); !slices.Equal(got, want) {
+			t.Errorf("%s:\n got %q\nwant %q", slug, got, want)
+		}
+	}
+}

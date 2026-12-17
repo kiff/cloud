@@ -1,0 +1,73 @@
+# support-desk template: a standard domain for a support queue.
+#
+# A ticket is answered while it's open, closed only once it's answered, and
+# reopened when the customer writes back. A goodwill credit runs only under
+# an issued Card (requires_authority), drawing its amount against the Card.
+# Coach offers it at Setup for a support job and writes the account's unit
+# and scale into the draft it saves, so the signed bytes name the currency.
+
+domain: support-desk
+entity: Ticket
+
+events:
+  - TICKET_OPENED
+  - TICKET_ANSWERED
+  - CUSTOMER_REPLIED
+  - TICKET_CLOSED
+
+states:
+  - OPEN
+  - ANSWERED
+  - CLOSED
+
+transitions:
+  - on: TICKET_OPENED
+    from: ""
+    to: OPEN
+  - on: TICKET_ANSWERED
+    from: OPEN
+    to: ANSWERED
+  - on: CUSTOMER_REPLIED
+    from: ANSWERED
+    to: OPEN
+  - on: TICKET_CLOSED
+    from: ANSWERED
+    to: CLOSED
+
+actions:
+  - name: REPLY
+    allowed_states: [OPEN, ANSWERED]
+    required_permissions: [support.reply]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+
+  - name: CLOSE_TICKET
+    allowed_states: [ANSWERED]
+    required_permissions: [support.close]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+
+  - name: ISSUE_GOODWILL_CREDIT
+    allowed_states: [OPEN, ANSWERED]
+    required_parameters: [amount_cents]
+    parameters:
+      - name: amount_cents
+        type: int
+        min: 1
+    required_permissions: [support.credit]
+    risk: medium
+    approval: never
+    executor: cloud.proxy
+    requires_authority: true
+
+permissions:
+  roles:
+    support:
+      - support.reply
+      - support.close
+    admin:
+      - support.reply
+      - support.close
+      - support.credit

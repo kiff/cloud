@@ -969,6 +969,57 @@
     "template": "退款",
     "the": "訂單"
    }
+  },
+  "invoices": {
+   "en": {
+    "actions": {
+     "SEND_INVOICE": "Send an invoice",
+     "SEND_REMINDER": "Send a reminder",
+     "VOID_INVOICE": "Void an invoice"
+    },
+    "lead": "An invoice goes",
+    "params": {
+     "amount_cents": "the amount"
+    },
+    "roles": {
+     "admin": "Admins",
+     "billing": "Billing"
+    },
+    "states": {
+     "": "new",
+     "DRAFT": "draft",
+     "PAID": "paid",
+     "SENT": "sent",
+     "VOIDED": "voided"
+    },
+    "template": "invoices",
+    "the": "the invoice"
+   }
+  },
+  "support-desk": {
+   "en": {
+    "actions": {
+     "CLOSE_TICKET": "Close a ticket",
+     "ISSUE_GOODWILL_CREDIT": "Give a goodwill credit",
+     "REPLY": "Reply"
+    },
+    "lead": "A ticket goes",
+    "params": {
+     "amount_cents": "the amount"
+    },
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "new",
+     "ANSWERED": "answered",
+     "CLOSED": "closed",
+     "OPEN": "open"
+    },
+    "template": "support desk",
+    "the": "the ticket"
+   }
   }
  },
  "templates": {

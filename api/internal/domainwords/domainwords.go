@@ -13,6 +13,7 @@ package domainwords
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -75,11 +76,11 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 	if c.Replaces {
 		out = append(out, say.Say("DomainReplaces"))
 	}
-	flow, err := flowLine(spec, names, say)
+	flow, err := flowLines(spec, names, say)
 	if err != nil {
 		return nil, err
 	}
-	out = append(out, flow)
+	out = append(out, flow...)
 	for _, a := range spec.Actions {
 		line, err := actionLine(a, names, say, l)
 		if err != nil {
@@ -94,42 +95,62 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 	return append(out, who...), nil
 }
 
-// flowLine is the entity's states in Transitions order, from the start ("")
-// when a transition begins there, each once.
-func flowLine(spec domain.Spec, n words.DomainNames, say words.DomainLines) (string, error) {
-	var order []string
-	seen := map[string]bool{}
-	add := func(s string) {
-		if !seen[s] {
-			seen[s] = true
-			order = append(order, s)
+// flowLines are the entity's states as it moves: one line along its main
+// path, from the start ("") taking the first declared transition to a state
+// not yet on it, then one line for each other move (a branch, or a return),
+// so no arrow ever joins two states the domain doesn't join. A move from a
+// state to itself says nothing new and isn't drawn.
+func flowLines(spec domain.Spec, n words.DomainNames, say words.DomainLines) ([]string, error) {
+	name := func(s string) (string, error) { return named(n.States, s, "state") }
+	line := func(states ...string) (string, error) {
+		names := make([]string, 0, len(states))
+		for _, s := range states {
+			v, err := name(s)
+			if err != nil {
+				return "", err
+			}
+			names = append(names, v)
 		}
+		return say.Say("DomainGoes", "lead", n.Lead, "states", strings.Join(names, " → ")), nil
 	}
-	for _, t := range spec.Transitions {
-		if t.From == "" {
-			add("")
+	used := make([]bool, len(spec.Transitions))
+	path, on := []string{""}, map[string]bool{"": true}
+	for cur := ""; ; {
+		next := -1
+		for i, t := range spec.Transitions {
+			if t.From == cur && !on[t.To] {
+				next = i
+				break
+			}
 		}
-	}
-	for _, t := range spec.Transitions {
-		if t.From != "" {
-			add(t.From)
+		if next < 0 {
+			break
 		}
-		add(t.To)
+		used[next] = true
+		cur = spec.Transitions[next].To
+		path, on[cur] = append(path, cur), true
 	}
-	if len(order) == 0 {
-		for _, s := range spec.States {
-			add(s)
+	if len(path) == 1 {
+		return nil, fmt.Errorf("%w: no move from the start", ErrUnworded)
+	}
+	first, err := line(path...)
+	if err != nil {
+		return nil, err
+	}
+	out := []string{first}
+	for i, t := range spec.Transitions {
+		if used[i] || t.From == t.To {
+			continue
 		}
-	}
-	states := make([]string, 0, len(order))
-	for _, s := range order {
-		name, err := named(n.States, s, "state")
+		l, err := line(t.From, t.To)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
-		states = append(states, name)
+		if !slices.Contains(out, l) {
+			out = append(out, l)
+		}
 	}
-	return say.Say("DomainGoes", "lead", n.Lead, "states", strings.Join(states, " → ")), nil
+	return out, nil
 }
 
 // actionLine is an action's name, then each clause that applies.
@@ -256,7 +277,7 @@ func whoMayLines(spec domain.Spec, n words.DomainNames, say words.DomainLines, l
 		}
 		var actions []string
 		for _, a := range spec.Actions {
-			if covers(has, a.RequiredPermissions) {
+			if covers(has, a.RequiredPermissions, a.ReviewerPermission()) {
 				an, err := named(n.Actions, a.Name, "action")
 				if err != nil {
 					return nil, err
@@ -276,9 +297,12 @@ func whoMayLines(spec domain.Spec, n words.DomainNames, say words.DomainLines, l
 	return out, nil
 }
 
-func covers(has map[string]bool, need []string) bool {
+// covers says whether has holds every permission an action's proposer needs:
+// its reviewer permission is the approver's, not the proposer's, so a role
+// that may propose a held action is listed without it.
+func covers(has map[string]bool, need []string, reviewer string) bool {
 	for _, p := range need {
-		if !has[p] {
+		if p != reviewer && !has[p] {
 			return false
 		}
 	}
