@@ -86,7 +86,8 @@ func TestTheDraftReadServesTheLinesToSign(t *testing.T) {
 	} {
 		src := domain.NewMemorySource()
 		if c.active {
-			if err := src.Save(context.Background(), "tenant-A", []byte(validYAML)); err != nil {
+			// The domain the draft names is in force: signing replaces it.
+			if err := src.Save(context.Background(), "tenant-A", y); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -112,6 +113,10 @@ func TestTheDraftReadServesTheLinesToSign(t *testing.T) {
 type failingSource struct{ *domain.MemorySource }
 
 func (failingSource) Load(context.Context, string) (domain.TenantDomain, error) {
+	return domain.TenantDomain{}, errors.New("store down")
+}
+
+func (failingSource) LoadByDomain(context.Context, string, string) (domain.TenantDomain, error) {
 	return domain.TenantDomain{}, errors.New("store down")
 }
 
@@ -185,11 +190,11 @@ func TestASaveWordsItsOwnBytesAsItsSaver(t *testing.T) {
 	}
 }
 
-// Invariant: a draft's lines say signing replaces the rules in use only when the tenant has a default domain, the one activate replaces
+// Invariant: a draft's lines say signing replaces the rules in use only when the domain the draft names is in force, the one activate writes
 // Category: consent
-// Attack: a tenant whose only domain was made by create (not the default) reads that signing replaces it, while activate adds the draft beside it, so the person signs believing the other domain goes
-// Refused: with only a created domain the lines draw no replace line; with a default domain they do
-func TestTheReplaceLineFollowsTheDefaultDomain(t *testing.T) {
+// Attack: a tenant whose default is another domain (gateway) reads that signing replaces it, while activate adds the draft beside it; or the draft's own domain, made beside the default, is replaced without the line
+// Refused: with only another domain in force the lines draw no replace line; with the draft's own domain in force, default or not, they do
+func TestTheReplaceLineFollowsTheDraftsOwnDomain(t *testing.T) {
 	t.Parallel()
 	y := invoicesInEuros(t)
 	parsed, err := domain.ParseAndBuild(y, executors.DefaultRegistry())
@@ -200,10 +205,14 @@ func TestTheReplaceLineFollowsTheDefaultDomain(t *testing.T) {
 		make     func(*domain.MemorySource) error
 		replaces bool
 	}{
-		"a domain made by create only": {func(s *domain.MemorySource) error {
-			return s.Create(context.Background(), "tenant-A", []byte(validYAML))
-		}, false},
-		"the default domain": {func(s *domain.MemorySource) error { return s.Save(context.Background(), "tenant-A", []byte(validYAML)) }, true},
+		"another domain as the default":     {func(s *domain.MemorySource) error { return s.Save(context.Background(), "tenant-A", []byte(validYAML)) }, false},
+		"the draft's domain as the default": {func(s *domain.MemorySource) error { return s.Save(context.Background(), "tenant-A", y) }, true},
+		"the draft's domain beside another": {func(s *domain.MemorySource) error {
+			if err := s.Save(context.Background(), "tenant-A", []byte(validYAML)); err != nil {
+				return err
+			}
+			return s.Create(context.Background(), "tenant-A", y)
+		}, true},
 	} {
 		src := domain.NewMemorySource()
 		if err := c.make(src); err != nil {

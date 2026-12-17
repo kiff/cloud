@@ -366,3 +366,111 @@ func TestWithinIsMoneysAndAddingItWidens(t *testing.T) {
 		t.Errorf("the same Card again widens: %+v", ws)
 	}
 }
+
+// Invariant: for a gateway money call (no entity state), the served gate's read of the Cards beside each other bounds the
+// call exactly when the decision does: MoneyBounded on the Card's grant equals BoundedMoney on the same Cards
+// Category: authority
+// Attack: the served gate says "each call asks you first" while the decision runs the call within its figures (a state-scoped
+// Card without within beside it), or "limits" where the decision asks (a state-scoped total or cap the call never meets)
+// Refused: a beside grant counts only where it applies to a call with no entity state, as grantsFor applies it
+func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testing.T) {
+	// A gateway call: no entity state, on grants that name none.
+	gateway := func(id string) mandate.Mandate {
+		m := bounded(id, 500, 5000)
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].EntityStates = nil
+		return m
+	}
+	call := moneyAsk(100)
+	call.EntityState = ""
+	scoped := func(m mandate.Mandate, states ...string) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].EntityStates = states
+		return m
+	}
+	noWithin := func(m mandate.Mandate) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+		return m
+	}
+	noTotal := func(m mandate.Mandate) mandate.Mandate { m.Aggregates = nil; return m }
+	noCap := func(m mandate.Mandate) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].PerAction = nil
+		return m
+	}
+	// Two grants of the action on one Card, in this order: the decision
+	// reads the Card's opening (Opened, openedWithin), never one grant's.
+	twice := func(m mandate.Mandate, first, second mandate.Grant) mandate.Mandate {
+		m.Grants = []mandate.Grant{first, second}
+		return m
+	}
+	a := gateway("a")
+	within, without := a.Grants[0], noWithin(a).Grants[0]
+	stateWithin := scoped(a, "DISPUTED").Grants[0]
+	uncapped := noCap(a).Grants[0]
+	// opened opens money for one value of currency, within or not.
+	opened := func(m mandate.Mandate, within bool, values ...string) mandate.Mandate {
+		m.Grants = append([]mandate.Grant(nil), m.Grants...)
+		m.Grants[0].Opens = nil
+		for _, v := range values {
+			m.Grants[0].Opens = append(m.Grants[0].Opens, mandate.Opening{Class: "money", Argument: "currency", Value: v, Within: within})
+		}
+		return m
+	}
+	eur := map[string]string{"currency": "EUR"}
+	for _, c := range []struct {
+		why    string
+		card   mandate.Mandate
+		beside mandate.Mandate
+		args   map[string]string
+	}{
+		{"a grant opened within only for EUR, an EUR call", opened(a, true, "EUR"), opened(a, true, "EUR"), eur},
+		{"a grant opened within only for EUR, beside a Card opened within for every call", opened(a, true, "EUR"), gateway("b"), eur},
+		{"a grant opened within only for EUR, beside a Card opened within only for USD", opened(a, true, "EUR"), opened(gateway("b"), true, "USD"), eur},
+		{"a grant opened only for EUR, not within", opened(a, false, "EUR"), opened(a, false, "EUR"), eur},
+		{"a grant opened within for EUR and USD, an EUR call", opened(a, true, "EUR", "USD"), gateway("b"), eur},
+		{"a bounded Card beside itself", a, a, nil},
+		{"a state-scoped Card without within", a, noWithin(scoped(gateway("b"), "DISPUTED")), nil},
+		{"a Card without within for every state", a, noWithin(gateway("b")), nil},
+		{"a state-scoped Card with within", a, scoped(gateway("b"), "DISPUTED"), nil},
+		{"the total on another Card for every state", noTotal(a), noCap(gateway("b")), nil},
+		{"the total on a state-scoped Card", noTotal(a), noCap(scoped(gateway("b"), "DISPUTED")), nil},
+		{"the cap on a state-scoped Card", noCap(a), noTotal(scoped(gateway("b"), "DISPUTED")), nil},
+		{"the cap on another Card for every state", noCap(a), noTotal(gateway("b")), nil},
+		{"a Card beside opened within by one grant and not by the other", a, twice(gateway("b"), within, without), nil},
+		{"a Card beside opened within by its second grant", a, twice(gateway("b"), without, within), nil},
+		{"a Card beside opened within only by a state-scoped grant", a, twice(gateway("b"), without, stateWithin), nil},
+		{"the served grant without within beside its Card's grant with it", twice(a, without, within), gateway("b"), nil},
+		{"the served grant with within beside its Card's grant without it", twice(a, within, without), gateway("b"), nil},
+		{"the served grant without a cap beside its Card's grant with one", twice(noCap(a), uncapped, within), noCap(noTotal(gateway("b"))), nil},
+		{"the served grant with a cap beside its Card's grant without one", twice(noCap(a), within, uncapped), noCap(noTotal(gateway("b"))), nil},
+		{"the served grant without a cap beside a state-scoped grant with one", twice(noCap(a), uncapped, stateWithin), noCap(noTotal(gateway("b"))), nil},
+	} {
+		cards := []mandate.Mandate{c.card, c.beside}
+		served := mandate.MoneyBounded(c.card, c.card.Grants[0], "amount_cents", cards, base, false)
+		decided := mandate.BoundedMoney(cards, withArgs(call, c.args), base)
+		if served != decided {
+			t.Errorf("%s: served bounded %v, decided %v", c.why, served, decided)
+		}
+	}
+	// One grant whose values differ, EUR within and USD not: KIFF runs an EUR
+	// call within its figures and asks for a USD one. The grant's one gate
+	// never says "limits" while any of its calls asks.
+	split := gateway("a")
+	split.Grants = append([]mandate.Grant(nil), split.Grants...)
+	split.Grants[0].Opens = []mandate.Opening{{Class: "money", Argument: "currency", Value: "EUR", Within: true}, {Class: "money", Argument: "currency", Value: "USD"}}
+	cards := []mandate.Mandate{split}
+	if !mandate.BoundedMoney(cards, withArgs(call, eur), base) || mandate.BoundedMoney(cards, withArgs(call, map[string]string{"currency": "USD"}), base) {
+		t.Fatal("the split Card isn't decided as its openings say")
+	}
+	if mandate.MoneyBounded(split, split.Grants[0], "amount_cents", cards, base, false) {
+		t.Error("a grant served limits while its USD calls ask")
+	}
+}
+
+// withArgs is r with the call's values for the arguments an opening names.
+func withArgs(r mandate.Request, args map[string]string) mandate.Request {
+	r.ClassArgs = args
+	return r
+}

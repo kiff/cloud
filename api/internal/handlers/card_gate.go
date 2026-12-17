@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -56,6 +57,9 @@ type gateView struct {
 	why string
 	// otherwise is the gate the tool's other calls get, with why; else "".
 	otherwise string
+	// limit is gate_limit with why no_owner_figures: the figure the owner
+	// didn't set (gateLimitPerCall, gateLimitTotal or gateLimitBoth); else "".
+	limit string
 }
 
 // gateClassOf is the class KIFF decides a grant's calls in, as classInto
@@ -83,8 +87,35 @@ func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy 
 // the Card decoded once (shownMandate); a Card that doesn't decode is served
 // unknown, never a softer line.
 func gateOf(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass) gateView {
+	return gateOfBeside(m, g, tc, nil, time.Time{})
+}
+
+// gateOfBeside is gateOf with the Cards read beside m on a call (the account's
+// Cards in force, as listed): a money call is bounded as the decision bounds
+// it (mandate.MoneyBounded), its cap and its total possibly on different
+// Cards. A money grant that asks only because a Card covering it was signed
+// before the words that a money call runs within its bounds serves gate_why
+// signed_before_within: signed again under them, it would run within its
+// figures. beside nil reads m alone.
+func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) gateView {
 	class, provedBy := gateClassOf(tc, g.Kind)
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
+	if class == mandate.ClassMoney && (v.gate == gateAsks || v.gate == gateLimits) {
+		switch {
+		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, false):
+			v.gate = gateLimits
+		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, true):
+			v.gate, v.why = gateAsks, gateWhySignedBeforeWithin
+		default:
+			v.gate = gateAsks
+			// Asks because the owner set no figure that bounds it: which
+			// one is missing, from the same read, for a tool that carries an
+			// amount (a lookup has none to bound).
+			if b := mandate.MoneyBoundsOf(m, g, tc.Amount, beside, now, true); tc.Amount != "" && b.Opens {
+				v.why, v.limit = gateWhyNoOwnerFigures, missingFigures(b)
+			}
+		}
+	}
 	// A call that hands out access (the gateway's handsOutOnCall) is
 	// irreversible at least, whatever its tool's class, and asks its owner
 	// each call whatever a count says: closed where the Card doesn't open
@@ -145,6 +176,39 @@ func accessGate(g mandate.Grant, class string) string {
 		return gateClosed
 	}
 	return gateAsks
+}
+
+// gateWhySignedBeforeWithin is gate_why for a money grant that asks only
+// because a Card covering it was signed before the words that a money call
+// runs within its bounds (Opening.Within): its figures bound the call, and
+// signed again under those words, it would run within them. It changes no
+// gate.
+const gateWhySignedBeforeWithin = "signed_before_within"
+
+// gateWhyNoOwnerFigures is gate_why for a money grant, on a tool that
+// carries an amount, that asks because no Card covering it holds the owner's
+// figures: a cap on each call's amount, an owner's total of its calls, or
+// both (gate_limit names which). Set, it would run within them.
+const gateWhyNoOwnerFigures = "no_owner_figures"
+
+// The gate_limit values beside no_owner_figures.
+const (
+	gateLimitPerCall = "per_call"
+	gateLimitTotal   = "total"
+	gateLimitBoth    = "both"
+)
+
+// missingFigures is gate_limit for bounds b that miss one or both figures.
+func missingFigures(b mandate.MoneyBounds) string {
+	switch {
+	case !b.PerCall && !b.Total:
+		return gateLimitBoth
+	case !b.PerCall:
+		return gateLimitPerCall
+	case !b.Total:
+		return gateLimitTotal
+	}
+	return ""
 }
 
 // gateWhyAccess is gate_why for a grant that asks only for the calls that
