@@ -106,6 +106,7 @@ func specToPublic(s spec) Spec {
 		Transitions: make([]TransitionSpec, len(s.Transitions)),
 		Actions:     make([]ActionSpec, len(s.Actions)),
 		Permissions: PermissionsSpec{Roles: copyRoles(s.Permissions.Roles)},
+		Names:       s.Names,
 	}
 	for i, t := range s.Transitions {
 		out.Transitions[i] = TransitionSpec{On: t.On, From: t.From, To: t.To}

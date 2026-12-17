@@ -121,6 +121,35 @@ func (m *MemorySource) Save(_ context.Context, tenantID string, yaml []byte) err
 	return nil
 }
 
+// SaveAsDefault makes yaml the tenant's default domain when it has none:
+// the row with its domain_id, if any, is updated (version++) and moved to
+// the default's place; otherwise a new default row is added. No other row
+// changes. A tenant that has a default gets ErrDomainExists: that's Save's.
+func (m *MemorySource) SaveAsDefault(_ context.Context, tenantID string, yaml []byte) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	ds := m.all[tenantID]
+	if len(ds) > 0 && ds[0].IsDefault {
+		return ErrDomainExists
+	}
+	id, slug := DeriveStorageIdentity(yaml)
+	row := TenantDomain{TenantID: tenantID, YAML: append([]byte(nil), yaml...), Version: 1, DomainID: id, Slug: slug, IsDefault: true}
+	rest := make([]TenantDomain, 0, len(ds))
+	for _, d := range ds {
+		existing := d.DomainID
+		if existing == "" {
+			existing, _ = DeriveStorageIdentity(d.YAML)
+		}
+		if existing == id {
+			row.Version = d.Version + 1
+			continue
+		}
+		rest = append(rest, d)
+	}
+	m.all[tenantID] = append([]TenantDomain{row}, rest...)
+	return nil
+}
+
 // Create implements Source. Appends an additional, non-default
 // domain. Returns ErrDomainExists when the tenant already has a
 // domain with the derived domain_id (create never overwrites).
