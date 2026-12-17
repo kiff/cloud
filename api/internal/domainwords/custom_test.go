@@ -80,7 +80,6 @@ func TestACustomDomainReadsByItsOwnNames(t *testing.T) {
 	if _, err := Lines(spec, words.FR, coach); !errors.Is(err, ErrUnworded) {
 		t.Errorf("fr: %v, want unworded", err)
 	}
-	// Named in German, but German has no custom domain's first line yet.
 	de := custom(t, customYAML+`  de:
     template: Pflanzen gießen
     lead: Eine Pflanze geht
@@ -90,8 +89,14 @@ func TestACustomDomainReadsByItsOwnNames(t *testing.T) {
     params: {}
     roles: {gardener: Gärtner}
 `)
-	if _, err := Lines(de, words.DE, coach); !errors.Is(err, ErrUnworded) {
-		t.Errorf("de without its custom line: %v, want unworded", err)
+	// Named in German: read in German, by the German names, with German's own first lines.
+	got, err := Lines(de, words.DE, coach)
+	if err != nil || len(got) < 3 || got[2] != "Eine Pflanze geht: neu → durstig → gegossen" {
+		t.Errorf("de: %q, %v", got, err)
+	}
+	ownDE, _ := words.DomainLinesOf(words.DE)
+	if err == nil && (got[0] != ownDE["DomainPreparedByCoachOwn"] || got[1] != ownDE["DomainNamedByCoach"]) {
+		t.Errorf("de first lines: %q", got[:2])
 	}
 	// Named only in German, read in English: never another language's names.
 	deOnly := custom(t, customYAML)

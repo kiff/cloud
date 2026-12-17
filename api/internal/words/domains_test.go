@@ -67,3 +67,18 @@ func TestTheRefundsDomainIsNamedInEveryDomainLanguage(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: every language that has domain lines words a custom domain too
+// Category: truth
+// Attack: a language without a custom domain's first lines can't activate a domain its own names cover, or reads one with a blank line
+// Refused: each of DomainCustomKeys is set in every domain language
+func TestEveryDomainLanguageHasTheCustomLines(t *testing.T) {
+	for _, code := range DomainLanguages() {
+		d, _ := DomainLinesOf(Lang(code))
+		for _, k := range DomainCustomKeys {
+			if strings.TrimSpace(d[k]) == "" {
+				t.Errorf("%s: %s missing", code, k)
+			}
+		}
+	}
+}
