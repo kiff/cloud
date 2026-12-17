@@ -22,7 +22,9 @@ permissions:
 jobs:
   test:
     name: test (${{ matrix.app }})
-    runs-on: ubuntu-latest
+    # Pushes to main (and manual runs) use the org's larger runner: every deploy waits on this job, and api and
+    # web take ~7 min each on a standard runner. Pull requests stay on the free standard runner.
+    runs-on: ${{ github.event_name != 'pull_request' && 'kiff-linux-large' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
