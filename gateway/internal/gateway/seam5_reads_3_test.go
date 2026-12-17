@@ -24,7 +24,9 @@ var seam5HeldReads3 = map[string][]string{
 
 // seam5HandOutReads3: three credential checks whose answer isn't shown to
 // leave the credential out, as GitHub's isn't, and Moneybird's contact reads,
-// whose sales_invoices_url shows the customer's invoices by a code in its path.
+// whose sales_invoices_url shows the customer's invoices by a code in its path,
+// with the reads whose answer embeds that contact: an external sales invoice,
+// the purchase invoices, and a document by type and id.
 var seam5HandOutReads3 = []struct{ app, name, handsOut string }{
 	{"confluence", "CONFLUENCE_VALIDATE_CREDENTIAL", HandsOutCredential},
 	{"linear", "LINEAR_VALIDATE_CREDENTIAL", HandsOutCredential},
@@ -32,6 +34,9 @@ var seam5HandOutReads3 = []struct{ app, name, handsOut string }{
 	{"moneybird", "MONEYBIRD_GET_CONTACT", HandsOutLink},
 	{"moneybird", "MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID", HandsOutLink},
 	{"moneybird", "MONEYBIRD_FILTER_CONTACTS", HandsOutLink},
+	{"moneybird", "MONEYBIRD_GET_EXTERNAL_SALES_INVOICE", HandsOutLink},
+	{"moneybird", "MONEYBIRD_LIST_PURCHASE_INVOICES", HandsOutLink},
+	{"moneybird", "MONEYBIRD_GET_DOCUMENT", HandsOutLink},
 }
 
 func TestEachThirdSliceHeldReadIsHeldByReviewNotAsUnknown(t *testing.T) {
