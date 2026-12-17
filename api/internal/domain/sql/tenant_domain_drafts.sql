@@ -23,3 +23,9 @@ CREATE TABLE IF NOT EXISTS cloud_meta.tenant_domain_drafts (
     yaml        BYTEA       NOT NULL,
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Who prepared the draft: 'person' (the owner's own session or key, the
+-- default for every row before this column) or 'coach' (the setup agent's
+-- key, which may save a draft and never activate one). Read from the row,
+-- never from a body, so the activation screen says who wrote what it shows.
+ALTER TABLE cloud_meta.tenant_domain_drafts ADD COLUMN IF NOT EXISTS prepared_by TEXT NOT NULL DEFAULT 'person';
