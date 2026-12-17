@@ -35,6 +35,11 @@ func TestThePlatformsOwnToolsAreNamedOnTheControlServer(t *testing.T) {
 			t.Errorf("%s off the control server: %s %q", name, c, by)
 		}
 	}
+	// Resuming is its own tool, as pausing is: a write on the control
+	// server, so its Card's count of 0 asks for it, never a closed class.
+	if c, by := ClassifyBy(ClassedTool{Name: "taf_resume", Universal: true, Control: true}); c != ClassWrite || by != "" {
+		t.Errorf("taf_resume on the control server: %s %q", c, by)
+	}
 	// A longer name isn't a named tool, and the door tools keep their class.
 	for _, name := range []string{"taf_task_all", "mission_delete", "door_send_t1", "door_answer_t1"} {
 		if c, _ := ClassifyBy(ClassedTool{Name: name, Universal: true, Control: true}); !c.Gated() {

@@ -3,7 +3,6 @@ package handlers
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
@@ -196,7 +195,9 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 		return
 	}
 	gs := []kindOf{}
-	for _, g := range jsonObjects(card["grants"]) {
+	// The Card's terms, decoded once, for the predicates KIFF decides by.
+	m, decoded := shownMandate(card)
+	for i, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
@@ -205,7 +206,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// tool for every call and the Card counts its calls, so the
 			// person's read lets it run within that count. Elsewhere it would
 			// still ask each call, so the apps offer nothing below its class.
-			if tc.KindFloor() == mandate.ClassRead && !(opensEveryCallJSON(g) && ownerCountsCallsJSON(card)) {
+			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCounts()) {
 				g["kind_floor"] = tc.Class
 			}
 			// Whether review says what the tool does, so the apps mark its
@@ -223,7 +224,10 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			}
 			// What KIFF does with the grant's calls, for the apps' "may do"
 			// row (gateOf): drawn from here, never worked out again by an app.
-			gv := gateOf(card, g, tc)
+			gv := gateView{gate: gateUnknown}
+			if decoded {
+				gv = gateOf(m, m.Grants[i], tc)
+			}
 			g["gate"] = gv.gate
 			delete(g, "gate_why")
 			delete(g, "gate_else")
@@ -245,7 +249,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// (cardwords), so the row says the limit is KIFF's (gate_limit:
 			// guard) rather than pointing at a limit the Card doesn't draw.
 			delete(g, "gate_limit")
-			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && onlyGuardCountsJSON(card) {
+			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCounts() {
 				g["gate_limit"] = gateLimitGuard
 			}
 		}
@@ -296,73 +300,6 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 	return out, found
 }
 
-// opensEveryCallJSON says whether a drafted grant opens its irreversible
-// calls whatever their arguments (cardwords.opensEveryCall, on the JSON).
-func opensEveryCallJSON(g map[string]any) bool {
-	for _, o := range jsonObjects(g["opens"]) {
-		if jsonStr(o["class"]) == mandate.ClassIrreversible && jsonStr(o["argument"]) == "" {
-			return true
-		}
-	}
-	return false
-}
-
-// countsCallsJSON says whether a drafted Card holds a count of all its calls
-// above 0 (mandate.CountedOpening's count, on the JSON).
 // gateLimitGuard is gate_limit for a limits row whose only count is KIFF's
 // safety ceiling (an aggregate of origin guard).
 const gateLimitGuard = "guard"
-
-// onlyGuardCountsJSON says whether the Card counts calls (countsCallsJSON)
-// with KIFF's safety ceiling alone: every count with no per and a limit is
-// of origin guard.
-func onlyGuardCountsJSON(card map[string]any) bool {
-	if !countsCallsJSON(card) {
-		return false
-	}
-	for _, a := range jsonObjects(card["aggregates"]) {
-		if countsAllCallsJSON(a) && jsonStr(a["origin"]) != string(mandate.OriginGuard) {
-			return false
-		}
-	}
-	return true
-}
-
-func countsCallsJSON(card map[string]any) bool {
-	for _, a := range jsonObjects(card["aggregates"]) {
-		if countsAllCallsJSON(a) {
-			return true
-		}
-	}
-	return false
-}
-
-// ownerCountsCallsJSON says whether a drafted Card holds a count of all its
-// calls above 0 that its owner set (mandate.CountedOpening's count, on the
-// JSON): KIFF's own ceiling (origin guard) bounds the calls but never
-// answers an ask the owner didn't count.
-func ownerCountsCallsJSON(card map[string]any) bool {
-	for _, a := range jsonObjects(card["aggregates"]) {
-		if countsAllCallsJSON(a) && jsonStr(a["origin"]) != string(mandate.OriginGuard) {
-			return true
-		}
-	}
-	return false
-}
-
-// countsAllCallsJSON says whether a is a count of every call (no per) with a
-// limit.
-func countsAllCallsJSON(a map[string]any) bool {
-	limit := 0.0
-	switch v := a["limit"].(type) {
-	case float64:
-		limit = v
-	case int64:
-		limit = float64(v)
-	case int:
-		limit = float64(v)
-	case json.Number:
-		limit, _ = v.Float64()
-	}
-	return strings.EqualFold(jsonStr(a["quantity"]), "count") && jsonStr(a["per"]) == "" && limit > 0
-}

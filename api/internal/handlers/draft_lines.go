@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -71,10 +70,8 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 		if !strings.EqualFold(m.Domain, gatewayDomain) {
 			continue
 		}
-		shown := cardJSON(m, h.now())
-		every := holdsEveryCallJSON(shown)
-		grants := jsonObjects(shown["grants"])
-		for i, g := range m.Grants {
+		every := m.HoldsEveryCall()
+		for _, g := range m.Grants {
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
 				// No class KIFF can find: the gateway closes a tool no rule
@@ -83,10 +80,7 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
-			var gv gateView
-			if i < len(grants) {
-				gv = gateOf(shown, grants[i], tc)
-			}
+			gv := gateOf(m, g, tc)
 			c := cardlines.CategoryOf(g.Action, "", false, false)
 			if ok {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
@@ -110,39 +104,6 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 	}
 	out, _ := json.Marshal(lines)
 	return out, 0, ""
-}
-
-// cardJSON is m as KIFF shows a Card, for the gate it serves (gateOf).
-func cardJSON(m mandate.Mandate, now time.Time) map[string]any {
-	var out map[string]any
-	b, _ := json.Marshal(mandateView(m, now))
-	_ = json.Unmarshal(b, &out)
-	return out
-}
-
-// holdsEveryCallJSON says whether card stops every call before it runs: a
-// count of 0 calls a calendar day over every call. Past its limit a call is
-// held for its owner or refused, as the Card's policy says; either way no
-// call runs unasked, so a line that asks first says no less than the Card.
-func holdsEveryCallJSON(card map[string]any) bool {
-	for _, a := range jsonObjects(card["aggregates"]) {
-		if strings.EqualFold(jsonStr(a["quantity"]), "count") && jsonStr(a["per"]) == "" && jsonStr(a["window"]) == "calendar_day" && zeroLimit(a["limit"]) {
-			return true
-		}
-	}
-	return false
-}
-
-// zeroLimit says whether a count's limit is a number and 0.
-func zeroLimit(v any) bool {
-	switch n := v.(type) {
-	case float64:
-		return n == 0
-	case json.Number:
-		f, err := n.Float64()
-		return err == nil && f == 0
-	}
-	return false
 }
 
 // stops says whether a gate stops every call before it runs: KIFF asks its
