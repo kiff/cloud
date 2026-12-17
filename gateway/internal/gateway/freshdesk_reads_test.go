@@ -10,8 +10,9 @@ import "testing"
 var freshdeskCredentialReads = []string{"FRESHDESK_LIST_AUTOMATION_RULES", "FRESHDESK_VIEW_AUTOMATIONS"}
 
 // A canned response answers its attachments' attachment_url, the same file
-// link as a ticket's: it hands out a link and asks every call.
-var freshdeskLinkReads = []string{"FRESHDESK_VIEW_A_CANNED_RESPONSE"}
+// link as a ticket's, and a folder's responses answer each one's: each hands
+// out a link and asks every call.
+var freshdeskLinkReads = []string{"FRESHDESK_VIEW_A_CANNED_RESPONSE", "FRESHDESK_GET_FOLDER_RESPONSES"}
 
 // The other VIEW_ reads answer no key, password or file link. Their names
 // have no verb a rule knows, so without a row each is held as unknown and
