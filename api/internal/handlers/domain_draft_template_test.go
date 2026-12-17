@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,8 +18,13 @@ import (
 )
 
 // draftAs serves the draft routes to one identity over shared stores.
-func draftAs(drafts *domain.MemoryDraftSource, id auth.Identity) *http.ServeMux {
-	h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil)
+func draftAs(drafts *domain.MemoryDraftSource, id auth.Identity, units ...handlers.AccountUnit) *http.ServeMux {
+	return draftWith(drafts, id, func(context.Context, string) ([]handlers.AccountUnit, error) { return units, nil })
+}
+
+// draftWith serves the draft routes to one identity, its account's money tools read by units.
+func draftWith(drafts *domain.MemoryDraftSource, id auth.Identity, units handlers.AccountUnits) *http.ServeMux {
+	h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil, handlers.WithDraftAccountUnits(units))
 	mux := http.NewServeMux()
 	h.Register(mux)
 	wrapped := http.NewServeMux()
@@ -27,6 +33,7 @@ func draftAs(drafts *domain.MemoryDraftSource, id auth.Identity) *http.ServeMux 
 }
 
 var (
+	eur      = handlers.AccountUnit{Unit: "EUR", Scale: 2}
 	coachKey = auth.Identity{Tenant: "tenant-A", Subject: "key", AgentID: auth.SetupAgentID, APIKey: true, Roles: []string{auth.RoleSetupReader}}
 	theOwner = auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}
 )
@@ -49,7 +56,7 @@ func putDraft(t *testing.T, mux *http.ServeMux, query, body string) (int, map[st
 // is 400; the draft saved is the catalogue's bytes, prepared by Coach
 func TestCoachsKeySavesOnlyAStandardDomainByItsSlug(t *testing.T) {
 	drafts := domain.NewMemoryDraftSource()
-	coach := draftAs(drafts, coachKey)
+	coach := draftAs(drafts, coachKey, eur, eur)
 	for _, slug := range handlers.StandardDomains {
 		code, out := putDraft(t, coach, "?template="+slug, "")
 		tmpl, err := templates.Get(slug)
@@ -57,8 +64,16 @@ func TestCoachsKeySavesOnlyAStandardDomainByItsSlug(t *testing.T) {
 			t.Fatal(err)
 		}
 		td, lerr := drafts.Load(context.Background(), "tenant-A")
-		if code != http.StatusOK || lerr != nil || !bytes.Equal(td.YAML, tmpl.YAML) || out["prepared_by"] != domain.PreparedByCoach || out["digest"] != domain.DraftDigest(tmpl.YAML) {
+		if code != http.StatusOK || lerr != nil || out["prepared_by"] != domain.PreparedByCoach || out["digest"] != domain.DraftDigest(td.YAML) || out["issues"] != nil {
 			t.Errorf("%s: %d %v", slug, code, out)
+		}
+		// The catalogue's rules, with the account's one currency on each amount, and nothing else changed.
+		amounts := strings.Count(string(tmpl.YAML), "name: amount_")
+		if amounts == 0 || strings.Count(string(td.YAML), "unit: EUR") != amounts || strings.Count(string(td.YAML), "scale: 2") != amounts {
+			t.Errorf("%s: %d amounts, saved %s", slug, amounts, td.YAML)
+		}
+		if strings.Count(string(td.YAML), "name: ") != strings.Count(string(tmpl.YAML), "name: ") || bytes.Contains(td.YAML, []byte("unit: USD")) {
+			t.Errorf("%s: the rules changed beyond the currency: %s", slug, td.YAML)
 		}
 	}
 	saved, _ := drafts.Load(context.Background(), "tenant-A")
@@ -89,7 +104,7 @@ func TestCoachsKeySavesOnlyAStandardDomainByItsSlug(t *testing.T) {
 // Refused: the save is 409 persons_draft and the person's draft stays; the person still saves YAML, or any catalogue template
 func TestATemplateDraftNeverReplacesThePersonsDraft(t *testing.T) {
 	drafts := domain.NewMemoryDraftSource()
-	owner, coach := draftAs(drafts, theOwner), draftAs(drafts, coachKey)
+	owner, coach := draftAs(drafts, theOwner, eur), draftAs(drafts, coachKey, eur)
 	if code, out := putDraft(t, owner, "", validYAML); code != http.StatusOK {
 		t.Fatalf("the person's YAML: %d %v", code, out)
 	}
@@ -101,5 +116,32 @@ func TestATemplateDraftNeverReplacesThePersonsDraft(t *testing.T) {
 	}
 	if code, out := putDraft(t, owner, "?template=refund-ceiling", ""); code != http.StatusOK || out["prepared_by"] != domain.PreparedByPerson {
 		t.Errorf("the person's own template draft: %d %v", code, out)
+	}
+}
+
+// Invariant: a standard domain's draft names the account's one currency, read from its connected money tools, or isn't saved
+// Category: money
+// Attack: the draft saves amounts with no currency, or a guessed one, so "refunds up to 500" is signed meaning euros on one
+// tool and yen on another; or KIFF writes cents into a currency that isn't counted in cents
+// Refused: no money tool, one with no unit, two units, or a scale other than cents is 409 account_unit_unknown and saves
+// nothing; an unreadable list is 503
+func TestATemplateDraftNamesTheAccountsOneCurrencyOrIsntSaved(t *testing.T) {
+	for why, units := range map[string][]handlers.AccountUnit{
+		"no money tool":           nil,
+		"a tool with no unit":     {eur, {Unit: "", Scale: 2}},
+		"two currencies":          {eur, {Unit: "USD", Scale: 2}},
+		"a currency not in cents": {{Unit: "JPY", Scale: 0}},
+	} {
+		drafts := domain.NewMemoryDraftSource()
+		if code, out := putDraft(t, draftAs(drafts, coachKey, units...), "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "account_unit_unknown" {
+			t.Errorf("%s: %d %v", why, code, out)
+		}
+		if _, err := drafts.Load(context.Background(), "tenant-A"); err == nil {
+			t.Errorf("%s: a draft was saved", why)
+		}
+	}
+	broken := draftWith(domain.NewMemoryDraftSource(), coachKey, func(context.Context, string) ([]handlers.AccountUnit, error) { return nil, errors.New("down") })
+	if code, _ := putDraft(t, broken, "?template=card-refund", ""); code != http.StatusServiceUnavailable {
+		t.Errorf("an unreadable list: %d", code)
 	}
 }

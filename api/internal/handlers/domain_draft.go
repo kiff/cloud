@@ -69,6 +69,7 @@ type DraftHandler struct {
 	runtimes RuntimeResetter
 	pool     *pgxpool.Pool
 	controls domain.ControlStore // may be nil; control records are best-effort
+	units    AccountUnits        // where a template draft's currency comes from; nil: none known
 	logger   *slog.Logger
 
 	maxYAMLBytes int64
@@ -196,6 +197,18 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		if yamlBytes, ok = templateDraft(w, r, auth.IsSetup(id)); !ok {
 			return
 		}
+		filled, err := withAccountUnit(r.Context(), h.units, id.Tenant, yamlBytes)
+		switch {
+		case errors.Is(err, errAccountUnitUnknown):
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "account_unit_unknown",
+				"message": "this domain's amounts need the account's currency, and its connected money tools don't name exactly one counted in cents; nothing was saved"})
+			return
+		case err != nil:
+			h.logger.ErrorContext(r.Context(), "draft: the account's unit couldn't be read", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account's money tools couldn't be read; try again"})
+			return
+		}
+		yamlBytes = filled
 	} else {
 		if auth.IsSetup(id) {
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "setup_key_saves_a_template",
