@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -29,6 +30,14 @@ func TestATotalsActionsTravelWithTheCard(t *testing.T) {
 	}
 	if !slices.Equal(m.Aggregates[0].Quantity.Actions, []string{"refund"}) {
 		t.Fatalf("the body's actions are lost: %+v", m.Aggregates[0].Quantity)
+	}
+	// As sent: a padded action reaches validation as it came, which refuses it, never trimmed into another.
+	padded := body
+	padded.Aggregates = []mandateAggregateBody{{Quantity: "count", Limit: 3, Window: string(mandate.WindowCalendarDay), Actions: []string{" refund"}}}
+	if pm, err := toMandate(padded, "t"); err != nil || pm.Aggregates[0].Quantity.Actions[0] != " refund" {
+		t.Errorf("a padded action came through as %q (%v)", pm.Aggregates[0].Quantity.Actions, err)
+	} else if err := mandate.Validate(pm, []domain.ActionSpec{{Name: "refund"}, {Name: "lookup"}}); err == nil || !strings.Contains(err.Error(), "blank or padded") {
+		t.Errorf("a padded action passed validation: %v", err)
 	}
 	m.Aggregates = append(m.Aggregates, mandate.KIFFGuard())
 
