@@ -3178,6 +3178,13 @@
    "host": "files.slack.com",
    "reference": "https://docs.slack.dev/reference/objects/file-object",
    "why": "A file's url_private_download points to the same contents with headers that force a download. For a file Slack hosts, at files.slack.com, the file object's reference says it requires an authorization header with a valid token, so without the workspace's own token it opens nothing. A file from another service answers its own URL there, on another host, and isn't lowered."
+  },
+  {
+   "app": "asana",
+   "field": "permanent_url",
+   "host": "app.asana.com",
+   "reference": "https://developers.asana.com/reference/getattachment",
+   "why": "An attachment's permanent_url is served at app.asana.com/app/asana/-/get_asset?asset_id=..., and the reference says it does not expire but requires an active session to resolve; a person who isn't signed in and allowed gets a 403. Without the workspace's own sign-in it opens nothing. A value on any other host is taken out."
   }
  ],
  "not_lowered": [
@@ -3200,6 +3207,16 @@
    "app": "slack",
    "field": "permalink_public",
    "why": "The public file itself, once its public sharing is on: anyone with it opens the file, so it stays a raise."
+  },
+  {
+   "app": "asana",
+   "field": "download_url",
+   "why": "A temporary link to the file's bytes on a storage host (the reference's example is s3.amazonaws.com), valid for about two minutes. The reference names no sign-in for it, so whoever holds it while it lasts opens the file: it stays a raise."
+  },
+  {
+   "app": "asana",
+   "field": "view_url",
+   "why": "The file's link on the service hosting it (Dropbox, Google Drive, OneDrive, Box, Vimeo or another site, per host). Asana's reference names no sign-in, and the hosting service decides who opens it, so it stays a raise."
   }
  ]
 }
