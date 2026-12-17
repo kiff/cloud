@@ -76,13 +76,15 @@ func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy 
 	return class, provedBy
 }
 
-// gateOf is a drafted grant's gate on card, against its tool's stored class
-// tc, as KIFF decides its calls: the class classInto gives a call
-// (gateClassOf), then K4's opening (mandate.Opened), the owner ask and what
-// may answer it (mandate.CardsAnswer, mandate.CountedOpening).
-func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
-	class, provedBy := gateClassOf(tc, jsonStr(g["kind"]))
-	v := gateView{class: class, gate: baseGate(card, g, class, provedBy, tc.Amount)}
+// gateOf is grant g's gate on Card m, against its tool's stored class tc,
+// as KIFF decides its calls: the class classInto gives a call
+// (gateClassOf), then K4's opening, the owner ask and what may answer it,
+// read by the same predicates the decision runs (mandate's gate.go). m is
+// the Card decoded once (shownMandate); a Card that doesn't decode is served
+// unknown, never a softer line.
+func gateOf(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass) gateView {
+	class, provedBy := gateClassOf(tc, g.Kind)
+	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
 	// A call that hands out access (the gateway's handsOutOnCall) is
 	// irreversible at least, whatever its tool's class, and asks its owner
 	// each call whatever a count says: closed where the Card doesn't open
@@ -114,19 +116,19 @@ func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
 // for an opened delete nothing on the Card counts. amount is the argument a
 // money call carries its amount under (tooloutcome.ToolClass.Amount): a sum
 // bounds the call only on it.
-func baseGate(card, g map[string]any, class string, provedBy bool, amount string) string {
+func baseGate(m mandate.Mandate, g mandate.Grant, class string, provedBy bool, amount string) string {
 	switch {
 	case !mandate.GatedClass(class):
 		return gateNone
-	case !opensJSON(g, class):
+	case !g.OpensClass(class):
 		return gateClosed
-	case class == mandate.ClassMoney && !(opensWithinJSON(g) && perActionSumJSON(g, amount) && ownerTotalJSON(card, amount)):
+	case class == mandate.ClassMoney && !(g.OpensWithin() && g.CapsAmount(amount) && m.OwnerTotal(amount)):
 		return gateAsks
 	case class == mandate.ClassMoney:
 		return gateLimits
-	case class == mandate.ClassIrreversible && !(provedBy && ownerCountsCallsJSON(card)):
+	case class == mandate.ClassIrreversible && !(provedBy && m.OwnerCounts()):
 		return gateAsks
-	case countsCallsJSON(card):
+	case m.CountsCalls():
 		return gateLimits
 	}
 	return gateOpen
@@ -135,11 +137,11 @@ func baseGate(card, g map[string]any, class string, provedBy bool, amount string
 // accessGate is what KIFF does with a call of the grant's tool that hands
 // out access: its class is irreversible at least (the gateway's
 // CallClassBy), and it asks each call where the grant opens that class.
-func accessGate(g map[string]any, class string) string {
+func accessGate(g mandate.Grant, class string) string {
 	if mandate.ClassRank(class) < mandate.ClassRank(mandate.ClassIrreversible) {
 		class = mandate.ClassIrreversible
 	}
-	if !opensJSON(g, class) {
+	if !g.OpensClass(class) {
 		return gateClosed
 	}
 	return gateAsks
@@ -181,70 +183,9 @@ func gateFrom(g map[string]any, tc tooloutcome.ToolClass, v gateView) string {
 	return ""
 }
 
-// opensJSON says whether a drafted grant opens class for its calls (an
-// opening of that class, for every call or for one argument's value: the
-// calls it opens are decided as the gate says, and the opening's own line
-// names the value).
-// opensWithinJSON says whether g opens money with within: signed under the
-// words that a money call runs within the Card's bounds.
-func opensWithinJSON(g map[string]any) bool {
-	for _, o := range jsonObjects(g["opens"]) {
-		if jsonStr(o["class"]) == mandate.ClassMoney && o["within"] == true {
-			return true
-		}
-	}
-	return false
-}
-
-// perActionSumJSON says whether g caps, on each call, the amount the call
-// carries under amount.
-func perActionSumJSON(g map[string]any, amount string) bool {
-	for _, p := range jsonObjects(g["per_action_max"]) {
-		if sumsAmountJSON(p, amount) {
-			return true
-		}
-	}
-	return false
-}
-
-// sumsAmountJSON says whether a drafted limit's quantity is a sum of amount,
-// the argument the call carries its amount under: "sum(amount)", or "sum"
-// with parameter amount. None when amount is "", so a tool whose amount
-// argument isn't stored is never bounded by a sum.
-func sumsAmountJSON(q map[string]any, amount string) bool {
-	if amount == "" {
-		return false
-	}
-	quantity := strings.TrimSpace(jsonStr(q["quantity"]))
-	if strings.EqualFold(quantity, "sum") {
-		return strings.EqualFold(strings.TrimSpace(jsonStr(q["parameter"])), amount)
-	}
-	parsed, err := mandate.ParseQuantity(quantity)
-	return err == nil && parsed.Kind == mandate.KindSum && strings.EqualFold(parsed.Parameter, amount)
-}
-
-// ownerTotalJSON says whether the Card holds a total of the owner's above 0
-// over all its calls: a sum of the call's amount, or a count of all calls
-// (count × the per-action amount bounds the day), never KIFF's own
-// ceiling. With a per-action cap on the same Card or on another the taf
-// holds for the call (mandate.BoundedMoney reads them together), the
-// money call runs within both. The gate is served per Card and fails closed:
-// it says limits only where this Card holds both bounds itself.
-func ownerTotalJSON(card map[string]any, amount string) bool {
-	for _, a := range jsonObjects(card["aggregates"]) {
-		if jsonStr(a["origin"]) == string(mandate.OriginGuard) || jsonStr(a["per"]) != "" {
-			continue
-		}
-		if countsAllCallsJSON(a) || (sumsAmountJSON(a, amount) && jsonLimit(a) > 0) {
-			return true
-		}
-	}
-	return false
-}
-
-// jsonLimit is a drafted aggregate's limit, 0 when it has none.
-func jsonLimit(a map[string]any) float64 {
-	switch v := a["limit"].(type) {
+// jsonNumber is a drafted number, 0 when it's none.
+func jsonNumber(v any) float64 {
+	switch v := v.(type) {
 	case float64:
 		return v
 	case int64:
@@ -256,15 +197,6 @@ func jsonLimit(a map[string]any) float64 {
 		return f
 	}
 	return 0
-}
-
-func opensJSON(g map[string]any, class string) bool {
-	for _, o := range jsonObjects(g["opens"]) {
-		if jsonStr(o["class"]) == class {
-			return true
-		}
-	}
-	return false
 }
 
 // withGateWhen puts gate_when on each drafted grant whose gate comes from
@@ -314,4 +246,37 @@ func withGateWhen(card map[string]any, w *words.Words) {
 			g["gate_when"] = when
 		}
 	}
+}
+
+// shownMandate is a drafted or shown Card's terms decoded once, for its
+// gate: each grant (in order, as jsonObjects reads them) with its kind,
+// openings and per-action limits, and the Card's totals. The served display
+// keys are ignored. A quantity KIFF can't read means the Card doesn't decode
+// (false), and every grant on it is served unknown.
+func shownMandate(card map[string]any) (mandate.Mandate, bool) {
+	var m mandate.Mandate
+	for _, g := range jsonObjects(card["grants"]) {
+		gr := mandate.Grant{Action: jsonStr(g["action"]), Kind: strings.TrimSpace(jsonStr(g["kind"])), KindFrom: strings.TrimSpace(jsonStr(g["kind_from"]))}
+		for _, o := range jsonObjects(g["opens"]) {
+			gr.Opens = append(gr.Opens, mandate.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]), Within: o["within"] == true})
+		}
+		for _, p := range jsonObjects(g["per_action_max"]) {
+			q, err := mandate.ParseQuantity(jsonStr(p["quantity"]))
+			if err != nil {
+				return mandate.Mandate{}, false
+			}
+			gr.PerAction = append(gr.PerAction, mandate.PerActionLimit{Quantity: q, Max: int64(jsonNumber(p["max"]))})
+		}
+		m.Grants = append(m.Grants, gr)
+	}
+	for _, a := range jsonObjects(card["aggregates"]) {
+		q, err := mandate.ParseQuantity(jsonStr(a["quantity"]))
+		if err != nil {
+			return mandate.Mandate{}, false
+		}
+		q.Per = jsonStr(a["per"])
+		m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: q, Limit: int64(jsonNumber(a["limit"])),
+			Window: mandate.Window(jsonStr(a["window"])), Origin: mandate.Origin(jsonStr(a["origin"]))})
+	}
+	return m, true
 }
