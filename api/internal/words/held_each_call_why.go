@@ -33,11 +33,21 @@ var recordsOut = map[*Words]string{
 // HeldHandsOutRead is w's line for a held read whose answer hands out access,
 // or "" when w has none yet.
 func (w *Words) HeldHandsOutRead() string {
-	return handsOutRead[w]
+	return heldLine(handsOutRead, handsOutReadVariant, w)
 }
 
 // HeldRecordsOut is w's line for a held call carrying a value from the
 // owner's records to a site, or "" when w has none yet.
 func (w *Words) HeldRecordsOut() string {
-	return recordsOut[w]
+	return heldLine(recordsOut, recordsOutVariant, w)
 }
+
+// The two lines in a regional variant's own words.
+var (
+	handsOutReadVariant = map[Lang]string{
+		"pt-BR": "Isso só lê, mas a resposta tem um link ou uma chave que abre sem entrar, então confira o que lê antes de aprovar",
+	}
+	recordsOutVariant = map[Lang]string{
+		"pt-BR": "Isso envia um dado dos seus registros para um site, então confira o que envia antes de aprovar",
+	}
+)
