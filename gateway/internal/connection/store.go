@@ -103,8 +103,9 @@ type Connection struct {
 	// as stored when it was connected (classOf, gateway.ClassRecord): its class,
 	// the lowest kind a Card may sign for it, and whether no rule or reviewed row
 	// says what it does. Served so a builder of the account's Cards reads the
-	// class KIFF holds, never one it guesses from a name. "" for a row stored
-	// before the class record was kept. Read only: no request sets them.
+	// class KIFF holds, never one it guesses from a name. A row stored before
+	// the class record was kept has no floor, and is served unknown, never as
+	// known with no floor. Read only: no request sets them.
 	Class        string `json:"class"`
 	ClassFloor   string `json:"class_floor"`
 	ClassUnknown bool   `json:"class_unknown"`
@@ -132,7 +133,7 @@ const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount
 		   AND i.updated_at > COALESCE(gateway.tools.resumed_at, '-infinity'::timestamptz)
 		   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 		 ORDER BY i.updated_at DESC LIMIT 1), ''),
-	class, class_floor, class_unknown`
+	class, class_floor, (class_unknown OR class_floor = '')`
 
 func scanConn(row pgx.Row) (Connection, error) {
 	var c Connection

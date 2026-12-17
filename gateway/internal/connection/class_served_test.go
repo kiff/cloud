@@ -49,4 +49,13 @@ func TestTheConnectionListServesEachToolsStoredClass(t *testing.T) {
 	if got := read(t); got["class"] != "irreversible" || got["class_floor"] != "write" || got["class_unknown"] != true {
 		t.Fatalf("served %v %v %v, want the stored irreversible, write, unknown", got["class"], got["class_floor"], got["class_unknown"])
 	}
+	// A row stored before the class record was kept has the columns' defaults: no class, no floor, not unknown. It's
+	// served unknown, never as a known tool with no floor, so a builder never drafts over it.
+	if _, err := r.store.Pool.Exec(context.Background(), `UPDATE gateway.tools SET class = '', class_floor = '', class_unknown = false
+		WHERE tenant_id = 'tenant-a' AND name = 'issue_refund'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t); got["class"] != "" || got["class_floor"] != "" || got["class_unknown"] != true {
+		t.Fatalf("served %v %v %v, want no class, no floor, unknown", got["class"], got["class_floor"], got["class_unknown"])
+	}
 }
