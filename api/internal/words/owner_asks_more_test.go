@@ -126,3 +126,38 @@ func TestOwnerAsksMoreAreTheCardLanguages(t *testing.T) {
 		}
 	}
 }
+
+// A language whose "did this happen" reason or any invoice template is
+// missing isn't laid over at all, and neither is one whose held lines are
+// still English's: its unknown_money and run_record reasons would be English.
+func TestOwnerAsksNeedEveryLineAndTheirOwnHeldLines(t *testing.T) {
+	for _, l := range cardLanguages(t) {
+		full := ownerAsksMore[l]
+		blank := []func(*OwnerAskLines){
+			func(x *OwnerAskLines) { x.WhyProbation = "" },
+			func(x *OwnerAskLines) { x.FinaliseNumber = "" },
+			func(x *OwnerAskLines) { x.Finalise = "" },
+			func(x *OwnerAskLines) { x.SendNumber = "" },
+			func(x *OwnerAskLines) { x.Send = "" },
+			func(x *OwnerAskLines) { x.Subject = "" },
+			func(x *OwnerAskLines) { x.Message = "" },
+			func(x *OwnerAskLines) { x.NoMessage = "" },
+		}
+		for i, b := range blank {
+			short := full
+			b(&short)
+			ownerAsksMore[l] = short
+			w := *Of(Lang(l))
+			w.OwnerAsks = en.OwnerAsks
+			laid := setOwnerAsks(&w, l)
+			ownerAsksMore[l] = full
+			if laid {
+				t.Errorf("%s: laid over with line %d empty", l, i)
+			}
+		}
+		w := en // English's held lines
+		if setOwnerAsks(&w, l) {
+			t.Errorf("%s: laid over with English's held lines", l)
+		}
+	}
+}
