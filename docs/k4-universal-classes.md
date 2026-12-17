@@ -598,7 +598,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 
 | App | Tool | Signals | Class |
 |---|---|---|---|
-| Qonto | `list_client_invoices` | readOnlyHint, verb `list_` | `read` (two agree) |
+| Qonto | `list_transactions` | readOnlyHint, verb `list_` | `read` (two agree) |
+| Qonto | `list_client_invoices` | readOnlyHint, verb `list_`, but each invoice carries `invoice_url`, a public page that opens with no sign-in | `irreversible`, `hands_out: link` (asks every call) |
 | Qonto | `get_organization` | read_only (planque), verb `get_` | `read` |
 | Qonto | `create_client` | verb `create_` | `write` |
 | Qonto | `create_client_invoice` | verb `create_` + `invoice` | `irreversible` (the draft pin lowers a call with `status: draft` to `write`, as today) |

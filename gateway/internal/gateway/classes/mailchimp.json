@@ -4,7 +4,8 @@
  "rule": [
   "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Mailchimp's sign-in, is held by its own row, so a Card's count answers it.",
-  "A read or a call whose answer carries an account export's download_url hands out access: Mailchimp's reference says the link is the export's download URL, valid for 90 days after the export completes, and it opens a file of the account's audiences, campaigns and reports with no Mailchimp sign-in. It asks every call, as the batch results link does."
+  "A read or a call whose answer carries an account export's download_url hands out access: Mailchimp's reference says the link is the export's download URL, valid for 90 days after the export completes, and it opens a file of the account's audiences, campaigns and reports with no Mailchimp sign-in. It asks every call, as the batch results link does.",
+  "A read whose answer carries a File Manager file's full_size_url hands out access: Mailchimp makes that link so contacts with no account open the file, so it opens with no Mailchimp sign-in. It asks every call, as the export's download_url does."
  ],
  "tools": [
   {
@@ -83,6 +84,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Starts an account export (POST /account-exports) of the stages it names: audiences, campaigns, events, gallery files, reports and templates. Its answer has the export's shape, download_url included once it's done. Mailchimp's reference says of download_url: \"If the export is finished, the download URL for an export. URLs are only valid for 90 days after the export completes.\" Anyone holding the link downloads the file with no Mailchimp sign-in. An account export holds the account's audiences (contacts and their data), campaigns, reports and the rest it was asked for. It hands out access."
+  },
+  {
+   "name": "MAILCHIMP_LIST_STORED_FILES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it lists the File Manager's files (GET /file-manager/files), each with its link. Mailchimp's reference answers the file with full_size_url, \"The url of the full-size file.\", and thumbnail_url. Mailchimp's help on sharing files says \"We'll create a unique URL for your file\" and \"contacts who click the link you created will be able to access your file\": whoever holds the link opens the account's stored file with no Mailchimp sign-in. It hands out access, so it asks every call."
+  },
+  {
+   "name": "MAILCHIMP_GET_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it answers one File Manager file (GET /file-manager/files/{file_id}) with its link. Mailchimp's reference answers the file with full_size_url, \"The url of the full-size file.\", and thumbnail_url. Mailchimp's help on sharing files says \"We'll create a unique URL for your file\" and \"contacts who click the link you created will be able to access your file\": whoever holds the link opens the account's stored file with no Mailchimp sign-in. It hands out access, so it asks every call."
   },
   {
    "name": "MAILCHIMP_CAMPAIGN_ABUSE_REPORT_DETAILS",
