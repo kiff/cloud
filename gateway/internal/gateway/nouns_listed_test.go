@@ -27,7 +27,7 @@ func TestANounRowLowersOnlyTheToolsItsTableLists(t *testing.T) {
 		if nounListed(c.app, c.name) {
 			t.Fatalf("%s is in a noun row of %s's: the case needs a tool none lists", c.name, c.app)
 		}
-		tool := Tool{Name: strings.ToLower(c.name), VendorTool: c.name, App: c.app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: strings.ToLower(c.name), VendorTool: c.name, App: c.app, ReadOnly: true}
 		if got := tool.Class(); got == ClassRead {
 			t.Errorf("%s (in no noun row of %s's): read, want its noun's raise", c.name, c.app)
 		}
@@ -40,7 +40,7 @@ func TestANounRowLowersOnlyTheToolsItsTableLists(t *testing.T) {
 		if !nounListed(c.app, c.name) {
 			t.Fatalf("%s isn't in a noun row of %s's", c.name, c.app)
 		}
-		tool := Tool{Name: strings.ToLower(c.name), VendorTool: c.name, App: c.app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: strings.ToLower(c.name), VendorTool: c.name, App: c.app, ReadOnly: true}
 		if got := tool.Class(); got != ClassRead {
 			t.Errorf("%s (listed): %s, want read", c.name, got)
 		}

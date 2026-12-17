@@ -15,7 +15,7 @@ var mailchimpHeldReads = []string{
 }
 
 func mailchimpTool(name string, readOnly bool) Tool {
-	return Tool{Name: name, VendorTool: name, App: "mailchimp", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: name, VendorTool: name, App: "mailchimp", ReadOnly: readOnly}
 }
 
 func TestEachHeldMailchimpReadIsHeldByReviewNotAsUnknown(t *testing.T) {

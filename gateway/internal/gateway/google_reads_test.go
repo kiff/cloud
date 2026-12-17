@@ -39,14 +39,14 @@ func googleHeld() []string {
 func TestEachHeldGoogleReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 	for _, e := range googleHeld() {
 		app, name, _ := strings.Cut(e, " ")
-		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", e, c, by)
 		}
 		if got := tool.HandsOutCalls(); got != HandsOutNone {
 			t.Errorf("%s: hands out on %q calls, want none", e, got)
 		}
-		unmarked := Tool{Name: name, VendorTool: name, App: app, Universal: true}
+		unmarked := Tool{Name: name, VendorTool: name, App: app}
 		if c, _ := unmarked.ClassBy(); c != ClassIrreversible {
 			t.Errorf("%s unmarked: %s, want irreversible", e, c)
 		}
@@ -70,7 +70,7 @@ var sheetValueReads = []string{
 func TestEachSheetValueReadIsHeldNeverARead(t *testing.T) {
 	for _, e := range sheetValueReads {
 		app, name, _ := strings.Cut(e, " ")
-		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", e, c, by)
 		}

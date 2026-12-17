@@ -2,7 +2,6 @@ package mandate_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -81,13 +80,12 @@ func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	countedMoney.Grants[0].PerAction = nil
 	asks("money, opened and counted with no per-action amount", []mandate.Mandate{countedMoney}, countedAsk("money"))
 
-	// Carried over, not opened: it isn't refused, and it still asks.
+	// Counted but never opened: a count is no opening, so it's refused.
 	old := homeCard("card-old", 50000, 500000)
 	old.Aggregates = append(old.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay})
-	old.RevisedAt = base.Add(-time.Hour)
-	carried := countedAsk("irreversible")
-	carried.ClassBy, carried.UniversalSince = mandate.ClassByUnknown, base
-	asks("carried over", []mandate.Mandate{old}, carried)
+	if d := trial([]mandate.Mandate{old}, countedAsk("irreversible"), 0); d.Outcome != mandate.OutcomeCategoryClosed {
+		t.Errorf("counted, not opened: %+v", d)
+	}
 
 	// Not opened at all: refused, as before.
 	if d := trial([]mandate.Mandate{homeCard("card-c", 50000, 500000)}, countedAsk("irreversible"), 0); d.Outcome != mandate.OutcomeCategoryClosed {

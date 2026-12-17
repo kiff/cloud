@@ -31,7 +31,7 @@ func TestEachHeldUnknownReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 			t.Errorf("%s: %d held reads, want %d", app, len(names), want[app])
 		}
 		for _, n := range names {
-			tool := Tool{Name: n, VendorTool: n, App: app, ReadOnly: true, Universal: true}
+			tool := Tool{Name: n, VendorTool: n, App: app, ReadOnly: true}
 			if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 				t.Errorf("%s: %s by %q, want irreversible from a reviewed row", n, c, by)
 			}

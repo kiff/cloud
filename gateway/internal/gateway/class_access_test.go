@@ -54,13 +54,13 @@ func TestANameThatHandsOutAccessIsNeverARead(t *testing.T) {
 // name raises it there, as it does out of read.
 func TestANameThatHandsOutAccessIsIrreversibleWhereReviewProvesAWrite(t *testing.T) {
 	for _, name := range []string{"get_temporary_link", "get_file_signed_url", "fetch_provider_access_token"} {
-		tl := Tool{Name: name, Universal: true, Mode: ModeRelay, ReviewedEffect: true}
+		tl := Tool{Name: name, Mode: ModeRelay, ReviewedEffect: true}
 		if c, by := tl.ClassBy(); c.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s: %s by %q, want irreversible at least", name, c, by)
 		}
 	}
 	// The same profile's plain write stays one.
-	if c, _ := (Tool{Name: "pipedrive_add_note", Universal: true, Mode: ModeRelay, ReviewedEffect: true}).ClassBy(); c != ClassWrite {
+	if c, _ := (Tool{Name: "pipedrive_add_note", Mode: ModeRelay, ReviewedEffect: true}).ClassBy(); c != ClassWrite {
 		t.Errorf("pipedrive_add_note: %s, want write", c)
 	}
 }

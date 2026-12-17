@@ -26,7 +26,7 @@ func asPlanqueGrant(tool Tool) Tool {
 // pinnedCharge is stripe_api_read pinned to op on planque's refunds
 // connection, as planque's refunds recipe makes the charge read.
 func pinnedCharge(op string) Tool {
-	return asPlanqueGrant(Tool{Name: "get_charge", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true, Universal: true,
+	return asPlanqueGrant(Tool{Name: "get_charge", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true,
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"` + op + `","livemode":false}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`)})
 }
@@ -56,7 +56,7 @@ func TestThePinnedChargeReadIsARead(t *testing.T) {
 
 	// Stripe's named charge read reaches planque by a managed connector, whose answer planque doesn't cut: it
 	// keeps its receipt_url, so it stays money and asks each call.
-	named := Tool{Name: "STRIPE_RETRIEVE_CHARGE", App: "stripe", ReadOnly: true, Universal: true}
+	named := Tool{Name: "STRIPE_RETRIEVE_CHARGE", App: "stripe", ReadOnly: true}
 	if c, _ := named.ClassBy(); c != ClassMoney || named.ownerAsk() != OwnerAskEachCall {
 		t.Errorf("STRIPE_RETRIEVE_CHARGE: %s, asks %q; want money, each call", c, named.ownerAsk())
 	}

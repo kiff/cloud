@@ -24,10 +24,15 @@ type Cards struct {
 	// the end of.
 	UpToEach      func(amount string) string
 	MoreAsksFirst string
-	ThenAsks      string
-	MoreRefused   string
-	ThenRefused   string
-	EachCallAsks  string
+	// LabelSep comes between a grant's name and its caps ("Refund: up to
+	// €40 each"), and ListSep between its caps, as the language writes
+	// them (French " : ", Japanese and Chinese "：" and "、").
+	LabelSep     string
+	ListSep      string
+	ThenAsks     string
+	MoreRefused  string
+	ThenRefused  string
+	EachCallAsks string
 	// EachCallRefused is a count of 0 on a Card that refuses past its
 	// limits: every call is refused, so it is the Card's one line under its
 	// grants' names, with no figure, total or opening that reads as a call

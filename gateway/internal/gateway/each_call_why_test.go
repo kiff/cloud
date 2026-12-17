@@ -7,7 +7,7 @@ import "testing"
 // Attack: a held charge read is labelled "This moves money", or a records fill "every call of this tool", so the owner decides on a line that isn't true
 // Refused: hands_out_read only on a read-only tool's call that hands out, records only on a records-marked browser call, nothing on any other
 func TestACallThatAsksEveryCallSaysWhy(t *testing.T) {
-	charge := Tool{Name: "stripe_charge", App: "stripe", UpstreamTool: "STRIPE_RETRIEVE_CHARGE", VendorTool: "STRIPE_RETRIEVE_CHARGE", ReadOnly: true, Universal: true}
+	charge := Tool{Name: "stripe_charge", App: "stripe", UpstreamTool: "STRIPE_RETRIEVE_CHARGE", VendorTool: "STRIPE_RETRIEVE_CHARGE", ReadOnly: true}
 	p, err := charge.params(map[string]any{"charge": "ch_1"})
 	if err != nil {
 		t.Fatal(err)
@@ -22,7 +22,7 @@ func TestACallThatAsksEveryCallSaysWhy(t *testing.T) {
 		t.Errorf("a tool not declared a read: why %v", p[EachCallWhyParam])
 	}
 	// A read that hands nothing out.
-	refunds := Tool{Name: "stripe_refunds", App: "stripe", UpstreamTool: "STRIPE_LIST_REFUNDS", VendorTool: "STRIPE_LIST_REFUNDS", ReadOnly: true, Universal: true}
+	refunds := Tool{Name: "stripe_refunds", App: "stripe", UpstreamTool: "STRIPE_LIST_REFUNDS", VendorTool: "STRIPE_LIST_REFUNDS", ReadOnly: true}
 	if p, _ := refunds.params(map[string]any{}); p[EachCallWhyParam] != nil {
 		t.Errorf("a read that hands nothing out: why %v", p[EachCallWhyParam])
 	}

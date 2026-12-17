@@ -519,13 +519,13 @@ func TestAClosedCategoryIsRefusedAsClosedAndNothingIsSent(t *testing.T) {
 	}
 }
 
-// K4's universal classes (the universal classes contract): on an account on
-// KIFF_K4_UNIVERSAL, a tool no rule classes is irreversible and closed,
-// except on a Card signed before the account's switch that grants it (the
-// one carry-over), through the gateway, permitGate and decide: a relay's
-// call (permit mode) and a sealed one. A money noun is never carried over,
-// and a Card revised after the switch carries nothing.
-func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *testing.T) {
+// K4's universal classes (the universal classes contract), on every account:
+// a tool no rule classes is irreversible and closed on a Card that grants it
+// by name, through the gateway, permitGate and decide, a relay's call (permit
+// mode) and a sealed one, however long ago the Card was signed. Signed again
+// with an opening of irreversible for it, each call asks its owner; a money
+// noun stays closed until money is opened.
+func TestAnUnknownToolIsClosedUntilTheCardIsSignedWithItsOpening(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -547,16 +547,13 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay)
 	relayURL := "http://" + relay + "/v1/relay"
 
-	// The account's switch is a little after now: the Card issued below is
-	// signed before it, and the same Card revised once it's passed is not.
-	switchAt := time.Now().Add(20 * time.Second).UTC()
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL,
-		"KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339), "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339),
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL,
 		"KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
@@ -591,9 +588,6 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 		}
 	}
 	issue()
-	if !time.Now().Before(switchAt) {
-		t.Fatal("the Card was issued after the switch: the test needs a later switch time")
-	}
 
 	op := 0
 	callTool := func(name string, args map[string]any) (bool, string) {
@@ -622,31 +616,31 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 		return calls.Calls
 	}
 
-	// Signed before the switch: the unknown tools are carried over, sealed and relayed. They're irreversible now, so
-	// each call is held for the owner (asked each time), never refused as closed and never run unasked.
-	for _, name := range []string{"quote_direct", "reconcile_relay"} {
-		if ok, text := callTool(name, map[string]any{"order": "o-1", "amount_eur": 5}); ok || !strings.Contains(text, "mandate_owner_required") || strings.Contains(text, "mandate_category_closed") {
-			t.Fatalf("%s, unknown, on a Card signed before the switch: %v %s", name, ok, text)
-		}
-	}
-	// A money noun is never carried over: closed.
-	if ok, text := callTool("beneficiary_relay", map[string]any{"order": "o-3", "amount_eur": 5}); ok || !strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("a money tool was carried over: %v %s", ok, text)
-	}
-	if received(direct) != 0 || received(relay) != 0 {
-		t.Fatal("a held or closed call reached its tool")
-	}
-
-	// The same Card revised after the switch carries nothing: its unknown tools are closed until opened.
-	time.Sleep(time.Until(switchAt) + time.Second)
-	issue()
-	for _, name := range []string{"quote_direct", "reconcile_relay"} {
-		if ok, text := callTool(name, map[string]any{"order": "o-4", "amount_eur": 5}); ok || !strings.Contains(text, "mandate_category_closed") {
-			t.Fatalf("%s on a Card revised after the switch: %v %s", name, ok, text)
+	// Granted by name, never opened: the unknown tools are closed, sealed and relayed, and so is the money noun.
+	for _, name := range []string{"quote_direct", "reconcile_relay", "beneficiary_relay"} {
+		if ok, text := callTool(name, map[string]any{"order": "o-1", "amount_eur": 5}); ok || !strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("%s, granted by name only: %v %s", name, ok, text)
 		}
 	}
 	if received(direct) != 0 || received(relay) != 0 {
 		t.Fatal("a closed call reached its tool")
+	}
+
+	// Signed again with irreversible opened for the unknown tools: each call asks its owner, never runs unasked.
+	// Money isn't opened, so the money noun stays closed.
+	irreversible := []map[string]any{{"class": "irreversible"}}
+	card["grants"] = []map[string]any{{"action": "quote_direct", "opens": irreversible}, {"action": "reconcile_relay", "opens": irreversible}, {"action": "beneficiary_relay", "opens": irreversible}}
+	issue()
+	for _, name := range []string{"quote_direct", "reconcile_relay"} {
+		if ok, text := callTool(name, map[string]any{"order": "o-2", "amount_eur": 5}); ok || !strings.Contains(text, "mandate_owner_required") || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("%s, signed with its opening: %v %s", name, ok, text)
+		}
+	}
+	if ok, text := callTool("beneficiary_relay", map[string]any{"order": "o-3", "amount_eur": 5}); ok || !strings.Contains(text, "mandate_category_closed") {
+		t.Fatalf("a money tool under an irreversible opening: %v %s", ok, text)
+	}
+	if received(direct) != 0 || received(relay) != 0 {
+		t.Fatal("a held or closed call reached its tool")
 	}
 }
 
@@ -679,16 +673,13 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay)
 	relayURL := "http://" + relay + "/v1/relay"
 
-	// On the universal classes since before the Card: nothing is carried over.
-	switchAt := time.Now().Add(-time.Hour).UTC()
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL,
-		"KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339), "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339),
-		"KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
 	key := func(body map[string]any) string {

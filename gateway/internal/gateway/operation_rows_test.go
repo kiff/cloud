@@ -109,7 +109,7 @@ func TestAnOperationRowThatIsntOneIsRefused(t *testing.T) {
 // it: pinned to op in the connection's account and test mode, its narrowed
 // input closed to the charge alone.
 func stripeRead(op string) Tool {
-	return Tool{Name: "read_charge_x1", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true, Universal: true,
+	return Tool{Name: "read_charge_x1", App: "stripe", UpstreamTool: "stripe_api_read", ReadOnly: true,
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"` + op + `","livemode":false,"stripe_context":"acct_test"}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"charge":{"type":"string"}},"required":["charge"],"additionalProperties":false}`)}
 }
