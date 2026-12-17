@@ -193,6 +193,25 @@ func BuyingGrant(cards []Mandate, agent, action, currency string, now time.Time)
 	return Mandate{}, PurchaseRule{}, false
 }
 
+// buyingRefuses refuses a Card that buys unless it refuses past its limits
+// (OnExceedRefuse), named on the Card: a purchase past a limit is refused,
+// never held for an approval that would bind a checkout that may have moved
+// since (purchase.OverCard). An ask-each-time purchase still asks, through
+// its own case, never through the Card's hold. A policy left out is kept
+// from the Card in force, or is the owner's for a new Card, so it must be
+// named.
+func buyingRefuses(m Mandate) error {
+	if m.OnExceed == OnExceedRefuse {
+		return nil
+	}
+	for _, g := range m.Grants {
+		if g.Purchase != nil {
+			return fmt.Errorf("%w: %s buys, so its Card refuses past its limits: on_exceed must be %q", ErrInvalidMandate, g.Action, OnExceedRefuse)
+		}
+	}
+	return nil
+}
+
 // oneCurrencyPerBuy refuses a Card that buys one action in two currencies:
 // a total over that action's amounts would add one currency to another, a
 // figure the owner never set in either. A second currency is another grant

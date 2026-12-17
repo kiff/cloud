@@ -53,7 +53,7 @@ permissions:
 // purchase rule without money opened, each with KIFF's words.
 func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
 	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML})
-	const run1 = `{"id":"shop-buys","subject":"agt_shop","domain":"gateway",` +
+	const run1 = `{"id":"shop-buys","subject":"agt_shop","domain":"gateway","on_exceed":"refuse",` +
 		`"grants":[{"action":"browse_checkout_vqdf"},{"action":"browse_pay_vqdf","opens":[{"class":"money"}],` +
 		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],` +
 		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
@@ -92,7 +92,7 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 		asked = append(asked, tenant)
 		return where, nil
 	}))
-	const buys = `{"id":"shop-buys","subject":"agt_shop","domain":"gateway",` +
+	const buys = `{"id":"shop-buys","subject":"agt_shop","domain":"gateway","on_exceed":"refuse",` +
 		`"grants":[{"action":"browse_checkout_vqdf"},{"action":"browse_pay_vqdf","opens":[{"class":"money"}],` +
 		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],` +
 		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
@@ -161,7 +161,7 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 	}))
 	buying := func(id string, perDay int) map[string]any {
 		var c map[string]any
-		if err := json.Unmarshal([]byte(`{"id":"`+id+`","subject":"agt_shop","domain":"gateway",`+
+		if err := json.Unmarshal([]byte(`{"id":"`+id+`","subject":"agt_shop","domain":"gateway","on_exceed":"refuse",`+
 			`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
 			`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":`+strconv.Itoa(perDay)+`,"categories":["stationery_stores_office_and_school_supply_stores"]}}],`+
 			`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`), &c); err != nil {
@@ -227,7 +227,7 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 		return purchase.Availability{Available: true, Country: "FR"}, nil
 	}))
 	var card map[string]any
-	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"agt_shop","domain":"gateway",`+
+	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"agt_shop","domain":"gateway","on_exceed":"refuse",`+
 		`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
 		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"],"ways":["card_on_page","shop_system"]}}],`+
 		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`), &card); err != nil {

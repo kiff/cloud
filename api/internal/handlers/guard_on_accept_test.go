@@ -344,8 +344,13 @@ func TestAPaysCardGetsKIFFsCeiling(t *testing.T) {
 		if why := guardMismatch(guarded, nil, classOf, now); why != "" {
 			t.Errorf("%s: a pay's Card carrying KIFF's ceiling was refused: %s", onExceed, why)
 		}
-		if err := mandate.Validate(guarded, []domain.ActionSpec{{Name: "browse_checkout_describe"}, {Name: "browse_pay"}}); err != nil {
+		// A Card that buys refuses past its limits: one set to owner isn't signed.
+		err := mandate.Validate(guarded, []domain.ActionSpec{{Name: "browse_checkout_describe"}, {Name: "browse_pay"}})
+		if onExceed == mandate.OnExceedRefuse && err != nil {
 			t.Errorf("%s: a pay's Card with KIFF's ceiling doesn't validate: %v", onExceed, err)
+		}
+		if onExceed == mandate.OnExceedOwner && !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("%s: a pay's Card that holds past its limits validated: %v", onExceed, err)
 		}
 		if why := guardMismatch(m, nil, classOf, now); why == "" {
 			t.Errorf("%s: a pay's Card without KIFF's ceiling agreed with its rules", onExceed)

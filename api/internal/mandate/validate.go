@@ -120,6 +120,9 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		}
 		granted = append(granted, spec)
 	}
+	if err := buyingRefuses(m); err != nil {
+		return err
+	}
 	if err := oneCurrencyPerBuy(m); err != nil {
 		return err
 	}
