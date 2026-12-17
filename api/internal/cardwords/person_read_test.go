@@ -11,7 +11,8 @@ import (
 
 // A read the person signed on a tool no rule knows says so on the Card, and
 // says what KIFF does with it: it runs on its own only where the grant opens
-// it and the Card counts its calls; anywhere else it asks each time. A read
+// it and the owner's count on the Card counts its calls (KIFF's own ceiling
+// never does); anywhere else it asks each time. A read
 // below anything but irreversible has no words, so no Card signs it.
 // Category: authority
 // Attack: a Card lowers an unknown tool to a read in silence, or says it runs on its own when nothing counts it
@@ -26,9 +27,10 @@ func TestAPersonsReadIsWordedOnTheCard(t *testing.T) {
 		t.Errorf("opened and counted: %q, %v", line, err)
 	}
 	for name, c := range map[string]Card{
-		"no count":       {Grants: []Grant{g}},
-		"count per item": {Grants: []Grant{g}, Aggregates: []Aggregate{{Quantity: "count", Limit: 20, Window: "calendar_day", Per: "customer"}}},
-		"a count of 0":   {Grants: []Grant{g}, Aggregates: []Aggregate{{Quantity: "count", Limit: 0, Window: "calendar_day"}}},
+		"no count":                {Grants: []Grant{g}},
+		"count per item":          {Grants: []Grant{g}, Aggregates: []Aggregate{{Quantity: "count", Limit: 20, Window: "calendar_day", Per: "customer"}}},
+		"a count of 0":            {Grants: []Grant{g}, Aggregates: []Aggregate{{Quantity: "count", Limit: 0, Window: "calendar_day"}}},
+		"only KIFF's own ceiling": {Grants: []Grant{g}, Aggregates: []Aggregate{{Quantity: "count", Limit: mandate.GuardLimit, Window: "calendar_day", Origin: string(mandate.OriginGuard)}}},
 	} {
 		if line, err := youSaid(g, "Stripe details", c, w); err != nil || line != "You said “Stripe details” only reads. It asks you each time." {
 			t.Errorf("%s: %q, %v", name, line, err)
