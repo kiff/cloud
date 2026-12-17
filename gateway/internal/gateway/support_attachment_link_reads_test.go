@@ -9,11 +9,12 @@ func TestAFreshdeskTicketOrConversationReadIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "freshdesk", "FRESHDESK_VIEW_TICKET", "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS")
 }
 
-// Intercom answers a conversation's parts with their attachments' url, a
+// Intercom answers a conversation's parts, and each listed or found
+// conversation's source, with their attachments' url, a
 // signed link that opens the file with no sign-in for 30 minutes (chat) to
 // about six months (email).
 func TestAnIntercomConversationReadIsReviewed(t *testing.T) {
-	linkAnsweringReadIsReviewed(t, "intercom", "INTERCOM_GET_CONVERSATION")
+	linkAnsweringReadIsReviewed(t, "intercom", "INTERCOM_GET_CONVERSATION", "INTERCOM_LIST_CONVERSATIONS", "INTERCOM_SEARCH_CONVERSATIONS")
 }
 
 // Each row holds its read: asked every call, and the person may not say it
@@ -21,7 +22,7 @@ func TestAnIntercomConversationReadIsReviewed(t *testing.T) {
 func TestASupportAttachmentLinkReadAsksEveryCall(t *testing.T) {
 	for _, rt := range []realTool{
 		{"freshdesk", "FRESHDESK_VIEW_TICKET", ""}, {"freshdesk", "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS", ""},
-		{"intercom", "INTERCOM_GET_CONVERSATION", ""},
+		{"intercom", "INTERCOM_GET_CONVERSATION", ""}, {"intercom", "INTERCOM_LIST_CONVERSATIONS", ""}, {"intercom", "INTERCOM_SEARCH_CONVERSATIONS", ""},
 	} {
 		tool := rt.managed()
 		tool.ReadOnly = true
