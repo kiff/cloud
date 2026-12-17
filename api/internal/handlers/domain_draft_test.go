@@ -488,3 +488,45 @@ func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 func oneEUR(context.Context, string) ([]handlers.AccountUnit, error) {
 	return []handlers.AccountUnit{{Unit: "EUR", Scale: 2}}, nil
 }
+
+// Invariant: a domain draft is activated only if KIFF can word it in the activator's language, so what's signed is what was read
+// Category: consent
+// Attack: a draft served with no lines (a custom domain unnamed, or named only in another language) is activated with the digest it was served beside, signed unread
+// Refused: activate is a 422 draft_unworded with the lines_error, and nothing becomes active; the same domain named in the activator's language activates
+func TestADraftKIFFCantWordIsNeverActivated(t *testing.T) {
+	t.Parallel()
+	unnamed := validYAML[:strings.Index(validYAML, "names:")]
+	frOnly := strings.Replace(validYAML, "names:\n  en:", "names:\n  fr:", 1)
+	for name, c := range map[string]struct {
+		yaml string
+		want int
+	}{
+		"unnamed":                  {unnamed, http.StatusUnprocessableEntity},
+		"named only in French":     {frOnly, http.StatusUnprocessableEntity},
+		"named in the activator's": {validYAML, http.StatusOK},
+		// A name is plain, bounded words, or nothing is worded.
+		"a bidi override in a name": {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: \"Do nothing\\u202E gnihton oD\"", 1), http.StatusUnprocessableEntity},
+		"a padded name":             {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: \"Do nothing \"", 1), http.StatusUnprocessableEntity},
+		"a name over 64 runes":      {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: "+strings.Repeat("x", 65), 1), http.StatusUnprocessableEntity},
+	} {
+		mux, src, _, _ := newDraftTestRig(t, "tenant-A")
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(c.yaml)))
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, activateReq(t, mux))
+		if rec.Code != c.want {
+			t.Errorf("%s: activate = %d, want %d: %s", name, rec.Code, c.want, rec.Body)
+			continue
+		}
+		_, err := src.Load(context.Background(), "tenant-A")
+		if c.want != http.StatusOK {
+			if !strings.Contains(rec.Body.String(), `"draft_unworded"`) || !strings.Contains(rec.Body.String(), `"lines_error":"unworded"`) {
+				t.Errorf("%s: body %s", name, rec.Body)
+			}
+			if !errors.Is(err, domain.ErrDomainNotFound) {
+				t.Errorf("%s: a domain became active: %v", name, err)
+			}
+		} else if err != nil {
+			t.Errorf("%s: nothing active: %v", name, err)
+		}
+	}
+}

@@ -165,7 +165,7 @@ func (c *Composer) Compose(ctx context.Context, in Input) (ControlEvidence, erro
 	e.Approvals = ApprovalsSection{Status: StatusUnavailable}
 
 	// Domain contract / state machine / policy (proof pack).
-	e.Domain = c.collectDomain(ctx, in.TenantID, in.Action)
+	e.Domain = c.collectDomain(ctx, in.TenantID, in.Action, ctrl)
 
 	return e, nil
 }

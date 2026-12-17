@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -191,6 +192,13 @@ func kindBelowClass(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 // second layer, and the apps offer the kinds from kind_floor up. A tool
 // whose floor is its class is one no Card may lower.
 func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClass) {
+	withKindFloorsBeside(card, classes, nil, time.Time{})
+}
+
+// withKindFloorsBeside is withKindFloors with the Cards read beside the Card
+// on a call (gateOfBeside): a Card in force's money gate is read with the
+// account's other Cards in force, as the decision reads it.
+func withKindFloorsBeside(card map[string]any, classes map[string]tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) {
 	if d, _ := card["domain"].(string); d != "" && !strings.EqualFold(d, gatewayDomain) {
 		return
 	}
@@ -226,7 +234,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// row (gateOf): drawn from here, never worked out again by an app.
 			gv := gateView{gate: gateUnknown}
 			if decoded {
-				gv = gateOf(m, m.Grants[i], tc)
+				gv = gateOfBeside(m, m.Grants[i], tc, beside, now)
 			}
 			g["gate"] = gv.gate
 			delete(g, "gate_why")
@@ -251,6 +259,9 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			delete(g, "gate_limit")
 			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) {
 				g["gate_limit"] = gateLimitGuard
+			}
+			if gv.limit != "" {
+				g["gate_limit"] = gv.limit
 			}
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})

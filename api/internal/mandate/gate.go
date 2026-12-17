@@ -1,6 +1,10 @@
 package mandate
 
-import "strings"
+import (
+	"slices"
+	"strings"
+	"time"
+)
 
 // The predicates a Card's terms are read by, one set for the decision
 // (Evaluate, CountedOpening, BoundedMoney) and for the gate KIFF serves on a
@@ -149,4 +153,124 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 		}
 	}
 	return false
+}
+
+// MoneyBounded says whether a money call of grant g on card runs within the
+// Cards' bounds, as BoundedMoney reads a call: g, and each grant of g's
+// action on every Card of beside read with card on a call (held by card's
+// subject, in the same tenant, domain and environment, in force), opens money
+// under within, and together they bound it twice: a per-call cap on the
+// amount carried under arg, and an owner's total counting the action's calls.
+// The cap and the total may sit on different Cards, as a rule written as two
+// Cards is read as one. On card itself only g is read, as the served gate
+// reads each grant. A Card of beside with card's id is card itself, read as
+// given. beside nil reads card alone.
+//
+// assumeWithin reads every money opening as though it said within: whether
+// the call would run within its figures once signed again under those words
+// (the served reason signed_before_within).
+func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) bool {
+	b := MoneyBoundsOf(card, g, arg, beside, now, assumeWithin)
+	return b.Opens && b.PerCall && b.Total
+}
+
+// MoneyBounds is what MoneyBoundsOf read: whether every Card covering the
+// action opens money (under within, or as though it did), and which of the
+// two bounds they hold between them.
+type MoneyBounds struct {
+	Opens, PerCall, Total bool
+}
+
+// MoneyBoundsOf is MoneyBounded's one read, kept whole: it says which bound
+// is missing (the served reason no_owner_figures), from the same Cards and
+// the same predicates, with no second read.
+func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+	// A Card opens the call's money as the decision reads it (BoundedMoney):
+	// any grant of the action opened money, and any opened it within, for a
+	// gateway call, which carries no state. Never one grant's opening alone:
+	// the call is decided against the whole Card. The calls g's gate stands
+	// for are those its money openings name (gate_when): one call for each,
+	// with that opening's argument and value, and each must be opened for
+	// the gate to say so.
+	calls := moneyCallsOf(g)
+	opens := func(m Mandate) bool {
+		for _, call := range calls {
+			if !Opened(m, call) || !(assumeWithin || openedWithin(m, call)) {
+				return false
+			}
+		}
+		return true
+	}
+	if !opens(card) {
+		return MoneyBounds{}
+	}
+	b := MoneyBounds{Opens: true, Total: card.OwnerTotalFor(g.Action, arg)}
+	// The served Card's cap, over its grants of the action that apply to the
+	// call (perActionBounds reads every one), never g's alone.
+	for _, x := range card.Grants {
+		if strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) {
+			b.PerCall = b.PerCall || x.CapsAmount(arg)
+		}
+	}
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
+			continue
+		}
+		covers := false
+		for _, x := range m.Grants {
+			// Read as the decision reads it: a gateway money call carries no
+			// entity state, so only a grant naming no state applies to it
+			// (grantsFor). For a state-scoped grant read, one that covers each
+			// of its states applies too.
+			if !strings.EqualFold(x.Action, g.Action) || !appliesBeside(x, g) {
+				continue
+			}
+			covers = true
+			b.PerCall = b.PerCall || x.CapsAmount(arg)
+		}
+		if covers {
+			b.Opens = b.Opens && opens(m)
+			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg)
+		}
+	}
+	return b
+}
+
+// moneyCallsOf is a gateway call of g's action for each of g's money
+// openings: with the opening's argument and value where it names one, and
+// one call with no argument when g opens money for every call (or not at
+// all, which no Card then opens).
+func moneyCallsOf(g Grant) []Request {
+	var calls []Request
+	for _, o := range g.Opens {
+		if o.Class != ClassMoney {
+			continue
+		}
+		if o.Argument == "" {
+			return []Request{{Action: g.Action, Class: ClassMoney}}
+		}
+		calls = append(calls, Request{Action: g.Action, Class: ClassMoney, ClassArgs: map[string]string{o.Argument: o.Value}})
+	}
+	if len(calls) == 0 {
+		return []Request{{Action: g.Action, Class: ClassMoney}}
+	}
+	return calls
+}
+
+// appliesBeside says whether grant x, on a Card read beside g's, applies to
+// every call g's served gate stands for, as grantsFor applies grants: x
+// names no state, or g names states and x names each of them.
+func appliesBeside(x, g Grant) bool {
+	if len(x.EntityStates) == 0 {
+		return true
+	}
+	if len(g.EntityStates) == 0 {
+		return false
+	}
+	for _, s := range g.EntityStates {
+		if !slices.ContainsFunc(x.EntityStates, func(t string) bool { return strings.EqualFold(s, t) }) {
+			return false
+		}
+	}
+	return true
 }

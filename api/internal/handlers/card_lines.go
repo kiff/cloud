@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -57,12 +58,14 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 
 // everyCallAsksIn is the class a shown grant's calls are decided in when
 // KIFF's gate asks the owner before every one of them (gate asks, with no
-// gate_why: not only the calls that may hand out access), else "". The
+// gate_why access: not only the calls that may hand out access), else "". A
+// money reason (signed_before_within, no_owner_figures) says why every call
+// asks, so every call still does. The
 // class is the one withGateWhen reads: the tool's, or the signed kind that
 // replaces it (gateClassOf). A grant with no gate served (its tool's class
 // unread) is "", so its line says no more than the Card does.
 func everyCallAsksIn(g map[string]any) string {
-	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != "" {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) == gateWhyAccess {
 		return ""
 	}
 	unknown, _ := g["kind_unknown"].(bool)
@@ -206,7 +209,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 // grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
 // so Coach and the apps read a Card in force's tool classes and gates as they
 // read a draft's, never working them out again.
-func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words) {
+func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -215,7 +218,7 @@ func withInForceLines(v map[string]any, unproved cardTools, classes map[string]t
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
-	withKindFloors(shown, classes)
+	withKindFloorsBeside(shown, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
