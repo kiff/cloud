@@ -2,7 +2,9 @@
  "app": "salesforce",
  "what": "Salesforce (salesforce): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A query or report whose fields the caller picks is classed by the worst field it can reach: a file delivery's public link and its password make it hand out a credential, and it asks its owner on every call (hands_out credential). Where Salesforce's reference doesn't settle what it can reach, the class that asks wins.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -109,6 +111,111 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected Salesforce account's identity, its email, name and org, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Salesforce's userinfo also answers picture and thumbnail (the profile photo), profile (the user's page, behind the org's sign-in) and urls (the org's API addresses). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_RUN_SOQL_QUERY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs the SOQL query the caller writes (GET /services/data/vXX.X/query). Salesforce's object reference lists query() among ContentDistribution's supported calls, and a file delivery answers DistributionPublicUrl and ContentDownloadUrl, links that open the file with no sign-in, and Password, \"a password that allows access to a shared document\", to the file's owner and anyone it's shared with. A query can select all three, so whoever holds the answer opens the file: it hands out a credential and asks every call. A tool is classed by the worst its arguments can reach."
+  },
+  {
+   "name": "SALESFORCE_TOOLING_QUERY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs the SOQL query the caller writes over the Tooling API's setup objects (GET /services/data/vXX.X/tooling/query). Those objects include auth providers, named credentials, connected apps and remote site settings, and they aren't read through one by one here, so no secret field among them is cited as masked or write-only, and a secret it answered would let whoever holds the answer in. Where the reference doesn't settle it, the class that asks wins: it hands out a credential and asks every call, as SALESFORCE_RUN_SOQL_QUERY does."
+  },
+  {
+   "name": "SALESFORCE_RUN_REPORT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs a report and answers its rows (GET /services/data/vXX.X/analytics/reports/{id}). A custom report type can be built on most objects, and Salesforce's reference doesn't say ContentDistribution, a file delivery with its public link and the password that opens it, can't go in one. If it can, a report's rows answer that link and password, and whoever holds them opens the file. Where the reference doesn't settle it, the class that asks wins: it hands out a credential and asks every call, as SALESFORCE_RUN_SOQL_QUERY does."
+  },
+  {
+   "name": "SALESFORCE_RUN_REPORT_ASYNC",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs a report asynchronously (POST /services/data/vXX.X/analytics/reports/{id}/instances): Salesforce stores the run as a report instance for 24 hours, and its rows answer as SALESFORCE_RUN_REPORT's do. A custom report type can be built on most objects, and Salesforce's reference doesn't say ContentDistribution, a file delivery with its public link and the password that opens it, can't go in one. If it can, a report's rows answer that link and password, and whoever holds them opens the file. Where the reference doesn't settle it, the class that asks wins: it hands out a credential and asks every call, as SALESFORCE_RUN_SOQL_QUERY does."
+  },
+  {
+   "name": "SALESFORCE_RUN_REPORT_WITH_OVERRIDES",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Runs a report with the caller's report metadata, its filters, groupings and columns, without saving it (POST /services/data/vXX.X/analytics/reports/{id}), and answers its rows as SALESFORCE_RUN_REPORT's do. A custom report type can be built on most objects, and Salesforce's reference doesn't say ContentDistribution, a file delivery with its public link and the password that opens it, can't go in one. If it can, a report's rows answer that link and password, and whoever holds them opens the file. Where the reference doesn't settle it, the class that asks wins: it hands out a credential and asks every call, as SALESFORCE_RUN_SOQL_QUERY does."
+  },
+  {
+   "name": "SALESFORCE_PARAMETERIZED_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: runs a SOSL search with its parameters in the URL (GET /services/data/vXX.X/parameterizedSearch). Salesforce's object reference lists ContentDistribution's supported calls as create, delete, describeSObjects, query, retrieve, undelete, update and upsert, with no search(), so SOSL can't return a file delivery's link or password. It answers the matching records' fields, users among them where they match. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_POST_PARAMETERIZED_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: runs a SOSL search with its parameters in the body (POST /services/data/vXX.X/parameterizedSearch); the POST changes nothing. Salesforce's object reference lists ContentDistribution's supported calls as create, delete, describeSObjects, query, retrieve, undelete, update and upsert, with no search(), so SOSL can't return a file delivery's link or password. It answers the matching records' fields, users among them where they match. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_DISCOVER_UNIT_TESTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the org's Apex and flow test classes and their methods, by category and namespace, as the Tooling API's test discovery resource returns them (GET /services/data/vXX.X/tooling/tests). It carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_ACTIONS_STANDARD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of the standard actions list (HEAD /services/data/vXX.X/actions/standard). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_APPMENU_SALESFORCE1",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of the mobile app's menu (HEAD /services/data/vXX.X/appMenu/Salesforce1). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_PROCESS_RULES_S_OBJECT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of an object's process rules (HEAD /services/data/vXX.X/process/rules/{sObject}). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_QUICK_ACTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of the global quick actions (HEAD /services/data/vXX.X/quickActions). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_SOBJECTS_GLOBAL_DESCRIBE_LAYOUTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of the global publisher layouts (HEAD /services/data/vXX.X/sobjects/Global/describe/layouts). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_SOBJECTS_QUICK_ACTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of one object's quick action (HEAD /services/data/vXX.X/sobjects/{type}/quickActions/{action}). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_HEAD_SOBJECT_QUICK_ACTION_DEFAULT_VALUES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the headers of a quick action's default values for a record (HEAD /services/data/vXX.X/sobjects/{type}/quickActions/{action}/defaultValues/{id}). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
