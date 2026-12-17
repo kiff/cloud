@@ -1,0 +1,2946 @@
+{
+ "about": "Every reviewed hands_out: link row, with the link fields its why names. TestEveryLinkRowIsRaisedByTheSchemaAlone reads this list: each row's stored output schema, with every table removed, must give hands_out: link. kind: named (its why names the field), staged (a file the connection service stages behind a presigned URL), unnamed (its why names no field; the schema decides).",
+ "rows": [
+  {
+   "app": "agent-mail",
+   "tool": "AGENT_MAIL_GET_DOMAIN_SETUP_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "agent-mail",
+   "tool": "AGENT_MAIL_GET_DRAFT_ATTACHMENT",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "agent-mail",
+   "tool": "AGENT_MAIL_GET_FILE",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "agent-mail",
+   "tool": "AGENT_MAIL_GET_MESSAGE_ATTACHMENT",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "agent-mail",
+   "tool": "AGENT_MAIL_GET_RAW_MESSAGE",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "agent-mail",
+   "tool": "AGENT_MAIL_GET_THREAD_ATTACHMENT",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "airtable",
+   "tool": "AIRTABLE_GET_ATTACHMENT_INFO",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "asana",
+   "tool": "ASANA_GET_ATTACHMENT",
+   "fields": [
+    "download_url",
+    "permanent_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "asana",
+   "tool": "ASANA_GET_TASK_ATTACHMENTS",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "asana",
+   "tool": "get_attachments",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "ashby",
+   "tool": "ASHBY_INFO_NOTETAKER_TRANSCRIPT",
+   "fields": [
+    "transcriptUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "ashby",
+   "tool": "ASHBY_SYNCHRONOUS_REPORT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "ashby",
+   "tool": "ASHBY_GET_FILE_INFO",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "ashby",
+   "tool": "ASHBY_GENERATE_REPORT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "attio",
+   "tool": "ATTIO_GET_CALL_RECORDING",
+   "fields": [
+    "video_url",
+    "web_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_PREVIEW_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_DOWNLOAD_PAYSTUB_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_GET_INVOICE",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_LIST_INVOICES",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_SEARCH_INVOICES",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_GET_QUOTE",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_LIST_QUOTES",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_SEARCH_QUOTES",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_GET_ORDER",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_LIST_ORDERS",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_SEARCH_ORDERS",
+   "fields": [
+    "network_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_GET_INVOICE_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "bexio",
+   "tool": "BEXIO_GET_INVOICE_REMINDER_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "bitbucket",
+   "tool": "BITBUCKET_DOWNLOAD_REPOSITORY_ARCHIVE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_ADD_SHARED_LINK_TO_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_ADD_SHARED_LINK_TO_FOLDER",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_UPDATE_SHARED_LINK_ON_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_UPDATE_SHARED_LINK_ON_FOLDER",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_GET_SHARED_LINK_FOR_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_GET_SHARED_LINK_FOR_FOLDER",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_ADD_SHARED_LINK_TO_WEB_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_UPDATE_SHARED_LINK_ON_WEB_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_CREATE_ZIP_DOWNLOAD",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_DOWNLOAD_ZIP_ARCHIVE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_GET_FILE_REQUEST",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_COPY_FILE_REQUEST",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_UPDATE_FILE_REQUEST",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_GET_FILE_THUMBNAIL",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_GET_BOX_SIGN_REQUEST",
+   "fields": [
+    "embed_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "box",
+   "tool": "BOX_LIST_BOX_SIGN_REQUESTS",
+   "fields": [
+    "embed_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_EDIT_BOOKING_BY_ID",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_FETCH_ALL_BOOKINGS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_GET_BOOKING_REFERENCE_BY_ID",
+   "fields": [
+    "meetingUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_GET_EVENT_TYPE_PRIVATE_LINKS",
+   "fields": [
+    "bookingUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_GET_PRIVATE_LINKS",
+   "fields": [
+    "bookingUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_GET_STRIPE_CONNECT_URL",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_GET_TEAM_BOOKINGS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_LIST_BOOKING_REFERENCES",
+   "fields": [
+    "meetingUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_RETRIEVE_BOOKING_DETAILS_BY_UID",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_UPDATE_PRIVATE_LINK",
+   "fields": [
+    "bookingUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_GET_STRIPE_CONNECT_INFO",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_CREATE_TEAM_INVITE_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "create_cal_event_phone_invite_link",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "create_team_invite",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "cal",
+   "tool": "CAL_CONNECT_TO_CALENDAR",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "calendly",
+   "tool": "CALENDLY_CREATE_SCHEDULING_LINK",
+   "fields": [
+    "booking_url",
+    "scheduling_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "calendly",
+   "tool": "CALENDLY_CREATE_SINGLE_USE_SCHEDULING_LINK",
+   "fields": [
+    "booking_url",
+    "scheduling_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "calendly",
+   "tool": "CALENDLY_GET_EVENT_INVITEE",
+   "fields": [
+    "cancel_url",
+    "reschedule_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "calendly",
+   "tool": "CALENDLY_LIST_EVENT_INVITEES",
+   "fields": [
+    "cancel_url",
+    "reschedule_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "calendly",
+   "tool": "CALENDLY_CREATE_SHARE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "calendly",
+   "tool": "scheduling_links-create_single_use_scheduling_link",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "calendly",
+   "tool": "shares-create_share",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "canva",
+   "tool": "CANVA_GET_DESIGN_EXPORT_JOB_RESULT",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "clickup",
+   "tool": "CLICKUP_GET_TASK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "CONFLUENCE_DOWNLOAD_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "confluence",
+   "tool": "downloadJiraIssueAttachment",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "downloadConfluenceAttachment",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "exportConfluenceContent",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "enableConfluencePublicLink",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "getLoomVideoDownloadUrl",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "publishLoomObject",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "confluence",
+   "tool": "createArtifactsUpload",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "discordbot",
+   "tool": "DISCORDBOT_LIST_CHANNEL_INVITES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "discordbot",
+   "tool": "DISCORDBOT_LIST_GUILD_INVITES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "discordbot",
+   "tool": "DISCORDBOT_CREATE_CHANNEL_INVITE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_TEMPORARY_UPLOAD_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_DOWNLOAD_ZIP",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_EXPORT_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_READ_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_THUMBNAIL",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_THUMBNAIL_V2",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_FILE_PREVIEW",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_SHARED_LINK_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_TEMPORARY_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_CREATE_SHARED_LINK_SIMPLE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_CREATE_SHARED_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DownloadLink",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "CreateSharedLink",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "ListSharedLinks",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "GetSharedLinkMetadata",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "ListFileRequests",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "CreateFileRequest",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_CREATE_FILE_REQUEST",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_GET_FILE_REQUEST",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_LIST_FILE_REQUESTS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_LIST_FILE_REQUESTS_CONTINUE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_UPDATE_FILE_REQUEST",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "dropbox",
+   "tool": "DROPBOX_LIST_SHARED_LINKS",
+   "fields": [
+    "shared_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_CREATE_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_DOWNLOAD_WORKBOOK",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_LIST_DRIVE_ITEM_VERSIONS",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_LIST_FILES",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_LIST_DRIVE_ITEM_CHILDREN",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_SEARCH_FILES",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_EXPORT_WORKBOOK_TO_PDF",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "excel",
+   "tool": "EXCEL_CREATE_WORKBOOK_SHARING_LINK",
+   "fields": [
+    "createLink",
+    "webUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_RENDER_IMAGES_OF_FILE_NODES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_IMAGE_FILLS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_DOWNLOAD_FIGMA_IMAGES",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "figma",
+   "tool": "download_assets",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "export_video",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "get_comments",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "weave_upload_asset",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "get_screenshot",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILE_JSON",
+   "fields": [
+    "thumbnailUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILE_NODES",
+   "fields": [
+    "thumbnailUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_COMPONENT",
+   "fields": [
+    "thumbnailUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILE_METADATA",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILES_IN_A_PROJECT",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_VERSIONS_OF_A_FILE",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_TEAM_COMPONENTS",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILE_COMPONENTS",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_COMPONENT2",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_TEAM_COMPONENT_SETS",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILE_COMPONENT_SETS",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_COMPONENT_SET",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_TEAM_STYLES",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_FILE_STYLES",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_GET_STYLE",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "figma",
+   "tool": "FIGMA_DISCOVER_FIGMA_RESOURCES",
+   "fields": [
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "freshdesk",
+   "tool": "FRESHDESK_VIEW_TICKET",
+   "fields": [
+    "attachment_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "freshdesk",
+   "tool": "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS",
+   "fields": [
+    "attachment_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "freshdesk",
+   "tool": "FRESHDESK_VIEW_A_CANNED_RESPONSE",
+   "fields": [
+    "attachment_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "freshdesk",
+   "tool": "FRESHDESK_GET_FOLDER_RESPONSES",
+   "fields": [
+    "attachment_url",
+    "thumb_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_REPOSITORY_CONTENT",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_A_REPOSITORY_README",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_CREATE_OR_UPDATE_FILE_CONTENTS",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_COPILOT_ORGANIZATION_USAGE_METRICS",
+   "fields": [
+    "download_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_COPILOT_ORGANIZATION_USERS_USAGE_METRICS",
+   "fields": [
+    "download_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_COPILOT_ORGANIZATION_ONE_DAY_USAGE_METRICS",
+   "fields": [
+    "download_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_COPILOT_ORGANIZATION_USERS_ONE_DAY_USAGE_METRICS",
+   "fields": [
+    "download_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_COPILOT_ORGANIZATION_REPOS_ONE_DAY_REPORT",
+   "fields": [
+    "download_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_COPILOT_ORGANIZATION_USER_TEAMS_ONE_DAY_REPORT",
+   "fields": [
+    "download_links"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DEPENDENCY_GRAPH_FETCH_SBOM_REPORT",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DOWNLOAD_AN_ARTIFACT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_GIST",
+   "fields": [
+    "html_url",
+    "raw_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_GIST_REVISION",
+   "fields": [
+    "html_url",
+    "raw_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER",
+   "fields": [
+    "html_url",
+    "raw_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_MIGRATIONS_DOWNLOAD_ARCHIVE_FOR_ORG",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_RAW_REPOSITORY_CONTENT",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "staged"
+  },
+  {
+   "app": "github",
+   "tool": "get_job_logs",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "github",
+   "tool": "actions_get",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_LIST_STARRED_GISTS",
+   "fields": [
+    "html_url",
+    "raw_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_LIST_GIST_FORKS",
+   "fields": [
+    "html_url",
+    "raw_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "gmail",
+   "tool": "GMAIL_GET_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_GET",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_INSTANCES",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googledocs",
+   "tool": "GOOGLEDOCS_EXPORT_DOCUMENT_AS_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_GET_PRESENTATION_PAGE_THUMBNAIL",
+   "fields": [
+    "contentUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_DOWNLOAD_FILE_OPERATION",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_DOWNLOAD_FILE_REVISION",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_PARSE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_DOWNLOAD_FILE2",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googledrive",
+   "tool": "GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlephotos",
+   "tool": "GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS",
+   "fields": [
+    "baseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlephotos",
+   "tool": "GOOGLEPHOTOS_LIST_MEDIA_ITEMS",
+   "fields": [
+    "baseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlephotos",
+   "tool": "GOOGLEPHOTOS_SEARCH_MEDIA_ITEMS",
+   "fields": [
+    "baseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlephotos",
+   "tool": "GOOGLEPHOTOS_GET_ALBUM",
+   "fields": [
+    "coverPhotoBaseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlephotos",
+   "tool": "GOOGLEPHOTOS_LIST_ALBUMS",
+   "fields": [
+    "coverPhotoBaseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlephotos",
+   "tool": "GOOGLEPHOTOS_GET_MEDIA_ITEM_DOWNLOAD",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesheets",
+   "tool": "GOOGLESHEETS_EXPORT_DRIVE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesheets",
+   "tool": "GOOGLESHEETS_EXPORT_SHEET_AS_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL",
+   "fields": [
+    "contentUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_GET_PAGE_THUMBNAIL2",
+   "fields": [
+    "contentUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_DOWNLOAD_FILE_OPERATION",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_DOWNLOAD_FILE_REVISION",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_BATCH_GET_MEDIA_ITEMS",
+   "fields": [
+    "baseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_LIST_MEDIA_ITEMS",
+   "fields": [
+    "baseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_SEARCH_MEDIA_ITEMS",
+   "fields": [
+    "baseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_GET_ALBUM",
+   "fields": [
+    "coverPhotoBaseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_LIST_ALBUMS",
+   "fields": [
+    "coverPhotoBaseUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_PARSE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_DOWNLOAD_FILE2",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_PRESENTATIONS_PAGES_GET_THUMBNAIL",
+   "fields": [
+    "contentUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EXPORT_DRIVE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EXPORT_SHEET_AS_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_GET_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EVENTS_LIST",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EVENTS_GET",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EVENTS_INSTANCES",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "googlesuper",
+   "tool": "GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS",
+   "fields": [
+    "fileUrl",
+    "hangoutLink",
+    "htmlLink"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "hubspot",
+   "tool": "HUBSPOT_DOWNLOAD_CMS_SOURCE_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "hubspot",
+   "tool": "HUBSPOT_GET_FILE_SIGNED_URL",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "intercom",
+   "tool": "INTERCOM_GET_CONVERSATION",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "intercom",
+   "tool": "INTERCOM_LIST_CONVERSATIONS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "intercom",
+   "tool": "INTERCOM_SEARCH_CONVERSATIONS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "intercom",
+   "tool": "INTERCOM_GET_TICKET",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "intercom",
+   "tool": "INTERCOM_SEARCH_TICKETS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "jira",
+   "tool": "JIRA_GET_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "lexoffice",
+   "tool": "LEXOFFICE_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "linkedin",
+   "tool": "LINKEDIN_GET_IMAGE",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "linkedin",
+   "tool": "LINKEDIN_GET_IMAGES",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "linkedin",
+   "tool": "LINKEDIN_GET_VIDEOS",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_LIST_BATCH_REQUESTS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_LIST_ACCOUNT_EXPORTS",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_GET_ACCOUNT_EXPORT_INFO",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_ADD_EXPORT",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_CREATE_DRIVE_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_DOWNLOAD_CHANNEL_MESSAGE_HOSTED_CONTENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_DOWNLOAD_CHAT_MESSAGE_HOSTED_CONTENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_DOWNLOAD_DRIVE_ITEM",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_DOWNLOAD_SHARED_DRIVE_ITEM",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_GET_MEETING_RECORDING_CONTENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_GET_MY_PROFILE_PHOTO",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "microsoft-teams",
+   "tool": "MICROSOFT_TEAMS_GET_SHARED_DRIVE_ITEM",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "monday",
+   "tool": "MONDAY_GET_ASSETS",
+   "fields": [
+    "public_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "monday",
+   "tool": "get_assets",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "monday",
+   "tool": "fetch_file_content",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "monday",
+   "tool": "get_asset_upload_url",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_SALES_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_LIST_SALES_INVOICES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_CONTACT",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_FILTER_CONTACTS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_EXTERNAL_SALES_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_LIST_PURCHASE_INVOICES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_DOCUMENT",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "notion",
+   "tool": "NOTION_GET_PAGE_MARKDOWN",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "notion",
+   "tool": "notion-get-file-download-urls",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "notion",
+   "tool": "notion-create-file-upload",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "notion",
+   "tool": "NOTION_GET_PLUGIN",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_CREATE_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_CREATE_UPLOAD_SESSION_BY_PATH",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_CREATE_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_GET_ITEM_VERSIONS",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_DOWNLOAD_FILE_BY_PATH",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_DOWNLOAD_ITEM_VERSION",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_PREVIEW_DRIVE_ITEM",
+   "fields": [
+    "getUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_GET_SHARE",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_GET_ITEM_PERMISSIONS",
+   "fields": [
+    "webUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_GET_ITEM_THUMBNAILS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS",
+   "fields": [
+    "webUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_GET_FOLLOWED_ITEM",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "one-drive",
+   "tool": "ONE_DRIVE_ONEDRIVE_FIND_FILE",
+   "fields": [
+    "downloadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION_IN_CHILD_FOLDER",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_CALENDAR_EVENT_ATTACHMENT_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_CAL_GROUP_EVENT_ATTACH_UPLOAD",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_EVENT_ATTACHMENT_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_ATTACHMENT_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_CREATE_ME_EVENT_ATTACHMENT_UPLOAD_SESSION",
+   "fields": [
+    "uploadUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_DOWNLOAD_PROFILE_PHOTO",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "outlook",
+   "tool": "OUTLOOK_GET_ME_CONTACT_PHOTO",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "pipedrive",
+   "tool": "PIPEDRIVE_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "pipedrive",
+   "tool": "PIPEDRIVE_GET_PRODUCT_IMAGES",
+   "fields": [
+    "public_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "list_statements",
+   "fields": [
+    "file_url"
+   ],
+   "kind": "staged"
+  },
+  {
+   "app": "qonto",
+   "tool": "get_statement",
+   "fields": [
+    "file_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "get_attachment",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "qonto",
+   "tool": "list_transaction_attachments",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "qonto",
+   "tool": "get_quote",
+   "fields": [
+    "quote_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "request_attachment_upload",
+   "fields": [
+    "upload_url"
+   ],
+   "kind": "staged"
+  },
+  {
+   "app": "qonto",
+   "tool": "export_transactions",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "export_transaction_attachments",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_ATTACHABLE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_CHANGED_ENTITIES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_CREDIT_MEMO_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_ESTIMATE_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_INVOICE_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_PAYMENT_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_PURCHASE_ORDER_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_REFUND_RECEIPT_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_GET_SALESRECEIPT_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_LIST_DEPARTMENTS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_ACCOUNT",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_ACCOUNTS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_ATTACHABLE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_BILLS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_CUSTOMERS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_ENTITIES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_ESTIMATES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_INVOICES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_ITEMS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "quickbooks",
+   "tool": "QUICKBOOKS_QUERY_VENDORS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "salesforce",
+   "tool": "SALESFORCE_DOWNLOAD_ATTACHMENT_BODY",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "salesforce",
+   "tool": "SALESFORCE_DOWNLOAD_FILE_RENDITION",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "salesforce",
+   "tool": "SALESFORCE_GET_FILE_CONTENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "salesforce",
+   "tool": "SALESFORCE_CREATE_FILE_SHARE_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "salesforce",
+   "tool": "SALESFORCE_GET_RICH_TEXT_IMAGE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "salesforce",
+   "tool": "SALESFORCE_GET_ENHANCED_NOTE_CONTENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "sentry",
+   "tool": "get_event_attachment",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "sevdesk",
+   "tool": "SEVDESK_DOWNLOAD_DOCUMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "sevdesk",
+   "tool": "SEVDESK_DOWNLOAD_INVOICE_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "sevdesk",
+   "tool": "SEVDESK_RENDER_INVOICE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "shippo",
+   "tool": "GetTransaction",
+   "fields": [
+    "label_url"
+   ],
+   "kind": "staged"
+  },
+  {
+   "app": "shippo",
+   "tool": "ListTransactions",
+   "fields": [
+    "label_url"
+   ],
+   "kind": "staged"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_BULK_QUERY_OPERATION",
+   "fields": [
+    "partialDataUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_CREATE_CUSTOMER_ACCOUNT_ACTIVATION_URL",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_CREATE_DRAFT_ORDER",
+   "fields": [
+    "invoice_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ABANDONMENT",
+   "fields": [
+    "abandonedCheckoutUrl",
+    "cartUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID",
+   "fields": [
+    "abandonedCheckoutUrl",
+    "cartUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_BULK_OPERATION",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_CUSTOMER_ORDERS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_DRAFT_ORDER",
+   "fields": [
+    "invoice_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ORDER",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ORDERS_WITH_FILTERS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_LIST_BULK_OPERATIONS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_LIST_DRAFT_ORDERS",
+   "fields": [
+    "invoice_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_QUERY_CURRENT_BULK_OPERATION",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_RETRIEVES_A_LIST_OF_ABANDONED_CHECKOUTS",
+   "fields": [
+    "abandonedCheckoutUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_RUN_BULK_OPERATION_QUERY",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "shopify",
+   "tool": "SHOPIFY_UPDATE_DRAFT_ORDER",
+   "fields": [
+    "invoice_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "slack",
+   "tool": "SLACK_DOWNLOAD_SLACK_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "slack",
+   "tool": "SLACK_ENABLE_PUBLIC_SHARING_OF_A_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "slack",
+   "tool": "SLACK_RESERVE_FILE_UPLOAD",
+   "fields": [
+    "upload_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "slack",
+   "tool": "slack_get_file_upload_url",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "slackbot",
+   "tool": "SLACKBOT_DOWNLOAD_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "slackbot",
+   "tool": "SLACKBOT_ENABLE_PUBLIC_SHARING_OF_A_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "slackbot",
+   "tool": "SLACKBOT_RESERVE_FILE_UPLOAD",
+   "fields": [
+    "upload_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_CREATE_FILE_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_CREATE_TERMINAL_ONBOARDING_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_DOWNLOAD_FILE_CONTENTS",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_DOWNLOAD_QUOTE_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_GET_CREDIT_NOTES_ID",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_GET_FILES_FILE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_GET_FILE_LINKS_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_GET_INVOICES_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_CHARGES",
+   "fields": [
+    "receipt_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_CHECKOUT_SESSIONS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_CREDIT_NOTES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_FILES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_FILE_LINKS",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_LIST_INVOICES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_FILE_LINKS_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_INVOICES_INVOICE_VOID",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_V1_INVOICES_SEND_VOID_AN_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_POST_V1_INVOICES_VOID_AN_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_RETRIEVE_CHARGE",
+   "fields": [
+    "receipt_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_SEARCH_CHARGES",
+   "fields": [
+    "receipt_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_SEARCH_INVOICES",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_VOID_CREDIT_NOTE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "stripe",
+   "tool": "STRIPE_VOID_INVOICE",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_CREATE_SIGNED_UPLOAD_URL",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_DOWNLOAD_PRIVATE_OBJECT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_DOWNLOAD_PUBLIC_OBJECT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_DOWNLOAD_SIGNED_OBJECT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_DOWNLOAD_STORAGE_OBJECT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_RENDER_AUTHENTICATED_IMAGE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_RENDER_SIGNED_IMAGE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_CREATE_SIGNED_DOWNLOAD_URL",
+   "fields": [
+    "createSignedUrl"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "supabase",
+   "tool": "SUPABASE_CREATE_SIGNED_DOWNLOAD_URLS",
+   "fields": [
+    "createSignedUrls"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "typeform",
+   "tool": "TYPEFORM_GET_ALL_RESPONSE_FILES",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "whatsapp",
+   "tool": "WHATSAPP_DOWNLOAD_MEDIA",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "whatsapp",
+   "tool": "WHATSAPP_GET_FLOW",
+   "fields": [
+    "preview_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "whatsapp",
+   "tool": "WHATSAPP_GET_FLOW_ASSETS",
+   "fields": [
+    "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "whatsapp",
+   "tool": "WHATSAPP_CREATE_GROUP_INVITE_LINK",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "wrike",
+   "tool": "WRIKE_GET_ATTACHMENTS_URL",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "wrike",
+   "tool": "WRIKE_GET_ATTACHMENTS_DOWNLOAD",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "wrike",
+   "tool": "prepare_attachment",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "wrike",
+   "tool": "prefill_requestform",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "youtube",
+   "tool": "YOUTUBE_LOAD_CAPTIONS",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_GET_ATTACHMENT",
+   "fields": [
+    "content_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_DOWNLOAD_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_GET_TICKET_COMMENTS",
+   "fields": [
+    "content_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_GET_REQUEST_COMMENTS",
+   "fields": [
+    "content_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_GET_REQUESTS_COMMENT",
+   "fields": [
+    "content_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_DOWNLOAD_CUSTOM_OBJECT_RECORD_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_BULK_PRINT_INVOICES",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_PRINT_BULK_ESTIMATES",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_PRINT_BULK_SALES_ORDERS",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_BULK_EXPORT_INVOICES_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_EXPORT_BULK_ESTIMATES_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_EXPORT_SALES_ORDERS_PDF",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_GET_INVOICE_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_GET_BILL_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_GET_SALES_ORDER_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_GET_DOCUMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-books",
+   "tool": "ZOHO_BOOKS_GET_EXPENSE_RECEIPT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-invoice",
+   "tool": "ZOHO_INVOICE_PRINT_INVOICES",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-invoice",
+   "tool": "ZOHO_INVOICE_PRINT_ESTIMATES",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-invoice",
+   "tool": "ZOHO_INVOICE_EXPORT_INVOICES_BULK",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho-invoice",
+   "tool": "ZOHO_INVOICE_GET_INVOICE_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho",
+   "tool": "ZOHO_DOWNLOAD_RECORD_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho",
+   "tool": "ZOHO_DOWNLOAD_RECORD_EMAIL_ATTACHMENT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoho",
+   "tool": "ZOHO_DOWNLOAD_RECORD_PHOTO",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_GET_A_MEETING",
+   "fields": [
+    "join_url",
+    "start_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_GET_A_WEBINAR",
+   "fields": [
+    "start_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_CREATE_A_MEETING",
+   "fields": [
+    "start_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_GET_MEETING_RECORDINGS",
+   "fields": [
+    "play_url",
+    "share_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_LIST_ALL_RECORDINGS",
+   "fields": [
+    "play_url",
+    "share_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_GET_MEETING_TRANSCRIPT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_DOWNLOAD_RECORDING_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY",
+   "fields": [],
+   "kind": "staged"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_GET_WHITEBOARD",
+   "fields": [
+    "preview_link",
+    "share_link"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_GET_MEETING_INVITATION",
+   "fields": [],
+   "kind": "unnamed"
+  },
+  {
+   "app": "zoom",
+   "tool": "ZOOM_LIST_UPCOMING_MEETINGS",
+   "fields": [
+    "join_url"
+   ],
+   "kind": "named"
+  }
+ ]
+}
