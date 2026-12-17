@@ -44,6 +44,7 @@
   "outlook.json",
   "phone.json",
   "pipedrive.json",
+  "qonto.json",
   "quickbooks.json",
   "reddit.json",
   "salesforce.json",
@@ -318,7 +319,7 @@
   {
    "file": "qonto.json",
    "sha256":
-    "3196213810ccfd12cc3748c71c3e2c7ec112747391d79cc5c5c5f69b41c2f7de"
+    "eb577aeb1ead0e6a9a03dec29e5ac07caf706143757c026f4d3b49e0c393cb3e"
   },
   {
    "file": "quickbooks.json",
