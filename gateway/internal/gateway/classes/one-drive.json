@@ -2,7 +2,8 @@
  "app": "one-drive",
  "what": "OneDrive (one-drive): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Microsoft's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "hands_out_when": [
   {
@@ -266,6 +267,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Microsoft Graph's shares get: with prefer_redeem set to redeemSharingLink it grants the caller durable access to the item, equivalent to the caller navigating to the sharing link in the browser and accepting the sharing gesture (shares-get). That adds the account to the item for good, so it lets the account in, whatever its read-only mark says."
+  },
+  {
+   "name": "ONE_DRIVE_INSPECT_WORKBOOK_TABLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a workbook table's occupied range and one page of its columns, as Microsoft Graph's workbook table and range reads answer them: addresses and cell values, the person's own content. A workbook range holds no downloadUrl, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

@@ -3,7 +3,8 @@
  "what": "Sentry (sentry): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
-  "A write that answers a credential hands it out on every call too: it asks its owner each time (hands_out)."
+  "A write that answers a credential hands it out on every call too: it asks its owner each time (hands_out).",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Sentry's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -150,6 +151,27 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Sets a member's SCIM active to false; Sentry says this deactivates and permanently deletes the member from the organization."
+  },
+  {
+   "name": "SENTRY_ACCESS_PROJECT_INFORMATION",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a project's details (GET /api/0/projects/{organization}/{project}/), and Sentry's reference shows securityToken among them: the token Sentry sends in its X-Sentry-Token header when it fetches source files from the account's own servers, which serve private files to whoever sends it. Whoever holds the answer holds that token, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SENTRY_VALIDATE_CREDENTIAL",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Checks the connection's credential, and the connection service says the answer may carry authentication token details, scopes and expiry among them. Neither that listing nor a test call shows its answer leaves the token out, so whoever holds the answer may hold it: it hands out a credential and asks every call, as GitHub's credential check does."
+  },
+  {
+   "name": "SENTRY_VIEW_ORGANIZATION_NOTIFICATION_ACTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an organization's spike protection notification actions (GET /api/0/organizations/{organization}/notifications/actions/): each action's trigger, service, integration id and target, such as a channel name. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
