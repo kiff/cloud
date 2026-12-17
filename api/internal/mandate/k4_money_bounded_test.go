@@ -161,3 +161,28 @@ func TestParallelMoneyCallsRunOnlyWithinTheDayTotal(t *testing.T) {
 		t.Fatalf("a refund past a full day: %+v %v", d, err)
 	}
 }
+
+// Invariant: "Allow this from now on" on a money hold offers only a change that would stop the ask: the figure a
+// bounded Card held the call past, never a change to a Card that bounds no amount, where a count would still ask
+// Category: authority
+// Attack: an owner told a change would let this refund run alone, on a Card where it would still ask each time
+// Refused: no change offered for a money call its Cards don't bound
+func TestAllowOnAMoneyHoldOffersOnlyTheFigureItWasHeldPast(t *testing.T) {
+	r := newRig(t, bounded("card-5", 500, 5000))
+	if d, err := r.a.Authorize(t.Context(), tenantID, "p-six", moneyAsk(600)); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("€6 not held: %+v %v", d, err)
+	}
+	_, changes, _, why := mandate.Allow(r.cards(), r.held("p-six"), false, r.clock)
+	if why != "" || len(changes) != 1 || changes[0].Kind != mandate.AllowPerAction || *changes[0].After != 600 {
+		t.Fatalf("over the per-action amount: %q %+v", why, changes)
+	}
+	open := bounded("card-np", 500, 5000)
+	open.Grants[0].PerAction = nil
+	r = newRig(t, open)
+	if d, err := r.a.Authorize(t.Context(), tenantID, "p-four", moneyAsk(400)); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("€4 on an unbounded Card not held: %+v %v", d, err)
+	}
+	if _, changes, _, why := mandate.Allow(r.cards(), r.held("p-four"), false, r.clock); why != mandate.AllowNoneNoChange || len(changes) != 0 {
+		t.Fatalf("a Card that bounds no amount: %q %+v", why, changes)
+	}
+}

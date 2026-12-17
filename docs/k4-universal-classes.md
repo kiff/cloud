@@ -354,7 +354,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   each time, and a kind that can't be read keeps the ask. What the Cards answer is only the class's own ask: a tool's
   own ask stays above every Card (a key KIFF holds, `sealed_money`; a link it hands out; the owner's profile; a refund's
   case asks, `second_refund` and `no_request_id`), as do a refund's case refusals and the call's unit check.
-  "Allow this from now on" offers no change for a money hold: its bounds are the Card's own figures.
+  "Allow this from now on" offers a money hold only the change to the figure it was held past; on a Card that bounds
+  no amount it offers none, since a count would never answer it.
 - **Only a reviewed irreversible class is counted.** A Card's count answers an irreversible call only when its class
   rests on review: its app's reviewed table names it irreversible, or it's one of the platform's own tools on its own
   control host (`web_read`, `taf_results` and `version_install` included). The gateway says so in
