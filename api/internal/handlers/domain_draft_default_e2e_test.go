@@ -109,3 +109,74 @@ func TestDraftActivate_AnotherDomainNeverOverwritesTheDefault(t *testing.T) {
 	h.Register(mux)
 	checkSigningKeepsOtherDomains(t, src, withFakeIdentity(mux, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}), "tenant-A")
 }
+
+// Invariant: on an account with domains in force and none the default, signing makes the signed domain the default and changes no other row
+// Category: consent
+// Attack: an account whose only domain is a gateway made by create (not the default) signs refunds, and the activate errors, or writes over gateway, or leaves two rows for refund-flow
+// Refused: refund-flow becomes the default under its own id and gateway stays byte for byte; signing a domain already in force without a default promotes its own row in place
+func checkSigningWithNoDefault(t *testing.T, src domain.Source, mux http.Handler, tenantID string) {
+	t.Helper()
+	signDomain(t, mux, strings.TrimSpace(validE2EYAML))
+	rows, def := inForce(t, src, tenantID)
+	if def != "refund-flow" || rows["gateway"] != gatewayDefaultYAML || len(rows) != 2 {
+		t.Fatalf("refund-flow signed with no default: default %q, rows %v", def, rows)
+	}
+}
+
+func checkSigningPromotesItsOwnRow(t *testing.T, src domain.Source, mux http.Handler, tenantID string) {
+	t.Helper()
+	again := strings.Replace(gatewayDefaultYAML, "risk: high", "risk: low", 1)
+	signDomain(t, mux, again)
+	rows, def := inForce(t, src, tenantID)
+	if def != "gateway" || rows["gateway"] != again || len(rows) != 1 {
+		t.Fatalf("gateway signed again with no default: default %q, rows %v", def, rows)
+	}
+	d, err := src.LoadByDomain(context.Background(), tenantID, "gateway")
+	if err != nil || d.Version != 2 {
+		t.Fatalf("gateway's own row wasn't promoted in place: version %d, %v", d.Version, err)
+	}
+}
+
+func seedGatewayNotDefault(t *testing.T, tenantID string, exec func(string, ...any) error) {
+	t.Helper()
+	if err := exec(`INSERT INTO cloud_meta.tenant_domains (tenant_id, domain_id, slug, yaml, version, is_default, created_at, updated_at)
+		VALUES ($1, 'gateway', 'gateway', $2, 1, FALSE, NOW(), NOW())`, tenantID, []byte(gatewayDefaultYAML)); err != nil {
+		t.Fatalf("seed gateway, not the default: %v", err)
+	}
+}
+
+func TestDraftActivate_Postgres_NoDefaultMakesTheSignedOneTheDefault(t *testing.T) {
+	pool := requireDraftPostgres(t)
+	for name, check := range map[string]func(*testing.T, domain.Source, http.Handler, string){
+		"another domain": checkSigningWithNoDefault,
+		"its own domain": checkSigningPromotesItsOwnRow,
+	} {
+		resetDraftCloudMeta(t, pool)
+		tenantID := "ten-e2e-nodefault"
+		seedTenantRow(t, pool, tenantID)
+		seedGatewayNotDefault(t, tenantID, func(q string, a ...any) error { _, err := pool.Exec(context.Background(), q, a...); return err })
+		t.Run(name, func(t *testing.T) {
+			check(t, domain.NewPostgresSource(pool), buildDraftMux(t, pool, tenantID), tenantID)
+		})
+	}
+}
+
+func TestDraftActivate_NoDefaultMakesTheSignedOneTheDefault(t *testing.T) {
+	t.Parallel()
+	for name, check := range map[string]func(*testing.T, domain.Source, http.Handler, string){
+		"another domain": checkSigningWithNoDefault,
+		"its own domain": checkSigningPromotesItsOwnRow,
+	} {
+		src := domain.NewMemorySource()
+		if err := src.Create(context.Background(), "tenant-A", []byte(gatewayDefaultYAML)); err != nil {
+			t.Fatal(err)
+		}
+		h := handlers.NewDraftHandler(src, domain.NewMemoryDraftSource(), executors.DefaultRegistry(), &fakeResetter{}, nil,
+			handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))))
+		mux := http.NewServeMux()
+		h.Register(mux)
+		t.Run(name, func(t *testing.T) {
+			check(t, src, withFakeIdentity(mux, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}), "tenant-A")
+		})
+	}
+}

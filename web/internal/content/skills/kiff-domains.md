@@ -212,8 +212,9 @@ Get the contract onto the tenant:
   `POST /v1/me/domain/draft/activate` with `{"digest": …}` activates exactly
   that draft (a draft changed since is refused with 409). It writes only the
   domain the draft names: that domain's row if it's in force (the default or
-  not), the default if there's none yet, else a new domain beside the
-  default. Signing one domain never changes another, and the `lines` say
+  not), else a new domain beside the default. An account with no default
+  (none yet, or only domains added beside one) gets the signed domain as its
+  default, its own row promoted in place if it's already there. Signing one domain never changes another, and the `lines` say
   "replaces" only when the draft's own domain is in force.
 - **If you're an agent drafting for a person** (the setup agent's key): you
   may save the draft, never activate it. Show the person what it says, and
