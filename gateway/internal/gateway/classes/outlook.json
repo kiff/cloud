@@ -859,9 +859,10 @@
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers other people's free/busy for a time span (POST .../calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_PERMISSION",
@@ -877,9 +878,10 @@
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_SCHEDULE",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_VIEW",
@@ -907,33 +909,38 @@
   },
   {
    "name": "OUTLOOK_GET_CONTACT_EXTENSION",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the data an app stored on one of a person's contacts (GET .../contacts/{id}/extensions/{id}), which can hold anything that app keeps about them. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FOLDER",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers a folder of a person's address book (GET .../contactFolders/{id}), whose name often names the people in it, as a group of contacts. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FOLDERS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the folders of a person's address book (GET /users/{id}/contactFolders), and its expand can answer each folder's contacts with it. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FROM_FOLDER",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers one contact from a folder of a person's address book (GET .../contactFolders/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_PHOTO_METADATA",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers whether a contact has a photo and its size (GET .../contacts/{id}/photo), part of that contact; the photo itself hands out a link and is held already. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_DRAFTS_MAIL_FOLDER",
@@ -1063,27 +1070,31 @@
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACTS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers one of a person's contacts (GET /users/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACTS_EXTENSIONS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the data an app stored on one of a person's contacts (GET /users/{id}/contacts/{id}/extensions/{id}), which can hold anything that app keeps about them. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers a child folder of a person's address book (GET .../childFolders/{id}), whose name often names the people in it, as a group of contacts. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers one contact from a child folder of a person's address book (GET .../childFolders/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_PHOTO",
@@ -1142,9 +1153,10 @@
   },
   {
    "name": "OUTLOOK_GET_SCHEDULE",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_GET_SUPPORTED_LANGUAGES",
@@ -1293,9 +1305,10 @@
   },
   {
    "name": "OUTLOOK_LIST_CHILD_FOLDER_CONTACTS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers every contact in a child folder of a person's address book (GET .../childFolders/{id}/contacts): names, addresses and phone numbers. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_CHILD_FOLDER_MESSAGES",
@@ -1311,21 +1324,24 @@
   },
   {
    "name": "OUTLOOK_LIST_CONTACTS_DELTA",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the contacts of a folder that were added or changed (GET .../contactFolders/{id}/contacts/delta), each with its name, addresses and phone numbers. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_CONTACT_FOLDERS_DELTA",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the folders of a person's address book that were added or changed (GET /users/{id}/contactFolders/delta), whose names often name the people in them. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the child folders of a folder of a person's address book (GET .../contactFolders/{id}/childFolders), and its expand can answer each folder's contacts with it. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_DIRECT_GROUP_MEMBERSHIPS",
@@ -1655,9 +1671,10 @@
   },
   {
    "name": "OUTLOOK_SEARCH_PEOPLE",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the people the signed-in person works and talks with most (GET /me/people), ranked, with their addresses, titles and phone numbers. A read of people is an access read, raised on every app.",
+   "does": "held"
   },
   {
    "name": "OUTLOOK_SEARCH_SITES",
