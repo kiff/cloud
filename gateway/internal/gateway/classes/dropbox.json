@@ -3,7 +3,8 @@
  "what": "Dropbox (dropbox): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
-  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Dropbox's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -245,6 +246,48 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected Dropbox account's identity, its email and name, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Dropbox's own identity read (users/get_current_account) also answers profile_photo_url (the profile picture, when set) and referral_link (the account's referral sign-up page). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DROPBOX_CHECK_COPY_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a copy batch job's status (files/copy_batch/check_v2), and once it completes each entry's metadata: name, path, id, size and dates. Dropbox's metadata holds no link, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DROPBOX_CHECK_DELETE_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a delete batch job's status (files/delete_batch/check), and once it completes each deleted entry's metadata. Dropbox's metadata holds no link, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DROPBOX_CHECK_FOLDER_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a folder batch job's status (files/create_folder_batch/check), and once it completes each new folder's metadata. Dropbox's metadata holds no link, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DROPBOX_CHECK_MOVE_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a move batch job's status (files/move_batch/check_v2), and once it completes each entry's metadata. Dropbox's metadata holds no link, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DROPBOX_CHECK_UPLOAD_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an upload batch job's status (files/upload_session/finish_batch/check), and once it completes each uploaded file's metadata. Dropbox's metadata holds no link, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "DROPBOX_FILES_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the files and folders matching a name or content search (files/search_v2): each match's metadata and highlighted text. Dropbox's metadata holds no link, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

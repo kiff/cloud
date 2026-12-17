@@ -78,7 +78,7 @@
   {
    "file": "ashby.json",
    "sha256":
-    "2c60fbff122be4643dfc842b6ac59368dfa7fd97b29dd9d7ebcc16d0283b6486"
+    "d3e1622bdbd5ec6cfb5672ec207e70c91c12be7dca485eae969eb9806c6dd6f0"
   },
   {
    "file": "box.json",
@@ -133,7 +133,7 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "00ee2965eb0173b902cdf7faa46e55f7410cfa49f04361c5a9c1b5145c9ffca9"
+    "4c8d5402a5f6339619cae23a09857837038e28ea20ea93f21f75c919848d06c5"
   },
   {
    "file": "dynamics365.json",
@@ -383,7 +383,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "9e2083ab0e0dd08ce63360d90cde228ecac7e4f57665bd81ca6653449f15e5a9"
+    "42006c0c351e238235f51f9ec5f28855d67487fa6dddbcb92566ed27d3083782"
   },
   {
    "file": "zoho-books.json",

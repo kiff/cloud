@@ -3,7 +3,8 @@
  "what": "Zendesk (zendesk): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
-  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Zendesk's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -214,6 +215,41 @@
    "kind": "irreversible",
    "why": "Held: answers the other accounts tickets are shared with. A read of who can see or get in is an access read, held on every app.",
    "does": "held"
+  },
+  {
+   "name": "ZENDESK_APPLY_ZENDESK_MACRO",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a ticket as it would be after a macro (GET /api/v2/tickets/{ticket_id}/macros/{macro_id}/apply); Zendesk's reference says it doesn't change the ticket. Its answer is the ticket's fields and the macro's comment text (body, public, scoped_body); the reference shows no attachment and no content_url in it, unlike the comment reads this table holds as links. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ZENDESK_AUTOCOMPLETE_PROBLEMS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers problem tickets whose subject matches the text given (POST /api/v2/problems/autocomplete): ticket records with no comments, so none of the attachment links the comment reads answer. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ZENDESK_CHECK_HOST_MAPPING_VALIDITY_FOR_EXISTING_BRAND",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a brand's host mapping is set up (GET /api/v2/brands/{brand_id}/check_host_mapping): the CNAME found, the ones expected, and a validity flag with its reason. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ZENDESK_DETECT_BEST_LOCALE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the locale that best fits the request's language (GET /api/v2/locales/detect_best_locale): a locale's id, name and code. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ZENDESK_VERIFY_SUBDOMAIN_AVAILABILITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a subdomain is free (GET /api/v2/accounts/available): a success flag alone. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
