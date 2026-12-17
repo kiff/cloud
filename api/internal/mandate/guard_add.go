@@ -12,7 +12,7 @@ func KIFFGuard() Aggregate {
 }
 
 // NeedsGuard says whether KIFF adds its safety ceiling to card, a Card with
-// no total of its own, by the three rules tafs wrote it under before KIFF
+// no total of its own, by the four rules tafs wrote it under before KIFF
 // did (each a Card whose other terms already bind its calls, so a count of
 // its own would read as a figure the owner never set):
 //
@@ -23,7 +23,12 @@ func KIFFGuard() Aggregate {
 //     for every call and nothing else, with no per-call cap. KIFF asks before
 //     each of those calls; the ceiling only stops a loop;
 //  3. a Card of reads alone: every grant's tool is classed read (classOf,
-//     the class KIFF decides its calls in), and no grant opens anything.
+//     the class KIFF decides its calls in), and no grant opens anything;
+//  4. a browser pay's Card, held or refused: at least one grant buys
+//     (Grant.Purchase, opening money for every call and nothing else), and
+//     every other grant opens nothing on a tool classed read (the
+//     checkout's describe). The purchase rule bounds what each purchase
+//     spends; the ceiling only stops a loop.
 //
 // The ceiling only narrows: it never answers an ask (OwnerCount and
 // OwnerTotalOn exclude it), so a Card that leaves force later leaves card
@@ -32,7 +37,7 @@ func NeedsGuard(card Mandate, others []Mandate, classOf func(action string) stri
 	if len(card.Aggregates) > 0 || len(card.Grants) == 0 {
 		return false
 	}
-	return heldBoundedElsewhere(card, others, now) || moneyLookups(card) || readsAlone(card, classOf)
+	return heldBoundedElsewhere(card, others, now) || moneyLookups(card) || readsAlone(card, classOf) || payAndReads(card, classOf)
 }
 
 // heldBoundedElsewhere is rule 1.
@@ -75,6 +80,23 @@ func readsAlone(card Mandate, classOf func(string) string) bool {
 	}
 	for _, g := range card.Grants {
 		if len(g.Opens) > 0 || classOf(g.Action) != ClassRead {
+			return false
+		}
+	}
+	return true
+}
+
+// payAndReads is rule 4. A Card with no pay that passes it is reads alone,
+// which rule 3 already covers.
+func payAndReads(card Mandate, classOf func(string) string) bool {
+	for _, g := range card.Grants {
+		if g.Purchase != nil {
+			if len(g.Opens) != 1 || !g.OpensEveryCall(ClassMoney) {
+				return false
+			}
+			continue
+		}
+		if len(g.Opens) > 0 || classOf == nil || classOf(g.Action) != ClassRead {
 			return false
 		}
 	}
