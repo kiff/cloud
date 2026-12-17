@@ -46,8 +46,14 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		writeErr(w, http.StatusBadRequest, "the request body must be a JSON object with the documented fields")
 		return
 	}
-	if msg := checkBatch(req.Connections); msg != "" {
+	if msg := checkBatch(req.Connections, false); msg != "" {
 		writeErr(w, http.StatusBadRequest, msg)
+		return
+	}
+	// Coach's tools are given with no new signature, so nothing here is
+	// signed for a draft to ride on.
+	if present(req.Draft) || present(req.Notice) {
+		writeErr(w, http.StatusBadRequest, "Coach's batch connects tools only: a draft is signed with the batch itself")
 		return
 	}
 	existing, err := h.Store.List(r.Context(), c.me.TenantID)

@@ -125,6 +125,9 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 		"not control":      {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "mission", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem"}), "every connection has control: true"},
 		"not verify":       {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "mission", "mode": "relay", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}), "control is only for the account's own server: verify mode"},
 		"under a new name": {"phone-a", one(map[string]any{"name": "mission", "url": open.URL, "tool": "taf_task", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}), "is connected only as the tool of that name"},
+		// Nothing here is signed, so no draft rides on it.
+		"with a draft":  {"phone-a", map[string]any{"connections": []any{tool("mission", false, open.URL)}, "draft": map[string]any{"agent_id": "setup"}}, "a draft is signed with the batch itself"},
+		"with a notice": {"phone-a", map[string]any{"connections": []any{tool("mission", false, open.URL)}, "notice": map[string]any{"v": 1}}, "a draft is signed with the batch itself"},
 	} {
 		r.api.mu.Lock()
 		asked := len(r.api.coachGrants)

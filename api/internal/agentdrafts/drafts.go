@@ -132,6 +132,19 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
+	// Notice is the notice its signer confirmed with it, when one signature
+	// covered both (a batch's draft, auth.SignedDraftRoute): its version and
+	// the digest of its words as shown. nil for every other draft. It never
+	// changes what a Card enforces: it records which words were agreed.
+	Notice *Notice
+}
+
+// Notice is the version of a notice a draft's signer confirmed and the
+// sha256 (lowercase hex) of its words as shown, as the service that showed
+// them made it.
+type Notice struct {
+	V      int    `json:"v"`
+	Digest string `json:"digest"`
 }
 
 // Trial is a draft's trial: the trial Cards it issued, when it started,

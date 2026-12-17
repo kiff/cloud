@@ -247,13 +247,21 @@ func encode(body any) ([]byte, error) {
 }
 
 func (c *Client) do(ctx context.Context, key, method, path string, body any) (int, []byte, error) {
-	var r io.Reader
 	var b []byte
 	if body != nil {
 		var err error
 		if b, err = encode(body); err != nil {
 			return 0, nil, err
 		}
+	}
+	return c.send(ctx, key, method, path, b)
+}
+
+// send is do with the body's bytes as they are (nil for none): a signed
+// body reaches apps/api byte for byte.
+func (c *Client) send(ctx context.Context, key, method, path string, b []byte) (int, []byte, error) {
+	var r io.Reader
+	if b != nil {
 		r = bytes.NewReader(b)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, c.base+path, r)
@@ -841,6 +849,15 @@ func (c *Client) PreviewDraft(ctx context.Context, key string, draft json.RawMes
 		body["classes"] = classes
 	}
 	return c.do(ctx, key, http.MethodPost, "/v1/me/agent-drafts/preview", body)
+}
+
+// SubmitSignedDraft sends apps/api a signed batch's bytes, exactly as the
+// device signed them, with the grant that signature earned (on ctx,
+// WithDeviceGrant): apps/api submits the draft they carry, with its notice,
+// as that signature's (POST /v1/me/agent-drafts/signed). Its answer, as it
+// gave it, and its status.
+func (c *Client) SubmitSignedDraft(ctx context.Context, key string, signed []byte) (int, []byte, error) {
+	return c.send(ctx, key, http.MethodPost, "/v1/me/agent-drafts/signed", signed)
 }
 
 // ToolClass is a tool's class as a batch's preview sends it (the batch's

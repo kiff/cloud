@@ -75,7 +75,7 @@ func TestABatchPreviewWordsTheDraftOverTheContractTheBatchApplies(t *testing.T) 
 		"a vendor's tool":         {tool("taf_x", false), map[string]any{"name": "issue_refund", "url": r.tool.URL, "tool": "refund", "credential": toolSecret}},
 		"a tool its server lacks": {map[string]any{"name": "taf_y", "url": open.URL, "tool": "no_such_tool", "mode": "verify", "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}},
 		"a name twice":            {tool("taf_z", false), tool("taf_z", false)},
-		"none":                    {},
+		"connections left out":    nil,
 	} {
 		if status, body := r.do(t, "owner-a", http.MethodPost, path, map[string]any{"connections": c, "draft": draft}); status < 400 || status == http.StatusServiceUnavailable {
 			t.Errorf("%s: %d %s", name, status, body)
@@ -86,10 +86,21 @@ func TestABatchPreviewWordsTheDraftOverTheContractTheBatchApplies(t *testing.T) 
 	}
 	r.api.mu.Lock()
 	n := len(r.api.previews)
-	r.api.previewDown = true
 	r.api.mu.Unlock()
 	if n != 1 {
 		t.Fatalf("refused previews reached KIFF: %d asks", n)
+	}
+	// Every tool already there: the batch would submit the draft alone, so
+	// it's worded over the account's contract as it stands.
+	if status, body := r.do(t, "owner-a", http.MethodPost, path, map[string]any{"connections": []any{}, "draft": draft}); status != http.StatusOK {
+		t.Fatalf("the draft alone: %d %s", status, body)
+	}
+	r.api.mu.Lock()
+	alone := r.api.previews[len(r.api.previews)-1]
+	r.api.previewDown = true
+	r.api.mu.Unlock()
+	if len(alone.titles) != 0 || len(alone.classes) != 0 || !strings.Contains(alone.contract, "taf_task") {
+		t.Fatalf("the draft alone was worded over %q with %v %v", alone.contract, alone.titles, alone.classes)
 	}
 	// KIFF unreachable: said so, never words of the gateway's own.
 	if status, body := r.do(t, "owner-a", http.MethodPost, path, map[string]any{"connections": conns, "draft": draft}); status != http.StatusServiceUnavailable {
