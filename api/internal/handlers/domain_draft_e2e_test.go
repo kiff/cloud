@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -446,4 +447,54 @@ type stale struct {
 
 func (s *stale) Load(ctx context.Context, tenantID string) (domain.TenantDraft, error) {
 	return domain.TenantDraft{TenantID: tenantID, YAML: s.yaml, PreparedBy: domain.PreparedByPerson}, nil
+}
+
+// Invariant: a save that lands between the activate's read and its delete is never deleted unread, and the bytes promoted are the ones signed
+// Category: authority
+// Attack: another session's save is in flight while the activate runs; the activate reads the old bytes, promotes them, and its delete removes the new draft the person never saw
+// Refused: the locked read waits for that save and sees its bytes, and the delete names the signed bytes; either one refuses it (409), and the newer draft is kept
+func TestDraftActivate_Postgres_ASaveInFlightDuringTheActivateIsKept(t *testing.T) {
+	pool := requireDraftPostgres(t)
+	resetDraftCloudMeta(t, pool)
+	tenantID := "ten-e2e-window"
+	seedTenantRow(t, pool, tenantID)
+	ctx := context.Background()
+	signed := []byte(strings.TrimSpace(validE2EYAML))
+	if err := domain.NewPostgresDraftSource(pool).Save(ctx, tenantID, signed, domain.PreparedByPerson); err != nil {
+		t.Fatal(err)
+	}
+	newer := []byte(string(signed) + "\n# saved in flight")
+	// Another session's save, uncommitted: it holds the row.
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.tenant_domain_drafts SET yaml = $2 WHERE tenant_id = $1`, tenantID, newer); err != nil {
+		t.Fatal(err)
+	}
+	mux := buildDraftMux(t, pool, tenantID)
+	done := make(chan *httptest.ResponseRecorder, 1)
+	go func() {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate",
+			strings.NewReader(`{"digest":"`+domain.DraftDigest(signed)+`"}`)))
+		done <- rec
+	}()
+	// The activate has read the committed (signed) bytes and is now at the
+	// row the save holds; the save commits.
+	time.Sleep(300 * time.Millisecond)
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	rec := <-done
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("activate across a save in flight: %d %s", rec.Code, rec.Body.String())
+	}
+	if d := readDraftYAML(t, pool, tenantID); d != string(newer) {
+		t.Fatalf("the save in flight was lost: %q", d)
+	}
+	if active, _ := readActiveYAML(t, pool, tenantID); active != "" {
+		t.Fatalf("a domain went live: %q", active)
+	}
 }
