@@ -21,6 +21,7 @@ func init() {
 		ThenRefused:          ", then calls are refused",
 		EachCallAsks:         "Each call asks you first",
 		AccessCallAsks:       "A call that would give someone access asks you first",
+		AccessCallRefused:    "A call that would give someone access is refused",
 		EachCallRefused:      "Each call is refused",
 		KindYouSaidUndoable:  func(tool string) string { return "You said “" + tool + "” can be undone." },
 		KindYouSaidOnlyReads: func(tool string) string { return "You said “" + tool + "” only reads." },

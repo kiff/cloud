@@ -37,6 +37,10 @@ type Cards struct {
 	// about only where one would give someone access (the grant's gate_why
 	// is access): the Card's limits don't let such a call run on its own.
 	AccessCallAsks string
+	// AccessCallRefused is said in its place on a Card that refuses past
+	// its limits: KIFF's ask on such a call is a breach that Card refuses,
+	// so the call never reaches the owner.
+	AccessCallRefused string
 	// EachCallRefused is a count of 0 on a Card that refuses past its
 	// limits: every call is refused, so it is the Card's one line under its
 	// grants' names, with no figure, total or opening that reads as a call

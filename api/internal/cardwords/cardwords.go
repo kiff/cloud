@@ -102,6 +102,11 @@ type Opening struct {
 	// A call that would give someone access asks you first". Like EachAsks,
 	// it is the served gate's, not one of the Card's terms.
 	AccessAsks bool
+	// Refused: the Card refuses past its limits (OnExceed not owner). KIFF's
+	// ask on a call is then a breach that Card refuses (mandate's refuses),
+	// so the call never reaches the owner, and EachAsks and AccessAsks say
+	// it is refused instead: "Each call is refused".
+	Refused bool
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -331,6 +336,7 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if eachCallAsks(c, g.Action) || (line != "" && !runsOnItsOwn(g, c)) {
 				o.EachAsks, o.AccessAsks = false, false
 			}
+			o.Refused = c.OnExceed != mandate.OnExceedOwner
 			// An opening the person's read needs reads why it's there.
 			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
 			if o.SaidRead {
@@ -712,9 +718,14 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 	if o.Argument != "" {
 		line += " · " + w.OnlyWhen(o.Argument, o.Value)
 	}
-	if o.EachAsks {
+	switch {
+	case o.EachAsks && o.Refused:
+		line += " · " + w.EachCallRefused
+	case o.EachAsks:
 		line += " · " + w.EachCallAsks
-	} else if o.AccessAsks {
+	case o.AccessAsks && o.Refused:
+		line += " · " + w.AccessCallRefused
+	case o.AccessAsks:
 		line += " · " + w.AccessCallAsks
 	}
 	return line, nil
