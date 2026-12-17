@@ -14,6 +14,8 @@ func init() {
 		ListSep:              ", ",
 		MoreAsksFirst:        " ; au-delà, votre accord est demandé d'abord",
 		ThenAsks:             ", puis votre accord est demandé",
+		MoreRefused:          " ; au-delà, c'est refusé",
+		ThenRefused:          ", puis les appels sont refusés",
 		EachCallAsks:         "Chaque appel attend d'abord votre accord",
 		EachCallRefused:      "Chaque appel est refusé",
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
