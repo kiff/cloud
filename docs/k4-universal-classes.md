@@ -74,7 +74,18 @@ the alias, unknown and closed. Nothing stored changes.
      reads that answer people each have their own held row: the directory, a person found by address, a contact or a
      list or change feed of contacts, the folders of an address book (a list of them can expand their contacts), the
      data an app stored on a contact, a contact's photo details, the people search and other people's free/busy (three ways). A
-     read of a calendar's permissions or sharing roles keeps its raise by its words (`outlook_nouns_test.go`).
+     read of a calendar's permissions or sharing roles has its own held row too (`outlook_nouns_test.go`).
+     Every app keeps the same line (`people_access_reads_test.go`). A read of who can see or get in has its own held
+     row: an access request or proposal, a guest, a ticket's collaborators, access rules, access settings and bindings,
+     just-in-time database access, a table's row access policies, a group's or an application's owners, who is in
+     a group, the apps let in (approved apps and app requests, a tenant's service principals, the apps that may push
+     to a protected branch), the directory groups that may get into a private channel, the other accounts tickets
+     are shared with, and who a team's files may be shared with. So do a read
+     of who was invited (Calendly's and Wrike's invitations) and a read of a person's own address book or a directory
+     of people (Gmail's and Google's contacts, people and people search; Teams' people). Google BigQuery's table
+     holds only that row. The people a business's own record is about stay reads: a CRM's contacts and persons, a
+     booking's attendees, a deal's participants and followers, a chat channel's or a ticket's followers
+     (`TestThePeopleARecordIsAboutStayReads`).
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
    the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
    temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it

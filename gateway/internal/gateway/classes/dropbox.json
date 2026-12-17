@@ -2,7 +2,8 @@
  "app": "dropbox",
  "what": "Dropbox (dropbox): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "tools": [
   {
@@ -230,6 +231,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Sets a group member's access type (team/groups/members/set_access_type): made an owner, they manage the group and who is in it."
+  },
+  {
+   "name": "DROPBOX_LIST_SHARING_ALLOWLIST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers who the team's files may be shared with. A read of who can see or get in is an access read, held on every app.",
+   "does": "held"
   }
  ]
 }
