@@ -439,7 +439,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       shows `gate_limit: "guard"`. The ceiling refuses past its figure as any count does, but it never answers an
       owner's ask (`mandate.counted`) and it's never a line of the Card (`cardwords`), so the row says the limit is
       KIFF's ceiling, naming no count, instead of pointing at a limit the Card doesn't draw. Beside a count the owner
-      set it isn't served. Held by `TestTheServedGateSaysWhenAndWhy`.
+      set it isn't served. So it's served on a delete's row, never on an irreversible one: with only the ceiling
+      counting, an irreversible call asks, and its row says `asks` (`ownerCountsCallsJSON`); a person's signed read
+      on such a Card says "It asks you each time" (`cardwords.countsCalls`). Held by
+      `TestTheServedGateSaysWhenAndWhy`, `TestTheServedGateIsWhatKIFFDecides` (case D) and
+      `TestAPersonsReadIsWordedOnTheCard`.
     - **`gate_from: "person_read"`: the person's signed read is why it runs.** A tool no rule knows, whose floor is a
       read, is irreversible by "unknown is closed", so each call asks. Once the person signs that it only reads
       (`kind: read`, `kind_from: person`), KIFF runs its calls within the Card's count (`gateClassOf`), and the

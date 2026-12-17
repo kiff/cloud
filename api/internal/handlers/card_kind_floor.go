@@ -205,7 +205,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// tool for every call and the Card counts its calls, so the
 			// person's read lets it run within that count. Elsewhere it would
 			// still ask each call, so the apps offer nothing below its class.
-			if tc.KindFloor() == mandate.ClassRead && !(opensEveryCallJSON(g) && countsCallsJSON(card)) {
+			if tc.KindFloor() == mandate.ClassRead && !(opensEveryCallJSON(g) && ownerCountsCallsJSON(card)) {
 				g["kind_floor"] = tc.Class
 			}
 			// Whether review says what the tool does, so the apps mark its
@@ -331,6 +331,19 @@ func onlyGuardCountsJSON(card map[string]any) bool {
 func countsCallsJSON(card map[string]any) bool {
 	for _, a := range jsonObjects(card["aggregates"]) {
 		if countsAllCallsJSON(a) {
+			return true
+		}
+	}
+	return false
+}
+
+// ownerCountsCallsJSON says whether a drafted Card holds a count of all its
+// calls above 0 that its owner set (mandate.CountedOpening's count, on the
+// JSON): KIFF's own ceiling (origin guard) bounds the calls but never
+// answers an ask the owner didn't count.
+func ownerCountsCallsJSON(card map[string]any) bool {
+	for _, a := range jsonObjects(card["aggregates"]) {
+		if countsAllCallsJSON(a) && jsonStr(a["origin"]) != string(mandate.OriginGuard) {
 			return true
 		}
 	}
