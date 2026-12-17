@@ -6,7 +6,7 @@
 //
 // It fails closed, as cardwords does: a value KIFF can't word truly (a name
 // no one gave, an approval or a disposition it doesn't know, money with no
-// currency) is an error, and a domain with no lines can't be shown, so it
+// currency in the domain) is an error, and a domain with no lines can't be shown, so it
 // can't be signed unread. The lines word; they never decide.
 package domainwords
 
@@ -20,6 +20,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -33,12 +34,11 @@ const (
 )
 
 // Context is what the lines need beyond the Spec: who prepared the draft,
-// whether signing it replaces an active domain, and the account's currency
-// for an amount the domain gives no unit.
+// and whether signing it replaces an active domain. Every figure comes from
+// the Spec itself, so the lines say nothing the signed bytes don't.
 type Context struct {
 	PreparedBy PreparedBy
 	Replaces   bool
-	Currency   string
 }
 
 // ErrUnworded is why a domain has no lines.
@@ -75,7 +75,7 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 	}
 	out = append(out, flow)
 	for _, a := range spec.Actions {
-		line, err := actionLine(a, names, say, l, c)
+		line, err := actionLine(a, names, say, l)
 		if err != nil {
 			return nil, err
 		}
@@ -127,7 +127,7 @@ func flowLine(spec domain.Spec, n words.DomainNames, say words.DomainLines) (str
 }
 
 // actionLine is an action's name, then each clause that applies.
-func actionLine(a domain.ActionSpec, n words.DomainNames, say words.DomainLines, l words.Lang, c Context) (string, error) {
+func actionLine(a domain.ActionSpec, n words.DomainNames, say words.DomainLines, l words.Lang) (string, error) {
 	name, err := named(n.Actions, a.Name, "action")
 	if err != nil {
 		return "", err
@@ -153,14 +153,14 @@ func actionLine(a domain.ActionSpec, n words.DomainNames, say words.DomainLines,
 			return "", err
 		}
 		if p.Min != nil {
-			amount, err := figure(p, *p.Min, l, c)
+			amount, err := figure(p, *p.Min, l)
 			if err != nil {
 				return "", err
 			}
 			clauses = append(clauses, say.Say("DomainAtLeast", "param", pn, "amount", amount))
 		}
 		if p.Max != nil {
-			amount, err := figure(p, *p.Max, l, c)
+			amount, err := figure(p, *p.Max, l)
 			if err != nil {
 				return "", err
 			}
@@ -206,33 +206,30 @@ func disposition(d, asks, refused string, say words.DomainLines, action string) 
 	return nil, fmt.Errorf("%w: run-context disposition %q on %s", ErrUnworded, d, action)
 }
 
-// figure is a bound in words: an amount in its currency when the parameter
-// is money, else the number. A parameter is money when the domain gives it a
-// unit, or its name says it counts cents (_cents), which are hundredths
-// whether or not the domain names a unit; money takes the domain's unit,
-// else the account's, and with neither it's an error, never a bare "at
-// least 1".
-func figure(p domain.ParameterSpec, v int64, l words.Lang, c Context) (string, error) {
-	unit, scale := p.Unit, p.Scale
+// figure is a bound in words: an amount when the domain names its unit, else
+// the number. A currency unit is counted at its own minor unit (ISO 4217),
+// so the scale is the currency's, and a declared scale that differs, or a
+// cents parameter in a currency without hundredths, is an error. A parameter
+// whose name says it counts cents but whose unit the domain doesn't name is
+// money in no currency the signed bytes carry: an error, never "at least 1"
+// and never a currency KIFF supplied.
+func figure(p domain.ParameterSpec, v int64, l words.Lang) (string, error) {
+	unit := strings.TrimSpace(p.Unit)
 	cents := strings.HasSuffix(p.Name, "_cents")
-	if unit == "" && !cents {
+	if unit == "" {
+		if cents {
+			return "", fmt.Errorf("%w: %s is money and the domain names no currency", ErrUnworded, p.Name)
+		}
 		return strconv.FormatInt(v, 10), nil
 	}
-	if unit == "" {
-		unit = c.Currency
-	}
-	if cents {
-		// A cents parameter counts hundredths whatever unit it names: an
-		// unset scale is 2, and any other scale contradicts the name.
-		if scale == 0 {
-			scale = 2
+	scale := p.Scale
+	if exp, ok := currency.Exponent(unit); ok {
+		if (scale != 0 && scale != exp) || (cents && exp != 2) {
+			return "", fmt.Errorf("%w: %s in %s has scale %d, and %s has %d", ErrUnworded, p.Name, unit, scale, unit, exp)
 		}
-		if scale != 2 {
-			return "", fmt.Errorf("%w: %s counts cents but its scale is %d", ErrUnworded, p.Name, scale)
-		}
-	}
-	if unit == "" {
-		return "", fmt.Errorf("%w: %s is money with no currency", ErrUnworded, p.Name)
+		scale = exp
+	} else if cents {
+		return "", fmt.Errorf("%w: %s counts cents of %q, which isn't a currency", ErrUnworded, p.Name, unit)
 	}
 	return cardwords.Money(v, unit, scale, words.Of(l)), nil
 }

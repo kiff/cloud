@@ -12,7 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-func refunds(t *testing.T) domain.Spec {
+func template(t *testing.T) domain.Spec {
 	t.Helper()
 	tmpl, err := templates.Get("card-refund")
 	if err != nil {
@@ -25,7 +25,26 @@ func refunds(t *testing.T) domain.Spec {
 	return parsed.Spec
 }
 
-var coach = Context{PreparedBy: PreparedByCoach, Currency: "EUR"}
+// refunds is the refunds domain as Coach saves it for an account in euros:
+// the template, with its amount's unit written into the draft, so the bytes
+// the person signs carry the currency.
+func refunds(t *testing.T) domain.Spec {
+	t.Helper()
+	spec := template(t)
+	spec.Actions = slices.Clone(spec.Actions)
+	for i, a := range spec.Actions {
+		a.Parameters = slices.Clone(a.Parameters)
+		for j := range a.Parameters {
+			if a.Parameters[j].Name == "amount_cents" {
+				a.Parameters[j].Unit = "EUR"
+			}
+		}
+		spec.Actions[i] = a
+	}
+	return spec
+}
+
+var coach = Context{PreparedBy: PreparedByCoach}
 
 // Invariant: the refunds domain reads in plain words, consent first, every name the person's language gives, never an identifier
 // Category: truth
@@ -93,14 +112,14 @@ func TestEveryDomainLanguageReadsTheRefundsDomain(t *testing.T) {
 // Refused: the first line names who prepared it; the replace line follows exactly when Replaces is set
 func TestConsentLinesComeFirst(t *testing.T) {
 	spec := refunds(t)
-	you, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByPerson, Currency: "EUR"})
+	you, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByPerson})
 	if err != nil || you[0] != "You wrote these rules. Nothing in them applies until you sign." {
 		t.Fatalf("person: %q, %v", you, err)
 	}
 	if slices.Contains(you, "Signing replaces the rules in use now.") {
 		t.Error("replaces drawn with nothing active")
 	}
-	rep, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByCoach, Replaces: true, Currency: "EUR"})
+	rep, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByCoach, Replaces: true})
 	if err != nil || rep[1] != "Signing replaces the rules in use now." {
 		t.Errorf("replaces: %q, %v", rep, err)
 	}
@@ -130,15 +149,18 @@ func TestApprovalReadsAsTheCardsLine(t *testing.T) {
 // Refused: each is ErrUnworded
 func TestWhatCantBeWordedHasNoLines(t *testing.T) {
 	for name, change := range map[string]func(*domain.Spec, *Context){
-		"approval":       func(s *domain.Spec, _ *Context) { s.Actions[0].Approval = "sometimes" },
-		"untrusted":      func(s *domain.Spec, _ *Context) { s.Actions[0].RunContext = &domain.RunContextSpec{OnUntrustedInput: "warn"} },
-		"private read":   func(s *domain.Spec, _ *Context) { s.Actions[0].RunContext = &domain.RunContextSpec{OnUntrustedInput: "block", OnUntrustedSensitiveRead: "log"} },
-		"state name":     func(s *domain.Spec, _ *Context) { s.Actions[0].AllowedStates = []string{"DISPUTED"} },
-		"action name":    func(s *domain.Spec, _ *Context) { s.Actions[0].Name = "VOID_ORDER" },
-		"role name":      func(s *domain.Spec, _ *Context) { s.Permissions.Roles["finance"] = []string{"refund.issue"} },
-		"no names":       func(s *domain.Spec, _ *Context) { s.Domain = "my-own-domain" },
-		"who wrote it":   func(_ *domain.Spec, c *Context) { c.PreparedBy = "" },
-		"money currency": func(_ *domain.Spec, c *Context) { c.Currency = "" },
+		"approval": func(s *domain.Spec, _ *Context) { s.Actions[0].Approval = "sometimes" },
+		"untrusted": func(s *domain.Spec, _ *Context) {
+			s.Actions[0].RunContext = &domain.RunContextSpec{OnUntrustedInput: "warn"}
+		},
+		"private read": func(s *domain.Spec, _ *Context) {
+			s.Actions[0].RunContext = &domain.RunContextSpec{OnUntrustedInput: "block", OnUntrustedSensitiveRead: "log"}
+		},
+		"state name":   func(s *domain.Spec, _ *Context) { s.Actions[0].AllowedStates = []string{"DISPUTED"} },
+		"action name":  func(s *domain.Spec, _ *Context) { s.Actions[0].Name = "VOID_ORDER" },
+		"role name":    func(s *domain.Spec, _ *Context) { s.Permissions.Roles["finance"] = []string{"refund.issue"} },
+		"no names":     func(s *domain.Spec, _ *Context) { s.Domain = "my-own-domain" },
+		"who wrote it": func(_ *domain.Spec, c *Context) { c.PreparedBy = "" },
 	} {
 		spec, c := refunds(t), coach
 		roles := map[string][]string{}
@@ -152,6 +174,11 @@ func TestWhatCantBeWordedHasNoLines(t *testing.T) {
 		if got, err := Lines(spec, words.EN, c); !errors.Is(err, ErrUnworded) {
 			t.Errorf("%s: %q, %v", name, got, err)
 		}
+	}
+	// The template as published names no currency: its amount isn't read in
+	// one KIFF supplies, so it has no lines until a draft names it.
+	if got, err := Lines(template(t), words.EN, coach); !errors.Is(err, ErrUnworded) {
+		t.Errorf("template with no unit: %q, %v", got, err)
 	}
 }
 
@@ -173,26 +200,27 @@ func TestRunContextReadsWhatKIFFDoes(t *testing.T) {
 	}
 }
 
-// Invariant: an amount in cents reads in its currency's units, whether or not the domain names the unit or the scale
+// Invariant: an amount reads in the unit the signed domain names, at that currency's own minor unit, and in no other
 // Category: truth
-// Attack: amount_cents with unit EUR and no scale reads 8000 as €8,000 on the screen the person signs, a hundred times its value
-// Refused: a cents parameter is hundredths: an unset scale is 2, and a scale that contradicts the name is ErrUnworded
-func TestCentsReadAsHundredths(t *testing.T) {
+// Attack: amount_cents with unit EUR and no scale reads 8000 as €8,000; or an amount with no unit is shown in a currency KIFF supplied, or ¥0.01
+// Refused: the scale is the currency's; a scale that differs, cents in a currency without hundredths, or no unit at all is ErrUnworded
+func TestAmountsReadInTheDomainsOwnUnit(t *testing.T) {
 	max := int64(8000)
 	for name, tc := range map[string]struct {
-		unit  string
-		scale int
-		want  string
+		param, unit string
+		scale       int
+		want        string
 	}{
-		"no unit":         {"", 0, "the amount up to €80"},
-		"unit, no scale":  {"EUR", 0, "the amount up to €80"},
-		"unit and scale":  {"EUR", 2, "the amount up to €80"},
-		"a contradiction": {"EUR", 3, ""},
+		"EUR, no scale":   {"amount_cents", "EUR", 0, "the amount up to €80"},
+		"EUR, scale 2":    {"amount_cents", "EUR", 2, "the amount up to €80"},
+		"EUR, scale 3":    {"amount_cents", "EUR", 3, ""},
+		"cents in JPY":    {"amount_cents", "JPY", 0, ""},
+		"cents, no unit":  {"amount_cents", "", 0, ""},
+		"cents of points": {"amount_cents", "points", 0, ""},
 	} {
 		spec := refunds(t)
-		spec.Actions = slices.Clone(spec.Actions)
 		a := spec.Actions[0]
-		a.Parameters = []domain.ParameterSpec{{Name: "amount_cents", Type: "int", Max: &max, Unit: tc.unit, Scale: tc.scale}}
+		a.Parameters = []domain.ParameterSpec{{Name: tc.param, Type: "int", Max: &max, Unit: tc.unit, Scale: tc.scale}}
 		spec.Actions[0] = a
 		got, err := Lines(spec, words.EN, coach)
 		if tc.want == "" {
@@ -204,5 +232,8 @@ func TestCentsReadAsHundredths(t *testing.T) {
 		if err != nil || !strings.Contains(got[2], tc.want) {
 			t.Errorf("%s: %q, %v", name, got, err)
 		}
+	}
+	if got, err := figure(domain.ParameterSpec{Name: "items"}, 12, words.EN); err != nil || got != "12" {
+		t.Errorf("a count: %q, %v", got, err)
 	}
 }
