@@ -1,0 +1,1403 @@
+{
+ "count and day sum": [
+  {
+   "action": "refund",
+   "gate": "limits",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "limits",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "limits",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "limits",
+   "gate_from": "person_read",
+   "kind_floor": "read",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "limits",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "gate_else": "limits",
+   "gate_why": "access",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "gate_why": "access",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "unknown",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It runs on its own, for this job.",
+    "10 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "10 calls a day, then it asks you",
+    "so at most 5,000 (no currency) in total a day",
+    "5,000 (no currency) in total a day, then it asks you"
+   ]
+  }
+ ],
+ "count of 0": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "Each call asks you first"
+   ]
+  }
+ ],
+ "day count": [
+  {
+   "action": "refund",
+   "gate": "limits",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "limits",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "limits",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "limits",
+   "gate_from": "person_read",
+   "kind_floor": "read",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "limits",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "gate_else": "limits",
+   "gate_why": "access",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "gate_why": "access",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "unknown",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It runs on its own, for this job.",
+    "20 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "20 calls a day, then it asks you",
+    "so at most 10,000 (no currency) in total a day"
+   ]
+  }
+ ],
+ "day sum": [
+  {
+   "action": "refund",
+   "gate": "limits",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "5,000 (no currency) in total a day, then it asks you"
+   ]
+  }
+ ],
+ "fee cap": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: fee_cents up to 500 (no currency) each",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "5,000 (no currency) in total a day, then it asks you"
+   ]
+  }
+ ],
+ "fee sum": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "fee_cents 5,000 (no currency) in total a day, then it asks you"
+   ]
+  }
+ ],
+ "guard and owner": [
+  {
+   "action": "refund",
+   "gate": "limits",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "limits",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "limits",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "limits",
+   "gate_from": "person_read",
+   "kind_floor": "read",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "limits",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "gate_else": "limits",
+   "gate_why": "access",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "gate_why": "access",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "unknown",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It runs on its own, for this job.",
+    "5 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "5 calls a day, then it asks you",
+    "so at most 2,500 (no currency) in total a day"
+   ]
+  }
+ ],
+ "guard only": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "limits",
+   "gate_limit": "guard",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false"
+   ]
+  }
+ ],
+ "no total": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false"
+   ]
+  }
+ ],
+ "per invoice": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "1 call in total for each invoice, then it asks you"
+   ]
+  }
+ ],
+ "sum of 0": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money",
+    "lookup",
+    "May move money",
+    "send invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "void invoice",
+    "May do what can't be undone",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone",
+    "share every",
+    "May do what can't be undone",
+    "stored",
+    "May do what can't be undone",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false",
+    "0 (no currency) in total a day, then it asks you"
+   ]
+  }
+ ]
+}

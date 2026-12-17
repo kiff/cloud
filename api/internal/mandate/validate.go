@@ -307,7 +307,7 @@ func validateHolders(m Mandate) error {
 // regard to case, as everywhere else on a Card.
 func UncappedAmounts(m Mandate, actions []domain.ActionSpec, isAmount func(action string, p domain.ParameterSpec) bool) []string {
 	summed := func(q Quantity, param string) bool {
-		return q.Kind == KindSum && strings.EqualFold(q.Parameter, param)
+		return q.OnAmount(param)
 	}
 	var out []string
 	for _, g := range m.Grants {

@@ -103,7 +103,7 @@ func validateApproverGrant(g ApproverGrant, m Mandate, now time.Time) error {
 	for _, grant := range m.Grants {
 		if strings.EqualFold(grant.Action, g.Action) {
 			for _, limit := range grant.PerAction {
-				if limit.Quantity.Kind == KindSum && strings.EqualFold(limit.Quantity.Parameter, g.Parameter) {
+				if limit.Quantity.OnAmount(g.Parameter) {
 					return nil
 				}
 			}
