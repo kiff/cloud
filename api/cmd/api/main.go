@@ -2585,6 +2585,10 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
 			handlers.WithMandatesK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...),
+			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
+			// drafted Card and strips a draft's own (2.4). Off by default,
+			// until every live guard is matched by KIFF's rules or kept.
+			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),

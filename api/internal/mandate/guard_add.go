@@ -1,0 +1,121 @@
+package mandate
+
+import (
+	"strings"
+	"time"
+)
+
+// KIFFGuard is KIFF's safety ceiling as validateGuard accepts it: GuardLimit
+// calls a calendar day, for no item, marked as KIFF's.
+func KIFFGuard() Aggregate {
+	return Aggregate{Quantity: Quantity{Kind: KindCount}, Limit: GuardLimit, Window: WindowCalendarDay, Origin: OriginGuard}
+}
+
+// NeedsGuard says whether KIFF adds its safety ceiling to card, a Card with
+// no total of its own, by the three rules tafs wrote it under before KIFF
+// did (each a Card whose other terms already bind its calls, so a count of
+// its own would read as a figure the owner never set):
+//
+//  1. a Card that holds what's past it for its owner, opens money on a grant,
+//     and whose every granted action another Card read beside it bounds
+//     with an owner's money total over all items (boundedElsewhere);
+//  2. a Card of money lookups: held for its owner, every grant opening money
+//     for every call and nothing else, with no per-call cap. KIFF asks before
+//     each of those calls; the ceiling only stops a loop;
+//  3. a Card of reads alone: every grant's tool is classed read (classOf,
+//     the class KIFF decides its calls in), and no grant opens anything.
+//
+// The ceiling only narrows: it never answers an ask (OwnerCount and
+// OwnerTotalOn exclude it), so a Card that leaves force later leaves card
+// asking, never wider.
+func NeedsGuard(card Mandate, others []Mandate, classOf func(action string) string, now time.Time) bool {
+	if len(card.Aggregates) > 0 || len(card.Grants) == 0 {
+		return false
+	}
+	return heldBoundedElsewhere(card, others, now) || moneyLookups(card) || readsAlone(card, classOf)
+}
+
+// heldBoundedElsewhere is rule 1.
+func heldBoundedElsewhere(card Mandate, others []Mandate, now time.Time) bool {
+	if card.OnExceed != OnExceedOwner {
+		return false
+	}
+	money := false
+	for _, g := range card.Grants {
+		money = money || g.OpensClass(ClassMoney)
+	}
+	if !money {
+		return false
+	}
+	for _, g := range card.Grants {
+		if !boundedElsewhere(card, g.Action, others, now) {
+			return false
+		}
+	}
+	return true
+}
+
+// moneyLookups is rule 2.
+func moneyLookups(card Mandate) bool {
+	if card.OnExceed != OnExceedOwner {
+		return false
+	}
+	for _, g := range card.Grants {
+		if len(g.Opens) != 1 || !g.OpensEveryCall(ClassMoney) || len(g.PerAction) > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// readsAlone is rule 3.
+func readsAlone(card Mandate, classOf func(string) string) bool {
+	if classOf == nil {
+		return false
+	}
+	for _, g := range card.Grants {
+		if len(g.Opens) > 0 || classOf(g.Action) != ClassRead {
+			return false
+		}
+	}
+	return true
+}
+
+// boundedElsewhere says whether another Card of others, read beside card,
+// grants action and holds an owner's sum total over all items.
+func boundedElsewhere(card Mandate, action string, others []Mandate, now time.Time) bool {
+	for _, o := range others {
+		if o.ID == card.ID || !o.Active(now) || !sameReader(card, o) {
+			continue
+		}
+		grants := false
+		for _, g := range o.Grants {
+			grants = grants || strings.EqualFold(g.Action, action)
+		}
+		if !grants {
+			continue
+		}
+		for _, a := range o.Aggregates {
+			if a.Quantity.Kind == KindSum && a.Limit > 0 && !a.PerItem() && !a.Guard() {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// sameReader says whether o is read beside card on a call: held by card's
+// subject, in the same tenant, domain and environment.
+func sameReader(card, o Mandate) bool {
+	if o.TenantID != card.TenantID || !o.HeldBy(card.Subject) {
+		return false
+	}
+	if card.DomainID != "" || o.DomainID != "" {
+		if o.DomainID != card.DomainID {
+			return false
+		}
+	} else if !strings.EqualFold(o.Domain, card.Domain) {
+		return false
+	}
+	return strings.EqualFold(o.Environment, card.Environment)
+}

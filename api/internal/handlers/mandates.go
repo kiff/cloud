@@ -40,6 +40,9 @@ import (
 // would make every limit advisory — the same escalation the decide path
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
+	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
+	// strips a draft's own (WithGuardOnAccept). Off by default.
+	guardOnAccept bool
 	// claimSeal is tafs cloud's public key: the claim secret of Coach's first
 	// draft from a view-only session is sealed to it (WithMandatesClaimSeal).
 	claimSeal *agentdrafts.ClaimSealKey
@@ -720,6 +723,9 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	}
 	if status == 0 {
 		status, msg = h.kindsSaidRefusal(r, tenantID, m, body.KindsSaid)
+	}
+	if status == 0 && h.guardOnAccept {
+		status, msg = h.guardRefusal(r, tenantID, m)
 	}
 	if status != 0 {
 		writeJSON(w, status, map[string]string{"error": msg})

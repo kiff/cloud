@@ -597,6 +597,21 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
 	}
+	if h.guardOnAccept {
+		// KIFF's ceiling goes into the Cards before they're worded and
+		// versioned, so it's in what the person reads and signs.
+		existing, err := h.store.List(r.Context(), tenantID)
+		if err != nil {
+			return agentdrafts.D{}, "", http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
+		}
+		inForce := slices.DeleteFunc(existing, func(m mandate.Mandate) bool { return !m.Active(h.now()) })
+		if guarded, changed := guardsOnAccept(raw, plan.cards, inForce, h.storedClassOf(r, tenantID), h.now()); changed {
+			raw = guarded
+			if plan, status, msg = h.draftCards(r, tenantID, agentID, raw, noTools, retireRest); status != 0 {
+				return agentdrafts.D{}, "", status, msg
+			}
+		}
+	}
 	lines, status, msg := h.draftLines(r, tenantID, plan.cards)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
