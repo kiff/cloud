@@ -46,6 +46,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Gives agents access to a ticket: they read its conversation."
+  },
+  {
+   "name": "FRESHDESK_VIEW_TICKET",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a ticket with each of its attachments' attachment_url (GET /api/v2/tickets/{id}). Freshdesk's reference shows it as a file URL on its CDN (\"https://cdn.freshdesk.com/data/helpdesk/attachments/production/…\"), and developers report the live links as signed storage links that last for hours: either way, whoever holds the link opens the file with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a ticket's conversations with each attachment's attachment_url (GET /api/v2/tickets/{id}/conversations). Freshdesk's reference shows it as a file URL on its CDN (\"https://cdn.freshdesk.com/data/helpdesk/attachments/production/…\"), and developers report the live links as signed storage links that last for hours: either way, whoever holds the link opens the file with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access."
   }
  ]
 }

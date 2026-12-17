@@ -11,6 +11,27 @@
    "kind": "irreversible",
    "does": "takes_out",
    "why": "Merges a lead into a user (POST /contacts/merge): the lead is folded into the user and is gone as a contact of its own, with no unmerge."
+  },
+  {
+   "name": "INTERCOM_GET_CONVERSATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a conversation with its parts, each with its attachments' url (GET /conversations/{id}). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "INTERCOM_LIST_CONVERSATIONS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each conversation with its source, whose attachments carry their url (GET /conversations). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "INTERCOM_SEARCH_CONVERSATIONS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each conversation it finds with its source, whose attachments carry their url (POST /conversations/search). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
   }
  ]
 }

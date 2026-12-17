@@ -148,7 +148,7 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "5ab48115a9de2572fadb8a94debb0af77571295e0dddac5e41294c6904bb001a"
+    "b5805d4950b260529ba8c70e36a5f722f52cdadea42c49aa814ef3e6755a3649"
   },
   {
    "file": "github.json",
@@ -208,7 +208,7 @@
   {
    "file": "intercom.json",
    "sha256":
-    "5732a7c2239952e549e3e22d750efd67d05b71ae26e40b04535f42315641c5f4"
+    "70c0841b530e3b8f77fb28691397bf576cd7cf983a57cc99aaddd04031b4db99"
   },
   {
    "file": "jira.json",
