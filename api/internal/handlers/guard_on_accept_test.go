@@ -1,7 +1,10 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"net/http"
 	"strings"
 	"testing"
 	"time"
@@ -116,5 +119,115 @@ func TestADirectlyIssuedCardMustAgreeWithKIFFsCeiling(t *testing.T) {
 	rev := mandate.Mandate{ID: "w", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "update_order"}}, Aggregates: []mandate.Aggregate{mandate.KIFFGuard()}}
 	if why := guardMismatch(rev, []mandate.Mandate{signed}, classOf, now); why != "" {
 		t.Errorf("a revision keeping its signed guard was refused: %s", why)
+	}
+}
+
+// Invariant: KIFF's ceiling is never taken as the owner's own count: a new Card or draft holding its shape with no origin is refused, and a revision keeps it only where the Card in force was signed with it
+// Category: authority
+// Attack: a draft writer puts the ceiling in with no origin, so KIFF reads 10,000 calls a day as the owner's count: an opened irreversible tool runs on its own (CountedOpening), and the person reads "10,000 calls a day" as a limit they set
+// Refused: unmarkedCeilingWhy answers for that shape on a new Card and on a revision that adds it; KIFF's own ceiling, a count of another figure or window, a per-item one, and a revision keeping a signed one pass
+func TestKIFFsCeilingIsNeverTheOwnersCount(t *testing.T) {
+	count := func(limit int64, window mandate.Window, per string) mandate.Aggregate {
+		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: per}, Limit: limit, Window: window}
+	}
+	card := func(aggs ...mandate.Aggregate) mandate.Mandate { return mandate.Mandate{ID: "c", Aggregates: aggs} }
+	unmarked := count(mandate.GuardLimit, mandate.WindowCalendarDay, "")
+	for name, c := range map[string]struct {
+		m       mandate.Mandate
+		refused bool
+	}{
+		"the ceiling with no origin":   {card(unmarked), true},
+		"KIFF's own ceiling":           {card(mandate.KIFFGuard()), false},
+		"the owner's 20 a day":         {card(count(20, mandate.WindowCalendarDay, "")), false},
+		"10000 in a rolling hour":      {card(count(mandate.GuardLimit, mandate.WindowRollingHour, "")), false},
+		"10000 a day for each invoice": {card(count(mandate.GuardLimit, mandate.WindowCalendarDay, "invoice")), false},
+	} {
+		if got := unmarkedCeilingWhy([]mandate.Mandate{c.m}, nil) != ""; got != c.refused {
+			t.Errorf("%s: refused %v, want %v", name, got, c.refused)
+		}
+	}
+	signed := card(unmarked)
+	if why := unmarkedCeilingWhy([]mandate.Mandate{card(unmarked)}, []mandate.Mandate{signed}); why != "" {
+		t.Errorf("a revision keeping its signed total was refused: %s", why)
+	}
+	other := signed
+	other.ID = "d"
+	if unmarkedCeilingWhy([]mandate.Mandate{card(unmarked)}, []mandate.Mandate{other, card(count(20, mandate.WindowCalendarDay, ""))}) == "" {
+		t.Error("a Card took the shape from another Card's signed terms, or added it on revision")
+	}
+}
+
+// listFails is a Card store whose list can't be read.
+type listFails struct{ mandate.Store }
+
+func (listFails) List(context.Context, string) ([]mandate.Mandate, error) {
+	return nil, errors.New("connection reset")
+}
+
+// Invariant: every way a Card is made refuses KIFF's ceiling's shape with no origin: issued directly, drafted new, and drafted as a revision that adds it; a revision keeps it only where the Card in force was signed with it; an unreadable list of Cards in force takes nothing
+// Category: authority
+// Attack: the unmarked ceiling sent straight to issue or through an agent's draft, where the helper alone was checked; or a store read that fails and lets it through
+// Refused: 422 with the reason on issue and on a draft; 503 when the Cards in force can't be read; origin guard, and a revision keeping a signed one, are taken
+func TestEveryWayACardIsMadeRefusesAnUnmarkedCeiling(t *testing.T) {
+	r := newDraftRig(t)
+	const why = "a count of 10000 calls a calendar_day is KIFF's own safety ceiling: send it with origin guard, or set a count of your own"
+	withCount := func(id, origin string) map[string]any {
+		c := card(id, "refund-agent")
+		agg := map[string]any{"quantity": "count", "limit": mandate.GuardLimit, "window": "calendar_day"}
+		if origin != "" {
+			agg["origin"] = origin
+		}
+		c["aggregates"] = []map[string]any{agg}
+		return c
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withCount("direct", "")); rr.Code != http.StatusUnprocessableEntity || !strings.Contains(rr.Body.String(), why) {
+		t.Errorf("issued directly: %d %s", rr.Code, rr.Body.String())
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withCount("marked", "guard")); rr.Code != http.StatusCreated {
+		t.Errorf("KIFF's own ceiling, issued directly: %d %s", rr.Code, rr.Body.String())
+	}
+	draft := func(c map[string]any) (int, string) {
+		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "refund-agent", "label": "Refunds", "cards": []any{c}})
+		msg, _ := out["error"].(string)
+		return code, msg
+	}
+	if code, msg := draft(withCount("drafted", "")); code != http.StatusUnprocessableEntity || msg != why {
+		t.Errorf("drafted new: %d %s", code, msg)
+	}
+	if code, msg := draft(withCount("marked", "")); code != http.StatusUnprocessableEntity || msg != why {
+		t.Errorf("a revision that adds it: %d %s", code, msg)
+	}
+	// A Card in force signed with it, from before the rule: a revision keeps it.
+	signed := mandate.Mandate{ID: "kept", TenantID: "t1", Subject: "refund-agent", Domain: "gateway", Grants: []mandate.Grant{{Action: "refund"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay}}}
+	if err := r.store.Issue(context.Background(), signed, "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if code, msg := draft(withCount("kept", "")); code != http.StatusCreated {
+		t.Errorf("a revision keeping its signed total: %d %s", code, msg)
+	}
+	r.h.store = listFails{r.store}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withCount("unread", "")); rr.Code != http.StatusServiceUnavailable {
+		t.Errorf("the Cards in force unread: %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+// Invariant: a draft made from a Card (an allow from a hold, an agent's redraft) keeps each total whole: its item parameter and KIFF's ceiling as KIFF's
+// Category: authority
+// Attack: the allow or redraft drops origin, so KIFF's ceiling comes back as the owner's count of 10,000 calls a day (and the draft is then refused as an unmarked ceiling), or drops per, so a per-invoice total comes back as the Card's
+// Refused: cardBodyOf and revisionBody keep per and origin guard, and leave an owner's total's origin out
+func TestADraftMadeFromACardKeepsEachTotalWhole(t *testing.T) {
+	m := mandate.Mandate{ID: "c", Subject: "a", Domain: "gateway", Grants: []mandate.Grant{{Action: "refund"}}, Aggregates: []mandate.Aggregate{
+		mandate.KIFFGuard(),
+		{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 1, Window: mandate.WindowCalendarDay},
+		{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 500, Window: mandate.WindowCalendarDay},
+	}}
+	for name, got := range map[string][]mandateAggregateBody{
+		"an allow":  cardBodyOf(m).Aggregates,
+		"a redraft": revisionBody(mandate.Revision{Grants: m.Grants, Aggregates: m.Aggregates}, m).Aggregates,
+	} {
+		if len(got) != 3 || got[0].Origin != string(mandate.OriginGuard) || got[1].Per != "invoice" || got[1].Origin != "" || got[2].Quantity != "sum(amount_cents)" || got[2].Per != "" {
+			t.Errorf("%s drafted the totals as %+v", name, got)
+		}
 	}
 }
