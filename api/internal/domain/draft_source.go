@@ -56,7 +56,8 @@ type TenantDraft struct {
 	TenantID  string
 	YAML      []byte
 	UpdatedAt int64 // Unix seconds; used by the auto-saved indicator.
-	// PreparedBy is who saved it: PreparedByPerson or PreparedByCoach.
+	// PreparedBy is who saved it: PreparedByPerson, PreparedByCoach or
+	// PreparedByObserved.
 	PreparedBy string
 }
 
@@ -64,6 +65,10 @@ type TenantDraft struct {
 const (
 	PreparedByPerson = "person"
 	PreparedByCoach  = "coach"
+	// PreparedByObserved is a draft an unbound runtime key saved (KIFF
+	// Guard's observe mode): KIFF drafted it from what an agent did, never
+	// the person.
+	PreparedByObserved = "observed"
 )
 
 // ErrPersonsDraft is Coach's save refused because the person has a draft of

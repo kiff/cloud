@@ -714,6 +714,10 @@ func (p *RoutePolicy) runtimeKeyAllowed(r *http.Request, id Identity) bool {
 // roles. People and account keys are not, and neither is a connector key
 // (the auth middleware already keeps it to its own routes) or a
 // read-only account key (Wrap keeps it to reads).
+// IsRuntimeKey is isRuntimeKey, for a handler that says who wrote
+// something: a runtime key is never the person.
+func (id Identity) IsRuntimeKey() bool { return id.isRuntimeKey() }
+
 func (id Identity) isRuntimeKey() bool {
 	return id.APIKey && id.MemberRole == "" && !id.ManagesAccount() && !id.IsConnector() && !id.ReadOnlyAccountKey()
 }

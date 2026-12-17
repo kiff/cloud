@@ -196,9 +196,14 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	// Coach's setup key may save a draft (the owner's yes); it grants
 	// nothing until the person activates it, and it never replaces a draft
 	// the person prepared.
+	// Who wrote it, from the caller and never a body: only a person's
+	// session or an account key is the person.
 	by := domain.PreparedByPerson
-	if auth.IsSetup(id) {
+	switch {
+	case auth.IsSetup(id):
 		by = domain.PreparedByCoach
+	case id.IsRuntimeKey():
+		by = domain.PreparedByObserved
 	}
 	if err := h.drafts.Save(r.Context(), id.Tenant, yamlBytes, by); err != nil {
 		if errors.Is(err, domain.ErrPersonsDraft) {

@@ -436,3 +436,30 @@ func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
 		t.Errorf("the stored draft: %+v %v", td, err)
 	}
 }
+
+// Invariant: who prepared a domain draft is said truly for each saver: the person's own session, Coach's setup key, or an unbound runtime key (KIFF Guard's observe mode)
+// Category: authority
+// Attack: a draft an unbound runtime key saved is stored as the person's, so its lines read "you wrote these rules" and the person signs on that
+// Refused: prepared_by is person only for a person's session, coach for the setup key, observed for an unbound runtime key
+func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		id   auth.Identity
+		want string
+	}{
+		"the person":             {auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}, domain.PreparedByPerson},
+		"Coach's setup key":      {auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}, APIKey: true}, domain.PreparedByCoach},
+		"an unbound runtime key": {auth.Identity{Tenant: "tenant-A", Subject: "guard", APIKey: true}, domain.PreparedByObserved},
+	} {
+		drafts := domain.NewMemoryDraftSource()
+		h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil)
+		inner := http.NewServeMux()
+		h.Register(inner)
+		rec := httptest.NewRecorder()
+		withFakeIdentity(inner, c.id).ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+		td, err := drafts.Load(context.Background(), "tenant-A")
+		if rec.Code != http.StatusOK || err != nil || td.PreparedBy != c.want {
+			t.Errorf("%s: %d, prepared_by %q, want %q (%v)", name, rec.Code, td.PreparedBy, c.want, err)
+		}
+	}
+}
