@@ -412,9 +412,11 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Read the new version of the active row for the response.
+	// Read the new version of the row the signed bytes went to: the
+	// draft's own domain, not the default (activate writes by domain id).
 	version := 0
-	if active, lerr := h.source.Load(r.Context(), id.Tenant); lerr == nil {
+	signedID, _ := domain.DeriveStorageIdentity(td.YAML)
+	if active, lerr := h.source.LoadByDomain(r.Context(), id.Tenant, signedID); lerr == nil {
 		version = active.Version
 	}
 

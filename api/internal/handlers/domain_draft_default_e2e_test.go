@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -178,5 +179,37 @@ func TestDraftActivate_NoDefaultMakesTheSignedOneTheDefault(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			check(t, src, withFakeIdentity(mux, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}), "tenant-A")
 		})
+	}
+}
+
+// Invariant: activate answers the version of the row the signed bytes went to
+// Category: consent
+// Attack: an account whose default is gateway signs refund-flow twice, and activate answers gateway's version, so the app shows a version the person didn't sign
+// Refused: the answers are refund-flow's versions, 1 then 2, while gateway stays at 1
+func TestDraftActivate_AnswersTheSignedDomainsVersion(t *testing.T) {
+	t.Parallel()
+	src := domain.NewMemorySource()
+	if err := src.Save(context.Background(), "tenant-A", []byte(gatewayDefaultYAML)); err != nil {
+		t.Fatal(err)
+	}
+	h := handlers.NewDraftHandler(src, domain.NewMemoryDraftSource(), executors.DefaultRegistry(), &fakeResetter{}, nil,
+		handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))))
+	inner := http.NewServeMux()
+	h.Register(inner)
+	mux := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}})
+	for want, y := range []string{strings.TrimSpace(validE2EYAML), strings.Replace(strings.TrimSpace(validE2EYAML), "risk: high", "risk: medium", 1)} {
+		put := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(y))
+		mux.ServeHTTP(httptest.NewRecorder(), put)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, activateReq(t, mux))
+		var got struct {
+			Version int `json:"version"`
+		}
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.Version != want+1 {
+			t.Fatalf("signing refund-flow (%d): %d %s, want version %d", want+1, rec.Code, rec.Body.String(), want+1)
+		}
+	}
+	if d, err := src.LoadByDomain(context.Background(), "tenant-A", "gateway"); err != nil || d.Version != 1 {
+		t.Fatalf("gateway moved: %+v %v", d, err)
 	}
 }
