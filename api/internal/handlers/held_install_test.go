@@ -15,10 +15,10 @@ func TestCoachsHeldInstallSaysANewVersionWaitsForYou(t *testing.T) {
 	install := mandate.Exception{Action: "version_install", Breaches: []mandate.Breach{{Outcome: mandate.OutcomeLimitReached}}}
 	each := []map[string]any{askBreach("")}
 	en := wordsIn(langEN)
-	for _, lang := range []string{"en", "de", "fr", "es", "it", "pt", "nl", "pl"} {
+	for _, lang := range []string{"en", "de", "fr", "es", "it", "pt", "pt-BR", "nl", "pl"} {
 		w := wordsIn(lang)
 		line := w.HeldInstall()
-		if line == "" || line == w.EachCallAsks || (lang != "en" && line == en.HeldInstall()) {
+		if line == "" || line == w.EachCallAsks || (lang != "en" && line == en.HeldInstall()) || (lang == "pt-BR" && line == wordsIn("pt").HeldInstall()) {
 			t.Errorf("%s: the line is %q", lang, line)
 			continue
 		}

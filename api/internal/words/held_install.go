@@ -20,8 +20,26 @@ var heldInstall = map[*Words]string{
 	&pl: "Nowa wersja zaczyna działać dopiero wtedy, gdy ją zatwierdzisz",
 }
 
+// heldInstallVariant is a regional variant's own line, where it reads
+// differently from its base's (pt-BR's "você").
+var heldInstallVariant = map[Lang]string{
+	"pt-BR": "Uma versão nova só entra em funcionamento depois que você a aprovar",
+}
+
 // HeldInstall is w's held reason for Coach's version_install, or "" when w
-// has none yet.
+// has none yet. A regional variant (pt-BR) is its own copy of its base's
+// words, so it's found by the copy Of returns: its own line, else its base's.
 func (w *Words) HeldInstall() string {
-	return heldInstall[w]
+	if line, ok := heldInstall[w]; ok {
+		return line
+	}
+	for v, base := range variantBase {
+		if Of(v) == w {
+			if line := heldInstallVariant[v]; line != "" {
+				return line
+			}
+			return heldInstall[catalogs[base]]
+		}
+	}
+	return ""
 }
