@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
@@ -81,7 +82,7 @@ func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy 
 // may answer it (mandate.CardsAnswer, mandate.CountedOpening).
 func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
 	class, provedBy := gateClassOf(tc, jsonStr(g["kind"]))
-	v := gateView{class: class, gate: baseGate(card, g, class, provedBy)}
+	v := gateView{class: class, gate: baseGate(card, g, class, provedBy, tc.Amount)}
 	// A call that hands out access (the gateway's handsOutOnCall) is
 	// irreversible at least, whatever its tool's class, and asks its owner
 	// each call whatever a count says: closed where the Card doesn't open
@@ -105,18 +106,24 @@ func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
 
 // baseGate is what KIFF does with a call of class on the Card when the call
 // hands out nothing: none for a class K4 doesn't gate, closed where the
-// grant doesn't open it, asks for money and for an irreversible call the
+// grant doesn't open it, asks for money unless the owner opened it to run
+// within the Card's bounds (Opening.Within) and the Card bounds it, and for
+// an irreversible call the
 // owner's count can't answer (KIFF's own ceiling never does), limits within
 // a count of all its calls, open
-// for an opened delete nothing on the Card counts.
-func baseGate(card, g map[string]any, class string, provedBy bool) string {
+// for an opened delete nothing on the Card counts. amount is the argument a
+// money call carries its amount under (tooloutcome.ToolClass.Amount): a sum
+// bounds the call only on it.
+func baseGate(card, g map[string]any, class string, provedBy bool, amount string) string {
 	switch {
 	case !mandate.GatedClass(class):
 		return gateNone
 	case !opensJSON(g, class):
 		return gateClosed
-	case class == mandate.ClassMoney:
+	case class == mandate.ClassMoney && !(opensWithinJSON(g) && perActionSumJSON(g, amount) && ownerTotalJSON(card, amount)):
 		return gateAsks
+	case class == mandate.ClassMoney:
+		return gateLimits
 	case class == mandate.ClassIrreversible && !(provedBy && ownerCountsCallsJSON(card)):
 		return gateAsks
 	case countsCallsJSON(card):
@@ -178,6 +185,79 @@ func gateFrom(g map[string]any, tc tooloutcome.ToolClass, v gateView) string {
 // opening of that class, for every call or for one argument's value: the
 // calls it opens are decided as the gate says, and the opening's own line
 // names the value).
+// opensWithinJSON says whether g opens money with within: signed under the
+// words that a money call runs within the Card's bounds.
+func opensWithinJSON(g map[string]any) bool {
+	for _, o := range jsonObjects(g["opens"]) {
+		if jsonStr(o["class"]) == mandate.ClassMoney && o["within"] == true {
+			return true
+		}
+	}
+	return false
+}
+
+// perActionSumJSON says whether g caps, on each call, the amount the call
+// carries under amount.
+func perActionSumJSON(g map[string]any, amount string) bool {
+	for _, p := range jsonObjects(g["per_action_max"]) {
+		if sumsAmountJSON(p, amount) {
+			return true
+		}
+	}
+	return false
+}
+
+// sumsAmountJSON says whether a drafted limit's quantity is a sum of amount,
+// the argument the call carries its amount under: "sum(amount)", or "sum"
+// with parameter amount. None when amount is "", so a tool whose amount
+// argument isn't stored is never bounded by a sum.
+func sumsAmountJSON(q map[string]any, amount string) bool {
+	if amount == "" {
+		return false
+	}
+	quantity := strings.TrimSpace(jsonStr(q["quantity"]))
+	if strings.EqualFold(quantity, "sum") {
+		return strings.EqualFold(strings.TrimSpace(jsonStr(q["parameter"])), amount)
+	}
+	parsed, err := mandate.ParseQuantity(quantity)
+	return err == nil && parsed.Kind == mandate.KindSum && strings.EqualFold(parsed.Parameter, amount)
+}
+
+// ownerTotalJSON says whether the Card holds a total of the owner's above 0
+// over all its calls: a sum of the call's amount, or a count of all calls
+// (count × the per-action amount bounds the day), never KIFF's own
+// ceiling. With a per-action cap on the same Card or on another the taf
+// holds for the call (mandate.BoundedMoney reads them together), the
+// money call runs within both. The gate is served per Card and fails closed:
+// it says limits only where this Card holds both bounds itself.
+func ownerTotalJSON(card map[string]any, amount string) bool {
+	for _, a := range jsonObjects(card["aggregates"]) {
+		if jsonStr(a["origin"]) == string(mandate.OriginGuard) || jsonStr(a["per"]) != "" {
+			continue
+		}
+		if countsAllCallsJSON(a) || (sumsAmountJSON(a, amount) && jsonLimit(a) > 0) {
+			return true
+		}
+	}
+	return false
+}
+
+// jsonLimit is a drafted aggregate's limit, 0 when it has none.
+func jsonLimit(a map[string]any) float64 {
+	switch v := a["limit"].(type) {
+	case float64:
+		return v
+	case int64:
+		return float64(v)
+	case int:
+		return float64(v)
+	case json.Number:
+		f, _ := v.Float64()
+		return f
+	}
+	return 0
+}
+
 func opensJSON(g map[string]any, class string) bool {
 	for _, o := range jsonObjects(g["opens"]) {
 		if jsonStr(o["class"]) == class {

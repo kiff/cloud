@@ -24,10 +24,10 @@ func counting(id, class string, n int64) mandate.Mandate {
 	return m
 }
 
-// Invariant: on K4, an irreversible call runs on its own only within a count the owner set on a Card that opens it; money always asks.
+// Invariant: on K4, an irreversible call runs on its own only within a count the owner set on a Card that opens it; a count alone never answers money.
 // Category: authority
-// Attack: a send or a finalise on a Card that never opened irreversible, opened it with no count or only KIFF's own ceiling, or only carries it over, hoping to skip the owner; or a money call on a Card that opens and counts it
-// Refused: held for the owner each call unless every covering Card opened the class and holds a count of the owner's above 0 for all its calls; past the count, outside the Card; unopened, category_closed; money is held each call whatever the Card says
+// Attack: a send or a finalise on a Card that never opened irreversible, opened it with no count or only KIFF's own ceiling, or only carries it over, hoping to skip the owner; or a money call on a Card that opens it and counts calls but bounds no amount
+// Refused: held for the owner each call unless every covering Card opened the class and holds a count of the owner's above 0 for all its calls; past the count, outside the Card; unopened, category_closed; money with no amount bound is held each call
 func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	trial := func(ms []mandate.Mandate, r mandate.Request, n int64) mandate.Decision {
 		t.Helper()
@@ -76,7 +76,10 @@ func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	offK4 := countedAsk("irreversible")
 	offK4.K4 = false
 	asks("off K4", []mandate.Mandate{ten}, offK4)
-	asks("money, opened and counted", []mandate.Mandate{counting("card-m", "money", 10)}, countedAsk("money"))
+	// Money isn't answered by a call count: it needs its amount bounded too (TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt).
+	countedMoney := counting("card-m", "money", 10)
+	countedMoney.Grants[0].PerAction = nil
+	asks("money, opened and counted with no per-action amount", []mandate.Mandate{countedMoney}, countedAsk("money"))
 
 	// Carried over, not opened: it isn't refused, and it still asks.
 	old := homeCard("card-old", 50000, 500000)

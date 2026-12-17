@@ -39,4 +39,7 @@ const (
 	// ParamAmountUnverified is true when the gateway couldn't verify the
 	// amount it read.
 	ParamAmountUnverified = "kiff_amount_unverified"
+	// ParamAmountArg names the argument the call carries its money amount
+	// under: a money call's sums bound it only on that argument.
+	ParamAmountArg = "kiff_amount_arg"
 )

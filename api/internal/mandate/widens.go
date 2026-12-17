@@ -444,7 +444,9 @@ func newOpenings(cur, next []Grant) []actionOpening {
 		for _, o := range g.Opens {
 			k := actionOpening{g.Action, o}
 			// An opening for every value covers one for a single value.
-			if had[k] || had[actionOpening{g.Action, Opening{Class: o.Class}}] {
+			// One that runs money within the bounds is never covered by one
+			// that asks each money call.
+			if had[k] || had[actionOpening{g.Action, Opening{Class: o.Class, Within: o.Within}}] {
 				continue
 			}
 			had[k] = true

@@ -14,7 +14,9 @@ package cardwords
 
 import (
 	"fmt"
+	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -49,6 +51,9 @@ type Grant struct {
 	// one the owner lowered: youSaid writes it on its own line.
 	Kind  string
 	Class string
+	// Amount is the argument the tool carries its money amount under
+	// (gateway.tools.amount_arg), or "": a cap bounds the money only on it.
+	Amount string
 }
 
 // Resources is a grant's scope: the one parameter it names, and every value
@@ -233,11 +238,20 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	asks := c.OnExceed == mandate.OnExceedOwner
 	for _, g := range c.Grants {
 		name := Name(g.Action, g.Title)
+		// On a grant that opens money, a cap on a number that isn't the
+		// call's amount (Grant.Amount) bounds that number, not the money: it
+		// names what it caps and never says "more asks first", since KIFF
+		// asks on each such call whatever it carries.
+		money := slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney })
 		caps := make([]string, 0, len(g.PerAction))
+		var side []string
 		for _, p := range g.PerAction {
-			if IsSum(p.Quantity) {
+			switch {
+			case IsSum(p.Quantity) && money && (g.Amount == "" || !strings.EqualFold(sumParameter(p.Quantity), g.Amount)):
+				side = append(side, Escaped(sumParameter(p.Quantity))+" "+w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
+			case IsSum(p.Quantity):
 				caps = append(caps, w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
-			} else {
+			default:
 				caps = append(caps, w.UpToEach(strconv.FormatInt(p.Max, 10)))
 			}
 		}
@@ -245,11 +259,17 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		if alike[strings.ToLower(name)] {
 			action = name + " · " + ToolWords(g.Action)
 		}
-		if len(caps) > 0 {
-			action += ": " + strings.Join(caps, ", ")
+		// Beside a cap on the amount, the side caps go before "more asks
+		// first": KIFF asks past either and runs alone only within both.
+		// Alone, they say no more than what they cap.
+		switch {
+		case len(caps) > 0:
+			action += ": " + strings.Join(append(caps, side...), ", ")
 			if asks {
 				action += w.MoreAsksFirst
 			}
+		case len(side) > 0:
+			action += ": " + strings.Join(side, ", ")
 		}
 		if g.Resources != nil {
 			line, err := resourcesLine(*g.Resources, w)
@@ -309,7 +329,11 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			each = " " + EachItem(a.Per, w)
 		}
 		if IsSum(a.Quantity) {
-			out = append(out, Money(a.Limit, a.Unit, a.Scale, w)+" "+w.WindowAmount[a.Window]+each+then)
+			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
+			if sideTotal(c, a) {
+				line = Escaped(sumParameter(a.Quantity)) + " " + line
+			}
+			out = append(out, line)
 			continue
 		}
 		if asks && a.Limit == 0 && a.Per == "" {
@@ -317,8 +341,74 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			continue
 		}
 		out = append(out, w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then)
+		if most, unit, scale, ok := moneyMost(c, a); ok {
+			out = append(out, w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window]))
+		}
 	}
 	return out, nil
+}
+
+// sideTotal says whether a, a sum, totals a number that isn't the amount of
+// the Card's money grants (Grant.Amount): on a Card that opens money, such a
+// total bounds that number, not the money, and names it. Where no money
+// grant's amount argument is known, every sum names its parameter, as a cap
+// does.
+func sideTotal(c Card, a Aggregate) bool {
+	param, money := sumParameter(a.Quantity), false
+	for _, g := range c.Grants {
+		if !slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney }) {
+			continue
+		}
+		money = true
+		if g.Amount != "" && strings.EqualFold(param, g.Amount) {
+			return false
+		}
+	}
+	return money
+}
+
+// sumParameter is the parameter a "sum(…)" quantity sums, or "".
+func sumParameter(quantity string) string {
+	q, err := mandate.ParseQuantity(quantity)
+	if err != nil || q.Kind != mandate.KindSum {
+		return ""
+	}
+	return q.Parameter
+}
+
+// moneyMost is the most money a count of all the Card's calls lets it move in
+// the count's window, where the Card caps each money call: the count's limit
+// times the largest per-call sum on its tool's amount argument among the
+// grants that open money, in that sum's unit and scale. None for a count per item, KIFF's own ceiling (never
+// drawn) or a count of 0, with no money grant capped, with caps in more than
+// one unit or scale (no one figure says them), or past what a figure holds.
+func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool) {
+	if IsSum(a.Quantity) || a.Per != "" || a.Origin == string(mandate.OriginGuard) || a.Limit <= 0 {
+		return 0, "", 0, false
+	}
+	var largest int64
+	found := false
+	for _, g := range c.Grants {
+		if !slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney }) {
+			continue
+		}
+		for _, p := range g.PerAction {
+			if !IsSum(p.Quantity) || p.Max <= 0 || g.Amount == "" || !strings.EqualFold(sumParameter(p.Quantity), g.Amount) {
+				continue
+			}
+			if found && (p.Unit != unit || p.Scale != scale) {
+				return 0, "", 0, false
+			}
+			if !found || p.Max > largest {
+				largest = p.Max
+			}
+			unit, scale, found = p.Unit, p.Scale, true
+		}
+	}
+	if !found || largest > math.MaxInt64/a.Limit {
+		return 0, "", 0, false
+	}
+	return a.Limit * largest, unit, scale, true
 }
 
 // youSaid is the line of a kind the owner lowered, "You said “Add a label”

@@ -12,6 +12,7 @@ func init() {
 		Money: MoneyStyle{Thousands: ",", CurrencyGap: ""}, NoCurrency: "(no currency)",
 
 		UpToEach:             func(amount string) string { return "up to " + amount + " each" },
+		AtMost:               func(total string) string { return "so at most " + total },
 		MoreAsksFirst:        "; more asks you first",
 		ThenAsks:             ", then it asks you",
 		EachCallAsks:         "Each call asks you first",
