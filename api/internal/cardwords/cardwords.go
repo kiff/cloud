@@ -238,11 +238,20 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	asks := c.OnExceed == mandate.OnExceedOwner
 	for _, g := range c.Grants {
 		name := Name(g.Action, g.Title)
+		// On a grant that opens money, a cap on a number that isn't the
+		// call's amount (Grant.Amount) bounds that number, not the money: it
+		// names what it caps and never says "more asks first", since KIFF
+		// asks on each such call whatever it carries.
+		money := slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney })
 		caps := make([]string, 0, len(g.PerAction))
+		var side []string
 		for _, p := range g.PerAction {
-			if IsSum(p.Quantity) {
+			switch {
+			case IsSum(p.Quantity) && money && (g.Amount == "" || !strings.EqualFold(sumParameter(p.Quantity), g.Amount)):
+				side = append(side, Escaped(sumParameter(p.Quantity))+" "+w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
+			case IsSum(p.Quantity):
 				caps = append(caps, w.UpToEach(Money(p.Max, p.Unit, p.Scale, w)))
-			} else {
+			default:
 				caps = append(caps, w.UpToEach(strconv.FormatInt(p.Max, 10)))
 			}
 		}
@@ -255,6 +264,14 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if asks {
 				action += w.MoreAsksFirst
 			}
+		}
+		if len(side) > 0 {
+			if len(caps) > 0 {
+				action += ", "
+			} else {
+				action += ": "
+			}
+			action += strings.Join(side, ", ")
 		}
 		if g.Resources != nil {
 			line, err := resourcesLine(*g.Resources, w)

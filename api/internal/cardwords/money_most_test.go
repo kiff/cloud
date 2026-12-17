@@ -121,3 +121,36 @@ func TestTheMoneyMaximumIsWordedInEveryCardLanguage(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: on a grant that opens money, a per-call cap reads as a cap on the money only when it's on the call's
+// amount; a cap on any other number names what it caps and never says more asks first
+// Category: authority
+// Attack: "Refund: up to €5 each; more asks you first" drawn for a cap on a fee, while the refund's amount is uncapped
+// and KIFF asks on every call, so the owner signs a money figure that bounds nothing
+// Refused: the side cap reads "fee_cents up to €5 each", with no "more asks first", and so does any cap when the tool's
+// amount argument isn't known
+func TestACapOnASideNumberNamesWhatItCaps(t *testing.T) {
+	for name, c := range map[string]struct {
+		amount, quantity, want string
+	}{
+		"the amount":           {"amount_cents", "sum(amount_cents)", "Refund: up to " + Money(500, "EUR", 2, en) + " each; more asks you first"},
+		"a fee":                {"amount_cents", "sum(fee_cents)", "Refund: fee_cents up to " + Money(500, "EUR", 2, en) + " each"},
+		"no amount argument":   {"", "sum(amount_cents)", "Refund: amount_cents up to " + Money(500, "EUR", 2, en) + " each"},
+		"the amount, any case": {"Amount_Cents", "sum(amount_cents)", "Refund: up to " + Money(500, "EUR", 2, en) + " each; more asks you first"},
+	} {
+		card := mostCard(500)
+		card.Grants[0].Amount = c.amount
+		card.Grants[0].PerAction[0].Quantity = c.quantity
+		got, err := Lines(card, nil, en)
+		if err != nil || len(got) == 0 || got[0] != c.want {
+			t.Errorf("%s: %q %v, want %q first", name, got, err, c.want)
+		}
+	}
+	// A grant that opens no money keeps its cap as before.
+	plain := mostCard(500)
+	plain.Grants[0].Opens = nil
+	plain.Grants[0].PerAction[0].Quantity = "sum(fee_cents)"
+	if got, _ := Lines(plain, nil, en); len(got) == 0 || got[0] != "Refund: up to "+Money(500, "EUR", 2, en)+" each; more asks you first" {
+		t.Errorf("no money opening: %q", got)
+	}
+}
