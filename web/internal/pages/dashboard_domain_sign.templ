@@ -41,7 +41,7 @@ func signAction(lang, back string) string {
 func signBlocked(linesError string) string {
 	switch linesError {
 	case "unworded":
-		return "KIFF can't put these rules in words in your language, so they can't be signed. Give every state, action and role, and each parameter a limit names, a name in your language under names, and give each amount its currency."
+		return "KIFF can't put these rules in words in your language, so they can't be signed. Give every state, action and role, and each parameter that has a limit, a name in your language under names, and give each amount its currency."
 	case "invalid":
 		return "These rules aren't complete yet, so they can't be signed."
 	case "unread":
