@@ -48,7 +48,7 @@ func NewPostgresDraftSource(pool *pgxpool.Pool) *PostgresDraftSource {
 // Load implements DraftSource.
 func (p *PostgresDraftSource) Load(ctx context.Context, tenantID string) (TenantDraft, error) {
 	const stmt = `
-		SELECT yaml, EXTRACT(EPOCH FROM updated_at)::BIGINT
+		SELECT yaml, EXTRACT(EPOCH FROM updated_at)::BIGINT, prepared_by
 		FROM ` + tenant.MetaSchema + `.tenant_domain_drafts
 		WHERE tenant_id = $1
 	`
@@ -56,32 +56,43 @@ func (p *PostgresDraftSource) Load(ctx context.Context, tenantID string) (Tenant
 	var (
 		yamlBytes []byte
 		updatedAt int64
+		by        string
 	)
-	if err := row.Scan(&yamlBytes, &updatedAt); err != nil {
+	if err := row.Scan(&yamlBytes, &updatedAt, &by); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return TenantDraft{}, ErrDraftNotFound
 		}
 		return TenantDraft{}, fmt.Errorf("load tenant draft: %w", err)
 	}
 	return TenantDraft{
-		TenantID:  tenantID,
-		YAML:      yamlBytes,
-		UpdatedAt: updatedAt,
+		TenantID:   tenantID,
+		YAML:       yamlBytes,
+		UpdatedAt:  updatedAt,
+		PreparedBy: by,
 	}, nil
 }
 
 // Save implements DraftSource. Upsert; last write wins.
-func (p *PostgresDraftSource) Save(ctx context.Context, tenantID string, yaml []byte) error {
+func (p *PostgresDraftSource) Save(ctx context.Context, tenantID string, yaml []byte, by string) error {
+	// Coach's save replaces only a draft Coach prepared; the person's
+	// replaces any. One statement, so a person's save landing first is
+	// never overwritten by Coach's.
 	const stmt = `
 		INSERT INTO ` + tenant.MetaSchema + `.tenant_domain_drafts
-			(tenant_id, yaml, updated_at)
-		VALUES ($1, $2, NOW())
+			(tenant_id, yaml, updated_at, prepared_by)
+		VALUES ($1, $2, NOW(), $3)
 		ON CONFLICT (tenant_id) DO UPDATE
 		SET yaml = EXCLUDED.yaml,
-		    updated_at = NOW()
+		    updated_at = NOW(),
+		    prepared_by = EXCLUDED.prepared_by
+		WHERE EXCLUDED.prepared_by <> 'coach' OR tenant_domain_drafts.prepared_by = 'coach'
 	`
-	if _, err := p.pool.Exec(ctx, stmt, tenantID, yaml); err != nil {
+	tag, err := p.pool.Exec(ctx, stmt, tenantID, yaml, by)
+	if err != nil {
 		return fmt.Errorf("save tenant draft: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrPersonsDraft
 	}
 	return nil
 }

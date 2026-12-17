@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"context"
+	"errors"
 	"github.com/kiff/cloud/api/internal/testdb"
 	"io"
 	"log/slog"
@@ -220,7 +221,7 @@ func TestDraftActivate_Postgres_HappyPath_AtomicCommit(t *testing.T) {
 	}
 
 	// Activate.
-	act := httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil)
+	act := activateReq(t, mux)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, act)
 	if rec.Code != http.StatusOK {
@@ -271,7 +272,7 @@ func TestDraftActivate_Postgres_CancelledContext_RollsBackCleanly(t *testing.T) 
 		}
 	}
 	if err := domain.NewPostgresDraftSource(pool).Save(context.Background(),
-		tenantID, []byte(strings.TrimSpace(validE2EYAML))); err != nil {
+		tenantID, []byte(strings.TrimSpace(validE2EYAML)), domain.PreparedByPerson); err != nil {
 		t.Fatalf("seed draft: %v", err)
 	}
 
@@ -293,7 +294,7 @@ func TestDraftActivate_Postgres_CancelledContext_RollsBackCleanly(t *testing.T) 
 	mux := buildDraftMux(t, pool, tenantID)
 	cancelledCtx, cancel := context.WithCancel(context.Background())
 	cancel() // cancel before the request runs
-	act := httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil).
+	act := activateReq(t, mux).
 		WithContext(cancelledCtx)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, act)
@@ -312,5 +313,90 @@ func TestDraftActivate_Postgres_CancelledContext_RollsBackCleanly(t *testing.T) 
 	}
 	if postDraft != preDraft {
 		t.Errorf("post-cancelled: draft yaml changed.\n--- pre  ---\n%s\n--- post ---\n%s", preDraft, postDraft)
+	}
+}
+
+// saveDuring is a draft store that saves other bytes right after the
+// activate's read: a save landing between the digest check and the promote.
+type saveDuring struct {
+	*domain.PostgresDraftSource
+	other []byte
+	done  bool
+}
+
+func (s *saveDuring) Load(ctx context.Context, tenantID string) (domain.TenantDraft, error) {
+	td, err := s.PostgresDraftSource.Load(ctx, tenantID)
+	if err == nil && !s.done {
+		s.done = true
+		if serr := s.PostgresDraftSource.Save(ctx, tenantID, s.other, domain.PreparedByPerson); serr != nil {
+			return td, serr
+		}
+	}
+	return td, err
+}
+
+// Invariant: the bytes a domain draft is activated with are the ones the person signed, under the draft row's lock
+// Category: authority
+// Attack: a save lands after the activate checked the digest and before it promoted, so other bytes go live, or the new save is deleted unread
+// Refused: the promote re-reads the draft row FOR UPDATE and compares the bytes; a change is a 409, the active domain is unchanged and the newer draft stays
+func TestDraftActivate_Postgres_ASaveDuringTheActivateIsRefused(t *testing.T) {
+	pool := requireDraftPostgres(t)
+	resetDraftCloudMeta(t, pool)
+	tenantID := "ten-e2e-race"
+	seedTenantRow(t, pool, tenantID)
+	shown := []byte(strings.TrimSpace(validE2EYAML))
+	if err := domain.NewPostgresDraftSource(pool).Save(context.Background(), tenantID, shown, domain.PreparedByPerson); err != nil {
+		t.Fatal(err)
+	}
+	other := []byte(strings.ReplaceAll(string(shown), "Order", "OrderV2"))
+	h := handlers.NewDraftHandler(domain.NewPostgresSource(pool), &saveDuring{PostgresDraftSource: domain.NewPostgresDraftSource(pool), other: other},
+		executors.DefaultRegistry(), &fakeResetter{}, pool, handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))))
+	inner := http.NewServeMux()
+	h.Register(inner)
+	mux := withFakeIdentity(inner, auth.Identity{Tenant: tenantID, Subject: "subj", Roles: []string{"tenant_owner"}})
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate",
+		strings.NewReader(`{"digest":"`+domain.DraftDigest(shown)+`"}`)))
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("activate across a save: %d %s", rec.Code, rec.Body.String())
+	}
+	if active, _ := readActiveYAML(t, pool, tenantID); active != "" {
+		t.Fatalf("a domain went live: %q", active)
+	}
+	if d := readDraftYAML(t, pool, tenantID); d != string(other) {
+		t.Fatalf("the newer draft wasn't kept: %q", d)
+	}
+}
+
+// Invariant: in the stored drafts, Coach's save never replaces the person's draft, in one statement
+// Category: authority
+// Attack: Coach's save lands on a draft the person prepared and replaces it, so the person later signs Coach's bytes believing them theirs
+// Refused: the upsert's WHERE keeps the person's row (ErrPersonsDraft); the person's save replaces Coach's; prepared_by is read back from the row
+func TestDraftSave_Postgres_CoachNeverReplacesThePersonsDraft(t *testing.T) {
+	pool := requireDraftPostgres(t)
+	resetDraftCloudMeta(t, pool)
+	tenantID := "ten-e2e-coach"
+	seedTenantRow(t, pool, tenantID)
+	drafts := domain.NewPostgresDraftSource(pool)
+	ctx := context.Background()
+	if err := drafts.Save(ctx, tenantID, []byte("theirs"), domain.PreparedByPerson); err != nil {
+		t.Fatal(err)
+	}
+	if err := drafts.Save(ctx, tenantID, []byte("coach's"), domain.PreparedByCoach); !errors.Is(err, domain.ErrPersonsDraft) {
+		t.Fatalf("Coach over the person's draft: %v", err)
+	}
+	if td, err := drafts.Load(ctx, tenantID); err != nil || string(td.YAML) != "theirs" || td.PreparedBy != domain.PreparedByPerson {
+		t.Fatalf("the person's draft: %q %q %v", td.YAML, td.PreparedBy, err)
+	}
+	if err := drafts.Delete(ctx, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []struct{ yaml, by string }{{"c1", domain.PreparedByCoach}, {"c2", domain.PreparedByCoach}, {"p", domain.PreparedByPerson}} {
+		if err := drafts.Save(ctx, tenantID, []byte(s.yaml), s.by); err != nil {
+			t.Fatalf("%s by %s: %v", s.yaml, s.by, err)
+		}
+	}
+	if td, _ := drafts.Load(ctx, tenantID); string(td.YAML) != "p" || td.PreparedBy != domain.PreparedByPerson {
+		t.Fatalf("the person's save over Coach's: %q %q", td.YAML, td.PreparedBy)
 	}
 }

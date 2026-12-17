@@ -3,6 +3,7 @@ package handlers_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -176,7 +177,7 @@ func TestDraftActivate_HappyPath_PromotesAndResets(t *testing.T) {
 	put := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML))
 	mux.ServeHTTP(httptest.NewRecorder(), put)
 
-	act := httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil)
+	act := activateReq(t, mux)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, act)
 	if rec.Code != http.StatusOK {
@@ -223,7 +224,7 @@ func TestDraftActivate_RejectsInvalidDraft(t *testing.T) {
 	put := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(bad))
 	mux.ServeHTTP(httptest.NewRecorder(), put)
 
-	act := httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil)
+	act := activateReq(t, mux)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, act)
 	if rec.Code != http.StatusUnprocessableEntity {
@@ -245,7 +246,7 @@ func TestDraftActivate_RejectsInvalidDraft(t *testing.T) {
 func TestDraftActivate_404WhenNoDraft(t *testing.T) {
 	t.Parallel()
 	mux, _, _, _ := newDraftTestRig(t, "tenant-A")
-	act := httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil)
+	act := activateReq(t, mux)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, act)
 	if rec.Code != http.StatusNotFound {
@@ -264,14 +265,14 @@ func TestDraftActivate_BumpsVersionOnRepeatedActivate(t *testing.T) {
 	mux.ServeHTTP(httptest.NewRecorder(),
 		httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
 	mux.ServeHTTP(httptest.NewRecorder(),
-		httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil))
+		activateReq(t, mux))
 
 	// Second activate with an edited YAML: version = 2.
 	tweaked := strings.ReplaceAll(validYAML, "TestEntity", "TestEntityV2")
 	mux.ServeHTTP(httptest.NewRecorder(),
 		httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(tweaked)))
 	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", nil))
+	mux.ServeHTTP(rec, activateReq(t, mux))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 	}
@@ -312,5 +313,126 @@ func TestDraftRoutes_RejectAnonymousIdentity(t *testing.T) {
 				t.Fatalf("status = %d, want 401", rec.Code)
 			}
 		})
+	}
+}
+
+// activateReq is the person's activate of the draft they were shown: the
+// digest GET /v1/me/domain/draft serves now, or a digest of nothing when
+// there's no draft.
+func activateReq(t *testing.T, mux http.Handler) *http.Request {
+	t.Helper()
+	digest := strings.Repeat("0", 64)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/me/domain/draft", nil))
+	if rec.Code == http.StatusOK {
+		var d struct {
+			Digest string `json:"digest"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &d); err != nil || len(d.Digest) != 64 {
+			t.Fatalf("draft read served no digest: %s", rec.Body.String())
+		}
+		digest = d.Digest
+	}
+	return httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader(`{"digest":"`+digest+`"}`))
+}
+
+// Invariant: a domain draft is activated only as the person was shown it, and Coach's draft never replaces the person's own
+// Category: authority
+// Attack: a draft saved after the person read it (by Coach, or another session) is activated under their signature; Coach's save overwrites a draft the person had open
+// Refused: activate without the digest is a 400 and with another digest a 409, activating nothing; Coach's save over the person's draft is a 409 and keeps theirs; who prepared it is served from the row
+func TestADomainDraftActivatesOnlyAsShown(t *testing.T) {
+	t.Parallel()
+	mux, src, drafts, _ := newDraftTestRig(t, "tenant-A")
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+	shown := activateReq(t, mux)
+	// Saved again since it was shown.
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft",
+		strings.NewReader(strings.ReplaceAll(validYAML, "TestEntity", "TestEntityV2"))))
+	for name, req := range map[string]*http.Request{
+		"no digest":    httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader("{}")),
+		"a stale one":  shown,
+		"not even one": httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader(`{"digest":"abc"}`)),
+	} {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusBadRequest && rec.Code != http.StatusConflict {
+			t.Errorf("%s: %d %s", name, rec.Code, rec.Body.String())
+		}
+	}
+	if _, err := src.Load(context.Background(), "tenant-A"); err == nil {
+		t.Fatal("a draft was activated without the digest the person was shown")
+	}
+	if td, err := drafts.Load(context.Background(), "tenant-A"); err != nil || td.PreparedBy != domain.PreparedByPerson {
+		t.Fatalf("the person's draft: %+v %v", td, err)
+	}
+	// Coach's save over it is refused, and theirs is kept.
+	if err := drafts.Save(context.Background(), "tenant-A", []byte("coach's"), domain.PreparedByCoach); !errors.Is(err, domain.ErrPersonsDraft) {
+		t.Fatalf("Coach's save over the person's draft: %v", err)
+	}
+	if td, _ := drafts.Load(context.Background(), "tenant-A"); strings.Contains(string(td.YAML), "coach's") {
+		t.Fatal("Coach's save replaced the person's draft")
+	}
+	// The person's own save over Coach's goes through; Coach's over Coach's too.
+	_ = drafts.Delete(context.Background(), "tenant-A")
+	if err := drafts.Save(context.Background(), "tenant-A", []byte("a"), domain.PreparedByCoach); err != nil {
+		t.Fatal(err)
+	}
+	if err := drafts.Save(context.Background(), "tenant-A", []byte("b"), domain.PreparedByCoach); err != nil {
+		t.Fatal(err)
+	}
+	if err := drafts.Save(context.Background(), "tenant-A", []byte("c"), domain.PreparedByPerson); err != nil {
+		t.Fatal(err)
+	}
+	// Activated as shown, it goes through.
+	mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, activateReq(t, mux))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("activate as shown: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// Invariant: Coach's saved domain draft grants nothing: it's marked as Coach's, the active domain and the runtime are untouched, and only the person's activate changes them
+// Category: authority
+// Attack: Coach's save of a domain draft takes effect on calls before the person signs it, or reads as the person's own
+// Refused: after Coach's save the active domain is unchanged and no runtime is reset; the draft is served prepared_by coach, read from the row
+func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
+	t.Parallel()
+	src := domain.NewMemorySource()
+	drafts := domain.NewMemoryDraftSource()
+	resetter := &fakeResetter{}
+	h := handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), resetter, nil)
+	inner := http.NewServeMux()
+	h.Register(inner)
+	coach := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}})
+	rec := httptest.NewRecorder()
+	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("Coach's save: %d %s", rec.Code, rec.Body.String())
+	}
+	var saved struct {
+		Digest, PreparedBy string `json:"-"`
+	}
+	var body map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &body)
+	saved.Digest, _ = body["digest"].(string)
+	saved.PreparedBy, _ = body["prepared_by"].(string)
+	if saved.PreparedBy != domain.PreparedByCoach || saved.Digest != domain.DraftDigest([]byte(validYAML)) {
+		t.Errorf("Coach's save served %+v", saved)
+	}
+	if _, err := src.Load(context.Background(), "tenant-A"); err == nil {
+		t.Error("Coach's draft reached the active domain")
+	}
+	if len(resetter.calls) != 0 {
+		t.Errorf("Coach's save reset the runtime: %v", resetter.calls)
+	}
+	// Coach's key can't activate it, even with its digest: activation is the person's.
+	rec = httptest.NewRecorder()
+	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader(`{"digest":"`+saved.Digest+`"}`)))
+	if rec.Code == http.StatusOK {
+		t.Fatal("Coach's key activated a domain")
+	}
+	if td, err := drafts.Load(context.Background(), "tenant-A"); err != nil || td.PreparedBy != domain.PreparedByCoach {
+		t.Errorf("the stored draft: %+v %v", td, err)
 	}
 }
