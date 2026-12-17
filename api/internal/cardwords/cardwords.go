@@ -154,6 +154,10 @@ type Aggregate struct {
 	// Per is the parameter a per-item total counts each value of apart
 	// ("invoice"): its line ends "for each invoice". Empty for one total.
 	Per string
+	// Actions, when set, are the only actions whose calls the total counts
+	// (mandate.Quantity.Actions): its line starts with their names
+	// ("Refund: 3 calls a day"). Empty counts every call of the Card.
+	Actions []string
 	// Origin "guard" is KIFF's safety ceiling: enforced, but never a line
 	// of the Card, since no call count is shown and it isn't the owner's
 	// limit. Anything else is the owner's.
@@ -162,6 +166,17 @@ type Aggregate struct {
 	// its ceiling may be above Limit. Any grant counts, expired or not:
 	// a count of 0 with room never reads as refusing every call.
 	Room bool
+}
+
+// allCalls says whether a counts every call of the Card: for no item and no
+// actions (mandate.Quantity.AllCalls).
+func (a Aggregate) allCalls() bool { return a.Per == "" && len(a.Actions) == 0 }
+
+// callsOf says whether a counts every call of action: for no item, and
+// every call of the Card or one of the actions it lists
+// (mandate.Quantity.CallsOf).
+func (a Aggregate) callsOf(action string) bool {
+	return a.Per == "" && (len(a.Actions) == 0 || slices.ContainsFunc(a.Actions, func(x string) bool { return strings.EqualFold(x, action) }))
 }
 
 // Card is a Card's terms, as the owner reads them.
@@ -195,14 +210,15 @@ func Alike(grants []Grant) map[string]bool {
 
 // RefusesEveryCall reports whether c refuses each of its calls: it refuses
 // past its limits (it doesn't hold for the owner) and one of the owner's
-// counts, for no item, is 0 with no extra room granted on it. KIFF's own
-// ceiling (a guard) is never it.
+// counts of every call is 0 with no extra room granted on it. KIFF's own
+// ceiling (a guard) is never it, and neither is a count for some actions,
+// which refuses only theirs (its line says so).
 func RefusesEveryCall(c Card) bool {
 	if c.OnExceed == mandate.OnExceedOwner {
 		return false
 	}
 	for _, a := range c.Aggregates {
-		if a.Origin != string(mandate.OriginGuard) && !IsSum(a.Quantity) && a.Limit == 0 && a.Per == "" && !a.Room {
+		if a.Origin != string(mandate.OriginGuard) && !IsSum(a.Quantity) && a.Limit == 0 && a.allCalls() && !a.Room {
 			return true
 		}
 	}
@@ -264,12 +280,12 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		// Alone, they say no more than what they cap.
 		switch {
 		case len(caps) > 0:
-			action += ": " + strings.Join(append(caps, side...), ", ")
+			action = labelled(action, strings.Join(append(caps, side...), ", "))
 			if asks {
 				action += w.MoreAsksFirst
 			}
 		case len(side) > 0:
-			action += ": " + strings.Join(side, ", ")
+			action = labelled(action, strings.Join(side, ", "))
 		}
 		if g.Resources != nil {
 			line, err := resourcesLine(*g.Resources, w)
@@ -290,7 +306,7 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			// An opening the person's read needs reads why it's there.
 			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
 			if o.SaidRead {
-				o.Count = callsCount(c, w)
+				o.Count = callsCount(c, g.Action, w)
 			}
 			line, err := openingLine(o, w)
 			if err != nil {
@@ -328,21 +344,36 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		if a.Per != "" {
 			each = " " + EachItem(a.Per, w)
 		}
+		// A total for some actions starts with their names, so it never
+		// reads as a total of every call: "Refund: 3 calls a day".
+		of := func(line string) string { return line }
+		if len(a.Actions) > 0 {
+			names := actionNames(c, a.Actions, alike)
+			of = func(line string) string { return labelled(names, line) }
+		}
 		if IsSum(a.Quantity) {
 			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, line)
+			out = append(out, of(line))
 			continue
 		}
-		if asks && a.Limit == 0 && a.Per == "" {
-			out = append(out, w.EachCallAsks)
+		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
+			// A count of 0: each of its calls asks first, or, for some
+			// actions on a Card that refuses past its limits, is refused (a
+			// count of 0 of every call there makes the whole Card read as
+			// refused, RefusesEveryCall).
+			said := w.EachCallAsks
+			if !asks {
+				said = w.EachCallRefused
+			}
+			out = append(out, of(said))
 			continue
 		}
-		out = append(out, w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then)
+		out = append(out, of(w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then))
 		if most, unit, scale, ok := moneyMost(c, a); ok {
-			out = append(out, w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window]))
+			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
 		}
 	}
 	return out, nil
@@ -389,7 +420,8 @@ func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool
 	var largest int64
 	found := false
 	for _, g := range c.Grants {
-		if !slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney }) {
+		// A count for some actions bounds only their calls' money.
+		if !a.callsOf(g.Action) || !slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney }) {
 			continue
 		}
 		for _, p := range g.PerAction {
@@ -436,10 +468,10 @@ func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 		// A read the person signed on a tool no rule knows stays irreversible
 		// at KIFF: it runs on its own only where the grant opens it and the
 		// Card counts its calls (handlers.classInto); else it asks each time.
-		own = opensEveryCall(g) && countsCalls(c)
+		own = opensEveryCall(g) && countsCalls(c, g.Action)
 	}
 	protection := w.KindRunsOnItsOwn
-	if !own || eachCallAsks(c) {
+	if !own || eachCallAsks(c, g.Action) {
 		protection = w.KindAsksEachTime
 	}
 	return said(name) + " " + protection, nil
@@ -483,27 +515,25 @@ func opensEveryCall(g Grant) bool {
 	return false
 }
 
-// eachCallAsks says whether c holds every call for the owner: a count of 0
-// for one total on a Card that asks past its limits, the Card Lines words
-// as EachCallAsks.
-// countsCalls says whether c holds a count of all its calls above 0 (no
-// amount, no count per value): what lets a Card answer an irreversible call
-// on its own (mandate.CountedOpening).
-func countsCalls(c Card) bool {
+// countsCalls says whether c holds a count above 0 of all action's calls
+// (no amount, no count per value; every call of the Card, or the actions it
+// lists): what lets a Card answer an irreversible call on its own
+// (mandate.CountedOpening).
+func countsCalls(c Card, action string) bool {
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" && a.Origin != string(mandate.OriginGuard) {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.callsOf(action) && a.Origin != string(mandate.OriginGuard) {
 			return true
 		}
 	}
 	return false
 }
 
-// callsCount is the Card's first count of its calls in words ("50 calls a
-// day"), the one countsCalls finds, or "" when it has none: then a person's
+// callsCount is the Card's first count of action's calls in words ("50 calls
+// a day"), the one countsCalls finds, or "" when it has none: then a person's
 // read asks each time, and its opening reads as any other.
-func callsCount(c Card, w *words.Words) string {
+func callsCount(c Card, action string, w *words.Words) string {
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" && a.Origin != string(mandate.OriginGuard) {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.callsOf(action) && a.Origin != string(mandate.OriginGuard) {
 			if line, ok := Calls(a.Limit, a.Window, w); ok {
 				return line
 			}
@@ -512,16 +542,44 @@ func callsCount(c Card, w *words.Words) string {
 	return ""
 }
 
-func eachCallAsks(c Card) bool {
+// eachCallAsks says whether c holds every call of action for the owner: a
+// count of 0 of those calls on a Card that asks past its limits, which Lines
+// words as EachCallAsks.
+func eachCallAsks(c Card, action string) bool {
 	if c.OnExceed != mandate.OnExceedOwner {
 		return false
 	}
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit == 0 && a.Per == "" && a.Origin != string(mandate.OriginGuard) {
+		if !IsSum(a.Quantity) && a.Limit == 0 && a.callsOf(action) && a.Origin != string(mandate.OriginGuard) {
 			return true
 		}
 	}
 	return false
+}
+
+// labelled is text said of label: "Refund: up to €50 each". The one place a
+// grant's or a total's name is joined to what it says.
+func labelled(label, text string) string { return label + ": " + text }
+
+// actionNames is the names of actions, as their grants read on the Card (a
+// name more than one action reads as adds its action in words), in the
+// order the total lists them.
+func actionNames(c Card, actions []string, alike map[string]bool) string {
+	names := make([]string, 0, len(actions))
+	for _, act := range actions {
+		name := ToolWords(act)
+		for _, g := range c.Grants {
+			if strings.EqualFold(g.Action, act) {
+				name = Name(g.Action, g.Title)
+				if alike[strings.ToLower(name)] {
+					name += " · " + ToolWords(g.Action)
+				}
+				break
+			}
+		}
+		names = append(names, name)
+	}
+	return strings.Join(names, ", ")
 }
 
 // resourcesLine is a grant's scope in words: "only to: a@x.example,

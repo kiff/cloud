@@ -56,7 +56,7 @@ func refuses(b Breach, m Mandate, spareHold bool) bool {
 	if m.ComesHome() {
 		return false
 	}
-	return !(spareHold && b.OwnerAsk == OwnerAskRunRecord && b.Quantity.Kind == KindCount && b.Quantity.Parameter == "" && b.Quantity.Per == "" && b.Limit == 0)
+	return !(spareHold && b.OwnerAsk == OwnerAskRunRecord && b.Quantity.Kind == KindCount && b.Quantity.Parameter == "" && b.Quantity.AllCalls() && b.Limit == 0)
 }
 
 // Outcomes of the exception flow.

@@ -142,3 +142,11 @@ func (h *MandatesHandler) storedClassOf(r *http.Request, tenantID string) func(s
 		return tc.Class
 	}
 }
+
+// WithTotalsForActions turns on taking a Card total that counts only some
+// actions' calls (contract.CardAggregate.Actions). Off, such a Card is
+// refused wherever it is made, so none is in force while a reader of
+// Cards still reads every total as one of every call.
+func WithTotalsForActions(on bool) MandatesOption {
+	return func(h *MandatesHandler) { h.totalsForActions = on }
+}

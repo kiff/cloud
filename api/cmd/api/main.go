@@ -2589,6 +2589,9 @@ func newRouter(deps routerDeps) http.Handler {
 			// drafted Card and strips a draft's own (2.4). Off by default,
 			// until every live guard is matched by KIFF's rules or kept.
 			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
+			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
+			// actions' calls. Off until every reader of Cards reads them.
+			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),

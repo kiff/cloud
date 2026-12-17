@@ -1577,7 +1577,7 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 		b.Grants = append(b.Grants, gb)
 	}
 	for _, a := range rv.Aggregates {
-		b.Aggregates = append(b.Aggregates, mandateAggregateBody{Quantity: a.Quantity.String(), Limit: a.Limit, Window: string(a.Window), Measure: string(a.Measure)})
+		b.Aggregates = append(b.Aggregates, aggregateBody(a))
 	}
 	return b
 }

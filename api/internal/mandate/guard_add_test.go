@@ -66,8 +66,8 @@ func TestKIFFAddsItsCeilingOnlyWhereAnotherCardBoundsTheMoney(t *testing.T) {
 	if err := mandate.Validate(m, []domain.ActionSpec{{Name: "refund", Parameters: []domain.ParameterSpec{{Name: "amount_cents", Type: "integer"}}}}); err != nil {
 		t.Errorf("KIFF's own ceiling doesn't validate: %v", err)
 	}
-	if m.OwnerCounts() || m.OwnerTotal("amount_cents") || !m.OnlyGuardCounts() {
-		t.Errorf("KIFF's ceiling reads as the owner's: counts %v total %v", m.OwnerCounts(), m.OwnerTotal("amount_cents"))
+	if m.OwnerCountsFor("") || m.OwnerTotalFor("", "amount_cents") || !m.OnlyGuardCountsFor("") {
+		t.Errorf("KIFF's ceiling reads as the owner's: counts %v total %v", m.OwnerCountsFor(""), m.OwnerTotalFor("", "amount_cents"))
 	}
 }
 

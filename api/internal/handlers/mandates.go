@@ -43,6 +43,9 @@ type MandatesHandler struct {
 	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
 	// strips a draft's own (WithGuardOnAccept). Off by default.
 	guardOnAccept bool
+	// totalsForActions: a Card's total may count some actions' calls
+	// (WithTotalsForActions). Off by default.
+	totalsForActions bool
 	// claimSeal is tafs cloud's public key: the claim secret of Coach's first
 	// draft from a view-only session is sealed to it (WithMandatesClaimSeal).
 	claimSeal *agentdrafts.ClaimSealKey
@@ -826,6 +829,12 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
 	}
+	// A total for some actions only once every reader of a Card's totals
+	// reads its actions (WithTotalsForActions): until then a reader would
+	// take it for a total of every call.
+	if !h.totalsForActions && slices.ContainsFunc(m.Aggregates, func(a mandate.Aggregate) bool { return len(a.Quantity.Actions) > 0 }) {
+		return mandate.Mandate{}, http.StatusBadRequest, "a total for some actions (actions) isn't taken yet: send the total for every call"
+	}
 	// Only for a business in a country Cards that buy are offered in: never a
 	// Card that could buy for one outside them, however it's made (a draft,
 	// its submit, or a Card issued directly).
@@ -1255,6 +1264,7 @@ func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m man
 				"limit": agg.Limit, "base_limit": agg.Limit, "measure": string(agg.EffectiveMeasure()),
 				"window": string(agg.Window), "status": "per_item",
 			})
+			withActions(lines[len(lines)-1], agg.Quantity)
 			continue
 		}
 		if since.Before(earliest) {
@@ -1271,6 +1281,7 @@ func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m man
 				"measure": string(agg.EffectiveMeasure()),
 				"window":  string(agg.Window), "status": "unavailable",
 			}
+			withActions(line, agg.Quantity)
 			if agg.Guard() {
 				line["origin"] = string(agg.Origin)
 			}
@@ -1293,6 +1304,7 @@ func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m man
 				return mandate.Project(history, m, agg, now, balance)
 			}(),
 		}
+		withActions(line, agg.Quantity)
 		// When a day's total starts again: the next midnight
 		// in the Card's time zone, so no app works out "today" in its own.
 		// A rolling or lifetime total never starts again, so it has none.
@@ -2128,6 +2140,11 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 			return mandate.Mandate{}, err
 		}
 		q.Per = strings.TrimSpace(a.Per)
+		// As sent: validation refuses an action the Card doesn't grant, a
+		// blank one and one listed twice in any case, never folding them.
+		for _, act := range a.Actions {
+			q.Actions = append(q.Actions, strings.TrimSpace(act))
+		}
 		origin, err := mandate.ParseOrigin(a.Origin)
 		if err != nil {
 			return mandate.Mandate{}, err
@@ -2203,6 +2220,7 @@ func aggregatesView(as []mandate.Aggregate) []map[string]any {
 		if a.PerItem() {
 			v["per"] = a.Quantity.Per
 		}
+		withActions(v, a.Quantity)
 		if a.Guard() {
 			// KIFF's safety ceiling: enforced like any total, said as KIFF's.
 			v["origin"] = string(a.Origin)
@@ -2514,4 +2532,13 @@ func coachToolsAdded(before, after []mandate.Grant, titles map[string]string, w 
 		out = append(out, map[string]string{"tool": g.Action, "line": w.CoachToolAdded(name)})
 	}
 	return out
+}
+
+// withActions names, on a total's view, the actions it counts the calls of
+// (Quantity.Actions), so no app reads a total for some actions as one for
+// every call. None on a total of every call.
+func withActions(v map[string]any, q mandate.Quantity) {
+	if len(q.Actions) > 0 {
+		v["actions"] = slices.Clone(q.Actions)
+	}
 }
