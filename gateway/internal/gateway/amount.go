@@ -10,6 +10,8 @@ import (
 	"slices"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Some writes act on an amount without carrying it: answering a dispute
@@ -146,7 +148,7 @@ func (a *agent) withLookedUpAmount(ctx context.Context, t Tool, params map[strin
 // AmountUnverifiedParam is the parameter KIFF is told, true, that the
 // gateway couldn't read a refused call's amount (apps/api's
 // GatewayAmountUnverifiedParam), so the owner's record has it as blocked.
-const AmountUnverifiedParam = "kiff_amount_unverified"
+const AmountUnverifiedParam = contract.ParamAmountUnverified
 
 // amountRefused refuses a call whose amount couldn't be read, and has KIFF
 // record it as blocked, as a call in another unit is: the owner sees it in

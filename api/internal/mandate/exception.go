@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // The work comes home: an action outside a Card set
@@ -37,7 +39,7 @@ func (m Mandate) ComesHome() bool { return m.OnExceed == OnExceedOwner }
 // OwnerAskRunRecord is the owner ask of a call its run asked KIFF to hold
 // (the gateway's KIFF-Hold; words.OwnerAskRunRecord): another call in the
 // same task didn't go through, or its outcome isn't known.
-const OwnerAskRunRecord = "run_record"
+const OwnerAskRunRecord = contract.OwnerAskRunRecord
 
 // refuses reports whether b, a breach of Card m, is refused rather than held
 // for the owner. A Card that doesn't come home refuses what goes past it,

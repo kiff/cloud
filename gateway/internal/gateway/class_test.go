@@ -39,7 +39,7 @@ func TestKIFFClassesQontoAsTheReviewerDoes(t *testing.T) {
 		if tool.HandsOut != "" {
 			continue
 		}
-		if got := Classify(ClassedTool{Name: tool.Name, ReadOnly: tool.Class == ClassRead}); classRank[got] < classRank[tool.Class] {
+		if got := Classify(ClassedTool{Name: tool.Name, ReadOnly: tool.Class == ClassRead}); got.rank() < tool.Class.rank() {
 			t.Errorf("%s by the rules alone: %s, under the reviewer's %s", tool.Name, got, tool.Class)
 		}
 	}

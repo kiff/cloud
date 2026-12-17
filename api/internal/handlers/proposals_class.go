@@ -7,6 +7,8 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // GatewayClassParam is the parameter the gateway tells KIFF a call's class in
@@ -28,33 +30,33 @@ import (
 // closed", on a route no one reviewed) may be money moved under another
 // verb, and asks its owner each time.
 const (
-	GatewayClassParam         = "kiff_class"
-	GatewayClassArgsParam     = "kiff_class_args"
-	GatewayClassByParam       = "kiff_class_by"
-	GatewayClassReviewedParam = "kiff_class_reviewed"
+	GatewayClassParam         = contract.ParamClass
+	GatewayClassArgsParam     = contract.ParamClassArgs
+	GatewayClassByParam       = contract.ParamClassBy
+	GatewayClassReviewedParam = contract.ParamClassReviewed
 	// GatewayClassFloorParam is the lowest class a Card's signed kind may
 	// give the call, as the gateway read its tables for it
 	// (gateway.ClassFloorParam).
-	GatewayClassFloorParam = "kiff_class_floor"
+	GatewayClassFloorParam = contract.ParamClassFloor
 	// GatewayCaseReadParam is true on a refund case's own read
 	// (gateway.CaseReadParam): KIFF reads the charge for a refund it then
 	// decides, and the answer never reaches the agent. Read only from a call
 	// whose body KIFF verified as the gateway's own, like the class: an
 	// agent sending it on its own key is never decided as one
 	// (mandate.Request.CaseRead).
-	GatewayCaseReadParam = "kiff_case_read"
+	GatewayCaseReadParam = contract.ParamCaseRead
 	// GatewayClassWordsParam is true when the agents runtime's marks that a
 	// typed value is the person's own words alone lowered the call's class
 	// (gateway.ClassWordsParam). Such a call is decided only on a run grant
 	// KIFF checked (evaluate): with none, or one KIFF can't check, it is
 	// refused.
-	GatewayClassWordsParam = "kiff_class_words"
+	GatewayClassWordsParam = contract.ParamClassWords
 	// GatewayEachCallWhyParam says why a call that asks every call asks
 	// (gateway.EachCallWhyParam): a read whose answer hands out access, or
 	// a browser call carrying a value from the person's records. It words
 	// the owner's hold and the agent's line (withEachCallWhy) and takes no
 	// part in the decision or in what a yes binds.
-	GatewayEachCallWhyParam = "kiff_each_call_why"
+	GatewayEachCallWhyParam = contract.ParamEachCallWhy
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.

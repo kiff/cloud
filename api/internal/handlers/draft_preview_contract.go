@@ -16,6 +16,8 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+
+	kcontract "github.com/kiff/cloud/contract"
 )
 
 // A draft's preview can be read against a gateway contract not applied yet:
@@ -96,13 +98,13 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string, cla
 		if !slices.ContainsFunc(parsed.Spec.Actions, func(a domain.ActionSpec) bool { return a.Name == name }) {
 			return nil, http.StatusBadRequest, "classes: " + name + " isn't a tool of the contract"
 		}
-		if !slices.Contains([]string{"read", "write", "irreversible", "delete", "money"}, c.Class) {
+		if !kcontract.KnownClass(c.Class) {
 			return nil, http.StatusBadRequest, "classes: " + name + "'s class is read, write, irreversible, delete or money"
 		}
 		// A floor above its class would refuse every kind the gateway takes;
 		// none is the class itself, as a stored row without one reads.
 		floor := cmp.Or(c.Floor, c.Class)
-		if !slices.Contains([]string{"read", "write", "irreversible", "delete", "money"}, floor) || mandate.ClassRank(floor) > mandate.ClassRank(c.Class) {
+		if !kcontract.KnownClass(floor) || mandate.ClassRank(floor) > mandate.ClassRank(c.Class) {
 			return nil, http.StatusBadRequest, "classes: " + name + "'s floor is a class no stricter than its own"
 		}
 		if tcs == nil {

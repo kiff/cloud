@@ -40,6 +40,8 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // QuantityKind is what a mandate counts. Two forms only: a third would
@@ -338,9 +340,9 @@ type Opening struct {
 
 // Classes K4 refuses until a grant opens them.
 const (
-	ClassIrreversible = "irreversible"
-	ClassDelete       = "delete"
-	ClassMoney        = "money"
+	ClassIrreversible = contract.ClassIrreversible
+	ClassDelete       = contract.ClassDelete
+	ClassMoney        = contract.ClassMoney
 )
 
 // GatedClass reports whether K4 refuses class until a grant opens it.
