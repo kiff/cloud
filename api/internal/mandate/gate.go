@@ -14,33 +14,48 @@ func (q Quantity) OnAmount(arg string) bool {
 	return q.Kind == KindSum && arg != "" && strings.EqualFold(q.Parameter, arg)
 }
 
-// CountsAllCalls says whether a counts every call of the Card above 0: a
-// count, for no item (Quantity.Per), with a limit. It may be KIFF's own
-// ceiling (Guard).
-func (a Aggregate) CountsAllCalls() bool {
-	return a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0
+// AllCalls says whether q counts every call of its Card: for no item
+// (Per) and no actions (Actions; nil and empty alike). Every reader that
+// asks "does this total count every call" asks this.
+func (q Quantity) AllCalls() bool { return q.Per == "" && len(q.Actions) == 0 }
+
+// CallsOf says whether q counts every call of action: for no item, and
+// every call of the Card or one of the actions it lists.
+func (q Quantity) CallsOf(action string) bool { return q.Per == "" && q.countsAction(action) }
+
+// CountsCallsOf says whether a counts every call of action above 0: a
+// count, for no item, of every call of the Card or of the actions it lists
+// (action among them), with a limit. It may be KIFF's own ceiling, which is
+// never for some actions.
+func (a Aggregate) CountsCallsOf(action string) bool {
+	return a.Quantity.Kind == KindCount && a.Quantity.CallsOf(action) && a.Limit > 0
 }
 
-// OwnerCount says whether a is a count of all the Card's calls above 0 that
-// its owner set: never KIFF's own ceiling, which bounds the calls but never
-// answers an ask the owner didn't count.
-func (a Aggregate) OwnerCount() bool { return a.CountsAllCalls() && !a.Guard() }
+// OwnerCountOf says whether a is a count of action's calls above 0 that its
+// owner set (CountsCallsOf): never KIFF's own ceiling, which bounds the
+// calls but never answers an ask the owner didn't count.
+func (a Aggregate) OwnerCountOf(action string) bool { return a.CountsCallsOf(action) && !a.Guard() }
 
-// OwnerTotalOn says whether a is a total of the owner's above 0, over all
-// the Card's calls, that bounds money carried under arg: an owner's count of
-// all calls (count × the per-call cap bounds it), or a sum of arg. Never
-// KIFF's own ceiling, a total per item or one of 0.
-func (a Aggregate) OwnerTotalOn(arg string) bool {
-	if a.Limit <= 0 || a.PerItem() || a.Guard() {
+// OwnerTotalOn says whether a is a total of the owner's above 0, over every
+// call of action, that bounds money carried under arg: an owner's count of
+// those calls (count × the per-call cap bounds it), or a sum of arg. A total
+// for some actions stands only for a call of one it lists. Never KIFF's own
+// ceiling, a total per item or one of 0.
+func (a Aggregate) OwnerTotalOn(action, arg string) bool {
+	if a.Limit <= 0 || a.Guard() || !a.Quantity.CallsOf(action) {
 		return false
 	}
 	return a.Quantity.Kind == KindCount || a.Quantity.OnAmount(arg)
 }
 
-// HoldsEveryCall says whether a stops every call before it runs: a count of
-// 0 calls a calendar day, for no item.
-func (a Aggregate) HoldsEveryCall() bool {
-	return a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Window == WindowCalendarDay && a.Limit == 0
+// HoldsCallsOf says whether a stops every call of action before it runs: a
+// count of 0 calls a calendar day, for no item, of every call or of the
+// actions it lists (action among them). With action "" only a count of every
+// call of the Card holds: past it a call is held for its owner or refused,
+// so no call runs unasked.
+func (a Aggregate) HoldsCallsOf(action string) bool {
+	return a.Quantity.Kind == KindCount && a.Window == WindowCalendarDay && a.Limit == 0 &&
+		a.Quantity.CallsOf(action)
 }
 
 // OpensClass says whether g opens class for some of its calls: an opening
@@ -86,49 +101,50 @@ func (g Grant) CapsAmount(arg string) bool {
 	return false
 }
 
-// OwnerCounts says whether m holds an owner's count of all its calls above 0
-// (Aggregate.OwnerCount).
-func (m Mandate) OwnerCounts() bool {
+// OwnerCountsFor says whether m holds an owner's count of action's calls
+// above 0 (Aggregate.OwnerCountOf).
+func (m Mandate) OwnerCountsFor(action string) bool {
 	for _, a := range m.Aggregates {
-		if a.OwnerCount() {
+		if a.OwnerCountOf(action) {
 			return true
 		}
 	}
 	return false
 }
 
-// CountsCalls says whether m counts all its calls above 0, its owner's count
-// or KIFF's own ceiling (Aggregate.CountsAllCalls).
-func (m Mandate) CountsCalls() bool {
+// CountsCallsOf says whether m counts every call of action above 0, its
+// owner's count or KIFF's own ceiling (Aggregate.CountsCallsOf).
+func (m Mandate) CountsCallsOf(action string) bool {
 	for _, a := range m.Aggregates {
-		if a.CountsAllCalls() {
+		if a.CountsCallsOf(action) {
 			return true
 		}
 	}
 	return false
 }
 
-// OnlyGuardCounts says whether m counts its calls with KIFF's own ceiling
-// alone.
-func (m Mandate) OnlyGuardCounts() bool { return m.CountsCalls() && !m.OwnerCounts() }
+// OnlyGuardCountsFor says whether m counts action's calls with KIFF's own
+// ceiling alone.
+func (m Mandate) OnlyGuardCountsFor(action string) bool {
+	return m.CountsCallsOf(action) && !m.OwnerCountsFor(action)
+}
 
-// OwnerTotal says whether m holds a total of the owner's that bounds money
-// carried under arg (Aggregate.OwnerTotalOn).
-func (m Mandate) OwnerTotal(arg string) bool {
+// OwnerTotalFor says whether m holds a total of the owner's that bounds
+// money action's calls carry under arg (Aggregate.OwnerTotalOn).
+func (m Mandate) OwnerTotalFor(action, arg string) bool {
 	for _, a := range m.Aggregates {
-		if a.OwnerTotalOn(arg) {
+		if a.OwnerTotalOn(action, arg) {
 			return true
 		}
 	}
 	return false
 }
 
-// HoldsEveryCall says whether m stops every call before it runs
-// (Aggregate.HoldsEveryCall): past it a call is held for its owner or
-// refused, so no call runs unasked.
-func (m Mandate) HoldsEveryCall() bool {
+// HoldsCallsOf says whether m stops every call of action before it runs
+// (Aggregate.HoldsCallsOf).
+func (m Mandate) HoldsCallsOf(action string) bool {
 	for _, a := range m.Aggregates {
-		if a.HoldsEveryCall() {
+		if a.HoldsCallsOf(action) {
 			return true
 		}
 	}
