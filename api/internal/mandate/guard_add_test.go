@@ -86,28 +86,40 @@ func TestKIFFAddsItsCeilingOnlyWhereAnotherCardBoundsTheMoney(t *testing.T) {
 // Refused: each vector below
 func TestKIFFAddsItsCeilingToLookupsAndReadsAlone(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
-	classes := map[string]string{"get_balance": "money", "list_payments": "money", "list_orders": "read", "get_order": "read", "update_order": "write"}
+	classes := map[string]string{"get_balance": "money", "list_payments": "money", "list_orders": "read", "get_order": "read", "update_order": "write",
+		"browse_checkout_describe": "read", "browse_pay": "money"}
 	classOf := func(a string) string { return classes[a] }
 	card := func(on string, gs ...mandate.Grant) mandate.Mandate {
 		return mandate.Mandate{ID: "c", TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: on, Grants: gs,
 			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 	}
 	money := []mandate.Opening{{Class: mandate.ClassMoney}}
+	rule := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 500, PerDay: 1500, PerDayCount: 3, Categories: []string{"stationery"}}
+	pay := mandate.Grant{Action: "browse_pay", Opens: money, Purchase: rule}
+	describe := mandate.Grant{Action: "browse_checkout_describe"}
 	for name, c := range map[string]struct {
 		m    mandate.Mandate
 		want bool
 	}{
-		"lookups, held":                {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: money}, mandate.Grant{Action: "list_payments", Opens: money}), true},
-		"lookups, refused":             {card(mandate.OnExceedRefuse, mandate.Grant{Action: "get_balance", Opens: money}), false},
-		"a lookup with a cap":          {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: money, PerAction: []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Max: 5}}}), false},
-		"a lookup scoped":              {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Argument: "livemode", Value: "false"}}}), false},
-		"a lookup opening two":         {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: []mandate.Opening{{Class: mandate.ClassMoney}, {Class: mandate.ClassDelete}}}), false},
-		"reads, refused":               {card(mandate.OnExceedRefuse, mandate.Grant{Action: "list_orders"}, mandate.Grant{Action: "get_order"}), true},
-		"reads, held":                  {card(mandate.OnExceedOwner, mandate.Grant{Action: "list_orders"}), true},
-		"reads with a write":           {card(mandate.OnExceedRefuse, mandate.Grant{Action: "list_orders"}, mandate.Grant{Action: "update_order"}), false},
-		"a read opening something":     {card(mandate.OnExceedRefuse, mandate.Grant{Action: "list_orders", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}), false},
-		"a read KIFF has no class for": {card(mandate.OnExceedRefuse, mandate.Grant{Action: "unclassed"}), false},
-		"a money read":                 {card(mandate.OnExceedRefuse, mandate.Grant{Action: "get_balance"}), false},
+		"lookups, held":                   {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: money}, mandate.Grant{Action: "list_payments", Opens: money}), true},
+		"lookups, refused":                {card(mandate.OnExceedRefuse, mandate.Grant{Action: "get_balance", Opens: money}), false},
+		"a lookup with a cap":             {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: money, PerAction: []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Max: 5}}}), false},
+		"a lookup scoped":                 {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Argument: "livemode", Value: "false"}}}), false},
+		"a lookup opening two":            {card(mandate.OnExceedOwner, mandate.Grant{Action: "get_balance", Opens: []mandate.Opening{{Class: mandate.ClassMoney}, {Class: mandate.ClassDelete}}}), false},
+		"reads, refused":                  {card(mandate.OnExceedRefuse, mandate.Grant{Action: "list_orders"}, mandate.Grant{Action: "get_order"}), true},
+		"reads, held":                     {card(mandate.OnExceedOwner, mandate.Grant{Action: "list_orders"}), true},
+		"reads with a write":              {card(mandate.OnExceedRefuse, mandate.Grant{Action: "list_orders"}, mandate.Grant{Action: "update_order"}), false},
+		"a read opening something":        {card(mandate.OnExceedRefuse, mandate.Grant{Action: "list_orders", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}), false},
+		"a read KIFF has no class for":    {card(mandate.OnExceedRefuse, mandate.Grant{Action: "unclassed"}), false},
+		"a money read":                    {card(mandate.OnExceedRefuse, mandate.Grant{Action: "get_balance"}), false},
+		"a pay and its describe, held":    {card(mandate.OnExceedOwner, describe, pay), true},
+		"a pay and its describe, refused": {card(mandate.OnExceedRefuse, describe, pay), true},
+		"a pay alone, refused":            {card(mandate.OnExceedRefuse, pay), true},
+		"a pay beside a write":            {card(mandate.OnExceedRefuse, pay, mandate.Grant{Action: "update_order"}), false},
+		"a pay beside a read that opens":  {card(mandate.OnExceedRefuse, pay, mandate.Grant{Action: "list_orders", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}), false},
+		"a pay opening for one value":     {card(mandate.OnExceedRefuse, describe, mandate.Grant{Action: "browse_pay", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Argument: "livemode", Value: "false"}}, Purchase: rule}), false},
+		"a pay opening delete too":        {card(mandate.OnExceedRefuse, describe, mandate.Grant{Action: "browse_pay", Opens: []mandate.Opening{{Class: mandate.ClassMoney}, {Class: mandate.ClassDelete}}, Purchase: rule}), false},
+		"a money grant that doesn't buy":  {card(mandate.OnExceedRefuse, describe, mandate.Grant{Action: "browse_pay", Opens: money}), false},
 	} {
 		if got := mandate.NeedsGuard(c.m, nil, classOf, now); got != c.want {
 			t.Errorf("%s: %v, want %v", name, got, c.want)
