@@ -9,10 +9,10 @@ import (
 // DeskCallsShown is true once KIFF's own privacy desk numbers in Colombia and
 // Ecuador are published: /privacy's contact section then says how a call to
 // them is handled. It turns true in the same step as the numbers, and only
-// once the live assistant's checks hold: no part of the caller's number in
-// any header sent to Microsoft, a withheld-number call included; no
-// recording of a transferred call; and no greeting in a voicemail's text.
-// Until then nothing here is served.
+// once the live assistant's checks hold: it answers on Amazon Connect's own
+// AI in us-east-1 with no recording, its text log masks card and bank
+// numbers and is kept 7 days, no transferred call is recorded, and no
+// greeting is in a voicemail's text. Until then nothing here is served.
 var DeskCallsShown = mustDeskCalls(deskCallsJSON).Shown
 
 //go:embed desk_calls.json
