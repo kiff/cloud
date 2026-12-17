@@ -341,9 +341,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 - A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**. The carry-over keeps it
   from being refused as closed; it never lets it run unasked.
 - **An irreversible call honours the Card** (the Card plan: the owner chooses per write). When every Card covering it
-  opened `irreversible` for it and holds a count above 0 for all its calls ("on its own, up to 10 a day"), it runs within
-  that count, and the call past it is outside the Card, as for any total. A Card that opens it with no count, a count of
-  0 or a count per value, and a carried-over call, ask the owner each time. **A money call always asks**, whatever the
+  opened `irreversible` for it and holds a count of the owner's above 0 for all its calls ("on its own, up to 10 a
+  day"), it runs within that count, and the call past it is outside the Card, as for any total. A Card that opens it
+  with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`), and a carried-over call,
+  ask the owner each time. **A money call always asks**, whatever the
   Card opens or counts (`mandate.CardsAnswer`).
 - **Only a reviewed irreversible class is counted.** A Card's count answers an irreversible call only when its class
   rests on review: its app's reviewed table names it irreversible, or it's one of the platform's own tools on its own
@@ -435,9 +436,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       call as the gateway sends it.
     - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
       and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
-      shows `gate_limit: "guard"`. The ceiling counts the calls as any count does (`mandate.counted`), but it's never
-      a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
-      pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
+      shows `gate_limit: "guard"`. The ceiling refuses past its figure as any count does, but it never answers an
+      owner's ask (`mandate.counted`) and it's never a line of the Card (`cardwords`), so the row says the limit is
+      KIFF's ceiling, naming no count, instead of pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
       `TestTheServedGateSaysWhenAndWhy`.
     - **`gate_from: "person_read"`: the person's signed read is why it runs.** A tool no rule knows, whose floor is a
       read, is irreversible by "unknown is closed", so each call asks. Once the person signs that it only reads
