@@ -3134,6 +3134,26 @@
     "url"
    ],
    "why": "A card's attachments answer each one's url: a file on Trello's download path, or any link a member attached. trello.com also serves public boards, so the host proves nothing and it isn't lowered. Trello had 10 unasked reads in 7 days, 7 with a URL, and no reviewed link row."
+  },
+  {
+   "app": "slack",
+   "tool": "SLACK_RETRIEVE_DETAILED_INFORMATION_ABOUT_A_FILE",
+   "fields": [
+    "permalink_public",
+    "url_private",
+    "url_private_download"
+   ],
+   "why": "A file answers permalink_public once its public sharing is on, a link that opens it with no sign-in, beside url_private and url_private_download, which need the workspace's token. Its reviewed row keeps it a read because the link was made public by its own call; under the universal rule its schema raises it, and only the two token links are lowered. The rule is checked against this case."
+  },
+  {
+   "app": "slack",
+   "tool": "SLACK_LIST_FILES_WITH_FILTERS_IN_SLACK",
+   "fields": [
+    "permalink_public",
+    "url_private",
+    "url_private_download"
+   ],
+   "why": "A file answers permalink_public once its public sharing is on, a link that opens it with no sign-in, beside url_private and url_private_download, which need the workspace's token. Its reviewed row keeps it a read because the link was made public by its own call; under the universal rule its schema raises it, and only the two token links are lowered. The rule is checked against this case."
   }
  ],
  "lowerings_about": "Two-signal lowering rows the build's TestALinkReadLowersOnlyWithTwoSignals starts from. Each names the field, the vendor's reference saying the link needs the account's own sign-in, and that host. The host is checked on every answer; a value on any other host is taken out. Values a person typed (a respondent's url answer) and public pages (a form's display link) are never lowered.",
@@ -3144,6 +3164,20 @@
    "host": "api.typeform.com",
    "reference": "https://www.typeform.com/developers/responses/reference/get-a-file-from-a-response/",
    "why": "A response's uploaded file is served at api.typeform.com/forms/{form_id}/responses/{response_id}/fields/{field_id}/files/{filename}, and the reference says the endpoint requires the account's personal access token (401 without it)."
+  },
+  {
+   "app": "slack",
+   "field": "url_private",
+   "host": "files.slack.com",
+   "reference": "https://docs.slack.dev/reference/objects/file-object",
+   "why": "A file's url_private points to the file's contents. For a file Slack hosts, at files.slack.com, the file object's reference says it requires an authorization header with a valid token, so without the workspace's own token it opens nothing. A file from another service answers its own URL there, on another host, and isn't lowered."
+  },
+  {
+   "app": "slack",
+   "field": "url_private_download",
+   "host": "files.slack.com",
+   "reference": "https://docs.slack.dev/reference/objects/file-object",
+   "why": "A file's url_private_download points to the same contents with headers that force a download. For a file Slack hosts, at files.slack.com, the file object's reference says it requires an authorization header with a valid token, so without the workspace's own token it opens nothing. A file from another service answers its own URL there, on another host, and isn't lowered."
   }
  ],
  "not_lowered": [
@@ -3156,6 +3190,16 @@
    "app": "typeform",
    "field": "answers[].url",
    "why": "A URL a respondent typed: any host, so it's taken out of an unasked answer."
+  },
+  {
+   "app": "slack",
+   "field": "permalink",
+   "why": "The file's page in the workspace. The reference doesn't say it needs the token, so only the host speaks for it: one signal, so it stays a raise."
+  },
+  {
+   "app": "slack",
+   "field": "permalink_public",
+   "why": "The public file itself, once its public sharing is on: anyone with it opens the file, so it stays a raise."
   }
  ]
 }
