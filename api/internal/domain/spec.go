@@ -25,6 +25,24 @@ type spec struct {
 	Transitions []transitionSpec `yaml:"transitions"`
 	Actions     []actionSpec     `yaml:"actions"`
 	Permissions permissionsSpec  `yaml:"permissions"`
+	// Names are the domain's own names for a person to read it by, keyed
+	// by language (a Card language's code). A standard domain's reviewed
+	// names come first; these are a custom domain's, written by whoever
+	// drafted it, and the digest covers them like every other byte.
+	Names map[string]NamesSpec `yaml:"names"`
+}
+
+// NamesSpec are a domain's names in one language: the domain itself, its
+// entity as a flow's lead and as "the …", then each state ("" is the
+// start), action, parameter and role by its identifier.
+type NamesSpec struct {
+	Template string            `yaml:"template"`
+	Lead     string            `yaml:"lead"`
+	The      string            `yaml:"the"`
+	States   map[string]string `yaml:"states"`
+	Actions  map[string]string `yaml:"actions"`
+	Params   map[string]string `yaml:"params"`
+	Roles    map[string]string `yaml:"roles"`
 }
 
 type transitionSpec struct {
@@ -156,6 +174,8 @@ type Spec struct {
 	Transitions []TransitionSpec
 	Actions     []ActionSpec
 	Permissions PermissionsSpec
+	// Names are the domain's own names by language (spec's names:).
+	Names map[string]NamesSpec
 }
 
 // TransitionSpec is the public projection of one YAML transition.

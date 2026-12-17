@@ -209,15 +209,25 @@ func (c *Composer) collectReceiptsForDecisions(ctx context.Context, tenantID str
 }
 
 // collectDomain assembles the contract / state machine / policy from
-// the tenant's active domain YAML. Unavailable when no source/registry
-// is wired (the Control Room path). Best-effort like the handler it
-// replaces: a load/parse failure leaves the section unavailable rather
-// than failing the whole composition.
-func (c *Composer) collectDomain(ctx context.Context, tenantID, action string) DomainSection {
+// the domain that governs the action: the resolved control's domain when
+// there is one (a domain in force beside the default), else the tenant's
+// default domain. Unavailable when no source/registry is wired (the
+// Control Room path). Best-effort like the handler it replaces: a
+// load/parse failure leaves the section unavailable rather than failing
+// the whole composition.
+func (c *Composer) collectDomain(ctx context.Context, tenantID, action string, ctrl *domain.Control) DomainSection {
 	if c.source == nil || c.registry == nil {
 		return DomainSection{Status: StatusUnavailable}
 	}
-	td, err := c.source.Load(ctx, tenantID)
+	var (
+		td  domain.TenantDomain
+		err error
+	)
+	if ctrl != nil && ctrl.Domain != "" {
+		td, err = c.source.LoadByDomain(ctx, tenantID, ctrl.Domain)
+	} else {
+		td, err = c.source.Load(ctx, tenantID)
+	}
 	if err != nil {
 		return DomainSection{Status: StatusUnavailable}
 	}
