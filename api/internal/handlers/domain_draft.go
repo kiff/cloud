@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -168,12 +169,16 @@ const (
 // draftLines are a parsed draft's lines in lang: who prepared it (from its
 // row), and that signing replaces the active domain exactly when one is.
 func (h *DraftHandler) draftLines(ctx context.Context, tenant string, spec domain.Spec, by, lang string) ([]string, string) {
-	// Signing replaces only the tenant's default domain (activate upserts
-	// the default row); a domain made by create beside it stays, so its
-	// presence alone isn't a replace.
+	// Signing replaces exactly the domain the draft names, when it is in
+	// force (activate writes by the draft's own domain id); any other
+	// domain stays as it is, so its presence alone isn't a replace.
 	replaces := false
-	if active, err := h.source.Load(ctx, tenant); err == nil {
-		replaces = active.IsDefault
+	id := domain.Slugify(spec.Domain)
+	if id == "" {
+		id = domain.DefaultDomainID
+	}
+	if _, err := h.source.LoadByDomain(ctx, tenant, id); err == nil {
+		replaces = true
 	} else if !errors.Is(err, domain.ErrDomainNotFound) {
 		h.logger.ErrorContext(ctx, "draft: active domain unread for lines",
 			slog.String("tenant", tenant),
@@ -432,11 +437,54 @@ func (h *DraftHandler) commitActivate(ctx context.Context, tenantID string, yaml
 	if h.pool != nil {
 		return h.commitActivateTx(ctx, tenantID, yaml)
 	}
-	if err := h.source.Save(ctx, tenantID, yaml); err != nil {
+	if err := h.activateByID(ctx, tenantID, yaml); err != nil {
 		return err
 	}
 	return h.drafts.Delete(ctx, tenantID)
 }
+
+// activateByID writes the signed bytes to the domain they name and to no
+// other: the default when it is that domain (or there is none yet), else
+// that domain's own row, made beside the default when it isn't in force.
+// Signing one domain never changes another; renaming the default is its
+// own act, never a side effect of signing a different domain.
+func (h *DraftHandler) activateByID(ctx context.Context, tenantID string, yaml []byte) error {
+	id, _ := domain.DeriveStorageIdentity(yaml)
+	def, err := h.source.Load(ctx, tenantID)
+	switch {
+	case errors.Is(err, domain.ErrDomainNotFound):
+		return h.source.Save(ctx, tenantID, yaml)
+	case err != nil:
+		return err
+	case def.IsDefault && def.DomainID == id:
+		return h.source.Save(ctx, tenantID, yaml)
+	}
+	if _, err := h.source.LoadByDomain(ctx, tenantID, id); err == nil {
+		return h.source.UpdateByDomain(ctx, tenantID, id, yaml)
+	} else if !errors.Is(err, domain.ErrDomainNotFound) {
+		return err
+	}
+	if !def.IsDefault {
+		// No default in force: the signed domain becomes it.
+		return h.source.Save(ctx, tenantID, yaml)
+	}
+	return h.source.Create(ctx, tenantID, yaml)
+}
+
+// activateOtherSQL writes a signed domain that isn't the tenant's default
+// to its own row: inserted beside the default, or updated in place by its
+// domain_id. Never the default row (the caller checked).
+const activateOtherSQL = `
+	INSERT INTO ` + tenant.MetaSchema + `.tenant_domains AS td
+		(tenant_id, domain_id, slug, yaml, version, is_default, created_at, updated_at)
+	VALUES ($1, $2, $3, $4, 1, FALSE, NOW(), NOW())
+	ON CONFLICT (tenant_id, domain_id) DO UPDATE
+	SET yaml = EXCLUDED.yaml,
+	    version = td.version + 1,
+	    slug = EXCLUDED.slug,
+	    updated_at = NOW()
+	WHERE NOT td.is_default
+`
 
 // commitActivateTx runs the activate as a single Postgres
 // transaction. The active-row upsert reuses
@@ -466,14 +514,30 @@ func (h *DraftHandler) commitActivateTx(ctx context.Context, tenantID string, ya
 		return errDraftChanged
 	}
 	domainID, slug := domain.DeriveStorageIdentity(yaml)
-	if _, err := tx.Exec(ctx, domain.TenantDomainUpsertSQL, tenantID, domainID, slug, yaml); err != nil {
+	// The default row, locked: the signed bytes go to it only when it is
+	// the domain they name, or there is none yet (activateByID's rule).
+	write := domain.TenantDomainUpsertSQL
+	var def string
+	const lockDefault = `SELECT domain_id FROM ` + tenant.MetaSchema + `.tenant_domains WHERE tenant_id = $1 AND is_default FOR UPDATE`
+	switch err := tx.QueryRow(ctx, lockDefault, tenantID).Scan(&def); {
+	case errors.Is(err, pgx.ErrNoRows):
+	case err != nil:
 		return err
+	case def != domainID:
+		write = activateOtherSQL
+	}
+	tag, err := tx.Exec(ctx, write, tenantID, domainID, slug, yaml)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return errDraftChanged
 	}
 
 	// Only the row holding the bytes signed is deleted; any other is a
 	// draft saved since, kept, and the activate is refused.
 	const del = `DELETE FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1 AND yaml = $2`
-	tag, err := tx.Exec(ctx, del, tenantID, yaml)
+	tag, err = tx.Exec(ctx, del, tenantID, yaml)
 	if err != nil {
 		return err
 	}

@@ -2,16 +2,88 @@ package handlers_test
 
 import (
 	"context"
+	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/executors"
+	"github.com/kiff/cloud/api/internal/handlers"
 )
 
-const gatewayDefaultYAML = "domain: gateway\nentity: Call\n"
+// gatewayDefaultYAML is an account's default domain, gateway, as a domain
+// from before multi-domain storage would be: in force, and the default.
+var gatewayDefaultYAML = strings.ReplaceAll(strings.TrimSpace(validE2EYAML), "refund-flow", "gateway")
 
-// Invariant: signing one domain never changes another domain in force
-// Attack: an account whose default domain is gateway activates a refunds draft, and the row keyed gateway ends up holding the refunds YAML
+// signDomain saves y as the draft and activates it by its digest.
+func signDomain(t *testing.T, mux http.Handler, y string) {
+	t.Helper()
+	put := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(y))
+	put.Header.Set("Content-Type", "application/x-yaml")
+	mux.ServeHTTP(httptest.NewRecorder(), put)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, activateReq(t, mux))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("activate: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// inForce reads every domain in force for the tenant, by domain_id, and
+// which one is the default.
+func inForce(t *testing.T, src domain.Source, tenantID string) (map[string]string, string) {
+	t.Helper()
+	all, err := src.List(context.Background(), tenantID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, def := map[string]string{}, ""
+	for _, d := range all {
+		full, err := src.LoadByDomain(context.Background(), tenantID, d.DomainID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[d.DomainID] = string(full.YAML)
+	}
+	if d, err := src.Load(context.Background(), tenantID); err == nil && d.IsDefault {
+		def = d.DomainID
+	}
+	return out, def
+}
+
+// Invariant: signing one domain never changes another domain in force; a domain signed again changes only its own row
+// Category: consent
+// Attack: an account whose default domain is gateway activates a refunds draft, and the row keyed gateway ends up holding the refunds YAML, so Coach's Cards read refunds where they look for gateway
+// Refused: gateway stays byte for byte and the default; refund-flow is in force under its own id; signing refund-flow again updates only refund-flow; the default's own domain signed again updates the default
+func checkSigningKeepsOtherDomains(t *testing.T, src domain.Source, mux http.Handler, tenantID string) {
+	t.Helper()
+	signDomain(t, mux, strings.TrimSpace(validE2EYAML))
+	rows, def := inForce(t, src, tenantID)
+	if rows["gateway"] != gatewayDefaultYAML || def != "gateway" {
+		t.Fatalf("signing refund-flow changed the gateway default: default %q, rows %v", def, rows)
+	}
+	if !strings.Contains(rows["refund-flow"], "domain: refund-flow") {
+		t.Fatalf("refund-flow isn't in force under its own id: %v", rows)
+	}
+
+	again := strings.Replace(strings.TrimSpace(validE2EYAML), "risk: high", "risk: medium", 1)
+	signDomain(t, mux, again)
+	rows, def = inForce(t, src, tenantID)
+	if rows["gateway"] != gatewayDefaultYAML || def != "gateway" || !strings.Contains(rows["refund-flow"], "risk: medium") || len(rows) != 2 {
+		t.Fatalf("refund-flow signed again: default %q, rows %v", def, rows)
+	}
+
+	gw := strings.Replace(gatewayDefaultYAML, "risk: high", "risk: low", 1)
+	signDomain(t, mux, gw)
+	rows, def = inForce(t, src, tenantID)
+	if def != "gateway" || rows["gateway"] != gw || !strings.Contains(rows["refund-flow"], "risk: medium") || len(rows) != 2 {
+		t.Fatalf("the default's own domain signed again: default %q, rows %v", def, rows)
+	}
+}
+
 func TestDraftActivate_Postgres_AnotherDomainNeverOverwritesTheDefault(t *testing.T) {
 	pool := requireDraftPostgres(t)
 	resetDraftCloudMeta(t, pool)
@@ -22,34 +94,18 @@ func TestDraftActivate_Postgres_AnotherDomainNeverOverwritesTheDefault(t *testin
 		VALUES ($1, 'gateway', 'gateway', $2, 1, TRUE, NOW(), NOW())`, tenantID, []byte(gatewayDefaultYAML)); err != nil {
 		t.Fatalf("seed the gateway default: %v", err)
 	}
+	checkSigningKeepsOtherDomains(t, domain.NewPostgresSource(pool), buildDraftMux(t, pool, tenantID), tenantID)
+}
 
-	mux := buildDraftMux(t, pool, tenantID)
-	put := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(strings.TrimSpace(validE2EYAML)))
-	put.Header.Set("Content-Type", "application/x-yaml")
-	mux.ServeHTTP(httptest.NewRecorder(), put)
-	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, activateReq(t, mux))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("activate: %d %s", rec.Code, rec.Body.String())
-	}
-
-	rows := map[string]string{}
-	r, err := pool.Query(context.Background(), `SELECT domain_id, yaml FROM cloud_meta.tenant_domains WHERE tenant_id = $1`, tenantID)
-	if err != nil {
+func TestDraftActivate_AnotherDomainNeverOverwritesTheDefault(t *testing.T) {
+	t.Parallel()
+	src := domain.NewMemorySource()
+	if err := src.Save(context.Background(), "tenant-A", []byte(gatewayDefaultYAML)); err != nil {
 		t.Fatal(err)
 	}
-	for r.Next() {
-		var id string
-		var y []byte
-		if err := r.Scan(&id, &y); err != nil {
-			t.Fatal(err)
-		}
-		rows[id] = string(y)
-	}
-	if rows["gateway"] != gatewayDefaultYAML {
-		t.Errorf("the gateway domain changed when refund-flow was signed: %q", rows["gateway"])
-	}
-	if !strings.Contains(rows["refund-flow"], "domain: refund-flow") {
-		t.Errorf("refund-flow isn't in force under its own id: %v", rows)
-	}
+	h := handlers.NewDraftHandler(src, domain.NewMemoryDraftSource(), executors.DefaultRegistry(), &fakeResetter{}, nil,
+		handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	checkSigningKeepsOtherDomains(t, src, withFakeIdentity(mux, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}), "tenant-A")
 }

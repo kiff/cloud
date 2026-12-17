@@ -210,7 +210,11 @@ Get the contract onto the tenant:
   `lines` (what the person reads before signing, in their language; a draft
   KIFF can't word truly has none, and `lines_error` says why);
   `POST /v1/me/domain/draft/activate` with `{"digest": …}` activates exactly
-  that draft (a draft changed since is refused with 409).
+  that draft (a draft changed since is refused with 409). It writes only the
+  domain the draft names: that domain's row if it's in force (the default or
+  not), the default if there's none yet, else a new domain beside the
+  default. Signing one domain never changes another, and the `lines` say
+  "replaces" only when the draft's own domain is in force.
 - **If you're an agent drafting for a person** (the setup agent's key): you
   may save the draft, never activate it. Show the person what it says, and
   they activate it with their own signature. If the person has a draft of
