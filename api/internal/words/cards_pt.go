@@ -10,6 +10,8 @@ func init() {
 
 		UpToEach:             func(amount string) string { return "até " + amount + " por chamada" },
 		AtMost:               func(total string) string { return "ou seja, no máximo " + total },
+		LabelSep:             ": ",
+		ListSep:              ", ",
 		MoreAsksFirst:        "; acima disso, pergunta-lhe primeiro",
 		ThenAsks:             ", depois pergunta-lhe",
 		MoreRefused:          "; acima disso, é recusado",

@@ -54,7 +54,7 @@ func TestNoFigureLineLacksItsPastHalf(t *testing.T) {
 			t.Errorf("%s: a grant with no cap reads %q", l, got[2])
 		}
 		last := c.Aggregates[3]
-		if want := labelled(actionNames(c, last.Actions, nil), w.EachCallRefused); !slices.Contains(got, want) {
+		if want := labelled(actionNames(c, last.Actions, nil, w), w.EachCallRefused, w); !slices.Contains(got, want) {
 			t.Errorf("%s: no %q in %q", l, want, got)
 		}
 		for _, line := range got {

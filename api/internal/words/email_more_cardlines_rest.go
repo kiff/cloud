@@ -22,6 +22,8 @@ func init() {
 var emailCardLinesRest = map[string]EmailLines{
 	"az": {
 		"UpToEach":              "hər biri {0}-dək",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; çoxu əvvəlcə sizdən soruşur",
 		"EachCallRefused":       "Hər çağırış rədd edilir",
 		"KindYouSaidUndoable":   "“{0}” geri qaytarıla bilər dediniz.",
@@ -80,6 +82,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"bn": {
 		"UpToEach":              "প্রতিটি {0} পর্যন্ত",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; বেশি হলে আগে আপনাকে জিজ্ঞেস করে",
 		"EachCallRefused":       "প্রতিটি কল প্রত্যাখ্যাত হয়",
 		"KindYouSaidUndoable":   "আপনি বলেছেন “{0}” ফেরানো যায়।",
@@ -138,6 +142,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"hi": {
 		"UpToEach":              "हर एक के लिए {0} तक",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; इससे ज़्यादा पर पहले आपसे पूछता है",
 		"EachCallRefused":       "हर कॉल अस्वीकार की जाती है",
 		"KindYouSaidUndoable":   "आपने कहा कि “{0}” वापस किया जा सकता है।",
@@ -196,6 +202,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"hy": {
 		"UpToEach":              "մինչև {0} մեկ զանգի համար",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "․ ավելիի համար նախ հարցնում է ձեզ",
 		"EachCallRefused":       "Յուրաքանչյուր կանչ մերժվում է",
 		"KindYouSaidUndoable":   "Դուք նշել եք, որ «{0}»-ը հնարավոր է հետարկել։",
@@ -254,6 +262,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"id": {
 		"UpToEach":              "hingga {0} per panggilan",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; selebihnya bertanya kepada Anda lebih dulu",
 		"EachCallRefused":       "Setiap panggilan ditolak",
 		"KindYouSaidUndoable":   "Anda menyatakan “{0}” bisa dibatalkan.",
@@ -312,6 +322,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"ja": {
 		"UpToEach":              "1件あたり最大{0}",
+		"LabelSep":              "：",
+		"ListSep":               "、",
 		"MoreAsksFirst":         "、それ以上はまずあなたに確認します",
 		"EachCallRefused":       "呼び出しはすべて拒否されます",
 		"KindYouSaidUndoable":   "「{0}」は元に戻せるとあなたが指定しました。",
@@ -325,7 +337,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"ThenAsks":              "、それを超えるとあなたに確認します",
 		"MoreRefused":           "、それ以上は拒否されます",
 		"ThenRefused":           "、それを超えると拒否されます",
-		"AtMost":                "つまり上限: {0}",
+		"AtMost":                "つまり上限：{0}",
 		"SafetyCeiling":         "other=KIFF の安全上限: 1 日 {0} 回の呼び出し。",
 		"OverSafetyCeiling":     "other=KIFF の安全上限（1 日 {0} 回の呼び出し）を超えます: これは {1} になります",
 		"PendingCalls":          "other=そのうち {0} 件は、ツールが拒否した呼び出しです。何も起きなかったと KIFF が確認できるまで数えられます。",
@@ -370,6 +382,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"ka": {
 		"UpToEach":              "{0}-მდე თითო ზარზე",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; მეტისთვის ჯერ გეკითხებათ",
 		"EachCallRefused":       "ყოველი გამოძახება უარყოფილია",
 		"KindYouSaidUndoable":   "თქვენ თქვით, რომ „{0}“ შეიძლება გაუქმდეს.",
@@ -428,6 +442,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"km": {
 		"UpToEach":              "រហូតដល់ {0} ក្នុងមួយ",
+		"LabelSep":              "៖ ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; លើសពីនេះសួរអ្នកជាមុន",
 		"EachCallRefused":       "រាល់ការហៅនីមួយៗត្រូវបានបដិសេធ",
 		"KindYouSaidUndoable":   "អ្នកបាននិយាយថា “{0}” អាចត្រឡប់វិញបាន។",
@@ -486,6 +502,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"ko": {
 		"UpToEach":              "건당 최대 {0}",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; 그 이상은 먼저 나에게 묻습니다",
 		"EachCallRefused":       "모든 호출은 거부됩니다",
 		"KindYouSaidUndoable":   "“{0}”은(는) 되돌릴 수 있다고 지정했습니다.",
@@ -544,6 +562,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"lo": {
 		"UpToEach":              "ສູງສຸດ {0} ຕໍ່ເທື່ອ",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ",
 		"EachCallRefused":       "ທຸກການໂທຖືກປະຕິເສດ",
 		"KindYouSaidUndoable":   "ທ່ານບອກວ່າ “{0}” ຍົກເລີກຄືນໄດ້.",
@@ -602,6 +622,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"mk": {
 		"UpToEach":              "до {0} за секое",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; повеќе те прашува прво",
 		"EachCallRefused":       "Секој повик се одбива",
 		"KindYouSaidUndoable":   "Рече дека „{0}“ може да се врати.",
@@ -660,6 +682,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"mn": {
 		"UpToEach":              "тус бүр {0} хүртэл",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; түүнээс илүүд эхлээд танаас асууна",
 		"EachCallRefused":       "Дуудлага болгон татгалзагдана",
 		"KindYouSaidUndoable":   "Та «{0}»-г буцааж болно гэсэн.",
@@ -718,6 +742,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"ne": {
 		"UpToEach":              "प्रति एक {0} सम्म",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ",
 		"EachCallRefused":       "प्रत्येक कल अस्वीकार गरिन्छ",
 		"KindYouSaidUndoable":   "तपाईंले “{0}” फिर्ता गर्न सकिन्छ भन्नुभयो।",
@@ -776,6 +802,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"sq": {
 		"UpToEach":              "deri në {0} për thirrje",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; për më shumë ju pyet më parë",
 		"EachCallRefused":       "Çdo thirrje refuzohet",
 		"KindYouSaidUndoable":   "Thatë se „{0}“ mund të zhbëhet.",
@@ -834,6 +862,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"sr": {
 		"UpToEach":              "do {0} po pozivu",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; za više prvo pita vas",
 		"EachCallRefused":       "Svaki poziv se odbija",
 		"KindYouSaidUndoable":   "Rekli ste da se „{0}“ može poništiti.",
@@ -892,6 +922,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"th": {
 		"UpToEach":              "สูงสุด {0} ต่อครั้ง",
+		"LabelSep":              ": ",
+		"ListSep":               " ",
 		"MoreAsksFirst":         "; มากกว่านั้นจะถามคุณก่อน",
 		"EachCallRefused":       "ทุกการเรียกจะถูกปฏิเสธ",
 		"KindYouSaidUndoable":   "คุณบอกว่า “{0}” ย้อนกลับได้",
@@ -950,6 +982,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"tk": {
 		"UpToEach":              "her biri {0} çenli",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; has köp bolsa ilki sizden soraýar",
 		"EachCallRefused":       "Her çagyryş ret edilýär",
 		"KindYouSaidUndoable":   "Siz „{0}“ yzyna gaýtarylyp bilner diýdiňiz.",
@@ -1008,6 +1042,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"tr": {
 		"UpToEach":              "her biri için en fazla {0}",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; fazlası önce size sorar",
 		"EachCallRefused":       "Her çağrı reddedilir",
 		"KindYouSaidUndoable":   "“{0}” geri alınabilir dediniz.",
@@ -1066,6 +1102,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"vi": {
 		"UpToEach":              "tối đa {0} mỗi lần",
+		"LabelSep":              ": ",
+		"ListSep":               ", ",
 		"MoreAsksFirst":         "; nhiều hơn thì hỏi bạn trước",
 		"EachCallRefused":       "Mỗi lệnh gọi đều bị từ chối",
 		"KindYouSaidUndoable":   "Bạn đã nói “{0}” có thể hoàn tác.",
@@ -1124,6 +1162,8 @@ var emailCardLinesRest = map[string]EmailLines{
 	},
 	"zh": {
 		"UpToEach":              "每次最多 {0}",
+		"LabelSep":              "：",
+		"ListSep":               "、",
 		"MoreAsksFirst":         "；超過的部分會先詢問您",
 		"EachCallRefused":       "每次呼叫都會被拒絕",
 		"KindYouSaidUndoable":   "您表示「{0}」可以復原。",
