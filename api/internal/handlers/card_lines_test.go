@@ -91,10 +91,10 @@ func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 	b := map[string]any{"grants": []any{map[string]any{"action": "x9k2ab_capture", "title": "Write Stripe API data"}},
 		"aggregates": []any{map[string]any{"quantity": "count", "limit": float64(1), "window": "calendar_day"}}}
 	withLines([]map[string]any{a, b}, cardTools{}, wordsIn(langEN))
-	if got := a["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund: up to $40 each"}) {
+	if got := a["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund: up to $40 each; more is refused"}) {
 		t.Errorf("first: %q", got)
 	}
-	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "1 call a day"}) {
+	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "1 call a day, then calls are refused"}) {
 		t.Errorf("second: %q", got)
 	}
 	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data"}) {
