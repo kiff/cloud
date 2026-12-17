@@ -36,6 +36,7 @@ func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 		"a day sum on a fee":           {feeDay.OwnerTotalOn("amount_cents"), false},
 		"0 a calendar day holds":       {zeroDay.HoldsEveryCall(), true},
 		"0 in a rolling hour":          {zeroHour.HoldsEveryCall(), false},
+		"0 per item holds no call":     {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: day}.HoldsEveryCall(), false},
 		"5 a day holds nothing":        {owner.HoldsEveryCall(), false},
 	} {
 		if c.got != c.want {
