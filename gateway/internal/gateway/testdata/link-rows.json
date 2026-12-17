@@ -3252,6 +3252,31 @@
    "app": "calendly",
    "field": "reschedule_url",
    "why": "\"Link to rescheduling the event for the invitee\": the reference names no sign-in, so whoever holds it can move that booking: it stays a raise."
+  },
+  {
+   "app": "github",
+   "field": "download_url",
+   "why": "A contents or README object's download_url: on a private repository it carries its own token, and two GETs with no credential both answered the file (GitHub says only that download URLs expire and are meant to be used once). Whoever holds it reads the file with no sign-in: it stays a raise."
+  },
+  {
+   "app": "github",
+   "field": "download_links",
+   "why": "A Copilot report's download links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so whoever holds one downloads the report with no sign-in until it expires: it stays a raise."
+  },
+  {
+   "app": "github",
+   "field": "html_url",
+   "why": "A gist's page. GitHub's docs on secret gists: \"Secret gists aren't private. If you send the URL of a secret gist to a friend, they'll be able to see it.\" On a secret gist it opens the gist with no sign-in: it stays a raise."
+  },
+  {
+   "app": "github",
+   "field": "raw_url",
+   "why": "A gist file's raw link: on a secret gist it answers the file to whoever holds it, with no sign-in, as the gist's page does: it stays a raise."
+  },
+  {
+   "app": "github",
+   "field": "git_pull_url",
+   "why": "A gist's clone URL: on a secret gist it clones the gist with no sign-in, as the gist's page opens it: it stays a raise."
   }
  ]
 }
