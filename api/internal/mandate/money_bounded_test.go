@@ -74,3 +74,38 @@ func TestAMoneyCallsBoundsAreReadAcrossTheCardsBesideIt(t *testing.T) {
 		t.Fatal("a pair signed before within: bounded only once signed again")
 	}
 }
+
+// Invariant: a covering Card that doesn't open money makes the served gate say each call asks only when it covers every
+// state the grant covers, as grantsFor applies it; a narrower one leaves the calls in other states to run within
+// Category: authority
+// Attack: a state-scoped Card without within makes the grant read "Each call asks you first", while a call in another state
+// runs within the other Card's signed figures without asking: the Card promises a check KIFF doesn't make
+// Refused: MoneyBounded ignores, for opening, a covering grant whose states don't include every state of the grant read
+func TestAStateScopedCardMakesEveryCallAskOnlyWhereItCoversEveryState(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
+	card := func(id string, within bool, states []string, aggs ...mandate.Aggregate) mandate.Mandate {
+		g := mandate.Grant{Action: "refund", EntityStates: states, PerAction: cap500, Opens: []mandate.Opening{{Class: mandate.ClassMoney, Within: within}}}
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", Environment: "prod",
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}
+	}
+	bounded := func(c mandate.Mandate, beside ...mandate.Mandate) bool {
+		return mandate.MoneyBounded(c, c.Grants[0], "amount_cents", beside, now, false)
+	}
+	for _, c := range []struct {
+		why     string
+		grant   []string
+		beside  []string
+		bounded bool
+	}{
+		{"a narrower Card leaves other states within", nil, []string{"OPEN"}, true},
+		{"a Card for every state asks every call", nil, nil, false},
+		{"a Card for each of the grant's states", []string{"open"}, []string{"OPEN", "closed"}, false},
+		{"a Card for only some of the grant's states", []string{"open", "disputed"}, []string{"open"}, true},
+	} {
+		if got := bounded(card("c", true, c.grant, daySum), card("d", false, c.beside)); got != c.bounded {
+			t.Errorf("%s: bounded %v, want %v", c.why, got, c.bounded)
+		}
+	}
+}

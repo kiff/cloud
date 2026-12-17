@@ -1,6 +1,7 @@
 package mandate
 
 import (
+	"slices"
 	"strings"
 	"time"
 )
@@ -199,7 +200,11 @@ func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time
 				continue
 			}
 			covers = true
-			if !opens(x) {
+			// A covering grant that doesn't open money makes the calls it
+			// covers ask; only one that covers every state g covers makes
+			// every call of g ask. A narrower one leaves calls in other states
+			// to run within, so it never makes the served gate say each asks.
+			if !opens(x) && coversEveryState(x, g) {
 				b.Opens = false
 			}
 			b.PerCall = b.PerCall || x.CapsAmount(arg)
@@ -209,4 +214,22 @@ func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time
 		}
 	}
 	return b
+}
+
+// coversEveryState says whether grant x applies to every entity state grant
+// g applies to (grantsFor): x names no state, or g names states and x names
+// each of them.
+func coversEveryState(x, g Grant) bool {
+	if len(x.EntityStates) == 0 {
+		return true
+	}
+	if len(g.EntityStates) == 0 {
+		return false
+	}
+	for _, s := range g.EntityStates {
+		if !slices.ContainsFunc(x.EntityStates, func(t string) bool { return strings.EqualFold(s, t) }) {
+			return false
+		}
+	}
+	return true
 }
