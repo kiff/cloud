@@ -16,7 +16,8 @@ type reviewedRow struct {
 //     changes how things look, reaches no one and can be undone), so a row
 //     lowered to write from any class is caught;
 //   - closed: plain rows whose names carry no verb KIFF's universal rule
-//     knows (VALUES_GET, a read; FORMAT_CELL, a write): they stay closed as
+//     knows (AGGREGATE_COLUMN_DATA, a read whose calls the connection service
+//     doesn't name; FORMAT_CELL, a write): they stay closed as
 //     unknown, and the table changes nothing there until the rule reads
 //     their verbs;
 //   - counts: the rows per class, so a row moved between classes is caught;
@@ -42,11 +43,13 @@ var sheetsAndBooks = []tableCase{
 		},
 		closed: []string{
 			"GOOGLESHEETS_AGGREGATE_COLUMN_DATA", "GOOGLESHEETS_AUTO_RESIZE_DIMENSIONS",
-			"GOOGLESHEETS_BATCH_GET", "GOOGLESHEETS_FORMAT_CELL",
-			"GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER", "GOOGLESHEETS_VALUES_GET",
+			"GOOGLESHEETS_FORMAT_CELL",
 		},
-		counts: map[Class]int{ClassRead: 11, ClassWrite: 16, ClassIrreversible: 5, ClassDelete: 18, ClassMoney: 0},
+		counts: map[Class]int{ClassRead: 11, ClassWrite: 13, ClassIrreversible: 8, ClassDelete: 18, ClassMoney: 0},
 		reviewed: []reviewedRow{
+			{"GOOGLESHEETS_BATCH_GET", ClassIrreversible, "only reads cells; held by review"},
+			{"GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER", ClassIrreversible, "only reads cells; held by review"},
+			{"GOOGLESHEETS_VALUES_GET", ClassIrreversible, "only reads cells; held by review"},
 			{"GOOGLESHEETS_BATCH_CLEAR_VALUES_BY_DATA_FILTER", ClassDelete, "clears every range its filters match"},
 			{"GOOGLESHEETS_BATCH_UPDATE_VALUES_BY_DATA_FILTER", ClassDelete, "writes over every range its filters match"},
 			{"GOOGLESHEETS_CLEAR_BASIC_FILTER", ClassDelete, "takes off the filter the owner set"},

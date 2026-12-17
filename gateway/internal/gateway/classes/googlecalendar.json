@@ -68,6 +68,20 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers all of the user's Calendar settings, as Google's Calendar API returns them (Settings.list): each id and value (time zone, locale, week start, date and time format and the like). It carries no token, no file and no URL field. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLECALENDAR_ACL_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one rule of a calendar's access control list, as Google's Calendar API returns it (Acl.get): each rule's id, role (none, freeBusyReader, reader, writer or owner) and scope (a user's or group's email, a domain, or default for everyone). Who can see or change a calendar is a read of who can get in, held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLECALENDAR_ACL_LIST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers every rule of a calendar's access control list, as Google's Calendar API returns it (Acl.list): each rule's id, role (none, freeBusyReader, reader, writer or owner) and scope (a user's or group's email, a domain, or default for everyone). Who can see or change a calendar is a read of who can get in, held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

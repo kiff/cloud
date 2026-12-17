@@ -3,7 +3,8 @@
  "what": "Google Maps (google-maps): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A read that answers a credential is never a plain read: whoever holds what it returns can act in the account, with no sign-in, until it's revoked.",
-  "GOOGLE_MAPS_MAPS_EMBED_API answers an embed URL of the form maps/embed/v1/MODE?key=…: Google's Maps Embed API takes the API key in the URL itself, so the answer carries the key. The tool carries the read-only mark, which is true of the call and says nothing of what it hands out."
+  "GOOGLE_MAPS_MAPS_EMBED_API answers an embed URL of the form maps/embed/v1/MODE?key=…: Google's Maps Embed API takes the API key in the URL itself, so the answer carries the key. The tool carries the read-only mark, which is true of the call and says nothing of what it hands out.",
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "tools": [
   {
@@ -12,6 +13,83 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the Maps Embed URL, which carries the connection's API key in its key parameter: whoever holds the URL calls Google's Maps APIs on that key, billed to its project, until the key is changed, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "GOOGLE_MAPS_AUTOCOMPLETE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers up to five place and query predictions for typed text, as Google's Places API returns them (places:autocomplete): each prediction's place id, text and types. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_TEXT_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers places matching a text query, as Google's Places API returns them (places:searchText): each place's id, name, address, location, types, rating and opening hours as asked. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_NEARBY_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers places within a circle, as Google's Places API returns them (places:searchNearby): each place's id, name, address, location, types and the fields asked. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GEOCODING_API",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an address's coordinates, a coordinate's address or a place id's address, as Google's Geocoding API returns them: formatted address, address components, location and place id. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GEOCODE_ADDRESS_WITH_QUERY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an address's coordinates, as Google's Geocoding API (v4beta) returns them: formatted address, address components, location and place id. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GEOCODE_DESTINATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a destination's primary place, nearby places and navigation points, as Google's Geocoding API (v4beta) returns them. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GEOCODE_LOCATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the addresses at a coordinate, as Google's Geocoding API returns them (reverse geocoding): formatted address, address components and place id. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GEOCODE_PLACE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a place id's address and coordinates, as Google's Geocoding API returns them. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_COMPUTE_ROUTE_MATRIX",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers travel distance and duration between each origin and destination, as Google's Routes API returns them (computeRouteMatrix): each element's indexes, condition, distance and duration. Route data, nothing about the account. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GEOLOCATE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an estimated position and its accuracy, as Google's Geolocation API returns it, from the cell towers and Wi-Fi access points the call gives; on a managed call the IP fallback is off, so it locates only what the caller described. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLE_MAPS_GET3D_TILES_ROOT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the 3D Tiles root tileset, as Google's Map Tiles API returns it: the tileset's bounding volumes and the child URIs, each with a session parameter; a child tile still needs the caller's own Maps key, which the answer doesn't carry. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

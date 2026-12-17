@@ -41,12 +41,14 @@ func TestAMapsEmbedURLGetsNoPersonRead(t *testing.T) {
 }
 
 // A link to what anyone can already open hands out nothing the person
-// holds: a place's photo and a public bucket's image stay readable by the
-// rules, with no row.
+// holds: a place's photo, a public map tile and a public bucket's image stay
+// readable by the rules, with no row.
 func TestAPublicFilesLinkNeedsNoRow(t *testing.T) {
 	for _, c := range []struct{ app, name string }{
 		{"google-maps", "GOOGLE_MAPS_PLACE_PHOTO"},
 		{"googlesuper", "GOOGLESUPER_PLACE_PHOTO"},
+		{"google-maps", "GOOGLE_MAPS_GET2D_TILE"},
+		{"googlesuper", "GOOGLESUPER_GET2D_TILE"},
 		{"supabase", "SUPABASE_RENDER_PUBLIC_IMAGE"},
 	} {
 		if _, ok := tableEntry(c.app, c.name); ok {

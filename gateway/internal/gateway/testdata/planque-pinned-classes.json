@@ -20,6 +20,7 @@
   "freshdesk.json",
   "github.json",
   "gmail.json",
+  "google-maps.json",
   "googlebigquery.json",
   "googlecalendar.json",
   "googledrive.json",
@@ -172,7 +173,7 @@
   {
    "file": "google-maps.json",
    "sha256":
-    "2b357d2cb4619b83e3d6308bf2f9d26926d21c57f0e59ad5bad85235c20752e2"
+    "f75c5ce656f5f468dc4b46b02a26fc1de29c311475cadcf41881b7ec6ccae077"
   },
   {
    "file": "googlebigquery.json",
@@ -187,12 +188,12 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "19e260850cbc571aae0817b82e6fd555afec605d74fe3664c0816251e88ee245"
+    "73f18ed75e10a3e1777aadfd7b6b77e90c42f4d225658f79659c1a11d7004f4b"
   },
   {
    "file": "googledrive.json",
    "sha256":
-    "73e71a93e0ae75ee584540e6c80ae2fc1318c1183a33b96e47692e4ddb36020e"
+    "45965365a9538830274234f2627a2c6f0e9651c26c43fb12d3b990a62904fab6"
   },
   {
    "file": "googlephotos.json",
@@ -202,12 +203,12 @@
   {
    "file": "googlesheets.json",
    "sha256":
-    "3402aa82d62315180b4558a0c18dd7a19f28f8994c3d19b5fc73c92d4c6d7fbb"
+    "b43b3788c0a6a3af5703a87a56d71e4a68603f90ee5bea9680e2baf948c2a2d3"
   },
   {
    "file": "googlesuper.json",
    "sha256":
-    "ed08ba59de24e6c6de41a1ff4bc7acb93313801255f7be1702490b06922cc9f9"
+    "04de5ff9f2a63ad4d2b311163505b7351faa40a6c079b438c02dd2343ea8cb6b"
   },
   {
    "file": "hubspot.json",
