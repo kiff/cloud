@@ -147,7 +147,9 @@ type draftResponse struct {
 	Issues     []validateIssueResponse `json:"issues,omitempty"`
 	// Lines is what the person reads before signing this draft
 	// (domainwords.Lines), in their language; LinesError says why there
-	// are none. A draft with no lines can't be shown, so it isn't signed.
+	// are none. An app shows a draft for signature only with its lines;
+	// activate still checks only the digest, so a draft KIFF can't word
+	// can be activated by a client that signs it without them.
 	Lines      []string `json:"lines,omitempty"`
 	LinesError string   `json:"lines_error,omitempty"`
 }
@@ -277,7 +279,7 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	if parsed, perr := domain.ParseAndBuild(yamlBytes, h.registry); perr == nil {
 		summary := summaryFromParse(parsed, 0)
 		resp.Parsed = &summary
-		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, parsed.Spec, td.PreparedBy, replyLanguage(r))
+		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, parsed.Spec, by, replyLanguage(r))
 	} else {
 		resp.Issues = issuesFromError(perr)
 		resp.LinesError = linesInvalid

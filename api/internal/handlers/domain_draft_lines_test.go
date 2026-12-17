@@ -144,3 +144,43 @@ func TestADraftKIFFCantWordIsServedWithoutLines(t *testing.T) {
 		}
 	}
 }
+
+// unreadDrafts saves a draft but can't read it back: the store dropped the
+// read, or another save raced in between.
+type unreadDrafts struct{ *domain.MemoryDraftSource }
+
+func (unreadDrafts) Load(context.Context, string) (domain.TenantDraft, error) {
+	return domain.TenantDraft{}, errors.New("read dropped")
+}
+
+// Invariant: a save's answer words the bytes it saved as the saver's, never as whoever a second read finds
+// Category: consent
+// Attack: the save's answer words the draft from a second read, so a failed read gives no lines, or a save racing in between words the person's bytes as Coach's
+// Refused: PUT's lines are domainwords.Lines of the saved bytes with the saver's own author, whatever a read after the save returns
+func TestASaveWordsItsOwnBytesAsItsSaver(t *testing.T) {
+	t.Parallel()
+	y := invoicesInEuros(t)
+	parsed, err := domain.ParseAndBuild(y, executors.DefaultRegistry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := handlers.NewDraftHandler(domain.NewMemorySource(), unreadDrafts{domain.NewMemoryDraftSource()}, executors.DefaultRegistry(), &fakeResetter{}, nil)
+	mux := http.NewServeMux()
+	h.Register(mux)
+	rec := httptest.NewRecorder()
+	withFakeIdentity(mux, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}).ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(string(y))))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("PUT = %d: %s", rec.Code, rec.Body)
+	}
+	var got draftRead
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	want, err := domainwords.Lines(parsed.Spec, words.EN, domainwords.Context{PreparedBy: domainwords.PreparedByPerson})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(got.Lines, want) || got.LinesError != "" {
+		t.Errorf("PUT's lines:\n got %q (%q)\nwant %q", got.Lines, got.LinesError, want)
+	}
+}
