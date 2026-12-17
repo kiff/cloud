@@ -179,3 +179,29 @@ func TestCreateDomain_EmptyYAMLRerenders(t *testing.T) {
 		t.Errorf("empty create did not prompt for YAML")
 	}
 }
+
+// A failure KIFF has no words for reads as one plain line: the error itself
+// goes to the log, never in front of a person.
+func TestCreateDomain_AnUnwordedFailureNeverShowsTheError(t *testing.T) {
+	t.Parallel()
+	mgr := newOnboardingTestSessionManager(t)
+	srv := createDomainAPI(t, http.StatusInternalServerError, map[string]any{"error": "pq: deadlock detected on relation domains"})
+	gated := newDomainsMux(t, srv, mgr)
+
+	form := url.Values{"yaml": {"domain: gamma\nentity: Order\n"}}
+	req := httptest.NewRequest(http.MethodPost, "/dashboard/domains", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.AddCookie(issueOnboardingSession(t, mgr))
+	rec := httptest.NewRecorder()
+	gated.ServeHTTP(rec, req)
+
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || !strings.Contains(body, "Could not create the domain. Try again in a moment.") {
+		t.Fatalf("status %d; the page doesn't say the plain line; body=%s", rec.Code, body)
+	}
+	for _, raw := range []string{"deadlock", "pq:", "status 500"} {
+		if strings.Contains(body, raw) {
+			t.Errorf("the page shows %q", raw)
+		}
+	}
+}

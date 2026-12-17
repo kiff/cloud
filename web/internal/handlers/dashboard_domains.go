@@ -237,7 +237,7 @@ func (h *DashboardHandler) createDomain(w http.ResponseWriter, r *http.Request) 
 				return
 			}
 			h.logger.WarnContext(r.Context(), "dashboard: create domain failed", slog.String("err", err.Error()))
-			rerender("Could not create the domain: "+err.Error(), nil)
+			rerender("Could not create the domain. Try again in a moment.", nil)
 			return
 		}
 	}
