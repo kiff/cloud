@@ -58,7 +58,8 @@ func KindClass(ms []Mandate, req Request, now time.Time) string {
 	floor := req.ClassFloor
 	// A floor the contract doesn't list is kept: it is the strictest there
 	// is, so the Card's kind floored at it reads as that floor, never lower.
-	if floor == "" || (contract.KnownClass(floor) && ClassRank(floor) > ClassRank(req.Class)) {
+	// A class it doesn't list is its own floor, so nothing reads below it.
+	if floor == "" || !contract.KnownClass(req.Class) || (contract.KnownClass(floor) && ClassRank(floor) > ClassRank(req.Class)) {
 		floor = req.Class
 	}
 	out, found := "", false

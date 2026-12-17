@@ -43,6 +43,7 @@ func TestKindClass(t *testing.T) {
 		{"two Cards, one with no kind", []mandate.Mandate{kindCard("a", "write"), kindCard("b", "")}, "irreversible", "write", "irreversible"},
 		{"no covering Card", nil, "irreversible", "write", "irreversible"},
 		{"a floor no list holds is kept as the strictest", []mandate.Mandate{kindCard("a", "read")}, "irreversible", "spend", "spend"},
+		{"a class no list holds is its own floor", []mandate.Mandate{kindCard("a", "read")}, "spend", "write", "spend"},
 	} {
 		if got := mandate.KindClass(c.cards, kindReq(c.class, c.floor), base); got != c.want {
 			t.Errorf("%s: %s, want %s", c.name, got, c.want)
