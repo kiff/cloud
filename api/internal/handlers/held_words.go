@@ -253,6 +253,16 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
 				return w.HeldRunRecord
 			}
+			// A read that asks every call for what its answer hands out says
+			// so (Request.EachCallWhy), and never that it moves money: it's
+			// set only on a read, so no money line below can apply. In a
+			// language without its line, each call asks.
+			if e.Request.EachCallWhy == eachCallWhyHandsOutRead {
+				if line := w.HeldHandsOutRead(); line != "" {
+					return line
+				}
+				return w.EachCallAsks
+			}
 			// An irreversible call no review classed, whose amount KIFF didn't
 			// read, says why it asks: KIFF can't tell whether it moves money.
 			// Its code is the request's; a Card that already asks each call
@@ -274,6 +284,15 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			// would otherwise show neither an amount nor why there's none.
 			if !readMoney(amount, hasAmount) && e.Request.Class == mandate.ClassMoney && w.HeldMoneyAmountUnread() != "" {
 				return w.HeldMoneyAmountUnread()
+			}
+			// A call carrying a value from the owner's records out says so,
+			// once no money line applies: on a checkout page, a step that may
+			// pay keeps the line saying KIFF can't tell, whatever record it
+			// carries. In a language without its line, each call asks.
+			if e.Request.EachCallWhy == eachCallWhyRecords {
+				if line := w.HeldRecordsOut(); line != "" {
+					return line
+				}
 			}
 			return w.EachCallAsks
 		}

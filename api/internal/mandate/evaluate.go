@@ -156,6 +156,12 @@ type Request struct {
 	// says: the hold is theirs ("asked by"), and they may never answer it.
 	// It takes no part in the decision or the fingerprint.
 	AskedBy string `json:",omitempty"`
+	// EachCallWhy is why a call that asks every call asks, as the gateway
+	// said it: "hands_out_read" (a read whose answer hands out access) or
+	// "records" (a browser call carrying a value from the person's records).
+	// It words the hold for its owner and takes no part in the decision or
+	// the fingerprint.
+	EachCallWhy string `json:",omitempty"`
 	// TafAbout and TafReason are the taf's own words about the call: what
 	// it's about ("Order 1042") and why, already one plain line each. Kept
 	// on a held call for its owner to read as the taf's; they take no part

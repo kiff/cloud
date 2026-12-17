@@ -132,7 +132,7 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	for _, tool := range []string{"acme_file_relay", "acme_file_verify"} {
 		for i := 0; i < 2; i++ {
 			kiff, raw, reached := try(tool, map[string]any{"query": "file-1"})
-			if reached || kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(raw, "every call of this tool waits for approval") {
+			if reached || kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(raw, "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time") {
 				t.Errorf("(a) %s, call %d, on a Card that opens it and counts: not held with the each-call ask: %s", tool, i+1, raw)
 			}
 		}

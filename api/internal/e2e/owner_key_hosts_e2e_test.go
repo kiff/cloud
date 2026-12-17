@@ -127,7 +127,7 @@ func TestAnOwnerKeyServerToolThatHandsOutIsHeldOnEveryCall(t *testing.T) {
 	// (a) and (b): held on every call, the relay's and the owner's own, never sent.
 	for _, tool := range []string{"comments_relay", "comments_figma"} {
 		for i := 0; i < 2; i++ {
-			if kiff, raw := try(tool); kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(raw, "every call of this tool waits for approval") {
+			if kiff, raw := try(tool); kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(raw, "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time") {
 				t.Errorf("%s, call %d, on a Card that opens it and counts: not held with the each-call ask: %s", tool, i+1, raw)
 			}
 		}
