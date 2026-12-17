@@ -276,6 +276,85 @@ the alias, unknown and closed. Nothing stored changes.
    only raises: a tool with none, or one that names nothing that lets anyone in, classes as before. Held by
    `TestAReadWhoseOutputHandsOutAccessAsksEveryCall`, `TestAnOutputSchemaThatNamesNothingChangesNothing` and, through
    the relay and a verified server, `TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall` (api e2e).
+   **Links, by one rule for every app.** A read that hands out a no-sign-in link is kept safe by what
+   the vendor declares, never by its app's row. The 438 `hands_out: link` rows in 59 apps' tables were each written by
+   hand, and an app nobody reviewed handed its links out as plain reads. That made a per-app table needed for safety,
+   which this contract forbids. So:
+   - **The signal.** In the output schema the gateway already keeps (above), at any depth the walk above reads, a link
+     is handed out by:
+     - a string property (or one whose type isn't given, or an array of them) whose name, lowercased with `_`, `-` and
+       `.` removed, ends in `url`, `uri`, `link`, `links` or `href`, or holds `download` or `signed`;
+     - a string with `format: uri` or `format: uri-reference`;
+     - any string beside a property holding `expires`, in the same object. A boolean `is_signed`, or an `expires_at` on
+       its own, hands out nothing.
+
+     No expiry or holder name is needed beside a link: whether it expires changes how long someone keeps it, not
+     whether they get in.
+   - **What it gives.** The read is `irreversible`, `hands_out: link`, asks every call (`each_call`), floored at its
+     class, and isn't `kind_known`, exactly as the narrower shape rule above. It reads names only, never what a person
+     wrote, and is the same for every app.
+   - **Where the schema comes from.** planque relays each managed tool's output schema in its `tools/list`
+     (`outputSchema`, the part of the provider's answer a call carries, or `"unread"` when it couldn't be kept), and the
+     gateway stores it at connect. Before this, the relay listed no output schema, so no shape rule ever read one.
+   - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. A
+     managed read that lists no output schema is not held until the schemas are in, in this order:
+     1. planque's relay lists each managed tool's output schema, from the provider's listing it already keeps, so a
+        tool connected before gets it on its next listing, with no reconnect;
+     2. the gateway backfills the stored schema of every connected managed tool from that listing, and the managed
+        reads still missing one are counted;
+     3. only then is a managed read that lists no output schema held, and anything still missing one gets it by a
+        reconnect.
+
+     Until step 3, and for a read whose schema can carry a field it doesn't name (an object with open
+     `additionalProperties`), or a read from another server that lists no schema, this rule doesn't raise it.
+   - **The answer is read too, on every managed read, always.** Names decide only whether a read asks. They never
+     decide what leaves. planque's answer-time pass (`withoutLinks`) runs on the answer of every managed read that ran
+     without its owner's approval of that call, whatever its schema says. It takes out every string under a key this
+     rule names, and every string value that parses as an `http` or `https` URL, before the answer reaches the taf,
+     unless a lowering below proves that host. So a link under a name no list knows (Stripe's `invoice_pdf`, or `location`, `target`, `share`)
+     never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole.
+     **The signal for "its owner approved this call"** is one the gateway sets on the call it sends planque, and only
+     there: the exception id of the held call the owner approved once, or of the ask the owner answered yes on this
+     call, carried in the call the gateway already signs for planque. KIFF's decide answer is its only source; the taf,
+     the agent and the call's arguments never set it. planque reads it per call, never per app or tool (`withoutLinks`
+     keys by app and tool today, `linkKey`, so this is new). Without it, or with one planque can't verify, planque takes
+     the links out. The pass is managed-only: a vendor's own server or a custom connector relies on KIFF's ask instead
+     (planque's floor serves an unreviewed tool there for KIFF to ask on each call, and a reviewed row such as Stripe's
+     invoice read carries `hands_out: link` in KIFF's own table). The
+     names are read in both places from one pinned list (`testdata/link-names.json`, which the build adds) that both repositories hold to.
+     Held by a test case per repository: a closed schema with a link under an unlisted name, taken out of the answer.
+   - **Lowering needs two.** An app's row may lower a link field this rule raised only by naming the field, the
+     vendor's reference that says the link needs the person's own sign-in (an API self link that answers only with the
+     connection's bearer, or a page on the vendor's own sign-in-only host), and that host. The second signal is checked
+     on every answer, not trusted: planque reads the field's value, and a value whose host isn't the row's host is taken
+     out as above. A row that names no host, or a host anyone can open (a CDN, a storage bucket, a file host), stops the
+     tables loading. A field the row doesn't name keeps the raise, so a field a vendor adds later is never lowered until
+     a review names it.
+   - **The `hands_out: link` rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`, which the build adds
+     with the rule, takes every `hands_out: link` tool row from `classes/*.json` itself at test time (438 on main today), never from a copied list,
+     so a row added later is held with no other change. It loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
+   - **Rows that hand out a link only by a call's arguments are outside this rule.** The 16 `hands_out_when` and
+     `hands_out_unless` link entries (a select or expand naming `downloadUrl` in Excel, Microsoft Teams, OneDrive and
+     Outlook, `accept=pdf` in Zoho Books and Zoho Invoice, Wrike's `withUrls`, Stripe's `file_link_data`) depend on what
+     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments as
+     today, and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
+     A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
+     the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
+     shrink.
+   - **What lands first, and what the build adds.** This change lands the test set (`testdata/link-rows.json`: the
+     link fields each row names, the 16 argument-conditioned entries, and the sweep's cases) so the build is held to it. The build, in the same
+     PR as the rule, adds `link-names.json`, `TestEveryLinkRowIsRaisedByTheSchemaAlone` and
+     `TestALinkReadLowersOnlyWithTwoSignals`; until then no test reads the set. Before the answer-time pass ships, the
+     live counts are read: managed reads per day that ran without the owner's approval of the call, how many of their
+     answers carry an `http` or `https` value, by toolkit, and how many of those a two-signal lowering would keep.
+   - **The test set is the 59 reviewed apps.** Positive cases: every `hands_out: link` row, through
+     `TestEveryLinkRowIsRaisedByTheSchemaAlone`. Negative cases: every reviewed read whose why says its links need a
+     sign-in, or that planque takes them out. Each one either keeps its raise or lowers only through a two-signal row,
+     and `TestALinkReadLowersOnlyWithTwoSignals` holds that row's host check. The false positives (reads raised whose
+     links do need a sign-in) are counted on the managed catalog, by toolkit and by field name, before the build ships.
+     They decide which lowering rows come first, never whether the rule ships.
+   - **The cases sweep goes on.** Each finding becomes a case for these tests or a two-signal lowering, never a new
+     raise-only row.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
@@ -669,6 +748,29 @@ vendor's own claim, unchecked, and relayed from servers we don't control. A hint
   `create_client_invoice` still gets `category_closed` until `irreversible` is opened;
 - the identity read calls no tool with the read-only mark and an identity noun but no `get_` or `list_` verb (an
   `update_organization` marked read-only is never called), and none the vendor marks destructive.
+
+### The class the connection asks for before it connects a tool
+
+The connection service marks reads before KIFF has connected anything: in its catalog search and app guides, when it
+refuses a setup read that isn't one, and in the `read_only` it declares at connect. It doesn't class them itself. It asks
+KIFF with `POST /v1/classify` on the gateway:
+
+- **Only the connection service is answered.** It signs the request with its event secret. The MAC is taken over
+  `classify:` plus the request's id, its timestamp and the body, so a refund event's signature is never one over this
+  request. A timestamp more than five minutes off is refused.
+- **The body** is a list of 1 to 1000 tools:
+  `{vendor_tool, name, app, description, input_schema, output_schema, read_only_hint, destructive_hint, money, operation}`.
+  `vendor_tool` is required, and a key KIFF doesn't know refuses the whole request.
+- **The answer** has, for each tool in order: `{vendor_tool, class, opens, conditioned, unknown, unproved, floor, known, hands_out}`.
+  This is the class record KIFF stores for that tool when it connects it through one of the connection's grants.
+  - `conditioned` is also true when the tool's app hands out access by an argument a call sends (`hands_out: some`), such
+    as Wrike's `withUrls`. `class` is then what a call that sends neither takes, and KIFF classes each call again.
+  - `classes_version` digests the reviewed tables and the build of the rules that read them. A cache keyed on it is read
+    again when either changes.
+- **The vendor's read-only mark counts only when nothing about the tool says it can change things.** That means its name
+  (GraphQL, execute, raw, a custom request), its description ("including mutations", any request) and its arguments (a
+  document, SQL, a script, a body, a method beside a url) (`MayChange`). Unknown is a write.
+- Answering classes nothing, stores nothing and allows nothing.
 
 ## Part 2: a generic identity read at every callback (planque)
 

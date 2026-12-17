@@ -225,9 +225,12 @@ func unmarkedCeilingWhy(cards, inForce []mandate.Mandate) string {
 }
 
 // unmarkedCeilingRefusal is unmarkedCeilingWhy against the account's Cards
-// in force, for a Card issued directly or drafted.
+// in force, for a Card issued directly or drafted. It refuses only with KIFF's
+// ceiling on (KIFF_GUARD_ON_ACCEPT): until then a client may still send the
+// shape unmarked, as some did until the ceiling's mark was written, and its
+// Card is issued as before.
 func (h *MandatesHandler) unmarkedCeilingRefusal(r *http.Request, tenantID string, cards []mandate.Mandate) (int, string) {
-	if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
+	if !h.guardOnAccept || !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
 		return 0, ""
 	}
 	existing, err := h.store.List(r.Context(), tenantID)

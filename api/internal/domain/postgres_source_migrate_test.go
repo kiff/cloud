@@ -186,3 +186,31 @@ func TestPostgresSourceDefaultDomainUpsert(t *testing.T) {
 		t.Errorf("row count = %d, want 1 (upsert in place, no duplicate)", rowCount)
 	}
 }
+
+// Invariant: Load says whether the domain it found is the tenant's default, the row an activate replaces
+// Category: consent
+// Attack: a tenant whose domains were all made by create reads as having a default, so a draft's lines say signing replaces it while activate adds a new default beside it
+// Refused: Load of a created-only tenant is IsDefault false; after Save it is true
+func TestPostgresSourceLoadSaysIfTheDomainIsTheDefault(t *testing.T) {
+	pool := requirePostgres(t)
+	ctx := context.Background()
+	truncate(t, pool)
+	defer truncate(t, pool)
+
+	tenantID := seedActiveTenant(t, pool, "default-flag")
+	src := domain.NewPostgresSource(pool)
+	if err := src.Create(ctx, tenantID, []byte("domain: Side\nentity: Order\n")); err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	td, err := src.Load(ctx, tenantID)
+	if err != nil || td.IsDefault {
+		t.Fatalf("created only: IsDefault %v, %v; want false", td.IsDefault, err)
+	}
+	if err := src.Save(ctx, tenantID, []byte("domain: Main\nentity: Order\n")); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	td, err = src.Load(ctx, tenantID)
+	if err != nil || !td.IsDefault || td.DomainID != "main" {
+		t.Errorf("after Save: %+v, %v; want the default, main", td, err)
+	}
+}

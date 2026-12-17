@@ -96,11 +96,12 @@ func (m *MemorySource) Save(_ context.Context, tenantID string, yaml []byte) err
 	derivedID, slug := DeriveStorageIdentity(yaml)
 	if len(ds) == 0 {
 		m.all[tenantID] = []TenantDomain{{
-			TenantID: tenantID,
-			YAML:     append([]byte(nil), yaml...),
-			Version:  1,
-			DomainID: derivedID,
-			Slug:     slug,
+			TenantID:  tenantID,
+			YAML:      append([]byte(nil), yaml...),
+			Version:   1,
+			DomainID:  derivedID,
+			Slug:      slug,
+			IsDefault: true,
 		}}
 		return nil
 	}
@@ -110,11 +111,12 @@ func (m *MemorySource) Save(_ context.Context, tenantID string, yaml []byte) err
 		domainID = derivedID
 	}
 	ds[0] = TenantDomain{
-		TenantID: tenantID,
-		YAML:     append([]byte(nil), yaml...),
-		Version:  prev.Version + 1,
-		DomainID: domainID,
-		Slug:     slug,
+		TenantID:  tenantID,
+		YAML:      append([]byte(nil), yaml...),
+		Version:   prev.Version + 1,
+		DomainID:  domainID,
+		Slug:      slug,
+		IsDefault: true,
 	}
 	return nil
 }

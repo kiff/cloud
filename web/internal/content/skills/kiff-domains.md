@@ -190,7 +190,9 @@ Get the contract onto the tenant:
   and get every grammar error back, with field paths, **without** storing.
 - `PUT /v1/me/domain` — set the tenant's first (default) domain from YAML.
 - Draft flow: `PUT /v1/me/domain/draft` saves a draft that grants nothing;
-  `GET /v1/me/domain/draft` serves it with its `digest` and `prepared_by`;
+  `GET /v1/me/domain/draft` serves it with its `digest`, `prepared_by` and
+  `lines` (what the person reads before signing, in their language; a draft
+  KIFF can't word truly has none, and `lines_error` says why);
   `POST /v1/me/domain/draft/activate` with `{"digest": …}` activates exactly
   that draft (a draft changed since is refused with 409).
 - **If you're an agent drafting for a person** (the setup agent's key): you
