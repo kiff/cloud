@@ -54,6 +54,11 @@ type Grant struct {
 	// Amount is the argument the tool carries its money amount under
 	// (gateway.tools.amount_arg), or "": a cap bounds the money only on it.
 	Amount string
+	// EveryCallAsks: KIFF's served gate on the grant asks the owner before
+	// every one of its calls. A lowered kind's line then says it asks each
+	// time, never that it runs on its own. It isn't one of the Card's terms:
+	// KIFF sets it from the gate when it writes the lines.
+	EveryCallAsks bool
 }
 
 // Resources is a grant's scope: the one parameter it names, and every value
@@ -296,9 +301,9 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		}
 		for _, o := range g.Opens {
 			// Where the Card already says each call asks (a count of 0) or
-			// the grant's own line does (a kind the owner lowered), its
-			// opening doesn't say it twice.
-			if line != "" || eachCallAsks(c) {
+			// the grant's own line does (a kind the owner lowered that asks
+			// each time), its opening doesn't say it twice.
+			if eachCallAsks(c) || (line != "" && !runsOnItsOwn(g, c)) {
 				o.EachAsks = false
 			}
 			// An opening the person's read needs reads why it's there.
@@ -445,18 +450,28 @@ func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 	if said == nil {
 		return "", fmt.Errorf("%s's kind is %s, below its class (%s), and KIFF has no words for that", g.Action, g.Kind, g.Class)
 	}
-	own := g.Kind == mandate.ClassWrite || opensEveryCall(g)
+	protection := w.KindAsksEachTime
+	if runsOnItsOwn(g, c) {
+		protection = w.KindRunsOnItsOwn
+	}
+	return said(name) + " " + protection, nil
+}
+
+// runsOnItsOwn says whether a grant whose kind the owner lowered runs its
+// calls without asking: never where KIFF's gate asks before every call
+// (EveryCallAsks) or the Card's count of 0 does, so the lowered kind's line
+// can't say "runs on its own" where KIFF asks.
+func runsOnItsOwn(g Grant, c Card) bool {
+	if g.EveryCallAsks || eachCallAsks(c) {
+		return false
+	}
 	if g.Kind == mandate.ClassRead {
 		// A read the person signed on a tool no rule knows stays irreversible
 		// at KIFF: it runs on its own only where the grant opens it and the
 		// Card counts its calls (handlers.classInto); else it asks each time.
-		own = opensEveryCall(g) && countsCalls(c)
+		return opensEveryCall(g) && countsCalls(c)
 	}
-	protection := w.KindRunsOnItsOwn
-	if !own || eachCallAsks(c) {
-		protection = w.KindAsksEachTime
-	}
-	return said(name) + " " + protection, nil
+	return g.Kind == mandate.ClassWrite || opensEveryCall(g)
 }
 
 // Lowered says whether a grant's signed kind is below its tool's class:

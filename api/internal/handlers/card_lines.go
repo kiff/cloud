@@ -31,6 +31,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// KIFF's gate on the grant (withKindFloors put it there first): where
 		// every call asks, the opening in the class it was decided in says so.
 		asksIn := everyCallAsksIn(g)
+		gr.EveryCallAsks = asksIn != ""
 		for _, o := range jsonObjects(g["opens"]) {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),

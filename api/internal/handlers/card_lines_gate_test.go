@@ -150,3 +150,39 @@ func TestALoweredKindsOpeningDoesntSayItAsksTwice(t *testing.T) {
 		t.Errorf("a lowered kind with no count: %q", lines)
 	}
 }
+
+// A kind the owner lowered says it runs on its own only where KIFF's gate
+// lets it: a delete the person signed as irreversible, opened for every
+// call, still asks before each one unless the Card counts its calls, so its
+// line says it asks each time, in every Card language.
+// Category: authority
+// Attack: a delete tool signed irreversible with no count reads "It runs on its own, for this job." while KIFF asks before every call, and the opening's ask is hidden as said twice
+// Refused: where the grant's served gate asks for every call, the lowered kind's line reads KindAsksEachTime and never KindRunsOnItsOwn; within a count of its calls it runs on its own
+func TestALoweredKindRunsOnItsOwnOnlyWhereKIFFsGateLetsIt(t *testing.T) {
+	classes := map[string]tooloutcome.ToolClass{"purge": {Class: "delete", Known: true, HandsOutRead: true}}
+	cardOf := func(aggs []any) map[string]any {
+		return map[string]any{"domain": "gateway", "on_exceed": "owner", "aggregates": aggs,
+			"grants": []any{map[string]any{"action": "purge", "kind": "irreversible", "kind_from": "person", "opens": []any{map[string]any{"class": "irreversible"}}}}}
+	}
+	saysOwn := func(lines []string, w *words.Words) bool {
+		return slices.ContainsFunc(lines, func(s string) bool { return strings.HasSuffix(s, w.KindRunsOnItsOwn) })
+	}
+	saysAsks := func(lines []string, w *words.Words) bool {
+		return slices.ContainsFunc(lines, func(s string) bool { return strings.HasSuffix(s, w.KindAsksEachTime) })
+	}
+	for _, l := range cardLineLanguages(t) {
+		w := words.Of(l)
+		card := cardOf([]any{map[string]any{"quantity": "sum(amount)", "limit": float64(30000), "window": "calendar_day", "unit": "EUR", "scale": float64(2)}})
+		lines := gatedLines(t, card, classes, w)
+		if g := jsonObjects(card["grants"])[0]; g["gate"] != gateAsks {
+			t.Fatalf("%s: the gate: %v, want asks (no count)", l, g["gate"])
+		}
+		if saysOwn(lines, w) || !saysAsks(lines, w) || hasAsk(lines, w) {
+			t.Errorf("%s: a delete signed irreversible with no count: %q", l, lines)
+		}
+		lines = gatedLines(t, cardOf([]any{map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}}), classes, w)
+		if !saysOwn(lines, w) || hasAsk(lines, w) {
+			t.Errorf("%s: a delete signed irreversible within its count: %q", l, lines)
+		}
+	}
+}
