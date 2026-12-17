@@ -13,6 +13,8 @@ import (
 	"github.com/kiff/cloud/api/internal/profile"
 	"github.com/kiff/cloud/api/internal/words"
 	"golang.org/x/text/currency"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A held call in the owner's words: what it is,
@@ -353,7 +355,7 @@ func heldDetails(args json.RawMessage, params map[string]int64, units map[string
 	}
 	// The amount is shown above, and the gateway's own arguments (the
 	// operation's id, the taf's words) are said elsewhere.
-	shown := map[string]bool{"kiff_operation_id": true, "kiff_reason": true, "kiff_about": true}
+	shown := map[string]bool{contract.OperationArg: true, "kiff_reason": true, "kiff_about": true}
 	for k := range params {
 		shown[strings.ToLower(k)] = true
 	}

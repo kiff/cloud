@@ -80,11 +80,13 @@ type Request struct {
 	// stop, a closed category, anything not an owner's question), and the
 	// Cards it would have asked on don't draw it (Authorizer.decide).
 	CaseRead bool `json:",omitempty"`
-	// OwnerAskUnlessCounted, with OwnerAsk, lets the Cards answer an
-	// irreversible call instead of its owner (K4, the Card plan: the owner
-	// chooses per write): when every covering Card in force opened the
-	// call's class and holds a count, the call runs within that count
-	// (CardsAnswer). Never for money, which asks each call.
+	// OwnerAskUnlessCounted, with OwnerAsk, lets the Cards answer a call
+	// instead of its owner (K4: the Card is the rule). An irreversible call
+	// runs within a count every covering Card in force opened its class
+	// with; a money call within the per-action amount and the total every
+	// covering Card in force opened money with (CardsAnswer). An ask the
+	// gateway sent for the tool (a key KIFF holds, a link handed out, the
+	// owner's profile, a refund's own case) never carries it.
 	OwnerAskUnlessCounted bool `json:",omitempty"`
 	// OwnAsks says that, beside a run's hold (OwnerAsk OwnerAskRunRecord),
 	// the call also asks its owner on its own: its tool's code, or its
@@ -131,6 +133,11 @@ type Request struct {
 	// Parameters are the proposal's numeric parameters, already
 	// validated against the action contract by the time this runs.
 	Parameters map[string]int64
+	// AmountArg is the argument the call carries its money amount under, as
+	// the gateway sent it (kiff_amount_arg, the tool's amount argument). A
+	// sum bounds a money call only on it: a cap or a total on any other
+	// number the call carries is not a bound. Empty: no sum bounds it.
+	AmountArg string
 	// Uncountable names present proposal parameters that could not be
 	// represented exactly as int64. Only a covering sum card consults it.
 	Uncountable map[string]bool
@@ -612,7 +619,8 @@ func CarriedOver(m Mandate, req Request) bool {
 
 // CountedOpening reports whether every Card of ms that covers req and is in
 // force opened req's class for it (Opened: a carry-over isn't an opening)
-// and holds a count total above 0 for the whole Card: the owner chose how
+// and holds a count total of the owner's above 0 for the whole Card (never
+// KIFF's own ceiling): the owner chose how
 // many of these calls run on their own. No covering Card is false.
 func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 	n := 0
@@ -628,24 +636,148 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 	return n > 0
 }
 
-// counted says whether m holds a count total above 0 over all its calls: a
-// count of 0 asks each call, and a count per value (Quantity.Per) bounds
-// each value, not the calls.
+// counted says whether m holds a count total of the owner's above 0 over all
+// its calls: a count of 0 asks each call, a count per value (Quantity.Per)
+// bounds each value, not the calls, and KIFF's own ceiling (Aggregate.Guard)
+// is never the owner's choice of how many calls run on their own.
 func counted(m Mandate) bool {
 	for _, a := range m.Aggregates {
-		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0 {
+		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0 && !a.Guard() {
 			return true
 		}
 	}
 	return false
 }
 
+// BoundedMoney reports whether every Card of ms that covers req and is in
+// force opened money for it (Opened: a carry-over never opens money) under
+// the words that it runs within the Card's bounds (Opening.Within: a money
+// Card signed before them asks each call until it's signed again), and
+// whether those Cards together bound it as the owner signed, twice: a
+// per-action limit on an amount the call carries, and a total of the owner's
+// over a window that counts the call (a count, or a sum of an amount the call
+// carries; never KIFF's own guard, a total per item, or one of 0). Every
+// covering Card's limits apply to the call (Evaluate), so a rule written as
+// two Cards, one that holds over a per-action amount and one that stops at a
+// day's total, bounds it as one Card holding both would. Then a money call
+// runs within those bounds on its own, as the Cards say, and over either it
+// is outside them. A call count alone never bounds money. No covering Card is
+// false.
+func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
+	n, perAction, total := 0, false, false
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		if !Opened(m, req) || !openedWithin(m, req) {
+			return false
+		}
+		perAction = perAction || perActionBounds(m, req)
+		total = total || totalBounds(m, req)
+		n++
+	}
+	return n > 0 && perAction && total
+}
+
+// openedWithin says whether m opened req's money for it with Within: the
+// owner signed it reading that a money call runs within the Card's bounds.
+// Matched as Opened matches.
+func openedWithin(m Mandate, req Request) bool {
+	for _, g := range m.Grants {
+		if g.Action != req.Action {
+			continue
+		}
+		for _, o := range g.Opens {
+			if o.Class != req.Class || !o.Within {
+				continue
+			}
+			if o.Argument == "" {
+				return true
+			}
+			if v, ok := req.ClassArgs[o.Argument]; ok && v == o.Value {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// perActionBounds says whether one of m's grants for req's action holds a
+// per-action limit on an amount req carries.
+func perActionBounds(m Mandate, req Request) bool {
+	for _, g := range m.grantsFor(req.Action, req.EntityState) {
+		for _, lim := range g.PerAction {
+			if lim.Quantity.Kind == KindSum && carriesMoney(req, lim.Quantity.Parameter) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// totalBounds says whether m holds a total of the owner's above 0, over all
+// its calls, that req draws on.
+func totalBounds(m Mandate, req Request) bool {
+	for _, a := range m.Aggregates {
+		if a.Limit <= 0 || a.PerItem() || a.Guard() {
+			continue
+		}
+		if a.Quantity.Kind == KindCount || (a.Quantity.Kind == KindSum && carriesMoney(req, a.Quantity.Parameter)) {
+			return true
+		}
+	}
+	return false
+}
+
+// carriesMoney says whether param is the argument req carries its money
+// amount under (Request.AmountArg), and req carries it once, countably.
+func carriesMoney(req Request, param string) bool {
+	return req.AmountArg != "" && strings.EqualFold(param, req.AmountArg) && carriesAmount(req, param)
+}
+
+// carriesAmount says whether req carries param once, as a whole number of 0
+// or more that can be counted exactly.
+func carriesAmount(req Request, param string) bool {
+	for name := range req.Uncountable {
+		if strings.EqualFold(name, param) {
+			return false
+		}
+	}
+	found := false
+	for name, v := range req.Parameters {
+		if strings.EqualFold(name, param) {
+			if found || v < 0 {
+				return false
+			}
+			found = true
+		}
+	}
+	return found
+}
+
+// cardsAnswer says whether req's Cards answer its class in place of its
+// owner: an irreversible K4 call every covering Card opened and counts
+// (CountedOpening), or a money K4 call every covering Card opened and bounds
+// (BoundedMoney).
+func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
+	if !req.K4 {
+		return false
+	}
+	switch req.Class {
+	case ClassIrreversible:
+		return CountedOpening(ms, req, now)
+	case ClassMoney:
+		return BoundedMoney(ms, req, now)
+	}
+	return false
+}
+
 // CardsAnswer is req without its owner ask when the Cards answer it
-// instead (Request.OwnerAskUnlessCounted): an irreversible K4 call that
-// every covering Card opened and counts (CountedOpening). Anything else,
-// money first, keeps its ask.
+// instead (Request.OwnerAskUnlessCounted, cardsAnswer). The Card's limits
+// then decide it as they decide any call: within them it runs, outside them
+// it is held or refused as the Card says. Anything else keeps its ask.
 func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
-	if req.OwnerAskUnlessCounted && req.K4 && req.Class == ClassIrreversible && CountedOpening(ms, req, now) {
+	if req.OwnerAskUnlessCounted && cardsAnswer(ms, req, now) {
 		req.OwnerAsk, req.OwnerAskWhy = "", ""
 	}
 	return req
@@ -655,7 +787,7 @@ func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 // run's hold (Request.OwnAsks), once these Cards have answered what they may
 // (CardsAnswer's rule).
 func ownAskStands(ms []Mandate, req Request, now time.Time) bool {
-	return req.OwnAsks && !(req.OwnAsksUnlessCounted && req.K4 && req.Class == ClassIrreversible && CountedOpening(ms, req, now))
+	return req.OwnAsks && !(req.OwnAsksUnlessCounted && cardsAnswer(ms, req, now))
 }
 
 // WithOwnAsk is req also asking its owner on its own (Request.OwnAsks):

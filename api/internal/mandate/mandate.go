@@ -40,6 +40,8 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // QuantityKind is what a mandate counts. Two forms only: a third would
@@ -308,8 +310,10 @@ type Grant struct {
 	// Opens are the categories of call the owner opened on this action
 	// (K4): irreversible, delete or money, each
 	// refused until opened, and optionally only for one value of one
-	// argument ("finalize" on status). A money opening never lets a pay run
-	// unasked: each is still the owner's to approve.
+	// argument ("finalize" on status). A money opening lets a call run on
+	// its own only within a per-action limit on its amount and a total the
+	// Card also holds (BoundedMoney); with either missing, each call is the
+	// owner's to approve.
 	Opens []Opening `json:",omitempty"`
 	// Purchase is how a purchase under this grant is decided (Thune): ask
 	// each time, or buy within these limits. Nil: no purchases.
@@ -334,13 +338,18 @@ type Opening struct {
 	Class    string
 	Argument string `json:",omitempty"`
 	Value    string `json:",omitempty"`
+	// Within marks a money opening signed under the words that a money call
+	// runs on its own within the Card's bounds (BoundedMoney). A money Card
+	// signed before them carries none, and each of its calls asks its owner
+	// until they sign it again. Only money carries it (validateOpens).
+	Within bool `json:",omitempty"`
 }
 
 // Classes K4 refuses until a grant opens them.
 const (
-	ClassIrreversible = "irreversible"
-	ClassDelete       = "delete"
-	ClassMoney        = "money"
+	ClassIrreversible = contract.ClassIrreversible
+	ClassDelete       = contract.ClassDelete
+	ClassMoney        = contract.ClassMoney
 )
 
 // GatedClass reports whether K4 refuses class until a grant opens it.

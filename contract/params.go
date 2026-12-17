@@ -1,0 +1,45 @@
+package contract
+
+// The parameters the gateway adds to a call it sends KIFF to decide, beside
+// the tool's own amount and resource. Each starts with kiff_ (ReservedArg),
+// so no argument a connection names can stand in for one. The api reads them
+// only from a call whose body KIFF verified as the gateway's own. One list for
+// both sides.
+const (
+	// ParamClass is the call's class (K4), KIFF's own from the tool's tables.
+	ParamClass = "kiff_class"
+	// ParamClassArgs are the argument values the class was read from.
+	ParamClassArgs = "kiff_class_args"
+	// ParamClassBy says which route classed the call (unknown is closed, a
+	// write no review proves…).
+	ParamClassBy = "kiff_class_by"
+	// ParamClassReviewed is true when review says what the tool does.
+	ParamClassReviewed = "kiff_class_reviewed"
+	// ParamClassFloor is the lowest class a Card's signed kind may give the
+	// call, read from the tables now.
+	ParamClassFloor = "kiff_class_floor"
+	// ParamCaseRead is true on a refund case's own read.
+	ParamCaseRead = "kiff_case_read"
+	// ParamClassWords is true when the person's own typed words alone
+	// lowered the call's class.
+	ParamClassWords = "kiff_class_words"
+	// ParamEachCallWhy says why a call that asks every call asks.
+	ParamEachCallWhy = "kiff_each_call_why"
+	// ParamOwnerAsk is the reason code the call asks its owner with
+	// (OwnerAsk*).
+	ParamOwnerAsk = "kiff_owner_ask"
+	// ParamOwnerAskTool names the tool whose own code asked.
+	ParamOwnerAskTool = "kiff_owner_ask_tool"
+	// ParamOwnerAskValues are the values an invoice ask words.
+	ParamOwnerAskValues = "kiff_owner_ask_values"
+	// ParamInvoiceRefused says why the gateway refused an invoice call.
+	ParamInvoiceRefused = "kiff_invoice_refused"
+	// ParamAmountUnit is the unit the gateway read the call's amount in.
+	ParamAmountUnit = "kiff_amount_unit"
+	// ParamAmountUnverified is true when the gateway couldn't verify the
+	// amount it read.
+	ParamAmountUnverified = "kiff_amount_unverified"
+	// ParamAmountArg names the argument the call carries its money amount
+	// under: a money call's sums bound it only on that argument.
+	ParamAmountArg = "kiff_amount_arg"
+)

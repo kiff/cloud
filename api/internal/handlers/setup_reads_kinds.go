@@ -260,7 +260,7 @@ func (h *MandatesHandler) previewSetupReads(w http.ResponseWriter, r *http.Reque
 	}
 	withKindFloors(shown, classes)
 	setupReadsOffers(shown, classes)
-	withOwnLines(shown, unprovedOf(classes, read), wordsIn(replyLanguage(r)))
+	withOwnLines(shown, toolsOf(classes, read), wordsIn(replyLanguage(r)))
 	writeJSON(w, http.StatusOK, shown)
 }
 

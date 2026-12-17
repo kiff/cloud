@@ -40,7 +40,7 @@ func TestAWhoAmIRowNeverLowersAnUnmarkedTool(t *testing.T) {
 	for _, e := range whoAmIReads {
 		app, name, _ := strings.Cut(e, " ")
 		tool := Tool{Name: name, VendorTool: name, App: app, Universal: true}
-		if c, _ := tool.ClassBy(); classRank[c] < classRank[ClassIrreversible] {
+		if c, _ := tool.ClassBy(); c.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s unmarked: %s, want irreversible or worse", e, c)
 		}
 	}

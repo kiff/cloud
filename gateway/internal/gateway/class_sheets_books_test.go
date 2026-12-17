@@ -135,7 +135,7 @@ func TestTheSheetsAndBooksTablesAreServedAsReviewed(t *testing.T) {
 		for _, row := range rows {
 			tool := realTool{tc.app, row.Name, row.Does}.managed()
 			tool.ReadOnly = row.Class == ClassRead
-			if c, _ := tool.ClassBy(); classRank[c] < classRank[row.Class] {
+			if c, _ := tool.ClassBy(); c.rank() < row.Class.rank() {
 				t.Errorf("%s served %s, under its row's %s", row.Name, c, row.Class)
 			}
 		}

@@ -30,7 +30,7 @@ func TestANameThatHandsOutAccessIsNeverARead(t *testing.T) {
 		tool("acme", "ACME_GET_SIGNED_URL_FOR_UPLOAD"),
 	} {
 		tl.ReadOnly = true
-		if c, by := tl.ClassBy(); !c.Gated() || classRank[c] < classRank[ClassIrreversible] {
+		if c, by := tl.ClassBy(); !c.Gated() || c.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s: %s by %q, want irreversible at least", tl.Name, c, by)
 		}
 	}
@@ -55,7 +55,7 @@ func TestANameThatHandsOutAccessIsNeverARead(t *testing.T) {
 func TestANameThatHandsOutAccessIsIrreversibleWhereReviewProvesAWrite(t *testing.T) {
 	for _, name := range []string{"get_temporary_link", "get_file_signed_url", "fetch_provider_access_token"} {
 		tl := Tool{Name: name, Universal: true, Mode: ModeRelay, ReviewedEffect: true}
-		if c, by := tl.ClassBy(); classRank[c] < classRank[ClassIrreversible] {
+		if c, by := tl.ClassBy(); c.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s: %s by %q, want irreversible at least", name, c, by)
 		}
 	}
@@ -103,7 +103,7 @@ func TestAResponseThatHandsOutAccessAsksOnTheManagedRoute(t *testing.T) {
 		if tl.ReadOnly && cl != ClassRead {
 			t.Errorf("%s: %s by %q, want read", c.Case, cl, by)
 		}
-		if !tl.ReadOnly && (!cl.Gated() || classRank[cl] < classRank[ClassIrreversible]) {
+		if !tl.ReadOnly && (!cl.Gated() || cl.rank() < ClassIrreversible.rank()) {
 			t.Errorf("%s: %s by %q, want irreversible at least", c.Case, cl, by)
 		}
 	}
@@ -111,7 +111,7 @@ func TestAResponseThatHandsOutAccessAsksOnTheManagedRoute(t *testing.T) {
 	// own names and under a plain one: gated either way.
 	for _, name := range []string{"HUBSPOT_GET_FILE_SIGNED_URL", "DROPBOX_GET_TEMPORARY_LINK", "QUICKBOOKS_GET_ATTACHABLE", "ACME_GET_RECORD"} {
 		tl := realTool{"acme", name, ""}.managed()
-		if c, by := tl.ClassBy(); !c.Gated() || classRank[c] < classRank[ClassIrreversible] {
+		if c, by := tl.ClassBy(); !c.Gated() || c.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s with no read-only mark: %s by %q", name, c, by)
 		}
 	}

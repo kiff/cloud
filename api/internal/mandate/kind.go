@@ -3,16 +3,16 @@ package mandate
 import (
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
-// ClassRead and ClassWrite are the two classes K4 lets through ungated.
+// ClassRead and ClassWrite are the two classes K4 lets through ungated, as
+// the contract lists them.
 const (
-	ClassRead  = "read"
-	ClassWrite = "write"
+	ClassRead  = contract.ClassRead
+	ClassWrite = contract.ClassWrite
 )
-
-// classRank orders the classes from the least to the most strict.
-var classRank = map[string]int{ClassRead: 0, ClassWrite: 1, ClassIrreversible: 2, ClassDelete: 3, ClassMoney: 4}
 
 // KindValid says whether k may stand as a grant's Kind, signed from from
 // (KindFrom): write, irreversible or delete, and a read only when the person
@@ -38,12 +38,10 @@ func KindFromValid(f string) bool {
 // worseClass is the stricter of two classes; an unknown class is the
 // strictest there is, so nothing unread lowers a call.
 func worseClass(a, b string) string {
-	ra, okA := classRank[a]
-	rb, okB := classRank[b]
-	if !okA {
+	if !contract.KnownClass(a) {
 		return a
 	}
-	if !okB || rb > ra {
+	if contract.ClassRank(b) > contract.ClassRank(a) {
 		return b
 	}
 	return a
@@ -58,7 +56,10 @@ func worseClass(a, b string) string {
 // Card it's the gateway's class.
 func KindClass(ms []Mandate, req Request, now time.Time) string {
 	floor := req.ClassFloor
-	if floor == "" || classRank[floor] > classRank[req.Class] {
+	// A floor the contract doesn't list is kept: it is the strictest there
+	// is, so the Card's kind floored at it reads as that floor, never lower.
+	// A class it doesn't list is its own floor, so nothing reads below it.
+	if floor == "" || !contract.KnownClass(req.Class) || (contract.KnownClass(floor) && ClassRank(floor) > ClassRank(req.Class)) {
 		floor = req.Class
 	}
 	out, found := "", false
@@ -101,10 +102,5 @@ func (m Mandate) kindFor(action, entityState string) string {
 }
 
 // ClassRank is how strict class is, from read (0) to money (4); an unknown
-// class ranks above money.
-func ClassRank(class string) int {
-	if r, ok := classRank[class]; ok {
-		return r
-	}
-	return len(classRank)
-}
+// class ranks above money (contract.ClassRank).
+func ClassRank(class string) int { return contract.ClassRank(class) }

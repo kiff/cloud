@@ -52,7 +52,7 @@ func TestKIFFClassesOutlookAsTheReviewerDoes(t *testing.T) {
 		ro := tool.Class == ClassRead
 		today := Classify(ClassedTool{App: "outlook", Name: tool.Name, ReadOnly: ro})
 		universal := Classify(ClassedTool{App: "outlook", Name: tool.Name, ReadOnly: ro, Universal: true})
-		if classRank[today] < classRank[tool.Class] || classRank[universal] < classRank[tool.Class] {
+		if today.rank() < tool.Class.rank() || universal.rank() < tool.Class.rank() {
 			t.Errorf("%s: KIFF says %s (universal %s), under the reviewer's %s", tool.Name, today, universal, tool.Class)
 		}
 		if today != tool.Class && universal != tool.Class {

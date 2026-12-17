@@ -111,6 +111,11 @@ type CardOpening struct {
 	Class    string `json:"class"`
 	Argument string `json:"argument,omitempty"`
 	Value    string `json:"value,omitempty"`
+	// Within, on a money opening only, says the owner signed the Card
+	// reading that a money call runs on its own within the Card's bounds.
+	// Without it, each money call asks its owner, as every money Card
+	// signed before those words did.
+	Within bool `json:"within,omitempty"`
 }
 
 // CardPurchase is a grant's purchase rule as a Card body carries it,

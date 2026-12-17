@@ -7,6 +7,8 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // GatewayClassParam is the parameter the gateway tells KIFF a call's class in
@@ -28,33 +30,37 @@ import (
 // closed", on a route no one reviewed) may be money moved under another
 // verb, and asks its owner each time.
 const (
-	GatewayClassParam         = "kiff_class"
-	GatewayClassArgsParam     = "kiff_class_args"
-	GatewayClassByParam       = "kiff_class_by"
-	GatewayClassReviewedParam = "kiff_class_reviewed"
+	GatewayClassParam         = contract.ParamClass
+	GatewayClassArgsParam     = contract.ParamClassArgs
+	GatewayClassByParam       = contract.ParamClassBy
+	GatewayClassReviewedParam = contract.ParamClassReviewed
 	// GatewayClassFloorParam is the lowest class a Card's signed kind may
 	// give the call, as the gateway read its tables for it
 	// (gateway.ClassFloorParam).
-	GatewayClassFloorParam = "kiff_class_floor"
+	GatewayClassFloorParam = contract.ParamClassFloor
 	// GatewayCaseReadParam is true on a refund case's own read
 	// (gateway.CaseReadParam): KIFF reads the charge for a refund it then
 	// decides, and the answer never reaches the agent. Read only from a call
 	// whose body KIFF verified as the gateway's own, like the class: an
 	// agent sending it on its own key is never decided as one
 	// (mandate.Request.CaseRead).
-	GatewayCaseReadParam = "kiff_case_read"
+	GatewayCaseReadParam = contract.ParamCaseRead
 	// GatewayClassWordsParam is true when the agents runtime's marks that a
 	// typed value is the person's own words alone lowered the call's class
 	// (gateway.ClassWordsParam). Such a call is decided only on a run grant
 	// KIFF checked (evaluate): with none, or one KIFF can't check, it is
 	// refused.
-	GatewayClassWordsParam = "kiff_class_words"
+	GatewayClassWordsParam = contract.ParamClassWords
 	// GatewayEachCallWhyParam says why a call that asks every call asks
 	// (gateway.EachCallWhyParam): a read whose answer hands out access, or
 	// a browser call carrying a value from the person's records. It words
 	// the owner's hold and the agent's line (withEachCallWhy) and takes no
 	// part in the decision or in what a yes binds.
-	GatewayEachCallWhyParam = "kiff_each_call_why"
+	GatewayEachCallWhyParam = contract.ParamEachCallWhy
+	// GatewayAmountArgParam names the argument the call carries its money
+	// amount under (gateway.AmountArgParam): a money call's sums bound it
+	// only on that argument (mandate.Request.AmountArg).
+	GatewayAmountArgParam = contract.ParamAmountArg
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
@@ -78,6 +84,9 @@ type callClass struct {
 	// eachCallWhy: why the call asks every call (GatewayEachCallWhyParam),
 	// one of its two values, or "".
 	eachCallWhy string
+	// amountArg: the argument the call's amount is under
+	// (GatewayAmountArgParam), or "".
+	amountArg string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -95,13 +104,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	caseRead, okCaseRead := prop.Parameters[GatewayCaseReadParam]
 	words, okWords := prop.Parameters[GatewayClassWordsParam]
 	why, okWhy := prop.Parameters[GatewayEachCallWhyParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy {
+	amountArg, okAmount := prop.Parameters[GatewayAmountArgParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam {
 			params[k] = p
 		}
 	}
@@ -116,6 +126,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.floor, _ = floor.(string)
 	out.caseRead, _ = caseRead.(bool)
 	out.words, _ = words.(bool)
+	out.amountArg, _ = amountArg.(string)
 	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords {
 		out.eachCallWhy = w
 	}
@@ -161,21 +172,25 @@ func classFrom(ctx context.Context) callClass {
 }
 
 // classInto sets K4 on req, for every account: the call's class and its
-// argument values. A money call always asks its owner, whatever the Card
-// opens: a payment is approved on the phone, each time. An irreversible call
-// (a send, a finalised document) asks too, unless its class rests on review
-// (GatewayClassReviewedParam) and every covering Card opened it and holds a
-// count: then it runs within that count, as the owner chose
-// (mandate.CardsAnswer). So does a write no review proves, raised to
+// argument values. The Card is the rule. A money call asks its owner unless
+// every covering Card opened money and bounds it, a per-action limit on its
+// amount and a total: then it runs within them, as the owner signed, and
+// outside them it is held or refused as the Card says (mandate.BoundedMoney).
+// An irreversible call (a send, a finalised document) asks too, unless its
+// class rests on review (GatewayClassReviewedParam) and every covering Card
+// opened it and holds a count: then it runs within that count, as the owner
+// chose (mandate.CardsAnswer). So does a write no review proves, raised to
 // irreversible so a Card must open it by its tool (mandate.ClassByUnproved).
 // Any other irreversible call no one reviewed always asks: it may move money
-// under a verb no rule knows. Every irreversible call no review classed asks
+// under a verb no rule knows. A kind that can't be read keeps every ask. An
+// ask the gateway sent for the tool (a key KIFF holds, a link it hands out,
+// the owner's profile, a refund's own case) is never the Cards' to answer. Every irreversible call no review classed asks
 // with words.OwnerAskUnknownMoney, so its hold can say so; money and a
 // reviewed call ask with words.OwnerAskEachCall. A call the gateway sent no
 // class for is a write: never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
-	req.K4, req.Class, req.ClassArgs = true, c.class, c.args
+	req.K4, req.Class, req.ClassArgs, req.AmountArg = true, c.class, c.args, c.amountArg
 	if req.Class == "" {
 		req.Class = "write"
 	}
@@ -232,9 +247,9 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		req.OwnerAskWhy = ownerAskLine(words.OwnerAskEachCall)
 		// A write no review proves is closed until a Card opens it for its
 		// tool, which its owner signs once at setup: such a Card's count
-		// answers it, as a reviewed irreversible call's does. Money never: it
-		// asks each call.
-		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && !unread && (c.reviewed || c.by == mandate.ClassByUnproved || byKind)
+		// answers it, as a reviewed irreversible call's does. Money is
+		// answered by the amounts its Cards bound (mandate.BoundedMoney).
+		req.OwnerAskUnlessCounted = cardsMayAnswer(req.Class, c, byKind, unread)
 	}
 	// Beside a run's hold, the call's own ask stays (Request.OwnAsks): the
 	// one its tool, refund or invoice asked with, which no count answers, or
@@ -244,9 +259,27 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		if toolOwnerAskFrom(ctx) != "" {
 			*req = mandate.WithOwnAsk(*req, false)
 		} else if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && !purchaseDecided(ctx) {
-			*req = mandate.WithOwnAsk(*req, req.Class == mandate.ClassIrreversible && !unread && (c.reviewed || c.by == mandate.ClassByUnproved || byKind))
+			*req = mandate.WithOwnAsk(*req, cardsMayAnswer(req.Class, c, byKind, unread))
 		}
 	}
+}
+
+// cardsMayAnswer says whether a call of class asks its owner only until its
+// Cards answer it (mandate.Request.OwnerAskUnlessCounted): money, whose
+// Cards bound its amount; or an irreversible call whose class rests on
+// review, on a write no review proves, or on the owner's signed kind. Never
+// when the kind couldn't be read.
+func cardsMayAnswer(class string, c callClass, byKind, unread bool) bool {
+	if unread {
+		return false
+	}
+	switch class {
+	case mandate.ClassMoney:
+		return true
+	case mandate.ClassIrreversible:
+		return c.reviewed || c.by == mandate.ClassByUnproved || byKind
+	}
+	return false
 }
 
 // The agent's English for a call that asks every call, by why

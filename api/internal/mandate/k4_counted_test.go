@@ -24,10 +24,10 @@ func counting(id, class string, n int64) mandate.Mandate {
 	return m
 }
 
-// Invariant: on K4, an irreversible call runs on its own only within a count the owner set on a Card that opens it; money always asks.
+// Invariant: on K4, an irreversible call runs on its own only within a count the owner set on a Card that opens it; a count alone never answers money.
 // Category: authority
-// Attack: a send or a finalise on a Card that never opened irreversible, opened it with no count, or only carries it over, hoping to skip the owner; or a money call on a Card that opens and counts it
-// Refused: held for the owner each call unless every covering Card opened the class and holds a count above 0 for all its calls; past the count, outside the Card; unopened, category_closed; money is held each call whatever the Card says
+// Attack: a send or a finalise on a Card that never opened irreversible, opened it with no count or only KIFF's own ceiling, or only carries it over, hoping to skip the owner; or a money call on a Card that opens it and counts calls but bounds no amount
+// Refused: held for the owner each call unless every covering Card opened the class and holds a count of the owner's above 0 for all its calls; past the count, outside the Card; unopened, category_closed; money with no amount bound is held each call
 func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	trial := func(ms []mandate.Mandate, r mandate.Request, n int64) mandate.Decision {
 		t.Helper()
@@ -59,13 +59,27 @@ func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	perValue.Aggregates[len(perValue.Aggregates)-1].Quantity.Per = "invoice"
 	asks("opened, a count per invoice", []mandate.Mandate{perValue}, countedAsk("irreversible"))
 	asks("one of two Cards counts", []mandate.Mandate{ten, noCount}, countedAsk("irreversible"))
+	// KIFF's own ceiling is never the owner's count: alone, it answers nothing.
+	guardOnly := homeCard("card-g", 50000, 500000)
+	guardOnly.Grants[0].Opens = []mandate.Opening{{Class: "irreversible"}}
+	guardOnly.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}}
+	asks("opened, only KIFF's own ceiling counts", []mandate.Mandate{guardOnly}, countedAsk("irreversible"))
+	// Beside a count the owner set, the guard changes nothing: the owner's count answers.
+	both := counting("card-b", "irreversible", 10)
+	both.Aggregates = append(both.Aggregates, guardOnly.Aggregates[0])
+	if d := trial([]mandate.Mandate{both}, countedAsk("irreversible"), 0); !d.Allowed() {
+		t.Errorf("the owner's count beside KIFF's ceiling: %+v", d)
+	}
 	notAnswered := countedAsk("irreversible")
 	notAnswered.OwnerAskUnlessCounted = false
 	asks("an ask the Cards don't answer", []mandate.Mandate{ten}, notAnswered)
 	offK4 := countedAsk("irreversible")
 	offK4.K4 = false
 	asks("off K4", []mandate.Mandate{ten}, offK4)
-	asks("money, opened and counted", []mandate.Mandate{counting("card-m", "money", 10)}, countedAsk("money"))
+	// Money isn't answered by a call count: it needs its amount bounded too (TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt).
+	countedMoney := counting("card-m", "money", 10)
+	countedMoney.Grants[0].PerAction = nil
+	asks("money, opened and counted with no per-action amount", []mandate.Mandate{countedMoney}, countedAsk("money"))
 
 	// Carried over, not opened: it isn't refused, and it still asks.
 	old := homeCard("card-old", 50000, 500000)
