@@ -40,7 +40,21 @@ type Draft struct {
 	UpdatedAt int64                   `json:"updated_at"`
 	Parsed    *Domain                 `json:"parsed,omitempty"`
 	Issues    []DomainValidationIssue `json:"issues,omitempty"`
+	// Digest names the stored bytes; activate takes it, so only the
+	// draft the person read comes into force.
+	Digest string `json:"digest,omitempty"`
+	// PreparedBy is who saved the bytes (the person, Coach or an app).
+	PreparedBy string `json:"prepared_by,omitempty"`
+	// Lines are KIFF's words for the draft in the reader's language: what
+	// the person reads before signing. LinesError says why there are
+	// none (unworded, invalid or unknown); such a draft can't be signed.
+	Lines      []string `json:"lines,omitempty"`
+	LinesError string   `json:"lines_error,omitempty"`
 }
+
+// ErrDraftChanged is an activate whose draft changed since it was read:
+// the person reads it again and signs what it says now.
+var ErrDraftChanged = errors.New("apiclient: the draft changed since it was read")
 
 // ErrDraftNotFound is returned when the tenant has no draft.
 // The Studio handler treats it as "render the placeholder
@@ -147,27 +161,31 @@ func (c *Client) DeleteDraftBearer(ctx context.Context, bearer string) error {
 // Retained client surface: the draft-activate web path was retired
 // with the block editor (the authenticated-surface design; the
 // block-free path now activates a finished kiff.yaml via
-// PutDomainBearer). There is no web caller, but the POST
-// /v1/me/domain/draft/activate server endpoint is still live, so the
-// client keeps a complete surface for it (exercised by
-// draft_test.go).
+// PutDomainBearer). It sends the digest of the draft the person read,
+// which the api requires: a draft changed since is ErrDraftChanged, and
+// one KIFF can't word in the reader's language is a 422.
 //
 // The activate path is transactional on the api side: the
 // active row upserts and the draft row deletes inside one
 // BEGIN/COMMIT (Postgres mode). The runtime resolver, which
 // only reads the active table, never sees a missing-domain
 // window.
-func (c *Client) ActivateDraftBearer(ctx context.Context, bearer string) (*Domain, error) {
+func (c *Client) ActivateDraftBearer(ctx context.Context, bearer, digest string) (*Domain, error) {
 	if c == nil {
 		return nil, errors.New("apiclient: nil client")
 	}
 	if strings.TrimSpace(bearer) == "" {
 		return nil, errors.New("apiclient: empty bearer")
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/me/domain/draft/activate", nil)
+	if len(digest) != 64 {
+		return nil, errors.New("apiclient: activate needs the digest of the draft the person read")
+	}
+	body, _ := json.Marshal(map[string]string{"digest": digest})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/me/domain/draft/activate", bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("apiclient: build draft activate: %w", err)
 	}
+	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Accept", "application/json")
 
@@ -190,6 +208,8 @@ func (c *Client) ActivateDraftBearer(ctx context.Context, bearer string) (*Domai
 	case http.StatusNotFound:
 		// No draft to activate.
 		return nil, ErrDraftNotFound
+	case http.StatusConflict:
+		return nil, ErrDraftChanged
 	case http.StatusUnprocessableEntity:
 		var verr rawValidateErrorBody
 		_ = json.Unmarshal(respBody, &verr)

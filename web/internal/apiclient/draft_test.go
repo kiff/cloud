@@ -176,7 +176,7 @@ func TestActivateDraftBearer_HappyPath(t *testing.T) {
 		},
 	})
 	c := newSessionClient(t, srv)
-	got, err := c.ActivateDraftBearer(context.Background(), "abc")
+	got, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64))
 	if err != nil {
 		t.Fatalf("ActivateDraftBearer: %v", err)
 	}
@@ -206,7 +206,7 @@ func TestActivateDraftBearer_422ReturnsValidationError(t *testing.T) {
 		},
 	})
 	c := newSessionClient(t, srv)
-	_, err := c.ActivateDraftBearer(context.Background(), "abc")
+	_, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64))
 	var verr *apiclient.DomainValidationError
 	if !errors.As(err, &verr) {
 		t.Fatalf("expected *DomainValidationError, got %T: %v", err, err)
@@ -226,8 +226,56 @@ func TestActivateDraftBearer_404ReturnsErrDraftNotFound(t *testing.T) {
 		},
 	})
 	c := newSessionClient(t, srv)
-	_, err := c.ActivateDraftBearer(context.Background(), "abc")
+	_, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64))
 	if !errors.Is(err, apiclient.ErrDraftNotFound) {
 		t.Fatalf("got %v, want ErrDraftNotFound", err)
+	}
+}
+
+// Invariant: the dashboard activates only the draft the person read, by its digest
+// Category: consent
+// Attack: the web client activates with no digest (refused since the api requires one) or with bytes changed since the person read them
+// Refused: the request carries {"digest": <the read draft's digest>}; a 409 is ErrDraftChanged; no digest is refused before any request
+func TestActivateDraftBearer_SendsTheDigestRead(t *testing.T) {
+	t.Parallel()
+	digest := strings.Repeat("b", 64)
+	var got string
+	srv := fakeAPI(t, map[string]http.HandlerFunc{
+		"POST /v1/me/domain/draft/activate": func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Digest string `json:"digest"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			got = body.Digest
+			if body.Digest != digest {
+				w.WriteHeader(http.StatusConflict)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"domain": "refund-flow", "version": 1})
+		},
+	})
+	c := newSessionClient(t, srv)
+	if _, err := c.ActivateDraftBearer(context.Background(), "abc", digest); err != nil || got != digest {
+		t.Fatalf("activate sent %q: %v", got, err)
+	}
+	if _, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("c", 64)); !errors.Is(err, apiclient.ErrDraftChanged) {
+		t.Fatalf("a changed draft: %v, want ErrDraftChanged", err)
+	}
+	got = ""
+	if _, err := c.ActivateDraftBearer(context.Background(), "abc", ""); err == nil || got != "" {
+		t.Fatalf("no digest: %v, sent %q", err, got)
+	}
+}
+
+func TestGetDraftBearer_CarriesTheLinesToSign(t *testing.T) {
+	t.Parallel()
+	srv := fakeAPI(t, map[string]http.HandlerFunc{
+		"GET /v1/me/domain/draft": func(w http.ResponseWriter, r *http.Request) {
+			_ = json.NewEncoder(w).Encode(map[string]any{"yaml": "domain: x", "digest": strings.Repeat("d", 64), "prepared_by": "person", "lines": []string{"You wrote these rules."}, "lines_error": ""})
+		},
+	})
+	d, err := newSessionClient(t, srv).GetDraftBearer(context.Background(), "abc")
+	if err != nil || d.Digest != strings.Repeat("d", 64) || len(d.Lines) != 1 || d.PreparedBy != "person" {
+		t.Fatalf("draft read: %+v, %v", d, err)
 	}
 }
