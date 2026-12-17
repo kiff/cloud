@@ -311,7 +311,7 @@ the alias, unknown and closed. Nothing stored changes.
      decide what leaves. planque's answer-time pass (`withoutLinks`) runs on the answer of every managed read that ran
      without its owner's approval of that call, whatever its schema says. It takes out every string under a key this
      rule names, and every string value that parses as an `http` or `https` URL, before the answer reaches the taf,
-     unless a lowering below proves that host. So a link under a name no list knows (`location`, `target`, `share`)
+     unless a lowering below proves that host. So a link under a name no list knows (Stripe's `invoice_pdf`, or `location`, `target`, `share`)
      never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole. The
      names are read in both places from one pinned list (`testdata/link-names.json`) that both repositories hold to.
      Held by a test case per repository: a closed schema with a link under an unlisted name, taken out of the answer.

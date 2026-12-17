@@ -19,6 +19,7 @@
    "app": "agent-mail",
    "tool": "AGENT_MAIL_GET_FILE",
    "fields": [
+    "download_expires_at",
     "download_url"
    ],
    "kind": "named"
@@ -87,7 +88,9 @@
   {
    "app": "ashby",
    "tool": "ASHBY_SYNCHRONOUS_REPORT",
-   "fields": [],
+   "fields": [
+    "url"
+   ],
    "kind": "staged"
   },
   {
@@ -574,8 +577,10 @@
   {
    "app": "dropbox",
    "tool": "DROPBOX_EXPORT_FILE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "store_and_link"
+   ],
+   "kind": "named"
   },
   {
    "app": "dropbox",
@@ -610,14 +615,18 @@
   {
    "app": "dropbox",
    "tool": "DROPBOX_GET_TEMPORARY_LINK",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "store_and_link"
+   ],
+   "kind": "named"
   },
   {
    "app": "dropbox",
    "tool": "DROPBOX_CREATE_SHARED_LINK_SIMPLE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "create_shared_link"
+   ],
+   "kind": "named"
   },
   {
    "app": "dropbox",
@@ -695,7 +704,8 @@
    "app": "dropbox",
    "tool": "DROPBOX_LIST_SHARED_LINKS",
    "fields": [
-    "shared_links"
+    "istSharedLinks",
+    "list_shared_links"
    ],
    "kind": "named"
   },
@@ -748,8 +758,10 @@
   {
    "app": "excel",
    "tool": "EXCEL_EXPORT_WORKBOOK_TO_PDF",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "return_download_url_only"
+   ],
+   "kind": "named"
   },
   {
    "app": "excel",
@@ -1095,6 +1107,7 @@
    "app": "github",
    "tool": "GITHUB_GET_GIST",
    "fields": [
+    "git_pull_url",
     "html_url",
     "raw_url"
    ],
@@ -1104,6 +1117,7 @@
    "app": "github",
    "tool": "GITHUB_GET_GIST_REVISION",
    "fields": [
+    "git_pull_url",
     "html_url",
     "raw_url"
    ],
@@ -1175,6 +1189,7 @@
    "app": "github",
    "tool": "GITHUB_LIST_GIST_FORKS",
    "fields": [
+    "git_pull_url",
     "html_url",
     "raw_url"
    ],
@@ -1585,14 +1600,18 @@
   {
    "app": "mailchimp",
    "tool": "MAILCHIMP_LIST_BATCH_REQUESTS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "response_body_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "mailchimp",
    "tool": "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "response_body_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "mailchimp",
@@ -1717,38 +1736,50 @@
   {
    "app": "moneybird",
    "tool": "MONEYBIRD_GET_CONTACT",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "sales_invoices_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "moneybird",
    "tool": "MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "sales_invoices_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "moneybird",
    "tool": "MONEYBIRD_FILTER_CONTACTS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "sales_invoices_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "moneybird",
    "tool": "MONEYBIRD_GET_EXTERNAL_SALES_INVOICE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "sales_invoices_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "moneybird",
    "tool": "MONEYBIRD_LIST_PURCHASE_INVOICES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "sales_invoices_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "moneybird",
    "tool": "MONEYBIRD_GET_DOCUMENT",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "sales_invoices_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "notion",
@@ -2051,14 +2082,18 @@
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_GET_ATTACHABLE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_GET_CHANGED_ENTITIES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
@@ -2105,68 +2140,90 @@
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_LIST_DEPARTMENTS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_ACCOUNT",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_ACCOUNTS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_ATTACHABLE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_BILLS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_CUSTOMERS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_ENTITIES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_ESTIMATES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_INVOICES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_ITEMS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "quickbooks",
    "tool": "QUICKBOOKS_QUERY_VENDORS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "empDownloadUri"
+   ],
+   "kind": "named"
   },
   {
    "app": "salesforce",
@@ -2189,8 +2246,10 @@
   {
    "app": "salesforce",
    "tool": "SALESFORCE_CREATE_FILE_SHARE_LINK",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "istributionPublicUrl"
+   ],
+   "kind": "named"
   },
   {
    "app": "salesforce",
@@ -2232,7 +2291,9 @@
    "app": "shippo",
    "tool": "GetTransaction",
    "fields": [
-    "label_url"
+    "commercial_invoice_url",
+    "label_url",
+    "qr_code_url"
    ],
    "kind": "staged"
   },
@@ -2240,7 +2301,9 @@
    "app": "shippo",
    "tool": "ListTransactions",
    "fields": [
-    "label_url"
+    "commercial_invoice_url",
+    "label_url",
+    "qr_code_url"
    ],
    "kind": "staged"
   },
@@ -2293,8 +2356,10 @@
   {
    "app": "shopify",
    "tool": "SHOPIFY_GET_CUSTOMER_ORDERS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "order_status_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "shopify",
@@ -2307,14 +2372,18 @@
   {
    "app": "shopify",
    "tool": "SHOPIFY_GET_ORDER",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "order_status_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "shopify",
    "tool": "SHOPIFY_GET_ORDERS_WITH_FILTERS",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "order_status_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "shopify",
@@ -2340,7 +2409,8 @@
    "app": "shopify",
    "tool": "SHOPIFY_RETRIEVES_A_LIST_OF_ABANDONED_CHECKOUTS",
    "fields": [
-    "abandonedCheckoutUrl"
+    "abandonedCheckoutUrl",
+    "abandoned_checkout_url"
    ],
    "kind": "named"
   },
@@ -2449,8 +2519,10 @@
   {
    "app": "stripe",
    "tool": "STRIPE_GET_INVOICES_INVOICE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
@@ -2487,8 +2559,10 @@
   {
    "app": "stripe",
    "tool": "STRIPE_LIST_INVOICES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
@@ -2499,8 +2573,10 @@
   {
    "app": "stripe",
    "tool": "STRIPE_POST_INVOICES_INVOICE_VOID",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
@@ -2517,20 +2593,26 @@
   {
    "app": "stripe",
    "tool": "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
    "tool": "STRIPE_POST_V1_INVOICES_SEND_VOID_AN_INVOICE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
    "tool": "STRIPE_POST_V1_INVOICES_VOID_AN_INVOICE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
@@ -2557,8 +2639,10 @@
   {
    "app": "stripe",
    "tool": "STRIPE_SEARCH_INVOICES",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "stripe",
@@ -2569,8 +2653,10 @@
   {
    "app": "stripe",
    "tool": "STRIPE_VOID_INVOICE",
-   "fields": [],
-   "kind": "unnamed"
+   "fields": [
+    "hosted_invoice_url"
+   ],
+   "kind": "named"
   },
   {
    "app": "supabase",
@@ -2875,6 +2961,7 @@
    "app": "zoom",
    "tool": "ZOOM_GET_MEETING_RECORDINGS",
    "fields": [
+    "download_access_token",
     "play_url",
     "share_url"
    ],
