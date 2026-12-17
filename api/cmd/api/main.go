@@ -2172,6 +2172,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.NewDraftHandler(deps.domainSource, deps.draftSource, deps.executorRegistry, deps.runtimeResetter, deps.pool,
 				handlers.WithDraftLogger(deps.logger),
 				handlers.WithDraftControlStore(deps.controlStore),
+				handlers.WithDraftAccountUnits(draftAccountUnits(deps.pool)),
 				// The same cap when a signed draft adds a domain.
 				handlers.WithDraftMaxDomains(maxDomains),
 			).Register(authed)
@@ -5073,4 +5074,13 @@ func mandatesAsks(deps routerDeps) handlers.MandatesOption {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesAsks(asks.Closer{Store: deps.asks})
+}
+
+// draftAccountUnits is where a template draft's currency comes from: the
+// account's connected money tools in gateway.tools, or none without a pool.
+func draftAccountUnits(pool *pgxpool.Pool) handlers.AccountUnits {
+	if pool == nil {
+		return nil
+	}
+	return handlers.PostgresAccountUnits(pool)
 }
