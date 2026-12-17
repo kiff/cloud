@@ -170,10 +170,9 @@
   },
   {
    "name": "get_client_invoice",
-   "hands_out": "link",
-   "class": "irreversible",
-   "kind": "hands_out",
-   "why": "Answers client invoices whole, as Qonto's Business API reference shows (GET /v2/client_invoices/{id}): each carries invoice_url, the \"URL of the invoice public page, accessible without authentication for 180 days after issuance, provided the invoice has not been canceled.\" Qonto's MCP passes the REST object through, as get_quote's quote_url shows. Whoever holds the link opens the invoice with no Qonto sign-in: it hands out access, so it asks every call."
+   "class": "read",
+   "kind": "read",
+   "why": "A read: the hint says read-only and the name is a read verb. Its answer carries invoice_url, the invoice's public page (Qonto's Business API reference, GET /v2/client_invoices/{id}), yet it stays a read for now: KIFF itself reads the invoice through it to show the owner what a finalise or a send of that invoice approves (invoice_ask), and that read can't yet run apart from the agent's own calls of the tool. Raised here, it would refuse every Qonto invoice finalise and send."
   },
   {
    "name": "list_reminders",

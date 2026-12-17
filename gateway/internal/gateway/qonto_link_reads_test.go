@@ -24,7 +24,6 @@ func TestQontosReadsThatHandOutLinksAskEveryCall(t *testing.T) {
 		// invoice_url: "URL of the invoice public page, accessible without
 		// authentication for 180 days after issuance"
 		"list_client_invoices",
-		"get_client_invoice",
 		"list_credit_notes", // credit_note_url: "URL of the credit note public page, accessible without authentication."
 		"get_credit_note",
 		"list_quotes", // quote_url: "Public URL to view the quote"
@@ -42,10 +41,14 @@ func TestQontosReadsThatHandOutLinksAskEveryCall(t *testing.T) {
 			t.Errorf("%s: hands_out %q, want %q", name, tt.handsOut, HandsOutLink)
 		}
 	}
-	// Qonto's references name no link on this one; a live read decides it.
-	for _, name := range []string{"get_supplier_invoice"} {
+	// Qonto's references name no link on get_supplier_invoice; a live read
+	// decides it. get_client_invoice answers invoice_url, but KIFF reads the
+	// invoice through it to show the owner what a finalise or a send approves
+	// (invoice_ask), so it stays a read until that read runs apart from the
+	// agent's own calls.
+	for _, name := range []string{"get_supplier_invoice", "get_client_invoice"} {
 		if got := appTool("qonto", name, true).HandsOutCalls(); got == HandsOutEvery {
-			t.Errorf("%s: hands out on every call, want a plain read until a live read shows a link", name)
+			t.Errorf("%s: hands out on every call, want a plain read for now", name)
 		}
 	}
 }
