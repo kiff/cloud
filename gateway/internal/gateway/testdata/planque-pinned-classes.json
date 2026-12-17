@@ -218,7 +218,7 @@
   {
    "file": "intercom.json",
    "sha256":
-    "70c0841b530e3b8f77fb28691397bf576cd7cf983a57cc99aaddd04031b4db99"
+    "0024421fe75cd7ced34fdf04908d33ae39680221662fba0ebe1fde588c9830bd"
   },
   {
    "file": "jira.json",
@@ -313,7 +313,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "1efc175c7ec1170941a7c8140eaedb7880965397c354e973b5622abc33f123d5"
+    "8f93deb647afeaffab4fd1e11a95e695240fca30ca35aebefee7423209eb2dc7"
   },
   {
    "file": "sentry.json",
