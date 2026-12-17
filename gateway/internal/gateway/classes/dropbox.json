@@ -238,6 +238,13 @@
    "kind": "irreversible",
    "why": "Held: answers who the team's files may be shared with. A read of who can see or get in is an access read, held on every app.",
    "does": "held"
+  },
+  {
+   "name": "DROPBOX_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connected Dropbox account's identity, its email and name, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

@@ -222,6 +222,13 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the guests on a board who would become billable in a Workspace (GET /1/organizations/{id}/newBillableGuests/{idBoard}): a list of people, an access read raised on every app."
+  },
+  {
+   "name": "TRELLO_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connected Trello account's identity, its username and email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ],
  "nouns": [
