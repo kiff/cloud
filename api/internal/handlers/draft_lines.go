@@ -3,111 +3,145 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
-	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
-// A draft's lines (cardlines): the Card as
-// lines by category, which its owner reads and confirms. They're part of
-// the draft's version, so what's confirmed is what was read, and they never
-// change what a Card enforces. KIFF's own check is the one that can't be
-// left to tafs cloud's: no line understates the Cards. Every category a
-// gateway Card opens, by the tool's class KIFF enforces, is drawn as one the
-// taf may do, never as one it can't, failing closed.
+// A draft's category lines (cardlines): the Card as lines by category,
+// which its owner reads and confirms. KIFF draws them from what it enforces
+// for the draft's gateway Cards read together (each tool's class and KIFF's
+// own gate on its grant), so no line says more or less than the Cards. They
+// are part of the draft's version, so what's confirmed is what was read, and
+// they never change what a Card enforces. The draft's doors come from the
+// submit; the words come in the reader's language when the draft is shown.
 
-type draftLinesKey struct{}
+type draftDoorsKey struct{}
 
-// withDraftLines carries a submit's lines to newDraft, as withOpeningsWant
+// withDraftDoors carries a submit's doors to newDraft, as withOpeningsWant
 // carries its openings: every way a draft is made goes through newDraft.
-func withDraftLines(r *http.Request, raw json.RawMessage) *http.Request {
-	if len(raw) == 0 {
+func withDraftDoors(r *http.Request, doors []cardlines.Door) *http.Request {
+	if len(doors) == 0 {
 		return r
 	}
-	return r.WithContext(context.WithValue(r.Context(), draftLinesKey{}, raw))
+	return r.WithContext(context.WithValue(r.Context(), draftDoorsKey{}, doors))
 }
 
-// draftLines reads the submit's lines and checks them against the Cards it
-// would issue: nil for a draft with none. A status and message refuse it.
+// draftLines draws the lines for cards, with the submit's doors: nil when
+// the draft holds no gateway Card, or when the account's tools can't be read
+// (then no line is drawn rather than a guessed one). A status and message
+// refuse a draft whose lines can't be true.
 func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []mandate.Mandate) (json.RawMessage, int, string) {
-	raw, _ := r.Context().Value(draftLinesKey{}).(json.RawMessage)
-	lines, err := cardlines.Parse(raw)
-	if err != nil {
-		return nil, http.StatusBadRequest, err.Error()
-	}
-	if len(lines) == 0 {
+	doors, _ := r.Context().Value(draftDoorsKey{}).([]cardlines.Door)
+	lines, err := h.drawLines(r, tenantID, cards, doors)
+	switch {
+	case errors.Is(err, cardlines.ErrUnclearUnheld):
+		return nil, http.StatusUnprocessableEntity, err.Error()
+	case err != nil || len(lines) == 0:
 		return nil, 0, ""
+	}
+	out, _ := json.Marshal(lines)
+	return out, 0, ""
+}
+
+// errLinesUnread: the account's tools can't be read, or KIFF can't yet say
+// what it does with some call (gate unknown), so no line is drawn rather than
+// a guessed one.
+var errLinesUnread = errors.New("KIFF can't say yet what it does with every call")
+
+// drawLines is cardlines.Draw for the gateway Cards in cards: each tool by
+// its category, held where every call is held for the owner (a Card that
+// comes home counts 0 of its calls, or KIFF's gate asks) and shut where none
+// runs (a Card that doesn't come home counts 0 of its calls, or KIFF's gate
+// is closed). A tool with no class KIFF can find is gated as the gateway
+// gates it (irreversible, unknown), in its browser category or unclear.
+func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []mandate.Mandate, doors []cardlines.Door) ([]cardlines.Line, error) {
+	var tools []cardlines.Tool
+	gateway := false
+	for _, m := range cards {
+		gateway = gateway || strings.EqualFold(m.Domain, gatewayDomain)
+	}
+	if !gateway {
+		return nil, nil
 	}
 	classes, read := h.toolClassesRead(r, tenantID)
 	if !read {
-		return nil, http.StatusServiceUnavailable, "the account's tools can't be read now, so the lines can't be checked; try again"
+		return nil, errLinesUnread
 	}
 	var readOnly map[string]bool
 	if ro, ok := h.titles.(GatewayToolsReadOnly); ok && h.titles != nil {
+		var err error
 		if readOnly, err = ro.ReadOnlyTools(r.Context(), tenantID); err != nil {
-			return nil, http.StatusServiceUnavailable, "the account's tools can't be read now, so the lines can't be checked; try again"
+			return nil, errLinesUnread
 		}
-	}
-	// What the Cards open, by category, and whether every tool of a category
-	// is stopped each call before it runs: KIFF's own gate on the grant (asks,
-	// or closed), or a Card that counts 0 calls a day. A tool with no class KIFF can find is a
-	// category KIFF can't name: unclear, never skipped.
-	var opened []string
-	held := map[string]bool{}
-	open := func(c string, hold bool) {
-		if !slices.Contains(opened, c) {
-			opened = append(opened, c)
-			held[c] = hold
-			return
-		}
-		held[c] = held[c] && hold
 	}
 	for _, m := range cards {
 		if !strings.EqualFold(m.Domain, gatewayDomain) {
 			continue
 		}
+		owner := m.OnExceed == mandate.OnExceedOwner
 		for _, g := range m.Grants {
-			// A count of 0 calls a day holds the grant's calls when it counts
-			// them: every call of the Card, or the actions it lists.
-			every := m.HoldsCallsOf(g.Action)
+			zero := m.HoldsCallsOf(g.Action)
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
-				// No class KIFF can find: the gateway closes a tool no rule
-				// knows, so it's gated as one (irreversible, unknown), in
-				// its browser category or unclear.
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
 			gv := gateOf(m, g, tc)
+			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
+				return nil, errLinesUnread
+			}
 			c := cardlines.CategoryOf(g.Action, "", false, false)
 			if ok {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
+			}
+			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
+			tool := func(category, gate string) cardlines.Tool {
+				return cardlines.Tool{Category: category, Pay: pay && category == "money",
+					Held: gate == gateAsks || (owner && zero), Shut: gate == gateClosed || (!owner && zero)}
 			}
 			if !tc.Unknown && gv.why == gateWhyAccess {
 				// Calls that hand out access open data leaving, as gate_why
 				// says on the Card tafs cloud and the apps read. Where only
 				// some do, the others open the tool's own category too, held
 				// by what KIFF does with them (gate_else).
-				open(cardlines.DataOut, every || stops(gv.gate))
+				tools = append(tools, tool(cardlines.DataOut, gv.gate))
 				if gv.otherwise == "" {
 					continue
 				}
 				gv.gate = gv.otherwise
 			}
-			open(c, every || stops(gv.gate))
+			tools = append(tools, tool(c, gv.gate))
 		}
 	}
-	if c, bad := cardlines.Understates(lines, opened, held); bad {
-		return nil, http.StatusUnprocessableEntity, "lines_understate: the Cards open " + c + ", and no line says what KIFF does with it (a line asks first only where the Cards hold every call)"
-	}
-	out, _ := json.Marshal(lines)
-	return out, 0, ""
+	return cardlines.Draw(tools, doors)
 }
 
-// stops says whether a gate stops every call before it runs: KIFF asks its
-// owner, or the grant doesn't open the call.
-func stops(gate string) bool { return gate == gateAsks || gate == gateClosed }
+// categoryLinesView is a draft's stored lines in w's words, each with its
+// group, category and door, for the apps to head by group; nil when the
+// draft has none or KIFF has no words for one of them.
+func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
+	var lines []cardlines.Line
+	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil || len(lines) == 0 {
+		return nil
+	}
+	said, err := cardwords.CategoryWords(lines, w)
+	if err != nil {
+		return nil
+	}
+	out := make([]map[string]any, len(lines))
+	for i, l := range lines {
+		v := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		if l.Door != "" {
+			v["door"] = l.Door
+		}
+		out[i] = v
+	}
+	return out
+}

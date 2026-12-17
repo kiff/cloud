@@ -7,197 +7,158 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
-	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
-// The Card as lines by category: a draft
-// may carry the lines its owner reads. They're kept and served with it, its
-// version names them, so a draft confirmed was the one read, and a draft
-// whose lines say less than its Cards let through is refused by id, failing
-// closed. A draft with none is drawn from its Cards as before.
+// groupsOf is a draft's or preview's category lines as category → group
+// (doors as "door:<id>"), and every line's words.
+func groupsOf(t *testing.T, v map[string]any) (map[string]string, []string) {
+	t.Helper()
+	out := map[string]string{}
+	var said []string
+	lines, _ := v["category_lines"].([]any)
+	for _, raw := range lines {
+		l := raw.(map[string]any)
+		k := l["category"].(string)
+		if d, ok := l["door"].(string); ok {
+			k = "door:" + d
+		}
+		out[k] = l["group"].(string)
+		said = append(said, l["words"].(string))
+	}
+	return out, said
+}
+
+// KIFF draws the lines a draft's owner reads from what it enforces for the
+// draft's Cards: kept with the draft, named by its version, served in the
+// reader's words. Lines Coach still sends are never read or shown.
 // Category: authority
-// Attack: a draft's lines understate what its Cards let through, and the owner confirms that
-func TestADraftsLinesAreKeptVersionedAndNeverUnderstateItsCards(t *testing.T) {
+// Attack: a draft carries lines that say less than its Cards let through (Coach's own), and the owner confirms them
+func TestADraftsLinesAreKIFFsKeptAndVersioned(t *testing.T) {
 	t.Parallel()
 	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}}))
-	lines := []map[string]any{
-		{"group": "goes_ahead", "category": "money", "words": "Refunds a payment, up to €150 each"},
-		{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"},
-	}
 	refund := card("rae-refund", "rae")
 	refund["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
-
-	code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{refund}, "lines": lines})
+	coach := []map[string]any{{"group": "cant", "category": "money", "words": "Never refunds"}}
+	code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{refund}, "lines": coach})
 	if code != http.StatusCreated {
-		t.Fatalf("submit with lines: %d %v", code, d)
+		t.Fatalf("submit: %d %v", code, d)
 	}
-	got, _ := json.Marshal(d["lines"])
-	if !strings.Contains(string(got), `"category":"money"`) || !strings.Contains(string(got), "Refunds a payment, up to €150 each") {
-		t.Fatalf("the draft's view doesn't carry its lines: %s", got)
+	groups, said := groupsOf(t, d)
+	if groups["money"] != "asks_first" || groups["unclear"] != "cant" || groups["closed"] != "cant" {
+		t.Errorf("KIFF's lines: %v", groups)
+	}
+	if strings.Contains(strings.Join(said, "|"), "Never refunds") || d["lines"] != nil {
+		t.Errorf("Coach's lines reached the owner: %v", said)
 	}
 	stored, err := r.drafts.Get(t.Context(), "t1", d["id"].(string))
-	if err != nil || len(stored.Lines) == 0 {
-		t.Fatalf("the lines weren't kept: %v %s", err, stored.Lines)
+	if err != nil || len(stored.Lines) == 0 || strings.Contains(string(stored.Lines), "Never") {
+		t.Fatalf("the lines kept: %v %s", err, stored.Lines)
 	}
-	cards, _ := json.Marshal([]any{refund})
-	if v := d["version"].(string); v == agentdrafts.VersionOf("rae", "Rae", stored.Cards) || v != agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines) {
-		t.Errorf("the version doesn't name the lines: %s (cards %s)", v, cards)
-	}
-
-	// Money drawn as something the taf can't do, or left out, is refused: the owner would confirm less than the Card lets through.
-	for _, under := range [][]map[string]any{
-		{{"group": "cant", "category": "money", "words": "Never refunds"}, lines[1]},
-		{lines[1]},
-	} {
-		if code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{refund}, "lines": under}); code != http.StatusUnprocessableEntity ||
-			!strings.Contains(out["error"].(string), "lines_understate") {
-			t.Errorf("understated lines: %d %v", code, out)
-		}
-	}
-	// Lines it can't read are refused before anything is kept.
-	if code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{refund},
-		"lines": []map[string]any{{"group": "maybe", "category": "money", "words": "x"}}}); code != http.StatusBadRequest {
-		t.Errorf("unreadable lines: %d %v", code, out)
-	}
-	// No lines: the version it always had, and no lines in its view.
-	code, plain := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{refund}})
-	if code != http.StatusCreated || plain["lines"] != nil {
-		t.Fatalf("a draft with no lines: %d %v", code, plain)
-	}
-	if p, _ := r.drafts.Get(t.Context(), "t1", plain["id"].(string)); plain["version"] != agentdrafts.VersionOf("rae", "Rae", p.Cards) {
-		t.Errorf("a draft with no lines changed its version: %v", plain["version"])
+	if v := d["version"].(string); v != agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines) {
+		t.Errorf("the version doesn't name the lines: %s", v)
 	}
 }
 
-// The lines are checked against the tools' classes KIFF enforces: when those
-// can't be read, a draft with lines is refused, never taken unchecked.
-func TestADraftsLinesAreRefusedWhenTheClassesCantBeRead(t *testing.T) {
+// When the tools' classes can't be read, KIFF draws no line rather than a
+// guessed one; the draft is taken with its Cards' own lines.
+func TestADraftsLinesAreNotGuessedWhenTheClassesCantBeRead(t *testing.T) {
 	t.Parallel()
 	r := newDraftRig(t, WithMandatesToolTitles(unreadableClasses{}))
-	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")},
-		"lines": []map[string]any{{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}}})
-	if code != http.StatusServiceUnavailable {
-		t.Fatalf("lines with unreadable classes: %d %v", code, out)
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")}})
+	if code != http.StatusCreated || out["category_lines"] != nil {
+		t.Fatalf("unreadable classes: %d %v", code, out["category_lines"])
 	}
-	_ = tooloutcome.ToolClass{}
 }
 
-// A line under "asks you first" promises an ask: KIFF takes it only where
-// its Cards hold every call of that category (gate asks or closed, or a
-// count of 0 a day), never for a category its Cards let run. Search,
-// identity and data leaving aren't decided by a Card's gate (tafs cloud
-// draws them under asks first while their enforcement isn't live), so those
-// keep any group but can't.
+// Each category is in the group KIFF's decision makes true: a write a Card
+// lets run goes ahead, held every call (a count of 0 a day on a Card that
+// comes home) it asks; one category with one tool held and one running goes
+// ahead; a search that runs goes ahead; money KIFF asks for asks.
 // Category: authority
-// Attack: a draft draws a write its Cards let run as one the taf asks about first, and the owner confirms an ask that never comes
-func TestADraftsAsksFirstLineNeedsACardThatHolds(t *testing.T) {
+// Attack: a draft's lines draw a write its Cards let run as one the taf asks about first, and the owner confirms an ask that never comes
+func TestADraftsLinesAreInTheGroupKIFFsDecisionMakesTrue(t *testing.T) {
 	t.Parallel()
 	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}, "update_note": {Class: "write", Known: true, HandsOutRead: true},
 		"browse_act_ab12": {Class: "write", Known: true, HandsOutRead: true}}))
 	tenADay := map[string]any{"quantity": "count", "limit": 10, "window": "calendar_day"}
-	unclear := map[string]any{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}
-	note := func(aggregates ...map[string]any) map[string]any {
+	note := func(id string, aggregates ...map[string]any) map[string]any {
 		if len(aggregates) == 0 {
 			aggregates = []map[string]any{tenADay}
 		}
-		return map[string]any{"id": "rae-note", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}}, "aggregates": aggregates}
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": "update_note"}}, "aggregates": aggregates}
 	}
-	line := func(group, category string) map[string]any {
-		return map[string]any{"group": group, "category": category, "words": "A line the owner reads"}
-	}
-	submit := func(cards []any, lines ...map[string]any) (int, map[string]any) {
-		return r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "lines": append(lines, unclear)})
-	}
-
-	// A write the Card lets run: asks first understates it, goes ahead doesn't.
-	if code, out := submit([]any{note()}, line("asks_first", "change")); code != http.StatusUnprocessableEntity || !strings.Contains(out["error"].(string), "lines_understate") {
-		t.Errorf("asks first for a write that runs: %d %v", code, out)
-	}
-	if code, out := submit([]any{note()}, line("hands_to_you", "change")); code != http.StatusUnprocessableEntity {
-		t.Errorf("hands to you for a write that runs: %d %v", code, out)
-	}
-	if code, out := submit([]any{note()}, line("goes_ahead", "change")); code != http.StatusCreated {
-		t.Errorf("goes ahead for a write that runs: %d %v", code, out)
-	}
-	// The same write held every call (a count of 0 a day): asks first is what KIFF does.
-	held := note(map[string]any{"quantity": "count", "limit": 0, "window": "calendar_day"})
-	if code, out := submit([]any{held}, line("asks_first", "change")); code != http.StatusCreated {
-		t.Errorf("asks first for a write held every call: %d %v", code, out)
-	}
-	// Money always asks its owner.
+	held := note("rae-note", map[string]any{"quantity": "count", "limit": 0, "window": "calendar_day"})
+	refusing := note("rae-note", map[string]any{"quantity": "count", "limit": 0, "window": "calendar_day"})
+	refusing["on_exceed"] = "refuse"
 	refund := card("rae-refund", "rae")
 	refund["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
-	if code, out := submit([]any{refund}, line("asks_first", "money")); code != http.StatusCreated {
-		t.Errorf("asks first for money: %d %v", code, out)
-	}
-	// One category, two tools, one held and one not: its one line speaks for both, so it can't say asks first.
-	if code, out := submit([]any{held, map[string]any{"id": "rae-note2", "subject": "rae", "domain": "gateway",
-		"grants": []map[string]any{{"action": "update_note"}}, "aggregates": []map[string]any{tenADay}}}, line("asks_first", "change")); code != http.StatusUnprocessableEntity {
-		t.Errorf("asks first for a category one Card holds and another lets run: %d %v", code, out)
-	}
-	// Search is no exception: where the Cards let browse_act run, its line goes ahead.
 	act := map[string]any{"id": "rae-act", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "browse_act_ab12"}}, "aggregates": []map[string]any{tenADay}}
-	if code, out := submit([]any{act}, line("asks_first", "search")); code != http.StatusUnprocessableEntity {
-		t.Errorf("asks first for a search that runs: %d %v", code, out)
-	}
-	if code, out := submit([]any{act}, line("goes_ahead", "search")); code != http.StatusCreated {
-		t.Errorf("goes ahead for a search that runs: %d %v", code, out)
+	for name, c := range map[string]struct {
+		cards    []any
+		category string
+		want     string
+	}{
+		"a write that runs":          {[]any{note("rae-note")}, "change", "goes_ahead"},
+		"a write held every call":    {[]any{held}, "change", "asks_first"},
+		"a write refused every call": {[]any{refusing}, "change", "cant"},
+		"one held and one running":   {[]any{held, note("rae-note2")}, "change", "goes_ahead"},
+		"money KIFF asks for":        {[]any{refund}, "money", "asks_first"},
+		"a search that runs":         {[]any{act}, "search", "goes_ahead"},
+		"no Card opens it: no line":  {[]any{act}, "change", ""},
+	} {
+		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
+		if code != http.StatusCreated {
+			t.Fatalf("%s: %d %v", name, code, out)
+		}
+		if groups, _ := groupsOf(t, out); groups[c.category] != c.want {
+			t.Errorf("%s: %s is %q, want %q (%v)", name, c.category, groups[c.category], c.want, groups)
+		}
 	}
 }
 
-// A grant whose tool KIFF finds no class for is a category KIFF can't name:
-// it counts as unclear, so the lines must say so, never skip it.
-// Category: authority
-// Attack: a draft grants a tool KIFF has no class for, and the lines leave it out
+// A grant whose tool KIFF finds no class for is gated as the gateway gates
+// a tool no rule knows: closed where the Card doesn't open it, so its line
+// is unclear under can't, never skipped.
 func TestADraftsLinesCountAToolWithNoClassAsUnclear(t *testing.T) {
 	t.Parallel()
 	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}}))
 	mystery := map[string]any{"id": "rae-mystery", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "mystery_tool"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
-	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{mystery},
-		"lines": []map[string]any{{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}}})
-	if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "unclear") {
-		t.Errorf("a tool with no class, unclear under can't: %d %v", code, out)
-	}
-	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{mystery},
-		"lines": []map[string]any{{"group": "asks_first", "category": "unclear", "words": "Anything it can't read clearly, it asks you first"}}})
-	if code != http.StatusCreated {
-		t.Errorf("a tool with no class, unclear under asks first: %d %v", code, out)
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{mystery}})
+	if groups, _ := groupsOf(t, out); code != http.StatusCreated || groups["unclear"] != "cant" {
+		t.Errorf("a tool with no class: %d %v", code, groups)
 	}
 }
 
-// A tool whose calls hand out access (a share link, an invite) opens data
-// leaving, as tafs cloud reads it from gate_why, whatever the tool's class:
-// KIFF asks its owner for those calls, and the lines say so under data_out.
+// A tool whose calls hand out access opens data leaving, as gate_why says:
+// closed where the Card doesn't open their class, so it can't. Where only
+// some calls hand out, the others open the tool's own category, in the group
+// gate_else makes true.
 // Category: authority
-// Attack: a draft's lines draw a tool that hands out access as a plain change, and the two sides refuse each other or the owner never reads that data leaves
+// Attack: a draft's lines draw a tool that hands out access as a plain change, and the owner never reads that data leaves
 func TestADraftsLinesDrawAHandOutAsDataLeaving(t *testing.T) {
 	t.Parallel()
-	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
+	every := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
 		"update_note": {Class: "write", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}}))
+	some := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
+		"update_note": {Class: "write", Known: true, HandsOut: true, HandsOutRead: true}}))
 	share := map[string]any{"id": "rae-share", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
-	unclear := map[string]any{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}
-	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share},
-		"lines": []map[string]any{{"group": "goes_ahead", "category": "change", "words": "Changes a note"}, unclear}})
-	if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "data_out") {
-		t.Errorf("a hand-out drawn as a change: %d %v", code, out)
+	_, out := every.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share}})
+	if groups, _ := groupsOf(t, out); groups["data_out"] != "cant" || groups["change"] != "" {
+		t.Errorf("every call hands out: %v", groups)
 	}
-	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share},
-		"lines": []map[string]any{{"group": "asks_first", "category": "data_out", "words": "Sharing a note asks you first"}, unclear}})
-	if code != http.StatusCreated {
-		t.Errorf("a hand-out drawn as data leaving, asks first: %d %v", code, out)
+	_, out = some.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{share}})
+	if groups, _ := groupsOf(t, out); groups["data_out"] != "cant" || groups["change"] != "goes_ahead" {
+		t.Errorf("some calls hand out: %v", groups)
 	}
 }
 
 // A gated class KIFF lets run (gate open: an opened delete nothing counts;
-// gate limits: within a count of every call) is never drawn as asking first.
-// Category: authority
-// Attack: a draft draws a delete the Card opens, or one within its count, as one the taf asks about first
-func TestADraftsAsksFirstLineOverAnOpenOrLimitsGate(t *testing.T) {
+// gate limits: within a count of every call) goes ahead.
+func TestADraftsLinesOverAnOpenOrLimitsGateGoAhead(t *testing.T) {
 	t.Parallel()
 	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
 		"refund": {Class: "delete", Known: true, HandsOutRead: true}, "update_note": {Class: "delete", Known: true, HandsOutRead: true}}))
-	unclear := map[string]any{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}
 	opened := []map[string]any{{"class": "delete"}}
 	for name, c := range map[string]map[string]any{
 		"open": {"id": "rae-open", "subject": "rae", "domain": "gateway",
@@ -207,46 +168,32 @@ func TestADraftsAsksFirstLineOverAnOpenOrLimitsGate(t *testing.T) {
 			"grants":     []map[string]any{{"action": "update_note", "opens": opened}},
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}},
 	} {
-		shown, _ := json.Marshal(c)
-		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c},
-			"lines": []map[string]any{{"group": "asks_first", "category": "change", "words": "Deletes; asks you first"}, unclear}})
-		if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "change") {
-			t.Errorf("%s: asks first over a gate that runs: %d %v (%s)", name, code, out, shown)
-		}
-		code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c},
-			"lines": []map[string]any{{"group": "goes_ahead", "category": "change", "words": "Deletes"}, unclear}})
-		if code != http.StatusCreated {
-			t.Errorf("%s: goes ahead over a gate that runs: %d %v", name, code, out)
+		_, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})
+		if groups, _ := groupsOf(t, out); groups["change"] != "goes_ahead" {
+			t.Errorf("%s: %v", name, groups)
 		}
 	}
 }
 
-// A tool that hands out access on some calls only opens two categories:
-// data leaving for those calls (KIFF asks each), and its class's for the
-// others, held by what KIFF does with them (gate_else).
-// Category: authority
-// Attack: a tool's calls that hand out nothing run unasked while the lines name only the hand-out
-func TestADraftsLinesDrawASometimesHandOutTwice(t *testing.T) {
+// The preview carries the lines the draft will, with a line per replying
+// door, worded in the reader's language.
+func TestThePreviewCarriesTheLinesAndTheDoors(t *testing.T) {
 	t.Parallel()
-	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
-		"update_note": {Class: "write", Known: true, HandsOut: true, HandsOutRead: true}}))
-	c := map[string]any{"id": "rae-share", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}},
-		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
-	unclear := map[string]any{"group": "cant", "category": "unclear", "words": "Anything it can't read clearly, it doesn't do"}
-	data := map[string]any{"group": "asks_first", "category": "data_out", "words": "Sharing a note asks you first"}
-	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}, "lines": []map[string]any{data, unclear}})
-	if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "change") {
-		t.Errorf("only the hand-out drawn: %d %v", code, out)
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"update_note": {Class: "write", Known: true, HandsOutRead: true}}))
+	body := map[string]any{"agent_id": "rae", "label": "Rae", "doors": []map[string]any{{"id": "email", "replies": "auto"}, {"id": "sms", "replies": "ask"}},
+		"cards": []any{map[string]any{"id": "rae-note", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}}}
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body)
+	var got map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &got)
+	groups, said := groupsOf(t, got)
+	if rr.Code != http.StatusOK || groups["change"] != "goes_ahead" || groups["door:email"] != "goes_ahead" || groups["door:sms"] != "asks_first" ||
+		!strings.Contains(strings.Join(said, "|"), "Replying on email: goes ahead") {
+		t.Fatalf("preview: %d %v %q", rr.Code, groups, said)
 	}
-	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c},
-		"lines": []map[string]any{data, {"group": "asks_first", "category": "change", "words": "Changes a note; asks you first"}, unclear}})
-	if code != http.StatusUnprocessableEntity || !strings.Contains(fmtAny(out["error"]), "change") {
-		t.Errorf("the other calls drawn as asking: %d %v", code, out)
-	}
-	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c},
-		"lines": []map[string]any{data, {"group": "goes_ahead", "category": "change", "words": "Changes a note"}, unclear}})
-	if code != http.StatusCreated {
-		t.Errorf("both drawn as KIFF does them: %d %v", code, out)
+	code, d := r.submit(admin(), body)
+	if dg, _ := groupsOf(t, d); code != http.StatusCreated || dg["door:sms"] != "asks_first" {
+		t.Errorf("the draft's doors: %d %v", code, dg)
 	}
 }
 

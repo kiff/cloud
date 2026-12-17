@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -13,14 +13,14 @@ import (
 // with the language's own separator; the unclear line is its whole sentence,
 // and a door's line is labelled with the door. In every language.
 func TestCategoryLinesInWords(t *testing.T) {
-	lines := []CategoryLine{
-		{Group: GroupGoesAhead, Category: CategoryRead},
-		{Group: GroupAsksFirst, Category: CategoryChange},
-		{Group: GroupHandsToYou, Category: CategoryIdentity},
-		{Group: GroupCant, Category: CategoryMoney},
-		{Group: GroupCant, Category: CategoryClosed},
-		{Group: GroupAsksFirst, Category: CategoryUnclear},
-		{Group: GroupGoesAhead, Category: CategorySend, Door: "email"},
+	lines := []cardlines.Line{
+		{Group: cardlines.GoesAhead, Category: "read"},
+		{Group: cardlines.AsksFirst, Category: "change"},
+		{Group: cardlines.HandsToYou, Category: cardlines.Identity},
+		{Group: cardlines.Cant, Category: "money"},
+		{Group: cardlines.Cant, Category: "closed"},
+		{Group: cardlines.AsksFirst, Category: "unclear"},
+		{Group: cardlines.GoesAhead, Category: "send", Door: "email"},
 	}
 	en := words.Of(words.EN)
 	got, err := CategoryWords(lines, en)
@@ -57,15 +57,15 @@ func TestCategoryLinesInWords(t *testing.T) {
 		}
 	}
 	// A line KIFF has no words for is an error, never a guessed line.
-	if _, err := CategoryWords([]CategoryLine{{Group: "maybe", Category: CategoryRead}}, en); err == nil {
+	if _, err := CategoryWords([]cardlines.Line{{Group: "maybe", Category: "read"}}, en); err == nil {
 		t.Error("an unknown group was worded")
 	}
-	if _, err := CategoryWords([]CategoryLine{{Group: GroupCant, Category: "teleport"}}, en); err == nil {
+	if _, err := CategoryWords([]cardlines.Line{{Group: cardlines.Cant, Category: "teleport"}}, en); err == nil {
 		t.Error("an unknown category was worded")
 	}
-	// From the Cards to the words, one Card: a read within its count goes ahead.
-	g, _ := CategoryGroups([]Card{{OnExceed: "refuse", Grants: []Grant{{Action: "list_orders", Class: mandate.ClassRead}}, Aggregates: count(20)}}, nil, nil)
-	if w, _ := CategoryWords(g, en); len(w) == 0 || w[0] != "Read or navigate, results pages included: goes ahead" {
-		t.Errorf("one read Card: %q", w)
+	// From what the Cards open to the words: a read running within its figures goes ahead.
+	drawn, _ := cardlines.Draw([]cardlines.Tool{{Category: "read"}}, nil)
+	if got, _ := CategoryWords(drawn, en); len(got) == 0 || got[0] != "Read or navigate, results pages included: goes ahead" {
+		t.Errorf("one read: %q", got)
 	}
 }
