@@ -47,3 +47,22 @@ func TestOnlyTheRoutePolicySaysARequestIsSigned(t *testing.T) {
 		t.Errorf("WithSignedWith found in %d files, want the policy and its definition (%d): the walk missed them", calls, len(allowed))
 	}
 }
+
+// Invariant: only Setup's own key is Setup: the role alone, on another agent's key, isn't
+// Category: authority
+// Attack: a taf's key carrying Setup's role reaches what only Coach's setup key may do (saving the account's domain draft)
+// Refused: IsSetup needs both Setup's agent and its role
+func TestOnlySetupsOwnKeyIsSetup(t *testing.T) {
+	for name, c := range map[string]struct {
+		id   Identity
+		want bool
+	}{
+		"Setup's key":                    {Identity{AgentID: SetupAgentID, Roles: []string{RoleSetupReader}}, true},
+		"a taf's key with Setup's role":  {Identity{AgentID: "agent-a", Roles: []string{RoleSetupReader}}, false},
+		"Setup's agent without the role": {Identity{AgentID: SetupAgentID}, false},
+	} {
+		if IsSetup(c.id) != c.want {
+			t.Errorf("%s: %v", name, !c.want)
+		}
+	}
+}

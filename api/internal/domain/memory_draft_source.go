@@ -35,13 +35,17 @@ func (m *MemoryDraftSource) Load(_ context.Context, tenantID string) (TenantDraf
 
 // Save implements DraftSource. Last write wins; UpdatedAt is
 // stamped on every call.
-func (m *MemoryDraftSource) Save(_ context.Context, tenantID string, yaml []byte) error {
+func (m *MemoryDraftSource) Save(_ context.Context, tenantID string, yaml []byte, by string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if old, ok := m.all[tenantID]; ok && by != PreparedByPerson && old.PreparedBy == PreparedByPerson {
+		return ErrPersonsDraft
+	}
 	m.all[tenantID] = TenantDraft{
-		TenantID:  tenantID,
-		YAML:      append([]byte(nil), yaml...),
-		UpdatedAt: time.Now().Unix(),
+		TenantID:   tenantID,
+		YAML:       append([]byte(nil), yaml...),
+		UpdatedAt:  time.Now().Unix(),
+		PreparedBy: by,
 	}
 	return nil
 }
