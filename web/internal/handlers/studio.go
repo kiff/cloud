@@ -340,9 +340,9 @@ func (h *StudioHandler) flash(w http.ResponseWriter, msg string) {
 
 // activateYAML is the block-free completion path. A developer who
 // finished their domain in the codebase (scaffold → fill → `kiff verify`)
-// brings the completed kiff.yaml back here, and it is validated and
-// activated in one shot via PUT /v1/me/domain — no block-form, no draft
-// round-trip. This is the path that lets a derived draft (which lands at
+// brings the completed kiff.yaml back here; it is saved as the draft and
+// the person reads it in KIFF's words and signs it (domainDraft) — no
+// block-form, and nothing in force without the signature. This is the path that lets a derived draft (which lands at
 // StageScratch, actions-only, and is not activatable as-is) reach active
 // without the legacy editor — the prerequisite for retiring it. On a
 // still-incomplete contract the api returns 422 and we surface exactly
@@ -372,55 +372,46 @@ func (h *StudioHandler) activateYAML(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Domain-aware save: when Build was editing a selected existing domain
-	// (hidden `domain` field), update THAT domain in place via the
-	// per-domain endpoint, rather than the singular default activate.
-	if domain := strings.TrimSpace(r.PostFormValue("domain")); domain != "" {
-		if _, err := h.api.UpdateDomainBearer(r.Context(), bearer, domain, []byte(yaml)); err != nil {
-			var verr *apiclient.DomainValidationError
-			switch {
-			case errors.As(err, &verr):
-				msg := "Not saved — the contract isn't valid: " + verr.Message
-				if len(verr.Issues) > 0 {
-					msg += " (" + verr.Issues[0].Message + ")"
-				}
-				h.flash(w, msg)
-			case errors.Is(err, apiclient.ErrDomainRenameUnsupported):
-				h.flash(w, "The domain name can't change here — in-place edit keeps the identity. Revert the name in the YAML and save again.")
-			default:
-				h.flash(w, "could not save: "+err.Error())
-			}
-			http.Redirect(w, r, "/dashboard/build?domain="+url.QueryEscape(domain), http.StatusSeeOther)
-			return
-		}
-		_ = h.sessions.IssueFlash(w, session.Flash{
-			Kind:    session.FlashDomainValidated,
-			Message: domain + " validated and saved. The updated contract is governing.",
-		})
-		http.Redirect(w, r, "/dashboard/domains/"+url.PathEscape(domain), http.StatusSeeOther)
+	// The finished kiff.yaml is saved as the account's draft, never put in
+	// force: the person reads it in KIFF's words and signs it. When Build
+	// was editing a selected domain (hidden `domain` field), the draft must
+	// be that domain's, and "Change them" comes back to it.
+	domain := strings.TrimSpace(r.PostFormValue("domain"))
+	back := "/dashboard/build"
+	if domain != "" {
+		back += "?domain=" + url.QueryEscape(domain)
+	}
+	d, err := h.api.PutDraftBearer(r.Context(), bearer, []byte(yaml))
+	switch {
+	case err == nil:
+	case errors.Is(err, apiclient.ErrDomainLimitReached):
+		h.flash(w, "Not saved: you've reached your plan's domain limit. Delete a domain or upgrade your plan to add another.")
+		http.Redirect(w, r, back, http.StatusSeeOther)
+		return
+	case errors.Is(err, apiclient.ErrDomainManageForbidden):
+		h.flash(w, "Not saved: your role on this account can't change domains. Ask an admin or editor of the account.")
+		http.Redirect(w, r, back, http.StatusSeeOther)
+		return
+	default:
+		h.logger.WarnContext(r.Context(), "studio: save draft failed", slog.String("err", err.Error()))
+		h.flash(w, "Not saved. Try again in a moment.")
+		http.Redirect(w, r, back, http.StatusSeeOther)
 		return
 	}
-
-	if _, err := h.api.PutDomainBearer(r.Context(), bearer, []byte(yaml)); err != nil {
-		var verr *apiclient.DomainValidationError
-		if errors.As(err, &verr) {
-			msg := "Not activated — the contract isn't complete yet: " + verr.Message
-			if len(verr.Issues) > 0 {
-				msg += " (" + verr.Issues[0].Message + ")"
-			}
-			msg += ". Finish it in your repo, run kiff verify, and import again."
-			h.flash(w, msg)
-		} else {
-			h.flash(w, "could not activate: "+err.Error())
+	switch {
+	case d.Parsed == nil:
+		msg := "Not saved for signing — the contract isn't complete yet"
+		if len(d.Issues) > 0 {
+			msg += " (" + d.Issues[0].Message + ")"
 		}
-		http.Redirect(w, r, "/dashboard/build", http.StatusSeeOther)
-		return
+		h.flash(w, msg+". Finish it in your repo, run kiff verify, and import again.")
+		http.Redirect(w, r, back, http.StatusSeeOther)
+	case domain != "" && d.Parsed.Domain != domain:
+		h.flash(w, "The domain name can't change here — in-place edit keeps the identity. Revert the name in the YAML and save again.")
+		http.Redirect(w, r, back, http.StatusSeeOther)
+	default:
+		http.Redirect(w, r, signHref(back), http.StatusSeeOther)
 	}
-	_ = h.sessions.IssueFlash(w, session.Flash{
-		Kind:    session.FlashDomainValidated,
-		Message: "Domain validated and activated from your codebase. It's now governing in observe.",
-	})
-	http.Redirect(w, r, "/dashboard/domains", http.StatusSeeOther)
 }
 
 // ---------- scaffold downloads ----------

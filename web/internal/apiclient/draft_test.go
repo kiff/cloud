@@ -309,3 +309,29 @@ func TestACreate403IsThePlanOnlyByItsCode(t *testing.T) {
 		}
 	}
 }
+
+// Saving or signing a draft is refused for the plan's cap or for the
+// person's role, each by its code, so the page says which.
+func TestADraft403IsReadByItsCode(t *testing.T) {
+	t.Parallel()
+	for code, want := range map[string]error{"domain_limit_reached": apiclient.ErrDomainLimitReached, "domain_manage_forbidden": apiclient.ErrDomainManageForbidden, "": apiclient.ErrDomainManageForbidden} {
+		body := map[string]any{"error": "refused", "code": code}
+		srv := fakeAPI(t, map[string]http.HandlerFunc{
+			"PUT /v1/me/domain/draft": func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_ = json.NewEncoder(w).Encode(body)
+			},
+			"POST /v1/me/domain/draft/activate": func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_ = json.NewEncoder(w).Encode(body)
+			},
+		})
+		c := newSessionClient(t, srv)
+		if _, err := c.PutDraftBearer(context.Background(), "abc", []byte("domain: x")); !errors.Is(err, want) {
+			t.Errorf("save, code %q: %v, want %v", code, err, want)
+		}
+		if _, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64)); !errors.Is(err, want) {
+			t.Errorf("sign, code %q: %v, want %v", code, err, want)
+		}
+	}
+}

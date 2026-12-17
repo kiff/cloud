@@ -121,6 +121,8 @@ func (c *Client) PutDraftBearer(ctx context.Context, bearer string, yaml []byte)
 		return &d, nil
 	case http.StatusUnauthorized:
 		return nil, ErrUnauthorized
+	case http.StatusForbidden:
+		return nil, forbiddenErr(respBody)
 	case http.StatusRequestEntityTooLarge:
 		return nil, errors.New("apiclient: draft yaml exceeds the cloud's per-request limit")
 	default:
@@ -208,6 +210,8 @@ func (c *Client) ActivateDraftBearer(ctx context.Context, bearer, digest string)
 	case http.StatusNotFound:
 		// No draft to activate.
 		return nil, ErrDraftNotFound
+	case http.StatusForbidden:
+		return nil, forbiddenErr(respBody)
 	case http.StatusConflict:
 		return nil, ErrDraftChanged
 	case http.StatusUnprocessableEntity:

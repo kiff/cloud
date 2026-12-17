@@ -8,10 +8,11 @@ import (
 	"testing"
 )
 
-// createDomainAPI serves GET /v1/me (for page chrome) and POST
-// /v1/me/domains with a configurable status + body, so the web create
-// flow can be exercised against each branch: 201 success, 409 clash,
-// 422 validation.
+// createDomainAPI serves GET /v1/me (for page chrome), GET /v1/me/domains
+// (one domain, "beta"), GET /v1/me/domain/draft and PUT
+// /v1/me/domain/draft with a configurable status and body: the dashboard's
+// create saves a draft the person then reads and signs. It never creates a
+// domain directly.
 func createDomainAPI(t *testing.T, status int, body map[string]any) *httptest.Server {
 	t.Helper()
 	mux := http.NewServeMux()
@@ -31,10 +32,26 @@ func createDomainAPI(t *testing.T, status int, body map[string]any) *httptest.Se
 			"tenant_display_name": "Alice's Team", "api_key": true,
 		})
 	})
-	mux.HandleFunc("POST /v1/me/domains", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /v1/me/domains", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSONForTest(w, http.StatusOK, map[string]any{"domains": []any{map[string]any{"name": "beta"}}})
+	})
+	mux.HandleFunc("GET /v1/me/domain/draft", func(w http.ResponseWriter, _ *http.Request) {
+		writeJSONForTest(w, http.StatusOK, map[string]any{"yaml": "domain: gamma\nentity: Order\n"})
+	})
+	mux.HandleFunc("PUT /v1/me/domain/draft", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSONForTest(w, status, body)
 	})
+	mux.HandleFunc("POST /v1/me/domains", func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("the dashboard created a domain with no signature")
+		w.WriteHeader(http.StatusInternalServerError)
+	})
 	return srv
+}
+
+// saved is a draft the API saved, worded, for the domain named.
+func saved(name string) map[string]any {
+	return map[string]any{"yaml": "domain: " + name, "digest": strings.Repeat("d", 64),
+		"parsed": map[string]any{"domain": name}, "lines": []string{"An order goes: new → paid"}}
 }
 
 func TestNewDomain_RendersForm(t *testing.T) {
@@ -61,7 +78,7 @@ func TestNewDomain_RendersForm(t *testing.T) {
 func TestCreateDomain_SuccessRedirects(t *testing.T) {
 	t.Parallel()
 	mgr := newOnboardingTestSessionManager(t)
-	srv := createDomainAPI(t, http.StatusCreated, map[string]any{"domain": "gamma", "entity": "Order"})
+	srv := createDomainAPI(t, http.StatusOK, saved("gamma"))
 	gated := newDomainsMux(t, srv, mgr)
 
 	form := url.Values{"yaml": {"domain: gamma\nentity: Order\n"}}
@@ -74,18 +91,19 @@ func TestCreateDomain_SuccessRedirects(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("create status = %d, want 303; body=%s", rec.Code, rec.Body.String())
 	}
-	if loc := rec.Header().Get("Location"); loc != "/dashboard/domains/gamma" {
-		t.Errorf("redirect = %q, want /dashboard/domains/gamma", loc)
+	// The person reads the rules and signs them: nothing is in force yet.
+	if loc := rec.Header().Get("Location"); loc != "/dashboard/domain-draft?back=%2Fdashboard%2Fdomains%2Fnew%3Fdraft%3D1" {
+		t.Errorf("redirect = %q, want the sign page", loc)
 	}
 }
 
 func TestCreateDomain_ConflictRerendersWithYAML(t *testing.T) {
 	t.Parallel()
 	mgr := newOnboardingTestSessionManager(t)
-	srv := createDomainAPI(t, http.StatusConflict, map[string]any{"error": "exists"})
+	srv := createDomainAPI(t, http.StatusOK, saved("beta"))
 	gated := newDomainsMux(t, srv, mgr)
 
-	const yaml = "domain: gamma\nentity: Order\n"
+	const yaml = "domain: beta\nentity: Order\n"
 	form := url.Values{"yaml": {yaml}}
 	req := httptest.NewRequest(http.MethodPost, "/dashboard/domains", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -101,7 +119,7 @@ func TestCreateDomain_ConflictRerendersWithYAML(t *testing.T) {
 		t.Errorf("conflict page missing the name-taken message; body=%s", body)
 	}
 	// The posted YAML is preserved so the user does not lose their work.
-	if !strings.Contains(body, "domain: gamma") {
+	if !strings.Contains(body, "domain: beta") {
 		t.Errorf("conflict page did not preserve the posted YAML")
 	}
 }
@@ -109,8 +127,8 @@ func TestCreateDomain_ConflictRerendersWithYAML(t *testing.T) {
 func TestCreateDomain_ValidationRerendersWithIssues(t *testing.T) {
 	t.Parallel()
 	mgr := newOnboardingTestSessionManager(t)
-	srv := createDomainAPI(t, http.StatusUnprocessableEntity, map[string]any{
-		"error": "domain fails validation; cannot create",
+	srv := createDomainAPI(t, http.StatusOK, map[string]any{
+		"yaml": "domain: gamma", "lines_error": "invalid",
 		"issues": []map[string]any{
 			{"path": "actions[0].executor", "message": "unknown executor"},
 		},
@@ -204,5 +222,18 @@ func TestCreateDomain_AnUnwordedFailureNeverShowsTheError(t *testing.T) {
 		if strings.Contains(body, raw) {
 			t.Errorf("the page shows %q", raw)
 		}
+	}
+}
+
+// Back from the sign page, the form holds the draft's YAML to change.
+func TestNewDomain_BackFromSigningHoldsTheDraft(t *testing.T) {
+	t.Parallel()
+	mgr := newOnboardingTestSessionManager(t)
+	gated := newDomainsMux(t, createDomainAPI(t, http.StatusOK, saved("gamma")), mgr)
+	if body := getDomains(t, gated, mgr, "/dashboard/domains/new?draft=1"); !strings.Contains(body, "domain: gamma") {
+		t.Errorf("the form doesn't hold the draft")
+	}
+	if body := getDomains(t, gated, mgr, "/dashboard/domains/new"); strings.Contains(body, "domain: gamma") {
+		t.Errorf("a new form holds the draft")
 	}
 }
