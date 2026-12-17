@@ -3029,5 +3029,48 @@
    ],
    "kind": "named"
   }
+ ],
+ "cases_about": "Tools the cases sweep found with no reviewed row. Each must be raised by the universal rule alone (field), or held by the answer-time pass (value). They're never added as raise-only class rows.",
+ "cases": [
+  {
+   "app": "zoom",
+   "tool": "ZOOM_LIST_MEETINGS",
+   "fields": [
+    "join_url"
+   ],
+   "why": "Zoom's meeting list answers each meeting's join_url, which carries the passcode (pwd=), so whoever holds it joins with no sign-in."
+  },
+  {
+   "app": "github",
+   "tool": "GITHUB_GET_A_RELEASE_ASSET",
+   "fields": [
+    "browser_download_url"
+   ],
+   "why": "A release asset answers browser_download_url. On a private repository, fetching it as the account returns a short-lived signed download."
+  },
+  {
+   "app": "intercom",
+   "tool": "INTERCOM_GET_TICKET",
+   "fields": [
+    "url"
+   ],
+   "why": "A ticket's attachments each answer a url to the file. Whether it opens with no sign-in needs a live check; the rule holds it either way."
+  },
+  {
+   "app": "bexio",
+   "tool": "network_link",
+   "fields": [
+    "network_link"
+   ],
+   "why": "bexio answers a document's network_link, a share link to it; the name ends in link."
+  },
+  {
+   "app": "zendesk",
+   "tool": "ZENDESK_LIST_ARTICLE_ATTACHMENTS",
+   "fields": [
+    "content_url"
+   ],
+   "why": "A help center article's attachments answer content_url; for a draft or restricted article the file is otherwise behind sign-in."
+  }
  ]
 }
