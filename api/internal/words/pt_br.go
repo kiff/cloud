@@ -78,6 +78,8 @@ func init() {
 		"CardChangeBody":         "{0} alterou um Card de {1} para que a ação retida {2} em {3} pudesse prosseguir. A separação de funções está ativada, então isto é uma alteração do Card, não uma aprovação de um aprovador; ela fica registrada no Card.",
 		"CardChangeSubject":      "Um Card foi alterado para deixar passar uma ação retida",
 		"EachCallAsks":           "Cada chamada pergunta a você primeiro",
+		"MoreAsksFirst":          "; acima disso, pergunta a você primeiro",
+		"ThenAsks":               ", depois pergunta a você",
 		"KindYouSaidUndoable":    "Você disse que “{0}” pode ser desfeito.",
 		"KindYouSaidNoDelete":    "Você disse que “{0}” só altera, não apaga.",
 		"KindYouSaidOnlyReads":   "Você disse que “{0}” só lê.",

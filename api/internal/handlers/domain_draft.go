@@ -73,6 +73,7 @@ type DraftHandler struct {
 	runtimes RuntimeResetter
 	pool     *pgxpool.Pool
 	controls domain.ControlStore // may be nil; control records are best-effort
+	units    AccountUnits        // where a template draft's currency comes from; nil: none known
 	logger   *slog.Logger
 
 	maxYAMLBytes int64
@@ -250,9 +251,36 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	yamlBytes, ok := h.readYAMLBody(w, r)
-	if !ok {
-		return
+	// A standard domain by its slug (?template=): KIFF's catalogue YAML,
+	// never the caller's. Coach's setup key saves only this way, and only
+	// one of the standard domains; any other YAML it would send is refused.
+	var yamlBytes []byte
+	if _, bySlug := r.URL.Query()["template"]; bySlug {
+		if yamlBytes, ok = templateDraft(w, r, auth.IsSetup(id)); !ok {
+			return
+		}
+		filled, err := withAccountUnit(r.Context(), h.units, id.Tenant, yamlBytes)
+		var unknown unitUnknown
+		switch {
+		case errors.As(err, &unknown):
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "account_unit_unknown", "reason": unknown.reason,
+				"message": "this domain's amounts need the account's currency, and its connected money tools don't name exactly one counted in cents; nothing was saved"})
+			return
+		case err != nil:
+			h.logger.ErrorContext(r.Context(), "draft: the account's unit couldn't be read", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account's money tools couldn't be read; try again"})
+			return
+		}
+		yamlBytes = filled
+	} else {
+		if auth.IsSetup(id) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "setup_key_saves_a_template",
+				"message": "Coach's key saves a standard domain by its slug (?template=), never YAML"})
+			return
+		}
+		if yamlBytes, ok = h.readYAMLBody(w, r); !ok {
+			return
+		}
 	}
 
 	// Coach's setup key may save a draft (the owner's yes); it grants
