@@ -310,3 +310,17 @@ func TestTheClassesVersionChangesWithTheTablesAndTheRules(t *testing.T) {
 		t.Errorf("answered version %q", out.ClassesVersion)
 	}
 }
+
+// The connection service's own signature vector (computed apart, with
+// another HMAC library): the same secret, id, timestamp and body give the
+// same signature here, so the two sides sign one way.
+func TestTheConnectionsClassifySignatureVectorIsOneKIFFTakes(t *testing.T) {
+	body := []byte(`[{"vendor_tool":"list_rows"}]`)
+	const sig = "v1,+2YneCBCEPNtg3wf1GluL1rCCVIhuji3TEnUtUWzajI="
+	if !signedByConnection("secret", classifyIDPrefix+"req-1", "1700000000", sig, body, time.Unix(1700000000, 0)) {
+		t.Fatal("the connection's vector isn't a signature KIFF takes")
+	}
+	if signedByConnection("secret", "req-1", "1700000000", sig, body, time.Unix(1700000000, 0)) {
+		t.Fatal("the vector verifies without classify:")
+	}
+}
