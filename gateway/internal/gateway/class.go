@@ -731,7 +731,7 @@ func (t Tool) ClassBy() (Class, string) {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: onPlanqueGrant(t)}
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t)}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
