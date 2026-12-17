@@ -3074,5 +3074,27 @@
    "why": "A help center article's attachments answer content_url; for a draft or restricted article the file is otherwise behind sign-in. The tool's slug is read from the catalog at the build.",
    "slug_from": "planque's served catalog, at the build"
   }
+ ],
+ "lowerings_about": "Two-signal lowering rows the build's TestALinkReadLowersOnlyWithTwoSignals starts from. Each names the field, the vendor's reference saying the link needs the account's own sign-in, and that host. The host is checked on every answer; a value on any other host is taken out. Values a person typed (a respondent's url answer) and public pages (a form's display link) are never lowered.",
+ "lowerings": [
+  {
+   "app": "typeform",
+   "field": "file_url",
+   "host": "api.typeform.com",
+   "reference": "https://www.typeform.com/developers/responses/reference/get-a-file-from-a-response/",
+   "why": "A response's uploaded file is served at api.typeform.com/forms/{form_id}/responses/{response_id}/fields/{field_id}/files/{filename}, and the reference says the endpoint requires the account's personal access token (401 without it)."
+  }
+ ],
+ "not_lowered": [
+  {
+   "app": "typeform",
+   "field": "_links.display",
+   "why": "The form's public page: anyone with it can open the form, so it stays a raise."
+  },
+  {
+   "app": "typeform",
+   "field": "answers[].url",
+   "why": "A URL a respondent typed: any host, so it's taken out of an unasked answer."
+  }
  ]
 }
