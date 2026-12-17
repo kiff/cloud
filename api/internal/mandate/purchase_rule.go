@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
@@ -172,6 +173,25 @@ const (
 	MaxPurchaseCategories = 20
 	MaxPriceRuleFor       = 3
 )
+
+// BuyingGrant is the Card of cards in force at now, held by agent, whose
+// grant for action buys in currency, and that grant's purchase rule. The
+// currency is the checkout's, as KIFF read it: a purchase in any other
+// currency finds no grant, and is refused rather than counted against a
+// rule in another currency. The first such Card, in the order given.
+func BuyingGrant(cards []Mandate, agent, action, currency string, now time.Time) (Mandate, PurchaseRule, bool) {
+	for _, m := range cards {
+		if !m.Active(now) || !slices.Contains(m.HolderList(), agent) {
+			continue
+		}
+		for _, g := range m.Grants {
+			if g.Action == action && g.Purchase != nil && g.Purchase.Currency == currency {
+				return m, *g.Purchase, true
+			}
+		}
+	}
+	return Mandate{}, PurchaseRule{}, false
+}
 
 func validatePurchase(action string, g Grant) error {
 	p := g.Purchase
