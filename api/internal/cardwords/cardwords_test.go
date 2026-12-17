@@ -124,7 +124,8 @@ func TestLinesOnACardThatAsks(t *testing.T) {
 		{"owner", 20, "calendar_day", []string{"Refund a payment: up to $40 each; more asks you first", "$300 in total a day, then it asks you", "20 calls a day, then it asks you"}},
 		{"owner", 20, "rolling_24h", []string{"Refund a payment: up to $40 each; more asks you first", "$300 in any 24 hours, then it asks you", "20 calls in any 24 hours, then it asks you"}},
 		{"owner", 20, "lifetime", []string{"Refund a payment: up to $40 each; more asks you first", "$300 in total, then it asks you", "20 calls in total, then it asks you"}},
-		{"refuse", 0, "calendar_day", []string{"Refund a payment: up to $40 each", "$300 in total a day", "0 calls a day"}},
+		{"refuse", 0, "calendar_day", []string{"Refund a payment", "Each call is refused"}},
+		{"", 0, "rolling_7d", []string{"Refund a payment", "Each call is refused"}},
 		{"refuse", 20, "calendar_day", []string{"Refund a payment: up to $40 each", "$300 in total a day", "20 calls a day"}},
 		{"", 20, "calendar_day", []string{"Refund a payment: up to $40 each", "$300 in total a day", "20 calls a day"}},
 	} {
@@ -135,6 +136,31 @@ func TestLinesOnACardThatAsks(t *testing.T) {
 		if err != nil || !slices.Equal(got, c.want) {
 			t.Errorf("%q %d %s:\n%q %v\nwant\n%q", c.onExceed, c.limit, c.window, got, err, c.want)
 		}
+	}
+	// A Card that refuses with a count of 0 refuses every call: it names each
+	// grant and says so once, with no figure, total, opening or purchase that
+	// would read as a call it lets through. KIFF's own ceiling (guard) of 0
+	// isn't one, and a per-item count of 0 is still a count.
+	refused := []Grant{{
+		Action: "create_refund", Title: "Refund a payment",
+		PerAction: []PerAction{{Quantity: "sum(amount)", Max: 4000, Unit: "USD", Scale: 2}},
+		Opens:     []Opening{{Class: mandate.ClassMoney}},
+		Resources: &Resources{Parameter: "currency", Values: []string{"usd"}},
+	}, {Action: "list_refunds", Title: "List refunds"}}
+	if got, err := Lines(Card{OnExceed: "refuse", Grants: refused, Aggregates: []Aggregate{
+		{Quantity: "count", Limit: 0, Window: "calendar_day"},
+	}}, nil, en); err != nil || !slices.Equal(got, []string{"Refund a payment", "List refunds", "Each call is refused"}) {
+		t.Errorf("refused every call: %q %v", got, err)
+	}
+	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
+		{Quantity: "count", Limit: 0, Window: "calendar_day", Origin: string(mandate.OriginGuard)},
+	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each"}) {
+		t.Errorf("guard of 0: %q", got)
+	}
+	if got, _ := Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: []Aggregate{
+		{Quantity: "count", Limit: 0, Window: "rolling_7d", Per: "invoice_id"},
+	}}, nil, en); !slices.Equal(got, []string{"Refund a payment: up to $40 each", "0 calls in any 7 days for each invoice id"}) {
+		t.Errorf("per-item count of 0: %q", got)
 	}
 	// A grant with no cap says nothing about asking: there's no limit to pass.
 	if got, _ := Lines(Card{OnExceed: "owner", Grants: []Grant{{Action: "get_order", Title: "Read an order"}}}, nil, en); !slices.Equal(got, []string{"Read an order"}) {
@@ -550,5 +576,34 @@ func TestLinesNeverSayKIFFsSafetyCeiling(t *testing.T) {
 				t.Errorf("%s: the guard is a line of the Card: %q", lang, l)
 			}
 		}
+	}
+}
+
+// Only different actions that read as one name add their words: one action
+// on two Cards read together is the same tool, and reads as itself.
+func TestAlikeIsDifferentActionsOnly(t *testing.T) {
+	refund := Grant{Action: "create_refund", Title: "Refund a payment"}
+	if got := Alike([]Grant{refund, refund}); len(got) != 0 {
+		t.Errorf("one action twice: %v", got)
+	}
+	other := Grant{Action: "issue_refund", Title: "Refund a payment"}
+	if got := Alike([]Grant{refund, refund, other}); !got["refund a payment"] || len(got) != 1 {
+		t.Errorf("two actions, one name: %v", got)
+	}
+}
+
+// The install sheet's after view of a Card that refuses every money call,
+// in French: its grant's name and the one line, never the per-call figure or
+// that it may move money.
+func TestARefusedCardInFrench(t *testing.T) {
+	c := Card{OnExceed: "refuse",
+		Grants: []Grant{{Action: "stripe_refund", Title: "Stripe refund",
+			PerAction: []PerAction{{Quantity: "sum(amount)", Max: 20400, Unit: "EUR", Scale: 2}},
+			Opens:     []Opening{{Class: mandate.ClassMoney}}}},
+		Aggregates: []Aggregate{{Quantity: "count", Limit: 0, Window: "calendar_day"}},
+	}
+	got, err := Lines(c, Alike(c.Grants), words.Of(words.FR))
+	if err != nil || !slices.Equal(got, []string{"Stripe refund", "Chaque appel est refusé"}) {
+		t.Errorf("fr: %q %v", got, err)
 	}
 }

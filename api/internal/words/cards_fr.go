@@ -12,6 +12,7 @@ func init() {
 		MoreAsksFirst:        " ; au-delà, votre accord est demandé d'abord",
 		ThenAsks:             ", puis votre accord est demandé",
 		EachCallAsks:         "Chaque appel attend d'abord votre accord",
+		EachCallRefused:      "Chaque appel est refusé",
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },
 		KindYouSaidNoDelete: func(tool string) string {

@@ -12,6 +12,7 @@ func init() {
 		MoreAsksFirst:        "; powyżej tego najpierw Cię zapyta",
 		ThenAsks:             ", potem Cię zapyta",
 		EachCallAsks:         "Każde wywołanie wymaga najpierw Twojej zgody",
+		EachCallRefused:      "Każde wywołanie jest odrzucane",
 		KindYouSaidUndoable:  func(tool string) string { return "Według Ciebie „" + tool + "” da się cofnąć." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Według Ciebie „" + tool + "” tylko odczytuje." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Według Ciebie „" + tool + "” tylko zmienia, nie usuwa." },

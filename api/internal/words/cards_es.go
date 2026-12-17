@@ -11,6 +11,7 @@ func init() {
 		MoreAsksFirst:        "; para más, te pregunta antes",
 		ThenAsks:             ", después te pregunta",
 		EachCallAsks:         "Cada llamada te pregunta antes",
+		EachCallRefused:      "Cada llamada se rechaza",
 		KindYouSaidUndoable:  func(tool string) string { return "Dijiste que «" + tool + "» se puede deshacer." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Dijiste que «" + tool + "» solo lee." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Dijiste que «" + tool + "» solo cambia, no borra." },
