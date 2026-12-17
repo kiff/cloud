@@ -3058,19 +3058,21 @@
   },
   {
    "app": "bexio",
-   "tool": "network_link",
+   "tool": "",
    "fields": [
     "network_link"
    ],
-   "why": "bexio answers a document's network_link, a share link to it; the name ends in link."
+   "why": "bexio answers a document's network_link, a share link to it; the name ends in link. The tool's slug is read from the catalog at the build.",
+   "slug_from": "planque's served catalog, at the build"
   },
   {
    "app": "zendesk",
-   "tool": "ZENDESK_LIST_ARTICLE_ATTACHMENTS",
+   "tool": "",
    "fields": [
     "content_url"
    ],
-   "why": "A help center article's attachments answer content_url; for a draft or restricted article the file is otherwise behind sign-in."
+   "why": "A help center article's attachments answer content_url; for a draft or restricted article the file is otherwise behind sign-in. The tool's slug is read from the catalog at the build.",
+   "slug_from": "planque's served catalog, at the build"
   }
  ]
 }
