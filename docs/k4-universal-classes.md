@@ -306,10 +306,15 @@ the alias, unknown and closed. Nothing stored changes.
         reconnect.
 
      Until step 3, and for a read whose schema can carry a field it doesn't name (an object with open
-     `additionalProperties`), or a read from another server that lists no schema, this rule doesn't raise it. Instead, planque's answer-time pass (`withoutLinks`) takes out of its
-     answer every string under a key this rule names, and every string value that parses as an `http` or `https` URL,
-     before it reaches the taf, unless a lowering below proves that host. The same names are read in both places, from one
-     pinned list (`testdata/link-names.json`) that both repositories hold to.
+     `additionalProperties`), or a read from another server that lists no schema, this rule doesn't raise it.
+   - **The answer is read too, on every managed read, always.** Names decide only whether a read asks. They never
+     decide what leaves. planque's answer-time pass (`withoutLinks`) runs on the answer of every managed read that ran
+     without its owner's approval of that call, whatever its schema says. It takes out every string under a key this
+     rule names, and every string value that parses as an `http` or `https` URL, before the answer reaches the taf,
+     unless a lowering below proves that host. So a link under a name no list knows (`location`, `target`, `share`)
+     never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole. The
+     names are read in both places from one pinned list (`testdata/link-names.json`) that both repositories hold to.
+     Held by a test case per repository: a closed schema with a link under an unlisted name, taken out of the answer.
    - **Lowering needs two.** An app's row may lower a link field this rule raised only by naming the field, the
      vendor's reference that says the link needs the person's own sign-in (an API self link that answers only with the
      connection's bearer, or a page on the vendor's own sign-in-only host), and that host. The second signal is checked
