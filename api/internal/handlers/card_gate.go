@@ -118,7 +118,7 @@ func baseGate(card, g map[string]any, class string, provedBy bool) string {
 		return gateNone
 	case !opensJSON(g, class):
 		return gateClosed
-	case class == mandate.ClassMoney && !(opensWithinJSON(g) && (perActionSumJSON(g) || ownerTotalJSON(card))):
+	case class == mandate.ClassMoney && !(opensWithinJSON(g) && perActionSumJSON(g) && ownerTotalJSON(card)):
 		return gateAsks
 	case class == mandate.ClassMoney:
 		return gateLimits
@@ -208,7 +208,8 @@ func perActionSumJSON(g map[string]any) bool {
 // over all its calls: a sum, or a count of all calls, never KIFF's own
 // ceiling. With a per-action cap on the same Card or on another the taf
 // holds for the call (mandate.BoundedMoney reads them together), the
-// money call runs within both; a Card holding one of them alone asks.
+// money call runs within both. The gate is served per Card and fails closed:
+// it says limits only where this Card holds both bounds itself.
 func ownerTotalJSON(card map[string]any) bool {
 	for _, a := range jsonObjects(card["aggregates"]) {
 		if jsonStr(a["origin"]) == string(mandate.OriginGuard) || jsonStr(a["per"]) != "" {

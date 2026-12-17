@@ -355,8 +355,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `within` (a money opening only; `mandate.Opening.Within`, the Card body's `opens[].within`) says the owner signed the
   Card reading that a money call runs within its bounds. A money Card signed before those words has none, and each of
   its calls asks until its owner signs it again; adding `within` is a widening the owner signs as one (`Widens`). A
-  money grant opened with `within` on a Card holding a per-action amount or an owner's total is served `gate:
-  "limits"`; without `within` it's `asks`. A Card that opens money with either bound missing, a call count
+  money grant opened with `within`, with a per-action amount, on a Card holding an owner's total is served `gate:
+  "limits"`; a Card holding only one of the two, or a grant without `within`, is served `asks`. The gate is served
+  per Card and fails closed: a rule written as two Cards runs within both, while each Card's gate says `asks`. A Card that opens money with either bound missing, a call count
   alone, only KIFF's own ceiling, a total per item or of 0, or a call with no amount that can be counted, asks the owner
   each time, and a kind that can't be read keeps the ask. What the Cards answer is only the class's own ask: a tool's
   own ask stays above every Card (a key KIFF holds, `sealed_money`; a link it hands out; the owner's profile; a refund's
