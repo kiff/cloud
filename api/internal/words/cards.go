@@ -18,10 +18,15 @@ type Cards struct {
 
 	// A Card's lines. UpToEach is a grant's cap for one call; a Card that
 	// asks past its limits adds MoreAsksFirst to a grant's caps and
-	// ThenAsks to a total; EachCallAsks is a count of 0 on such a Card.
+	// ThenAsks to a total; EachCallAsks is a count of 0 on such a Card. A
+	// Card that refuses past its limits adds MoreRefused and ThenRefused in
+	// their places, so no figure reads as a bare limit the owner must guess
+	// the end of.
 	UpToEach      func(amount string) string
 	MoreAsksFirst string
 	ThenAsks      string
+	MoreRefused   string
+	ThenRefused   string
 	EachCallAsks  string
 	// EachCallRefused is a count of 0 on a Card that refuses past its
 	// limits: every call is refused, so it is the Card's one line under its

@@ -262,9 +262,15 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		}
 		return append(out, w.EachCallRefused), nil
 	}
-	// Past a limit, a Card that holds for the owner asks them: a bare limit
-	// would read as a hard stop.
+	// Past a limit, a Card that holds for the owner asks them, and any other
+	// Card refuses: each figure says which, since a bare limit leaves the
+	// owner to guess what happens past it. more is said after a grant's
+	// caps, then after a total.
 	asks := c.OnExceed == mandate.OnExceedOwner
+	more, then := w.MoreRefused, w.ThenRefused
+	if asks {
+		more, then = w.MoreAsksFirst, w.ThenAsks
+	}
 	for _, g := range c.Grants {
 		name := Name(g.Action, g.Title)
 		// On a grant that opens money, a cap on a number that isn't the
@@ -293,10 +299,7 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		// Alone, they say no more than what they cap.
 		switch {
 		case len(caps) > 0:
-			action = labelled(action, strings.Join(append(caps, side...), ", "))
-			if asks {
-				action += w.MoreAsksFirst
-			}
+			action = labelled(action, strings.Join(append(caps, side...), ", ")) + more
 		case len(side) > 0:
 			action = labelled(action, strings.Join(side, ", "))
 		}
@@ -354,10 +357,6 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			// A call past it is held with KIFF's own reason
 			// (OverSafetyCeiling), which says it's KIFF's.
 			continue
-		}
-		then := ""
-		if asks {
-			then = w.ThenAsks
 		}
 		each := ""
 		if a.Per != "" {
