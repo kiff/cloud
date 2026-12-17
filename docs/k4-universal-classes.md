@@ -277,7 +277,7 @@ the alias, unknown and closed. Nothing stored changes.
    `TestAReadWhoseOutputHandsOutAccessAsksEveryCall`, `TestAnOutputSchemaThatNamesNothingChangesNothing` and, through
    the relay and a verified server, `TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall` (api e2e).
    **Links, by one rule for every app.** A read that hands out a no-sign-in link is kept safe by what
-   the vendor declares, never by its app's row. The 432 `hands_out: link` rows in 59 apps' tables were each written by
+   the vendor declares, never by its app's row. The 438 `hands_out: link` rows in 59 apps' tables were each written by
    hand, and an app nobody reviewed handed its links out as plain reads. That made a per-app table needed for safety,
    which this contract forbids. So:
    - **The signal.** In the output schema the gateway already keeps (above), at any depth the walk above reads, a link
@@ -312,7 +312,15 @@ the alias, unknown and closed. Nothing stored changes.
      without its owner's approval of that call, whatever its schema says. It takes out every string under a key this
      rule names, and every string value that parses as an `http` or `https` URL, before the answer reaches the taf,
      unless a lowering below proves that host. So a link under a name no list knows (Stripe's `invoice_pdf`, or `location`, `target`, `share`)
-     never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole. The
+     never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole.
+     **The signal for "its owner approved this call"** is one the gateway sets on the call it sends planque, and only
+     there: the exception id of the held call the owner approved once, or of the ask the owner answered yes on this
+     call, carried in the call the gateway already signs for planque. KIFF's decide answer is its only source; the taf,
+     the agent and the call's arguments never set it. planque reads it per call, never per app or tool (`withoutLinks`
+     keys by app and tool today, `linkKey`, so this is new). Without it, or with one planque can't verify, planque takes
+     the links out. The pass is managed-only: a vendor's own server or a custom connector relies on KIFF's ask instead
+     (planque's floor serves an unreviewed tool there for KIFF to ask on each call, and a reviewed row such as Stripe's
+     invoice read carries `hands_out: link` in KIFF's own table). The
      names are read in both places from one pinned list (`testdata/link-names.json`, which the build adds) that both repositories hold to.
      Held by a test case per repository: a closed schema with a link under an unlisted name, taken out of the answer.
    - **Lowering needs two.** An app's row may lower a link field this rule raised only by naming the field, the
@@ -322,13 +330,19 @@ the alias, unknown and closed. Nothing stored changes.
      out as above. A row that names no host, or a host anyone can open (a CDN, a storage bucket, a file host), stops the
      tables loading. A field the row doesn't name keeps the raise, so a field a vendor adds later is never lowered until
      a review names it.
-   - **The 432 rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`, which the build adds
-     with the rule, loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
+   - **The `hands_out: link` rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`, which the build adds
+     with the rule, takes every `hands_out: link` tool row from `classes/*.json` itself at test time (438 on main today), never from a copied list,
+     so a row added later is held with no other change. It loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
+   - **Rows that hand out a link only by a call's arguments are outside this rule.** The 16 `hands_out_when` and
+     `hands_out_unless` link entries (a select or expand naming `downloadUrl` in Excel, Microsoft Teams, OneDrive and
+     Outlook, `accept=pdf` in Zoho Books and Zoho Invoice, Wrike's `withUrls`, Stripe's `file_link_data`) depend on what
+     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments as
+     today, and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
      A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
      the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
      shrink.
    - **What lands first, and what the build adds.** This change lands the test set (`testdata/link-rows.json`: the
-     432 rows, read from the classes on main, and the sweep's cases) so the build is held to it. The build, in the same
+     link fields each row names, the 16 argument-conditioned entries, and the sweep's cases) so the build is held to it. The build, in the same
      PR as the rule, adds `link-names.json`, `TestEveryLinkRowIsRaisedByTheSchemaAlone` and
      `TestALinkReadLowersOnlyWithTwoSignals`; until then no test reads the set. Before the answer-time pass ships, the
      live counts are read: managed reads per day that ran without the owner's approval of the call, how many of their

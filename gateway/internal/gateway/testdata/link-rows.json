@@ -1,5 +1,5 @@
 {
- "about": "Every reviewed hands_out: link row, with the link fields its why names. TestEveryLinkRowIsRaisedByTheSchemaAlone, which the build adds with the rule, reads this list: each row's stored output schema, with every table removed, must give hands_out: link. kind: named (its why names the field), staged (a file the connection service stages behind a presigned URL), unnamed (its why names no field; the schema decides).",
+ "about": "Every reviewed hands_out: link row, with the link fields its why names. TestEveryLinkRowIsRaisedByTheSchemaAlone, which the build adds with the rule, takes its rows from the classes/*.json tables themselves at test time (every tool row with hands_out: link), never from this list, so a row added to a table later is held to the rule with no change here. This list only names each row's link fields and kind; a table row it doesn't name is still held, by the schema alone. Each row's stored output schema, with every table removed, must give hands_out: link. kind: named (its why names the field), staged (a file the connection service stages behind a presigned URL), unnamed (its why names no field; the schema decides).",
  "rows": [
   {
    "app": "agent-mail",
@@ -1638,6 +1638,24 @@
    "kind": "staged"
   },
   {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_GET_FILE",
+   "fields": [
+    "full_size_url",
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "mailchimp",
+   "tool": "MAILCHIMP_LIST_STORED_FILES",
+   "fields": [
+    "full_size_url",
+    "thumbnail_url"
+   ],
+   "kind": "named"
+  },
+  {
    "app": "microsoft-teams",
    "tool": "MICROSOFT_TEAMS_CREATE_DRIVE_UPLOAD_SESSION",
    "fields": [
@@ -2076,6 +2094,39 @@
    "tool": "export_transaction_attachments",
    "fields": [
     "download_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "get_credit_note",
+   "fields": [
+    "credit_note_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "list_client_invoices",
+   "fields": [
+    "invoice_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "list_credit_notes",
+   "fields": [
+    "credit_note_url"
+   ],
+   "kind": "named"
+  },
+  {
+   "app": "qonto",
+   "tool": "list_quotes",
+   "fields": [
+    "quote_url",
+    "electronic_signature_url"
    ],
    "kind": "named"
   },
@@ -3297,6 +3348,271 @@
    "app": "googlesuper",
    "field": "fileUrl",
    "why": "An event attachment's Drive file link. It opens the file to whoever the file's own sharing lets in, which may be anyone with the link, so it isn't known to need the account's sign-in: it stays a raise."
+  }
+ ],
+ "conditional_about": "The hands_out_when and hands_out_unless entries that hand out a link only by what a call sends (a select or expand naming downloadUrl, accept=pdf, withUrls, file_link_data). They are outside the schema rule: an output schema can't see a call's arguments. They stay KIFF's per-call rule, read on each call's arguments as today, and the schema rule never lowers one: a table row or entry here keeps its raise whatever the schema says.",
+ "conditional": [
+  {
+   "app": "excel",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "excel",
+   "entry": "hands_out_unless",
+   "tools": [
+    "EXCEL_GET_DRIVE_ITEM",
+    "EXCEL_RESOLVE_SHARED_WORKBOOK"
+   ],
+   "arguments": [
+    "expand",
+    "select"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "microsoft-teams",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "microsoft-teams",
+   "entry": "hands_out_unless",
+   "tools": [
+    "MICROSOFT_TEAMS_GET_DRIVE_ITEM",
+    "MICROSOFT_TEAMS_GET_DRIVE_ITEM_BY_PATH",
+    "MICROSOFT_TEAMS_GET_SITE_DRIVE_ITEM",
+    "MICROSOFT_TEAMS_LIST_DRIVE_FOLDER_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_DRIVE_ITEM_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_GROUP_DRIVE_ITEM_CHILDREN",
+    "MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES",
+    "MICROSOFT_TEAMS_GET_FILES_FOLDER"
+   ],
+   "arguments": [
+    "expand",
+    "include_children",
+    "select"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "one-drive",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "one-drive",
+   "entry": "hands_out_unless",
+   "tools": [
+    "ONE_DRIVE_GET_ITEM",
+    "ONE_DRIVE_GET_ITEM_BY_PATH",
+    "ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL",
+    "ONE_DRIVE_GET_ROOT",
+    "ONE_DRIVE_GET_SPECIAL_FOLDER",
+    "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN",
+    "ONE_DRIVE_TRACK_FOLDER_CHANGES"
+   ],
+   "arguments": [
+    "$expand",
+    "expand",
+    "expand_children",
+    "expand_fields",
+    "expand_relations",
+    "select_fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "one-drive",
+   "entry": "hands_out_unless",
+   "tools": [
+    "ONE_DRIVE_LIST_ALL_DRIVE_ITEMS",
+    "ONE_DRIVE_LIST_FOLDER_CHILDREN",
+    "ONE_DRIVE_LIST_ROOT_DRIVE_CHANGES",
+    "ONE_DRIVE_LIST_SITE_ITEMS_DELTA",
+    "ONE_DRIVE_SEARCH_ITEMS",
+    "ONE_DRIVE_ONEDRIVE_FIND_FOLDER",
+    "ONE_DRIVE_ONEDRIVE_LIST_ITEMS"
+   ],
+   "arguments": [
+    "$expand",
+    "expand",
+    "expand_children",
+    "expand_fields",
+    "expand_relations",
+    "select"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "one-drive",
+   "entry": "hands_out_unless",
+   "tools": [
+    "ONE_DRIVE_SEARCH_DRIVE_ITEMS",
+    "ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS"
+   ],
+   "arguments": [
+    "$expand",
+    "expand",
+    "expand_children",
+    "expand_fields",
+    "expand_relations",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "outlook",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$select",
+    "$expand",
+    "fields"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "outlook",
+   "entry": "hands_out_unless",
+   "tools": [
+    "OUTLOOK_GET_DRIVE_ITEM"
+   ],
+   "arguments": [
+    "expand",
+    "select"
+   ],
+   "names": [
+    "downloadUrl"
+   ]
+  },
+  {
+   "app": "stripe",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "file_link_data"
+   ],
+   "names": [
+    "create"
+   ]
+  },
+  {
+   "app": "wrike",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "withUrls"
+   ],
+   "names": [
+    "true",
+    "1",
+    "yes"
+   ]
+  },
+  {
+   "app": "zoho-books",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "accept"
+   ],
+   "names": [
+    "pdf"
+   ]
+  },
+  {
+   "app": "zoho-books",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "print"
+   ],
+   "names": [
+    "true",
+    "1",
+    "yes"
+   ]
+  },
+  {
+   "app": "zoho-invoice",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "accept"
+   ],
+   "names": [
+    "pdf"
+   ]
+  },
+  {
+   "app": "zoho-invoice",
+   "entry": "hands_out_when",
+   "tools": [],
+   "arguments": [
+    "print"
+   ],
+   "names": [
+    "true",
+    "1",
+    "yes"
+   ]
   }
  ]
 }
