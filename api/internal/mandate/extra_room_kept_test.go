@@ -9,7 +9,8 @@ import (
 
 // A revision keeps a total's extra room only on the total that measures the
 // same thing over the same window: room granted per day isn't room per hour,
-// and room on attempts isn't room on effects.
+// room on attempts isn't room on effects, and room on an amount isn't room on
+// a count.
 func TestARevisionKeepsExtraRoomOnlyOnTheSameTotal(t *testing.T) {
 	ctx := context.Background()
 	for name, c := range map[string]struct {
@@ -19,6 +20,9 @@ func TestARevisionKeepsExtraRoomOnlyOnTheSameTotal(t *testing.T) {
 		"limit changed":   {func(a *mandate.Aggregate) { a.Limit = 400000 }, true},
 		"window changed":  {func(a *mandate.Aggregate) { a.Window = mandate.WindowRollingHour }, false},
 		"measure changed": {func(a *mandate.Aggregate) { a.Measure = mandate.MeasureAttempts }, false},
+		// A count over the same window and measure isn't the sum it replaces:
+		// room granted on the amount never lands on a number of calls.
+		"quantity changed": {func(a *mandate.Aggregate) { a.Quantity = mandate.Quantity{Kind: mandate.KindCount}; a.Limit = 20 }, false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := mandate.NewMemoryStore()
