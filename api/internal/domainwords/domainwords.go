@@ -58,17 +58,39 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 	if !ok {
 		return nil, fmt.Errorf("%w: no domain lines in %s", ErrUnworded, l)
 	}
+	// A standard domain's reviewed names come first; a custom domain is
+	// read by the names its author wrote in the signed bytes, in the
+	// reader's language only, and its first line says who named them.
 	names, ok := words.DomainNamesOf(l, spec.Domain)
+	custom := false
 	if !ok {
-		return nil, fmt.Errorf("%w: no reviewed names for %q in %s", ErrUnworded, spec.Domain, l)
+		own, has := spec.Names[string(l)]
+		if !has {
+			return nil, fmt.Errorf("%w: no names for %q in %s, reviewed or its own", ErrUnworded, spec.Domain, l)
+		}
+		names, custom = words.DomainNames(own), true
 	}
 	var out []string
-	switch c.PreparedBy {
-	case PreparedByCoach:
+	if custom {
+		key := map[PreparedBy]string{PreparedByCoach: "DomainCustomByCoach", PreparedByPerson: "DomainCustomByYou", PreparedByObserved: "DomainCustomByApp"}[c.PreparedBy]
+		if key == "" {
+			return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)
+		}
+		if strings.TrimSpace(say[key]) == "" {
+			return nil, fmt.Errorf("%w: no line for a custom domain in %s", ErrUnworded, l)
+		}
+		if strings.TrimSpace(names.Lead) == "" || strings.TrimSpace(names.The) == "" {
+			return nil, fmt.Errorf("%w: the domain names no entity in %s", ErrUnworded, l)
+		}
+		out = append(out, say.Say(key))
+	}
+	switch {
+	case custom:
+	case c.PreparedBy == PreparedByCoach:
 		out = append(out, say.Say("DomainPreparedByCoach", "template", names.Template))
-	case PreparedByPerson:
+	case c.PreparedBy == PreparedByPerson:
 		out = append(out, say.Say("DomainPreparedByYou"))
-	case PreparedByObserved:
+	case c.PreparedBy == PreparedByObserved:
 		out = append(out, say.Say("DomainPreparedByApp"))
 	default:
 		return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)

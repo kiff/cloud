@@ -27,7 +27,7 @@ func TestDomainLinesAreWhole(t *testing.T) {
 			continue
 		}
 		for k := range d {
-			if !slices.Contains(DomainKeys, k) {
+			if !slices.Contains(DomainKeys, k) && !slices.Contains(DomainCustomKeys, k) {
 				t.Errorf("%s: key %q the code never reads", code, k)
 			}
 		}

@@ -93,6 +93,16 @@ permissions:
   roles:
     ops_agent:    [orders.refund]
     ops_operator: [orders.refund, orders.approve]
+
+names:                              # what the person reads, by language.
+  en:                               # the person's language (a Card language code).
+    template: order refunds         # the domain, in a sentence.
+    lead: An order goes             # starts the flow line: "An order goes: …".
+    the: the order                  # "only when the order is …".
+    states: {"": new, PAID: paid}   # every state, "" for the start.
+    actions: {REFUND_ORDER: Refund an order}
+    params: {amount_cents: the amount}
+    roles: {ops_agent: Agents, ops_operator: Operators}
 ```
 
 ### Field rules (enforced at domain-set time)
@@ -109,6 +119,12 @@ permissions:
 - `actions[].executor` — required; must be a known executor key. Unknown keys
   fail validation.
 - Unknown YAML fields are rejected — no silent typos.
+- `names` — optional, but a domain KIFF has no reviewed names for (anything but
+  its standard templates) is read only by these. Name **every** state, action,
+  parameter and role, in the language of the person who signs it: KIFF never
+  falls back to another language or to an identifier, so a missing name, or a
+  signer in a language the domain doesn't name, gets no lines
+  (`lines_error: unworded`). The names are in the bytes the person signs.
 - Validation accumulates **all** errors and reports them together, each with a
   field path (e.g. `actions[2].executor: unknown executor key ...`). A deeper
   build pass then checks state reachability and action-contract completeness.
