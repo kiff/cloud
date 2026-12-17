@@ -458,6 +458,10 @@ type ToolClass struct {
 	// App is the app the tool belongs to (gateway.tools.app, the connection's
 	// slug), or "".
 	App string
+	// Amount is the argument a money call carries its amount under
+	// (gateway.tools.amount_arg), or "". A sum on any other parameter isn't
+	// a bound the gate can say the call runs within.
+	Amount string
 	// HandsOut: some call of the tool hands out access
 	// (gateway.tools.class_hands_out 'some' or 'every'), so that call asks
 	// its owner whatever a Card counts; HandsOutEvery: every call does
@@ -500,12 +504,13 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	// so a Card is never let sign below what the gateway would floor.
 	// class_known and app the same way: not known, and no app, until the
 	// gateway has written them. class_hands_out the same way, kept NULL
-	// (HandsOutRead false) where there's no column or no value yet.
+	// (HandsOutRead false) where there's no column or no value yet. amount_arg
+	// the same way: none, so no sum bounds the gate.
 	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown,
 		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
 		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
 		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
-		to_jsonb(t) ->> 'class_hands_out'
+		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -517,7 +522,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is

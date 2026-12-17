@@ -25,10 +25,10 @@ type gateRow struct {
 func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 	money := []any{map[string]any{"class": "money"}}
 	classes := map[string]tooloutcome.ToolClass{
-		"refund":               {Class: "money", Known: true, HandsOutRead: true},
+		"refund":               {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
 		"search_charges":       {Class: "money", Known: true, HandsOutRead: true},
 		"list_payment_intents": {Class: "money", Known: true, HandsOutRead: true},
-		"retrieve_refund":      {Class: "money", Known: true, HandsOutRead: true},
+		"retrieve_refund":      {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
 		"list_refunds":         {Class: "money", Known: true, HandsOutRead: true},
 		"send_invoice":         {Class: "irreversible", Known: true, HandsOutRead: true},
 		"void_invoice":         {Class: "irreversible", HandsOutRead: true},
@@ -123,6 +123,22 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		{map[string]any{"action": "refund", "opens": within},
 			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}}, gateAsks},
 	}
+	// Case H, a refunds Card with €5 a refund and a daily sum of a fee the
+	// refund doesn't carry: the day isn't bounded, so a refund asks.
+	feeDay := map[string]any{"quantity": "sum(fee_cents)", "limit": float64(40800), "window": "calendar_day"}
+	feeDayAgg := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "fee_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}
+	feeTotal := []gateRow{
+		{map[string]any{"action": "refund", "opens": within, "per_action_max": cap5},
+			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: cap5g}, gateAsks},
+	}
+	// Case I, a refunds Card with a daily sum and €5 of a fee a refund: no
+	// amount the refund carries is capped, so it asks.
+	fee5 := []any{map[string]any{"quantity": "sum(fee_cents)", "max": float64(500)}}
+	fee5g := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "fee_cents"}, Max: 500}}
+	feeCap := []gateRow{
+		{map[string]any{"action": "refund", "opens": within, "per_action_max": fee5},
+			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: fee5g}, gateAsks},
+	}
 	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}
 	dayCount := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}
@@ -141,6 +157,8 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		{"D", guarded, []any{guard}, []mandate.Aggregate{dayGuard}},
 		{"F", capOnly, []any{guard}, []mandate.Aggregate{dayGuard}},
 		{"G", sumOnly, []any{sum}, []mandate.Aggregate{daySum}},
+		{"H", feeTotal, []any{feeDay}, []mandate.Aggregate{feeDayAgg}},
+		{"I", feeCap, []any{sum}, []mandate.Aggregate{daySum}},
 	} {
 		grants := make([]any, 0, len(c.rows))
 		for _, r := range c.rows {

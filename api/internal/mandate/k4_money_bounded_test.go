@@ -107,6 +107,12 @@ func TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt(t *testing.T) {
 	if mandate.BoundedMoney([]mandate.Mandate{five}, twice, base) {
 		t.Error("the amount given twice is read as bounded")
 	}
+	// A total of 0 is no bound, read directly: Evaluate holds every call past
+	// it, so only a €0 call could reach it, and that one asks too.
+	if mandate.BoundedMoney([]mandate.Mandate{zero}, moneyAsk(400), base) {
+		t.Error("a total of 0 is read as a bound")
+	}
+	asks("€0 under a total of 0", []mandate.Mandate{zero}, moneyAsk(0))
 	uncountable := moneyAsk(400)
 	uncountable.Uncountable = map[string]bool{"amount_cents": true}
 	if d := trial([]mandate.Mandate{five}, uncountable, 0); d.Allowed() {
