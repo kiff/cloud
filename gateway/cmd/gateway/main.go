@@ -324,6 +324,9 @@ func run(args []string) error {
 	// The refund events the connection hands KIFF (refund_events.go), when
 	// it has a signing secret for them.
 	g.RegisterRefundEvents(mux, os.Getenv("KIFF_PLANQUE_EVENT_SECRET"))
+	// The classes the connection asks for before it connects a tool
+	// (classify_route.go), signed with the same secret.
+	g.RegisterClassify(mux, os.Getenv("KIFF_PLANQUE_EVENT_SECRET"), buildCommit())
 	if g.Resource != "" {
 		mux.HandleFunc("GET /.well-known/oauth-protected-resource/mcp", g.ResourceMetadata)
 		mux.HandleFunc("GET /.well-known/oauth-protected-resource", g.ResourceMetadata)
