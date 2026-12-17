@@ -667,6 +667,21 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read what this Card's tools do, so the kinds it shows can't be checked; try again"})
 		return
 	}
+	// A change to a Card is issued keeping its extra room (keepRoom), so the
+	// lines read the totals as issued.
+	if m.ID != "" {
+		ms, err := h.store.List(r.Context(), tenantID)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "card lookup failed"})
+			return
+		}
+		for _, old := range ms {
+			if old.ID == m.ID {
+				m = mandate.WithRoomKept(m, old.Aggregates)
+				break
+			}
+		}
+	}
 	v := mandateView(m, h.now())
 	withInForceLines(v, unprovedOf(classes, read), classes, wordsIn(replyLanguage(r)))
 	out := map[string]any{"id": m.ID}

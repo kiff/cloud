@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -43,9 +44,48 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Origin: jsonStr(a["origin"]),
 			// Any extra room granted, expired or not, or any active: the
 			// total's ceiling may be above its limit (fails safe).
-			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0})
+			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0 || a[roomKeptKey] == true})
 	}
 	return c
+}
+
+// roomKeptKey marks, for its lines alone, a revision's total that issuing
+// it gives the revised Card's extra room (withRoomKept). It's taken off
+// before the terms are shown (dropRoomKept): a Card body can't carry it.
+const roomKeptKey = "room_kept"
+
+// withRoomKept marks each of a revision's shown totals that issuing m over
+// cur gives extra room (mandate.WithRoomKept), so its lines say what the
+// issued Card lets through. m's totals are the body's, in its order; if the
+// shown ones can't be matched one to one, each is marked when cur has any
+// room at all (failing safe).
+func withRoomKept(shown map[string]any, m, cur mandate.Mandate) {
+	aggs := jsonObjects(shown["aggregates"])
+	kept := mandate.WithRoomKept(m, cur.Aggregates).Aggregates
+	if len(aggs) == len(kept) {
+		for i, a := range kept {
+			if len(a.ExtraRoom) > 0 {
+				aggs[i][roomKeptKey] = true
+			}
+		}
+		return
+	}
+	for _, a := range cur.Aggregates {
+		if len(a.ExtraRoom) > 0 {
+			for _, s := range aggs {
+				s[roomKeptKey] = true
+			}
+			return
+		}
+	}
+}
+
+// dropRoomKept takes withRoomKept's marks off shown terms once their lines
+// are written.
+func dropRoomKept(shown map[string]any) {
+	for _, a := range jsonObjects(shown["aggregates"]) {
+		delete(a, roomKeptKey)
+	}
 }
 
 // hasItems reports whether v is a list with anything in it, as the Go value

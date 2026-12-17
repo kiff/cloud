@@ -514,7 +514,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     floor still decides each call.
   - **A Card that refuses every call says so.** On a Card that refuses past its limits (`on_exceed` not `owner`)
     with a count of the owner's of 0 for no item, and no extra room ever granted on it (`room_grants`) or active
-    (`extra_room`), every call is refused: its lines (`cardwords.Lines`) are each
+    (`extra_room`), nor any that issuing it keeps from the Card it revises (`mandate.WithRoomKept`, as `keepRoom` runs
+    on issue: a draft's after terms and the change sheet's preview read it), every call is refused: its lines (`cardwords.Lines`) are each
     grant's name and one line, "Each call is refused" (`EachCallRefused`, in the cardlines group in every code that
     has it whole). No per-call figure, total, opening ("May move money"), kind or purchase line is drawn, since each
     would read as a call it lets through. KIFF's own ceiling (`origin: guard`) is never such a count. On a Card that

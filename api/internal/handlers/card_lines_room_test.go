@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"net/http"
 	"slices"
 	"testing"
 	"time"
@@ -62,6 +63,56 @@ func TestARefusedCardWithRoomKeepsItsLines(t *testing.T) {
 	} {
 		if got := lines(card(agg)); !slices.Equal(got, []string{"Refund a payment", en.EachCallRefused}) {
 			t.Errorf("%s: %q", name, got)
+		}
+	}
+}
+
+// A revision to refuse with a count of 0, over a Card with extra room on
+// that count, is issued keeping the room (keepRoom), so up to the room's
+// calls go through: the after lines the owner signs never say each call is
+// refused, and the shown terms carry no field a body can't take back. With
+// no room on the Card in force, the same revision says it.
+func TestARevisionThatKeepsRoomKeepsItsLines(t *testing.T) {
+	en := words.Of(words.EN)
+	for _, room := range []bool{true, false} {
+		r := newDraftRig(t)
+		start := card("rae-refund", "rae")
+		start["on_exceed"] = "owner"
+		start["aggregates"] = []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}
+		if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{start}}); code != http.StatusCreated || d["status"] != "confirmed" {
+			t.Fatalf("start rae: %d %v", code, d)
+		}
+		if room {
+			body := map[string]any{"revision_id": "owner-room", "quantity": "count", "window": "calendar_day", "measure": "attempts", "amount": 3}
+			if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/rae-refund/extra-room", body); rr.Code != http.StatusOK {
+				t.Fatalf("extra room: %d %s", rr.Code, rr.Body.String())
+			}
+		}
+		next := card("rae-refund", "rae")
+		next["on_exceed"] = "refuse"
+		next["aggregates"] = []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}
+		// The change sheet's preview of the same change, as issue would keep it.
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", next)
+		var pv map[string]any
+		if rr.Code != http.StatusOK || json.Unmarshal(rr.Body.Bytes(), &pv) != nil {
+			t.Fatalf("preview: %d %s", rr.Code, rr.Body.String())
+		}
+		if slices.Contains(pv["lines"].([]any), any(en.EachCallRefused)) == room {
+			t.Errorf("room %v: preview lines %v", room, pv["lines"])
+		}
+		code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{next}})
+		if code != http.StatusCreated || d["revision"] != true {
+			t.Fatalf("revision: %d %v", code, d)
+		}
+		shown := d["cards"].([]any)[0].(map[string]any)
+		refused := slices.Contains(shown["lines"].([]any), any(en.EachCallRefused))
+		if refused == room {
+			t.Errorf("room %v: after lines %v", room, shown["lines"])
+		}
+		for _, a := range jsonObjects(shown["aggregates"]) {
+			if _, ok := a[roomKeptKey]; ok {
+				t.Errorf("room %v: the shown terms carry %s: %v", room, roomKeptKey, a)
+			}
 		}
 	}
 }

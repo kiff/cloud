@@ -344,6 +344,13 @@ func roomHistory(revs []Revision, req RoomRequest, by string) (bool, error) {
 	return false, nil
 }
 
+// WithRoomKept is m as issuing it over a Card whose totals are old leaves
+// its extra room (keepRoom, as the store's issue runs it): each total with
+// none of its own takes that of old's first total with the same quantity,
+// window and measure. A revision's lines read it, so the words the owner
+// signs say what the issued Card lets through.
+func WithRoomKept(m Mandate, old []Aggregate) Mandate { return keepRoom(resolvedMeasures(m), old) }
+
 func keepRoom(m Mandate, old []Aggregate) Mandate {
 	m.Aggregates = append([]Aggregate(nil), m.Aggregates...)
 	for i, a := range m.Aggregates {
