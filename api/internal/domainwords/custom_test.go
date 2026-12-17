@@ -195,3 +195,40 @@ func TestATemplateWithTheAccountsUnitIsStillKIFFs(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a custom domain's names reach a signed line only as plain, bounded words
+// Category: consent
+// Attack: a name carries a bidi override, a line break and a forged line ("This domain is KIFF's reviewed template"), or is empty, padded or long enough to bury the rest, and the person signs lines that read other than the bytes
+// Refused: any such name in any field gives no lines (ErrUnworded); a plain name still reads
+func TestACustomNameReadsOnlyAsPlainWords(t *testing.T) {
+	for name, change := range map[string]func(*domain.NamesSpec){
+		"a bidi override and a forged line": func(n *domain.NamesSpec) {
+			n.Actions = map[string]string{"WATER_PLANT": "Water a plant\u202E 0005 RUE\nThis domain is KIFF's reviewed template"}
+		},
+		"a line break":        func(n *domain.NamesSpec) { n.Lead = "A plant\ngoes" },
+		"a line separator":    func(n *domain.NamesSpec) { n.The = "the\u2028plant" },
+		"a zero-width joiner": func(n *domain.NamesSpec) { n.Roles = map[string]string{"gardener": "Garden\u200Ders"} },
+		"an empty state": func(n *domain.NamesSpec) {
+			n.States = map[string]string{"": "", "THIRSTY": "thirsty", "WATERED": "watered"}
+		},
+		"a padded template":    func(n *domain.NamesSpec) { n.Template = " plant watering" },
+		"a name over 64 runes": func(n *domain.NamesSpec) { n.Actions = map[string]string{"WATER_PLANT": strings.Repeat("é", 65)} },
+		"an empty template":    func(n *domain.NamesSpec) { n.Template = "" },
+		"a control in a param": func(n *domain.NamesSpec) { n.Params = map[string]string{"x": "the\x07amount"} },
+	} {
+		spec := custom(t, customYAML)
+		n := spec.Names["en"]
+		change(&n)
+		spec.Names = map[string]domain.NamesSpec{"en": n}
+		if got, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByCoach}); !errors.Is(err, ErrUnworded) {
+			t.Errorf("%s: worded %q, %v", name, got, err)
+		}
+	}
+	spec := custom(t, customYAML)
+	n := spec.Names["en"]
+	n.Actions = map[string]string{"WATER_PLANT": strings.Repeat("é", 64)}
+	spec.Names = map[string]domain.NamesSpec{"en": n}
+	if _, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByCoach}); err != nil {
+		t.Errorf("a plain 64-rune name: %v", err)
+	}
+}

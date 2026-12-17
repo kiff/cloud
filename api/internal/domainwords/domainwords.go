@@ -68,6 +68,9 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 		if !has {
 			return nil, fmt.Errorf("%w: no names for %q in %s, reviewed or its own", ErrUnworded, spec.Domain, l)
 		}
+		if err := safeNames(own); err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrUnworded, err)
+		}
 		names, custom = words.DomainNames(own), true
 	}
 	var out []string
@@ -349,4 +352,45 @@ func named(m map[string]string, id, what string) (string, error) {
 		return v, nil
 	}
 	return "", fmt.Errorf("%w: no name for %s %q", ErrUnworded, what, id)
+}
+
+// maxNameRunes bounds one custom name: a thing, a state, an action, a
+// parameter or a role, as a person reads it in a signed line.
+const maxNameRunes = 64
+
+// safeNames refuses a custom domain's names that would not read as what
+// they are in a signed line: an empty name, one with leading or trailing
+// space, one over maxNameRunes, or one holding a control, format (bidi
+// overrides, zero-width marks) or line/paragraph separator character,
+// which could reorder a line, break it, or forge one beneath it.
+func safeNames(n domain.NamesSpec) error {
+	check := func(field, v string) error {
+		switch {
+		case v == "":
+			return fmt.Errorf("%s is empty", field)
+		case strings.TrimSpace(v) != v:
+			return fmt.Errorf("%s has leading or trailing space", field)
+		case utf8.RuneCountInString(v) > maxNameRunes:
+			return fmt.Errorf("%s is over %d characters", field, maxNameRunes)
+		}
+		for _, r := range v {
+			if unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) || r == utf8.RuneError {
+				return fmt.Errorf("%s holds the character %U", field, r)
+			}
+		}
+		return nil
+	}
+	for _, f := range []struct{ field, v string }{{"template", n.Template}, {"lead", n.Lead}, {"the", n.The}} {
+		if err := check(f.field, f.v); err != nil {
+			return err
+		}
+	}
+	for kind, m := range map[string]map[string]string{"states": n.States, "actions": n.Actions, "params": n.Params, "roles": n.Roles} {
+		for k, v := range m {
+			if err := check(kind+"."+k, v); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

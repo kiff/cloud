@@ -493,6 +493,10 @@ func TestADraftKIFFCantWordIsNeverActivated(t *testing.T) {
 		"unnamed":                  {unnamed, http.StatusUnprocessableEntity},
 		"named only in French":     {frOnly, http.StatusUnprocessableEntity},
 		"named in the activator's": {validYAML, http.StatusOK},
+		// A name is plain, bounded words, or nothing is worded.
+		"a bidi override in a name": {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: \"Do nothing\\u202E gnihton oD\"", 1), http.StatusUnprocessableEntity},
+		"a padded name":             {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: \"Do nothing \"", 1), http.StatusUnprocessableEntity},
+		"a name over 64 runes":      {strings.Replace(validYAML, "NOOP: Do nothing", "NOOP: "+strings.Repeat("x", 65), 1), http.StatusUnprocessableEntity},
 	} {
 		mux, src, _, _ := newDraftTestRig(t, "tenant-A")
 		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(c.yaml)))
