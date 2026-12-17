@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// The universal classes (the universal classes contract): on an account on
-// KIFF_K4_UNIVERSAL, generic nouns raise, a read still needs two signals,
+// The universal classes (the universal classes contract): on every account,
+// generic nouns raise, a read still needs two signals,
 // and a tool no rule classes is irreversible, said so (ClassByUnknown).
 func TestTheUniversalClasses(t *testing.T) {
 	u := func(name string, readOnly bool) (Class, string) {
