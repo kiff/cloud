@@ -45,17 +45,10 @@ func TestAPinnedReadOpensAVerblessReadOnlyTool(t *testing.T) {
 		{"on the control server", "stripe_api_read", "GetCustomers", true, false, true, false, ClassIrreversible, ClassByUnknown},
 		{"the profile's money mark", "stripe_api_read", "GetInvoices", true, false, false, true, ClassMoney, ""},
 	} {
-		c, by := ClassifyBy(ClassedTool{App: "stripe", Name: tc.name, Operation: tc.op, ReadOnly: tc.readOnly, Destructive: tc.destructive, Control: tc.control, Money: tc.money, Universal: true})
+		c, by := ClassifyBy(ClassedTool{App: "stripe", Name: tc.name, Operation: tc.op, ReadOnly: tc.readOnly, Destructive: tc.destructive, Control: tc.control, Money: tc.money})
 		if c != tc.want || by != tc.by {
 			t.Errorf("%s: %s pinned to %q = %s (%q), want %s (%q)", tc.why, tc.name, tc.op, c, by, tc.want, tc.by)
 		}
-	}
-}
-
-// Off the universal classes, nothing changes: a verbless tool is a write.
-func TestAPinnedReadChangesNothingOffTheUniversalClasses(t *testing.T) {
-	if c := Classify(ClassedTool{App: "stripe", Name: "stripe_api_read", Operation: "GetCustomers", ReadOnly: true}); c != ClassWrite {
-		t.Fatalf("got %s, want write", c)
 	}
 }
 
@@ -65,7 +58,7 @@ func TestAPinnedReadChangesNothingOffTheUniversalClasses(t *testing.T) {
 // GetInvoices, whose answer carries each invoice's hosted page, it is
 // STRIPE_LIST_INVOICES' class and asks on each call as that tool does.
 func TestTheStoredStripeReadIsARead(t *testing.T) {
-	tool := Tool{Name: "list_customers", UpstreamTool: "list_customers", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true, Universal: true,
+	tool := Tool{Name: "list_customers", UpstreamTool: "list_customers", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true,
 		FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"GetCustomers"}`)}
 	if c, by := tool.ClassBy(); c != ClassRead || by != "" || tool.ownerAsk() != "" {
 		t.Fatalf("got %s (%q), ask %q, want read with no ask", c, by, tool.ownerAsk())
@@ -84,7 +77,7 @@ func TestTheStoredStripeReadIsARead(t *testing.T) {
 // The pin is never the agent's: a call that sets the pinned operation, to
 // another or to the same value, is refused before anything is decided.
 func TestAnAgentCannotSetThePinnedOperation(t *testing.T) {
-	tool := Tool{Name: "list_invoices", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true, Universal: true,
+	tool := Tool{Name: "list_invoices", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true,
 		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"GetInvoices"}`),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"parameters":{"type":"object"}}}`)}
 	for _, op := range []string{"PostRefunds", "GetInvoices"} {
@@ -103,7 +96,7 @@ func TestAnAgentCannotSetThePinnedOperation(t *testing.T) {
 // 6's other gates: from the one case that opens, each change of one fact
 // closes it.
 func TestPinnedReadHoldsEachConditionOnItsOwn(t *testing.T) {
-	open := ClassedTool{App: "stripe", Name: "stripe_api_read", Operation: "GetInvoices", ReadOnly: true, Universal: true}
+	open := ClassedTool{App: "stripe", Name: "stripe_api_read", Operation: "GetInvoices", ReadOnly: true}
 	if !pinnedRead(open, "api_read") {
 		t.Fatal("the open case doesn't open")
 	}

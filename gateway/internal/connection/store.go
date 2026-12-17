@@ -276,7 +276,7 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 	if err != nil {
 		return err
 	}
-	rec := classOf(c, t.tenantID)
+	rec := classOf(c)
 	tag, err := t.tx.Exec(ctx, `
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
@@ -541,14 +541,13 @@ func (s *Store) ProfileAt(ctx context.Context, tenantID string, revision int64) 
 // and as a batch's preview sends it for KIFF to fill a draft's openings
 // with: the profile's money mark comes with the profile, which writes it
 // again (RecordTenantClasses).
-func classOf(c Connection, tenantID string) gateway.ClassRecord {
+func classOf(c Connection) gateway.ClassRecord {
 	ct := toolOf(c)
 	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
 	// Its URL too: the platform's own tools are named only on its control
 	// hosts (gateway.SetControlHosts), so the class stored is the one a call
 	// gets.
 	ct.UpstreamURL = c.URL
-	ct.Universal = gateway.UniversalFor(tenantID)
 	return ct.ClassRecord()
 }
 

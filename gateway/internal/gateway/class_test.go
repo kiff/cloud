@@ -30,8 +30,8 @@ func TestKIFFClassesQontoAsTheReviewerDoes(t *testing.T) {
 	}
 	for _, tool := range f.Tools {
 		in := ClassedTool{App: "qonto", Name: tool.Name, ReadOnly: tool.Class == ClassRead}
-		if got := Classify(in); got != tool.Class {
-			t.Errorf("%s: KIFF says %s, the reviewer %s", tool.Name, got, tool.Class)
+		if got := Classify(in); got.rank() < tool.Class.rank() {
+			t.Errorf("%s: KIFF says %s, under the reviewer's %s", tool.Name, got, tool.Class)
 		}
 		// Without the app's table, the rules alone never class it lower; but
 		// a row that hands out access is raised by its review alone, since no
@@ -46,8 +46,8 @@ func TestKIFFClassesQontoAsTheReviewerDoes(t *testing.T) {
 }
 
 // A read needs planque's read_only and a read verb; a name never lowers what
-// planque says; the profile's money mark makes money; an unknown name is a
-// write, never a read.
+// planque says; the profile's money mark makes money; an unknown name is
+// irreversible (unknown is closed), never a read.
 func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 	for _, c := range []struct {
 		in   ClassedTool
@@ -55,8 +55,8 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 	}{
 		{ClassedTool{Name: "get_balance", ReadOnly: true}, ClassRead},
 		{ClassedTool{Name: "get_balance", ReadOnly: false}, ClassWrite},
-		{ClassedTool{Name: "summarize", ReadOnly: true}, ClassWrite},
-		{ClassedTool{Name: "do_thing"}, ClassWrite},
+		{ClassedTool{Name: "summarize", ReadOnly: true}, ClassIrreversible},
+		{ClassedTool{Name: "do_thing"}, ClassIrreversible},
 		{ClassedTool{Name: "get_thing", ReadOnly: true, Money: true}, ClassMoney},
 		{ClassedTool{Name: "delete_customer"}, ClassDelete},
 		{ClassedTool{Name: "send_email"}, ClassIrreversible},
@@ -64,7 +64,7 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "list_transfers", ReadOnly: true}, ClassRead},
 		{ClassedTool{Name: "create_transfer"}, ClassMoney},
 		{ClassedTool{Name: "create_invoice"}, ClassIrreversible},
-		{ClassedTool{App: "qonto", Name: "a_tool_qonto_adds_later"}, ClassWrite},
+		{ClassedTool{App: "qonto", Name: "a_tool_qonto_adds_later"}, ClassIrreversible},
 		// Moving data out of the account starts closed, as sending and sharing do: a forward discloses it to a new
 		// recipient, and an export is the usual first step of a bulk transfer. Read-only is no exception: an export
 		// a reader makes still leaves the account, and only the owner opens it.
@@ -255,7 +255,7 @@ func TestAnAppPrefixOrAPinnedOperationDoesntHideTheVerb(t *testing.T) {
 		"PostInvoicesInvoiceFinalize": ClassIrreversible,
 		"DeleteCustomersCustomer":     ClassDelete,
 		"PostRefunds":                 ClassMoney,
-		"PostCustomers":               ClassWrite,
+		"PostCustomers":               ClassIrreversible,
 	} {
 		// Reviewed, so the pinned operation's own class is what's read here: a write no review proves is closed
 		// (real_tools_test.go).
@@ -276,8 +276,8 @@ func TestACamelCaseOperationIsClassedByItsVerb(t *testing.T) {
 		{ClassedTool{Name: "searchTickets", ReadOnly: true}, ClassRead},
 		{ClassedTool{Name: "fetchTicket", ReadOnly: true}, ClassRead},
 		{ClassedTool{Name: "searchTickets"}, ClassWrite},
-		{ClassedTool{Name: "postReply"}, ClassWrite},
-		{ClassedTool{Name: "applyLabel"}, ClassWrite},
+		{ClassedTool{Name: "postReply"}, ClassIrreversible},
+		{ClassedTool{Name: "applyLabel"}, ClassIrreversible},
 		{ClassedTool{Name: "deleteTicket"}, ClassDelete},
 		{ClassedTool{Name: "sendInvoice"}, ClassIrreversible},
 		{ClassedTool{Name: "createRefund"}, ClassMoney},
@@ -293,20 +293,18 @@ func TestACamelCaseOperationIsClassedByItsVerb(t *testing.T) {
 // classed as the browser tool it is, on both class sets. Each carries the browser's reviewed catalog profile
 // (opens_pages); without it, a browser write is unproved and closed (gateway_e2e_test.go).
 func TestABrowserToolIsClassedByItsVendorNameAsPlanqueRegistersIt(t *testing.T) {
-	for _, universal := range []bool{false, true} {
-		for _, tc := range []struct {
-			tool Tool
-			want Class
-		}{
-			{Tool{Name: "browse_open_aaa1", VendorTool: "browse_open", Mode: "verify"}, ClassWrite},
-			{Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true, Mode: "verify"}, ClassWrite},
-			{Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", Mode: "verify"}, ClassWrite},
-			{Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay", Mode: "verify"}, ClassMoney},
-		} {
-			tc.tool.Universal, tc.tool.ReviewedEffect = universal, true
-			if got := tc.tool.Class(); got != tc.want {
-				t.Errorf("%s as %s (universal %v): %s, want %s", tc.tool.Name, tc.tool.VendorTool, universal, got, tc.want)
-			}
+	for _, tc := range []struct {
+		tool Tool
+		want Class
+	}{
+		{Tool{Name: "browse_open_aaa1", VendorTool: "browse_open", Mode: "verify"}, ClassWrite},
+		{Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true, Mode: "verify"}, ClassWrite},
+		{Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", Mode: "verify"}, ClassWrite},
+		{Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay", Mode: "verify"}, ClassMoney},
+	} {
+		tc.tool.ReviewedEffect = true
+		if got := tc.tool.Class(); got != tc.want {
+			t.Errorf("%s as %s: %s, want %s", tc.tool.Name, tc.tool.VendorTool, got, tc.want)
 		}
 	}
 }
