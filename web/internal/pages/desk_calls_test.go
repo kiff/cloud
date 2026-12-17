@@ -9,9 +9,11 @@ import (
 // The desk-calls paragraph stays off until the numbers are published, and is
 // drawn once in /privacy's contact section in every language, inside its
 // switch. Each language written says what's true of the desk line: an AI
-// answers, AWS in the US keeps the call record 24 months, Microsoft, Amazon
-// Transcribe, 30 days for the callback, and the keyed count. The switch can't
-// turn on while a page's language has no words of its own.
+// answers, AWS in the US keeps the call record 24 months, the assistant is
+// AWS's own AI (Lex, Q in Connect, Bedrock) whose text AWS keeps 7 days,
+// Amazon Transcribe, 30 days for the callback, and the keyed count. No
+// Microsoft: the desk line's voice no longer goes through it. The switch
+// can't turn on while a page's language has no words of its own.
 func TestDeskCallsParagraph(t *testing.T) {
 	pages, err := os.ReadDir(".")
 	if err != nil {
@@ -56,10 +58,13 @@ func TestDeskCallsParagraph(t *testing.T) {
 		t.Errorf("drawn on %d /privacy pages, want 49", n)
 	}
 	for lang, text := range deskCallsText {
-		for _, want := range []string{"KIFF", "Amazon Web Services", "24", "Microsoft", "Amazon Transcribe", "30"} {
+		for _, want := range []string{"KIFF", "Amazon Web Services", "24", "Amazon Lex", "Amazon Q in Connect", "Amazon Bedrock", "7", "Amazon Transcribe", "30"} {
 			if !strings.Contains(text, want) {
 				t.Errorf("%s: doesn't say %q", lang, want)
 			}
+		}
+		if strings.Contains(text, "Microsoft") {
+			t.Errorf("%s: still names Microsoft, which the desk line's voice no longer goes through", lang)
 		}
 	}
 }

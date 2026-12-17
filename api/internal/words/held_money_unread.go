@@ -21,5 +21,10 @@ var moneyAmountUnread = map[*Words]string{
 // HeldMoneyAmountUnread is w's line for a held money call with no amount
 // read, or "" when w has none yet.
 func (w *Words) HeldMoneyAmountUnread() string {
-	return moneyAmountUnread[w]
+	return heldLine(moneyAmountUnread, moneyAmountUnreadVariant, w)
+}
+
+// moneyAmountUnreadVariant is the line in a regional variant's own words.
+var moneyAmountUnreadVariant = map[Lang]string{
+	"pt-BR": "Isso movimenta dinheiro e o KIFF não conseguiu ler quanto, então confira sobre o que atua antes de aprovar",
 }

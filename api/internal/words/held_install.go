@@ -27,18 +27,25 @@ var heldInstallVariant = map[Lang]string{
 }
 
 // HeldInstall is w's held reason for Coach's version_install, or "" when w
-// has none yet. A regional variant (pt-BR) is its own copy of its base's
-// words, so it's found by the copy Of returns: its own line, else its base's.
+// has none yet.
 func (w *Words) HeldInstall() string {
-	if line, ok := heldInstall[w]; ok {
+	return heldLine(heldInstall, heldInstallVariant, w)
+}
+
+// heldLine is w's line in a held line's catalogs (lines, keyed by each base
+// language's words), or "" when w has none yet. A regional variant (pt-BR) is
+// its own copy of its base's words, which lines never holds, so it's found by
+// the copy Of returns: its own line in variants, else its base's.
+func heldLine(lines map[*Words]string, variants map[Lang]string, w *Words) string {
+	if line, ok := lines[w]; ok {
 		return line
 	}
 	for v, base := range variantBase {
 		if Of(v) == w {
-			if line := heldInstallVariant[v]; line != "" {
+			if line := variants[v]; line != "" {
 				return line
 			}
-			return heldInstall[catalogs[base]]
+			return lines[catalogs[base]]
 		}
 	}
 	return ""

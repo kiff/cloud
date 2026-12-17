@@ -3,48 +3,88 @@
   "data": "A phone line's calls",
   "where": "While a call is carried, and a voicemail until it's written down: Amazon Web Services in the United States (us-east-1). What's written down: tafs's own store (AWS, an EU region). The call's record: KIFF's phone service (AWS, eu-west-1)",
   "contains": "What the Controller's callers say, written down as text and kept as the door's case with the last 4 digits of the caller's number; the call's record (its time and length, and the caller's full number, so a person can call back); a voicemail's recording, only until it's written down; and a count of each caller's calls per day, under a keyed hash of their number, never the number itself",
-  "kept": "The text: as long as the door's cases. The call's record: 30 days. A voicemail's recording: deleted once it's written down, within a day at most. The count: two days. Amazon Web Services keeps its own record of each call, with the caller's number, in the United States (us-east-1) for 24 months"
+  "kept": "The text: as long as the door's cases. The call's record: 30 days. A voicemail's recording: deleted once it's written down, within a day at most. The count: two days. Amazon Web Services keeps its own record of each call, with the caller's number, in the United States (us-east-1) for 24 months",
+  "live": {
+   "where": ". A call answered live, and its text for 7 days: Amazon Web Services in the United States (us-east-1)",
+   "contains": ". For a call answered live: what the caller and the AI assistant say, written down as text, with no recording",
+   "kept": ". A call answered live: Amazon Web Services also keeps its text in the United States (us-east-1) for 7 days"
+  }
  },
  "de": {
   "data": "Die Anrufe einer Telefonleitung",
   "where": "Solange ein Anruf übertragen wird, und eine Sprachnachricht, bis sie als Text festgehalten ist: Amazon Web Services in den Vereinigten Staaten (us-east-1). Was als Text festgehalten ist: der eigene Speicher von tafs (AWS, eine Region in der EU). Das Protokoll des Anrufs: der Telefondienst von KIFF (AWS, eu-west-1)",
   "contains": "Was die Anrufer des Verantwortlichen sagen, als Text festgehalten und als Fall der Tür aufbewahrt, mit den letzten 4 Ziffern der Nummer des Anrufers; das Protokoll des Anrufs (Zeit und Dauer und die vollständige Nummer des Anrufers, damit eine Person zurückrufen kann); die Aufnahme einer Sprachnachricht, nur bis sie als Text festgehalten ist; und eine Zählung der Anrufe jedes Anrufers pro Tag unter einem mit einem Schlüssel gebildeten Hash seiner Nummer, nie unter der Nummer selbst",
-  "kept": "Der Text: so lange wie die Fälle der Tür. Das Protokoll des Anrufs: 30 Tage. Die Aufnahme einer Sprachnachricht: gelöscht, sobald sie als Text festgehalten ist, spätestens nach einem Tag. Die Zählung: zwei Tage. Amazon Web Services bewahrt sein eigenes Protokoll jedes Anrufs, mit der Nummer des Anrufers, in den Vereinigten Staaten (us-east-1) 24 Monate auf"
+  "kept": "Der Text: so lange wie die Fälle der Tür. Das Protokoll des Anrufs: 30 Tage. Die Aufnahme einer Sprachnachricht: gelöscht, sobald sie als Text festgehalten ist, spätestens nach einem Tag. Die Zählung: zwei Tage. Amazon Web Services bewahrt sein eigenes Protokoll jedes Anrufs, mit der Nummer des Anrufers, in den Vereinigten Staaten (us-east-1) 24 Monate auf",
+  "live": {
+   "where": ". Ein live angenommener Anruf und sein Text für 7 Tage: Amazon Web Services in den Vereinigten Staaten (us-east-1)",
+   "contains": ". Bei einem live angenommenen Anruf: was der Anrufer und der KI-Assistent sagen, als Text festgehalten, ohne Aufnahme",
+   "kept": ". Ein live angenommener Anruf: Amazon Web Services bewahrt seinen Text zusätzlich in den Vereinigten Staaten (us-east-1) 7 Tage auf"
+  }
  },
  "es": {
   "data": "Las llamadas de una línea telefónica",
   "where": "Mientras se cursa una llamada, y un mensaje de voz hasta que se transcribe: Amazon Web Services en Estados Unidos (us-east-1). Lo transcrito: el almacén propio de tafs (AWS, una región de la UE). El registro de la llamada: el servicio telefónico de KIFF (AWS, eu-west-1)",
   "contains": "Lo que dicen quienes llaman al Responsable, transcrito como texto y guardado como caso de la puerta con los 4 últimos dígitos del número de quien llama; el registro de la llamada (su hora y duración, y el número completo de quien llama, para que una persona pueda devolver la llamada); la grabación de un mensaje de voz, solo hasta que se transcribe; y un recuento de las llamadas de cada persona por día, bajo un hash con clave de su número, nunca el número en sí",
-  "kept": "El texto: tanto como los casos de la puerta. El registro de la llamada: 30 días. La grabación de un mensaje de voz: se borra en cuanto se transcribe, como mucho en un día. El recuento: dos días. Amazon Web Services guarda su propio registro de cada llamada, con el número de quien llama, en Estados Unidos (us-east-1) durante 24 meses"
+  "kept": "El texto: tanto como los casos de la puerta. El registro de la llamada: 30 días. La grabación de un mensaje de voz: se borra en cuanto se transcribe, como mucho en un día. El recuento: dos días. Amazon Web Services guarda su propio registro de cada llamada, con el número de quien llama, en Estados Unidos (us-east-1) durante 24 meses",
+  "live": {
+   "where": ". Una llamada atendida en directo, y su texto durante 7 días: Amazon Web Services en Estados Unidos (us-east-1)",
+   "contains": ". En una llamada atendida en directo: lo que dicen quien llama y el asistente de IA, transcrito como texto, sin grabación",
+   "kept": ". Una llamada atendida en directo: Amazon Web Services también conserva su texto en Estados Unidos (us-east-1) durante 7 días"
+  }
  },
  "fr": {
   "data": "Les appels d'une ligne téléphonique",
   "where": "Pendant qu'un appel est acheminé, et un message vocal jusqu'à sa transcription : Amazon Web Services aux États-Unis (us-east-1). Ce qui est transcrit : le stockage propre à tafs (AWS, une région de l'UE). La fiche de l'appel : le service téléphonique de KIFF (AWS, eu-west-1)",
   "contains": "Ce que disent les appelants du Responsable du traitement, transcrit sous forme de texte et conservé comme cas de la porte avec les 4 derniers chiffres du numéro de l'appelant ; la fiche de l'appel (son heure et sa durée, et le numéro complet de l'appelant, pour qu'une personne puisse rappeler) ; l'enregistrement d'un message vocal, seulement jusqu'à sa transcription ; et un décompte des appels de chaque appelant par jour, sous une empreinte à clé de son numéro, jamais le numéro lui-même",
-  "kept": "Le texte : aussi longtemps que les cas de la porte. La fiche de l'appel : 30 jours. L'enregistrement d'un message vocal : supprimé dès qu'il est transcrit, au plus tard au bout d'un jour. Le décompte : deux jours. Amazon Web Services conserve sa propre fiche de chaque appel, avec le numéro de l'appelant, aux États-Unis (us-east-1) pendant 24 mois"
+  "kept": "Le texte : aussi longtemps que les cas de la porte. La fiche de l'appel : 30 jours. L'enregistrement d'un message vocal : supprimé dès qu'il est transcrit, au plus tard au bout d'un jour. Le décompte : deux jours. Amazon Web Services conserve sa propre fiche de chaque appel, avec le numéro de l'appelant, aux États-Unis (us-east-1) pendant 24 mois",
+  "live": {
+   "where": ". Un appel pris en direct, et son texte pendant 7 jours : Amazon Web Services aux États-Unis (us-east-1)",
+   "contains": ". Pour un appel pris en direct : ce que disent l'appelant et l'assistant d'IA, transcrit sous forme de texte, sans enregistrement",
+   "kept": ". Un appel pris en direct : Amazon Web Services conserve aussi son texte aux États-Unis (us-east-1) pendant 7 jours"
+  }
  },
  "it": {
   "data": "Le chiamate di una linea telefonica",
   "where": "Mentre una chiamata è in corso, e un messaggio vocale finché non è trascritto: Amazon Web Services negli Stati Uniti (us-east-1). Ciò che è trascritto: l'archivio di tafs (AWS, una regione dell'UE). Il registro della chiamata: il servizio telefonico di KIFF (AWS, eu-west-1)",
   "contains": "Ciò che dicono i chiamanti del Titolare, trascritto come testo e conservato come caso della porta con le ultime 4 cifre del numero di chi chiama; il registro della chiamata (ora e durata, e il numero completo di chi chiama, perché una persona possa richiamare); la registrazione di un messaggio vocale, solo finché non è trascritta; e un conteggio delle chiamate di ciascun chiamante al giorno, sotto un hash con chiave del suo numero, mai il numero stesso",
-  "kept": "Il testo: quanto i casi della porta. Il registro della chiamata: 30 giorni. La registrazione di un messaggio vocale: cancellata appena è trascritta, al più tardi entro un giorno. Il conteggio: due giorni. Amazon Web Services conserva il proprio registro di ogni chiamata, con il numero di chi chiama, negli Stati Uniti (us-east-1) per 24 mesi"
+  "kept": "Il testo: quanto i casi della porta. Il registro della chiamata: 30 giorni. La registrazione di un messaggio vocale: cancellata appena è trascritta, al più tardi entro un giorno. Il conteggio: due giorni. Amazon Web Services conserva il proprio registro di ogni chiamata, con il numero di chi chiama, negli Stati Uniti (us-east-1) per 24 mesi",
+  "live": {
+   "where": ". Una chiamata con risposta dal vivo, e il suo testo per 7 giorni: Amazon Web Services negli Stati Uniti (us-east-1)",
+   "contains": ". Per una chiamata con risposta dal vivo: ciò che dicono chi chiama e l'assistente IA, trascritto come testo, senza registrazione",
+   "kept": ". Una chiamata con risposta dal vivo: Amazon Web Services conserva anche il suo testo negli Stati Uniti (us-east-1) per 7 giorni"
+  }
  },
  "nl": {
   "data": "De gesprekken van een telefoonlijn",
   "where": "Zolang een gesprek wordt doorgegeven, en een voicemail tot hij is uitgeschreven: Amazon Web Services in de Verenigde Staten (us-east-1). Wat is uitgeschreven: de eigen opslag van tafs (AWS, een EU-regio). Het verslag van het gesprek: de telefoondienst van KIFF (AWS, eu-west-1)",
   "contains": "Wat de bellers van de Verwerkingsverantwoordelijke zeggen, uitgeschreven als tekst en bewaard als zaak van de deur met de laatste 4 cijfers van het nummer van de beller; het verslag van het gesprek (tijd en duur, en het volledige nummer van de beller, zodat iemand kan terugbellen); de opname van een voicemail, alleen tot hij is uitgeschreven; en een telling van de gesprekken van elke beller per dag, onder een hash met sleutel van het nummer, nooit het nummer zelf",
-  "kept": "De tekst: zo lang als de zaken van de deur. Het verslag van het gesprek: 30 dagen. De opname van een voicemail: verwijderd zodra hij is uitgeschreven, uiterlijk na een dag. De telling: twee dagen. Amazon Web Services bewaart zijn eigen verslag van elk gesprek, met het nummer van de beller, in de Verenigde Staten (us-east-1) 24 maanden"
+  "kept": "De tekst: zo lang als de zaken van de deur. Het verslag van het gesprek: 30 dagen. De opname van een voicemail: verwijderd zodra hij is uitgeschreven, uiterlijk na een dag. De telling: twee dagen. Amazon Web Services bewaart zijn eigen verslag van elk gesprek, met het nummer van de beller, in de Verenigde Staten (us-east-1) 24 maanden",
+  "live": {
+   "where": ". Een live beantwoord gesprek, en de tekst ervan voor 7 dagen: Amazon Web Services in de Verenigde Staten (us-east-1)",
+   "contains": ". Bij een live beantwoord gesprek: wat de beller en de AI-assistent zeggen, uitgeschreven als tekst, zonder opname",
+   "kept": ". Een live beantwoord gesprek: Amazon Web Services bewaart de tekst ervan ook in de Verenigde Staten (us-east-1), 7 dagen"
+  }
  },
  "pl": {
   "data": "Połączenia linii telefonicznej",
   "where": "Podczas przekazywania połączenia, a wiadomość głosowa do czasu jej zapisania: Amazon Web Services w Stanach Zjednoczonych (us-east-1). To, co zapisano: własny magazyn danych tafs (AWS, region w UE). Zapis połączenia: usługa telefoniczna KIFF (AWS, eu-west-1)",
   "contains": "To, co mówią osoby dzwoniące do Administratora, zapisane jako tekst i przechowywane jako sprawa drzwi z ostatnimi 4 cyframi numeru dzwoniącego; zapis połączenia (jego czas i długość oraz pełny numer dzwoniącego, aby ktoś mógł oddzwonić); nagranie wiadomości głosowej, tylko do czasu jej zapisania; oraz dzienna liczba połączeń każdego dzwoniącego, pod kluczowanym skrótem jego numeru, nigdy pod samym numerem",
-  "kept": "Tekst: tak długo jak sprawy drzwi. Zapis połączenia: 30 dni. Nagranie wiadomości głosowej: usuwane, gdy tylko zostanie zapisane, najpóźniej po jednym dniu. Liczba połączeń: dwa dni. Amazon Web Services przechowuje własny zapis każdego połączenia, z numerem dzwoniącego, w Stanach Zjednoczonych (us-east-1) przez 24 miesiące"
+  "kept": "Tekst: tak długo jak sprawy drzwi. Zapis połączenia: 30 dni. Nagranie wiadomości głosowej: usuwane, gdy tylko zostanie zapisane, najpóźniej po jednym dniu. Liczba połączeń: dwa dni. Amazon Web Services przechowuje własny zapis każdego połączenia, z numerem dzwoniącego, w Stanach Zjednoczonych (us-east-1) przez 24 miesiące",
+  "live": {
+   "where": ". Połączenie odebrane na żywo i jego tekst przez 7 dni: Amazon Web Services w Stanach Zjednoczonych (us-east-1)",
+   "contains": ". Przy połączeniu odebranym na żywo: to, co mówią dzwoniący i asystent AI, zapisane jako tekst, bez nagrania",
+   "kept": ". Połączenie odebrane na żywo: Amazon Web Services przechowuje też jego tekst w Stanach Zjednoczonych (us-east-1) przez 7 dni"
+  }
  },
  "pt": {
   "data": "As chamadas de uma linha telefónica",
   "where": "Enquanto uma chamada é encaminhada, e uma mensagem de voz até ser transcrita: Amazon Web Services nos Estados Unidos (us-east-1). O que é transcrito: armazenamento próprio do tafs (AWS, uma região da UE). O registo da chamada: o serviço telefónico da KIFF (AWS, eu-west-1)",
   "contains": "O que dizem as pessoas que ligam ao Responsável pelo Tratamento, transcrito em texto e guardado como caso da porta com os últimos 4 dígitos do número de quem liga; o registo da chamada (a hora e a duração, e o número completo de quem liga, para que uma pessoa possa devolver a chamada); a gravação de uma mensagem de voz, apenas até ser transcrita; e uma contagem das chamadas de cada pessoa por dia, sob um hash com chave do seu número, nunca o próprio número",
-  "kept": "O texto: enquanto forem guardados os casos da porta. O registo da chamada: 30 dias. A gravação de uma mensagem de voz: apagada assim que é transcrita, no máximo ao fim de um dia. A contagem: dois dias. A Amazon Web Services guarda o seu próprio registo de cada chamada, com o número de quem liga, nos Estados Unidos (us-east-1) durante 24 meses"
+  "kept": "O texto: enquanto forem guardados os casos da porta. O registo da chamada: 30 dias. A gravação de uma mensagem de voz: apagada assim que é transcrita, no máximo ao fim de um dia. A contagem: dois dias. A Amazon Web Services guarda o seu próprio registo de cada chamada, com o número de quem liga, nos Estados Unidos (us-east-1) durante 24 meses",
+  "live": {
+   "where": ". Uma chamada atendida em direto, e o seu texto durante 7 dias: Amazon Web Services nos Estados Unidos (us-east-1)",
+   "contains": ". Numa chamada atendida em direto: o que dizem quem liga e o assistente de IA, transcrito em texto, sem gravação",
+   "kept": ". Uma chamada atendida em direto: a Amazon Web Services também guarda o seu texto nos Estados Unidos (us-east-1) durante 7 dias"
+  }
  }
 }
