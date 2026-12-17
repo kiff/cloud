@@ -2,7 +2,9 @@
  "app": "figma",
  "what": "Figma (figma): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
+  "A read whose answer carries a thumbnail URL Figma's reference doesn't say needs a sign-in is classed as the image fills read is: it hands out a link and asks every call, until a read shows the URL needs Figma's sign-in.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Figma's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -72,6 +74,139 @@
    "kind": "hands_out",
    "hands_out": "link",
    "why": "On the vendor's own server, reached with the owner's own key: answers a URL to the rendered image that opens with no sign-in."
+  },
+  {
+   "name": "FIGMA_GET_FILE_JSON",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file (GET /v1/files/{file_key}), and Figma's reference puts thumbnailUrl in the answer: a URL to the file's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_FILE_NODES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the nodes asked for (GET /v1/files/{file_key}/nodes), and Figma's reference puts the file's thumbnailUrl in the answer: a URL to the file's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_COMPONENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, it answers a component's node through GET /v1/files/{file_key}/nodes (its own description sends callers to FIGMA_GET_FILE_NODES), whose answer Figma's reference gives the file's thumbnailUrl: a URL to the file's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_FILE_METADATA",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file's metadata (GET /v1/files/{file_key}/meta), its thumbnail included in the tool's own words; Figma's reference gives it thumbnail_url, a URL to the file's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_FILES_IN_A_PROJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a project's files (GET /v1/projects/{project_id}/files), and Figma's reference gives each file its thumbnail_url: a URL to the file's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_VERSIONS_OF_A_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file's versions (GET /v1/files/{file_key}/versions), and Figma's reference gives each version its thumbnail_url: a URL to a thumbnail image of the file as it was. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_TEAM_COMPONENTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a team library's published components (GET /v1/teams/{team_id}/components), and Figma's reference gives each its thumbnail_url: a URL to the component's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_FILE_COMPONENTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file's published components (GET /v1/files/{file_key}/components), and Figma's reference gives each its thumbnail_url: a URL to the component's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_COMPONENT2",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a published component by key (GET /v1/components/{key}), and Figma's reference gives it thumbnail_url: a URL to the component's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_TEAM_COMPONENT_SETS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a team library's published component sets (GET /v1/teams/{team_id}/component_sets), and Figma's reference gives each its thumbnail_url: a URL to the component set's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_FILE_COMPONENT_SETS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file's published component sets (GET /v1/files/{file_key}/component_sets), and Figma's reference gives each its thumbnail_url: a URL to the component set's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_COMPONENT_SET",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a published component set by key (GET /v1/component_sets/{key}), and Figma's reference gives it thumbnail_url: a URL to the component set's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_TEAM_STYLES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a team library's published styles (GET /v1/teams/{team_id}/styles), and Figma's reference gives each its thumbnail_url: a URL to the style's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_FILE_STYLES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a file's published styles (GET /v1/files/{file_key}/styles), and Figma's reference gives each its thumbnail_url: a URL to the style's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_GET_STYLE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a published style by key (GET /v1/styles/{key}), and Figma's reference gives it thumbnail_url: a URL to the style's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_DISCOVER_FIGMA_RESOURCES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Lists a team's projects, a project's files or a file's nodes; a project's files come \"with keys, names, and thumbnails\" in the tool's own words, from GET /v1/projects/{project_id}/files, whose answer Figma's reference gives each file's thumbnail_url: a URL to the file's thumbnail image. Figma's reference doesn't say the URL needs a sign-in, so, as with the image fills read, whoever holds the answer may open the image with none: it hands out a link and asks every call."
+  },
+  {
+   "name": "FIGMA_DETECT_BACKGROUND",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers background layer candidates for the nodes given, each with a confidence score and the reasons, worked out from the file's node tree. Its answer, as the connection service lists it, holds no url field and names no image, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FIGMA_EXTRACT_DESIGN_TOKENS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers design tokens worked out from a file's styles, variables and node properties: colours, type, spacing and effects. Its answer, as the connection service lists it, holds no url field and names no image, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FIGMA_EXTRACT_PROTOTYPE_INTERACTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a file's prototype interactions, transitions, variant states and flows, worked out from its node tree. Its answer, as the connection service lists it, holds no url field and names no image, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

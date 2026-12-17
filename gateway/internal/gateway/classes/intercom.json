@@ -2,7 +2,8 @@
  "app": "intercom",
  "what": "Intercom (intercom): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A merge folds one contact into another, which is gone as a contact of its own: it's irreversible, as a delete is."
+  "A merge folds one contact into another, which is gone as a contact of its own: it's irreversible, as a delete is.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Intercom's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -46,6 +47,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each ticket it finds (POST /tickets/search) as a ticket_list of the same ticket objects INTERCOM_GET_TICKET answers, with their ticket_attributes' file values and their parts' attachments, each with its url. Intercom's reference calls a file attribute's url \"a temporary URL and will expire after 30 minutes\", and its help centre says attachment urls are signed and stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "INTERCOM_IDENTIFY_AN_ADMIN",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connection's own admin and its workspace (GET /me): name, email, avatar and the workspace's id and name. It carries no token, no file and no conversation link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "INTERCOM_SCROLL_OVER_ALL_COMPANIES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one page of companies and the scroll cursor for the next (GET /companies/scroll): the workspace's own records. The cursor only pages this scroll; it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

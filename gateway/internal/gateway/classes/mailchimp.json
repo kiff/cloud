@@ -2,7 +2,8 @@
  "app": "mailchimp",
  "what": "Mailchimp (mailchimp): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are."
+  "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Mailchimp's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -60,6 +61,55 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Its answer carries the batch's response_body_url once it's done: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access."
+  },
+  {
+   "name": "MAILCHIMP_CAMPAIGN_ABUSE_REPORT_DETAILS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one abuse report on a campaign (GET /reports/{campaign_id}/abuse-reports/{report_id}): the reporting subscriber's email address, merge fields, VIP flag and the report's date. A read of one subscriber's own record, the people a business's own list is about. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "MAILCHIMP_CAMPAIGN_STATISTICS_FEEDBACK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers Mailchimp's advice on a campaign's statistics (GET /reports/{campaign_id}/advice): each item a type and a message about opens, clicks, unsubscribes or bounces. It carries no token, no file and no person's record. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "MAILCHIMP_PING",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the API's health check (GET /ping), which the connection service describes as returning no account-specific information: a status line alone. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "MAILCHIMP_VERIFY_CONNECTED_SITE_SCRIPT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: checks whether a connected site's tracking script is installed (POST /connected-sites/{connected_site_id}/actions/verify-script-installation). Mailchimp answers 204 if it is and 404 if the site isn't found, with no body, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "MAILCHIMP_VIEW_DEFAULT_CONTENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the editable sections of a template with each section's default content (GET /templates/{template_id}/default-content): the account's own template HTML. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "MAILCHIMP_VIEW_RECENT_ACTIVITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a subscriber's activity on a list (GET /lists/{list_id}/members/{subscriber_hash}/activity-feed): opens, clicks with the address clicked, unsubscribes and the like. A read of one subscriber's own record. The addresses are the sender's own campaign links, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "MAILCHIMP_VIEW_RECENT_ACTIVITY50",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the last 50 events of a subscriber's activity on a list (GET /lists/{list_id}/members/{subscriber_hash}/activity): opens, clicks with the address clicked, and unsubscribes. A read of one subscriber's own record. The addresses are the sender's own campaign links, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

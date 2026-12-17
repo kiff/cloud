@@ -3,7 +3,8 @@
  "what": "Ashby (ashby): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
-  "A read whose call can itself write is never a plain read: it's a write, and a person may never say it only reads."
+  "A read whose call can itself write is never a plain read: it's a write, and a person may never say it only reads.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Ashby's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -53,6 +54,41 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds someone to an application's hiring team: they see the candidate and the application."
+  },
+  {
+   "name": "ASHBY_INFO_INTERVIEW_BRIEFING",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an interview event's briefing: the application, interview and stage ids, each interviewer's feedback and training status, and the feedback form's id, with the candidate, job and form inline when expanded. A candidate's files come as handles that only file.info turns into URLs, and ASHBY_GET_FILE_INFO's row asks every call for that, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ASHBY_INFO_PROJECT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a project by id (project.info): its title, description and custom fields. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ASHBY_INFO_SEQUENCE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a candidate's sourcing sequence enrollment: its stages, and for stages not yet sent each email's subject and HTML body, the sender's own text. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ASHBY_INFO_SEQUENCE_TEMPLATE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a sourcing sequence template's metadata; the connection service's description says subjects and bodies are not exposed. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ASHBY_INFO_TAKE_HOME_ASSIGNMENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a take-home assignment, its submission and its reviewers. The submission's files come as handles that only file.info turns into URLs, and ASHBY_GET_FILE_INFO's row asks every call for that, so it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

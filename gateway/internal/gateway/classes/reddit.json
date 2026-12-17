@@ -1,0 +1,23 @@
+{
+ "app": "reddit",
+ "what": "Reddit (reddit): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Reddit's sign-in, is held by its own row, so a Card's count answers it."
+ ],
+ "tools": [
+  {
+   "name": "REDDIT_EXPAND_MORE_COMMENTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers up to 20 comments a thread's 'more' placeholder stands for (GET /api/morechildren): public comments. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "REDDIT_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one page of posts from the front page or all of Reddit, in the sort asked (GET /{sort}): public posts with their own links. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  }
+ ]
+}

@@ -2,7 +2,9 @@
  "app": "confluence",
  "what": "Confluence (confluence): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Confluence's sign-in, is held by its own row, so a Card's count answers it.",
+  "A credential check whose answer isn't shown to leave the credential out hands out a credential and asks every call, as GitHub's does."
  ],
  "tools": [
   {
@@ -67,6 +69,20 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connection's identity: for a sign-in, the Atlassian sites it can reach; for a key, the signed-in person's account id and name and the configured site's address, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: For a sign-in, Atlassian's accessible-resources read answers each site's id, name, scopes, url (the site, behind its sign-in) and avatarUrl (the site's picture); for a key, Confluence's GET /wiki/rest/api/user/current answers accountId, email, publicName, profilePicture.path (the profile picture) and _links (API addresses). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "CONFLUENCE_CQL_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the content a CQL query picks (GET /wiki/rest/api/search): titles, excerpts and the pages' own links, which are addresses behind the site's sign-in. An attachment comes as a result with its address, not as a staged file, and it carries no token. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "CONFLUENCE_VALIDATE_CREDENTIAL",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Checks the connection's credential by reading the current user, and the connection service says it answers a validation status with basic user details. Neither that listing nor a test call shows its answer leaves the credential out, and GitHub's credential check is taken the same way. Until one shows that, whoever holds the answer may hold the credential: it hands out a credential and asks every call."
   }
  ]
 }

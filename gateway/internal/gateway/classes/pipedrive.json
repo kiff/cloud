@@ -2,7 +2,8 @@
  "app": "pipedrive",
  "what": "Pipedrive (pipedrive): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Pipedrive's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -38,6 +39,20 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected Pipedrive account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Pipedrive's own identity read (GET /v1/users/me) also answers icon_url (the profile picture) and company_domain (the company's Pipedrive host, behind its sign-in). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "PIPEDRIVE_CTIVITYIELDS_GET_ALL_ACTIVITYFIELDS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the activity fields' definitions (GET /v1/activityFields): names, types and options. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "PIPEDRIVE_REQUEST_AUTHORIZATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the status, the redirect location and a short body of Pipedrive's authorization page for the app and callback the call names (GET oauth.pipedrive.com/oauth/authorize). It doesn't use the connection's own sign-in. A person who completes it grants their own Pipedrive to that app, and the code goes to the app's callback, not to the caller, so it hands nothing of the account's out. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
