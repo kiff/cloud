@@ -76,15 +76,24 @@ func phoneTermsWords(lang string) string {
 // behind it; the case in tafs cloud holds the text and the caller's last 4
 // digits; KIFF's mail service (chutchut) files the call with the full number
 // and purges it after 30 days, as it does mail; and Amazon Connect keeps its
-// contact record for its default 24 months. No live call is answered, so no
-// live voice service is named (PhoneLiveCalls). It says nothing about
-// training: that waits until the AI services opt-out is read.
+// contact record for its default 24 months. Live holds what each part adds
+// while PhoneLiveCalls is on (phone_aws.go): Amazon Web Services' AI answers
+// in the United States, nothing is recorded, and the text is kept there 7
+// days. It says nothing about training: that waits until the AI services
+// opt-out is read.
 //
 //go:embed phone_privacy.json
 var phonePrivacyJSON []byte
 
 type phonePrivacyItem struct {
-	Label   string `json:"label"`
+	Label   string           `json:"label"`
+	Text    string           `json:"text"`
+	Sharing string           `json:"sharing"`
+	Kept    string           `json:"kept"`
+	Live    phonePrivacyLive `json:"live"`
+}
+
+type phonePrivacyLive struct {
 	Text    string `json:"text"`
 	Sharing string `json:"sharing"`
 	Kept    string `json:"kept"`
@@ -100,7 +109,8 @@ func mustPhonePrivacy(b []byte) map[string]phonePrivacyItem {
 		panic("pages: phone_privacy.json: " + err.Error())
 	}
 	for lang, it := range m {
-		if it.Label == "" || it.Text == "" || it.Sharing == "" || it.Kept == "" {
+		if it.Label == "" || it.Text == "" || it.Sharing == "" || it.Kept == "" ||
+			it.Live.Text == "" || it.Live.Sharing == "" || it.Live.Kept == "" {
 			panic("pages: phone_privacy.json: " + lang + " is missing a field")
 		}
 	}
@@ -111,10 +121,17 @@ func mustPhonePrivacy(b []byte) map[string]phonePrivacyItem {
 }
 
 // phonePrivacyWords is /tafs/privacy's phone line words in lang, falling back
-// to English. The page shows them only while PhoneLinesForCustomers is true.
+// to English. The page shows them only while PhoneLinesForCustomers is true;
+// live answering's parts follow only while PhoneLiveCalls is on.
 func phonePrivacyWords(lang string) phonePrivacyItem {
-	if it, ok := phonePrivacyText[lang]; ok {
-		return it
+	it, ok := phonePrivacyText[lang]
+	if !ok {
+		it = phonePrivacyText["en"]
 	}
-	return phonePrivacyText["en"]
+	if PhoneLiveCalls {
+		it.Text += it.Live.Text
+		it.Sharing += it.Live.Sharing
+		it.Kept += it.Live.Kept
+	}
+	return it
 }

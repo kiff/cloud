@@ -181,33 +181,7 @@ func subprocessorsListIT() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</td><td>Gli accessi dei servizi collegati (token o chiavi), custoditi da Composio e mai dati a un taf né a planque; i dati in ingresso di ogni chiamata e la risposta del servizio; i messaggi di una porta Slack</td><td>Stati Uniti</td></tr><tr id=\"apple\"><td>Apple</td><td>Notifiche push ai dispositivi registrati nell'app tafs (Apple Push Notification service): avvisi sul lavoro di un taf, come le chiamate trattenute, i messaggi di una porta, un'app che ha disconnesso un taf o un rimborso da controllare, e sui crediti dell'account</td><td>Il token push del dispositivo e il testo dell'avviso: quale taf e, nell'avviso di una porta, il nome o l'indirizzo email di chi ha scritto. Nessun importo e nessun dettaglio della richiesta</td><td>Stati Uniti</td></tr><tr id=\"google\"><td>Google</td><td>L'app tafs su Android: le notifiche push ai dispositivi registrati per gli avvisi (Firebase Cloud Messaging)</td><td>Il token push del dispositivo e il testo dell'avviso: quale taf e, nell'avviso di una porta, il nome o l'indirizzo email di chi ha scritto, senza importi né dettagli della richiesta</td><td>Stati Uniti</td></tr><tr id=\"anthropic\"><td>Anthropic</td><td>Modelli di IA: il modello dietro Coach e ogni taf (Claude API). Non in uso ora. Solo per tafs</td><td>Cosa le viene inviato: ciò che scrivi a Coach e ai tuoi taf, i file che alleghi, ciò che le tue app collegate restituiscono a un taf mentre lavora e ciò che è sul tuo schermo mentre Coach ti aiuta nell'app; e la risposta del modello. Mai inviato: le password e le chiavi usate dalle tue app collegate, né la tua impronta. Inviato solo quando lo consenti nell'app tafs (vedi <a href=\"/it/privacy#ai-in-tafs\">Privacy</a>). Anthropic lo conserva fino a 30 giorni, più a lungo solo se lo richiedono la legge, la sua politica d'uso o i suoi termini</td><td>Stati Uniti, con chiamate dall'Irlanda (eu-west-1); l'inferenza può avvenire negli Stati Uniti, in Europa, in Asia o in Australia</td></tr><tr id=\"bedrock\"><td>Amazon Web Services (Amazon Bedrock)</td><td>Modelli di IA: lo stesso modello Claude, eseguito tramite Amazon Bedrock. In uso ora. Solo tafs</td><td>Ciò che gli viene inviato: come nella riga di Anthropic, e solo finché è il fornitore in uso. AWS non lo usa per addestrare modelli. Nella modalità di conservazione predefinita di Bedrock, alcuni modelli lo conservano fino a 30 giorni per fiducia e sicurezza</td><td>Unione europea: chiamato dall'Irlanda (eu-west-1), solo tramite i profili di inferenza interregionali UE di Bedrock, che girano in regioni UE</td></tr><tr id=\"vertex\"><td>Google Cloud (Vertex AI)</td><td>Modelli di IA: lo stesso modello Claude, eseguito tramite Vertex AI. Non in uso ora; può eseguirlo al posto di Anthropic, un fornitore alla volta. Solo tafs</td><td>Ciò che gli viene inviato: come nella riga di Anthropic, e solo finché è il fornitore in uso. Per alcuni modelli di Anthropic, Google lo conserva fino a 30 giorni per il monitoraggio degli abusi e lo condivide con Anthropic a tal fine</td><td>Unione europea: solo un endpoint regionale europe-west, mai l'endpoint globale di Google</td></tr><tr id=\"foundry\"><td>Microsoft Azure (AI Foundry)</td><td>Modelli di IA: lo stesso modello Claude, tramite Azure AI Foundry, ospitato su Azure. Non in uso ora; può eseguirlo al posto di Anthropic, un fornitore alla volta. Solo tafs</td><td>Ciò che gli viene inviato: come nella riga di Anthropic, e solo finché è il fornitore in uso. Microsoft gestisce l'endpoint; Anthropic tratta ciò che viene inviato, secondo i propri termini, come nella riga di Anthropic</td><td>Unione europea: solo un deployment ospitato su Azure nella zona dati UE</td></tr><tr id=\"azure-speech\"><td>Microsoft Azure (voce)</td><td>La voce in tafs: capire ciò che una persona dice al suo taf e leggerle ad alta voce le risposte del taf, tramite il servizio vocale di Microsoft e un modello vocale di OpenAI gestito da Microsoft. Ospita anche il relay di tafs voice, che inoltra l'audio e non ne conserva nulla. Solo per chi ha attivato la voce. Solo tafs")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var8 string
-		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(phoneAzureWords("it").Purpose)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_subprocessors.templ`, Line: 137, Col: 364}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</td><td>Ciò che il microfono sente dal tocco finché la persona si ferma, e le risposte del taf e i suoi risultati finiti, con codici e chiavi nascosti. tafs non conserva alcuna registrazione. Microsoft può archiviarlo per breve tempo per controllare eventuali abusi e, se i suoi controlli automatici segnalano qualcosa, persone in Europa possono esaminare quella parte")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var9 string
-		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(phoneAzureWords("it").Data)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_subprocessors.templ`, Line: 138, Col: 401}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</td><td>Unione europea: un deployment nella zona dati UE in Svezia; Microsoft può trattarlo in qualsiasi Stato membro dell'UE</td></tr></tbody></table></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</td><td>Gli accessi dei servizi collegati (token o chiavi), custoditi da Composio e mai dati a un taf né a planque; i dati in ingresso di ogni chiamata e la risposta del servizio; i messaggi di una porta Slack</td><td>Stati Uniti</td></tr><tr id=\"apple\"><td>Apple</td><td>Notifiche push ai dispositivi registrati nell'app tafs (Apple Push Notification service): avvisi sul lavoro di un taf, come le chiamate trattenute, i messaggi di una porta, un'app che ha disconnesso un taf o un rimborso da controllare, e sui crediti dell'account</td><td>Il token push del dispositivo e il testo dell'avviso: quale taf e, nell'avviso di una porta, il nome o l'indirizzo email di chi ha scritto. Nessun importo e nessun dettaglio della richiesta</td><td>Stati Uniti</td></tr><tr id=\"google\"><td>Google</td><td>L'app tafs su Android: le notifiche push ai dispositivi registrati per gli avvisi (Firebase Cloud Messaging)</td><td>Il token push del dispositivo e il testo dell'avviso: quale taf e, nell'avviso di una porta, il nome o l'indirizzo email di chi ha scritto, senza importi né dettagli della richiesta</td><td>Stati Uniti</td></tr><tr id=\"anthropic\"><td>Anthropic</td><td>Modelli di IA: il modello dietro Coach e ogni taf (Claude API). Non in uso ora. Solo per tafs</td><td>Cosa le viene inviato: ciò che scrivi a Coach e ai tuoi taf, i file che alleghi, ciò che le tue app collegate restituiscono a un taf mentre lavora e ciò che è sul tuo schermo mentre Coach ti aiuta nell'app; e la risposta del modello. Mai inviato: le password e le chiavi usate dalle tue app collegate, né la tua impronta. Inviato solo quando lo consenti nell'app tafs (vedi <a href=\"/it/privacy#ai-in-tafs\">Privacy</a>). Anthropic lo conserva fino a 30 giorni, più a lungo solo se lo richiedono la legge, la sua politica d'uso o i suoi termini</td><td>Stati Uniti, con chiamate dall'Irlanda (eu-west-1); l'inferenza può avvenire negli Stati Uniti, in Europa, in Asia o in Australia</td></tr><tr id=\"bedrock\"><td>Amazon Web Services (Amazon Bedrock)</td><td>Modelli di IA: lo stesso modello Claude, eseguito tramite Amazon Bedrock. In uso ora. Solo tafs</td><td>Ciò che gli viene inviato: come nella riga di Anthropic, e solo finché è il fornitore in uso. AWS non lo usa per addestrare modelli. Nella modalità di conservazione predefinita di Bedrock, alcuni modelli lo conservano fino a 30 giorni per fiducia e sicurezza</td><td>Unione europea: chiamato dall'Irlanda (eu-west-1), solo tramite i profili di inferenza interregionali UE di Bedrock, che girano in regioni UE</td></tr><tr id=\"vertex\"><td>Google Cloud (Vertex AI)</td><td>Modelli di IA: lo stesso modello Claude, eseguito tramite Vertex AI. Non in uso ora; può eseguirlo al posto di Anthropic, un fornitore alla volta. Solo tafs</td><td>Ciò che gli viene inviato: come nella riga di Anthropic, e solo finché è il fornitore in uso. Per alcuni modelli di Anthropic, Google lo conserva fino a 30 giorni per il monitoraggio degli abusi e lo condivide con Anthropic a tal fine</td><td>Unione europea: solo un endpoint regionale europe-west, mai l'endpoint globale di Google</td></tr><tr id=\"foundry\"><td>Microsoft Azure (AI Foundry)</td><td>Modelli di IA: lo stesso modello Claude, tramite Azure AI Foundry, ospitato su Azure. Non in uso ora; può eseguirlo al posto di Anthropic, un fornitore alla volta. Solo tafs</td><td>Ciò che gli viene inviato: come nella riga di Anthropic, e solo finché è il fornitore in uso. Microsoft gestisce l'endpoint; Anthropic tratta ciò che viene inviato, secondo i propri termini, come nella riga di Anthropic</td><td>Unione europea: solo un deployment ospitato su Azure nella zona dati UE</td></tr><tr id=\"azure-speech\"><td>Microsoft Azure (voce)</td><td>La voce in tafs: capire ciò che una persona dice al suo taf e leggerle ad alta voce le risposte del taf, tramite il servizio vocale di Microsoft e un modello vocale di OpenAI gestito da Microsoft. Ospita anche il relay di tafs voice, che inoltra l'audio e non ne conserva nulla. Solo per chi ha attivato la voce. Solo tafs</td><td>Ciò che il microfono sente dal tocco finché la persona si ferma, e le risposte del taf e i suoi risultati finiti, con codici e chiavi nascosti. tafs non conserva alcuna registrazione. Microsoft può archiviarlo per breve tempo per controllare eventuali abusi e, se i suoi controlli automatici segnalano qualcosa, persone in Europa possono esaminare quella parte</td><td>Unione europea: un deployment nella zona dati UE in Svezia; Microsoft può trattarlo in qualsiasi Stato membro dell'UE</td></tr></tbody></table></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -215,7 +189,7 @@ func subprocessorsListIT() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<p>Quando un sub-responsabile si trova fuori dallo Spazio economico europeo, il trasferimento si basa sul Data Privacy Framework UE–USA o sulle Clausole contrattuali tipo, come stabilisce il §11 del <a href=\"/it/legal/dpa#transfers\">DPA</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<p>Quando un sub-responsabile si trova fuori dallo Spazio economico europeo, il trasferimento si basa sul Data Privacy Framework UE–USA o sulle Clausole contrattuali tipo, come stabilisce il §11 del <a href=\"/it/legal/dpa#transfers\">DPA</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -239,12 +213,12 @@ func subprocessorsNotListedIT() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var10 == nil {
-			templ_7745c5c3_Var10 = templ.NopComponent
+		templ_7745c5c3_Var8 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var8 == nil {
+			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"not-listed\"><h2>2. Chi non è nell'elenco</h2><ul><li><strong>Le tue app.</strong> Quando KIFF invia la chiamata di un agente a un'app che hai collegato, come il tuo sistema di pagamento o di assistenza, quell'app lavora per te, non per noi. Il suo fornitore è un tuo fornitore.</li><li><strong>La traccia pubblica verificabile.</strong> Vi vengono pubblicati solo hash di riepilogo. Non riceve dati personali.</li><li><strong>La fatturazione di Google Play.</strong> Per gli acquisti nell'app tafs su Android, Google è il merchant of record, secondo il Developer Distribution Agreement di Google Play, e ai loro dati si applicano i Controller-Controller Data Protection Terms di Google. I dati di un acquisto: cosa è stato comprato, l'id casuale dell'account, il token dell'acquisto e l'id dell'ordine.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<section id=\"not-listed\"><h2>2. Chi non è nell'elenco</h2><ul><li><strong>Le tue app.</strong> Quando KIFF invia la chiamata di un agente a un'app che hai collegato, come il tuo sistema di pagamento o di assistenza, quell'app lavora per te, non per noi. Il suo fornitore è un tuo fornitore.</li><li><strong>La traccia pubblica verificabile.</strong> Vi vengono pubblicati solo hash di riepilogo. Non riceve dati personali.</li><li><strong>La fatturazione di Google Play.</strong> Per gli acquisti nell'app tafs su Android, Google è il merchant of record, secondo il Developer Distribution Agreement di Google Play, e ai loro dati si applicano i Controller-Controller Data Protection Terms di Google. I dati di un acquisto: cosa è stato comprato, l'id casuale dell'account, il token dell'acquisto e l'id dell'ordine.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -268,12 +242,12 @@ func subprocessorsChangesIT() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var11 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var11 == nil {
-			templ_7745c5c3_Var11 = templ.NopComponent
+		templ_7745c5c3_Var9 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var9 == nil {
+			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"changes\"><h2>3. Modifiche</h2><p>Prima di aggiungere o sostituire un sub-responsabile che tratta i tuoi dati personali, ti avvisiamo con almeno trenta giorni di anticipo, e puoi opporti, come stabilisce il §10 del <a href=\"/it/legal/dpa#sub-processors\">DPA</a>. Aggiorniamo questa pagina entro 30 giorni da ogni modifica.</p><hr><p class=\"legal-footnote\"><strong>Versione del documento:</strong> v0.1.<br><strong>Ultimo aggiornamento:</strong> 16 dicembre 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Modifiche</h2><p>Prima di aggiungere o sostituire un sub-responsabile che tratta i tuoi dati personali, ti avvisiamo con almeno trenta giorni di anticipo, e puoi opporti, come stabilisce il §10 del <a href=\"/it/legal/dpa#sub-processors\">DPA</a>. Aggiorniamo questa pagina entro 30 giorni da ogni modifica.</p><hr><p class=\"legal-footnote\"><strong>Versione del documento:</strong> v0.1.<br><strong>Ultimo aggiornamento:</strong> 16 dicembre 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

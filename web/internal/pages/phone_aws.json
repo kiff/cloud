@@ -3,48 +3,72 @@
   "purpose": ". For a taf's phone line: carrying its calls and numbers (Amazon Connect) and writing voicemail down (Amazon Transcribe)",
   "data": ". For a taf's phone line: each call's record (when it was, the caller's number, the number called, how long it lasted and how it was routed), kept 24 months; and a voicemail's recording, deleted once it's written down, within a day at most",
   "us_on": "In the United States (us-east-1): a taf's phone line, with its calls, their records and voicemail until it's written down (Amazon Connect, Amazon Transcribe); what's written down is kept in Ireland. Beyond that, only the certificates CloudFront requires there, which hold no customer data",
-  "us_off": "The only thing in the United States (us-east-1) is the certificates CloudFront requires there, which hold no customer data"
+  "us_off": "The only thing in the United States (us-east-1) is the certificates CloudFront requires there, which hold no customer data",
+  "live_purpose": "; and, on a line that answers live, answering the call with an AI assistant (Amazon Lex, Amazon Q in Connect, and a model AWS runs on Amazon Bedrock)",
+  "live_data": "; and, for a call answered live, what the caller and the assistant say, as text, kept 7 days, with no recording",
+  "us_live": "In the United States (us-east-1): a taf's phone line, with its calls, their records, voicemail until it's written down, and a call answered live, with its text for 7 days (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); what's written down is kept in Ireland. Beyond that, only the certificates CloudFront requires there, which hold no customer data"
  },
  "de": {
   "purpose": ". Für die Telefonleitung eines tafs: ihre Anrufe und Nummern vermitteln (Amazon Connect) und Sprachnachrichten verschriftlichen (Amazon Transcribe)",
   "data": ". Für die Telefonleitung eines tafs: der Datensatz jedes Anrufs (wann er war, die Nummer des Anrufers, die angerufene Nummer, wie lange er dauerte und wie er weitergeleitet wurde), 24 Monate aufbewahrt; und die Aufnahme einer Sprachnachricht, gelöscht, sobald sie verschriftlicht ist, spätestens nach einem Tag",
   "us_on": "In den Vereinigten Staaten (us-east-1): die Telefonleitung eines tafs, mit ihren Anrufen, deren Datensätzen und Sprachnachrichten, bis sie verschriftlicht sind (Amazon Connect, Amazon Transcribe); das Verschriftlichte wird in Irland aufbewahrt. Darüber hinaus nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten",
-  "us_off": "In den Vereinigten Staaten (us-east-1) liegen nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten"
+  "us_off": "In den Vereinigten Staaten (us-east-1) liegen nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten",
+  "live_purpose": "; und auf einer Leitung, die live annimmt, den Anruf mit einem KI-Assistenten beantworten (Amazon Lex, Amazon Q in Connect und ein Modell, das AWS auf Amazon Bedrock betreibt)",
+  "live_data": "; und bei einem live angenommenen Anruf, was der Anrufer und der Assistent sagen, als Text, 7 Tage aufbewahrt, ohne Aufnahme",
+  "us_live": "In den Vereinigten Staaten (us-east-1): die Telefonleitung eines tafs, mit ihren Anrufen, deren Datensätzen, Sprachnachrichten, bis sie verschriftlicht sind, und live angenommenen Anrufen mit ihrem Text für 7 Tage (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); das Verschriftlichte wird in Irland aufbewahrt. Darüber hinaus nur die Zertifikate, die CloudFront dort verlangt; sie enthalten keine Kundendaten"
  },
  "es": {
   "purpose": ". Para la línea telefónica de un taf: cursar sus llamadas y números (Amazon Connect) y transcribir los mensajes de voz (Amazon Transcribe)",
   "data": ". Para la línea telefónica de un taf: el registro de cada llamada (cuándo fue, el número de quien llama, el número llamado, cuánto duró y cómo se encaminó), conservado 24 meses; y la grabación de un mensaje de voz, borrada en cuanto se transcribe, como máximo en un día",
   "us_on": "En Estados Unidos (us-east-1): la línea telefónica de un taf, con sus llamadas, sus registros y los mensajes de voz hasta que se transcriben (Amazon Connect, Amazon Transcribe); lo transcrito se conserva en Irlanda. Aparte de eso, solo los certificados que CloudFront exige allí, que no contienen datos de clientes",
-  "us_off": "Lo único que hay en Estados Unidos (us-east-1) son los certificados que CloudFront exige allí, que no contienen datos de clientes"
+  "us_off": "Lo único que hay en Estados Unidos (us-east-1) son los certificados que CloudFront exige allí, que no contienen datos de clientes",
+  "live_purpose": "; y, en una línea que atiende en directo, atender la llamada con un asistente de IA (Amazon Lex, Amazon Q in Connect y un modelo que AWS ejecuta en Amazon Bedrock)",
+  "live_data": "; y, en una llamada atendida en directo, lo que dicen quien llama y el asistente, como texto, conservado 7 días, sin grabación",
+  "us_live": "En Estados Unidos (us-east-1): la línea telefónica de un taf, con sus llamadas, sus registros, los mensajes de voz hasta que se transcriben y las llamadas atendidas en directo, con su texto durante 7 días (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); lo transcrito se conserva en Irlanda. Aparte de eso, solo los certificados que CloudFront exige allí, que no contienen datos de clientes"
  },
  "fr": {
   "purpose": ". Pour la ligne téléphonique d'un taf : acheminer ses appels et ses numéros (Amazon Connect) et transcrire les messages vocaux (Amazon Transcribe)",
   "data": ". Pour la ligne téléphonique d'un taf : la fiche de chaque appel (quand il a eu lieu, le numéro de l'appelant, le numéro appelé, sa durée et son acheminement), conservée 24 mois ; et l'enregistrement d'un message vocal, supprimé dès qu'il est transcrit, au plus tard en un jour",
   "us_on": "Aux États-Unis (us-east-1) : la ligne téléphonique d'un taf, avec ses appels, leurs fiches et les messages vocaux jusqu'à leur transcription (Amazon Connect, Amazon Transcribe) ; ce qui est transcrit est conservé en Irlande. Au-delà, seulement les certificats que CloudFront exige là-bas, qui ne contiennent aucune donnée de client",
-  "us_off": "La seule chose située aux États-Unis (us-east-1), ce sont les certificats que CloudFront exige là-bas, et ils ne contiennent aucune donnée de client"
+  "us_off": "La seule chose située aux États-Unis (us-east-1), ce sont les certificats que CloudFront exige là-bas, et ils ne contiennent aucune donnée de client",
+  "live_purpose": " ; et, sur une ligne qui répond en direct, répondre à l'appel avec un assistant d'IA (Amazon Lex, Amazon Q in Connect et un modèle qu'AWS exécute sur Amazon Bedrock)",
+  "live_data": " ; et, pour un appel pris en direct, ce que disent l'appelant et l'assistant, sous forme de texte, conservé 7 jours, sans enregistrement",
+  "us_live": "Aux États-Unis (us-east-1) : la ligne téléphonique d'un taf, avec ses appels, leurs fiches, les messages vocaux jusqu'à leur transcription et les appels pris en direct, avec leur texte pendant 7 jours (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock) ; ce qui est transcrit est conservé en Irlande. Au-delà, seulement les certificats que CloudFront exige là-bas, qui ne contiennent aucune donnée de client"
  },
  "it": {
   "purpose": ". Per la linea telefonica di un taf: instradare le sue chiamate e i suoi numeri (Amazon Connect) e trascrivere i messaggi vocali (Amazon Transcribe)",
   "data": ". Per la linea telefonica di un taf: il registro di ogni chiamata (quando è avvenuta, il numero di chi chiama, il numero chiamato, quanto è durata e come è stata instradata), conservato 24 mesi; e la registrazione di un messaggio vocale, cancellata appena trascritta, al massimo entro un giorno",
   "us_on": "Negli Stati Uniti (us-east-1): la linea telefonica di un taf, con le sue chiamate, i loro registri e i messaggi vocali finché non sono trascritti (Amazon Connect, Amazon Transcribe); il testo trascritto è conservato in Irlanda. Oltre a questo, solo i certificati che CloudFront richiede lì, che non contengono dati dei clienti",
-  "us_off": "L'unica cosa negli Stati Uniti (us-east-1) sono i certificati che CloudFront richiede lì, che non contengono dati dei clienti"
+  "us_off": "L'unica cosa negli Stati Uniti (us-east-1) sono i certificati che CloudFront richiede lì, che non contengono dati dei clienti",
+  "live_purpose": "; e, su una linea che risponde dal vivo, rispondere alla chiamata con un assistente IA (Amazon Lex, Amazon Q in Connect e un modello che AWS esegue su Amazon Bedrock)",
+  "live_data": "; e, per una chiamata con risposta dal vivo, ciò che dicono chi chiama e l'assistente, come testo, conservato 7 giorni, senza registrazione",
+  "us_live": "Negli Stati Uniti (us-east-1): la linea telefonica di un taf, con le sue chiamate, i loro registri, i messaggi vocali finché non sono trascritti e le chiamate con risposta dal vivo, con il loro testo per 7 giorni (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); il testo trascritto è conservato in Irlanda. Oltre a questo, solo i certificati che CloudFront richiede lì, che non contengono dati dei clienti"
  },
  "nl": {
   "purpose": ". Voor de telefoonlijn van een taf: de gesprekken en nummers ervan doorschakelen (Amazon Connect) en voicemail uitschrijven (Amazon Transcribe)",
   "data": ". Voor de telefoonlijn van een taf: het gegevensrecord van elk gesprek (wanneer het was, het nummer van de beller, het gebelde nummer, hoe lang het duurde en hoe het werd doorgeschakeld), 24 maanden bewaard; en de opname van een voicemail, verwijderd zodra die is uitgeschreven, uiterlijk binnen een dag",
   "us_on": "In de Verenigde Staten (us-east-1): de telefoonlijn van een taf, met de gesprekken, hun gegevensrecords en voicemail tot die is uitgeschreven (Amazon Connect, Amazon Transcribe); wat is uitgeschreven, wordt in Ierland bewaard. Verder alleen de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens",
-  "us_off": "Het enige in de Verenigde Staten (us-east-1) zijn de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens"
+  "us_off": "Het enige in de Verenigde Staten (us-east-1) zijn de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens",
+  "live_purpose": "; en, op een lijn die live opneemt, het gesprek beantwoorden met een AI-assistent (Amazon Lex, Amazon Q in Connect en een model dat AWS op Amazon Bedrock draait)",
+  "live_data": "; en, bij een live beantwoord gesprek, wat de beller en de assistent zeggen, als tekst, 7 dagen bewaard, zonder opname",
+  "us_live": "In de Verenigde Staten (us-east-1): de telefoonlijn van een taf, met de gesprekken, hun gegevensrecords, voicemail tot die is uitgeschreven en live beantwoorde gesprekken, met hun tekst voor 7 dagen (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); wat is uitgeschreven, wordt in Ierland bewaard. Verder alleen de certificaten die CloudFront daar vereist; die bevatten geen klantgegevens"
  },
  "pl": {
   "purpose": ". Dla linii telefonicznej tafa: przekazywanie jej połączeń i numerów (Amazon Connect) i spisywanie wiadomości głosowych (Amazon Transcribe)",
   "data": ". Dla linii telefonicznej tafa: zapis każdego połączenia (kiedy było, numer dzwoniącego, wybrany numer, jak długo trwało i jak zostało przekierowane), przechowywany 24 miesiące; oraz nagranie wiadomości głosowej, usuwane, gdy tylko zostanie spisane, najpóźniej w ciągu jednego dnia",
   "us_on": "W Stanach Zjednoczonych (us-east-1): linia telefoniczna tafa, z jej połączeniami, ich zapisami i wiadomościami głosowymi do czasu ich spisania (Amazon Connect, Amazon Transcribe); to, co spisane, jest przechowywane w Irlandii. Poza tym tylko certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów",
-  "us_off": "Jedyne, co znajduje się w Stanach Zjednoczonych (us-east-1), to certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów"
+  "us_off": "Jedyne, co znajduje się w Stanach Zjednoczonych (us-east-1), to certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów",
+  "live_purpose": "; oraz, na linii odbierającej na żywo, odbieranie połączenia przez asystenta AI (Amazon Lex, Amazon Q in Connect i model, który AWS uruchamia w Amazon Bedrock)",
+  "live_data": "; oraz, przy połączeniu odebranym na żywo, to, co mówią dzwoniący i asystent, jako tekst, przechowywany 7 dni, bez nagrania",
+  "us_live": "W Stanach Zjednoczonych (us-east-1): linia telefoniczna tafa, z jej połączeniami, ich zapisami, wiadomościami głosowymi do czasu ich spisania oraz połączeniami odebranymi na żywo, z ich tekstem przez 7 dni (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); to, co spisane, jest przechowywane w Irlandii. Poza tym tylko certyfikaty, których CloudFront tam wymaga i które nie zawierają danych klientów"
  },
  "pt": {
   "purpose": ". Para a linha telefónica de um taf: encaminhar as suas chamadas e números (Amazon Connect) e transcrever as mensagens de voz (Amazon Transcribe)",
   "data": ". Para a linha telefónica de um taf: o registo de cada chamada (quando foi, o número de quem liga, o número chamado, quanto durou e como foi encaminhada), conservado 24 meses; e a gravação de uma mensagem de voz, apagada assim que é transcrita, no máximo num dia",
   "us_on": "Nos Estados Unidos (us-east-1): a linha telefónica de um taf, com as suas chamadas, os respetivos registos e as mensagens de voz até serem transcritas (Amazon Connect, Amazon Transcribe); o que é transcrito é conservado na Irlanda. Além disso, apenas os certificados que o CloudFront exige nessa região, que não contêm dados de clientes",
-  "us_off": "A única coisa nos Estados Unidos (us-east-1) são os certificados que o CloudFront exige nessa região, que não contêm dados de clientes"
+  "us_off": "A única coisa nos Estados Unidos (us-east-1) são os certificados que o CloudFront exige nessa região, que não contêm dados de clientes",
+  "live_purpose": "; e, numa linha que atende em direto, atender a chamada com um assistente de IA (Amazon Lex, Amazon Q in Connect e um modelo que a AWS executa no Amazon Bedrock)",
+  "live_data": "; e, numa chamada atendida em direto, o que dizem quem liga e o assistente, em texto, conservado 7 dias, sem gravação",
+  "us_live": "Nos Estados Unidos (us-east-1): a linha telefónica de um taf, com as suas chamadas, os respetivos registos, as mensagens de voz até serem transcritas e as chamadas atendidas em direto, com o seu texto durante 7 dias (Amazon Connect, Amazon Transcribe, Amazon Lex, Amazon Q in Connect, Amazon Bedrock); o que é transcrito é conservado na Irlanda. Além disso, apenas os certificados que o CloudFront exige nessa região, que não contêm dados de clientes"
  }
 }

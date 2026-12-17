@@ -99,37 +99,3 @@ func TestAWSRegionSentenceWhileOffIsTodays(t *testing.T) {
 		}
 	}
 }
-
-// Microsoft's speech row draws the phone line's words once on each page, in
-// its own language, and nothing while phone lines are off.
-func TestAzureSpeechRowsHaveThePhoneLine(t *testing.T) {
-	for _, lang := range phoneAWSLangs {
-		pre := lang + "_"
-		if lang == "en" {
-			pre = ""
-		}
-		for page, n := range map[string]int{pre + "subprocessors.templ": 2, pre + "dpa.templ": 1} {
-			b, err := os.ReadFile(page)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := strings.Count(string(b), `phoneAzureWords("`+lang+`")`); got != n {
-				t.Errorf("%s: %d phone lines on Microsoft's row, want %d", page, got, n)
-			}
-		}
-		it, ok := phoneAzureText[lang]
-		if !ok || !strings.Contains(it.Purpose, "Amazon Web Services") {
-			t.Errorf("%s: Microsoft's phone line names where the call comes from", lang)
-		}
-		if !PhoneLinesForCustomers && phoneAzureWords(lang) != (phoneAzureItem{}) {
-			t.Errorf("%s: phone words drawn while off", lang)
-		}
-		// Offered to customers but voicemail alone: Microsoft's row still says nothing of phone lines.
-		saved, live := PhoneLinesForCustomers, PhoneLiveCalls
-		PhoneLinesForCustomers, PhoneLiveCalls = true, false
-		if phoneAzureWords(lang) != (phoneAzureItem{}) {
-			t.Errorf("%s: Microsoft's row names phone lines while they take voicemail alone", lang)
-		}
-		PhoneLinesForCustomers, PhoneLiveCalls = saved, live
-	}
-}
