@@ -368,6 +368,174 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers all of the user's Calendar settings, as Google's Calendar API returns them (Settings.list): each id and value (time zone, locale, week start, date and time format and the like). It carries no token, no file and no URL field. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_ACL_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one rule of a calendar's access control list, as Google's Calendar API returns it (Acl.get): each rule's id, role (none, freeBusyReader, reader, writer or owner) and scope (a user's or group's email, a domain, or default for everyone). Who can see or change a calendar is a read of who can get in, held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_ACL_LIST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers every rule of a calendar's access control list, as Google's Calendar API returns it (Acl.list): each rule's id, role (none, freeBusyReader, reader, writer or owner) and scope (a user's or group's email, a domain, or default for everyone). Who can see or change a calendar is a read of who can get in, held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_SETTINGS_GET_IMAP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the mailbox's IMAP settings, as Gmail's API returns them (settings.getImap): enabled, autoExpunge, expungeBehavior and maxFolderSize, as GMAIL_SETTINGS_GET_IMAP's held row says. No password or token. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_SETTINGS_GET_POP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the mailbox's POP settings, as Gmail's API returns them (settings.getPop): accessWindow and disposition, as GMAIL_SETTINGS_GET_POP's held row says. No password or token. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_RUN_REPORT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a property's report, as Google's Analytics Data API returns it (runReport): dimension and metric headers, the rows of aggregated values, totals and row count. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_RUN_PIVOT_REPORT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a property's pivot report, as Google's Analytics Data API returns it (runPivotReport): pivot headers and the rows of aggregated values. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_BATCH_RUN_REPORTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers several reports on one property, as Google's Analytics Data API returns it (batchRunReports): for each, dimension and metric headers and the rows of aggregated values. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_BATCH_RUN_PIVOT_REPORTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers several pivot reports on one property, as Google's Analytics Data API returns it (batchRunPivotReports): for each, pivot headers and the rows of aggregated values. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_RUN_FUNNEL_REPORT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a funnel report, as Google's Analytics Data API returns it (runFunnelReport): the funnel table and its visualization, aggregated per step. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_RUN_REALTIME_REPORT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a realtime report of the last 30 minutes, as Google's Analytics Data API returns it (runRealtimeReport): dimension and metric headers and the rows of aggregated values. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_QUERY_AUDIENCE_LIST",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an audience list's rows, as Google's Analytics Data API returns them (audienceLists.query): each row's dimension values, such as a device id or the property's own user id, so it reads which people are in an audience, a people read held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_CHECK_COMPATIBILITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers which dimensions and metrics can be added to a report, as Google's Analytics Data API returns it (checkCompatibility): each dimension's and metric's metadata and compatibility. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_VALIDATE_EVENTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: sends events to Google's Measurement Protocol validation server (debug/mp/collect) and answers its validationMessages: each message's field path, description and code. The validation server records nothing in the property. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_AUTOCOMPLETE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers up to five place and query predictions for typed text, as Google's Places API returns them (places:autocomplete): each prediction's place id, text and types. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_TEXT_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers places matching a text query, as Google's Places API returns them (places:searchText): each place's id, name, address, location, types, rating and opening hours as asked. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_NEARBY_SEARCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers places within a circle, as Google's Places API returns them (places:searchNearby): each place's id, name, address, location, types and the fields asked. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GEOCODING_API",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an address's coordinates, a coordinate's address or a place id's address, as Google's Geocoding API returns them: formatted address, address components, location and place id. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GEOCODE_ADDRESS_WITH_QUERY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an address's coordinates, as Google's Geocoding API (v4beta) returns them: formatted address, address components, location and place id. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GEOCODE_DESTINATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a destination's primary place, nearby places and navigation points, as Google's Geocoding API (v4beta) returns them. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GEOCODE_LOCATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the addresses at a coordinate, as Google's Geocoding API returns them (reverse geocoding): formatted address, address components and place id. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GEOCODE_PLACE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers a place id's address and coordinates, as Google's Geocoding API returns them. Public place data. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_COMPUTE_ROUTE_MATRIX",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers travel distance and duration between each origin and destination, as Google's Routes API returns them (computeRouteMatrix): each element's indexes, condition, distance and duration. Route data, nothing about the account. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GEOLOCATE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers an estimated position and its accuracy, as Google's Geolocation API returns it, from the cell towers and Wi-Fi access points the call gives; on a managed call the IP fallback is off, so it locates only what the caller described. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_GET3D_TILES_ROOT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the 3D Tiles root tileset, as Google's Map Tiles API returns it: the tileset's bounding volumes and the child URIs, each with a session parameter; a child tile still needs the caller's own Maps key, which the answer doesn't carry. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

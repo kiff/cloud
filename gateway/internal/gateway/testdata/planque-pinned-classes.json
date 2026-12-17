@@ -20,6 +20,7 @@
   "freshdesk.json",
   "github.json",
   "gmail.json",
+  "google-maps.json",
   "googlebigquery.json",
   "googlecalendar.json",
   "googledrive.json",
@@ -172,7 +173,7 @@
   {
    "file": "google-maps.json",
    "sha256":
-    "2b357d2cb4619b83e3d6308bf2f9d26926d21c57f0e59ad5bad85235c20752e2"
+    "f75c5ce656f5f468dc4b46b02a26fc1de29c311475cadcf41881b7ec6ccae077"
   },
   {
    "file": "googlebigquery.json",
@@ -187,7 +188,7 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "19e260850cbc571aae0817b82e6fd555afec605d74fe3664c0816251e88ee245"
+    "73f18ed75e10a3e1777aadfd7b6b77e90c42f4d225658f79659c1a11d7004f4b"
   },
   {
    "file": "googledrive.json",
@@ -207,7 +208,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "ed08ba59de24e6c6de41a1ff4bc7acb93313801255f7be1702490b06922cc9f9"
+    "7f67408e2fe34259766823eb4ee74a4d3a67e0c3f6fc789d32e45c2a5f930696"
   },
   {
    "file": "hubspot.json",
