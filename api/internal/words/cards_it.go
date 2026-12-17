@@ -11,6 +11,8 @@ func init() {
 		AtMost:               func(total string) string { return "quindi al massimo " + total },
 		MoreAsksFirst:        "; oltre, ti chiede prima",
 		ThenAsks:             ", poi ti chiede",
+		MoreRefused:          "; oltre, viene rifiutato",
+		ThenRefused:          ", poi le chiamate vengono rifiutate",
 		EachCallAsks:         "Ogni chiamata ti chiede prima",
 		EachCallRefused:      "Ogni chiamata viene rifiutata",
 		KindYouSaidUndoable:  func(tool string) string { return "Hai detto che «" + tool + "» si può annullare." },

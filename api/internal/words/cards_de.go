@@ -11,6 +11,8 @@ func init() {
 		AtMost:               func(total string) string { return "also höchstens " + total },
 		MoreAsksFirst:        "; bei mehr wirst du zuerst gefragt",
 		ThenAsks:             ", danach wirst du gefragt",
+		MoreRefused:          "; mehr wird abgelehnt",
+		ThenRefused:          ", danach werden Aufrufe abgelehnt",
 		EachCallAsks:         "Bei jedem Aufruf wirst du zuerst gefragt",
 		EachCallRefused:      "Jeder Aufruf wird abgelehnt",
 		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
