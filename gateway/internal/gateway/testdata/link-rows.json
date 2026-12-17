@@ -1,5 +1,5 @@
 {
- "about": "Every reviewed hands_out: link row, with the link fields its why names. TestEveryLinkRowIsRaisedByTheSchemaAlone reads this list: each row's stored output schema, with every table removed, must give hands_out: link. kind: named (its why names the field), staged (a file the connection service stages behind a presigned URL), unnamed (its why names no field; the schema decides).",
+ "about": "Every reviewed hands_out: link row, with the link fields its why names. TestEveryLinkRowIsRaisedByTheSchemaAlone, which the build adds with the rule, reads this list: each row's stored output schema, with every table removed, must give hands_out: link. kind: named (its why names the field), staged (a file the connection service stages behind a presigned URL), unnamed (its why names no field; the schema decides).",
  "rows": [
   {
    "app": "agent-mail",

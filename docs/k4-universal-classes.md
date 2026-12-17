@@ -313,7 +313,7 @@ the alias, unknown and closed. Nothing stored changes.
      rule names, and every string value that parses as an `http` or `https` URL, before the answer reaches the taf,
      unless a lowering below proves that host. So a link under a name no list knows (Stripe's `invoice_pdf`, or `location`, `target`, `share`)
      never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole. The
-     names are read in both places from one pinned list (`testdata/link-names.json`) that both repositories hold to.
+     names are read in both places from one pinned list (`testdata/link-names.json`, which the build adds) that both repositories hold to.
      Held by a test case per repository: a closed schema with a link under an unlisted name, taken out of the answer.
    - **Lowering needs two.** An app's row may lower a link field this rule raised only by naming the field, the
      vendor's reference that says the link needs the person's own sign-in (an API self link that answers only with the
@@ -322,11 +322,17 @@ the alias, unknown and closed. Nothing stored changes.
      out as above. A row that names no host, or a host anyone can open (a CDN, a storage bucket, a file host), stops the
      tables loading. A field the row doesn't name keeps the raise, so a field a vendor adds later is never lowered until
      a review names it.
-   - **The 432 rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`
-     loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
+   - **The 432 rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`, which the build adds
+     with the rule, loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
      A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
      the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
      shrink.
+   - **What lands first, and what the build adds.** This change lands the test set (`testdata/link-rows.json`: the
+     432 rows, read from the classes on main, and the sweep's cases) so the build is held to it. The build, in the same
+     PR as the rule, adds `link-names.json`, `TestEveryLinkRowIsRaisedByTheSchemaAlone` and
+     `TestALinkReadLowersOnlyWithTwoSignals`; until then no test reads the set. Before the answer-time pass ships, the
+     live counts are read: managed reads per day that ran without the owner's approval of the call, how many of their
+     answers carry an `http` or `https` value, by toolkit, and how many of those a two-signal lowering would keep.
    - **The test set is the 59 reviewed apps.** Positive cases: every `hands_out: link` row, through
      `TestEveryLinkRowIsRaisedByTheSchemaAlone`. Negative cases: every reviewed read whose why says its links need a
      sign-in, or that planque takes them out. Each one either keeps its raise or lowers only through a two-signal row,
