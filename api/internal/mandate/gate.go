@@ -185,8 +185,13 @@ type MoneyBounds struct {
 // is missing (the served reason no_owner_figures), from the same Cards and
 // the same predicates, with no second read.
 func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
-	opens := func(x Grant) bool { return x.OpensClass(ClassMoney) && (assumeWithin || x.OpensWithin()) }
-	if !opens(g) {
+	// A Card opens the call's money as the decision reads it (BoundedMoney):
+	// any grant of the action opened money, and any opened it within, for a
+	// gateway call, which carries no state and no argument. Never one grant's
+	// opening alone: the call is decided against the whole Card.
+	call := Request{Action: g.Action, Class: ClassMoney}
+	opens := func(m Mandate) bool { return Opened(m, call) && (assumeWithin || openedWithin(m, call)) }
+	if !opens(card) {
 		return MoneyBounds{}
 	}
 	b := MoneyBounds{Opens: true, PerCall: g.CapsAmount(arg), Total: card.OwnerTotalFor(g.Action, arg)}
@@ -204,12 +209,10 @@ func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time
 				continue
 			}
 			covers = true
-			if !opens(x) {
-				b.Opens = false
-			}
 			b.PerCall = b.PerCall || x.CapsAmount(arg)
 		}
 		if covers {
+			b.Opens = b.Opens && opens(m)
 			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg)
 		}
 	}

@@ -399,7 +399,15 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 		m.Grants[0].PerAction = nil
 		return m
 	}
+	// Two grants of the action on one Card, in this order: the decision
+	// reads the Card's opening (Opened, openedWithin), never one grant's.
+	twice := func(m mandate.Mandate, first, second mandate.Grant) mandate.Mandate {
+		m.Grants = []mandate.Grant{first, second}
+		return m
+	}
 	a := gateway("a")
+	within, without := a.Grants[0], noWithin(a).Grants[0]
+	stateWithin := scoped(a, "DISPUTED").Grants[0]
 	for _, c := range []struct {
 		why    string
 		card   mandate.Mandate
@@ -413,6 +421,11 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 		{"the total on a state-scoped Card", noTotal(a), noCap(scoped(gateway("b"), "DISPUTED"))},
 		{"the cap on a state-scoped Card", noCap(a), noTotal(scoped(gateway("b"), "DISPUTED"))},
 		{"the cap on another Card for every state", noCap(a), noTotal(gateway("b"))},
+		{"a Card beside opened within by one grant and not by the other", a, twice(gateway("b"), within, without)},
+		{"a Card beside opened within by its second grant", a, twice(gateway("b"), without, within)},
+		{"a Card beside opened within only by a state-scoped grant", a, twice(gateway("b"), without, stateWithin)},
+		{"the served grant without within beside its Card's grant with it", twice(a, without, within), gateway("b")},
+		{"the served grant with within beside its Card's grant without it", twice(a, within, without), gateway("b")},
 	} {
 		cards := []mandate.Mandate{c.card, c.beside}
 		served := mandate.MoneyBounded(c.card, c.card.Grants[0], "amount_cents", cards, base, false)
