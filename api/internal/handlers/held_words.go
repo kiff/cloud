@@ -32,6 +32,8 @@ import (
 //     taf's words;
 //   - reason_text: "$45 is over the $40 limit for one call", or the
 //     breach's own words when its amount isn't in one unit;
+//   - on each breach, outcome_text: what it is ("Over the Card's total"),
+//     so an app labels a breach with KIFF's words, never its own;
 //   - mail {to, cc, bcc, from, subject, body, format, attachments, ...}: a
 //     held mail send in its parts, only when all of it can be drawn
 //     (held_mail.go);
@@ -76,6 +78,9 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		v["moves"] = heldMoves(amount, ok, v["amount_text"])
 	}
 	v["reason_text"] = heldReason(e, breaches, amount, ok, w)
+	for _, b := range breaches {
+		b["outcome_text"] = outcomeWords(b, w)
+	}
 	// A value of the Card's scoped parameter (a recipient) is shown as the
 	// string KIFF matches: escaped, so a look-alike reads as one.
 	scoped := map[string]bool{}
@@ -333,6 +338,14 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 	if b == nil {
 		return w.OutsideCard
 	}
+	return outcomeWords(b, w)
+}
+
+// outcomeWords is what a breach is, in w's language: over the Card's limit
+// for one action, over its total, not one of its resources, or outside it.
+// Each breach is served with them (outcome_text), so no app labels one
+// with its own copy.
+func outcomeWords(b map[string]any, w *words.Words) string {
 	switch b["outcome"] {
 	case string(mandate.OutcomePerActionExceeded):
 		return w.OverActionLimit
