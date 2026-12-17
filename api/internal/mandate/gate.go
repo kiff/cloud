@@ -187,14 +187,31 @@ type MoneyBounds struct {
 func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
 	// A Card opens the call's money as the decision reads it (BoundedMoney):
 	// any grant of the action opened money, and any opened it within, for a
-	// gateway call, which carries no state and no argument. Never one grant's
-	// opening alone: the call is decided against the whole Card.
-	call := Request{Action: g.Action, Class: ClassMoney}
-	opens := func(m Mandate) bool { return Opened(m, call) && (assumeWithin || openedWithin(m, call)) }
+	// gateway call, which carries no state. Never one grant's opening alone:
+	// the call is decided against the whole Card. The calls g's gate stands
+	// for are those its money openings name (gate_when): one call for each,
+	// with that opening's argument and value, and each must be opened for
+	// the gate to say so.
+	calls := moneyCallsOf(g)
+	opens := func(m Mandate) bool {
+		for _, call := range calls {
+			if !Opened(m, call) || !(assumeWithin || openedWithin(m, call)) {
+				return false
+			}
+		}
+		return true
+	}
 	if !opens(card) {
 		return MoneyBounds{}
 	}
-	b := MoneyBounds{Opens: true, PerCall: g.CapsAmount(arg), Total: card.OwnerTotalFor(g.Action, arg)}
+	b := MoneyBounds{Opens: true, Total: card.OwnerTotalFor(g.Action, arg)}
+	// The served Card's cap, over its grants of the action that apply to the
+	// call (perActionBounds reads every one), never g's alone.
+	for _, x := range card.Grants {
+		if strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) {
+			b.PerCall = b.PerCall || x.CapsAmount(arg)
+		}
+	}
 	for _, m := range beside {
 		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
 			continue
@@ -217,6 +234,27 @@ func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time
 		}
 	}
 	return b
+}
+
+// moneyCallsOf is a gateway call of g's action for each of g's money
+// openings: with the opening's argument and value where it names one, and
+// one call with no argument when g opens money for every call (or not at
+// all, which no Card then opens).
+func moneyCallsOf(g Grant) []Request {
+	var calls []Request
+	for _, o := range g.Opens {
+		if o.Class != ClassMoney {
+			continue
+		}
+		if o.Argument == "" {
+			return []Request{{Action: g.Action, Class: ClassMoney}}
+		}
+		calls = append(calls, Request{Action: g.Action, Class: ClassMoney, ClassArgs: map[string]string{o.Argument: o.Value}})
+	}
+	if len(calls) == 0 {
+		return []Request{{Action: g.Action, Class: ClassMoney}}
+	}
+	return calls
 }
 
 // appliesBeside says whether grant x, on a Card read beside g's, applies to

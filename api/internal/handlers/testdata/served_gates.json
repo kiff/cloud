@@ -91,10 +91,8 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
-   "gate_limit": "per_call",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
-   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -126,7 +124,7 @@
     "May do what can't be undone",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
     "10 calls a day, then it asks you",
     "so at most 5,000 (no currency) in total a day",
     "5,000 (no currency) in total a day, then it asks you"
@@ -224,7 +222,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "both",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -355,10 +353,8 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
-   "gate_limit": "per_call",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
-   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -390,7 +386,7 @@
     "May do what can't be undone",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
     "20 calls a day, then it asks you",
     "so at most 10,000 (no currency) in total a day"
    ]
@@ -484,10 +480,8 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
-   "gate_limit": "per_call",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
-   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -519,7 +513,7 @@
     "May do what can't be undone · Each call asks you first",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
     "5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -745,7 +739,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "both",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -876,10 +870,8 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
-   "gate_limit": "per_call",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
-   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -911,7 +903,7 @@
     "May do what can't be undone",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
     "5 calls a day, then it asks you",
     "so at most 2,500 (no currency) in total a day"
    ]
@@ -1009,7 +1001,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "both",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -1138,7 +1130,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "both",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -1267,7 +1259,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "both",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -1397,7 +1389,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "both",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
