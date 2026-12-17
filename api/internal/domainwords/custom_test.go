@@ -51,22 +51,22 @@ func custom(t *testing.T, y string) domain.Spec {
 	return parsed.Spec
 }
 
-// Invariant: a custom domain reads by the names its author wrote in the signed bytes, its first line saying who wrote and named it, in the reader's language only
+// Invariant: a custom domain reads by the names its author wrote in the signed bytes, its first lines saying who wrote it and that its author, not KIFF, wrote its names, in the reader's language only
 // Category: consent
 // Attack: a custom domain reads as KIFF's own template, by identifiers, or by names in another language than the reader's; or its names aren't in the bytes signed
 // Refused: lines in English with the author's line first and the author's names; none in a language the domain doesn't name, or one without the custom line; none with a name missing
 func TestACustomDomainReadsByItsOwnNames(t *testing.T) {
 	spec := custom(t, customYAML)
-	for by, first := range map[PreparedBy]string{
-		PreparedByCoach:    "Coach wrote these rules and named their steps for this taf. Nothing in them applies until you sign.",
-		PreparedByPerson:   "You wrote these rules and named their steps. Nothing in them applies until you sign.",
-		PreparedByObserved: "An app using your account's key wrote these rules and named their steps. Nothing in them applies until you sign.",
+	for by, head := range map[PreparedBy][2]string{
+		PreparedByCoach:    {"Coach wrote these rules. Nothing in them applies until you sign.", "Coach wrote the names in these rules, not KIFF. Make sure each one says what you mean."},
+		PreparedByPerson:   {"You wrote these rules. Nothing in them applies until you sign.", "You wrote the names in these rules, not KIFF."},
+		PreparedByObserved: {"An app using your account's key saved these rules. Nothing in them applies until you sign.", "An app using your account's key wrote the names in these rules, not KIFF. Make sure each one says what you mean."},
 	} {
 		got, err := Lines(spec, words.EN, Context{PreparedBy: by})
 		if err != nil {
 			t.Fatalf("%s: %v", by, err)
 		}
-		want := []string{first, "A plant goes: new → thirsty → watered", "Water a plant · only when the plant is thirsty · " + words.Of(words.EN).EachCallAsks, "Gardeners may: water a plant"}
+		want := []string{head[0], head[1], "A plant goes: new → thirsty → watered", "Water a plant · only when the plant is thirsty · " + words.Of(words.EN).EachCallAsks, "Gardeners may: water a plant"}
 		if len(got) != len(want) {
 			t.Fatalf("%s:\n got %q\nwant %q", by, got, want)
 		}

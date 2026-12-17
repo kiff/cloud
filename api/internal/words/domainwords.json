@@ -3205,9 +3205,10 @@
    "DomainUntrustedRefused": "if the agent read something someone else wrote, or KIFF can't tell, it's refused",
    "DomainUpTo": "{param} up to {amount}",
    "DomainWhoMay": "{role} may: {actions}",
-   "DomainCustomByCoach": "Coach wrote these rules and named their steps for this taf. Nothing in them applies until you sign.",
-   "DomainCustomByYou": "You wrote these rules and named their steps. Nothing in them applies until you sign.",
-   "DomainCustomByApp": "An app using your account's key wrote these rules and named their steps. Nothing in them applies until you sign."
+   "DomainPreparedByCoachOwn": "Coach wrote these rules. Nothing in them applies until you sign.",
+   "DomainNamedByCoach": "Coach wrote the names in these rules, not KIFF. Make sure each one says what you mean.",
+   "DomainNamedByYou": "You wrote the names in these rules, not KIFF.",
+   "DomainNamedByApp": "An app using your account's key wrote the names in these rules, not KIFF. Make sure each one says what you mean."
   },
   "es": {
    "DomainAtLeast": "{param} de al menos {amount}",

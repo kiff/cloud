@@ -71,21 +71,9 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 		names, custom = words.DomainNames(own), true
 	}
 	var out []string
-	if custom {
-		key := map[PreparedBy]string{PreparedByCoach: "DomainCustomByCoach", PreparedByPerson: "DomainCustomByYou", PreparedByObserved: "DomainCustomByApp"}[c.PreparedBy]
-		if key == "" {
-			return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)
-		}
-		if strings.TrimSpace(say[key]) == "" {
-			return nil, fmt.Errorf("%w: no line for a custom domain in %s", ErrUnworded, l)
-		}
-		if strings.TrimSpace(names.Lead) == "" || strings.TrimSpace(names.The) == "" {
-			return nil, fmt.Errorf("%w: the domain names no entity in %s", ErrUnworded, l)
-		}
-		out = append(out, say.Say(key))
-	}
 	switch {
-	case custom:
+	case c.PreparedBy == PreparedByCoach && custom:
+		out = append(out, say.Say("DomainPreparedByCoachOwn"))
 	case c.PreparedBy == PreparedByCoach:
 		out = append(out, say.Say("DomainPreparedByCoach", "template", names.Template))
 	case c.PreparedBy == PreparedByPerson:
@@ -94,6 +82,17 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 		out = append(out, say.Say("DomainPreparedByApp"))
 	default:
 		return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)
+	}
+	if custom {
+		// Right after the first line: who wrote the names, not KIFF.
+		key := map[PreparedBy]string{PreparedByCoach: "DomainNamedByCoach", PreparedByPerson: "DomainNamedByYou", PreparedByObserved: "DomainNamedByApp"}[c.PreparedBy]
+		if strings.TrimSpace(say[key]) == "" || strings.TrimSpace(out[0]) == "" {
+			return nil, fmt.Errorf("%w: no lines for a custom domain in %s", ErrUnworded, l)
+		}
+		if strings.TrimSpace(names.Lead) == "" || strings.TrimSpace(names.The) == "" {
+			return nil, fmt.Errorf("%w: the domain names no entity in %s", ErrUnworded, l)
+		}
+		out = append(out, say.Say(key))
 	}
 	if c.Replaces {
 		out = append(out, say.Say("DomainReplaces"))

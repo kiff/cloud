@@ -22,12 +22,12 @@ var DomainKeys = []string{"DomainPreparedByCoach", "DomainPreparedByYou", "Domai
 	"DomainAtLeast", "DomainUpTo", "DomainNeedsCard", "DomainUntrustedAsks", "DomainUntrustedRefused", "DomainUntrustedPrivateAsks",
 	"DomainUntrustedPrivateRefused", "DomainWhoMay", "DomainListSep"}
 
-// DomainCustomKeys are the first line of a custom domain, one per author
-// (Coach, you, an app's key): who wrote its rules and named their steps,
-// and that nothing applies until signed. They're outside DomainKeys: a
-// language without them reads standard domains as before and words no
-// custom domain.
-var DomainCustomKeys = []string{"DomainCustomByCoach", "DomainCustomByYou", "DomainCustomByApp"}
+// DomainCustomKeys are a custom domain's own lines: Coach's first line,
+// which names no KIFF template, and the line after the first that says who
+// wrote the names (Coach, you, an app's key), not KIFF. They're outside
+// DomainKeys: a language without them reads standard domains as before and
+// words no custom domain.
+var DomainCustomKeys = []string{"DomainPreparedByCoachOwn", "DomainNamedByCoach", "DomainNamedByYou", "DomainNamedByApp"}
 
 // DomainNames are a reviewed domain's names in one language: Template is the
 // domain as DomainPreparedByCoach names it, Lead and The its entity as
