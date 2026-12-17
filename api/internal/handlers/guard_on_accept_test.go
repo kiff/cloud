@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
@@ -314,5 +315,40 @@ func TestASignedDraftIsNeverRewrittenAfterItsSignature(t *testing.T) {
 	_ = json.Unmarshal(want, &b)
 	if !reflect.DeepEqual(a, b) {
 		t.Fatalf("stored %s, signed %s", got.Cards, want)
+	}
+}
+
+// Invariant: a browser pay's Card, its pay and the checkout's describe, held or refused, gets KIFF's ceiling as every other Card KIFF's rules cover does: a draft of it is given the ceiling, and a signed or issued one carrying it agrees with KIFF's rules
+// Category: authority
+// Attack: with KIFF's rules on, a pay's Card loses its only total, so every new browser-pay Card is refused, or is stored bounding nothing but its purchase rule
+// Refused: none of these: the pay's Card gets the ceiling (rule 4), and one carrying it is neither changed nor refused
+func TestAPaysCardGetsKIFFsCeiling(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	classOf := func(a string) string {
+		return map[string]string{"browse_checkout_describe": "read", "browse_pay": "money"}[a]
+	}
+	rule := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 500, PerDay: 1500, PerDayCount: 3, Categories: []string{"stationery"}}
+	for _, onExceed := range []string{mandate.OnExceedOwner, mandate.OnExceedRefuse} {
+		m := mandate.Mandate{ID: "pay", Subject: "agent://a", Domain: "gateway", OnExceed: onExceed, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour),
+			Grants: []mandate.Grant{{Action: "browse_checkout_describe"}, {Action: "browse_pay", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}, Purchase: rule}}}
+		raw := json.RawMessage(`{"id":"pay","subject":"agent://a","domain":"gateway","on_exceed":"` + onExceed + `","grants":[{"action":"browse_checkout_describe"},{"action":"browse_pay","opens":[{"class":"money"}],"purchase":{"mode":"within_limits","currency":"EUR","per_purchase":500,"per_day":1500,"per_day_count":3,"categories":["stationery"]}}]}`)
+		if !kiffWantsGuard(m, nil, nil, classOf, now) {
+			t.Errorf("%s: KIFF's rules give a pay's Card no ceiling", onExceed)
+		}
+		out, changed := guardsOnAccept([]json.RawMessage{raw}, []mandate.Mandate{m}, nil, classOf, now)
+		if !changed || strings.Count(string(out[0]), `"origin":"guard"`) != 1 {
+			t.Errorf("%s: an unsigned pay draft: changed %v, %s", onExceed, changed, out[0])
+		}
+		guarded := m
+		guarded.Aggregates = []mandate.Aggregate{mandate.KIFFGuard()}
+		if why := guardMismatch(guarded, nil, classOf, now); why != "" {
+			t.Errorf("%s: a pay's Card carrying KIFF's ceiling was refused: %s", onExceed, why)
+		}
+		if err := mandate.Validate(guarded, []domain.ActionSpec{{Name: "browse_checkout_describe"}, {Name: "browse_pay"}}); err != nil {
+			t.Errorf("%s: a pay's Card with KIFF's ceiling doesn't validate: %v", onExceed, err)
+		}
+		if why := guardMismatch(m, nil, classOf, now); why == "" {
+			t.Errorf("%s: a pay's Card without KIFF's ceiling agreed with its rules", onExceed)
+		}
 	}
 }
