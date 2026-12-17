@@ -397,6 +397,7 @@ func (h *DomainsHandler) create(w http.ResponseWriter, r *http.Request) {
 			if len(existing) >= max {
 				writeJSON(w, http.StatusForbidden, map[string]any{
 					"error":       "domain limit reached for this plan; delete a domain or upgrade",
+					"code":        codeDomainLimit,
 					"max_domains": max,
 					"count":       len(existing),
 				})

@@ -426,11 +426,15 @@ func TestDomainsCreate_MaxDomainsCapIs403(t *testing.T) {
 		t.Fatalf("over-cap create status = %d, want 403; body=%s", rec.Code, rec.Body.String())
 	}
 	var body struct {
-		MaxDomains int `json:"max_domains"`
-		Count      int `json:"count"`
+		Code       string `json:"code"`
+		MaxDomains int    `json:"max_domains"`
+		Count      int    `json:"count"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("decode: %v", err)
+	}
+	if body.Code != "domain_limit_reached" {
+		t.Errorf("over-cap code = %q, want domain_limit_reached (readers word it from the code)", body.Code)
 	}
 	if body.MaxDomains != 1 || body.Count != 1 {
 		t.Errorf("over-cap body = %+v, want max_domains=1 count=1", body)

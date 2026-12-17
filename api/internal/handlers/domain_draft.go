@@ -269,6 +269,11 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	case id.APIKey:
 		by = domain.PreparedByObserved
 	}
+	// A draft that would add a domain past the plan's cap is refused here
+	// too, so no one reads and signs one that activate would refuse.
+	if !h.withinCap(w, r, id.Tenant, yamlBytes) {
+		return
+	}
 	if err := h.drafts.Save(r.Context(), id.Tenant, yamlBytes, by); err != nil {
 		if errors.Is(err, domain.ErrPersonsDraft) {
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "persons_draft",
@@ -391,25 +396,8 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 	// A signed draft that adds a domain beside those in force counts
 	// against the plan's cap, as create does; one that rewrites a domain
 	// in force adds nothing.
-	if h.maxDomainsFor != nil {
-		if max := h.maxDomainsFor(r.Context(), id.Tenant); max > 0 {
-			signed, _ := domain.DeriveStorageIdentity(td.YAML)
-			existing, lerr := h.source.List(r.Context(), id.Tenant)
-			if lerr != nil {
-				h.logger.ErrorContext(r.Context(), "draft: list failed on the cap check", slog.String("tenant", id.Tenant), slog.String("err", lerr.Error()))
-				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "activate draft failed"})
-				return
-			}
-			inForce := slices.ContainsFunc(existing, func(d domain.TenantDomain) bool { return d.DomainID == signed })
-			if !inForce && len(existing) >= max {
-				writeJSON(w, http.StatusForbidden, map[string]any{
-					"error":       "domain limit reached for this plan; delete a domain or upgrade",
-					"max_domains": max,
-					"count":       len(existing),
-				})
-				return
-			}
-		}
+	if !h.withinCap(w, r, id.Tenant, td.YAML) {
+		return
 	}
 
 	if err := h.commitActivate(r.Context(), id.Tenant, td.YAML); errors.Is(err, errDraftChanged) {
@@ -663,4 +651,39 @@ func (h *DraftHandler) readYAMLBody(w http.ResponseWriter, r *http.Request) ([]b
 		return nil, false
 	}
 	return yamlBytes, true
+}
+
+// codeDomainLimit names the plan-cap refusal for every reader (Coach, the
+// dashboard, the apps), so each words it from the code, never the English.
+const codeDomainLimit = "domain_limit_reached"
+
+// withinCap answers whether yaml may come into force under the tenant's
+// plan cap: a domain already in force always may (it adds nothing); a new
+// one only below the cap. When it may not, it writes the refusal (403,
+// code domain_limit_reached) and returns false.
+func (h *DraftHandler) withinCap(w http.ResponseWriter, r *http.Request, tenantID string, yaml []byte) bool {
+	if h.maxDomainsFor == nil {
+		return true
+	}
+	max := h.maxDomainsFor(r.Context(), tenantID)
+	if max <= 0 {
+		return true
+	}
+	signed, _ := domain.DeriveStorageIdentity(yaml)
+	existing, err := h.source.List(r.Context(), tenantID)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "draft: list failed on the cap check", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "domain cap unread"})
+		return false
+	}
+	if slices.ContainsFunc(existing, func(d domain.TenantDomain) bool { return d.DomainID == signed }) || len(existing) < max {
+		return true
+	}
+	writeJSON(w, http.StatusForbidden, map[string]any{
+		"error":       "domain limit reached for this plan; delete a domain or upgrade",
+		"code":        codeDomainLimit,
+		"max_domains": max,
+		"count":       len(existing),
+	})
+	return false
 }
