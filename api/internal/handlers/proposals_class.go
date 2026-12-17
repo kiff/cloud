@@ -49,6 +49,18 @@ const (
 	// KIFF checked (evaluate): with none, or one KIFF can't check, it is
 	// refused.
 	GatewayClassWordsParam = "kiff_class_words"
+	// GatewayEachCallWhyParam says why a call that asks every call asks
+	// (gateway.EachCallWhyParam): a read whose answer hands out access, or
+	// a browser call carrying a value from the person's records. It words
+	// the owner's hold and the agent's line (withEachCallWhy) and takes no
+	// part in the decision or in what a yes binds.
+	GatewayEachCallWhyParam = "kiff_each_call_why"
+)
+
+// The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
+const (
+	eachCallWhyHandsOutRead = "hands_out_read"
+	eachCallWhyRecords      = "records"
 )
 
 // callClass is a call's class as the gateway sent it.
@@ -63,6 +75,9 @@ type callClass struct {
 	// words: the person's own words lowered the class
 	// (GatewayClassWordsParam).
 	words bool
+	// eachCallWhy: why the call asks every call (GatewayEachCallWhyParam),
+	// one of its two values, or "".
+	eachCallWhy string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -79,12 +94,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	floor, okFloor := prop.Parameters[GatewayClassFloorParam]
 	caseRead, okCaseRead := prop.Parameters[GatewayCaseReadParam]
 	words, okWords := prop.Parameters[GatewayClassWordsParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords {
+	why, okWhy := prop.Parameters[GatewayEachCallWhyParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
-		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam {
+		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
+			k != GatewayEachCallWhyParam {
 			params[k] = p
 		}
 	}
@@ -99,6 +116,9 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.floor, _ = floor.(string)
 	out.caseRead, _ = caseRead.(bool)
 	out.words, _ = words.(bool)
+	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords {
+		out.eachCallWhy = w
+	}
 	if m, ok := a.(map[string]any); ok {
 		out.args = map[string]string{}
 		for k, v := range m {
@@ -226,5 +246,30 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		} else if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && !purchaseDecided(ctx) {
 			*req = mandate.WithOwnAsk(*req, req.Class == mandate.ClassIrreversible && !unread && (c.reviewed || c.by == mandate.ClassByUnproved || byKind))
 		}
+	}
+}
+
+// The agent's English for a call that asks every call, by why
+// (GatewayEachCallWhyParam), in place of each_call's "every call of this
+// tool": a call of the same tool that hands nothing out, or carries no
+// record, may not wait.
+const (
+	handsOutReadWhy = "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time"
+	recordsOutWhy   = "this call carries a value from the person's records to a site, so it waits for approval"
+)
+
+// withEachCallWhy puts why on req (Request.EachCallWhy, which words the
+// owner's hold), and, where the call asks every call as each_call, the
+// agent's line for it. A run's hold keeps its own line.
+func withEachCallWhy(req *mandate.Request, why string) {
+	req.EachCallWhy = why
+	if req.OwnerAsk != words.OwnerAskEachCall {
+		return
+	}
+	switch why {
+	case eachCallWhyHandsOutRead:
+		req.OwnerAskWhy = handsOutReadWhy
+	case eachCallWhyRecords:
+		req.OwnerAskWhy = recordsOutWhy
 	}
 }
