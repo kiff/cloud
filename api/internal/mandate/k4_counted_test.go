@@ -59,10 +59,17 @@ func TestAnIrreversibleCallRunsWithinTheCountOfACardThatOpensIt(t *testing.T) {
 	perValue.Aggregates[len(perValue.Aggregates)-1].Quantity.Per = "invoice"
 	asks("opened, a count per invoice", []mandate.Mandate{perValue}, countedAsk("irreversible"))
 	asks("one of two Cards counts", []mandate.Mandate{ten, noCount}, countedAsk("irreversible"))
+	// KIFF's own ceiling is never the owner's count: alone, it answers nothing.
 	guardOnly := homeCard("card-g", 50000, 500000)
 	guardOnly.Grants[0].Opens = []mandate.Opening{{Class: "irreversible"}}
 	guardOnly.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}}
 	asks("opened, only KIFF's own ceiling counts", []mandate.Mandate{guardOnly}, countedAsk("irreversible"))
+	// Beside a count the owner set, the guard changes nothing: the owner's count answers.
+	both := counting("card-b", "irreversible", 10)
+	both.Aggregates = append(both.Aggregates, guardOnly.Aggregates[0])
+	if d := trial([]mandate.Mandate{both}, countedAsk("irreversible"), 0); !d.Allowed() {
+		t.Errorf("the owner's count beside KIFF's ceiling: %+v", d)
+	}
 	notAnswered := countedAsk("irreversible")
 	notAnswered.OwnerAskUnlessCounted = false
 	asks("an ask the Cards don't answer", []mandate.Mandate{ten}, notAnswered)
