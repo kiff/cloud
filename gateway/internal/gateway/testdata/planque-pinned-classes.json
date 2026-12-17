@@ -44,6 +44,7 @@
   "outlook.json",
   "phone.json",
   "pipedrive.json",
+  "qonto.json",
   "quickbooks.json",
   "reddit.json",
   "salesforce.json",
@@ -268,7 +269,7 @@
   {
    "file": "mailchimp.json",
    "sha256":
-    "4a08f986cba27b02869350dc97c43694703f3211b8dfb7553f8411d1fa4621a2"
+    "0bafdf69ac7d68b9404d23e4100bacd84c5fdf7f78dbc5c907bdb4f4b785f594"
   },
   {
    "file": "mailerlite.json",
@@ -318,7 +319,7 @@
   {
    "file": "qonto.json",
    "sha256":
-    "3196213810ccfd12cc3748c71c3e2c7ec112747391d79cc5c5c5f69b41c2f7de"
+    "ccc7cc0352cd44d1f1d3717a1fb020986e55898d229b0b55f93d13ec44c22d56"
   },
   {
    "file": "quickbooks.json",
