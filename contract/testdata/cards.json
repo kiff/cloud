@@ -277,13 +277,40 @@
     "aggregates": [
      {
       "quantity": "count",
-      "limit": 10000,
+      "limit": 5000,
       "window": "calendar_day"
      }
     ]
    },
    "want": {
     "status": 201
+   }
+  },
+  {
+   "id": "ceiling_unmarked",
+   "on": [
+    "browse_hand_result"
+   ],
+   "card": {
+    "id": "card-ceiling-unmarked",
+    "subject": "agt_readonly",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_hand_result_h1"
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 422,
+    "error": "a count of 10000 calls a calendar_day is KIFF's own safety ceiling: send it with origin guard, or set a count of your own"
    }
   },
   {
