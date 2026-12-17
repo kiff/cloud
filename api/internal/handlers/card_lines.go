@@ -58,12 +58,14 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 
 // everyCallAsksIn is the class a shown grant's calls are decided in when
 // KIFF's gate asks the owner before every one of them (gate asks, with no
-// gate_why: not only the calls that may hand out access), else "". The
+// gate_why access: not only the calls that may hand out access), else "". A
+// money reason (signed_before_within, no_owner_figures) says why every call
+// asks, so every call still does. The
 // class is the one withGateWhen reads: the tool's, or the signed kind that
 // replaces it (gateClassOf). A grant with no gate served (its tool's class
 // unread) is "", so its line says no more than the Card does.
 func everyCallAsksIn(g map[string]any) string {
-	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != "" {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) == gateWhyAccess {
 		return ""
 	}
 	unknown, _ := g["kind_unknown"].(bool)

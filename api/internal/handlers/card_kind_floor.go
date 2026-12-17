@@ -260,6 +260,9 @@ func withKindFloorsBeside(card map[string]any, classes map[string]tooloutcome.To
 			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) {
 				g["gate_limit"] = gateLimitGuard
 			}
+			if gv.limit != "" {
+				g["gate_limit"] = gv.limit
+			}
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
 	}

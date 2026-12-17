@@ -169,11 +169,26 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 // the call would run within its figures once signed again under those words
 // (the served reason signed_before_within).
 func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) bool {
+	b := MoneyBoundsOf(card, g, arg, beside, now, assumeWithin)
+	return b.Opens && b.PerCall && b.Total
+}
+
+// MoneyBounds is what MoneyBoundsOf read: whether every Card covering the
+// action opens money (under within, or as though it did), and which of the
+// two bounds they hold between them.
+type MoneyBounds struct {
+	Opens, PerCall, Total bool
+}
+
+// MoneyBoundsOf is MoneyBounded's one read, kept whole: it says which bound
+// is missing (the served reason no_owner_figures), from the same Cards and
+// the same predicates, with no second read.
+func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
 	opens := func(x Grant) bool { return x.OpensClass(ClassMoney) && (assumeWithin || x.OpensWithin()) }
 	if !opens(g) {
-		return false
+		return MoneyBounds{}
 	}
-	perCall, total := g.CapsAmount(arg), card.OwnerTotalFor(g.Action, arg)
+	b := MoneyBounds{Opens: true, PerCall: g.CapsAmount(arg), Total: card.OwnerTotalFor(g.Action, arg)}
 	for _, m := range beside {
 		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
 			continue
@@ -185,13 +200,13 @@ func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.
 			}
 			covers = true
 			if !opens(x) {
-				return false
+				b.Opens = false
 			}
-			perCall = perCall || x.CapsAmount(arg)
+			b.PerCall = b.PerCall || x.CapsAmount(arg)
 		}
 		if covers {
-			total = total || m.OwnerTotalFor(g.Action, arg)
+			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg)
 		}
 	}
-	return perCall && total
+	return b
 }

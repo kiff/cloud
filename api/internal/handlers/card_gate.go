@@ -57,6 +57,9 @@ type gateView struct {
 	why string
 	// otherwise is the gate the tool's other calls get, with why; else "".
 	otherwise string
+	// limit is gate_limit with why no_owner_figures: the figure the owner
+	// didn't set (gateLimitCap, gateLimitTotal or gateLimitBoth); else "".
+	limit string
 }
 
 // gateClassOf is the class KIFF decides a grant's calls in, as classInto
@@ -105,6 +108,12 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			v.gate, v.why = gateAsks, gateWhySignedBeforeWithin
 		default:
 			v.gate = gateAsks
+			// Asks because the owner set no figure that bounds it: which
+			// one is missing, from the same read, for a tool that carries an
+			// amount (a lookup has none to bound).
+			if b := mandate.MoneyBoundsOf(m, g, tc.Amount, beside, now, true); tc.Amount != "" && b.Opens {
+				v.why, v.limit = gateWhyNoOwnerFigures, missingFigures(b)
+			}
 		}
 	}
 	// A call that hands out access (the gateway's handsOutOnCall) is
@@ -175,6 +184,32 @@ func accessGate(g mandate.Grant, class string) string {
 // signed again under those words, it would run within them. It changes no
 // gate.
 const gateWhySignedBeforeWithin = "signed_before_within"
+
+// gateWhyNoOwnerFigures is gate_why for a money grant, on a tool that
+// carries an amount, that asks because no Card covering it holds the owner's
+// figures: a cap on each call's amount, an owner's total of its calls, or
+// both (gate_limit names which). Set, it would run within them.
+const gateWhyNoOwnerFigures = "no_owner_figures"
+
+// The gate_limit values beside no_owner_figures.
+const (
+	gateLimitCap   = "cap"
+	gateLimitTotal = "total"
+	gateLimitBoth  = "both"
+)
+
+// missingFigures is gate_limit for bounds b that miss one or both figures.
+func missingFigures(b mandate.MoneyBounds) string {
+	switch {
+	case !b.PerCall && !b.Total:
+		return gateLimitBoth
+	case !b.PerCall:
+		return gateLimitCap
+	case !b.Total:
+		return gateLimitTotal
+	}
+	return ""
+}
 
 // gateWhyAccess is gate_why for a grant that asks only for the calls that
 // may hand out access: its other calls get gate_else.

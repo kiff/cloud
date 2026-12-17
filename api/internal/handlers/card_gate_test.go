@@ -598,8 +598,8 @@ func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t
 	if v := gate(card("c", false, true, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
 		t.Errorf("signed before within: %+v", v)
 	}
-	if v := gate(card("c", false, true)); v.gate != gateAsks || v.why != "" {
-		t.Errorf("no total: re-signing wouldn't bound it, so no reason: %+v", v)
+	if v := gate(card("c", false, true)); v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != gateLimitTotal {
+		t.Errorf("no total: re-signing wouldn't bound it, the owner's total would: %+v", v)
 	}
 	capOnly, totalCard := card("c", true, true), card("d", true, false, daySum)
 	if v := gate(capOnly); v.gate != gateAsks {
@@ -610,5 +610,73 @@ func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t
 	}
 	if v := gate(card("c", false, true), card("d", false, false, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
 		t.Errorf("a pair signed before within: %+v", v)
+	}
+}
+
+// Invariant: a money grant that asks because the owner set no figure that bounds it says so (gate_why no_owner_figures)
+// and names the missing figure (gate_limit cap, total or both), from the same read the gate runs, beside the account's
+// other Cards; a lookup with no amount, or a grant a Card covering it doesn't open, gets no such reason
+func TestAMoneyGateNamesTheOwnersMissingFigure(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}
+	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	total := func(actions ...string) mandate.Aggregate {
+		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents", Actions: actions}, Limit: 5000, Window: mandate.WindowCalendarDay}
+	}
+	card := func(id string, opens, caps bool, aggs ...mandate.Aggregate) mandate.Mandate {
+		g := mandate.Grant{Action: "refund"}
+		if opens {
+			g.Opens = []mandate.Opening{{Class: mandate.ClassMoney, Within: true}}
+		}
+		if caps {
+			g.PerAction = cap500
+		}
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g, {Action: "lookup"}}, Aggregates: aggs}
+	}
+	gate := func(tc tooloutcome.ToolClass, m mandate.Mandate, beside ...mandate.Mandate) gateView {
+		return gateOfBeside(m, m.Grants[0], tc, beside, now)
+	}
+	for _, c := range []struct {
+		why    string
+		m      mandate.Mandate
+		beside []mandate.Mandate
+		limit  string
+	}{
+		{"no cap", card("c", true, false, total()), nil, gateLimitCap},
+		{"no total", card("c", true, true), nil, gateLimitTotal},
+		{"neither", card("c", true, false), nil, gateLimitBoth},
+		{"a total for another action only", card("c", true, true, total("lookup")), nil, gateLimitTotal},
+		{"the total on another Card", card("c", true, false), []mandate.Mandate{card("d", true, false, total())}, gateLimitCap},
+	} {
+		v := gate(money, c.m, c.beside...)
+		if v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != c.limit {
+			t.Errorf("%s: %+v, want asks, no_owner_figures, %s", c.why, v, c.limit)
+		}
+	}
+	if v := gate(money, card("c", true, true, total("refund"))); v.gate != gateLimits || v.why != "" || v.limit != "" {
+		t.Errorf("a total for this action: %+v", v)
+	}
+	lookup := money
+	lookup.Amount = ""
+	if v := gate(lookup, card("c", true, false)); v.why != "" || v.limit != "" {
+		t.Errorf("a lookup has no amount to bound: %+v", v)
+	}
+	if v := gate(money, card("c", true, true), card("d", false, false, total())); v.why != "" || v.limit != "" {
+		t.Errorf("a Card covering it that doesn't open money: %+v", v)
+	}
+}
+
+// Invariant: a money reason for asking (signed_before_within, no_owner_figures) still says every call asks, as the line
+// the person reads does; only gate_why access means some calls ask and the others don't
+func TestAMoneyReasonStillSaysEveryCallAsks(t *testing.T) {
+	for why, want := range map[string]string{"": mandate.ClassMoney, gateWhySignedBeforeWithin: mandate.ClassMoney, gateWhyNoOwnerFigures: mandate.ClassMoney, gateWhyAccess: ""} {
+		g := map[string]any{"gate": gateAsks, "tool_class": mandate.ClassMoney}
+		if why != "" {
+			g["gate_why"] = why
+		}
+		if got := everyCallAsksIn(g); got != want {
+			t.Errorf("gate_why %q: %q, want %q", why, got, want)
+		}
 	}
 }
