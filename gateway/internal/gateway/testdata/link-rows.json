@@ -3217,6 +3217,16 @@
    "app": "asana",
    "field": "view_url",
    "why": "The file's link on the service hosting it (Dropbox, Google Drive, OneDrive, Box, Vimeo or another site, per host). Asana's reference names no sign-in, and the hosting service decides who opens it, so it stays a raise."
+  },
+  {
+   "app": "zendesk",
+   "field": "content_url",
+   "why": "A ticket attachment's content_url is served at the account's zendesk.com host, or on another host where the file is kept outside Zendesk. The ticket attachments reference ties who can open it to an account setting, private attachments; with it off, the URL carries no sign-in, so whoever holds it opens the file. The read can't see that setting, so it stays a raise."
+  },
+  {
+   "app": "bexio",
+   "field": "network_link",
+   "why": "The document's link for the customer: bexio's send actions put it in the email to the recipient (\"[Network Link]\" must be in the message), and the reference names no sign-in for it. Whoever holds it opens the invoice, quote or order, so it stays a raise."
   }
  ]
 }
