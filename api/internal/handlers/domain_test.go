@@ -36,6 +36,15 @@ actions:
     risk: low
     approval: never
     executor: cafe.start_shift
+names:
+  en:
+    template: test shifts
+    lead: An entity goes
+    the: the entity
+    states: {"": new, NEW: open}
+    actions: {NOOP: Do nothing}
+    params: {opened_by: who opened it}
+    roles: {}
 `
 
 // fakeResetter records ResetTenant calls so tests can assert the

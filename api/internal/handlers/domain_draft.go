@@ -147,9 +147,8 @@ type draftResponse struct {
 	Issues     []validateIssueResponse `json:"issues,omitempty"`
 	// Lines is what the person reads before signing this draft
 	// (domainwords.Lines), in their language; LinesError says why there
-	// are none. An app shows a draft for signature only with its lines;
-	// activate still checks only the digest, so a draft KIFF can't word
-	// can be activated by a client that signs it without them.
+	// are none. activate refuses a draft without lines in the activator's
+	// language (422 draft_unworded), so what's signed is what was read.
 	Lines      []string `json:"lines,omitempty"`
 	LinesError string   `json:"lines_error,omitempty"`
 }
@@ -361,6 +360,14 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 			Error:  "draft fails validation; cannot activate",
 			Issues: issuesFromError(err),
 		})
+		return
+	}
+	// The person signs only what they could read: a draft KIFF can't word
+	// in the activator's language (a custom domain named in another, a name
+	// missing, an amount with no unit) is refused, never activated unread.
+	if _, why := h.draftLines(r.Context(), id.Tenant, parsed.Spec, td.PreparedBy, replyLanguage(r)); why != "" {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "draft_unworded", "lines_error": why,
+			"message": "KIFF can't word this draft in your language, so it can't be signed: a custom domain is read only by the names it gives in the signer's language, every state, action, parameter and role named"})
 		return
 	}
 

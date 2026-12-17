@@ -173,6 +173,16 @@ permissions:
     tenant_owner:
       - refund-flow.issue_refund
       - refund-flow.issue_refund.approve
+
+names:
+  en:
+    template: refunds
+    lead: An order goes
+    the: the order
+    states: {"": new, READY_FOR_REFUND: ready for a refund, REFUNDED: refunded}
+    actions: {ISSUE_REFUND: Issue a refund}
+    params: {amount: the amount, reason: the reason}
+    roles: {tenant_owner: Owners}
 `
 
 // buildDraftMux wires a session-stripped DraftHandler against
