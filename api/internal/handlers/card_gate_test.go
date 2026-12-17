@@ -595,8 +595,8 @@ func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t
 	if v := gate(card("c", true, true, daySum)); v.gate != gateLimits || v.why != "" {
 		t.Errorf("one bounded Card: %+v", v)
 	}
-	if v := gate(card("c", false, true, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
-		t.Errorf("signed before within: %+v", v)
+	if v := gate(card("c", false, true, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin || v.limit != "" {
+		t.Errorf("signed before within, both figures set: %+v, never no_owner_figures", v)
 	}
 	if v := gate(card("c", false, true)); v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != gateLimitTotal {
 		t.Errorf("no total: re-signing wouldn't bound it, the owner's total would: %+v", v)
