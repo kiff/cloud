@@ -66,7 +66,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the connection's identity: for a sign-in, the Atlassian sites it can reach; for a key, the signed-in person's account id and name and the configured site's address, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the connection's identity: for a sign-in, the Atlassian sites it can reach; for a key, the signed-in person's account id and name and the configured site's address, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: For a sign-in, Atlassian's accessible-resources read answers each site's id, name, scopes, url (the site, behind its sign-in) and avatarUrl (the site's picture); for a key, Confluence's GET /wiki/rest/api/user/current answers accountId, email, publicName, profilePicture.path (the profile picture) and _links (API addresses). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

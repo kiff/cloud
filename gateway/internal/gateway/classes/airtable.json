@@ -30,7 +30,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the connected Airtable account's user id and, when there is one, its email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the connected Airtable account's user id and, when there is one, its email, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Airtable's own identity read (GET /v0/meta/whoami) answers id, email and scopes: no URL field. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

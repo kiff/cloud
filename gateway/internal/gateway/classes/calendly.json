@@ -101,7 +101,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the connected Calendly account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the connected Calendly account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Calendly's own identity read (GET /users/me) also answers uri and current_organization (API addresses the key reaches), avatar_url (the profile picture) and scheduling_url (the user's own booking page, which Calendly publishes for invitees). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

@@ -10,7 +10,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers the connected Linear account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers the connected Linear account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: Linear's viewer answers id, name and email, and when asked for them avatarUrl (the profile picture) and url (the profile page, behind Linear's sign-in). A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
