@@ -20,6 +20,7 @@
   "destructiveHint true makes it at least irreversible, unless its name is a delete (delete_, remove_), which makes it delete.",
   "A tool is classed by the worst thing its arguments can do. An argument condition can lower the class only when the signed call fixes that argument's value.",
   "A name that says send, finalise, mark paid or invite is irreversible whatever its hints say; a name about transfers, cards, payment links or money requests is money.",
+  "A read that answers a link anyone holding it can use, with no Qonto sign-in, is never a plain read: it's irreversible and asks its owner on every call (hands_out). Qonto's own MCP tool reference: \"Presigned url, file_url and download_url values are short-lived credentials.\"",
   "A tool not in this list gets its class from these rules and is never a read by default. A tool the vendor adds is never approved automatically."
  ],
  "categories": {
@@ -116,27 +117,31 @@
   },
   {
    "name": "list_statements",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: the hint says read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the account's bank statements, each with its file link. Qonto's MCP tool reference: \"Each file_url is a short-lived presigned credential.\" Whoever holds one opens the statement with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "get_statement",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: the hint says read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers one bank statement with its file link. Qonto's MCP tool reference: \"The file_url is a credential; treat it like a password.\" Whoever holds it opens the statement with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "get_attachment",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: the hint says read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an attachment (a receipt or invoice) with its file link. Qonto's MCP tool reference: \"Returns a short-lived presigned url\", and its API reference says the url is only valid for 30 minutes. Whoever holds it opens the file with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "list_transaction_attachments",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: the hint says read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a transaction's attachments, each with its file link. Qonto's MCP tool reference: \"Each entry exposes a short-lived url.\" Whoever holds one opens the receipt with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "list_cash_flow_categories",
@@ -194,9 +199,10 @@
   },
   {
    "name": "get_quote",
-   "class": "read",
-   "kind": "read",
-   "why": "A read: the hint says read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers one quote with its link. Qonto's MCP tool reference: \"Fetch one quote with the public quote_url.\" Whoever holds a public link opens the quote with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "list_supplier_invoices",
@@ -314,9 +320,10 @@
   },
   {
    "name": "request_attachment_upload",
-   "class": "write",
-   "kind": "write",
-   "why": "Opens an upload for an attachment."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Opens an upload for an attachment. Qonto's MCP tool reference: it \"Returns a presigned upload_url (PUT)\", \"valid for about 15 minutes\", and that url \"is a short-lived write credential to object storage\". Whoever holds it writes to the account's storage: it hands out access, so it asks every call."
   },
   {
    "name": "create_cash_flow_category",
@@ -332,15 +339,17 @@
   },
   {
    "name": "export_transactions",
+   "hands_out": "link",
    "class": "irreversible",
-   "kind": "irreversible",
-   "why": "An export moves the account's transactions out of it, the usual first step of sharing them, so it starts closed with send and share until the owner opens it."
+   "kind": "hands_out",
+   "why": "Exports the account's transactions as a CSV file. Qonto's MCP tool reference: it returns \"a 30-minute download_url\". Whoever holds it downloads every transaction exported, with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "export_transaction_attachments",
+   "hands_out": "link",
    "class": "irreversible",
-   "kind": "irreversible",
-   "why": "Same as export_transactions."
+   "kind": "hands_out",
+   "why": "Exports transactions' attachments as a zip bundle. Qonto's MCP tool reference: it returns \"a 30-minute download_url\". Whoever holds it downloads every receipt in the bundle, with no Qonto sign-in: it hands out access, so it asks every call."
   },
   {
    "name": "create_client_invoice",
