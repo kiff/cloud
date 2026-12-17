@@ -690,7 +690,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
 	classes, classesRead := h.toolClassesRead(r, tenantID)
-	unproved := unprovedOf(classes, classesRead)
+	unproved := toolsOf(classes, classesRead)
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
