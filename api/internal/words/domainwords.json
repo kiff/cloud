@@ -16,9 +16,9 @@
     },
     "states": {
      "": "جديد",
-     "FULLY_REFUNDED": "مستردًا بالكامل",
-     "PAID": "مدفوعًا",
-     "PARTIALLY_REFUNDED": "مستردًا جزئيًا"
+     "FULLY_REFUNDED": "مسترد بالكامل",
+     "PAID": "مدفوع",
+     "PARTIALLY_REFUNDED": "مسترد جزئيًا"
     },
     "template": "المبالغ المستردة",
     "the": "الطلب"
@@ -971,6 +971,198 @@
    }
   },
   "invoices": {
+   "ar": {
+    "actions": {
+     "SEND_INVOICE": "إرسال فاتورة",
+     "SEND_REMINDER": "إرسال تذكير",
+     "VOID_INVOICE": "إلغاء فاتورة"
+    },
+    "lead": "مراحل الفاتورة",
+    "params": {
+     "amount_cents": "المبلغ"
+    },
+    "roles": {
+     "admin": "المسؤولين",
+     "billing": "الفوترة"
+    },
+    "states": {
+     "": "جديدة",
+     "DRAFT": "مسودة",
+     "PAID": "مدفوعة",
+     "SENT": "مُرسلة",
+     "VOIDED": "ملغاة"
+    },
+    "template": "الفواتير",
+    "the": "الفاتورة"
+   },
+   "az": {
+    "actions": {
+     "SEND_INVOICE": "Faktura göndərmək",
+     "SEND_REMINDER": "Xatırlatma göndərmək",
+     "VOID_INVOICE": "Fakturanı ləğv etmək"
+    },
+    "lead": "Fakturanın mərhələləri",
+    "params": {
+     "amount_cents": "məbləğ"
+    },
+    "roles": {
+     "admin": "Administratorlar",
+     "billing": "Hesablaşma"
+    },
+    "states": {
+     "": "yeni",
+     "DRAFT": "qaralama",
+     "PAID": "ödənilmiş",
+     "SENT": "göndərilmiş",
+     "VOIDED": "ləğv edilmiş"
+    },
+    "template": "faktura",
+    "the": "faktura"
+   },
+   "bg": {
+    "actions": {
+     "SEND_INVOICE": "Изпращане на фактура",
+     "SEND_REMINDER": "Изпращане на напомняне",
+     "VOID_INVOICE": "Анулиране на фактура"
+    },
+    "lead": "Етапи на фактура",
+    "params": {
+     "amount_cents": "сумата"
+    },
+    "roles": {
+     "admin": "Администратори",
+     "billing": "Фактуриране"
+    },
+    "states": {
+     "": "нова",
+     "DRAFT": "чернова",
+     "PAID": "платена",
+     "SENT": "изпратена",
+     "VOIDED": "анулирана"
+    },
+    "template": "фактури",
+    "the": "фактурата"
+   },
+   "bn": {
+    "actions": {
+     "SEND_INVOICE": "ইনভয়েস পাঠানো",
+     "SEND_REMINDER": "রিমাইন্ডার পাঠানো",
+     "VOID_INVOICE": "ইনভয়েস বাতিল করা"
+    },
+    "lead": "একটি ইনভয়েসের ধাপ",
+    "params": {
+     "amount_cents": "পরিমাণ"
+    },
+    "roles": {
+     "admin": "অ্যাডমিন",
+     "billing": "বিলিং"
+    },
+    "states": {
+     "": "নতুন",
+     "DRAFT": "খসড়া",
+     "PAID": "পরিশোধিত",
+     "SENT": "পাঠানো",
+     "VOIDED": "বাতিল"
+    },
+    "template": "ইনভয়েসের",
+    "the": "ইনভয়েসটি"
+   },
+   "ca": {
+    "actions": {
+     "SEND_INVOICE": "Enviar una factura",
+     "SEND_REMINDER": "Enviar un recordatori",
+     "VOID_INVOICE": "Anul·lar una factura"
+    },
+    "lead": "Passos d'una factura",
+    "params": {
+     "amount_cents": "l'import"
+    },
+    "roles": {
+     "admin": "Administradors",
+     "billing": "Facturació"
+    },
+    "states": {
+     "": "nova",
+     "DRAFT": "en esborrany",
+     "PAID": "pagada",
+     "SENT": "enviada",
+     "VOIDED": "anul·lada"
+    },
+    "template": "les factures",
+    "the": "la factura"
+   },
+   "cs": {
+    "actions": {
+     "SEND_INVOICE": "Odeslat fakturu",
+     "SEND_REMINDER": "Odeslat upomínku",
+     "VOID_INVOICE": "Stornovat fakturu"
+    },
+    "lead": "Kroky faktury",
+    "params": {
+     "amount_cents": "částka"
+    },
+    "roles": {
+     "admin": "Správci",
+     "billing": "Fakturace"
+    },
+    "states": {
+     "": "nová",
+     "DRAFT": "koncept",
+     "PAID": "zaplacená",
+     "SENT": "odeslaná",
+     "VOIDED": "stornovaná"
+    },
+    "template": "faktury",
+    "the": "faktura"
+   },
+   "de": {
+    "actions": {
+     "SEND_INVOICE": "Rechnung senden",
+     "SEND_REMINDER": "Zahlungserinnerung senden",
+     "VOID_INVOICE": "Rechnung stornieren"
+    },
+    "lead": "Ablauf einer Rechnung",
+    "params": {
+     "amount_cents": "der Betrag"
+    },
+    "roles": {
+     "admin": "Admins",
+     "billing": "Buchhaltung"
+    },
+    "states": {
+     "": "neu",
+     "DRAFT": "im Entwurf",
+     "PAID": "bezahlt",
+     "SENT": "versendet",
+     "VOIDED": "storniert"
+    },
+    "template": "Rechnungen",
+    "the": "die Rechnung"
+   },
+   "el": {
+    "actions": {
+     "SEND_INVOICE": "Αποστολή τιμολογίου",
+     "SEND_REMINDER": "Αποστολή υπενθύμισης",
+     "VOID_INVOICE": "Ακύρωση τιμολογίου"
+    },
+    "lead": "Στάδια ενός τιμολογίου",
+    "params": {
+     "amount_cents": "το ποσό"
+    },
+    "roles": {
+     "admin": "Διαχειριστές",
+     "billing": "Τιμολόγηση"
+    },
+    "states": {
+     "": "νέο",
+     "DRAFT": "πρόχειρο",
+     "PAID": "εξοφλημένο",
+     "SENT": "απεσταλμένο",
+     "VOIDED": "ακυρωμένο"
+    },
+    "template": "τα τιμολόγια",
+    "the": "το τιμολόγιο"
+   },
    "en": {
     "actions": {
      "SEND_INVOICE": "Send an invoice",
@@ -994,14 +1186,1038 @@
     },
     "template": "invoices",
     "the": "the invoice"
+   },
+   "es": {
+    "actions": {
+     "SEND_INVOICE": "Enviar una factura",
+     "SEND_REMINDER": "Enviar un recordatorio",
+     "VOID_INVOICE": "Anular una factura"
+    },
+    "lead": "Pasos de una factura",
+    "params": {
+     "amount_cents": "el importe"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "billing": "Facturación"
+    },
+    "states": {
+     "": "nueva",
+     "DRAFT": "en borrador",
+     "PAID": "pagada",
+     "SENT": "enviada",
+     "VOIDED": "anulada"
+    },
+    "template": "facturas",
+    "the": "la factura"
+   },
+   "et": {
+    "actions": {
+     "SEND_INVOICE": "Arve saatmine",
+     "SEND_REMINDER": "Meeldetuletuse saatmine",
+     "VOID_INVOICE": "Arve tühistamine"
+    },
+    "lead": "Arve sammud",
+    "params": {
+     "amount_cents": "summa"
+    },
+    "roles": {
+     "admin": "Administraatorid",
+     "billing": "Arveldus"
+    },
+    "states": {
+     "": "uus",
+     "DRAFT": "mustand",
+     "PAID": "makstud",
+     "SENT": "saadetud",
+     "VOIDED": "tühistatud"
+    },
+    "template": "arvete",
+    "the": "arve"
+   },
+   "fr": {
+    "actions": {
+     "SEND_INVOICE": "Envoyer une facture",
+     "SEND_REMINDER": "Envoyer une relance",
+     "VOID_INVOICE": "Annuler une facture"
+    },
+    "lead": "Étapes d'une facture",
+    "params": {
+     "amount_cents": "le montant"
+    },
+    "roles": {
+     "admin": "les administrateurs",
+     "billing": "la facturation"
+    },
+    "states": {
+     "": "nouvelle",
+     "DRAFT": "en brouillon",
+     "PAID": "payée",
+     "SENT": "envoyée",
+     "VOIDED": "annulée"
+    },
+    "template": "les factures",
+    "the": "la facture"
+   },
+   "he": {
+    "actions": {
+     "SEND_INVOICE": "שליחת חשבונית",
+     "SEND_REMINDER": "שליחת תזכורת",
+     "VOID_INVOICE": "ביטול חשבונית"
+    },
+    "lead": "שלבי חשבונית",
+    "params": {
+     "amount_cents": "הסכום"
+    },
+    "roles": {
+     "admin": "מנהלים",
+     "billing": "חיובים"
+    },
+    "states": {
+     "": "חדשה",
+     "DRAFT": "טיוטה",
+     "PAID": "שולמה",
+     "SENT": "נשלחה",
+     "VOIDED": "בוטלה"
+    },
+    "template": "חשבוניות",
+    "the": "החשבונית"
+   },
+   "hi": {
+    "actions": {
+     "SEND_INVOICE": "इनवॉइस भेजना",
+     "SEND_REMINDER": "रिमाइंडर भेजना",
+     "VOID_INVOICE": "इनवॉइस रद्द करना"
+    },
+    "lead": "इनवॉइस के चरण",
+    "params": {
+     "amount_cents": "राशि"
+    },
+    "roles": {
+     "admin": "एडमिन",
+     "billing": "बिलिंग"
+    },
+    "states": {
+     "": "नया",
+     "DRAFT": "ड्राफ़्ट",
+     "PAID": "भुगतान हो चुका",
+     "SENT": "भेजा गया",
+     "VOIDED": "रद्द"
+    },
+    "template": "इनवॉइस के",
+    "the": "इनवॉइस"
+   },
+   "hr": {
+    "actions": {
+     "SEND_INVOICE": "Poslati račun",
+     "SEND_REMINDER": "Poslati podsjetnik",
+     "VOID_INVOICE": "Stornirati račun"
+    },
+    "lead": "Koraci računa",
+    "params": {
+     "amount_cents": "iznos"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "billing": "Naplata"
+    },
+    "states": {
+     "": "novi",
+     "DRAFT": "u nacrtu",
+     "PAID": "plaćen",
+     "SENT": "poslan",
+     "VOIDED": "storniran"
+    },
+    "template": "račune",
+    "the": "račun"
+   },
+   "hu": {
+    "actions": {
+     "SEND_INVOICE": "Számla küldése",
+     "SEND_REMINDER": "Emlékeztető küldése",
+     "VOID_INVOICE": "Számla sztornózása"
+    },
+    "lead": "Egy számla lépései",
+    "params": {
+     "amount_cents": "az összeg"
+    },
+    "roles": {
+     "admin": "Adminisztrátorok",
+     "billing": "Számlázás"
+    },
+    "states": {
+     "": "új",
+     "DRAFT": "piszkozat",
+     "PAID": "kifizetett",
+     "SENT": "elküldött",
+     "VOIDED": "sztornózott"
+    },
+    "template": "számlázási",
+    "the": "a számla"
+   },
+   "hy": {
+    "actions": {
+     "SEND_INVOICE": "Հաշվի ուղարկում",
+     "SEND_REMINDER": "Հիշեցման ուղարկում",
+     "VOID_INVOICE": "Հաշվի չեղարկում"
+    },
+    "lead": "Հաշվի փուլերը",
+    "params": {
+     "amount_cents": "գումարը"
+    },
+    "roles": {
+     "admin": "Ադմինիստրատորներ",
+     "billing": "Հաշվարկներ"
+    },
+    "states": {
+     "": "նոր",
+     "DRAFT": "սևագիր",
+     "PAID": "վճարված",
+     "SENT": "ուղարկված",
+     "VOIDED": "չեղարկված"
+    },
+    "template": "հաշիվների",
+    "the": "հաշիվը"
+   },
+   "id": {
+    "actions": {
+     "SEND_INVOICE": "Mengirim faktur",
+     "SEND_REMINDER": "Mengirim pengingat",
+     "VOID_INVOICE": "Membatalkan faktur"
+    },
+    "lead": "Tahapan faktur",
+    "params": {
+     "amount_cents": "jumlah"
+    },
+    "roles": {
+     "admin": "Admin",
+     "billing": "Penagihan"
+    },
+    "states": {
+     "": "baru",
+     "DRAFT": "masih draf",
+     "PAID": "sudah dibayar",
+     "SENT": "terkirim",
+     "VOIDED": "dibatalkan"
+    },
+    "template": "faktur",
+    "the": "faktur"
+   },
+   "it": {
+    "actions": {
+     "SEND_INVOICE": "Inviare una fattura",
+     "SEND_REMINDER": "Inviare un sollecito",
+     "VOID_INVOICE": "Annullare una fattura"
+    },
+    "lead": "Passaggi di una fattura",
+    "params": {
+     "amount_cents": "l'importo"
+    },
+    "roles": {
+     "admin": "Amministratori",
+     "billing": "Fatturazione"
+    },
+    "states": {
+     "": "nuova",
+     "DRAFT": "in bozza",
+     "PAID": "pagata",
+     "SENT": "inviata",
+     "VOIDED": "annullata"
+    },
+    "template": "le fatture",
+    "the": "la fattura"
+   },
+   "ja": {
+    "actions": {
+     "SEND_INVOICE": "請求書を送る",
+     "SEND_REMINDER": "リマインダーを送る",
+     "VOID_INVOICE": "請求書を無効にする"
+    },
+    "lead": "請求書の流れ",
+    "params": {
+     "amount_cents": "金額"
+    },
+    "roles": {
+     "admin": "管理者",
+     "billing": "請求担当"
+    },
+    "states": {
+     "": "新規",
+     "DRAFT": "下書き",
+     "PAID": "支払い済み",
+     "SENT": "送付済み",
+     "VOIDED": "無効"
+    },
+    "template": "請求書",
+    "the": "請求書"
+   },
+   "ka": {
+    "actions": {
+     "SEND_INVOICE": "ინვოისის გაგზავნა",
+     "SEND_REMINDER": "შეხსენების გაგზავნა",
+     "VOID_INVOICE": "ინვოისის გაუქმება"
+    },
+    "lead": "ინვოისის ეტაპები",
+    "params": {
+     "amount_cents": "თანხა"
+    },
+    "roles": {
+     "admin": "ადმინისტრატორები",
+     "billing": "ანგარიშსწორება"
+    },
+    "states": {
+     "": "ახალი",
+     "DRAFT": "მონახაზი",
+     "PAID": "გადახდილი",
+     "SENT": "გაგზავნილი",
+     "VOIDED": "გაუქმებული"
+    },
+    "template": "ინვოისების",
+    "the": "ინვოისი"
+   },
+   "km": {
+    "actions": {
+     "SEND_INVOICE": "ផ្ញើវិក្កយបត្រ",
+     "SEND_REMINDER": "ផ្ញើការរំលឹក",
+     "VOID_INVOICE": "លុបចោលវិក្កយបត្រ"
+    },
+    "lead": "ជំហាននៃវិក្កយបត្រ",
+    "params": {
+     "amount_cents": "ចំនួនទឹកប្រាក់"
+    },
+    "roles": {
+     "admin": "អ្នកគ្រប់គ្រង",
+     "billing": "ផ្នែកវិក្កយបត្រ"
+    },
+    "states": {
+     "": "ថ្មី",
+     "DRAFT": "ជាសេចក្តីព្រាង",
+     "PAID": "បានបង់ប្រាក់",
+     "SENT": "បានផ្ញើ",
+     "VOIDED": "បានលុបចោល"
+    },
+    "template": "វិក្កយបត្រ",
+    "the": "វិក្កយបត្រ"
+   },
+   "ko": {
+    "actions": {
+     "SEND_INVOICE": "청구서 보내기",
+     "SEND_REMINDER": "알림 보내기",
+     "VOID_INVOICE": "청구서 무효화하기"
+    },
+    "lead": "청구서 단계",
+    "params": {
+     "amount_cents": "금액"
+    },
+    "roles": {
+     "admin": "관리자",
+     "billing": "청구 담당"
+    },
+    "states": {
+     "": "새 청구서",
+     "DRAFT": "초안",
+     "PAID": "결제 완료",
+     "SENT": "발송됨",
+     "VOIDED": "무효"
+    },
+    "template": "청구서",
+    "the": "청구서"
+   },
+   "lo": {
+    "actions": {
+     "SEND_INVOICE": "ສົ່ງໃບແຈ້ງໜີ້",
+     "SEND_REMINDER": "ສົ່ງການແຈ້ງເຕືອນ",
+     "VOID_INVOICE": "ຍົກເລີກໃບແຈ້ງໜີ້"
+    },
+    "lead": "ຂັ້ນຕອນຂອງໃບແຈ້ງໜີ້",
+    "params": {
+     "amount_cents": "ຈຳນວນເງິນ"
+    },
+    "roles": {
+     "admin": "ຜູ້ດູແລລະບົບ",
+     "billing": "ຝ່າຍບິນ"
+    },
+    "states": {
+     "": "ໃໝ່",
+     "DRAFT": "ເປັນສະບັບຮ່າງ",
+     "PAID": "ຈ່າຍແລ້ວ",
+     "SENT": "ສົ່ງແລ້ວ",
+     "VOIDED": "ຍົກເລີກແລ້ວ"
+    },
+    "template": "ໃບແຈ້ງໜີ້",
+    "the": "ໃບແຈ້ງໜີ້"
+   },
+   "lt": {
+    "actions": {
+     "SEND_INVOICE": "Išsiųsti sąskaitą",
+     "SEND_REMINDER": "Išsiųsti priminimą",
+     "VOID_INVOICE": "Anuliuoti sąskaitą"
+    },
+    "lead": "Sąskaitos etapai",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Administratoriai",
+     "billing": "Atsiskaitymai"
+    },
+    "states": {
+     "": "nauja",
+     "DRAFT": "juodraštis",
+     "PAID": "apmokėta",
+     "SENT": "išsiųsta",
+     "VOIDED": "anuliuota"
+    },
+    "template": "sąskaitų",
+    "the": "sąskaita"
+   },
+   "lv": {
+    "actions": {
+     "SEND_INVOICE": "Nosūtīt rēķinu",
+     "SEND_REMINDER": "Nosūtīt atgādinājumu",
+     "VOID_INVOICE": "Anulēt rēķinu"
+    },
+    "lead": "Rēķina soļi",
+    "params": {
+     "amount_cents": "summa"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "billing": "Norēķini"
+    },
+    "states": {
+     "": "jauns",
+     "DRAFT": "melnraksts",
+     "PAID": "apmaksāts",
+     "SENT": "nosūtīts",
+     "VOIDED": "anulēts"
+    },
+    "template": "rēķinu",
+    "the": "rēķins"
+   },
+   "mk": {
+    "actions": {
+     "SEND_INVOICE": "Испраќање фактура",
+     "SEND_REMINDER": "Испраќање потсетник",
+     "VOID_INVOICE": "Поништување фактура"
+    },
+    "lead": "Чекори на фактура",
+    "params": {
+     "amount_cents": "износот"
+    },
+    "roles": {
+     "admin": "Администратори",
+     "billing": "Наплата"
+    },
+    "states": {
+     "": "нова",
+     "DRAFT": "нацрт",
+     "PAID": "платена",
+     "SENT": "испратена",
+     "VOIDED": "поништена"
+    },
+    "template": "фактури",
+    "the": "фактурата"
+   },
+   "mn": {
+    "actions": {
+     "SEND_INVOICE": "Нэхэмжлэх илгээх",
+     "SEND_REMINDER": "Сануулга илгээх",
+     "VOID_INVOICE": "Нэхэмжлэхийг хүчингүй болгох"
+    },
+    "lead": "Нэхэмжлэхийн үе шат",
+    "params": {
+     "amount_cents": "дүн"
+    },
+    "roles": {
+     "admin": "Админууд",
+     "billing": "Тооцоо"
+    },
+    "states": {
+     "": "шинэ",
+     "DRAFT": "ноорог",
+     "PAID": "төлөгдсөн",
+     "SENT": "илгээгдсэн",
+     "VOIDED": "хүчингүй болсон"
+    },
+    "template": "нэхэмжлэхийн",
+    "the": "нэхэмжлэх"
+   },
+   "ne": {
+    "actions": {
+     "SEND_INVOICE": "इनभ्वाइस पठाउने",
+     "SEND_REMINDER": "सम्झना पठाउने",
+     "VOID_INVOICE": "इनभ्वाइस रद्द गर्ने"
+    },
+    "lead": "इनभ्वाइसका चरणहरू",
+    "params": {
+     "amount_cents": "रकम"
+    },
+    "roles": {
+     "admin": "एडमिनहरू",
+     "billing": "बिलिङ"
+    },
+    "states": {
+     "": "नयाँ",
+     "DRAFT": "ड्राफ्ट",
+     "PAID": "भुक्तानी भएको",
+     "SENT": "पठाइएको",
+     "VOIDED": "रद्द गरिएको"
+    },
+    "template": "इनभ्वाइस",
+    "the": "इनभ्वाइस"
+   },
+   "nl": {
+    "actions": {
+     "SEND_INVOICE": "Een factuur versturen",
+     "SEND_REMINDER": "Een herinnering versturen",
+     "VOID_INVOICE": "Een factuur annuleren"
+    },
+    "lead": "Stappen van een factuur",
+    "params": {
+     "amount_cents": "het bedrag"
+    },
+    "roles": {
+     "admin": "Beheerders",
+     "billing": "Facturatie"
+    },
+    "states": {
+     "": "nieuw",
+     "DRAFT": "in concept",
+     "PAID": "betaald",
+     "SENT": "verzonden",
+     "VOIDED": "geannuleerd"
+    },
+    "template": "facturen",
+    "the": "de factuur"
+   },
+   "pl": {
+    "actions": {
+     "SEND_INVOICE": "Wysłać fakturę",
+     "SEND_REMINDER": "Wysłać przypomnienie",
+     "VOID_INVOICE": "Anulować fakturę"
+    },
+    "lead": "Etapy faktury",
+    "params": {
+     "amount_cents": "kwota"
+    },
+    "roles": {
+     "admin": "Administratorzy",
+     "billing": "Rozliczenia"
+    },
+    "states": {
+     "": "nowa",
+     "DRAFT": "w wersji roboczej",
+     "PAID": "opłacona",
+     "SENT": "wysłana",
+     "VOIDED": "anulowana"
+    },
+    "template": "faktur",
+    "the": "faktura"
+   },
+   "pt": {
+    "actions": {
+     "SEND_INVOICE": "Enviar uma fatura",
+     "SEND_REMINDER": "Enviar um lembrete",
+     "VOID_INVOICE": "Anular uma fatura"
+    },
+    "lead": "Passos de uma fatura",
+    "params": {
+     "amount_cents": "o valor"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "billing": "Faturação"
+    },
+    "states": {
+     "": "nova",
+     "DRAFT": "em rascunho",
+     "PAID": "paga",
+     "SENT": "enviada",
+     "VOIDED": "anulada"
+    },
+    "template": "faturas",
+    "the": "a fatura"
+   },
+   "pt-BR": {
+    "actions": {
+     "SEND_INVOICE": "Enviar uma fatura",
+     "SEND_REMINDER": "Enviar um lembrete",
+     "VOID_INVOICE": "Cancelar uma fatura"
+    },
+    "lead": "Etapas de uma fatura",
+    "params": {
+     "amount_cents": "o valor"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "billing": "Faturamento"
+    },
+    "states": {
+     "": "nova",
+     "DRAFT": "em rascunho",
+     "PAID": "paga",
+     "SENT": "enviada",
+     "VOIDED": "cancelada"
+    },
+    "template": "faturas",
+    "the": "a fatura"
+   },
+   "ro": {
+    "actions": {
+     "SEND_INVOICE": "Trimiterea unei facturi",
+     "SEND_REMINDER": "Trimiterea unui memento",
+     "VOID_INVOICE": "Anularea unei facturi"
+    },
+    "lead": "Etapele unei facturi",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "billing": "Facturare"
+    },
+    "states": {
+     "": "nouă",
+     "DRAFT": "ciornă",
+     "PAID": "plătită",
+     "SENT": "trimisă",
+     "VOIDED": "anulată"
+    },
+    "template": "facturi",
+    "the": "factura"
+   },
+   "sk": {
+    "actions": {
+     "SEND_INVOICE": "Odoslať faktúru",
+     "SEND_REMINDER": "Odoslať upomienku",
+     "VOID_INVOICE": "Stornovať faktúru"
+    },
+    "lead": "Kroky faktúry",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Správcovia",
+     "billing": "Fakturácia"
+    },
+    "states": {
+     "": "nová",
+     "DRAFT": "koncept",
+     "PAID": "zaplatená",
+     "SENT": "odoslaná",
+     "VOIDED": "stornovaná"
+    },
+    "template": "faktúry",
+    "the": "faktúra"
+   },
+   "sl": {
+    "actions": {
+     "SEND_INVOICE": "Poslati račun",
+     "SEND_REMINDER": "Poslati opomin",
+     "VOID_INVOICE": "Stornirati račun"
+    },
+    "lead": "Koraki računa",
+    "params": {
+     "amount_cents": "znesek"
+    },
+    "roles": {
+     "admin": "Skrbniki",
+     "billing": "Obračun"
+    },
+    "states": {
+     "": "nov",
+     "DRAFT": "osnutek",
+     "PAID": "plačan",
+     "SENT": "poslan",
+     "VOIDED": "storniran"
+    },
+    "template": "račune",
+    "the": "račun"
+   },
+   "sq": {
+    "actions": {
+     "SEND_INVOICE": "Dërgimi i një fature",
+     "SEND_REMINDER": "Dërgimi i një kujtese",
+     "VOID_INVOICE": "Anulimi i një fature"
+    },
+    "lead": "Hapat e një fature",
+    "params": {
+     "amount_cents": "shuma"
+    },
+    "roles": {
+     "admin": "Administratorët",
+     "billing": "Faturimi"
+    },
+    "states": {
+     "": "e re",
+     "DRAFT": "skicë",
+     "PAID": "e paguar",
+     "SENT": "e dërguar",
+     "VOIDED": "e anuluar"
+    },
+    "template": "faturat",
+    "the": "fatura"
+   },
+   "sr": {
+    "actions": {
+     "SEND_INVOICE": "Poslati fakturu",
+     "SEND_REMINDER": "Poslati podsetnik",
+     "VOID_INVOICE": "Stornirati fakturu"
+    },
+    "lead": "Koraci fakture",
+    "params": {
+     "amount_cents": "iznos"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "billing": "Naplata"
+    },
+    "states": {
+     "": "nova",
+     "DRAFT": "u nacrtu",
+     "PAID": "plaćena",
+     "SENT": "poslata",
+     "VOIDED": "stornirana"
+    },
+    "template": "fakture",
+    "the": "faktura"
+   },
+   "th": {
+    "actions": {
+     "SEND_INVOICE": "ส่งใบแจ้งหนี้",
+     "SEND_REMINDER": "ส่งการแจ้งเตือน",
+     "VOID_INVOICE": "ยกเลิกใบแจ้งหนี้"
+    },
+    "lead": "ขั้นตอนของใบแจ้งหนี้",
+    "params": {
+     "amount_cents": "จำนวนเงิน"
+    },
+    "roles": {
+     "admin": "ผู้ดูแลระบบ",
+     "billing": "ฝ่ายวางบิล"
+    },
+    "states": {
+     "": "ใหม่",
+     "DRAFT": "เป็นฉบับร่าง",
+     "PAID": "ชำระแล้ว",
+     "SENT": "ส่งแล้ว",
+     "VOIDED": "ยกเลิกแล้ว"
+    },
+    "template": "ใบแจ้งหนี้",
+    "the": "ใบแจ้งหนี้"
+   },
+   "tk": {
+    "actions": {
+     "SEND_INVOICE": "Hasap-faktura ibermek",
+     "SEND_REMINDER": "Ýatlatma ibermek",
+     "VOID_INVOICE": "Hasap-fakturany ýatyrmak"
+    },
+    "lead": "Hasap-fakturanyň tapgyrlary",
+    "params": {
+     "amount_cents": "mukdar"
+    },
+    "roles": {
+     "admin": "Administratorlar",
+     "billing": "Hasaplaşyk"
+    },
+    "states": {
+     "": "täze",
+     "DRAFT": "garalama",
+     "PAID": "tölenen",
+     "SENT": "iberilen",
+     "VOIDED": "ýatyrylan"
+    },
+    "template": "hasap-faktura",
+    "the": "hasap-faktura"
+   },
+   "tr": {
+    "actions": {
+     "SEND_INVOICE": "Fatura göndermek",
+     "SEND_REMINDER": "Hatırlatma göndermek",
+     "VOID_INVOICE": "Faturayı iptal etmek"
+    },
+    "lead": "Bir faturanın adımları",
+    "params": {
+     "amount_cents": "tutar"
+    },
+    "roles": {
+     "admin": "Yöneticiler",
+     "billing": "Faturalama"
+    },
+    "states": {
+     "": "yeni",
+     "DRAFT": "taslak",
+     "PAID": "ödenmiş",
+     "SENT": "gönderilmiş",
+     "VOIDED": "iptal edilmiş"
+    },
+    "template": "fatura",
+    "the": "fatura"
+   },
+   "ur": {
+    "actions": {
+     "SEND_INVOICE": "انوائس بھیجنا",
+     "SEND_REMINDER": "یاد دہانی بھیجنا",
+     "VOID_INVOICE": "انوائس منسوخ کرنا"
+    },
+    "lead": "انوائس کے مراحل",
+    "params": {
+     "amount_cents": "رقم"
+    },
+    "roles": {
+     "admin": "ایڈمنز",
+     "billing": "بلنگ"
+    },
+    "states": {
+     "": "نئی",
+     "DRAFT": "ڈرافٹ",
+     "PAID": "ادا شدہ",
+     "SENT": "بھیجی گئی",
+     "VOIDED": "منسوخ"
+    },
+    "template": "انوائس",
+    "the": "انوائس"
+   },
+   "vi": {
+    "actions": {
+     "SEND_INVOICE": "Gửi hóa đơn",
+     "SEND_REMINDER": "Gửi lời nhắc",
+     "VOID_INVOICE": "Hủy hóa đơn"
+    },
+    "lead": "Các bước của một hóa đơn",
+    "params": {
+     "amount_cents": "số tiền"
+    },
+    "roles": {
+     "admin": "Quản trị viên",
+     "billing": "Bộ phận thanh toán"
+    },
+    "states": {
+     "": "mới",
+     "DRAFT": "ở dạng nháp",
+     "PAID": "đã thanh toán",
+     "SENT": "đã gửi",
+     "VOIDED": "đã hủy"
+    },
+    "template": "hóa đơn",
+    "the": "hóa đơn"
+   },
+   "zh": {
+    "actions": {
+     "SEND_INVOICE": "寄出發票",
+     "SEND_REMINDER": "寄出提醒",
+     "VOID_INVOICE": "作廢發票"
+    },
+    "lead": "發票流程",
+    "params": {
+     "amount_cents": "金額"
+    },
+    "roles": {
+     "admin": "管理員",
+     "billing": "帳務"
+    },
+    "states": {
+     "": "新發票",
+     "DRAFT": "草稿",
+     "PAID": "已付款",
+     "SENT": "已寄出",
+     "VOIDED": "已作廢"
+    },
+    "template": "發票",
+    "the": "發票"
    }
   },
   "support-desk": {
+   "ar": {
+    "actions": {
+     "CLOSE_TICKET": "إغلاق طلب دعم",
+     "ISSUE_GOODWILL_CREDIT": "منح رصيد كبادرة حسن نية",
+     "REPLY": "الرد على طلب دعم"
+    },
+    "lead": "مراحل طلب الدعم",
+    "params": {
+     "amount_cents": "المبلغ"
+    },
+    "roles": {
+     "admin": "المسؤولين",
+     "support": "الدعم"
+    },
+    "states": {
+     "": "جديد",
+     "ANSWERED": "تم الرد عليه",
+     "CLOSED": "مغلق",
+     "OPEN": "مفتوح"
+    },
+    "template": "دعم العملاء",
+    "the": "طلب الدعم"
+   },
+   "az": {
+    "actions": {
+     "CLOSE_TICKET": "Müraciəti bağlamaq",
+     "ISSUE_GOODWILL_CREDIT": "Xoş məram krediti vermək",
+     "REPLY": "Müraciətə cavab vermək"
+    },
+    "lead": "Müraciətin mərhələləri",
+    "params": {
+     "amount_cents": "məbləğ"
+    },
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Dəstək"
+    },
+    "states": {
+     "": "yeni",
+     "ANSWERED": "cavablandırılmış",
+     "CLOSED": "bağlı",
+     "OPEN": "açıq"
+    },
+    "template": "müştəri dəstəyi",
+    "the": "müraciət"
+   },
+   "bg": {
+    "actions": {
+     "CLOSE_TICKET": "Затваряне на запитване",
+     "ISSUE_GOODWILL_CREDIT": "Даване на кредит от добра воля",
+     "REPLY": "Отговор на запитване"
+    },
+    "lead": "Етапи на запитване",
+    "params": {
+     "amount_cents": "сумата"
+    },
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддръжка"
+    },
+    "states": {
+     "": "ново",
+     "ANSWERED": "с отговор",
+     "CLOSED": "затворено",
+     "OPEN": "отворено"
+    },
+    "template": "обслужването на клиенти",
+    "the": "запитването"
+   },
+   "bn": {
+    "actions": {
+     "CLOSE_TICKET": "টিকিট বন্ধ করা",
+     "ISSUE_GOODWILL_CREDIT": "সদিচ্ছা ক্রেডিট দেওয়া",
+     "REPLY": "টিকিটের উত্তর দেওয়া"
+    },
+    "lead": "একটি টিকিটের ধাপ",
+    "params": {
+     "amount_cents": "পরিমাণ"
+    },
+    "roles": {
+     "admin": "অ্যাডমিন",
+     "support": "সাপোর্ট"
+    },
+    "states": {
+     "": "নতুন",
+     "ANSWERED": "উত্তর দেওয়া হয়েছে",
+     "CLOSED": "বন্ধ",
+     "OPEN": "খোলা"
+    },
+    "template": "গ্রাহক সহায়তার",
+    "the": "টিকিটটি"
+   },
+   "ca": {
+    "actions": {
+     "CLOSE_TICKET": "Tancar un tiquet",
+     "ISSUE_GOODWILL_CREDIT": "Donar un crèdit de cortesia",
+     "REPLY": "Respondre un tiquet"
+    },
+    "lead": "Passos d'un tiquet",
+    "params": {
+     "amount_cents": "l'import"
+    },
+    "roles": {
+     "admin": "Administradors",
+     "support": "Suport"
+    },
+    "states": {
+     "": "nou",
+     "ANSWERED": "respost",
+     "CLOSED": "tancat",
+     "OPEN": "obert"
+    },
+    "template": "l'atenció al client",
+    "the": "el tiquet"
+   },
+   "cs": {
+    "actions": {
+     "CLOSE_TICKET": "Uzavřít tiket",
+     "ISSUE_GOODWILL_CREDIT": "Připsat kredit jako vstřícné gesto",
+     "REPLY": "Odpovědět na tiket"
+    },
+    "lead": "Kroky tiketu",
+    "params": {
+     "amount_cents": "částka"
+    },
+    "roles": {
+     "admin": "Správci",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nový",
+     "ANSWERED": "zodpovězený",
+     "CLOSED": "uzavřený",
+     "OPEN": "otevřený"
+    },
+    "template": "zákaznickou podporu",
+    "the": "tiket"
+   },
+   "de": {
+    "actions": {
+     "CLOSE_TICKET": "Ticket schließen",
+     "ISSUE_GOODWILL_CREDIT": "Kulanzgutschrift geben",
+     "REPLY": "Auf ein Ticket antworten"
+    },
+    "lead": "Ablauf eines Tickets",
+    "params": {
+     "amount_cents": "der Betrag"
+    },
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "neu",
+     "ANSWERED": "beantwortet",
+     "CLOSED": "geschlossen",
+     "OPEN": "offen"
+    },
+    "template": "Support-Tickets",
+    "the": "das Ticket"
+   },
+   "el": {
+    "actions": {
+     "CLOSE_TICKET": "Κλείσιμο αιτήματος",
+     "ISSUE_GOODWILL_CREDIT": "Παροχή πίστωσης καλής θέλησης",
+     "REPLY": "Απάντηση σε αίτημα"
+    },
+    "lead": "Στάδια ενός αιτήματος",
+    "params": {
+     "amount_cents": "το ποσό"
+    },
+    "roles": {
+     "admin": "Διαχειριστές",
+     "support": "Υποστήριξη"
+    },
+    "states": {
+     "": "νέο",
+     "ANSWERED": "απαντημένο",
+     "CLOSED": "κλειστό",
+     "OPEN": "ανοιχτό"
+    },
+    "template": "την εξυπηρέτηση πελατών",
+    "the": "το αίτημα"
+   },
    "en": {
     "actions": {
      "CLOSE_TICKET": "Close a ticket",
      "ISSUE_GOODWILL_CREDIT": "Give a goodwill credit",
-     "REPLY": "Reply"
+     "REPLY": "Reply to a ticket"
     },
     "lead": "A ticket goes",
     "params": {
@@ -1019,6 +2235,811 @@
     },
     "template": "support desk",
     "the": "the ticket"
+   },
+   "es": {
+    "actions": {
+     "CLOSE_TICKET": "Cerrar un ticket",
+     "ISSUE_GOODWILL_CREDIT": "Dar un crédito de cortesía",
+     "REPLY": "Responder a un ticket"
+    },
+    "lead": "Pasos de un ticket",
+    "params": {
+     "amount_cents": "el importe"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "support": "Soporte"
+    },
+    "states": {
+     "": "nuevo",
+     "ANSWERED": "respondido",
+     "CLOSED": "cerrado",
+     "OPEN": "abierto"
+    },
+    "template": "atención al cliente",
+    "the": "el ticket"
+   },
+   "et": {
+    "actions": {
+     "CLOSE_TICKET": "Pöördumise sulgemine",
+     "ISSUE_GOODWILL_CREDIT": "Hea tahte krediidi andmine",
+     "REPLY": "Pöördumisele vastamine"
+    },
+    "lead": "Pöördumise sammud",
+    "params": {
+     "amount_cents": "summa"
+    },
+    "roles": {
+     "admin": "Administraatorid",
+     "support": "Tugi"
+    },
+    "states": {
+     "": "uus",
+     "ANSWERED": "vastatud",
+     "CLOSED": "suletud",
+     "OPEN": "avatud"
+    },
+    "template": "klienditoe",
+    "the": "pöördumine"
+   },
+   "fr": {
+    "actions": {
+     "CLOSE_TICKET": "Fermer un ticket",
+     "ISSUE_GOODWILL_CREDIT": "Accorder un geste commercial",
+     "REPLY": "Répondre à un ticket"
+    },
+    "lead": "Étapes d'un ticket",
+    "params": {
+     "amount_cents": "le montant"
+    },
+    "roles": {
+     "admin": "les administrateurs",
+     "support": "le support"
+    },
+    "states": {
+     "": "nouveau",
+     "ANSWERED": "en attente du client",
+     "CLOSED": "fermé",
+     "OPEN": "ouvert"
+    },
+    "template": "le support client",
+    "the": "le ticket"
+   },
+   "he": {
+    "actions": {
+     "CLOSE_TICKET": "סגירת פנייה",
+     "ISSUE_GOODWILL_CREDIT": "מתן זיכוי כמחווה",
+     "REPLY": "מענה לפנייה"
+    },
+    "lead": "שלבי פנייה",
+    "params": {
+     "amount_cents": "הסכום"
+    },
+    "roles": {
+     "admin": "מנהלים",
+     "support": "תמיכה"
+    },
+    "states": {
+     "": "חדשה",
+     "ANSWERED": "נענתה",
+     "CLOSED": "סגורה",
+     "OPEN": "פתוחה"
+    },
+    "template": "שירות לקוחות",
+    "the": "הפנייה"
+   },
+   "hi": {
+    "actions": {
+     "CLOSE_TICKET": "टिकट बंद करना",
+     "ISSUE_GOODWILL_CREDIT": "सद्भावना क्रेडिट देना",
+     "REPLY": "टिकट का जवाब देना"
+    },
+    "lead": "टिकट के चरण",
+    "params": {
+     "amount_cents": "राशि"
+    },
+    "roles": {
+     "admin": "एडमिन",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नया",
+     "ANSWERED": "उत्तरित",
+     "CLOSED": "बंद",
+     "OPEN": "खुला"
+    },
+    "template": "ग्राहक सहायता के",
+    "the": "टिकट"
+   },
+   "hr": {
+    "actions": {
+     "CLOSE_TICKET": "Zatvoriti zahtjev",
+     "ISSUE_GOODWILL_CREDIT": "Dodijeliti kredit iz dobre volje",
+     "REPLY": "Odgovoriti na zahtjev"
+    },
+    "lead": "Koraci zahtjeva",
+    "params": {
+     "amount_cents": "iznos"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "novi",
+     "ANSWERED": "odgovoren",
+     "CLOSED": "zatvoren",
+     "OPEN": "otvoren"
+    },
+    "template": "korisničku podršku",
+    "the": "zahtjev"
+   },
+   "hu": {
+    "actions": {
+     "CLOSE_TICKET": "Jegy lezárása",
+     "ISSUE_GOODWILL_CREDIT": "Méltányossági jóváírás adása",
+     "REPLY": "Válasz egy jegyre"
+    },
+    "lead": "Egy jegy lépései",
+    "params": {
+     "amount_cents": "az összeg"
+    },
+    "roles": {
+     "admin": "Adminisztrátorok",
+     "support": "Ügyfélszolgálat"
+    },
+    "states": {
+     "": "új",
+     "ANSWERED": "megválaszolt",
+     "CLOSED": "lezárt",
+     "OPEN": "nyitott"
+    },
+    "template": "ügyfélszolgálati",
+    "the": "a jegy"
+   },
+   "hy": {
+    "actions": {
+     "CLOSE_TICKET": "Հայտի փակում",
+     "ISSUE_GOODWILL_CREDIT": "Բարի կամքի կրեդիտի տրամադրում",
+     "REPLY": "Պատասխան հայտին"
+    },
+    "lead": "Հայտի փուլերը",
+    "params": {
+     "amount_cents": "գումարը"
+    },
+    "roles": {
+     "admin": "Ադմինիստրատորներ",
+     "support": "Աջակցություն"
+    },
+    "states": {
+     "": "նոր",
+     "ANSWERED": "պատասխանված",
+     "CLOSED": "փակված",
+     "OPEN": "բաց"
+    },
+    "template": "հաճախորդների աջակցության",
+    "the": "հայտը"
+   },
+   "id": {
+    "actions": {
+     "CLOSE_TICKET": "Menutup tiket",
+     "ISSUE_GOODWILL_CREDIT": "Memberi kredit sebagai itikad baik",
+     "REPLY": "Membalas tiket"
+    },
+    "lead": "Tahapan tiket",
+    "params": {
+     "amount_cents": "jumlah"
+    },
+    "roles": {
+     "admin": "Admin",
+     "support": "Dukungan"
+    },
+    "states": {
+     "": "baru",
+     "ANSWERED": "sudah dijawab",
+     "CLOSED": "ditutup",
+     "OPEN": "terbuka"
+    },
+    "template": "layanan pelanggan",
+    "the": "tiket"
+   },
+   "it": {
+    "actions": {
+     "CLOSE_TICKET": "Chiudere un ticket",
+     "ISSUE_GOODWILL_CREDIT": "Concedere un credito di cortesia",
+     "REPLY": "Rispondere a un ticket"
+    },
+    "lead": "Passaggi di un ticket",
+    "params": {
+     "amount_cents": "l'importo"
+    },
+    "roles": {
+     "admin": "Amministratori",
+     "support": "Assistenza"
+    },
+    "states": {
+     "": "nuovo",
+     "ANSWERED": "in attesa del cliente",
+     "CLOSED": "chiuso",
+     "OPEN": "aperto"
+    },
+    "template": "l'assistenza clienti",
+    "the": "il ticket"
+   },
+   "ja": {
+    "actions": {
+     "CLOSE_TICKET": "チケットをクローズする",
+     "ISSUE_GOODWILL_CREDIT": "厚意としてクレジットを付与する",
+     "REPLY": "チケットに返信する"
+    },
+    "lead": "チケットの流れ",
+    "params": {
+     "amount_cents": "金額"
+    },
+    "roles": {
+     "admin": "管理者",
+     "support": "サポート"
+    },
+    "states": {
+     "": "新規",
+     "ANSWERED": "回答済み",
+     "CLOSED": "クローズ済み",
+     "OPEN": "オープン"
+    },
+    "template": "カスタマーサポート",
+    "the": "チケット"
+   },
+   "ka": {
+    "actions": {
+     "CLOSE_TICKET": "მიმართვის დახურვა",
+     "ISSUE_GOODWILL_CREDIT": "კეთილი ნების კრედიტის მიცემა",
+     "REPLY": "მიმართვაზე პასუხი"
+    },
+    "lead": "მიმართვის ეტაპები",
+    "params": {
+     "amount_cents": "თანხა"
+    },
+    "roles": {
+     "admin": "ადმინისტრატორები",
+     "support": "მხარდაჭერა"
+    },
+    "states": {
+     "": "ახალი",
+     "ANSWERED": "პასუხგაცემული",
+     "CLOSED": "დახურული",
+     "OPEN": "ღია"
+    },
+    "template": "მომხმარებელთა მხარდაჭერის",
+    "the": "მიმართვა"
+   },
+   "km": {
+    "actions": {
+     "CLOSE_TICKET": "បិទសំណើជំនួយ",
+     "ISSUE_GOODWILL_CREDIT": "ផ្តល់ឥណទានដោយសុឆន្ទៈ",
+     "REPLY": "ឆ្លើយសំណើជំនួយ"
+    },
+    "lead": "ជំហាននៃសំណើជំនួយ",
+    "params": {
+     "amount_cents": "ចំនួនទឹកប្រាក់"
+    },
+    "roles": {
+     "admin": "អ្នកគ្រប់គ្រង",
+     "support": "ផ្នែកជំនួយ"
+    },
+    "states": {
+     "": "ថ្មី",
+     "ANSWERED": "បានឆ្លើយ",
+     "CLOSED": "បានបិទ",
+     "OPEN": "កំពុងបើក"
+    },
+    "template": "សេវាជំនួយអតិថិជន",
+    "the": "សំណើជំនួយ"
+   },
+   "ko": {
+    "actions": {
+     "CLOSE_TICKET": "티켓 종료하기",
+     "ISSUE_GOODWILL_CREDIT": "호의 크레딧 지급하기",
+     "REPLY": "티켓에 답장하기"
+    },
+    "lead": "티켓 단계",
+    "params": {
+     "amount_cents": "금액"
+    },
+    "roles": {
+     "admin": "관리자",
+     "support": "지원팀"
+    },
+    "states": {
+     "": "새 티켓",
+     "ANSWERED": "답변 완료",
+     "CLOSED": "종료",
+     "OPEN": "열림"
+    },
+    "template": "고객 지원",
+    "the": "티켓"
+   },
+   "lo": {
+    "actions": {
+     "CLOSE_TICKET": "ປິດຄຳຮ້ອງ",
+     "ISSUE_GOODWILL_CREDIT": "ໃຫ້ເຄຣດິດເພື່ອສະແດງນ້ຳໃຈ",
+     "REPLY": "ຕອບຄຳຮ້ອງ"
+    },
+    "lead": "ຂັ້ນຕອນຂອງຄຳຮ້ອງ",
+    "params": {
+     "amount_cents": "ຈຳນວນເງິນ"
+    },
+    "roles": {
+     "admin": "ຜູ້ດູແລລະບົບ",
+     "support": "ຝ່າຍຊ່ວຍເຫຼືອ"
+    },
+    "states": {
+     "": "ໃໝ່",
+     "ANSWERED": "ຕອບແລ້ວ",
+     "CLOSED": "ປິດແລ້ວ",
+     "OPEN": "ເປີດຢູ່"
+    },
+    "template": "ການຊ່ວຍເຫຼືອລູກຄ້າ",
+    "the": "ຄຳຮ້ອງ"
+   },
+   "lt": {
+    "actions": {
+     "CLOSE_TICKET": "Uždaryti užklausą",
+     "ISSUE_GOODWILL_CREDIT": "Suteikti kreditą kaip geros valios gestą",
+     "REPLY": "Atsakyti į užklausą"
+    },
+    "lead": "Užklausos etapai",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Administratoriai",
+     "support": "Pagalba"
+    },
+    "states": {
+     "": "nauja",
+     "ANSWERED": "atsakyta",
+     "CLOSED": "uždaryta",
+     "OPEN": "atvira"
+    },
+    "template": "klientų aptarnavimo",
+    "the": "užklausa"
+   },
+   "lv": {
+    "actions": {
+     "CLOSE_TICKET": "Slēgt pieteikumu",
+     "ISSUE_GOODWILL_CREDIT": "Piešķirt kredītu kā labas gribas žestu",
+     "REPLY": "Atbildēt uz pieteikumu"
+    },
+    "lead": "Pieteikuma soļi",
+    "params": {
+     "amount_cents": "summa"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Atbalsts"
+    },
+    "states": {
+     "": "jauns",
+     "ANSWERED": "atbildēts",
+     "CLOSED": "slēgts",
+     "OPEN": "atvērts"
+    },
+    "template": "klientu atbalsta",
+    "the": "pieteikums"
+   },
+   "mk": {
+    "actions": {
+     "CLOSE_TICKET": "Затворање барање",
+     "ISSUE_GOODWILL_CREDIT": "Давање кредит од добра волја",
+     "REPLY": "Одговор на барање"
+    },
+    "lead": "Чекори на барање",
+    "params": {
+     "amount_cents": "износот"
+    },
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддршка"
+    },
+    "states": {
+     "": "ново",
+     "ANSWERED": "одговорено",
+     "CLOSED": "затворено",
+     "OPEN": "отворено"
+    },
+    "template": "поддршката за корисници",
+    "the": "барањето"
+   },
+   "mn": {
+    "actions": {
+     "CLOSE_TICKET": "Хүсэлтийг хаах",
+     "ISSUE_GOODWILL_CREDIT": "Сайн санааны кредит олгох",
+     "REPLY": "Хүсэлтэд хариулах"
+    },
+    "lead": "Хүсэлтийн үе шат",
+    "params": {
+     "amount_cents": "дүн"
+    },
+    "roles": {
+     "admin": "Админууд",
+     "support": "Дэмжлэг"
+    },
+    "states": {
+     "": "шинэ",
+     "ANSWERED": "хариулагдсан",
+     "CLOSED": "хаагдсан",
+     "OPEN": "нээлттэй"
+    },
+    "template": "харилцагчийн тусламжийн",
+    "the": "хүсэлт"
+   },
+   "ne": {
+    "actions": {
+     "CLOSE_TICKET": "टिकट बन्द गर्ने",
+     "ISSUE_GOODWILL_CREDIT": "सद्भाव क्रेडिट दिने",
+     "REPLY": "टिकटको जवाफ दिने"
+    },
+    "lead": "टिकटका चरणहरू",
+    "params": {
+     "amount_cents": "रकम"
+    },
+    "roles": {
+     "admin": "एडमिनहरू",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नयाँ",
+     "ANSWERED": "जवाफ दिइएको",
+     "CLOSED": "बन्द",
+     "OPEN": "खुला"
+    },
+    "template": "ग्राहक सहायता",
+    "the": "टिकट"
+   },
+   "nl": {
+    "actions": {
+     "CLOSE_TICKET": "Een ticket sluiten",
+     "ISSUE_GOODWILL_CREDIT": "Een coulancetegoed geven",
+     "REPLY": "Een ticket beantwoorden"
+    },
+    "lead": "Stappen van een ticket",
+    "params": {
+     "amount_cents": "het bedrag"
+    },
+    "roles": {
+     "admin": "Beheerders",
+     "support": "Support"
+    },
+    "states": {
+     "": "nieuw",
+     "ANSWERED": "beantwoord",
+     "CLOSED": "gesloten",
+     "OPEN": "open"
+    },
+    "template": "de klantenservice",
+    "the": "het ticket"
+   },
+   "pl": {
+    "actions": {
+     "CLOSE_TICKET": "Zamknąć zgłoszenie",
+     "ISSUE_GOODWILL_CREDIT": "Przyznać środki na koncie jako gest dobrej woli",
+     "REPLY": "Odpowiedzieć na zgłoszenie"
+    },
+    "lead": "Etapy zgłoszenia",
+    "params": {
+     "amount_cents": "kwota"
+    },
+    "roles": {
+     "admin": "Administratorzy",
+     "support": "Wsparcie"
+    },
+    "states": {
+     "": "nowe",
+     "ANSWERED": "z odpowiedzią",
+     "CLOSED": "zamknięte",
+     "OPEN": "otwarte"
+    },
+    "template": "obsługi klienta",
+    "the": "zgłoszenie"
+   },
+   "pt": {
+    "actions": {
+     "CLOSE_TICKET": "Fechar um pedido de apoio",
+     "ISSUE_GOODWILL_CREDIT": "Dar um crédito de cortesia",
+     "REPLY": "Responder a um pedido de apoio"
+    },
+    "lead": "Passos de um pedido de apoio",
+    "params": {
+     "amount_cents": "o valor"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "support": "Apoio"
+    },
+    "states": {
+     "": "novo",
+     "ANSWERED": "respondido",
+     "CLOSED": "fechado",
+     "OPEN": "aberto"
+    },
+    "template": "apoio ao cliente",
+    "the": "o pedido de apoio"
+   },
+   "pt-BR": {
+    "actions": {
+     "CLOSE_TICKET": "Fechar um chamado",
+     "ISSUE_GOODWILL_CREDIT": "Dar um crédito de cortesia",
+     "REPLY": "Responder a um chamado"
+    },
+    "lead": "Etapas de um chamado",
+    "params": {
+     "amount_cents": "o valor"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "support": "Suporte"
+    },
+    "states": {
+     "": "novo",
+     "ANSWERED": "respondido",
+     "CLOSED": "fechado",
+     "OPEN": "aberto"
+    },
+    "template": "atendimento ao cliente",
+    "the": "o chamado"
+   },
+   "ro": {
+    "actions": {
+     "CLOSE_TICKET": "Închiderea unui tichet",
+     "ISSUE_GOODWILL_CREDIT": "Acordarea unui credit de bunăvoință",
+     "REPLY": "Răspunsul la un tichet"
+    },
+    "lead": "Etapele unui tichet",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Asistență"
+    },
+    "states": {
+     "": "nou",
+     "ANSWERED": "cu răspuns",
+     "CLOSED": "închis",
+     "OPEN": "deschis"
+    },
+    "template": "asistența clienți",
+    "the": "tichetul"
+   },
+   "sk": {
+    "actions": {
+     "CLOSE_TICKET": "Uzavrieť tiket",
+     "ISSUE_GOODWILL_CREDIT": "Pripísať kredit ako gesto dobrej vôle",
+     "REPLY": "Odpovedať na tiket"
+    },
+    "lead": "Kroky tiketu",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Správcovia",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nový",
+     "ANSWERED": "zodpovedaný",
+     "CLOSED": "uzavretý",
+     "OPEN": "otvorený"
+    },
+    "template": "zákaznícku podporu",
+    "the": "tiket"
+   },
+   "sl": {
+    "actions": {
+     "CLOSE_TICKET": "Zapreti zahtevek",
+     "ISSUE_GOODWILL_CREDIT": "Dodeliti dobropis v znak dobre volje",
+     "REPLY": "Odgovoriti na zahtevek"
+    },
+    "lead": "Koraki zahtevka",
+    "params": {
+     "amount_cents": "znesek"
+    },
+    "roles": {
+     "admin": "Skrbniki",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nov",
+     "ANSWERED": "odgovorjen",
+     "CLOSED": "zaprt",
+     "OPEN": "odprt"
+    },
+    "template": "podporo strankam",
+    "the": "zahtevek"
+   },
+   "sq": {
+    "actions": {
+     "CLOSE_TICKET": "Mbyllja e një kërkese",
+     "ISSUE_GOODWILL_CREDIT": "Dhënia e një krediti vullnetmirësie",
+     "REPLY": "Përgjigjja ndaj një kërkese"
+    },
+    "lead": "Hapat e një kërkese",
+    "params": {
+     "amount_cents": "shuma"
+    },
+    "roles": {
+     "admin": "Administratorët",
+     "support": "Mbështetja"
+    },
+    "states": {
+     "": "e re",
+     "ANSWERED": "me përgjigje",
+     "CLOSED": "e mbyllur",
+     "OPEN": "e hapur"
+    },
+    "template": "mbështetjen e klientëve",
+    "the": "kërkesa"
+   },
+   "sr": {
+    "actions": {
+     "CLOSE_TICKET": "Zatvoriti zahtev",
+     "ISSUE_GOODWILL_CREDIT": "Dodeliti kredit iz dobre volje",
+     "REPLY": "Odgovoriti na zahtev"
+    },
+    "lead": "Koraci zahteva",
+    "params": {
+     "amount_cents": "iznos"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "novi",
+     "ANSWERED": "odgovoren",
+     "CLOSED": "zatvoren",
+     "OPEN": "otvoren"
+    },
+    "template": "korisničku podršku",
+    "the": "zahtev"
+   },
+   "th": {
+    "actions": {
+     "CLOSE_TICKET": "ปิดคำร้อง",
+     "ISSUE_GOODWILL_CREDIT": "ให้เครดิตเพื่อแสดงน้ำใจ",
+     "REPLY": "ตอบคำร้อง"
+    },
+    "lead": "ขั้นตอนของคำร้อง",
+    "params": {
+     "amount_cents": "จำนวนเงิน"
+    },
+    "roles": {
+     "admin": "ผู้ดูแลระบบ",
+     "support": "ฝ่ายสนับสนุน"
+    },
+    "states": {
+     "": "ใหม่",
+     "ANSWERED": "ตอบแล้ว",
+     "CLOSED": "ปิดแล้ว",
+     "OPEN": "เปิดอยู่"
+    },
+    "template": "ฝ่ายบริการลูกค้า",
+    "the": "คำร้อง"
+   },
+   "tk": {
+    "actions": {
+     "CLOSE_TICKET": "Ýüzlenmäni ýapmak",
+     "ISSUE_GOODWILL_CREDIT": "Hoşniýetli kredit bermek",
+     "REPLY": "Ýüzlenmä jogap bermek"
+    },
+    "lead": "Ýüzlenmäniň tapgyrlary",
+    "params": {
+     "amount_cents": "mukdar"
+    },
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Goldaw"
+    },
+    "states": {
+     "": "täze",
+     "ANSWERED": "jogap berlen",
+     "CLOSED": "ýapyk",
+     "OPEN": "açyk"
+    },
+    "template": "müşderi goldawy",
+    "the": "ýüzlenme"
+   },
+   "tr": {
+    "actions": {
+     "CLOSE_TICKET": "Destek talebini kapatmak",
+     "ISSUE_GOODWILL_CREDIT": "İyi niyet kredisi vermek",
+     "REPLY": "Destek talebini yanıtlamak"
+    },
+    "lead": "Bir destek talebinin adımları",
+    "params": {
+     "amount_cents": "tutar"
+    },
+    "roles": {
+     "admin": "Yöneticiler",
+     "support": "Destek"
+    },
+    "states": {
+     "": "yeni",
+     "ANSWERED": "yanıtlanmış",
+     "CLOSED": "kapalı",
+     "OPEN": "açık"
+    },
+    "template": "müşteri desteği",
+    "the": "destek talebi"
+   },
+   "ur": {
+    "actions": {
+     "CLOSE_TICKET": "ٹکٹ بند کرنا",
+     "ISSUE_GOODWILL_CREDIT": "خیر سگالی کریڈٹ دینا",
+     "REPLY": "ٹکٹ کا جواب دینا"
+    },
+    "lead": "ٹکٹ کے مراحل",
+    "params": {
+     "amount_cents": "رقم"
+    },
+    "roles": {
+     "admin": "ایڈمنز",
+     "support": "سپورٹ"
+    },
+    "states": {
+     "": "نیا",
+     "ANSWERED": "جواب شدہ",
+     "CLOSED": "بند",
+     "OPEN": "کھلا"
+    },
+    "template": "کسٹمر سپورٹ",
+    "the": "ٹکٹ"
+   },
+   "vi": {
+    "actions": {
+     "CLOSE_TICKET": "Đóng yêu cầu hỗ trợ",
+     "ISSUE_GOODWILL_CREDIT": "Cấp tín dụng thiện chí",
+     "REPLY": "Trả lời yêu cầu hỗ trợ"
+    },
+    "lead": "Các bước của một yêu cầu hỗ trợ",
+    "params": {
+     "amount_cents": "số tiền"
+    },
+    "roles": {
+     "admin": "Quản trị viên",
+     "support": "Hỗ trợ"
+    },
+    "states": {
+     "": "mới",
+     "ANSWERED": "đã được trả lời",
+     "CLOSED": "đã đóng",
+     "OPEN": "đang mở"
+    },
+    "template": "hỗ trợ khách hàng",
+    "the": "yêu cầu hỗ trợ"
+   },
+   "zh": {
+    "actions": {
+     "CLOSE_TICKET": "關閉客服單",
+     "ISSUE_GOODWILL_CREDIT": "給予補償點數",
+     "REPLY": "回覆客服單"
+    },
+    "lead": "客服單流程",
+    "params": {
+     "amount_cents": "金額"
+    },
+    "roles": {
+     "admin": "管理員",
+     "support": "客服"
+    },
+    "states": {
+     "": "新客服單",
+     "ANSWERED": "已回覆",
+     "CLOSED": "已關閉",
+     "OPEN": "待處理"
+    },
+    "template": "客服",
+    "the": "客服單"
    }
   }
  },
@@ -1028,7 +3049,7 @@
    "DomainGoes": "{lead}: {states}",
    "DomainListSep": "، ",
    "DomainNeedsCard": "فقط مع Card تسمح بذلك",
-   "DomainOnlyWhen": "فقط عندما يكون {the} {states}",
+   "DomainOnlyWhen": "فقط عندما تكون حالة {the}: {states}",
    "DomainOr": " أو ",
    "DomainPreparedByApp": "حفظ هذه القواعدَ تطبيقٌ يستخدم مفتاح حسابك. لا يسري أيٌّ منها حتى توقّع.",
    "DomainPreparedByCoach": "أعدّ Coach هذه القواعد من قواعد KIFF لـ{template}. لا يسري أيٌّ منها حتى توقّع.",

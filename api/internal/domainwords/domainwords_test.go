@@ -285,23 +285,7 @@ func TestActionsAreListedInTheLanguagesOwnWay(t *testing.T) {
 // Refused: both domains are pinned word for word in English
 func TestTheStandardDomainsRead(t *testing.T) {
 	read := func(slug string) []string {
-		tmpl, err := templates.Get(slug)
-		if err != nil {
-			t.Fatal(err)
-		}
-		parsed, err := domain.ParseAndBuild(tmpl.YAML, executors.DefaultRegistry())
-		if err != nil {
-			t.Fatal(err)
-		}
-		spec := parsed.Spec
-		for i, a := range spec.Actions {
-			for j := range a.Parameters {
-				if a.Parameters[j].Name == "amount_cents" {
-					spec.Actions[i].Parameters[j].Unit, spec.Actions[i].Parameters[j].Scale = "EUR", 2
-				}
-			}
-		}
-		got, err := Lines(spec, words.EN, coach)
+		got, err := Lines(standard(t, slug), words.EN, coach)
 		if err != nil {
 			t.Fatalf("%s: %v", slug, err)
 		}
@@ -323,15 +307,61 @@ func TestTheStandardDomainsRead(t *testing.T) {
 			"Coach prepared these rules from KIFF's support desk rules. Nothing in them applies until you sign.",
 			"A ticket goes: new → open → answered → closed",
 			"A ticket goes: answered → open",
-			"Reply · only when the ticket is open or answered",
+			"Reply to a ticket · only when the ticket is open or answered",
 			"Close a ticket · only when the ticket is answered",
 			"Give a goodwill credit · only when the ticket is open or answered · the amount at least €0.01 · only with a Card that allows it",
-			"Admins may: reply, close a ticket, give a goodwill credit",
-			"Support may: reply, close a ticket",
+			"Admins may: reply to a ticket, close a ticket, give a goodwill credit",
+			"Support may: reply to a ticket, close a ticket",
 		},
 	} {
 		if got := read(slug); !slices.Equal(got, want) {
 			t.Errorf("%s:\n got %q\nwant %q", slug, got, want)
 		}
+	}
+}
+
+// standard is the parsed spec of a standard template, its amounts in euros.
+func standard(t *testing.T, slug string) domain.Spec {
+	t.Helper()
+	tmpl, err := templates.Get(slug)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := domain.ParseAndBuild(tmpl.YAML, executors.DefaultRegistry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec := parsed.Spec
+	for i, a := range spec.Actions {
+		for j := range a.Parameters {
+			if a.Parameters[j].Name == "amount_cents" {
+				spec.Actions[i].Parameters[j].Unit, spec.Actions[i].Parameters[j].Scale = "EUR", 2
+			}
+		}
+	}
+	return spec
+}
+
+// Invariant: every language KIFF has domain words in reads the standard domains whole
+// Category: truth
+// Attack: a person whose language lacks a standard domain's names can't read or sign it, or reads it half in English
+// Refused: invoices and support-desk read with no error in each domain language, and their Arabic only-when line agrees with its feminine noun
+func TestEveryDomainLanguageReadsTheStandardDomains(t *testing.T) {
+	for _, slug := range []string{"invoices", "support-desk"} {
+		spec := standard(t, slug)
+		for _, l := range words.DomainLanguages() {
+			if _, err := Lines(spec, words.Lang(l), coach); err != nil {
+				t.Errorf("%s in %s: %v", slug, l, err)
+			}
+		}
+	}
+	ar, err := Lines(standard(t, "invoices"), words.Lang("ar"), coach)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(ar, func(s string) bool {
+		return strings.Contains(s, "فقط عندما تكون حالة الفاتورة: ")
+	}) {
+		t.Errorf("ar: no only-when line agreeing with حالة: %q", ar)
 	}
 }
