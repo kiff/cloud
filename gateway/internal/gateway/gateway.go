@@ -223,22 +223,22 @@ func (t Tool) needsPermit() bool { return t.Mode == ModeVerify || t.Mode == Mode
 // Card has (apps/api GatewayOwnerAskParam). apps/api words the code; the
 // Card's limits still apply, and a Card set to refuse what's outside it
 // refuses the call.
-const OwnerAskParam = "kiff_owner_ask"
+const OwnerAskParam = contract.ParamOwnerAsk
 
 // OwnerAskSealedMoney is the code for a money tool on a connection where
 // KIFF holds the key: no permit binds the call at the tool, so a person
 // approves each one.
-const OwnerAskSealedMoney = "sealed_money"
+const OwnerAskSealedMoney = contract.OwnerAskSealedMoney
 
 // OwnerAskEachCall is the code for an operation whose reviewed profile
 // holds every call for its owner (ask_each_call): a website's checkout.
-const OwnerAskEachCall = "each_call"
+const OwnerAskEachCall = contract.OwnerAskEachCall
 
 // OwnerAskRunRecord is the code for a call its run asked KIFF to hold
 // (HoldHeader): another call in the run didn't go through, or its outcome
 // isn't known, so this one waits for the owner (apps/api
 // words.OwnerAskRunRecord).
-const OwnerAskRunRecord = "run_record"
+const OwnerAskRunRecord = contract.OwnerAskRunRecord
 
 // HoldHeader is a run's request that KIFF hold this call for its owner
 // (kiff/agents keeps a post to someone outside the run once its record has
@@ -253,7 +253,7 @@ const HoldHeader = "KIFF-Hold"
 // v1's sealed handle (namesSealed). Every one waits for the owner, whatever
 // the Card, and is allowed once, with the phone's release (apps/api
 // sealed_fill.go).
-const OwnerAskSealedFill = "sealed_fill"
+const OwnerAskSealedFill = contract.OwnerAskSealedFill
 
 // namesSealed reports whether v names a sealed fill: a step of its own
 // "steps" with a "saved" key (release v2), or v1's sealed handle, a "sealed"
@@ -328,12 +328,12 @@ func (t Tool) ownerAsk() string {
 // call carrying a value from the person's records. apps/api words the
 // owner's hold and the agent's line from it, never "moves money"; it takes no
 // part in the decision (GatewayEachCallWhyParam).
-const EachCallWhyParam = "kiff_each_call_why"
+const EachCallWhyParam = contract.ParamEachCallWhy
 
 // AmountArgParam names the argument a call carries its money amount under,
 // the tool's AmountArg, so apps/api bounds a money call only by sums on it
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
-const AmountArgParam = "kiff_amount_arg"
+const AmountArgParam = contract.ParamAmountArg
 
 // The values of EachCallWhyParam.
 const (
@@ -362,7 +362,7 @@ func (t Tool) eachCallWhy(args, params map[string]any) string {
 // refund's or an invoice's), so KIFF still refuses it where a Card set to
 // stop would refuse it without the hold: the hold only ever adds an ask,
 // never takes one away (apps/api GatewayOwnerAskToolParam).
-const OwnerAskToolParam = "kiff_owner_ask_tool"
+const OwnerAskToolParam = contract.ParamOwnerAskTool
 
 // withHold is params as KIFF is asked with them under the run's hold
 // (HoldHeader): its code takes the ask's place, so the owner reads why this

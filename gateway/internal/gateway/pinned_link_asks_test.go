@@ -24,7 +24,7 @@ func pinnedLinkAsks(t *testing.T, op, twin string) {
 	if got := pin.ownerAsk(); got != OwnerAskEachCall {
 		t.Errorf("stripe_api_read pinned to %s asks %q, its twin %s asks each call", op, got, twin)
 	}
-	if classRank[pc] < classRank[tc] {
+	if pc.rank() < tc.rank() {
 		t.Errorf("stripe_api_read pinned to %s is %s, below its twin %s (%s)", op, pc, twin, tc)
 	}
 }

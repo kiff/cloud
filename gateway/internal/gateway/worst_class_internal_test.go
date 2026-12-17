@@ -22,7 +22,7 @@ func TestAToolIsListedWithTheWorstClassAnyOfItsCallsTakes(t *testing.T) {
 	} {
 		worst := c.tool.WorstClass()
 		for _, a := range c.args {
-			if got, _, _ := c.tool.CallClassBy(a); classRank[got] > classRank[worst] {
+			if got, _, _ := c.tool.CallClassBy(a); got.rank() > worst.rank() {
 				t.Errorf("%s: listed %s, a call with %v is %s", c.tool.Name, worst, a, got)
 			}
 		}

@@ -51,7 +51,7 @@ func TestKIFFClassesStripeAsTheReviewerDoes(t *testing.T) {
 		if got := Classify(ClassedTool{App: "stripe", Name: tool.Name, ReadOnly: ro}); got != tool.Class {
 			t.Errorf("%s: KIFF says %s, the reviewer %s", tool.Name, got, tool.Class)
 		}
-		if got := Classify(ClassedTool{App: "stripe", Name: tool.Name, ReadOnly: ro, Universal: true}); classRank[got] < classRank[tool.Class] {
+		if got := Classify(ClassedTool{App: "stripe", Name: tool.Name, ReadOnly: ro, Universal: true}); got.rank() < tool.Class.rank() {
 			t.Errorf("%s on the universal classes: %s, under the reviewer's %s", tool.Name, got, tool.Class)
 		}
 	}

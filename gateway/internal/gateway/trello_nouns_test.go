@@ -74,10 +74,10 @@ func TestTrellosNounRowLowersNothingElse(t *testing.T) {
 		// The rules and the table alone, so an unproved write's own
 		// irreversible (a Card can open it) doesn't hide a noun that stopped
 		// raising.
-		if c := Classify(tc.tool.classedTool()); classRank[c] < classRank[tc.want] {
+		if c := Classify(tc.tool.classedTool()); c.rank() < tc.want.rank() {
 			t.Errorf("%s on %q (read-only %v): %s by its rules, want at least %s", tc.tool.VendorTool, tc.tool.App, tc.tool.ReadOnly, c, tc.want)
 		}
-		if c := tc.tool.Class(); classRank[c] < classRank[tc.want] {
+		if c := tc.tool.Class(); c.rank() < tc.want.rank() {
 			t.Errorf("%s on %q (read-only %v): %s, want at least %s", tc.tool.VendorTool, tc.tool.App, tc.tool.ReadOnly, c, tc.want)
 		}
 	}

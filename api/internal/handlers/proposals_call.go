@@ -15,6 +15,8 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A decision records what its call moves and what it is on (kiff/tafs#167),
@@ -125,7 +127,7 @@ func scaledDecimal(minor int64, scale int) string {
 // gateway couldn't read it. Only the gateway's domain reads it, and it is
 // taken out of the parameters before anything else sees them.
 const (
-	GatewayUnitParam = "kiff_amount_unit"
+	GatewayUnitParam = contract.ParamAmountUnit
 	UnitUnverified   = "unverified"
 )
 
@@ -140,7 +142,7 @@ const (
 // and couldn't. KIFF records the call as blocked, for the owner's
 // record, and never counts it; the gateway didn't send it. As with the unit,
 // only the gateway's domain reads it, and it is taken out first.
-const GatewayAmountUnverifiedParam = "kiff_amount_unverified"
+const GatewayAmountUnverifiedParam = contract.ParamAmountUnverified
 
 const reasonAmountUnverified = "amount_unverified"
 
@@ -154,7 +156,7 @@ const reasonAmountUnverified = "amount_unverified"
 // refuses the call (mandate.Request.OwnerAsk). As with the unit, only the
 // gateway's domain reads it, and it is taken out first. Sending it only
 // ever adds an ask.
-const GatewayOwnerAskParam = "kiff_owner_ask"
+const GatewayOwnerAskParam = contract.ParamOwnerAsk
 
 // GatewayOwnerAskToolParam carries, beside a run's hold
 // (words.OwnerAskRunRecord in GatewayOwnerAskParam), the code the call asks
@@ -162,7 +164,7 @@ const GatewayOwnerAskParam = "kiff_owner_ask"
 // keeps an ask the hold would otherwise hide (mandate.Request.OwnAsks): a
 // Card set to stop refuses the call as it would without the hold. Read only
 // beside the hold, only in the gateway's domain, and taken out first.
-const GatewayOwnerAskToolParam = "kiff_owner_ask_tool"
+const GatewayOwnerAskToolParam = contract.ParamOwnerAskTool
 
 // GatewayOwnerAskValuesParam carries, beside an invoice's owner ask
 // (words.OwnerAskInvoiceFinalise, OwnerAskInvoiceSend), what the gateway
@@ -171,7 +173,7 @@ const GatewayOwnerAskToolParam = "kiff_owner_ask_tool"
 // in KIFF's words (words.Words.OwnerAskText). Only string values under
 // words.InvoiceAskKeys are kept, only from the gateway's domain, and only
 // beside an invoice's code. Taken out first, like the code.
-const GatewayOwnerAskValuesParam = "kiff_owner_ask_values"
+const GatewayOwnerAskValuesParam = contract.ParamOwnerAskValues
 
 // GatewayInvoiceRefusedParam carries why the gateway refused an invoice's
 // finalise or send before deciding it (it couldn't read the invoice, the
@@ -179,7 +181,7 @@ const GatewayOwnerAskValuesParam = "kiff_owner_ask_values"
 // KIFF records the call as blocked with that reason, and never counts it;
 // the gateway didn't send it. Taken out first. Sending it only ever
 // refuses.
-const GatewayInvoiceRefusedParam = "kiff_invoice_refused"
+const GatewayInvoiceRefusedParam = contract.ParamInvoiceRefused
 
 // invoiceRefusedReasons are the reasons GatewayInvoiceRefusedParam may
 // carry; any other value records as reasonInvoiceUnread.

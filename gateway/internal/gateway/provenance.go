@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/kiff/cloud/gateway/internal/mcp"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Where a value a call types came from (gap 7, work's
@@ -40,7 +42,7 @@ const MetaProvenance = "dev.kiff/provenance"
 // the call's class (a box search that would be irreversible unmarked).
 // KIFF then decides it only on a run grant it checked, and refuses it
 // otherwise: the gateway reads the grant header but never trusts it.
-const ClassWordsParam = "kiff_class_words"
+const ClassWordsParam = contract.ParamClassWords
 
 // loweredByWords says the marks lowered the call's class below what it
 // is with none.
@@ -49,7 +51,7 @@ func (t Tool) loweredByWords(args map[string]any, marked Class) bool {
 		return false
 	}
 	bare, _, _ := t.callClassMarkedBy(args, nil)
-	return classRank[bare] > classRank[marked]
+	return bare.rank() > marked.rank()
 }
 
 // provenance is the request's marks as KIFF counts them: all of them on a

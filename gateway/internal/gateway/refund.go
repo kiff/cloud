@@ -17,6 +17,8 @@ import (
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/thune"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A refund whose profile operation has a case block goes through thune's
@@ -339,8 +341,8 @@ func (a *agent) caseIdentity(ctx context.Context, t Tool, in invocation.Invocati
 // Owner ask codes thune sends: apps/api maps each to KIFF's own words in
 // the owner's language, never the caller's.
 const (
-	OwnerAskSecondRefund = "second_refund"
-	OwnerAskNoRequestID  = "no_request_id"
+	OwnerAskSecondRefund = contract.OwnerAskSecondRefund
+	OwnerAskNoRequestID  = contract.OwnerAskNoRequestID
 )
 
 // ownerAskCode is the code a case thune sends to the owner is asked with.

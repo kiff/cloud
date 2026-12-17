@@ -163,12 +163,12 @@ func TestTheUniversalClassesNeverLowerQonto(t *testing.T) {
 		for _, app := range []string{"qonto", ""} {
 			got := Classify(ClassedTool{App: app, Name: tool.Name, ReadOnly: ro, Universal: true})
 			if app == "" && tool.HandsOut != "" {
-				if rules := Classify(ClassedTool{Name: tool.Name, ReadOnly: ro}); classRank[got] < classRank[rules] {
+				if rules := Classify(ClassedTool{Name: tool.Name, ReadOnly: ro}); got.rank() < rules.rank() {
 					t.Errorf("%s (no table): universal %s, today's rules %s", tool.Name, got, rules)
 				}
 				continue
 			}
-			if classRank[got] < classRank[tool.Class] || classRank[got] < classRank[today] {
+			if got.rank() < tool.Class.rank() || got.rank() < today.rank() {
 				t.Errorf("%s (app %q): universal %s, table %s, today %s", tool.Name, app, got, tool.Class, today)
 			}
 		}
