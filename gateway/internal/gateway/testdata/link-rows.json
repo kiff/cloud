@@ -3227,6 +3227,31 @@
    "app": "bexio",
    "field": "network_link",
    "why": "The document's link for the customer: bexio's send actions put it in the email to the recipient (\"[Network Link]\" must be in the message), and the reference names no sign-in for it. Whoever holds it opens the invoice, quote or order, so it stays a raise."
+  },
+  {
+   "app": "box",
+   "field": "download_url",
+   "why": "A zip download's link (BOX_CREATE_ZIP_DOWNLOAD): a GET to it streams the files, valid for a few seconds until expires_at, then for the whole download once one starts. The reference names no sign-in for it, so whoever holds it while it lasts takes the files: it stays a raise."
+  },
+  {
+   "app": "box",
+   "field": "embed_url",
+   "why": "A Box Sign signer's embed link. The sign request reference shows it only as an example value and names no sign-in or expiry for it, so it isn't known to open nothing without the account's sign-in: it stays a raise."
+  },
+  {
+   "app": "calendly",
+   "field": "booking_url",
+   "why": "A scheduling link's URL (\"Scheduling link url\"): the page an invitee books from. Calendly names no sign-in for it, so whoever holds it books with the owner: it stays a raise."
+  },
+  {
+   "app": "calendly",
+   "field": "cancel_url",
+   "why": "\"Link to cancelling the event for the invitee\": the reference names no sign-in, so whoever holds it can cancel that booking: it stays a raise."
+  },
+  {
+   "app": "calendly",
+   "field": "reschedule_url",
+   "why": "\"Link to rescheduling the event for the invitee\": the reference names no sign-in, so whoever holds it can move that booking: it stays a raise."
   }
  ]
 }
