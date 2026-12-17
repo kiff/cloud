@@ -9,11 +9,21 @@ func TestAFreshdeskTicketOrConversationReadIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "freshdesk", "FRESHDESK_VIEW_TICKET", "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS")
 }
 
+// Intercom answers a conversation's parts with their attachments' url, a
+// signed link that opens the file with no sign-in for 30 minutes (chat) to
+// about six months (email).
+func TestAnIntercomConversationReadIsReviewed(t *testing.T) {
+	linkAnsweringReadIsReviewed(t, "intercom", "INTERCOM_GET_CONVERSATION")
+}
+
 // Each row holds its read: asked every call, and the person may not say it
 // only reads.
-func TestAFreshdeskAttachmentLinkReadAsksEveryCall(t *testing.T) {
-	for _, name := range []string{"FRESHDESK_VIEW_TICKET", "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS"} {
-		tool := realTool{"freshdesk", name, ""}.managed()
+func TestASupportAttachmentLinkReadAsksEveryCall(t *testing.T) {
+	for _, rt := range []realTool{
+		{"freshdesk", "FRESHDESK_VIEW_TICKET", ""}, {"freshdesk", "FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS", ""},
+		{"intercom", "INTERCOM_GET_CONVERSATION", ""},
+	} {
+		tool := rt.managed()
 		tool.ReadOnly = true
 		p, err := tool.params(map[string]any{})
 		if err != nil {
@@ -21,7 +31,7 @@ func TestAFreshdeskAttachmentLinkReadAsksEveryCall(t *testing.T) {
 		}
 		c, by := tool.ClassBy()
 		if !asksEveryCall(p) || tool.PersonMaySayRead(c, by) {
-			t.Errorf("%s: not held by its hands_out row", name)
+			t.Errorf("%s: not held by its hands_out row", rt.name)
 		}
 	}
 }
