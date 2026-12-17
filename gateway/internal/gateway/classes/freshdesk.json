@@ -2,7 +2,9 @@
  "app": "freshdesk",
  "what": "Freshdesk (freshdesk): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that makes someone an agent, or widens which tickets an agent reads (its roles, ticket scope, groups or agent type, or a group's agents), lets a person in: it's irreversible, as Zendesk's user and group membership calls are. The whole call is held, so a plain edit through the same tool asks too, which is the safe side."
+  "A call that makes someone an agent, or widens which tickets an agent reads (its roles, ticket scope, groups or agent type, or a group's agents), lets a person in: it's irreversible, as Zendesk's user and group membership calls are. The whole call is held, so a plain edit through the same tool asks too, which is the safe side.",
+  "A read that answers a credential (a webhook's API key or password) or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "tools": [
   {
@@ -60,6 +62,139 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a ticket's conversations with each attachment's attachment_url (GET /api/v2/tickets/{id}/conversations). Freshdesk's reference shows it as a file URL on its CDN (\"https://cdn.freshdesk.com/data/helpdesk/attachments/production/…\"), and developers report the live links as signed storage links that last for hours: either way, whoever holds the link opens the file with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "FRESHDESK_LIST_AUTOMATION_RULES",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Lists the automation rules of one type, with each rule's conditions and actions (GET /api/v2/automations/{type}/rules). Freshdesk's API reference shows each rule's actions[] with, for a webhook action, its url, custom_headers, api_key and auth_header (username and password); the reference's sample gives their types, not masked values, and nothing in it says a live answer masks them. Whoever holds a webhook's API key or password can call the system it points to, as that webhook does, so on the safe side it hands out a credential. Its name starts with a read verb, so without this row it would be a plain read; the row raises it, and it asks every call."
+  },
+  {
+   "name": "FRESHDESK_VIEW_AUTOMATIONS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers one automation rule with its triggers, conditions and actions (GET /api/v2/automations/{type}/rules/{id}). Freshdesk's API reference shows each rule's actions[] with, for a webhook action, its url, custom_headers, api_key and auth_header (username and password); the reference's sample gives their types, not masked values, and nothing in it says a live answer masks them. Whoever holds a webhook's API key or password can call the system it points to, as that webhook does, so on the safe side it hands out a credential. It asks every call."
+  },
+  {
+   "name": "FRESHDESK_VIEW_A_CANNED_RESPONSE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a canned response with its title, content, folder and attachments (GET /api/v2/canned_responses/{id}); Freshdesk's canned-response samples give each attachment's attachment_url, the same CDN file URL as a ticket's attachments, which whoever holds the link opens with no Freshdesk sign-in. The tool takes nothing that leaves the links out, so it hands out access and asks every call."
+  },
+  {
+   "name": "FRESHDESK_CURRENTLY_AUTHENTICATED_AGENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the agent whose credentials the connection uses (GET /api/v2/agents/me): the agent's id, ticket scope, signature, group, role and skill ids, and its contact's name, email, phone, job title, language and time zone. It carries no token, no key and no file. A read of who a person is is a people read, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_GROUP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one group (GET /api/v2/admin/groups/{id}): its name, description, escalation settings and agent_ids, the agents who read its tickets under group access. Which agents get in is a read of who can see or get in, held on every app. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_SKILL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one skill (GET /api/v2/admin/skills/{id}): its name, rank, match conditions and the agents who hold it. Which agents a ticket goes to is a read of who can see or get in, held on every app. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_NOTIFICATIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the helpdesk's automatic BCC email addresses (Freshdesk's bcc emails read), the addresses copied on every outgoing reply. It carries no key, no password and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_EMAIL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the account's mailbox settings (GET /api/v2/email/settings): personalized_email_replies, create_requester_using_reply_to, allow_agent_to_initiate_conversation and original_sender_as_requester_for_forward, four true-or-false settings. It carries no key, no password and no link; a custom mailbox's own view (a different read) answers its servers and user names, never a password. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_EMAIL_CONFIGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one email configuration (GET /api/v2/email_configs/{id}): its name, support and reply addresses, group, product, primary and active flags. It carries no key, no password and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_BUSINESS_HOUR",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one business-hours configuration (GET /api/v2/business_hours/{id}): its name, time zone, working hours and default flag. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_COMPANY_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one company field's definition (GET /api/v2/company_fields/{id}): its name, label, type, position and choices. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_CONTACT_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one contact field's definition (GET /api/v2/contact_fields/{id}): its name, labels for agents and customers, type, position and choices. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_TICKET_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one ticket field's definition (GET /api/v2/admin/ticket_fields/{id}): its name, labels, type, position, choices and dependent fields. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_TICKET_FORM_FIELD",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one field of a ticket form (GET /api/v2/ticket-forms/{id}/fields/{field_id}): its name, labels, type and choices. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_PRODUCTS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one product (GET /api/v2/products/{id}): its name, description and primary email. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_SETTINGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the helpdesk settings (GET /api/v2/settings/helpdesk): its primary, supported and portal languages. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_SOLUTIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one solution article (GET /api/v2/solutions/articles/{id}): Freshdesk's article schema lists id, agent_id, category_id, folder_id, hierarchy, title, description and description_text, status, tags, seo_data, hits and votes, with no attachments field, and its sample has none. It carries no key and no file field; an image the article's HTML shows is part of the article as published. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_SOLUTION_CATEGORY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one solution category (GET /api/v2/solutions/categories/{id}): its name, description and the portals it shows on. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_VIEW_SOLUTION_FOLDER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one solution folder (GET /api/v2/solutions/folders/{id}): its name, description, visibility and the companies or contact segments it's visible to. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
