@@ -142,3 +142,49 @@ func (h *MandatesHandler) storedClassOf(r *http.Request, tenantID string) func(s
 		return tc.Class
 	}
 }
+
+// unmarkedCeiling says whether a holds KIFF's ceiling's shape (a count of
+// 10,000 calls a calendar day, for no item) with no origin: KIFF would read
+// it as the owner's own count, which answers an opened irreversible call on
+// its own and is drawn as the owner's line, though no owner set it.
+func unmarkedCeiling(a mandate.Aggregate) bool {
+	g := mandate.KIFFGuard()
+	return !a.Guard() && a.Quantity.Kind == mandate.KindCount && !a.PerItem() && a.Limit == g.Limit && a.Window == g.Window
+}
+
+// unmarkedCeilingWhy is why cards are refused: one holds KIFF's ceiling's
+// shape with no origin, and the Card of its id in force doesn't already hold
+// that total as signed (a revision keeps a term it was signed with).
+func unmarkedCeilingWhy(cards, inForce []mandate.Mandate) string {
+	for _, c := range cards {
+		for _, a := range c.Aggregates {
+			if !unmarkedCeiling(a) {
+				continue
+			}
+			kept := slices.ContainsFunc(inForce, func(o mandate.Mandate) bool {
+				return o.ID == c.ID && slices.ContainsFunc(o.Aggregates, unmarkedCeiling)
+			})
+			if !kept {
+				return "a count of 10000 calls a calendar_day is KIFF's own safety ceiling: send it with origin guard, or set a count of your own"
+			}
+		}
+	}
+	return ""
+}
+
+// unmarkedCeilingRefusal is unmarkedCeilingWhy against the account's Cards
+// in force, for a Card issued directly or drafted.
+func (h *MandatesHandler) unmarkedCeilingRefusal(r *http.Request, tenantID string, cards []mandate.Mandate) (int, string) {
+	if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
+		return 0, ""
+	}
+	existing, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		return http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
+	}
+	inForce := slices.DeleteFunc(existing, func(o mandate.Mandate) bool { return !o.Active(h.now()) })
+	if why := unmarkedCeilingWhy(cards, inForce); why != "" {
+		return http.StatusUnprocessableEntity, why
+	}
+	return 0, ""
+}

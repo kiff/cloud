@@ -118,3 +118,38 @@ func TestADirectlyIssuedCardMustAgreeWithKIFFsCeiling(t *testing.T) {
 		t.Errorf("a revision keeping its signed guard was refused: %s", why)
 	}
 }
+
+// Invariant: KIFF's ceiling is never taken as the owner's own count: a new Card or draft holding its shape with no origin is refused, and a revision keeps it only where the Card in force was signed with it
+// Category: authority
+// Attack: a draft writer puts the ceiling in with no origin, so KIFF reads 10,000 calls a day as the owner's count: an opened irreversible tool runs on its own (CountedOpening), and the person reads "10,000 calls a day" as a limit they set
+// Refused: unmarkedCeilingWhy answers for that shape on a new Card and on a revision that adds it; KIFF's own ceiling, a count of another figure or window, a per-item one, and a revision keeping a signed one pass
+func TestKIFFsCeilingIsNeverTheOwnersCount(t *testing.T) {
+	count := func(limit int64, window mandate.Window, per string) mandate.Aggregate {
+		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: per}, Limit: limit, Window: window}
+	}
+	card := func(aggs ...mandate.Aggregate) mandate.Mandate { return mandate.Mandate{ID: "c", Aggregates: aggs} }
+	unmarked := count(mandate.GuardLimit, mandate.WindowCalendarDay, "")
+	for name, c := range map[string]struct {
+		m       mandate.Mandate
+		refused bool
+	}{
+		"the ceiling with no origin":   {card(unmarked), true},
+		"KIFF's own ceiling":           {card(mandate.KIFFGuard()), false},
+		"the owner's 20 a day":         {card(count(20, mandate.WindowCalendarDay, "")), false},
+		"10000 in a rolling hour":      {card(count(mandate.GuardLimit, mandate.WindowRollingHour, "")), false},
+		"10000 a day for each invoice": {card(count(mandate.GuardLimit, mandate.WindowCalendarDay, "invoice")), false},
+	} {
+		if got := unmarkedCeilingWhy([]mandate.Mandate{c.m}, nil) != ""; got != c.refused {
+			t.Errorf("%s: refused %v, want %v", name, got, c.refused)
+		}
+	}
+	signed := card(unmarked)
+	if why := unmarkedCeilingWhy([]mandate.Mandate{card(unmarked)}, []mandate.Mandate{signed}); why != "" {
+		t.Errorf("a revision keeping its signed total was refused: %s", why)
+	}
+	other := signed
+	other.ID = "d"
+	if unmarkedCeilingWhy([]mandate.Mandate{card(unmarked)}, []mandate.Mandate{other, card(count(20, mandate.WindowCalendarDay, ""))}) == "" {
+		t.Error("a Card took the shape from another Card's signed terms, or added it on revision")
+	}
+}

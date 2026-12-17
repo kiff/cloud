@@ -724,6 +724,9 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	if status == 0 {
 		status, msg = h.kindsSaidRefusal(r, tenantID, m, body.KindsSaid)
 	}
+	if status == 0 {
+		status, msg = h.unmarkedCeilingRefusal(r, tenantID, []mandate.Mandate{m})
+	}
 	if status == 0 && h.guardOnAccept {
 		status, msg = h.guardRefusal(r, tenantID, m)
 	}

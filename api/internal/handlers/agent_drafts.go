@@ -597,6 +597,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
 	}
+	if status, msg := h.unmarkedCeilingRefusal(r, tenantID, plan.cards); status != 0 {
+		return agentdrafts.D{}, "", status, msg
+	}
 	if h.guardOnAccept {
 		// KIFF's ceiling goes into the Cards before they're worded and
 		// versioned, so it's in what the person reads and signs.
