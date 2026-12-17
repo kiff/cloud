@@ -21,6 +21,7 @@ var emailCardLinesMore = map[string]EmailLines{
 		// cardlines (Cards fields outside the cards group). A count is "{n} من الاستدعاءات" ("n of the calls"), which reads right for every number.
 		"UpToEach":             "حتى {0} لكل استدعاء",
 		"MoreAsksFirst":        "؛ وما زاد يسألك أولًا",
+		"EachCallRefused":      "كل استدعاء يُرفض",
 		"KindYouSaidUndoable":  "قلت إن «{0}» يمكن التراجع عنه.",
 		"KindYouSaidNoDelete":  "قلت إن «{0}» يغيّر فقط، ولا يحذف.",
 		"KindYouSaidOnlyReads": "قلت إن «{0}» يقرأ فقط.",
@@ -151,6 +152,7 @@ var emailCardLinesMore = map[string]EmailLines{
 		// cardlines. Plural address, as the he email lines write it (אתכם).
 		"UpToEach":             "עד {0} לכל קריאה",
 		"MoreAsksFirst":        "; מעבר לזה שואלים אתכם קודם",
+		"EachCallRefused":      "כל קריאה נדחית",
 		"KindYouSaidUndoable":  "אמרת ש-“{0}” ניתן לביטול.",
 		"KindYouSaidNoDelete":  "אמרת ש-“{0}” רק משנה, לא מוחק.",
 		"KindYouSaidOnlyReads": "אמרת ש-“{0}” רק קורא.",
@@ -281,6 +283,7 @@ var emailCardLinesMore = map[string]EmailLines{
 		// cardlines. A call is کال (feminine), plural کالیں, as tafs cloud's ur.ts writes it.
 		"UpToEach":             "ہر کال کے لیے {0} تک",
 		"MoreAsksFirst":        "؛ اس سے زیادہ کے لیے پہلے آپ سے پوچھتا ہے",
+		"EachCallRefused":      "ہر کال رد کی جاتی ہے",
 		"KindYouSaidUndoable":  "آپ نے کہا کہ “{0}” واپس ہو سکتا ہے۔",
 		"KindYouSaidNoDelete":  "آپ نے کہا کہ “{0}” صرف بدلتا ہے، حذف نہیں کرتا۔",
 		"KindYouSaidOnlyReads": "آپ نے کہا کہ “{0}” صرف پڑھتا ہے۔",

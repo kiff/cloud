@@ -182,7 +182,7 @@ func TestAgentDraftSaysWhatHappensPastTheLimits(t *testing.T) {
 		t.Fatalf("submit: %d %v", code, d)
 	}
 	shown := d["cards"].([]any)[0].(map[string]any)
-	if shown["on_exceed"] != "refuse" || !slices.Contains(shown["lines"].([]any), any("0 calls a day")) {
+	if shown["on_exceed"] != "refuse" || !slices.Contains(shown["lines"].([]any), any("Each call is refused")) {
 		t.Errorf("refuse: %v %v", shown["on_exceed"], shown["lines"])
 	}
 

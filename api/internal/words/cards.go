@@ -23,6 +23,11 @@ type Cards struct {
 	MoreAsksFirst string
 	ThenAsks      string
 	EachCallAsks  string
+	// EachCallRefused is a count of 0 on a Card that refuses past its
+	// limits: every call is refused, so it is the Card's one line under its
+	// grants' names, with no figure, total or opening that reads as a call
+	// it lets through.
+	EachCallRefused string
 	// A grant whose signed kind is below its tool's class says so on a line
 	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
 	// write, KindYouSaidNoDelete for a delete lowered to irreversible,

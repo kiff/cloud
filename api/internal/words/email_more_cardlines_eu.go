@@ -22,6 +22,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"bg": {
 		"UpToEach":                              "до {0} всяко",
 		"MoreAsksFirst":                         "; за повече първо ви пита",
+		"EachCallRefused":                       "Всяко извикване се отхвърля",
 		"KindYouSaidUndoable":                   "Казахте, че „{0}“ може да бъде отменено.",
 		"KindYouSaidNoDelete":                   "Казахте, че „{0}“ само променя, не изтрива.",
 		"KindYouSaidOnlyReads":                  "Казахте, че „{0}“ само чете.",
@@ -76,6 +77,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"ca": {
 		"UpToEach":                              "fins a {0} cada un",
 		"MoreAsksFirst":                         "; més et pregunta primer",
+		"EachCallRefused":                       "Cada crida es rebutja",
 		"KindYouSaidUndoable":                   "Has dit que «{0}» es pot desfer.",
 		"KindYouSaidNoDelete":                   "Has dit que «{0}» només canvia, no esborra.",
 		"KindYouSaidOnlyReads":                  "Has dit que «{0}» només llegeix.",
@@ -130,6 +132,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"cs": {
 		"UpToEach":                              "až {0} za každé",
 		"MoreAsksFirst":                         "; víc se vás nejdřív zeptá",
+		"EachCallRefused":                       "Každé volání je odmítnuto",
 		"KindYouSaidUndoable":                   "Uvedli jste, že „{0}“ lze vrátit.",
 		"KindYouSaidNoDelete":                   "Uvedli jste, že „{0}“ jen mění, nemaže.",
 		"KindYouSaidOnlyReads":                  "Uvedli jste, že „{0}“ jen čte.",
@@ -184,6 +187,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"el": {
 		"UpToEach":                              "έως {0} ανά κλήση",
 		"MoreAsksFirst":                         "· για περισσότερα σε ρωτά πρώτα",
+		"EachCallRefused":                       "Κάθε κλήση απορρίπτεται",
 		"KindYouSaidUndoable":                   "Είπες ότι το «{0}» αναιρείται.",
 		"KindYouSaidNoDelete":                   "Είπες ότι το «{0}» μόνο αλλάζει, δεν διαγράφει.",
 		"KindYouSaidOnlyReads":                  "Είπες ότι το «{0}» μόνο διαβάζει.",
@@ -238,6 +242,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"et": {
 		"UpToEach":                              "kuni {0} korraga",
 		"MoreAsksFirst":                         "; rohkema korral küsib see kõigepealt sinult",
+		"EachCallRefused":                       "Iga kutse lükatakse tagasi",
 		"KindYouSaidUndoable":                   "Ütlesid, et „{0}“ saab tagasi võtta.",
 		"KindYouSaidNoDelete":                   "Ütlesid, et „{0}“ ainult muudab, ei kustuta.",
 		"KindYouSaidOnlyReads":                  "Ütlesid, et „{0}“ ainult loeb.",
@@ -292,6 +297,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"hr": {
 		"UpToEach":                              "do {0} po pozivu",
 		"MoreAsksFirst":                         "; više pita vas najprije",
+		"EachCallRefused":                       "Svaki poziv se odbija",
 		"KindYouSaidUndoable":                   "Rekli ste da se „{0}“ može poništiti.",
 		"KindYouSaidNoDelete":                   "Rekli ste da „{0}“ samo mijenja, ne briše.",
 		"KindYouSaidOnlyReads":                  "Rekli ste da „{0}“ samo čita.",
@@ -346,6 +352,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"hu": {
 		"UpToEach":                              "egyenként legfeljebb {0}",
 		"MoreAsksFirst":                         "; a több előbb téged kérdez",
+		"EachCallRefused":                       "Minden hívás elutasításra kerül",
 		"KindYouSaidUndoable":                   "Azt mondtad, a(z) „{0}” visszavonható.",
 		"KindYouSaidNoDelete":                   "Azt mondtad, a(z) „{0}” csak módosít, nem töröl.",
 		"KindYouSaidOnlyReads":                  "Azt mondtad, a(z) „{0}” csak olvas.",
@@ -400,6 +407,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"lt": {
 		"UpToEach":                              "iki {0} vienu kartu",
 		"MoreAsksFirst":                         "; daugiau – pirmiausia klausia jūsų",
+		"EachCallRefused":                       "Kiekvienas iškvietimas atmetamas",
 		"KindYouSaidUndoable":                   "Nurodėte, kad „{0}“ galima atšaukti.",
 		"KindYouSaidNoDelete":                   "Nurodėte, kad „{0}“ tik keičia, bet netrina.",
 		"KindYouSaidOnlyReads":                  "Nurodėte, kad „{0}“ tik skaito.",
@@ -454,6 +462,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"lv": {
 		"UpToEach":                              "līdz {0} par katru",
 		"MoreAsksFirst":                         "; par vairāk tas vispirms jautā tev",
+		"EachCallRefused":                       "Katrs izsaukums tiek noraidīts",
 		"KindYouSaidUndoable":                   "Tu norādīji, ka „{0}” var atsaukt.",
 		"KindYouSaidNoDelete":                   "Tu norādīji, ka „{0}” tikai maina, nevis dzēš.",
 		"KindYouSaidOnlyReads":                  "Tu norādīji, ka „{0}” tikai lasa.",
@@ -508,6 +517,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"ro": {
 		"UpToEach":                              "până la {0} fiecare",
 		"MoreAsksFirst":                         "; pentru mai mult vă întreabă mai întâi",
+		"EachCallRefused":                       "Fiecare apel este refuzat",
 		"KindYouSaidUndoable":                   "Ați spus că „{0}” poate fi anulat.",
 		"KindYouSaidNoDelete":                   "Ați spus că „{0}” doar modifică, nu șterge.",
 		"KindYouSaidOnlyReads":                  "Ați spus că „{0}” doar citește.",
@@ -562,6 +572,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"sk": {
 		"UpToEach":                              "do {0} za každé",
 		"MoreAsksFirst":                         "; viac sa vás najprv opýta",
+		"EachCallRefused":                       "Každé volanie je odmietnuté",
 		"KindYouSaidUndoable":                   "Uviedli ste, že „{0}“ sa dá vrátiť.",
 		"KindYouSaidNoDelete":                   "Uviedli ste, že „{0}“ len mení, nemaže.",
 		"KindYouSaidOnlyReads":                  "Uviedli ste, že „{0}“ len číta.",
@@ -616,6 +627,7 @@ var emailCardLinesEU = map[string]EmailLines{
 	"sl": {
 		"UpToEach":                              "do {0} vsak",
 		"MoreAsksFirst":                         "; več najprej vpraša vas",
+		"EachCallRefused":                       "Vsak klic je zavrnjen",
 		"KindYouSaidUndoable":                   "Navedli ste, da je „{0}“ mogoče razveljaviti.",
 		"KindYouSaidNoDelete":                   "Navedli ste, da „{0}“ samo spreminja, ne briše.",
 		"KindYouSaidOnlyReads":                  "Navedli ste, da „{0}“ samo bere.",

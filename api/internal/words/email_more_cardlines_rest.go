@@ -23,6 +23,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"az": {
 		"UpToEach":              "hər biri {0}-dək",
 		"MoreAsksFirst":         "; çoxu əvvəlcə sizdən soruşur",
+		"EachCallRefused":       "Hər çağırış rədd edilir",
 		"KindYouSaidUndoable":   "“{0}” geri qaytarıla bilər dediniz.",
 		"KindYouSaidNoDelete":   "“{0}” yalnız dəyişir, silmir dediniz.",
 		"KindYouSaidOnlyReads":  "“{0}” yalnız oxuyur dediniz.",
@@ -77,6 +78,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"bn": {
 		"UpToEach":              "প্রতিটি {0} পর্যন্ত",
 		"MoreAsksFirst":         "; বেশি হলে আগে আপনাকে জিজ্ঞেস করে",
+		"EachCallRefused":       "প্রতিটি কল প্রত্যাখ্যাত হয়",
 		"KindYouSaidUndoable":   "আপনি বলেছেন “{0}” ফেরানো যায়।",
 		"KindYouSaidNoDelete":   "আপনি বলেছেন “{0}” শুধু বদলায়, মুছে ফেলে না।",
 		"KindYouSaidOnlyReads":  "আপনি বলেছেন “{0}” শুধু পড়ে।",
@@ -131,6 +133,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"hi": {
 		"UpToEach":              "हर एक के लिए {0} तक",
 		"MoreAsksFirst":         "; इससे ज़्यादा पर पहले आपसे पूछता है",
+		"EachCallRefused":       "हर कॉल अस्वीकार की जाती है",
 		"KindYouSaidUndoable":   "आपने कहा कि “{0}” वापस किया जा सकता है।",
 		"KindYouSaidNoDelete":   "आपने कहा कि “{0}” सिर्फ़ बदलता है, मिटाता नहीं।",
 		"KindYouSaidOnlyReads":  "आपने कहा कि “{0}” सिर्फ़ पढ़ता है।",
@@ -185,6 +188,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"hy": {
 		"UpToEach":              "մինչև {0} մեկ զանգի համար",
 		"MoreAsksFirst":         "․ ավելիի համար նախ հարցնում է ձեզ",
+		"EachCallRefused":       "Յուրաքանչյուր կանչ մերժվում է",
 		"KindYouSaidUndoable":   "Դուք նշել եք, որ «{0}»-ը հնարավոր է հետարկել։",
 		"KindYouSaidNoDelete":   "Դուք նշել եք, որ «{0}»-ը միայն փոխում է, չի ջնջում։",
 		"KindYouSaidOnlyReads":  "Դուք նշել եք, որ «{0}»-ը միայն կարդում է։",
@@ -239,6 +243,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"id": {
 		"UpToEach":              "hingga {0} per panggilan",
 		"MoreAsksFirst":         "; selebihnya bertanya kepada Anda lebih dulu",
+		"EachCallRefused":       "Setiap panggilan ditolak",
 		"KindYouSaidUndoable":   "Anda menyatakan “{0}” bisa dibatalkan.",
 		"KindYouSaidNoDelete":   "Anda menyatakan “{0}” hanya mengubah, tidak menghapus.",
 		"KindYouSaidOnlyReads":  "Anda menyatakan “{0}” hanya membaca.",
@@ -293,6 +298,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"ja": {
 		"UpToEach":              "1件あたり最大{0}",
 		"MoreAsksFirst":         "、それ以上はまずあなたに確認します",
+		"EachCallRefused":       "呼び出しはすべて拒否されます",
 		"KindYouSaidUndoable":   "「{0}」は元に戻せるとあなたが指定しました。",
 		"KindYouSaidNoDelete":   "「{0}」は変更のみで削除はしないとあなたが指定しました。",
 		"KindYouSaidOnlyReads":  "「{0}」は読み取りのみだとあなたが指定しました。",
@@ -347,6 +353,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"ka": {
 		"UpToEach":              "{0}-მდე თითო ზარზე",
 		"MoreAsksFirst":         "; მეტისთვის ჯერ გეკითხებათ",
+		"EachCallRefused":       "ყოველი გამოძახება უარყოფილია",
 		"KindYouSaidUndoable":   "თქვენ თქვით, რომ „{0}“ შეიძლება გაუქმდეს.",
 		"KindYouSaidNoDelete":   "თქვენ თქვით, რომ „{0}“ მხოლოდ ცვლის და არ შლის.",
 		"KindYouSaidOnlyReads":  "თქვენ თქვით, რომ „{0}“ მხოლოდ კითხულობს.",
@@ -401,6 +408,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"km": {
 		"UpToEach":              "រហូតដល់ {0} ក្នុងមួយ",
 		"MoreAsksFirst":         "; លើសពីនេះសួរអ្នកជាមុន",
+		"EachCallRefused":       "រាល់ការហៅនីមួយៗត្រូវបានបដិសេធ",
 		"KindYouSaidUndoable":   "អ្នកបាននិយាយថា “{0}” អាចត្រឡប់វិញបាន។",
 		"KindYouSaidNoDelete":   "អ្នកបាននិយាយថា “{0}” គ្រាន់តែកែប្រែ មិនលុបទេ។",
 		"KindYouSaidOnlyReads":  "អ្នកបាននិយាយថា “{0}” គ្រាន់តែអាន។",
@@ -455,6 +463,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"ko": {
 		"UpToEach":              "건당 최대 {0}",
 		"MoreAsksFirst":         "; 그 이상은 먼저 나에게 묻습니다",
+		"EachCallRefused":       "모든 호출은 거부됩니다",
 		"KindYouSaidUndoable":   "“{0}”은(는) 되돌릴 수 있다고 지정했습니다.",
 		"KindYouSaidNoDelete":   "“{0}”은(는) 변경만 하고 삭제하지 않는다고 지정했습니다.",
 		"KindYouSaidOnlyReads":  "“{0}”은(는) 읽기만 한다고 지정했습니다.",
@@ -509,6 +518,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"lo": {
 		"UpToEach":              "ສູງສຸດ {0} ຕໍ່ເທື່ອ",
 		"MoreAsksFirst":         "; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ",
+		"EachCallRefused":       "ທຸກການໂທຖືກປະຕິເສດ",
 		"KindYouSaidUndoable":   "ທ່ານບອກວ່າ “{0}” ຍົກເລີກຄືນໄດ້.",
 		"KindYouSaidNoDelete":   "ທ່ານບອກວ່າ “{0}” ພຽງແຕ່ປ່ຽນ, ບໍ່ລຶບ.",
 		"KindYouSaidOnlyReads":  "ທ່ານບອກວ່າ “{0}” ພຽງແຕ່ອ່ານ.",
@@ -563,6 +573,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"mk": {
 		"UpToEach":              "до {0} за секое",
 		"MoreAsksFirst":         "; повеќе те прашува прво",
+		"EachCallRefused":       "Секој повик се одбива",
 		"KindYouSaidUndoable":   "Рече дека „{0}“ може да се врати.",
 		"KindYouSaidNoDelete":   "Рече дека „{0}“ само менува, не брише.",
 		"KindYouSaidOnlyReads":  "Рече дека „{0}“ само чита.",
@@ -617,6 +628,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"mn": {
 		"UpToEach":              "тус бүр {0} хүртэл",
 		"MoreAsksFirst":         "; түүнээс илүүд эхлээд танаас асууна",
+		"EachCallRefused":       "Дуудлага болгон татгалзагдана",
 		"KindYouSaidUndoable":   "Та «{0}»-г буцааж болно гэсэн.",
 		"KindYouSaidNoDelete":   "Та «{0}» зөвхөн өөрчилдөг, устгадаггүй гэсэн.",
 		"KindYouSaidOnlyReads":  "Та «{0}» зөвхөн уншдаг гэсэн.",
@@ -671,6 +683,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"ne": {
 		"UpToEach":              "प्रति एक {0} सम्म",
 		"MoreAsksFirst":         "; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ",
+		"EachCallRefused":       "प्रत्येक कल अस्वीकार गरिन्छ",
 		"KindYouSaidUndoable":   "तपाईंले “{0}” फिर्ता गर्न सकिन्छ भन्नुभयो।",
 		"KindYouSaidNoDelete":   "तपाईंले “{0}” बदल्छ मात्र, मेटाउँदैन भन्नुभयो।",
 		"KindYouSaidOnlyReads":  "तपाईंले “{0}” पढ्छ मात्र भन्नुभयो।",
@@ -725,6 +738,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"sq": {
 		"UpToEach":              "deri në {0} për thirrje",
 		"MoreAsksFirst":         "; për më shumë ju pyet më parë",
+		"EachCallRefused":       "Çdo thirrje refuzohet",
 		"KindYouSaidUndoable":   "Thatë se „{0}“ mund të zhbëhet.",
 		"KindYouSaidNoDelete":   "Thatë se „{0}“ vetëm ndryshon, nuk fshin.",
 		"KindYouSaidOnlyReads":  "Thatë se „{0}“ vetëm lexon.",
@@ -779,6 +793,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"sr": {
 		"UpToEach":              "do {0} po pozivu",
 		"MoreAsksFirst":         "; za više prvo pita vas",
+		"EachCallRefused":       "Svaki poziv se odbija",
 		"KindYouSaidUndoable":   "Rekli ste da se „{0}“ može poništiti.",
 		"KindYouSaidNoDelete":   "Rekli ste da „{0}“ samo menja, ne briše.",
 		"KindYouSaidOnlyReads":  "Rekli ste da „{0}“ samo čita.",
@@ -833,6 +848,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"th": {
 		"UpToEach":              "สูงสุด {0} ต่อครั้ง",
 		"MoreAsksFirst":         "; มากกว่านั้นจะถามคุณก่อน",
+		"EachCallRefused":       "ทุกการเรียกจะถูกปฏิเสธ",
 		"KindYouSaidUndoable":   "คุณบอกว่า “{0}” ย้อนกลับได้",
 		"KindYouSaidNoDelete":   "คุณบอกว่า “{0}” แค่เปลี่ยนแปลง ไม่ได้ลบ",
 		"KindYouSaidOnlyReads":  "คุณบอกว่า “{0}” แค่อ่าน",
@@ -887,6 +903,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"tk": {
 		"UpToEach":              "her biri {0} çenli",
 		"MoreAsksFirst":         "; has köp bolsa ilki sizden soraýar",
+		"EachCallRefused":       "Her çagyryş ret edilýär",
 		"KindYouSaidUndoable":   "Siz „{0}“ yzyna gaýtarylyp bilner diýdiňiz.",
 		"KindYouSaidNoDelete":   "Siz „{0}“ diňe üýtgedýär, pozmaýar diýdiňiz.",
 		"KindYouSaidOnlyReads":  "Siz „{0}“ diňe okaýar diýdiňiz.",
@@ -941,6 +958,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"tr": {
 		"UpToEach":              "her biri için en fazla {0}",
 		"MoreAsksFirst":         "; fazlası önce size sorar",
+		"EachCallRefused":       "Her çağrı reddedilir",
 		"KindYouSaidUndoable":   "“{0}” geri alınabilir dediniz.",
 		"KindYouSaidNoDelete":   "“{0}” yalnızca değiştirir, silmez dediniz.",
 		"KindYouSaidOnlyReads":  "“{0}” yalnızca okur dediniz.",
@@ -995,6 +1013,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"vi": {
 		"UpToEach":              "tối đa {0} mỗi lần",
 		"MoreAsksFirst":         "; nhiều hơn thì hỏi bạn trước",
+		"EachCallRefused":       "Mỗi lệnh gọi đều bị từ chối",
 		"KindYouSaidUndoable":   "Bạn đã nói “{0}” có thể hoàn tác.",
 		"KindYouSaidNoDelete":   "Bạn đã nói “{0}” chỉ thay đổi, không xóa.",
 		"KindYouSaidOnlyReads":  "Bạn đã nói “{0}” chỉ đọc.",
@@ -1049,6 +1068,7 @@ var emailCardLinesRest = map[string]EmailLines{
 	"zh": {
 		"UpToEach":              "每次最多 {0}",
 		"MoreAsksFirst":         "；超過的部分會先詢問您",
+		"EachCallRefused":       "每次呼叫都會被拒絕",
 		"KindYouSaidUndoable":   "您表示「{0}」可以復原。",
 		"KindYouSaidNoDelete":   "您表示「{0}」只會變更，不會刪除。",
 		"KindYouSaidOnlyReads":  "您表示「{0}」只會讀取。",
