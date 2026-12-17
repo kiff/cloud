@@ -126,7 +126,8 @@ names:                              # what the person reads, by language.
   signer in a language the domain doesn't name, gets no lines
   (`lines_error: unworded`). Each name is plain words: not empty, no
   leading or trailing space, at most 64 characters, and no control, format
-  (bidi or zero-width) or line-separator character; otherwise the domain
+  (bidi marks, the zero-width space) or line-separator character, though the
+  zero-width joiner and non-joiner are allowed as spelling; otherwise the domain
   gets no lines either. The names are in the bytes the person signs.
 - Validation accumulates **all** errors and reports them together, each with a
   field path (e.g. `actions[2].executor: unknown executor key ...`). A deeper

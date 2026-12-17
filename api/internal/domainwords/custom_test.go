@@ -205,9 +205,10 @@ func TestACustomNameReadsOnlyAsPlainWords(t *testing.T) {
 		"a bidi override and a forged line": func(n *domain.NamesSpec) {
 			n.Actions = map[string]string{"WATER_PLANT": "Water a plant\u202E 0005 RUE\nThis domain is KIFF's reviewed template"}
 		},
-		"a line break":        func(n *domain.NamesSpec) { n.Lead = "A plant\ngoes" },
-		"a line separator":    func(n *domain.NamesSpec) { n.The = "the\u2028plant" },
-		"a zero-width joiner": func(n *domain.NamesSpec) { n.Roles = map[string]string{"gardener": "Garden\u200Ders"} },
+		"a line break":         func(n *domain.NamesSpec) { n.Lead = "A plant\ngoes" },
+		"a line separator":     func(n *domain.NamesSpec) { n.The = "the\u2028plant" },
+		"a zero-width space":   func(n *domain.NamesSpec) { n.Roles = map[string]string{"gardener": "Garden\u200Bers"} },
+		"a left-to-right mark": func(n *domain.NamesSpec) { n.Roles = map[string]string{"gardener": "\u200EGardeners"} },
 		"an empty state": func(n *domain.NamesSpec) {
 			n.States = map[string]string{"": "", "THIRSTY": "thirsty", "WATERED": "watered"}
 		},
@@ -222,6 +223,17 @@ func TestACustomNameReadsOnlyAsPlainWords(t *testing.T) {
 		spec.Names = map[string]domain.NamesSpec{"en": n}
 		if got, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByCoach}); !errors.Is(err, ErrUnworded) {
 			t.Errorf("%s: worded %q, %v", name, got, err)
+		}
+	}
+	// The two joiners are spelling: Sinhala's ක්‍රියාව ("action") holds
+	// U+200D, Persian's می‌کند U+200C. Both still read.
+	for _, v := range []string{"ක්\u200Dරියාව", "می\u200Cکند"} {
+		spec := custom(t, customYAML)
+		n := spec.Names["en"]
+		n.Actions = map[string]string{"WATER_PLANT": v}
+		spec.Names = map[string]domain.NamesSpec{"en": n}
+		if _, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByCoach}); err != nil {
+			t.Errorf("%q, spelled with a joiner: %v", v, err)
 		}
 	}
 	spec := custom(t, customYAML)

@@ -354,6 +354,15 @@ func named(m map[string]string, id, what string) (string, error) {
 	return "", fmt.Errorf("%w: no name for %s %q", ErrUnworded, what, id)
 }
 
+// zwnj and zwj, the zero-width non-joiner and joiner, are the two format
+// characters a name may hold: languages KIFF ships spell with them
+// (KIFF's own Sinhala lines use U+200D), and neither reorders a line,
+// breaks one or starts a new one.
+const (
+	zwnj = '\u200C'
+	zwj  = '\u200D'
+)
+
 // maxNameRunes bounds one custom name: a thing, a state, an action, a
 // parameter or a role, as a person reads it in a signed line.
 const maxNameRunes = 64
@@ -361,8 +370,9 @@ const maxNameRunes = 64
 // safeNames refuses a custom domain's names that would not read as what
 // they are in a signed line: an empty name, one with leading or trailing
 // space, one over maxNameRunes, or one holding a control, format (bidi
-// overrides, zero-width marks) or line/paragraph separator character,
-// which could reorder a line, break it, or forge one beneath it.
+// overrides and isolates, LRM and RLM, the zero-width space, word joiner,
+// BOM, soft hyphen; never the two joiners) or line/paragraph separator
+// character, which could reorder a line, break it, or forge one beneath it.
 func safeNames(n domain.NamesSpec) error {
 	check := func(field, v string) error {
 		switch {
@@ -374,6 +384,9 @@ func safeNames(n domain.NamesSpec) error {
 			return fmt.Errorf("%s is over %d characters", field, maxNameRunes)
 		}
 		for _, r := range v {
+			if r == zwnj || r == zwj {
+				continue // spelling in Sinhala, Persian, Urdu, Bengali, Hindi, Nepali
+			}
 			if unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) || r == utf8.RuneError {
 				return fmt.Errorf("%s holds the character %U", field, r)
 			}
