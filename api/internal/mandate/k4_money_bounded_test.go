@@ -1,9 +1,12 @@
 package mandate_test
 
 import (
+	"strings"
 	"sync"
 	"testing"
+	"time"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
@@ -21,7 +24,7 @@ func moneyAsk(cents int64) mandate.Request {
 // owner.
 func bounded(id string, perAction, day int64) mandate.Mandate {
 	m := homeCard(id, perAction, day)
-	m.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+	m.Grants[0].Opens = []mandate.Opening{{Class: "money", Within: true}}
 	return m
 }
 
@@ -31,7 +34,7 @@ func bounded(id string, perAction, day int64) mandate.Mandate {
 // the Card says
 // Category: authority
 // Attack: a refund on a Card that opened money with no per-action limit, only a call count, only KIFF's own ceiling,
-// a total per item, or no amount on the call; or one Card of two unbounded; or a tool whose own code asks (a key
+// a total per item, no amount on the call, or the amount given twice; or two Cards neither of which bounds it; or a tool whose own code asks (a key
 // KIFF holds), hoping the Cards answer it alone
 // Refused: held for the owner unless every covering Card opened money and holds both bounds on the call's amount;
 // over either, outside the Card; an ask the gateway sent for the tool is never answered by a Card
@@ -96,12 +99,21 @@ func TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt(t *testing.T) {
 	noAmount := moneyAsk(400)
 	noAmount.Parameters = map[string]int64{}
 	asks("no amount on the call", []mandate.Mandate{five}, noAmount)
+	twice := moneyAsk(400)
+	twice.Parameters = map[string]int64{"amount_cents": 400, "AMOUNT_CENTS": 90000}
+	if d := trial([]mandate.Mandate{five}, twice, 0); d.Allowed() {
+		t.Errorf("the amount given twice: %+v", d)
+	}
+	if mandate.BoundedMoney([]mandate.Mandate{five}, twice, base) {
+		t.Error("the amount given twice is read as bounded")
+	}
 	uncountable := moneyAsk(400)
 	uncountable.Uncountable = map[string]bool{"amount_cents": true}
 	if d := trial([]mandate.Mandate{five}, uncountable, 0); d.Allowed() {
 		t.Errorf("an amount that can't be counted: %+v", d)
 	}
-	asks("one of two Cards unbounded", []mandate.Mandate{five, noPerAction}, moneyAsk(400))
+	asks("two Cards, neither with a per-action limit", []mandate.Mandate{noPerAction, countOnly}, moneyAsk(400))
+	asks("two Cards, neither with a total of the owner's", []mandate.Mandate{noTotal, guardOnly}, moneyAsk(400))
 	for _, code := range []string{"sealed_money", "each_call", "second_refund", "no_request_id", "run_record"} {
 		toolAsks := moneyAsk(400)
 		toolAsks.OwnerAsk, toolAsks.OwnerAskUnlessCounted = code, false
@@ -111,9 +123,77 @@ func TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt(t *testing.T) {
 	offK4.K4 = false
 	asks("off K4", []mandate.Mandate{five}, offK4)
 
+	// Signed before the words that a money call runs within the bounds:
+	// each call asks, whatever the Card bounds, until it's signed again.
+	before := bounded("card-before", 500, 5000)
+	before.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+	asks("a Card signed before the words, with both bounds", []mandate.Mandate{before}, moneyAsk(400))
+	asks("one of two Cards signed before the words", []mandate.Mandate{five, before}, moneyAsk(400))
+
 	// Not opened: refused, as before.
 	if d := trial([]mandate.Mandate{homeCard("card-x", 500, 5000)}, moneyAsk(400), 0); d.Outcome != mandate.OutcomeCategoryClosed {
 		t.Errorf("not opened: %+v", d)
+	}
+}
+
+// Invariant: a rule written as two Cards that both cover the call, one holding it for its owner over a per-action
+// amount and one stopping it at a day's total, bounds a money call as one Card holding both would: it runs within
+// both on its own, over the per-action amount it is held, past the day's total it is refused, and every covering Card
+// must still have opened money
+// Category: authority
+// Attack: one of the two Cards left out, or one that never opened money, hoping the other's bound lets the call run
+// Refused: held for the owner (or stopped, on a Card set to stop) unless the covering Cards together hold both bounds
+// and each opened money; a Card that didn't open it closes the call
+func TestAMoneyRuleWrittenAsTwoCardsRunsWithinBoth(t *testing.T) {
+	trial := func(ms []mandate.Mandate, r mandate.Request, n int64) mandate.Decision {
+		t.Helper()
+		d, err := mandate.Trial(ms, r, used(n), base)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	// Held over €5 a refund, with only KIFF's own ceiling as a total.
+	held := bounded("card-held", 500, 5000)
+	held.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}}
+	// Stopped past €50 a day, with no per-action limit.
+	stop := bounded("card-stop", 500, 5000)
+	stop.Grants[0].PerAction = nil
+	stop.OnExceed = mandate.OnExceedRefuse
+	both := []mandate.Mandate{held, stop}
+
+	if d := trial(both, moneyAsk(400), 0); !d.Allowed() {
+		t.Errorf("€4 under the held Card's €5 and the stopping Card's day: %+v", d)
+	}
+	if d := trial(both, moneyAsk(600), 0); d.Allowed() || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Errorf("€6 over the held Card's €5: %+v", d)
+	}
+	if d := trial(both, moneyAsk(400), 4800); d.Allowed() || d.Outcome != mandate.OutcomeLimitReached {
+		t.Errorf("€4 past the stopping Card's day: %+v", d)
+	}
+	for name, ms := range map[string][]mandate.Mandate{"the held Card alone": {held}, "the stopping Card alone": {stop}} {
+		if d := trial(ms, moneyAsk(400), 0); d.Allowed() || d.Reason == "" {
+			t.Errorf("%s: %+v", name, d)
+		}
+	}
+	if d := trial(both, moneyAsk(500), 5000); d.Allowed() || d.Outcome != mandate.OutcomeLimitReached {
+		t.Errorf("the 11th €5 of a €50 day: %+v", d)
+	}
+	revoked := stop
+	gone := base.Add(-time.Hour)
+	revoked.RevokedAt = &gone
+	if d := trial([]mandate.Mandate{held, revoked}, moneyAsk(400), 0); d.Allowed() {
+		t.Errorf("the total's Card revoked: %+v", d)
+	}
+	stopBefore := stop
+	stopBefore.Grants = []mandate.Grant{stop.Grants[0]}
+	stopBefore.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+	if d := trial([]mandate.Mandate{held, stopBefore}, moneyAsk(400), 0); d.Allowed() {
+		t.Errorf("the total's Card signed before the words: %+v", d)
+	}
+	shut := homeCard("card-shut", 500, 5000) // covers the refund, never opened money
+	if d := trial([]mandate.Mandate{held, stop, shut}, moneyAsk(400), 0); d.Outcome != mandate.OutcomeCategoryClosed {
+		t.Errorf("a third covering Card that didn't open money: %+v", d)
 	}
 }
 
@@ -184,5 +264,86 @@ func TestAllowOnAMoneyHoldOffersOnlyTheFigureItWasHeldPast(t *testing.T) {
 	}
 	if _, changes, _, why := mandate.Allow(r.cards(), r.held("p-four"), false, r.clock); why != mandate.AllowNoneNoChange || len(changes) != 0 {
 		t.Fatalf("a Card that bounds no amount: %q %+v", why, changes)
+	}
+}
+
+// Invariant: across a rule written as two Cards, the money each lets run on its own is counted when it is decided,
+// in both Cards' draws: ten refunds of €4 at once under a held Card's €5 a refund and a stopping Card's €20 a day run
+// five, and stop the rest
+// Category: authority
+// Attack: refunds sent in parallel under the pair, each checked against the day before any is counted
+// Refused: the sixth and later are stopped by the day's total
+func TestParallelMoneyCallsUnderTwoCardsRunOnlyWithinTheDayTotal(t *testing.T) {
+	s := mandate.NewMemoryStore()
+	held := bounded("card-held", 500, 2000)
+	held.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}}
+	stop := bounded("card-stop", 500, 2000)
+	stop.Grants[0].PerAction = nil
+	stop.OnExceed = mandate.OnExceedRefuse
+	for _, m := range []mandate.Mandate{held, stop} {
+		if err := s.Issue(t.Context(), m, "owner@x"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := mandate.NewAuthorizer(s, &mutexLocker{}, at(base))
+	var mu sync.Mutex
+	allowed, stopped := 0, 0
+	var wg sync.WaitGroup
+	for i := range 10 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			d, err := a.Authorize(t.Context(), tenantID, "p-pair-"+string(rune('a'+i)), moneyAsk(400))
+			mu.Lock()
+			defer mu.Unlock()
+			switch {
+			case err != nil:
+				t.Errorf("refund %d: %v", i, err)
+			case d.Allowed():
+				allowed++
+			case d.Outcome == mandate.OutcomeLimitReached:
+				stopped++
+			default:
+				t.Errorf("refund %d: %+v", i, d)
+			}
+		}()
+	}
+	wg.Wait()
+	if allowed != 5 || stopped != 5 {
+		t.Fatalf("ran %d and stopped %d, want 5 and 5", allowed, stopped)
+	}
+}
+
+// Invariant: only a money opening says it runs within the Card's bounds, and a Card that comes to say it, where it
+// asked each money call before, is a widening its owner signs as one
+// Category: authority
+// Attack: within on an irreversible or delete opening, or a revision that adds within to a money opening in force,
+// taken as no change
+// Refused: the Card is refused, and the revision lists the opening as a widening
+func TestWithinIsMoneysAndAddingItWidens(t *testing.T) {
+	g := bounded("card-w", 500, 5000).Grants[0]
+	specs := []domain.ActionSpec{{Name: g.Action, AllowedStates: g.EntityStates, Parameters: []domain.ParameterSpec{{Name: "amount_cents", Type: "integer"}}}}
+	if err := mandate.Validate(bounded("card-w", 500, 5000), specs); err != nil {
+		t.Fatalf("money within: %v", err)
+	}
+	for _, class := range []string{mandate.ClassIrreversible, mandate.ClassDelete} {
+		m := bounded("card-w", 500, 5000)
+		m.Grants[0].Opens = []mandate.Opening{{Class: class, Within: true}}
+		if err := mandate.Validate(m, specs); err == nil || !strings.Contains(err.Error(), "within") {
+			t.Errorf("within on %s: %v", class, err)
+		}
+	}
+	before := bounded("card-w", 500, 5000)
+	before.Grants[0].Opens = []mandate.Opening{{Class: mandate.ClassMoney}}
+	after := bounded("card-w", 500, 5000)
+	opens := false
+	for _, w := range mandate.Widens(&before, after) {
+		opens = opens || (w.Opening != nil && w.Opening.Within)
+	}
+	if !opens {
+		t.Errorf("adding within to a money opening isn't a widening: %+v", mandate.Widens(&before, after))
+	}
+	if ws := mandate.Widens(&after, after); len(ws) != 0 {
+		t.Errorf("the same Card again widens: %+v", ws)
 	}
 }

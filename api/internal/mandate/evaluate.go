@@ -645,25 +645,56 @@ func counted(m Mandate) bool {
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in
-// force opened money for it (Opened: a carry-over never opens money) and
-// bounds it as the owner signed, twice: a per-action limit on an amount the
-// call carries, and a total of the owner's over a window that counts the call
-// (a count, or a sum of an amount the call carries; never KIFF's own guard,
-// a total per item, or one of 0). Then a money call runs within those bounds
-// on its own, as the Card says, and over either it is outside the Card. A
-// call count alone never bounds money. No covering Card is false.
+// force opened money for it (Opened: a carry-over never opens money) under
+// the words that it runs within the Card's bounds (Opening.Within: a money
+// Card signed before them asks each call until it's signed again), and
+// whether those Cards together bound it as the owner signed, twice: a
+// per-action limit on an amount the call carries, and a total of the owner's
+// over a window that counts the call (a count, or a sum of an amount the call
+// carries; never KIFF's own guard, a total per item, or one of 0). Every
+// covering Card's limits apply to the call (Evaluate), so a rule written as
+// two Cards, one that holds over a per-action amount and one that stops at a
+// day's total, bounds it as one Card holding both would. Then a money call
+// runs within those bounds on its own, as the Cards say, and over either it
+// is outside them. A call count alone never bounds money. No covering Card is
+// false.
 func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
-	n := 0
+	n, perAction, total := 0, false, false
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !perActionBounds(m, req) || !totalBounds(m, req) {
+		if !Opened(m, req) || !openedWithin(m, req) {
 			return false
 		}
+		perAction = perAction || perActionBounds(m, req)
+		total = total || totalBounds(m, req)
 		n++
 	}
-	return n > 0
+	return n > 0 && perAction && total
+}
+
+// openedWithin says whether m opened req's money for it with Within: the
+// owner signed it reading that a money call runs within the Card's bounds.
+// Matched as Opened matches.
+func openedWithin(m Mandate, req Request) bool {
+	for _, g := range m.Grants {
+		if g.Action != req.Action {
+			continue
+		}
+		for _, o := range g.Opens {
+			if o.Class != req.Class || !o.Within {
+				continue
+			}
+			if o.Argument == "" {
+				return true
+			}
+			if v, ok := req.ClassArgs[o.Argument]; ok && v == o.Value {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // perActionBounds says whether one of m's grants for req's action holds a

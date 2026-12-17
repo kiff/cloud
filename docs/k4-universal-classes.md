@@ -346,10 +346,17 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`), and a carried-over call,
   ask the owner each time.
 - **A money call honours the Card too** (the owner, 17 Dec: the Card is the rule, with no hidden rule beside it). When
-  every Card covering it opened `money` for it and bounds it twice, a per-action limit on the amount the call carries
-  ("up to €5 each") and a total of the owner's over a window that counts it ("up to €50 a day"), it runs within both on
-  its own; over the per-action amount or past the total it's outside the Card, held or refused as the Card says
-  (`mandate.BoundedMoney`, `mandate.CardsAnswer`). A Card that opens money with either bound missing, a call count
+  every Card covering it opened `money` for it with `within` and the Cards bound it twice, a per-action limit on the
+  amount the call carries ("up to €5 each") and a total of the owner's over a window that counts it ("up to €50 a
+  day"), it runs within both on its own; over the per-action amount or past the total it's outside the Card, held or
+  refused as the Card says (`mandate.BoundedMoney`, `mandate.CardsAnswer`). The two bounds are read across the
+  covering Cards, since each covering Card's limits apply to the call: a rule written as a Card held over €5 a refund
+  and a Card stopped past €50 a day runs a €4 refund on its own, holds a €6 one and refuses past the day.
+  `within` (a money opening only; `mandate.Opening.Within`, the Card body's `opens[].within`) says the owner signed the
+  Card reading that a money call runs within its bounds. A money Card signed before those words has none, and each of
+  its calls asks until its owner signs it again; adding `within` is a widening the owner signs as one (`Widens`). A
+  money grant opened with `within` on a Card holding a per-action amount or an owner's total is served `gate:
+  "limits"`; without `within` it's `asks`. A Card that opens money with either bound missing, a call count
   alone, only KIFF's own ceiling, a total per item or of 0, or a call with no amount that can be counted, asks the owner
   each time, and a kind that can't be read keeps the ask. What the Cards answer is only the class's own ask: a tool's
   own ask stays above every Card (a key KIFF holds, `sealed_money`; a link it hands out; the owner's profile; a refund's

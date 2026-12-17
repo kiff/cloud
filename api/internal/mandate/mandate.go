@@ -336,6 +336,11 @@ type Opening struct {
 	Class    string
 	Argument string `json:",omitempty"`
 	Value    string `json:",omitempty"`
+	// Within marks a money opening signed under the words that a money call
+	// runs on its own within the Card's bounds (BoundedMoney). A money Card
+	// signed before them carries none, and each of its calls asks its owner
+	// until they sign it again. Only money carries it (validateOpens).
+	Within bool `json:",omitempty"`
 }
 
 // Classes K4 refuses until a grant opens them.

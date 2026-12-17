@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -98,6 +99,18 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 	guard := map[string]any{"quantity": "count", "limit": float64(mandate.GuardLimit), "window": "calendar_day", "origin": string(mandate.OriginGuard)}
 	dayGuard := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}
 	sum := map[string]any{"quantity": "sum", "parameter": "amount_cents", "limit": float64(40800), "window": "calendar_day"}
+	// Case E, a refunds Card with €5 a refund and a daily sum: a refund
+	// opened to run within the Card's bounds runs within them; one opened
+	// before those words asks each time.
+	cap5 := []any{map[string]any{"quantity": "sum(amount_cents)", "max": float64(500)}}
+	cap5g := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	within := []any{map[string]any{"class": "money", "within": true}}
+	bounds := []gateRow{
+		{map[string]any{"action": "refund", "opens": within, "per_action_max": cap5},
+			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: cap5g}, gateLimits},
+		{map[string]any{"action": "retrieve_refund", "opens": money, "per_action_max": cap5},
+			mandate.Grant{Action: "retrieve_refund", Opens: opens("money"), PerAction: cap5g}, gateAsks},
+	}
 	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}
 	dayCount := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}
@@ -112,6 +125,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		{"A", desk, []any{sum}, []mandate.Aggregate{daySum}},
 		{"B", invoices, []any{count}, []mandate.Aggregate{dayCount}},
 		{"C", sums, []any{sum}, []mandate.Aggregate{daySum}},
+		{"E", bounds, []any{sum}, []mandate.Aggregate{daySum}},
 		{"D", guarded, []any{guard}, []mandate.Aggregate{dayGuard}},
 	} {
 		grants := make([]any, 0, len(c.rows))
@@ -145,7 +159,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 			}
 			if req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible {
 				req.OwnerAsk, req.OwnerAskWhy = "each_call", "every call waits for approval"
-				req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && (tc.Known || tc.Unproved || byKind)
+				req.OwnerAskUnlessCounted = req.Class == mandate.ClassMoney || (req.Class == mandate.ClassIrreversible && (tc.Known || tc.Unproved || byKind))
 			}
 			d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
 			if err != nil {
@@ -474,5 +488,41 @@ func TestACardInForceCarriesItsGrantsClassesAndGates(t *testing.T) {
 	}
 	if _, ok := v["lines"]; !ok {
 		t.Error("the Card in force lost its lines")
+	}
+}
+
+// Invariant: a money opening's within survives the Card body, the Card KIFF issues from it and the Card it serves
+// back, and a Card rebuilt from one in force keeps it
+// Category: authority
+// Attack: within dropped on the way in, so a re-signed Card still asks, or kept on the way out of a Card whose owner
+// never signed it
+// Refused: within is read from the body, kept on the Card, served, and carried into a rebuilt body; a body without it
+// stays without it
+func TestAMoneyOpeningsWithinIsKept(t *testing.T) {
+	for _, within := range []bool{true, false} {
+		b := mandateBody{ID: "card-w", Subject: "agent://a", Domain: gatewayDomain, Grants: []mandateGrantBody{{Action: "refund",
+			Opens: []mandateOpeningBody{{Class: mandate.ClassMoney, Within: within}}}}}
+		m, err := toMandate(b, "t1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := m.Grants[0].Opens[0].Within; got != within {
+			t.Errorf("issued within %v, want %v", got, within)
+		}
+		raw, err := json.Marshal(mandateView(m, time.Now()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var view map[string]any
+		if err := json.Unmarshal(raw, &view); err != nil {
+			t.Fatal(err)
+		}
+		served := jsonObjects(jsonObjects(view["grants"])[0]["opens"])
+		if got := served[0]["within"] == true; got != within {
+			t.Errorf("served within %v, want %v", served[0]["within"], within)
+		}
+		if got := openingsBody(m.Grants[0].Opens)[0].Within; got != within {
+			t.Errorf("rebuilt within %v, want %v", got, within)
+		}
 	}
 }

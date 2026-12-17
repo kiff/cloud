@@ -618,7 +618,7 @@ type mandateOpeningBody = contract.CardOpening
 func openingsBody(os []mandate.Opening) []mandateOpeningBody {
 	var out []mandateOpeningBody
 	for _, o := range os {
-		out = append(out, mandateOpeningBody{Class: o.Class, Argument: o.Argument, Value: o.Value})
+		out = append(out, mandateOpeningBody{Class: o.Class, Argument: o.Argument, Value: o.Value, Within: o.Within})
 	}
 	return out
 }
@@ -2110,7 +2110,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 			grant.NextSteps = append(grant.NextSteps, strings.TrimSpace(s))
 		}
 		for _, o := range g.Opens {
-			grant.Opens = append(grant.Opens, mandate.Opening{Class: strings.TrimSpace(o.Class), Argument: strings.TrimSpace(o.Argument), Value: o.Value})
+			grant.Opens = append(grant.Opens, mandate.Opening{Class: strings.TrimSpace(o.Class), Argument: strings.TrimSpace(o.Argument), Value: o.Value, Within: o.Within})
 		}
 		grant.Purchase = purchaseRule(g.Purchase)
 		grant.Kind, grant.KindFrom = strings.TrimSpace(g.Kind), strings.TrimSpace(g.KindFrom)
@@ -2230,6 +2230,9 @@ func grantsView(gs []mandate.Grant) []map[string]any {
 				ov := map[string]any{"class": o.Class}
 				if o.Argument != "" {
 					ov["argument"], ov["value"] = o.Argument, o.Value
+				}
+				if o.Within {
+					ov["within"] = true
 				}
 				opens = append(opens, ov)
 			}
