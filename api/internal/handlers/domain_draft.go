@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -133,10 +135,14 @@ func (h *DraftHandler) Register(mux *http.ServeMux) {
 // rendering the draft can use the same view code, plus an
 // updated_at and a per-call issues list (drafts may be invalid).
 type draftResponse struct {
-	YAML      string                  `json:"yaml"`
-	UpdatedAt int64                   `json:"updated_at"`
-	Parsed    *validateResponse       `json:"parsed,omitempty"`
-	Issues    []validateIssueResponse `json:"issues,omitempty"`
+	YAML      string `json:"yaml"`
+	UpdatedAt int64  `json:"updated_at"`
+	// Digest is what activating this draft signs (domain.DraftDigest of
+	// the stored bytes), and PreparedBy who saved it, read from the row.
+	Digest     string                  `json:"digest"`
+	PreparedBy string                  `json:"prepared_by"`
+	Parsed     *validateResponse       `json:"parsed,omitempty"`
+	Issues     []validateIssueResponse `json:"issues,omitempty"`
 }
 
 // get returns the tenant's current draft YAML.
@@ -160,8 +166,10 @@ func (h *DraftHandler) get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp := draftResponse{
-		YAML:      string(td.YAML),
-		UpdatedAt: td.UpdatedAt,
+		YAML:       string(td.YAML),
+		UpdatedAt:  td.UpdatedAt,
+		Digest:     domain.DraftDigest(td.YAML),
+		PreparedBy: td.PreparedBy,
 	}
 	if parsed, perr := domain.ParseAndBuild(td.YAML, h.registry); perr == nil {
 		summary := summaryFromParse(parsed, 0)
@@ -185,7 +193,26 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.drafts.Save(r.Context(), id.Tenant, yamlBytes); err != nil {
+	// Coach's setup key may save a draft (the owner's yes); it grants
+	// nothing until the person activates it, and it never replaces a draft
+	// the person prepared.
+	// Who wrote it, from the caller and never a body: only the person's own
+	// session is the person. Coach's setup key is Coach, and any other API
+	// key (a runtime key, an account key an app or a script uses) saved
+	// what an app gave it: observed.
+	by := domain.PreparedByPerson
+	switch {
+	case auth.IsSetup(id):
+		by = domain.PreparedByCoach
+	case id.APIKey:
+		by = domain.PreparedByObserved
+	}
+	if err := h.drafts.Save(r.Context(), id.Tenant, yamlBytes, by); err != nil {
+		if errors.Is(err, domain.ErrPersonsDraft) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "persons_draft",
+				"message": "the person has a domain draft of their own open; yours wasn't saved. Tell them, and ask whether to replace it"})
+			return
+		}
 		h.logger.ErrorContext(r.Context(), "draft: save failed",
 			slog.String("tenant", id.Tenant),
 			slog.String("err", err.Error()),
@@ -195,7 +222,9 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := draftResponse{
-		YAML: string(yamlBytes),
+		YAML:       string(yamlBytes),
+		Digest:     domain.DraftDigest(yamlBytes),
+		PreparedBy: by,
 	}
 	td, lerr := h.drafts.Load(r.Context(), id.Tenant)
 	if lerr == nil {
@@ -247,6 +276,17 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 	if !requireManagement(w, id) {
 		return
 	}
+	// The person activates the draft they were shown: its digest, signed
+	// with the request (PhoneSignedRules on a phone). A draft saved since,
+	// by Coach or anyone, is refused, never activated.
+	var body struct {
+		Digest string `json:"digest"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&body); err != nil || len(body.Digest) != 64 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "digest_required",
+			"message": "activate names the draft it activates: {\"digest\": the draft's digest as GET /v1/me/domain/draft served it}"})
+		return
+	}
 
 	td, err := h.drafts.Load(r.Context(), id.Tenant)
 	if err != nil {
@@ -262,6 +302,11 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if domain.DraftDigest(td.YAML) != body.Digest {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "draft_changed",
+			"message": "the draft changed since it was shown; read it again and sign what it says now"})
+		return
+	}
 	parsed, err := domain.ParseAndBuild(td.YAML, h.registry)
 	if err != nil {
 		writeJSON(w, http.StatusUnprocessableEntity, validateErrorResponse{
@@ -271,7 +316,11 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.commitActivate(r.Context(), id.Tenant, td.YAML); err != nil {
+	if err := h.commitActivate(r.Context(), id.Tenant, td.YAML); errors.Is(err, errDraftChanged) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "draft_changed",
+			"message": "the draft changed since it was shown; read it again and sign what it says now"})
+		return
+	} else if err != nil {
 		h.logger.ErrorContext(r.Context(), "draft: activate failed",
 			slog.String("tenant", id.Tenant),
 			slog.String("err", err.Error()),
@@ -339,6 +388,10 @@ func (h *DraftHandler) commitActivate(ctx context.Context, tenantID string, yaml
 // transaction also deletes the draft row, so the resolver
 // (which reads only the active table) never sees a missing-domain
 // window.
+// errDraftChanged is an activate whose draft row changed after its digest
+// was checked.
+var errDraftChanged = errors.New("draft changed since it was read")
+
 func (h *DraftHandler) commitActivateTx(ctx context.Context, tenantID string, yaml []byte) error {
 	tx, err := h.pool.Begin(ctx)
 	if err != nil {
@@ -346,14 +399,28 @@ func (h *DraftHandler) commitActivateTx(ctx context.Context, tenantID string, ya
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
+	// The draft row, re-read under its lock: a save between the digest
+	// check and here would otherwise be deleted unread, or the bytes
+	// promoted wouldn't be the ones signed.
+	var now []byte
+	const lock = `SELECT yaml FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1 FOR UPDATE`
+	if err := tx.QueryRow(ctx, lock, tenantID).Scan(&now); err != nil || !bytes.Equal(now, yaml) {
+		return errDraftChanged
+	}
 	domainID, slug := domain.DeriveStorageIdentity(yaml)
 	if _, err := tx.Exec(ctx, domain.TenantDomainUpsertSQL, tenantID, domainID, slug, yaml); err != nil {
 		return err
 	}
 
-	const del = `DELETE FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1`
-	if _, err := tx.Exec(ctx, del, tenantID); err != nil {
+	// Only the row holding the bytes signed is deleted; any other is a
+	// draft saved since, kept, and the activate is refused.
+	const del = `DELETE FROM ` + tenant.MetaSchema + `.tenant_domain_drafts WHERE tenant_id = $1 AND yaml = $2`
+	tag, err := tx.Exec(ctx, del, tenantID, yaml)
+	if err != nil {
 		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return errDraftChanged
 	}
 	return tx.Commit(ctx)
 }

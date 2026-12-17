@@ -57,7 +57,9 @@ func boundaryRouter(t *testing.T) (http.Handler, map[string]string) {
 		"gateway":         {Roles: []string{auth.RoleGatewayAgent}, AgentID: "agent-a"},
 		"no-tools-agent":  {Roles: []string{}, AgentID: "setup"},
 		"setup-reader":    {Roles: []string{auth.RoleSetupReader}, AgentID: "setup"},
-		"account":         {Roles: []string{"admin"}},
+		// A taf's key that carries Setup's role anyway: it acts as the taf.
+		"taf-with-setup-role": {Roles: []string{auth.RoleSetupReader}, AgentID: "agent-a"},
+		"account":             {Roles: []string{"admin"}},
 		// A read-only account key, and the same role on an agent's key,
 		// which stays that agent's runtime key.
 		"read-only":    {Roles: []string{auth.RoleAccountReader}},
@@ -481,5 +483,28 @@ func TestAgentKeysSeeOnlyTheirOwnCardsThroughTheRouter(t *testing.T) {
 	}
 	if _, byBoundary := callAs(t, h, keys["runtime-unbound"], "GET", "/v1/me/mandates/card-b/statement"); !byBoundary {
 		t.Error("unbound runtime key reached a Card statement")
+	}
+}
+
+// Invariant: Coach's setup key may save the account's domain draft, and nothing else of the domain; no other agent's key may save it
+// Category: authority
+// Attack: a taf's agent key, its gateway key, or a key bound to Setup's agent without Setup's role writes the account's domain draft; or Coach's key activates, deletes or replaces the active domain
+// Refused: the draft PUT passes the runtime-key boundary only for an unbound key or Setup's own key (IsSetup); activate, delete and the active domain's PUT stay refused to every runtime key
+func TestOnlyCoachsSetupKeySavesADomainDraft(t *testing.T) {
+	h, keys := boundaryRouter(t)
+	for _, k := range []string{"setup-reader", "runtime-unbound"} {
+		if _, refused := callAs(t, h, keys[k], "PUT", "/v1/me/domain/draft"); refused {
+			t.Errorf("%s refused on the draft save", k)
+		}
+	}
+	for _, k := range []string{"runtime-agent", "runtime-agent-b", "gateway", "no-tools-agent", "taf-with-setup-role"} {
+		if code, _ := callAs(t, h, keys[k], "PUT", "/v1/me/domain/draft"); code != http.StatusForbidden {
+			t.Errorf("%s on the draft save = %d, want 403", k, code)
+		}
+	}
+	for _, route := range [][2]string{{"POST", "/v1/me/domain/draft/activate"}, {"DELETE", "/v1/me/domain/draft"}, {"PUT", "/v1/me/domain"}} {
+		if code, _ := callAs(t, h, keys["setup-reader"], route[0], route[1]); code != http.StatusForbidden {
+			t.Errorf("Coach's key on %s %s = %d, want 403", route[0], route[1], code)
+		}
 	}
 }

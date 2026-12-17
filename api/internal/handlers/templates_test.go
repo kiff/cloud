@@ -113,8 +113,8 @@ func TestTemplates_List_ReturnsCatalog(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if len(got.Templates) != 11 {
-		t.Fatalf("templates count = %d, want 11", len(got.Templates))
+	if len(got.Templates) != 13 {
+		t.Fatalf("templates count = %d, want 13", len(got.Templates))
 	}
 	for _, tmpl := range got.Templates {
 		if tmpl.Slug == "" || tmpl.Name == "" || tmpl.Description == "" {

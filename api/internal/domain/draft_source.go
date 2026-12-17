@@ -2,6 +2,8 @@ package domain
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 )
 
@@ -36,10 +38,12 @@ type DraftSource interface {
 	// ErrDraftNotFound when no draft exists.
 	Load(ctx context.Context, tenantID string) (TenantDraft, error)
 
-	// Save upserts the draft. The yaml may be invalid mid-edit;
-	// callers are responsible for validating before promoting to
-	// the active Source.
-	Save(ctx context.Context, tenantID string, yaml []byte) error
+	// Save upserts the draft, prepared by by (PreparedByPerson or
+	// PreparedByCoach). The yaml may be invalid mid-edit; callers are
+	// responsible for validating before promoting to the active Source.
+	// Only the person's own save replaces a draft the person prepared;
+	// any other is refused with ErrPersonsDraft, and theirs is kept.
+	Save(ctx context.Context, tenantID string, yaml []byte, by string) error
 
 	// Delete removes the draft. Used inside the activate
 	// transaction so the runtime resolver only ever sees one row
@@ -52,6 +56,31 @@ type TenantDraft struct {
 	TenantID  string
 	YAML      []byte
 	UpdatedAt int64 // Unix seconds; used by the auto-saved indicator.
+	// PreparedBy is who saved it: PreparedByPerson, PreparedByCoach or
+	// PreparedByObserved.
+	PreparedBy string
+}
+
+// Who prepared a draft (TenantDraft.PreparedBy).
+const (
+	PreparedByPerson = "person"
+	PreparedByCoach  = "coach"
+	// PreparedByObserved is a draft an API key other than Coach's saved (a
+	// runtime key such as KIFF Guard's observe mode, or an account key an
+	// app uses): never the person's own words.
+	PreparedByObserved = "observed"
+)
+
+// ErrPersonsDraft is a save by anyone but the person refused because the
+// person has a draft of their own open: it's kept, never replaced without
+// them.
+var ErrPersonsDraft = errors.New("domain: the person has a draft of their own open; Coach's draft wasn't saved")
+
+// DraftDigest is the digest a person is shown and signs to activate a
+// draft: the sha256 of its stored bytes, in hex.
+func DraftDigest(yaml []byte) string {
+	sum := sha256.Sum256(yaml)
+	return hex.EncodeToString(sum[:])
 }
 
 // ErrDraftNotFound is returned when a tenant has no draft.

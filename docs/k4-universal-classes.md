@@ -353,8 +353,9 @@ the alias, unknown and closed. Nothing stored changes.
      verify-mode server of theirs as control (`controlReads`, `controlWrites`):
      - 6 reads with the read-only mark (`tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`,
        `app_look`);
-     - 11 writes (`taf_task`, `run_stop`, `taf_pause`, `taf_door_api`, `taf_dial`, `version_try`, `taf_labels`,
-       `mission_create`, `mission`, `business_context`, `app_act`).
+     - 14 writes (`taf_task`, `run_stop`, `taf_pause`, `taf_resume`, `taf_door_api`, `taf_dial`, `version_try`,
+       `taf_labels`, `mission_create`, `mission`, `business_context`, `app_act`, `create_item`, `update_item`).
+       `taf_resume` resumes a paused schedule and never lifts a halt; its Card asks for each one.
 
      None sends outside, moves money or deletes. `web_read` (its URL can carry the run's context to the host it names),
      `taf_results` (where results go) and `version_install` (what runs unattended later) aren't named: they stay

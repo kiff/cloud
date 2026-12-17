@@ -189,8 +189,15 @@ Get the contract onto the tenant:
 - `POST /v1/me/domain/validate` — check YAML (`Content-Type: application/yaml`)
   and get every grammar error back, with field paths, **without** storing.
 - `PUT /v1/me/domain` — set the tenant's first (default) domain from YAML.
-- Draft flow (what the authoring UI uses): `PUT /v1/me/domain/draft` then
-  `POST /v1/me/domain/draft/activate`.
+- Draft flow: `PUT /v1/me/domain/draft` saves a draft that grants nothing;
+  `GET /v1/me/domain/draft` serves it with its `digest` and `prepared_by`;
+  `POST /v1/me/domain/draft/activate` with `{"digest": …}` activates exactly
+  that draft (a draft changed since is refused with 409).
+- **If you're an agent drafting for a person** (the setup agent's key): you
+  may save the draft, never activate it. Show the person what it says, and
+  they activate it with their own signature. If the person has a draft of
+  their own open, your save is refused with 409 `persons_draft`: tell them,
+  and don't replace it.
 - `POST /v1/me/domain/template` — apply a prebuilt template by slug.
 - **Multi-domain**: `POST /v1/me/domains` adds an additional (non-default)
   domain from validated YAML; `PUT /v1/me/domains/{slug}` re-authors one in
