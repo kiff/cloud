@@ -5,6 +5,7 @@
   "airtable.json",
   "asana.json",
   "ashby.json",
+  "attio.json",
   "bexio.json",
   "box.json",
   "cal.json",
@@ -81,6 +82,11 @@
     "d3e1622bdbd5ec6cfb5672ec207e70c91c12be7dca485eae969eb9806c6dd6f0"
   },
   {
+   "file": "attio.json",
+   "sha256":
+    "0558612644318a46b003922dac56a440b9291446f7c552c20f262c4fded27564"
+  },
+  {
    "file": "box.json",
    "sha256":
     "7355abb32a2b11b497cee16cfa0005b76fd35ccbf54145e9c5418de72df269b4"
@@ -88,7 +94,7 @@
   {
    "file": "bexio.json",
    "sha256":
-    "3157aa93ac5d8ccbe7f95bfeaf42dae4550c0aea13fbba15894e3314481a5d5a"
+    "9a145e93a16408938266833db7e07e1528e9b84949c8a0ffb33693f20ac84dbb"
   },
   {
    "file": "bitbucket.json",

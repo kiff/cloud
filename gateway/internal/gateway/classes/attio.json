@@ -1,0 +1,37 @@
+{
+ "app": "attio",
+ "what": "Attio (attio): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Attio's sign-in, is held by its own row, so a Card's count answers it."
+ ],
+ "tools": [
+  {
+   "name": "ATTIO_PEOPLE_GET_PERSON",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers one person record by its id, its attribute entries with their temporal and audit metadata. A read of the workspace's own records, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ATTIO_PEOPLE_LIST_PERSONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the person records its filter and sort pick, a page at a time. A read of the workspace's own records, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ATTIO_POST_V2_LISTS_LIST_ENTRIES_QUERY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the entries of one list its filter and sort pick (POST /v2/lists/{list}/entries/query, a query that writes nothing). A read of the workspace's own records, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "ATTIO_POST_V2_OBJECTS_OBJECT_RECORDS_QUERY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the people, company or other records its filter and sort pick (POST /v2/objects/{object}/records/query, a query that writes nothing). A read of the workspace's own records, and it carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  }
+ ]
+}
