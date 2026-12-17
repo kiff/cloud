@@ -213,3 +213,42 @@ func TestDraftActivate_AnswersTheSignedDomainsVersion(t *testing.T) {
 		t.Fatalf("gateway moved: %+v %v", d, err)
 	}
 }
+
+// Invariant: a signed draft that adds a domain counts against the plan's domain cap, as create does
+// Category: money
+// Attack: an account at its plan's domain cap adds domain after domain by signing drafts, since activate now adds a domain beside the default instead of replacing it
+// Refused: at the cap, signing a new domain is 403 domain limit reached and nothing changes; signing a domain already in force still goes; under the cap a new one goes
+func TestDraftActivate_ANewDomainCountsAgainstThePlansCap(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		max      int
+		draft    string
+		want     int
+		wantRows int
+	}{
+		"a new domain at the cap":        {1, strings.TrimSpace(validE2EYAML), http.StatusForbidden, 1},
+		"the domain in force at the cap": {1, strings.Replace(gatewayDefaultYAML, "risk: high", "risk: low", 1), http.StatusOK, 1},
+		"a new domain under the cap":     {2, strings.TrimSpace(validE2EYAML), http.StatusOK, 2},
+	} {
+		src := domain.NewMemorySource()
+		if err := src.Save(context.Background(), "tenant-A", []byte(gatewayDefaultYAML)); err != nil {
+			t.Fatal(err)
+		}
+		max := c.max
+		h := handlers.NewDraftHandler(src, domain.NewMemoryDraftSource(), executors.DefaultRegistry(), &fakeResetter{}, nil,
+			handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))),
+			handlers.WithDraftMaxDomains(func(context.Context, string) int { return max }))
+		inner := http.NewServeMux()
+		h.Register(inner)
+		mux := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}})
+		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(c.draft)))
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, activateReq(t, mux))
+		if rec.Code != c.want {
+			t.Errorf("%s: activate = %d, want %d: %s", name, rec.Code, c.want, rec.Body)
+		}
+		if all, _ := src.List(context.Background(), "tenant-A"); len(all) != c.wantRows {
+			t.Errorf("%s: %d domains in force, want %d", name, len(all), c.wantRows)
+		}
+	}
+}

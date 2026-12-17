@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -75,6 +76,17 @@ type DraftHandler struct {
 	logger   *slog.Logger
 
 	maxYAMLBytes int64
+
+	// maxDomainsFor is the tenant's plan domain cap (<= 0 unlimited; nil
+	// unenforced), checked when a signed draft adds a domain.
+	maxDomainsFor func(ctx context.Context, tenantID string) int
+}
+
+// WithDraftMaxDomains enforces the plan's domain cap on activate: a
+// signed draft that adds a domain beside those in force is refused once
+// the tenant is at its cap, as create is.
+func WithDraftMaxDomains(fn func(ctx context.Context, tenantID string) int) DraftOption {
+	return func(h *DraftHandler) { h.maxDomainsFor = fn }
 }
 
 // DraftOption configures DraftHandler.
@@ -374,6 +386,30 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "draft_unworded", "lines_error": why,
 			"message": "KIFF can't word this draft in your language, so it can't be signed: a custom domain is read only by the names it gives in the signer's language, every state, action, parameter and role named"})
 		return
+	}
+
+	// A signed draft that adds a domain beside those in force counts
+	// against the plan's cap, as create does; one that rewrites a domain
+	// in force adds nothing.
+	if h.maxDomainsFor != nil {
+		if max := h.maxDomainsFor(r.Context(), id.Tenant); max > 0 {
+			signed, _ := domain.DeriveStorageIdentity(td.YAML)
+			existing, lerr := h.source.List(r.Context(), id.Tenant)
+			if lerr != nil {
+				h.logger.ErrorContext(r.Context(), "draft: list failed on the cap check", slog.String("tenant", id.Tenant), slog.String("err", lerr.Error()))
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "activate draft failed"})
+				return
+			}
+			inForce := slices.ContainsFunc(existing, func(d domain.TenantDomain) bool { return d.DomainID == signed })
+			if !inForce && len(existing) >= max {
+				writeJSON(w, http.StatusForbidden, map[string]any{
+					"error":       "domain limit reached for this plan; delete a domain or upgrade",
+					"max_domains": max,
+					"count":       len(existing),
+				})
+				return
+			}
+		}
 	}
 
 	if err := h.commitActivate(r.Context(), id.Tenant, td.YAML); errors.Is(err, errDraftChanged) {
