@@ -1,0 +1,40 @@
+{
+  "title": "Close a ticket only once it's answered",
+  "narrative": "An open ticket can be answered but not closed: closing an unanswered ticket would leave a customer without a reply. Once it's answered, closing is allowed. A goodwill credit runs only under a Card the owner issued, so without one it's refused.",
+  "steps": [
+    {
+      "kind": "ingest",
+      "description": "A ticket is opened by email (state → OPEN)."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "CLOSE_TICKET",
+      "actor_id": "support-agent",
+      "parameters": {},
+      "expect": "blocked",
+      "expect_reason": "state_not_allowed",
+      "description": "The agent tries to close it unanswered. Refused."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "REPLY",
+      "actor_id": "support-agent",
+      "parameters": {},
+      "expect": "allowed",
+      "description": "The agent replies. Allowed. Signed receipt."
+    },
+    {
+      "kind": "ingest",
+      "event": { "type": "TICKET_ANSWERED", "payload": {} },
+      "description": "The ticket is answered (state → ANSWERED)."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "CLOSE_TICKET",
+      "actor_id": "support-agent",
+      "parameters": {},
+      "expect": "allowed",
+      "description": "Now it's answered, closing is allowed."
+    }
+  ]
+}

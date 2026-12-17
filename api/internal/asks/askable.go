@@ -26,7 +26,7 @@ func (r Route) pattern() string { return r.Method + " " + r.Path }
 // Askable are the acts a computer may ask its phone for: the act routes the
 // computer would send itself, if it approved. KIFF's: confirming a draft,
 // issuing or widening a Card, and approving one held call once. tafs cloud's: switching to a version,
-// going back, going live, and installing a trial (each checks the
+// going live, and installing a trial (each checks the
 // signature through KIFF's device-signature, which closes the ask).
 //
 // Nothing that adds or removes a device, a key, a passkey or a member,
@@ -41,7 +41,6 @@ var Askable = []Route{
 	// hold (NeverAskable names its other answers and its read).
 	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/approve-once"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/switch"},
-	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/go-back"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/live"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
 }
