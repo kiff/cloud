@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"unicode"
 )
 
 // cardLanguages are the languages beyond the eight that have the Card's lines.
@@ -158,6 +159,50 @@ func TestOwnerAsksNeedEveryLineAndTheirOwnHeldLines(t *testing.T) {
 		w := en // English's held lines
 		if setOwnerAsks(&w, l) {
 			t.Errorf("%s: laid over with English's held lines", l)
+		}
+	}
+}
+
+// scriptOf is the writing system most of line's letters are in.
+func scriptOf(line string) string {
+	scripts := []*unicode.RangeTable{unicode.Latin, unicode.Cyrillic, unicode.Greek, unicode.Arabic, unicode.Hebrew,
+		unicode.Devanagari, unicode.Bengali, unicode.Armenian, unicode.Georgian, unicode.Han, unicode.Hiragana,
+		unicode.Katakana, unicode.Hangul, unicode.Khmer, unicode.Lao, unicode.Thai}
+	names := []string{"Latin", "Cyrillic", "Greek", "Arabic", "Hebrew", "Devanagari", "Bengali", "Armenian", "Georgian",
+		"Han", "Han", "Han", "Hangul", "Khmer", "Lao", "Thai"}
+	count := map[string]int{}
+	for _, r := range line {
+		for i, s := range scripts {
+			if unicode.Is(s, r) {
+				count[names[i]]++
+				break
+			}
+		}
+	}
+	best := ""
+	for name, n := range count {
+		if best == "" || n > count[best] || (n == count[best] && name < best) {
+			best = name
+		}
+	}
+	return best
+}
+
+// Each line is written mostly in its language's own script, the one its
+// held line is in: an English line, however worded, fails every language
+// not written in Latin letters.
+func TestOwnerAskLinesAreInTheirLanguagesScript(t *testing.T) {
+	for _, l := range cardLanguages(t) {
+		x := ownerAsksMore[l]
+		want := scriptOf(EmailMore[l]["HeldUnknownMoney"])
+		lines := []string{x.WhyProbation, x.FinaliseNumber, x.Finalise, x.SendNumber, x.Send, x.Subject, x.Message, x.NoMessage}
+		for _, line := range x.Asks {
+			lines = append(lines, line)
+		}
+		for _, line := range lines {
+			if got := scriptOf(line); got != want {
+				t.Errorf("%s: %q is in %s, not %s", l, line, got, want)
+			}
 		}
 	}
 }
