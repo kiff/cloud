@@ -31,9 +31,10 @@ type PreparedBy string
 const (
 	PreparedByCoach  PreparedBy = "coach"
 	PreparedByPerson PreparedBy = "person"
-	// PreparedByApp is a draft an app saved with the account's key (KIFF
-	// Guard's observe mode): it says which key saved it, never who wrote it.
-	PreparedByApp PreparedBy = "app"
+	// PreparedByObserved is a draft an app saved with the account's key
+	// (KIFF Guard's observe mode): its line says which key saved it, never
+	// who wrote it.
+	PreparedByObserved PreparedBy = "observed"
 )
 
 // Context is what the lines need beyond the Spec: who prepared the draft,
@@ -66,7 +67,7 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 		out = append(out, say.Say("DomainPreparedByCoach", "template", names.Template))
 	case PreparedByPerson:
 		out = append(out, say.Say("DomainPreparedByYou"))
-	case PreparedByApp:
+	case PreparedByObserved:
 		out = append(out, say.Say("DomainPreparedByApp"))
 	default:
 		return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)

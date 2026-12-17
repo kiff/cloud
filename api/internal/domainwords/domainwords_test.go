@@ -116,7 +116,7 @@ func TestConsentLinesComeFirst(t *testing.T) {
 	if err != nil || you[0] != "You wrote these rules. Nothing in them applies until you sign." {
 		t.Fatalf("person: %q, %v", you, err)
 	}
-	app, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByApp})
+	app, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByObserved})
 	if err != nil || app[0] != "An app using your account's key saved these rules. Nothing in them applies until you sign." {
 		t.Fatalf("app: %q, %v", app, err)
 	}
