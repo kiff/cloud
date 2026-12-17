@@ -198,9 +198,10 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		filled, err := withAccountUnit(r.Context(), h.units, id.Tenant, yamlBytes)
+		var unknown unitUnknown
 		switch {
-		case errors.Is(err, errAccountUnitUnknown):
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "account_unit_unknown",
+		case errors.As(err, &unknown):
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "account_unit_unknown", "reason": unknown.reason,
 				"message": "this domain's amounts need the account's currency, and its connected money tools don't name exactly one counted in cents; nothing was saved"})
 			return
 		case err != nil:

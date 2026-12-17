@@ -126,14 +126,17 @@ func TestATemplateDraftNeverReplacesThePersonsDraft(t *testing.T) {
 // Refused: no money tool, one with no unit, two units, or a scale other than cents is 409 account_unit_unknown and saves
 // nothing; an unreadable list is 503
 func TestATemplateDraftNamesTheAccountsOneCurrencyOrIsntSaved(t *testing.T) {
-	for why, units := range map[string][]handlers.AccountUnit{
-		"no money tool":           nil,
-		"a tool with no unit":     {eur, {Unit: "", Scale: 2}},
-		"two currencies":          {eur, {Unit: "USD", Scale: 2}},
-		"a currency not in cents": {{Unit: "JPY", Scale: 0}},
+	for why, c := range map[string]struct {
+		units  []handlers.AccountUnit
+		reason string
+	}{
+		"no money tool":           {nil, "none"},
+		"a tool with no unit":     {[]handlers.AccountUnit{eur, {Unit: "", Scale: 2}}, "unnamed"},
+		"two currencies":          {[]handlers.AccountUnit{eur, {Unit: "USD", Scale: 2}}, "several"},
+		"a currency not in cents": {[]handlers.AccountUnit{{Unit: "JPY", Scale: 0}}, "unnamed"},
 	} {
 		drafts := domain.NewMemoryDraftSource()
-		if code, out := putDraft(t, draftAs(drafts, coachKey, units...), "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "account_unit_unknown" {
+		if code, out := putDraft(t, draftAs(drafts, coachKey, c.units...), "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "account_unit_unknown" || out["reason"] != c.reason {
 			t.Errorf("%s: %d %v", why, code, out)
 		}
 		if _, err := drafts.Load(context.Background(), "tenant-A"); err == nil {

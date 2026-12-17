@@ -90,10 +90,21 @@ func WithDraftAccountUnits(f AccountUnits) DraftOption {
 	return func(h *DraftHandler) { h.units = f }
 }
 
-// errAccountUnitUnknown is why a template draft whose amounts need a currency
-// isn't saved: the account's connected money tools don't name exactly one
-// currency counted in cents.
-var errAccountUnitUnknown = errors.New("account_unit_unknown")
+// unitUnknown is why a template draft whose amounts need a currency isn't
+// saved: the account's connected money tools don't name exactly one currency
+// counted in cents. reason says which, for Coach's sentence: none (no money
+// tool connected), several (more than one currency) or unnamed (a tool with
+// no unit, or one not counted in cents).
+type unitUnknown struct{ reason string }
+
+func (u unitUnknown) Error() string { return "account_unit_unknown: " + u.reason }
+
+// The account_unit_unknown reasons.
+const (
+	unitNone    = "none"
+	unitSeveral = "several"
+	unitUnnamed = "unnamed"
+)
 
 // templateCents is the scale the standard domains' amounts are counted in:
 // their amount parameters are cents.
@@ -123,23 +134,30 @@ func withAccountUnit(ctx context.Context, units AccountUnits, tenantID string, y
 		return yml, nil
 	}
 	if units == nil {
-		return nil, errAccountUnitUnknown
+		return nil, unitUnknown{unitNone}
 	}
 	read, err := units(ctx, tenantID)
 	if err != nil {
 		return nil, err
 	}
 	if len(read) == 0 {
-		return nil, errAccountUnitUnknown
+		return nil, unitUnknown{unitNone}
 	}
 	one := read[0]
 	for _, u := range read {
-		if u.Unit == "" || u != one {
-			return nil, errAccountUnitUnknown
+		if u.Unit == "" {
+			return nil, unitUnknown{unitUnnamed}
 		}
 	}
-	if one.Scale != templateCents {
-		return nil, errAccountUnitUnknown
+	for _, u := range read {
+		if u.Unit != one.Unit {
+			return nil, unitUnknown{unitSeveral}
+		}
+	}
+	for _, u := range read {
+		if u.Scale != templateCents {
+			return nil, unitUnknown{unitUnnamed}
+		}
 	}
 	for _, p := range amounts {
 		setMapValue(p, "unit", one.Unit)
