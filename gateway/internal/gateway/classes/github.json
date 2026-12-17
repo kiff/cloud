@@ -5,7 +5,8 @@
   "A call that hands its caller a credential, or lets it set one it then holds, is irreversible and asks its owner on every call (hands_out credential).",
   "A read that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "\"user\" in a read planque marks read-only is the path segment a person's own packages, events, repositories, projects, organizations and subscriptions hang from, so it doesn't raise that read (nouns); a read that answers people (a profile, the signed-in person's own, emails, followers, social accounts, a search of users, who's blocked, who may push to a protected branch) has its own held row, and a write of users still raises. \"card\" is a project board's card, never a payment card.",
-  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
+  "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads.",
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without GitHub's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "tools": [
   {
@@ -929,6 +930,83 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the connected GitHub account's identity, its login and name, as the connection service describes the call: the signed-in account's own identity. It carries no token and no file. URL fields, for review: GitHub's own identity read (GET /user) also answers avatar_url (the avatar), html_url and blog (profile pages) and API addresses (url, repos_url and the like), which reach nothing private without the key. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_API_ROOT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the API's root (GET /): the URL templates of its endpoints, the same for every caller. It carries no token and no link to the account's content. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_CHECK_FOLLOWING",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether the signed-in person follows a user (GET /user/following/{username}), a read about people, held as GitHub's other people reads are. GitHub answers 204 for yes and 404 for no, with no body, so it carries no token and no link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_CHECK_IF_GIST_IS_STARRED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether the signed-in person starred a gist (GET /gists/{gist_id}/star). GitHub answers 204 for yes and 404 for no, with no body, so it carries no token and no link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a pull request was merged (GET /repos/{owner}/{repo}/pulls/{pull_number}/merge). GitHub answers 204 for yes and 404 for no, with no body, so it carries no token and no link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_CHECK_IF_PULL_REQUEST_MERGED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether a pull request was merged (GET /repos/{owner}/{repo}/pulls/{pull_number}/merge), the same call as GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED. GitHub answers 204 for yes and 404 for no, with no body, so it carries no token and no link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_CHECK_REPOSITORY_STARRED",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers whether the signed-in person starred a repository (GET /user/starred/{owner}/{repo}). GitHub answers 204 for yes and 404 for no, with no body, so it carries no token and no link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_CHECK_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the authorization of the OAuth token the caller sends to an OAuth app (POST /applications/{client_id}/token): its scopes, its app, its user and token, the live token itself, which the answer puts in the run's record, where whoever holds the record holds the token. A row is classed by what its answer carries, wherever the token came from, and the call runs on the app's own client secret, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "GITHUB_COMPARE_TWO_COMMITS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the commits between two points and each changed file with its patch, the person's own content, and its blob_url, raw_url and contents_url (GET /repos/{owner}/{repo}/compare/{basehead}). On a private repository those are github.com pages and API addresses behind the repository's own sign-in, and none carries a token, unlike the contents read's download_url that GITHUB_GET_REPOSITORY_CONTENT's row holds. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_MANAGE_SECRETS_IN_SELECTED_REPOSITORIES",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: whatever its name says, answers the repositories that can use an organization's Actions secret (GET /orgs/{org}/actions/secrets/{secret_name}/repositories), each with its name and URLs; GitHub's answer has no value field, so it never carries the secret itself. Which repositories get a secret is a read of who can get in, held on every app. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_RENDER_A_MARKDOWN_DOCUMENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the HTML of the markdown text the caller sends (POST /markdown); the POST stores nothing. It carries no token and no link beyond those the caller's own text holds. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GITHUB_VALIDATE_CREDENTIAL",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Checks the connection's credential with no arguments, as the connection service lists it (Validate credential, under the user and read:user scopes). Neither that listing nor a test call shows its answer is a status alone with no part of the credential echoed back, and GITHUB_CHECK_TOKEN's answer echoes the token it checks. Until one shows that, it is taken as able to answer the credential, so whoever holds the answer holds it: it hands out a credential and asks every call, as GITHUB_CHECK_TOKEN does."
   }
  ],
  "nouns": [
