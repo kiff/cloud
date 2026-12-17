@@ -156,7 +156,7 @@ func NewPostgresSource(pool *pgxpool.Pool) *PostgresSource {
 // keeps resolving one domain while the table can hold many.
 func (p *PostgresSource) Load(ctx context.Context, tenantID string) (TenantDomain, error) {
 	const stmt = `
-		SELECT yaml, version, domain_id, slug
+		SELECT yaml, version, domain_id, slug, is_default
 		FROM ` + tenant.MetaSchema + `.tenant_domains
 		WHERE tenant_id = $1
 		ORDER BY is_default DESC, created_at ASC, domain_id ASC
@@ -168,8 +168,9 @@ func (p *PostgresSource) Load(ctx context.Context, tenantID string) (TenantDomai
 		version   int
 		domainID  string
 		slug      string
+		isDefault bool
 	)
-	if err := row.Scan(&yamlBytes, &version, &domainID, &slug); err != nil {
+	if err := row.Scan(&yamlBytes, &version, &domainID, &slug, &isDefault); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return TenantDomain{}, ErrDomainNotFound
 		}
@@ -181,11 +182,12 @@ func (p *PostgresSource) Load(ctx context.Context, tenantID string) (TenantDomai
 		domainID, slug = DeriveStorageIdentity(yamlBytes)
 	}
 	return TenantDomain{
-		TenantID: tenantID,
-		YAML:     yamlBytes,
-		Version:  version,
-		DomainID: domainID,
-		Slug:     slug,
+		TenantID:  tenantID,
+		YAML:      yamlBytes,
+		Version:   version,
+		DomainID:  domainID,
+		Slug:      slug,
+		IsDefault: isDefault,
 	}, nil
 }
 

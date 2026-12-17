@@ -608,6 +608,9 @@ type CardLimit struct {
 	// Per names the argument a per-item total counts each value of apart
 	// ("invoice_id"), with status "per_item": it has no single used or left.
 	Per string `json:"per,omitempty"`
+	// Actions, when set, are the only tools whose calls the total counts;
+	// empty counts every tool the Card covers.
+	Actions []string `json:"actions,omitempty"`
 	// Unit and Scale say what a summed amount means (unit EUR, scale 2:
 	// 8000 is 80.00 EUR), when the domain declares it. Empty unit: bare.
 	Unit  string `json:"unit,omitempty"`

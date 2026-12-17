@@ -206,7 +206,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// tool for every call and the Card counts its calls, so the
 			// person's read lets it run within that count. Elsewhere it would
 			// still ask each call, so the apps offer nothing below its class.
-			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCounts()) {
+			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCountsFor(action)) {
 				g["kind_floor"] = tc.Class
 			}
 			// Whether review says what the tool does, so the apps mark its
@@ -249,7 +249,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// (cardwords), so the row says the limit is KIFF's (gate_limit:
 			// guard) rather than pointing at a limit the Card doesn't draw.
 			delete(g, "gate_limit")
-			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCounts() {
+			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) {
 				g["gate_limit"] = gateLimitGuard
 			}
 		}

@@ -628,7 +628,7 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !m.OwnerCounts() {
+		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
 			return false
 		}
 		n++
@@ -706,7 +706,7 @@ func perActionBounds(m Mandate, req Request) bool {
 // its calls, that req draws on.
 func totalBounds(m Mandate, req Request) bool {
 	for _, a := range m.Aggregates {
-		if a.OwnerTotalOn(req.AmountArg) && (a.Quantity.Kind == KindCount || carriesAmount(req, a.Quantity.Parameter)) {
+		if a.OwnerTotalOn(req.Action, req.AmountArg) && (a.Quantity.Kind == KindCount || carriesAmount(req, a.Quantity.Parameter)) {
 			return true
 		}
 	}

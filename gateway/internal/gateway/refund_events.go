@@ -55,7 +55,9 @@ func (g *Gateway) refundEvent(w http.ResponseWriter, r *http.Request, secret str
 		return
 	}
 	id, ts := r.Header.Get("Planque-Event-Id"), r.Header.Get("Planque-Event-Timestamp")
-	if !signedByConnection(secret, id, ts, r.Header.Get("Planque-Event-Signature"), raw, g.now()) {
+	// An id that starts as a classify request's signed one is never an event's,
+	// so a signature over a classify request is never one over an event either.
+	if strings.HasPrefix(id, classifyIDPrefix) || !signedByConnection(secret, id, ts, r.Header.Get("Planque-Event-Signature"), raw, g.now()) {
 		http.Error(w, "the event's signature is invalid or expired", http.StatusUnauthorized)
 		return
 	}

@@ -749,6 +749,29 @@ vendor's own claim, unchecked, and relayed from servers we don't control. A hint
 - the identity read calls no tool with the read-only mark and an identity noun but no `get_` or `list_` verb (an
   `update_organization` marked read-only is never called), and none the vendor marks destructive.
 
+### The class the connection asks for before it connects a tool
+
+The connection service marks reads before KIFF has connected anything: in its catalog search and app guides, when it
+refuses a setup read that isn't one, and in the `read_only` it declares at connect. It doesn't class them itself. It asks
+KIFF with `POST /v1/classify` on the gateway:
+
+- **Only the connection service is answered.** It signs the request with its event secret. The MAC is taken over
+  `classify:` plus the request's id, its timestamp and the body, so a refund event's signature is never one over this
+  request. A timestamp more than five minutes off is refused.
+- **The body** is a list of 1 to 1000 tools:
+  `{vendor_tool, name, app, description, input_schema, output_schema, read_only_hint, destructive_hint, money, operation}`.
+  `vendor_tool` is required, and a key KIFF doesn't know refuses the whole request.
+- **The answer** has, for each tool in order: `{vendor_tool, class, opens, conditioned, unknown, unproved, floor, known, hands_out}`.
+  This is the class record KIFF stores for that tool when it connects it through one of the connection's grants.
+  - `conditioned` is also true when the tool's app hands out access by an argument a call sends (`hands_out: some`), such
+    as Wrike's `withUrls`. `class` is then what a call that sends neither takes, and KIFF classes each call again.
+  - `classes_version` digests the reviewed tables and the build of the rules that read them. A cache keyed on it is read
+    again when either changes.
+- **The vendor's read-only mark counts only when nothing about the tool says it can change things.** That means its name
+  (GraphQL, execute, raw, a custom request), its description ("including mutations", any request) and its arguments (a
+  document, SQL, a script, a body, a method beside a url) (`MayChange`). Unknown is a write.
+- Answering classes nothing, stores nothing and allows nothing.
+
 ## Part 2: a generic identity read at every callback (planque)
 
 At each OAuth callback, planque reads whose account the sign-in is, by one rule:

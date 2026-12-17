@@ -107,6 +107,8 @@ func TestAnAskNamesOnlyAListedActOnAListedHost(t *testing.T) {
 		{http.MethodPost, "https://cloud.tafs.test/v1/me/mandates"},
 		{http.MethodPost, "https://api.kiff.test/v1/tafs/t1/versions/3/live"},
 		{http.MethodPost, "https://api.kiff.test/v1/me/pairings"},
+		// Going back to a version: tafs cloud serves no such route, so no computer asks for it.
+		{http.MethodPost, "https://cloud.tafs.test/v1/tafs/t1/versions/3/go-back"},
 		{http.MethodPost, "not a url"},
 	} {
 		if _, err := hosts.Check(bad.method, bad.url); !errors.Is(err, ErrNotAskable) {
