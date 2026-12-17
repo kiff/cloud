@@ -140,6 +140,7 @@ func TestCreateDomain_LimitReachedRerenders(t *testing.T) {
 	mgr := newOnboardingTestSessionManager(t)
 	srv := createDomainAPI(t, http.StatusForbidden, map[string]any{
 		"error":       "domain limit reached for this plan; delete a domain or upgrade",
+		"code":        "domain_limit_reached",
 		"max_domains": 5, "count": 5,
 	})
 	gated := newDomainsMux(t, srv, mgr)
