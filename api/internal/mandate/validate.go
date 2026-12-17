@@ -353,6 +353,9 @@ func validateOpens(action string, os []Opening) error {
 		if !GatedClass(o.Class) {
 			return fmt.Errorf("%w: %s opens %q; a Card opens irreversible, delete or money", ErrInvalidMandate, action, o.Class)
 		}
+		if o.Within && o.Class != ClassMoney {
+			return fmt.Errorf("%w: %s's opening of %s says within; only a money opening does", ErrInvalidMandate, action, o.Class)
+		}
 		if (o.Argument == "") != (o.Value == "") {
 			return fmt.Errorf("%w: %s's opening of %s names an argument and its value together, or neither", ErrInvalidMandate, action, o.Class)
 		}

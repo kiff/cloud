@@ -9,6 +9,7 @@ func init() {
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sans devise)",
 
 		UpToEach:             func(amount string) string { return "jusqu'à " + amount + " par appel" },
+		AtMost:               func(total string) string { return "soit au plus " + total },
 		MoreAsksFirst:        " ; au-delà, votre accord est demandé d'abord",
 		ThenAsks:             ", puis votre accord est demandé",
 		EachCallAsks:         "Chaque appel attend d'abord votre accord",

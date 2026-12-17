@@ -44,7 +44,7 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	for _, tenant := range []string{"t_k4", "t_plain", "t_new"} {
 		var on mandate.Request
 		h.classInto(ctx, tenant, &on)
-		if !on.K4 || on.Class != "money" || on.ClassArgs["status"] != "finalize" || on.OwnerAsk != words.OwnerAskEachCall || on.OwnerAskWhy == "" || on.OwnerAskUnlessCounted {
+		if !on.K4 || on.Class != "money" || on.ClassArgs["status"] != "finalize" || on.OwnerAsk != words.OwnerAskEachCall || on.OwnerAskWhy == "" || !on.OwnerAskUnlessCounted {
 			t.Errorf("a money call on %s: %+v", tenant, on)
 		}
 	}
@@ -61,8 +61,9 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	// whatever a Card counts: it may move money under another verb, so it asks
 	// with words.OwnerAskUnknownMoney and its hold says so. A write no review
 	// proves asks with it too, and a Card's count may answer it. A money call
-	// never lets them, and keeps each_call: KIFF knows it moves money. A
-	// delete is refused until opened, and decided by the Card once it is.
+	// asks with each_call, as KIFF knows it moves money, until Cards that
+	// bound its amount answer it (mandate.BoundedMoney). A delete is refused
+	// until opened, and decided by the Card once it is.
 	var fin, unreviewed, unknown, unproved, money, del mandate.Request
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible", reviewed: true}), "t_k4", &fin)
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &unreviewed)
@@ -81,20 +82,29 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	if unproved.OwnerAsk != words.OwnerAskUnknownMoney || !unproved.OwnerAskUnlessCounted {
 		t.Errorf("a write no review proves: %+v", unproved)
 	}
-	if money.OwnerAsk != words.OwnerAskEachCall || money.OwnerAskUnlessCounted {
+	if money.OwnerAsk != words.OwnerAskEachCall || !money.OwnerAskUnlessCounted {
 		t.Errorf("a money call: %+v", money)
 	}
-	// Money is never answered by a count, even where review proves the call
-	// or its class is a write no review proves: the flag is irreversible's
-	// alone, so a Card that opens and counts money still asks each call.
+	// The Card is the rule: a money call, reviewed or not, asks each call
+	// until Cards that bound its amount answer it. What's answered is only
+	// its class's ask: a count alone never is (mandate.BoundedMoney).
 	for name, cc := range map[string]callClass{
 		"reviewed": {class: "money", reviewed: true},
 		"unproved": {class: "money", by: mandate.ClassByUnproved},
 	} {
 		var r mandate.Request
 		h.classInto(withClass(context.Background(), cc), "t_k4", &r)
-		if r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
+		if r.OwnerAsk != words.OwnerAskEachCall || !r.OwnerAskUnlessCounted {
 			t.Errorf("a %s money call: %+v", name, r)
+		}
+	}
+	// An ask the gateway sent for the tool is never the Cards' to answer: a
+	// key KIFF holds, a link handed out, the owner's profile, a refund's case.
+	for _, code := range []string{words.OwnerAskSealedMoney, words.OwnerAskEachCall, "second_refund", "no_request_id"} {
+		r := mandate.Request{OwnerAsk: code}
+		h.classInto(withClass(context.Background(), callClass{class: "money", reviewed: true}), "t_k4", &r)
+		if r.OwnerAsk != code || r.OwnerAskUnlessCounted {
+			t.Errorf("a money tool's own ask %s: %+v", code, r)
 		}
 	}
 	// The mark is taken out with the class; only a true reads as reviewed.

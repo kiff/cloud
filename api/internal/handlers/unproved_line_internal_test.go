@@ -47,7 +47,7 @@ func TestAnUnprovedToolsOpeningSaysItsAppDoesntSay(t *testing.T) {
 			t.Fatalf("%s: OpensUnproved %q", l, w.OpensUnproved)
 		}
 		shown := openingCard()
-		withOwnLines(shown, unproved, w)
+		withOwnLines(shown, cardTools{unproved: unproved}, w)
 		lines, _ := shown["lines"].([]string)
 		at := func(s string) int { return slices.Index(lines, s) }
 		u, i := at(w.OpensUnproved), at(w.OpensIrreversible)
@@ -57,7 +57,7 @@ func TestAnUnprovedToolsOpeningSaysItsAppDoesntSay(t *testing.T) {
 		// Shown with no unproved tools recorded, each reads as any
 		// irreversible opening, never the other way round.
 		plain := openingCard()
-		withOwnLines(plain, nil, w)
+		withOwnLines(plain, cardTools{}, w)
 		if got, _ := plain["lines"].([]string); slices.Contains(got, w.OpensUnproved) {
 			t.Errorf("%s: an opening read as unproved with no tools known: %q", l, got)
 		}
@@ -86,7 +86,7 @@ func TestUnreadableClassesWordEveryOpeningAsUnproved(t *testing.T) {
 		r := httptest.NewRequest(http.MethodGet, "/", nil)
 		r.Header.Set("Accept-Language", string(l))
 		shown := openingCard()
-		withOwnLines(shown, h.unprovedTools(r, "t1"), w)
+		withOwnLines(shown, cardTools{unproved: h.unprovedTools(r, "t1")}, w)
 		lines, _ := shown["lines"].([]string)
 		if n := len(slices.DeleteFunc(slices.Clone(lines), func(s string) bool { return s != w.OpensUnproved })); n != 2 || slices.Contains(lines, w.OpensIrreversible) {
 			t.Errorf("%s: both openings read as unproved, none as merely irreversible: %q", l, lines)
@@ -120,7 +120,7 @@ func TestTheUnprovedLineNamesNoToolOrApp(t *testing.T) {
 			t.Errorf("the widening takes the action only: %q", mandate.UnprovedFormat)
 		}
 		shown := openingCard()
-		withOwnLines(shown, map[string]bool{"subscribe": true}, w)
+		withOwnLines(shown, cardTools{unproved: map[string]bool{"subscribe": true}}, w)
 		for _, line := range shown["lines"].([]string) {
 			if strings.HasPrefix(line, w.OpensUnproved) && line != w.OpensUnproved {
 				t.Errorf("%s: the opening line carries more than its sentence: %q", l, line)
