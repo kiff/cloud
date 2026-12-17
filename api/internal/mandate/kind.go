@@ -56,7 +56,9 @@ func worseClass(a, b string) string {
 // Card it's the gateway's class.
 func KindClass(ms []Mandate, req Request, now time.Time) string {
 	floor := req.ClassFloor
-	if floor == "" || ClassRank(floor) > ClassRank(req.Class) {
+	// A floor the contract doesn't list is kept: it is the strictest there
+	// is, so the Card's kind floored at it reads as that floor, never lower.
+	if floor == "" || (contract.KnownClass(floor) && ClassRank(floor) > ClassRank(req.Class)) {
 		floor = req.Class
 	}
 	out, found := "", false
