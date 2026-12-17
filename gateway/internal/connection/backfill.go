@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
@@ -173,17 +174,6 @@ func (b *Backfill) Run(ctx context.Context) (BackfillCounts, error) {
 	return c, nil
 }
 
-// classRank orders the classes for counting a rise; a class it doesn't
-// list counts as the strictest.
-func classRank(class string) int {
-	for i, c := range []string{"read", "write", "irreversible", "delete", "money"} {
-		if c == class {
-			return i
-		}
-	}
-	return 5
-}
-
 // countChange counts what filling r with schema changes in its tool's class
 // record, read as a call reads the tool.
 func (b *Backfill) countChange(ctx context.Context, c *BackfillCounts, tools map[string]map[string]gateway.Tool, r backfillRow, schema json.RawMessage) error {
@@ -218,10 +208,10 @@ func (b *Backfill) countChange(ctx context.Context, c *BackfillCounts, tools map
 		c.RecordChanges++
 		changed = true
 	}
-	if classRank(after.Class) > classRank(before.Class) {
+	if contract.ClassRank(after.Class) > contract.ClassRank(before.Class) {
 		c.ClassRises++
 	}
-	if classRank(after.Floor) > classRank(before.Floor) {
+	if contract.ClassRank(after.Floor) > contract.ClassRank(before.Floor) {
 		c.FloorRises++
 	}
 	if mayRead && !t.PersonMaySayRead(ca, bya) {
