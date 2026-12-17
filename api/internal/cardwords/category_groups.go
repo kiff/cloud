@@ -2,10 +2,12 @@ package cardwords
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // The four groups a category's line is in, as the apps head them.
@@ -178,4 +180,36 @@ func browserName(action string) string {
 		return m[1]
 	}
 	return ""
+}
+
+// CategoryWords are the lines in w's language: a category's name labelled
+// with its group's words ("Money: asks you first"), the unclear line as its
+// own sentence for its group, and a door's line labelled with the door. A
+// group or category KIFF has no words for is an error, never a guessed line.
+func CategoryWords(lines []CategoryLine, w *words.Words) ([]string, error) {
+	groups := map[string]string{GroupGoesAhead: w.GroupGoesAhead, GroupAsksFirst: w.GroupAsksFirst, GroupHandsToYou: w.GroupHandsToYou, GroupCant: w.GroupCant}
+	names := map[string]string{CategoryRead: w.CatRead, CategorySearch: w.CatSearch, CategoryChange: w.CatChange, CategorySend: w.CatSend,
+		CategoryIdentity: w.CatIdentity, CategoryDataOut: w.CatDataOut, CategoryMoney: w.CatMoney, CategoryClosed: w.CatClosed}
+	out := make([]string, 0, len(lines))
+	for _, l := range lines {
+		group, ok := groups[l.Group]
+		if !ok || group == "" {
+			return nil, fmt.Errorf("a group %q, which KIFF has no words for", l.Group)
+		}
+		switch {
+		case l.Door != "":
+			out = append(out, labelled(w.Replying(l.Door), group, w))
+		case l.Category == CategoryUnclear && l.Group == GroupAsksFirst:
+			out = append(out, w.LineUnclearAsks)
+		case l.Category == CategoryUnclear && l.Group == GroupCant:
+			out = append(out, w.LineUnclearCant)
+		default:
+			name, ok := names[l.Category]
+			if !ok || name == "" {
+				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
+			}
+			out = append(out, labelled(name, group, w))
+		}
+	}
+	return out, nil
 }
