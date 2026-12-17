@@ -18,6 +18,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (preview file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "BEXIO_DOWNLOAD_PAYSTUB_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a person's payslip PDF for a month (download paystub PDF), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the person's pay, so it hands out a link and asks every call."
   }
  ]
 }
