@@ -19,6 +19,10 @@ type signAPI struct {
 	gotDigest      string
 	gotLang        string
 	readLang       string
+	// current, when set, is the draft's digest at activate: a digest sent
+	// that isn't it gets KIFF's 409, and only a match activates.
+	current   string
+	activated bool
 }
 
 func (a *signAPI) server(t *testing.T) *httptest.Server {
@@ -41,6 +45,11 @@ func (a *signAPI) server(t *testing.T) *httptest.Server {
 		}
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		a.gotDigest, a.gotLang = body.Digest, r.Header.Get("Accept-Language")
+		if a.current != "" && body.Digest != a.current {
+			writeJSONForTest(w, http.StatusConflict, map[string]any{"error": "draft_changed"})
+			return
+		}
+		a.activated = a.activateStatus == http.StatusOK
 		writeJSONForTest(w, a.activateStatus, a.activateBody)
 	})
 	srv := httptest.NewServer(mux)
@@ -84,6 +93,46 @@ func TestSignPage_ShowsTheLinesAndSignsWhatWasRead(t *testing.T) {
 	}
 	if api.gotDigest != signDigest || api.gotLang != "de" {
 		t.Errorf("signed %q in %q, want the digest read, in de", api.gotDigest, api.gotLang)
+	}
+}
+
+// Invariant: Sign sends the digest of the draft the page showed, never one read again at the POST
+// Category: consent
+// Attack: the draft changes between the page and Sign; a handler that re-reads it and sends its fresh digest brings rules into force the owner never read
+// Refused: the page's digest goes to KIFF, KIFF's 409 fires, nothing comes into force and the page says the rules changed
+func TestSignPage_SignsTheDigestThePageShowedNotTheDraftsNewOne(t *testing.T) {
+	t.Parallel()
+	mgr := newOnboardingTestSessionManager(t)
+	api := &signAPI{draft: map[string]any{"digest": signDigest, "lines": []string{"An order goes: new → paid"}},
+		activateStatus: http.StatusOK, activateBody: map[string]any{"domain": "gamma", "version": 2}}
+	gated := newDomainsMux(t, api.server(t), mgr)
+
+	req := httptest.NewRequest(http.MethodGet, "/dashboard/domain-draft", nil)
+	req.AddCookie(issueOnboardingSession(t, mgr))
+	rec := httptest.NewRecorder()
+	gated.ServeHTTP(rec, req)
+	if !strings.Contains(rec.Body.String(), `name="digest" value="`+signDigest+`"`) {
+		t.Fatalf("the page doesn't carry the digest it showed")
+	}
+
+	// The draft changes after the page was read.
+	changed := strings.Repeat("f", 64)
+	api.draft = map[string]any{"digest": changed, "lines": []string{"An order goes: new → refunded"}}
+	api.current = changed
+
+	req = httptest.NewRequest(http.MethodPost, "/dashboard/domain-draft", strings.NewReader(url.Values{"digest": {signDigest}}.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.AddCookie(issueOnboardingSession(t, mgr))
+	rec = httptest.NewRecorder()
+	gated.ServeHTTP(rec, req)
+	if api.gotDigest != signDigest {
+		t.Errorf("Sign sent %q, want the digest the page showed", api.gotDigest)
+	}
+	if api.activated {
+		t.Errorf("a draft changed since it was read came into force")
+	}
+	if rec.Code == http.StatusSeeOther || !strings.Contains(rec.Body.String(), "These rules changed after you read them") {
+		t.Errorf("sign over a changed draft = %d, without saying the rules changed", rec.Code)
 	}
 }
 
