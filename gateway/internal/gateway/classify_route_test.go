@@ -158,20 +158,40 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 			}
 		}
 	}
-	if len(asked) < 100 {
-		t.Fatalf("only %d rows", len(asked))
+	// Each reviewed operation row too, pinned to its operation, on a grant
+	// whose settable arguments are known: the rows that hold only by the
+	// connection's cut (PlanqueCut) lower a tool only on its grants.
+	readArgs := json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}},"additionalProperties":false}`)
+	cut := 0
+	for app, rows := range operations {
+		for _, o := range rows {
+			if o.PlanqueCut {
+				cut++
+			}
+			asked = append(asked, ClassifyTool{VendorTool: o.Tool, App: app, ReadOnlyHint: true, Description: "Reads.", InputSchema: readArgs, Operation: o.Operation})
+		}
 	}
+	if len(asked) < 100 || cut == 0 {
+		t.Fatalf("only %d rows, %d cut by the connection", len(asked), cut)
+	}
+	cutRead := 0
 	for start := 0; start < len(asked); start += maxClassifyTools {
 		batch := asked[start:min(start+maxClassifyTools, len(asked))]
 		out := classifyOK(t, batch...)
 		for i, a := range batch {
-			connected := Tool{Name: a.VendorTool, VendorTool: a.VendorTool, App: a.App, Description: a.Description,
-				ReadOnly: a.ReadOnlyHint && !MayChange(a.VendorTool, a.Description, nil), Universal: true, Mode: ModeRelay,
+			connected := Tool{Name: a.VendorTool, VendorTool: a.VendorTool, App: a.App, Description: a.Description, InputSchema: a.InputSchema,
+				ReadOnly: a.ReadOnlyHint && !MayChange(a.VendorTool, a.Description, a.InputSchema), Universal: true, Mode: ModeRelay,
 				UpstreamURL: testPlanque + "/mcp/acct/grant", Audience: testPlanque + "/mcp/acct/grant"}
+			if a.Operation != "" {
+				connected.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":` + strconv.Quote(a.Operation) + `}`)
+			}
 			if !onPlanqueGrant(connected) {
 				t.Fatal("the connected tool isn't on a grant")
 			}
 			rec, got := connected.ClassRecord(), out.Tools[i]
+			if o, ok := operationEntry(a.App, a.VendorTool, a.Operation); ok && o.PlanqueCut && got.Class == string(ClassRead) {
+				cutRead++
+			}
 			opens := string(rec.Opens)
 			if opens == "" {
 				opens = "[]"
@@ -182,6 +202,9 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 				t.Errorf("%s/%s (hint %v): answered %+v, stored %+v", a.App, a.VendorTool, a.ReadOnlyHint, got, rec)
 			}
 		}
+	}
+	if cutRead == 0 {
+		t.Error("no row the connection's cut holds came back a read: the grant it's on wasn't read")
 	}
 }
 
