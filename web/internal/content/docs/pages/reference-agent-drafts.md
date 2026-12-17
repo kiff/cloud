@@ -48,6 +48,32 @@ approval key ([Device signatures](/docs/reference-device-signatures)).
 The answer's `hold.status` is `approved` when the call was approved;
 any other status means answer the hold the usual way.
 
+## One signature for tools and Cards
+
+A phone can connect the account's own tools and put a draft's Cards in
+force with one signature: `POST /v1/connections/batch` with
+`{connections, draft, notice}`, signed over the whole body.
+
+- `draft` is the body `POST /v1/me/agent-drafts` takes. Word it first
+  with `POST /v1/connections/batch/preview` and send its
+  `contract_digest` and `openings_digest`.
+- `connections` may be `[]` when every tool is already there.
+- `notice` is optional: `{v, digest}`, the version of a notice the person
+  read with the Cards and the sha256 of its words as shown, in lowercase
+  hex. KIFF keeps it on the draft and serves it on the draft's read.
+  Each Card the draft issues names the draft (`draft_id`).
+
+The tools are connected first. KIFF then submits the draft from the
+signed bytes themselves, as the key that signed them would submit it:
+the approval key's signature confirms it at once, and the device key's
+alone gives no agent a key and widens no Card. A signature made inside
+an approval window doesn't submit a draft.
+
+The answer is the batch's (`connected`, `already`, `replaced`) with
+`draft`, KIFF's answer to the submit. If the draft is refused, the
+answer has its status and the tools stay connected. Sign the batch
+again: KIFF finds the tools `already` there and submits the draft.
+
 ## What the owner reads
 
 Each Card in a draft has `lines` in the owner's words, such as "Refund a

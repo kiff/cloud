@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -109,6 +110,9 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if was, err := s.Discard(ctx, "pg-drafts", e.ID); err != nil || was.Status != agentdrafts.Draft {
 		t.Errorf("discard: %+v %v", was, err)
 	}
+	if got, _ := s.Get(ctx, "pg-drafts", e.ID); got.Notice != nil {
+		t.Errorf("a draft made with no notice reads one: %+v", got.Notice)
+	}
 	if got, _ := s.Get(ctx, "pg-drafts", e.ID); got.Status != agentdrafts.Discarded {
 		t.Errorf("a draft discards at once: %s", got.Status)
 	}
@@ -206,13 +210,15 @@ func TestPostgresRevisionDraft(t *testing.T) {
 	d := agentdrafts.D{ID: "drf_pg_rev", TenantID: "pg-drafts-rev", AgentID: "rae", Cards: cards,
 		Version: agentdrafts.VersionOf("rae", "", cards), Status: agentdrafts.Draft, CreatedAt: now,
 		ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
-		Revision: true, Revises: []agentdrafts.Revised{{ID: "rae-refund", Revision: 3}}, Retires: []agentdrafts.Revised{{ID: "rae-read", Revision: 2}}, RetireRest: true}
+		Revision: true, Revises: []agentdrafts.Revised{{ID: "rae-refund", Revision: 3}}, Retires: []agentdrafts.Revised{{ID: "rae-read", Revision: 2}}, RetireRest: true,
+		Notice: &agentdrafts.Notice{V: 2, Digest: strings.Repeat("0a", 32)}}
 	if err := s.Create(ctx, d); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.Get(ctx, "pg-drafts-rev", d.ID)
 	if err != nil || !got.Revision || len(got.Revises) != 1 || got.Revises[0] != (agentdrafts.Revised{ID: "rae-refund", Revision: 3}) || !got.RevisesCard("rae-refund") ||
-		len(got.Retires) != 1 || got.Retires[0] != (agentdrafts.Revised{ID: "rae-read", Revision: 2}) || !got.RetiresCard("rae-read") || got.RetiresCard("rae-refund") || !got.RetireRest {
+		len(got.Retires) != 1 || got.Retires[0] != (agentdrafts.Revised{ID: "rae-read", Revision: 2}) || !got.RetiresCard("rae-read") || got.RetiresCard("rae-refund") || !got.RetireRest ||
+		got.Notice == nil || *got.Notice != (agentdrafts.Notice{V: 2, Digest: strings.Repeat("0a", 32)}) {
 		t.Fatalf("read back = %+v, %v", got, err)
 	}
 	if _, err := s.Confirm(ctx, "pg-drafts-rev", d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, now); err != nil {
