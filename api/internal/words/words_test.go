@@ -20,10 +20,11 @@ func TestEveryLanguageHasEveryLine(t *testing.T) {
 			srcField := src[i].v
 			switch f.Kind() {
 			case reflect.String:
-				if strings.TrimSpace(f.String()) == "" {
+				if blankLine(name, f.String()) {
 					t.Errorf("%s: %s is empty", l, name)
 				}
-				if l != EN && f.String() == srcField.String() {
+				// A separator is punctuation, and may be written as English writes it.
+				if l != EN && f.String() == srcField.String() && !separatorLines[name] {
 					t.Errorf("%s: %s is still in English: %q", l, name, f.String())
 				}
 			case reflect.Func:

@@ -21,6 +21,8 @@ func init() {
 var emailCardLinesEU = map[string]EmailLines{
 	"bg": {
 		"UpToEach":                              "до {0} всяко",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; за повече първо ви пита",
 		"EachCallRefused":                       "Всяко извикване се отхвърля",
 		"KindYouSaidUndoable":                   "Казахте, че „{0}“ може да бъде отменено.",
@@ -77,6 +79,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"ca": {
 		"UpToEach":                              "fins a {0} cada un",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; més et pregunta primer",
 		"EachCallRefused":                       "Cada crida es rebutja",
 		"KindYouSaidUndoable":                   "Has dit que «{0}» es pot desfer.",
@@ -133,6 +137,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"cs": {
 		"UpToEach":                              "až {0} za každé",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; víc se vás nejdřív zeptá",
 		"EachCallRefused":                       "Každé volání je odmítnuto",
 		"KindYouSaidUndoable":                   "Uvedli jste, že „{0}“ lze vrátit.",
@@ -189,6 +195,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"el": {
 		"UpToEach":                              "έως {0} ανά κλήση",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "· για περισσότερα σε ρωτά πρώτα",
 		"EachCallRefused":                       "Κάθε κλήση απορρίπτεται",
 		"KindYouSaidUndoable":                   "Είπες ότι το «{0}» αναιρείται.",
@@ -245,6 +253,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"et": {
 		"UpToEach":                              "kuni {0} korraga",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; rohkema korral küsib see kõigepealt sinult",
 		"EachCallRefused":                       "Iga kutse lükatakse tagasi",
 		"KindYouSaidUndoable":                   "Ütlesid, et „{0}“ saab tagasi võtta.",
@@ -301,6 +311,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"hr": {
 		"UpToEach":                              "do {0} po pozivu",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; više pita vas najprije",
 		"EachCallRefused":                       "Svaki poziv se odbija",
 		"KindYouSaidUndoable":                   "Rekli ste da se „{0}“ može poništiti.",
@@ -357,6 +369,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"hu": {
 		"UpToEach":                              "egyenként legfeljebb {0}",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; a több előbb téged kérdez",
 		"EachCallRefused":                       "Minden hívás elutasításra kerül",
 		"KindYouSaidUndoable":                   "Azt mondtad, a(z) „{0}” visszavonható.",
@@ -413,6 +427,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"lt": {
 		"UpToEach":                              "iki {0} vienu kartu",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; daugiau – pirmiausia klausia jūsų",
 		"EachCallRefused":                       "Kiekvienas iškvietimas atmetamas",
 		"KindYouSaidUndoable":                   "Nurodėte, kad „{0}“ galima atšaukti.",
@@ -469,6 +485,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"lv": {
 		"UpToEach":                              "līdz {0} par katru",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; par vairāk tas vispirms jautā tev",
 		"EachCallRefused":                       "Katrs izsaukums tiek noraidīts",
 		"KindYouSaidUndoable":                   "Tu norādīji, ka „{0}” var atsaukt.",
@@ -525,6 +543,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"ro": {
 		"UpToEach":                              "până la {0} fiecare",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; pentru mai mult vă întreabă mai întâi",
 		"EachCallRefused":                       "Fiecare apel este refuzat",
 		"KindYouSaidUndoable":                   "Ați spus că „{0}” poate fi anulat.",
@@ -581,6 +601,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"sk": {
 		"UpToEach":                              "do {0} za každé",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; viac sa vás najprv opýta",
 		"EachCallRefused":                       "Každé volanie je odmietnuté",
 		"KindYouSaidUndoable":                   "Uviedli ste, že „{0}“ sa dá vrátiť.",
@@ -637,6 +659,8 @@ var emailCardLinesEU = map[string]EmailLines{
 	},
 	"sl": {
 		"UpToEach":                              "do {0} vsak",
+		"LabelSep":                              ": ",
+		"ListSep":                               ", ",
 		"MoreAsksFirst":                         "; več najprej vpraša vas",
 		"EachCallRefused":                       "Vsak klic je zavrnjen",
 		"KindYouSaidUndoable":                   "Navedli ste, da je „{0}“ mogoče razveljaviti.",

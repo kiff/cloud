@@ -9,6 +9,8 @@ func init() {
 
 		UpToEach:             func(amount string) string { return "tot " + amount + " per aanroep" },
 		AtMost:               func(total string) string { return "dus hooguit " + total },
+		LabelSep:             ": ",
+		ListSep:              ", ",
 		MoreAsksFirst:        "; voor meer vraagt het je eerst",
 		ThenAsks:             ", daarna vraagt het je",
 		EachCallAsks:         "Elke aanroep vraagt je eerst",
