@@ -70,8 +70,10 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 		if !strings.EqualFold(m.Domain, gatewayDomain) {
 			continue
 		}
-		every := m.HoldsEveryCall()
 		for _, g := range m.Grants {
+			// A count of 0 calls a day holds the grant's calls when it counts
+			// them: every call of the Card, or the actions it lists.
+			every := m.HoldsCallsOf(g.Action)
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
 				// No class KIFF can find: the gateway closes a tool no rule

@@ -164,7 +164,7 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 		if err := json.Unmarshal([]byte(`{"id":"`+id+`","subject":"agt_shop","domain":"gateway",`+
 			`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
 			`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":`+strconv.Itoa(perDay)+`,"categories":["stationery_stores_office_and_school_supply_stores"]}}],`+
-			`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &c); err != nil {
+			`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`), &c); err != nil {
 			t.Fatal(err)
 		}
 		return c
@@ -230,7 +230,7 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"agt_shop","domain":"gateway",`+
 		`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
 		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"],"ways":["card_on_page","shop_system"]}}],`+
-		`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &card); err != nil {
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`), &card); err != nil {
 		t.Fatal(err)
 	}
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusCreated {

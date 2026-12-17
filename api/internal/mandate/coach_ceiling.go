@@ -80,13 +80,14 @@ func ceilingAllows(m Mandate, action string) bool {
 
 // asksEveryCall says whether every call on m is held for the owner: it
 // holds for the owner past its limits, and one of its totals is a count
-// of 0 for every call.
+// of 0 for every call of the Card (a count for some actions holds only
+// theirs).
 func asksEveryCall(m Mandate) bool {
 	if policyOf(m) != OnExceedOwner {
 		return false
 	}
 	for _, a := range m.Aggregates {
-		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit == 0 {
+		if a.Quantity.Kind == KindCount && a.Quantity.AllCalls() && a.Limit == 0 {
 			return true
 		}
 	}

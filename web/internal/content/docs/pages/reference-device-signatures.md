@@ -221,8 +221,8 @@ no_phone_to_ask`.
   "body"}` and an optional earlier `until`, answers `201 {"id", "status":
   "open", "expires_at", "phone_name"}`. It may ask only for the acts it would
   send itself: confirming an agent's draft, a Card and its extra room,
-  approving a held call once, and tafs cloud's version switch, go-back,
-  go-live and trial install. Never for a pairing, a
+  approving a held call once, and tafs cloud's version switch, go-live
+  and trial install. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
   deletion: `400 not_askable`. The url carries no query, since none of these
   acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
