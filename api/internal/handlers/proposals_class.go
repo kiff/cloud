@@ -55,6 +55,10 @@ const (
 	// the owner's hold and the agent's line (withEachCallWhy) and takes no
 	// part in the decision or in what a yes binds.
 	GatewayEachCallWhyParam = "kiff_each_call_why"
+	// GatewayAmountArgParam names the argument the call carries its money
+	// amount under (gateway.AmountArgParam): a money call's sums bound it
+	// only on that argument (mandate.Request.AmountArg).
+	GatewayAmountArgParam = "kiff_amount_arg"
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
@@ -78,6 +82,9 @@ type callClass struct {
 	// eachCallWhy: why the call asks every call (GatewayEachCallWhyParam),
 	// one of its two values, or "".
 	eachCallWhy string
+	// amountArg: the argument the call's amount is under
+	// (GatewayAmountArgParam), or "".
+	amountArg string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -95,13 +102,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	caseRead, okCaseRead := prop.Parameters[GatewayCaseReadParam]
 	words, okWords := prop.Parameters[GatewayClassWordsParam]
 	why, okWhy := prop.Parameters[GatewayEachCallWhyParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy {
+	amountArg, okAmount := prop.Parameters[GatewayAmountArgParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam {
 			params[k] = p
 		}
 	}
@@ -116,6 +124,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.floor, _ = floor.(string)
 	out.caseRead, _ = caseRead.(bool)
 	out.words, _ = words.(bool)
+	out.amountArg, _ = amountArg.(string)
 	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords {
 		out.eachCallWhy = w
 	}
@@ -179,7 +188,7 @@ func classFrom(ctx context.Context) callClass {
 // class for is a write: never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
-	req.K4, req.Class, req.ClassArgs = true, c.class, c.args
+	req.K4, req.Class, req.ClassArgs, req.AmountArg = true, c.class, c.args, c.amountArg
 	if req.Class == "" {
 		req.Class = "write"
 	}

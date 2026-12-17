@@ -16,6 +16,7 @@ import (
 func moneyAsk(cents int64) mandate.Request {
 	r := countedAsk("money")
 	r.Parameters = map[string]int64{"amount_cents": cents}
+	r.AmountArg = "amount_cents"
 	return r
 }
 
@@ -113,6 +114,18 @@ func TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt(t *testing.T) {
 		t.Error("a total of 0 is read as a bound")
 	}
 	asks("€0 under a total of 0", []mandate.Mandate{zero}, moneyAsk(0))
+	// Bounds on a number beside the amount bound nothing: a Card capping a
+	// fee runs no €900 refund that carries a €1 fee.
+	side := bounded("card-f", 500, 5000)
+	side.Grants[0].PerAction[0].Quantity.Parameter = "fee_cents"
+	side.Aggregates[0].Quantity.Parameter = "fee_cents"
+	big := moneyAsk(90000)
+	big.Parameters["fee_cents"] = 100
+	asks("bounds on a side number", []mandate.Mandate{side}, big)
+	// With no amount argument named, no sum is the amount: it asks.
+	unnamed := moneyAsk(400)
+	unnamed.AmountArg = ""
+	asks("no amount argument named", []mandate.Mandate{five}, unnamed)
 	uncountable := moneyAsk(400)
 	uncountable.Uncountable = map[string]bool{"amount_cents": true}
 	if d := trial([]mandate.Mandate{five}, uncountable, 0); d.Allowed() {

@@ -29,6 +29,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		"search_charges":       {Class: "money", Known: true, HandsOutRead: true},
 		"list_payment_intents": {Class: "money", Known: true, HandsOutRead: true},
 		"retrieve_refund":      {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"refund_unstored":      {Class: "money", Known: true, HandsOutRead: true},
 		"list_refunds":         {Class: "money", Known: true, HandsOutRead: true},
 		"send_invoice":         {Class: "irreversible", Known: true, HandsOutRead: true},
 		"void_invoice":         {Class: "irreversible", HandsOutRead: true},
@@ -139,6 +140,14 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		{map[string]any{"action": "refund", "opens": within, "per_action_max": fee5},
 			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: fee5g}, gateAsks},
 	}
+	// Case J, a refunds Card with €5 a refund and a daily sum, for a tool
+	// whose amount argument isn't stored: no sum is known to be its amount,
+	// so the gate says asks, and so does KIFF (the gateway sends no
+	// kiff_amount_arg for it).
+	unstored := []gateRow{
+		{map[string]any{"action": "refund_unstored", "opens": within, "per_action_max": cap5},
+			mandate.Grant{Action: "refund_unstored", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: cap5g}, gateAsks},
+	}
 	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}
 	dayCount := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}
@@ -159,6 +168,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		{"G", sumOnly, []any{sum}, []mandate.Aggregate{daySum}},
 		{"H", feeTotal, []any{feeDay}, []mandate.Aggregate{feeDayAgg}},
 		{"I", feeCap, []any{sum}, []mandate.Aggregate{daySum}},
+		{"J", unstored, []any{sum}, []mandate.Aggregate{daySum}},
 	} {
 		grants := make([]any, 0, len(c.rows))
 		for _, r := range c.rows {
@@ -180,7 +190,8 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 				Grants: []mandate.Grant{r.g}, Aggregates: c.aggs, OnExceed: mandate.OnExceedOwner,
 				ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 			req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: r.g.Action,
-				Parameters: map[string]int64{"amount_cents": 100}, K4: true, Class: tc.Class, ClassArgs: map[string]string{"livemode": "false"}}
+				Parameters: map[string]int64{"amount_cents": 100, "fee_cents": 100}, K4: true, Class: tc.Class, ClassArgs: map[string]string{"livemode": "false"},
+				AmountArg: tc.Amount}
 			byKind := false
 			if r.g.Kind != "" {
 				if tc.Unknown && mandate.ClassRank(r.g.Kind) < mandate.ClassRank(tc.Class) {
@@ -507,7 +518,7 @@ func TestACardInForceCarriesItsGrantsClassesAndGates(t *testing.T) {
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}},
 		OnExceed:   mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 	v := mandateView(m, now)
-	withInForceLines(v, nil, classes, wordsIn("en"))
+	withInForceLines(v, cardTools{}, classes, wordsIn("en"))
 	gs := v["grants"].([]map[string]any)
 	for i, want := range []struct{ class, gate, when any }{
 		{"money", gateAsks, nil},

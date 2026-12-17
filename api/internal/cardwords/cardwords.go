@@ -51,6 +51,9 @@ type Grant struct {
 	// one the owner lowered: youSaid writes it on its own line.
 	Kind  string
 	Class string
+	// Amount is the argument the tool carries its money amount under
+	// (gateway.tools.amount_arg), or "": a cap bounds the money only on it.
+	Amount string
 }
 
 // Resources is a grant's scope: the one parameter it names, and every value
@@ -326,10 +329,19 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	return out, nil
 }
 
+// sumParameter is the parameter a "sum(…)" quantity sums, or "".
+func sumParameter(quantity string) string {
+	q, err := mandate.ParseQuantity(quantity)
+	if err != nil || q.Kind != mandate.KindSum {
+		return ""
+	}
+	return q.Parameter
+}
+
 // moneyMost is the most money a count of all the Card's calls lets it move in
 // the count's window, where the Card caps each money call: the count's limit
-// times the largest per-call sum among the grants that open money, in that
-// sum's unit and scale. None for a count per item, KIFF's own ceiling (never
+// times the largest per-call sum on its tool's amount argument among the
+// grants that open money, in that sum's unit and scale. None for a count per item, KIFF's own ceiling (never
 // drawn) or a count of 0, with no money grant capped, with caps in more than
 // one unit or scale (no one figure says them), or past what a figure holds.
 func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool) {
@@ -343,7 +355,7 @@ func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool
 			continue
 		}
 		for _, p := range g.PerAction {
-			if !IsSum(p.Quantity) || p.Max <= 0 {
+			if !IsSum(p.Quantity) || p.Max <= 0 || g.Amount == "" || !strings.EqualFold(sumParameter(p.Quantity), g.Amount) {
 				continue
 			}
 			if found && (p.Unit != unit || p.Scale != scale) {

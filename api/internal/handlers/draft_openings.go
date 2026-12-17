@@ -119,6 +119,32 @@ func isUnproved(unproved map[string]bool, action string) bool {
 	return unproved[everyTool] || unproved[action]
 }
 
+// cardTools is what a Card's lines read of the account's tools: those whose
+// write no review proves (unprovedOf), and each tool's amount argument
+// (tooloutcome.ToolClass.Amount), the one a money cap bounds.
+type cardTools struct {
+	unproved map[string]bool
+	amounts  map[string]string
+}
+
+// toolsOf is cardTools from the account's classes, read or not: unread, every
+// tool is unproved and none has an amount argument, so no money maximum is
+// said.
+func toolsOf(classes map[string]tooloutcome.ToolClass, read bool) cardTools {
+	t := cardTools{unproved: unprovedOf(classes, read)}
+	if read {
+		for name, tc := range classes {
+			if tc.Amount != "" {
+				if t.amounts == nil {
+					t.amounts = map[string]string{}
+				}
+				t.amounts[name] = tc.Amount
+			}
+		}
+	}
+	return t
+}
+
 func unprovedOf(classes map[string]tooloutcome.ToolClass, read bool) map[string]bool {
 	if !read {
 		return map[string]bool{everyTool: true}

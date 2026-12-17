@@ -133,6 +133,11 @@ type Request struct {
 	// Parameters are the proposal's numeric parameters, already
 	// validated against the action contract by the time this runs.
 	Parameters map[string]int64
+	// AmountArg is the argument the call carries its money amount under, as
+	// the gateway sent it (kiff_amount_arg, the tool's amount argument). A
+	// sum bounds a money call only on it: a cap or a total on any other
+	// number the call carries is not a bound. Empty: no sum bounds it.
+	AmountArg string
 	// Uncountable names present proposal parameters that could not be
 	// represented exactly as int64. Only a covering sum card consults it.
 	Uncountable map[string]bool
@@ -702,7 +707,7 @@ func openedWithin(m Mandate, req Request) bool {
 func perActionBounds(m Mandate, req Request) bool {
 	for _, g := range m.grantsFor(req.Action, req.EntityState) {
 		for _, lim := range g.PerAction {
-			if lim.Quantity.Kind == KindSum && carriesAmount(req, lim.Quantity.Parameter) {
+			if lim.Quantity.Kind == KindSum && carriesMoney(req, lim.Quantity.Parameter) {
 				return true
 			}
 		}
@@ -717,11 +722,17 @@ func totalBounds(m Mandate, req Request) bool {
 		if a.Limit <= 0 || a.PerItem() || a.Guard() {
 			continue
 		}
-		if a.Quantity.Kind == KindCount || (a.Quantity.Kind == KindSum && carriesAmount(req, a.Quantity.Parameter)) {
+		if a.Quantity.Kind == KindCount || (a.Quantity.Kind == KindSum && carriesMoney(req, a.Quantity.Parameter)) {
 			return true
 		}
 	}
 	return false
+}
+
+// carriesMoney says whether param is the argument req carries its money
+// amount under (Request.AmountArg), and req carries it once, countably.
+func carriesMoney(req Request, param string) bool {
+	return req.AmountArg != "" && strings.EqualFold(param, req.AmountArg) && carriesAmount(req, param)
 }
 
 // carriesAmount says whether req carries param once, as a whole number of 0

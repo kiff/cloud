@@ -31,7 +31,7 @@ func TestResourceArgumentIsSentWithTheAmount(t *testing.T) {
 		params = p
 	}
 	// Beside them, the call's class (K4), which the gateway always sends.
-	if params["order"] != "ord_123" || params["amount_eur"] != int64(500) || params[gateway.ClassParam] == nil || params[gateway.ClassFloorParam] != params[gateway.ClassParam] || len(params) != 4 {
+	if params["order"] != "ord_123" || params["amount_eur"] != int64(500) || params[gateway.ClassParam] == nil || params[gateway.ClassFloorParam] != params[gateway.ClassParam] || params[gateway.AmountArgParam] != "amount_eur" || len(params) != 5 {
 		t.Fatalf("proposal parameters = %v, want the amount, the order and the class only", params)
 	}
 }

@@ -14,16 +14,17 @@ import (
 func mostCard(perCall int64, aggs ...Aggregate) Card {
 	return Card{OnExceed: string(mandate.OnExceedOwner), Grants: []Grant{{Action: "refund", Title: "Refund",
 		PerAction: []PerAction{{Quantity: "sum(amount_cents)", Max: perCall, Unit: "EUR", Scale: 2}},
-		Opens:     []Opening{{Class: mandate.ClassMoney}}}}, Aggregates: aggs}
+		Opens:     []Opening{{Class: mandate.ClassMoney}}, Amount: "amount_cents"}}, Aggregates: aggs}
 }
 
 // Invariant: a Card whose money is bounded by a count of its calls and a cap on each money call says the most money
 // that lets it move in the count's window, in money, on the line after the count, in the reader's language
 // Category: authority
 // Attack: "up to €5 each, 10 a day" signed as a bound the owner never sees in money, or a maximum said for KIFF's own
-// ceiling, a count per item, a count of 0, or caps in two currencies
+// ceiling, a count per item, a count of 0, caps in two currencies, or a cap on a number that isn't the amount
 // Refused: the line is drawn after an owner's count of all calls only, as the count's limit times the largest per-call
-// sum among the money grants, and never otherwise
+// sum on the tool's amount argument among the money grants, and never otherwise (a cap on a side number, or a tool
+// whose amount argument isn't stored, says none)
 func TestACountsMoneyMaximumIsSaid(t *testing.T) {
 	day := Aggregate{Quantity: "count", Limit: 10, Window: "calendar_day"}
 	got, err := Lines(mostCard(500, day), nil, en)
@@ -51,7 +52,7 @@ func TestACountsMoneyMaximumIsSaid(t *testing.T) {
 	// The largest cap among the money grants sets it.
 	two := mostCard(500, day)
 	two.Grants = append(two.Grants, Grant{Action: "payout", PerAction: []PerAction{{Quantity: "sum(amount_cents)", Max: 800, Unit: "EUR", Scale: 2}},
-		Opens: []Opening{{Class: mandate.ClassMoney}}})
+		Opens: []Opening{{Class: mandate.ClassMoney}}, Amount: "amount_cents"})
 	if got, _ := Lines(two, nil, en); !slices.Contains(got, "so at most "+Money(8000, "EUR", 2, en)+" in total a day") {
 		t.Errorf("two money grants: %q", got)
 	}
@@ -67,10 +68,16 @@ func TestACountsMoneyMaximumIsSaid(t *testing.T) {
 			c.Grants[0].Opens = []Opening{{Class: mandate.ClassDelete}}
 			return c
 		}(),
+		"a cap on a side number": func() Card {
+			c := mostCard(500, day)
+			c.Grants[0].PerAction[0].Quantity = "sum(fee_cents)"
+			return c
+		}(),
+		"a tool with no amount argument stored": func() Card { c := mostCard(500, day); c.Grants[0].Amount = ""; return c }(),
 		"caps in two currencies": func() Card {
 			c := mostCard(500, day)
 			c.Grants = append(c.Grants, Grant{Action: "payout", PerAction: []PerAction{{Quantity: "sum(amount_cents)", Max: 800, Unit: "USD", Scale: 2}},
-				Opens: []Opening{{Class: mandate.ClassMoney}}})
+				Opens: []Opening{{Class: mandate.ClassMoney}}, Amount: "amount_cents"})
 			return c
 		}(),
 	}

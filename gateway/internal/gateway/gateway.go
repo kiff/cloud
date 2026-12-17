@@ -330,6 +330,11 @@ func (t Tool) ownerAsk() string {
 // part in the decision (GatewayEachCallWhyParam).
 const EachCallWhyParam = "kiff_each_call_why"
 
+// AmountArgParam names the argument a call carries its money amount under,
+// the tool's AmountArg, so apps/api bounds a money call only by sums on it
+// (GatewayAmountArgParam). Sent only when the amount is under that name.
+const AmountArgParam = "kiff_amount_arg"
+
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
@@ -1117,6 +1122,8 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		// always win, and its argument's value never reaches the decision.
 		delete(params, t.AmountArg)
 		delete(params, t.ResourceArg)
+	} else if t.AmountArg != "" {
+		params[AmountArgParam] = t.AmountArg
 	}
 	// A sealed fill asks whatever the tool's own code would say: it is
 	// allowed only once, with the phone's release.
