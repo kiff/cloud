@@ -30,6 +30,7 @@
   "mailerlite.json",
   "microsoft-teams.json",
   "monday.json",
+  "moneybird.json",
   "notion.json",
   "one-drive.json",
   "outlook.json",
@@ -257,7 +258,7 @@
   {
    "file": "moneybird.json",
    "sha256":
-    "0ad472c4131d65394a997240cfb10e0eeafa7111343492c1efced82505c99393"
+    "467b81f72df20f83e18eac0988f6dda50bb3adc78e932929c804f5aee2d49bb9"
   },
   {
    "file": "notion.json",
@@ -317,7 +318,7 @@
   {
    "file": "shopify.json",
    "sha256":
-    "4187a7ce4adcec7aa65c9eedf0830dc9e1ec50bec90ec1b971c78a130ffed419"
+    "4ebeaa2283d519725f9b27f3b9d7243399248ef962989e70ba642221ac3413cf"
   },
   {
    "file": "slack.json",

@@ -1141,10 +1141,11 @@
   },
   {
    "name": "SHOPIFY_GET_CUSTOMER_ORDERS",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the customer's orders, each with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds a link sees the person's address, so the read hands out access, as a draft order's checkout link does."
   },
   {
    "name": "SHOPIFY_GET_CUSTOM_COLLECTIONS",
@@ -1366,17 +1367,19 @@
   },
   {
    "name": "SHOPIFY_GET_ORDER",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the order with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds the link sees the person's address, so the read hands out access, as a draft order's checkout link does."
   },
   {
    "name": "SHOPIFY_GET_ORDERS_WITH_FILTERS",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers each order it finds with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds a link sees that person's address, so the read hands out access, as a draft order's checkout link does."
   },
   {
    "name": "SHOPIFY_GET_ORDER_FULFILLMENTS",

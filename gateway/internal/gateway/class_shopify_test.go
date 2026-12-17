@@ -172,9 +172,9 @@ var shopifyPlainWrites = []string{
 }
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
-// class to another changes them. Irreversible is 82 since the REST
-// abandoned-checkouts list's row (each checkout's recovery URL, handed out).
-var shopifyClassCounts = map[Class]int{ClassRead: 191, ClassWrite: 27, ClassIrreversible: 82, ClassDelete: 41, ClassMoney: 48}
+// class to another changes them. Irreversible is 85 since the three order
+// reads' rows (each order's status link, handed out).
+var shopifyClassCounts = map[Class]int{ClassRead: 188, ClassWrite: 27, ClassIrreversible: 85, ClassDelete: 41, ClassMoney: 48}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")
@@ -207,6 +207,22 @@ func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	for c, want := range shopifyClassCounts {
 		if counts[c] != want {
 			t.Errorf("%s rows: %d, want %d", c, counts[c], want)
+		}
+	}
+}
+
+// An order's reads answer its order_status_url, which carries a key: Shopify
+// documents it as partial authentication, opening the order's billing and
+// shipping addresses and items with no sign-in for up to three weeks, and an
+// app that sends a customer to it needs level 2 protected customer data.
+// Whoever holds the link sees a person's address, so these reads hand out as
+// a draft order's checkout link does: raised by the table, never plain reads.
+func TestShopifyOrderReadsHandOutTheStatusLink(t *testing.T) {
+	for _, name := range []string{"SHOPIFY_GET_ORDER", "SHOPIFY_GET_ORDERS_WITH_FILTERS", "SHOPIFY_GET_CUSTOMER_ORDERS"} {
+		tool := realTool{"shopify", name, "answers an order's status link"}.managed()
+		tool.ReadOnly = true
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s, marked read-only: %s by %q, want irreversible from the table", name, c, by)
 		}
 	}
 }
