@@ -345,14 +345,14 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 		Purchase: &Purchase{Mode: "ask_each_time", Currency: "EUR", PerPurchase: 500, PerDayCount: 3, Categories: []string{"stationery_stores_office_and_school_supply_stores"}}}},
 		Aggregates: []Aggregate{{Quantity: "count", Limit: 10000, Window: "calendar_day"}}}
 	want := map[words.Lang][2]string{
-		words.EN: {"May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day · only these kinds of shop: stationery shops"},
-		words.DE: {"Darf Geld bewegen", "Kauft: fragt dich jedes Mal · bis 5\u00a0€ pro Kauf · 3 Käufe pro Tag · nur diese Geschäftsarten: Schreibwarenläden"},
-		words.FR: {"Peut déplacer de l'argent", "Achats : votre accord est demandé à chaque fois · jusqu'à 5\u00a0€ par achat · 3 achats par jour · uniquement ces types de commerce : papeteries"},
-		words.ES: {"Puede mover dinero", "Compras: te pregunta cada vez · hasta 5\u00a0€ por compra · 3 compras al día · solo estos tipos de comercio: papelerías"},
-		words.IT: {"Può spostare denaro", "Acquisti: ti chiede ogni volta · fino a 5\u00a0€ per acquisto · 3 acquisti al giorno · solo questi tipi di negozio: cartolerie"},
-		words.PT: {"Pode movimentar dinheiro", "Compras: pergunta-lhe sempre · até 5\u00a0€ por compra · 3 compras por dia · só estes tipos de loja: papelarias"},
-		words.NL: {"Mag geld verplaatsen", "Aankopen: vraagt het je elke keer · tot €\u00a05 per aankoop · 3 aankopen per dag · alleen deze soorten winkels: kantoorboekhandels"},
-		words.PL: {"Może przesyłać pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · tylko te rodzaje sklepów: sklepy papiernicze"},
+		words.EN: {"May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day · a purchase over a limit is refused · only these kinds of shop: stationery shops"},
+		words.DE: {"Darf Geld bewegen", "Kauft: fragt dich jedes Mal · bis 5\u00a0€ pro Kauf · 3 Käufe pro Tag · ein Kauf über einer Grenze wird abgelehnt · nur diese Geschäftsarten: Schreibwarenläden"},
+		words.FR: {"Peut déplacer de l'argent", "Achats : votre accord est demandé à chaque fois · jusqu'à 5\u00a0€ par achat · 3 achats par jour · un achat au-delà d'une limite est refusé · uniquement ces types de commerce : papeteries"},
+		words.ES: {"Puede mover dinero", "Compras: te pregunta cada vez · hasta 5\u00a0€ por compra · 3 compras al día · una compra que supera un límite se rechaza · solo estos tipos de comercio: papelerías"},
+		words.IT: {"Può spostare denaro", "Acquisti: ti chiede ogni volta · fino a 5\u00a0€ per acquisto · 3 acquisti al giorno · un acquisto oltre un limite viene rifiutato · solo questi tipi di negozio: cartolerie"},
+		words.PT: {"Pode movimentar dinheiro", "Compras: pergunta-lhe sempre · até 5\u00a0€ por compra · 3 compras por dia · uma compra acima de um limite é recusada · só estes tipos de loja: papelarias"},
+		words.NL: {"Mag geld verplaatsen", "Aankopen: vraagt het je elke keer · tot €\u00a05 per aankoop · 3 aankopen per dag · een aankoop boven een grens wordt geweigerd · alleen deze soorten winkels: kantoorboekhandels"},
+		words.PL: {"Może przesyłać pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · zakup ponad limit jest odrzucany · tylko te rodzaje sklepów: sklepy papiernicze"},
 	}
 	for lang, w := range want {
 		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
@@ -406,14 +406,14 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 	full := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerHour: 2, PerDayCount: 5,
 		Categories: []string{"book_stores", "electronics_stores"}, PriceUpTo: 200, PriceFor: []string{"shipping", "tax"}}
 	if got, err := PurchaseLine(full, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · up to €50 a purchase · up to €200 a day · 5 purchases a day · "+
-		"2 purchases in any hour · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
+		"2 purchases in any hour · a purchase over a limit is refused · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
 		t.Errorf("within limits: %q %v", got, err)
 	}
 	// The ways the owner allows, in their order, right after the mode, each in words and numbered, in every language:
 	// a first Card's ways are signed with it, so they're never signed unseen. No ways: no line (every purchase asks).
 	ways := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 500, Ways: []string{"card_on_page", "shop_system"}}
 	if got, err := PurchaseLine(ways, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · pays only these ways, in this order: "+
-		"1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · up to €5 a purchase" {
+		"1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · up to €5 a purchase · a purchase over a limit is refused" {
 		t.Errorf("ways: %q %v", got, err)
 	}
 	for _, lang := range []words.Lang{words.EN, words.FR, words.DE, words.ES, words.IT, words.PT, words.NL, words.PL} {

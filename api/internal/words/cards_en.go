@@ -142,10 +142,11 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "may cost up to " + amount + " more than shown, for " + reasons + ""
 		},
-		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "stationery shops", "stationery_office_supplies_printing_and_writing_paper": "office supply and paper shops", "book_stores": "bookshops", "electronics_stores": "electronics shops", "grocery_stores_supermarkets": "grocery shops and supermarkets"},
-		PriceReasons: map[string]string{"shipping": "shipping", "tax": "tax"},
-		PaysOnly:     func(list string) string { return "pays only these ways, in this order: " + list },
-		PayWays:      map[string]string{"shop_system": "a card made just for this order, through the shop's own system", "card_on_page": "a card made just for this order, on the shop's page", "chrome_ready": "ready in your Chrome, and you pay with your own card", "shop_page": "the shop's page, opened for you to pay yourself"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "stationery shops", "stationery_office_supplies_printing_and_writing_paper": "office supply and paper shops", "book_stores": "bookshops", "electronics_stores": "electronics shops", "grocery_stores_supermarkets": "grocery shops and supermarkets"},
+		PurchaseOverRefused: "a purchase over a limit is refused",
+		PriceReasons:        map[string]string{"shipping": "shipping", "tax": "tax"},
+		PaysOnly:            func(list string) string { return "pays only these ways, in this order: " + list },
+		PayWays:             map[string]string{"shop_system": "a card made just for this order, through the shop's own system", "card_on_page": "a card made just for this order, on the shop's page", "chrome_ready": "ready in your Chrome, and you pay with your own card", "shop_page": "the shop's page, opened for you to pay yourself"},
 	}
 }
 

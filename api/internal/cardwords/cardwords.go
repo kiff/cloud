@@ -757,6 +757,12 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	if p.PerHour > 0 {
 		parts = append(parts, w.PurchasesAnHour(p.PerHour))
 	}
+	// A purchase over any of the four figures is refused without asking, in
+	// either mode (KIFF reads the Card's figures before the mode), so a line
+	// with one says so after the last.
+	if p.PerPurchase > 0 || p.PerDay > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
+		parts = append(parts, w.PurchaseOverRefused)
+	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
 		if err != nil {

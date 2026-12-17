@@ -186,7 +186,10 @@ type Cards struct {
 	TypedNotChecked string
 	PriceUpTo       func(amount, list string) string
 	ShopKinds       map[string]string
-	PriceReasons    map[string]string
+	// PurchaseOverRefused follows a purchase line's last figure: a purchase
+	// over any of them is refused without asking, in either mode.
+	PurchaseOverRefused string
+	PriceReasons        map[string]string
 	// PaysOnly is the ways a purchase rule lets a purchase be paid, in the
 	// owner's order (PayWays' words, numbered and joined by "; "): shown
 	// whenever the rule names ways, since the owner signs them.
