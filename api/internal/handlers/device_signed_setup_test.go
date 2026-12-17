@@ -137,3 +137,45 @@ func malleate(t *testing.T, header string) string {
 	}
 	return prefix + ",v1=" + base64.StdEncoding.EncodeToString(out)
 }
+
+// Invariant: a phone's session activates a domain draft only with its key's signature over that request
+// Category: authority
+// Attack: a stolen phone token alone activates the account's domain draft, whatever digest it names
+// Refused: the activate is in PhoneSignedRules: unsigned or signed over another body, it's refused before the handler; signed, it reaches it
+func TestAPhoneActivatesADomainDraftOnlySigned(t *testing.T) {
+	t.Parallel()
+	reached := 0
+	inner := http.NewServeMux()
+	inner.HandleFunc("POST /v1/me/domain/draft/activate", func(w http.ResponseWriter, r *http.Request) { reached++; w.WriteHeader(http.StatusOK) })
+	policed := auth.DefaultRoutePolicy().Wrap(inner)
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, Roles: []string{"tenant_owner"},
+		DeviceKey: der, DeviceSessionID: "sess-phone"}
+	const path = "/v1/me/domain/draft/activate"
+	sign := func(body string) string {
+		ts := time.Now().UTC().Format(time.RFC3339)
+		digest := sha256.Sum256(auth.RequestMessage("tenant-1", http.MethodPost, path, []byte(body), ts))
+		sig, _ := ecdsa.SignASN1(rand.Reader, key, digest[:])
+		return "t=" + ts + ",v1=" + base64.StdEncoding.EncodeToString(sig)
+	}
+	post := func(body, header string) int {
+		req := httptest.NewRequest(http.MethodPost, path, bytes.NewBufferString(body))
+		if header != "" {
+			req.Header.Set(auth.DeviceSignatureHeader, header)
+		}
+		rec := httptest.NewRecorder()
+		withFakeIdentity(policed, phone).ServeHTTP(rec, req)
+		return rec.Code
+	}
+	body := `{"digest":"` + strings.Repeat("a", 64) + `"}`
+	if code := post(body, ""); code == http.StatusOK || reached != 0 {
+		t.Fatalf("an unsigned phone activate: %d, reached %d", code, reached)
+	}
+	if code := post(body, sign(`{"digest":"`+strings.Repeat("b", 64)+`"}`)); code == http.StatusOK || reached != 0 {
+		t.Fatalf("an activate signed over another digest: %d, reached %d", code, reached)
+	}
+	if code := post(body, sign(body)); code != http.StatusOK || reached != 1 {
+		t.Fatalf("a signed activate: %d, reached %d", code, reached)
+	}
+}

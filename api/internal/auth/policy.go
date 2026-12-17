@@ -274,6 +274,8 @@ var PhoneSignedRules = []string{
 	"POST /v1/me/did-this-happen/{proposal}/check",
 	"POST /v1/me/agents",
 	"POST /v1/me/mandates",
+	// A domain draft, activated by the digest the person was shown.
+	"POST /v1/me/domain/draft/activate",
 	"POST /v1/keys",
 	// Revoking an agent's key, when its taf is removed or a run's fresh
 	// agent is done. The handler refuses an account or connector
@@ -554,6 +556,9 @@ const (
 	// UnboundKeyOnly: a runtime key not bound to an agent, such as the
 	// key a KIFF Guard runtime connects with.
 	UnboundKeyOnly
+	// UnboundOrSetupKey: an unbound key, or the setup agent's own key
+	// (IsSetup: Coach). Never another agent's key, a taf's included.
+	UnboundOrSetupKey
 )
 
 type keyScopeHandler struct{ s KeyScope }
@@ -682,7 +687,7 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// person's or an account key's act.
 	"POST /v1/guard/connect":      UnboundKeyOnly,
 	"POST /v1/guard/observations": UnboundKeyOnly,
-	"PUT /v1/me/domain/draft":     UnboundKeyOnly,
+	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach saves a draft; only the person activates it
 }
 
 // runtimeKeyAllowed reports whether runtime key id may use r.
@@ -699,6 +704,8 @@ func (p *RoutePolicy) runtimeKeyAllowed(r *http.Request, id Identity) bool {
 		return id.AgentID != ""
 	case UnboundKeyOnly:
 		return id.AgentID == ""
+	case UnboundOrSetupKey:
+		return id.AgentID == "" || IsSetup(id)
 	}
 	return false
 }
