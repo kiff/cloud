@@ -17,6 +17,7 @@ func init() {
 		MoreRefused:          " ; au-delà, c'est refusé",
 		ThenRefused:          ", puis les appels sont refusés",
 		EachCallAsks:         "Chaque appel attend d'abord votre accord",
+		AccessCallAsks:       "Un appel qui donnerait un accès à quelqu'un attend d'abord votre accord",
 		EachCallRefused:      "Chaque appel est refusé",
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },

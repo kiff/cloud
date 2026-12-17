@@ -16,6 +16,7 @@ func init() {
 		MoreRefused:          "; meer wordt geweigerd",
 		ThenRefused:          ", daarna worden aanroepen geweigerd",
 		EachCallAsks:         "Elke aanroep vraagt je eerst",
+		AccessCallAsks:       "Een aanroep die iemand toegang zou geven, vraagt je eerst",
 		EachCallRefused:      "Elke aanroep wordt geweigerd",
 		KindYouSaidUndoable:  func(tool string) string { return "Je zei dat “" + tool + "” ongedaan kan worden gemaakt." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Je zei dat “" + tool + "” alleen leest." },

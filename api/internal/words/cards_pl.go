@@ -17,6 +17,7 @@ func init() {
 		MoreRefused:          "; powyżej tego jest odrzucane",
 		ThenRefused:          ", potem wywołania są odrzucane",
 		EachCallAsks:         "Każde wywołanie wymaga najpierw Twojej zgody",
+		AccessCallAsks:       "Wywołanie, które dałoby komuś dostęp, wymaga najpierw Twojej zgody",
 		EachCallRefused:      "Każde wywołanie jest odrzucane",
 		KindYouSaidUndoable:  func(tool string) string { return "Według Ciebie „" + tool + "” da się cofnąć." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Według Ciebie „" + tool + "” tylko odczytuje." },

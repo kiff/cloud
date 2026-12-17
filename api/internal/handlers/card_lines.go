@@ -31,12 +31,13 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		}
 		// KIFF's gate on the grant (withKindFloors put it there first): where
 		// every call asks, the opening in the class it was decided in says so.
-		asksIn := everyCallAsksIn(g)
+		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
 		for _, o := range jsonObjects(g["opens"]) {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn})
+				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn,
+				AccessAsks: accessIn != "" && class == accessIn})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
@@ -66,6 +67,19 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 // unread) is "", so its line says no more than the Card does.
 func everyCallAsksIn(g map[string]any) string {
 	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) == gateWhyAccess {
+		return ""
+	}
+	unknown, _ := g["kind_unknown"].(bool)
+	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
+	return class
+}
+
+// accessAsksIn is the class a shown grant's calls are decided in when
+// KIFF's gate asks the owner before the calls that would give someone
+// access (gate asks, gate_why access), else "": its opening says so, as one
+// whose every call asks does (everyCallAsksIn).
+func accessAsksIn(g map[string]any) string {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != gateWhyAccess {
 		return ""
 	}
 	unknown, _ := g["kind_unknown"].(bool)

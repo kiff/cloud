@@ -80,6 +80,7 @@ func init() {
 		"EachCallAsks":           "Cada chamada pergunta a você primeiro",
 		"MoreAsksFirst":          "; acima disso, pergunta a você primeiro",
 		"ThenAsks":               ", depois pergunta a você",
+		"AccessCallAsks":         "Uma chamada que daria acesso a alguém pergunta a você primeiro",
 		"KindYouSaidUndoable":    "Você disse que “{0}” pode ser desfeito.",
 		"KindYouSaidNoDelete":    "Você disse que “{0}” só altera, não apaga.",
 		"KindYouSaidOnlyReads":   "Você disse que “{0}” só lê.",

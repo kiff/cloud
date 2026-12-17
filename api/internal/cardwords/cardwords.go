@@ -96,6 +96,12 @@ type Opening struct {
 	// draws nothing. It isn't one of the Card's terms: KIFF sets it from
 	// the gate when it writes the lines.
 	EachAsks bool
+	// AccessAsks: KIFF asks the owner before a call this opening lets
+	// through only where it would give someone access (the grant's gate
+	// asks, with gate_why access), so the line says so: "May share data ·
+	// A call that would give someone access asks you first". Like EachAsks,
+	// it is the served gate's, not one of the Card's terms.
+	AccessAsks bool
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -323,7 +329,7 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			// the grant's own line does (a kind the owner lowered that asks
 			// each time), its opening doesn't say it twice.
 			if eachCallAsks(c, g.Action) || (line != "" && !runsOnItsOwn(g, c)) {
-				o.EachAsks = false
+				o.EachAsks, o.AccessAsks = false, false
 			}
 			// An opening the person's read needs reads why it's there.
 			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
@@ -708,6 +714,8 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 	}
 	if o.EachAsks {
 		line += " · " + w.EachCallAsks
+	} else if o.AccessAsks {
+		line += " · " + w.AccessCallAsks
 	}
 	return line, nil
 }
