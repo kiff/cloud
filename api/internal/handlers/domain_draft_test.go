@@ -414,12 +414,12 @@ func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
 	src := domain.NewMemorySource()
 	drafts := domain.NewMemoryDraftSource()
 	resetter := &fakeResetter{}
-	h := handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), resetter, nil)
+	h := handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), resetter, nil, handlers.WithDraftAccountUnits(oneEUR))
 	inner := http.NewServeMux()
 	h.Register(inner)
 	coach := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}})
 	rec := httptest.NewRecorder()
-	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft?template=support-desk", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Coach's save: %d %s", rec.Code, rec.Body.String())
 	}
@@ -430,7 +430,8 @@ func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &body)
 	saved.Digest, _ = body["digest"].(string)
 	saved.PreparedBy, _ = body["prepared_by"].(string)
-	if saved.PreparedBy != domain.PreparedByCoach || saved.Digest != domain.DraftDigest([]byte(validYAML)) {
+	stored, _ := drafts.Load(context.Background(), "tenant-A")
+	if saved.PreparedBy != domain.PreparedByCoach || saved.Digest != domain.DraftDigest(stored.YAML) {
 		t.Errorf("Coach's save served %+v", saved)
 	}
 	if _, err := src.Load(context.Background(), "tenant-A"); err == nil {
@@ -466,14 +467,24 @@ func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 		"an account key":         {auth.Identity{Tenant: "tenant-A", Subject: "app", APIKey: true, Roles: []string{"admin"}}, domain.PreparedByObserved},
 	} {
 		drafts := domain.NewMemoryDraftSource()
-		h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil)
+		h := handlers.NewDraftHandler(domain.NewMemorySource(), drafts, executors.DefaultRegistry(), &fakeResetter{}, nil, handlers.WithDraftAccountUnits(oneEUR))
 		inner := http.NewServeMux()
 		h.Register(inner)
 		rec := httptest.NewRecorder()
-		withFakeIdentity(inner, c.id).ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML)))
+		// Coach's key saves only a standard domain by its slug; every other saver sends YAML.
+		req := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML))
+		if auth.IsSetup(c.id) {
+			req = httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft?template=invoices", nil)
+		}
+		withFakeIdentity(inner, c.id).ServeHTTP(rec, req)
 		td, err := drafts.Load(context.Background(), "tenant-A")
 		if rec.Code != http.StatusOK || err != nil || td.PreparedBy != c.want {
 			t.Errorf("%s: %d, prepared_by %q, want %q (%v)", name, rec.Code, td.PreparedBy, c.want, err)
 		}
 	}
+}
+
+// oneEUR is an account whose one connected money tool counts euros in cents.
+func oneEUR(context.Context, string) ([]handlers.AccountUnit, error) {
+	return []handlers.AccountUnit{{Unit: "EUR", Scale: 2}}, nil
 }
