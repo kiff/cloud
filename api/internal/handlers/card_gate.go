@@ -122,13 +122,13 @@ func baseGate(m mandate.Mandate, g mandate.Grant, class string, provedBy bool, a
 		return gateNone
 	case !g.OpensClass(class):
 		return gateClosed
-	case class == mandate.ClassMoney && !(g.OpensWithin() && g.CapsAmount(amount) && m.OwnerTotal(amount)):
+	case class == mandate.ClassMoney && !(g.OpensWithin() && g.CapsAmount(amount) && m.OwnerTotalFor(g.Action, amount)):
 		return gateAsks
 	case class == mandate.ClassMoney:
 		return gateLimits
-	case class == mandate.ClassIrreversible && !(provedBy && m.OwnerCounts()):
+	case class == mandate.ClassIrreversible && !(provedBy && m.OwnerCountsFor(g.Action)):
 		return gateAsks
-	case m.CountsCalls():
+	case m.CountsCallsOf(g.Action):
 		return gateLimits
 	}
 	return gateOpen
@@ -275,6 +275,7 @@ func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 			return mandate.Mandate{}, false
 		}
 		q.Per = jsonStr(a["per"])
+		q.Actions = jsonStrings(a["actions"])
 		m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: q, Limit: int64(jsonNumber(a["limit"])),
 			Window: mandate.Window(jsonStr(a["window"])), Origin: mandate.Origin(jsonStr(a["origin"]))})
 	}
