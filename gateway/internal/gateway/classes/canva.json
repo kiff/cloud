@@ -6,11 +6,53 @@
  ],
  "tools": [
   {
+   "name": "CANVA_FETCH_DESIGN_METADATA_AND_ACCESS_INFORMATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the design with its thumbnail (Get design). Canva's Connect reference says the thumbnail's url \"includes a query string that's required for retrieving the thumbnail\" and \"expires after 15 minutes\". Whoever holds it sees a picture of the private design, with no sign-in, for 15 minutes: it hands out access, so it asks every call."
+  },
+  {
    "name": "CANVA_GET_DESIGN_EXPORT_JOB_RESULT",
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a finished export job's urls. Canva's Connect reference (Get design export job): \"Download URL(s) for the completed export job. These URLs expire after 24 hours.\" Anyone holding one downloads the design's pages, with no sign-in, for a day: it hands out access, so it asks every call."
+  },
+  {
+   "name": "CANVA_LIST_DESIGN_PAGES_WITH_PAGINATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each page of a design with its thumbnail (Get design pages). Canva's Connect reference says the thumbnail's url \"includes a query string that's required for retrieving the thumbnail\" and \"expires after 15 minutes\". Whoever holds it sees a picture of the private page, with no sign-in, for 15 minutes: it hands out access, so it asks every call."
+  },
+  {
+   "name": "CANVA_LIST_FOLDER_ITEMS_BY_TYPE_WITH_SORTING",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a folder's designs and images, each with its thumbnail (List folder items). Canva's Connect reference says the thumbnail's url \"includes a query string that's required for retrieving the thumbnail\" and \"expires after 15 minutes\". Whoever holds it sees a picture of the private design or image, with no sign-in, for 15 minutes: it hands out access, so it asks every call."
+  },
+  {
+   "name": "CANVA_LIST_USER_DESIGNS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each design with its thumbnail (List designs). Canva's Connect reference says the thumbnail's url \"includes a query string that's required for retrieving the thumbnail\" and \"expires after 15 minutes\". Whoever holds it sees a picture of the private design, with no sign-in, for 15 minutes: it hands out access, so it asks every call."
+  },
+  {
+   "name": "CANVA_RETRIEVE_ASSET_METADATA_BY_ID",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the asset with its thumbnail (Get asset). Canva's Connect reference says the thumbnail's url \"includes a query string that's required for retrieving the thumbnail\" and \"expires after 15 minutes\". Whoever holds it sees a picture of the private asset, with no sign-in, for 15 minutes: it hands out access, so it asks every call."
+  },
+  {
+   "name": "CANVA_RETRIEVE_CANVA_ENTERPRISE_BRAND_TEMPLATE_METADATA",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the brand template with its thumbnail (Get brand template). Canva's Connect reference says the thumbnail's url \"includes a query string that's required for retrieving the thumbnail\" and \"expires after 15 minutes\". Whoever holds it sees a picture of the private template, with no sign-in, for 15 minutes: it hands out access, so it asks every call."
   }
  ]
 }
