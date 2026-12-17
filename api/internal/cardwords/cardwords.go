@@ -78,6 +78,14 @@ type Opening struct {
 	// Count is the Card's count phrase ("50 calls a day") a SaidRead
 	// opening names: the count that answers its calls (countsCalls).
 	Count string
+	// EachAsks: KIFF asks the owner before every call this opening lets
+	// through, whatever the Card counts. It's the grant's served gate
+	// (asks, for all its calls) in this opening's class, so the line says
+	// what KIFF does from the one source the apps draw too: "May move
+	// money · Each call asks you first". A gate that runs within limits
+	// draws nothing. It isn't one of the Card's terms: KIFF sets it from
+	// the gate when it writes the lines.
+	EachAsks bool
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -267,6 +275,12 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, line)
 		}
 		for _, o := range g.Opens {
+			// Where the Card already says each call asks (a count of 0) or
+			// the grant's own line does (a kind the owner lowered), its
+			// opening doesn't say it twice.
+			if line != "" || eachCallAsks(c) {
+				o.EachAsks = false
+			}
 			// An opening the person's read needs reads why it's there.
 			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
 			if o.SaidRead {
@@ -528,6 +542,9 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 	}
 	if o.Argument != "" {
 		line += " · " + w.OnlyWhen(o.Argument, o.Value)
+	}
+	if o.EachAsks {
+		line += " · " + w.EachCallAsks
 	}
 	return line, nil
 }

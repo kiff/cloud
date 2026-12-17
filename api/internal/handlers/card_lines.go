@@ -27,9 +27,13 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 		for _, p := range jsonObjects(g["per_action_max"]) {
 			gr.PerAction = append(gr.PerAction, cardwords.PerAction{Quantity: jsonStr(p["quantity"]), Max: jsonInt(p["max"]), Unit: jsonStr(p["unit"]), Scale: int(jsonInt(p["scale"]))})
 		}
+		// KIFF's gate on the grant (withKindFloors put it there first): where
+		// every call asks, the opening in the class it was decided in says so.
+		asksIn := everyCallAsksIn(g)
 		for _, o := range jsonObjects(g["opens"]) {
-			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: isUnproved(unproved, gr.Action)})
+			class := jsonStr(o["class"])
+			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
+				Unproved: isUnproved(unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
@@ -47,6 +51,21 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0 || a[roomKeptKey] == true})
 	}
 	return c
+}
+
+// everyCallAsksIn is the class a shown grant's calls are decided in when
+// KIFF's gate asks the owner before every one of them (gate asks, with no
+// gate_why: not only the calls that may hand out access), else "". The
+// class is the one withGateWhen reads: the tool's, or the signed kind that
+// replaces it (gateClassOf). A grant with no gate served (its tool's class
+// unread) is "", so its line says no more than the Card does.
+func everyCallAsksIn(g map[string]any) string {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != "" {
+		return ""
+	}
+	unknown, _ := g["kind_unknown"].(bool)
+	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
+	return class
 }
 
 // roomKeptKey marks, for its lines alone, a revision's total that issuing
