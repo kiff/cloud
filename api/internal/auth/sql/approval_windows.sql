@@ -3,9 +3,10 @@
 -- The approval windows (kiff/tafs#494): one per opening, by the phone's
 -- approval key behind its fingerprint. While a window is open, routine
 -- actions from its device are signed with the device key and carry the
--- window's id. It ends 5 minutes after the fingerprint that opened it,
--- however often it's used, and KIFF closes it earlier on sign-out, revocation, a halt, the app's
--- own Close, or a new window on the same device.
+-- window's id. It ends 5 minutes after its last use (each use KIFF
+-- verifies slides expires_at), with no other cap, and KIFF closes it earlier
+-- on sign-out, revocation, a halt, the app's own Close, or a new window on
+-- the same device.
 --
 -- This file is the source of truth. ApplyWindowsSchema embeds and runs it
 -- at API startup, after approval_devices.sql. All statements are
@@ -23,7 +24,6 @@ CREATE TABLE IF NOT EXISTS cloud_meta.approval_windows (
     session_id  TEXT        NOT NULL,
     opened_at   TIMESTAMPTZ NOT NULL,
     expires_at  TIMESTAMPTZ NOT NULL,
-    cap_at      TIMESTAMPTZ NOT NULL,
     -- The fingerprint of the approval key that opened it.
     opened_by   TEXT        NOT NULL DEFAULT '',
     closed_at   TIMESTAMPTZ NULL,
@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS cloud_meta.approval_windows (
 -- The taf whose step opened it (kiff/tafs#494): a tap inside the window
 -- confirms or issues Cards for that taf only. '' for none.
 ALTER TABLE cloud_meta.approval_windows ADD COLUMN IF NOT EXISTS agent TEXT NOT NULL DEFAULT '';
+
+-- A window has no cap past its idle (the owner's line): the cap column goes.
+ALTER TABLE cloud_meta.approval_windows DROP COLUMN IF EXISTS cap_at;
 
 -- A device's open window, read on every routine action inside it.
 CREATE INDEX IF NOT EXISTS approval_windows_device_open_idx

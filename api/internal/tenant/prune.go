@@ -174,8 +174,8 @@ var cloudMetaPruned = []pruneStep{
 		AND (revoked_at < $2 OR expires_at < $2)`},
 	// An approval check counts 30 minutes after KIFF made it (auth.ApprovalCheck).
 	{"approval_checks", `DELETE FROM cloud_meta.approval_checks WHERE tenant_id = $1 AND checked_at < $2`},
-	// An approval window is over once its cap has passed (kiff/tafs#494).
-	{"approval_windows", `DELETE FROM cloud_meta.approval_windows WHERE tenant_id = $1 AND cap_at < $2`},
+	// An approval window is over once it has expired (kiff/tafs#494).
+	{"approval_windows", `DELETE FROM cloud_meta.approval_windows WHERE tenant_id = $1 AND expires_at < $2`},
 	// A pairing is over once its exp has passed, claimed or not (§5).
 	{"pairings", `DELETE FROM cloud_meta.pairings WHERE tenant_id = $1 AND expires_at < $2`},
 	// A passkey removed with its device is kept no longer than the device.

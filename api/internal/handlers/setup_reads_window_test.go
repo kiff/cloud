@@ -54,7 +54,7 @@ func TestSetupReadsCardOnAnApprovalSignedInsideAWindow(t *testing.T) {
 	}
 	open := func() auth.ApprovalWindow {
 		w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: dev.ID, SessionID: sess.ID,
-			OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(ader)}
+			OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(ader)}
 		if err := windows.Open(ctx, w); err != nil {
 			t.Fatal(err)
 		}

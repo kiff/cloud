@@ -41,12 +41,12 @@ func TestPostgresWindowStore(t *testing.T) {
 	}
 	store := auth.NewPostgresWindowStore(pool)
 	w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: tenantID, Subject: "human-1", DeviceID: phone.ID, SessionID: "sess-1",
-		OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: "3f2a 91c0 7b1e 0d44", Agent: "rae"}
+		OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: "3f2a 91c0 7b1e 0d44", Agent: "rae"}
 	if err := store.Open(ctx, w); err != nil {
 		t.Fatalf("open: %v", err)
 	}
 	got, err := store.Get(ctx, w.ID)
-	if err != nil || got.ID != w.ID || got.DeviceID != phone.ID || !got.OpenedAt.Equal(now) || !got.CapAt.Equal(w.CapAt) || got.OpenedBy != w.OpenedBy || got.Agent != "rae" || got.ClosedAt != nil {
+	if err != nil || got.ID != w.ID || got.DeviceID != phone.ID || !got.OpenedAt.Equal(now) || got.OpenedBy != w.OpenedBy || got.Agent != "rae" || got.ClosedAt != nil {
 		t.Fatalf("read back: %v %+v", err, got)
 	}
 	if _, err := store.Get(ctx, "win_none"); !errors.Is(err, auth.ErrWindowNotFound) {
@@ -61,15 +61,23 @@ func TestPostgresWindowStore(t *testing.T) {
 	if _, err := store.OpenFor(ctx, other.ID, now); !errors.Is(err, auth.ErrWindowNotFound) {
 		t.Errorf("the other device: %v", err)
 	}
-	// The store's Restart moves the expiry, never past the cap; a restart of none is not found.
-	if err := store.Restart(ctx, w.ID, now.Add(4*time.Minute)); err != nil {
-		t.Fatal(err)
+	// A use slides the expiry to WindowIdle from it; one within 30 seconds
+	// of the last slide writes nothing; one after expiry never reopens it;
+	// a slide of none is not found.
+	if o, err := store.Slide(ctx, w.ID, now.Add(4*time.Minute)); err != nil || !o.ExpiresAt.Equal(now.Add(9*time.Minute)) {
+		t.Fatalf("slid: %v %v", err, o.ExpiresAt)
 	}
-	if o, err := store.OpenFor(ctx, phone.ID, now.Add(3*time.Minute)); err != nil || !o.ExpiresAt.Equal(now.Add(4*time.Minute)) {
-		t.Errorf("restarted: %v %v", err, o.ExpiresAt)
+	if o, err := store.Slide(ctx, w.ID, now.Add(4*time.Minute+20*time.Second)); err != nil || !o.ExpiresAt.Equal(now.Add(9*time.Minute)) {
+		t.Errorf("a use 20 seconds later: %v %v", err, o.ExpiresAt)
 	}
-	if err := store.Restart(ctx, "win_none", now); !errors.Is(err, auth.ErrWindowNotFound) {
-		t.Errorf("restarting none: %v", err)
+	if o, err := store.OpenFor(ctx, phone.ID, now.Add(8*time.Minute)); err != nil || !o.ExpiresAt.Equal(now.Add(9*time.Minute)) {
+		t.Errorf("open past the opening's 5 minutes: %v %v", err, o.ExpiresAt)
+	}
+	if o, err := store.Slide(ctx, w.ID, now.Add(9*time.Minute)); err != nil || !o.ExpiresAt.Equal(now.Add(9*time.Minute)) || o.OpenAt(now.Add(9*time.Minute)) {
+		t.Errorf("a use at expiry reopened it: %v %v", err, o.ExpiresAt)
+	}
+	if _, err := store.Slide(ctx, "win_none", now); !errors.Is(err, auth.ErrWindowNotFound) {
+		t.Errorf("sliding none: %v", err)
 	}
 	// A second window on the device replaces the first.
 	w2 := w
@@ -97,7 +105,7 @@ func TestPostgresWindowStore(t *testing.T) {
 	w3 := w
 	w3.ID, w3.SessionID, w3.OpenedAt = auth.NewWindowID(), "sess-2", now.Add(4*time.Minute)
 	w4 := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: tenantID, Subject: "human-2", DeviceID: other.ID, SessionID: "sess-3",
-		OpenedAt: now.Add(4 * time.Minute), ExpiresAt: now.Add(9 * time.Minute), CapAt: now.Add(19 * time.Minute)}
+		OpenedAt: now.Add(4 * time.Minute), ExpiresAt: now.Add(9 * time.Minute)}
 	for _, x := range []auth.ApprovalWindow{w3, w4} {
 		if err := store.Open(ctx, x); err != nil {
 			t.Fatal(err)
