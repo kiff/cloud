@@ -268,10 +268,19 @@ func cardBodyOf(m mandate.Mandate) mandateBody {
 		b.Grants = append(b.Grants, gb)
 	}
 	for _, a := range m.Aggregates {
-		q := a.Quantity
-		per := q.Per
-		q.Per = ""
-		b.Aggregates = append(b.Aggregates, mandateAggregateBody{Quantity: q.String(), Limit: a.Limit, Window: string(a.Window), Measure: string(a.Measure), Per: per})
+		b.Aggregates = append(b.Aggregates, aggregateBody(a))
+	}
+	return b
+}
+
+// aggregateBody is a Card's total as a Card body carries it, whole: its
+// item parameter (per) and whose it is (origin), so a draft made from a
+// Card never turns a total for one item into one for every call, nor KIFF's
+// own ceiling into the owner's count.
+func aggregateBody(a mandate.Aggregate) mandateAggregateBody {
+	b := mandateAggregateBody{Quantity: a.Quantity.String(), Limit: a.Limit, Window: string(a.Window), Measure: string(a.Measure), Per: a.Quantity.Per}
+	if a.Guard() {
+		b.Origin = string(a.Origin)
 	}
 	return b
 }
