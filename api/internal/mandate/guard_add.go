@@ -96,7 +96,8 @@ func boundedElsewhere(card Mandate, action string, others []Mandate, now time.Ti
 			continue
 		}
 		for _, a := range o.Aggregates {
-			if a.Quantity.Kind == KindSum && a.Limit > 0 && !a.PerItem() && !a.Guard() {
+			// A total bounds the call only when it counts its action's calls.
+			if a.Quantity.Kind == KindSum && a.Limit > 0 && !a.PerItem() && !a.Guard() && a.Quantity.CallsOf(action) {
 				return true
 			}
 		}

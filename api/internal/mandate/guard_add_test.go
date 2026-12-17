@@ -48,6 +48,15 @@ func TestKIFFAddsItsCeilingOnlyWhereAnotherCardBoundsTheMoney(t *testing.T) {
 		"the sibling's total of 0":           {nil, func(o *mandate.Mandate) { o.Aggregates[0].Limit = 0 }, false},
 		"the sibling's only total KIFF's":    {nil, func(o *mandate.Mandate) { o.Aggregates = []mandate.Aggregate{mandate.KIFFGuard()} }, false},
 		"no sibling":                         {nil, func(o *mandate.Mandate) { o.Grants[0].Action = "charge" }, false},
+		// A total for some actions bounds only theirs: one for payouts never bounds a refund.
+		"the sibling's total for another action": {nil, func(o *mandate.Mandate) {
+			o.Grants = append(o.Grants, mandate.Grant{Action: "payout"})
+			o.Aggregates[0].Quantity.Actions = []string{"payout"}
+		}, false},
+		"the sibling's total for this action": {nil, func(o *mandate.Mandate) {
+			o.Grants = append(o.Grants, mandate.Grant{Action: "payout"})
+			o.Aggregates[0].Quantity.Actions = []string{"REFUND"}
+		}, true},
 	} {
 		m, o := held(), refused()
 		if c.card != nil {

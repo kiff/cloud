@@ -2146,7 +2146,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 		// As sent: validation refuses an action the Card doesn't grant, a
 		// blank one and one listed twice in any case, never folding them.
 		for _, act := range a.Actions {
-			q.Actions = append(q.Actions, strings.TrimSpace(act))
+			q.Actions = append(q.Actions, act)
 		}
 		origin, err := mandate.ParseOrigin(a.Origin)
 		if err != nil {
