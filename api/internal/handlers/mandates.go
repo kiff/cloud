@@ -49,10 +49,6 @@ type MandatesHandler struct {
 	// claimSeal is tafs cloud's public key: the claim secret of Coach's first
 	// draft from a view-only session is sealed to it (WithMandatesClaimSeal).
 	claimSeal *agentdrafts.ClaimSealKey
-	// k4Universal is each account's switch time to K4's universal classes
-	// (KIFF_K4_UNIVERSAL), as the decision reads it: an agent's Card read
-	// says which grants K4 still refuses (withClosed).
-	k4Universal map[string]time.Time
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
@@ -1609,7 +1605,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		grants := grantsView(m.Grants)
-		withClosed(grants, m, classes, h.k4Universal[tenantID])
+		withClosed(grants, m, classes)
 		card := map[string]any{
 			"id": m.ID, "grants": grants, "limits": lines,
 			"on_exceed": policyView(m.OnExceed), "location": m.Location,

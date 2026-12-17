@@ -168,7 +168,6 @@ func CheckCeilingReissue(cur, next Mandate, at time.Time) ([]string, error) {
 
 // ceilingTerms is m without what a store fills in on reading it.
 func ceilingTerms(m Mandate) Mandate {
-	m.RevisedAt = time.Time{}
 	m.Holders = m.HolderList()
 	m.DefaultLocation = ""
 	return m
