@@ -357,7 +357,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   its calls asks until its owner signs it again; adding `within` is a widening the owner signs as one (`Widens`). A
   money grant opened with `within`, with a per-action amount, on a Card holding an owner's total is served `gate:
   "limits"`, where each sum is on the argument the tool carries its amount under (`gateway.tools.amount_arg`; a
-  tool with none stored is never served `limits` for money); a Card holding only one of the two, or a grant without `within`, is served `asks`. The gate is served
+  tool with none stored is never served `limits` for money). KIFF decides the same way: on each call the gateway
+  names that argument (`kiff_amount_arg`, read only from its signed call, as `mandate.Request.AmountArg`), and a cap
+  or a total on any other number the call carries (a fee) bounds nothing, so the call asks. A Card holding only one of the two, or a grant without `within`, is served `asks`. The gate is served
   per Card and fails closed: a rule written as two Cards runs within both, while each Card's gate says `asks`.
   The owner's total may be a count of all the Card's calls: with a cap on each money call, the count bounds the money
   at the count times the cap. Wherever such a Card is shown, its lines say that maximum in money on the line after the
