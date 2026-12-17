@@ -123,7 +123,13 @@ func TestAMoneyCallRunsWithinTheBoundsOfACardThatOpensIt(t *testing.T) {
 // Attack: refunds sent in parallel, each checked against the day before any is counted, so all of them run
 // Refused: the sixth and later are held for the owner
 func TestParallelMoneyCallsRunOnlyWithinTheDayTotal(t *testing.T) {
-	r := newRig(t, bounded("card-20", 500, 2000))
+	// A real deployment locks each Card (idempotency.AdvisoryLocker); the
+	// in-process lock stands in for it, as for the other concurrent decisions.
+	s := mandate.NewMemoryStore()
+	if err := s.Issue(t.Context(), bounded("card-20", 500, 2000), "owner@x"); err != nil {
+		t.Fatal(err)
+	}
+	a := mandate.NewAuthorizer(s, &mutexLocker{}, at(base))
 	var mu sync.Mutex
 	allowed, held := 0, 0
 	var wg sync.WaitGroup
@@ -131,7 +137,7 @@ func TestParallelMoneyCallsRunOnlyWithinTheDayTotal(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			d, err := r.a.Authorize(t.Context(), tenantID, "p-refund-"+string(rune('a'+i)), moneyAsk(400))
+			d, err := a.Authorize(t.Context(), tenantID, "p-refund-"+string(rune('a'+i)), moneyAsk(400))
 			mu.Lock()
 			defer mu.Unlock()
 			switch {
@@ -151,7 +157,7 @@ func TestParallelMoneyCallsRunOnlyWithinTheDayTotal(t *testing.T) {
 		t.Fatalf("ran %d and held %d, want 5 and 5", allowed, held)
 	}
 	// The day is full: a further €1 is held too.
-	if d, err := r.a.Authorize(t.Context(), tenantID, "p-refund-z", moneyAsk(100)); err != nil || d.Allowed() {
+	if d, err := a.Authorize(t.Context(), tenantID, "p-refund-z", moneyAsk(100)); err != nil || d.Allowed() {
 		t.Fatalf("a refund past a full day: %+v %v", d, err)
 	}
 }
