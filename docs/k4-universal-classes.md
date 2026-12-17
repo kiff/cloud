@@ -345,7 +345,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   day"), it runs within that count, and the call past it is outside the Card, as for any total. A Card that opens it
   with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`), and a carried-over call,
   ask the owner each time.
-- **A money call honours the Card too** (the owner, 17 Dec: the Card is the rule, with no hidden rule beside it). When
+- **A money call honours the Card too** (the Card is the rule, with no hidden rule beside it). When
   every Card covering it opened `money` for it with `within` and the Cards bound it twice, a per-action limit on the
   amount the call carries ("up to €5 each") and a total of the owner's over a window that counts it ("up to €50 a
   day"), it runs within both on its own; over the per-action amount or past the total it's outside the Card, held or
