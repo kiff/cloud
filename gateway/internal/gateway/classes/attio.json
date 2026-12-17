@@ -2,9 +2,17 @@
  "app": "attio",
  "what": "Attio (attio): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Attio's sign-in, is held by its own row, so a Card's count answers it."
+  "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Attio's sign-in, is held by its own row, so a Card's count answers it.",
+  "A read whose answer carries a call recording's video_url hands out access: Attio's reference says it is a short-lived URL for downloading the call recording's video, valid for one hour, and it opens the video of a real call with no Attio sign-in. It asks every call, as Zoom's recording links do."
  ],
  "tools": [
+  {
+   "name": "ATTIO_GET_CALL_RECORDING",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Attio's GET /v2/meetings/{meeting_id}/call_recordings/{call_recording_id}, whose answer carries video_url, in Attio's reference \"A short-lived URL for downloading the call recording's video\" that \"expires one hour after this response was generated\", filled for recordings made by Attio's call recorder: the video of a real call, with the people on it. So whoever holds the answer downloads the recording without Attio's sign-in, and it asks every call. List call recordings answers no video_url (only web_url, which opens in Attio's app behind its sign-in), so it has no row."
+  },
   {
    "name": "ATTIO_PEOPLE_GET_PERSON",
    "class": "irreversible",
