@@ -329,7 +329,11 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			each = " " + EachItem(a.Per, w)
 		}
 		if IsSum(a.Quantity) {
-			out = append(out, Money(a.Limit, a.Unit, a.Scale, w)+" "+w.WindowAmount[a.Window]+each+then)
+			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
+			if sideTotal(c, a) {
+				line = Escaped(sumParameter(a.Quantity)) + " " + line
+			}
+			out = append(out, line)
 			continue
 		}
 		if asks && a.Limit == 0 && a.Per == "" {
@@ -342,6 +346,25 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// sideTotal says whether a, a sum, totals a number that isn't the amount of
+// the Card's money grants (Grant.Amount): on a Card that opens money, such a
+// total bounds that number, not the money, and names it. Where no money
+// grant's amount argument is known, every sum names its parameter, as a cap
+// does.
+func sideTotal(c Card, a Aggregate) bool {
+	param, money := sumParameter(a.Quantity), false
+	for _, g := range c.Grants {
+		if !slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney }) {
+			continue
+		}
+		money = true
+		if g.Amount != "" && strings.EqualFold(param, g.Amount) {
+			return false
+		}
+	}
+	return money
 }
 
 // sumParameter is the parameter a "sum(…)" quantity sums, or "".

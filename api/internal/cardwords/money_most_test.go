@@ -161,3 +161,31 @@ func TestACapOnASideNumberNamesWhatItCaps(t *testing.T) {
 		t.Errorf("no money opening: %q", got)
 	}
 }
+
+// Invariant: on a Card that opens money, a total reads as a money total only when it sums the money grants' amount; a
+// total on any other number names what it totals
+// Category: authority
+// Attack: "€50 in total a day, then it asks you" drawn for a total on a fee, while the refunds' amount has no total
+// Refused: it reads "fee_cents €50 in total a day, then it asks you", and so does any sum when no money grant's amount
+// argument is known; a Card that opens no money keeps its total as before
+func TestATotalOnASideNumberNamesWhatItTotals(t *testing.T) {
+	total := func(param string) Aggregate {
+		return Aggregate{Quantity: "sum(" + param + ")", Limit: 5000, Window: "calendar_day", Unit: "EUR", Scale: 2}
+	}
+	plain := Money(5000, "EUR", 2, en) + " in total a day, then it asks you"
+	for name, c := range map[string]struct {
+		card Card
+		want string
+	}{
+		"the amount": {mostCard(500, total("amount_cents")), plain},
+		"a fee":      {mostCard(500, total("fee_cents")), "fee_cents " + plain},
+		"no amount argument": {func() Card { c := mostCard(500, total("amount_cents")); c.Grants[0].Amount = ""; return c }(),
+			"amount_cents " + plain},
+		"no money opened": {func() Card { c := mostCard(500, total("fee_cents")); c.Grants[0].Opens = nil; return c }(), plain},
+	} {
+		got, err := Lines(c.card, nil, en)
+		if err != nil || !slices.Contains(got, c.want) {
+			t.Errorf("%s: %q %v, want %q", name, got, err, c.want)
+		}
+	}
+}
