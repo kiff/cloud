@@ -114,6 +114,9 @@ type TenantDomain struct {
 	Version  int
 	DomainID string
 	Slug     string
+	// IsDefault says the row is the tenant's default domain, the one an
+	// activate replaces; a domain made by create beside it is not.
+	IsDefault bool
 }
 
 // ErrDomainNotFound is returned when a tenant has no domain YAML

@@ -1,0 +1,81 @@
+# invoices template: a standard domain for billing.
+#
+# An invoice is sent once, from a draft; a sent invoice gets reminders; a
+# paid invoice can't be voided. Voiding asks the owner first (approval:
+# required, reviewed by invoices.approve), and sending runs only under an
+# issued Card (requires_authority), drawing its amount against the Card.
+# Coach offers it at Setup for an invoicing job and writes the account's
+# unit and scale into the draft it saves, so the signed bytes name the
+# currency.
+
+domain: invoices
+entity: Invoice
+
+events:
+  - INVOICE_CREATED
+  - INVOICE_SENT
+  - INVOICE_PAID
+  - INVOICE_VOIDED
+
+states:
+  - DRAFT
+  - SENT
+  - PAID
+  - VOIDED
+
+transitions:
+  - on: INVOICE_CREATED
+    from: ""
+    to: DRAFT
+  - on: INVOICE_SENT
+    from: DRAFT
+    to: SENT
+  - on: INVOICE_PAID
+    from: SENT
+    to: PAID
+  - on: INVOICE_VOIDED
+    from: DRAFT
+    to: VOIDED
+  - on: INVOICE_VOIDED
+    from: SENT
+    to: VOIDED
+
+actions:
+  - name: SEND_INVOICE
+    allowed_states: [DRAFT]
+    required_parameters: [amount_cents]
+    parameters:
+      - name: amount_cents
+        type: int
+        min: 1
+    required_permissions: [invoices.send]
+    risk: high
+    approval: never
+    executor: cloud.proxy
+    requires_authority: true
+
+  - name: SEND_REMINDER
+    allowed_states: [SENT]
+    required_permissions: [invoices.remind]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+
+  - name: VOID_INVOICE
+    allowed_states: [DRAFT, SENT]
+    required_permissions: [invoices.void, invoices.approve]
+    risk: high
+    approval: required
+    executor: cloud.proxy
+
+permissions:
+  roles:
+    billing:
+      - invoices.send
+      - invoices.remind
+      - invoices.void
+    admin:
+      - invoices.send
+      - invoices.remind
+      - invoices.void
+      - invoices.approve

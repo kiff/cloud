@@ -14,8 +14,10 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/domainwords"
 	"github.com/kiff/cloud/api/internal/executors"
 	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // DraftHandler exposes the cloud's tenant-managed-DRAFT surface
@@ -143,6 +145,51 @@ type draftResponse struct {
 	PreparedBy string                  `json:"prepared_by"`
 	Parsed     *validateResponse       `json:"parsed,omitempty"`
 	Issues     []validateIssueResponse `json:"issues,omitempty"`
+	// Lines is what the person reads before signing this draft
+	// (domainwords.Lines), in their language; LinesError says why there
+	// are none. An app shows a draft for signature only with its lines;
+	// activate still checks only the digest, so a draft KIFF can't word
+	// can be activated by a client that signs it without them.
+	Lines      []string `json:"lines,omitempty"`
+	LinesError string   `json:"lines_error,omitempty"`
+}
+
+// Why a draft has no lines (draftResponse.LinesError).
+const (
+	// linesUnworded: KIFF can't word every part of the draft truly
+	// (domainwords.ErrUnworded), so it words none of it.
+	linesUnworded = "unworded"
+	// linesInvalid: the draft doesn't parse; its issues say why.
+	linesInvalid = "invalid"
+	// linesUnknown: KIFF couldn't read whether a domain is active, so it
+	// can't say whether signing replaces it.
+	linesUnknown = "unknown"
+)
+
+// draftLines are a parsed draft's lines in lang: who prepared it (from its
+// row), and that signing replaces the active domain exactly when one is.
+func (h *DraftHandler) draftLines(ctx context.Context, tenant string, spec domain.Spec, by, lang string) ([]string, string) {
+	// Signing replaces only the tenant's default domain (activate upserts
+	// the default row); a domain made by create beside it stays, so its
+	// presence alone isn't a replace.
+	replaces := false
+	if active, err := h.source.Load(ctx, tenant); err == nil {
+		replaces = active.IsDefault
+	} else if !errors.Is(err, domain.ErrDomainNotFound) {
+		h.logger.ErrorContext(ctx, "draft: active domain unread for lines",
+			slog.String("tenant", tenant),
+			slog.String("err", err.Error()),
+		)
+		return nil, linesUnknown
+	}
+	lines, err := domainwords.Lines(spec, words.Lang(lang), domainwords.Context{
+		PreparedBy: domainwords.PreparedBy(by),
+		Replaces:   replaces,
+	})
+	if err != nil {
+		return nil, linesUnworded
+	}
+	return lines, ""
 }
 
 // get returns the tenant's current draft YAML.
@@ -174,8 +221,10 @@ func (h *DraftHandler) get(w http.ResponseWriter, r *http.Request) {
 	if parsed, perr := domain.ParseAndBuild(td.YAML, h.registry); perr == nil {
 		summary := summaryFromParse(parsed, 0)
 		resp.Parsed = &summary
+		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, parsed.Spec, td.PreparedBy, replyLanguage(r))
 	} else {
 		resp.Issues = issuesFromError(perr)
+		resp.LinesError = linesInvalid
 	}
 	writeJSON(w, http.StatusOK, resp)
 }
@@ -233,8 +282,10 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 	if parsed, perr := domain.ParseAndBuild(yamlBytes, h.registry); perr == nil {
 		summary := summaryFromParse(parsed, 0)
 		resp.Parsed = &summary
+		resp.Lines, resp.LinesError = h.draftLines(r.Context(), id.Tenant, parsed.Spec, by, replyLanguage(r))
 	} else {
 		resp.Issues = issuesFromError(perr)
+		resp.LinesError = linesInvalid
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

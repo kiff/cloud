@@ -169,6 +169,11 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
+	// asked: the tool is one the connection service asked KIFF to class
+	// before it connects it (classify_route.go), so it is on one of its
+	// grants, as onPlanqueGrant reads a connected tool. Set only by that
+	// route.
+	asked bool
 	// marks are where each value the call types came from, by ref, as the
 	// agents runtime marked the request (provenance.go). Set only by
 	// callTool, from the request's _meta, never from the call's arguments.

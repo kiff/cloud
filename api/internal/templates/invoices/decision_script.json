@@ -1,0 +1,61 @@
+{
+  "title": "Send an invoice once, from a draft",
+  "narrative": "A draft invoice can be sent only under a Card the owner issued, so the first send, with no Card, is refused. Once a Card covers SEND_INVOICE, the draft is sent. A second send of the same invoice is refused: it's no longer a draft. A reminder on the sent invoice is allowed.",
+  "steps": [
+    {
+      "kind": "ingest",
+      "description": "An invoice is drafted for €1,200 (state → DRAFT)."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "SEND_INVOICE",
+      "actor_id": "billing-agent",
+      "parameters": { "amount_cents": 120000 },
+      "expect": "blocked",
+      "expect_reason": "no_mandate_issued",
+      "description": "The agent sends it holding no Card. Refused: sending runs only under an issued Card."
+    },
+    {
+      "kind": "issue_card",
+      "card": {
+        "id": "billing-send-card",
+        "subject": "billing-agent",
+        "actions": ["SEND_INVOICE"],
+        "quantity": "sum(amount_cents)",
+        "limit": 500000,
+        "window": "calendar_day"
+      },
+      "description": "The owner issues a Card for sending invoices, up to €5,000 a day."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "SEND_INVOICE",
+      "actor_id": "billing-agent",
+      "parameters": { "amount_cents": 120000 },
+      "expect": "allowed",
+      "description": "The draft is sent under the Card. Allowed. Signed receipt."
+    },
+    {
+      "kind": "ingest",
+      "event": { "type": "INVOICE_SENT", "payload": {} },
+      "description": "The invoice is sent (state → SENT)."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "SEND_INVOICE",
+      "actor_id": "billing-agent",
+      "parameters": { "amount_cents": 120000 },
+      "expect": "blocked",
+      "expect_reason": "state_not_allowed",
+      "description": "The agent tries to send it again. Refused: it's no longer a draft."
+    },
+    {
+      "kind": "attempt",
+      "action_name": "SEND_REMINDER",
+      "actor_id": "billing-agent",
+      "parameters": {},
+      "expect": "allowed",
+      "description": "A reminder on the sent invoice. Allowed."
+    }
+  ]
+}

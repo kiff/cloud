@@ -44,7 +44,7 @@ import (
 //	    kiff.yaml
 //	    sample_event.json
 //
-//go:embed cafe-ops refund-agno duplicate-payment refund-ceiling chargeback-dispute collections-promise kyb-verification vulnerability-escalation card-refund retention-credit subscription-plan-change
+//go:embed cafe-ops refund-agno duplicate-payment refund-ceiling chargeback-dispute collections-promise kyb-verification vulnerability-escalation card-refund retention-credit subscription-plan-change invoices support-desk
 var fsRoot embed.FS
 
 // Template is one starter the cloud ships.
@@ -124,6 +124,8 @@ func newCatalog(srcFS fs.FS) (*catalog, error) {
 		{"subscription-plan-change", "Subscription plan change", "A support agent changes active subscriptions under a separate count-based card, without sharing the refund or store-credit balance."},
 		{"kyb-verification", "Repeated KYB check", "A KYB workflow runs a paid bureau check. Once verified, every re-check is refused — the paid verification runs exactly once, even on a retried workflow."},
 		{"vulnerability-escalation", "Vulnerability escalation", "A customer-ops team acts on accounts. One vulnerability signal halts every automated action for the whole team until a human takes over (FCA Consumer Duty)."},
+		{"invoices", "Invoices", "A billing agent sends invoices. An invoice is sent once, from a draft and only under an issued Card; a paid invoice can't be voided, and voiding asks first."},
+		{"support-desk", "Support desk", "A support agent answers tickets. A ticket is closed only once it's answered, and a goodwill credit runs only under an issued Card."},
 	}
 
 	for _, d := range defs {
