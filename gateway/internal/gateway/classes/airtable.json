@@ -24,6 +24,13 @@
    "class": "read",
    "kind": "read",
    "why": "Reads a table's records and their fields. Airtable answers each attachment with its file's url and its thumbnails' urls, which \"expire 2 hours after being returned from the API\" (Airtable's field model) and open the file without an account while they last; planque takes every link on Airtable's user content host out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). The files' names, and the person's own URL fields, stay."
+  },
+  {
+   "name": "AIRTABLE_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connected Airtable account's user id and, when there is one, its email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

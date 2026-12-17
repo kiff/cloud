@@ -25,6 +25,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each video's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Videos API): an unpublished or sponsored post's videos open for whoever holds the links, so it hands out access."
+  },
+  {
+   "name": "LINKEDIN_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connected LinkedIn account's identity, its name and email, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

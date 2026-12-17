@@ -18,6 +18,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the attachment's file (its binary content, saved under the file_name it takes), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "JIRA_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connection's identity: for a sign-in, the Atlassian sites it can reach; for a key, the signed-in person's account id and name and the configured site's address, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

@@ -207,6 +207,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Introspects the connection's access token (GET /oauth/v1/access-tokens/{token}), and in HubSpot's reference the answer's token field is the access token itself: whoever holds it acts in the HubSpot account with the connection's scopes until it expires."
+  },
+  {
+   "name": "HUBSPOT_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connected HubSpot account, its portal id and domain (HubSpot's identity is the account's, not a person's), as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }

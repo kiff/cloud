@@ -99,6 +99,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a temporary signed URL to a gzipped tar of an Agent Skills plugin: its plugin.json and, for each skill, the SKILL.md (a Notion page) and the files on the skill's Files property. Notion's own guide downloads it with no Authorization header; the signature rides in the query string and lasts an hour, so whoever holds the URL reads the workspace's skill pages and files with no sign-in."
+  },
+  {
+   "name": "NOTION_WHO_AM_I",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: answers the connected Notion account's identity, its workspace and owner, as the connection service describes the call: the signed-in account's own identity. No token, no file and no link to open. A read of who a person is is a people read, held on every app (as GitHub's own profile read and Gmail's and Slack's WHO_AM_I are). Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
   }
  ]
 }
