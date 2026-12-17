@@ -36,7 +36,9 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 	sum := func(p string) mandate.Quantity { return mandate.Quantity{Kind: mandate.KindSum, Parameter: p} }
 	count := mandate.Quantity{Kind: mandate.KindCount}
 	perInvoice := mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}
-	opens := func(class string, within bool) []mandate.Opening { return []mandate.Opening{{Class: class, Within: within}} }
+	opens := func(class string, within bool) []mandate.Opening {
+		return []mandate.Opening{{Class: class, Within: within}}
+	}
 	grants := func(cap mandate.Quantity) []mandate.Grant {
 		return []mandate.Grant{
 			{Action: "refund", Opens: opens("money", true), PerAction: []mandate.PerActionLimit{{Quantity: cap, Max: 500}}},
