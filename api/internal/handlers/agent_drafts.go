@@ -790,8 +790,15 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			}
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
-			if m, err := draftMandate(body, tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
-				shown["unchanged"] = true
+			if m, err := draftMandate(body, tenantID); err == nil {
+				if sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
+					shown["unchanged"] = true
+				}
+				// Issuing it keeps the Card's extra room (keepRoom): its
+				// lines read the totals as issued.
+				withRoomKept(shown, m, cur)
+			} else {
+				withRoomKept(shown, mandate.Mandate{}, cur)
 			}
 		}
 		out = append(out, shown)
@@ -804,6 +811,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
+	for _, c := range shownCards {
+		dropRoomKept(c)
+	}
 	v["cards"] = out
 	if picks != nil {
 		return v, picks.missing(picked)

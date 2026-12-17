@@ -11,6 +11,7 @@ func init() {
 		MoreAsksFirst:        "; bei mehr wirst du zuerst gefragt",
 		ThenAsks:             ", danach wirst du gefragt",
 		EachCallAsks:         "Bei jedem Aufruf wirst du zuerst gefragt",
+		EachCallRefused:      "Jeder Aufruf wird abgelehnt",
 		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Du hast gesagt, „" + tool + "“ liest nur." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },

@@ -153,6 +153,10 @@ type Aggregate struct {
 	// of the Card, since no call count is shown and it isn't the owner's
 	// limit. Anything else is the owner's.
 	Origin string
+	// Room: extra room was granted on this total (mandate.RoomGrant), so
+	// its ceiling may be above Limit. Any grant counts, expired or not:
+	// a count of 0 with room never reads as refusing every call.
+	Room bool
 }
 
 // Card is a Card's terms, as the owner reads them.
@@ -168,18 +172,36 @@ type Card struct {
 // IsSum reports whether quantity adds an amount up ("sum(amount)"), not a count.
 func IsSum(quantity string) bool { return strings.HasPrefix(strings.ToLower(quantity), "sum(") }
 
-// Alike is the names, lowercased, that more than one of grants reads as:
-// those add their action in words, so two tools never read the same.
+// Alike is the names, lowercased, that more than one of grants' actions
+// reads as: those add their action in words, so two tools never read the
+// same. One action on two Cards read together is one tool, and reads as
+// itself.
 func Alike(grants []Grant) map[string]bool {
-	seen, twice := map[string]bool{}, map[string]bool{}
+	seen, twice := map[string]string{}, map[string]bool{}
 	for _, g := range grants {
 		n := strings.ToLower(Name(g.Action, g.Title))
-		if seen[n] {
+		if a, ok := seen[n]; ok && a != g.Action {
 			twice[n] = true
 		}
-		seen[n] = true
+		seen[n] = g.Action
 	}
 	return twice
+}
+
+// RefusesEveryCall reports whether c refuses each of its calls: it refuses
+// past its limits (it doesn't hold for the owner) and one of the owner's
+// counts, for no item, is 0 with no extra room granted on it. KIFF's own
+// ceiling (a guard) is never it.
+func RefusesEveryCall(c Card) bool {
+	if c.OnExceed == mandate.OnExceedOwner {
+		return false
+	}
+	for _, a := range c.Aggregates {
+		if a.Origin != string(mandate.OriginGuard) && !IsSum(a.Quantity) && a.Limit == 0 && a.Per == "" && !a.Room {
+			return true
+		}
+	}
+	return false
 }
 
 // Lines is a Card's lines, where a grant whose name is in alike (from every
@@ -188,6 +210,24 @@ func Alike(grants []Grant) map[string]bool {
 // signs these words. They are in w's language.
 func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	out := make([]string, 0, len(c.Grants)+len(c.Aggregates))
+	// A Card that refuses every call names its grants and says so once: a
+	// figure, a total or "May move money" would read as a call it lets
+	// through (b-tc-money-closed-card-line).
+	if RefusesEveryCall(c) {
+		for _, a := range c.Aggregates {
+			if !KnownWindow(a.Window) {
+				return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
+			}
+		}
+		for _, g := range c.Grants {
+			name := Name(g.Action, g.Title)
+			if alike[strings.ToLower(name)] {
+				name += " · " + ToolWords(g.Action)
+			}
+			out = append(out, name)
+		}
+		return append(out, w.EachCallRefused), nil
+	}
 	// Past a limit, a Card that holds for the owner asks them: a bare limit
 	// would read as a hard stop.
 	asks := c.OnExceed == mandate.OnExceedOwner
