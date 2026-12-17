@@ -92,7 +92,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "cap",
+   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -356,7 +356,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "cap",
+   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -485,7 +485,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "cap",
+   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -528,7 +528,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "cap",
+   "gate_limit": "per_call",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
@@ -615,7 +615,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "cap",
+   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",
@@ -877,7 +877,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "cap",
+   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
    "kind_floor": "money",

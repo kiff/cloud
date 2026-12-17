@@ -643,11 +643,11 @@ func TestAMoneyGateNamesTheOwnersMissingFigure(t *testing.T) {
 		beside []mandate.Mandate
 		limit  string
 	}{
-		{"no cap", card("c", true, false, total()), nil, gateLimitCap},
+		{"no cap", card("c", true, false, total()), nil, gateLimitPerCall},
 		{"no total", card("c", true, true), nil, gateLimitTotal},
 		{"neither", card("c", true, false), nil, gateLimitBoth},
 		{"a total for another action only", card("c", true, true, total("lookup")), nil, gateLimitTotal},
-		{"the total on another Card", card("c", true, false), []mandate.Mandate{card("d", true, false, total())}, gateLimitCap},
+		{"the total on another Card", card("c", true, false), []mandate.Mandate{card("d", true, false, total())}, gateLimitPerCall},
 	} {
 		v := gate(money, c.m, c.beside...)
 		if v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != c.limit {

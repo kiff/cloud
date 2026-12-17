@@ -58,7 +58,7 @@ type gateView struct {
 	// otherwise is the gate the tool's other calls get, with why; else "".
 	otherwise string
 	// limit is gate_limit with why no_owner_figures: the figure the owner
-	// didn't set (gateLimitCap, gateLimitTotal or gateLimitBoth); else "".
+	// didn't set (gateLimitPerCall, gateLimitTotal or gateLimitBoth); else "".
 	limit string
 }
 
@@ -193,9 +193,9 @@ const gateWhyNoOwnerFigures = "no_owner_figures"
 
 // The gate_limit values beside no_owner_figures.
 const (
-	gateLimitCap   = "cap"
-	gateLimitTotal = "total"
-	gateLimitBoth  = "both"
+	gateLimitPerCall = "per_call"
+	gateLimitTotal   = "total"
+	gateLimitBoth    = "both"
 )
 
 // missingFigures is gate_limit for bounds b that miss one or both figures.
@@ -204,7 +204,7 @@ func missingFigures(b mandate.MoneyBounds) string {
 	case !b.PerCall && !b.Total:
 		return gateLimitBoth
 	case !b.PerCall:
-		return gateLimitCap
+		return gateLimitPerCall
 	case !b.Total:
 		return gateLimitTotal
 	}
