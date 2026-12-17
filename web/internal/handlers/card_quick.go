@@ -151,6 +151,8 @@ func (h *DashboardHandler) ensureTaskDomain(r *http.Request, bearer string, task
 		return ""
 	case errors.Is(err, apiclient.ErrDomainLimitReached):
 		return "This job needs its own set of rules, and your plan's limit on domains is reached. Remove a domain you no longer use, or upgrade."
+	case errors.Is(err, apiclient.ErrDomainManageForbidden):
+		return "This job needs its own set of rules, and your role on this account can't set them up. Ask an admin or editor of the account."
 	default:
 		h.logger.WarnContext(r.Context(), "task card: create domain from template failed",
 			slog.String("template", task.Template), slog.String("err", err.Error()))

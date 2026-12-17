@@ -227,6 +227,9 @@ func (h *DashboardHandler) createDomain(w http.ResponseWriter, r *http.Request) 
 		case errors.Is(err, apiclient.ErrDomainLimitReached):
 			rerender("You've reached your plan's domain limit. Delete a domain or upgrade your plan to add another.", nil)
 			return
+		case errors.Is(err, apiclient.ErrDomainManageForbidden):
+			rerender("Your role on this account can't change domains. Ask an admin or editor of the account.", nil)
+			return
 		default:
 			var verr *apiclient.DomainValidationError
 			if errors.As(err, &verr) {

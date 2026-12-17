@@ -279,3 +279,33 @@ func TestGetDraftBearer_CarriesTheLinesToSign(t *testing.T) {
 		t.Fatalf("draft read: %+v, %v", d, err)
 	}
 }
+
+// Invariant: a 403 on creating a domain is worded as the plan only when KIFF says it's the plan
+// Category: words
+// Attack: a viewer whose role can't author domains submits the create form and reads that the plan's domain limit is reached, so they buy an upgrade that changes nothing
+// Refused: 403 with code domain_limit_reached is ErrDomainLimitReached; any other 403 (the role's) is ErrDomainManageForbidden, on both create routes
+func TestACreate403IsThePlanOnlyByItsCode(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		body string
+		want error
+	}{
+		"the plan's cap": {`{"code":"domain_limit_reached","error":"domain limit reached for this plan","max_domains":1,"count":1}`, apiclient.ErrDomainLimitReached},
+		"the role":       {`{"code":"domain_manage_forbidden","error":"authoring a domain requires an admin or editor"}`, apiclient.ErrDomainManageForbidden},
+		"no code":        {`{"error":"forbidden"}`, apiclient.ErrDomainManageForbidden},
+	} {
+		srv := fakeAPI(t, map[string]http.HandlerFunc{
+			"POST /v1/me/domains": func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(c.body))
+			},
+		})
+		cl := newSessionClient(t, srv)
+		if _, err := cl.CreateDomainBearer(context.Background(), "abc", []byte("domain: x")); !errors.Is(err, c.want) {
+			t.Errorf("%s, YAML create: %v, want %v", name, err, c.want)
+		}
+		if _, err := cl.CreateDomainFromTemplateBearer(context.Background(), "abc", "card-refund"); !errors.Is(err, c.want) {
+			t.Errorf("%s, template create: %v, want %v", name, err, c.want)
+		}
+	}
+}
