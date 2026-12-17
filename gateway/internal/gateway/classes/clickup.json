@@ -54,6 +54,20 @@
    "kind": "irreversible",
    "why": "Held: answers a guest of the workspace: who they are, their address, and what they may see and do. A read of who can see or get in is an access read, held on every app.",
    "does": "held"
+  },
+  {
+   "name": "CLICKUP_GET_TASK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the task with its attachments, each with url, url_w_query and url_w_host: ClickUp's attachment links are random-key URLs that open the file with no sign-in for whoever holds them, unless the workspace turned on Private Attachment Links, which is off by default. So the read hands out access to every file on the task, as Asana's and Wrike's attachment links do."
+  },
+  {
+   "name": "CLICKUP_GET_ACCESS_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an access token for an authorization code (ClickUp's OAuth token endpoint, with the app's client id and secret): whoever holds it acts in the workspaces the grant covers, with no sign-in, until it's revoked, so it hands out a credential and asks every call."
   }
  ]
 }
