@@ -13,7 +13,7 @@ func TestTheContractsNamesAreReservedAndDistinct(t *testing.T) {
 		ParamClassReviewed: "kiff_class_reviewed", ParamClassFloor: "kiff_class_floor", ParamCaseRead: "kiff_case_read",
 		ParamClassWords: "kiff_class_words", ParamEachCallWhy: "kiff_each_call_why", ParamOwnerAsk: "kiff_owner_ask",
 		ParamOwnerAskTool: "kiff_owner_ask_tool", ParamOwnerAskValues: "kiff_owner_ask_values", ParamInvoiceRefused: "kiff_invoice_refused",
-		ParamAmountUnit: "kiff_amount_unit", ParamAmountUnverified: "kiff_amount_unverified",
+		ParamAmountUnit: "kiff_amount_unit", ParamAmountUnverified: "kiff_amount_unverified", ParamAmountArg: "kiff_amount_arg",
 		OwnerAskSealedMoney: "sealed_money", OwnerAskPurchase: "purchase", OwnerAskSecondRefund: "second_refund", OwnerAskNoRequestID: "no_request_id",
 		OwnerAskEachCall: "each_call", OwnerAskUnknownMoney: "unknown_money", OwnerAskRunRecord: "run_record", OwnerAskSealedFill: "sealed_fill",
 		OwnerAskInvoiceFinalise: "invoice_finalise", OwnerAskInvoiceSend: "invoice_send", OwnerAskOther: "other"} {
@@ -22,7 +22,7 @@ func TestTheContractsNamesAreReservedAndDistinct(t *testing.T) {
 		}
 	}
 	params := []string{ParamClass, ParamClassArgs, ParamClassBy, ParamClassReviewed, ParamClassFloor, ParamCaseRead, ParamClassWords,
-		ParamEachCallWhy, ParamOwnerAsk, ParamOwnerAskTool, ParamOwnerAskValues, ParamInvoiceRefused, ParamAmountUnit, ParamAmountUnverified}
+		ParamEachCallWhy, ParamOwnerAsk, ParamOwnerAskTool, ParamOwnerAskValues, ParamInvoiceRefused, ParamAmountUnit, ParamAmountUnverified, ParamAmountArg}
 	seen := map[string]bool{}
 	for _, p := range params {
 		if !ReservedArg(p) || seen[p] {

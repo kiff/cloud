@@ -23,7 +23,7 @@ func TestARefusedCardWithRoomKeepsItsLines(t *testing.T) {
 	}
 	en := words.Of(words.EN)
 	lines := func(shown map[string]any) []string {
-		c := shownCard(shown, nil)
+		c := shownCard(shown, cardTools{})
 		got, err := cardwords.Lines(c, cardwords.Alike(c.Grants), en)
 		if err != nil {
 			t.Fatal(err)

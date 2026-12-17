@@ -618,7 +618,7 @@ type mandateOpeningBody = contract.CardOpening
 func openingsBody(os []mandate.Opening) []mandateOpeningBody {
 	var out []mandateOpeningBody
 	for _, o := range os {
-		out = append(out, mandateOpeningBody{Class: o.Class, Argument: o.Argument, Value: o.Value})
+		out = append(out, mandateOpeningBody{Class: o.Class, Argument: o.Argument, Value: o.Value, Within: o.Within})
 	}
 	return out
 }
@@ -683,7 +683,7 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	v := mandateView(m, h.now())
-	withInForceLines(v, unprovedOf(classes, read), classes, wordsIn(replyLanguage(r)))
+	withInForceLines(v, toolsOf(classes, read), classes, wordsIn(replyLanguage(r)))
 	out := map[string]any{"id": m.ID}
 	if lines, ok := v["lines"]; ok {
 		out["lines"] = lines
@@ -1158,7 +1158,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 	// The tools whose write no review proves, once for every Card: an
 	// opening on one reads that its app doesn't say what it does.
 	classes, classesRead := h.toolClassesRead(r, tenantID)
-	unproved := unprovedOf(classes, classesRead)
+	unproved := toolsOf(classes, classesRead)
 	var profiles map[string][]byte
 	if tp, ok := h.titles.(GatewayToolProfiles); ok {
 		if profiles, err = tp.ToolProfiles(r.Context(), tenantID); err != nil {
@@ -1605,7 +1605,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		// The Card as the owner signed it, in KIFF's words: its purchase rule
 		// included, which its limits alone don't say.
 		shown := mandateView(m, now)
-		withInForceLines(shown, unprovedOf(classes, classesRead), classes, wordsIn(replyLanguage(r)))
+		withInForceLines(shown, toolsOf(classes, classesRead), classes, wordsIn(replyLanguage(r)))
 		if l, ok := shown["lines"]; ok {
 			card["lines"] = l
 		}
@@ -2110,7 +2110,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 			grant.NextSteps = append(grant.NextSteps, strings.TrimSpace(s))
 		}
 		for _, o := range g.Opens {
-			grant.Opens = append(grant.Opens, mandate.Opening{Class: strings.TrimSpace(o.Class), Argument: strings.TrimSpace(o.Argument), Value: o.Value})
+			grant.Opens = append(grant.Opens, mandate.Opening{Class: strings.TrimSpace(o.Class), Argument: strings.TrimSpace(o.Argument), Value: o.Value, Within: o.Within})
 		}
 		grant.Purchase = purchaseRule(g.Purchase)
 		grant.Kind, grant.KindFrom = strings.TrimSpace(g.Kind), strings.TrimSpace(g.KindFrom)
@@ -2230,6 +2230,9 @@ func grantsView(gs []mandate.Grant) []map[string]any {
 				ov := map[string]any{"class": o.Class}
 				if o.Argument != "" {
 					ov["argument"], ov["value"] = o.Argument, o.Value
+				}
+				if o.Within {
+					ov["within"] = true
 				}
 				opens = append(opens, ov)
 			}

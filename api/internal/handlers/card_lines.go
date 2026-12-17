@@ -20,10 +20,11 @@ import (
 // account's tools whose write no review proves (unprovedTools, every tool
 // when their classes can't be read): their irreversible openings read that
 // the app doesn't say what they do.
-func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
+func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"])}
 	for _, g := range jsonObjects(shown["grants"]) {
 		gr := cardwords.Grant{Action: jsonStr(g["action"]), Title: jsonStr(g["title"])}
+		gr.Amount = unproved.amounts[gr.Action]
 		for _, p := range jsonObjects(g["per_action_max"]) {
 			gr.PerAction = append(gr.PerAction, cardwords.PerAction{Quantity: jsonStr(p["quantity"]), Max: jsonInt(p["max"]), Unit: jsonStr(p["unit"]), Scale: int(jsonInt(p["scale"]))})
 		}
@@ -33,7 +34,7 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 		for _, o := range jsonObjects(g["opens"]) {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: isUnproved(unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn})
+				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
@@ -176,7 +177,7 @@ func jsonStrings(v any) []string {
 // the owner reads together, each add their action. A Card's terms now read
 // alike among themselves only, as the owner reads them on their own. The
 // lines are in w's language.
-func withLines(cards []map[string]any, unproved map[string]bool, w *words.Words) {
+func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 	var all []cardwords.Grant
 	for _, c := range cards {
 		all = append(all, shownCard(c, unproved).Grants...)
@@ -204,7 +205,7 @@ func withLines(cards []map[string]any, unproved map[string]bool, w *words.Words)
 // grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
 // so Coach and the apps read a Card in force's tool classes and gates as they
 // read a draft's, never working them out again.
-func withInForceLines(v map[string]any, unproved map[string]bool, classes map[string]tooloutcome.ToolClass, w *words.Words) {
+func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -265,7 +266,7 @@ var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_
 	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
-func withOwnLines(shown map[string]any, unproved map[string]bool, w *words.Words) {
+func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
 	c := shownCard(shown, unproved)
 	if lines, err := cardwords.Lines(c, cardwords.Alike(c.Grants), w); err == nil {
 		shown["lines"] = lines
@@ -324,7 +325,7 @@ func unworded(card json.RawMessage) string {
 	for _, g := range jsonObjects(shown["grants"]) {
 		every[jsonStr(g["action"])] = true
 	}
-	for _, unproved := range []map[string]bool{nil, every} {
+	for _, unproved := range []cardTools{{}, {unproved: every}} {
 		c := shownCard(shown, unproved)
 		for _, l := range words.All {
 			if _, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(l)); err != nil {

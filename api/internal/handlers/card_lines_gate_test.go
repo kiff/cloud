@@ -38,7 +38,7 @@ func cardLineLanguages(t *testing.T) []words.Lang {
 func gatedLines(t *testing.T, card map[string]any, classes map[string]tooloutcome.ToolClass, w *words.Words) []string {
 	t.Helper()
 	withKindFloors(card, classes)
-	withLines([]map[string]any{card}, nil, w)
+	withLines([]map[string]any{card}, cardTools{}, w)
 	var lines []string
 	switch ls := card["lines"].(type) {
 	case []string:
