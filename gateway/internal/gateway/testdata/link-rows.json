@@ -3277,6 +3277,26 @@
    "app": "github",
    "field": "git_pull_url",
    "why": "A gist's clone URL: on a secret gist it clones the gist with no sign-in, as the gist's page opens it: it stays a raise."
+  },
+  {
+   "app": "googlecalendar",
+   "field": "hangoutLink",
+   "why": "An event's Meet link. Anyone with a Meet link can ask to join the call, with no sign-in to the account that holds the event: it stays a raise."
+  },
+  {
+   "app": "googlecalendar",
+   "field": "fileUrl",
+   "why": "An event attachment's Drive file link. It opens the file to whoever the file's own sharing lets in, which may be anyone with the link, so it isn't known to need the account's sign-in: it stays a raise."
+  },
+  {
+   "app": "googlesuper",
+   "field": "hangoutLink",
+   "why": "An event's Meet link. Anyone with a Meet link can ask to join the call, with no sign-in to the account that holds the event: it stays a raise."
+  },
+  {
+   "app": "googlesuper",
+   "field": "fileUrl",
+   "why": "An event attachment's Drive file link. It opens the file to whoever the file's own sharing lets in, which may be anyone with the link, so it isn't known to need the account's sign-in: it stays a raise."
   }
  ]
 }
