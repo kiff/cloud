@@ -2138,6 +2138,18 @@ func newRouter(deps routerDeps) http.Handler {
 		// /v1/me/domains and /v1/me/domains/{domain}. Read-only; the
 		// control store supplies the evidence entry point + activation,
 		// the decisions reader powers the observed-agents section.
+		// maxDomains is the plan's domain cap, read for create and for a
+		// signed draft that adds a domain.
+		maxDomains := func(ctx context.Context, tenantID string) int {
+			if deps.tenantStore == nil {
+				return 0
+			}
+			t, err := deps.tenantStore.Get(ctx, tenantID)
+			if err != nil {
+				return 0 // allow-when-uncertain; the limiter is a guardrail, not a gate
+			}
+			return tenant.PlanFor(t).MaxDomains
+		}
 		handlers.NewDomainsHandler(deps.domainSource, deps.executorRegistry,
 			handlers.WithDomainsLogger(deps.logger),
 			handlers.WithDomainsControlStore(deps.controlStore),
@@ -2148,21 +2160,14 @@ func newRouter(deps routerDeps) http.Handler {
 			// A connector key removes only the tools it connected.
 			handlers.WithDomainsGatewayOwners(gatewayOwners(deps)),
 			// Enforce the per-plan domain cap at create.
-			handlers.WithDomainsMaxResolver(func(ctx context.Context, tenantID string) int {
-				if deps.tenantStore == nil {
-					return 0
-				}
-				t, err := deps.tenantStore.Get(ctx, tenantID)
-				if err != nil {
-					return 0 // allow-when-uncertain; the limiter is a guardrail, not a gate
-				}
-				return tenant.PlanFor(t).MaxDomains
-			}),
+			handlers.WithDomainsMaxResolver(maxDomains),
 		).Register(authed)
 		if deps.draftSource != nil {
 			handlers.NewDraftHandler(deps.domainSource, deps.draftSource, deps.executorRegistry, deps.runtimeResetter, deps.pool,
 				handlers.WithDraftLogger(deps.logger),
 				handlers.WithDraftControlStore(deps.controlStore),
+				// The same cap when a signed draft adds a domain.
+				handlers.WithDraftMaxDomains(maxDomains),
 			).Register(authed)
 		}
 		if deps.controlStore != nil {

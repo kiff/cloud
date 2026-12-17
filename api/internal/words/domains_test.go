@@ -27,7 +27,7 @@ func TestDomainLinesAreWhole(t *testing.T) {
 			continue
 		}
 		for k := range d {
-			if !slices.Contains(DomainKeys, k) {
+			if !slices.Contains(DomainKeys, k) && !slices.Contains(DomainCustomKeys, k) {
 				t.Errorf("%s: key %q the code never reads", code, k)
 			}
 		}
@@ -64,6 +64,21 @@ func TestTheRefundsDomainIsNamedInEveryDomainLanguage(t *testing.T) {
 		}
 		if n.Params["amount_cents"] == "" || n.Roles["support"] == "" || n.Roles["admin"] == "" {
 			t.Errorf("%s: a parameter or role unnamed", code)
+		}
+	}
+}
+
+// Invariant: every language that has domain lines words a custom domain too
+// Category: truth
+// Attack: a language without a custom domain's first lines can't activate a domain its own names cover, or reads one with a blank line
+// Refused: each of DomainCustomKeys is set in every domain language
+func TestEveryDomainLanguageHasTheCustomLines(t *testing.T) {
+	for _, code := range DomainLanguages() {
+		d, _ := DomainLinesOf(Lang(code))
+		for _, k := range DomainCustomKeys {
+			if strings.TrimSpace(d[k]) == "" {
+				t.Errorf("%s: %s missing", code, k)
+			}
 		}
 	}
 }
