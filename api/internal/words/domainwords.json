@@ -1,6 +1,138 @@
 {
  "names": {
   "card-refund": {
+   "ar": {
+    "actions": {
+     "ISSUE_CREDIT": "منح رصيد",
+     "REFUND_ORDER": "استرداد مبلغ طلب"
+    },
+    "lead": "مراحل الطلب",
+    "params": {
+     "amount_cents": "المبلغ"
+    },
+    "roles": {
+     "admin": "المسؤولين",
+     "support": "الدعم"
+    },
+    "states": {
+     "": "جديد",
+     "FULLY_REFUNDED": "مستردًا بالكامل",
+     "PAID": "مدفوعًا",
+     "PARTIALLY_REFUNDED": "مستردًا جزئيًا"
+    },
+    "template": "المبالغ المستردة",
+    "the": "الطلب"
+   },
+   "az": {
+    "actions": {
+     "ISSUE_CREDIT": "Kredit vermək",
+     "REFUND_ORDER": "Sifariş üçün pulu qaytarmaq"
+    },
+    "lead": "Sifarişin mərhələləri",
+    "params": {
+     "amount_cents": "məbləğ"
+    },
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Dəstək"
+    },
+    "states": {
+     "": "yeni",
+     "FULLY_REFUNDED": "tam geri qaytarılmış",
+     "PAID": "ödənilmiş",
+     "PARTIALLY_REFUNDED": "qismən geri qaytarılmış"
+    },
+    "template": "geri ödəmə",
+    "the": "sifariş"
+   },
+   "bg": {
+    "actions": {
+     "ISSUE_CREDIT": "Даване на кредит",
+     "REFUND_ORDER": "Възстановяване на сума за поръчка"
+    },
+    "lead": "Етапи на поръчка",
+    "params": {
+     "amount_cents": "сумата"
+    },
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддръжка"
+    },
+    "states": {
+     "": "нова",
+     "FULLY_REFUNDED": "изцяло възстановена",
+     "PAID": "платена",
+     "PARTIALLY_REFUNDED": "частично възстановена"
+    },
+    "template": "възстановяване на суми",
+    "the": "поръчката"
+   },
+   "bn": {
+    "actions": {
+     "ISSUE_CREDIT": "ক্রেডিট দেওয়া",
+     "REFUND_ORDER": "অর্ডারের টাকা ফেরত দেওয়া"
+    },
+    "lead": "একটি অর্ডারের ধাপ",
+    "params": {
+     "amount_cents": "পরিমাণ"
+    },
+    "roles": {
+     "admin": "অ্যাডমিন",
+     "support": "সাপোর্ট"
+    },
+    "states": {
+     "": "নতুন",
+     "FULLY_REFUNDED": "পুরো ফেরত দেওয়া",
+     "PAID": "পরিশোধিত",
+     "PARTIALLY_REFUNDED": "আংশিক ফেরত দেওয়া"
+    },
+    "template": "রিফান্ডের",
+    "the": "অর্ডারটি"
+   },
+   "ca": {
+    "actions": {
+     "ISSUE_CREDIT": "Donar un crèdit",
+     "REFUND_ORDER": "Reemborsar una comanda"
+    },
+    "lead": "Passos d'una comanda",
+    "params": {
+     "amount_cents": "l'import"
+    },
+    "roles": {
+     "admin": "Administradors",
+     "support": "Suport"
+    },
+    "states": {
+     "": "nova",
+     "FULLY_REFUNDED": "reemborsada del tot",
+     "PAID": "pagada",
+     "PARTIALLY_REFUNDED": "reemborsada en part"
+    },
+    "template": "els reemborsaments",
+    "the": "la comanda"
+   },
+   "cs": {
+    "actions": {
+     "ISSUE_CREDIT": "Připsat kredit",
+     "REFUND_ORDER": "Vrátit peníze za objednávku"
+    },
+    "lead": "Kroky objednávky",
+    "params": {
+     "amount_cents": "částka"
+    },
+    "roles": {
+     "admin": "Správci",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nová",
+     "FULLY_REFUNDED": "zcela vrácená",
+     "PAID": "zaplacená",
+     "PARTIALLY_REFUNDED": "částečně vrácená"
+    },
+    "template": "vrácení peněz",
+    "the": "objednávka"
+   },
    "de": {
     "actions": {
      "ISSUE_CREDIT": "Gutschrift geben",
@@ -22,6 +154,28 @@
     },
     "template": "Erstattungen",
     "the": "die Bestellung"
+   },
+   "el": {
+    "actions": {
+     "ISSUE_CREDIT": "Παροχή πίστωσης",
+     "REFUND_ORDER": "Επιστροφή χρημάτων για παραγγελία"
+    },
+    "lead": "Στάδια μιας παραγγελίας",
+    "params": {
+     "amount_cents": "το ποσό"
+    },
+    "roles": {
+     "admin": "Διαχειριστές",
+     "support": "Υποστήριξη"
+    },
+    "states": {
+     "": "νέα",
+     "FULLY_REFUNDED": "πλήρως επιστραμμένη",
+     "PAID": "πληρωμένη",
+     "PARTIALLY_REFUNDED": "μερικώς επιστραμμένη"
+    },
+    "template": "τις επιστροφές χρημάτων",
+    "the": "η παραγγελία"
    },
    "en": {
     "actions": {
@@ -67,6 +221,28 @@
     "template": "reembolsos",
     "the": "el pedido"
    },
+   "et": {
+    "actions": {
+     "ISSUE_CREDIT": "Krediidi andmine",
+     "REFUND_ORDER": "Tellimuse raha tagastamine"
+    },
+    "lead": "Tellimuse sammud",
+    "params": {
+     "amount_cents": "summa"
+    },
+    "roles": {
+     "admin": "Administraatorid",
+     "support": "Tugi"
+    },
+    "states": {
+     "": "uus",
+     "FULLY_REFUNDED": "täielikult tagastatud",
+     "PAID": "makstud",
+     "PARTIALLY_REFUNDED": "osaliselt tagastatud"
+    },
+    "template": "tagasimaksete",
+    "the": "tellimus"
+   },
    "fr": {
     "actions": {
      "ISSUE_CREDIT": "Accorder un avoir",
@@ -89,6 +265,138 @@
     "template": "les remboursements",
     "the": "la commande"
    },
+   "he": {
+    "actions": {
+     "ISSUE_CREDIT": "מתן זיכוי",
+     "REFUND_ORDER": "החזר כספי על הזמנה"
+    },
+    "lead": "שלבי הזמנה",
+    "params": {
+     "amount_cents": "הסכום"
+    },
+    "roles": {
+     "admin": "מנהלים",
+     "support": "תמיכה"
+    },
+    "states": {
+     "": "חדשה",
+     "FULLY_REFUNDED": "הוחזרה במלואה",
+     "PAID": "שולמה",
+     "PARTIALLY_REFUNDED": "הוחזרה חלקית"
+    },
+    "template": "החזרים",
+    "the": "ההזמנה"
+   },
+   "hi": {
+    "actions": {
+     "ISSUE_CREDIT": "क्रेडिट देना",
+     "REFUND_ORDER": "ऑर्डर का पैसा लौटाना"
+    },
+    "lead": "ऑर्डर के चरण",
+    "params": {
+     "amount_cents": "राशि"
+    },
+    "roles": {
+     "admin": "एडमिन",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नया",
+     "FULLY_REFUNDED": "पूरी तरह रिफ़ंड हुआ",
+     "PAID": "भुगतान हो चुका",
+     "PARTIALLY_REFUNDED": "आंशिक रूप से रिफ़ंड हुआ"
+    },
+    "template": "रिफ़ंड के",
+    "the": "ऑर्डर"
+   },
+   "hr": {
+    "actions": {
+     "ISSUE_CREDIT": "Dodijeliti kredit",
+     "REFUND_ORDER": "Vratiti novac za narudžbu"
+    },
+    "lead": "Koraci narudžbe",
+    "params": {
+     "amount_cents": "iznos"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "nova",
+     "FULLY_REFUNDED": "potpuno vraćena",
+     "PAID": "plaćena",
+     "PARTIALLY_REFUNDED": "djelomično vraćena"
+    },
+    "template": "povrate",
+    "the": "narudžba"
+   },
+   "hu": {
+    "actions": {
+     "ISSUE_CREDIT": "Jóváírás adása",
+     "REFUND_ORDER": "Rendelés visszatérítése"
+    },
+    "lead": "Egy rendelés lépései",
+    "params": {
+     "amount_cents": "az összeg"
+    },
+    "roles": {
+     "admin": "Adminisztrátorok",
+     "support": "Ügyfélszolgálat"
+    },
+    "states": {
+     "": "új",
+     "FULLY_REFUNDED": "teljesen visszatérített",
+     "PAID": "kifizetett",
+     "PARTIALLY_REFUNDED": "részben visszatérített"
+    },
+    "template": "visszatérítési",
+    "the": "a rendelés"
+   },
+   "hy": {
+    "actions": {
+     "ISSUE_CREDIT": "Կրեդիտի տրամադրում",
+     "REFUND_ORDER": "Պատվերի գումարի վերադարձ"
+    },
+    "lead": "Պատվերի փուլերը",
+    "params": {
+     "amount_cents": "գումարը"
+    },
+    "roles": {
+     "admin": "Ադմինիստրատորներ",
+     "support": "Աջակցություն"
+    },
+    "states": {
+     "": "նոր",
+     "FULLY_REFUNDED": "ամբողջությամբ վերադարձված",
+     "PAID": "վճարված",
+     "PARTIALLY_REFUNDED": "մասամբ վերադարձված"
+    },
+    "template": "վերադարձների",
+    "the": "պատվերը"
+   },
+   "id": {
+    "actions": {
+     "ISSUE_CREDIT": "Memberi kredit",
+     "REFUND_ORDER": "Mengembalikan dana pesanan"
+    },
+    "lead": "Tahapan pesanan",
+    "params": {
+     "amount_cents": "jumlah"
+    },
+    "roles": {
+     "admin": "Admin",
+     "support": "Dukungan"
+    },
+    "states": {
+     "": "baru",
+     "FULLY_REFUNDED": "dikembalikan seluruhnya",
+     "PAID": "sudah dibayar",
+     "PARTIALLY_REFUNDED": "dikembalikan sebagian"
+    },
+    "template": "pengembalian dana",
+    "the": "pesanan"
+   },
    "it": {
     "actions": {
      "ISSUE_CREDIT": "Concedere un credito",
@@ -110,6 +418,226 @@
     },
     "template": "i rimborsi",
     "the": "l'ordine"
+   },
+   "ja": {
+    "actions": {
+     "ISSUE_CREDIT": "クレジットを付与する",
+     "REFUND_ORDER": "注文を返金する"
+    },
+    "lead": "注文の流れ",
+    "params": {
+     "amount_cents": "金額"
+    },
+    "roles": {
+     "admin": "管理者",
+     "support": "サポート"
+    },
+    "states": {
+     "": "新規",
+     "FULLY_REFUNDED": "全額返金済み",
+     "PAID": "支払い済み",
+     "PARTIALLY_REFUNDED": "一部返金済み"
+    },
+    "template": "返金",
+    "the": "注文"
+   },
+   "ka": {
+    "actions": {
+     "ISSUE_CREDIT": "კრედიტის მიცემა",
+     "REFUND_ORDER": "შეკვეთის თანხის დაბრუნება"
+    },
+    "lead": "შეკვეთის ეტაპები",
+    "params": {
+     "amount_cents": "თანხა"
+    },
+    "roles": {
+     "admin": "ადმინისტრატორები",
+     "support": "მხარდაჭერა"
+    },
+    "states": {
+     "": "ახალი",
+     "FULLY_REFUNDED": "სრულად დაბრუნებული",
+     "PAID": "გადახდილი",
+     "PARTIALLY_REFUNDED": "ნაწილობრივ დაბრუნებული"
+    },
+    "template": "თანხის დაბრუნების",
+    "the": "შეკვეთა"
+   },
+   "km": {
+    "actions": {
+     "ISSUE_CREDIT": "ផ្តល់ឥណទាន",
+     "REFUND_ORDER": "សងប្រាក់វិញសម្រាប់ការបញ្ជាទិញ"
+    },
+    "lead": "ជំហាននៃការបញ្ជាទិញ",
+    "params": {
+     "amount_cents": "ចំនួនទឹកប្រាក់"
+    },
+    "roles": {
+     "admin": "អ្នកគ្រប់គ្រង",
+     "support": "ផ្នែកជំនួយ"
+    },
+    "states": {
+     "": "ថ្មី",
+     "FULLY_REFUNDED": "បានសងប្រាក់វិញទាំងស្រុង",
+     "PAID": "បានបង់ប្រាក់",
+     "PARTIALLY_REFUNDED": "បានសងប្រាក់វិញមួយផ្នែក"
+    },
+    "template": "ការសងប្រាក់វិញ",
+    "the": "ការបញ្ជាទិញ"
+   },
+   "ko": {
+    "actions": {
+     "ISSUE_CREDIT": "크레딧 지급하기",
+     "REFUND_ORDER": "주문 환불하기"
+    },
+    "lead": "주문 단계",
+    "params": {
+     "amount_cents": "금액"
+    },
+    "roles": {
+     "admin": "관리자",
+     "support": "지원팀"
+    },
+    "states": {
+     "": "새 주문",
+     "FULLY_REFUNDED": "전액 환불",
+     "PAID": "결제 완료",
+     "PARTIALLY_REFUNDED": "부분 환불"
+    },
+    "template": "환불",
+    "the": "주문"
+   },
+   "lo": {
+    "actions": {
+     "ISSUE_CREDIT": "ໃຫ້ເຄຣດິດ",
+     "REFUND_ORDER": "ຄືນເງິນຄຳສັ່ງຊື້"
+    },
+    "lead": "ຂັ້ນຕອນຂອງຄຳສັ່ງຊື້",
+    "params": {
+     "amount_cents": "ຈຳນວນເງິນ"
+    },
+    "roles": {
+     "admin": "ຜູ້ດູແລລະບົບ",
+     "support": "ຝ່າຍຊ່ວຍເຫຼືອ"
+    },
+    "states": {
+     "": "ໃໝ່",
+     "FULLY_REFUNDED": "ຄືນເງິນທັງໝົດແລ້ວ",
+     "PAID": "ຈ່າຍແລ້ວ",
+     "PARTIALLY_REFUNDED": "ຄືນເງິນບາງສ່ວນແລ້ວ"
+    },
+    "template": "ການຄືນເງິນ",
+    "the": "ຄຳສັ່ງຊື້"
+   },
+   "lt": {
+    "actions": {
+     "ISSUE_CREDIT": "Suteikti kreditą",
+     "REFUND_ORDER": "Grąžinti pinigus už užsakymą"
+    },
+    "lead": "Užsakymo etapai",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Administratoriai",
+     "support": "Pagalba"
+    },
+    "states": {
+     "": "naujas",
+     "FULLY_REFUNDED": "visiškai grąžintas",
+     "PAID": "apmokėtas",
+     "PARTIALLY_REFUNDED": "iš dalies grąžintas"
+    },
+    "template": "grąžinimų",
+    "the": "užsakymas"
+   },
+   "lv": {
+    "actions": {
+     "ISSUE_CREDIT": "Piešķirt kredītu",
+     "REFUND_ORDER": "Atmaksāt pasūtījumu"
+    },
+    "lead": "Pasūtījuma soļi",
+    "params": {
+     "amount_cents": "summa"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Atbalsts"
+    },
+    "states": {
+     "": "jauns",
+     "FULLY_REFUNDED": "pilnībā atmaksāts",
+     "PAID": "apmaksāts",
+     "PARTIALLY_REFUNDED": "daļēji atmaksāts"
+    },
+    "template": "atmaksu",
+    "the": "pasūtījums"
+   },
+   "mk": {
+    "actions": {
+     "ISSUE_CREDIT": "Давање кредит",
+     "REFUND_ORDER": "Враќање пари за нарачка"
+    },
+    "lead": "Чекори на нарачка",
+    "params": {
+     "amount_cents": "износот"
+    },
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддршка"
+    },
+    "states": {
+     "": "нова",
+     "FULLY_REFUNDED": "целосно вратена",
+     "PAID": "платена",
+     "PARTIALLY_REFUNDED": "делумно вратена"
+    },
+    "template": "враќање пари",
+    "the": "нарачката"
+   },
+   "mn": {
+    "actions": {
+     "ISSUE_CREDIT": "Кредит олгох",
+     "REFUND_ORDER": "Захиалгын мөнгийг буцаах"
+    },
+    "lead": "Захиалгын үе шат",
+    "params": {
+     "amount_cents": "дүн"
+    },
+    "roles": {
+     "admin": "Админууд",
+     "support": "Дэмжлэг"
+    },
+    "states": {
+     "": "шинэ",
+     "FULLY_REFUNDED": "бүрэн буцаагдсан",
+     "PAID": "төлөгдсөн",
+     "PARTIALLY_REFUNDED": "хэсэгчлэн буцаагдсан"
+    },
+    "template": "буцаан олголтын",
+    "the": "захиалга"
+   },
+   "ne": {
+    "actions": {
+     "ISSUE_CREDIT": "क्रेडिट दिने",
+     "REFUND_ORDER": "अर्डरको पैसा फिर्ता गर्ने"
+    },
+    "lead": "अर्डरका चरणहरू",
+    "params": {
+     "amount_cents": "रकम"
+    },
+    "roles": {
+     "admin": "एडमिनहरू",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नयाँ",
+     "FULLY_REFUNDED": "पूर्ण रूपमा फिर्ता भएको",
+     "PAID": "भुक्तानी भएको",
+     "PARTIALLY_REFUNDED": "आंशिक रूपमा फिर्ता भएको"
+    },
+    "template": "फिर्ता",
+    "the": "अर्डर"
    },
    "nl": {
     "actions": {
@@ -176,16 +704,383 @@
     },
     "template": "reembolsos",
     "the": "a encomenda"
+   },
+   "pt-BR": {
+    "actions": {
+     "ISSUE_CREDIT": "Dar um crédito",
+     "REFUND_ORDER": "Reembolsar um pedido"
+    },
+    "lead": "Etapas de um pedido",
+    "params": {
+     "amount_cents": "o valor"
+    },
+    "roles": {
+     "admin": "Administradores",
+     "support": "Suporte"
+    },
+    "states": {
+     "": "novo",
+     "FULLY_REFUNDED": "totalmente reembolsado",
+     "PAID": "pago",
+     "PARTIALLY_REFUNDED": "parcialmente reembolsado"
+    },
+    "template": "reembolsos",
+    "the": "o pedido"
+   },
+   "ro": {
+    "actions": {
+     "ISSUE_CREDIT": "Acordarea unui credit",
+     "REFUND_ORDER": "Rambursarea unei comenzi"
+    },
+    "lead": "Etapele unei comenzi",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Asistență"
+    },
+    "states": {
+     "": "nouă",
+     "FULLY_REFUNDED": "rambursată integral",
+     "PAID": "plătită",
+     "PARTIALLY_REFUNDED": "rambursată parțial"
+    },
+    "template": "rambursări",
+    "the": "comanda"
+   },
+   "sk": {
+    "actions": {
+     "ISSUE_CREDIT": "Pripísať kredit",
+     "REFUND_ORDER": "Vrátiť peniaze za objednávku"
+    },
+    "lead": "Kroky objednávky",
+    "params": {
+     "amount_cents": "suma"
+    },
+    "roles": {
+     "admin": "Správcovia",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nová",
+     "FULLY_REFUNDED": "úplne vrátená",
+     "PAID": "zaplatená",
+     "PARTIALLY_REFUNDED": "čiastočne vrátená"
+    },
+    "template": "vrátenie peňazí",
+    "the": "objednávka"
+   },
+   "sl": {
+    "actions": {
+     "ISSUE_CREDIT": "Dodeliti dobropis",
+     "REFUND_ORDER": "Vrniti denar za naročilo"
+    },
+    "lead": "Koraki naročila",
+    "params": {
+     "amount_cents": "znesek"
+    },
+    "roles": {
+     "admin": "Skrbniki",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "novo",
+     "FULLY_REFUNDED": "v celoti vrnjeno",
+     "PAID": "plačano",
+     "PARTIALLY_REFUNDED": "delno vrnjeno"
+    },
+    "template": "vračila",
+    "the": "naročilo"
+   },
+   "sq": {
+    "actions": {
+     "ISSUE_CREDIT": "Dhënia e një krediti",
+     "REFUND_ORDER": "Rimbursimi i një porosie"
+    },
+    "lead": "Hapat e një porosie",
+    "params": {
+     "amount_cents": "shuma"
+    },
+    "roles": {
+     "admin": "Administratorët",
+     "support": "Mbështetja"
+    },
+    "states": {
+     "": "e re",
+     "FULLY_REFUNDED": "e rimbursuar plotësisht",
+     "PAID": "e paguar",
+     "PARTIALLY_REFUNDED": "e rimbursuar pjesërisht"
+    },
+    "template": "rimbursimet",
+    "the": "porosia"
+   },
+   "sr": {
+    "actions": {
+     "ISSUE_CREDIT": "Dodeliti kredit",
+     "REFUND_ORDER": "Vratiti novac za porudžbinu"
+    },
+    "lead": "Koraci porudžbine",
+    "params": {
+     "amount_cents": "iznos"
+    },
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "nova",
+     "FULLY_REFUNDED": "potpuno vraćena",
+     "PAID": "plaćena",
+     "PARTIALLY_REFUNDED": "delimično vraćena"
+    },
+    "template": "povraćaje novca",
+    "the": "porudžbina"
+   },
+   "th": {
+    "actions": {
+     "ISSUE_CREDIT": "ให้เครดิต",
+     "REFUND_ORDER": "คืนเงินคำสั่งซื้อ"
+    },
+    "lead": "ขั้นตอนของคำสั่งซื้อ",
+    "params": {
+     "amount_cents": "จำนวนเงิน"
+    },
+    "roles": {
+     "admin": "ผู้ดูแลระบบ",
+     "support": "ฝ่ายสนับสนุน"
+    },
+    "states": {
+     "": "ใหม่",
+     "FULLY_REFUNDED": "คืนเงินทั้งหมดแล้ว",
+     "PAID": "ชำระแล้ว",
+     "PARTIALLY_REFUNDED": "คืนเงินบางส่วนแล้ว"
+    },
+    "template": "การคืนเงิน",
+    "the": "คำสั่งซื้อ"
+   },
+   "tk": {
+    "actions": {
+     "ISSUE_CREDIT": "Karz bermek",
+     "REFUND_ORDER": "Sargyt üçin puly yzyna gaýtarmak"
+    },
+    "lead": "Sargydyň tapgyrlary",
+    "params": {
+     "amount_cents": "mukdar"
+    },
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Goldaw"
+    },
+    "states": {
+     "": "täze",
+     "FULLY_REFUNDED": "doly yzyna gaýtarylan",
+     "PAID": "tölenen",
+     "PARTIALLY_REFUNDED": "bölekleýin yzyna gaýtarylan"
+    },
+    "template": "yzyna gaýtarmak",
+    "the": "sargyt"
+   },
+   "tr": {
+    "actions": {
+     "ISSUE_CREDIT": "Kredi vermek",
+     "REFUND_ORDER": "Siparişi iade etmek"
+    },
+    "lead": "Bir siparişin adımları",
+    "params": {
+     "amount_cents": "tutar"
+    },
+    "roles": {
+     "admin": "Yöneticiler",
+     "support": "Destek"
+    },
+    "states": {
+     "": "yeni",
+     "FULLY_REFUNDED": "tamamen iade edilmiş",
+     "PAID": "ödenmiş",
+     "PARTIALLY_REFUNDED": "kısmen iade edilmiş"
+    },
+    "template": "iade",
+    "the": "sipariş"
+   },
+   "ur": {
+    "actions": {
+     "ISSUE_CREDIT": "کریڈٹ دینا",
+     "REFUND_ORDER": "آرڈر کی رقم واپس کرنا"
+    },
+    "lead": "آرڈر کے مراحل",
+    "params": {
+     "amount_cents": "رقم"
+    },
+    "roles": {
+     "admin": "ایڈمنز",
+     "support": "سپورٹ"
+    },
+    "states": {
+     "": "نیا",
+     "FULLY_REFUNDED": "مکمل طور پر واپس شدہ",
+     "PAID": "ادا شدہ",
+     "PARTIALLY_REFUNDED": "جزوی طور پر واپس شدہ"
+    },
+    "template": "رقم کی واپسی",
+    "the": "آرڈر"
+   },
+   "vi": {
+    "actions": {
+     "ISSUE_CREDIT": "Cấp tín dụng",
+     "REFUND_ORDER": "Hoàn tiền một đơn hàng"
+    },
+    "lead": "Các bước của một đơn hàng",
+    "params": {
+     "amount_cents": "số tiền"
+    },
+    "roles": {
+     "admin": "Quản trị viên",
+     "support": "Hỗ trợ"
+    },
+    "states": {
+     "": "mới",
+     "FULLY_REFUNDED": "đã hoàn tiền toàn bộ",
+     "PAID": "đã thanh toán",
+     "PARTIALLY_REFUNDED": "đã hoàn tiền một phần"
+    },
+    "template": "hoàn tiền",
+    "the": "đơn hàng"
+   },
+   "zh": {
+    "actions": {
+     "ISSUE_CREDIT": "給予點數",
+     "REFUND_ORDER": "為訂單退款"
+    },
+    "lead": "訂單流程",
+    "params": {
+     "amount_cents": "金額"
+    },
+    "roles": {
+     "admin": "管理員",
+     "support": "客服"
+    },
+    "states": {
+     "": "新訂單",
+     "FULLY_REFUNDED": "已全額退款",
+     "PAID": "已付款",
+     "PARTIALLY_REFUNDED": "已部分退款"
+    },
+    "template": "退款",
+    "the": "訂單"
    }
   }
  },
  "templates": {
+  "ar": {
+   "DomainAtLeast": "{param} لا يقل عن {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "فقط مع Card تسمح بذلك",
+   "DomainOnlyWhen": "فقط عندما يكون {the} {states}",
+   "DomainOr": " أو ",
+   "DomainPreparedByApp": "حفظ هذه القواعدَ تطبيقٌ يستخدم مفتاح حسابك. لا يسري أيٌّ منها حتى توقّع.",
+   "DomainPreparedByCoach": "أعدّ Coach هذه القواعد من قواعد KIFF لـ{template}. لا يسري أيٌّ منها حتى توقّع.",
+   "DomainPreparedByYou": "أنت من كتب هذه القواعد. لا يسري أيٌّ منها حتى توقّع.",
+   "DomainReplaces": "بتوقيعك تستبدل القواعد المعمول بها الآن.",
+   "DomainUntrustedAsks": "إذا قرأ الوكيل شيئًا كتبه شخص آخر، أو لم يستطع KIFF معرفة ذلك، فكل استدعاء يطلب موافقتك أولًا",
+   "DomainUntrustedPrivateAsks": "إذا قرأ أيضًا بياناتك الخاصة، فكل استدعاء يطلب موافقتك أولًا",
+   "DomainUntrustedPrivateRefused": "إذا قرأ أيضًا بياناتك الخاصة، فإنه يُرفض",
+   "DomainUntrustedRefused": "إذا قرأ الوكيل شيئًا كتبه شخص آخر، أو لم يستطع KIFF معرفة ذلك، فإنه يُرفض",
+   "DomainUpTo": "{param} حتى {amount}",
+   "DomainWhoMay": "مسموح لـ{role}: {actions}"
+  },
+  "az": {
+   "DomainAtLeast": "{param} ən azı {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "yalnız buna icazə verən Card ilə",
+   "DomainOnlyWhen": "yalnız {the} {states} olduqda",
+   "DomainOr": " və ya ",
+   "DomainPreparedByApp": "Bu qaydaları hesabınızın açarından istifadə edən bir tətbiq saxlayıb. İmzalayana qədər onlardan heç biri qüvvədə deyil.",
+   "DomainPreparedByCoach": "Coach bu qaydaları KIFF-in {template} qaydaları əsasında hazırladı. İmzalayana qədər onlardan heç biri qüvvədə deyil.",
+   "DomainPreparedByYou": "Bu qaydaları siz yazmısınız. İmzalayana qədər onlardan heç biri qüvvədə deyil.",
+   "DomainReplaces": "İmzalamaqla indi qüvvədə olan qaydaları əvəz edirsiniz.",
+   "DomainUntrustedAsks": "agent başqasının yazdığı bir şeyi oxuyubsa və ya KIFF bunu bilə bilmirsə, hər çağırış əvvəlcə sizdən soruşur",
+   "DomainUntrustedPrivateAsks": "sizin şəxsi məlumatlarınızı da oxuyubsa, hər çağırış əvvəlcə sizdən soruşur",
+   "DomainUntrustedPrivateRefused": "sizin şəxsi məlumatlarınızı da oxuyubsa, rədd edilir",
+   "DomainUntrustedRefused": "agent başqasının yazdığı bir şeyi oxuyubsa və ya KIFF bunu bilə bilmirsə, rədd edilir",
+   "DomainUpTo": "{param} ən çox {amount}",
+   "DomainWhoMay": "{role} – icazə verilir: {actions}"
+  },
+  "bg": {
+   "DomainAtLeast": "{param} поне {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "само с Card, който го позволява",
+   "DomainOnlyWhen": "само когато {the} е {states}",
+   "DomainOr": " или ",
+   "DomainPreparedByApp": "Приложение с ключа на вашия акаунт е запазило тези правила. Нищо от тях не важи, докато не подпишете.",
+   "DomainPreparedByCoach": "Coach подготви тези правила по правилата на KIFF за {template}. Нищо от тях не важи, докато не подпишете.",
+   "DomainPreparedByYou": "Вие написахте тези правила. Нищо от тях не важи, докато не подпишете.",
+   "DomainReplaces": "С подписа си заменяте правилата, които важат сега.",
+   "DomainUntrustedAsks": "ако агентът е прочел нещо, написано от някой друг, или KIFF не може да разбере, всяко извикване първо пита вас",
+   "DomainUntrustedPrivateAsks": "ако е прочел и личните ви данни, всяко извикване първо пита вас",
+   "DomainUntrustedPrivateRefused": "ако е прочел и личните ви данни, то се отхвърля",
+   "DomainUntrustedRefused": "ако агентът е прочел нещо, написано от някой друг, или KIFF не може да разбере, то се отхвърля",
+   "DomainUpTo": "{param} до {amount}",
+   "DomainWhoMay": "{role} – разрешено: {actions}"
+  },
+  "bn": {
+   "DomainAtLeast": "{param} অন্তত {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "শুধু এমন Card দিয়ে যা এটির অনুমতি দেয়",
+   "DomainOnlyWhen": "শুধু যখন {the} {states}",
+   "DomainOr": " বা ",
+   "DomainPreparedByApp": "আপনার অ্যাকাউন্টের কী ব্যবহার করে একটি অ্যাপ এই নিয়মগুলো সংরক্ষণ করেছে। আপনি সই না করা পর্যন্ত এর কিছুই প্রযোজ্য নয়।",
+   "DomainPreparedByCoach": "Coach এই নিয়মগুলো KIFF-এর {template} নিয়ম থেকে তৈরি করেছে। আপনি সই না করা পর্যন্ত এর কিছুই প্রযোজ্য নয়।",
+   "DomainPreparedByYou": "এই নিয়মগুলো আপনি লিখেছেন। আপনি সই না করা পর্যন্ত এর কিছুই প্রযোজ্য নয়।",
+   "DomainReplaces": "সই করলে এখন চালু নিয়মগুলো বদলে যাবে।",
+   "DomainUntrustedAsks": "এজেন্ট যদি অন্য কারও লেখা কিছু পড়ে থাকে, বা KIFF তা জানতে না পারে, তবে প্রতিটি কল আগে আপনাকে জিজ্ঞেস করে",
+   "DomainUntrustedPrivateAsks": "সে যদি আপনার ব্যক্তিগত তথ্যও পড়ে থাকে, তবে প্রতিটি কল আগে আপনাকে জিজ্ঞেস করে",
+   "DomainUntrustedPrivateRefused": "সে যদি আপনার ব্যক্তিগত তথ্যও পড়ে থাকে, তবে তা প্রত্যাখ্যাত হয়",
+   "DomainUntrustedRefused": "এজেন্ট যদি অন্য কারও লেখা কিছু পড়ে থাকে, বা KIFF তা জানতে না পারে, তবে তা প্রত্যাখ্যাত হয়",
+   "DomainUpTo": "{param} সর্বোচ্চ {amount}",
+   "DomainWhoMay": "{role}-এর অনুমতি আছে: {actions}"
+  },
+  "ca": {
+   "DomainAtLeast": "{param} d'almenys {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "només amb un Card que ho permeti",
+   "DomainOnlyWhen": "només quan {the} està {states}",
+   "DomainOr": " o ",
+   "DomainPreparedByApp": "Una app que fa servir la clau del teu compte ha desat aquestes regles. Res no s'aplica fins que no signis.",
+   "DomainPreparedByCoach": "Coach ha preparat aquestes regles a partir de les regles de KIFF per a {template}. Res no s'aplica fins que no signis.",
+   "DomainPreparedByYou": "Has escrit tu aquestes regles. Res no s'aplica fins que no signis.",
+   "DomainReplaces": "En signar, substitueixes les regles que s'apliquen ara.",
+   "DomainUntrustedAsks": "si l'agent ha llegit alguna cosa que ha escrit una altra persona, o KIFF no ho pot saber, cada crida et pregunta primer",
+   "DomainUntrustedPrivateAsks": "si també ha llegit les teves dades privades, cada crida et pregunta primer",
+   "DomainUntrustedPrivateRefused": "si també ha llegit les teves dades privades, es rebutja",
+   "DomainUntrustedRefused": "si l'agent ha llegit alguna cosa que ha escrit una altra persona, o KIFF no ho pot saber, es rebutja",
+   "DomainUpTo": "{param} de fins a {amount}",
+   "DomainWhoMay": "Permès per a {role}: {actions}"
+  },
+  "cs": {
+   "DomainAtLeast": "{param} alespoň {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "jen s Card, která to povoluje",
+   "DomainOnlyWhen": "jen když je {the} {states}",
+   "DomainOr": " nebo ",
+   "DomainPreparedByApp": "Tato pravidla uložila aplikace s klíčem vašeho účtu. Nic z nich neplatí, dokud nepodepíšete.",
+   "DomainPreparedByCoach": "Coach připravil tato pravidla podle pravidel KIFF pro {template}. Nic z nich neplatí, dokud nepodepíšete.",
+   "DomainPreparedByYou": "Tato pravidla jste napsali vy. Nic z nich neplatí, dokud nepodepíšete.",
+   "DomainReplaces": "Podpisem nahradíte pravidla, která platí teď.",
+   "DomainUntrustedAsks": "pokud agent četl něco, co napsal někdo jiný, nebo to KIFF nedokáže poznat, každé volání se nejdřív zeptá vás",
+   "DomainUntrustedPrivateAsks": "pokud četl i vaše soukromé údaje, každé volání se nejdřív zeptá vás",
+   "DomainUntrustedPrivateRefused": "pokud četl i vaše soukromé údaje, je to odmítnuto",
+   "DomainUntrustedRefused": "pokud agent četl něco, co napsal někdo jiný, nebo to KIFF nedokáže poznat, je to odmítnuto",
+   "DomainUpTo": "{param} nejvýše {amount}",
+   "DomainWhoMay": "{role} – povoleno: {actions}"
+  },
   "de": {
    "DomainAtLeast": "{param} mindestens {amount}",
    "DomainGoes": "{lead}: {states}",
    "DomainNeedsCard": "nur mit einer Card, die es erlaubt",
    "DomainOnlyWhen": "nur wenn {the} {states} ist",
    "DomainOr": " oder ",
+   "DomainPreparedByApp": "Eine App mit dem Schlüssel deines Kontos hat diese Regeln gespeichert. Nichts davon gilt, bevor du unterschreibst.",
    "DomainPreparedByCoach": "Coach hat diese Regeln aus KIFFs Regeln für {template} vorbereitet. Nichts davon gilt, bevor du unterschreibst.",
    "DomainPreparedByYou": "Du hast diese Regeln geschrieben. Nichts davon gilt, bevor du unterschreibst.",
    "DomainReplaces": "Mit deiner Unterschrift ersetzen sie die Regeln, die jetzt gelten.",
@@ -196,12 +1091,30 @@
    "DomainUpTo": "{param} höchstens {amount}",
    "DomainWhoMay": "Erlaubt für {role}: {actions}"
   },
+  "el": {
+   "DomainAtLeast": "{param} τουλάχιστον {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "μόνο με Card που το επιτρέπει",
+   "DomainOnlyWhen": "μόνο όταν {the} είναι {states}",
+   "DomainOr": " ή ",
+   "DomainPreparedByApp": "Μια εφαρμογή με το κλειδί του λογαριασμού σας αποθήκευσε αυτούς τους κανόνες. Τίποτα από αυτούς δεν ισχύει μέχρι να υπογράψετε.",
+   "DomainPreparedByCoach": "Ο Coach ετοίμασε αυτούς τους κανόνες από τους κανόνες του KIFF για {template}. Τίποτα από αυτούς δεν ισχύει μέχρι να υπογράψετε.",
+   "DomainPreparedByYou": "Εσείς γράψατε αυτούς τους κανόνες. Τίποτα από αυτούς δεν ισχύει μέχρι να υπογράψετε.",
+   "DomainReplaces": "Με την υπογραφή σας αντικαθιστάτε τους κανόνες που ισχύουν τώρα.",
+   "DomainUntrustedAsks": "αν ο πράκτορας διάβασε κάτι που έγραψε κάποιος άλλος, ή αν το KIFF δεν μπορεί να το ξέρει, κάθε κλήση σάς ρωτά πρώτα",
+   "DomainUntrustedPrivateAsks": "αν διάβασε και τα προσωπικά σας δεδομένα, κάθε κλήση σάς ρωτά πρώτα",
+   "DomainUntrustedPrivateRefused": "αν διάβασε και τα προσωπικά σας δεδομένα, απορρίπτεται",
+   "DomainUntrustedRefused": "αν ο πράκτορας διάβασε κάτι που έγραψε κάποιος άλλος, ή αν το KIFF δεν μπορεί να το ξέρει, απορρίπτεται",
+   "DomainUpTo": "{param} έως {amount}",
+   "DomainWhoMay": "{role} – επιτρέπεται: {actions}"
+  },
   "en": {
    "DomainAtLeast": "{param} at least {amount}",
    "DomainGoes": "{lead}: {states}",
    "DomainNeedsCard": "only with a Card that allows it",
    "DomainOnlyWhen": "only when {the} is {states}",
    "DomainOr": " or ",
+   "DomainPreparedByApp": "An app using your account's key saved these rules. Nothing in them applies until you sign.",
    "DomainPreparedByCoach": "Coach prepared these rules from KIFF's {template} rules. Nothing in them applies until you sign.",
    "DomainPreparedByYou": "You wrote these rules. Nothing in them applies until you sign.",
    "DomainReplaces": "Signing replaces the rules in use now.",
@@ -218,6 +1131,7 @@
    "DomainNeedsCard": "solo con una Card que lo permita",
    "DomainOnlyWhen": "solo si {the} está {states}",
    "DomainOr": " o ",
+   "DomainPreparedByApp": "Una app que usa la clave de tu cuenta guardó estas reglas. Nada de esto se aplica hasta que firmes.",
    "DomainPreparedByCoach": "Coach preparó estas reglas a partir de las reglas de KIFF para {template}. Nada de esto se aplica hasta que firmes.",
    "DomainPreparedByYou": "Tú escribiste estas reglas. Nada de esto se aplica hasta que firmes.",
    "DomainReplaces": "Al firmar, sustituyen las reglas que se usan ahora.",
@@ -228,12 +1142,30 @@
    "DomainUpTo": "{param} de hasta {amount}",
    "DomainWhoMay": "Permitido para {role}: {actions}"
   },
+  "et": {
+   "DomainAtLeast": "{param} vähemalt {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "ainult Cardiga, mis seda lubab",
+   "DomainOnlyWhen": "ainult siis, kui {the} on {states}",
+   "DomainOr": " või ",
+   "DomainPreparedByApp": "Need reeglid salvestas rakendus sinu konto võtmega. Midagi neist ei kehti enne, kui sa allkirjastad.",
+   "DomainPreparedByCoach": "Coach koostas need reeglid KIFF-i {template} reeglite põhjal. Midagi neist ei kehti enne, kui sa allkirjastad.",
+   "DomainPreparedByYou": "Sina kirjutasid need reeglid. Midagi neist ei kehti enne, kui sa allkirjastad.",
+   "DomainReplaces": "Allkirjastades asendad praegu kehtivad reeglid.",
+   "DomainUntrustedAsks": "kui agent luges midagi, mille kirjutas keegi teine, või KIFF ei saa seda teada, küsib iga kutse esmalt sinu käest",
+   "DomainUntrustedPrivateAsks": "kui ta luges ka sinu privaatseid andmeid, küsib iga kutse esmalt sinu käest",
+   "DomainUntrustedPrivateRefused": "kui ta luges ka sinu privaatseid andmeid, lükatakse see tagasi",
+   "DomainUntrustedRefused": "kui agent luges midagi, mille kirjutas keegi teine, või KIFF ei saa seda teada, lükatakse see tagasi",
+   "DomainUpTo": "{param} kuni {amount}",
+   "DomainWhoMay": "{role} – lubatud: {actions}"
+  },
   "fr": {
    "DomainAtLeast": "{param} d'au moins {amount}",
    "DomainGoes": "{lead} : {states}",
    "DomainNeedsCard": "uniquement avec une Card qui l'autorise",
    "DomainOnlyWhen": "uniquement si {the} est {states}",
    "DomainOr": " ou ",
+   "DomainPreparedByApp": "Une application utilisant la clé de votre compte a enregistré ces règles. Rien ne s'applique avant votre signature.",
    "DomainPreparedByCoach": "Coach a préparé ces règles à partir des règles de KIFF pour {template}. Rien ne s'applique avant votre signature.",
    "DomainPreparedByYou": "Vous avez écrit ces règles. Rien ne s'applique avant votre signature.",
    "DomainReplaces": "Votre signature remplace les règles en vigueur.",
@@ -244,12 +1176,115 @@
    "DomainUpTo": "{param} jusqu'à {amount}",
    "DomainWhoMay": "Autorisé pour {role} : {actions}"
   },
+  "he": {
+   "DomainAtLeast": "{param} לפחות {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "רק עם Card שמתירה זאת",
+   "DomainOnlyWhen": "רק כש{the} {states}",
+   "DomainOr": " או ",
+   "DomainPreparedByApp": "אפליקציה שמשתמשת במפתח של החשבון שלכם שמרה את הכללים האלה. שום דבר מהם לא חל עד שתחתמו.",
+   "DomainPreparedByCoach": "Coach הכין את הכללים האלה מהכללים של KIFF ל{template}. שום דבר מהם לא חל עד שתחתמו.",
+   "DomainPreparedByYou": "אתם כתבתם את הכללים האלה. שום דבר מהם לא חל עד שתחתמו.",
+   "DomainReplaces": "החתימה מחליפה את הכללים שחלים עכשיו.",
+   "DomainUntrustedAsks": "אם הסוכן קרא משהו שמישהו אחר כתב, או ש-KIFF לא יכול לדעת, כל קריאה שואלת אתכם קודם",
+   "DomainUntrustedPrivateAsks": "אם הוא קרא גם את הנתונים הפרטיים שלכם, כל קריאה שואלת אתכם קודם",
+   "DomainUntrustedPrivateRefused": "אם הוא קרא גם את הנתונים הפרטיים שלכם, היא נדחית",
+   "DomainUntrustedRefused": "אם הסוכן קרא משהו שמישהו אחר כתב, או ש-KIFF לא יכול לדעת, היא נדחית",
+   "DomainUpTo": "{param} עד {amount}",
+   "DomainWhoMay": "מותר ל{role}: {actions}"
+  },
+  "hi": {
+   "DomainAtLeast": "{param} कम से कम {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "सिर्फ़ ऐसे Card के साथ जो इसकी अनुमति देता हो",
+   "DomainOnlyWhen": "सिर्फ़ जब {the} {states} हो",
+   "DomainOr": " या ",
+   "DomainPreparedByApp": "आपके खाते की कुंजी इस्तेमाल करने वाले एक ऐप ने ये नियम सहेजे हैं। जब तक आप हस्ताक्षर नहीं करते, इनमें से कुछ भी लागू नहीं होता।",
+   "DomainPreparedByCoach": "Coach ने ये नियम KIFF के {template} नियमों से तैयार किए हैं। जब तक आप हस्ताक्षर नहीं करते, इनमें से कुछ भी लागू नहीं होता।",
+   "DomainPreparedByYou": "ये नियम आपने लिखे हैं। जब तक आप हस्ताक्षर नहीं करते, इनमें से कुछ भी लागू नहीं होता।",
+   "DomainReplaces": "हस्ताक्षर करने से अभी लागू नियम बदल जाते हैं।",
+   "DomainUntrustedAsks": "अगर एजेंट ने किसी और का लिखा कुछ पढ़ा, या KIFF यह नहीं जान सकता, तो हर कॉल पहले आपसे पूछती है",
+   "DomainUntrustedPrivateAsks": "अगर उसने आपका निजी डेटा भी पढ़ा, तो हर कॉल पहले आपसे पूछती है",
+   "DomainUntrustedPrivateRefused": "अगर उसने आपका निजी डेटा भी पढ़ा, तो इसे अस्वीकार किया जाता है",
+   "DomainUntrustedRefused": "अगर एजेंट ने किसी और का लिखा कुछ पढ़ा, या KIFF यह नहीं जान सकता, तो इसे अस्वीकार किया जाता है",
+   "DomainUpTo": "{param} ज़्यादा से ज़्यादा {amount}",
+   "DomainWhoMay": "{role} को अनुमति है: {actions}"
+  },
+  "hr": {
+   "DomainAtLeast": "{param} najmanje {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "samo uz Card koji to dopušta",
+   "DomainOnlyWhen": "samo kad je {the} {states}",
+   "DomainOr": " ili ",
+   "DomainPreparedByApp": "Ova pravila spremila je aplikacija s ključem vašeg računa. Ništa od toga ne vrijedi dok ne potpišete.",
+   "DomainPreparedByCoach": "Coach je pripremio ova pravila prema KIFF-ovim pravilima za {template}. Ništa od toga ne vrijedi dok ne potpišete.",
+   "DomainPreparedByYou": "Ova pravila napisali ste vi. Ništa od toga ne vrijedi dok ne potpišete.",
+   "DomainReplaces": "Potpisom zamjenjujete pravila koja sada vrijede.",
+   "DomainUntrustedAsks": "ako je agent pročitao nešto što je napisao netko drugi, ili KIFF to ne može znati, svaki poziv prvo pita vas",
+   "DomainUntrustedPrivateAsks": "ako je pročitao i vaše privatne podatke, svaki poziv prvo pita vas",
+   "DomainUntrustedPrivateRefused": "ako je pročitao i vaše privatne podatke, odbija se",
+   "DomainUntrustedRefused": "ako je agent pročitao nešto što je napisao netko drugi, ili KIFF to ne može znati, odbija se",
+   "DomainUpTo": "{param} najviše {amount}",
+   "DomainWhoMay": "{role} – dopušteno: {actions}"
+  },
+  "hu": {
+   "DomainAtLeast": "{param} legalább {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "csak olyan Carddal, amely ezt engedi",
+   "DomainOnlyWhen": "csak ha {the} {states}",
+   "DomainOr": " vagy ",
+   "DomainPreparedByApp": "Ezeket a szabályokat egy alkalmazás mentette a fiókod kulcsával. Semmi sem érvényes belőlük, amíg alá nem írod.",
+   "DomainPreparedByCoach": "Coach a KIFF {template} szabályai alapján készítette ezeket a szabályokat. Semmi sem érvényes belőlük, amíg alá nem írod.",
+   "DomainPreparedByYou": "Ezeket a szabályokat te írtad. Semmi sem érvényes belőlük, amíg alá nem írod.",
+   "DomainReplaces": "Az aláírással lecseréled a most érvényes szabályokat.",
+   "DomainUntrustedAsks": "ha az ügynök olyat olvasott, amit valaki más írt, vagy a KIFF ezt nem tudja megállapítani, minden hívás először téged kérdez",
+   "DomainUntrustedPrivateAsks": "ha a privát adataidat is olvasta, minden hívás először téged kérdez",
+   "DomainUntrustedPrivateRefused": "ha a privát adataidat is olvasta, elutasításra kerül",
+   "DomainUntrustedRefused": "ha az ügynök olyat olvasott, amit valaki más írt, vagy a KIFF ezt nem tudja megállapítani, elutasításra kerül",
+   "DomainUpTo": "{param} legfeljebb {amount}",
+   "DomainWhoMay": "{role} – engedélyezett: {actions}"
+  },
+  "hy": {
+   "DomainAtLeast": "{param} առնվազն {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "միայն դա թույլ տվող Card-ով",
+   "DomainOnlyWhen": "միայն երբ {the} {states} է",
+   "DomainOr": " կամ ",
+   "DomainPreparedByApp": "Այս կանոնները պահել է մի հավելված՝ ձեր հաշվի բանալիով։ Դրանցից ոչ մեկը չի գործում, քանի դեռ չեք ստորագրել։",
+   "DomainPreparedByCoach": "Coach-ը պատրաստել է այս կանոնները KIFF-ի {template} կանոններից։ Դրանցից ոչ մեկը չի գործում, քանի դեռ չեք ստորագրել։",
+   "DomainPreparedByYou": "Այս կանոնները դուք եք գրել։ Դրանցից ոչ մեկը չի գործում, քանի դեռ չեք ստորագրել։",
+   "DomainReplaces": "Ստորագրելով՝ դուք փոխարինում եք այժմ գործող կանոնները։",
+   "DomainUntrustedAsks": "եթե գործակալը կարդացել է մեկ ուրիշի գրածը, կամ KIFF-ը չի կարող իմանալ, յուրաքանչյուր կանչ նախ հարցնում է ձեզ",
+   "DomainUntrustedPrivateAsks": "եթե այն կարդացել է նաև ձեր անձնական տվյալները, յուրաքանչյուր կանչ նախ հարցնում է ձեզ",
+   "DomainUntrustedPrivateRefused": "եթե այն կարդացել է նաև ձեր անձնական տվյալները, այն մերժվում է",
+   "DomainUntrustedRefused": "եթե գործակալը կարդացել է մեկ ուրիշի գրածը, կամ KIFF-ը չի կարող իմանալ, այն մերժվում է",
+   "DomainUpTo": "{param} առավելագույնը {amount}",
+   "DomainWhoMay": "{role} – թույլատրված է՝ {actions}"
+  },
+  "id": {
+   "DomainAtLeast": "{param} paling sedikit {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "hanya dengan Card yang mengizinkannya",
+   "DomainOnlyWhen": "hanya jika {the} {states}",
+   "DomainOr": " atau ",
+   "DomainPreparedByApp": "Sebuah aplikasi yang memakai kunci akun Anda menyimpan aturan ini. Tidak ada yang berlaku sampai Anda menandatanganinya.",
+   "DomainPreparedByCoach": "Coach menyiapkan aturan ini dari aturan KIFF untuk {template}. Tidak ada yang berlaku sampai Anda menandatanganinya.",
+   "DomainPreparedByYou": "Anda menulis aturan ini. Tidak ada yang berlaku sampai Anda menandatanganinya.",
+   "DomainReplaces": "Dengan menandatangani, Anda mengganti aturan yang berlaku sekarang.",
+   "DomainUntrustedAsks": "jika agen membaca sesuatu yang ditulis orang lain, atau KIFF tidak bisa mengetahuinya, setiap panggilan bertanya kepada Anda lebih dulu",
+   "DomainUntrustedPrivateAsks": "jika ia juga membaca data pribadi Anda, setiap panggilan bertanya kepada Anda lebih dulu",
+   "DomainUntrustedPrivateRefused": "jika ia juga membaca data pribadi Anda, panggilan ditolak",
+   "DomainUntrustedRefused": "jika agen membaca sesuatu yang ditulis orang lain, atau KIFF tidak bisa mengetahuinya, panggilan ditolak",
+   "DomainUpTo": "{param} paling banyak {amount}",
+   "DomainWhoMay": "{role} boleh: {actions}"
+  },
   "it": {
    "DomainAtLeast": "{param} di almeno {amount}",
    "DomainGoes": "{lead}: {states}",
    "DomainNeedsCard": "solo con una Card che lo consenta",
    "DomainOnlyWhen": "solo se {the} è {states}",
    "DomainOr": " o ",
+   "DomainPreparedByApp": "Un'app che usa la chiave del tuo account ha salvato queste regole. Nulla si applica finché non firmi.",
    "DomainPreparedByCoach": "Coach ha preparato queste regole partendo dalle regole di KIFF per {template}. Nulla si applica finché non firmi.",
    "DomainPreparedByYou": "Hai scritto tu queste regole. Nulla si applica finché non firmi.",
    "DomainReplaces": "Firmando, sostituisci le regole in uso ora.",
@@ -260,12 +1295,183 @@
    "DomainUpTo": "{param} fino a {amount}",
    "DomainWhoMay": "Consentito a {role}: {actions}"
   },
+  "ja": {
+   "DomainAtLeast": "{param}は{amount}以上",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "それを許可する Card がある場合のみ",
+   "DomainOnlyWhen": "{the}が{states}のときのみ",
+   "DomainOr": "または",
+   "DomainPreparedByApp": "あなたのアカウントのキーを使うアプリがこのルールを保存しました。署名するまで、どれも適用されません。",
+   "DomainPreparedByCoach": "Coach が KIFF の{template}のルールをもとにこのルールを用意しました。署名するまで、どれも適用されません。",
+   "DomainPreparedByYou": "このルールはあなたが書いたものです。署名するまで、どれも適用されません。",
+   "DomainReplaces": "署名すると、いま適用されているルールが置き換わります。",
+   "DomainUntrustedAsks": "エージェントが他の人が書いたものを読んだ場合、または KIFF がそれを判断できない場合、呼び出しのたびに、まずあなたに確認します",
+   "DomainUntrustedPrivateAsks": "さらにあなたの個人データも読んだ場合、呼び出しのたびに、まずあなたに確認します",
+   "DomainUntrustedPrivateRefused": "さらにあなたの個人データも読んだ場合、拒否されます",
+   "DomainUntrustedRefused": "エージェントが他の人が書いたものを読んだ場合、または KIFF がそれを判断できない場合、拒否されます",
+   "DomainUpTo": "{param}は{amount}まで",
+   "DomainWhoMay": "{role}に許可: {actions}"
+  },
+  "ka": {
+   "DomainAtLeast": "{param} მინიმუმ {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "მხოლოდ Card-ით, რომელიც ამის ნებას რთავს",
+   "DomainOnlyWhen": "მხოლოდ მაშინ, როცა {the} არის {states}",
+   "DomainOr": " ან ",
+   "DomainPreparedByApp": "ეს წესები შეინახა აპმა, რომელიც თქვენი ანგარიშის გასაღებს იყენებს. არცერთი მათგანი არ მოქმედებს, სანამ ხელს არ მოაწერთ.",
+   "DomainPreparedByCoach": "Coach-მა ეს წესები KIFF-ის {template} წესების მიხედვით მოამზადა. არცერთი მათგანი არ მოქმედებს, სანამ ხელს არ მოაწერთ.",
+   "DomainPreparedByYou": "ეს წესები თქვენ დაწერეთ. არცერთი მათგანი არ მოქმედებს, სანამ ხელს არ მოაწერთ.",
+   "DomainReplaces": "ხელმოწერით ცვლით ახლა მოქმედ წესებს.",
+   "DomainUntrustedAsks": "თუ აგენტმა წაიკითხა რამე, რაც სხვამ დაწერა, ან KIFF-მა ამის გაგება ვერ შეძლო, ყოველი გამოძახება ჯერ თქვენ გეკითხებათ",
+   "DomainUntrustedPrivateAsks": "თუ მან თქვენი პირადი მონაცემებიც წაიკითხა, ყოველი გამოძახება ჯერ თქვენ გეკითხებათ",
+   "DomainUntrustedPrivateRefused": "თუ მან თქვენი პირადი მონაცემებიც წაიკითხა, უარყოფილია",
+   "DomainUntrustedRefused": "თუ აგენტმა წაიკითხა რამე, რაც სხვამ დაწერა, ან KIFF-მა ამის გაგება ვერ შეძლო, უარყოფილია",
+   "DomainUpTo": "{param} მაქსიმუმ {amount}",
+   "DomainWhoMay": "{role} – ნებადართულია: {actions}"
+  },
+  "km": {
+   "DomainAtLeast": "{param}យ៉ាងតិច {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "តែជាមួយ Card ដែលអនុញ្ញាតប៉ុណ្ណោះ",
+   "DomainOnlyWhen": "តែនៅពេល{the}{states}",
+   "DomainOr": " ឬ ",
+   "DomainPreparedByApp": "កម្មវិធីដែលប្រើសោគណនីរបស់អ្នកបានរក្សាទុកច្បាប់ទាំងនេះ។ គ្មានអ្វីមានប្រសិទ្ធភាពទេ រហូតដល់អ្នកចុះហត្ថលេខា។",
+   "DomainPreparedByCoach": "Coach បានរៀបចំច្បាប់ទាំងនេះពីច្បាប់{template}របស់ KIFF។ គ្មានអ្វីមានប្រសិទ្ធភាពទេ រហូតដល់អ្នកចុះហត្ថលេខា។",
+   "DomainPreparedByYou": "អ្នកបានសរសេរច្បាប់ទាំងនេះ។ គ្មានអ្វីមានប្រសិទ្ធភាពទេ រហូតដល់អ្នកចុះហត្ថលេខា។",
+   "DomainReplaces": "ការចុះហត្ថលេខានឹងជំនួសច្បាប់ដែលកំពុងប្រើឥឡូវនេះ។",
+   "DomainUntrustedAsks": "ប្រសិនបើភ្នាក់ងារបានអានអ្វីដែលអ្នកផ្សេងសរសេរ ឬ KIFF មិនអាចដឹងបាន រាល់ការហៅនីមួយៗសួរអ្នកជាមុន",
+   "DomainUntrustedPrivateAsks": "ប្រសិនបើវាក៏បានអានទិន្នន័យឯកជនរបស់អ្នកដែរ រាល់ការហៅនីមួយៗសួរអ្នកជាមុន",
+   "DomainUntrustedPrivateRefused": "ប្រសិនបើវាក៏បានអានទិន្នន័យឯកជនរបស់អ្នកដែរ វានឹងត្រូវបដិសេធ",
+   "DomainUntrustedRefused": "ប្រសិនបើភ្នាក់ងារបានអានអ្វីដែលអ្នកផ្សេងសរសេរ ឬ KIFF មិនអាចដឹងបាន វានឹងត្រូវបដិសេធ",
+   "DomainUpTo": "{param}មិនលើស {amount}",
+   "DomainWhoMay": "{role} អាច៖ {actions}"
+  },
+  "ko": {
+   "DomainAtLeast": "{param} 최소 {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "이를 허용하는 Card가 있을 때만",
+   "DomainOnlyWhen": "{the}이(가) {states}일 때만",
+   "DomainOr": " 또는 ",
+   "DomainPreparedByApp": "내 계정의 키를 사용하는 앱이 이 규칙을 저장했습니다. 서명하기 전까지는 아무것도 적용되지 않습니다.",
+   "DomainPreparedByCoach": "Coach가 KIFF의 {template} 규칙을 바탕으로 이 규칙을 준비했습니다. 서명하기 전까지는 아무것도 적용되지 않습니다.",
+   "DomainPreparedByYou": "이 규칙은 직접 작성하셨습니다. 서명하기 전까지는 아무것도 적용되지 않습니다.",
+   "DomainReplaces": "서명하면 지금 적용 중인 규칙이 바뀝니다.",
+   "DomainUntrustedAsks": "에이전트가 다른 사람이 쓴 내용을 읽었거나 KIFF가 이를 알 수 없으면, 모든 호출은 먼저 나에게 묻습니다",
+   "DomainUntrustedPrivateAsks": "내 개인 데이터도 읽었다면, 모든 호출은 먼저 나에게 묻습니다",
+   "DomainUntrustedPrivateRefused": "내 개인 데이터도 읽었다면, 거부됩니다",
+   "DomainUntrustedRefused": "에이전트가 다른 사람이 쓴 내용을 읽었거나 KIFF가 이를 알 수 없으면, 거부됩니다",
+   "DomainUpTo": "{param} 최대 {amount}",
+   "DomainWhoMay": "{role} 허용: {actions}"
+  },
+  "lo": {
+   "DomainAtLeast": "{param}ຢ່າງໜ້ອຍ {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "ສະເພາະເມື່ອມີ Card ທີ່ອະນຸຍາດ",
+   "DomainOnlyWhen": "ສະເພາະເມື່ອ{the}{states}",
+   "DomainOr": " ຫຼື ",
+   "DomainPreparedByApp": "ແອັບທີ່ໃຊ້ກະແຈບັນຊີຂອງທ່ານໄດ້ບັນທຶກກົດເຫຼົ່ານີ້. ບໍ່ມີຂໍ້ໃດມີຜົນຈົນກວ່າທ່ານຈະລົງນາມ.",
+   "DomainPreparedByCoach": "Coach ໄດ້ກຽມກົດເຫຼົ່ານີ້ຈາກກົດ{template}ຂອງ KIFF. ບໍ່ມີຂໍ້ໃດມີຜົນຈົນກວ່າທ່ານຈະລົງນາມ.",
+   "DomainPreparedByYou": "ທ່ານເປັນຜູ້ຂຽນກົດເຫຼົ່ານີ້. ບໍ່ມີຂໍ້ໃດມີຜົນຈົນກວ່າທ່ານຈະລົງນາມ.",
+   "DomainReplaces": "ການລົງນາມຈະແທນທີ່ກົດທີ່ໃຊ້ຢູ່ຕອນນີ້.",
+   "DomainUntrustedAsks": "ຖ້າເອເຈັນໄດ້ອ່ານສິ່ງທີ່ຄົນອື່ນຂຽນ, ຫຼື KIFF ບໍ່ສາມາດຮູ້ໄດ້, ທຸກການໂທຈະຖາມທ່ານກ່ອນ",
+   "DomainUntrustedPrivateAsks": "ຖ້າມັນໄດ້ອ່ານຂໍ້ມູນສ່ວນຕົວຂອງທ່ານນຳ, ທຸກການໂທຈະຖາມທ່ານກ່ອນ",
+   "DomainUntrustedPrivateRefused": "ຖ້າມັນໄດ້ອ່ານຂໍ້ມູນສ່ວນຕົວຂອງທ່ານນຳ, ຈະຖືກປະຕິເສດ",
+   "DomainUntrustedRefused": "ຖ້າເອເຈັນໄດ້ອ່ານສິ່ງທີ່ຄົນອື່ນຂຽນ, ຫຼື KIFF ບໍ່ສາມາດຮູ້ໄດ້, ຈະຖືກປະຕິເສດ",
+   "DomainUpTo": "{param}ບໍ່ເກີນ {amount}",
+   "DomainWhoMay": "{role}ເຮັດໄດ້: {actions}"
+  },
+  "lt": {
+   "DomainAtLeast": "{param} ne mažiau kaip {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "tik su Card, kuri tai leidžia",
+   "DomainOnlyWhen": "tik kai {the} yra {states}",
+   "DomainOr": " arba ",
+   "DomainPreparedByApp": "Šias taisykles išsaugojo programa su jūsų paskyros raktu. Niekas iš jų negalioja, kol nepasirašysite.",
+   "DomainPreparedByCoach": "Coach paruošė šias taisykles pagal KIFF {template} taisykles. Niekas iš jų negalioja, kol nepasirašysite.",
+   "DomainPreparedByYou": "Šias taisykles parašėte jūs. Niekas iš jų negalioja, kol nepasirašysite.",
+   "DomainReplaces": "Pasirašę pakeisite dabar galiojančias taisykles.",
+   "DomainUntrustedAsks": "jei agentas skaitė tai, ką parašė kažkas kitas, arba KIFF negali to nustatyti, kiekvienas iškvietimas pirmiausia paklausia jūsų",
+   "DomainUntrustedPrivateAsks": "jei jis skaitė ir jūsų privačius duomenis, kiekvienas iškvietimas pirmiausia paklausia jūsų",
+   "DomainUntrustedPrivateRefused": "jei jis skaitė ir jūsų privačius duomenis, tai atmetama",
+   "DomainUntrustedRefused": "jei agentas skaitė tai, ką parašė kažkas kitas, arba KIFF negali to nustatyti, tai atmetama",
+   "DomainUpTo": "{param} iki {amount}",
+   "DomainWhoMay": "{role} – leidžiama: {actions}"
+  },
+  "lv": {
+   "DomainAtLeast": "{param} vismaz {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "tikai ar Card, kas to atļauj",
+   "DomainOnlyWhen": "tikai tad, ja {the} ir {states}",
+   "DomainOr": " vai ",
+   "DomainPreparedByApp": "Šos noteikumus saglabāja lietotne ar tava konta atslēgu. Nekas no tiem nav spēkā, kamēr tu neparakstīsi.",
+   "DomainPreparedByCoach": "Coach sagatavoja šos noteikumus pēc KIFF {template} noteikumiem. Nekas no tiem nav spēkā, kamēr tu neparakstīsi.",
+   "DomainPreparedByYou": "Šos noteikumus uzrakstīji tu. Nekas no tiem nav spēkā, kamēr tu neparakstīsi.",
+   "DomainReplaces": "Parakstot tu aizstāj noteikumus, kas ir spēkā tagad.",
+   "DomainUntrustedAsks": "ja aģents lasīja kaut ko, ko uzrakstīja kāds cits, vai KIFF to nevar zināt, katrs izsaukums vispirms jautā tev",
+   "DomainUntrustedPrivateAsks": "ja tas lasīja arī tavus privātos datus, katrs izsaukums vispirms jautā tev",
+   "DomainUntrustedPrivateRefused": "ja tas lasīja arī tavus privātos datus, tas tiek noraidīts",
+   "DomainUntrustedRefused": "ja aģents lasīja kaut ko, ko uzrakstīja kāds cits, vai KIFF to nevar zināt, tas tiek noraidīts",
+   "DomainUpTo": "{param} līdz {amount}",
+   "DomainWhoMay": "{role} – atļauts: {actions}"
+  },
+  "mk": {
+   "DomainAtLeast": "{param} најмалку {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "само со Card што го дозволува тоа",
+   "DomainOnlyWhen": "само кога {the} е {states}",
+   "DomainOr": " или ",
+   "DomainPreparedByApp": "Апликација со клучот на вашата сметка ги зачува овие правила. Ништо од нив не важи додека не потпишете.",
+   "DomainPreparedByCoach": "Coach ги подготви овие правила според правилата на KIFF за {template}. Ништо од нив не важи додека не потпишете.",
+   "DomainPreparedByYou": "Вие ги напишавте овие правила. Ништо од нив не важи додека не потпишете.",
+   "DomainReplaces": "Со потпишување ги заменувате правилата што важат сега.",
+   "DomainUntrustedAsks": "ако агентот прочитал нешто што го напишал некој друг, или KIFF не може да знае, секој повик прво ве прашува вас",
+   "DomainUntrustedPrivateAsks": "ако ги прочитал и вашите приватни податоци, секој повик прво ве прашува вас",
+   "DomainUntrustedPrivateRefused": "ако ги прочитал и вашите приватни податоци, се одбива",
+   "DomainUntrustedRefused": "ако агентот прочитал нешто што го напишал некој друг, или KIFF не може да знае, се одбива",
+   "DomainUpTo": "{param} најмногу {amount}",
+   "DomainWhoMay": "{role} – дозволено: {actions}"
+  },
+  "mn": {
+   "DomainAtLeast": "{param} хамгийн багадаа {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "зөвхөн үүнийг зөвшөөрсөн Card-тай",
+   "DomainOnlyWhen": "зөвхөн {the} {states} байх үед",
+   "DomainOr": " эсвэл ",
+   "DomainPreparedByApp": "Таны бүртгэлийн түлхүүрийг ашигладаг аппликейшн эдгээр дүрмийг хадгалсан. Таныг гарын үсэг зурах хүртэл аль нь ч хүчингүй.",
+   "DomainPreparedByCoach": "Coach эдгээр дүрмийг KIFF-ийн {template} дүрмээс бэлтгэсэн. Таныг гарын үсэг зурах хүртэл аль нь ч хүчингүй.",
+   "DomainPreparedByYou": "Эдгээр дүрмийг та өөрөө бичсэн. Таныг гарын үсэг зурах хүртэл аль нь ч хүчингүй.",
+   "DomainReplaces": "Гарын үсэг зурснаар одоо мөрдөж буй дүрмийг солино.",
+   "DomainUntrustedAsks": "агент өөр хүний бичсэн зүйлийг уншсан, эсвэл KIFF үүнийг мэдэж чадахгүй бол дуудлага болгон эхлээд танаас асууна",
+   "DomainUntrustedPrivateAsks": "таны хувийн мэдээллийг бас уншсан бол дуудлага болгон эхлээд танаас асууна",
+   "DomainUntrustedPrivateRefused": "таны хувийн мэдээллийг бас уншсан бол татгалзана",
+   "DomainUntrustedRefused": "агент өөр хүний бичсэн зүйлийг уншсан, эсвэл KIFF үүнийг мэдэж чадахгүй бол татгалзана",
+   "DomainUpTo": "{param} хамгийн ихдээ {amount}",
+   "DomainWhoMay": "{role} – зөвшөөрөгдсөн: {actions}"
+  },
+  "ne": {
+   "DomainAtLeast": "{param} कम्तीमा {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "यसको अनुमति दिने Card सँग मात्र",
+   "DomainOnlyWhen": "{the} {states} भएको बेला मात्र",
+   "DomainOr": " वा ",
+   "DomainPreparedByApp": "तपाईंको खाताको साँचो प्रयोग गर्ने एउटा एपले यी नियमहरू सुरक्षित गरेको हो। तपाईंले हस्ताक्षर नगरेसम्म यीमध्ये केही पनि लागू हुँदैन।",
+   "DomainPreparedByCoach": "Coach ले यी नियमहरू KIFF का {template} नियमहरूबाट तयार गरेको हो। तपाईंले हस्ताक्षर नगरेसम्म यीमध्ये केही पनि लागू हुँदैन।",
+   "DomainPreparedByYou": "यी नियमहरू तपाईंले लेख्नुभएको हो। तपाईंले हस्ताक्षर नगरेसम्म यीमध्ये केही पनि लागू हुँदैन।",
+   "DomainReplaces": "हस्ताक्षर गर्दा अहिले लागू नियमहरू बदलिन्छन्।",
+   "DomainUntrustedAsks": "यदि एजेन्टले अरू कसैले लेखेको केही पढ्यो, वा KIFF ले यो थाहा पाउन सक्दैन भने, प्रत्येक कलले पहिले तपाईंलाई सोध्छ",
+   "DomainUntrustedPrivateAsks": "यदि उसले तपाईंको निजी डाटा पनि पढ्यो भने, प्रत्येक कलले पहिले तपाईंलाई सोध्छ",
+   "DomainUntrustedPrivateRefused": "यदि उसले तपाईंको निजी डाटा पनि पढ्यो भने, यो अस्वीकार हुन्छ",
+   "DomainUntrustedRefused": "यदि एजेन्टले अरू कसैले लेखेको केही पढ्यो, वा KIFF ले यो थाहा पाउन सक्दैन भने, यो अस्वीकार हुन्छ",
+   "DomainUpTo": "{param} बढीमा {amount}",
+   "DomainWhoMay": "{role} लाई अनुमति छ: {actions}"
+  },
   "nl": {
    "DomainAtLeast": "{param} minstens {amount}",
    "DomainGoes": "{lead}: {states}",
    "DomainNeedsCard": "alleen met een Card die het toestaat",
    "DomainOnlyWhen": "alleen als {the} {states} is",
    "DomainOr": " of ",
+   "DomainPreparedByApp": "Een app met de sleutel van je account heeft deze regels opgeslagen. Niets ervan geldt tot je tekent.",
    "DomainPreparedByCoach": "Coach heeft deze regels voorbereid op basis van KIFF's regels voor {template}. Niets ervan geldt tot je tekent.",
    "DomainPreparedByYou": "Je hebt deze regels zelf geschreven. Niets ervan geldt tot je tekent.",
    "DomainReplaces": "Als je tekent, vervangen ze de regels die nu gelden.",
@@ -282,6 +1488,7 @@
    "DomainNeedsCard": "tylko z Card, która na to pozwala",
    "DomainOnlyWhen": "tylko gdy {the} jest {states}",
    "DomainOr": " lub ",
+   "DomainPreparedByApp": "Aplikacja używająca klucza Twojego konta zapisała te zasady. Nic z nich nie obowiązuje, dopóki nie podpiszesz.",
    "DomainPreparedByCoach": "Coach przygotował te zasady na podstawie zasad KIFF dotyczących {template}. Nic z nich nie obowiązuje, dopóki nie podpiszesz.",
    "DomainPreparedByYou": "To są Twoje własne zasady. Nic z nich nie obowiązuje, dopóki nie podpiszesz.",
    "DomainReplaces": "Podpisanie zastąpi zasady, które obowiązują teraz.",
@@ -298,6 +1505,7 @@
    "DomainNeedsCard": "só com um Card que o permita",
    "DomainOnlyWhen": "só se {the} estiver {states}",
    "DomainOr": " ou ",
+   "DomainPreparedByApp": "Uma app que usa a chave da sua conta guardou estas regras. Nada disto se aplica até assinar.",
    "DomainPreparedByCoach": "O Coach preparou estas regras a partir das regras do KIFF para {template}. Nada disto se aplica até assinar.",
    "DomainPreparedByYou": "Foi o próprio a escrever estas regras. Nada disto se aplica até assinar.",
    "DomainReplaces": "Ao assinar, substitui as regras em uso agora.",
@@ -307,6 +1515,210 @@
    "DomainUntrustedRefused": "se o agente leu algo escrito por outra pessoa, ou se o KIFF não o puder saber, é recusado",
    "DomainUpTo": "{param} até {amount}",
    "DomainWhoMay": "Permitido a {role}: {actions}"
+  },
+  "pt-BR": {
+   "DomainAtLeast": "{param} de pelo menos {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "só com um Card que permita isso",
+   "DomainOnlyWhen": "só se {the} estiver {states}",
+   "DomainOr": " ou ",
+   "DomainPreparedByApp": "Um app que usa a chave da sua conta salvou estas regras. Nada disso vale até você assinar.",
+   "DomainPreparedByCoach": "O Coach preparou estas regras a partir das regras do KIFF para {template}. Nada disso vale até você assinar.",
+   "DomainPreparedByYou": "Você escreveu estas regras. Nada disso vale até você assinar.",
+   "DomainReplaces": "Ao assinar, você substitui as regras em uso agora.",
+   "DomainUntrustedAsks": "se o agente leu algo que outra pessoa escreveu, ou se o KIFF não consegue saber, cada chamada pergunta a você primeiro",
+   "DomainUntrustedPrivateAsks": "se ele também leu seus dados privados, cada chamada pergunta a você primeiro",
+   "DomainUntrustedPrivateRefused": "se ele também leu seus dados privados, é recusado",
+   "DomainUntrustedRefused": "se o agente leu algo que outra pessoa escreveu, ou se o KIFF não consegue saber, é recusado",
+   "DomainUpTo": "{param} de até {amount}",
+   "DomainWhoMay": "Permitido para {role}: {actions}"
+  },
+  "ro": {
+   "DomainAtLeast": "{param} de cel puțin {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "doar cu un Card care permite asta",
+   "DomainOnlyWhen": "doar când {the} este {states}",
+   "DomainOr": " sau ",
+   "DomainPreparedByApp": "O aplicație care folosește cheia contului tău a salvat aceste reguli. Nimic din ele nu se aplică până nu semnezi.",
+   "DomainPreparedByCoach": "Coach a pregătit aceste reguli pornind de la regulile KIFF pentru {template}. Nimic din ele nu se aplică până nu semnezi.",
+   "DomainPreparedByYou": "Tu ai scris aceste reguli. Nimic din ele nu se aplică până nu semnezi.",
+   "DomainReplaces": "Prin semnare, înlocuiești regulile care se aplică acum.",
+   "DomainUntrustedAsks": "dacă agentul a citit ceva scris de altcineva sau KIFF nu poate ști, fiecare apel te întreabă mai întâi pe tine",
+   "DomainUntrustedPrivateAsks": "dacă a citit și datele tale private, fiecare apel te întreabă mai întâi pe tine",
+   "DomainUntrustedPrivateRefused": "dacă a citit și datele tale private, este refuzat",
+   "DomainUntrustedRefused": "dacă agentul a citit ceva scris de altcineva sau KIFF nu poate ști, este refuzat",
+   "DomainUpTo": "{param} de până la {amount}",
+   "DomainWhoMay": "{role} – permis: {actions}"
+  },
+  "sk": {
+   "DomainAtLeast": "{param} aspoň {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "len s Card, ktorá to povoľuje",
+   "DomainOnlyWhen": "len keď je {the} {states}",
+   "DomainOr": " alebo ",
+   "DomainPreparedByApp": "Tieto pravidlá uložila aplikácia s kľúčom vášho účtu. Nič z nich neplatí, kým nepodpíšete.",
+   "DomainPreparedByCoach": "Coach pripravil tieto pravidlá podľa pravidiel KIFF pre {template}. Nič z nich neplatí, kým nepodpíšete.",
+   "DomainPreparedByYou": "Tieto pravidlá ste napísali vy. Nič z nich neplatí, kým nepodpíšete.",
+   "DomainReplaces": "Podpisom nahradíte pravidlá, ktoré platia teraz.",
+   "DomainUntrustedAsks": "ak agent čítal niečo, čo napísal niekto iný, alebo to KIFF nevie zistiť, každé volanie sa najprv opýta vás",
+   "DomainUntrustedPrivateAsks": "ak čítal aj vaše súkromné údaje, každé volanie sa najprv opýta vás",
+   "DomainUntrustedPrivateRefused": "ak čítal aj vaše súkromné údaje, je to odmietnuté",
+   "DomainUntrustedRefused": "ak agent čítal niečo, čo napísal niekto iný, alebo to KIFF nevie zistiť, je to odmietnuté",
+   "DomainUpTo": "{param} najviac {amount}",
+   "DomainWhoMay": "{role} – povolené: {actions}"
+  },
+  "sl": {
+   "DomainAtLeast": "{param} najmanj {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "samo s Card, ki to dovoljuje",
+   "DomainOnlyWhen": "samo ko je {the} {states}",
+   "DomainOr": " ali ",
+   "DomainPreparedByApp": "Ta pravila je shranila aplikacija s ključem vašega računa. Nič od tega ne velja, dokler ne podpišete.",
+   "DomainPreparedByCoach": "Coach je pripravil ta pravila po KIFF-ovih pravilih za {template}. Nič od tega ne velja, dokler ne podpišete.",
+   "DomainPreparedByYou": "Ta pravila ste napisali vi. Nič od tega ne velja, dokler ne podpišete.",
+   "DomainReplaces": "S podpisom zamenjate pravila, ki veljajo zdaj.",
+   "DomainUntrustedAsks": "če je agent prebral nekaj, kar je napisal nekdo drug, ali KIFF tega ne more vedeti, vsak klic najprej vpraša vas",
+   "DomainUntrustedPrivateAsks": "če je prebral tudi vaše zasebne podatke, vsak klic najprej vpraša vas",
+   "DomainUntrustedPrivateRefused": "če je prebral tudi vaše zasebne podatke, je zavrnjeno",
+   "DomainUntrustedRefused": "če je agent prebral nekaj, kar je napisal nekdo drug, ali KIFF tega ne more vedeti, je zavrnjeno",
+   "DomainUpTo": "{param} največ {amount}",
+   "DomainWhoMay": "{role} – dovoljeno: {actions}"
+  },
+  "sq": {
+   "DomainAtLeast": "{param} të paktën {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "vetëm me një Card që e lejon",
+   "DomainOnlyWhen": "vetëm kur {the} është {states}",
+   "DomainOr": " ose ",
+   "DomainPreparedByApp": "Këto rregulla i ruajti një aplikacion me çelësin e llogarisë suaj. Asgjë prej tyre nuk vlen derisa të nënshkruani.",
+   "DomainPreparedByCoach": "Coach i përgatiti këto rregulla nga rregullat e KIFF për {template}. Asgjë prej tyre nuk vlen derisa të nënshkruani.",
+   "DomainPreparedByYou": "Këto rregulla i keni shkruar ju. Asgjë prej tyre nuk vlen derisa të nënshkruani.",
+   "DomainReplaces": "Me nënshkrimin, zëvendësoni rregullat që vlejnë tani.",
+   "DomainUntrustedAsks": "nëse agjenti lexoi diçka që e shkroi dikush tjetër, ose KIFF nuk mund ta dijë, çdo thirrje ju pyet së pari juve",
+   "DomainUntrustedPrivateAsks": "nëse lexoi edhe të dhënat tuaja private, çdo thirrje ju pyet së pari juve",
+   "DomainUntrustedPrivateRefused": "nëse lexoi edhe të dhënat tuaja private, refuzohet",
+   "DomainUntrustedRefused": "nëse agjenti lexoi diçka që e shkroi dikush tjetër, ose KIFF nuk mund ta dijë, refuzohet",
+   "DomainUpTo": "{param} deri në {amount}",
+   "DomainWhoMay": "{role} – lejohet: {actions}"
+  },
+  "sr": {
+   "DomainAtLeast": "{param} najmanje {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "samo uz Card koji to dozvoljava",
+   "DomainOnlyWhen": "samo kada je {the} {states}",
+   "DomainOr": " ili ",
+   "DomainPreparedByApp": "Ova pravila je sačuvala aplikacija sa ključem vašeg naloga. Ništa od toga ne važi dok ne potpišete.",
+   "DomainPreparedByCoach": "Coach je pripremio ova pravila prema KIFF pravilima za {template}. Ništa od toga ne važi dok ne potpišete.",
+   "DomainPreparedByYou": "Ova pravila ste napisali vi. Ništa od toga ne važi dok ne potpišete.",
+   "DomainReplaces": "Potpisom zamenjujete pravila koja sada važe.",
+   "DomainUntrustedAsks": "ako je agent pročitao nešto što je napisao neko drugi, ili KIFF to ne može da zna, svaki poziv prvo pita vas",
+   "DomainUntrustedPrivateAsks": "ako je pročitao i vaše privatne podatke, svaki poziv prvo pita vas",
+   "DomainUntrustedPrivateRefused": "ako je pročitao i vaše privatne podatke, odbija se",
+   "DomainUntrustedRefused": "ako je agent pročitao nešto što je napisao neko drugi, ili KIFF to ne može da zna, odbija se",
+   "DomainUpTo": "{param} najviše {amount}",
+   "DomainWhoMay": "{role} – dozvoljeno: {actions}"
+  },
+  "th": {
+   "DomainAtLeast": "{param}อย่างน้อย {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "เฉพาะเมื่อมี Card ที่อนุญาต",
+   "DomainOnlyWhen": "เฉพาะเมื่อ{the}{states}",
+   "DomainOr": " หรือ ",
+   "DomainPreparedByApp": "แอปที่ใช้คีย์ของบัญชีคุณได้บันทึกกฎเหล่านี้ ไม่มีข้อใดมีผลจนกว่าคุณจะลงนาม",
+   "DomainPreparedByCoach": "Coach เตรียมกฎเหล่านี้จากกฎ{template}ของ KIFF ไม่มีข้อใดมีผลจนกว่าคุณจะลงนาม",
+   "DomainPreparedByYou": "คุณเป็นผู้เขียนกฎเหล่านี้ ไม่มีข้อใดมีผลจนกว่าคุณจะลงนาม",
+   "DomainReplaces": "การลงนามจะแทนที่กฎที่ใช้อยู่ตอนนี้",
+   "DomainUntrustedAsks": "ถ้าเอเจนต์อ่านสิ่งที่คนอื่นเขียน หรือ KIFF ไม่สามารถรู้ได้ ทุกการเรียกจะถามคุณก่อน",
+   "DomainUntrustedPrivateAsks": "ถ้าเอเจนต์อ่านข้อมูลส่วนตัวของคุณด้วย ทุกการเรียกจะถามคุณก่อน",
+   "DomainUntrustedPrivateRefused": "ถ้าเอเจนต์อ่านข้อมูลส่วนตัวของคุณด้วย จะถูกปฏิเสธ",
+   "DomainUntrustedRefused": "ถ้าเอเจนต์อ่านสิ่งที่คนอื่นเขียน หรือ KIFF ไม่สามารถรู้ได้ จะถูกปฏิเสธ",
+   "DomainUpTo": "{param}ไม่เกิน {amount}",
+   "DomainWhoMay": "{role}ทำได้: {actions}"
+  },
+  "tk": {
+   "DomainAtLeast": "{param} azyndan {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "diňe muňa rugsat berýän Card bilen",
+   "DomainOnlyWhen": "diňe {the} {states} bolanda",
+   "DomainOr": " ýa-da ",
+   "DomainPreparedByApp": "Bu düzgünleri hasabyňyzyň açaryny ulanýan programma ýatda saklady. Gol çekýänçäňiz olaryň hiç biri güýje girmeýär.",
+   "DomainPreparedByCoach": "Coach bu düzgünleri KIFF-iň {template} düzgünlerinden taýýarlady. Gol çekýänçäňiz olaryň hiç biri güýje girmeýär.",
+   "DomainPreparedByYou": "Bu düzgünleri siz ýazdyňyz. Gol çekýänçäňiz olaryň hiç biri güýje girmeýär.",
+   "DomainReplaces": "Gol çekmek bilen häzir güýjündäki düzgünleri çalyşýarsyňyz.",
+   "DomainUntrustedAsks": "eger agent başga biriniň ýazan zadyny okan bolsa ýa-da KIFF muny bilip bilmese, her çagyryş ilki sizden soraýar",
+   "DomainUntrustedPrivateAsks": "eger ol siziň şahsy maglumatlaryňyzy hem okan bolsa, her çagyryş ilki sizden soraýar",
+   "DomainUntrustedPrivateRefused": "eger ol siziň şahsy maglumatlaryňyzy hem okan bolsa, ret edilýär",
+   "DomainUntrustedRefused": "eger agent başga biriniň ýazan zadyny okan bolsa ýa-da KIFF muny bilip bilmese, ret edilýär",
+   "DomainUpTo": "{param} köp bolsa {amount}",
+   "DomainWhoMay": "{role} – rugsat berilýär: {actions}"
+  },
+  "tr": {
+   "DomainAtLeast": "{param} en az {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "yalnızca buna izin veren bir Card ile",
+   "DomainOnlyWhen": "yalnızca {the} {states} olduğunda",
+   "DomainOr": " veya ",
+   "DomainPreparedByApp": "Bu kuralları hesabınızın anahtarını kullanan bir uygulama kaydetti. Siz imzalayana kadar hiçbiri geçerli değil.",
+   "DomainPreparedByCoach": "Coach bu kuralları KIFF'in {template} kurallarından hazırladı. Siz imzalayana kadar hiçbiri geçerli değil.",
+   "DomainPreparedByYou": "Bu kuralları siz yazdınız. Siz imzalayana kadar hiçbiri geçerli değil.",
+   "DomainReplaces": "İmzalamak, şu anda geçerli olan kuralların yerini alır.",
+   "DomainUntrustedAsks": "ajan başkasının yazdığı bir şeyi okuduysa ya da KIFF bunu bilemiyorsa, her çağrı önce size sorar",
+   "DomainUntrustedPrivateAsks": "özel verilerinizi de okuduysa, her çağrı önce size sorar",
+   "DomainUntrustedPrivateRefused": "özel verilerinizi de okuduysa, reddedilir",
+   "DomainUntrustedRefused": "ajan başkasının yazdığı bir şeyi okuduysa ya da KIFF bunu bilemiyorsa, reddedilir",
+   "DomainUpTo": "{param} en fazla {amount}",
+   "DomainWhoMay": "{role} – izin verilir: {actions}"
+  },
+  "ur": {
+   "DomainAtLeast": "{param} کم از کم {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "صرف ایسے Card کے ساتھ جو اس کی اجازت دے",
+   "DomainOnlyWhen": "صرف جب {the} {states} ہو",
+   "DomainOr": " یا ",
+   "DomainPreparedByApp": "آپ کے اکاؤنٹ کی کلید استعمال کرنے والی ایک ایپ نے یہ اصول محفوظ کیے۔ جب تک آپ دستخط نہ کریں، ان میں سے کچھ بھی لاگو نہیں ہوتا۔",
+   "DomainPreparedByCoach": "Coach نے یہ اصول KIFF کے {template} کے اصولوں سے تیار کیے۔ جب تک آپ دستخط نہ کریں، ان میں سے کچھ بھی لاگو نہیں ہوتا۔",
+   "DomainPreparedByYou": "یہ اصول آپ نے لکھے۔ جب تک آپ دستخط نہ کریں، ان میں سے کچھ بھی لاگو نہیں ہوتا۔",
+   "DomainReplaces": "دستخط کرنے سے ابھی لاگو اصول بدل جاتے ہیں۔",
+   "DomainUntrustedAsks": "اگر ایجنٹ نے کسی اور کا لکھا ہوا کچھ پڑھا، یا KIFF یہ نہیں جان سکتا، تو ہر کال پہلے آپ سے پوچھتی ہے",
+   "DomainUntrustedPrivateAsks": "اگر اس نے آپ کا نجی ڈیٹا بھی پڑھا، تو ہر کال پہلے آپ سے پوچھتی ہے",
+   "DomainUntrustedPrivateRefused": "اگر اس نے آپ کا نجی ڈیٹا بھی پڑھا، تو یہ رد کر دی جاتی ہے",
+   "DomainUntrustedRefused": "اگر ایجنٹ نے کسی اور کا لکھا ہوا کچھ پڑھا، یا KIFF یہ نہیں جان سکتا، تو یہ رد کر دی جاتی ہے",
+   "DomainUpTo": "{param} زیادہ سے زیادہ {amount}",
+   "DomainWhoMay": "{role} کو اجازت ہے: {actions}"
+  },
+  "vi": {
+   "DomainAtLeast": "{param} ít nhất {amount}",
+   "DomainGoes": "{lead}: {states}",
+   "DomainNeedsCard": "chỉ với một Card cho phép điều đó",
+   "DomainOnlyWhen": "chỉ khi {the} {states}",
+   "DomainOr": " hoặc ",
+   "DomainPreparedByApp": "Một ứng dụng dùng khóa tài khoản của bạn đã lưu các quy tắc này. Không điều nào có hiệu lực cho đến khi bạn ký.",
+   "DomainPreparedByCoach": "Coach đã soạn các quy tắc này từ quy tắc {template} của KIFF. Không điều nào có hiệu lực cho đến khi bạn ký.",
+   "DomainPreparedByYou": "Bạn đã viết các quy tắc này. Không điều nào có hiệu lực cho đến khi bạn ký.",
+   "DomainReplaces": "Khi ký, bạn thay thế các quy tắc đang áp dụng.",
+   "DomainUntrustedAsks": "nếu tác tử đã đọc thứ do người khác viết, hoặc KIFF không thể biết, mỗi lệnh gọi đều hỏi bạn trước",
+   "DomainUntrustedPrivateAsks": "nếu nó cũng đã đọc dữ liệu riêng tư của bạn, mỗi lệnh gọi đều hỏi bạn trước",
+   "DomainUntrustedPrivateRefused": "nếu nó cũng đã đọc dữ liệu riêng tư của bạn, lệnh gọi bị từ chối",
+   "DomainUntrustedRefused": "nếu tác tử đã đọc thứ do người khác viết, hoặc KIFF không thể biết, lệnh gọi bị từ chối",
+   "DomainUpTo": "{param} tối đa {amount}",
+   "DomainWhoMay": "{role} được phép: {actions}"
+  },
+  "zh": {
+   "DomainAtLeast": "{param}至少 {amount}",
+   "DomainGoes": "{lead}：{states}",
+   "DomainNeedsCard": "僅限持有允許此操作的 Card",
+   "DomainOnlyWhen": "僅限{the}為{states}時",
+   "DomainOr": "或",
+   "DomainPreparedByApp": "一個使用您帳戶金鑰的應用程式儲存了這些規則。在您簽署之前，其中任何內容都不會生效。",
+   "DomainPreparedByCoach": "Coach 根據 KIFF 的{template}規則準備了這些規則。在您簽署之前，其中任何內容都不會生效。",
+   "DomainPreparedByYou": "這些規則是您寫的。在您簽署之前，其中任何內容都不會生效。",
+   "DomainReplaces": "簽署後，將取代目前生效的規則。",
+   "DomainUntrustedAsks": "如果代理讀取了別人寫的內容，或 KIFF 無法判斷，每次呼叫都會先詢問您",
+   "DomainUntrustedPrivateAsks": "如果它也讀取了您的私人資料，每次呼叫都會先詢問您",
+   "DomainUntrustedPrivateRefused": "如果它也讀取了您的私人資料，將被拒絕",
+   "DomainUntrustedRefused": "如果代理讀取了別人寫的內容，或 KIFF 無法判斷，將被拒絕",
+   "DomainUpTo": "{param}最多 {amount}",
+   "DomainWhoMay": "允許{role}：{actions}"
   }
  }
 }

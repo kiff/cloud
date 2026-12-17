@@ -91,8 +91,8 @@ func TestTheRefundsDomainReads(t *testing.T) {
 // Refused: each language's templates are whole and its refunds lines have no error
 func TestEveryDomainLanguageReadsTheRefundsDomain(t *testing.T) {
 	langs := words.DomainLanguages()
-	if len(langs) < 8 {
-		t.Fatalf("%d domain languages, want at least the eight", len(langs))
+	if len(langs) < 44 {
+		t.Fatalf("%d domain languages, want the 44 Card languages", len(langs))
 	}
 	for _, l := range words.All {
 		if !slices.Contains(langs, string(l)) {
@@ -115,6 +115,10 @@ func TestConsentLinesComeFirst(t *testing.T) {
 	you, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByPerson})
 	if err != nil || you[0] != "You wrote these rules. Nothing in them applies until you sign." {
 		t.Fatalf("person: %q, %v", you, err)
+	}
+	app, err := Lines(spec, words.EN, Context{PreparedBy: PreparedByApp})
+	if err != nil || app[0] != "An app using your account's key saved these rules. Nothing in them applies until you sign." {
+		t.Fatalf("app: %q, %v", app, err)
 	}
 	if slices.Contains(you, "Signing replaces the rules in use now.") {
 		t.Error("replaces drawn with nothing active")

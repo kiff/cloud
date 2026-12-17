@@ -18,7 +18,7 @@ var domainwordsJSON []byte
 
 // DomainKeys are the keys every language's domain lines have (the
 // "approval: required" clause is the Card's own EachCallAsks).
-var DomainKeys = []string{"DomainPreparedByCoach", "DomainPreparedByYou", "DomainReplaces", "DomainGoes", "DomainOnlyWhen", "DomainOr",
+var DomainKeys = []string{"DomainPreparedByCoach", "DomainPreparedByYou", "DomainPreparedByApp", "DomainReplaces", "DomainGoes", "DomainOnlyWhen", "DomainOr",
 	"DomainAtLeast", "DomainUpTo", "DomainNeedsCard", "DomainUntrustedAsks", "DomainUntrustedRefused", "DomainUntrustedPrivateAsks",
 	"DomainUntrustedPrivateRefused", "DomainWhoMay"}
 
