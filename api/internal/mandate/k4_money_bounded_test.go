@@ -467,6 +467,14 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 	if mandate.MoneyBounded(split, split.Grants[0], "amount_cents", cards, base, false) {
 		t.Error("a grant served limits while its USD calls ask")
 	}
+	// Each opening's own calls are read as the decision reads them.
+	for _, o := range split.Grants[0].Opens {
+		served := mandate.MoneyOpeningBounded(split, split.Grants[0], o, "amount_cents", cards, base)
+		decided := mandate.BoundedMoney(cards, withArgs(call, map[string]string{o.Argument: o.Value}), base)
+		if served != decided {
+			t.Errorf("the %s opening: served bounded %v, decided %v", o.Value, served, decided)
+		}
+	}
 }
 
 // withArgs is r with the call's values for the arguments an opening names.

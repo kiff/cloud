@@ -57,6 +57,9 @@ type gateView struct {
 	why string
 	// otherwise is the gate the tool's other calls get, with why; else "".
 	otherwise string
+	// within are the indexes of the grant's money openings whose calls run
+	// within the Cards' figures while its gate asks (gate_within); else nil.
+	within []int
 	// limit is gate_limit with why no_owner_figures: the figure the owner
 	// didn't set (gateLimitPerCall, gateLimitTotal or gateLimitBoth); else "".
 	limit string
@@ -113,6 +116,16 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			// amount (a lookup has none to bound).
 			if b := mandate.MoneyBoundsOf(m, g, tc.Amount, beside, now, true); tc.Amount != "" && b.Opens {
 				v.why, v.limit = gateWhyNoOwnerFigures, missingFigures(b)
+			}
+		}
+		// The grant asks, yet the calls one of its money openings names run
+		// within the Cards' figures (one value opened within, another not):
+		// those openings' lines don't say each call asks.
+		if v.gate == gateAsks {
+			for i, o := range g.Opens {
+				if o.Class == mandate.ClassMoney && mandate.MoneyOpeningBounded(m, g, o, tc.Amount, beside, now) {
+					v.within = append(v.within, i)
+				}
 			}
 		}
 	}
