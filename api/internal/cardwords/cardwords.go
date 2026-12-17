@@ -277,12 +277,12 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		// Alone, they say no more than what they cap.
 		switch {
 		case len(caps) > 0:
-			action += ": " + strings.Join(append(caps, side...), ", ")
+			action += w.LabelSep + strings.Join(append(caps, side...), w.ListSep)
 			if asks {
 				action += w.MoreAsksFirst
 			}
 		case len(side) > 0:
-			action += ": " + strings.Join(side, ", ")
+			action += w.LabelSep + strings.Join(side, w.ListSep)
 		}
 		if g.Resources != nil {
 			line, err := resourcesLine(*g.Resources, w)
