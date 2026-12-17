@@ -628,25 +628,12 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !counted(m) {
+		if !Opened(m, req) || !m.OwnerCounts() {
 			return false
 		}
 		n++
 	}
 	return n > 0
-}
-
-// counted says whether m holds a count total of the owner's above 0 over all
-// its calls: a count of 0 asks each call, a count per value (Quantity.Per)
-// bounds each value, not the calls, and KIFF's own ceiling (Aggregate.Guard)
-// is never the owner's choice of how many calls run on their own.
-func counted(m Mandate) bool {
-	for _, a := range m.Aggregates {
-		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0 && !a.Guard() {
-			return true
-		}
-	}
-	return false
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in
@@ -707,7 +694,7 @@ func openedWithin(m Mandate, req Request) bool {
 func perActionBounds(m Mandate, req Request) bool {
 	for _, g := range m.grantsFor(req.Action, req.EntityState) {
 		for _, lim := range g.PerAction {
-			if lim.Quantity.Kind == KindSum && carriesMoney(req, lim.Quantity.Parameter) {
+			if lim.Quantity.OnAmount(req.AmountArg) && carriesAmount(req, lim.Quantity.Parameter) {
 				return true
 			}
 		}
@@ -719,20 +706,11 @@ func perActionBounds(m Mandate, req Request) bool {
 // its calls, that req draws on.
 func totalBounds(m Mandate, req Request) bool {
 	for _, a := range m.Aggregates {
-		if a.Limit <= 0 || a.PerItem() || a.Guard() {
-			continue
-		}
-		if a.Quantity.Kind == KindCount || (a.Quantity.Kind == KindSum && carriesMoney(req, a.Quantity.Parameter)) {
+		if a.OwnerTotalOn(req.AmountArg) && (a.Quantity.Kind == KindCount || carriesAmount(req, a.Quantity.Parameter)) {
 			return true
 		}
 	}
 	return false
-}
-
-// carriesMoney says whether param is the argument req carries its money
-// amount under (Request.AmountArg), and req carries it once, countably.
-func carriesMoney(req Request, param string) bool {
-	return req.AmountArg != "" && strings.EqualFold(param, req.AmountArg) && carriesAmount(req, param)
 }
 
 // carriesAmount says whether req carries param once, as a whole number of 0

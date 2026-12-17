@@ -1,0 +1,16 @@
+{
+  "id": "evt-sd-001",
+  "adapter": "cloud",
+  "type": "TICKET_OPENED",
+  "source": "dashboard-template",
+  "received_at": "2026-06-23T12:00:00Z",
+  "entity_id": "tkt-5530",
+  "entity_type": "Ticket",
+  "actor_id": "support-agent",
+  "metadata": {
+    "trace_id": "trace-sd-001"
+  },
+  "payload": {
+    "channel": "email"
+  }
+}

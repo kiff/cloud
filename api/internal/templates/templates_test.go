@@ -18,7 +18,7 @@ import (
 func TestList_ReturnsExpectedTemplates(t *testing.T) {
 	t.Parallel()
 	all := templates.List()
-	if got, want := len(all), 11; got != want {
+	if got, want := len(all), 13; got != want {
 		t.Fatalf("List() returned %d templates, want %d", got, want)
 	}
 
@@ -32,11 +32,13 @@ func TestList_ReturnsExpectedTemplates(t *testing.T) {
 		"chargeback-dispute",
 		"collections-promise",
 		"duplicate-payment",
+		"invoices",
 		"kyb-verification",
 		"refund-agno",
 		"refund-ceiling",
 		"retention-credit",
 		"subscription-plan-change",
+		"support-desk",
 		"vulnerability-escalation",
 	}
 	for i, w := range want {

@@ -99,7 +99,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 	}
 	guard := map[string]any{"quantity": "count", "limit": float64(mandate.GuardLimit), "window": "calendar_day", "origin": string(mandate.OriginGuard)}
 	dayGuard := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}
-	sum := map[string]any{"quantity": "sum", "parameter": "amount_cents", "limit": float64(40800), "window": "calendar_day"}
+	sum := map[string]any{"quantity": "sum(amount_cents)", "limit": float64(40800), "window": "calendar_day"}
 	// Case E, a refunds Card with €5 a refund and a daily sum: a refund
 	// opened to run within the Card's bounds runs within them; one opened
 	// before those words asks each time.
@@ -283,7 +283,7 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 		return g
 	}
 	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
-	sum := map[string]any{"quantity": "sum", "parameter": "amount_cents", "limit": float64(40800), "window": "calendar_day"}
+	sum := map[string]any{"quantity": "sum(amount_cents)", "limit": float64(40800), "window": "calendar_day"}
 	serve := func(aggs []any, lang string, grants ...map[string]any) []map[string]any {
 		gs := make([]any, len(grants))
 		for i, g := range grants {
