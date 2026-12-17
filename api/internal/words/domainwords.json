@@ -975,6 +975,7 @@
   "ar": {
    "DomainAtLeast": "{param} لا يقل عن {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": "، ",
    "DomainNeedsCard": "فقط مع Card تسمح بذلك",
    "DomainOnlyWhen": "فقط عندما يكون {the} {states}",
    "DomainOr": " أو ",
@@ -992,6 +993,7 @@
   "az": {
    "DomainAtLeast": "{param} ən azı {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "yalnız buna icazə verən Card ilə",
    "DomainOnlyWhen": "yalnız {the} {states} olduqda",
    "DomainOr": " və ya ",
@@ -1009,6 +1011,7 @@
   "bg": {
    "DomainAtLeast": "{param} поне {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "само с Card, който го позволява",
    "DomainOnlyWhen": "само когато {the} е {states}",
    "DomainOr": " или ",
@@ -1026,6 +1029,7 @@
   "bn": {
    "DomainAtLeast": "{param} অন্তত {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "শুধু এমন Card দিয়ে যা এটির অনুমতি দেয়",
    "DomainOnlyWhen": "শুধু যখন {the} {states}",
    "DomainOr": " বা ",
@@ -1043,6 +1047,7 @@
   "ca": {
    "DomainAtLeast": "{param} d'almenys {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "només amb un Card que ho permeti",
    "DomainOnlyWhen": "només quan {the} està {states}",
    "DomainOr": " o ",
@@ -1060,6 +1065,7 @@
   "cs": {
    "DomainAtLeast": "{param} alespoň {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "jen s Card, která to povoluje",
    "DomainOnlyWhen": "jen když je {the} {states}",
    "DomainOr": " nebo ",
@@ -1077,6 +1083,7 @@
   "de": {
    "DomainAtLeast": "{param} mindestens {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "nur mit einer Card, die es erlaubt",
    "DomainOnlyWhen": "nur wenn {the} {states} ist",
    "DomainOr": " oder ",
@@ -1094,6 +1101,7 @@
   "el": {
    "DomainAtLeast": "{param} τουλάχιστον {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "μόνο με Card που το επιτρέπει",
    "DomainOnlyWhen": "μόνο όταν {the} είναι {states}",
    "DomainOr": " ή ",
@@ -1111,6 +1119,7 @@
   "en": {
    "DomainAtLeast": "{param} at least {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "only with a Card that allows it",
    "DomainOnlyWhen": "only when {the} is {states}",
    "DomainOr": " or ",
@@ -1128,6 +1137,7 @@
   "es": {
    "DomainAtLeast": "{param} de al menos {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "solo con una Card que lo permita",
    "DomainOnlyWhen": "solo si {the} está {states}",
    "DomainOr": " o ",
@@ -1145,6 +1155,7 @@
   "et": {
    "DomainAtLeast": "{param} vähemalt {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "ainult Cardiga, mis seda lubab",
    "DomainOnlyWhen": "ainult siis, kui {the} on {states}",
    "DomainOr": " või ",
@@ -1162,6 +1173,7 @@
   "fr": {
    "DomainAtLeast": "{param} d'au moins {amount}",
    "DomainGoes": "{lead} : {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "uniquement avec une Card qui l'autorise",
    "DomainOnlyWhen": "uniquement si {the} est {states}",
    "DomainOr": " ou ",
@@ -1179,6 +1191,7 @@
   "he": {
    "DomainAtLeast": "{param} לפחות {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "רק עם Card שמתירה זאת",
    "DomainOnlyWhen": "רק כש{the} {states}",
    "DomainOr": " או ",
@@ -1196,6 +1209,7 @@
   "hi": {
    "DomainAtLeast": "{param} कम से कम {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "सिर्फ़ ऐसे Card के साथ जो इसकी अनुमति देता हो",
    "DomainOnlyWhen": "सिर्फ़ जब {the} {states} हो",
    "DomainOr": " या ",
@@ -1213,6 +1227,7 @@
   "hr": {
    "DomainAtLeast": "{param} najmanje {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "samo uz Card koji to dopušta",
    "DomainOnlyWhen": "samo kad je {the} {states}",
    "DomainOr": " ili ",
@@ -1230,6 +1245,7 @@
   "hu": {
    "DomainAtLeast": "{param} legalább {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "csak olyan Carddal, amely ezt engedi",
    "DomainOnlyWhen": "csak ha {the} {states}",
    "DomainOr": " vagy ",
@@ -1247,6 +1263,7 @@
   "hy": {
    "DomainAtLeast": "{param} առնվազն {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "միայն դա թույլ տվող Card-ով",
    "DomainOnlyWhen": "միայն երբ {the} {states} է",
    "DomainOr": " կամ ",
@@ -1264,6 +1281,7 @@
   "id": {
    "DomainAtLeast": "{param} paling sedikit {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "hanya dengan Card yang mengizinkannya",
    "DomainOnlyWhen": "hanya jika {the} {states}",
    "DomainOr": " atau ",
@@ -1281,6 +1299,7 @@
   "it": {
    "DomainAtLeast": "{param} di almeno {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "solo con una Card che lo consenta",
    "DomainOnlyWhen": "solo se {the} è {states}",
    "DomainOr": " o ",
@@ -1298,6 +1317,7 @@
   "ja": {
    "DomainAtLeast": "{param}は{amount}以上",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": "、",
    "DomainNeedsCard": "それを許可する Card がある場合のみ",
    "DomainOnlyWhen": "{the}が{states}のときのみ",
    "DomainOr": "または",
@@ -1315,6 +1335,7 @@
   "ka": {
    "DomainAtLeast": "{param} მინიმუმ {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "მხოლოდ Card-ით, რომელიც ამის ნებას რთავს",
    "DomainOnlyWhen": "მხოლოდ მაშინ, როცა {the} არის {states}",
    "DomainOr": " ან ",
@@ -1332,6 +1353,7 @@
   "km": {
    "DomainAtLeast": "{param}យ៉ាងតិច {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "តែជាមួយ Card ដែលអនុញ្ញាតប៉ុណ្ណោះ",
    "DomainOnlyWhen": "តែនៅពេល{the}{states}",
    "DomainOr": " ឬ ",
@@ -1349,6 +1371,7 @@
   "ko": {
    "DomainAtLeast": "{param} 최소 {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "이를 허용하는 Card가 있을 때만",
    "DomainOnlyWhen": "{the}이(가) {states}일 때만",
    "DomainOr": " 또는 ",
@@ -1366,6 +1389,7 @@
   "lo": {
    "DomainAtLeast": "{param}ຢ່າງໜ້ອຍ {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "ສະເພາະເມື່ອມີ Card ທີ່ອະນຸຍາດ",
    "DomainOnlyWhen": "ສະເພາະເມື່ອ{the}{states}",
    "DomainOr": " ຫຼື ",
@@ -1383,6 +1407,7 @@
   "lt": {
    "DomainAtLeast": "{param} ne mažiau kaip {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "tik su Card, kuri tai leidžia",
    "DomainOnlyWhen": "tik kai {the} yra {states}",
    "DomainOr": " arba ",
@@ -1400,6 +1425,7 @@
   "lv": {
    "DomainAtLeast": "{param} vismaz {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "tikai ar Card, kas to atļauj",
    "DomainOnlyWhen": "tikai tad, ja {the} ir {states}",
    "DomainOr": " vai ",
@@ -1417,6 +1443,7 @@
   "mk": {
    "DomainAtLeast": "{param} најмалку {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "само со Card што го дозволува тоа",
    "DomainOnlyWhen": "само кога {the} е {states}",
    "DomainOr": " или ",
@@ -1434,6 +1461,7 @@
   "mn": {
    "DomainAtLeast": "{param} хамгийн багадаа {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "зөвхөн үүнийг зөвшөөрсөн Card-тай",
    "DomainOnlyWhen": "зөвхөн {the} {states} байх үед",
    "DomainOr": " эсвэл ",
@@ -1451,6 +1479,7 @@
   "ne": {
    "DomainAtLeast": "{param} कम्तीमा {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "यसको अनुमति दिने Card सँग मात्र",
    "DomainOnlyWhen": "{the} {states} भएको बेला मात्र",
    "DomainOr": " वा ",
@@ -1468,6 +1497,7 @@
   "nl": {
    "DomainAtLeast": "{param} minstens {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "alleen met een Card die het toestaat",
    "DomainOnlyWhen": "alleen als {the} {states} is",
    "DomainOr": " of ",
@@ -1485,6 +1515,7 @@
   "pl": {
    "DomainAtLeast": "{param} co najmniej {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "tylko z Card, która na to pozwala",
    "DomainOnlyWhen": "tylko gdy {the} jest {states}",
    "DomainOr": " lub ",
@@ -1502,6 +1533,7 @@
   "pt": {
    "DomainAtLeast": "{param} de pelo menos {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "só com um Card que o permita",
    "DomainOnlyWhen": "só se {the} estiver {states}",
    "DomainOr": " ou ",
@@ -1519,6 +1551,7 @@
   "pt-BR": {
    "DomainAtLeast": "{param} de pelo menos {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "só com um Card que permita isso",
    "DomainOnlyWhen": "só se {the} estiver {states}",
    "DomainOr": " ou ",
@@ -1536,6 +1569,7 @@
   "ro": {
    "DomainAtLeast": "{param} de cel puțin {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "doar cu un Card care permite asta",
    "DomainOnlyWhen": "doar când {the} este {states}",
    "DomainOr": " sau ",
@@ -1553,6 +1587,7 @@
   "sk": {
    "DomainAtLeast": "{param} aspoň {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "len s Card, ktorá to povoľuje",
    "DomainOnlyWhen": "len keď je {the} {states}",
    "DomainOr": " alebo ",
@@ -1570,6 +1605,7 @@
   "sl": {
    "DomainAtLeast": "{param} najmanj {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "samo s Card, ki to dovoljuje",
    "DomainOnlyWhen": "samo ko je {the} {states}",
    "DomainOr": " ali ",
@@ -1587,6 +1623,7 @@
   "sq": {
    "DomainAtLeast": "{param} të paktën {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "vetëm me një Card që e lejon",
    "DomainOnlyWhen": "vetëm kur {the} është {states}",
    "DomainOr": " ose ",
@@ -1604,6 +1641,7 @@
   "sr": {
    "DomainAtLeast": "{param} najmanje {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "samo uz Card koji to dozvoljava",
    "DomainOnlyWhen": "samo kada je {the} {states}",
    "DomainOr": " ili ",
@@ -1621,6 +1659,7 @@
   "th": {
    "DomainAtLeast": "{param}อย่างน้อย {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": " ",
    "DomainNeedsCard": "เฉพาะเมื่อมี Card ที่อนุญาต",
    "DomainOnlyWhen": "เฉพาะเมื่อ{the}{states}",
    "DomainOr": " หรือ ",
@@ -1638,6 +1677,7 @@
   "tk": {
    "DomainAtLeast": "{param} azyndan {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "diňe muňa rugsat berýän Card bilen",
    "DomainOnlyWhen": "diňe {the} {states} bolanda",
    "DomainOr": " ýa-da ",
@@ -1655,6 +1695,7 @@
   "tr": {
    "DomainAtLeast": "{param} en az {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "yalnızca buna izin veren bir Card ile",
    "DomainOnlyWhen": "yalnızca {the} {states} olduğunda",
    "DomainOr": " veya ",
@@ -1672,6 +1713,7 @@
   "ur": {
    "DomainAtLeast": "{param} کم از کم {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": "، ",
    "DomainNeedsCard": "صرف ایسے Card کے ساتھ جو اس کی اجازت دے",
    "DomainOnlyWhen": "صرف جب {the} {states} ہو",
    "DomainOr": " یا ",
@@ -1689,6 +1731,7 @@
   "vi": {
    "DomainAtLeast": "{param} ít nhất {amount}",
    "DomainGoes": "{lead}: {states}",
+   "DomainListSep": ", ",
    "DomainNeedsCard": "chỉ với một Card cho phép điều đó",
    "DomainOnlyWhen": "chỉ khi {the} {states}",
    "DomainOr": " hoặc ",
@@ -1706,6 +1749,7 @@
   "zh": {
    "DomainAtLeast": "{param}至少 {amount}",
    "DomainGoes": "{lead}：{states}",
+   "DomainListSep": "、",
    "DomainNeedsCard": "僅限持有允許此操作的 Card",
    "DomainOnlyWhen": "僅限{the}為{states}時",
    "DomainOr": "或",

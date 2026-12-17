@@ -20,7 +20,7 @@ var domainwordsJSON []byte
 // "approval: required" clause is the Card's own EachCallAsks).
 var DomainKeys = []string{"DomainPreparedByCoach", "DomainPreparedByYou", "DomainPreparedByApp", "DomainReplaces", "DomainGoes", "DomainOnlyWhen", "DomainOr",
 	"DomainAtLeast", "DomainUpTo", "DomainNeedsCard", "DomainUntrustedAsks", "DomainUntrustedRefused", "DomainUntrustedPrivateAsks",
-	"DomainUntrustedPrivateRefused", "DomainWhoMay"}
+	"DomainUntrustedPrivateRefused", "DomainWhoMay", "DomainListSep"}
 
 // DomainNames are a reviewed domain's names in one language: Template is the
 // domain as DomainPreparedByCoach names it, Lead and The its entity as
@@ -67,7 +67,7 @@ func DomainLinesOf(l Lang) (DomainLines, bool) {
 		return nil, false
 	}
 	for _, k := range DomainKeys {
-		if strings.TrimSpace(t[k]) == "" {
+		if t[k] == "" || (k != "DomainListSep" && strings.TrimSpace(t[k]) == "") {
 			return nil, false
 		}
 	}

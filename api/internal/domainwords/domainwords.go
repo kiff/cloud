@@ -212,13 +212,13 @@ func disposition(d, asks, refused string, say words.DomainLines, action string) 
 	return nil, fmt.Errorf("%w: run-context disposition %q on %s", ErrUnworded, d, action)
 }
 
-// figure is a bound in words: an amount when the domain names its unit, else
-// the number. A currency unit is counted at its own minor unit (ISO 4217),
-// so the scale is the currency's, and a declared scale that differs, or a
-// cents parameter in a currency without hundredths, is an error. A parameter
-// whose name says it counts cents but whose unit the domain doesn't name is
-// money in no currency the signed bytes carry: an error, never "at least 1"
-// and never a currency KIFF supplied.
+// figure is a bound in words, as KIFF's other lines show the same parameter
+// (reasonInUnit, inUnit): the domain's own unit at its declared scale, else
+// the number. A declared scale finer than the currency's minor unit (¥0.01),
+// a cents parameter whose scale isn't 2 (a whole-euro scale on amount_cents
+// would read a limit a hundred times off), cents of a unit that isn't a
+// currency, or a cents parameter with no unit is an error: never "at least
+// 1", and never a currency or a scale KIFF supplied.
 func figure(p domain.ParameterSpec, v int64, l words.Lang) (string, error) {
 	unit := strings.TrimSpace(p.Unit)
 	cents := strings.HasSuffix(p.Name, "_cents")
@@ -228,16 +228,16 @@ func figure(p domain.ParameterSpec, v int64, l words.Lang) (string, error) {
 		}
 		return strconv.FormatInt(v, 10), nil
 	}
-	scale := p.Scale
-	if exp, ok := currency.Exponent(unit); ok {
-		if (scale != 0 && scale != exp) || (cents && exp != 2) {
-			return "", fmt.Errorf("%w: %s in %s has scale %d, and %s has %d", ErrUnworded, p.Name, unit, scale, unit, exp)
-		}
-		scale = exp
-	} else if cents {
+	exp, isCurrency := currency.Exponent(unit)
+	switch {
+	case cents && !isCurrency:
 		return "", fmt.Errorf("%w: %s counts cents of %q, which isn't a currency", ErrUnworded, p.Name, unit)
+	case cents && p.Scale != 2:
+		return "", fmt.Errorf("%w: %s counts cents but its scale is %d", ErrUnworded, p.Name, p.Scale)
+	case isCurrency && p.Scale > exp:
+		return "", fmt.Errorf("%w: %s in %s has scale %d, finer than %s's %d", ErrUnworded, p.Name, unit, p.Scale, unit, exp)
 	}
-	return cardwords.Money(v, unit, scale, words.Of(l)), nil
+	return cardwords.Money(v, unit, p.Scale, words.Of(l)), nil
 }
 
 // whoMayLines are each role and the actions its permissions cover, in role
@@ -271,7 +271,7 @@ func whoMayLines(spec domain.Spec, n words.DomainNames, say words.DomainLines, l
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, say.Say("DomainWhoMay", "role", rn, "actions", strings.Join(actions, ", ")))
+		out = append(out, say.Say("DomainWhoMay", "role", rn, "actions", strings.Join(actions, say["DomainListSep"])))
 	}
 	return out, nil
 }

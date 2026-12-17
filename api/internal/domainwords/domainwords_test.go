@@ -26,8 +26,8 @@ func template(t *testing.T) domain.Spec {
 }
 
 // refunds is the refunds domain as Coach saves it for an account in euros:
-// the template, with its amount's unit written into the draft, so the bytes
-// the person signs carry the currency.
+// the template, with its amount's unit and scale written into the draft, so
+// the bytes the person signs carry the currency.
 func refunds(t *testing.T) domain.Spec {
 	t.Helper()
 	spec := template(t)
@@ -36,7 +36,7 @@ func refunds(t *testing.T) domain.Spec {
 		a.Parameters = slices.Clone(a.Parameters)
 		for j := range a.Parameters {
 			if a.Parameters[j].Name == "amount_cents" {
-				a.Parameters[j].Unit = "EUR"
+				a.Parameters[j].Unit, a.Parameters[j].Scale = "EUR", 2
 			}
 		}
 		spec.Actions[i] = a
@@ -204,10 +204,10 @@ func TestRunContextReadsWhatKIFFDoes(t *testing.T) {
 	}
 }
 
-// Invariant: an amount reads in the unit the signed domain names, at that currency's own minor unit, and in no other
+// Invariant: an amount reads in the unit and scale the signed domain declares, as KIFF's other lines show it, and never a hundred times off
 // Category: truth
-// Attack: amount_cents with unit EUR and no scale reads 8000 as €8,000; or an amount with no unit is shown in a currency KIFF supplied, or ¥0.01
-// Refused: the scale is the currency's; a scale that differs, cents in a currency without hundredths, or no unit at all is ErrUnworded
+// Attack: amount_cents with unit EUR and a whole-euro scale reads 8000 as €80 or €8,000 on the screen the person signs; ¥0.01; or a currency KIFF supplied
+// Refused: the declared scale is used as KIFF uses it elsewhere; cents need scale 2 in a currency; a scale finer than the currency, or no unit on cents, is ErrUnworded
 func TestAmountsReadInTheDomainsOwnUnit(t *testing.T) {
 	max := int64(8000)
 	for name, tc := range map[string]struct {
@@ -215,12 +215,12 @@ func TestAmountsReadInTheDomainsOwnUnit(t *testing.T) {
 		scale       int
 		want        string
 	}{
-		"EUR, no scale":   {"amount_cents", "EUR", 0, "the amount up to €80"},
-		"EUR, scale 2":    {"amount_cents", "EUR", 2, "the amount up to €80"},
-		"EUR, scale 3":    {"amount_cents", "EUR", 3, ""},
-		"cents in JPY":    {"amount_cents", "JPY", 0, ""},
-		"cents, no unit":  {"amount_cents", "", 0, ""},
-		"cents of points": {"amount_cents", "points", 0, ""},
+		"cents, EUR, scale 2": {"amount_cents", "EUR", 2, "the amount up to €80"},
+		"cents, EUR, scale 0": {"amount_cents", "EUR", 0, ""},
+		"cents, EUR, scale 3": {"amount_cents", "EUR", 3, ""},
+		"cents in JPY":        {"amount_cents", "JPY", 2, ""},
+		"cents, no unit":      {"amount_cents", "", 0, ""},
+		"cents of points":     {"amount_cents", "points", 2, ""},
 	} {
 		spec := refunds(t)
 		a := spec.Actions[0]
@@ -237,7 +237,44 @@ func TestAmountsReadInTheDomainsOwnUnit(t *testing.T) {
 			t.Errorf("%s: %q, %v", name, got, err)
 		}
 	}
-	if got, err := figure(domain.ParameterSpec{Name: "items"}, 12, words.EN); err != nil || got != "12" {
-		t.Errorf("a count: %q, %v", got, err)
+	// A parameter that isn't cents reads at its declared scale, as KIFF's
+	// other lines show it.
+	for name, tc := range map[string]struct {
+		p    domain.ParameterSpec
+		want string
+	}{
+		"a count":      {domain.ParameterSpec{Name: "items"}, "8000"},
+		"whole euros":  {domain.ParameterSpec{Name: "amount", Unit: "EUR"}, "€8,000"},
+		"whole yen":    {domain.ParameterSpec{Name: "amount", Unit: "JPY"}, "¥8,000"},
+		"points":       {domain.ParameterSpec{Name: "amount", Unit: "points"}, "8,000 points"},
+		"yen, scale 2": {domain.ParameterSpec{Name: "amount", Unit: "JPY", Scale: 2}, ""},
+	} {
+		got, err := figure(tc.p, max, words.EN)
+		if tc.want == "" {
+			if !errors.Is(err, ErrUnworded) {
+				t.Errorf("%s: %q, %v", name, got, err)
+			}
+			continue
+		}
+		if err != nil || got != tc.want {
+			t.Errorf("%s: %q, %v", name, got, err)
+		}
+	}
+}
+
+// Invariant: a list of actions is joined as the reader's language lists, never with an ASCII comma in a script that has its own
+// Category: truth
+// Attack: Arabic and Japanese read "a, b" with a Latin comma on the screen the person signs
+// Refused: DomainListSep joins the actions: "، " in ar, "、" in ja
+func TestActionsAreListedInTheLanguagesOwnWay(t *testing.T) {
+	for l, sep := range map[words.Lang]string{"ar": "، ", "ja": "、", words.EN: ", "} {
+		got, err := Lines(refunds(t), l, coach)
+		if err != nil {
+			t.Fatalf("%s: %v", l, err)
+		}
+		last := got[len(got)-1]
+		if !strings.Contains(last, sep) || (l != words.EN && strings.Contains(last, ", ")) {
+			t.Errorf("%s: %q", l, last)
+		}
 	}
 }
