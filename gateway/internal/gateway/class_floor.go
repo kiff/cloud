@@ -1,6 +1,10 @@
 package gateway
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/kiff/cloud/contract"
+)
 
 // ClassFloorParam tells KIFF (apps/api GatewayClassFloorParam) the lowest
 // class a Card may set for this call's tool (Grant.Kind), worked out now from
@@ -9,7 +13,7 @@ import "strings"
 // else. KIFF gates on the worse of the Card's kind and this floor, so a row,
 // a mark or a hands_out rule added after the Card was signed raises the call
 // at once.
-const ClassFloorParam = "kiff_class_floor"
+const ClassFloorParam = contract.ParamClassFloor
 
 // ClassFloor is the lowest class a Card's kind may give a call of class c
 // (Tool.CallClassBy):
@@ -35,7 +39,7 @@ func (t Tool) ClassFloor(c Class, by string) Class {
 	if t.PersonMaySayRead(c, by) {
 		return ClassRead
 	}
-	if classRank[c] <= classRank[ClassWrite] || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() || t.shapeHandsOut() {
+	if !c.known() || c.rank() <= ClassWrite.rank() || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() || t.shapeHandsOut() {
 		return c
 	}
 	if c == ClassDelete {

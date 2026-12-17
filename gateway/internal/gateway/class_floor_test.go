@@ -47,3 +47,20 @@ func TestEveryCallCarriesItsClassFloor(t *testing.T) {
 		t.Errorf("class %v floor %v, want delete and irreversible", p[ClassParam], p[ClassFloorParam])
 	}
 }
+
+// Invariant: a class the contract doesn't list is gated and is its own floor: never ranked as a read, never lowered
+// Category: authority
+// Attack: a class no list holds reaches the gate or the floor ranked 0, so K4 reads it as ungated or a Card signs it as a write
+// Refused: contract.ClassRank ranks it above money; Gated() is true and ClassFloor returns it unchanged
+func TestAClassNotInTheContractIsTheStrictest(t *testing.T) {
+	odd := Class("spend")
+	if !odd.Gated() || odd.rank() <= ClassMoney.rank() || odd.known() {
+		t.Errorf("%q: gated %v, rank %d, known %v", odd, odd.Gated(), odd.rank(), odd.known())
+	}
+	tool := realTool{"acmecrm", "ACMECRM_SPEND_POINTS", ""}.managed()
+	for _, by := range []string{"", ClassByUnknown} {
+		if f := tool.ClassFloor(odd, by); f != odd {
+			t.Errorf("by %q: floor %q, want %q", by, f, odd)
+		}
+	}
+}

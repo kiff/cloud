@@ -16,7 +16,7 @@ func TestAClosedSchemaDoesNotKeepACallFromHandingOut(t *testing.T) {
 		t.Fatal("a closed schema recorded as never handing out")
 	}
 	c, _, _ := closed.CallClassBy(map[string]any{"message_id": "m1", "select": "id,downloadUrl"})
-	if classRank[c] < classRank[ClassIrreversible] {
+	if c.rank() < ClassIrreversible.rank() {
 		t.Fatalf("the unlisted select naming downloadUrl is classed %s, want irreversible at least", c)
 	}
 	// A tool of an app with no rule hands out nothing by its arguments.

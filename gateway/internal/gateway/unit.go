@@ -30,7 +30,7 @@ type UnitLookup = contract.UnitLookup
 // UnitParam is the parameter KIFF is told a refused call's unit in: as the
 // read said it, or UnitUnverified (apps/api's GatewayUnitParam).
 const (
-	UnitParam      = "kiff_amount_unit"
+	UnitParam      = contract.ParamAmountUnit
 	UnitUnverified = "unverified"
 )
 

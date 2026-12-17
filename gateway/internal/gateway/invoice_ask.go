@@ -12,6 +12,8 @@ import (
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // The flagship's send step (Qonto's send_invoices): finalising and sending a
@@ -24,12 +26,12 @@ import (
 // Owner ask codes for an invoice (apps/api words.OwnerAskInvoice*), and the
 // parameter their values go in (apps/api GatewayOwnerAskValuesParam).
 const (
-	OwnerAskInvoiceFinalise = "invoice_finalise"
-	OwnerAskInvoiceSend     = "invoice_send"
-	OwnerAskValuesParam     = "kiff_owner_ask_values"
+	OwnerAskInvoiceFinalise = contract.OwnerAskInvoiceFinalise
+	OwnerAskInvoiceSend     = contract.OwnerAskInvoiceSend
+	OwnerAskValuesParam     = contract.ParamOwnerAskValues
 	// InvoiceRefusedParam carries why the gateway refused an invoice call, for
 	// KIFF's record (apps/api GatewayInvoiceRefusedParam).
-	InvoiceRefusedParam = "kiff_invoice_refused"
+	InvoiceRefusedParam = contract.ParamInvoiceRefused
 )
 
 // Reasons an invoice call is refused for, before KIFF decides.
