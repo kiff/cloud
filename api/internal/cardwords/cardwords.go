@@ -14,7 +14,9 @@ package cardwords
 
 import (
 	"fmt"
+	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -317,8 +319,46 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			continue
 		}
 		out = append(out, w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then)
+		if most, unit, scale, ok := moneyMost(c, a); ok {
+			out = append(out, w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window]))
+		}
 	}
 	return out, nil
+}
+
+// moneyMost is the most money a count of all the Card's calls lets it move in
+// the count's window, where the Card caps each money call: the count's limit
+// times the largest per-call sum among the grants that open money, in that
+// sum's unit and scale. None for a count per item, KIFF's own ceiling (never
+// drawn) or a count of 0, with no money grant capped, with caps in more than
+// one unit or scale (no one figure says them), or past what a figure holds.
+func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool) {
+	if IsSum(a.Quantity) || a.Per != "" || a.Origin == string(mandate.OriginGuard) || a.Limit <= 0 {
+		return 0, "", 0, false
+	}
+	var largest int64
+	found := false
+	for _, g := range c.Grants {
+		if !slices.ContainsFunc(g.Opens, func(o Opening) bool { return o.Class == mandate.ClassMoney }) {
+			continue
+		}
+		for _, p := range g.PerAction {
+			if !IsSum(p.Quantity) || p.Max <= 0 {
+				continue
+			}
+			if found && (p.Unit != unit || p.Scale != scale) {
+				return 0, "", 0, false
+			}
+			if !found || p.Max > largest {
+				largest = p.Max
+			}
+			unit, scale, found = p.Unit, p.Scale, true
+		}
+	}
+	if !found || largest > math.MaxInt64/a.Limit {
+		return 0, "", 0, false
+	}
+	return a.Limit * largest, unit, scale, true
 }
 
 // youSaid is the line of a kind the owner lowered, "You said “Add a label”

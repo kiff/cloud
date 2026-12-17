@@ -358,7 +358,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   money grant opened with `within`, with a per-action amount, on a Card holding an owner's total is served `gate:
   "limits"`, where each sum is on the argument the tool carries its amount under (`gateway.tools.amount_arg`; a
   tool with none stored is never served `limits` for money); a Card holding only one of the two, or a grant without `within`, is served `asks`. The gate is served
-  per Card and fails closed: a rule written as two Cards runs within both, while each Card's gate says `asks`. A Card that opens money with either bound missing, a call count
+  per Card and fails closed: a rule written as two Cards runs within both, while each Card's gate says `asks`.
+  The owner's total may be a count of all the Card's calls: with a cap on each money call, the count bounds the money
+  at the count times the cap. Wherever such a Card is shown, its lines say that maximum in money on the line after the
+  count ("10 calls a day, then it asks you", "so at most €50 in total a day": `cardwords` `moneyMost`, the word
+  `AtMost` in every Card language), from the largest cap among the grants that open money, never for KIFF's own
+  ceiling, a count per item, or caps in more than one currency. A Card that opens money with either bound missing, a call count
   alone, only KIFF's own ceiling, a total per item or of 0, or a call with no amount that can be counted, asks the owner
   each time, and a kind that can't be read keeps the ask. What the Cards answer is only the class's own ask: a tool's
   own ask stays above every Card (a key KIFF holds, `sealed_money`; a link it hands out; the owner's profile; a refund's

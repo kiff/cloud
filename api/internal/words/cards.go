@@ -61,6 +61,12 @@ type Cards struct {
 	// line: "KIFF's safety ceiling: 10,000 calls a day." It's KIFF's
 	// figure, never said as the owner's limit.
 	SafetyCeiling func(n int64) string
+	// AtMost says, on its own line after a count of all the Card's calls,
+	// the most money that count lets the Card move in its window, where a
+	// money grant caps each call: "so at most €50 in total a day". It takes
+	// that total as a sum's line writes it (the amount, then its window's
+	// WindowAmount words), so the window is never worded twice.
+	AtMost func(total string) string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),
 	// against a count ("20 calls a day: this would be the 21st"), or an
