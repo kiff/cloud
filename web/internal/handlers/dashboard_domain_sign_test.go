@@ -125,7 +125,9 @@ func TestSignPage_ADraftWithoutLinesCantBeSigned(t *testing.T) {
 		"unworded": {map[string]any{"digest": signDigest, "lines_error": "unworded"}, http.StatusOK, "put these rules in words in your language"},
 		"invalid": {map[string]any{"digest": signDigest, "lines_error": "invalid",
 			"issues": []map[string]any{{"path": "actions[0].executor", "message": "unknown executor"}}}, http.StatusOK, "unknown executor"},
-		"no draft": {map[string]any{"error": "not found"}, http.StatusNotFound, "no rules waiting for your signature"},
+		"no draft":         {map[string]any{"error": "not found"}, http.StatusNotFound, "no rules waiting for your signature"},
+		"the draft unread": {map[string]any{"error": "boom"}, http.StatusInternalServerError, "they can&#39;t be signed"},
+		"in force unread":  {map[string]any{"digest": signDigest, "lines_error": "unknown"}, http.StatusOK, "which rules are in force now"},
 	} {
 		mgr := newOnboardingTestSessionManager(t)
 		api := &signAPI{draft: c.draft, draftStatus: c.status}
@@ -135,6 +137,9 @@ func TestSignPage_ADraftWithoutLinesCantBeSigned(t *testing.T) {
 		}
 		if strings.Contains(body, ">Sign<") || strings.Contains(body, `name="digest"`) {
 			t.Errorf("%s: a draft without lines can be signed", name)
+		}
+		if name == "the draft unread" && strings.Contains(body, "which rules are in force now") {
+			t.Errorf("an unread draft is said as the rules in force unread")
 		}
 		if strings.Contains(body, "evil.example") {
 			t.Errorf("%s: an off-site back link was followed", name)

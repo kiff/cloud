@@ -72,7 +72,9 @@ func (h *DashboardHandler) renderSign(w http.ResponseWriter, r *http.Request, er
 	case err != nil:
 		h.logger.WarnContext(r.Context(), "dashboard: read domain draft failed", slog.String("err", err.Error()))
 		view.ErrMsg = "The rules waiting for your signature could not be read. Try again in a moment."
-		view.LinesError = "unknown"
+		// The draft itself wasn't read: not KIFF's "unknown" (a draft
+		// read, the rules in force unread), so the page says only that.
+		view.LinesError = "unread"
 	default:
 		view.Lines, view.LinesError, view.Issues, view.Digest = d.Lines, d.LinesError, d.Issues, d.Digest
 	}
