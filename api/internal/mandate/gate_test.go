@@ -26,6 +26,7 @@ func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 		"a sum on the amount":          {sum("amount_cents").OnAmount("AMOUNT_CENTS"), true},
 		"a sum on a fee":               {sum("fee_cents").OnAmount("amount_cents"), false},
 		"no amount argument":           {sum("amount_cents").OnAmount(""), false},
+		"no parameter, no argument":    {sum("").OnAmount(""), false},
 		"a count isn't on the amount":  {count.OnAmount("amount_cents"), false},
 		"the owner's count counts":     {owner.CountsAllCalls() && owner.OwnerCount(), true},
 		"the guard counts":             {guard.CountsAllCalls(), true},
