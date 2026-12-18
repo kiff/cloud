@@ -218,7 +218,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			// pay the Card in force under this id already grants with no rule
 			// (one issued directly) is carried, never refused: its revision,
 			// restore or "Allow this from now on" keeps its own path.
-			if p := g.Purchase; p == nil && payTool.MatchString(strings.ToLower(strings.TrimSpace(g.Action))) && !payCarried(held[m.ID], g.Action) {
+			if p := g.Purchase; p == nil && payTool.MatchString(strings.ToLower(strings.TrimSpace(g.Action))) && !payCarried(held[m.ID], g.Action, now) {
 				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + " pays a checkout, so its grant carries a purchase rule " +
 					"(purchase {mode, currency, categories, and the limits the owner gave}) and opens money; without one KIFF buys nothing under it"
 			}
@@ -1653,8 +1653,12 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 
 // payCarried says whether prev, the Card in force under a draft Card's id,
 // already grants action with no purchase rule: a pay issued directly, which a
-// draft that revises the Card keeps as it was.
-func payCarried(prev mandate.Mandate, action string) bool {
+// draft that revises the Card keeps as it was. A Card no longer in force
+// (revoked or expired) carries nothing: its pay would be new again.
+func payCarried(prev mandate.Mandate, action string, now time.Time) bool {
+	if prev.ID == "" || !prev.Active(now) {
+		return false
+	}
 	for _, g := range prev.Grants {
 		if strings.EqualFold(strings.TrimSpace(g.Action), strings.TrimSpace(action)) && g.Purchase == nil {
 			return true
