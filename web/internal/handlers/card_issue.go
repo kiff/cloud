@@ -335,6 +335,15 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			req.ValidFrom = c.ValidFrom
 		}
 	}
+	if form.PreservedGrants != "" && !keepsGrants(cards, req.ID, form.PreservedGrants) {
+		// The kept grants are reissued as the form read them. If the Card
+		// in force no longer keeps them, reissuing would put back grants
+		// the owner isn't looking at: refuse, and ask for a reload.
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		view.Rejected = "This Card changed since this page opened. Reload it to see its actions before you change it."
+		h.renderCardForm(w, r, s, view)
+		return
+	}
 
 	m, err := h.api.IssueMandateBearer(r.Context(), bearer, req)
 	if err != nil {
@@ -760,4 +769,16 @@ func sameGrants(a, b string) bool {
 		return false
 	}
 	return reflect.DeepEqual(ga, gb)
+}
+
+// keepsGrants reports whether the Card id in force keeps exactly the
+// kept grants the form posts. A Card not in force keeps none.
+func keepsGrants(cards []apiclient.Mandate, id, posted string) bool {
+	for _, c := range cards {
+		if c.ID == id {
+			_, kept := grantsForForm(c)
+			return sameGrants(kept, posted)
+		}
+	}
+	return false
 }
