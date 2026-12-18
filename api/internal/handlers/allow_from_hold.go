@@ -74,25 +74,29 @@ func (h *MandatesHandler) allowDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "this call doesn't wait any more"})
 		return
 	}
-	if _, trial := mandate.TrialAgent(e.Subject); trial {
-		writeJSON(w, http.StatusOK, map[string]string{"none": mandate.AllowNoneNoChange})
-		return
-	}
-	// No lasting change lets a sealed fill go: each is allowed once, with the
-	// phone's release (sealed_fill.go).
-	if sealed, err := h.sealedFillHold(r.Context(), tenantID, e); err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read the held call to check it: try again"})
-		return
-	} else if sealed {
-		writeJSON(w, http.StatusOK, map[string]string{"none": mandate.AllowNoneNoChange})
-		return
-	}
 	ms, err := h.store.ForSubject(r.Context(), tenantID, e.Subject)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "load Cards failed"})
 		return
 	}
 	e = withBreachUnits(h.amountUnits(r, tenantID), e)
+	// Drafted by the rule the held call's allowable is served by: a hold
+	// that offers no "Allow this from now on" drafts nothing (a sealed fill
+	// or a purchase is answered on the phone, once; Coach's install by its
+	// confirm).
+	if ok, why, err := heldAllowable(r.Context(), tenantID, e, now, h, ms, true); !ok {
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "allow draft: checking the held call failed", slog.String("exception", e.ID), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read the held call to check it: try again"})
+			return
+		}
+		none := mandate.AllowNoneNoChange
+		if why == allowableUnit {
+			none = mandate.AllowNoneUnit
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"none": none})
+		return
+	}
 	cards, changes, roundAfter, why := mandate.Allow(ms, e, body.Round, now)
 	if why != "" {
 		writeJSON(w, http.StatusOK, map[string]string{"none": why})

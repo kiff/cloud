@@ -315,6 +315,7 @@ templ ToolCard(v ToolCardView) {
 					</div>
 				}
 				<form class="wk-form" method="post" action={ templ.SafeURL(toolHref(v.Tool.Name) + "/card") } data-wk-agent-choice="agent_choice" data-wk-agent-text="agent" novalidate>
+					@cardsSeen(v.Seen)
 					<section class="wk-step" data-wk-step="1" data-wk-check="agent" data-wk-msg="Choose the agent, or type its name." aria-labelledby="wk-h1">
 						<div class="wk-head">
 							<h1 id="wk-h1">Which agent may use <span class="wk-mono">{ v.Tool.Name }</span>?</h1>

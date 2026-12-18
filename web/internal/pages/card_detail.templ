@@ -160,15 +160,6 @@ func statementQuantity(st *apiclient.MandateStatement) string {
 	return st.Limits[0].Quantity
 }
 
-func revisionCeiling(r apiclient.MandateRevision) string {
-	if len(r.Aggregates) == 0 {
-		return "—"
-	}
-	a := r.Aggregates[0]
-	return authorityValue(a.Limit, a.Quantity) + " " + windowLabel(a.Window) + eachItem(a.Per)
-}
-
-
 templ CardDetail(v CardDetailView) {
 	@components.DashboardLayoutWithCSS("KIFF Cloud — Card", "cards", chromeFrom(v.DisplayName, v.Email, v.Me), "css/cards.css") {
 		<section class="dash ac-detail-page">

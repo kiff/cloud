@@ -83,6 +83,7 @@ func cardNewTitle(v CardNewView) string {
 templ cardWalkForm(v CardNewView) {
 	<form method="post" action="/cards" class={ "wk-form", templ.KV("is-count-only", v.CountingOnly()) } id="wk-form" data-wk-issue novalidate>
 		<input type="hidden" name="domain" value={ v.SelectedDomain }/>
+		@cardsSeen(v.Seen)
 		<section class="wk-step" data-wk-step="1" data-wk-check="agent" data-wk-msg="Choose the agent, or type its id." aria-labelledby="wk-h1">
 			<div class="wk-head">
 				<h1 id="wk-h1">Which agent is this Card for?</h1>
@@ -148,11 +149,18 @@ templ cardWalkForm(v CardNewView) {
 					@wkInfoIcon()
 					<span>This Card’s actions are more detailed than this form can edit, so they are kept exactly as they are. Change them through the API.</span>
 				</aside>
-				<ul class="wk-list">
-					for _, line := range PreservedGrantLines(v.Form.PreservedGrants) {
-						<li class="wk-mono">{ line }</li>
-					}
-				</ul>
+				if v.Form.PreservedChanged {
+					<p class="wk-note">This Card changed since this page opened. Reload it to see its actions before you change it.</p>
+				} else if len(v.Form.PreservedLines) > 0 {
+					<p class="wk-sub">The Card in force reads:</p>
+					<ul class="wk-list">
+						for _, line := range v.Form.PreservedLines {
+							<li>{ line }</li>
+						}
+					</ul>
+				} else {
+					<p class="wk-note">This Card’s actions can’t be shown just now. They’re still kept exactly as they are.</p>
+				}
 			}
 			<fieldset class="wk-choices">
 				<legend class="wk-sr">Actions</legend>

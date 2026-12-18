@@ -33,9 +33,44 @@ GET https://api.kiff.dev/oauth/authorize
 
 - **`client_id=tafs-app`** is first party: there is no consent page. All the
   apps are one client.
-- **`redirect_uri`** must be exactly `dev.kiff.tafs:/oauth`. That's a
-  private-use scheme (RFC 8252 §7.1), which PKCE makes safe. App Links or
-  universal links can be added later as a second exact value.
+- **`redirect_uri`** must be exactly `dev.kiff.tafs:/oauth`, or, for tafs on
+  the web, exactly `https://tafs.kiff.dev/` (`WebRedirectURI`). The first is a
+  private-use scheme (RFC 8252 §7.1), which PKCE makes safe. Each is matched
+  whole: another path, a query, or another host is a 400 page, never a
+  redirect.
+- **KIFF's page in front of it (`/sign-in/app`, `web/internal/handlers/app_signin.go`)
+  lets the sheet go to these same two and nowhere else:** `dev.kiff.tafs:/oauth?…`
+  and `https://tafs.kiff.dev/?…`, each matched from its start. Its `form-action`
+  allows exactly the app's scheme and `https://tafs.kiff.dev`, and "Back to the
+  app" follows the API's close of the request to either. A third way back here
+  needs the page taught it too, in the same change.
+- **The web's way back and the web are bound both ways.** A code sent to
+  `https://tafs.kiff.dev/` redeems only with `"platform": "web"`, and `web`
+  only with that way back; a mismatch is `invalid_grant`. The web sends
+  `public_key`, `"approval": "passkey"` and `"key_store": "software"`, and no
+  `approval_public_key`, or it's refused before the code is spent. Its session
+  is `view` even as the account's first device, its kind is `other` whatever
+  its name says, and the device flow never takes `web`. A refusal (off, busy,
+  declined, failed) goes back to the way back the request named, so the web
+  hears it on its own page.
+- **Adding the browser with the phone:** a browser signed in this way is
+  view-only and has no phone to ask. It pairs as `"platform": "web"`,
+  `"kind": "browser"`, with `"key_store": "software"` and no approval key, the
+  only way either value pairs (`handlers` pairing). It approves nothing. A
+  phone holding an approval key that pairs it makes it ask that phone (mode
+  `phone`), as an added Mac does. Paired any other way, it stays `view`.
+  `web` is one of the platforms that ask a phone (`askingPlatforms`); the
+  Chrome extension isn't.
+- **CORS:** `https://tafs.kiff.dev`, matched whole, may read the token route,
+  the terms, `GET /v1/me` and the sign-out, and, for Needs you and asking the
+  phone, the pairing claim, `GET /v1/me/card-exceptions`, a hold's `reject`,
+  `POST /v1/me/asks` with an ask's status and its `cancel`, and Your step's
+  hand-off read and its answer (`GET /v1/me/handoffs/{id}`, `POST …/answer`,
+  which grants nothing)
+  (`handlers.WebCORS`): echoed, never `*`, never with credentials, each with
+  only its own method, and the routes with an id matched by a pattern
+  anchored at both ends. `/oauth/authorize`, the sign-in page, approve-once,
+  approving a pairing and adding a passkey are never on the list.
 - **PKCE is required**: `code_challenge_method` must be `S256`. `plain`, or no
   challenge, is `invalid_request`.
 - **`state` is required.** The app checks it on the way back.

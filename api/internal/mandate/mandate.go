@@ -475,6 +475,10 @@ type Mandate struct {
 	// before it is refused. Zero is DefaultHoldExpiry;
 	// HoldExpiryKeep asks Issue to keep the Card's current value.
 	HoldExpiry time.Duration
+	// Revision is the Card's latest revision number, as read: what a change
+	// sends back as expected_revision (IssueChange). Presentation only: no
+	// decision reads it, and issuing ignores it.
+	Revision int64 `json:"-"`
 	// Title is the Card's name for people, such as "Refunds on Stripe".
 	// Like ArchivedAt it is presentation only: no decision reads it, and
 	// changing it is not a revision. Empty on a reissue keeps the
@@ -555,6 +559,20 @@ func (m Mandate) Covers(action, entityState string) bool {
 		}
 	}
 	return false
+}
+
+// Changeable reports whether a change can be made to the mandate at now:
+// not revoked by now, not archived, not past its end. A Card that starts
+// later can be changed before it starts, and one revoked for a later time
+// until then: Active differs only there, being about calls, not changes.
+func (m Mandate) Changeable(now time.Time) bool {
+	if m.RevokedAt != nil && !now.Before(*m.RevokedAt) {
+		return false
+	}
+	if m.ArchivedAt != nil {
+		return false
+	}
+	return m.ValidUntil.IsZero() || now.Before(m.ValidUntil)
 }
 
 // Active reports whether the mandate is in force at now.

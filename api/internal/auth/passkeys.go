@@ -392,7 +392,7 @@ type PasskeyApproval struct {
 // The replay identity (Approved.Used) is for the caller's used set, which
 // makes each challenge single-use: the counter isn't relied on, since a
 // platform authenticator may keep it at 0. The counter is stored forward.
-func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, id Identity, a Assertion, message []byte) (PasskeyApproval, error) {
+func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, id Identity, a Assertion, message []byte, now time.Time) (PasskeyApproval, error) {
 	if store == nil || id.DeviceID == "" {
 		return PasskeyApproval{}, ErrPasskeyDevice
 	}
@@ -408,7 +408,7 @@ func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, 
 		return PasskeyApproval{}, err
 	}
 	// A passkey in its hold approves nothing (PasskeyEmailHold).
-	if !key.Approves(time.Now()) || key.Subject != id.Subject {
+	if !key.Approves(now) || key.Subject != id.Subject {
 		return PasskeyApproval{}, ErrPasskeyAccount
 	}
 	own := key.DeviceID != ""
@@ -465,7 +465,7 @@ func VerifyRequestPasskey(ctx context.Context, store PasskeyStore, rp RelyingPar
 		}
 		message = RequestsMessage(id.Tenant, h.At, own, h.With)
 	}
-	ok, err := VerifyOwnPasskey(ctx, store, rp, id, h.Assertion, message)
+	ok, err := VerifyOwnPasskey(ctx, store, rp, id, h.Assertion, message, now)
 	if err != nil {
 		return PasskeyApproval{}, nil, err
 	}

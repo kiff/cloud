@@ -10,8 +10,8 @@ import (
 	"maps"
 	"net/http"
 	"slices"
-	"strings"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -51,6 +51,21 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 			m = map[string]tooloutcome.ToolClass{}
 		}
 		maps.Copy(m, o.classes)
+	}
+	// What each tool's contract declares, for a count of 0 per item
+	// (tooloutcome.ToolClass.Declares): unread, each stays nil.
+	if len(m) > 0 {
+		if actions, _, err := h.actionsFor(r, tenantID, gatewayDomain); err == nil {
+			m = maps.Clone(m)
+			spec := domain.Spec{Actions: actions}
+			for name, tc := range m {
+				tc.Declares = declaredStrings(spec, name)
+				if tc.Declares == nil {
+					tc.Declares = map[string]bool{}
+				}
+				m[name] = tc
+			}
+		}
 	}
 	return m, true
 }
@@ -192,14 +207,23 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 	return out, 0, ""
 }
 
-// openingsDigest is what fillOpenings filled into before to make after:
-// each filled grant's Card id, action and openings (class, argument,
-// value), in the body's own order, hashed. The preview answers it, and a
-// submit that confirms carries it back in its signed body
-// (agentDraftBody.OpeningsDigest), so the openings confirmed are the ones
-// the owner read. Nothing filled is the digest of nothing, never absent.
-func openingsDigest(before, after []json.RawMessage) string {
-	var b strings.Builder
+// openingsDigest is what KIFF filled into before to make after: each filled
+// grant's Card id, action and openings (class, argument, value), in the
+// body's own order, then each Card KIFF added its safety ceiling to
+// (guarded, by index), with the ceiling itself, hashed. The preview answers
+// it, and a submit carries it back in its signed body
+// (agentDraftBody.OpeningsDigest), so what KIFF adds to the Cards signed is
+// what the owner read. Nothing filled is the digest of nothing, never absent.
+//
+// Each line is one JSON array, so no field can spell another line: a
+// draft's argument or value may carry any byte, a newline included.
+func openingsDigest(before, after []json.RawMessage, guarded []int) string {
+	var b bytes.Buffer
+	line := func(fields ...any) {
+		l, _ := json.Marshal(fields)
+		b.Write(l)
+		b.WriteByte('\n')
+	}
 	for i := range after {
 		if i >= len(before) || bytes.Equal(before[i], after[i]) {
 			continue
@@ -213,11 +237,21 @@ func openingsDigest(before, after []json.RawMessage) string {
 				continue
 			}
 			for _, o := range g.Opens {
-				b.WriteString(now.ID + "\x00" + g.Action + "\x00" + o.Class + "\x00" + o.Argument + "\x00" + o.Value + "\n")
+				line("opening", now.ID, g.Action, o.Class, o.Argument, o.Value)
 			}
 		}
 	}
-	sum := sha256.Sum256([]byte(b.String()))
+	for _, i := range guarded {
+		var c struct {
+			ID string `json:"id"`
+		}
+		if i < len(after) {
+			_ = json.Unmarshal(after[i], &c)
+		}
+		g := mandate.KIFFGuard()
+		line("guard", i, c.ID, string(g.Quantity.Kind), g.Limit, string(g.Window), string(g.Origin))
+	}
+	sum := sha256.Sum256(b.Bytes())
 	return "sha256:" + hex.EncodeToString(sum[:])
 }
 
@@ -239,16 +273,17 @@ func withOpeningsWant(r *http.Request, w openingsWant) *http.Request {
 // ones the submit read (openingsDigest).
 const errReadAgain = "read_again"
 
-// openingsRead says whether the openings filled (got) are the ones the
-// submit read: its digest equal when it carries one, and, when it must
-// carry one, carried unless nothing was filled.
-func openingsRead(r *http.Request, got string) bool {
+// openingsRead says whether what KIFF filled (got) is what the submit read:
+// its digest equal when it carries one, and, when it must carry one,
+// carried unless nothing was filled. A signed submit KIFF adds a ceiling to
+// (guardAdded) must carry one, confirming or not.
+func openingsRead(r *http.Request, got string, guardAdded bool) bool {
 	w, ok := r.Context().Value(openingsWantKey{}).(openingsWant)
 	if !ok {
-		return true
+		return !guardAdded
 	}
 	if w.digest != "" {
 		return w.digest == got
 	}
-	return !w.required || got == openingsDigest(nil, nil)
+	return !w.required && !guardAdded || got == openingsDigest(nil, nil, nil)
 }

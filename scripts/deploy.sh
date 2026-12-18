@@ -309,11 +309,11 @@ KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
 # route from a registered, live host (api/cmd/api/main.go, commercePictures). Empty: off, neither route is served.
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS:-}"
 # The hosts a computer's ask to its phone may name (the api's asks.Hosts, api/internal/asks): KIFF_ASK_HOST_KIFF is
-# KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, KIFF_ASK_HOST_GATEWAY KIFF's gateway's (Coach's tools batch), each
+# KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, KIFF_ASK_HOST_GATEWAY KIFF's gateway's (Coach's tools batch), KIFF_ASK_HOST_PLANQUE planque's (a Coach connection's approval), each
 # one bare lowercase host (api.kiff.dev), never a URL. The api
 # takes an ask only when its URL's host is one of them, exactly. "-" or unset: empty, and every ask naming that service
 # is refused. Anything else stops the deploy, so a value can never add a line to api.env.
-for v in KIFF_ASK_HOST_KIFF KIFF_ASK_HOST_TAFS KIFF_ASK_HOST_GATEWAY; do
+for v in KIFF_ASK_HOST_KIFF KIFF_ASK_HOST_TAFS KIFF_ASK_HOST_GATEWAY KIFF_ASK_HOST_PLANQUE; do
 	h="${!v:-}"
 	if [ "$h" = "-" ]; then h=""; fi
 	if [ -n "$h" ] && { [[ "$h" == *$'\n'* ]] || ! [[ "$h" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; }; then
@@ -380,6 +380,10 @@ KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS:-}"
 if [ "$KIFF_PURCHASES_TENANTS" = "-" ]; then KIFF_PURCHASES_TENANTS=""; fi
 KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY:-}"
 if [ "$KIFF_CHECKOUT_V2_ONLY" != "on" ]; then KIFF_CHECKOUT_V2_ONLY=""; fi
+# KIFF_PURCHASE_TERMS=on draws a purchase on its Card's own terms (the buying rule read as the Card's); anything else
+# leaves the Card deciding as before.
+KIFF_PURCHASE_TERMS="${KIFF_PURCHASE_TERMS:-}"
+if [ "$KIFF_PURCHASE_TERMS" != "on" ]; then KIFF_PURCHASE_TERMS=""; fi
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL:-}"
 if [ "$KIFF_PURCHASE_CARD_FILL" != "test" ]; then KIFF_PURCHASE_CARD_FILL=""; fi
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION:-}"
@@ -649,6 +653,7 @@ KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS}"
 KIFF_ASK_HOST_KIFF="${KIFF_ASK_HOST_KIFF}"
 KIFF_ASK_HOST_TAFS="${KIFF_ASK_HOST_TAFS}"
 KIFF_ASK_HOST_GATEWAY="${KIFF_ASK_HOST_GATEWAY}"
+KIFF_ASK_HOST_PLANQUE="${KIFF_ASK_HOST_PLANQUE}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -667,6 +672,7 @@ KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
 KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
 KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
+KIFF_PURCHASE_TERMS="${KIFF_PURCHASE_TERMS}"
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
@@ -966,6 +972,7 @@ KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
 KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}
 KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}
 KIFF_ASK_HOST_GATEWAY=\${KIFF_ASK_HOST_GATEWAY}
+KIFF_ASK_HOST_PLANQUE=\${KIFF_ASK_HOST_PLANQUE}
 RESEND_API_KEY=\${resend_key}
 KIFF_STRIPE_WEBHOOK_SECRET=\${stripe_webhook_secret}
 KIFF_STRIPE_SECRET_KEY=\${stripe_secret_key}
@@ -1001,6 +1008,7 @@ KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
 KIFF_CHECKOUT_V2_ONLY=\${KIFF_CHECKOUT_V2_ONLY}
+KIFF_PURCHASE_TERMS=\${KIFF_PURCHASE_TERMS}
 KIFF_PURCHASE_CARD_FILL=\${KIFF_PURCHASE_CARD_FILL}
 KIFF_STRIPE_API_VERSION=\${KIFF_STRIPE_API_VERSION}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}

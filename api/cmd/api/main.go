@@ -138,6 +138,9 @@ const (
 	envAskHostKIFF    = "KIFF_ASK_HOST_KIFF"
 	envAskHostTafs    = "KIFF_ASK_HOST_TAFS"
 	envAskHostGateway = "KIFF_ASK_HOST_GATEWAY"
+	// envAskHostPlanque is planque's host, where a Coach connection is
+	// approved; unset, no computer asks its phone for one.
+	envAskHostPlanque = "KIFF_ASK_HOST_PLANQUE"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -228,6 +231,11 @@ const (
 	// envCheckoutV2Only refuses planque's v1 checkout blocks ("on"), once
 	// planque signs every checkout as v2; unset, v1 and v2 are both read.
 	envCheckoutV2Only = "KIFF_CHECKOUT_V2_ONLY"
+	// envPurchaseTerms=on reads each buying grant's purchase rule as its
+	// Card's own terms, so a purchase is drawn on the Card's ledger at its
+	// case's most (mandate.Authorizer.ReadsPurchaseTerms); unset, the Card
+	// decides as before.
+	envPurchaseTerms = "KIFF_PURCHASE_TERMS"
 	// The purchase receipt key, kid:base64url(seed), its own (never the
 	// permit key's), and the published ones, kid:base64url(pub)[:revoked_at].
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
@@ -1443,7 +1451,7 @@ func run() error {
 		halts:         haltStore,
 		asks:          askStore,
 		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
-			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway))},
+			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1911,6 +1919,8 @@ func newRouter(deps routerDeps) http.Handler {
 		}))
 	}
 	auth.NewKeysHandler(deps.apiKeyStore, keysOpts...).Register(authed)
+	// KIFF's Card grammar, read-only and the same for every caller.
+	authed.Handle("GET "+handlers.CardGrammarPath, handlers.CardGrammar())
 	if oauthServer != nil {
 		oauthServer.Register(authed)
 	}
@@ -1980,7 +1990,12 @@ func newRouter(deps routerDeps) http.Handler {
 		if memberSvc != nil {
 			members = memberSvc
 		}
-		handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks).Register(authed)
+		verifier := handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks)
+		if deps.asks != nil {
+			// planque closes a computer's ask for a Coach connection's approval here.
+			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
+		}
+		verifier.Register(authed)
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
@@ -2301,8 +2316,9 @@ func newRouter(deps routerDeps) http.Handler {
 			if deps.lockPool != nil {
 				locker = idempotency.NewAdvisoryLocker(deps.lockPool)
 			}
-			propOpts = append(propOpts, handlers.WithProposalsMandates(
-				mandate.NewAuthorizer(deps.mandateStore, locker, nil)))
+			authorizer := mandate.NewAuthorizer(deps.mandateStore, locker, nil)
+			authorizer.ReadsPurchaseTerms(strings.TrimSpace(os.Getenv(envPurchaseTerms)) == "on")
+			propOpts = append(propOpts, handlers.WithProposalsMandates(authorizer))
 			// The one ask per agent, action and unit for calls whose Card
 			// has no limit in their unit (kiff/tafs#464 item 11).
 			if asks, ok := deps.mandateStore.(handlers.CardUnitAsks); ok {

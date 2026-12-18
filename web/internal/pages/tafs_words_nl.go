@@ -29,7 +29,7 @@ var tafsNL = tafsWords{
 	},
 	Cost:        tafsCostNL,
 	Title:       "tafs: AI-agents die je routinewerk doen",
-	Description: "tafs is een app waarin AI-agents, tafs genoemd, het routinewerk van je bedrijf doen, zoals e-mail beantwoorden, binnen de limieten die jij op een Card zet. Alles daarboven wacht op jouw ja.",
+	Description: "tafs is een app waarin AI-agents, tafs genoemd, het routinewerk van je bedrijf doen, zoals e-mail beantwoorden, binnen de limieten die jij op een Card zet. Alles daarboven wacht op jouw ja of wordt geweigerd, zoals de Card zegt.",
 	Skip:        "Naar de inhoud", Menu: "Hoofdmenu", Languages: "Talen", Pricing: "Prijzen", Download: "Download", Scroll: "Scroll",
 
 	H1: "De assistent die het routinewerk", H1Em: "van je bedrijf doet.",

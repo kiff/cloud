@@ -26,7 +26,21 @@ type Authorizer struct {
 	// those gaps.
 	afterDiscover func()
 	beforeWrite   func()
+
+	// purchaseTerms reads each buying grant's purchase rule as the Card's
+	// own terms (KIFF_PURCHASE_TERMS): see ReadsPurchaseTerms.
+	purchaseTerms bool
 }
+
+// ReadsPurchaseTerms sets whether a purchase (Request.PurchaseAmount) is
+// drawn on its Card's own ledger: each buying grant's rule in the
+// purchase's currency read as the Card's terms (WithPurchaseTerms), beside
+// its own, under the Card's lock. Off, the purchase's case decides as before.
+func (a *Authorizer) ReadsPurchaseTerms(on bool) { a.purchaseTerms = on }
+
+// PurchaseTermsRead says whether a buying grant's rule is read as its Card's
+// terms (ReadsPurchaseTerms).
+func (a *Authorizer) PurchaseTermsRead() bool { return a.purchaseTerms }
 
 // NewAuthorizer returns nil when store is nil, so a caller can treat
 // "no mandate store" as "this deployment has no mandates" rather than
@@ -152,12 +166,24 @@ func (a *Authorizer) Authorize(ctx context.Context, tenantID, proposalID string,
 	if cl, ok := a.store.(CardLocker); ok {
 		return a.authorizeInTx(ctx, cl, tenantID, proposalID, req, now)
 	}
+	// A step that must commit with the decision has no transaction to run
+	// in here: the call is refused before anything is decided or drawn.
+	if req.Along != nil {
+		return Decision{}, &AlongError{Err: ErrNoCardTransaction}
+	}
 	ms, release, err := a.lockCards(ctx, tenantID, req.Subject)
 	if err != nil {
 		return Decision{}, err
 	}
 	defer release()
-	return a.decide(ctx, a.store, ms, tenantID, proposalID, req, now)
+	d, err := a.decide(ctx, a.store, ms, tenantID, proposalID, req, now)
+	if err != nil {
+		return Decision{}, err
+	}
+	if err := a.along(ctx, a.store, req, d); err != nil {
+		return Decision{}, err
+	}
+	return d, nil
 }
 
 // Cards lists the account's Cards, as the decide path reads them to say
@@ -220,12 +246,17 @@ func (a *Authorizer) authorizeInTx(ctx context.Context, cl CardLocker, tenantID,
 			if !sameCards(found, locked) {
 				return errCardsChanged
 			}
-			d, err = a.decide(ctx, tx, locked, tenantID, proposalID, req, now)
-			return err
+			if d, err = a.decide(ctx, tx, locked, tenantID, proposalID, req, now); err != nil {
+				return err
+			}
+			return a.along(ctx, tx, req, d)
 		})
+		var along *AlongError
 		switch {
 		case errors.Is(err, errCardsChanged):
 			continue
+		case errors.As(err, &along):
+			return Decision{}, err
 		case errors.Is(err, ErrUsageUnavailable):
 			return Decision{}, err
 		case err != nil:
@@ -420,6 +451,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		}
 	}
 
+	if a.purchaseTerms {
+		ms, req = purchaseTermsFor(ms, req)
+	}
 	req = CardsAnswer(ms, req, now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
@@ -457,7 +491,8 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 
 	// Refuse takes precedence: a Card whose owner chose "it stops"
-	// refuses, and approving an exception can never waive it. The run's
+	// refuses, as does a purchase past its rule's own terms, and approving
+	// an exception can never waive either. The run's
 	// own hold isn't the Card's to stop: it comes home (see refuses).
 	byID := make(map[string]Mandate, len(ms))
 	for _, m := range ms {
@@ -465,7 +500,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 	spareHold := !ownAskStands(ms, req, now)
 	for _, b := range breaches {
-		if refuses(b, byID[b.MandateID], spareHold) {
+		// Past a purchase rule's own terms, on any Card: never held, never
+		// waived (purchaseTerm).
+		if refuses(b, byID[b.MandateID], spareHold) || req.purchaseTerm(b) {
 			return Decision{Outcome: b.Outcome, MandateID: b.MandateID, Quantity: b.Quantity,
 				Limit: b.Limit, Used: b.Used, Draw: b.Draw, Reason: b.Reason}, nil
 		}
@@ -566,6 +603,30 @@ func (a *Authorizer) drawAll(ctx context.Context, tx CardTx, ms []Mandate, skip 
 	}
 	d.Consumed = true
 	return d, nil
+}
+
+// ErrNoCardTransaction: a Request.Along was asked of a store that decides
+// with no Card transaction, so it can't commit with the decision.
+var ErrNoCardTransaction = errors.New("mandate: no Card transaction for a step that commits with the decision")
+
+// AlongError is a Request.Along that failed: the decision's draws and
+// exception it ran beside were rolled back, and nothing was allowed. Err is
+// the Along's own error.
+type AlongError struct{ Err error }
+
+func (e *AlongError) Error() string { return "mandate: along the draws: " + e.Err.Error() }
+func (e *AlongError) Unwrap() error { return e.Err }
+
+// along runs req.Along in tx with d, the decision made there, before the
+// transaction commits.
+func (a *Authorizer) along(ctx context.Context, tx CardTx, req Request, d Decision) error {
+	if req.Along == nil {
+		return nil
+	}
+	if err := req.Along(ctx, tx, d); err != nil {
+		return &AlongError{Err: err}
+	}
+	return nil
 }
 
 // redeem uses a reviewed per-action waiver once. Every applicable Card

@@ -204,6 +204,13 @@ func (s *PostgresStore) WithCards(ctx context.Context, tenantID string, mandateI
 // pgCardTx is the store as seen from inside a Card-locked transaction.
 type pgCardTx struct{ tx pgx.Tx }
 
+// PgxTx is the Card transaction itself, for a Request.Along that writes in
+// the same commit as the draws.
+func (t pgCardTx) PgxTx() pgx.Tx { return t.tx }
+
+// PgxCardTx is a Card transaction on Postgres (PostgresStore.WithCards).
+type PgxCardTx interface{ PgxTx() pgx.Tx }
+
 func (t pgCardTx) ForSubject(ctx context.Context, tenantID, subject string) ([]Mandate, error) {
 	return forSubject(ctx, t.tx, tenantID, subject)
 }
@@ -249,23 +256,31 @@ func (s *PostgresStore) Issue(ctx context.Context, m Mandate, by string) error {
 	// The upsert destroys the previous ceiling, so a revision written
 	// afterwards on a best-effort basis would leave exactly the gap
 	// this closes whenever the second write failed.
-	return s.issueAll(ctx, []Mandate{m}, by, nil, nil, time.Time{}, nil)
+	return s.issueAll(ctx, []Mandate{m}, by, nil, nil, time.Time{}, nil, false)
+}
+
+// IssueChange issues m only if, under its lock, the Card is still at
+// revision expect and, when it exists, Changeable at at.
+func (s *PostgresStore) IssueChange(ctx context.Context, m Mandate, by string, expect int64, at time.Time, covers []UnitCover) error {
+	return s.issueAll(ctx, []Mandate{m}, by, map[string]int64{m.ID: expect}, nil, at, covers, true)
 }
 
 // IssueAll issues every Card in ms, each with its revision, in one
 // transaction holding all their locks: all of them, or none (kiff/tafs#107,
 // a version's Cards revised together). They share one tenant.
 func (s *PostgresStore) IssueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time) error {
-	return s.issueAll(ctx, ms, by, expect, retire, at, nil)
+	return s.issueAll(ctx, ms, by, expect, retire, at, nil, false)
 }
 
 // IssueAllCovering is IssueAll, and in the same transaction closes the held
 // KindCardUnit exceptions covers answers, as changed, at at.
 func (s *PostgresStore) IssueAllCovering(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover) error {
-	return s.issueAll(ctx, ms, by, expect, retire, at, covers)
+	return s.issueAll(ctx, ms, by, expect, retire, at, covers, false)
 }
 
-func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover) error {
+// issueAll is IssueAllCovering; changing also asks each expected Card that
+// exists to be Changeable at at (IssueChange).
+func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover, changing bool) error {
 	if len(ms) == 0 {
 		return nil
 	}
@@ -296,6 +311,34 @@ func (s *PostgresStore) issueAll(ctx context.Context, ms []Mandate, by string, e
 		}
 		if latest != want {
 			return ErrCardRevised
+		}
+		if changing && latest > 0 {
+			var cur Mandate
+			var revoked, archived *time.Time
+			var from, until *time.Time
+			err := tx.QueryRow(ctx, `SELECT revoked_at, archived_at, valid_from, valid_until FROM cloud_meta.mandates WHERE tenant_id = $1 AND id = $2`,
+				ms[0].TenantID, id).Scan(&revoked, &archived, &from, &until)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrCardNotChangeable
+			}
+			if err != nil {
+				return fmt.Errorf("issue mandate: read card: %w", err)
+			}
+			cur.RevokedAt, cur.ArchivedAt = revoked, archived
+			if until != nil {
+				cur.ValidUntil = *until
+			}
+			if !cur.Changeable(at) {
+				return ErrCardNotChangeable
+			}
+			// A change never starts a Card early: a start the body leaves
+			// out is the Card's own. (A revoke set for later is kept by the
+			// upsert, which never writes revoked_at on a reissue.)
+			for i := range ms {
+				if ms[i].ID == id && ms[i].ValidFrom.IsZero() && from != nil {
+					ms[i].ValidFrom = *from
+				}
+			}
 		}
 	}
 	for _, m := range ms {
@@ -653,7 +696,9 @@ const mandateColumns = `
 		       COALESCE(draft_id, ''),
 		       ARRAY(SELECT h.subject FROM cloud_meta.mandate_holders h
 		              WHERE h.tenant_id = mandates.tenant_id AND h.mandate_id = mandates.id
-		              ORDER BY h.position)`
+		              ORDER BY h.position),
+		       (SELECT COALESCE(MAX(r.revision), 0) FROM cloud_meta.mandate_revisions r
+		         WHERE r.tenant_id = mandates.tenant_id AND r.mandate_id = mandates.id)`
 
 func (s *PostgresStore) ForSubject(ctx context.Context, tenantID, subject string) ([]Mandate, error) {
 	return forSubject(ctx, s.pool, tenantID, subject)
@@ -858,7 +903,7 @@ func scanMandates(rows pgx.Rows) ([]Mandate, error) {
 			holdSecs                                     int64
 		)
 		if err := rows.Scan(&m.ID, &m.TenantID, &m.Subject, &m.Domain, &m.Environment,
-			&grants, &aggs, &validFrom, &validUntil, &revokedAt, &archivedAt, &m.Location, &m.DomainID, &m.OnExceed, &holdSecs, &m.Title, &m.DraftID, &m.Holders); err != nil {
+			&grants, &aggs, &validFrom, &validUntil, &revokedAt, &archivedAt, &m.Location, &m.DomainID, &m.OnExceed, &holdSecs, &m.Title, &m.DraftID, &m.Holders, &m.Revision); err != nil {
 			return nil, fmt.Errorf("scan mandate: %w", err)
 		}
 		if err := json.Unmarshal(grants, &m.Grants); err != nil {

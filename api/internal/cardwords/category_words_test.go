@@ -2,7 +2,6 @@ package cardwords
 
 import (
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
@@ -10,8 +9,8 @@ import (
 )
 
 // Each category line is the category's name labelled with its group's words,
-// with the language's own separator; the unclear line is its whole sentence,
-// and a door's line is labelled with the door. In every language.
+// with the language's own separator, and the unclear line is its whole
+// sentence. In every language.
 func TestCategoryLinesInWords(t *testing.T) {
 	lines := []cardlines.Line{
 		{Group: cardlines.GoesAhead, Category: "read"},
@@ -20,7 +19,6 @@ func TestCategoryLinesInWords(t *testing.T) {
 		{Group: cardlines.Cant, Category: "money"},
 		{Group: cardlines.Cant, Category: "closed"},
 		{Group: cardlines.AsksFirst, Category: "unclear"},
-		{Group: cardlines.GoesAhead, Category: "send", Door: "email"},
 	}
 	en := words.Of(words.EN)
 	got, err := CategoryWords(lines, en)
@@ -34,7 +32,6 @@ func TestCategoryLinesInWords(t *testing.T) {
 		"Money: can't",
 		"Anything else that changes something, sends or shares data: can't",
 		"If it can't tell what a step would do, it asks you first.",
-		"Replying on email: goes ahead",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("en:\n%q\nwant\n%q", got, want)
@@ -51,8 +48,7 @@ func TestCategoryLinesInWords(t *testing.T) {
 		if err != nil || len(got) != len(lines) {
 			t.Fatalf("%s: %q %v", l, got, err)
 		}
-		if got[0] != w.CatRead+w.LabelSep+w.GroupGoesAhead || got[3] != w.CatMoney+w.LabelSep+w.GroupCant || got[5] != w.LineUnclearAsks ||
-			got[6] != w.Replying("email")+w.LabelSep+w.GroupGoesAhead || !strings.Contains(got[6], "email") {
+		if got[0] != w.CatRead+w.LabelSep+w.GroupGoesAhead || got[3] != w.CatMoney+w.LabelSep+w.GroupCant || got[5] != w.LineUnclearAsks {
 			t.Errorf("%s: %q", l, got)
 		}
 	}
@@ -64,7 +60,7 @@ func TestCategoryLinesInWords(t *testing.T) {
 		t.Error("an unknown category was worded")
 	}
 	// From what the Cards open to the words: a read running within its figures goes ahead.
-	drawn, _ := cardlines.Draw([]cardlines.Tool{{Category: "read"}}, nil)
+	drawn, _ := cardlines.Draw([]cardlines.Tool{{Category: "read"}})
 	if got, _ := CategoryWords(drawn, en); len(got) == 0 || got[0] != "Read or navigate, results pages included: goes ahead" {
 		t.Errorf("one read: %q", got)
 	}

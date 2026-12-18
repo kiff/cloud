@@ -114,6 +114,10 @@ var ErrProposalSpent = errors.New("mandate: proposal id already authorized a dra
 // shown, so they would overwrite a revision nobody reviewed with them.
 var ErrCardRevised = errors.New("mandate: the Card was revised since this change was made")
 
+// ErrCardNotChangeable: the Card a change was made from is revoked, archived
+// or ended, so the change would bring back a Card nobody is changing.
+var ErrCardNotChangeable = errors.New("mandate: the Card is no longer in force, so it can't be changed")
+
 // Store holds mandates and the draws against them.
 //
 // Every method is tenant-scoped at the call boundary: an implementation
@@ -157,6 +161,14 @@ type Store interface {
 	// agent's asks in that unit, whatever their action (kiff/tafs#464 item
 	// 11). Only a signed issue passes covers; a draft closes nothing.
 	IssueAllCovering(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover) error
+
+	// IssueChange issues m as a change to the Card its caller read, as
+	// IssueAllCovering issues one Card. Under the Card's lock its latest
+	// revision must be expect (0: no Card under that id yet), else
+	// ErrCardRevised; and a Card that exists must be Changeable at at, else
+	// ErrCardNotChangeable. A revoke writes no revision, so the second check
+	// is what catches one landing after the read.
+	IssueChange(ctx context.Context, m Mandate, by string, expect int64, at time.Time, covers []UnitCover) error
 
 	// Revisions returns every issuance of one mandate, oldest first.
 	// Append-only: nothing rewrites or removes a revision.

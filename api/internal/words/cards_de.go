@@ -7,18 +7,36 @@ func init() {
 	de.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyAfter: true, CurrencyGap: "\u00a0"}, NoCurrency: "(keine Währung)",
 
-		UpToEach:             func(amount string) string { return "bis zu " + amount + " pro Aufruf" },
-		AtMost:               func(total string) string { return "also höchstens " + total },
-		LabelSep:             ": ",
-		ListSep:              ", ",
-		MoreAsksFirst:        "; bei mehr wirst du zuerst gefragt",
-		ThenAsks:             ", danach wirst du gefragt",
-		MoreRefused:          "; mehr wird abgelehnt",
-		ThenRefused:          ", danach werden Aufrufe abgelehnt",
-		EachCallAsks:         "Bei jedem Aufruf wirst du zuerst gefragt",
-		AccessCallAsks:       "Ein Aufruf, der jemandem Zugriff geben würde, fragt dich zuerst",
-		AccessCallRefused:    "Ein Aufruf, der jemandem Zugriff geben würde, wird abgelehnt",
-		EachCallRefused:      "Jeder Aufruf wird abgelehnt",
+		UpToEach:          func(amount string) string { return "bis zu " + amount + " pro Aufruf" },
+		AtMost:            func(total string) string { return "also höchstens " + total },
+		LabelSep:          ": ",
+		ListSep:           ", ",
+		MoreAsksFirst:     "; bei mehr wirst du zuerst gefragt",
+		ThenAsks:          ", danach wirst du gefragt",
+		MoreRefused:       "; mehr wird abgelehnt",
+		ThenRefused:       ", danach werden Aufrufe abgelehnt",
+		EachCallAsks:      "Bei jedem Aufruf wirst du zuerst gefragt",
+		AccessCallAsks:    "Ein Aufruf, der jemandem Zugriff geben würde, fragt dich zuerst",
+		AccessCallRefused: "Ein Aufruf, der jemandem Zugriff geben würde, wird abgelehnt",
+		EachCallRefused:   "Jeder Aufruf wird abgelehnt",
+		NoAnswerMinutes: func(n int64) string {
+			if n == 1 {
+				return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Minute antwortest"
+			}
+			return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von " + de.Count(n) + " Minuten antwortest"
+		},
+		NoAnswerHours: func(n int64) string {
+			if n == 1 {
+				return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Stunde antwortest"
+			}
+			return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von " + de.Count(n) + " Stunden antwortest"
+		},
+		NoAnswerDays: func(n int64) string {
+			if n == 1 {
+				return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Tag antwortest"
+			}
+			return "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von " + de.Count(n) + " Tagen antwortest"
+		},
 		GroupGoesAhead:       "läuft ohne Rückfrage",
 		GroupAsksFirst:       "fragt dich zuerst",
 		GroupHandsToYou:      "übergibt an dich",
@@ -33,7 +51,6 @@ func init() {
 		CatClosed:            "Alles andere, was etwas ändert, sendet oder Daten weitergibt",
 		LineUnclearAsks:      "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, fragt er dich zuerst.",
 		LineUnclearCant:      "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht.",
-		Replying:             func(door string) string { return "Antworten über " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Du hast gesagt, „" + tool + "“ liest nur." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },
