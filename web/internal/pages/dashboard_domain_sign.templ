@@ -1,0 +1,111 @@
+package pages
+
+import (
+	"net/url"
+
+	"github.com/kiff/cloud/web/internal/apiclient"
+	"github.com/kiff/cloud/web/internal/components"
+)
+
+// DashboardSignDomainView is the page where a person reads a domain draft
+// in KIFF's words and signs it: no dashboard path puts a domain's rules in
+// force without it. Lines are what the person signs, in Lang; Digest names
+// the bytes they were drawn from, and signing sends it, so only what was
+// read comes into force.
+type DashboardSignDomainView struct {
+	Email       string
+	Subject     string
+	DisplayName string
+	Me          *apiclient.Me
+	Flash       *DashboardFlash
+
+	Lang       string
+	Lines      []string
+	LinesError string
+	Issues     []apiclient.DomainValidationIssue
+	Digest     string
+	// Back is where "Change them" goes: the form the draft came from.
+	Back    string
+	NoDraft bool
+	ErrMsg  string
+}
+
+// signAction is the form's target, carrying the language the lines were
+// read in, so the signature is checked against those lines, and the form
+// to change them in.
+func signAction(lang, back string) string {
+	return "/dashboard/domain-draft?" + url.Values{"lang": {lang}, "back": {back}}.Encode()
+}
+
+// signBlocked says why a draft can't be signed, by its LinesError.
+func signBlocked(linesError string) string {
+	switch linesError {
+	case "unworded":
+		return "KIFF can't put these rules in words in your language, so they can't be signed. Give every state, action and role, and each parameter that has a limit, a name in your language under names, and give each amount its currency."
+	case "invalid":
+		return "These rules aren't complete yet, so they can't be signed."
+	case "unread":
+		return "Until they're read, they can't be signed."
+	default:
+		return "KIFF couldn't read which rules are in force now, so it can't say what signing changes. Try again in a moment."
+	}
+}
+
+templ DashboardSignDomain(v DashboardSignDomainView) {
+	@components.DashboardLayout(
+		"KIFF Cloud — Read and sign",
+		"domains",
+		chromeFrom(v.DisplayName, v.Email, v.Me),
+	) {
+		<section class="dash">
+			<header class="dash-header">
+				<div class="dash-header-text">
+					<p class="eyebrow">Domains</p>
+					<h1>Read and sign</h1>
+					<p class="dash-note">These lines are the rules as KIFF applies them. Signing puts exactly these rules in force, and nothing else.</p>
+				</div>
+			</header>
+			@flashBanner(v.Flash)
+			if v.ErrMsg != "" {
+				<div class="dash-warn">{ v.ErrMsg }</div>
+			}
+			if v.NoDraft {
+				<div class="dash-card">
+					<p class="dash-note">There are no rules waiting for your signature.</p>
+					<div class="dash-header-actions">
+						<a class="btn" href="/dashboard/domains">Back to domains</a>
+					</div>
+				</div>
+			} else if len(v.Lines) > 0 {
+				<div class="dash-card">
+					<ol class="dash-list sign-lines" lang={ v.Lang } dir="auto">
+						for _, line := range v.Lines {
+							<li dir="auto">{ line }</li>
+						}
+					</ol>
+					<form method="post" action={ templ.SafeURL(signAction(v.Lang, v.Back)) }>
+						<input type="hidden" name="digest" value={ v.Digest }/>
+						<div class="dash-header-actions">
+							<button class="btn btn-primary" type="submit">Sign</button>
+							<a class="btn" href={ templ.SafeURL(v.Back) }>Change them</a>
+						</div>
+					</form>
+				</div>
+			} else {
+				<div class="dash-card">
+					<p class="dash-note">{ signBlocked(v.LinesError) }</p>
+					if len(v.Issues) > 0 {
+						<ul class="dash-list">
+							for _, issue := range v.Issues {
+								<li class="dash-note">{ newDomainIssueLine(issue) }</li>
+							}
+						</ul>
+					}
+					<div class="dash-header-actions">
+						<a class="btn" href={ templ.SafeURL(v.Back) }>Change them</a>
+					</div>
+				</div>
+			}
+		</section>
+	}
+}

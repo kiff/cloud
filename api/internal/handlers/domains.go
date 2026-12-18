@@ -397,6 +397,7 @@ func (h *DomainsHandler) create(w http.ResponseWriter, r *http.Request) {
 			if len(existing) >= max {
 				writeJSON(w, http.StatusForbidden, map[string]any{
 					"error":       "domain limit reached for this plan; delete a domain or upgrade",
+					"code":        codeDomainLimit,
 					"max_domains": max,
 					"count":       len(existing),
 				})
@@ -1060,6 +1061,7 @@ func requireManagement(w http.ResponseWriter, id auth.Identity) bool {
 		return true
 	}
 	writeJSON(w, http.StatusForbidden, map[string]string{
+		"code":  "domain_manage_forbidden",
 		"error": "authoring a domain requires an admin or editor on the account, or a key with the tenant_owner or admin role; a runtime key, or a key bound to an agent, cannot modify the domain it is governed by",
 	})
 	return false

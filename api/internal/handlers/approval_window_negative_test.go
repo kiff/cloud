@@ -179,27 +179,27 @@ func TestAWindowOpeningIsUsedOnce(t *testing.T) {
 }
 
 // A window closed by a halt, a sign-out or a removed device stays closed:
-// a restart that races the close never reopens it.
+// a use that races the close never reopens it.
 // Category: authority
-// Attack: a tap's restart lands just after a halt closed the window
+// Attack: a tap's slide lands just after a halt closed the window
 // Refused: the window stays closed
-func TestARestartNeverReopensAClosedWindow(t *testing.T) {
+func TestASlideNeverReopensAClosedWindow(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	now := time.Date(2026, 11, 5, 12, 0, 0, 0, time.UTC)
 	for _, why := range []string{auth.WindowClosedByHalt, auth.WindowClosedBySignOut, auth.WindowClosedByRevoked, auth.WindowClosedByApp} {
 		store := auth.NewMemoryWindowStore()
 		w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "tenant-1", Subject: "user-abc", DeviceID: "dev_phone", SessionID: "sess-phone",
-			OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: "fp"}
+			OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: "fp"}
 		if err := store.Open(ctx, w); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := store.CloseAll(ctx, auth.WindowMatch{Tenant: "tenant-1"}, now.Add(time.Minute), why); err != nil {
 			t.Fatal(err)
 		}
-		_ = store.Restart(ctx, w.ID, w.Restarted(now.Add(time.Minute)))
+		_, _ = store.Slide(ctx, w.ID, now.Add(time.Minute))
 		if got, err := store.OpenFor(ctx, "dev_phone", now.Add(2*time.Minute)); err == nil {
-			t.Errorf("closed by %s, then restarted: open again (%v)", why, got.ID)
+			t.Errorf("closed by %s, then slid: open again (%v)", why, got.ID)
 		}
 	}
 }

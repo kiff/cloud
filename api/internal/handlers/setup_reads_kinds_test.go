@@ -206,7 +206,7 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	saidFor := map[string]string{SetupReadsCardID("grt_1"): said}
 	good := body("ra_1", read, saidFor)
 	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: dev.ID, SessionID: sess.ID,
-		OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(ader)}
+		OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(ader)}
 	if err := windows.Open(ctx, win); err != nil {
 		t.Fatal(err)
 	}
@@ -247,7 +247,7 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	// A re-ask's tap in a window that has closed since, which KIFF recorded
 	// checking at the approve: a re-ask never takes the connection's record.
 	closed := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: dev.ID, SessionID: sess.ID,
-		OpenedAt: now.Add(-20 * time.Minute), ExpiresAt: now.Add(-15 * time.Minute), CapAt: now.Add(-15 * time.Minute), OpenedBy: auth.DeviceKeyFingerprint(ader)}
+		OpenedAt: now.Add(-20 * time.Minute), ExpiresAt: now.Add(-15 * time.Minute), OpenedBy: auth.DeviceKeyFingerprint(ader)}
 	if err := windows.Open(ctx, closed); err != nil {
 		t.Fatal(err)
 	}
