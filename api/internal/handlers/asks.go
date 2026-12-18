@@ -455,8 +455,9 @@ func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string
 }
 
 // askingPlatforms are the computers that ask a phone: a phone or tablet
-// approves on its own screen.
-var askingPlatforms = map[string]bool{"macos": true, "windows": true, "linux": true}
+// approves on its own screen. tafs on the web (auth.WebPlatform) asks the
+// phone that paired it, as a Mac does; the Chrome extension asks none.
+var askingPlatforms = map[string]bool{"macos": true, "windows": true, "linux": true, auth.WebPlatform: true}
 
 // askedPlatforms are the phones a computer asks.
 var askedPlatforms = map[string]bool{"ios": true, "android": true}

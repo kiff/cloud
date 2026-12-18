@@ -746,3 +746,28 @@ func TestCoachsToolsStepIsAskedOnlyAsTheControlServersTools(t *testing.T) {
 		t.Fatalf("a composed draft: %d %v", st, out)
 	}
 }
+
+// tafs on the web, paired by the phone (mode phone), asks that phone as a Mac
+// does. The Chrome extension, on the same software key store, asks none.
+func TestABrowserThePhonePairedAsksItAndTheExtensionDoesNot(t *testing.T) {
+	r := newAskRig(t)
+	if err := r.devices.Relabel(context.Background(), askMac, "Chrome on a Mac", auth.WebPlatform, auth.DeviceOther); err != nil {
+		t.Fatal(err)
+	}
+	m := mac()
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusCreated || out["status"] != asks.StatusOpen {
+		t.Fatalf("the browser's ask: %d %v", st, out)
+	}
+
+	r = newAskRig(t)
+	if err := r.devices.Relabel(context.Background(), askMac, "tafs in Chrome", "chrome", auth.DeviceOther); err != nil {
+		t.Fatal(err)
+	}
+	m = mac()
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || (out["error"] != "no_phone_to_ask" && out["error"] != "view_only") {
+		t.Fatalf("the extension's ask: %d %v, want 403", st, out)
+	}
+	if len(r.notes.got) != 0 {
+		t.Fatalf("the extension's refused ask told the phone: %+v", r.notes.got)
+	}
+}
