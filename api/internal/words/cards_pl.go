@@ -8,18 +8,36 @@ func init() {
 	pl.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(bez waluty)",
 
-		UpToEach:             func(amount string) string { return "do " + amount + " na wywołanie" },
-		AtMost:               func(total string) string { return "czyli najwyżej " + total },
-		LabelSep:             ": ",
-		ListSep:              ", ",
-		MoreAsksFirst:        "; powyżej tego najpierw Cię zapyta",
-		ThenAsks:             ", potem Cię zapyta",
-		MoreRefused:          "; powyżej tego jest odrzucane",
-		ThenRefused:          ", potem wywołania są odrzucane",
-		EachCallAsks:         "Każde wywołanie wymaga najpierw Twojej zgody",
-		AccessCallAsks:       "Wywołanie, które dałoby komuś dostęp, wymaga najpierw Twojej zgody",
-		AccessCallRefused:    "Wywołanie, które dałoby komuś dostęp, jest odrzucane",
-		EachCallRefused:      "Każde wywołanie jest odrzucane",
+		UpToEach:          func(amount string) string { return "do " + amount + " na wywołanie" },
+		AtMost:            func(total string) string { return "czyli najwyżej " + total },
+		LabelSep:          ": ",
+		ListSep:           ", ",
+		MoreAsksFirst:     "; powyżej tego najpierw Cię zapyta",
+		ThenAsks:          ", potem Cię zapyta",
+		MoreRefused:       "; powyżej tego jest odrzucane",
+		ThenRefused:       ", potem wywołania są odrzucane",
+		EachCallAsks:      "Każde wywołanie wymaga najpierw Twojej zgody",
+		AccessCallAsks:    "Wywołanie, które dałoby komuś dostęp, wymaga najpierw Twojej zgody",
+		AccessCallRefused: "Wywołanie, które dałoby komuś dostęp, jest odrzucane",
+		EachCallRefused:   "Każde wywołanie jest odrzucane",
+		NoAnswerMinutes: func(n int64) string {
+			if n == 1 {
+				return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 1 minuty"
+			}
+			return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu " + pl.Count(n) + " minut"
+		},
+		NoAnswerHours: func(n int64) string {
+			if n == 1 {
+				return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 1 godziny"
+			}
+			return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu " + pl.Count(n) + " godzin"
+		},
+		NoAnswerDays: func(n int64) string {
+			if n == 1 {
+				return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu 1 dnia"
+			}
+			return "Wywołanie, które wymaga Twojej zgody, jest odrzucane, jeśli nie odpowiesz w ciągu " + pl.Count(n) + " dni"
+		},
 		GroupGoesAhead:       "działa bez pytania",
 		GroupAsksFirst:       "najpierw pyta Ciebie",
 		GroupHandsToYou:      "przekazuje Tobie",

@@ -850,6 +850,12 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			if policy == "" {
 				shown["on_exceed"] = policyView(cur.OnExceed)
 			}
+			// Its wait for the owner likewise: omitting hold_expiry keeps the
+			// Card's (HoldExpiryKeep), so its lines say the wait it keeps
+			// (holdKeptKey, for its lines alone).
+			if strings.TrimSpace(body.HoldExpiry) == "" {
+				shown[holdKeptKey] = int64(cur.HoldFor() / time.Second)
+			}
 			var now map[string]any
 			b, _ := json.Marshal(mandateView(cur, h.now()))
 			if json.Unmarshal(b, &now) == nil {
@@ -882,6 +888,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
 	for _, c := range shownCards {
 		dropRoomKept(c)
+		delete(c, holdKeptKey)
 	}
 	v["cards"] = out
 	if picks != nil {
