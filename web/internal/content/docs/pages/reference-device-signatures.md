@@ -111,8 +111,8 @@ routine action KIFF accepts inside it, and each device-signed
 the app, at most every 30 seconds), moves its end to 5 minutes later. A
 renewal for a window that has ended, or from another session on the device
 that opened it, answers `409 window_required` and reopens nothing. An
-unknown window, or another device's, answers `404 no_such_window`. It also ends on sign-out, a
-halt, a revoked device or session, and `POST /v1/me/window/{id}/close`
+unknown window, or another device's, answers `404 no_such_window`.
+The window also ends on sign-out, a halt, a revoked device or session, and `POST /v1/me/window/{id}/close`
 (the screen locked). Widening a Card, extra room, resume and sharing are
 never routine (`critical_key_required`), inside a window or not.
 
