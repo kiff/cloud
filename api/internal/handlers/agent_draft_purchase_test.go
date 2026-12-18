@@ -296,6 +296,13 @@ func TestAPayWithNoRuleIsRefusedOnlyWhenTheDraftAddsIt(t *testing.T) {
 	if code, msg := submit(revised); code != http.StatusCreated {
 		t.Fatalf("the directly issued pay Card's revision: %d %s", code, msg)
 	}
+	// A Card no longer in force carries nothing: revoked, its pay with no rule is new again in a draft under its id.
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/shop-direct/revoke", nil); rr.Code != http.StatusOK {
+		t.Fatalf("revoke the directly issued Card: %d %s", rr.Code, rr.Body.String())
+	}
+	if code, msg := submit(revised); code == http.StatusCreated || !strings.Contains(msg, "pays a checkout, so its grant carries a purchase rule") {
+		t.Errorf("a revoked Card's pay carried: %d %s", code, msg)
+	}
 	// A pay with no rule on another Card is new in the draft: refused, in any case.
 	for _, action := range []string{"browse_pay_vqdf", "BROWSE_PAY_VQDF"} {
 		added := `{"id":"shop-new","subject":"agt_shop","domain":"gateway","grants":[{"action":"` + action + `","opens":[{"class":"money"}]}],` +
