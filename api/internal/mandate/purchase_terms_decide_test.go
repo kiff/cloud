@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -102,5 +103,36 @@ func TestAPurchaseRulesTermsCountOnlyItsOwnPayCalls(t *testing.T) {
 	}
 	if d, err := a.Authorize(ctx, "t1", "buy-6", pay(100, "EUR", nil)); err != nil || d.Allowed() {
 		t.Fatalf("the sixth purchase of the day's count: %+v %v", d, err)
+	}
+}
+
+// Invariant: PerHour counts the pay action's purchases over the last 60
+// minutes (WindowRollingHour): at the hour's edge a purchase is refused
+// while the hour's count is full, and goes once the first purchase has left
+// the window.
+// Category: money
+// Attack: a loop of small buys right at the hour's edge
+// Refused: the purchase past the hour's count, until the oldest leaves the last 60 minutes
+func TestAPurchaseRulesHourCountsTheLastSixtyMinutes(t *testing.T) {
+	ctx := context.Background()
+	m := buyingMandate()
+	m.Grants[0].Purchase.PerDayCount, m.Grants[0].Purchase.PerDay = 50, 100000
+	s := seeded(t, m)
+	now := base
+	a := mandate.NewAuthorizer(s, nil, func() time.Time { return now })
+	a.ReadsPurchaseTerms(true)
+	for i := 0; i < 5; i++ {
+		now = base.Add(time.Duration(i) * time.Minute)
+		if d, err := a.Authorize(ctx, "t1", fmt.Sprintf("h-%d", i), pay(100, "EUR", nil)); err != nil || !d.Allowed() {
+			t.Fatalf("purchase %d in the hour: %+v %v", i, d, err)
+		}
+	}
+	now = base.Add(59*time.Minute + 59*time.Second)
+	if d, err := a.Authorize(ctx, "t1", "h-edge", pay(100, "EUR", nil)); err != nil || d.Allowed() {
+		t.Fatalf("at 59:59 with the hour's count full: %+v %v", d, err)
+	}
+	now = base.Add(60*time.Minute + time.Second)
+	if d, err := a.Authorize(ctx, "t1", "h-after", pay(100, "EUR", nil)); err != nil || !d.Allowed() {
+		t.Fatalf("once the first purchase left the hour: %+v %v", d, err)
 	}
 }
