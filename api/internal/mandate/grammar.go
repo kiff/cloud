@@ -32,12 +32,12 @@ func grammarMatches(g contract.Grammar) error {
 		{"per_action_max_min", *b.PerActionMaxMin, 1},
 		{"hold_expiry_min_seconds", *b.HoldExpiryMinSeconds, int64(MinHoldExpiry / time.Second)},
 		{"hold_expiry_max_seconds", *b.HoldExpiryMaxSeconds, int64(MaxHoldExpiry / time.Second)},
-		{"title_max", int64(*b.TitleMax), MaxTitle},
+		{"title_max_characters", int64(*b.TitleMaxCharacters), MaxTitle},
 		{"holders_max", int64(*b.HoldersMax), MaxHolders},
 		{"resource_values_max", int64(*b.ResourceValuesMax), MaxResourceValues},
-		{"resource_value_length_max", int64(*b.ResourceValueLengthMax), MaxResourceLength},
+		{"resource_value_max_bytes", int64(*b.ResourceValueMaxBytes), MaxResourceLength},
 		{"opens_max", int64(*b.OpensMax), MaxOpens},
-		{"opening_value_max", int64(*b.OpeningValueMax), MaxOpeningValue},
+		{"opening_value_max_bytes", int64(*b.OpeningValueMaxBytes), MaxOpeningValue},
 		{"guard.limit", *gd.Limit, GuardLimit},
 		{"guard.per_card_max", int64(*gd.PerCardMax), 1},
 	}
@@ -46,8 +46,21 @@ func grammarMatches(g contract.Grammar) error {
 			return fmt.Errorf("%s is %d in the file and %d in KIFF", p.name, p.file, p.got)
 		}
 	}
-	if !*b.ZeroCountAsksEveryCall {
-		return fmt.Errorf("zero_count_asks_every_call: KIFF asks every call on a count of 0")
+	var onExceed []string
+	for _, o := range g.OnExceed {
+		onExceed = append(onExceed, o.ID)
+		// What KIFF does past a total: ComesHome is the hold for the owner.
+		card := Mandate{OnExceed: o.ID, Aggregates: []Aggregate{{Quantity: Quantity{Kind: KindCount}, Limit: 0, Window: WindowCalendarDay}}}
+		if held := card.ComesHome(); *o.HeldForOwner != held {
+			return fmt.Errorf("on_exceed %s is held_for_owner %t in the file and %t in KIFF", o.ID, *o.HeldForOwner, held)
+		}
+		// A count of 0 asks every call only where asksEveryCall says so.
+		if asks, named := asksEveryCall(card), o.ID == b.ZeroCountAsksEveryCallOn; asks != named {
+			return fmt.Errorf("a count of 0 on on_exceed %s: the file says asks every call %t, KIFF %t", o.ID, named, asks)
+		}
+	}
+	if want := []string{OnExceedOwner, OnExceedRefuse}; !slices.Equal(onExceed, want) {
+		return fmt.Errorf("on_exceed is %v in the file and %v in KIFF", onExceed, want)
 	}
 	guard := KIFFGuard()
 	if gd.Quantity != string(guard.Quantity.Kind) || gd.Window != string(guard.Window) || gd.Measure != string(guard.EffectiveMeasure()) {

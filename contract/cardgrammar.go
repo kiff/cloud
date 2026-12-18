@@ -44,6 +44,13 @@ type GrammarMeasure struct {
 	DefaultFor string `json:"default_for"`
 }
 
+// GrammarOnExceed is what a Card does with a call past one of its totals:
+// held for the owner to answer, or refused.
+type GrammarOnExceed struct {
+	ID           string `json:"id"`
+	HeldForOwner *bool  `json:"held_for_owner"`
+}
+
 // GrammarGuard is KIFF's own safety ceiling: its one figure, exactly.
 type GrammarGuard struct {
 	Quantity   string `json:"quantity"`
@@ -55,18 +62,24 @@ type GrammarGuard struct {
 
 // GrammarBounds is every bound a Card is held to.
 type GrammarBounds struct {
-	GrantsMin              *int   `json:"grants_min"`
-	TotalsMin              *int   `json:"totals_min"`
-	PerActionMaxMin        *int64 `json:"per_action_max_min"`
-	ZeroCountAsksEveryCall *bool  `json:"zero_count_asks_every_call"`
-	HoldExpiryMinSeconds   *int64 `json:"hold_expiry_min_seconds"`
-	HoldExpiryMaxSeconds   *int64 `json:"hold_expiry_max_seconds"`
-	TitleMax               *int   `json:"title_max"`
-	HoldersMax             *int   `json:"holders_max"`
-	ResourceValuesMax      *int   `json:"resource_values_max"`
-	ResourceValueLengthMax *int   `json:"resource_value_length_max"`
-	OpensMax               *int   `json:"opens_max"`
-	OpeningValueMax        *int   `json:"opening_value_max"`
+	GrantsMin       *int   `json:"grants_min"`
+	TotalsMin       *int   `json:"totals_min"`
+	PerActionMaxMin *int64 `json:"per_action_max_min"`
+	// ZeroCountAsksEveryCallOn: a count of 0 holds every call for the owner
+	// on a Card whose on_exceed is this one; under any other, a count of 0
+	// refuses every call.
+	ZeroCountAsksEveryCallOn string `json:"zero_count_asks_every_call_on"`
+	HoldExpiryMinSeconds     *int64 `json:"hold_expiry_min_seconds"`
+	HoldExpiryMaxSeconds     *int64 `json:"hold_expiry_max_seconds"`
+	// TitleMaxCharacters counts characters (Unicode code points).
+	TitleMaxCharacters *int `json:"title_max_characters"`
+	HoldersMax         *int `json:"holders_max"`
+	ResourceValuesMax  *int `json:"resource_values_max"`
+	// ResourceValueMaxBytes counts a value's UTF-8 bytes, not its characters.
+	ResourceValueMaxBytes *int `json:"resource_value_max_bytes"`
+	OpensMax              *int `json:"opens_max"`
+	// OpeningValueMaxBytes counts an opening's argument and value in UTF-8 bytes.
+	OpeningValueMaxBytes *int `json:"opening_value_max_bytes"`
 }
 
 // Grammar is the whole file.
@@ -74,6 +87,7 @@ type Grammar struct {
 	Quantities []GrammarQuantity `json:"quantities"`
 	Windows    []GrammarWindow   `json:"windows"`
 	Measures   []GrammarMeasure  `json:"measures"`
+	OnExceed   []GrammarOnExceed `json:"on_exceed"`
 	Guard      *GrammarGuard     `json:"guard"`
 	Bounds     *GrammarBounds    `json:"bounds"`
 }
@@ -112,8 +126,8 @@ func parseGrammar(b []byte) (Grammar, error) {
 }
 
 func (g Grammar) check() error {
-	if len(g.Quantities) == 0 || len(g.Windows) == 0 || len(g.Measures) == 0 || g.Guard == nil || g.Bounds == nil {
-		return errors.New("quantities, windows, measures, guard and bounds are each required")
+	if len(g.Quantities) == 0 || len(g.Windows) == 0 || len(g.Measures) == 0 || len(g.OnExceed) == 0 || g.Guard == nil || g.Bounds == nil {
+		return errors.New("quantities, windows, measures, on_exceed, guard and bounds are each required")
 	}
 	ids := map[string]bool{}
 	unique := func(kind, id string) error {
@@ -159,6 +173,14 @@ func (g Grammar) check() error {
 			return fmt.Errorf("measure %q is the default for %q, which isn't a quantity", m.ID, m.DefaultFor)
 		}
 	}
+	for _, o := range g.OnExceed {
+		if err := unique("on_exceed", o.ID); err != nil {
+			return err
+		}
+		if o.HeldForOwner == nil {
+			return fmt.Errorf("on_exceed %q needs held_for_owner", o.ID)
+		}
+	}
 	gd := g.Guard
 	if !ids["quantity/"+gd.Quantity] || !ids["window/"+gd.Window] || !ids["measure/"+gd.Measure] {
 		return errors.New("the guard names a quantity, window or measure the grammar doesn't list")
@@ -167,16 +189,16 @@ func (g Grammar) check() error {
 		return errors.New("the guard needs a positive limit and per_card_max")
 	}
 	b := g.Bounds
-	if b.ZeroCountAsksEveryCall == nil {
-		return errors.New("bounds: zero_count_asks_every_call is required")
+	if !ids["on_exceed/"+b.ZeroCountAsksEveryCallOn] {
+		return errors.New("bounds: zero_count_asks_every_call_on must name an on_exceed")
 	}
 	for name, v := range map[string]*int64{"per_action_max_min": b.PerActionMaxMin, "hold_expiry_min_seconds": b.HoldExpiryMinSeconds, "hold_expiry_max_seconds": b.HoldExpiryMaxSeconds} {
 		if v == nil || *v <= 0 {
 			return fmt.Errorf("bounds: %s must be a positive number", name)
 		}
 	}
-	for name, v := range map[string]*int{"grants_min": b.GrantsMin, "totals_min": b.TotalsMin, "title_max": b.TitleMax, "holders_max": b.HoldersMax,
-		"resource_values_max": b.ResourceValuesMax, "resource_value_length_max": b.ResourceValueLengthMax, "opens_max": b.OpensMax, "opening_value_max": b.OpeningValueMax} {
+	for name, v := range map[string]*int{"grants_min": b.GrantsMin, "totals_min": b.TotalsMin, "title_max_characters": b.TitleMaxCharacters, "holders_max": b.HoldersMax,
+		"resource_values_max": b.ResourceValuesMax, "resource_value_max_bytes": b.ResourceValueMaxBytes, "opens_max": b.OpensMax, "opening_value_max_bytes": b.OpeningValueMaxBytes} {
 		if v == nil || *v <= 0 {
 			return fmt.Errorf("bounds: %s must be a positive number", name)
 		}

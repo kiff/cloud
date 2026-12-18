@@ -29,10 +29,16 @@ draft; a Card last issued directly has none.
 `GET /v1/contract/card-grammar` returns what a Card may say, the same for
 every caller: the quantity forms (`count`, `sum`), the windows a total
 resets over (`calendar_day`, `rolling_1h`, `rolling_24h`, `rolling_7d`,
-`lifetime`), what a total measures, KIFF's own safety ceiling (`guard`)
-and every bound a Card is held to (`bounds`, such as `opens_max` and
-`hold_expiry_max_seconds`). It carries ids and numbers only: read a
-window's name from the Card's lines, never from its id.
+`lifetime`), what a total measures, what a call past a total does
+(`on_exceed`: `owner` holds it for the owner, `refuse` refuses it), KIFF's
+own safety ceiling (`guard`) and every bound a Card is held to (`bounds`,
+such as `opens_max` and `hold_expiry_max_seconds`). A length bound's key
+says its unit: `title_max_characters` counts characters, while
+`resource_value_max_bytes` and `opening_value_max_bytes` count UTF-8 bytes
+(an "é" is two). A count of 0 asks every call only on the `on_exceed` that
+`zero_count_asks_every_call_on` names; under any other it refuses every
+call. It carries ids and numbers only: read a window's name from the
+Card's lines, never from its id.
 `KIFF-Grammar-SHA256` (also the `ETag`) is the SHA-256 of the body's
 RFC 8785 form, so a client that keeps a copy sees when it changes. KIFF
 refuses a Card outside it whatever a client draws.

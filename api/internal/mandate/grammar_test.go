@@ -3,6 +3,11 @@ package mandate
 import (
 	"errors"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -18,19 +23,22 @@ func TestCardGrammarMatchesKIFFsChecks(t *testing.T) {
 		t.Fatalf("the served grammar: %v", err)
 	}
 	plants := map[string]func(*contract.Grammar){
-		"opens_max 7":           func(g *contract.Grammar) { v := 7; g.Bounds.OpensMax = &v },
-		"title_max 61":          func(g *contract.Grammar) { v := 61; g.Bounds.TitleMax = &v },
-		"holders_max 21":        func(g *contract.Grammar) { v := 21; g.Bounds.HoldersMax = &v },
-		"hold expiry 8 days":    func(g *contract.Grammar) { v := int64(8 * 24 * 3600); g.Bounds.HoldExpiryMaxSeconds = &v },
-		"resource values 101":   func(g *contract.Grammar) { v := 101; g.Bounds.ResourceValuesMax = &v },
-		"resource length 257":   func(g *contract.Grammar) { v := 257; g.Bounds.ResourceValueLengthMax = &v },
-		"opening value 65":      func(g *contract.Grammar) { v := 65; g.Bounds.OpeningValueMax = &v },
-		"guard limit 20000":     func(g *contract.Grammar) { v := int64(20_000); g.Guard.Limit = &v },
-		"guard window rolling":  func(g *contract.Grammar) { g.Guard.Window = "rolling_24h" },
-		"guard measure effects": func(g *contract.Grammar) { g.Guard.Measure = "effects" },
-		"two guards a Card":     func(g *contract.Grammar) { v := 2; g.Guard.PerCardMax = &v },
-		"zero count not asking": func(g *contract.Grammar) { v := false; g.Bounds.ZeroCountAsksEveryCall = &v },
-		"a window dropped":      func(g *contract.Grammar) { g.Windows = g.Windows[:4] },
+		"opens_max 7":               func(g *contract.Grammar) { v := 7; g.Bounds.OpensMax = &v },
+		"title_max 61":              func(g *contract.Grammar) { v := 61; g.Bounds.TitleMaxCharacters = &v },
+		"holders_max 21":            func(g *contract.Grammar) { v := 21; g.Bounds.HoldersMax = &v },
+		"hold expiry 8 days":        func(g *contract.Grammar) { v := int64(8 * 24 * 3600); g.Bounds.HoldExpiryMaxSeconds = &v },
+		"resource values 101":       func(g *contract.Grammar) { v := 101; g.Bounds.ResourceValuesMax = &v },
+		"resource length 257":       func(g *contract.Grammar) { v := 257; g.Bounds.ResourceValueMaxBytes = &v },
+		"opening value 65":          func(g *contract.Grammar) { v := 65; g.Bounds.OpeningValueMaxBytes = &v },
+		"guard limit 20000":         func(g *contract.Grammar) { v := int64(20_000); g.Guard.Limit = &v },
+		"guard window rolling":      func(g *contract.Grammar) { g.Guard.Window = "rolling_24h" },
+		"guard measure effects":     func(g *contract.Grammar) { g.Guard.Measure = "effects" },
+		"two guards a Card":         func(g *contract.Grammar) { v := 2; g.Guard.PerCardMax = &v },
+		"zero count not asking":     func(g *contract.Grammar) { g.Bounds.ZeroCountAsksEveryCallOn = "refuse" },
+		"refuse held for the owner": func(g *contract.Grammar) { v := true; g.OnExceed[1].HeldForOwner = &v },
+		"owner not held":            func(g *contract.Grammar) { v := false; g.OnExceed[0].HeldForOwner = &v },
+		"an on_exceed dropped":      func(g *contract.Grammar) { g.OnExceed = g.OnExceed[:1] },
+		"a window dropped":          func(g *contract.Grammar) { g.Windows = g.Windows[:4] },
 		"a window added": func(g *contract.Grammar) {
 			g.Windows = append(g.Windows, contract.GrammarWindow{ID: "monthly", Resets: "rolling"})
 		},
@@ -91,6 +99,11 @@ func copyGrammar(g contract.Grammar) contract.Grammar {
 		g.Quantities[i].Parameter, g.Quantities[i].PerAction = &p, &a
 	}
 	g.Measures = append([]contract.GrammarMeasure(nil), g.Measures...)
+	g.OnExceed = append([]contract.GrammarOnExceed(nil), g.OnExceed...)
+	for i := range g.OnExceed {
+		h := *g.OnExceed[i].HeldForOwner
+		g.OnExceed[i].HeldForOwner = &h
+	}
 	return g
 }
 
@@ -146,6 +159,19 @@ func TestValidateHoldsEveryServedBound(t *testing.T) {
 			func(m *Mandate) {
 				m.Grants[0].Resources = &ResourceScope{Parameter: "order_id", Values: values(1, 257)}
 			}},
+		// Bytes, not characters: "é" is two bytes in UTF-8.
+		{"resource value 128 é (256 bytes)", func(m *Mandate) {
+			m.Grants[0].Resources = &ResourceScope{Parameter: "order_id", Values: []string{strings.Repeat("é", 128)}}
+		},
+			func(m *Mandate) {
+				m.Grants[0].Resources = &ResourceScope{Parameter: "order_id", Values: []string{strings.Repeat("é", 129)}}
+			}},
+		{"opening value 32 é (64 bytes)", func(m *Mandate) {
+			m.Grants[0].Opens = []Opening{{Class: ClassDelete, Argument: "order_id", Value: strings.Repeat("é", 32)}}
+		},
+			func(m *Mandate) {
+				m.Grants[0].Opens = []Opening{{Class: ClassDelete, Argument: "order_id", Value: strings.Repeat("é", 33)}}
+			}},
 		{"opens 6", func(m *Mandate) { m.Grants[0].Opens = opens(6, 4) }, func(m *Mandate) { m.Grants[0].Opens = opens(7, 4) }},
 		{"opening value 64", func(m *Mandate) { m.Grants[0].Opens = opens(1, 64) }, func(m *Mandate) { m.Grants[0].Opens = opens(1, 65) }},
 		{"one grant", func(*Mandate) {}, func(m *Mandate) { m.Grants = nil }},
@@ -168,5 +194,75 @@ func TestValidateHoldsEveryServedBound(t *testing.T) {
 	}
 	if _, err := CleanTitle(strings.Repeat("é", 61)); !errors.Is(err, ErrInvalidMandate) {
 		t.Errorf("title of 61 accepted (%v)", err)
+	}
+}
+
+// Every window KIFF's code knows is in the served file, and no other: the
+// Window constants in this package's own source, and every case of
+// Window.Start naming one of them, so a window added to the code without
+// the file (or as a bare string in Start) fails here.
+func TestCardGrammarListsEveryWindowInKIFFsCode(t *testing.T) {
+	fset := token.NewFileSet()
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	consts := map[string]string{} // identifier → value
+	var startCases []ast.Expr
+	for _, e := range entries {
+		name := e.Name()
+		if !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		f, err := parser.ParseFile(fset, name, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ast.Inspect(f, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.ValueSpec:
+				if id, ok := n.Type.(*ast.Ident); ok && id.Name == "Window" {
+					for i, nm := range n.Names {
+						if lit, ok := n.Values[i].(*ast.BasicLit); ok {
+							consts[nm.Name] = strings.Trim(lit.Value, `"`)
+						}
+					}
+				}
+			case *ast.FuncDecl:
+				if n.Name.Name == "Start" && n.Recv != nil && len(n.Recv.List) == 1 {
+					if id, ok := n.Recv.List[0].Type.(*ast.Ident); ok && id.Name == "Window" {
+						ast.Inspect(n.Body, func(c ast.Node) bool {
+							if cc, ok := c.(*ast.CaseClause); ok {
+								startCases = append(startCases, cc.List...)
+							}
+							return true
+						})
+					}
+				}
+			}
+			return true
+		})
+	}
+	var code []string
+	for _, v := range consts {
+		code = append(code, v)
+	}
+	for _, c := range startCases {
+		id, ok := c.(*ast.Ident)
+		if !ok || consts[id.Name] == "" {
+			t.Errorf("Window.Start has a case that isn't a Window constant: %s", fset.Position(c.Pos()))
+		}
+	}
+	if len(startCases) != len(consts) {
+		t.Errorf("Window.Start has %d cases for %d Window constants", len(startCases), len(consts))
+	}
+	var file []string
+	for _, w := range contract.CardGrammar().Windows {
+		file = append(file, w.ID)
+	}
+	slices.Sort(code)
+	slices.Sort(file)
+	if !slices.Equal(code, file) {
+		t.Errorf("KIFF's code has windows %v; the served file %v", code, file)
 	}
 }
