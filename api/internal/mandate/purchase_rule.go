@@ -486,8 +486,8 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 		return ms, req
 	}
 	// KIFF's amount, replacing any value the agent put under its name. A
-	// case with no amount can't be counted, never as 0: the amount is
-	// uncountable, so every buying grant's figure refuses it. One with no
+	// case with no amount can't be counted, never as 0: the agent's value is
+	// dropped and the amount is uncountable, so every buying grant's figure refuses it. One with no
 	// currency matches no rule's (each names one), so it is refused below.
 	params := maps.Clone(req.Parameters)
 	if params == nil {
@@ -497,6 +497,7 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 	if counted {
 		params[PurchaseAmountParam] = req.PurchaseAmount
 	} else {
+		delete(params, PurchaseAmountParam)
 		uncountable := maps.Clone(req.Uncountable)
 		if uncountable == nil {
 			uncountable = map[string]bool{}
