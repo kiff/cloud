@@ -312,7 +312,10 @@ func (h *BrowserPasskeysHandler) start(w http.ResponseWriter, r *http.Request) {
 		}
 		f.CodeHash = auth.BrowserCodeHash(f.FlowHash, code)
 	}
-	if err := h.flows.Start(r.Context(), f); err != nil {
+	if err := h.flows.Start(r.Context(), f); errors.Is(err, auth.ErrBrowserCodeCap) {
+		refusePasskey(w, http.StatusTooManyRequests, "code_limit", pw.CodeLimit)
+		return
+	} else if err != nil {
 		h.logger.ErrorContext(r.Context(), "passkeys browser: start failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not start"})
 		return

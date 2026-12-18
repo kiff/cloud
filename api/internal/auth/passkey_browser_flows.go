@@ -52,6 +52,9 @@ var (
 	ErrBrowserFlowCode = errors.New("auth: this code is wrong or has expired")
 	// ErrBrowserFlowSpent is the wrong code that used a flow's last try.
 	ErrBrowserFlowSpent = errors.New("auth: too many tries: ask for a new code")
+	// ErrBrowserCodeCap is an email-path start past BrowserCodesADay codes
+	// in 24 hours: refused in the same transaction that would keep it.
+	ErrBrowserCodeCap = errors.New("auth: too many codes in 24 hours")
 )
 
 // BrowserFlow is one start of a browser's passkey add.
@@ -167,6 +170,18 @@ func NewMemoryBrowserFlows() *MemoryBrowserFlows { return &MemoryBrowserFlows{} 
 func (s *MemoryBrowserFlows) Start(_ context.Context, f BrowserFlow) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	started := f.ExpiresAt.Add(-BrowserFlowTTL)
+	if f.Path == BrowserFlowEmail {
+		n := 0
+		for _, o := range s.flows {
+			if o.Tenant == f.Tenant && o.Subject == f.Subject && o.Path == BrowserFlowEmail && o.started.After(started.Add(-24*time.Hour)) {
+				n++
+			}
+		}
+		if n >= BrowserCodesADay {
+			return ErrBrowserCodeCap
+		}
+	}
 	for i := range s.flows {
 		if s.flows[i].Tenant == f.Tenant && s.flows[i].Subject == f.Subject {
 			s.flows[i].spent = true
@@ -219,6 +234,21 @@ func (s *PostgresBrowserFlows) Start(ctx context.Context, f BrowserFlow) error {
 		return fmt.Errorf("start passkey add: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	// One start at a time per person, so the code cap is read and kept in one
+	// step: two starts at once can't both pass it.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('passkey-browser-flow:' || $1 || ':' || $2, 0))`, f.Tenant, f.Subject); err != nil {
+		return fmt.Errorf("start passkey add: %w", err)
+	}
+	if f.Path == BrowserFlowEmail {
+		var n int
+		if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM cloud_meta.passkey_browser_flows
+WHERE tenant_id = $1 AND subject = $2 AND path = 'email' AND created_at > $3`, f.Tenant, f.Subject, f.ExpiresAt.Add(-BrowserFlowTTL-24*time.Hour).UTC()).Scan(&n); err != nil {
+			return fmt.Errorf("count codes sent: %w", err)
+		}
+		if n >= BrowserCodesADay {
+			return ErrBrowserCodeCap
+		}
+	}
 	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.passkey_browser_flows SET spent_at = NOW()
 WHERE tenant_id = $1 AND subject = $2 AND spent_at IS NULL`, f.Tenant, f.Subject); err != nil {
 		return fmt.Errorf("spend earlier passkey adds: %w", err)
@@ -227,8 +257,8 @@ WHERE tenant_id = $1 AND subject = $2 AND spent_at IS NULL`, f.Tenant, f.Subject
 	if len(f.CodeHash) > 0 {
 		code = f.CodeHash
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO cloud_meta.passkey_browser_flows (flow_hash, tenant_id, subject, issued_at, path, code_hash, expires_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7)`, f.FlowHash, f.Tenant, f.Subject, f.IssuedAt, f.Path, code, f.ExpiresAt.UTC()); err != nil {
+	if _, err := tx.Exec(ctx, `INSERT INTO cloud_meta.passkey_browser_flows (flow_hash, tenant_id, subject, issued_at, path, code_hash, created_at, expires_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, f.FlowHash, f.Tenant, f.Subject, f.IssuedAt, f.Path, code, f.ExpiresAt.Add(-BrowserFlowTTL).UTC(), f.ExpiresAt.UTC()); err != nil {
 		return fmt.Errorf("start passkey add: %w", err)
 	}
 	return tx.Commit(ctx)
@@ -281,7 +311,7 @@ spent_at = CASE WHEN $3 THEN $4::timestamptz ELSE NULL END WHERE flow_hash = $1`
 func (s *PostgresBrowserFlows) CodesSent(ctx context.Context, tenant, subject string, since time.Time) (int, error) {
 	var n int
 	if err := s.pool.QueryRow(ctx, `SELECT COUNT(*) FROM cloud_meta.passkey_browser_flows
-WHERE tenant_id = $1 AND subject = $2 AND path = 'email' AND expires_at - INTERVAL '10 minutes' >= $3`, tenant, subject, since.UTC()).Scan(&n); err != nil {
+WHERE tenant_id = $1 AND subject = $2 AND path = 'email' AND created_at >= $3`, tenant, subject, since.UTC()).Scan(&n); err != nil {
 		return 0, fmt.Errorf("count codes sent: %w", err)
 	}
 	return n, nil

@@ -165,8 +165,8 @@ func checkBrowserFlows(t *testing.T, flows auth.BrowserFlows, tenantID string) {
 	if _, err := flows.Take(ctx, a, tenantID, "ana", "123456", now); !errors.Is(err, auth.ErrBrowserFlow) {
 		t.Fatalf("the right code after the last try: %v", err)
 	}
-	b := start("ana", "111111")
-	if _, err := flows.Take(ctx, b, tenantID, "ana", "111111", now.Add(auth.BrowserFlowTTL)); !errors.Is(err, auth.ErrBrowserFlow) {
+	b := start("eve", "111111")
+	if _, err := flows.Take(ctx, b, tenantID, "eve", "111111", now.Add(auth.BrowserFlowTTL)); !errors.Is(err, auth.ErrBrowserFlow) {
 		t.Fatalf("expired: %v", err)
 	}
 	c := start("ana", "222222")
@@ -182,11 +182,18 @@ func checkBrowserFlows(t *testing.T, flows auth.BrowserFlows, tenantID string) {
 		t.Fatalf("twice: %v", err)
 	}
 	// The codes sent: ana's email-path starts today, the passkey path not counted.
-	if n, err := flows.CodesSent(ctx, tenantID, "ana", now.Add(-time.Hour)); err != nil || n != 4 {
-		t.Fatalf("codes sent %d %v, want 4", n, err)
+	if n, err := flows.CodesSent(ctx, tenantID, "ana", now.Add(-time.Hour)); err != nil || n != 3 {
+		t.Fatalf("codes sent %d %v, want 3", n, err)
 	}
 	if n, _ := flows.CodesSent(ctx, tenantID, "ana", now.Add(time.Hour)); n != 0 {
 		t.Fatalf("codes sent since later: %d", n)
+	}
+	// A fourth email start in 24 hours is refused where it would be kept.
+	id, _ := auth.NewBrowserFlowID()
+	h := auth.BrowserFlowHash(id)
+	if err := flows.Start(ctx, auth.BrowserFlow{FlowHash: h, Tenant: tenantID, Subject: "ana", IssuedAt: now.Format(time.RFC3339), Path: auth.BrowserFlowEmail,
+		CodeHash: auth.BrowserCodeHash(h, "999999"), ExpiresAt: now.Add(auth.BrowserFlowTTL)}); !errors.Is(err, auth.ErrBrowserCodeCap) {
+		t.Fatalf("a %dth code: %v, want ErrBrowserCodeCap", auth.BrowserCodesADay+1, err)
 	}
 	p := start("ben", "")
 	if f, err := flows.Take(ctx, p, tenantID, "ben", "", now); err != nil || f.Path != auth.BrowserFlowPasskey {
@@ -210,3 +217,40 @@ func TestPostgresBrowserFlows(t *testing.T) {
 }
 
 var _ = (*pgxpool.Pool)(nil)
+
+// Invariant: the code cap holds under starts at once: of many email starts sent together, exactly BrowserCodesADay are
+// kept. Category: account auth. Attack: parallel starts each read the count before any is kept, and more codes go out.
+func TestPostgresTheCodeCapHoldsForStartsAtOnce(t *testing.T) {
+	pool := requirePostgres(t)
+	ctx := context.Background()
+	if err := auth.ApplyPasskeysSchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	flows := auth.NewPostgresBrowserFlows(pool)
+	now := time.Now().UTC().Truncate(time.Second)
+	errs := make(chan error, 8)
+	for i := 0; i < 8; i++ {
+		go func() {
+			id, _ := auth.NewBrowserFlowID()
+			h := auth.BrowserFlowHash(id)
+			errs <- flows.Start(ctx, auth.BrowserFlow{FlowHash: h, Tenant: tenantID, Subject: "ana", IssuedAt: now.Format(time.RFC3339),
+				Path: auth.BrowserFlowEmail, CodeHash: auth.BrowserCodeHash(h, "123456"), ExpiresAt: now.Add(auth.BrowserFlowTTL)})
+		}()
+	}
+	kept, capped := 0, 0
+	for i := 0; i < 8; i++ {
+		switch err := <-errs; {
+		case err == nil:
+			kept++
+		case errors.Is(err, auth.ErrBrowserCodeCap):
+			capped++
+		default:
+			t.Fatal(err)
+		}
+	}
+	if kept != auth.BrowserCodesADay || capped != 8-auth.BrowserCodesADay {
+		t.Fatalf("kept %d, capped %d: want %d kept", kept, capped, auth.BrowserCodesADay)
+	}
+}
