@@ -108,8 +108,10 @@ func TestADraftsLinesAreInTheGroupKIFFsDecisionMakesTrue(t *testing.T) {
 		"a write that runs":          {[]any{note("rae-note")}, "change", "goes_ahead"},
 		"a write held every call":    {[]any{held}, "change", "asks_first"},
 		"a write refused every call": {[]any{refusing}, "change", "cant"},
-		"one held and one running":   {[]any{held, note("rae-note2")}, "change", "goes_ahead"},
-		"money KIFF asks for":        {[]any{refund}, "money", "asks_first"},
+		// KIFF decides a call against every Card covering it: one that holds
+		// every call holds it, whatever the other lets run.
+		"one held and one running": {[]any{held, note("rae-note2")}, "change", "asks_first"},
+		"money KIFF asks for":      {[]any{refund}, "money", "asks_first"},
 		// KIFF's ask is a breach a Card that doesn't come home refuses
 		// (mandate's refuses): the call never reaches the owner.
 		"money KIFF asks for on a Card that refuses": {[]any{refundRefusing}, "money", "cant"},
@@ -284,6 +286,46 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
+		if code != http.StatusCreated {
+			t.Fatalf("%s: %d %v", name, code, out)
+		}
+		if groups, _ := groupsOf(t, out); groups["money"] != c.want {
+			t.Errorf("%s: money is %q, want %q (%v)", name, groups["money"], c.want, groups)
+		}
+	}
+}
+
+// Invariant: a draft's money line merges each call across every Card covering it, as KIFF decides it
+// Category: authority
+// Attack: a money opening's calls run within the Cards' figures, or the cap sits on the draft's other Card, and the line says "asks you first"; or a refused-and-held pair reads "can't" while KIFF holds the call for the owner
+// Refused: calls an opening runs within draw goes_ahead; the draft's other Card's cap bounds the call; a refusing Card beside one that comes home draws asks_first
+func TestADraftsMoneyCallsAreMergedAcrossTheirCards(t *testing.T) {
+	t.Parallel()
+	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", HandsOutRead: true}})
+	card := func(id, onExceed string, opens []map[string]any, capped bool, aggs ...map[string]any) map[string]any {
+		g := map[string]any{"action": "refund", "opens": opens}
+		if capped {
+			g["per_action_max"] = []map[string]any{{"quantity": "sum(amount_cents)", "max": 500}}
+		}
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": onExceed,
+			"grants": []map[string]any{g}, "aggregates": aggs}
+	}
+	day := map[string]any{"quantity": "sum(amount_cents)", "limit": 5000, "window": "calendar_day"}
+	within := []map[string]any{{"class": "money", "within": true}}
+	asks := []map[string]any{{"class": "money"}}
+	split := []map[string]any{{"class": "money", "argument": "currency", "value": "USD", "within": true}, {"class": "money", "argument": "currency", "value": "EUR"}}
+	for name, c := range map[string]struct {
+		cards []any
+		want  string
+	}{
+		"USD runs within its figures, EUR asks": {[]any{card("rae-split", "owner", split, true, day)}, "goes_ahead"},
+		"the cap on the draft's other Card":     {[]any{card("rae-total", "owner", within, false, day), card("rae-cap", "owner", within, true, day)}, "goes_ahead"},
+		"no cap on any Card":                    {[]any{card("rae-total", "owner", within, false, day)}, "asks_first"},
+		"a refusing Card alone":                 {[]any{card("rae-refuse", "refuse", asks, true, day)}, "cant"},
+		"refused beside held: KIFF holds":       {[]any{card("rae-refuse", "refuse", asks, true, day), card("rae-held", "owner", asks, true, day)}, "asks_first"},
+	} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, tools)
 		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
 		if code != http.StatusCreated {
 			t.Fatalf("%s: %d %v", name, code, out)

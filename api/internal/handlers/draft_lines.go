@@ -56,15 +56,16 @@ func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []m
 // a guessed one.
 var errLinesUnread = errors.New("KIFF can't say yet what it does with every call")
 
-// drawLines is cardlines.Draw for the gateway Cards in cards: each tool by
-// its category, held where every call is held for the owner (on a Card that
-// comes home, it counts 0 of its calls or KIFF's gate asks) and shut where
-// none runs (KIFF's gate is closed, or, on a Card that doesn't come home, it
-// counts 0 of its calls or KIFF's gate asks: an ask there is a breach that
-// Card refuses, mandate's refuses). A tool with no class KIFF can find is gated as the gateway
-// gates it (irreversible, unknown), in its browser category or unclear.
+// drawLines is cardlines.Draw for the gateway Cards in cards: each drafted
+// tool by its category, its calls merged across every Card that covers them
+// (the draft's and the account's Cards in force for the same agent), as KIFF
+// decides a call against all of them. A call is shut where a covering Card
+// refuses it (its gate is closed, or, on a Card that doesn't come home, it
+// counts 0 of its calls or KIFF's gate asks with no Card beside it that comes
+// home), held where one holds it for the owner, and runs only where none does.
+// A tool with no class KIFF can find is gated as the gateway gates it
+// (irreversible, unknown), in its browser category or unclear.
 func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []mandate.Mandate, doors []cardlines.Door) ([]cardlines.Line, error) {
-	var tools []cardlines.Tool
 	gateway := false
 	for _, m := range cards {
 		gateway = gateway || strings.EqualFold(m.Domain, gatewayDomain)
@@ -91,12 +92,46 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		return nil, errLinesUnread
 	}
 	now := h.now()
-	for _, m := range cards {
-		if !strings.EqualFold(m.Domain, gatewayDomain) {
+	// KIFF decides a call against every Card that covers it: the draft's and
+	// the account's Cards in force read for the same agent. Each tool's calls
+	// are drawn once, merged across those Cards as KIFF merges them: a refusal
+	// wins, then an ask, and only a call no covering Card stops runs. A key is
+	// the category, the tool and which of its calls (every call, those that
+	// hand out access, those an opening runs within its figures).
+	type key struct{ category, action, part string }
+	type calls struct {
+		held, shut bool
+		pay        bool
+	}
+	merged := map[key]*calls{}
+	var keys []key
+	add := func(k key, held, shut, pay bool) {
+		c := merged[k]
+		if c == nil {
+			c = &calls{}
+			merged[k] = c
+			keys = append(keys, k)
+		}
+		c.held, c.shut, c.pay = c.held || held, c.shut || shut, c.pay || pay
+	}
+	drafted := func(action string) bool {
+		return slices.ContainsFunc(cards, func(m mandate.Mandate) bool {
+			return strings.EqualFold(m.Domain, gatewayDomain) && slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return strings.EqualFold(g.Action, action) })
+		})
+	}
+	for _, m := range beside {
+		if !strings.EqualFold(m.Domain, gatewayDomain) || !m.Active(now) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == m.ID }) {
 			continue
 		}
-		owner := m.OnExceed == mandate.OnExceedOwner
+		// A Card in force counts only for the drafted Cards' agent.
+		if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == m.ID || mandate.SameReader(c, m) }) {
+			continue
+		}
+		owner := m.ComesHome()
 		for _, g := range m.Grants {
+			if !drafted(g.Action) {
+				continue
+			}
 			zero := m.HoldsCallsOf(g.Action)
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
@@ -112,17 +147,32 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
 			}
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
-			tool := func(category, gate string) cardlines.Tool {
-				return cardlines.Tool{Category: category, Pay: pay && category == "money",
-					Held: owner && (gate == gateAsks || zero), Shut: gate == gateClosed || (!owner && (gate == gateAsks || zero))}
+			// On a Card that doesn't come home, KIFF's ask is a breach it
+			// refuses, unless a Card beside it that comes home covers the call
+			// (withOwnerAsk): then the ask is held. The Card's own count of 0
+			// still refuses.
+			asked := func(gate string) (held, shut bool) {
+				switch {
+				case gate == gateClosed:
+					return false, true
+				case owner:
+					return gate == gateAsks || zero, false
+				case zero:
+					return false, true
+				case gate == gateAsks && mandate.HomeBeside(m, g, beside, now):
+					return true, false
+				}
+				return false, gate == gateAsks
+			}
+			put := func(category, part, gate string) {
+				held, shut := asked(gate)
+				add(key{category, strings.ToLower(g.Action), part}, held, shut, pay && category == "money")
 			}
 			if !tc.Unknown && tc.HandsOut {
 				// Calls that hand out access open data leaving, gated as KIFF
-				// gates them (accessGate), whether or not that differs from
-				// the tool's other calls (gate_why says so only where it
-				// does). Where only some calls hand out, the others open the
-				// tool's own category too, held by what KIFF does with them.
-				tools = append(tools, tool(cardlines.DataOut, accessGate(g, gv.class)))
+				// gates them (accessGate). Where only some calls hand out, the
+				// others open the tool's own category too.
+				put(cardlines.DataOut, "access", accessGate(g, gv.class))
 				if tc.HandsOutEvery {
 					continue
 				}
@@ -130,8 +180,18 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 					gv.gate = gv.otherwise
 				}
 			}
-			tools = append(tools, tool(c, gv.gate))
+			put(c, "", gv.gate)
+			// A money opening whose calls run within the Cards' figures while
+			// the grant's other calls ask (gate_within): those calls run.
+			if len(gv.within) > 0 {
+				put(c, "within", gateLimits)
+			}
 		}
+	}
+	tools := make([]cardlines.Tool, 0, len(keys))
+	for _, k := range keys {
+		c := merged[k]
+		tools = append(tools, cardlines.Tool{Category: k.category, Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay})
 	}
 	return cardlines.Draw(tools, doors)
 }
