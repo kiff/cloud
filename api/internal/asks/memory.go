@@ -65,6 +65,15 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	if s.paused(a.Tenant, a.Computer) {
 		return ErrPaused
 	}
+	var stales []time.Time
+	for _, o := range s.asks {
+		if o.Tenant == a.Tenant && o.Computer == a.Computer && o.Status == StatusStale && o.EndedAt != nil {
+			stales = append(stales, *o.EndedAt)
+		}
+	}
+	if staleCapped(stales, now) {
+		return ErrStaleCapped
+	}
 	a.Status, a.EndedAt = StatusOpen, nil
 	s.asks[a.ID] = copyAsk(a)
 	return nil
@@ -107,6 +116,20 @@ func (s *MemoryStore) Decline(_ context.Context, id, tenant, phone string, now t
 		return copyAsk(a), ErrNotOpen
 	}
 	return s.end(a, StatusDeclined, now), nil
+}
+
+func (s *MemoryStore) Stale(_ context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok || a.Tenant != tenant || a.Phone != phone {
+		return Ask{}, ErrNotFound
+	}
+	if a.Status != StatusOpen || a.Service != ServicePlanque {
+		return copyAsk(a), ErrNotOpen
+	}
+	return s.end(a, StatusStale, now), nil
 }
 
 func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
