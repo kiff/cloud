@@ -2,34 +2,9 @@ package cardlines
 
 import (
 	"errors"
-	"strings"
+	"slices"
 	"testing"
 )
-
-func TestParseReadsTheLinesAndRefusesAnyItCantRead(t *testing.T) {
-	lines, err := Parse([]byte(`[{"group":"goes_ahead","category":"money","words":"  Refunds a payment, up to €204 each "},` +
-		`{"group":"goes_ahead","category":"send","door":"email","words":"Answers the person who wrote, through its door"}]`))
-	if err != nil || len(lines) != 2 || lines[0].Words != "Refunds a payment, up to €204 each" || lines[1].Door != "email" {
-		t.Fatalf("got %+v, %v", lines, err)
-	}
-	if lines, err := Parse(nil); err != nil || lines != nil {
-		t.Fatalf("no lines: %+v, %v", lines, err)
-	}
-	for _, bad := range []string{
-		`{"group":"goes_ahead"}`,
-		`[{"group":"maybe","category":"read","words":"x"}]`,
-		`[{"group":"cant","category":"teleport","words":"x"}]`,
-		`[{"group":"cant","category":"send","words":"  "}]`,
-		`[{"group":"cant","category":"send","words":"two\nlines"}]`,
-		`[{"group":"cant","category":"send","words":"` + strings.Repeat("a", MaxWords+1) + `"}]`,
-		`[{"group":"cant","category":"send","words":"x","tool":"stripe_refund"}]`,
-		`[` + strings.TrimSuffix(strings.Repeat(`{"group":"cant","category":"send","words":"x"},`, MaxLines+1), ",") + `]`,
-	} {
-		if _, err := Parse([]byte(bad)); !errors.Is(err, ErrShape) {
-			t.Errorf("%.60s: got %v, want ErrShape", bad, err)
-		}
-	}
-}
 
 func TestCategoryOfReadsStructureOnly(t *testing.T) {
 	for _, c := range []struct {
@@ -54,50 +29,58 @@ func TestCategoryOfReadsStructureOnly(t *testing.T) {
 	}
 }
 
-func TestUnderstatesRefusesAnOpenedCategoryDrawnAsCantOrLeftOut(t *testing.T) {
-	lines := []Line{
-		{Group: GoesAhead, Category: "money", Words: "Refunds a payment"},
-		{Group: GoesAhead, Category: "read", Words: "Looks up the payments"},
-		{Group: Cant, Category: "unclear", Words: "Anything it can't read clearly, it doesn't do"},
+// Each category the Cards open has one line, in the group the Cards make
+// true; the truth notes of the category lines, one case each.
+func TestDrawPutsEachCategoryInTheGroupItsCardsMakeTrue(t *testing.T) {
+	groupOf := func(lines []Line, c string) []string {
+		var out []string
+		for _, l := range lines {
+			if l.Category == c && l.Door == "" {
+				out = append(out, l.Group)
+			}
+		}
+		return out
 	}
-	if c, bad := Understates(lines, []string{"money", "read"}, nil); bad {
-		t.Fatalf("understates %s", c)
-	}
-	can := append([]Line{{Group: Cant, Category: "money", Words: "Never refunds"}}, lines[1:]...)
-	if c, bad := Understates(can, []string{"money", "read"}, nil); !bad || c != "money" {
-		t.Fatalf("a Can't line for money the Cards open: got %q, %v", c, bad)
-	}
-	if c, bad := Understates(lines[1:], []string{"money", "read"}, nil); !bad || c != "money" {
-		t.Fatalf("money left out: got %q, %v", c, bad)
-	}
-	// A replying door's line is the door's, never a Card's category.
-	door := append([]Line{{Group: GoesAhead, Category: "money", Door: "email", Words: "x"}}, lines[1:]...)
-	if c, bad := Understates(door, []string{"money", "read"}, nil); !bad || c != "money" {
-		t.Fatalf("a door's line stood for money: got %q, %v", c, bad)
-	}
-	if _, bad := Understates(nil, []string{"money"}, nil); bad {
-		t.Fatal("a draft with no lines is drawn from its Cards, never refused for them")
-	}
-	// Asks first (or hands to you) for a category a Card's gate decides draws it only where the Cards hold every call.
-	asks := []Line{{Group: AsksFirst, Category: "change", Words: "Changes a note; asks you first"}, lines[2]}
-	if c, bad := Understates(asks, []string{"change"}, map[string]bool{"change": false}); !bad || c != "change" {
-		t.Fatalf("asks first for a change that runs: got %q, %v", c, bad)
-	}
-	if c, bad := Understates(asks, []string{"change"}, map[string]bool{"change": true}); bad {
-		t.Fatalf("asks first for a change held every call: understates %s", c)
-	}
-	hands := []Line{{Group: HandsToYou, Category: "send", Words: "Hands the reply to you"}, lines[2]}
-	if c, bad := Understates(hands, []string{"send"}, nil); !bad || c != "send" {
-		t.Fatalf("hands to you for a send that runs: got %q, %v", c, bad)
-	}
-	// No category is exempt: asks first for search, data leaving or unclear needs Cards that hold every call too.
-	for _, c := range []string{"search", "data_out", "unclear", "identity"} {
-		if got, bad := Understates([]Line{{Group: AsksFirst, Category: c, Words: "x"}}, []string{c}, nil); !bad || got != c {
-			t.Errorf("asks first for %s that runs: got %q, %v", c, got, bad)
+	for name, c := range map[string]struct {
+		tools    []Tool
+		category string
+		want     []string
+	}{
+		"running within its figures, a live category goes ahead": {[]Tool{{Category: "read"}}, "read", []string{GoesAhead}},
+		"held, it asks":  {[]Tool{{Category: "change", Held: true}}, "change", []string{AsksFirst}},
+		"shut, it can't": {[]Tool{{Category: "change", Shut: true}}, "change", []string{Cant}},
+		"one tool held and one running: it goes ahead": {[]Tool{{Category: "change", Held: true}, {Category: "change"}}, "change", []string{GoesAhead}},
+		"one held and one shut: it asks":               {[]Tool{{Category: "change", Held: true}, {Category: "change", Shut: true}}, "change", []string{AsksFirst}},
+		"not live, it never goes ahead":                {[]Tool{{Category: DataOut}}, DataOut, []string{AsksFirst}},
+		"identity hands to you":                        {[]Tool{{Category: Identity}}, Identity, []string{HandsToYou}},
+		"the browser's pay alone hands to you":         {[]Tool{{Category: "money", Pay: true}}, "money", []string{HandsToYou}},
+		"the browser's pay held asks":                  {[]Tool{{Category: "money", Pay: true, Held: true}}, "money", []string{AsksFirst}},
+		"money with another tool follows its Cards":    {[]Tool{{Category: "money", Pay: true}, {Category: "money"}}, "money", []string{GoesAhead}},
+		"an unclear tool held asks":                    {[]Tool{{Category: "unclear", Held: true}}, "unclear", []string{AsksFirst}},
+		"an unclear tool shut can't":                   {[]Tool{{Category: "unclear", Shut: true}}, "unclear", []string{Cant}},
+		"no unclear tool: its line can't":              {[]Tool{{Category: "read"}}, "unclear", []string{Cant}},
+		"closed is always under can't":                 {[]Tool{{Category: "read"}}, "closed", []string{Cant}},
+		"a category no Card opens has no line":         {[]Tool{{Category: "read"}}, "change", nil},
+	} {
+		lines, err := Draw(c.tools, nil)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if got := groupOf(lines, c.category); !slices.Equal(got, c.want) {
+			t.Errorf("%s: %s is %q, want %q", name, c.category, got, c.want)
 		}
 	}
-	// A hand-over to the person is true of identity by the tool's nature.
-	if got, bad := Understates([]Line{{Group: HandsToYou, Category: "identity", Words: "x"}}, []string{"identity"}, nil); bad {
-		t.Errorf("hands to you for identity: understates %s", got)
+	if _, err := Draw([]Tool{{Category: "unclear"}}, nil); !errors.Is(err, ErrUnclearUnheld) {
+		t.Errorf("an unclear tool running unheld: %v", err)
+	}
+	// The closed line is the last cant line, after the shut categories and
+	// the unclear one; then one send line per replying door.
+	lines, _ := Draw([]Tool{{Category: "change", Shut: true}, {Category: "unclear", Shut: true}, {Category: "read"}},
+		[]Door{{ID: "email", Replies: "auto"}, {ID: "sms", Replies: "ask"}, {ID: "web"}})
+	want := []Line{{Group: GoesAhead, Category: "read"}, {Group: Cant, Category: "change"}, {Group: Cant, Category: "unclear"},
+		{Group: Cant, Category: "closed"}, {Group: GoesAhead, Category: "send", Door: "email"}, {Group: AsksFirst, Category: "send", Door: "sms"}}
+	if !slices.Equal(lines, want) {
+		t.Errorf("order:\n%+v\nwant\n%+v", lines, want)
 	}
 }
