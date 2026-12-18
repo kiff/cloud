@@ -34,8 +34,36 @@ func TestCardGrammarMatchesKIFFsChecks(t *testing.T) {
 		"a window added": func(g *contract.Grammar) {
 			g.Windows = append(g.Windows, contract.GrammarWindow{ID: "monthly", Resets: "rolling"})
 		},
-		"a quantity renamed": func(g *contract.Grammar) { g.Quantities = []contract.GrammarQuantity{g.Quantities[0], {ID: "avg"}} },
-		"measures swapped":   func(g *contract.Grammar) { g.Measures[0].DefaultFor, g.Measures[1].DefaultFor = "sum", "count" },
+		"a quantity renamed":           func(g *contract.Grammar) { g.Quantities = []contract.GrammarQuantity{g.Quantities[0], {ID: "avg"}} },
+		"rolling_24h of 1500 minutes":  func(g *contract.Grammar) { v := int64(1500); g.Windows[2].Minutes = &v },
+		"calendar_day of 1380 minutes": func(g *contract.Grammar) { v := int64(1380); g.Windows[0].Minutes = &v },
+		"lifetime with minutes":        func(g *contract.Grammar) { v := int64(60); g.Windows[4].Minutes = &v },
+		"rolling_1h without minutes":   func(g *contract.Grammar) { g.Windows[1].Minutes = nil },
+		"calendar_day rolling":         func(g *contract.Grammar) { g.Windows[0].Resets = "rolling" },
+		"rolling_7d at midnight":       func(g *contract.Grammar) { g.Windows[3].Resets = "midnight_local" },
+		"lifetime rolling":             func(g *contract.Grammar) { g.Windows[4].Resets = "rolling" },
+		"count with a parameter":       func(g *contract.Grammar) { v := true; g.Quantities[0].Parameter = &v },
+		"sum without a parameter":      func(g *contract.Grammar) { v := false; g.Quantities[1].Parameter = &v },
+		"count per action":             func(g *contract.Grammar) { v := true; g.Quantities[0].PerAction = &v },
+		"sum not per action":           func(g *contract.Grammar) { v := false; g.Quantities[1].PerAction = &v },
+		"measures swapped":             func(g *contract.Grammar) { g.Measures[0].DefaultFor, g.Measures[1].DefaultFor = "sum", "count" },
+	}
+	// The served shapes as literals: with the file and KIFF tied, only a
+	// literal catches both moving together.
+	served := map[string]string{}
+	for _, w := range contract.CardGrammar().Windows {
+		served[w.ID] = w.Resets + " " + minutesText(w.Minutes)
+	}
+	for _, q := range contract.CardGrammar().Quantities {
+		served[q.ID] = fmt.Sprintf("parameter %t per_action %t", *q.Parameter, *q.PerAction)
+	}
+	want := map[string]string{
+		"calendar_day": "midnight_local 1440", "rolling_1h": "rolling 60", "rolling_24h": "rolling 1440",
+		"rolling_7d": "rolling 10080", "lifetime": "never no",
+		"count": "parameter false per_action false", "sum": "parameter true per_action true",
+	}
+	if fmt.Sprint(served) != fmt.Sprint(want) {
+		t.Errorf("served shapes %v, want %v", served, want)
 	}
 	for name, plant := range plants {
 		g := copyGrammar(contract.CardGrammar())
@@ -52,6 +80,16 @@ func copyGrammar(g contract.Grammar) contract.Grammar {
 	g.Bounds, g.Guard = &b, &gd
 	g.Windows = append([]contract.GrammarWindow(nil), g.Windows...)
 	g.Quantities = append([]contract.GrammarQuantity(nil), g.Quantities...)
+	for i := range g.Windows {
+		if m := g.Windows[i].Minutes; m != nil {
+			v := *m
+			g.Windows[i].Minutes = &v
+		}
+	}
+	for i := range g.Quantities {
+		p, a := *g.Quantities[i].Parameter, *g.Quantities[i].PerAction
+		g.Quantities[i].Parameter, g.Quantities[i].PerAction = &p, &a
+	}
 	g.Measures = append([]contract.GrammarMeasure(nil), g.Measures...)
 	return g
 }

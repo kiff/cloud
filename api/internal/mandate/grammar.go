@@ -5,6 +5,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/contract"
 )
 
@@ -66,6 +67,28 @@ func grammarMatches(g contract.Grammar) error {
 	if want := []string{string(KindCount), string(KindSum)}; !slices.Equal(quantities, want) {
 		return fmt.Errorf("quantities are %v in the file and %v in KIFF", quantities, want)
 	}
+	for _, w := range g.Windows {
+		resets, minutes, err := windowShape(Window(w.ID))
+		if err != nil {
+			return err
+		}
+		if w.Resets != resets {
+			return fmt.Errorf("window %s resets %s in the file and %s in KIFF", w.ID, w.Resets, resets)
+		}
+		if (w.Minutes == nil) != (minutes == nil) || (minutes != nil && *w.Minutes != *minutes) {
+			return fmt.Errorf("window %s is %s minutes in the file and %s in KIFF", w.ID, minutesText(w.Minutes), minutesText(minutes))
+		}
+	}
+	for _, q := range g.Quantities {
+		parameter, perAction, err := quantityShape(q.ID)
+		if err != nil {
+			return err
+		}
+		if *q.Parameter != parameter || *q.PerAction != perAction {
+			return fmt.Errorf("quantity %s is parameter %t, per_action %t in the file and parameter %t, per_action %t in KIFF",
+				q.ID, *q.Parameter, *q.PerAction, parameter, perAction)
+		}
+	}
 	for _, m := range g.Measures {
 		q := Quantity{Kind: QuantityKind(m.DefaultFor)}
 		if got := (Aggregate{Quantity: q}).EffectiveMeasure(); string(got) != m.ID {
@@ -73,4 +96,67 @@ func grammarMatches(g contract.Grammar) error {
 		}
 	}
 	return nil
+}
+
+// windowShape reads a window's reset and length from Window.Start, the code
+// that sums usage, not from a table beside it: a window that never resets
+// starts at the zero time; a rolling one starts the same span before any
+// instant, in any location; one that resets at midnight starts at midnight
+// in the Card's location, and its length is one calendar day there.
+func windowShape(w Window) (resets string, minutes *int64, err error) {
+	paris, err := time.LoadLocation("Europe/Paris")
+	if err != nil {
+		paris = time.FixedZone("UTC+1", 3600)
+	}
+	a := time.Date(2026, 3, 4, 15, 17, 0, 0, time.UTC)
+	b := time.Date(2026, 7, 9, 3, 41, 0, 0, time.UTC)
+	start := func(now time.Time, loc *time.Location) time.Time {
+		s, e := w.Start(now, loc)
+		if e != nil && err == nil {
+			err = e
+		}
+		return s
+	}
+	sa, sb, sp := start(a, time.UTC), start(b, time.UTC), start(a, paris)
+	if err != nil {
+		return "", nil, err
+	}
+	span := func(d time.Duration) *int64 { m := int64(d / time.Minute); return &m }
+	switch {
+	case sa.IsZero() && sb.IsZero() && sp.IsZero():
+		return "never", nil, nil
+	case a.Sub(sa) == b.Sub(sb) && a.Sub(sa) == a.Sub(sp) && a.Sub(sa)%time.Minute == 0:
+		return "rolling", span(a.Sub(sa)), nil
+	}
+	pa := a.In(paris)
+	if sp.Equal(time.Date(pa.Year(), pa.Month(), pa.Day(), 0, 0, 0, 0, paris)) && sa.Equal(time.Date(2026, 3, 4, 0, 0, 0, 0, time.UTC)) {
+		next := start(sa.AddDate(0, 0, 1).Add(time.Minute), time.UTC)
+		return "midnight_local", span(next.Sub(sa)), err
+	}
+	return "", nil, fmt.Errorf("window %s resets in a way the grammar has no word for", w)
+}
+
+func minutesText(m *int64) string {
+	if m == nil {
+		return "no"
+	}
+	return fmt.Sprint(*m)
+}
+
+// quantityShape reads a quantity form from what KIFF takes: ParseQuantity
+// says whether it names a parameter, and Validate whether a Card may cap
+// one call with it (a per_action_max on an action declaring that number).
+func quantityShape(id string) (parameter, perAction bool, err error) {
+	q, err := ParseQuantity(id)
+	if err != nil {
+		if q, err = ParseQuantity(id + "(amount)"); err != nil {
+			return false, false, fmt.Errorf("quantity %s is not a form KIFF reads", id)
+		}
+		parameter = true
+	}
+	actions := []domain.ActionSpec{{Name: "refund", Parameters: []domain.ParameterSpec{{Name: "amount", Type: "integer"}}}}
+	card := Mandate{Subject: "a",
+		Grants:     []Grant{{Action: "refund", PerAction: []PerActionLimit{{Quantity: q, Max: 1}}}},
+		Aggregates: []Aggregate{{Quantity: Quantity{Kind: KindCount}, Limit: 5, Window: WindowCalendarDay}}}
+	return parameter, Validate(card, actions) == nil, nil
 }
