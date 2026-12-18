@@ -122,10 +122,19 @@ func (f *studioFakeAPI) start(t *testing.T) *httptest.Server {
 		f.draftYAML = string(body)
 		f.draftUpdatedAt = time.Now().Unix()
 		f.mu.Unlock()
-		writeJSONForTest(w, http.StatusOK, map[string]any{
-			"yaml":       string(body),
-			"updated_at": time.Now().Unix(),
-		})
+		// As the api: a draft always saves; a complete one parses and is
+		// worded, an incomplete one carries what's left.
+		out := map[string]any{"yaml": string(body), "updated_at": time.Now().Unix()}
+		if y := string(body); strings.Contains(y, "states: []") || strings.Contains(y, "TODO") {
+			out["issues"] = []map[string]any{{"path": "states", "message": "a state machine is required before activation"}}
+			out["lines_error"] = "invalid"
+		} else {
+			name, _, _ := strings.Cut(strings.TrimPrefix(y, "domain: "), "\n")
+			out["parsed"] = map[string]any{"domain": name}
+			out["digest"] = strings.Repeat("f", 64)
+			out["lines"] = []string{"A " + name + " goes: requested → refunded"}
+		}
+		writeJSONForTest(w, http.StatusOK, out)
 	})
 	mux.HandleFunc("DELETE /v1/me/domain/draft", func(w http.ResponseWriter, _ *http.Request) {
 		f.mu.Lock()

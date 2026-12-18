@@ -216,6 +216,14 @@ func TestACustomNameReadsOnlyAsPlainWords(t *testing.T) {
 		"a name over 64 runes": func(n *domain.NamesSpec) { n.Actions = map[string]string{"WATER_PLANT": strings.Repeat("é", 65)} },
 		"an empty template":    func(n *domain.NamesSpec) { n.Template = "" },
 		"a control in a param": func(n *domain.NamesSpec) { n.Params = map[string]string{"x": "the\x07amount"} },
+		// Two states that read alike would let a line say one while the
+		// Card means the other: a joiner makes no visible difference.
+		"two states alike but for a joiner": func(n *domain.NamesSpec) {
+			n.States = map[string]string{"": "new", "THIRSTY": "watered", "WATERED": "wat\u200Cered"}
+		},
+		"two states named the same": func(n *domain.NamesSpec) {
+			n.States = map[string]string{"": "new", "THIRSTY": "watered", "WATERED": "watered"}
+		},
 	} {
 		spec := custom(t, customYAML)
 		n := spec.Names["en"]

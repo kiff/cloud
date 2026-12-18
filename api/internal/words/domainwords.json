@@ -2028,6 +2028,1638 @@
     "the": "發票"
    }
   },
+  "retention-credit": {
+   "ar": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "تصعيد الملف",
+     "ISSUE_STORE_CREDIT": "منح رصيد المتجر"
+    },
+    "lead": "مراحل الملف",
+    "roles": {
+     "admin": "المسؤولين",
+     "support": "الدعم"
+    },
+    "states": {
+     "": "جديد",
+     "CLOSED": "مغلق",
+     "CREDITED": "مُنح رصيده",
+     "ELIGIBLE": "مؤهل للرصيد"
+    },
+    "template": "رصيد المتجر",
+    "the": "الملف"
+   },
+   "az": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Müştəri işini yuxarı ötürmək",
+     "ISSUE_STORE_CREDIT": "Mağaza krediti vermək"
+    },
+    "lead": "Müştəri işinin mərhələləri",
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Dəstək"
+    },
+    "states": {
+     "": "yeni",
+     "CLOSED": "bağlı",
+     "CREDITED": "kredit verilmiş",
+     "ELIGIBLE": "kreditə uyğun"
+    },
+    "template": "mağaza krediti",
+    "the": "müştəri işi"
+   },
+   "bg": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Ескалиране на случая",
+     "ISSUE_STORE_CREDIT": "Даване на кредит в магазина"
+    },
+    "lead": "Етапи на случай",
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддръжка"
+    },
+    "states": {
+     "": "нов",
+     "CLOSED": "затворен",
+     "CREDITED": "кредитиран",
+     "ELIGIBLE": "допустим за кредит"
+    },
+    "template": "кредит в магазина",
+    "the": "случаят"
+   },
+   "bn": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "কেসটি উপরে পাঠানো",
+     "ISSUE_STORE_CREDIT": "স্টোর ক্রেডিট দেওয়া"
+    },
+    "lead": "একটি কেসের ধাপ",
+    "roles": {
+     "admin": "অ্যাডমিন",
+     "support": "সাপোর্ট"
+    },
+    "states": {
+     "": "নতুন",
+     "CLOSED": "বন্ধ",
+     "CREDITED": "ক্রেডিট দেওয়া হয়েছে",
+     "ELIGIBLE": "ক্রেডিটের যোগ্য"
+    },
+    "template": "স্টোর ক্রেডিটের",
+    "the": "কেসটি"
+   },
+   "ca": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Escalar el cas",
+     "ISSUE_STORE_CREDIT": "Donar crèdit a la botiga"
+    },
+    "lead": "Passos d'un cas",
+    "roles": {
+     "admin": "Administradors",
+     "support": "Suport"
+    },
+    "states": {
+     "": "nou",
+     "CLOSED": "tancat",
+     "CREDITED": "acreditat",
+     "ELIGIBLE": "apte per a crèdit"
+    },
+    "template": "el crèdit a la botiga",
+    "the": "el cas"
+   },
+   "cs": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Eskalovat případ",
+     "ISSUE_STORE_CREDIT": "Připsat kredit v obchodě"
+    },
+    "lead": "Kroky případu",
+    "roles": {
+     "admin": "Správci",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nový",
+     "CLOSED": "uzavřený",
+     "CREDITED": "vyřízený kreditem",
+     "ELIGIBLE": "způsobilý pro kredit"
+    },
+    "template": "kredit v obchodě",
+    "the": "případ"
+   },
+   "de": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Fall eskalieren",
+     "ISSUE_STORE_CREDIT": "Guthaben geben"
+    },
+    "lead": "Ablauf eines Falls",
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "neu",
+     "CLOSED": "geschlossen",
+     "CREDITED": "gutgeschrieben",
+     "ELIGIBLE": "für Guthaben freigegeben"
+    },
+    "template": "Guthaben",
+    "the": "der Fall"
+   },
+   "el": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Κλιμάκωση της υπόθεσης",
+     "ISSUE_STORE_CREDIT": "Παροχή πίστωσης καταστήματος"
+    },
+    "lead": "Στάδια μιας υπόθεσης",
+    "roles": {
+     "admin": "Διαχειριστές",
+     "support": "Υποστήριξη"
+    },
+    "states": {
+     "": "νέα",
+     "CLOSED": "κλειστή",
+     "CREDITED": "πιστωμένη",
+     "ELIGIBLE": "επιλέξιμη για πίστωση"
+    },
+    "template": "την πίστωση καταστήματος",
+    "the": "η υπόθεση"
+   },
+   "en": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Escalate the case",
+     "ISSUE_STORE_CREDIT": "Give store credit"
+    },
+    "lead": "A retention case goes",
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "new",
+     "CLOSED": "closed",
+     "CREDITED": "credited",
+     "ELIGIBLE": "eligible for credit"
+    },
+    "template": "store credit",
+    "the": "the case"
+   },
+   "es": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Escalar el caso",
+     "ISSUE_STORE_CREDIT": "Dar crédito en tienda"
+    },
+    "lead": "Pasos de un caso",
+    "roles": {
+     "admin": "Administradores",
+     "support": "Soporte"
+    },
+    "states": {
+     "": "nuevo",
+     "CLOSED": "cerrado",
+     "CREDITED": "acreditado",
+     "ELIGIBLE": "apto para crédito"
+    },
+    "template": "crédito en tienda",
+    "the": "el caso"
+   },
+   "et": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Juhtumi edasisuunamine",
+     "ISSUE_STORE_CREDIT": "Poekrediidi andmine"
+    },
+    "lead": "Juhtumi sammud",
+    "roles": {
+     "admin": "Administraatorid",
+     "support": "Tugi"
+    },
+    "states": {
+     "": "uus",
+     "CLOSED": "suletud",
+     "CREDITED": "krediteeritud",
+     "ELIGIBLE": "krediidiks sobiv"
+    },
+    "template": "poekrediidi",
+    "the": "juhtum"
+   },
+   "fr": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Faire remonter le dossier",
+     "ISSUE_STORE_CREDIT": "Accorder un avoir en boutique"
+    },
+    "lead": "Étapes d'un dossier",
+    "roles": {
+     "admin": "les administrateurs",
+     "support": "le support"
+    },
+    "states": {
+     "": "nouveau",
+     "CLOSED": "fermé",
+     "CREDITED": "crédité",
+     "ELIGIBLE": "éligible à un avoir"
+    },
+    "template": "les avoirs en boutique",
+    "the": "le dossier"
+   },
+   "he": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "העברת התיק לגורם בכיר",
+     "ISSUE_STORE_CREDIT": "מתן זיכוי בחנות"
+    },
+    "lead": "שלבי תיק",
+    "roles": {
+     "admin": "מנהלים",
+     "support": "תמיכה"
+    },
+    "states": {
+     "": "חדש",
+     "CLOSED": "סגור",
+     "CREDITED": "זוכה",
+     "ELIGIBLE": "זכאי לזיכוי"
+    },
+    "template": "זיכוי בחנות",
+    "the": "התיק"
+   },
+   "hi": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "मामला आगे बढ़ाना",
+     "ISSUE_STORE_CREDIT": "स्टोर क्रेडिट देना"
+    },
+    "lead": "मामले के चरण",
+    "roles": {
+     "admin": "एडमिन",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नया",
+     "CLOSED": "बंद",
+     "CREDITED": "क्रेडिट मिल चुका",
+     "ELIGIBLE": "क्रेडिट के योग्य"
+    },
+    "template": "स्टोर क्रेडिट के",
+    "the": "मामला"
+   },
+   "hr": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Eskalirati slučaj",
+     "ISSUE_STORE_CREDIT": "Dodijeliti kredit u trgovini"
+    },
+    "lead": "Koraci slučaja",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "novi",
+     "CLOSED": "zatvoren",
+     "CREDITED": "riješen kreditom",
+     "ELIGIBLE": "prihvatljiv za kredit"
+    },
+    "template": "kredit u trgovini",
+    "the": "slučaj"
+   },
+   "hu": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Az ügy továbbítása",
+     "ISSUE_STORE_CREDIT": "Bolti jóváírás adása"
+    },
+    "lead": "Egy ügy lépései",
+    "roles": {
+     "admin": "Adminisztrátorok",
+     "support": "Ügyfélszolgálat"
+    },
+    "states": {
+     "": "új",
+     "CLOSED": "lezárt",
+     "CREDITED": "jóváírt",
+     "ELIGIBLE": "jóváírásra jogosult"
+    },
+    "template": "bolti jóváírási",
+    "the": "az ügy"
+   },
+   "hy": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Գործի փոխանցում վերադասին",
+     "ISSUE_STORE_CREDIT": "Խանութի կրեդիտի տրամադրում"
+    },
+    "lead": "Գործի փուլերը",
+    "roles": {
+     "admin": "Ադմինիստրատորներ",
+     "support": "Աջակցություն"
+    },
+    "states": {
+     "": "նոր",
+     "CLOSED": "փակված",
+     "CREDITED": "կրեդիտավորված",
+     "ELIGIBLE": "կրեդիտի իրավունք ունեցող"
+    },
+    "template": "խանութի կրեդիտի",
+    "the": "գործը"
+   },
+   "id": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Mengeskalasi kasus",
+     "ISSUE_STORE_CREDIT": "Memberi kredit toko"
+    },
+    "lead": "Tahapan kasus",
+    "roles": {
+     "admin": "Admin",
+     "support": "Dukungan"
+    },
+    "states": {
+     "": "baru",
+     "CLOSED": "ditutup",
+     "CREDITED": "sudah diberi kredit",
+     "ELIGIBLE": "layak mendapat kredit"
+    },
+    "template": "kredit toko",
+    "the": "kasus"
+   },
+   "it": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Inoltrare il caso a un responsabile",
+     "ISSUE_STORE_CREDIT": "Concedere credito in negozio"
+    },
+    "lead": "Passaggi di un caso",
+    "roles": {
+     "admin": "Amministratori",
+     "support": "Assistenza"
+    },
+    "states": {
+     "": "nuovo",
+     "CLOSED": "chiuso",
+     "CREDITED": "accreditato",
+     "ELIGIBLE": "idoneo al credito"
+    },
+    "template": "il credito in negozio",
+    "the": "il caso"
+   },
+   "ja": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "ケースをエスカレーションする",
+     "ISSUE_STORE_CREDIT": "ストアクレジットを付与する"
+    },
+    "lead": "ケースの流れ",
+    "roles": {
+     "admin": "管理者",
+     "support": "サポート"
+    },
+    "states": {
+     "": "新規",
+     "CLOSED": "クローズ済み",
+     "CREDITED": "クレジット付与済み",
+     "ELIGIBLE": "クレジット対象"
+    },
+    "template": "ストアクレジット",
+    "the": "ケース"
+   },
+   "ka": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "საქმის ზემდგომისთვის გადაცემა",
+     "ISSUE_STORE_CREDIT": "მაღაზიის კრედიტის მიცემა"
+    },
+    "lead": "საქმის ეტაპები",
+    "roles": {
+     "admin": "ადმინისტრატორები",
+     "support": "მხარდაჭერა"
+    },
+    "states": {
+     "": "ახალი",
+     "CLOSED": "დახურული",
+     "CREDITED": "დაკრედიტებული",
+     "ELIGIBLE": "კრედიტისთვის შესაფერისი"
+    },
+    "template": "მაღაზიის კრედიტის",
+    "the": "საქმე"
+   },
+   "km": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "បញ្ជូនករណីទៅថ្នាក់លើ",
+     "ISSUE_STORE_CREDIT": "ផ្តល់ឥណទានហាង"
+    },
+    "lead": "ជំហាននៃករណី",
+    "roles": {
+     "admin": "អ្នកគ្រប់គ្រង",
+     "support": "ផ្នែកជំនួយ"
+    },
+    "states": {
+     "": "ថ្មី",
+     "CLOSED": "បានបិទ",
+     "CREDITED": "បានផ្តល់ឥណទាន",
+     "ELIGIBLE": "មានសិទ្ធិទទួលឥណទាន"
+    },
+    "template": "ឥណទានហាង",
+    "the": "ករណី"
+   },
+   "ko": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "케이스 에스컬레이션하기",
+     "ISSUE_STORE_CREDIT": "스토어 크레딧 지급하기"
+    },
+    "lead": "케이스 단계",
+    "roles": {
+     "admin": "관리자",
+     "support": "지원팀"
+    },
+    "states": {
+     "": "새 케이스",
+     "CLOSED": "종료",
+     "CREDITED": "크레딧 지급 완료",
+     "ELIGIBLE": "크레딧 대상"
+    },
+    "template": "스토어 크레딧",
+    "the": "케이스"
+   },
+   "lo": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "ສົ່ງກໍລະນີຂຶ້ນໄປ",
+     "ISSUE_STORE_CREDIT": "ໃຫ້ເຄຣດິດຮ້ານ"
+    },
+    "lead": "ຂັ້ນຕອນຂອງກໍລະນີ",
+    "roles": {
+     "admin": "ຜູ້ດູແລລະບົບ",
+     "support": "ຝ່າຍຊ່ວຍເຫຼືອ"
+    },
+    "states": {
+     "": "ໃໝ່",
+     "CLOSED": "ປິດແລ້ວ",
+     "CREDITED": "ໄດ້ຮັບເຄຣດິດແລ້ວ",
+     "ELIGIBLE": "ມີສິດໄດ້ຮັບເຄຣດິດ"
+    },
+    "template": "ເຄຣດິດຮ້ານ",
+    "the": "ກໍລະນີ"
+   },
+   "lt": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Perduoti atvejį aukščiau",
+     "ISSUE_STORE_CREDIT": "Suteikti parduotuvės kreditą"
+    },
+    "lead": "Atvejo etapai",
+    "roles": {
+     "admin": "Administratoriai",
+     "support": "Pagalba"
+    },
+    "states": {
+     "": "naujas",
+     "CLOSED": "uždarytas",
+     "CREDITED": "kredituotas",
+     "ELIGIBLE": "tinkamas kreditui"
+    },
+    "template": "parduotuvės kredito",
+    "the": "atvejis"
+   },
+   "lv": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Nodot lietu augstāk",
+     "ISSUE_STORE_CREDIT": "Piešķirt veikala kredītu"
+    },
+    "lead": "Lietas soļi",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Atbalsts"
+    },
+    "states": {
+     "": "jauna",
+     "CLOSED": "slēgta",
+     "CREDITED": "kreditēta",
+     "ELIGIBLE": "atbilstoša kredītam"
+    },
+    "template": "veikala kredīta",
+    "the": "lieta"
+   },
+   "mk": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Ескалирање на случајот",
+     "ISSUE_STORE_CREDIT": "Давање кредит во продавница"
+    },
+    "lead": "Чекори на случај",
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддршка"
+    },
+    "states": {
+     "": "нов",
+     "CLOSED": "затворен",
+     "CREDITED": "кредитиран",
+     "ELIGIBLE": "подобен за кредит"
+    },
+    "template": "кредит во продавница",
+    "the": "случајот"
+   },
+   "mn": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Хэргийг дээш шилжүүлэх",
+     "ISSUE_STORE_CREDIT": "Дэлгүүрийн кредит олгох"
+    },
+    "lead": "Хэргийн үе шат",
+    "roles": {
+     "admin": "Админууд",
+     "support": "Дэмжлэг"
+    },
+    "states": {
+     "": "шинэ",
+     "CLOSED": "хаагдсан",
+     "CREDITED": "кредит олгогдсон",
+     "ELIGIBLE": "кредит авах эрхтэй"
+    },
+    "template": "дэлгүүрийн кредитийн",
+    "the": "хэрэг"
+   },
+   "ne": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "केस माथि पठाउने",
+     "ISSUE_STORE_CREDIT": "स्टोर क्रेडिट दिने"
+    },
+    "lead": "केसका चरणहरू",
+    "roles": {
+     "admin": "एडमिनहरू",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नयाँ",
+     "CLOSED": "बन्द",
+     "CREDITED": "क्रेडिट दिइएको",
+     "ELIGIBLE": "क्रेडिटका लागि योग्य"
+    },
+    "template": "स्टोर क्रेडिट",
+    "the": "केस"
+   },
+   "nl": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "De zaak escaleren",
+     "ISSUE_STORE_CREDIT": "Winkeltegoed geven"
+    },
+    "lead": "Stappen van een zaak",
+    "roles": {
+     "admin": "Beheerders",
+     "support": "Support"
+    },
+    "states": {
+     "": "nieuw",
+     "CLOSED": "gesloten",
+     "CREDITED": "gecrediteerd",
+     "ELIGIBLE": "geschikt voor tegoed"
+    },
+    "template": "winkeltegoed",
+    "the": "de zaak"
+   },
+   "pl": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Przekazać sprawę wyżej",
+     "ISSUE_STORE_CREDIT": "Przyznać środki w sklepie"
+    },
+    "lead": "Etapy sprawy",
+    "roles": {
+     "admin": "Administratorzy",
+     "support": "Wsparcie"
+    },
+    "states": {
+     "": "nowa",
+     "CLOSED": "zamknięta",
+     "CREDITED": "rozliczona środkami",
+     "ELIGIBLE": "zakwalifikowana do środków"
+    },
+    "template": "środków w sklepie",
+    "the": "sprawa"
+   },
+   "pt": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Escalar o caso",
+     "ISSUE_STORE_CREDIT": "Dar crédito em loja"
+    },
+    "lead": "Passos de um caso",
+    "roles": {
+     "admin": "Administradores",
+     "support": "Apoio"
+    },
+    "states": {
+     "": "novo",
+     "CLOSED": "fechado",
+     "CREDITED": "creditado",
+     "ELIGIBLE": "elegível para crédito"
+    },
+    "template": "crédito em loja",
+    "the": "o caso"
+   },
+   "pt-BR": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Escalar o caso",
+     "ISSUE_STORE_CREDIT": "Dar crédito na loja"
+    },
+    "lead": "Etapas de um caso",
+    "roles": {
+     "admin": "Administradores",
+     "support": "Suporte"
+    },
+    "states": {
+     "": "novo",
+     "CLOSED": "fechado",
+     "CREDITED": "creditado",
+     "ELIGIBLE": "elegível para crédito"
+    },
+    "template": "crédito na loja",
+    "the": "o caso"
+   },
+   "ro": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Escaladarea cazului",
+     "ISSUE_STORE_CREDIT": "Acordarea creditului în magazin"
+    },
+    "lead": "Etapele unui caz",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Asistență"
+    },
+    "states": {
+     "": "nou",
+     "CLOSED": "închis",
+     "CREDITED": "creditat",
+     "ELIGIBLE": "eligibil pentru credit"
+    },
+    "template": "creditul în magazin",
+    "the": "cazul"
+   },
+   "sk": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Eskalovať prípad",
+     "ISSUE_STORE_CREDIT": "Pripísať kredit v obchode"
+    },
+    "lead": "Kroky prípadu",
+    "roles": {
+     "admin": "Správcovia",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nový",
+     "CLOSED": "uzavretý",
+     "CREDITED": "vybavený kreditom",
+     "ELIGIBLE": "oprávnený na kredit"
+    },
+    "template": "kredit v obchode",
+    "the": "prípad"
+   },
+   "sl": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Eskalirati primer",
+     "ISSUE_STORE_CREDIT": "Dodeliti dobroimetje v trgovini"
+    },
+    "lead": "Koraki primera",
+    "roles": {
+     "admin": "Skrbniki",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nov",
+     "CLOSED": "zaprt",
+     "CREDITED": "poravnan z dobroimetjem",
+     "ELIGIBLE": "upravičen do dobroimetja"
+    },
+    "template": "dobroimetje v trgovini",
+    "the": "primer"
+   },
+   "sq": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Përshkallëzimi i rastit",
+     "ISSUE_STORE_CREDIT": "Dhënia e kreditit të dyqanit"
+    },
+    "lead": "Hapat e një rasti",
+    "roles": {
+     "admin": "Administratorët",
+     "support": "Mbështetja"
+    },
+    "states": {
+     "": "i ri",
+     "CLOSED": "i mbyllur",
+     "CREDITED": "i kredituar",
+     "ELIGIBLE": "i përshtatshëm për kredit"
+    },
+    "template": "kreditin e dyqanit",
+    "the": "rasti"
+   },
+   "sr": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Eskalirati slučaj",
+     "ISSUE_STORE_CREDIT": "Dodeliti kredit u prodavnici"
+    },
+    "lead": "Koraci slučaja",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "novi",
+     "CLOSED": "zatvoren",
+     "CREDITED": "rešen kreditom",
+     "ELIGIBLE": "podoban za kredit"
+    },
+    "template": "kredit u prodavnici",
+    "the": "slučaj"
+   },
+   "th": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "ส่งเคสต่อให้ผู้ดูแล",
+     "ISSUE_STORE_CREDIT": "ให้เครดิตร้านค้า"
+    },
+    "lead": "ขั้นตอนของเคส",
+    "roles": {
+     "admin": "ผู้ดูแลระบบ",
+     "support": "ฝ่ายสนับสนุน"
+    },
+    "states": {
+     "": "ใหม่",
+     "CLOSED": "ปิดแล้ว",
+     "CREDITED": "ได้รับเครดิตแล้ว",
+     "ELIGIBLE": "มีสิทธิ์ได้เครดิต"
+    },
+    "template": "เครดิตร้านค้า",
+    "the": "เคส"
+   },
+   "tk": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Müşderi işini ýokary ibermek",
+     "ISSUE_STORE_CREDIT": "Dükan balansyny bermek"
+    },
+    "lead": "Müşderi işiniň tapgyrlary",
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Goldaw"
+    },
+    "states": {
+     "": "täze",
+     "CLOSED": "ýapyk",
+     "CREDITED": "balans berlen",
+     "ELIGIBLE": "balans almaga laýyk"
+    },
+    "template": "dükan balansy",
+    "the": "müşderi işi"
+   },
+   "tr": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Vakayı üst kademeye iletmek",
+     "ISSUE_STORE_CREDIT": "Mağaza kredisi vermek"
+    },
+    "lead": "Bir vakanın adımları",
+    "roles": {
+     "admin": "Yöneticiler",
+     "support": "Destek"
+    },
+    "states": {
+     "": "yeni",
+     "CLOSED": "kapalı",
+     "CREDITED": "kredi verilmiş",
+     "ELIGIBLE": "krediye uygun"
+    },
+    "template": "mağaza kredisi",
+    "the": "vaka"
+   },
+   "ur": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "کیس آگے بڑھانا",
+     "ISSUE_STORE_CREDIT": "اسٹور کریڈٹ دینا"
+    },
+    "lead": "کیس کے مراحل",
+    "roles": {
+     "admin": "ایڈمنز",
+     "support": "سپورٹ"
+    },
+    "states": {
+     "": "نیا",
+     "CLOSED": "بند",
+     "CREDITED": "کریڈٹ دیا گیا",
+     "ELIGIBLE": "کریڈٹ کا اہل"
+    },
+    "template": "اسٹور کریڈٹ",
+    "the": "کیس"
+   },
+   "vi": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "Chuyển hồ sơ lên cấp trên",
+     "ISSUE_STORE_CREDIT": "Cấp tín dụng cửa hàng"
+    },
+    "lead": "Các bước của một hồ sơ",
+    "roles": {
+     "admin": "Quản trị viên",
+     "support": "Hỗ trợ"
+    },
+    "states": {
+     "": "mới",
+     "CLOSED": "đã đóng",
+     "CREDITED": "đã cấp tín dụng",
+     "ELIGIBLE": "đủ điều kiện nhận tín dụng"
+    },
+    "template": "tín dụng cửa hàng",
+    "the": "hồ sơ"
+   },
+   "zh": {
+    "actions": {
+     "ESCALATE_RETENTION_CASE": "將案件轉交主管",
+     "ISSUE_STORE_CREDIT": "給予商店點數"
+    },
+    "lead": "案件流程",
+    "roles": {
+     "admin": "管理員",
+     "support": "客服"
+    },
+    "states": {
+     "": "新案件",
+     "CLOSED": "已關閉",
+     "CREDITED": "已給予點數",
+     "ELIGIBLE": "符合點數資格"
+    },
+    "template": "商店點數",
+    "the": "案件"
+   }
+  },
+  "subscription-plan-change": {
+   "ar": {
+    "actions": {
+     "CHANGE_PLAN": "تغيير الخطة",
+     "ESCALATE_SUBSCRIPTION": "تصعيد الاشتراك"
+    },
+    "lead": "مراحل الاشتراك",
+    "roles": {
+     "admin": "المسؤولين",
+     "support": "الدعم"
+    },
+    "states": {
+     "": "جديد",
+     "ACTIVE": "نشط",
+     "CANCELLED": "ملغى"
+    },
+    "template": "تغيير الخطة",
+    "the": "الاشتراك"
+   },
+   "az": {
+    "actions": {
+     "CHANGE_PLAN": "Planı dəyişmək",
+     "ESCALATE_SUBSCRIPTION": "Abunəliyi yuxarı ötürmək"
+    },
+    "lead": "Abunəliyin mərhələləri",
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Dəstək"
+    },
+    "states": {
+     "": "yeni",
+     "ACTIVE": "aktiv",
+     "CANCELLED": "ləğv edilmiş"
+    },
+    "template": "plan dəyişikliyi",
+    "the": "abunəlik"
+   },
+   "bg": {
+    "actions": {
+     "CHANGE_PLAN": "Смяна на плана",
+     "ESCALATE_SUBSCRIPTION": "Ескалиране на абонамента"
+    },
+    "lead": "Етапи на абонамент",
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддръжка"
+    },
+    "states": {
+     "": "нов",
+     "ACTIVE": "активен",
+     "CANCELLED": "прекратен"
+    },
+    "template": "смяна на плана",
+    "the": "абонаментът"
+   },
+   "bn": {
+    "actions": {
+     "CHANGE_PLAN": "প্ল্যান বদলানো",
+     "ESCALATE_SUBSCRIPTION": "সাবস্ক্রিপশনটি উপরে পাঠানো"
+    },
+    "lead": "একটি সাবস্ক্রিপশনের ধাপ",
+    "roles": {
+     "admin": "অ্যাডমিন",
+     "support": "সাপোর্ট"
+    },
+    "states": {
+     "": "নতুন",
+     "ACTIVE": "সক্রিয়",
+     "CANCELLED": "বাতিল"
+    },
+    "template": "প্ল্যান বদলের",
+    "the": "সাবস্ক্রিপশনটি"
+   },
+   "ca": {
+    "actions": {
+     "CHANGE_PLAN": "Canviar el pla",
+     "ESCALATE_SUBSCRIPTION": "Escalar la subscripció"
+    },
+    "lead": "Passos d'una subscripció",
+    "roles": {
+     "admin": "Administradors",
+     "support": "Suport"
+    },
+    "states": {
+     "": "nova",
+     "ACTIVE": "activa",
+     "CANCELLED": "cancel·lada"
+    },
+    "template": "els canvis de pla",
+    "the": "la subscripció"
+   },
+   "cs": {
+    "actions": {
+     "CHANGE_PLAN": "Změnit tarif",
+     "ESCALATE_SUBSCRIPTION": "Eskalovat předplatné"
+    },
+    "lead": "Kroky předplatného",
+    "roles": {
+     "admin": "Správci",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nové",
+     "ACTIVE": "aktivní",
+     "CANCELLED": "zrušené"
+    },
+    "template": "změny tarifu",
+    "the": "předplatné"
+   },
+   "de": {
+    "actions": {
+     "CHANGE_PLAN": "Tarif wechseln",
+     "ESCALATE_SUBSCRIPTION": "Abo eskalieren"
+    },
+    "lead": "Ablauf eines Abos",
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "neu",
+     "ACTIVE": "aktiv",
+     "CANCELLED": "gekündigt"
+    },
+    "template": "Tarifwechsel",
+    "the": "das Abo"
+   },
+   "el": {
+    "actions": {
+     "CHANGE_PLAN": "Αλλαγή προγράμματος",
+     "ESCALATE_SUBSCRIPTION": "Κλιμάκωση της συνδρομής"
+    },
+    "lead": "Στάδια μιας συνδρομής",
+    "roles": {
+     "admin": "Διαχειριστές",
+     "support": "Υποστήριξη"
+    },
+    "states": {
+     "": "νέα",
+     "ACTIVE": "ενεργή",
+     "CANCELLED": "ακυρωμένη"
+    },
+    "template": "τις αλλαγές προγράμματος",
+    "the": "η συνδρομή"
+   },
+   "en": {
+    "actions": {
+     "CHANGE_PLAN": "Change the plan",
+     "ESCALATE_SUBSCRIPTION": "Escalate the subscription"
+    },
+    "lead": "A subscription goes",
+    "roles": {
+     "admin": "Admins",
+     "support": "Support"
+    },
+    "states": {
+     "": "new",
+     "ACTIVE": "active",
+     "CANCELLED": "cancelled"
+    },
+    "template": "plan-change",
+    "the": "the subscription"
+   },
+   "es": {
+    "actions": {
+     "CHANGE_PLAN": "Cambiar el plan",
+     "ESCALATE_SUBSCRIPTION": "Escalar la suscripción"
+    },
+    "lead": "Pasos de una suscripción",
+    "roles": {
+     "admin": "Administradores",
+     "support": "Soporte"
+    },
+    "states": {
+     "": "nueva",
+     "ACTIVE": "activa",
+     "CANCELLED": "cancelada"
+    },
+    "template": "cambios de plan",
+    "the": "la suscripción"
+   },
+   "et": {
+    "actions": {
+     "CHANGE_PLAN": "Paketi vahetamine",
+     "ESCALATE_SUBSCRIPTION": "Püsitellimuse edasisuunamine"
+    },
+    "lead": "Püsitellimuse sammud",
+    "roles": {
+     "admin": "Administraatorid",
+     "support": "Tugi"
+    },
+    "states": {
+     "": "uus",
+     "ACTIVE": "aktiivne",
+     "CANCELLED": "tühistatud"
+    },
+    "template": "paketivahetuse",
+    "the": "püsitellimus"
+   },
+   "fr": {
+    "actions": {
+     "CHANGE_PLAN": "Changer de formule",
+     "ESCALATE_SUBSCRIPTION": "Faire remonter l'abonnement"
+    },
+    "lead": "Étapes d'un abonnement",
+    "roles": {
+     "admin": "les administrateurs",
+     "support": "le support"
+    },
+    "states": {
+     "": "nouveau",
+     "ACTIVE": "actif",
+     "CANCELLED": "résilié"
+    },
+    "template": "les changements de formule",
+    "the": "l'abonnement"
+   },
+   "he": {
+    "actions": {
+     "CHANGE_PLAN": "החלפת מסלול",
+     "ESCALATE_SUBSCRIPTION": "העברת המינוי לגורם בכיר"
+    },
+    "lead": "שלבי מינוי",
+    "roles": {
+     "admin": "מנהלים",
+     "support": "תמיכה"
+    },
+    "states": {
+     "": "חדש",
+     "ACTIVE": "פעיל",
+     "CANCELLED": "בוטל"
+    },
+    "template": "החלפת מסלול",
+    "the": "המינוי"
+   },
+   "hi": {
+    "actions": {
+     "CHANGE_PLAN": "प्लान बदलना",
+     "ESCALATE_SUBSCRIPTION": "सदस्यता का मामला आगे बढ़ाना"
+    },
+    "lead": "सदस्यता के चरण",
+    "roles": {
+     "admin": "एडमिन",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नई",
+     "ACTIVE": "सक्रिय",
+     "CANCELLED": "रद्द"
+    },
+    "template": "प्लान बदलने के",
+    "the": "सदस्यता"
+   },
+   "hr": {
+    "actions": {
+     "CHANGE_PLAN": "Promijeniti paket",
+     "ESCALATE_SUBSCRIPTION": "Eskalirati pretplatu"
+    },
+    "lead": "Koraci pretplate",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "nova",
+     "ACTIVE": "aktivna",
+     "CANCELLED": "otkazana"
+    },
+    "template": "promjene paketa",
+    "the": "pretplata"
+   },
+   "hu": {
+    "actions": {
+     "CHANGE_PLAN": "Csomag váltása",
+     "ESCALATE_SUBSCRIPTION": "Az előfizetés továbbítása"
+    },
+    "lead": "Egy előfizetés lépései",
+    "roles": {
+     "admin": "Adminisztrátorok",
+     "support": "Ügyfélszolgálat"
+    },
+    "states": {
+     "": "új",
+     "ACTIVE": "aktív",
+     "CANCELLED": "lemondott"
+    },
+    "template": "csomagváltási",
+    "the": "az előfizetés"
+   },
+   "hy": {
+    "actions": {
+     "CHANGE_PLAN": "Պլանի փոփոխում",
+     "ESCALATE_SUBSCRIPTION": "Բաժանորդագրության փոխանցում վերադասին"
+    },
+    "lead": "Բաժանորդագրության փուլերը",
+    "roles": {
+     "admin": "Ադմինիստրատորներ",
+     "support": "Աջակցություն"
+    },
+    "states": {
+     "": "նոր",
+     "ACTIVE": "ակտիվ",
+     "CANCELLED": "չեղարկված"
+    },
+    "template": "պլանի փոփոխության",
+    "the": "բաժանորդագրությունը"
+   },
+   "id": {
+    "actions": {
+     "CHANGE_PLAN": "Mengubah paket",
+     "ESCALATE_SUBSCRIPTION": "Mengeskalasi langganan"
+    },
+    "lead": "Tahapan langganan",
+    "roles": {
+     "admin": "Admin",
+     "support": "Dukungan"
+    },
+    "states": {
+     "": "baru",
+     "ACTIVE": "aktif",
+     "CANCELLED": "dibatalkan"
+    },
+    "template": "perubahan paket",
+    "the": "langganan"
+   },
+   "it": {
+    "actions": {
+     "CHANGE_PLAN": "Cambiare piano",
+     "ESCALATE_SUBSCRIPTION": "Inoltrare l'abbonamento a un responsabile"
+    },
+    "lead": "Passaggi di un abbonamento",
+    "roles": {
+     "admin": "Amministratori",
+     "support": "Assistenza"
+    },
+    "states": {
+     "": "nuovo",
+     "ACTIVE": "attivo",
+     "CANCELLED": "annullato"
+    },
+    "template": "i cambi di piano",
+    "the": "l'abbonamento"
+   },
+   "ja": {
+    "actions": {
+     "CHANGE_PLAN": "プランを変更する",
+     "ESCALATE_SUBSCRIPTION": "サブスクリプションをエスカレーションする"
+    },
+    "lead": "サブスクリプションの流れ",
+    "roles": {
+     "admin": "管理者",
+     "support": "サポート"
+    },
+    "states": {
+     "": "新規",
+     "ACTIVE": "有効",
+     "CANCELLED": "解約済み"
+    },
+    "template": "プラン変更",
+    "the": "サブスクリプション"
+   },
+   "ka": {
+    "actions": {
+     "CHANGE_PLAN": "გეგმის შეცვლა",
+     "ESCALATE_SUBSCRIPTION": "გამოწერის ზემდგომისთვის გადაცემა"
+    },
+    "lead": "გამოწერის ეტაპები",
+    "roles": {
+     "admin": "ადმინისტრატორები",
+     "support": "მხარდაჭერა"
+    },
+    "states": {
+     "": "ახალი",
+     "ACTIVE": "აქტიური",
+     "CANCELLED": "გაუქმებული"
+    },
+    "template": "გეგმის შეცვლის",
+    "the": "გამოწერა"
+   },
+   "km": {
+    "actions": {
+     "CHANGE_PLAN": "ប្តូរគម្រោង",
+     "ESCALATE_SUBSCRIPTION": "បញ្ជូនការជាវទៅថ្នាក់លើ"
+    },
+    "lead": "ជំហាននៃការជាវ",
+    "roles": {
+     "admin": "អ្នកគ្រប់គ្រង",
+     "support": "ផ្នែកជំនួយ"
+    },
+    "states": {
+     "": "ថ្មី",
+     "ACTIVE": "សកម្ម",
+     "CANCELLED": "បានលុបចោល"
+    },
+    "template": "ការប្តូរគម្រោង",
+    "the": "ការជាវ"
+   },
+   "ko": {
+    "actions": {
+     "CHANGE_PLAN": "요금제 변경하기",
+     "ESCALATE_SUBSCRIPTION": "구독 에스컬레이션하기"
+    },
+    "lead": "구독 단계",
+    "roles": {
+     "admin": "관리자",
+     "support": "지원팀"
+    },
+    "states": {
+     "": "새 구독",
+     "ACTIVE": "활성",
+     "CANCELLED": "해지됨"
+    },
+    "template": "요금제 변경",
+    "the": "구독"
+   },
+   "lo": {
+    "actions": {
+     "CHANGE_PLAN": "ປ່ຽນແຜນ",
+     "ESCALATE_SUBSCRIPTION": "ສົ່ງການສະໝັກໃຊ້ຂຶ້ນໄປ"
+    },
+    "lead": "ຂັ້ນຕອນຂອງການສະໝັກໃຊ້",
+    "roles": {
+     "admin": "ຜູ້ດູແລລະບົບ",
+     "support": "ຝ່າຍຊ່ວຍເຫຼືອ"
+    },
+    "states": {
+     "": "ໃໝ່",
+     "ACTIVE": "ເປີດໃຊ້ຢູ່",
+     "CANCELLED": "ຍົກເລີກແລ້ວ"
+    },
+    "template": "ການປ່ຽນແຜນ",
+    "the": "ການສະໝັກໃຊ້"
+   },
+   "lt": {
+    "actions": {
+     "CHANGE_PLAN": "Pakeisti planą",
+     "ESCALATE_SUBSCRIPTION": "Perduoti prenumeratą aukščiau"
+    },
+    "lead": "Prenumeratos etapai",
+    "roles": {
+     "admin": "Administratoriai",
+     "support": "Pagalba"
+    },
+    "states": {
+     "": "nauja",
+     "ACTIVE": "aktyvi",
+     "CANCELLED": "atšaukta"
+    },
+    "template": "plano keitimo",
+    "the": "prenumerata"
+   },
+   "lv": {
+    "actions": {
+     "CHANGE_PLAN": "Mainīt plānu",
+     "ESCALATE_SUBSCRIPTION": "Nodot abonementu augstāk"
+    },
+    "lead": "Abonementa soļi",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Atbalsts"
+    },
+    "states": {
+     "": "jauns",
+     "ACTIVE": "aktīvs",
+     "CANCELLED": "atcelts"
+    },
+    "template": "plāna maiņas",
+    "the": "abonements"
+   },
+   "mk": {
+    "actions": {
+     "CHANGE_PLAN": "Промена на планот",
+     "ESCALATE_SUBSCRIPTION": "Ескалирање на претплатата"
+    },
+    "lead": "Чекори на претплата",
+    "roles": {
+     "admin": "Администратори",
+     "support": "Поддршка"
+    },
+    "states": {
+     "": "нова",
+     "ACTIVE": "активна",
+     "CANCELLED": "откажана"
+    },
+    "template": "промена на планот",
+    "the": "претплатата"
+   },
+   "mn": {
+    "actions": {
+     "CHANGE_PLAN": "Төлөвлөгөө солих",
+     "ESCALATE_SUBSCRIPTION": "Тогтмол захиалгыг дээш шилжүүлэх"
+    },
+    "lead": "Тогтмол захиалгын үе шат",
+    "roles": {
+     "admin": "Админууд",
+     "support": "Дэмжлэг"
+    },
+    "states": {
+     "": "шинэ",
+     "ACTIVE": "идэвхтэй",
+     "CANCELLED": "цуцлагдсан"
+    },
+    "template": "төлөвлөгөө солих",
+    "the": "тогтмол захиалга"
+   },
+   "ne": {
+    "actions": {
+     "CHANGE_PLAN": "प्लान बदल्ने",
+     "ESCALATE_SUBSCRIPTION": "सदस्यता माथि पठाउने"
+    },
+    "lead": "सदस्यताका चरणहरू",
+    "roles": {
+     "admin": "एडमिनहरू",
+     "support": "सपोर्ट"
+    },
+    "states": {
+     "": "नयाँ",
+     "ACTIVE": "सक्रिय",
+     "CANCELLED": "रद्द"
+    },
+    "template": "प्लान परिवर्तन",
+    "the": "सदस्यता"
+   },
+   "nl": {
+    "actions": {
+     "CHANGE_PLAN": "Het plan wijzigen",
+     "ESCALATE_SUBSCRIPTION": "Het abonnement escaleren"
+    },
+    "lead": "Stappen van een abonnement",
+    "roles": {
+     "admin": "Beheerders",
+     "support": "Support"
+    },
+    "states": {
+     "": "nieuw",
+     "ACTIVE": "actief",
+     "CANCELLED": "opgezegd"
+    },
+    "template": "planwijzigingen",
+    "the": "het abonnement"
+   },
+   "pl": {
+    "actions": {
+     "CHANGE_PLAN": "Zmienić plan",
+     "ESCALATE_SUBSCRIPTION": "Przekazać subskrypcję wyżej"
+    },
+    "lead": "Etapy subskrypcji",
+    "roles": {
+     "admin": "Administratorzy",
+     "support": "Wsparcie"
+    },
+    "states": {
+     "": "nowa",
+     "ACTIVE": "aktywna",
+     "CANCELLED": "anulowana"
+    },
+    "template": "zmian planu",
+    "the": "subskrypcja"
+   },
+   "pt": {
+    "actions": {
+     "CHANGE_PLAN": "Mudar de plano",
+     "ESCALATE_SUBSCRIPTION": "Escalar a subscrição"
+    },
+    "lead": "Passos de uma subscrição",
+    "roles": {
+     "admin": "Administradores",
+     "support": "Apoio"
+    },
+    "states": {
+     "": "nova",
+     "ACTIVE": "ativa",
+     "CANCELLED": "cancelada"
+    },
+    "template": "mudanças de plano",
+    "the": "a subscrição"
+   },
+   "pt-BR": {
+    "actions": {
+     "CHANGE_PLAN": "Mudar de plano",
+     "ESCALATE_SUBSCRIPTION": "Escalar a assinatura"
+    },
+    "lead": "Etapas de uma assinatura",
+    "roles": {
+     "admin": "Administradores",
+     "support": "Suporte"
+    },
+    "states": {
+     "": "nova",
+     "ACTIVE": "ativa",
+     "CANCELLED": "cancelada"
+    },
+    "template": "mudanças de plano",
+    "the": "a assinatura"
+   },
+   "ro": {
+    "actions": {
+     "CHANGE_PLAN": "Schimbarea planului",
+     "ESCALATE_SUBSCRIPTION": "Escaladarea abonamentului"
+    },
+    "lead": "Etapele unui abonament",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Asistență"
+    },
+    "states": {
+     "": "nou",
+     "ACTIVE": "activ",
+     "CANCELLED": "anulat"
+    },
+    "template": "schimbările de plan",
+    "the": "abonamentul"
+   },
+   "sk": {
+    "actions": {
+     "CHANGE_PLAN": "Zmeniť tarif",
+     "ESCALATE_SUBSCRIPTION": "Eskalovať predplatné"
+    },
+    "lead": "Kroky predplatného",
+    "roles": {
+     "admin": "Správcovia",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nové",
+     "ACTIVE": "aktívne",
+     "CANCELLED": "zrušené"
+    },
+    "template": "zmeny tarifu",
+    "the": "predplatné"
+   },
+   "sl": {
+    "actions": {
+     "CHANGE_PLAN": "Spremeniti paket",
+     "ESCALATE_SUBSCRIPTION": "Eskalirati naročnino"
+    },
+    "lead": "Koraki naročnine",
+    "roles": {
+     "admin": "Skrbniki",
+     "support": "Podpora"
+    },
+    "states": {
+     "": "nova",
+     "ACTIVE": "aktivna",
+     "CANCELLED": "preklicana"
+    },
+    "template": "spremembe paketa",
+    "the": "naročnina"
+   },
+   "sq": {
+    "actions": {
+     "CHANGE_PLAN": "Ndryshimi i planit",
+     "ESCALATE_SUBSCRIPTION": "Përshkallëzimi i abonimit"
+    },
+    "lead": "Hapat e një abonimi",
+    "roles": {
+     "admin": "Administratorët",
+     "support": "Mbështetja"
+    },
+    "states": {
+     "": "i ri",
+     "ACTIVE": "aktiv",
+     "CANCELLED": "i anuluar"
+    },
+    "template": "ndryshimet e planit",
+    "the": "abonimi"
+   },
+   "sr": {
+    "actions": {
+     "CHANGE_PLAN": "Promeniti paket",
+     "ESCALATE_SUBSCRIPTION": "Eskalirati pretplatu"
+    },
+    "lead": "Koraci pretplate",
+    "roles": {
+     "admin": "Administratori",
+     "support": "Podrška"
+    },
+    "states": {
+     "": "nova",
+     "ACTIVE": "aktivna",
+     "CANCELLED": "otkazana"
+    },
+    "template": "promene paketa",
+    "the": "pretplata"
+   },
+   "th": {
+    "actions": {
+     "CHANGE_PLAN": "เปลี่ยนแพ็กเกจ",
+     "ESCALATE_SUBSCRIPTION": "ส่งการสมัครสมาชิกต่อให้ผู้ดูแล"
+    },
+    "lead": "ขั้นตอนของการสมัครสมาชิก",
+    "roles": {
+     "admin": "ผู้ดูแลระบบ",
+     "support": "ฝ่ายสนับสนุน"
+    },
+    "states": {
+     "": "ใหม่",
+     "ACTIVE": "ใช้งานอยู่",
+     "CANCELLED": "ยกเลิกแล้ว"
+    },
+    "template": "การเปลี่ยนแพ็กเกจ",
+    "the": "การสมัครสมาชิก"
+   },
+   "tk": {
+    "actions": {
+     "CHANGE_PLAN": "Meýilnamany çalyşmak",
+     "ESCALATE_SUBSCRIPTION": "Abunany ýokary ibermek"
+    },
+    "lead": "Abunanyň tapgyrlary",
+    "roles": {
+     "admin": "Administratorlar",
+     "support": "Goldaw"
+    },
+    "states": {
+     "": "täze",
+     "ACTIVE": "işjeň",
+     "CANCELLED": "ýatyrylan"
+    },
+    "template": "meýilnama çalyşmak",
+    "the": "abuna"
+   },
+   "tr": {
+    "actions": {
+     "CHANGE_PLAN": "Planı değiştirmek",
+     "ESCALATE_SUBSCRIPTION": "Aboneliği üst kademeye iletmek"
+    },
+    "lead": "Bir aboneliğin adımları",
+    "roles": {
+     "admin": "Yöneticiler",
+     "support": "Destek"
+    },
+    "states": {
+     "": "yeni",
+     "ACTIVE": "etkin",
+     "CANCELLED": "iptal edilmiş"
+    },
+    "template": "plan değişikliği",
+    "the": "abonelik"
+   },
+   "ur": {
+    "actions": {
+     "CHANGE_PLAN": "پلان بدلنا",
+     "ESCALATE_SUBSCRIPTION": "سبسکرپشن آگے بڑھانا"
+    },
+    "lead": "سبسکرپشن کے مراحل",
+    "roles": {
+     "admin": "ایڈمنز",
+     "support": "سپورٹ"
+    },
+    "states": {
+     "": "نئی",
+     "ACTIVE": "فعال",
+     "CANCELLED": "منسوخ"
+    },
+    "template": "پلان کی تبدیلی",
+    "the": "سبسکرپشن"
+   },
+   "vi": {
+    "actions": {
+     "CHANGE_PLAN": "Đổi gói",
+     "ESCALATE_SUBSCRIPTION": "Chuyển gói đăng ký lên cấp trên"
+    },
+    "lead": "Các bước của một gói đăng ký",
+    "roles": {
+     "admin": "Quản trị viên",
+     "support": "Hỗ trợ"
+    },
+    "states": {
+     "": "mới",
+     "ACTIVE": "đang hoạt động",
+     "CANCELLED": "đã hủy"
+    },
+    "template": "đổi gói",
+    "the": "gói đăng ký"
+   },
+   "zh": {
+    "actions": {
+     "CHANGE_PLAN": "變更方案",
+     "ESCALATE_SUBSCRIPTION": "將訂閱轉交主管"
+    },
+    "lead": "訂閱流程",
+    "roles": {
+     "admin": "管理員",
+     "support": "客服"
+    },
+    "states": {
+     "": "新訂閱",
+     "ACTIVE": "使用中",
+     "CANCELLED": "已取消"
+    },
+    "template": "方案變更",
+    "the": "訂閱"
+   }
+  },
   "support-desk": {
    "ar": {
     "actions": {
