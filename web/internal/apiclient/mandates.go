@@ -57,8 +57,6 @@ type Mandate struct {
 	Lines []string `json:"lines,omitempty"`
 }
 
-// ComesHome reports whether work outside this Card is held for its
-// owner rather than refused.
 // UnmarshalJSON reads a Card as KIFF serves it, noting whether changeable
 // was in the answer.
 func (m *Mandate) UnmarshalJSON(b []byte) error {
@@ -78,6 +76,8 @@ func (m *Mandate) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// ComesHome reports whether work outside this Card is held for its
+// owner rather than refused.
 func (m Mandate) ComesHome() bool { return m.OnExceed == "owner" }
 
 type MandateGrant struct {

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -107,5 +108,24 @@ func TestTaskLimitLabel(t *testing.T) {
 		if got := taskLimitLabel(c.n, c.task); got != c.want {
 			t.Errorf("taskLimitLabel(%d) = %q, want %q", c.n, got, c.want)
 		}
+	}
+}
+
+// A kept-grants change keeps nothing from a Card whose changeable KIFF
+// didn't serve: an unserved value is not taken as changeable.
+func TestKeptCardNeedsChangeableServed(t *testing.T) {
+	var unserved, served apiclient.Mandate
+	if err := json.Unmarshal([]byte(`{"id":"card","grants":[{"action":"REFUND","entity_states":["PAID"]},{"action":"REFUND","entity_states":["DISPUTED"]}]}`), &unserved); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal([]byte(`{"id":"card","changeable":true,"grants":[{"action":"REFUND","entity_states":["PAID"]},{"action":"REFUND","entity_states":["DISPUTED"]}]}`), &served); err != nil {
+		t.Fatal(err)
+	}
+	_, keptServed := grantsForForm(served)
+	if _, ok := keptCard([]apiclient.Mandate{served}, "card", keptServed); !ok {
+		t.Fatalf("a changeable Card's own kept grants (%s) aren't kept", keptServed)
+	}
+	if _, ok := keptCard([]apiclient.Mandate{unserved}, "card", keptServed); ok {
+		t.Fatal("a Card whose changeable wasn't served kept its grants")
 	}
 }
