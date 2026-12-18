@@ -646,8 +646,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     within 1 hour" (`NoAnswerMinutes`, `NoAnswerHours`, `NoAnswerDays`, in the cardlines group in every code that has
     it whole, each in its language's plural). The wait reads in days, else hours, else minutes, whichever is whole, and
     never as longer than it is (90 seconds reads as 1 minute). The default and a Card that refuses say nothing of it.
-    A draft's Card reads its `hold_expiry`, a Card in force its `hold_expiry_seconds`. Held by
-    `TestACardThatAsksSaysAWaitTheOwnerChose` and `TestTheWaitInEveryLanguage`.
+    A draft's Card reads its `hold_expiry`, a Card in force its `hold_expiry_seconds`, and a revision that leaves
+    `hold_expiry` out reads the wait it keeps from the Card in force (`HoldExpiryKeep`; a mark for its lines alone,
+    never served). Held by `TestACardThatAsksSaysAWaitTheOwnerChose`, `TestTheWaitInEveryLanguage` and
+    `TestARevisionKeepsTheCardsWaitInItsLines`.
   - **A lowered kind says so on the Card.** Where a grant's kind is below its tool's stored class, KIFF writes a
     line of its own after the tool's, in the Card's lines (`cardwords.Lines`), read from the signed kind and the class
     alone, never from `kind_from`:
