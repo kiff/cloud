@@ -181,3 +181,56 @@ func testClient(t *testing.T, baseURL string) *Client {
 	}
 	return c
 }
+
+// A change from a revision KIFF no longer holds is a 412 with a code. Each
+// code becomes its own plain sentence, whatever KIFF's error text says, and
+// a 412 without a known code reads as the Card having changed.
+func TestIssueMandateExplainsTheRevisionRefusals(t *testing.T) {
+	cases := []struct {
+		body, code, says string
+	}{
+		{`{"error":"mandate: revision 3, not 2","code":"card_revised"}`, CodeCardRevised, "changed since this page opened"},
+		{`{"error":"mandate: revoked","code":"card_not_changeable"}`, CodeCardNotChangeable, "can no longer be changed"},
+		{`{"error":"precondition failed"}`, CodeCardRevised, "changed since this page opened"},
+	}
+	for _, c := range cases {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusPreconditionFailed)
+			_, _ = w.Write([]byte(c.body))
+		}))
+		_, err := testClient(t, srv.URL).IssueMandateBearer(context.Background(), "tok", IssueMandateRequest{})
+		srv.Close()
+		var rejected *MandateRejectedError
+		if !errors.As(err, &rejected) {
+			t.Fatalf("%s: err = %v, want *MandateRejectedError", c.body, err)
+		}
+		if rejected.Code != c.code || !strings.Contains(rejected.Message, c.says) || !strings.Contains(rejected.Message, "nothing was changed") {
+			t.Errorf("%s: code %q, message %q; want code %q saying %q", c.body, rejected.Code, rejected.Message, c.code, c.says)
+		}
+	}
+}
+
+// expected_revision is sent when set, 0 included (a new Card), and left
+// out when nil.
+func TestIssueMandateSendsExpectedRevision(t *testing.T) {
+	zero, three := int64(0), int64(3)
+	for _, c := range []struct {
+		rev  *int64
+		want string
+	}{{nil, ""}, {&zero, "0"}, {&three, "3"}} {
+		var got map[string]json.RawMessage
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_ = json.NewDecoder(r.Body).Decode(&got)
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":"c"}`))
+		}))
+		_, err := testClient(t, srv.URL).IssueMandateBearer(context.Background(), "tok", IssueMandateRequest{ID: "c", ExpectedRevision: c.rev})
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got["expected_revision"]) != c.want {
+			t.Errorf("rev %v: sent expected_revision %q, want %q", c.rev, got["expected_revision"], c.want)
+		}
+	}
+}

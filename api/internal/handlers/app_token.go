@@ -54,7 +54,17 @@ func (h *DeviceAuthHandler) appToken(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "error_description": "the body is JSON"})
 		return
 	}
-	in, refusal := req.deviceFields.check()
+	// The web's redirect and the web device are bound both ways: a code sent
+	// to tafs on the web's page redeems only for a device that says it's the
+	// web, and the web signs in only through that page. A mismatch spends
+	// nothing and says only that the grant doesn't match.
+	web := req.RedirectURI == appsignin.WebRedirectURI
+	if web != (strings.TrimSpace(req.Platform) == auth.WebPlatform) {
+		h.appFails.add(ip, h.clock())
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_grant", "error_description": "the code is unknown, used, expired, or doesn't match"})
+		return
+	}
+	in, refusal := req.deviceFields.check(web)
 	if refusal != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string(refusal))
 		return

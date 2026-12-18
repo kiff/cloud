@@ -234,7 +234,7 @@ func (a AgentSummary) Status(now time.Time) (label, tone string) {
 func (a AgentSummary) ActiveCards(now time.Time) int {
 	n := 0
 	for _, m := range a.Cards {
-		if cardInForce(m, now) {
+		if m.Changeable {
 			n++
 		}
 	}

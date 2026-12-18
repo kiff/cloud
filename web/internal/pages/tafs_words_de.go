@@ -29,7 +29,7 @@ var tafsDE = tafsWords{
 	},
 	Cost:        tafsCostDE,
 	Title:       "tafs: KI-Agenten, die deine Routinearbeit erledigen",
-	Description: "tafs ist eine App, in der KI-Agenten, die tafs, die Routinearbeit deines Unternehmens erledigen, etwa E-Mails beantworten, innerhalb der Limits, die du auf einer Card setzt. Alles darüber wartet auf dein Ja.",
+	Description: "tafs ist eine App, in der KI-Agenten, die tafs, die Routinearbeit deines Unternehmens erledigen, etwa E-Mails beantworten, innerhalb der Limits, die du auf einer Card setzt. Alles darüber wartet auf dein Ja oder wird abgelehnt, wie die Card es sagt.",
 	Skip:        "Zum Inhalt springen", Menu: "Hauptmenü", Languages: "Sprachen", Pricing: "Preise", Download: "Download", Scroll: "Scrollen",
 
 	H1: "Der Assistent, der die Routinearbeit", H1Em: "deines Unternehmens erledigt.",

@@ -191,6 +191,21 @@ func run(args []string) error {
 	// of these hosts: set after, every control tool's record was unknown and
 	// irreversible at each start, whatever the setting.
 	gateway.SetControlHosts(strings.Split(os.Getenv("KIFF_CONTROL_HOSTS"), ","))
+	// The vendor relays beside this KIFF, never the account's control server
+	// (kiff/tafs#206), and the only tools a run waits on for a vendor's event:
+	// the API's own list (KIFF_PLANQUE_URLS).
+	var relays []string
+	for _, u := range strings.Split(os.Getenv("KIFF_PLANQUE_URLS"), ",") {
+		if u = strings.TrimSpace(u); u != "" {
+			relays = append(relays, u)
+		}
+	}
+	// A reviewed row that holds only by planque's cut lowers a tool only on
+	// one of these planques' grants. Set before the classes are recorded, as
+	// the control hosts are: set after, each start recorded every such grant
+	// (the charge read) as if off planque, raised by its name, until it was
+	// connected again.
+	gateway.SetPlanqueURLs(relays)
 	catalog := gateway.PostgresCatalog{Pool: pool}
 	if n, err := catalog.RecordClasses(ctx); err != nil {
 		return fmt.Errorf("record tool classes: %w", err)
@@ -266,18 +281,6 @@ func run(args []string) error {
 	}
 	api := kiffapi.New(apiURL, nil)
 	api.SignWith(callKey)
-	// The vendor relays beside this KIFF, never the account's control server
-	// (kiff/tafs#206), and the only tools a run waits on for a vendor's event:
-	// the API's own list (KIFF_PLANQUE_URLS).
-	var relays []string
-	for _, u := range strings.Split(os.Getenv("KIFF_PLANQUE_URLS"), ",") {
-		if u = strings.TrimSpace(u); u != "" {
-			relays = append(relays, u)
-		}
-	}
-	// A reviewed row that holds only by planque's cut lowers a tool only on
-	// one of these planques' grants.
-	gateway.SetPlanqueURLs(relays)
 	store := invocation.NewStore(pool)
 	refunds := thune.NewStore(pool)
 	purchases, purchaseFor, purchasesOff := purchasesOn(os.Getenv)

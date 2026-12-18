@@ -753,3 +753,32 @@ func TestOnlyAPurchaseOrASealedFillIsAnsweredOnThePhoneAlone(t *testing.T) {
 		t.Error("a purchase store that can't be read said the hold may be asked for")
 	}
 }
+
+// Allow-draft drafts by the rule the held call's allowable is served by: a
+// purchase, answered on the phone once over what it drew, drafts no lasting
+// change, as it offers none, and a purchase store that can't be read drafts
+// nothing either.
+// Category: authority
+// Attack: a computer asks for a lasting Card change for a held purchase, so later purchases go without the phone
+func TestAPurchaseDraftsNoLastingChange(t *testing.T) {
+	draft := func(r *draftRig, id string) (int, map[string]any) {
+		t.Helper()
+		rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+id+"/allow-draft", map[string]any{})
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	r, _, plain := sealedRig(t, sealedArgs())
+	if code, out := draft(r, plain); code != http.StatusCreated {
+		t.Fatalf("an ordinary held call: %d %v; want its draft", code, out)
+	}
+	r2, _, plain2 := sealedRig(t, sealedArgs())
+	r2.h.purchaseHolds = purchaseByException{fakeHolds: &fakeHolds{}, id: plain2}
+	if code, out := draft(r2, plain2); code != http.StatusOK || out["none"] != mandate.AllowNoneNoChange {
+		t.Fatalf("a purchase: %d %v; want no change", code, out)
+	}
+	r2.h.purchaseHolds = purchaseByException{fakeHolds: &fakeHolds{}, err: errors.New("purchase store down")}
+	if code, out := draft(r2, plain2); code != http.StatusServiceUnavailable {
+		t.Fatalf("a purchase store that can't be read: %d %v", code, out)
+	}
+}

@@ -100,9 +100,10 @@ deny=(
 # #666 and #666666 are an email's grey text colour, not issues.
 # legal@ and hello@ are the addresses the site's legal and contact pages give;
 # clerk.kiff.dev is the sign-in provider's own host, which every browser loads;
+# tafs.kiff.dev is tafs on the web's own address, its sign-in's way back and CORS origin;
 # any .example domain is reserved for examples; pk_live_xyz is the sign-in
 # tests' made-up publishable key.
-allow='(api|app|mcp|www|planque|status|accounts|clerk|cloud\.tafs)\.kiff\.dev|(security|privacy|gabriel|ai|ops|support|legal|hello)@kiff\.dev|:#666(666)?|user@app\.kiff\.dev|[^@]+@(example\.(com|org|net|invalid|test)|[a-z0-9.-]+\.example|x\.io|kiff\.test|acme\.test)|sk_live_(secret|abc)|pk_live_xyz'
+allow='(api|app|mcp|www|planque|status|accounts|clerk|cloud\.tafs|tafs)\.kiff\.dev|(security|privacy|gabriel|ai|ops|support|legal|hello)@kiff\.dev|:#666(666)?|user@app\.kiff\.dev|[^@]+@(example\.(com|org|net|invalid|test)|[a-z0-9.-]+\.example|x\.io|kiff\.test|acme\.test)|sk_live_(secret|abc)|pk_live_xyz'
 
 # Files whose hits under one rule are public already, as they are: text the
 # site serves today (its pages, posts, decks, docs and generated lists), a

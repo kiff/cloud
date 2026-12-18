@@ -131,6 +131,7 @@ func setupReadsOffers(shown map[string]any, classes map[string]tooloutcome.ToolC
 		tc, ok := toolClassOf(classes, jsonStr(g["action"]))
 		if ok && tc.Unknown && tc.KindFloor() == mandate.ClassRead && tc.Class != "" && tc.Class != mandate.ClassRead {
 			g["kind_floor"] = mandate.ClassRead
+			withKindChoices(g)
 		}
 	}
 }

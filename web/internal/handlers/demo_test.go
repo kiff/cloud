@@ -141,3 +141,24 @@ func TestDemoAppRewritesActionRedirectsAndStripsCookies(t *testing.T) {
 		t.Fatalf("public demo must strip flash/session cookies, got %q", got)
 	}
 }
+
+// The demo's three Cards are in force, as a live KIFF serves a Card in force
+// (changeable as well as active): no page of the demo calls one "Not in
+// force", and the agent's Cards count all three.
+func TestDemoCardsAreInForce(t *testing.T) {
+	t.Parallel()
+	h := handlers.DemoApp(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	for _, path := range []string{"/demo/cards", "/demo/agents", "/demo/agents/support-agent", "/demo/agents/support-agent/cards",
+		"/demo/cards/card-refunds-eu", "/demo/cards/card-store-credits", "/demo/cards/card-plan-changes"} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d", path, rec.Code)
+		}
+		body := rec.Body.String()
+		if strings.Contains(body, "Not in force") || strings.Contains(body, "is-off") {
+			t.Errorf("%s draws a demo Card as not in force", path)
+		}
+	}
+}

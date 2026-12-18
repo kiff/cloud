@@ -436,3 +436,84 @@ func twinClass(app, tool, op string) (Class, bool) {
 	tt, ok := twinEntry(app, tool, op)
 	return tt.class, ok
 }
+
+// describerRow is a vendor's describing tool, as its app's class table lists
+// it: the tool that answers an operation's parameters (Stripe's
+// stripe_api_details), never the operation's data. Whatever operation it's
+// asked about, a GET or a refund, it reads the vendor's own reference and
+// moves, sends and hands out nothing, so the operation it names never raises
+// it. It is data about that exact tool, never a reading of its words, and
+// lowers it to read only under reviewedDescriber's conditions. A tool with no
+// row is classed by the rules, unchanged.
+type describerRow struct {
+	Tool string `json:"tool"`
+	// Arguments are every argument the reviewed tool takes (the operation it
+	// describes, and the account and mode it reads that in): a grant that
+	// fixes or lets the agent set any other gets no lowering, and a call that
+	// sends any other is classed as if there were no row.
+	Arguments []string `json:"arguments"`
+	Why       string   `json:"why"`
+}
+
+// fault says what's wrong with the row, or "".
+func (d describerRow) fault() string {
+	switch {
+	case d.Tool == "":
+		return "names no tool"
+	case len(d.Arguments) == 0:
+		return "names no argument"
+	case strings.TrimSpace(d.Why) == "":
+		return "says no why"
+	}
+	for _, w := range strings.Split(strings.ToLower(d.Tool), "_") {
+		if w != "" && (contains(nameWriteWords, w) || hasPrefix(w+"_", writeLikeVerbs())) {
+			return "is on a tool whose name may write"
+		}
+	}
+	for _, a := range d.Arguments {
+		if a == "" || a != argName(a) || strings.ContainsAny(a, ". ") {
+			return "takes an argument that isn't a plain lower-case name"
+		}
+	}
+	return ""
+}
+
+// describerEntry is the reviewed describing row for tool on app, matched
+// exactly: a renamed tool, or the same name on another app, has none.
+func describerEntry(app, tool string) (describerRow, bool) {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || app == "" || tool == "" {
+		return describerRow{}, false
+	}
+	d, ok := describers[strings.ToLower(app)][tool]
+	return d, ok
+}
+
+// reviewedDescriber says whether t is its app's reviewed describing tool,
+// whatever operation it's pinned to or asked about. It holds only when all of
+// these do:
+//   - the row names t's tool exactly, on t's app;
+//   - planque marks the tool read-only, its vendor marks it neither
+//     destructive nor money, and it isn't on the control server;
+//   - the grant's settable arguments are known, every one is among the
+//     row's, and no object of its input takes arguments it doesn't name.
+func reviewedDescriber(t ClassedTool) bool {
+	if !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Settable == nil || t.Settable["*"] {
+		return false
+	}
+	d, ok := describerEntry(t.App, t.Name)
+	if !ok {
+		return false
+	}
+	for a := range t.Settable {
+		if !contains(d.Arguments, a) {
+			return false
+		}
+	}
+	return true
+}
+
+// describerRow is t's reviewed describing row, if it has one.
+func (t Tool) describerRow() (describerRow, bool) {
+	return describerEntry(t.App, t.classedName())
+}

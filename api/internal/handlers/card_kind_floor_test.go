@@ -61,6 +61,11 @@ func TestAKindBelowTheStoredFloorIsRefused(t *testing.T) {
 		g[2]["tool_class"] != nil || g[2]["kind_floor"] != nil {
 		t.Errorf("shown: %v", g)
 	}
+	// And what each may be signed as, from that floor: the apps offer these, no more.
+	if !slices.Equal(jsonStrs(g[0]["kind_choices"]), []string{"write", "irreversible", "delete"}) ||
+		!slices.Equal(jsonStrs(g[1]["kind_choices"]), []string{"irreversible", "delete"}) || g[2]["kind_choices"] != nil {
+		t.Errorf("kind_choices as shown: %v", g)
+	}
 	other := map[string]any{"domain": "orders", "grants": []any{map[string]any{"action": "guessed"}}}
 	if withKindFloors(other, classes); jsonObjects(other["grants"])[0]["kind_floor"] != nil {
 		t.Errorf("another domain's Card shows a floor: %v", other)

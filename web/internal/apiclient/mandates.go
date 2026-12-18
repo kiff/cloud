@@ -30,10 +30,21 @@ type Mandate struct {
 	Aggregates  []MandateAggregate `json:"aggregates"`
 	Location    string             `json:"location,omitempty"`
 	Active      bool               `json:"active"`
-	ValidFrom   *time.Time         `json:"valid_from,omitempty"`
-	ValidUntil  *time.Time         `json:"valid_until,omitempty"`
-	RevokedAt   *time.Time         `json:"revoked_at,omitempty"`
-	ArchivedAt  *time.Time         `json:"archived_at,omitempty"`
+	// Changeable is KIFF's answer to whether a change can be made to the
+	// Card now (not revoked by now, not archived, not ended); Active is its
+	// answer for a call. Revision is what a change sends back as
+	// expected_revision.
+	Changeable bool `json:"changeable"`
+	// ChangeableServed says KIFF's answer carried changeable at all. A KIFF
+	// from before it never does, and its false then means "not said", not
+	// "can't be changed": a form that would change a Card refuses rather
+	// than issue a second one beside it.
+	ChangeableServed bool       `json:"-"`
+	Revision         int64      `json:"revision"`
+	ValidFrom        *time.Time `json:"valid_from,omitempty"`
+	ValidUntil       *time.Time `json:"valid_until,omitempty"`
+	RevokedAt        *time.Time `json:"revoked_at,omitempty"`
+	ArchivedAt       *time.Time `json:"archived_at,omitempty"`
 	// OnExceed is what happens to work outside the Card: "owner" (it
 	// comes home to the owner) or "refuse".
 	OnExceed string `json:"on_exceed,omitempty"`
@@ -44,6 +55,25 @@ type Mandate struct {
 	// request asked for (WithLanguage): what the owner reads of the Card.
 	// Empty when KIFF couldn't word them.
 	Lines []string `json:"lines,omitempty"`
+}
+
+// UnmarshalJSON reads a Card as KIFF serves it, noting whether changeable
+// was in the answer.
+func (m *Mandate) UnmarshalJSON(b []byte) error {
+	type plain Mandate
+	var p plain
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+	var served struct {
+		Changeable *bool `json:"changeable"`
+	}
+	if err := json.Unmarshal(b, &served); err != nil {
+		return err
+	}
+	*m = Mandate(p)
+	m.ChangeableServed = served.Changeable != nil
+	return nil
 }
 
 // ComesHome reports whether work outside this Card is held for its
@@ -241,19 +271,9 @@ type MandateRevision struct {
 	Grants     []MandateGrant     `json:"grants,omitempty"`
 	Aggregates []MandateAggregate `json:"aggregates"`
 	ValidUntil *time.Time         `json:"valid_until,omitempty"`
-}
-
-// Ceiling renders the revision's ceilings as one line, for a history
-// row that has to be readable beside the one above it.
-func (r MandateRevision) Ceiling() string {
-	if len(r.Aggregates) == 0 {
-		return "—"
-	}
-	parts := make([]string, 0, len(r.Aggregates))
-	for _, a := range r.Aggregates {
-		parts = append(parts, fmt.Sprintf("%d %s", a.Limit, a.Quantity))
-	}
-	return strings.Join(parts, ", ")
+	// Lines are KIFF's own lines for the Card as it stood after this
+	// issuance: the history shows these, never wording the terms itself.
+	Lines []string `json:"lines,omitempty"`
 }
 
 // By names who made the change, or says plainly that it is not known.
@@ -319,6 +339,14 @@ type MandateRejectedError struct {
 // (words.CardPhone).
 const CodeCriticalKeyRequired = "critical_key_required"
 
+// KIFF's 412 codes for a change made from a revision it no longer is:
+// CodeCardRevised, the Card changed since it was read; CodeCardNotChangeable,
+// it was revoked, archived or ended, so no change can be made to it.
+const (
+	CodeCardRevised       = "card_revised"
+	CodeCardNotChangeable = "card_not_changeable"
+)
+
 // CriticalKeyRequired reports whether err is the cloud's refusal of a change
 // that widens a Card (CodeCriticalKeyRequired), from any Card route: a
 // MandateRejectedError's code, or a StatusError's 403 answer that names it.
@@ -365,6 +393,11 @@ type IssueMandateRequest struct {
 	// HoldExpiry is how long work held for the owner waits ("10m" to
 	// "168h"). Empty keeps the Card's current one, 10 minutes when new.
 	HoldExpiry string `json:"hold_expiry,omitempty"`
+	// ExpectedRevision is the Card's revision as the form read it (0 for a
+	// new Card): KIFF makes the change only if the Card is still at it and
+	// can still be changed, else 412 (CodeCardRevised, CodeCardNotChangeable).
+	// Nil sends none: KIFF then changes the Card as it stands.
+	ExpectedRevision *int64 `json:"expected_revision,omitempty"`
 }
 
 // IssueMandateBearer creates or updates a mandate.
@@ -389,10 +422,21 @@ func (c *Client) IssueMandateBearer(ctx context.Context, bearer string, req Issu
 	if resp.StatusCode >= 400 && resp.StatusCode < 500 {
 		var e struct {
 			Error string `json:"error"`
+			Code  string `json:"code"`
 		}
 		var msg string
 		if err := json.Unmarshal(body, &e); err == nil {
 			msg = strings.TrimSpace(e.Error)
+		}
+		if resp.StatusCode == http.StatusPreconditionFailed {
+			switch e.Code {
+			case CodeCardNotChangeable:
+				return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: e.Code,
+					Message: "this Card can no longer be changed: it was revoked or archived, or it has ended, so nothing was changed. Issue a new Card instead."}
+			default:
+				return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: CodeCardRevised,
+					Message: "this Card changed since this page opened, so nothing was changed. Open it again to see its current terms, then make your change."}
+			}
 		}
 		if msg == CodeCriticalKeyRequired {
 			return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: msg, Message: words.CardPhone("en")}
