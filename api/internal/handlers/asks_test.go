@@ -779,3 +779,40 @@ func TestAConnectionsApprovalIsAskedForTheAccountsOwnGrantWithItsShownHashes(t *
 		t.Fatalf("a second ask: %d %v", st, out)
 	}
 }
+
+// Invariant: the phone ends a Coach connection's ask stale when its own read
+// of the grant isn't what the computer showed: the computer reads "stale",
+// and it's no miss. Only a planque ask can end stale, and only by its phone.
+// Category: authority
+// Attack: a phone calls a KIFF ask stale to dodge the pause; the computer ends its own ask stale
+// Refused: 409 ask_not_open for a KIFF ask; 403 for the computer; 400 for a reason that isn't stale
+func TestThePhoneEndsAChangedConnectionsAskStale(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	p := phone()
+	d := strings.Repeat("0a", 32)
+	_, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve", "body": `{"digest":"` + d + `"}`})
+	id, _ := out["id"].(string)
+	if id == "" {
+		t.Fatalf("the ask: %v", out)
+	}
+	if st, _ := r.do(&m, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", map[string]any{"reason": "stale"}); st != http.StatusForbidden {
+		t.Errorf("the computer ends its own ask stale: %d", st)
+	}
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", map[string]any{"reason": "changed my mind"}); st != http.StatusBadRequest {
+		t.Errorf("a reason that isn't stale: %d %v", st, out)
+	}
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", map[string]any{"reason": "stale"}); st != 200 || out["status"] != asks.StatusStale {
+		t.Fatalf("the phone's stale: %d %v", st, out)
+	}
+	if st, out := r.do(&m, "", "GET", "/v1/me/asks/"+id, nil); st != 200 || out["status"] != asks.StatusStale {
+		t.Errorf("the computer reads: %d %v", st, out)
+	}
+	// A KIFF ask can't end stale: it's declined, and that counts.
+	_, out = r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	kid, _ := out["id"].(string)
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+kid+"/decline", map[string]any{"reason": "stale"}); st != http.StatusConflict || out["error"] != "ask_not_open" {
+		t.Errorf("a KIFF ask ended stale: %d %v", st, out)
+	}
+}

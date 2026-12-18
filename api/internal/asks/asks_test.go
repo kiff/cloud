@@ -684,3 +684,52 @@ func TestEveryAskableServiceOpensInEachStore(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a Coach connection's ask whose grant changed after the computer
+// showed it ends stale, by its phone: never counted toward the pause, since
+// the owner declined nothing (Coach re-sending its tools three times must not
+// pause the computer). Only a planque ask can end stale, only by its phone,
+// and only while it's open.
+// Category: authority
+// Attack: a phone dodges the pause by calling every decline stale; another device ends a computer's ask
+// Refused: ErrNotOpen for a non-planque ask or one that isn't open; ErrNotFound for another phone
+func TestAChangedConnectionsAskEndsStaleAndIsNoMiss(t *testing.T) {
+	ctx := context.Background()
+	planque := func(id string, at time.Time) Ask {
+		a := ask(id, "dev_mac", at)
+		a.Service, a.Host, a.Path = ServicePlanque, "planque.kiff.test", "/v1/accounts/t1/grants/grt_AbCdEfGh12345678/approve"
+		return a
+	}
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			at := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+			for _, id := range []string{"p1", "p2", "p3", "p4"} {
+				if err := s.Open(ctx, planque(id, at), at); err != nil {
+					t.Fatalf("ask %s: %v", id, err)
+				}
+				if _, err := s.Stale(ctx, id, "t1", "dev_other", at); !errors.Is(err, ErrNotFound) {
+					t.Fatalf("another phone ended it: %v", err)
+				}
+				got, err := s.Stale(ctx, id, "t1", "dev_phone", at)
+				if err != nil || got.Status != StatusStale || got.Body != nil || got.EndedAt == nil || got.Missed() {
+					t.Fatalf("stale %s: %+v %v", id, got, err)
+				}
+				if _, err := s.Stale(ctx, id, "t1", "dev_phone", at); !errors.Is(err, ErrNotOpen) {
+					t.Fatalf("stale twice: %v", err)
+				}
+				at = at.Add(time.Minute)
+			}
+			if p, err := s.Paused(ctx, "t1", "dev_mac", at); err != nil || p {
+				t.Fatalf("four stale asks paused the computer: %v %v", p, err)
+			}
+			// A KIFF ask can't end stale: the phone declines it, and that counts.
+			if err := s.Open(ctx, ask("k1", "dev_mac", at), at); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := s.Stale(ctx, "k1", "t1", "dev_phone", at); !errors.Is(err, ErrNotOpen) || got.Status != StatusOpen {
+				t.Fatalf("a KIFF ask ended stale: %+v %v", got, err)
+			}
+		})
+	}
+}

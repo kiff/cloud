@@ -251,7 +251,10 @@ no_phone_to_ask`.
   hex SHA-256 values and a language tag, so the computer can't show the phone
   words of its own. The phone reads the grant from planque itself, builds the
   same body from its read, and signs only when the two are the same bytes;
-  otherwise it signs nothing and the ask is declined. No site change, scope
+  otherwise it signs nothing and ends the ask with `POST
+  /v1/me/asks/{id}/decline` and `{"reason": "stale"}`: the ask reads
+  `stale`, which the pause doesn't count, since the owner declined nothing.
+  Only such an ask can end stale. No site change, scope
   or Setup's kinds is ever asked: those are the phone's own approve.
 - **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)
   is asked with an empty `body`, `""`: the phone reads the held call itself

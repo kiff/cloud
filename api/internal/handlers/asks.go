@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -333,7 +334,25 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 	if !ok || !approved(w, r, id) {
 		return
 	}
-	a, err := h.store.Decline(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
+	// The phone may say why: "stale" ends a Coach connection's ask whose grant
+	// changed after the computer showed it (asks.StatusStale, no miss). No
+	// body, or none named, is a decline.
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	if r.ContentLength != 0 {
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&req); err != nil && !errors.Is(err, io.EOF) || req.Reason != "" && req.Reason != asks.StatusStale {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "a decline's reason, when given, is \"stale\""})
+			return
+		}
+	}
+	end := h.store.Decline
+	if req.Reason == asks.StatusStale {
+		end = h.store.Stale
+	}
+	a, err := end(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
 	switch {
 	case errors.Is(err, asks.ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})

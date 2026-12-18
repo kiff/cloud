@@ -109,6 +109,20 @@ func (s *MemoryStore) Decline(_ context.Context, id, tenant, phone string, now t
 	return s.end(a, StatusDeclined, now), nil
 }
 
+func (s *MemoryStore) Stale(_ context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok || a.Tenant != tenant || a.Phone != phone {
+		return Ask{}, ErrNotFound
+	}
+	if a.Status != StatusOpen || a.Service != ServicePlanque {
+		return copyAsk(a), ErrNotOpen
+	}
+	return s.end(a, StatusStale, now), nil
+}
+
 func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

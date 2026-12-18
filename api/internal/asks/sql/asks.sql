@@ -27,10 +27,11 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_asks (
 CREATE UNIQUE INDEX IF NOT EXISTS device_asks_one_open ON cloud_meta.device_asks (tenant_id, computer_id) WHERE status = 'open';
 CREATE INDEX IF NOT EXISTS device_asks_phone_open ON cloud_meta.device_asks (tenant_id, phone_id) WHERE status = 'open';
 -- A computer's Cancel is a status of its own (it withdrew the ask) and a
--- miss: a table made before it takes the wider check here.
+-- miss, and a Coach connection's ask whose grant changed ends stale (no
+-- miss): a table made before them takes the wider check here.
 ALTER TABLE cloud_meta.device_asks DROP CONSTRAINT IF EXISTS device_asks_status_check;
 ALTER TABLE cloud_meta.device_asks ADD CONSTRAINT device_asks_status_check
-    CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled'));
+    CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled', 'stale'));
 -- Coach's tools step is asked of the gateway, and a Coach connection's
 -- approval of planque: a table made before them takes
 -- the wider service check here.

@@ -185,6 +185,25 @@ func (s *PostgresStore) Decline(ctx context.Context, id, tenant, phone string, n
 	return a, nil
 }
 
+func (s *PostgresStore) Stale(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return Ask{}, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'stale', ended_at = $4, body = NULL
+		WHERE id = $1 AND tenant_id = $2 AND phone_id = $3 AND status = 'open' AND taken_at IS NULL AND service = 'planque' RETURNING `+selected, id, tenant, phone, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Tenant != tenant || cur.Phone != phone {
+			return Ask{}, ErrNotFound
+		}
+		return cur, ErrNotOpen
+	}
+	if err != nil {
+		return Ask{}, fmt.Errorf("stale ask: %w", err)
+	}
+	return a, nil
+}
+
 func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
 	if err := expireAsk(ctx, s.pool, now, id); err != nil {
 		return Ask{}, false, err

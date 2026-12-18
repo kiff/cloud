@@ -37,6 +37,10 @@ const (
 	// StatusCancelled is an ask its computer withdrew. It's final: a phone's
 	// answer after it is refused, and it counts as a miss.
 	StatusCancelled = "cancelled"
+	// StatusStale is a Coach connection's ask its phone ended because the
+	// grant changed after the computer showed it: the owner declined nothing,
+	// so it's no miss. Only a planque ask ends stale.
+	StatusStale = "stale"
 	// StatusAnswering: the ask's phone's answer, the one asked, took it and
 	// is acting; the computer can no longer cancel it. It ends done, or goes
 	// back to open when the answer doesn't go through. Read as open.
@@ -120,6 +124,10 @@ type Store interface {
 	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
 	// when it isn't that phone's, ErrNotOpen when it isn't open.
 	Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
+	// Stale ends an open planque ask to phone, in tenant, as stale: its grant
+	// changed after the computer showed it. ErrNotFound as Decline; ErrNotOpen
+	// for an ask that isn't open or isn't planque's.
+	Stale(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
 	// Cancel ends an open ask of computer, in tenant, as cancelled.
 	// ErrNotFound when it isn't that computer's, ErrNotOpen when it isn't
 	// open.
