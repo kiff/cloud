@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS cloud_meta.approval_windows (
     session_id  TEXT        NOT NULL,
     opened_at   TIMESTAMPTZ NOT NULL,
     expires_at  TIMESTAMPTZ NOT NULL,
+    -- Kept only so a binary from before the sliding idle still reads and
+    -- writes it after a revert: KIFF writes the opening's expiry and never
+    -- reads it. A later release drops it.
+    cap_at      TIMESTAMPTZ NOT NULL,
     -- The fingerprint of the approval key that opened it.
     opened_by   TEXT        NOT NULL DEFAULT '',
     closed_at   TIMESTAMPTZ NULL,
@@ -33,9 +37,6 @@ CREATE TABLE IF NOT EXISTS cloud_meta.approval_windows (
 -- The taf whose step opened it (kiff/tafs#494): a tap inside the window
 -- confirms or issues Cards for that taf only. '' for none.
 ALTER TABLE cloud_meta.approval_windows ADD COLUMN IF NOT EXISTS agent TEXT NOT NULL DEFAULT '';
-
--- A window has no cap past its idle (the owner's line): the cap column goes.
-ALTER TABLE cloud_meta.approval_windows DROP COLUMN IF EXISTS cap_at;
 
 -- A device's open window, read on every routine action inside it.
 CREATE INDEX IF NOT EXISTS approval_windows_device_open_idx

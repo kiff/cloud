@@ -51,8 +51,11 @@ func (s *PostgresWindowStore) Open(ctx context.Context, w ApprovalWindow) error 
 WHERE device_id = $1 AND closed_at IS NULL`, w.DeviceID, w.OpenedAt.UTC(), WindowClosedByReplaced); err != nil {
 		return fmt.Errorf("open window: close the device's others: %w", err)
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO cloud_meta.approval_windows (`+sqlWindowColumns+`)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULL, '')`,
+	// cap_at is written only for a binary from before the sliding idle, after
+	// a revert: the opening's expiry, so such a binary ends the window as it
+	// did. Nothing here reads it.
+	if _, err := tx.Exec(ctx, `INSERT INTO cloud_meta.approval_windows (`+sqlWindowColumns+`, cap_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULL, '', $7)`,
 		w.ID, w.Tenant, w.Subject, w.DeviceID, w.SessionID, w.OpenedAt.UTC(), w.ExpiresAt.UTC(), w.OpenedBy, w.Agent); err != nil {
 		return fmt.Errorf("open window: %w", err)
 	}

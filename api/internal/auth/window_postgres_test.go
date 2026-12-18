@@ -49,6 +49,12 @@ func TestPostgresWindowStore(t *testing.T) {
 	if err != nil || got.ID != w.ID || got.DeviceID != phone.ID || !got.OpenedAt.Equal(now) || got.OpenedBy != w.OpenedBy || got.Agent != "rae" || got.ClosedAt != nil {
 		t.Fatalf("read back: %v %+v", err, got)
 	}
+	// A binary from before the sliding idle, after a revert, reads cap_at:
+	// the opening's expiry, so it ends the window as it did.
+	var capAt time.Time
+	if err := pool.QueryRow(ctx, `SELECT cap_at FROM cloud_meta.approval_windows WHERE id = $1`, w.ID).Scan(&capAt); err != nil || !capAt.Equal(w.ExpiresAt) {
+		t.Errorf("cap_at kept for a revert: %v %v", err, capAt)
+	}
 	if _, err := store.Get(ctx, "win_none"); !errors.Is(err, auth.ErrWindowNotFound) {
 		t.Errorf("an unknown window: %v", err)
 	}
