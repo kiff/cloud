@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -12,7 +13,7 @@ import (
 // Invariant: a grant on a Card whose count of 0 holds every call of its action ("Each call asks you first") is served asks where the Card comes home, a read's and a change's too, and closed where it doesn't, as KIFF decides those calls: the count's breach holds each one for the owner or refuses it
 // Category: authority
 // Attack: a read the person agreed "asks you each time" is drafted on a Card that holds every call, KIFF holds each one, but the served gate says none, so an app or a check that reads the gate says the read runs unasked and refuses the right Card, or a Card that refuses every call reads as running within its limits
-// Refused: each row, in each window a total resets over, is checked against mandate.Trial on the same Card and call; a hands-out read keeps its access gate where the Card comes home and loses it where the Card refuses; a count of 0 over other actions, or per item, changes nothing
+// Refused: each row, in each window a total resets over, is checked against mandate.Trial on the same Card and call; a hands-out read keeps its access gate where the Card comes home and loses it where the Card refuses; a count of 0 per an item the tool declares asks or refuses alike, a call naming one and one naming none; a count of 0 over other actions, or per an item the tool doesn't declare, changes nothing
 func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 	classes := map[string]tooloutcome.ToolClass{
 		"read_charge":    {Class: "read", Known: true, HandsOutRead: true},
@@ -121,17 +122,68 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		}
 	}
 
+	// A count of 0 per an item the tool declares stops each of its calls: one
+	// that names an item is past 0 for it, one that names none can't be
+	// counted and is held. Asks where the Card comes home, closed where it
+	// refuses, as KIFF decides both calls; and where what the tool declares
+	// wasn't read, it asks too, the safe side.
+	perInvoice := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "Invoice"}, Limit: 0, Window: mandate.WindowLifetime}
+	declaresInvoice := map[string]bool{"invoice": true, "note": true}
+	for _, onExceed := range []string{mandate.OnExceedOwner, mandate.OnExceedRefuse} {
+		for _, action := range []string{"read_charge", "update_contact"} {
+			g := mandate.Grant{Action: action}
+			m := mandate.Mandate{ID: "card-per", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
+				Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{perInvoice}, OnExceed: onExceed,
+				ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+			want := gateAsks
+			if onExceed == mandate.OnExceedRefuse {
+				want = gateClosed
+			}
+			for name, declares := range map[string]map[string]bool{"declared": declaresInvoice, "unread": nil} {
+				tc := classes[action]
+				tc.Declares = declares
+				if v := gateOfBeside(m, g, tc, nil, now); v.gate != want || v.why != "" || v.otherwise != "" {
+					t.Errorf("%s, 0 per invoice %s, on a Card that %s past its limits: %+v, want gate %s", action, name, onExceed, v, want)
+				}
+			}
+			for _, sent := range []map[string]string{{"invoice": "in_42"}, nil} {
+				req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: action,
+					K4: true, Class: classes[action].Class, Declares: declaresInvoice, Resources: sent}
+				d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if d.Allowed() || (want == gateAsks) != (d.Outcome == mandate.OutcomeOwnerRequired) {
+					t.Errorf("%s, 0 per invoice, sent %v, on a Card that %s: KIFF decides %s, the gate says %s", action, sent, onExceed, d.Outcome, want)
+				}
+			}
+		}
+	}
+
 	// A count of 0 over other actions leaves the gate as the class gives it,
-	// and so does one per item: it stops only the calls of an action that
-	// declares its item, which the Card alone doesn't say (StopsCallsOf).
-	for name, agg := range map[string]mandate.Aggregate{
-		"another action": {Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"send_invoice"}}, Limit: 0, Window: mandate.WindowCalendarDay},
-		"each invoice":   {Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowRollingHour},
+	// and so does one per an item the tool doesn't declare: it counts none of
+	// its calls (StopsCallsOf), as KIFF lets them run.
+	for name, c := range map[string]struct {
+		agg      mandate.Aggregate
+		declares map[string]bool
+	}{
+		"another action":          {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"send_invoice"}}, Limit: 0, Window: mandate.WindowCalendarDay}, nil},
+		"an item it doesn't name": {perInvoice, map[string]bool{"customer": true}},
+		"an item, declaring none": {perInvoice, map[string]bool{}},
 	} {
 		g := mandate.Grant{Action: "read_charge"}
-		m := mandate.Mandate{ID: "card-other", Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{agg}, OnExceed: mandate.OnExceedOwner}
-		if v := gateOfBeside(m, g, classes["read_charge"], nil, now); v.gate != gateNone {
+		m := mandate.Mandate{ID: "card-other", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
+			Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{c.agg}, OnExceed: mandate.OnExceedOwner,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+		tc := classes["read_charge"]
+		tc.Declares = c.declares
+		if v := gateOfBeside(m, g, tc, nil, now); v.gate != gateNone {
 			t.Errorf("a count of 0 over %s: gate %s, want none", name, v.gate)
+		}
+		req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: "read_charge",
+			K4: true, Class: tc.Class, Declares: c.declares, Resources: map[string]string{"invoice": "in_42"}}
+		if d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now); err != nil || !d.Allowed() {
+			t.Errorf("a count of 0 over %s: KIFF decides %v (%v), the gate says none", name, d.Outcome, err)
 		}
 	}
 
@@ -200,5 +252,48 @@ func TestADraftsCountOfZeroIsServedUnderThePolicyItWouldBeIssuedWith(t *testing.
 	code, d = r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{zeroDay("rae-refund", "rae", "owner")}})
 	if code != http.StatusCreated || gate(d) != gateAsks {
 		t.Fatalf("a revision that comes home: %d gate %v", code, gate(d))
+	}
+}
+
+// Invariant: a drafted Card's count of 0 per an item its tool's contract declares is served as the ask or refusal it is, KIFF reading what the tool declares from the gateway's contract
+// Category: authority
+// Attack: a Card counts 0 calls per charge on a tool that declares charge, so KIFF holds or refuses every call, but the served gate says none, run 21's shape over an item
+// Refused: the draft view reads the tool's declared parameters beside its class; asks where the Card comes home, closed where it refuses
+func TestADraftsCountOfZeroPerItemIsServedAsTheAskItIs(t *testing.T) {
+	yaml := strings.Replace(refundCentsYAML, "        scale: 2\n", "        scale: 2\n      - name: charge\n        type: string\n", 1)
+	yaml = strings.Replace(yaml, "permissions:\n", `  - name: lookup
+    allowed_states: [requested]
+    parameters:
+      - name: query
+        type: string
+    required_permissions: [tools.lookup]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+permissions:
+`, 1)
+	yaml = strings.Replace(yaml, "gateway_agent: [tools.refund]", "gateway_agent: [tools.refund, tools.lookup]", 1)
+	tools := classedTools{"refund": {Class: "read", Known: true, HandsOutRead: true}, "lookup": {Class: "read", Known: true, HandsOutRead: true}}
+	r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(tools))
+	for _, c := range []struct{ agent, policy, want string }{{"bo", "", gateAsks}, {"rae", "refuse", gateClosed}} {
+		k := card(c.agent+"-refund", c.agent)
+		k["grants"] = append(k["grants"].([]map[string]any), map[string]any{"action": "lookup"})
+		k["aggregates"] = []map[string]any{{"quantity": "count", "per": "charge", "limit": 0, "window": "lifetime"}}
+		if c.policy != "" {
+			k["on_exceed"] = c.policy
+		}
+		code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": c.agent, "cards": []any{k}})
+		cards, _ := d["cards"].([]any)
+		if code != http.StatusCreated || len(cards) != 1 {
+			t.Fatalf("%s: %d %v", c.agent, code, d)
+		}
+		grants := jsonObjects(jsonObjects(cards)[0]["grants"])
+		if len(grants) != 2 || grants[0]["gate"] != c.want {
+			t.Fatalf("%s, 0 per charge, on_exceed %q: %v, want refund's gate %s", c.agent, c.policy, grants, c.want)
+		}
+		// lookup declares no charge: the count counts none of its calls.
+		if grants[1]["gate"] != gateNone {
+			t.Errorf("%s, 0 per charge: lookup %v, want gate none", c.agent, grants[1])
+		}
 	}
 }

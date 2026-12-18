@@ -134,12 +134,13 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 		}
 	}
 	// A Card whose count of 0 holds every call of the action (StopsCallsOf,
-	// in any window; "Each call asks you first" on a calendar day) stops each
+	// in any window, or per an item the tool declares; "Each call asks you
+	// first" for no item on a calendar day) stops each
 	// one before it runs, whatever its class: where it comes home, KIFF holds it for the owner
 	// (askEachCall), so the grant asks, a read or a change too. Where the
 	// class is closed, K4 refuses before anything is counted. No opening
 	// then runs within the figures: every call asks.
-	zero := m.StopsCallsOf(g.Action)
+	zero := m.StopsCallsOf(g.Action, tc.Declares)
 	if zero && m.ComesHome() && v.gate != gateClosed {
 		v.gate, v.within = gateAsks, nil
 	}
