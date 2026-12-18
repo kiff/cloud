@@ -15,14 +15,19 @@ import (
 	"github.com/kiff/cloud/web/internal/apiclient"
 )
 
-// CardsSeen is each listed Card's revision as a page read it, by id,
+// CardsSeen is each changeable Card's revision as a page read it, by id,
 // url-encoded. A form that changes a Card it chooses at submit posts it
 // back, so the change is made from the terms the page showed: KIFF
 // refuses it (412) if the Card moved on since, and a Card the page never
-// saw is expected new (revision 0).
+// saw is expected new (revision 0). A Card KIFF won't change is left out:
+// a change to it is refused as not changeable whatever it sends, and an
+// account's revoked and archived Cards would only make the form longer.
 func CardsSeen(cards []apiclient.Mandate) string {
 	v := url.Values{}
 	for _, m := range cards {
+		if !m.Changeable {
+			continue
+		}
 		v.Set(m.ID, strconv.FormatInt(m.Revision, 10))
 	}
 	return v.Encode()
@@ -56,7 +61,7 @@ func cardsSeen(seen string) templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(seen)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cards_seen.templ`, Line: 24, Col: 46}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cards_seen.templ`, Line: 29, Col: 46}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {

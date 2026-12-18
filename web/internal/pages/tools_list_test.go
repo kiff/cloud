@@ -128,3 +128,19 @@ func TestToolCardsAndCoverageReadKIFF(t *testing.T) {
 		t.Errorf("coverage = %v %v, want live", m.ID, ok)
 	}
 }
+
+// A form's "seen" carries the Cards KIFF would change, at the revision
+// read, and leaves out those it won't.
+func TestCardsSeenListsChangeableCards(t *testing.T) {
+	now := time.Date(2026, 10, 14, 9, 0, 0, 0, time.UTC)
+	past := now.Add(-time.Hour)
+	live := toolCard("live", "shop_refund_order")
+	live.Revision = 4
+	revoked := toolCard("revoked", "shop_refund_order")
+	revoked.RevokedAt = &past
+	archived := toolCard("archived", "shop_refund_order")
+	archived.ArchivedAt = &past
+	if got := CardsSeen(kiffServes(now, live, revoked, archived)); got != "live=4" {
+		t.Errorf("CardsSeen = %q, want live=4", got)
+	}
+}
