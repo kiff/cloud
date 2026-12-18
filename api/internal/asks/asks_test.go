@@ -526,7 +526,7 @@ func TestCoachsToolsStepIsAskableOnItsOwnServices(t *testing.T) {
 func TestEachCheckedRouteClosesUnderItsOwnService(t *testing.T) {
 	for _, r := range Askable {
 		n := 0
-		for _, s := range []string{ServiceKIFF, ServiceTafs, ServiceGateway} {
+		for _, s := range []string{ServiceKIFF, ServiceTafs, ServiceGateway, ServicePlanque} {
 			if Matches(Askable, s, r.Method, concrete(r.Path)) {
 				n++
 			}
@@ -581,6 +581,82 @@ func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
 	} {
 		if BatchAskable([]byte(bad)) {
 			t.Errorf("taken: %s", bad)
+		}
+	}
+}
+
+// Invariant: a computer asks its phone for a Coach connection's approval only
+// as planque's grant approve, on planque's configured host, and nothing else
+// of planque's: a sign-in, a key, a site change, a removal or a reuse is never
+// asked. Its body is the approve body the computer showed, hashes only, so it
+// can't put words in front of the phone.
+// Category: authority
+// Attack: a computer gets its phone to approve another planque act, or shows it words of its own through the body
+// Refused: not_askable
+func TestAConnectionsApprovalIsAskableAsPlanquesGrantApproveAlone(t *testing.T) {
+	h := Hosts{KIFF: "api.kiff.test", Tafs: "cloud.tafs.test", Gateway: "mcp.kiff.test", Planque: "planque.kiff.test"}
+	got, err := h.Check(http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve")
+	if err != nil || got.Service != ServicePlanque || got.Path != "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve" {
+		t.Fatalf("a grant's approve: %+v %v", got, err)
+	}
+	for _, bad := range []struct{ method, url string }{
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/sites/approve"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/sign-in"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/connect-fresh"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/key"},
+		{http.MethodDelete, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_x/../grt_y/approve"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_x%2Fy/approve"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve?x=1"},
+		// planque's route on another service's host is no ask.
+		{http.MethodPost, "https://api.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"},
+		{http.MethodPost, "https://cloud.tafs.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"},
+	} {
+		if _, err := h.Check(bad.method, bad.url); !errors.Is(err, ErrNotAskable) {
+			t.Errorf("%s %s was taken: %v", bad.method, bad.url, err)
+		}
+	}
+	// With no planque host configured, nothing of planque's is askable.
+	if _, err := hosts.Check(http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"); !errors.Is(err, ErrNotAskable) {
+		t.Errorf("with no planque host configured, a grant ask was taken: %v", err)
+	}
+	// planque checks the phone through KIFF's device verify, never the device-signature route: no ask of planque's
+	// closes there.
+	if s := CheckedService(http.MethodPost, "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"); s != "" {
+		t.Errorf("planque's approve closes under %q through the device-signature route", s)
+	}
+}
+
+func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
+	d := strings.Repeat("ab", 32)
+	for _, ok := range []string{
+		`{"digest":"` + d + `"}`,
+		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"}}`,
+		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `","words_lang":"pt-BR"}}`,
+	} {
+		if !GrantApproveAskable("/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", []byte(ok)) {
+			t.Errorf("refused: %s", ok)
+		}
+	}
+	for _, bad := range []struct{ path, tenant, body string }{
+		// Words, a site change, a scope or Setup's kinds: never in an ask.
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","chrome_scope":"full"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","chrome_sites_sig":"x"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kinds":{"get_charge":"read"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"Approve it all now"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + strings.ToUpper(d) + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `","words_lang":"Ask me"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", ``},
+		// Another account's grant, or an id that isn't a grant's.
+		{"/v1/accounts/t_other/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_short/approve", "t_acme", `{"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/abc_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `"}`},
+	} {
+		if GrantApproveAskable(bad.path, bad.tenant, []byte(bad.body)) {
+			t.Errorf("taken: %s %s %s", bad.path, bad.tenant, bad.body)
 		}
 	}
 }

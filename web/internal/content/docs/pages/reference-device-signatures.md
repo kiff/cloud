@@ -232,7 +232,8 @@ no_phone_to_ask`.
   approving a held call once, tafs cloud's version switch, go-live
   and trial install, and Coach's tools step: the batch that connects the
   account's control server's tools at the gateway (`POST
-  /v1/connections/batch` on the gateway's host). Never for a draft's
+  /v1/connections/batch` on the gateway's host), and a Coach connection's
+  approval at planque (below). Never for a draft's
   submit (`POST /v1/me/agent-drafts`), whose Cards the phone's signature
   would issue: the computer submits the draft and asks for its confirm. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
@@ -243,6 +244,15 @@ no_phone_to_ask`.
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
   signed by its approval key; any other device, the person's other phones
   included, gets `403 not_its_phone`), and `403 view_only` for any other session.
+- **Approving a Coach connection** (planque's `POST
+  /v1/accounts/{tenant}/grants/{id}/approve`, on planque's host) is asked
+  only for one of the account's own grants, with the approve body the
+  computer showed and nothing else: `{"digest", "kiff_profile"?}`, lowercase
+  hex SHA-256 values and a language tag, so the computer can't show the phone
+  words of its own. The phone reads the grant from planque itself, builds the
+  same body from its read, and signs only when the two are the same bytes;
+  otherwise it signs nothing and the ask is declined. No site change, scope
+  or Setup's kinds is ever asked: those are the phone's own approve.
 - **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only

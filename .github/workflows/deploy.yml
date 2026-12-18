@@ -91,10 +91,13 @@ jobs:
           grep -q '^KIFF_ASK_HOST_GATEWAY=\${KIFF_ASK_HOST_GATEWAY}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_ASK_HOST_GATEWAY=""$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_ASK_HOST_KIFF=""$' "$RUNNER_TEMP/command.txt"
-          KIFF_ASK_HOST_KIFF=api.kiff.dev KIFF_ASK_HOST_TAFS=cloud.tafs.kiff.dev KIFF_ASK_HOST_GATEWAY=mcp.kiff.dev bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/ask-hosts.txt"
+          grep -q '^KIFF_ASK_HOST_PLANQUE=\${KIFF_ASK_HOST_PLANQUE}$' "$RUNNER_TEMP/command.txt"
+          grep -q '^KIFF_ASK_HOST_PLANQUE=""$' "$RUNNER_TEMP/command.txt"
+          KIFF_ASK_HOST_KIFF=api.kiff.dev KIFF_ASK_HOST_TAFS=cloud.tafs.kiff.dev KIFF_ASK_HOST_GATEWAY=mcp.kiff.dev KIFF_ASK_HOST_PLANQUE=planque.kiff.dev bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/ask-hosts.txt"
           grep -q '^KIFF_ASK_HOST_KIFF="api.kiff.dev"$' "$RUNNER_TEMP/ask-hosts.txt"
           grep -q '^KIFF_ASK_HOST_TAFS="cloud.tafs.kiff.dev"$' "$RUNNER_TEMP/ask-hosts.txt"
           grep -q '^KIFF_ASK_HOST_GATEWAY="mcp.kiff.dev"$' "$RUNNER_TEMP/ask-hosts.txt"
+          grep -q '^KIFF_ASK_HOST_PLANQUE="planque.kiff.dev"$' "$RUNNER_TEMP/ask-hosts.txt"
           # Anything but a bare lowercase host stops the deploy (exit 2): a URL, a port, upper case, or a second line.
           for bad in 'https://api.kiff.dev' 'api.kiff.dev:443' 'API.kiff.dev' 'api.kiff.dev/v1' 'localhost' "$(printf 'api.kiff.dev\nKIFF_ENV=x')"; do
             set +e
@@ -258,6 +261,7 @@ jobs:
       KIFF_ASK_HOST_KIFF: ${{ vars.KIFF_ASK_HOST_KIFF }}
       KIFF_ASK_HOST_TAFS: ${{ vars.KIFF_ASK_HOST_TAFS }}
       KIFF_ASK_HOST_GATEWAY: ${{ vars.KIFF_ASK_HOST_GATEWAY }}
+      KIFF_ASK_HOST_PLANQUE: ${{ vars.KIFF_ASK_HOST_PLANQUE }}
       # Integration proofs. All ten decide what KIFF trusts: the six OIDC values which workflow's
       # token the ingest accepts, the other four who may approve and what counts. Set them ONLY in
       # `production` (admin-only), never at the repository: an environment's value overrides a

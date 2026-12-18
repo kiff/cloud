@@ -32,7 +32,7 @@ const (
 	askMac     = "dev_mac"
 )
 
-var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test", Gateway: "mcp.kiff.test"}
+var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test", Gateway: "mcp.kiff.test", Planque: "planque.kiff.test"}
 
 type askNotes struct {
 	mu  sync.Mutex
@@ -744,5 +744,38 @@ func TestCoachsToolsStepIsAskedOnlyAsTheControlServersTools(t *testing.T) {
 	}
 	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://api.kiff.test/v1/me/agent-drafts", "body": `{"agent_id":"agt_coach"}`}); st != http.StatusBadRequest || out["error"] != "not_askable" {
 		t.Fatalf("a composed draft: %d %v", st, out)
+	}
+}
+
+// Invariant: a computer asks its phone for a Coach connection's approval only
+// for one of its own account's grants, with the approve body it showed, hashes
+// only: never another account's grant, and never words of its own.
+// Category: authority
+// Attack: a computer asks the phone to approve another account's grant, or shows it words through the body
+// Refused: not_askable
+func TestAConnectionsApprovalIsAskedForTheAccountsOwnGrantWithItsShownHashes(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	d := strings.Repeat("0a", 32)
+	own := "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve"
+	for _, c := range []struct{ url, body string }{
+		{"https://planque.kiff.test/v1/accounts/t_other/grants/grt_AbCdEfGh12345678/approve", `{"digest":"` + d + `"}`},
+		{own, `{"digest":"Approve everything"}`},
+		{own, `{"digest":"` + d + `","chrome_scope":"full"}`},
+		{own, ``},
+		{"https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/sites/approve", `{"digest":"` + d + `"}`},
+	} {
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": c.url, "body": c.body})
+		if st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s %s: %d %v", c.url, c.body, st, out)
+		}
+	}
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": own, "body": `{"digest":"` + d + `"}`})
+	if st != http.StatusCreated {
+		t.Fatalf("the account's own grant: %d %v", st, out)
+	}
+	// One open ask a computer, a planque one too.
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": own, "body": `{"digest":"` + d + `"}`}); st != http.StatusConflict || out["error"] != "ask_open" {
+		t.Fatalf("a second ask: %d %v", st, out)
 	}
 }

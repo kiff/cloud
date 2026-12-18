@@ -17,6 +17,10 @@ const (
 	ServiceTafs = "tafs"
 	// ServiceGateway is KIFF's gateway, where the account's tools connect.
 	ServiceGateway = "gateway"
+	// ServicePlanque is planque, where a Coach connection is approved. It
+	// checks the phone through KIFF's device verify, never the
+	// device-signature route, so its asks close there.
+	ServicePlanque = "planque"
 )
 
 // Route is one act's route, as http.ServeMux reads a pattern.
@@ -55,6 +59,84 @@ var Askable = []Route{
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
 	// Coach's tools step: only the control server's tools (BatchAskable).
 	{ServiceGateway, http.MethodPost, "/v1/connections/batch"},
+	// A Coach connection's approval: planque's grant approve alone, its body
+	// the approve the computer showed, hashes only (GrantApproveAskable).
+	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"},
+}
+
+// GrantApprove is the askable route that approves a Coach connection at
+// planque.
+var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"}}
+
+// GrantApproveAskable reports whether a grant ask may go to the phone: the
+// grant is one of tenant's, by planque's id shape ("grt_" and 16 base64url
+// characters), and body is the approve the computer showed and nothing else,
+// {digest, kiff_profile?} with lowercase hex sha256 values and a language tag.
+// Hashes only, so the computer can't show the phone words of its own; the
+// phone builds the same body from its own read of the grant and signs only
+// when they're the same bytes. No site change, scope, or Setup's kinds: those
+// are the phone's own approve, never asked.
+func GrantApproveAskable(path, tenant string, body []byte) bool {
+	parts := strings.Split(path, "/")
+	// "", v1, accounts, {tenant}, grants, {id}, approve
+	if len(parts) != 7 || parts[3] != tenant || tenant == "" || !grantID(parts[5]) || !noRepeatedKeys(body) {
+		return false
+	}
+	var req struct {
+		Digest  string `json:"digest"`
+		Profile *struct {
+			ProfileSHA256 string `json:"profile_sha256"`
+			WordsSHA256   string `json:"words_sha256"`
+			WordsLang     string `json:"words_lang"`
+		} `json:"kiff_profile"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil || dec.More() || !hexSHA256(req.Digest) {
+		return false
+	}
+	if p := req.Profile; p != nil && (!hexSHA256(p.ProfileSHA256) || !hexSHA256(p.WordsSHA256) || !langTag(p.WordsLang)) {
+		return false
+	}
+	return true
+}
+
+func grantID(id string) bool {
+	rest, ok := strings.CutPrefix(id, "grt_")
+	if !ok || len(rest) != 16 {
+		return false
+	}
+	for _, r := range rest {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+
+func hexSHA256(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+// langTag is empty or a short BCP 47 tag: letters, digits and hyphens.
+func langTag(s string) bool {
+	if len(s) > 16 {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-') {
+			return false
+		}
+	}
+	return true
 }
 
 // Batch is the askable route whose body is a batch of connections.
@@ -198,6 +280,8 @@ type Hosts struct {
 	KIFF    string
 	Tafs    string
 	Gateway string
+	// Planque is planque's host; unset, nothing of planque's is askable.
+	Planque string
 }
 
 // ErrNotAskable is an ask whose request isn't one Askable names.
@@ -232,6 +316,8 @@ func (h Hosts) Check(method, raw string) (Request, error) {
 		service = ServiceTafs
 	case h.Gateway != "" && host == strings.ToLower(h.Gateway):
 		service = ServiceGateway
+	case h.Planque != "" && host == strings.ToLower(h.Planque):
+		service = ServicePlanque
 	default:
 		return Request{}, ErrNotAskable
 	}
