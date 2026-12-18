@@ -192,8 +192,22 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			perItem = append(perItem, b)
 		}
 	}
-	allHome := !slices.ContainsFunc(perItem, func(b mandate.Mandate) bool { return !b.ComesHome() })
-	if tc.Declares == nil && len(perItem) > 0 && v.gate != gateClosed && !(allHome && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
+	unsure := []mandate.Mandate{}
+	if tc.Declares == nil {
+		unsure = append(unsure, perItem...)
+	}
+	// A Card in force beside it whose count of 0 stops the calls in some
+	// states but not all of these (its grant scoped to some of their
+	// states): those ask or are refused as it says, and the others run as m
+	// says, so KIFF can't say which, unless every such Card comes home and
+	// the calls ask either way. Never none.
+	for _, b := range mandate.PartlyBeside(m, g, beside, now) {
+		if b.StopsCallsOf(g.Action, tc.Declares) || tc.Declares == nil && b.StopsPerItemOf(g.Action) {
+			unsure = append(unsure, b)
+		}
+	}
+	allHome := !slices.ContainsFunc(unsure, func(b mandate.Mandate) bool { return !b.ComesHome() })
+	if len(unsure) > 0 && v.gate != gateClosed && !(allHome && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
 		v = gateView{class: v.class, gate: gateUnknown}
 	}
 	return v

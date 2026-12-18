@@ -527,7 +527,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       that tool and none for a tool that doesn't declare it; KIFF reads what each tool declares from the gateway's
       contract beside its class (`ToolClass.Declares`), and where that can't be read serves `unknown` for it, unless
       K4 refuses the call first, or every Card with that count of 0 per item, on the Card or beside it, comes home
-      and the call asks either way (never `asks` otherwise: a call it doesn't count would run unasked);
+      and the call asks either way (never `asks` otherwise: a call it doesn't count would run unasked); and the same where a
+      Card in force beside it counts 0 of the calls in some of their states but not all (`mandate.PartlyBeside`): those
+      calls ask or are refused and the others run, so the gate is `unknown` unless every such Card comes home and the
+      calls ask either way, never `none`;
     - `asks`: KIFF holds each call for the owner: money; an irreversible call the Card's count can't answer (no count
       of all its calls, or no review, unproved write or signed kind behind its class); any call that a count of 0 on a
       Card that comes home stops, the Card's own or one beside it, in any window ("Each call asks you first" on a calendar day), a read's or a
