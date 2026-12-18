@@ -49,7 +49,11 @@ func (h *DashboardHandler) toolCardForm(w http.ResponseWriter, r *http.Request) 
 	if !h.loadToolCard(w, r, bearer, &v) {
 		return
 	}
-	// Changing a Card starts from its current terms.
+	// Changing a Card starts from its current terms, and the form posts
+	// back the Cards as it read them.
+	if !v.NotConfigured && v.LoadError == "" {
+		v.Seen = h.cardsSeen(r, bearer)
+	}
 	if v.Form.Agent != "" && !v.NotConfigured && v.LoadError == "" {
 		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
 			if id, updating, err := toolCardID(v.Form.Agent, v.Tool.Name, cards, time.Now()); err == nil && updating {
@@ -123,7 +127,7 @@ func (h *DashboardHandler) issueToolCard(w http.ResponseWriter, r *http.Request)
 		NextSteps: r.PostFormValue("next_steps"),
 	}
 	_, stepsPosted := r.PostForm["next_steps"]
-	v := pages.ToolCardView{Email: s.Email, Subject: s.Subject, DisplayName: s.DisplayName, Form: f}
+	v := pages.ToolCardView{Email: s.Email, Subject: s.Subject, DisplayName: s.DisplayName, Form: f, Seen: r.PostFormValue("seen")}
 	if !h.loadToolCard(w, r, bearer, &v) {
 		return
 	}
@@ -153,7 +157,7 @@ func (h *DashboardHandler) issueToolCard(w http.ResponseWriter, r *http.Request)
 		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
-	req.ExpectedRevision = expectedRevision(cards, req.ID)
+	req.ExpectedRevision = seenRevision(r, req.ID)
 	if updating {
 		keepCardTerms(&req, cards)
 		if stepsPosted {

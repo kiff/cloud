@@ -105,111 +105,119 @@ func CardQuick(v CardQuickView) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " <form class=\"wk-form\" method=\"post\" action=\"/cards/quick\" novalidate><section class=\"wk-step\" data-wk-step=\"1\" data-wk-check=\"choice:task\" data-wk-msg=\"Pick the job.\" aria-labelledby=\"wk-h1\"><div class=\"wk-head\"><h1 id=\"wk-h1\">What job is this Card for?</h1><p>A job with no rules yet starts from KIFF’s standard rules for it: you read them and sign them before the Card is issued.</p></div><fieldset class=\"wk-choices\"><legend class=\"wk-sr\">Job</legend> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " <form class=\"wk-form\" method=\"post\" action=\"/cards/quick\" novalidate>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = cardsSeen(v.Seen).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<section class=\"wk-step\" data-wk-step=\"1\" data-wk-check=\"choice:task\" data-wk-msg=\"Pick the job.\" aria-labelledby=\"wk-h1\"><div class=\"wk-head\"><h1 id=\"wk-h1\">What job is this Card for?</h1><p>A job with no rules yet starts from KIFF’s standard rules for it: you read them and sign them before the Card is issued.</p></div><fieldset class=\"wk-choices\"><legend class=\"wk-sr\">Job</legend> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, t := range CardTasks {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<label class=\"wk-choice\"><input type=\"radio\" name=\"task\" value=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<label class=\"wk-choice\"><input type=\"radio\" name=\"task\" value=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var6 string
 					templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(t.Slug)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 35, Col: 54}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 36, Col: 54}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					if v.TaskChecked(t.Slug) {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " checked")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, " checked")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 					}
 					if !t.Money {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, " data-count")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " data-count")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " data-label=\"")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, " data-label=\"")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var7 string
 					templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(t.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 35, Col: 137}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 36, Col: 137}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\"> <span class=\"wk-choice-body\"><span class=\"wk-strong\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\"> <span class=\"wk-choice-body\"><span class=\"wk-strong\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var8 string
 					templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(t.Label)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 37, Col: 42}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 38, Col: 42}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</span> <span class=\"wk-sub\">")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span> <span class=\"wk-sub\">")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var9 string
 					templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(t.Blurb)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 38, Col: 39}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 39, Col: 39}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span></span> <span class=\"wk-radio\" aria-hidden=\"true\"></span></label>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</span></span> <span class=\"wk-radio\" aria-hidden=\"true\"></span></label>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</fieldset></section><section class=\"wk-step\" data-wk-step=\"2\" data-wk-check=\"text:subject\" data-wk-msg=\"Type the agent’s name.\" aria-labelledby=\"wk-h2\"><div class=\"wk-head\"><h1 id=\"wk-h2\">Which agent?</h1><p>Use the same name your agent sends when it asks KIFF to act.</p></div><label class=\"wk-field\"><span class=\"wk-label\">Agent name</span> <input class=\"wk-input wk-mono\" name=\"subject\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</fieldset></section><section class=\"wk-step\" data-wk-step=\"2\" data-wk-check=\"text:subject\" data-wk-msg=\"Type the agent’s name.\" aria-labelledby=\"wk-h2\"><div class=\"wk-head\"><h1 id=\"wk-h2\">Which agent?</h1><p>Use the same name your agent sends when it asks KIFF to act.</p></div><label class=\"wk-field\"><span class=\"wk-label\">Agent name</span> <input class=\"wk-input wk-mono\" name=\"subject\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var10 string
 				templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(v.Form.Subject)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 52, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 53, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "\" maxlength=\"200\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"e.g. refund-agent\"></label></section><section class=\"wk-step\" data-wk-step=\"3\" data-wk-check=\"positive:limit\" data-wk-msg=\"Enter an amount above zero.\" aria-labelledby=\"wk-h3\"><div class=\"wk-head\"><h1 id=\"wk-h3\">How much per day?</h1><p class=\"wk-if-money\">The total of everything this agent does with the Card in a day, in euros.</p><p class=\"wk-if-times\">How many times this agent may do it in a day.</p></div><label class=\"wk-field\"><span class=\"wk-label\"><span class=\"wk-if-money\">Euros per day</span><span class=\"wk-if-times\">Times per day</span></span> <input class=\"wk-input wk-big\" name=\"limit\" data-wk-num=\"quick\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "\" maxlength=\"200\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"e.g. refund-agent\"></label></section><section class=\"wk-step\" data-wk-step=\"3\" data-wk-check=\"positive:limit\" data-wk-msg=\"Enter an amount above zero.\" aria-labelledby=\"wk-h3\"><div class=\"wk-head\"><h1 id=\"wk-h3\">How much per day?</h1><p class=\"wk-if-money\">The total of everything this agent does with the Card in a day, in euros.</p><p class=\"wk-if-times\">How many times this agent may do it in a day.</p></div><label class=\"wk-field\"><span class=\"wk-label\"><span class=\"wk-if-money\">Euros per day</span><span class=\"wk-if-times\">Times per day</span></span> <input class=\"wk-input wk-big\" name=\"limit\" data-wk-num=\"quick\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(v.Form.Limit)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 63, Col: 90}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/card_quick.templ`, Line: 64, Col: 90}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"e.g. 1,000\"></label><aside class=\"wk-note\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"e.g. 1,000\"></label><aside class=\"wk-note\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -217,7 +225,7 @@ func CardQuick(v CardQuickView) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<span>Resets at midnight UTC. You can change the limit or revoke the Card at any time.</span></aside></section><section class=\"wk-step\" data-wk-step=\"4\" aria-labelledby=\"wk-h4\"><div class=\"wk-head\"><h1 id=\"wk-h4\">Check the Card</h1><p>Review the answers, then issue it.</p></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<span>Resets at midnight UTC. You can change the limit or revoke the Card at any time.</span></aside></section><section class=\"wk-step\" data-wk-step=\"4\" aria-labelledby=\"wk-h4\"><div class=\"wk-head\"><h1 id=\"wk-h4\">Check the Card</h1><p>Review the answers, then issue it.</p></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -225,7 +233,7 @@ func CardQuick(v CardQuickView) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<dl class=\"wk-rows\"><div><dt>Job</dt><dd data-wk-val=\"task\"></dd><dd><button type=\"button\" class=\"wk-link\" data-wk-goto=\"1\">Edit</button></dd></div><div><dt>Agent</dt><dd data-wk-row=\"agent\"></dd><dd><button type=\"button\" class=\"wk-link\" data-wk-goto=\"2\">Edit</button></dd></div><div><dt>Per day</dt><dd data-wk-val=\"quick-limit\"></dd><dd><button type=\"button\" class=\"wk-link\" data-wk-goto=\"3\">Edit</button></dd></div></dl><aside class=\"wk-note\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<dl class=\"wk-rows\"><div><dt>Job</dt><dd data-wk-val=\"task\"></dd><dd><button type=\"button\" class=\"wk-link\" data-wk-goto=\"1\">Edit</button></dd></div><div><dt>Agent</dt><dd data-wk-row=\"agent\"></dd><dd><button type=\"button\" class=\"wk-link\" data-wk-goto=\"2\">Edit</button></dd></div><div><dt>Per day</dt><dd data-wk-val=\"quick-limit\"></dd><dd><button type=\"button\" class=\"wk-link\" data-wk-goto=\"3\">Edit</button></dd></div></dl><aside class=\"wk-note\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -233,7 +241,7 @@ func CardQuick(v CardQuickView) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<span>Need exact actions, states or another window? <a href=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<span>Need exact actions, states or another window? <a href=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -242,7 +250,7 @@ func CardQuick(v CardQuickView) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "\">Use the full form</a>.</span></aside></section>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "\">Use the full form</a>.</span></aside></section>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -250,7 +258,7 @@ func CardQuick(v CardQuickView) templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</form>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</form>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

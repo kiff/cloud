@@ -72,10 +72,16 @@ func (h *DashboardHandler) cardNew(w http.ResponseWriter, r *http.Request) {
 	// is for changing a card and for anyone who asks for it.
 	q := r.URL.Query()
 	if q.Get("card") == "" && q.Get("advanced") == "" {
+		// The form posts back the Cards as it read them, so a Card it
+		// changes is changed from those terms.
+		seen := ""
+		if bearer, err := h.bearer(r.Context(), s); err == nil {
+			seen = h.cardsSeen(r, bearer)
+		}
 		_ = pages.CardQuick(pages.CardQuickView{
 			Email: s.Email, Subject: s.Subject, DisplayName: s.DisplayName,
-			Flash: convertFlash(flash),
-			Form:  pages.CardQuickForm{Subject: strings.TrimSpace(q.Get("subject")), Task: strings.TrimSpace(q.Get("task")), Limit: pages.PrefillLimit(q.Get("limit"))},
+			Flash: convertFlash(flash), Seen: seen,
+			Form: pages.CardQuickForm{Subject: strings.TrimSpace(q.Get("subject")), Task: strings.TrimSpace(q.Get("task")), Limit: pages.PrefillLimit(q.Get("limit"))},
 		}).Render(r.Context(), w)
 		return
 	}
@@ -196,6 +202,11 @@ func (h *DashboardHandler) renderCardForm(
 		return
 	}
 
+	// A form opened fresh reads the Cards it may change; one posted back
+	// keeps the Cards as its page read them.
+	if r.Method == http.MethodGet {
+		view.Seen = h.cardsSeen(r, bearer)
+	}
 	if f := &view.Form; f.PreservedGrants != "" && len(f.PreservedLines) == 0 && f.ID != "" {
 		// A refused change comes back with the grants it posted but not
 		// their lines: read them again from the Card in force, in KIFF's
@@ -275,6 +286,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		DisplayName:    s.DisplayName,
 		Form:           form,
 		SelectedDomain: domainName,
+		Seen:           r.PostFormValue("seen"),
 	}
 
 	req, err := buildIssueMandateRequest(form, domainName)
@@ -338,7 +350,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			req.ValidFrom = c.ValidFrom
 		}
 	}
-	req.ExpectedRevision = expectedRevision(cards, req.ID)
+	req.ExpectedRevision = seenRevision(r, req.ID)
 	if _, ok := keptCard(cards, req.ID, form.PreservedGrants); form.PreservedGrants != "" && !ok {
 		// The kept grants are reissued as the form read them. If the Card
 		// in force no longer keeps them, reissuing would put back grants

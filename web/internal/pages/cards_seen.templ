@@ -1,0 +1,25 @@
+package pages
+
+import (
+	"net/url"
+	"strconv"
+
+	"github.com/kiff/cloud/web/internal/apiclient"
+)
+
+// CardsSeen is each listed Card's revision as a page read it, by id,
+// url-encoded. A form that changes a Card it chooses at submit posts it
+// back, so the change is made from the terms the page showed: KIFF
+// refuses it (412) if the Card moved on since, and a Card the page never
+// saw is expected new (revision 0).
+func CardsSeen(cards []apiclient.Mandate) string {
+	v := url.Values{}
+	for _, m := range cards {
+		v.Set(m.ID, strconv.FormatInt(m.Revision, 10))
+	}
+	return v.Encode()
+}
+
+templ cardsSeen(seen string) {
+	<input type="hidden" name="seen" value={ seen }/>
+}

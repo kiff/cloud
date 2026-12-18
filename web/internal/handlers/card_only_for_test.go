@@ -45,7 +45,7 @@ func TestCardOnlyFor(t *testing.T) {
 
 	back := "/cards/refund-agent-issue-refund/settings"
 	followFlashTo(t, h, c, postForm(h, c, "/cards/refund-agent-issue-refund/only-for",
-		url.Values{"scope": {"only"}, "keep": {"1043", "9999"}, "add": {"1051, 1043 ,\n1060"}}), back)
+		url.Values{"scope": {"only"}, "keep": {"1043", "9999"}, "add": {"1051, 1043 ,\n1060"}, "revision": {"6"}}), back)
 	api.mu.Lock()
 	got := api.issued[len(api.issued)-1]
 	api.mu.Unlock()
