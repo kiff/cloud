@@ -303,7 +303,11 @@ func (h *Handler) planBatch(ctx, probeCtx context.Context, c caller, conns []bat
 				kept = append(kept, conn.Name)
 				continue
 			}
-			if !one.Replace || !e.Control || !conn.Control {
+			// A name is taken over only onto one of the platform's own
+			// control servers (KIFF_CONTROL_HOSTS): control: true is the
+			// batch's own word, so a batch can't move a control tool to a
+			// server of anyone's choosing by calling itself control.
+			if !one.Replace || !e.Control || !conn.Control || !gateway.OnControlHost(conn.URL) {
 				return nil, nil, nil, http.StatusConflict, "a tool named " + conn.Name + " is already connected; remove it first, or choose another name"
 			}
 			replaced = append(replaced, conn.Name)

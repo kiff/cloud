@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/gateway/internal/connection"
+	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
@@ -126,7 +127,10 @@ func TestPhoneConnectsCoachsToolsInOneBatch(t *testing.T) {
 // in the same change as the rest. A vendor's tool is never replaced this way.
 func TestBatchReplacesOnlyTheControlServersOwnTools(t *testing.T) {
 	r := newRig(t, dev)
-	oldServer, newServer := openToolServer(t), openToolServer(t)
+	oldServer, newServer, offPlatform := openToolServer(t), openToolServer(t), openToolServer(t)
+	// The platform's control servers: a replace takes a name over only onto one of them.
+	gateway.SetControlHosts([]string{oldServer.URL, newServer.URL})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
 	tool := func(url string, replace bool) map[string]any {
 		return map[string]any{"name": "taf_task", "url": url, "tool": "refund", "mode": "verify",
 			"audience": url + "/mcp", "idempotency_argument": "idem", "control": true, "replace": replace}
@@ -152,6 +156,15 @@ func TestBatchReplacesOnlyTheControlServersOwnTools(t *testing.T) {
 	// At the new address without replace: refused, as before.
 	if status, body := post(one(tool(newServer.URL, false))); status != http.StatusConflict {
 		t.Fatalf("without replace: %d %s", status, body)
+	}
+	// With replace, onto a server that isn't the platform's: refused, and the
+	// tool stays where it was, whatever the batch calls itself (control: true
+	// is the batch's own word).
+	if status, body := post(one(tool(offPlatform.URL, true))); status != http.StatusConflict {
+		t.Fatalf("replace onto a server off the platform: %d %s", status, body)
+	}
+	if conn, err := r.store.Get(context.Background(), "tenant-a", "taf_task"); err != nil || conn.URL != oldServer.URL {
+		t.Fatalf("after an off-platform replace: %+v %v", conn, err)
 	}
 	// With replace: taken over, at the new address.
 	status, body := post(one(tool(newServer.URL, true)))
@@ -188,6 +201,8 @@ func TestBatchReplaceTakesTheServersNewSchema(t *testing.T) {
 	r := newRig(t, dev)
 	ctx := context.Background()
 	srv := openToolServer(t)
+	gateway.SetControlHosts([]string{srv.URL})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
 	tool := func(replace bool) map[string]any {
 		return map[string]any{"connections": []any{map[string]any{"name": "taf_task", "url": srv.URL, "tool": "refund", "mode": "verify",
 			"audience": srv.URL + "/mcp", "idempotency_argument": "idem", "control": true, "replace": replace}}}
