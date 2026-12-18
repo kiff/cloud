@@ -495,9 +495,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     a kind below the floor, on every route.
   - Each such grant also shows `kind_choices`: the kinds the person may sign it as, in order, so every app offers the
     same ones and none works them out from the floor and class (`kindChoices`). It runs from the floor up to `delete`;
-    a money tool's is `["money"]` alone. Where the floor is a read below the class (the person's "it only reads"), it
-    is `read` and then the class and stricter, never a kind between, which issuing refuses. A grant with no class
-    shows none. Display only, like the floor. Held by `TestKindChoicesRunFromTheFloorUp`.
+    a money tool's is `["money"]` alone. On a read floor (a read tool, or the person's "it only reads" on a tool no rule
+    knows), it is `read` and then the class and stricter, never `write`, which issuing refuses on a read floor
+    (`kindBelowFloor`). A grant with no class shows none. Display only, like the floor. Held by
+    `TestKindChoicesRunFromTheFloorUp`, which checks every kind offered against what issuing takes.
   - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
     catalog profile, a control-host tool or the app's destructive mark, on a class that doesn't rest on "unknown"
     alone; `gateway.tools.class_known`) and, when the stored tools it meets share one, the tool's `app`. Both are for

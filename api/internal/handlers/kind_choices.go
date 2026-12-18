@@ -9,11 +9,11 @@ import (
 var kindLadder = []string{mandate.ClassRead, mandate.ClassWrite, mandate.ClassIrreversible, mandate.ClassDelete}
 
 // kindChoices is what a person may sign a grant's kind as (kind_choices), in order: from
-// KIFF's floor for the tool up to delete, a money tool money alone. A read floor below the
-// tool's class (a tool no rule knows whose app marks it read-only) offers "it only reads"
-// or the class and stricter, never a kind in between, which KIFF refuses to issue
-// (kindBelowFloor). None for a class KIFF doesn't name. Served beside tool_class and
-// kind_floor, so no app works the list out from them.
+// KIFF's floor for the tool up to delete, a money tool money alone. On a read floor (a read
+// tool, or one no rule knows whose app marks it read-only) it is "it only reads", then the
+// class and stricter but never a write, which issuing refuses on a read floor
+// (kindBelowFloor): so the list and the issuer are one rule. None for a class KIFF doesn't
+// name. Served beside tool_class and kind_floor, so no app works the list out from them.
 func kindChoices(floor, class string) []string {
 	if class == mandate.ClassMoney || floor == mandate.ClassMoney {
 		return []string{mandate.ClassMoney}
@@ -29,11 +29,18 @@ func kindChoices(floor, class string) []string {
 	if floor == "" {
 		floor = class
 	}
-	if floor == mandate.ClassRead && class != mandate.ClassRead {
-		if up := from(class); up != nil {
-			return append([]string{mandate.ClassRead}, up...)
+	if floor == mandate.ClassRead {
+		up := from(class)
+		if up == nil {
+			return nil
 		}
-		return nil
+		out := []string{mandate.ClassRead}
+		for _, k := range up {
+			if k != mandate.ClassRead && k != mandate.ClassWrite {
+				out = append(out, k)
+			}
+		}
+		return out
 	}
 	return from(floor)
 }
