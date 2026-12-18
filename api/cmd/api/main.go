@@ -138,6 +138,9 @@ const (
 	envAskHostKIFF    = "KIFF_ASK_HOST_KIFF"
 	envAskHostTafs    = "KIFF_ASK_HOST_TAFS"
 	envAskHostGateway = "KIFF_ASK_HOST_GATEWAY"
+	// envAskHostPlanque is planque's host, where a Coach connection is
+	// approved; unset, no computer asks its phone for one.
+	envAskHostPlanque = "KIFF_ASK_HOST_PLANQUE"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -1443,7 +1446,7 @@ func run() error {
 		halts:         haltStore,
 		asks:          askStore,
 		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
-			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway))},
+			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1980,7 +1983,12 @@ func newRouter(deps routerDeps) http.Handler {
 		if memberSvc != nil {
 			members = memberSvc
 		}
-		handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks).Register(authed)
+		verifier := handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks)
+		if deps.asks != nil {
+			// planque closes a computer's ask for a Coach connection's approval here.
+			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
+		}
+		verifier.Register(authed)
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
