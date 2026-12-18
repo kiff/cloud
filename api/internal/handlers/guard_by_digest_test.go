@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -127,5 +128,59 @@ func TestACeilingKIFFAddsNeedsTheDigestEvenWhereOpeningsDont(t *testing.T) {
 	}
 	if !openingsRead(withOpeningsWant(req, openingsWant{digest: got}), got, true) {
 		t.Error("the digest naming the ceiling: refused")
+	}
+}
+
+// Invariant: KIFF's rule 1 reads a drafted Card beside the Cards in force, which always carry their domain's id: a held money Card whose every action a Card in force bounds by an owner's money total gets KIFF's ceiling, as on the path that issues it
+// Category: authority
+// Attack: none widens here; a drafted Card read with no domain id never matches a Card in force, so a Card KIFF's rules bound by its ceiling alone is refused (409, or 400 "bounds nothing") where it is a Card
+// Refused: nothing; the preview answers 200 with the ceiling in, and the signed submit with its digest is stored with it
+func TestRule1ReadsADraftBesideTheCardsInForce(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	ctx := context.Background()
+	// rae's refunds Card in force, with an owner's money total over every refund: its domain id is set, as issuing sets it.
+	inForce := mandate.Mandate{ID: "rae-refund", TenantID: "t1", Subject: "rae", Domain: "shop", DomainID: "shop",
+		Grants:     []mandate.Grant{{Action: "refund_order"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Limit: 50000, Window: mandate.WindowCalendarDay}},
+	}
+	if err := r.store.Issue(ctx, inForce, "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if !r.cardActive("rae-refund") {
+		t.Fatal("the Card in force isn't active")
+	}
+	// Held for the owner, refunds opening money, a per-call cap, no total of its own: rule 1, bounded by rae-refund.
+	held := map[string]any{"id": "rae-money", "subject": "rae", "domain": "shop", "on_exceed": "owner",
+		"grants": []map[string]any{{"action": "refund_order", "opens": []map[string]any{{"class": "money"}},
+			"per_action_max": []map[string]any{{"quantity": "sum(amount)", "max": 1000}}}}}
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{held}})
+	var out map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	digest, _ := out["openings_digest"].(string)
+	if rr.Code != http.StatusOK || !strings.Contains(mustJSON(t, out["cards"]), `"origin":"guard"`) || digest == openingsDigest(nil, nil, nil) {
+		t.Fatalf("a held Card bounded by a Card in force: %d %v", rr.Code, out)
+	}
+}
+
+// Invariant: a signed Card KIFF adds its ceiling to keeps every other term exactly as signed, an int64 above 2^53 included
+// Category: money
+// Attack: the re-encoding that adds KIFF's ceiling reads numbers through float64, so a per-call max of 9007199254740995 is stored as 9007199254740996, one unit wider than the owner signed
+// Refused: nothing is widened; the Card stored holds the max signed, to the unit
+func TestKIFFsCeilingKeepsEverySignedNumber(t *testing.T) {
+	const max int64 = 9007199254740995 // 2^53 + 3: float64 can't hold it
+	raw := []json.RawMessage{json.RawMessage(`{"id":"c","subject":"rae","domain":"shop","on_exceed":"owner","grants":[{"action":"list_orders","opens":[{"class":"money"}],"per_action_max":[{"quantity":"sum(limit)","max":9007199254740995}]}]}`)}
+	// Rule 1: held, opening money, a per-call cap, every action bounded by an owner's money total on a Card in force.
+	cards := []mandate.Mandate{{ID: "c", TenantID: "t1", Subject: "rae", Domain: "shop", DomainID: "shop", OnExceed: mandate.OnExceedOwner,
+		Grants: []mandate.Grant{{Action: "list_orders", Opens: []mandate.Opening{{Class: mandate.ClassMoney}},
+			PerAction: []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "limit"}, Max: max}}}}}}
+	inForce := []mandate.Mandate{{ID: "b", TenantID: "t1", Subject: "rae", Domain: "shop", DomainID: "shop",
+		Grants:     []mandate.Grant{{Action: "list_orders"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "limit"}, Limit: 500, Window: mandate.WindowCalendarDay}}}}
+	out, ch := guardsApplied(raw, cards, inForce, nil, time.Now())
+	if len(ch.added) != 1 {
+		t.Fatalf("KIFF's ceiling wasn't added: %+v", ch)
+	}
+	if !strings.Contains(string(out[0]), `"max":9007199254740995`) || !strings.Contains(string(out[0]), `"origin":"guard"`) {
+		t.Fatalf("the Card re-encoded: %s, want max %d kept and the ceiling in", out[0], max)
 	}
 }

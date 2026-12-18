@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -55,8 +56,13 @@ func guardsApplied(raw []json.RawMessage, cards, inForce []mandate.Mandate, clas
 			}
 		}
 		add := kiffWantsGuard(c, others, inForce, classOf, now)
+		// Numbers stay as sent (UseNumber): a Card KIFF adds its ceiling to
+		// is re-encoded, and every term but the ceiling must keep its signed
+		// value, an int64 above 2^53 included, never rounded through float64.
 		var body map[string]any
-		if err := json.Unmarshal(raw[i], &body); err != nil {
+		dec := json.NewDecoder(bytes.NewReader(raw[i]))
+		dec.UseNumber()
+		if err := dec.Decode(&body); err != nil || dec.More() {
 			return raw, guardChange{}
 		}
 		aggs, _ := body["aggregates"].([]any)
@@ -160,8 +166,13 @@ func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw [
 // they're checked: a Card KIFF's rules bound by its ceiling alone holds no
 // total of its own, so it's a Card only once the ceiling is in. A Card that
 // can't be read is left as it came, for draftCards to say why.
+//
+// Each Card carries its domain's id as prepareCard records it, so rule 1
+// reads it beside the Cards in force (sameReader matches on the id whenever
+// either Card has one, and a Card in force always does).
 func (h *MandatesHandler) ceilingFirst(r *http.Request, tenantID string, raw []json.RawMessage, signed bool) ([]json.RawMessage, guardChange, int, string) {
 	cards := make([]mandate.Mandate, len(raw))
+	ids := map[string]string{}
 	for i, c := range raw {
 		var body mandateBody
 		if json.Unmarshal(c, &body) != nil {
@@ -170,6 +181,16 @@ func (h *MandatesHandler) ceilingFirst(r *http.Request, tenantID string, raw []j
 		m, err := draftMandate(body, tenantID)
 		if err != nil {
 			return raw, guardChange{}, 0, ""
+		}
+		if m.Domain != "" {
+			id, ok := ids[m.Domain]
+			if !ok {
+				if _, id, err = h.actionsFor(r, tenantID, m.Domain); err != nil {
+					return raw, guardChange{}, 0, ""
+				}
+				ids[m.Domain] = id
+			}
+			m.DomainID = id
 		}
 		cards[i] = m
 	}
