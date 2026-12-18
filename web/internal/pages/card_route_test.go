@@ -3,6 +3,7 @@ package pages
 import (
 	"bytes"
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
@@ -88,26 +89,21 @@ func TestTheSettingsTabsLimitsAreKIFFsLines(t *testing.T) {
 	}
 }
 
-// How long a held call waits (HoldExpiry) isn't in KIFF's lines, so the
-// Settings tab still shows it on a Card that asks, and only there.
-func TestTheSettingsTabShowsHowLongAHeldCallWaits(t *testing.T) {
-	row := func(m apiclient.Mandate) string {
-		for _, g := range cardSettingsGroups(CardDetailView{Card: &m}) {
-			for _, r := range g.Rows {
-				if r.Label == "A held call waits" {
-					return r.Value
-				}
+// How long a held call waits is KIFF's line now, off its default (cardwords):
+// the Settings tab shows it among KIFF's lines and has no row of its own.
+func TestTheSettingsTabSaysTheWaitOnlyInKIFFsLines(t *testing.T) {
+	wait := "A call that asks you is refused if you don't answer within 1 hour"
+	m := apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600, Lines: []string{"5 calls a day, then asks you", wait}}
+	var rows []string
+	for _, g := range cardSettingsGroups(CardDetailView{Card: &m}) {
+		for _, r := range g.Rows {
+			rows = append(rows, r.Label+"|"+r.Value)
+			if strings.Contains(r.Label, "wait") || strings.Contains(r.Value, "hour") && r.Value != wait {
+				t.Errorf("a row of the dashboard's own says the wait: %q %q", r.Label, r.Value)
 			}
 		}
-		return ""
 	}
-	if got := row(apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600}); got != "1 hour" {
-		t.Errorf("asking Card: %q, want 1 hour", got)
-	}
-	if got := row(apiclient.Mandate{ID: "m", OnExceed: "owner"}); got != "10 min" {
-		t.Errorf("asking Card, default hold: %q, want 10 min", got)
-	}
-	if got := row(apiclient.Mandate{ID: "m", OnExceed: "refuse", HoldExpirySeconds: 3600}); got != "" {
-		t.Errorf("refusing Card shows a hold: %q", got)
+	if !slices.Contains(rows, "|"+wait) {
+		t.Errorf("KIFF's wait line isn't among the Settings rows: %q", rows)
 	}
 }

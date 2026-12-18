@@ -106,11 +106,6 @@ func cardSettingsGroups(v CardDetailView) []settingsGroup {
 		limits = append(limits, settingsRow{Label: "Day boundary", Value: "Midnight · " + zone, Icon: iconCal})
 	}
 	limits = append(limits, settingsRow{Label: "Past the limit", Value: "Change", Href: href(cardEditHref(m, "past")), Icon: iconShield})
-	// How long a held call waits (HoldExpiry) isn't in KIFF's lines: the
-	// row shows the value its sheet sets, as the sheet names it.
-	if m.ComesHome() {
-		limits = append(limits, settingsRow{Label: "A held call waits", Value: holdLabel(m), Href: href(cardEditHref(m, "past")), Icon: iconCal})
-	}
 	if live {
 		limits = append(limits, settingsRow{Label: "Extra room", Value: "Review", Href: cardHref(m, "/extra-room"), Icon: iconPlus})
 	}
@@ -192,16 +187,6 @@ func balanceValue(l apiclient.MandateLimit, n int64) string {
 		return scaledNumber(n, l.Scale) + " " + l.Unit
 	}
 	return authorityValue(n, l.Quantity)
-}
-
-// holdLabel is the hold's option as the past-the-limit sheet names it.
-func holdLabel(m apiclient.Mandate) string {
-	for _, o := range wkHoldChoices(HoldFromSeconds(m.HoldExpirySeconds)) {
-		if o.Checked {
-			return o.Label
-		}
-	}
-	return ""
 }
 
 // cardLines is KIFF's lines for the Card's terms, read as one line where
