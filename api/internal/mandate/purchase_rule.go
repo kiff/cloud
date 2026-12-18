@@ -524,10 +524,10 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 			// The terms read here are the rule's own: a purchase past one
 			// is refused on any Card, never held (purchaseTerm). The Card's
 			// own terms and its owner's asks keep its on_exceed.
-			for _, k := range derived(m, out[i]) {
-				if req.purchaseTerms == nil {
-					req.purchaseTerms = map[string]bool{}
-				}
+			if req.purchaseTerms == nil {
+				req.purchaseTerms = map[string]bool{}
+			}
+			for _, k := range ruleTerms(m, counted && strings.EqualFold(g.Purchase.Currency, req.PurchaseCurrency)) {
 				req.purchaseTerms[m.ID+"\x00"+k] = true
 			}
 			break
@@ -536,35 +536,48 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 	return out, req
 }
 
-// derived is the quantity keys of the terms with has that m hasn't: the
-// purchase rule's own, as purchaseTermsFor read them onto m.
-func derived(m, with Mandate) []string {
-	had := map[string]bool{}
-	keys := func(c Mandate, add func(string)) {
-		for _, a := range c.Aggregates {
-			add(a.Quantity.Key())
+// ruleTerms is the keys (termKey) of the terms purchaseTermsFor read onto
+// m from its purchase rules: each buying grant's PurchaseTerms when the
+// purchase counts in its rule's currency, else the per-call figure of 0 on
+// the action (withNothingAllowed). A term of m's own is never taken for one
+// of these unless it is the same figure on the same count, in the same
+// window.
+func ruleTerms(m Mandate, inCurrency bool) []string {
+	var out []string
+	if !inCurrency {
+		return []string{perKey(PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: PurchaseAmountParam}, Max: 0})}
+	}
+	for _, g := range m.Grants {
+		per, totals := PurchaseTerms(g, PurchaseAmountParam)
+		for _, p := range per {
+			out = append(out, perKey(p))
 		}
-		for _, g := range c.Grants {
-			for _, p := range g.PerAction {
-				add(p.Quantity.Key())
-			}
+		for _, a := range totals {
+			out = append(out, aggKey(a))
 		}
 	}
-	keys(m, func(k string) { had[k] = true })
-	var out []string
-	keys(with, func(k string) {
-		if !had[k] {
-			out = append(out, k)
-		}
-	})
 	return out
+}
+
+// A term's key as a breach of it names it: its quantity, and for a total
+// its window, figure and what it counts (Breach.Window, Limit, Measure).
+func perKey(p PerActionLimit) string { return termKey(p.Quantity, "", p.Max, "") }
+func aggKey(a Aggregate) string {
+	return termKey(a.Quantity, a.Window, a.Limit, fmt.Sprint(a.EffectiveMeasure()))
+}
+func termKey(q Quantity, w Window, limit int64, measure string) string {
+	return fmt.Sprintf("%s\x00%s\x00%d\x00%s", q.Key(), w, limit, measure)
 }
 
 // purchaseTerm says whether b is a breach of a term purchaseTermsFor read
 // from the purchase rule of b's Card: past the rule, which no Card holds
 // for its owner and no approval waives.
 func (r Request) purchaseTerm(b Breach) bool {
-	return r.purchaseTerms[b.MandateID+"\x00"+b.Quantity.Key()]
+	measure := ""
+	if b.Outcome == OutcomeLimitReached {
+		measure = fmt.Sprint(b.Measure)
+	}
+	return r.purchaseTerms[b.MandateID+"\x00"+termKey(b.Quantity, b.Window, b.Limit, measure)]
 }
 
 // withNothingAllowed is m with action's grant allowing no purchase amount

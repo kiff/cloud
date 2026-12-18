@@ -258,3 +258,59 @@ func TestAStepThatMustCommitWithTheCardIsRefusedWithoutACardTransaction(t *testi
 		t.Fatalf("the day after a refused step: %+v %v", d, err)
 	}
 }
+
+// Invariant: the rule's terms are known by the terms themselves (quantity,
+// window, figure and what they count), never by their quantity alone: a
+// Card's own looser term on the same count, in another window, hides none
+// of the rule's, so a purchase past the rule's count is still refused on an
+// owner Card, never held for an approval.
+// Category: money
+// Attack: an owner Card with its own count of the pay action on a rolling hour hides the rule's day count, so the purchase past it comes home and an approval passes it
+// Refused: past the rule's day count, with no hold
+func TestACardsOwnTermOnTheSameCountHidesNoneOfTheRules(t *testing.T) {
+	ctx := context.Background()
+	card := buyingMandate()
+	card.OnExceed = mandate.OnExceedOwner
+	card.Grants[0].Purchase.PerDayCount = 3
+	card.Grants[0].Purchase.PerHour = 0
+	card.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"CHECKOUT_PAY"}},
+		Limit: 100, Window: mandate.WindowRollingHour}}
+	s := seeded(t, card)
+	a := mandate.NewAuthorizer(s, nil, at(base))
+	a.ReadsPurchaseTerms(true)
+	for i := 0; i < 3; i++ {
+		if d, err := a.Authorize(ctx, "t1", fmt.Sprintf("p-%d", i), pay(100, "EUR", nil)); err != nil || !d.Allowed() {
+			t.Fatalf("purchase %d within the rule: %+v %v", i, d, err)
+		}
+	}
+	if d, err := a.Authorize(ctx, "t1", "p-fourth", pay(100, "EUR", nil)); err != nil || d.Allowed() || d.ExceptionID != "" || d.NewlyHeld {
+		t.Fatalf("past the rule's day count beside the Card's own hourly count: %+v %v", d, err)
+	}
+}
+
+// Invariant: a Card's own term on the same count as the rule's is the
+// owner's, never read as the rule's: past it, and within the rule, the
+// purchase comes home on an owner Card as the Card says.
+// Category: money
+// Attack: a Card's own term refused as if it were the rule's, so the owner is never asked
+// Refused: nothing; held for the owner
+func TestACardsOwnTermOnTheSameCountStaysTheOwners(t *testing.T) {
+	ctx := context.Background()
+	card := buyingMandate()
+	card.OnExceed = mandate.OnExceedOwner
+	card.Grants[0].Purchase.PerDayCount = 3
+	card.Grants[0].Purchase.PerHour = 0
+	card.Aggregates = []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"CHECKOUT_PAY"}},
+		Limit: 2, Window: mandate.WindowRollingHour}}
+	s := seeded(t, card)
+	a := mandate.NewAuthorizer(s, nil, at(base))
+	a.ReadsPurchaseTerms(true)
+	for i := 0; i < 2; i++ {
+		if d, err := a.Authorize(ctx, "t1", fmt.Sprintf("p-%d", i), pay(100, "EUR", nil)); err != nil || !d.Allowed() {
+			t.Fatalf("purchase %d within both: %+v %v", i, d, err)
+		}
+	}
+	if d, err := a.Authorize(ctx, "t1", "p-third", pay(100, "EUR", nil)); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("past the Card's own hourly count, within the rule's day: %+v %v", d, err)
+	}
+}
