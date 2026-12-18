@@ -578,7 +578,9 @@ func (h *BrowserPasskeysHandler) tellUndone(ctx context.Context, id auth.Identit
 		return
 	}
 	lang, pw := h.lang(ctx, id.Tenant, id.Subject)
-	n := notify.AccountNotice{Subject: pw.AddedUndoneSubject, Body: pw.AddedUndone, URL: h.appBaseURL + "/dashboard/settings", Lang: lang}
+	// No link: nothing changed and there is nothing to do, and the notice's
+	// only button names the people page.
+	n := notify.AccountNotice{Subject: pw.AddedUndoneSubject, Body: pw.AddedUndone, Lang: lang}
 	if err := h.notices.AccountNotice(ctx, to, n); err != nil {
 		h.logger.ErrorContext(ctx, "passkeys browser: the undone email failed", slog.String("tenant", id.Tenant))
 	}
