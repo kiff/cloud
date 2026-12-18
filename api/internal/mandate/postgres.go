@@ -204,6 +204,13 @@ func (s *PostgresStore) WithCards(ctx context.Context, tenantID string, mandateI
 // pgCardTx is the store as seen from inside a Card-locked transaction.
 type pgCardTx struct{ tx pgx.Tx }
 
+// PgxTx is the Card transaction itself, for a Request.Along that writes in
+// the same commit as the draws.
+func (t pgCardTx) PgxTx() pgx.Tx { return t.tx }
+
+// PgxCardTx is a Card transaction on Postgres (PostgresStore.WithCards).
+type PgxCardTx interface{ PgxTx() pgx.Tx }
+
 func (t pgCardTx) ForSubject(ctx context.Context, tenantID, subject string) ([]Mandate, error) {
 	return forSubject(ctx, t.tx, tenantID, subject)
 }
@@ -223,7 +230,7 @@ const issueStmt = `
 	INSERT INTO cloud_meta.mandates
 		(id, tenant_id, subject, domain, environment, grants, aggregates,
 		 valid_from, valid_until, revoked_at, location, domain_id, on_exceed, hold_expiry_seconds, title, draft_id, ceiling)
-	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,NULLIF($16, ''),$17)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,NULLIF($16, ''),'')
 	ON CONFLICT (tenant_id, id) DO UPDATE SET
 		subject = EXCLUDED.subject,
 		on_exceed = EXCLUDED.on_exceed,
@@ -240,8 +247,9 @@ const issueStmt = `
 		title = CASE WHEN EXCLUDED.title <> '' THEN EXCLUDED.title ELSE mandates.title END,
 		-- Every issuance says which draft issued it: none when issued directly.
 		draft_id = EXCLUDED.draft_id,
-		-- Signed with the terms: a reissue without it takes it away.
-		ceiling = EXCLUDED.ceiling`
+		-- The retired ceiling (sql/mandates.sql): every issuance clears one
+		-- signed before it went, so no code that still reads it grows a Card.
+		ceiling = ''`
 
 func (s *PostgresStore) Issue(ctx context.Context, m Mandate, by string) error {
 	// The revision is written in the same transaction as the upsert.
@@ -443,7 +451,7 @@ func (s *PostgresStore) issueTx(ctx context.Context, tx pgx.Tx, m Mandate, by st
 	if _, err := tx.Exec(ctx, issueStmt,
 		m.ID, m.TenantID, m.Subject, m.Domain, m.Environment, grants, aggs,
 		nullTime(m.ValidFrom), nullTime(m.ValidUntil), m.RevokedAt, m.Location, m.DomainID, policyOf(m),
-		int64(m.HoldExpiry/time.Second), m.Title, m.DraftID, m.Ceiling,
+		int64(m.HoldExpiry/time.Second), m.Title, m.DraftID,
 	); err != nil {
 		return fmt.Errorf("issue mandate: %w", err)
 	}
@@ -475,10 +483,10 @@ func insertRevision(ctx context.Context, q querier, m Mandate, by string) error 
 			 grants, aggregates, valid_until, subject, on_exceed, holders, from_hold, reask, ceiling)
 		SELECT $1, $2,
 		       COALESCE(MAX(revision), 0) + 1,
-		       NOW(), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+		       NOW(), $3, $4, $5, $6, $7, $8, $9, $10, $11, ''
 		  FROM cloud_meta.mandate_revisions
 		 WHERE tenant_id = $1 AND mandate_id = $2`
-	if _, err := q.Exec(ctx, stmt, m.TenantID, m.ID, by, grants, aggs, nullTime(m.ValidUntil), m.Subject, policyOf(m), m.HolderList(), m.FromHold, m.Reask, m.Ceiling); err != nil {
+	if _, err := q.Exec(ctx, stmt, m.TenantID, m.ID, by, grants, aggs, nullTime(m.ValidUntil), m.Subject, policyOf(m), m.HolderList(), m.FromHold, m.Reask); err != nil {
 		return fmt.Errorf("record mandate revision: %w", err)
 	}
 	return nil
@@ -488,7 +496,7 @@ func insertRevision(ctx context.Context, q querier, m Mandate, by string) error 
 func (s *PostgresStore) Revisions(ctx context.Context, tenantID, mandateID string) ([]Revision, error) {
 	const stmt = `
 		SELECT revision, changed_at, changed_by, grants, aggregates, valid_until,
-		       COALESCE(subject, ''), COALESCE(on_exceed, ''), COALESCE(holders, '{}'), from_hold, reask, ceiling
+		       COALESCE(subject, ''), COALESCE(on_exceed, ''), COALESCE(holders, '{}'), from_hold, reask
 		  FROM cloud_meta.mandate_revisions
 		 WHERE tenant_id = $1 AND mandate_id = $2
 		 ORDER BY revision ASC`
@@ -503,7 +511,7 @@ func (s *PostgresStore) Revisions(ctx context.Context, tenantID, mandateID strin
 		r := Revision{TenantID: tenantID, MandateID: mandateID}
 		var grants, aggs []byte
 		var until *time.Time
-		if err := rows.Scan(&r.Number, &r.At, &r.By, &grants, &aggs, &until, &r.Subject, &r.OnExceed, &r.Holders, &r.FromHold, &r.Reask, &r.Ceiling); err != nil {
+		if err := rows.Scan(&r.Number, &r.At, &r.By, &grants, &aggs, &until, &r.Subject, &r.OnExceed, &r.Holders, &r.FromHold, &r.Reask); err != nil {
 			return nil, fmt.Errorf("scan mandate revision: %w", err)
 		}
 		if err := json.Unmarshal(grants, &r.Grants); err != nil {
@@ -689,7 +697,6 @@ const mandateColumns = `
 		       ARRAY(SELECT h.subject FROM cloud_meta.mandate_holders h
 		              WHERE h.tenant_id = mandates.tenant_id AND h.mandate_id = mandates.id
 		              ORDER BY h.position),
-		       ceiling,
 		       (SELECT COALESCE(MAX(r.revision), 0) FROM cloud_meta.mandate_revisions r
 		         WHERE r.tenant_id = mandates.tenant_id AND r.mandate_id = mandates.id)`
 
@@ -896,7 +903,7 @@ func scanMandates(rows pgx.Rows) ([]Mandate, error) {
 			holdSecs                                     int64
 		)
 		if err := rows.Scan(&m.ID, &m.TenantID, &m.Subject, &m.Domain, &m.Environment,
-			&grants, &aggs, &validFrom, &validUntil, &revokedAt, &archivedAt, &m.Location, &m.DomainID, &m.OnExceed, &holdSecs, &m.Title, &m.DraftID, &m.Holders, &m.Ceiling, &m.Revision); err != nil {
+			&grants, &aggs, &validFrom, &validUntil, &revokedAt, &archivedAt, &m.Location, &m.DomainID, &m.OnExceed, &holdSecs, &m.Title, &m.DraftID, &m.Holders, &m.Revision); err != nil {
 			return nil, fmt.Errorf("scan mandate: %w", err)
 		}
 		if err := json.Unmarshal(grants, &m.Grants); err != nil {
@@ -937,52 +944,3 @@ var (
 	_ Store = (*PostgresStore)(nil)
 	_ Store = (*MemoryStore)(nil)
 )
-
-// ReissueInCeiling adds to a Card in force, with no new signature, what
-// add returns: only listed tools inside the Card's signed ceiling
-// (CheckCeilingReissue). The Card is read and written in one transaction
-// holding its lock, the same lock a revoke takes, so a revoke that
-// commits first leaves nothing to add to, and the new revision never
-// lands on a revoked Card. It returns the tools added.
-func (s *PostgresStore) ReissueInCeiling(ctx context.Context, tenantID, mandateID string, expect int64, add func(cur Mandate) Mandate, at time.Time) ([]string, error) {
-	tx, err := s.pool.Begin(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("reissue in ceiling: begin: %w", err)
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-	if err := lockCards(ctx, tx, tenantID, []string{mandateID}); err != nil {
-		return nil, fmt.Errorf("reissue in ceiling: %w", err)
-	}
-	rows, err := tx.Query(ctx, mandateColumns+` FROM cloud_meta.mandates WHERE tenant_id = $1 AND id = $2`, tenantID, mandateID)
-	if err != nil {
-		return nil, fmt.Errorf("reissue in ceiling: load: %w", err)
-	}
-	ms, err := scanMandates(rows)
-	if err != nil {
-		return nil, fmt.Errorf("reissue in ceiling: %w", err)
-	}
-	if len(ms) == 0 {
-		return nil, ErrNotFound
-	}
-	cur := ms[0]
-	var latest int64
-	if err := tx.QueryRow(ctx, `SELECT COALESCE(MAX(revision), 0) FROM cloud_meta.mandate_revisions WHERE tenant_id = $1 AND mandate_id = $2`,
-		tenantID, mandateID).Scan(&latest); err != nil {
-		return nil, fmt.Errorf("reissue in ceiling: read revision: %w", err)
-	}
-	if latest != expect {
-		return nil, ErrCardRevised
-	}
-	next := add(cur)
-	added, err := CheckCeilingReissue(cur, next, at)
-	if err != nil {
-		return nil, err
-	}
-	if err := s.issueTx(ctx, tx, next, CoachReissuedBy); err != nil {
-		return nil, err
-	}
-	if err := tx.Commit(ctx); err != nil {
-		return nil, fmt.Errorf("reissue in ceiling: commit: %w", err)
-	}
-	return added, nil
-}

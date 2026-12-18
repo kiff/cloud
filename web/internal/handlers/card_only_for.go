@@ -116,6 +116,9 @@ func (h *DashboardHandler) cardOnlyFor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req := reissueRequest(m)
+	// Made from the Card as the sheet showed it: KIFF refuses it (412) if
+	// the Card moved on since the sheet opened.
+	req.ExpectedRevision = postedRevision(r)
 	req.Grants = []apiclient.MandateGrant{grant}
 	if _, err := h.api.IssueMandateBearer(r.Context(), bearer, req); err != nil {
 		var rejected *apiclient.MandateRejectedError
@@ -189,4 +192,4 @@ func reissueRequest(m apiclient.Mandate) apiclient.IssueMandateRequest {
 
 // cardNotChangeable is what a Card's sheets say for a Card KIFF serves as
 // not changeable.
-const cardNotChangeable = "This Card can no longer be changed: it was revoked, archived or has ended."
+const cardNotChangeable = "This Card can no longer be changed: it was revoked or archived, or it has ended."

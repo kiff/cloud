@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -20,27 +19,15 @@ import (
 // for the draft's gateway Cards read together (each tool's class and KIFF's
 // own gate on its grant), so no line says more or less than the Cards. They
 // are part of the draft's version, so what's confirmed is what was read, and
-// they never change what a Card enforces. The draft's doors come from the
-// submit; the words come in the reader's language when the draft is shown.
+// they never change what a Card enforces. The words come in the reader's
+// language when the draft is shown.
 
-type draftDoorsKey struct{}
-
-// withDraftDoors carries a submit's doors to newDraft, as withOpeningsWant
-// carries its openings: every way a draft is made goes through newDraft.
-func withDraftDoors(r *http.Request, doors []cardlines.Door) *http.Request {
-	if len(doors) == 0 {
-		return r
-	}
-	return r.WithContext(context.WithValue(r.Context(), draftDoorsKey{}, doors))
-}
-
-// draftLines draws the lines for cards, with the submit's doors: nil when
+// draftLines draws the lines for cards: nil when
 // the draft holds no gateway Card, or when the account's tools can't be read
 // (then no line is drawn rather than a guessed one). A status and message
 // refuse a draft whose lines can't be true.
 func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []mandate.Mandate) (json.RawMessage, int, string) {
-	doors, _ := r.Context().Value(draftDoorsKey{}).([]cardlines.Door)
-	lines, err := h.drawLines(r, tenantID, cards, doors)
+	lines, err := h.drawLines(r, tenantID, cards)
 	switch {
 	case errors.Is(err, cardlines.ErrUnclearUnheld):
 		return nil, http.StatusUnprocessableEntity, err.Error()
@@ -65,7 +52,7 @@ var errLinesUnread = errors.New("KIFF can't say yet what it does with every call
 // home), held where one holds it for the owner, and runs only where none does.
 // A tool with no class KIFF can find is gated as the gateway gates it
 // (irreversible, unknown), in its browser category or unclear.
-func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []mandate.Mandate, doors []cardlines.Door) ([]cardlines.Line, error) {
+func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []mandate.Mandate) ([]cardlines.Line, error) {
 	gateway := false
 	for _, m := range cards {
 		gateway = gateway || strings.EqualFold(m.Domain, gatewayDomain)
@@ -193,7 +180,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		c := merged[k]
 		tools = append(tools, cardlines.Tool{Category: k.category, Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay})
 	}
-	return cardlines.Draw(tools, doors)
+	return cardlines.Draw(tools)
 }
 
 // besideDraft is the Cards a drafted call is read beside: the draft's own,
@@ -214,7 +201,7 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its
-// group, category and door, for the apps to head by group; nil when the
+// group and category, for the apps to head by group; nil when the
 // draft has none or KIFF has no words for one of them.
 func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
 	var lines []cardlines.Line
@@ -227,11 +214,7 @@ func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
 	}
 	out := make([]map[string]any, len(lines))
 	for i, l := range lines {
-		v := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
-		if l.Door != "" {
-			v["door"] = l.Door
-		}
-		out[i] = v
+		out[i] = map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
 	}
 	return out
 }

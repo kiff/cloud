@@ -52,7 +52,6 @@ func init() {
 		CatClosed:            "Tout le reste qui modifie quelque chose, envoie ou partage des données",
 		LineUnclearAsks:      "S'il ne peut pas savoir ce que ferait une étape, il vous demande d'abord.",
 		LineUnclearCant:      "S'il ne peut pas savoir ce que ferait une étape, il ne la fait pas.",
-		Replying:             func(door string) string { return "Répondre sur " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },
 		KindYouSaidNoDelete: func(tool string) string {

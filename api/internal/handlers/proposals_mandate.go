@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -16,6 +17,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -111,6 +113,9 @@ func (h *ProposalsHandler) mandateRefusal(
 
 	req := h.mandateRequest(ctx, id, prop, spec, currentState)
 	d, err := h.mandates.Authorize(ctx, id.Tenant, prop.ID, req)
+	if along := (*mandate.AlongError)(nil); errors.As(err, &along) {
+		return h.purchaseNotApproved(ctx, id, prop, along.Err), true
+	}
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
@@ -307,6 +312,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 	}
 	h.classInto(ctx, id.Tenant, &req)
 	withEachCallWhy(&req, classFrom(ctx).eachCallWhy)
+	purchaseCaseInto(ctx, &req)
 	return req
 }
 
@@ -336,6 +342,34 @@ func declaredStrings(spec domain.Spec, action string) map[string]bool {
 // uncertain because blocking production traffic over our meter is the
 // worse failure, a mandate is the authority itself — allowing here
 // means acting with authority nobody could confirm.
+// readsPurchaseTerms says whether the Cards read a buying grant's rule as
+// their terms (mandate.Authorizer.PurchaseTermsRead).
+func (h *ProposalsHandler) readsPurchaseTerms() bool {
+	r, ok := h.mandates.(purchaseTermsReader)
+	return ok && r.PurchaseTermsRead()
+}
+
+// purchaseNotApproved refuses a pay whose case couldn't be approved in its
+// Card's transaction: the draw was undone with it, and nothing was bought.
+func (h *ProposalsHandler) purchaseNotApproved(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, err error) proposalResponse {
+	reason, msg := reasonPurchaseCase, "KIFF couldn't approve this purchase with its Card's draw; nothing was bought"
+	switch {
+	case errors.Is(err, purchase.ErrOverCard):
+		reason, msg = reasonPurchaseOverCard, strings.TrimPrefix(err.Error(), purchase.ErrOverCard.Error()+": ")+
+			"; nothing was bought. Tell the owner: only widening the Card allows it, and an approval can't."
+	case errors.Is(err, purchase.ErrOutsideLimits):
+		msg = strings.TrimPrefix(err.Error(), purchase.ErrOutsideLimits.Error()+": ") + "; nothing was bought"
+	case errors.Is(err, purchase.ErrRoomTaken), errors.Is(err, purchase.ErrStale), errors.Is(err, purchase.ErrNotHeld):
+		msg = "another purchase on this Card was decided first; nothing was bought, ask again"
+	default:
+		h.logger.ErrorContext(ctx, "proposals: purchase not approved in its Card's transaction",
+			slog.String("tenant", id.Tenant), slog.String("proposal", prop.ID), slog.String("err", err.Error()))
+	}
+	reasons := []string{reason}
+	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+	return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: reasons, Message: msg}
+}
+
 func (h *ProposalsHandler) mandateUnavailable(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, err error) proposalResponse {
 	h.logger.ErrorContext(ctx, "proposals: mandate check unavailable; refusing",
 		slog.String("tenant", id.Tenant),

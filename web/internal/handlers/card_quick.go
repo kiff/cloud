@@ -35,6 +35,7 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 			Subject: strings.TrimSpace(r.PostFormValue("subject")),
 			Limit:   strings.TrimSpace(r.PostFormValue("limit")),
 		},
+		Seen: r.PostFormValue("seen"),
 	}
 	refuse := func(msg string) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -82,13 +83,13 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 	cards, err := h.api.ListMandatesBearer(r.Context(), bearer)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "task card: list cards failed", slog.String("err", err.Error()))
-		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
 	id, updating, err := taskCardID(view.Form.Subject, task, cards, time.Now())
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "task card: choose a name", slog.String("err", err.Error()))
-		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
 
@@ -114,10 +115,11 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	m, err := h.api.IssueMandateBearer(r.Context(), bearer, apiclient.IssueMandateRequest{
-		ID:      id,
-		Subject: view.Form.Subject,
-		Domain:  task.Template,
-		Grants:  grants,
+		ID:               id,
+		ExpectedRevision: seenRevision(r, id),
+		Subject:          view.Form.Subject,
+		Domain:           task.Template,
+		Grants:           grants,
 		Aggregates: []apiclient.MandateAggregate{
 			{Quantity: task.Quantity(), Limit: limit, Window: "calendar_day", Measure: measure},
 		},
@@ -234,6 +236,45 @@ func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(
 	}
 	id, updating = freeCardID(base, others, now)
 	return id, updating, nil
+}
+
+// seenRevision is what a change to id sends as expected_revision: the
+// revision the form's page read for that Card (its posted "seen",
+// pages.CardsSeen), or 0 when the page never saw a Card with that id (a
+// new Card). The Cards re-listed at submit never set it: a form opened
+// before a change elsewhere then gets KIFF's 412 instead of overwriting.
+func seenRevision(r *http.Request, id string) *int64 {
+	var rev int64
+	if seen, err := url.ParseQuery(r.PostFormValue("seen")); err == nil {
+		if n, err := strconv.ParseInt(seen.Get(id), 10, 64); err == nil && n > 0 {
+			rev = n
+		}
+	}
+	return &rev
+}
+
+// postedRevision is a one-Card form's posted "revision", the Card's as its
+// page read it; 0 when it posted none or no number.
+func postedRevision(r *http.Request) *int64 {
+	var rev int64
+	if n, err := strconv.ParseInt(strings.TrimSpace(r.PostFormValue("revision")), 10, 64); err == nil && n > 0 {
+		rev = n
+	}
+	return &rev
+}
+
+// cardsSeen is the account's Cards as a form's page reads them now
+// (pages.CardsSeen); empty when they can't be read, which makes every
+// change from that page expect a new Card.
+func (h *DashboardHandler) cardsSeen(r *http.Request, bearer string) string {
+	if h.api == nil {
+		return ""
+	}
+	cards, err := h.api.ListMandatesBearer(r.Context(), bearer)
+	if err != nil {
+		return ""
+	}
+	return pages.CardsSeen(cards)
 }
 
 // errChangeableNotServed is a Card list from a KIFF that doesn't say which

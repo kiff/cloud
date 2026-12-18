@@ -189,3 +189,15 @@ func TestQuickCardIsAWalkthrough(t *testing.T) {
 		t.Error("quick Card has a fifth step")
 	}
 }
+
+// The Card form posts back the Cards as its page read them ("seen"), so
+// a change is made from the terms the page showed.
+func TestCardFormPostsTheCardsItRead(t *testing.T) {
+	t.Parallel()
+	body := renderMandateNew(t, pages.CardNewView{
+		SelectedDomain: "refunds", Actions: refundDomainActions(), Seen: "limit-refund-agent=2&other=7",
+	})
+	if !strings.Contains(body, `name="seen" value="limit-refund-agent=2&amp;other=7"`) {
+		t.Error("the Card form does not post the Cards its page read")
+	}
+}

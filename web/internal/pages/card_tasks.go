@@ -114,6 +114,8 @@ type CardQuickView struct {
 	Me          *apiclient.Me
 	Form        CardQuickForm
 	Rejected    string
+	// Seen is the Cards as this page read them (CardsSeen), posted back.
+	Seen string
 }
 
 // AdvancedHref opens the full form, keeping the agent if one was named.

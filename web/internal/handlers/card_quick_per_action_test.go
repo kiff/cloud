@@ -34,7 +34,7 @@ func TestQuickReissueKeepsEveryGrant(t *testing.T) {
 
 func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 	t.Helper()
-	card := apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund",
+	card := apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund", Revision: 5,
 		Grants:     grants,
 		Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 100000, Window: "calendar_day"}}}
 	posted := make(chan apiclient.IssueMandateRequest, 1)
@@ -47,6 +47,12 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 		case r.Method == "POST" && r.URL.Path == "/v1/me/mandates":
 			var req apiclient.IssueMandateRequest
 			_ = json.NewDecoder(r.Body).Decode(&req)
+			// As KIFF: a change made from another revision is refused.
+			if req.ExpectedRevision == nil || *req.ExpectedRevision != card.Revision {
+				w.WriteHeader(http.StatusPreconditionFailed)
+				_ = json.NewEncoder(w).Encode(map[string]string{"error": "mandate: moved on", "code": "card_revised"})
+				return
+			}
 			posted <- req
 			_ = json.NewEncoder(w).Encode(map[string]string{"id": req.ID, "subject": req.Subject})
 		default:
@@ -65,7 +71,25 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 	if err := mgr.Issue(issue, session.Session{Subject: "alice", Bearer: "b", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
-	rec := postQuick(handlers.RequireSession(mgr)(mux), issue.Result().Cookies()[0], url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"2000"}})
+	h, ck := handlers.RequireSession(mgr)(mux), issue.Result().Cookies()[0]
+	form := url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"2000"}}
+	// The page as it opened posts back the Cards it read.
+	req := httptest.NewRequest(http.MethodGet, "/cards/new", nil)
+	req.AddCookie(ck)
+	page := httptest.NewRecorder()
+	h.ServeHTTP(page, req)
+	form.Set("seen", hiddenValue(t, page.Body.String(), "seen"))
+	// Posted with an older revision, as a page opened before a change: 412.
+	stale := url.Values{"seen": {"refund-agent-refunds=4"}}
+	for k, v := range form {
+		if k != "seen" {
+			stale[k] = v
+		}
+	}
+	if rec := postQuick(h, ck, stale); !strings.Contains(rec.Body.String(), "changed since this page opened") {
+		t.Fatalf("a stale quick form: %d", rec.Code)
+	}
+	rec := postQuick(h, ck, form)
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("status=%d body=%s", rec.Code, rec.Body.String())
 	}
@@ -73,6 +97,9 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 	case got := <-posted:
 		if got.ID != card.ID {
 			t.Fatalf("expected the existing Card to be updated, got %q", got.ID)
+		}
+		if got.ExpectedRevision == nil || *got.ExpectedRevision != 5 {
+			t.Fatalf("expected_revision = %v, want the listed Card's 5", got.ExpectedRevision)
 		}
 		if !reflect.DeepEqual(got.Grants, grants) {
 			t.Fatalf("quick update changed the grants:\nbefore %+v\nafter  %+v", grants, got.Grants)

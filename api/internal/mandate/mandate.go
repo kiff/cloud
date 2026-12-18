@@ -498,10 +498,6 @@ type Mandate struct {
 	// empty when the Card was issued or reissued directly. Changing only
 	// holders, room or the title keeps it.
 	DraftID string `json:",omitempty"`
-	// Ceiling is what KIFF may later add with no new signature:
-	// CeilingCoachListed, or empty for nothing (coach_ceiling.go). Signed
-	// with the Card's terms; a Card without it never gets it by a reissue.
-	Ceiling string `json:",omitempty"`
 }
 
 // MaxTitle is the longest Card title, in characters.

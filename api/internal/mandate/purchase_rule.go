@@ -2,6 +2,7 @@ package mandate
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -414,4 +415,183 @@ func wayPhrase(action, way string) phrase {
 	default:
 		return phrase{"Lets %s pay a new way: the shop's page, opened for you to pay yourself", []any{action}}
 	}
+}
+
+// PurchaseTerms are a buying grant's signed purchase rule read as Card
+// terms, so a purchase is drawn on the Card's own ledger: the per-purchase
+// figure is the grant's per-call amount, the day's amount a total of the
+// grant's own calls over the Card's calendar day, and the counts totals of
+// its own calls (Quantity.Actions), never the Card's other calls. Counts are
+// of attempts, so an approval that lapsed unused still counts, as the
+// purchase ledger counts it. A figure the rule doesn't set maps to no term.
+// amount is the parameter the decision's request carries the checkout's
+// most it can charge in, set by KIFF, never by the agent. The terms are
+// read, never signed: WithPurchaseTerms adds them beside the Card's own.
+func PurchaseTerms(g Grant, amount string) ([]PerActionLimit, []Aggregate) {
+	p := g.Purchase
+	if p == nil {
+		return nil, nil
+	}
+	own := []string{g.Action}
+	var per []PerActionLimit
+	var totals []Aggregate
+	if p.PerPurchase > 0 {
+		per = append(per, PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: amount}, Max: p.PerPurchase})
+	}
+	if p.PerDay > 0 {
+		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindSum, Parameter: amount, Actions: own}, Limit: p.PerDay, Window: WindowCalendarDay, Measure: MeasureAttempts})
+	}
+	if p.PerDayCount > 0 {
+		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindCount, Actions: own}, Limit: int64(p.PerDayCount), Window: WindowCalendarDay, Measure: MeasureAttempts})
+	}
+	if p.PerHour > 0 {
+		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindCount, Actions: own}, Limit: int64(p.PerHour), Window: WindowRollingHour, Measure: MeasureAttempts})
+	}
+	return per, totals
+}
+
+// WithPurchaseTerms is m with each buying grant's PurchaseTerms added beside
+// the Card's own terms, never in their place: a Card that holds both keeps
+// the tighter of each, as every term on a Card applies. m itself is
+// untouched.
+func WithPurchaseTerms(m Mandate, amount string) Mandate {
+	out := m
+	out.Grants = slices.Clone(m.Grants)
+	out.Aggregates = slices.Clone(m.Aggregates)
+	for i, g := range out.Grants {
+		per, totals := PurchaseTerms(g, amount)
+		if len(per) > 0 {
+			out.Grants[i].PerAction = append(slices.Clone(g.PerAction), per...)
+		}
+		out.Aggregates = append(out.Aggregates, totals...)
+	}
+	return out
+}
+
+// PurchaseAmountParam is the parameter a purchase's amount is drawn under
+// when its rule is read as Card terms: KIFF's, set from the purchase's case
+// (Request.PurchaseAmount), and never the agent's, whose own value under
+// this name is replaced.
+const PurchaseAmountParam = "kiff.purchase_max"
+
+// purchaseTermsFor is ms and req for a purchase drawn on the Card's own
+// ledger: req carries KIFF's amount under PurchaseAmountParam, and each Card
+// whose grant for the action buys in the purchase's currency reads its rule
+// as terms (WithPurchaseTerms); one in another currency, or a purchase with
+// no amount or no currency, allows it nothing. A breach of a term read here
+// is refused on any Card (Request.purchaseTerm), whatever its OnExceed. A
+// request that isn't a purchase (Request.Purchase) is as it came.
+func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
+	if !req.Purchase {
+		return ms, req
+	}
+	// KIFF's amount, replacing any value the agent put under its name. A
+	// case with no amount can't be counted, never as 0: the agent's value is
+	// dropped and the amount is uncountable, so every buying grant's figure refuses it. One with no
+	// currency matches no rule's (each names one), so it is refused below.
+	params := maps.Clone(req.Parameters)
+	if params == nil {
+		params = map[string]int64{}
+	}
+	counted := req.PurchaseAmount > 0
+	if counted {
+		params[PurchaseAmountParam] = req.PurchaseAmount
+	} else {
+		delete(params, PurchaseAmountParam)
+		uncountable := maps.Clone(req.Uncountable)
+		if uncountable == nil {
+			uncountable = map[string]bool{}
+		}
+		uncountable[PurchaseAmountParam] = true
+		req.Uncountable = uncountable
+	}
+	req.Parameters = params
+	out := make([]Mandate, len(ms))
+	for i, m := range ms {
+		out[i] = m
+		for _, g := range m.Grants {
+			if g.Action != req.Action || g.Purchase == nil {
+				continue
+			}
+			if counted && strings.EqualFold(g.Purchase.Currency, req.PurchaseCurrency) {
+				out[i] = WithPurchaseTerms(m, PurchaseAmountParam)
+			} else {
+				// A purchase in another currency than the rule's, or with
+				// no amount, is outside the Card, never summed into its
+				// totals: any amount is over a per-call figure of 0, and
+				// none is uncountable.
+				out[i] = withNothingAllowed(m, g.Action)
+			}
+			// The terms read here are the rule's own: a purchase past one
+			// is refused on any Card, never held (purchaseTerm). The Card's
+			// own terms and its owner's asks keep its on_exceed.
+			if req.purchaseTerms == nil {
+				req.purchaseTerms = map[string]bool{}
+			}
+			for _, k := range ruleTerms(m, counted && strings.EqualFold(g.Purchase.Currency, req.PurchaseCurrency)) {
+				req.purchaseTerms[m.ID+"\x00"+k] = true
+			}
+			break
+		}
+	}
+	return out, req
+}
+
+// ruleTerms is the keys (termKey) of the terms purchaseTermsFor read onto
+// m from its purchase rules: each buying grant's PurchaseTerms when the
+// purchase counts in its rule's currency, else the per-call figure of 0 on
+// the action (withNothingAllowed). A term of m's own is never taken for one
+// of these unless it is the same figure on the same count, in the same
+// window.
+func ruleTerms(m Mandate, inCurrency bool) []string {
+	var out []string
+	if !inCurrency {
+		return []string{perKey(PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: PurchaseAmountParam}, Max: 0})}
+	}
+	for _, g := range m.Grants {
+		per, totals := PurchaseTerms(g, PurchaseAmountParam)
+		for _, p := range per {
+			out = append(out, perKey(p))
+		}
+		for _, a := range totals {
+			out = append(out, aggKey(a))
+		}
+	}
+	return out
+}
+
+// A term's key as a breach of it names it: its quantity, and for a total
+// its window, figure and what it counts (Breach.Window, Limit, Measure).
+func perKey(p PerActionLimit) string { return termKey(p.Quantity, "", p.Max, "") }
+func aggKey(a Aggregate) string {
+	return termKey(a.Quantity, a.Window, a.Limit, fmt.Sprint(a.EffectiveMeasure()))
+}
+func termKey(q Quantity, w Window, limit int64, measure string) string {
+	return fmt.Sprintf("%s\x00%s\x00%d\x00%s", q.Key(), w, limit, measure)
+}
+
+// purchaseTerm says whether b is a breach of a term purchaseTermsFor read
+// from the purchase rule of b's Card: past the rule, which no Card holds
+// for its owner and no approval waives.
+func (r Request) purchaseTerm(b Breach) bool {
+	measure := ""
+	if b.Outcome == OutcomeLimitReached {
+		measure = fmt.Sprint(b.Measure)
+	}
+	return r.purchaseTerms[b.MandateID+"\x00"+termKey(b.Quantity, b.Window, b.Limit, measure)]
+}
+
+// withNothingAllowed is m with action's grant allowing no purchase amount
+// at all (a per-call figure of 0 on KIFF's amount), so the call is outside
+// the Card and its OnExceed decides it.
+func withNothingAllowed(m Mandate, action string) Mandate {
+	out := m
+	out.Grants = slices.Clone(m.Grants)
+	for i, g := range out.Grants {
+		if g.Action == action {
+			out.Grants[i].PerAction = append(slices.Clone(g.PerAction),
+				PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: PurchaseAmountParam}, Max: 0})
+		}
+	}
+	return out
 }
