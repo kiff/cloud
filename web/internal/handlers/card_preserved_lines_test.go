@@ -192,7 +192,7 @@ func postKept(t *testing.T, card apiclient.Mandate, posted []apiclient.MandateGr
 
 // A change posted with kept grants the Card in force no longer keeps is
 // refused before anything is issued: reissuing would put back grants the
-// owner isn't looking at (qa-kiff, 170.2's follow-up).
+// owner isn't looking at.
 func TestAChangeWithKeptGrantsTheCardNoLongerKeepsIsRefused(t *testing.T) {
 	card := preservedCard()
 	stale := []apiclient.MandateGrant{
