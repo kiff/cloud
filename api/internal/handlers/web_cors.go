@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// tafs on the web (kiff/tafs docs/web.md) is a page on its own origin that
+// tafs on the web (kiff/tafs/docs/web.md) is a page on its own origin that
 // signs in with the apps' sign-in and reads as a view-only device. A browser
 // lets that page read KIFF's answers only when KIFF says so, so WebCORS says
 // so for that one origin, matched whole, and only on the routes the page
