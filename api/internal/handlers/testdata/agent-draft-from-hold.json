@@ -36,7 +36,6 @@
               "window": "calendar_day"
             }
           ],
-          "changeable": true,
           "domain": "gateway",
           "domain_id": "gateway",
           "environment": "",
@@ -66,7 +65,6 @@
           ],
           "location": "",
           "on_exceed": "owner",
-          "revision": 1,
           "subject": "rae",
           "subjects": [
             "rae"
