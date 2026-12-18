@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -103,8 +104,9 @@ const homeBesideKey = "home_beside"
 // withHomeBeside marks, on each of a draft's Cards that refuses past its
 // limits, each grant whose calls another Card of the draft comes home for:
 // issued together, they're read together on a call (withOwnerAsk), as the
-// refused-and-held pair a money rule is written as. A grant of the other
-// Card applies where mandate.AppliesBeside says so.
+// refused-and-held pair a money rule is written as. Only a Card read for the
+// same reader counts (sameDraftReader, as sameReader reads Cards in force),
+// and a grant of it applies where mandate.AppliesBeside says so.
 func withHomeBeside(cards []map[string]any) {
 	for i, c := range cards {
 		if jsonStr(c["on_exceed"]) == mandate.OnExceedOwner {
@@ -113,7 +115,7 @@ func withHomeBeside(cards []map[string]any) {
 		for _, g := range jsonObjects(c["grants"]) {
 			mine := mandate.Grant{Action: jsonStr(g["action"]), EntityStates: jsonStrings(g["entity_states"])}
 			for j, o := range cards {
-				if j == i || jsonStr(o["on_exceed"]) != mandate.OnExceedOwner {
+				if j == i || jsonStr(o["on_exceed"]) != mandate.OnExceedOwner || !sameDraftReader(c, o) {
 					continue
 				}
 				for _, x := range jsonObjects(o["grants"]) {
@@ -125,6 +127,27 @@ func withHomeBeside(cards []map[string]any) {
 			}
 		}
 	}
+}
+
+// sameDraftReader says whether drafted Card o is read beside drafted Card c
+// on c's calls, as mandate's sameReader reads Cards in force: o is held by c's
+// subject, in the same domain (by id when either names one) and environment.
+func sameDraftReader(c, o map[string]any) bool {
+	holders := jsonStrings(o["subjects"])
+	if len(holders) == 0 {
+		holders = []string{jsonStr(o["subject"])}
+	}
+	if !slices.Contains(holders, jsonStr(c["subject"])) {
+		return false
+	}
+	if id, oid := jsonStr(c["domain_id"]), jsonStr(o["domain_id"]); id != "" || oid != "" {
+		if id != oid {
+			return false
+		}
+	} else if !strings.EqualFold(jsonStr(c["domain"]), jsonStr(o["domain"])) {
+		return false
+	}
+	return strings.EqualFold(jsonStr(c["environment"]), jsonStr(o["environment"]))
 }
 
 // dropHomeBeside takes homeBesideKey off a shown Card's grants.

@@ -122,6 +122,18 @@ func TestARefusingCardBesideOneThatComesHomeSaysTheCallAsks(t *testing.T) {
 			t.Errorf("drafted beside another refusing Card (%d): %q, want %q", i, got, refused)
 		}
 	}
+	// A Card that comes home, drafted for another reader: another agent, another domain or another environment.
+	for name, edit := range map[string]func(*mandate.Mandate){
+		"another agent's":     func(m *mandate.Mandate) { m.Subject = "agent://b" },
+		"another domain's":    func(m *mandate.Mandate) { m.Domain = "billing" },
+		"another environment": func(m *mandate.Mandate) { m.Environment = "test" },
+	} {
+		o := h
+		edit(&o)
+		if got := jsonStrings(drafted(r, o)[0]["lines"]); !slices.Contains(got, refused) || slices.Contains(got, asks) {
+			t.Errorf("drafted beside a Card that comes home, %s: %q, want %q", name, got, refused)
+		}
+	}
 	if got := jsonStrings(drafted(r, some)[0]["lines"]); !slices.Contains(got, refused) {
 		t.Errorf("drafted beside a Card covering some calls: %q, want %q", got, refused)
 	}
