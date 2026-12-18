@@ -493,6 +493,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     tool's name. They're read only: no request sets them.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
+  - Each such grant also shows `kind_choices`: the kinds the person may sign it as, in order, so every app offers the
+    same ones and none works them out from the floor and class (`kindChoices`). It runs from the floor up to `delete`;
+    a money tool's is `["money"]` alone. Where the floor is a read below the class (the person's "it only reads"), it
+    is `read` and then the class and stricter, never a kind between, which issuing refuses. A grant with no class
+    shows none. Display only, like the floor. Held by `TestKindChoicesRunFromTheFloorUp`.
   - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
     catalog profile, a control-host tool or the app's destructive mark, on a class that doesn't rest on "unknown"
     alone; `gateway.tools.class_known`) and, when the stored tools it meets share one, the tool's `app`. Both are for
@@ -584,7 +589,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     `TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse` (the decision, R1's Card before and
     after) and `TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn` (the same shapes, on the line).
   - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
-    `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
+    `tool_class`, `kind_floor`, `kind_choices`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
     classes (`withInForceLines`), each matched to the in-force grant of its own action, never by place alone
     (`withShownGrants`). They are display only, none part of what was signed. tafs cloud reads a live Card's
     money lookups from `tool_class` there, and the apps draw a live Card's row from `gate`. Held by
@@ -628,7 +633,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft
-    check, reading `tool_class`, is to be a second layer. The apps offer the kinds from `kind_floor` up. The per-call
+    check, reading `tool_class`, is to be a second layer. The apps offer the kinds in `kind_choices`. The per-call
     floor still decides each call.
   - **A Card that refuses every call says so.** On a Card that refuses past its limits (`on_exceed` not `owner`)
     with a count of the owner's of 0 for no item, and no extra room ever granted on it (`room_grants`) or active
