@@ -2,6 +2,7 @@ package mandate_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -194,5 +195,30 @@ func TestABuyingCardSignedBeforeTheRuleStillRefusesAPurchase(t *testing.T) {
 	r.Purchase = false
 	if d, err := a.Authorize(ctx, "t1", "p-not-a-purchase", r); err != nil || !d.Allowed() {
 		t.Fatalf("not a purchase: %+v %v", d, err)
+	}
+}
+
+// Invariant: a step that must commit with the Card's decision
+// (Request.Along) is never run on a store with no Card transaction: the
+// call is refused before anything is decided, and nothing is drawn.
+// Category: money
+// Attack: a purchase decided where its case can't be decided in the same commit, so the Card draws and the case is never decided
+// Refused: the purchase, with nothing drawn
+func TestAStepThatMustCommitWithTheCardIsRefusedWithoutACardTransaction(t *testing.T) {
+	ctx := context.Background()
+	s := seeded(t, buyingMandate())
+	a := mandate.NewAuthorizer(s, nil, at(base))
+	a.ReadsPurchaseTerms(true)
+	ran := false
+	r := pay(5000, "EUR", nil)
+	r.Along = func(context.Context, mandate.CardTx, mandate.Decision) error { ran = true; return nil }
+	d, err := a.Authorize(ctx, "t1", "p-no-tx", r)
+	var along *mandate.AlongError
+	if !errors.As(err, &along) || !errors.Is(err, mandate.ErrNoCardTransaction) || d.Allowed() || ran {
+		t.Fatalf("a step with no Card transaction: %+v %v ran=%v", d, err, ran)
+	}
+	// Nothing was drawn: the day's whole room is still there.
+	if d, err := a.Authorize(ctx, "t1", "p-after", pay(5000, "EUR", nil)); err != nil || !d.Allowed() {
+		t.Fatalf("the day after a refused step: %+v %v", d, err)
 	}
 }

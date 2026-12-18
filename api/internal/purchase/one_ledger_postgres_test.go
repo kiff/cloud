@@ -248,3 +248,26 @@ func TestABuyBesideAnApproveOnceOnTheSameCardBothFinish(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a case that can't be ended with its Card's refusal undoes that
+// decision too: the error comes out of the Card's transaction, never
+// swallowed, so a refusal never commits while its case stays held for an
+// approval.
+// Category: money
+// Attack: the Card refuses a purchase but its case's end fails, so the case stays held for an approve-once
+// Refused: the Card's decision, rolled back with the failed end
+func TestACaseNotEndedWithItsRefusalUndoesTheRefusal(t *testing.T) {
+	s, a, _ := oneLedger(t)
+	ctx := context.Background()
+	first, over := newCase(t, "pc_first_end"), newCase(t, "pc_over_end")
+	df := open(t, s, first)
+	open(t, s, over)
+	if d, err := a.Authorize(ctx, "t_acme", pid(t, "first"), buy(s, first, df)); err != nil || !d.Allowed() {
+		t.Fatalf("the day's first purchase: %+v %v", d, err)
+	}
+	d, err := a.Authorize(ctx, "t_acme", pid(t, "over"), buy(s, over, "not-the-digest"))
+	var along *mandate.AlongError
+	if !errors.As(err, &along) || !errors.Is(err, ErrStale) || d.Allowed() {
+		t.Fatalf("a refusal whose case can't be ended: %+v %v", d, err)
+	}
+}

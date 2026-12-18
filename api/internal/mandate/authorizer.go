@@ -166,6 +166,11 @@ func (a *Authorizer) Authorize(ctx context.Context, tenantID, proposalID string,
 	if cl, ok := a.store.(CardLocker); ok {
 		return a.authorizeInTx(ctx, cl, tenantID, proposalID, req, now)
 	}
+	// A step that must commit with the decision has no transaction to run
+	// in here: the call is refused before anything is decided or drawn.
+	if req.Along != nil {
+		return Decision{}, &AlongError{Err: ErrNoCardTransaction}
+	}
 	ms, release, err := a.lockCards(ctx, tenantID, req.Subject)
 	if err != nil {
 		return Decision{}, err
@@ -596,6 +601,10 @@ func (a *Authorizer) drawAll(ctx context.Context, tx CardTx, ms []Mandate, skip 
 	d.Consumed = true
 	return d, nil
 }
+
+// ErrNoCardTransaction: a Request.Along was asked of a store that decides
+// with no Card transaction, so it can't commit with the decision.
+var ErrNoCardTransaction = errors.New("mandate: no Card transaction for a step that commits with the decision")
 
 // AlongError is a Request.Along that failed: the decision's draws and
 // exception it ran beside were rolled back, and nothing was allowed. Err is
