@@ -177,8 +177,9 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 		CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
 		t.Fatal(err)
 	}
-	if code, out := verify(fields("k1", signedRight, http.MethodPost, path, bodySHA)); code == http.StatusOK && out["ask"] == asks.ClosedDone {
-		t.Errorf("a KIFF ask closed through verify: %d %v", code, out)
+	// Its message is never built over another service's host: the verify fails before any signature is checked.
+	if code, out := verify(fields("k1", signedRight, http.MethodPost, path, bodySHA)); code != http.StatusOK || out["valid"] != false || out["reason"] != "not_a_planque_ask" {
+		t.Errorf("a KIFF ask through verify: %d %v", code, out)
 	}
 	// Fields of the wrong shape.
 	for name, f := range map[string]map[string]string{
