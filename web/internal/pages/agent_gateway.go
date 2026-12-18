@@ -125,7 +125,9 @@ func linkCountLabel(n int) string {
 // says so in its tool list).
 func toolCoverage(a AgentSummary, tool string) (apiclient.Mandate, bool) {
 	for _, m := range a.Cards {
-		if !m.Changeable {
+		// Whether calls go through: KIFF's active, and not archived, which
+		// its gateway refuses too (as cardsCovering reads it).
+		if !m.Active || m.ArchivedAt != nil {
 			continue
 		}
 		for _, g := range m.Grants {

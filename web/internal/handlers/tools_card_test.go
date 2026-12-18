@@ -390,3 +390,46 @@ func TestCardForms_RefuseWithoutChangeable(t *testing.T) {
 		t.Fatalf("with changeable served: issued %v", api.issued)
 	}
 }
+
+// A Card KIFF serves as not changeable (here ended, and archived) is
+// offered no change by its sheets: the "Only for" and holder sheets refuse
+// it when they open, and the "Only for" post before any call, rather than send a change KIFF answers
+// with 412.
+func TestCardSheets_RefuseACardKIFFWontChange(t *testing.T) {
+	t.Parallel()
+	past := time.Now().Add(-time.Hour)
+	refund := []any{map[string]any{"action": "issue_refund"}}
+	for _, card := range []map[string]any{
+		{"id": "refund-agent-issue-refund", "subject": "refund-agent", "domain": "gateway", "grants": refund, "valid_until": past},
+		{"id": "refund-agent-issue-refund", "subject": "refund-agent", "domain": "gateway", "grants": refund, "archived_at": past},
+	} {
+		api := &cardAPI{cards: []map[string]any{card}}
+		h, c := toolCardRig(t, api)
+		rec := postForm(h, c, "/cards/refund-agent-issue-refund/only-for", url.Values{"scope": {"any"}})
+		if len(api.issued) != 0 {
+			t.Fatalf("only-for issued %v on a Card KIFF won't change", api.issued)
+		}
+		if said := flashSet(rec) + rec.Body.String(); !strings.Contains(said, "can no longer be changed") {
+			t.Fatalf("only-for: %d → %s, says %q", rec.Code, rec.Header().Get("Location"), said)
+		}
+		// The sheets themselves: each opens on the Card with its refusal.
+		for _, sheet := range []string{"only-for", "holder"} {
+			rec := send(h, c, http.MethodGet, "/cards/refund-agent-issue-refund/"+sheet)
+			if rec.Code != http.StatusSeeOther || !strings.Contains(flashSet(rec), "can no longer be changed") {
+				t.Fatalf("the %s sheet on %v: %d, flash %q", sheet, card, rec.Code, flashSet(rec))
+			}
+		}
+	}
+}
+
+// flashSet is the flash a redirect sets, or "".
+func flashSet(rec *httptest.ResponseRecorder) string {
+	for _, ck := range rec.Result().Cookies() {
+		if ck.Name == session.FlashCookieName {
+			payload, _, _ := strings.Cut(ck.Value, ".")
+			b, _ := base64.RawURLEncoding.DecodeString(payload)
+			return string(b)
+		}
+	}
+	return ""
+}
