@@ -491,7 +491,8 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 
 	// Refuse takes precedence: a Card whose owner chose "it stops"
-	// refuses, and approving an exception can never waive it. The run's
+	// refuses, as does a purchase past its rule's own terms, and approving
+	// an exception can never waive either. The run's
 	// own hold isn't the Card's to stop: it comes home (see refuses).
 	byID := make(map[string]Mandate, len(ms))
 	for _, m := range ms {
@@ -499,7 +500,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 	spareHold := !ownAskStands(ms, req, now)
 	for _, b := range breaches {
-		if refuses(b, byID[b.MandateID], spareHold) {
+		// Past a purchase rule's own terms, on any Card: never held, never
+		// waived (purchaseTerm).
+		if refuses(b, byID[b.MandateID], spareHold) || req.purchaseTerm(b) {
 			return Decision{Outcome: b.Outcome, MandateID: b.MandateID, Quantity: b.Quantity,
 				Limit: b.Limit, Used: b.Used, Draw: b.Draw, Reason: b.Reason}, nil
 		}

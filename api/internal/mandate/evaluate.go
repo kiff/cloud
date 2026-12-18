@@ -141,9 +141,13 @@ type Request struct {
 	// commit together or not at all. Its error rolls the decision back and
 	// comes out of Authorize as an *AlongError. Set in process, never read
 	// from a request.
-	Along            func(ctx context.Context, tx CardTx, d Decision) error `json:"-"`
-	PurchaseAmount   int64                                                  `json:"-"`
-	PurchaseCurrency string                                                 `json:"-"`
+	Along func(ctx context.Context, tx CardTx, d Decision) error `json:"-"`
+	// purchaseTerms are the terms purchaseTermsFor read from each Card's
+	// purchase rule, by Card id and quantity key: past one, a purchase is
+	// refused on any Card.
+	purchaseTerms    map[string]bool
+	PurchaseAmount   int64  `json:"-"`
+	PurchaseCurrency string `json:"-"`
 	// AmountArg is the argument the call carries its money amount under, as
 	// the gateway sent it (kiff_amount_arg, the tool's amount argument). A
 	// sum bounds a money call only on it: a cap or a total on any other

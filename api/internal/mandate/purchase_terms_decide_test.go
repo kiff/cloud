@@ -165,30 +165,66 @@ func TestAPurchaseRulesHourCountsTheLastSixtyMinutes(t *testing.T) {
 	}
 }
 
-// Invariant: a Card that buys refuses past its purchase terms, even one
-// signed before a buying Card had to (buyingRefuses is checked at signing):
-// with the terms read, a purchase over its rule, or in another currency, is
-// refused, never held for the owner to approve. A call that isn't a
-// purchase still comes home as the Card says.
+// Invariant: with the terms read, a purchase past its own rule (per
+// purchase, the day's amount or count, the hour, or another currency) is
+// refused on any Card, never held, and the owner's approve-once can never
+// pass it. The Card's own on_exceed stands for everything else: on a Card
+// that holds for its owner, an ask-each-time purchase within its rule still
+// comes home, and a call that isn't a purchase is decided as before.
 // Category: money
-// Attack: a buying Card stored with on_exceed owner takes an over-limit purchase to an approval the rule exists to stop
-// Refused: refused at decide, with no hold
-func TestABuyingCardSignedBeforeTheRuleStillRefusesAPurchase(t *testing.T) {
+// Attack: a purchase past its rule held for the owner's approve-once, which waives the Card's limits
+// Refused: past the rule's own terms, with no hold; the owner's asks still held
+func TestAPurchasePastItsRuleIsRefusedWhileItsAsksComeHome(t *testing.T) {
 	ctx := context.Background()
-	old := buyingMandate()
-	old.OnExceed = mandate.OnExceedOwner
-	s := seeded(t, old)
+	card := buyingMandate()
+	card.OnExceed = mandate.OnExceedOwner
+	card.Grants[0].Purchase.Mode = mandate.PurchaseAskEachTime
+	s := seeded(t, card)
 	a := mandate.NewAuthorizer(s, nil, at(base))
 	a.ReadsPurchaseTerms(true)
-	for name, r := range map[string]mandate.Request{
-		"over the rule":    pay(6000, "EUR", nil),
-		"another currency": pay(100, "USD", nil),
-		"no amount at all": pay(0, "EUR", nil),
-	} {
+	asked := func(amount int64, currency string) mandate.Request {
+		r := pay(amount, currency, nil)
+		r.OwnerAsk = "this buys something, and its Card asks you each time"
+		return r
+	}
+	refused := func(name string, r mandate.Request) {
+		t.Helper()
 		d, err := a.Authorize(ctx, "t1", "p-"+name, r)
 		if err != nil || d.Allowed() || d.ExceptionID != "" || d.NewlyHeld {
 			t.Fatalf("%s: %+v %v", name, d, err)
 		}
+	}
+	// Within the rule: the owner's ask comes home, and their approve-once
+	// lets it draw.
+	d, err := a.Authorize(ctx, "t1", "p-first", asked(4000, "EUR"))
+	if err != nil || d.Outcome != mandate.OutcomeOwnerRequired || d.ExceptionID == "" {
+		t.Fatalf("an ask-each-time purchase within its rule: %+v %v", d, err)
+	}
+	if _, err := s.ApproveOnce(ctx, "t1", d.ExceptionID, "owner", base); err != nil {
+		t.Fatal(err)
+	}
+	if d, err := a.Authorize(ctx, "t1", "p-first", asked(4000, "EUR")); err != nil || !d.Allowed() {
+		t.Fatalf("approved once: %+v %v", d, err)
+	}
+	// Past the rule: refused, never held.
+	refused("over-each", asked(6000, "EUR"))
+	refused("over-day", asked(4500, "EUR"))
+	refused("usd", asked(100, "USD"))
+	refused("no-amount", asked(0, "EUR"))
+	// Held within the rule, then the day fills before it's redeemed: the
+	// owner's yes can't pass the rule.
+	held, err := a.Authorize(ctx, "t1", "p-held", asked(3000, "EUR"))
+	if err != nil || held.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("a second purchase within the day: %+v %v", held, err)
+	}
+	if d, err := a.Authorize(ctx, "t1", "p-between", pay(1500, "EUR", nil)); err != nil || !d.Allowed() {
+		t.Fatalf("a purchase the Card lets through meanwhile: %+v %v", d, err)
+	}
+	if _, err := s.ApproveOnce(ctx, "t1", held.ExceptionID, "owner", base); err != nil {
+		t.Fatal(err)
+	}
+	if d, err := a.Authorize(ctx, "t1", "p-held", asked(3000, "EUR")); err != nil || d.Allowed() {
+		t.Fatalf("an approval past the day's amount: %+v %v", d, err)
 	}
 	// Not a purchase: the Card as stored, no purchase terms read.
 	r := pay(6000, "EUR", nil)

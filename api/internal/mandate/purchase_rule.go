@@ -478,9 +478,9 @@ const PurchaseAmountParam = "kiff.purchase_max"
 // ledger: req carries KIFF's amount under PurchaseAmountParam, and each Card
 // whose grant for the action buys in the purchase's currency reads its rule
 // as terms (WithPurchaseTerms); one in another currency, or a purchase with
-// no amount or no currency, allows it nothing. Each Card that buys the
-// action refuses past its terms, whatever its stored OnExceed. A request
-// that isn't a purchase (Request.Purchase) is as it came.
+// no amount or no currency, allows it nothing. A breach of a term read here
+// is refused on any Card (Request.purchaseTerm), whatever its OnExceed. A
+// request that isn't a purchase (Request.Purchase) is as it came.
 func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 	if !req.Purchase {
 		return ms, req
@@ -521,14 +521,50 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 				// none is uncountable.
 				out[i] = withNothingAllowed(m, g.Action)
 			}
-			// A Card that buys refuses past its terms (buyingRefuses), and
-			// one signed before that was checked at signing does too: a
-			// purchase outside it is never held for an approval.
-			out[i].OnExceed = OnExceedRefuse
+			// The terms read here are the rule's own: a purchase past one
+			// is refused on any Card, never held (purchaseTerm). The Card's
+			// own terms and its owner's asks keep its on_exceed.
+			for _, k := range derived(m, out[i]) {
+				if req.purchaseTerms == nil {
+					req.purchaseTerms = map[string]bool{}
+				}
+				req.purchaseTerms[m.ID+"\x00"+k] = true
+			}
 			break
 		}
 	}
 	return out, req
+}
+
+// derived is the quantity keys of the terms with has that m hasn't: the
+// purchase rule's own, as purchaseTermsFor read them onto m.
+func derived(m, with Mandate) []string {
+	had := map[string]bool{}
+	keys := func(c Mandate, add func(string)) {
+		for _, a := range c.Aggregates {
+			add(a.Quantity.Key())
+		}
+		for _, g := range c.Grants {
+			for _, p := range g.PerAction {
+				add(p.Quantity.Key())
+			}
+		}
+	}
+	keys(m, func(k string) { had[k] = true })
+	var out []string
+	keys(with, func(k string) {
+		if !had[k] {
+			out = append(out, k)
+		}
+	})
+	return out
+}
+
+// purchaseTerm says whether b is a breach of a term purchaseTermsFor read
+// from the purchase rule of b's Card: past the rule, which no Card holds
+// for its owner and no approval waives.
+func (r Request) purchaseTerm(b Breach) bool {
+	return r.purchaseTerms[b.MandateID+"\x00"+b.Quantity.Key()]
 }
 
 // withNothingAllowed is m with action's grant allowing no purchase amount
