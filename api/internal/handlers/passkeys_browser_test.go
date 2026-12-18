@@ -829,8 +829,13 @@ func TestABrowserPasskeyAddWithNoAuditRowDoesntStand(t *testing.T) {
 		r := newKDRig(t, failingRevoke{mem})
 		r.mem = mem
 		r.members.failAdded = true
-		if status, out := r.addByEmail("ana", browserHello(t)); status != http.StatusInternalServerError {
+		status, out := r.addByEmail("ana", browserHello(t))
+		if status != http.StatusInternalServerError {
 			t.Fatalf("%d %v: want 500", status, out)
+		}
+		// The page shows the API's line, never its own "wasn't added".
+		if msg, _ := out["message"].(string); !strings.HasSuffix(msg, "so it was added.") {
+			t.Fatalf("message %q: want the line saying it was added", msg)
 		}
 		if keys, _ := mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 1 {
 			t.Fatalf("kept %d passkeys: the one that couldn't be removed stands", len(keys))
