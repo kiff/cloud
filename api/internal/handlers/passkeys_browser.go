@@ -238,7 +238,7 @@ func (h *BrowserPasskeysHandler) path(ctx context.Context, id auth.Identity) (st
 		return "", "", err
 	}
 	for _, m := range members {
-		if m.Subject == id.Subject || !m.Active() || m.Role != membership.RoleAdmin {
+		if m.Subject == id.Subject || !m.Active() || !membership.Can(m.Role, membership.CapKeysManage) {
 			continue
 		}
 		p, ph, err := signs(m.Subject)
@@ -407,10 +407,11 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 		// A code flow takes no approval in place of its code.
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request"})
 		return
+	case f.Path == auth.BrowserFlowEmail && path == auth.BrowserFlowPasskey:
+		// The person has a passkey of their own now: it approves, not a code.
+		refusePasskey(w, http.StatusConflict, "approval_required", pw.ApproveWithOne)
+		return
 	case f.Path == auth.BrowserFlowEmail && path != auth.BrowserFlowEmail:
-		if why == "" {
-			why = "use_phone"
-		}
 		h.refusePath(w, pw, why)
 		return
 	}
@@ -479,7 +480,7 @@ func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity
 	subjects := []string{id.Subject}
 	if members, err := h.members.List(ctx, id.Tenant); err == nil {
 		for _, m := range members {
-			if m.Subject != id.Subject && m.Active() && m.Role == membership.RoleAdmin {
+			if m.Subject != id.Subject && m.Active() && membership.Can(m.Role, membership.CapKeysManage) {
 				subjects = append(subjects, m.Subject)
 			}
 		}
@@ -533,8 +534,8 @@ func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity
 // listHeld serves GET /v1/account/passkeys/held: the account's passkeys in
 // their hold, whoever's, for an owner or admin to remove.
 func (h *BrowserPasskeysHandler) listHeld(w http.ResponseWriter, r *http.Request) {
-	id, err := auth.IdentityFrom(r.Context())
-	if err != nil || id.APIKey || !id.ManagesAccount() {
+	id, ok := browserPerson(r)
+	if !ok || !id.ManagesAccount() {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "admins_only"})
 		return
 	}
@@ -559,8 +560,8 @@ func (h *BrowserPasskeysHandler) listHeld(w http.ResponseWriter, r *http.Request
 // removes a passkey in its hold. After the hold it's the person's own to
 // remove (DELETE /v1/me/passkeys/{id}).
 func (h *BrowserPasskeysHandler) removeHeld(w http.ResponseWriter, r *http.Request) {
-	id, err := auth.IdentityFrom(r.Context())
-	if err != nil || id.APIKey || !id.ManagesAccount() {
+	id, ok := browserPerson(r)
+	if !ok || !id.ManagesAccount() {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "admins_only"})
 		return
 	}

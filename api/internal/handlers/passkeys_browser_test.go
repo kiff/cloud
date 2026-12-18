@@ -338,6 +338,39 @@ func TestABrowserPasskeyAddIsRefusedOutsideItsConditions(t *testing.T) {
 			t.Fatalf("%d %v: want 409 ask_admin and no code", status, out)
 		}
 	})
+	t.Run("someone gains a way to sign between the start and the add: the code no longer adds", func(t *testing.T) {
+		for _, c := range []struct {
+			name, want string
+			gain       func(r *kdRig)
+		}{
+			{"another admin's phone", "ask_admin", func(r *kdRig) {
+				if err := r.devices.Insert(context.Background(), auth.ApprovalDevice{ID: "dev_ben2", Tenant: browserTenant, Subject: "ben", Platform: "ios", PublicKey: browserHello(t).der, HasApprovalKey: true, CreatedAt: r.now}); err != nil {
+					t.Fatal(err)
+				}
+			}},
+			{"the person's own phone", "use_phone", func(r *kdRig) {
+				if err := r.devices.Insert(context.Background(), auth.ApprovalDevice{ID: "dev_ana2", Tenant: browserTenant, Subject: "ana", Platform: "ios", PublicKey: browserHello(t).der, HasApprovalKey: true, CreatedAt: r.now}); err != nil {
+					t.Fatal(err)
+				}
+			}},
+			{"the person's own passkey", "approval_required", func(r *kdRig) {
+				own := browserHello(t)
+				_ = r.mem.Insert(context.Background(), auth.StoredPasskey{Passkey: auth.Passkey{Tenant: browserTenant, ID: own.credential, PublicKey: own.der}, Subject: "ana", KeyID: auth.NewPasskeyID(), CreatedAt: r.now.Add(-48 * time.Hour)})
+			}},
+		} {
+			r := newKDRig(t)
+			_, flow := r.start("ana")
+			code := r.sentCode("ana@example.com")
+			c.gain(r)
+			status, out := r.as("ana", http.MethodPost, "/v1/me/passkeys/browser", addBody(browserHello(t), "ana", flow, code, "https://app.kiff.dev", "kiff.dev", createdFlags, -7), nil)
+			if status < 400 || out["error"] != c.want {
+				t.Fatalf("%s: %d %v, want %s", c.name, status, out, c.want)
+			}
+			if p, _, _ := r.mem.BrowserAdds(context.Background(), browserTenant, "ana", r.now.Add(-time.Hour)); p != 0 {
+				t.Fatalf("%s: a passkey was added", c.name)
+			}
+		}
+	})
 	t.Run("one add a day per person, held and cancelled ones counted", func(t *testing.T) {
 		r := newKDRig(t)
 		if status, out := r.addByEmail("ana", browserHello(t)); status != http.StatusCreated {
