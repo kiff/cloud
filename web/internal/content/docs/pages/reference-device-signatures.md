@@ -253,7 +253,8 @@ no_phone_to_ask`.
   approving a held call once, tafs cloud's version switch, go-live
   and trial install, and Coach's tools step: the batch that connects the
   account's control server's tools at the gateway (`POST
-  /v1/connections/batch` on the gateway's host). Never for a draft's
+  /v1/connections/batch` on the gateway's host), and a Coach connection's
+  approval at planque (below). Never for a draft's
   submit (`POST /v1/me/agent-drafts`), whose Cards the phone's signature
   would issue: the computer submits the draft and asks for its confirm. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
@@ -263,7 +264,38 @@ no_phone_to_ask`.
   cancelled within an hour; the
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
   signed by its approval key; any other device, the person's other phones
-  included, gets `403 not_its_phone`), and `403 view_only` for any other session.
+  included, gets `403 not_its_phone`), `429 asks_stale` (five asks of a
+  computer's ended stale within an hour of the first of them: it can ask
+  again an hour after that first one), and `403 view_only` for any other
+  session.
+- **Approving a Coach connection** (planque's `POST
+  /v1/accounts/{tenant}/grants/{id}/approve`, on planque's host) is asked
+  only for one of the account's own grants, with the grant's digest and, for
+  a grant with a profile, the profile's digest, and nothing else:
+  `{"digest"}` or `{"digest","kiff_profile":{"profile_sha256"}}`, lowercase
+  hex SHA-256 values in their JCS bytes (keys sorted, no whitespace), so the
+  computer can't show the phone words of its own. The profile's words are in
+  the phone's language, which the computer can't know: the phone reads the
+  grant from planque and the words from `POST /v1/profiles/words` itself,
+  checks both digests against the ask, and signs planque's whole approve
+  body with the words it read, `{"digest","kiff_profile":{"profile_sha256",
+  "words_lang"?,"words_sha256"}}` in JCS (`words_sha256` is the SHA-256 of
+  the JCS bytes of the `words` object, `words_lang` left out for English).
+  When either digest differs, it signs nothing and ends the ask with `POST
+  /v1/me/asks/{id}/decline` and `{"reason": "stale"}`: the ask reads
+  `stale`, which the pause doesn't count, since the owner declined nothing.
+  Only such an ask can end stale. planque closes the ask when it checks the
+  phone's signature with KIFF: it sends the request's method, path and
+  signing time with the ask's id and the body signed (`body`, base64), never
+  a message. KIFF matches that body to the ask by its two digests, hashes
+  it, and rebuilds planque's signed message itself, with planque's host as
+  the ask keeps it. The ask closes only when the phone's approval key signed
+  that request; any other answer fails the check, so nothing runs under a
+  wrong ask. One signature closes one ask: a second ask for the same request
+  answered with the same signature reads `valid: false` with
+  `signature_replayed`, and that ask stays open until the phone signs it. planque then applies the profile only on KIFF's check of the
+  signed words against it, as for an approve with no ask. No site change,
+  scope or Setup's kinds is ever asked: those are the phone's own approve.
 - **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only

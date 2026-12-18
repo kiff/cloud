@@ -223,7 +223,7 @@ func (a *demoAPI) mandateStatement(id string) (apiclient.MandateStatement, bool)
 				DrawnTotals: []apiclient.MandateDrawTotal{{Window: limit.Window, DrawnTotal: used}},
 			}},
 			Note:      "A draw records authority consumed when KIFF authorizes an action. Execution remains in the caller's system.",
-			Revisions: []apiclient.MandateRevision{{Revision: 1, ChangedAt: a.now.AddDate(0, 0, -7), ChangedBy: "alex@northstar.example", Aggregates: mandate.Aggregates, ValidUntil: mandate.ValidUntil}},
+			Revisions: []apiclient.MandateRevision{{Revision: 1, ChangedAt: a.now.AddDate(0, 0, -7), ChangedBy: "alex@northstar.example", Aggregates: mandate.Aggregates, ValidUntil: mandate.ValidUntil, Lines: mandate.Lines}},
 		}, true
 	}
 	return apiclient.MandateStatement{}, false
