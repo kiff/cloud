@@ -633,7 +633,7 @@ func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
 	for _, ok := range []string{
 		`{"digest":"` + d + `"}`,
 		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"}}`,
-		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `","words_lang":"pt-BR"}}`,
+		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"pt-BR","words_sha256":"` + d + `"}}`,
 	} {
 		if !GrantApproveAskable("/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", []byte(ok)) {
 			t.Errorf("refused: %s", ok)
@@ -648,6 +648,12 @@ func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + strings.ToUpper(d) + `"}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","digest":"` + d + `"}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `","words_lang":"Ask me"}}`},
+		// Only JCS (keys sorted, no whitespace): the phone rebuilds those bytes from its own read, so any other form of the
+		// same values would end stale every time.
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{ "digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"},"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"words_sha256":"` + d + `","profile_sha256":"` + d + `"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"","words_sha256":"` + d + `"}}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", ``},
 		// Another account's grant, or an id that isn't a grant's.

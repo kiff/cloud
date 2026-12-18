@@ -71,7 +71,8 @@ var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tena
 // GrantApproveAskable reports whether a grant ask may go to the phone: the
 // grant is one of tenant's, by planque's id shape ("grt_" and 16 base64url
 // characters), and body is the approve the computer showed and nothing else,
-// {digest, kiff_profile?} with lowercase hex sha256 values and a language tag.
+// {digest, kiff_profile?} with lowercase hex sha256 values and a language tag,
+// in its JCS bytes.
 // Hashes only, so the computer can't show the phone words of its own; the
 // phone builds the same body from its own read of the grant and signs only
 // when they're the same bytes. No site change, scope, or Setup's kinds: those
@@ -98,7 +99,20 @@ func GrantApproveAskable(path, tenant string, body []byte) bool {
 	if p := req.Profile; p != nil && (!hexSHA256(p.ProfileSHA256) || !hexSHA256(p.WordsSHA256) || !langTag(p.WordsLang)) {
 		return false
 	}
-	return true
+	// Only its JCS bytes (keys sorted, no whitespace, an empty language left
+	// out): the phone rebuilds those from its own read and signs only when
+	// they're equal, and the ask closes on their hash. Any other form of the
+	// same values would end stale every time. Its values are hex and a
+	// language tag, so nothing in it is escaped.
+	canonical := `{"digest":"` + req.Digest + `"`
+	if p := req.Profile; p != nil {
+		canonical += `,"kiff_profile":{"profile_sha256":"` + p.ProfileSHA256 + `"`
+		if p.WordsLang != "" {
+			canonical += `,"words_lang":"` + p.WordsLang + `"`
+		}
+		canonical += `,"words_sha256":"` + p.WordsSHA256 + `"}`
+	}
+	return string(body) == canonical+"}"
 }
 
 func grantID(id string) bool {
