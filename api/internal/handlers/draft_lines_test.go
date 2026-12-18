@@ -335,3 +335,29 @@ func TestADraftsMoneyCallsAreMergedAcrossTheirCards(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a Card in force counts on a draft's lines only for the draft's own agent
+// Category: authority
+// Attack: another taf's Card in force on the same tool, refusing every call, turns this draft's money line to "can't"
+// Refused: the other agent's Card is never read beside the draft: the line stays as the draft's Cards make it
+func TestADraftsLinesIgnoreAnotherAgentsCardInForce(t *testing.T) {
+	t.Parallel()
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
+		"update_note": {Class: "write", Known: true, HandsOutRead: true}}))
+	zero := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay}
+	other := mandate.Mandate{ID: "sam-note", TenantID: "t1", Subject: "sam", Domain: "gateway", DomainID: "gateway", OnExceed: mandate.OnExceedRefuse,
+		ValidFrom: r.now.Add(-time.Hour), ValidUntil: r.now.Add(24 * time.Hour),
+		Grants: []mandate.Grant{{Action: "update_note"}}, Aggregates: []mandate.Aggregate{zero}}
+	if err := r.store.Issue(context.Background(), other, "alice"); err != nil {
+		t.Fatal(err)
+	}
+	note := map[string]any{"id": "rae-note", "subject": "rae", "domain": "gateway", "on_exceed": "owner",
+		"grants": []map[string]any{{"action": "update_note"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{note}})
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, out)
+	}
+	if groups, _ := groupsOf(t, out); groups["change"] != "goes_ahead" {
+		t.Errorf("another agent's refusing Card read on this draft: %v", groups)
+	}
+}
