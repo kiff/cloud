@@ -273,6 +273,31 @@ func moneyCallsOf(g Grant) []Request {
 	return calls
 }
 
+// HomeBeside says whether a Card read beside card on g's calls (sameReader),
+// in force and set to come home, has a grant of g's action that applies to
+// every call g stands for (appliesBeside). withOwnerAsk then gives KIFF's ask
+// on those calls to that Card, and card, if it refuses past its limits, gets
+// none: the ask is held for the owner, never refused as a spent limit. Card's
+// own figures still refuse what goes past them. A Card of beside with card's
+// id is card itself, never its own Card beside.
+func HomeBeside(card Mandate, g Grant, beside []Mandate, now time.Time) bool {
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !m.ComesHome() || !sameReader(card, m) {
+			continue
+		}
+		for _, x := range m.Grants {
+			if strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// AppliesBeside is appliesBeside, for a Card's terms read as shown: whether
+// grant x, on a Card beside g's, applies to every call g stands for.
+func AppliesBeside(x, g Grant) bool { return appliesBeside(x, g) }
+
 // appliesBeside says whether grant x, on a Card read beside g's, applies to
 // every call g's served gate stands for, as grantsFor applies grants: x
 // names no state, or g names states and x names each of them.

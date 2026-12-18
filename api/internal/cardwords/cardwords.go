@@ -59,6 +59,12 @@ type Grant struct {
 	// time, never that it runs on its own. It isn't one of the Card's terms:
 	// KIFF sets it from the gate when it writes the lines.
 	EveryCallAsks bool
+	// HomeBeside: on a Card that refuses past its limits, another Card read
+	// beside it comes home for this grant's calls (mandate.HomeBeside), so
+	// KIFF's ask on them is held for the owner, never refused: its openings
+	// say the call asks, never that it is refused. It isn't one of the Card's
+	// terms: KIFF sets it from the Cards beside when it writes the lines.
+	HomeBeside bool
 }
 
 // Resources is a grant's scope: the one parameter it names, and every value
@@ -102,10 +108,11 @@ type Opening struct {
 	// A call that would give someone access asks you first". Like EachAsks,
 	// it is the served gate's, not one of the Card's terms.
 	AccessAsks bool
-	// Refused: the Card refuses past its limits (OnExceed not owner). KIFF's
-	// ask on a call is then a breach that Card refuses (mandate's refuses),
-	// so the call never reaches the owner, and EachAsks and AccessAsks say
-	// it is refused instead: "Each call is refused".
+	// Refused: the Card refuses past its limits (OnExceed not owner) and no
+	// Card beside it comes home for the call (Grant.HomeBeside). KIFF's ask
+	// on a call is then a breach that Card refuses (mandate's refuses), so
+	// the call never reaches the owner, and EachAsks and AccessAsks say it is
+	// refused instead: "Each call is refused".
 	Refused bool
 }
 
@@ -336,7 +343,7 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if eachCallAsks(c, g.Action) || (line != "" && !runsOnItsOwn(g, c)) {
 				o.EachAsks, o.AccessAsks = false, false
 			}
-			o.Refused = c.OnExceed != mandate.OnExceedOwner
+			o.Refused = c.OnExceed != mandate.OnExceedOwner && !g.HomeBeside
 			// An opening the person's read needs reads why it's there.
 			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
 			if o.SaidRead {
