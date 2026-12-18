@@ -3,7 +3,8 @@
  "what": "The Eval's own fake payments server (kiff/planque's fake vendor at /mcp), Stripe's stand-in, which the Eval's refunds case reads and refunds on: KIFF's own test vendor, reviewed here as Stripe's own server is for the reads the case pins. planque names this app only for an MCP sign-in to that server's exact /mcp from a tenant on its Eval list (EvalPaymentsApp), and cuts its charge read to Stripe's allow-list as on Stripe's server, so no other app or caller can take it.",
  "rule": [
   "stripe_api_read pinned to GetChargesCharge or GetRefunds is the same GET as on Stripe's server, with the same reviewed rows: a read, never with expand, and the charge read only on one of planque's grants, whose answer planque cuts to the charge's own fields.",
-  "Every other tool of the fake's is classed by the rules, as an unknown vendor's would be: no row here lowers one."
+  "Every other tool of the fake's is classed by the rules, as an unknown vendor's would be: no row here lowers one.",
+  "stripe_api_details, the server's describing tool, is a read whatever operation it names, as on Stripe's server: it answers parameters, never data, and takes only the operation, the account and the mode."
  ],
  "reviewed_operations": [
   {
@@ -28,6 +29,17 @@
    ],
    "planque_cut": true,
    "why": "A GET in Stripe's own API reference: it reads one charge and moves nothing. Its name holds a money word, so the rules alone class it money. Stripe's charge carries its receipt_url, a hosted receipt page that opens with no sign-in, but planque answers this read on its Stripe grants with only the charge's own fields from an allow-list (id, amounts, currency, status, paid, captured, refunded, disputed, created, livemode, customer, payment_intent, failure_code): no receipt_url, billing details, card or metadata, and an answer it can't read as one charge is withheld. So, on one of planque's grants, it hands out nothing. Anywhere else the answer comes whole, so the row doesn't lower it: it hands out its receipt link and asks every call. expand returns a linked object whole, so a grant that fixes or opens it, or a call that sends it, isn't this read. STRIPE_RETRIEVE_CHARGE, the same call by a managed connector, isn't cut and stays money with its link."
+  }
+ ],
+ "reviewed_describers": [
+  {
+   "tool": "stripe_api_details",
+   "arguments": [
+    "stripe_api_operation_id",
+    "stripe_context",
+    "livemode"
+   ],
+   "why": "The Eval's payments server's describing tool, as on Stripe's own server: it answers an operation's parameters from the server's own reference, never the operation's data. Whatever operation it names, it reads nothing of the account's, moves no money, sends nothing and hands out no link, so the operation's words never raise it. Its name holds no verb, so the rules alone class it irreversible (unknown), and pinned to a charge, money: Setup's own read of a charge's fields was refused as closed. It takes only the operation it describes and the account and mode it reads that in: a grant or call that sets any other argument isn't this read."
   }
  ],
  "tools": []

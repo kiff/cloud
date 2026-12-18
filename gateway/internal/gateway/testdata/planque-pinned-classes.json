@@ -255,7 +255,7 @@
   {
    "file": "kiff-eval-payments.json",
    "sha256":
-    "52d7ebd532569803e54f8cf9fae2b7a08d335e8d587cda615c330f4756bb3bc7"
+    "7dc075e2ebad794c57c090f4da19873b6250cf4c98af490362e70f1a8dbcf363"
   },
   {
    "file": "lexoffice.json",
@@ -375,7 +375,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "63cae4af4dda7f383c5322f36f2a0061564e65b8a8914cc9b70e81e3546473cd"
+    "9283e4fcd377a78cfc770ab0b8a044ff4f8b3677cb542b45f7ba43eb1a97756e"
   },
   {
    "file": "supabase.json",
