@@ -185,7 +185,7 @@ func TestKIFFsCeilingKeepsEverySignedNumber(t *testing.T) {
 	}
 }
 
-// Invariant: a refused Card in force bounded only by a count total bounds a held money Card's every action (rule 1, the count total KIFF reads since #832): with KIFF's ceiling on, the held Card's preview answers with the ceiling in, and the signed submit carrying that digest is stored and confirmed
+// Invariant: a refused Card in force bounded only by a count total bounds a held money Card's every action (rule 1 reads an owner's count total as a bound): with KIFF's ceiling on, the held Card's preview answers with the ceiling in, and the signed submit carrying that digest is stored and confirmed
 // Category: authority
 // Attack: none widens here; a count total read as no bound leaves the held money Card with no aggregate, refused 400 "a mandate with no aggregate bounds nothing" where KIFF's rules give it a ceiling, so the switch turns a Card the owner may sign into a refusal
 // Refused: nothing; the preview answers 200 with KIFF's ceiling in, and the signed submit with its digest answers 201
