@@ -51,6 +51,12 @@ func TestAPreservedCardIsShownInKIFFsLines(t *testing.T) {
 			t.Errorf("KIFF's line %q is not shown", l)
 		}
 	}
+	// KIFF's lines word the whole Card in force (its ceiling, window and
+	// expiry too), so they are labelled as the Card in force, not as the
+	// kept actions, beside a ceiling the form may be changing.
+	if i, j := strings.Index(html, "The Card in force reads:"), strings.Index(html, preservedCard().Lines[0]); i < 0 || j < i {
+		t.Error("KIFF's lines must come under \"The Card in force reads:\"")
+	}
 	for _, own := range []string{"AUTO_REFUND · only when", "at most 10000 of sum(amount)"} {
 		if strings.Contains(html, own) {
 			t.Errorf("the form words the grants itself: %q", own)
@@ -65,7 +71,7 @@ func TestAPreservedCardWithNoLinesSaysSo(t *testing.T) {
 	card.Lines = nil
 	view := prefilled(t, card)
 	html := renderForm(t, view)
-	if !strings.Contains(html, "could not be read just now") {
+	if !strings.Contains(html, "can’t be shown just now") {
 		t.Error("a preserved Card with no lines must say its terms could not be read")
 	}
 	if strings.Contains(html, "AUTO_REFUND · only when") || strings.Contains(html, "at most 10000 of") {
