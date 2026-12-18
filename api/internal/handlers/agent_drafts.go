@@ -215,6 +215,14 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		// category or price reason KIFF has no words for is refused here,
 		// never shown raw or with a guess.
 		for _, g := range body.Grants {
+			// A browser's pay buys only under its grant's purchase rule: a
+			// drafted pay without one would be a Card that never buys, signed
+			// as if it did. Refused at the draft, where Coach redrafts it; a
+			// Card issued directly keeps its own path.
+			if p := g.Purchase; p == nil && payTool.MatchString(strings.ToLower(strings.TrimSpace(g.Action))) {
+				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + " pays a checkout, so its grant carries a purchase rule " +
+					"(purchase {mode, currency, categories, and the limits the owner gave}) and opens money; without one KIFF buys nothing under it"
+			}
 			if p := g.Purchase; p != nil {
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
 					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories, Ways: p.Ways}

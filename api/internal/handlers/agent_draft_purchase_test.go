@@ -72,6 +72,10 @@ func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
 	for _, c := range []struct{ name, card, says string }{
 		{"a sum on the pay", strings.Replace(run1, `"quantity":"count"`, `"quantity":"sum(amount)"`, 1), `sum(amount) sums "amount", which action browse_checkout_vqdf does not declare`},
 		{"money not opened", strings.Replace(run1, `"opens":[{"class":"money"}],`, "", 1), "buying moves money, so the grant must open money"},
+		{"no purchase rule", strings.Replace(run1, `,"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}`, "", 1),
+			"browse_pay_vqdf pays a checkout, so its grant carries a purchase rule"},
+		{"no purchase rule, no money", strings.Replace(strings.Replace(run1, `,"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}`, "", 1), `"opens":[{"class":"money"}],`, "", 1),
+			"browse_pay_vqdf pays a checkout, so its grant carries a purchase rule"},
 		{"within limits with no day's limit", strings.Replace(run1, `"ask_each_time"`, `"within_limits"`, 1), "buying within limits needs a per-purchase limit, a day's limit at least that, and a count"},
 	} {
 		if code, msg := submit(c.card); code != http.StatusBadRequest || !strings.Contains(msg, c.says) {
