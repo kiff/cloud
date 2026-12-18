@@ -522,7 +522,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`); or a
       count of 0 on the Card, or on a Card in force beside it that covers the call (the decision reads every one:
       `mandate.CoveringBeside`, `StoppedBeside`), stops every call of the tool, in any window (`StopsCallsOf`), and that
-      Card refuses past its limits, so that count's breach refuses each call. A count of 0 per item stops every call of a tool whose
+      Card refuses past its limits, so that count's breach refuses each call (where two Cards beside it each stop the
+      calls, closed if either refuses, whatever their order, as the decision refuses). A count of 0 per item stops every call of a tool whose
       contract declares that item (one that names a value is past 0, one that names none is held), so it is one for
       that tool and none for a tool that doesn't declare it; KIFF reads what each tool declares from the gateway's
       contract beside its class (`ToolClass.Declares`), and where that can't be read serves `unknown` for it, unless
