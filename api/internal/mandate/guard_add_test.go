@@ -8,7 +8,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
-// Invariant: KIFF adds its own safety ceiling only to a held money Card with no total of its own, whose every action another Card read beside it bounds with an owner's money total; the ceiling it adds is exactly the one validateGuard accepts, and it never answers an ask
+// Invariant: KIFF adds its own safety ceiling only to a held money Card with no total of its own, whose every action another Card read beside it bounds with an owner's total over all items, a sum or a count of that action's calls; the ceiling it adds is exactly the one validateGuard accepts, and it never answers an ask
 // Category: authority
 // Attack: a ceiling added where nothing else bounds the money, so a figure the owner never set reads as theirs; one added beside a sibling in another domain, for another subject or out of force; one that lets a money call run without asking
 // Refused: each vector below; KIFFGuard validates; a Card holding only the ceiling still has no owner's count or total
