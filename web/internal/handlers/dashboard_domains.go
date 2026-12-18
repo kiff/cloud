@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -163,14 +164,20 @@ func (h *DashboardHandler) newDomain(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/sign-in", http.StatusFound)
 		return
 	}
+	// Back from the sign page to change the rules: the draft's YAML.
+	if r.URL.Query().Get("draft") == "1" {
+		if d, derr := h.api.GetDraftBearer(r.Context(), bearer); derr == nil {
+			view.YAML = d.YAML
+		}
+	}
 	_ = pages.DashboardNewDomain(view).Render(r.Context(), w)
 }
 
-// createDomain handles POST /dashboard/domains: create an additional
-// domain from the posted YAML via the cloud's POST /v1/me/domains. On
-// success it flashes and redirects to the new domain's home. A name
-// clash (409) or a validation failure (422) re-renders the form with
-// the posted YAML preserved so the user does not lose their work.
+// createDomain handles POST /dashboard/domains: it saves the posted YAML
+// as the account's draft and sends the person to read and sign it
+// (domainDraft); nothing comes into force here. A name already in use or
+// YAML that isn't valid re-renders the form with the posted YAML
+// preserved so the user does not lose their work.
 func (h *DashboardHandler) createDomain(w http.ResponseWriter, r *http.Request) {
 	s, ok := SessionFrom(r.Context())
 	if !ok {
@@ -214,36 +221,45 @@ func (h *DashboardHandler) createDomain(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	created, err := h.api.CreateDomainBearer(r.Context(), bearer, []byte(yaml))
+	// The YAML is saved as the account's draft, never put in force: the
+	// person reads it in KIFF's words and signs it on the next page.
+	d, err := h.api.PutDraftBearer(r.Context(), bearer, []byte(yaml))
+	switch {
+	case err == nil:
+	case errors.Is(err, apiclient.ErrUnauthorized):
+		h.sessions.Clear(w)
+		http.Redirect(w, r, "/sign-in", http.StatusFound)
+		return
+	case errors.Is(err, apiclient.ErrDomainLimitReached):
+		rerender("You've reached your plan's domain limit. Delete a domain or upgrade your plan to add another.", nil)
+		return
+	case errors.Is(err, apiclient.ErrDomainManageForbidden):
+		rerender("Your role on this account can't change domains. Ask an admin or editor of the account.", nil)
+		return
+	default:
+		h.logger.WarnContext(r.Context(), "dashboard: create domain failed", slog.String("err", err.Error()))
+		rerender("Could not create the domain. Try again in a moment.", nil)
+		return
+	}
+	if d.Parsed == nil {
+		rerender("The domain YAML isn't valid yet.", d.Issues)
+		return
+	}
+	// A new domain never changes one in force: that's the domain's own
+	// edit, which says so when it's read.
+	domains, err := h.api.ListDomainsBearer(r.Context(), bearer)
 	if err != nil {
-		switch {
-		case errors.Is(err, apiclient.ErrUnauthorized):
-			h.sessions.Clear(w)
-			http.Redirect(w, r, "/sign-in", http.StatusFound)
-			return
-		case errors.Is(err, apiclient.ErrDomainExists):
+		h.logger.WarnContext(r.Context(), "dashboard: list domains on create failed", slog.String("err", err.Error()))
+		rerender("Could not create the domain. Try again in a moment.", nil)
+		return
+	}
+	for _, existing := range domains {
+		if existing.Name == d.Parsed.Domain {
 			rerender("A domain with that name already exists. Pick a different domain name, or edit the existing one from its page.", nil)
-			return
-		case errors.Is(err, apiclient.ErrDomainLimitReached):
-			rerender("You've reached your plan's domain limit. Delete a domain or upgrade your plan to add another.", nil)
-			return
-		default:
-			var verr *apiclient.DomainValidationError
-			if errors.As(err, &verr) {
-				rerender(verr.Message, verr.Issues)
-				return
-			}
-			h.logger.WarnContext(r.Context(), "dashboard: create domain failed", slog.String("err", err.Error()))
-			rerender("Could not create the domain: "+err.Error(), nil)
 			return
 		}
 	}
-
-	_ = h.sessions.IssueFlash(w, session.Flash{
-		Kind:    session.FlashDomainCreated,
-		Message: "Created domain “" + created.Domain + "”.",
-	})
-	http.Redirect(w, r, "/dashboard/domains/"+url.PathEscape(created.Domain), http.StatusSeeOther)
+	http.Redirect(w, r, signHref("/dashboard/domains/new?draft=1"), http.StatusSeeOther)
 }
 
 // editDomain renders /dashboard/domains/{domain}/edit: the per-domain
@@ -292,6 +308,13 @@ func (h *DashboardHandler) editDomain(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case err == nil:
 		view.YAML = yaml
+		// Back from the sign page to change the rules: the draft's YAML,
+		// when the draft is this domain's.
+		if r.URL.Query().Get("draft") == "1" {
+			if d, derr := h.api.GetDraftBearer(r.Context(), bearer); derr == nil && d.Parsed != nil && d.Parsed.Domain == slug {
+				view.YAML = d.YAML
+			}
+		}
 	case errors.Is(err, apiclient.ErrUnauthorized):
 		h.sessions.Clear(w)
 		http.Redirect(w, r, "/sign-in", http.StatusFound)
@@ -306,10 +329,10 @@ func (h *DashboardHandler) editDomain(w http.ResponseWriter, r *http.Request) {
 	_ = pages.DashboardEditDomain(view).Render(r.Context(), w)
 }
 
-// updateDomain handles POST /dashboard/domains/{domain}/edit: PUTs the
-// edited YAML via the cloud's per-domain update. On success it flashes
-// and redirects to the domain's home. A validation failure (422) or a
-// name change (409 — rename is separate) re-renders the editor with
+// updateDomain handles POST /dashboard/domains/{domain}/edit: it saves the
+// edited YAML as the account's draft and sends the person to read and sign
+// it (domainDraft); nothing changes in force here. YAML that isn't valid
+// or names another domain (rename is separate) re-renders the editor with
 // the posted YAML preserved.
 func (h *DashboardHandler) updateDomain(w http.ResponseWriter, r *http.Request) {
 	s, ok := SessionFrom(r.Context())
@@ -356,29 +379,46 @@ func (h *DashboardHandler) updateDomain(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	switch _, err := h.api.UpdateDomainBearer(r.Context(), bearer, slug, []byte(yaml)); {
-	case err == nil:
-		_ = h.sessions.IssueFlash(w, session.Flash{
-			Kind:    session.FlashDomainUpdated,
-			Message: "Updated domain “" + slug + "”.",
-		})
-		http.Redirect(w, r, detailPath, http.StatusSeeOther)
+	// The edit is saved as the account's draft, never put in force: the
+	// person reads the domain's new rules in KIFF's words and signs them.
+	domains, err := h.api.ListDomainsBearer(r.Context(), bearer)
+	switch {
 	case errors.Is(err, apiclient.ErrUnauthorized):
 		h.sessions.Clear(w)
 		http.Redirect(w, r, "/sign-in", http.StatusFound)
-	case errors.Is(err, apiclient.ErrDomainRenameUnsupported):
-		rerender("A domain's name can't change here. Keep the same domain name to edit it in place; renaming is a separate operation.", nil)
-	case errors.Is(err, apiclient.ErrNoDomain):
+		return
+	case err != nil:
+		h.logger.WarnContext(r.Context(), "dashboard: list domains on update failed", slog.String("err", err.Error()))
+		rerender("Could not save the domain. Try again in a moment.", nil)
+		return
+	}
+	if !slices.ContainsFunc(domains, func(d apiclient.DomainListItem) bool { return d.Name == slug }) {
 		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: "That domain no longer exists."})
 		http.Redirect(w, r, "/dashboard/domains", http.StatusSeeOther)
+		return
+	}
+	d, err := h.api.PutDraftBearer(r.Context(), bearer, []byte(yaml))
+	switch {
+	case err == nil:
+	case errors.Is(err, apiclient.ErrUnauthorized):
+		h.sessions.Clear(w)
+		http.Redirect(w, r, "/sign-in", http.StatusFound)
+		return
+	case errors.Is(err, apiclient.ErrDomainManageForbidden):
+		rerender("Your role on this account can't change domains. Ask an admin or editor of the account.", nil)
+		return
 	default:
-		var verr *apiclient.DomainValidationError
-		if errors.As(err, &verr) {
-			rerender(verr.Message, verr.Issues)
-			return
-		}
 		h.logger.WarnContext(r.Context(), "dashboard: update domain failed", slog.String("err", err.Error()))
-		rerender("Could not save the domain: "+err.Error(), nil)
+		rerender("Could not save the domain. Try again in a moment.", nil)
+		return
+	}
+	switch {
+	case d.Parsed == nil:
+		rerender("The domain YAML isn't valid yet.", d.Issues)
+	case d.Parsed.Domain != slug:
+		rerender("A domain's name can't change here. Keep the same domain name to edit it in place; renaming is a separate operation.", nil)
+	default:
+		http.Redirect(w, r, signHref("/dashboard/domains/"+url.PathEscape(slug)+"/edit?draft=1"), http.StatusSeeOther)
 	}
 }
 

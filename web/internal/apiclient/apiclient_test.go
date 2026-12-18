@@ -103,30 +103,6 @@ func TestListTemplatesBearer_DecodesPayload(t *testing.T) {
 	}
 }
 
-func TestApplyTemplateBearer_PostsJSONBody(t *testing.T) {
-	t.Parallel()
-	var captured map[string]string
-	srv := fakeAPI(t, map[string]http.HandlerFunc{
-		"POST /v1/me/domain/template": func(w http.ResponseWriter, r *http.Request) {
-			body, _ := io.ReadAll(r.Body)
-			_ = json.Unmarshal(body, &captured)
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"slug":"cafe-ops","name":"Cafe","tenant":"ten-1","version":1}`))
-		},
-	})
-	c := newSessionClient(t, srv)
-	resp, err := c.ApplyTemplateBearer(context.Background(), "abc", "cafe-ops")
-	if err != nil {
-		t.Fatalf("ApplyTemplateBearer: %v", err)
-	}
-	if captured["slug"] != "cafe-ops" {
-		t.Fatalf("server saw %+v", captured)
-	}
-	if resp.Version != 1 {
-		t.Fatalf("version = %d, want 1", resp.Version)
-	}
-}
-
 func TestCreateKeyBearer_DecodesPlaintext(t *testing.T) {
 	t.Parallel()
 	srv := fakeAPI(t, map[string]http.HandlerFunc{

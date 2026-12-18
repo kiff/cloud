@@ -176,7 +176,7 @@ func TestActivateDraftBearer_HappyPath(t *testing.T) {
 		},
 	})
 	c := newSessionClient(t, srv)
-	got, err := c.ActivateDraftBearer(context.Background(), "abc")
+	got, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64))
 	if err != nil {
 		t.Fatalf("ActivateDraftBearer: %v", err)
 	}
@@ -206,7 +206,7 @@ func TestActivateDraftBearer_422ReturnsValidationError(t *testing.T) {
 		},
 	})
 	c := newSessionClient(t, srv)
-	_, err := c.ActivateDraftBearer(context.Background(), "abc")
+	_, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64))
 	var verr *apiclient.DomainValidationError
 	if !errors.As(err, &verr) {
 		t.Fatalf("expected *DomainValidationError, got %T: %v", err, err)
@@ -226,8 +226,112 @@ func TestActivateDraftBearer_404ReturnsErrDraftNotFound(t *testing.T) {
 		},
 	})
 	c := newSessionClient(t, srv)
-	_, err := c.ActivateDraftBearer(context.Background(), "abc")
+	_, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64))
 	if !errors.Is(err, apiclient.ErrDraftNotFound) {
 		t.Fatalf("got %v, want ErrDraftNotFound", err)
+	}
+}
+
+// Invariant: the dashboard activates only the draft the person read, by its digest
+// Category: consent
+// Attack: the web client activates with no digest (refused since the api requires one) or with bytes changed since the person read them
+// Refused: the request carries {"digest": <the read draft's digest>}; a 409 is ErrDraftChanged; no digest is refused before any request
+func TestActivateDraftBearer_SendsTheDigestRead(t *testing.T) {
+	t.Parallel()
+	digest := strings.Repeat("b", 64)
+	var got string
+	srv := fakeAPI(t, map[string]http.HandlerFunc{
+		"POST /v1/me/domain/draft/activate": func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Digest string `json:"digest"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			got = body.Digest
+			if body.Digest != digest {
+				w.WriteHeader(http.StatusConflict)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"domain": "refund-flow", "version": 1})
+		},
+	})
+	c := newSessionClient(t, srv)
+	if _, err := c.ActivateDraftBearer(context.Background(), "abc", digest); err != nil || got != digest {
+		t.Fatalf("activate sent %q: %v", got, err)
+	}
+	if _, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("c", 64)); !errors.Is(err, apiclient.ErrDraftChanged) {
+		t.Fatalf("a changed draft: %v, want ErrDraftChanged", err)
+	}
+	got = ""
+	if _, err := c.ActivateDraftBearer(context.Background(), "abc", ""); err == nil || got != "" {
+		t.Fatalf("no digest: %v, sent %q", err, got)
+	}
+}
+
+func TestGetDraftBearer_CarriesTheLinesToSign(t *testing.T) {
+	t.Parallel()
+	srv := fakeAPI(t, map[string]http.HandlerFunc{
+		"GET /v1/me/domain/draft": func(w http.ResponseWriter, r *http.Request) {
+			_ = json.NewEncoder(w).Encode(map[string]any{"yaml": "domain: x", "digest": strings.Repeat("d", 64), "prepared_by": "person", "lines": []string{"You wrote these rules."}, "lines_error": ""})
+		},
+	})
+	d, err := newSessionClient(t, srv).GetDraftBearer(context.Background(), "abc")
+	if err != nil || d.Digest != strings.Repeat("d", 64) || len(d.Lines) != 1 || d.PreparedBy != "person" {
+		t.Fatalf("draft read: %+v, %v", d, err)
+	}
+}
+
+// Invariant: a 403 on creating a domain is worded as the plan only when KIFF says it's the plan
+// Category: words
+// Attack: a viewer whose role can't author domains submits the create form and reads that the plan's domain limit is reached, so they buy an upgrade that changes nothing
+// Refused: 403 with code domain_limit_reached is ErrDomainLimitReached; any other 403 (the role's) is ErrDomainManageForbidden, on both create routes
+func TestACreate403IsThePlanOnlyByItsCode(t *testing.T) {
+	t.Parallel()
+	for name, c := range map[string]struct {
+		body string
+		want error
+	}{
+		"the plan's cap": {`{"code":"domain_limit_reached","error":"domain limit reached for this plan","max_domains":1,"count":1}`, apiclient.ErrDomainLimitReached},
+		"the role":       {`{"code":"domain_manage_forbidden","error":"authoring a domain requires an admin or editor"}`, apiclient.ErrDomainManageForbidden},
+		"no code":        {`{"error":"forbidden"}`, apiclient.ErrDomainManageForbidden},
+	} {
+		srv := fakeAPI(t, map[string]http.HandlerFunc{
+			"POST /v1/me/domains": func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(c.body))
+			},
+		})
+		cl := newSessionClient(t, srv)
+		if _, err := cl.CreateDomainBearer(context.Background(), "abc", []byte("domain: x")); !errors.Is(err, c.want) {
+			t.Errorf("%s, YAML create: %v, want %v", name, err, c.want)
+		}
+		if _, err := cl.CreateDomainFromTemplateBearer(context.Background(), "abc", "card-refund"); !errors.Is(err, c.want) {
+			t.Errorf("%s, template create: %v, want %v", name, err, c.want)
+		}
+	}
+}
+
+// Saving or signing a draft is refused for the plan's cap or for the
+// person's role, each by its code, so the page says which.
+func TestADraft403IsReadByItsCode(t *testing.T) {
+	t.Parallel()
+	for code, want := range map[string]error{"domain_limit_reached": apiclient.ErrDomainLimitReached, "domain_manage_forbidden": apiclient.ErrDomainManageForbidden, "": apiclient.ErrDomainManageForbidden} {
+		body := map[string]any{"error": "refused", "code": code}
+		srv := fakeAPI(t, map[string]http.HandlerFunc{
+			"PUT /v1/me/domain/draft": func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_ = json.NewEncoder(w).Encode(body)
+			},
+			"POST /v1/me/domain/draft/activate": func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusForbidden)
+				_ = json.NewEncoder(w).Encode(body)
+			},
+		})
+		c := newSessionClient(t, srv)
+		if _, err := c.PutDraftBearer(context.Background(), "abc", []byte("domain: x")); !errors.Is(err, want) {
+			t.Errorf("save, code %q: %v, want %v", code, err, want)
+		}
+		if _, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64)); !errors.Is(err, want) {
+			t.Errorf("sign, code %q: %v, want %v", code, err, want)
+		}
 	}
 }

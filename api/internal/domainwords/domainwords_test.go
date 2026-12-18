@@ -345,15 +345,18 @@ func standard(t *testing.T, slug string) domain.Spec {
 // Invariant: every language KIFF has domain words in reads the standard domains whole
 // Category: truth
 // Attack: a person whose language lacks a standard domain's names can't read or sign it, or reads it half in English
-// Refused: invoices and support-desk read with no error in each domain language, and their Arabic only-when line agrees with its feminine noun
+// Refused: invoices, support-desk and the quick task Card's retention-credit and subscription-plan-change read with no error in each domain language, and the invoices' Arabic only-when line agrees with its feminine noun
 func TestEveryDomainLanguageReadsTheStandardDomains(t *testing.T) {
-	for _, slug := range []string{"invoices", "support-desk"} {
+	for _, slug := range []string{"invoices", "support-desk", "retention-credit", "subscription-plan-change"} {
 		spec := standard(t, slug)
 		for _, l := range words.DomainLanguages() {
 			if _, err := Lines(spec, words.Lang(l), coach); err != nil {
 				t.Errorf("%s in %s: %v", slug, l, err)
 			}
 		}
+	}
+	if en, err := Lines(standard(t, "subscription-plan-change"), words.EN, coach); err != nil || !slices.Contains(en, "A subscription goes: new → active → cancelled") {
+		t.Errorf("subscription-plan-change in en: %q, %v", en, err)
 	}
 	ar, err := Lines(standard(t, "invoices"), words.Lang("ar"), coach)
 	if err != nil {

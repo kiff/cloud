@@ -68,29 +68,6 @@ func (c *Client) ListTemplatesBearer(ctx context.Context, bearer string) ([]Temp
 	return resp.Templates, nil
 }
 
-// ApplyTemplateResponse mirrors the apps/api applyResponse.
-type ApplyTemplateResponse struct {
-	Slug    string `json:"slug"`
-	Name    string `json:"name"`
-	Tenant  string `json:"tenant"`
-	Version int    `json:"version"`
-}
-
-// ApplyTemplateBearer applies a starter domain to the caller's
-// tenant.
-func (c *Client) ApplyTemplateBearer(ctx context.Context, bearer, slug string) (*ApplyTemplateResponse, error) {
-	payload, _ := json.Marshal(map[string]string{"slug": slug})
-	body, err := c.do(ctx, bearer, http.MethodPost, "/v1/me/domain/template", bytes.NewReader(payload))
-	if err != nil {
-		return nil, err
-	}
-	var resp ApplyTemplateResponse
-	if err := json.Unmarshal(body, &resp); err != nil {
-		return nil, fmt.Errorf("apiclient: decode apply: %w", err)
-	}
-	return &resp, nil
-}
-
 // CreateKeyBearer mints a new API key for the tenant. The
 // returned plaintext is the only time the key is visible; the
 // dashboard reveals it once via session-flash storage.

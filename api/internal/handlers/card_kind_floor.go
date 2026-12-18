@@ -192,19 +192,29 @@ func kindBelowClass(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 // second layer, and the apps offer the kinds from kind_floor up. A tool
 // whose floor is its class is one no Card may lower.
 func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClass) {
-	withKindFloorsBeside(card, classes, nil, time.Time{})
+	withKindFloorsBeside(card, nil, classes, nil, time.Time{})
 }
 
 // withKindFloorsBeside is withKindFloors with the Cards read beside the Card
 // on a call (gateOfBeside): a Card in force's money gate is read with the
 // account's other Cards in force, as the decision reads it.
-func withKindFloorsBeside(card map[string]any, classes map[string]tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) {
+func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes map[string]tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) {
 	if d, _ := card["domain"].(string); d != "" && !strings.EqualFold(d, gatewayDomain) {
 		return
 	}
 	gs := []kindOf{}
 	// The Card's terms, decoded once, for the predicates KIFF decides by.
 	m, decoded := shownMandate(card)
+	// A Card in force is read beside the others as itself: its id, tenant,
+	// holders, domain, environment and validity are the Card's, so the
+	// decision's beside read (sameReader, appliesBeside) takes the account's
+	// other Cards and skips this one, as it does for a call. Only the terms
+	// come from the shown JSON, which is this Card's own view.
+	if decoded && self != nil {
+		grants, aggs := m.Grants, m.Aggregates
+		m = *self
+		m.Grants, m.Aggregates = grants, aggs
+	}
 	for i, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
@@ -244,6 +254,10 @@ func withKindFloorsBeside(card map[string]any, classes map[string]tooloutcome.To
 			}
 			if gv.otherwise != "" {
 				g["gate_else"] = gv.otherwise
+			}
+			delete(g, "gate_within")
+			if len(gv.within) > 0 {
+				g["gate_within"] = gv.within
 			}
 			// Where the limits gate comes from the person's signed read
 			// (gateFrom), so the apps say "you said it only reads", never

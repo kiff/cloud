@@ -127,8 +127,10 @@ names:                              # what the person reads, by language.
   (`lines_error: unworded`). Each name is plain words: not empty, no
   leading or trailing space, at most 64 characters, and no control, format
   (bidi marks, the zero-width space) or line-separator character, though the
-  zero-width joiner and non-joiner are allowed as spelling; otherwise the domain
-  gets no lines either. The names are in the bytes the person signs.
+  zero-width joiner and non-joiner are allowed as spelling. Two states, two
+  actions, two parameters or two roles may not read alike (the same name, or the
+  same but for a joiner). Otherwise the domain gets no lines either. The names
+  are in the bytes the person signs.
 - Validation accumulates **all** errors and reports them together, each with a
   field path (e.g. `actions[2].executor: unknown executor key ...`). A deeper
   build pass then checks state reachability and action-contract completeness.
@@ -225,7 +227,9 @@ Get the contract onto the tenant:
   they activate it with their own signature. If the person has a draft of
   their own open, your save is refused with 409 `persons_draft`: tell them,
   and don't replace it.
-- `POST /v1/me/domain/template` — apply a prebuilt template by slug.
+- A prebuilt template (`GET /v1/templates` lists them) comes into force only
+  as a draft the person signs, like any other domain: there's no route that
+  applies one directly.
 - **Multi-domain**: `POST /v1/me/domains` adds an additional (non-default)
   domain from validated YAML; `PUT /v1/me/domains/{slug}` re-authors one in
   place; `GET /v1/me/domains` lists them; `GET /v1/me/domains/{slug}/yaml`
