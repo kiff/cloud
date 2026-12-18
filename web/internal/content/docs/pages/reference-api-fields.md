@@ -24,6 +24,19 @@ renames it.
 confirmation or trial issued the Card's current terms, to group Cards by
 draft; a Card last issued directly has none.
 
+## The Card grammar
+
+`GET /v1/contract/card-grammar` returns what a Card may say, the same for
+every caller: the quantity forms (`count`, `sum`), the windows a total
+resets over (`calendar_day`, `rolling_1h`, `rolling_24h`, `rolling_7d`,
+`lifetime`), what a total measures, KIFF's own safety ceiling (`guard`)
+and every bound a Card is held to (`bounds`, such as `opens_max` and
+`hold_expiry_max_seconds`). It carries ids and numbers only: read a
+window's name from the Card's lines, never from its id.
+`KIFF-Grammar-SHA256` (also the `ETag`) is the SHA-256 of the body's
+RFC 8785 form, so a client that keeps a copy sees when it changes. KIFF
+refuses a Card outside it whatever a client draws.
+
 ## Held calls
 
 `GET /v1/me/card-exceptions` and `/{id}` describe a held call:

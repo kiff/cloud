@@ -1,0 +1,32 @@
+{
+ "quantities": [
+  {"id": "count", "parameter": false, "per_action": false},
+  {"id": "sum", "parameter": true, "per_action": true}
+ ],
+ "windows": [
+  {"id": "calendar_day", "resets": "midnight_local", "minutes": 1440},
+  {"id": "rolling_1h", "resets": "rolling", "minutes": 60},
+  {"id": "rolling_24h", "resets": "rolling", "minutes": 1440},
+  {"id": "rolling_7d", "resets": "rolling", "minutes": 10080},
+  {"id": "lifetime", "resets": "never"}
+ ],
+ "measures": [
+  {"id": "attempts", "default_for": "count"},
+  {"id": "effects", "default_for": "sum"}
+ ],
+ "guard": {"quantity": "count", "limit": 10000, "window": "calendar_day", "measure": "attempts", "per_card_max": 1},
+ "bounds": {
+  "grants_min": 1,
+  "totals_min": 1,
+  "per_action_max_min": 1,
+  "zero_count_asks_every_call": true,
+  "hold_expiry_min_seconds": 60,
+  "hold_expiry_max_seconds": 604800,
+  "title_max": 60,
+  "holders_max": 20,
+  "resource_values_max": 100,
+  "resource_value_length_max": 256,
+  "opens_max": 6,
+  "opening_value_max": 64
+ }
+}
