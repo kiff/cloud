@@ -266,3 +266,42 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 	}
 	t.Fatalf("no shop-buys in %s", rr.Body.String())
 }
+
+// Invariant: a drafted browser pay with no purchase rule is refused only when it's new
+// Category: money
+// Attack: a pay Card issued directly with no rule (it never buys) could no longer be revised, restored or widened from a
+// hold, since every one of those drafts its Cards again, and the owner would read words written for the drafter
+// Refused: draftCards refuses a pay grant with no rule that the Card in force under that id doesn't already grant; one it
+// carries goes through as it was issued
+func TestAPayWithNoRuleIsRefusedOnlyWhenTheDraftAddsIt(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML})
+	direct := map[string]any{"id": "shop-direct", "subject": "agt_shop", "domain": "gateway",
+		"grants":     []any{map[string]any{"action": "browse_checkout_vqdf"}, map[string]any{"action": "browse_pay_vqdf", "opens": []any{map[string]any{"class": "money"}}}},
+		"aggregates": []any{map[string]any{"quantity": "count", "limit": 20, "window": "calendar_day"}}}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", direct); rr.Code != http.StatusCreated {
+		t.Fatalf("a pay Card issued directly: %d %s", rr.Code, rr.Body.String())
+	}
+	submit := func(card string) (int, string) {
+		var c any
+		if err := json.Unmarshal([]byte(card), &c); err != nil {
+			t.Fatal(err)
+		}
+		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "agt_shop", "label": "Shop", "cards": []any{c}})
+		msg, _ := out["error"].(string)
+		return code, msg
+	}
+	// Its revision keeps the pay as it was issued: carried, not refused.
+	revised := `{"id":"shop-direct","subject":"agt_shop","domain":"gateway","grants":[{"action":"browse_checkout_vqdf"},{"action":"browse_pay_vqdf","opens":[{"class":"money"}]}],` +
+		`"aggregates":[{"quantity":"count","limit":30,"window":"calendar_day"}]}`
+	if code, msg := submit(revised); code != http.StatusCreated {
+		t.Fatalf("the directly issued pay Card's revision: %d %s", code, msg)
+	}
+	// A pay with no rule on another Card is new in the draft: refused, in any case.
+	for _, action := range []string{"browse_pay_vqdf", "BROWSE_PAY_VQDF"} {
+		added := `{"id":"shop-new","subject":"agt_shop","domain":"gateway","grants":[{"action":"` + action + `","opens":[{"class":"money"}]}],` +
+			`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
+		if code, msg := submit(added); code != http.StatusBadRequest || !strings.Contains(msg, "pays a checkout, so its grant carries a purchase rule") {
+			t.Errorf("a new pay with no rule (%s): %d %s", action, code, msg)
+		}
+	}
+}
