@@ -646,3 +646,75 @@ func TestAHeldPasskeyIsRemovedByAnAdminOrItsLinkOnly(t *testing.T) {
 		t.Fatalf("the link's cancel isn't audited: %v", r.members.audited)
 	}
 }
+
+// failingInsert is a passkey store whose Insert fails with err, after the add's earlier reads pass.
+type failingInsert struct {
+	auth.PasskeyStore
+	err error
+}
+
+func (s failingInsert) Insert(context.Context, auth.StoredPasskey) error { return s.err }
+
+// Invariant: on the email path the person is told of the add before it's made, so when the add then fails (a race on
+// the credential, a test account's guard, a store error) they're told once, and only they, that nothing was added; a
+// success never sends it, and a failure to send it adds nothing.
+// Category: account auth
+// Attack: the person holds an email about a passkey that doesn't exist, with a cancel link pointing at nothing, and
+// looks for a key that was never added (or ignores the next real one).
+func TestAnEmailPathAddThatFailsAfterItsEmailSaysNothingWasAdded(t *testing.T) {
+	undone := func(r *kdRig) (to []string) {
+		r.notices.mu.Lock()
+		defer r.notices.mu.Unlock()
+		for i, n := range r.notices.sent {
+			if strings.Contains(n.Subject, "wasn't added") {
+				to = append(to, r.notices.to[i])
+			}
+		}
+		return to
+	}
+	for name, err := range map[string]error{
+		"a race on the credential": auth.ErrPasskeyDuplicate,
+		"a test account's guard":   &auth.TestTenantKeyError{Fingerprint: "x"},
+		"a store error":            errors.New("the database is gone"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			mem := auth.NewMemoryPasskeyStore()
+			r := newKDRig(t, failingInsert{mem, err})
+			r.mem = mem
+			status, out := r.addByEmail("ana", browserHello(t))
+			if status < 400 {
+				t.Fatalf("%d %v: want a refusal", status, out)
+			}
+			if got := undone(r); len(got) != 1 || got[0] != "ana@example.com" {
+				t.Fatalf("undone mails to %v: want one, to the person", got)
+			}
+			if keys, _ := mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 0 {
+				t.Fatal("a passkey was kept")
+			}
+		})
+	}
+	t.Run("a success never sends it", func(t *testing.T) {
+		r := newKDRig(t)
+		if status, out := r.addByEmail("ana", browserHello(t)); status != http.StatusCreated {
+			t.Fatalf("%d %v", status, out)
+		}
+		if got := undone(r); len(got) != 0 {
+			t.Fatalf("undone mails %v on a success", got)
+		}
+	})
+	t.Run("the undone email can't go: logged, nothing added, nothing retried", func(t *testing.T) {
+		kdNotices = func(f *fakeNotices) notify.MembershipNotifier {
+			return refusingNotices{f, "ana@example.com", "wasn't added"}
+		}
+		t.Cleanup(func() { kdNotices = nil })
+		mem := auth.NewMemoryPasskeyStore()
+		r := newKDRig(t, failingInsert{mem, errors.New("the database is gone")})
+		r.mem = mem
+		if status, _ := r.addByEmail("ana", browserHello(t)); status != http.StatusInternalServerError {
+			t.Fatalf("%d: want 500", status)
+		}
+		if keys, _ := mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 0 {
+			t.Fatal("a passkey was kept")
+		}
+	})
+}

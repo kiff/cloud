@@ -469,7 +469,13 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_told", "message": pw.NotTold})
 		return
 	}
-	switch err := h.passkeys.Insert(r.Context(), p); {
+	err = h.passkeys.Insert(r.Context(), p)
+	if err != nil && p.AddedBy == auth.PasskeyAddedByEmail {
+		// The person was told of this add before it was made: tell them, once,
+		// that nothing was added. Only them: no one else was told of it.
+		h.tellUndone(r.Context(), id)
+	}
+	switch {
 	case errors.Is(err, auth.ErrPasskeyDuplicate):
 		refusePasskey(w, http.StatusConflict, "passkey_registered", pw.AlreadyAdded)
 		return
@@ -559,6 +565,23 @@ func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity
 		}
 	}
 	return toldPerson
+}
+
+// tellUndone emails the person that the passkey KIFF's last email told them
+// of wasn't added after all. One try: a failure is logged, never retried,
+// and nothing is added either way.
+func (h *BrowserPasskeysHandler) tellUndone(ctx context.Context, id auth.Identity) {
+	ctx = context.WithoutCancel(ctx)
+	to, err := h.emails.EmailForSubject(ctx, id.Subject)
+	if err != nil || strings.TrimSpace(to) == "" {
+		h.logger.ErrorContext(ctx, "passkeys browser: no address to say an add was undone", slog.String("tenant", id.Tenant))
+		return
+	}
+	lang, pw := h.lang(ctx, id.Tenant, id.Subject)
+	n := notify.AccountNotice{Subject: pw.AddedUndoneSubject, Body: pw.AddedUndone, URL: h.appBaseURL + "/dashboard/settings", Lang: lang}
+	if err := h.notices.AccountNotice(ctx, to, n); err != nil {
+		h.logger.ErrorContext(ctx, "passkeys browser: the undone email failed", slog.String("tenant", id.Tenant))
+	}
 }
 
 // listHeld serves GET /v1/account/passkeys/held: the account's passkeys in
