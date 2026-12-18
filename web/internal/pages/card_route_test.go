@@ -87,3 +87,27 @@ func TestTheSettingsTabsLimitsAreKIFFsLines(t *testing.T) {
 		t.Fatalf("Limits = %q, want KIFF's lines first", vals)
 	}
 }
+
+// How long a held call waits (HoldExpiry) isn't in KIFF's lines, so the
+// Settings tab still shows it on a Card that asks, and only there.
+func TestTheSettingsTabShowsHowLongAHeldCallWaits(t *testing.T) {
+	row := func(m apiclient.Mandate) string {
+		for _, g := range cardSettingsGroups(CardDetailView{Card: &m}) {
+			for _, r := range g.Rows {
+				if r.Label == "A held call waits" {
+					return r.Value
+				}
+			}
+		}
+		return ""
+	}
+	if got := row(apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600}); got != "1 hour" {
+		t.Errorf("asking Card: %q, want 1 hour", got)
+	}
+	if got := row(apiclient.Mandate{ID: "m", OnExceed: "owner"}); got != "10 min" {
+		t.Errorf("asking Card, default hold: %q, want 10 min", got)
+	}
+	if got := row(apiclient.Mandate{ID: "m", OnExceed: "refuse", HoldExpirySeconds: 3600}); got != "" {
+		t.Errorf("refusing Card shows a hold: %q", got)
+	}
+}
