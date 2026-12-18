@@ -289,6 +289,13 @@ func (h *Handler) planBatch(ctx, probeCtx context.Context, c caller, conns []bat
 			}
 			return nil, nil, nil, status, "connection " + strconv.Itoa(i) + ": " + msg
 		}
+		// A batch is the account's control server's tools (checkBatch), and
+		// control: true is its own word: each is on one of the platform's own
+		// control servers (KIFF_CONTROL_HOSTS), so a batch, asked of a phone
+		// or not, never connects a server of anyone's choosing as Coach's.
+		if !gateway.OnControlHost(conn.URL) {
+			return nil, nil, nil, http.StatusForbidden, "connection " + strconv.Itoa(i) + ": a batch connects only the platform's own control servers"
+		}
 		if seen[conn.Name] {
 			return nil, nil, nil, http.StatusBadRequest, "connection " + strconv.Itoa(i) + ": " + conn.Name + " is named twice in the batch"
 		}
@@ -303,11 +310,7 @@ func (h *Handler) planBatch(ctx, probeCtx context.Context, c caller, conns []bat
 				kept = append(kept, conn.Name)
 				continue
 			}
-			// A name is taken over only onto one of the platform's own
-			// control servers (KIFF_CONTROL_HOSTS): control: true is the
-			// batch's own word, so a batch can't move a control tool to a
-			// server of anyone's choosing by calling itself control.
-			if !one.Replace || !e.Control || !conn.Control || !gateway.OnControlHost(conn.URL) {
+			if !one.Replace || !e.Control || !conn.Control {
 				return nil, nil, nil, http.StatusConflict, "a tool named " + conn.Name + " is already connected; remove it first, or choose another name"
 			}
 			replaced = append(replaced, conn.Name)

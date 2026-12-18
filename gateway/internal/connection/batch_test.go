@@ -35,6 +35,7 @@ func (c *countingLister) ListTools(ctx context.Context, url, bearer string) ([]m
 func TestPhoneConnectsCoachsToolsInOneBatch(t *testing.T) {
 	r := newRig(t, dev)
 	open := openToolServer(t)
+	controlServers(t, open.URL)
 	tool := func(name string, readOnly bool) map[string]any {
 		return map[string]any{"name": name, "url": open.URL, "tool": "refund", "mode": "verify", "read_only": readOnly,
 			"audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}
@@ -128,9 +129,8 @@ func TestPhoneConnectsCoachsToolsInOneBatch(t *testing.T) {
 func TestBatchReplacesOnlyTheControlServersOwnTools(t *testing.T) {
 	r := newRig(t, dev)
 	oldServer, newServer, offPlatform := openToolServer(t), openToolServer(t), openToolServer(t)
-	// The platform's control servers: a replace takes a name over only onto one of them.
-	gateway.SetControlHosts([]string{oldServer.URL, newServer.URL})
-	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	// The platform's control servers: a batch connects, and a replace takes a name over, only onto one of them.
+	controlServers(t, oldServer.URL, newServer.URL)
 	tool := func(url string, replace bool) map[string]any {
 		return map[string]any{"name": "taf_task", "url": url, "tool": "refund", "mode": "verify",
 			"audience": url + "/mcp", "idempotency_argument": "idem", "control": true, "replace": replace}
@@ -157,10 +157,13 @@ func TestBatchReplacesOnlyTheControlServersOwnTools(t *testing.T) {
 	if status, body := post(one(tool(newServer.URL, false))); status != http.StatusConflict {
 		t.Fatalf("without replace: %d %s", status, body)
 	}
-	// With replace, onto a server that isn't the platform's: refused, and the
-	// tool stays where it was, whatever the batch calls itself (control: true
-	// is the batch's own word).
-	if status, body := post(one(tool(offPlatform.URL, true))); status != http.StatusConflict {
+	// Onto a server that isn't the platform's, with replace or without: refused,
+	// and the tool stays where it was, whatever the batch calls itself
+	// (control: true is the batch's own word).
+	if status, body := post(one(tool(offPlatform.URL, false))); status != http.StatusForbidden {
+		t.Fatalf("a new tool on a server off the platform: %d %s", status, body)
+	}
+	if status, body := post(one(tool(offPlatform.URL, true))); status != http.StatusForbidden {
 		t.Fatalf("replace onto a server off the platform: %d %s", status, body)
 	}
 	if conn, err := r.store.Get(context.Background(), "tenant-a", "taf_task"); err != nil || conn.URL != oldServer.URL {
@@ -201,8 +204,7 @@ func TestBatchReplaceTakesTheServersNewSchema(t *testing.T) {
 	r := newRig(t, dev)
 	ctx := context.Background()
 	srv := openToolServer(t)
-	gateway.SetControlHosts([]string{srv.URL})
-	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	controlServers(t, srv.URL)
 	tool := func(replace bool) map[string]any {
 		return map[string]any{"connections": []any{map[string]any{"name": "taf_task", "url": srv.URL, "tool": "refund", "mode": "verify",
 			"audience": srv.URL + "/mcp", "idempotency_argument": "idem", "control": true, "replace": replace}}}
@@ -261,6 +263,7 @@ func sameJSON(a, b json.RawMessage) bool {
 func TestComputerConnectsCoachsToolsWithItsPasskey(t *testing.T) {
 	r := newRig(t, dev)
 	open := openToolServer(t)
+	controlServers(t, open.URL)
 	tool := func(name string, readOnly bool) map[string]any {
 		return map[string]any{"name": name, "url": open.URL, "tool": "refund", "mode": "verify", "read_only": readOnly,
 			"audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}
@@ -317,6 +320,7 @@ func TestComputerConnectsCoachsToolsWithItsPasskey(t *testing.T) {
 func TestANewAccountsFirstBatchFitsInOne(t *testing.T) {
 	r := newRig(t, dev)
 	open := openToolServer(t)
+	controlServers(t, open.URL)
 	batch := func(n int, prefix string) map[string]any {
 		conns := make([]any, n)
 		for i := range conns {
@@ -360,6 +364,7 @@ func TestANewAccountsFirstBatchFitsInOne(t *testing.T) {
 func TestABatchAnsweringAComputersAskNamesItToKIFF(t *testing.T) {
 	r := newRig(t, dev)
 	open := openToolServer(t)
+	controlServers(t, open.URL)
 	batch, _ := json.Marshal(map[string]any{"connections": []any{map[string]any{"name": "taf_read", "url": open.URL, "tool": "refund", "mode": "verify",
 		"read_only": true, "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}}})
 	post := func(ask string) (int, string) {
@@ -394,4 +399,12 @@ func TestABatchAnsweringAComputersAskNamesItToKIFF(t *testing.T) {
 	if last := r.api.approvals[len(r.api.approvals)-1]; last.Ask != "ask_1" || last.Signature != "t=ok" {
 		t.Fatalf("KIFF was handed %+v", last)
 	}
+}
+
+// controlServers makes urls the platform's own control servers for the test
+// (KIFF_CONTROL_HOSTS): a batch connects only onto them.
+func controlServers(t *testing.T, urls ...string) {
+	t.Helper()
+	gateway.SetControlHosts(urls)
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
 }
