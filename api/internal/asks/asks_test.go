@@ -723,6 +723,10 @@ func TestASignedApproveAnswersAGrantAskByItsDigests(t *testing.T) {
 		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p[:63] + `e","words_sha256":"` + w + `"}}`, false},
 		{plain, `{"digest":"` + d + `","chrome_scope":"full"}`, false},
 		{plain, `{"digest":"` + d + `","digest":"` + d + `"}`, false},
+		// A key in another case is the same field to encoding/json, and not
+		// to a reader that minds case: never planque's approve.
+		{plain, `{"Digest":"` + d + `"}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"Profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
 		// An ask that isn't a grant ask's body answers nothing.
 		{[]byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`), `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
 	} {

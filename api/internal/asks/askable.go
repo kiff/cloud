@@ -107,7 +107,8 @@ func GrantApproveAnswers(asked, signed []byte) bool {
 }
 
 // grantApprove reads a grant approve body in its JCS bytes alone (keys
-// sorted, no whitespace, no repeated or unknown field, lowercase hex, an
+// sorted, no whitespace, every key plain and named once (plainKeys), no
+// unknown field, lowercase hex, an
 // empty language left out), and answers what an ask matches on: the grant
 // digest and the profile's digest ("" with no profile). An ask's body
 // (signed false) carries the profile's digest alone; a signed body (signed
@@ -115,7 +116,7 @@ func GrantApproveAnswers(asked, signed []byte) bool {
 // language tag, so nothing in it is escaped.
 func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, bool) {
 	var out struct{ digest, profile string }
-	if !noRepeatedKeys(body) {
+	if !plainKeys(body) {
 		return out, false
 	}
 	var req struct {
