@@ -136,7 +136,7 @@ func TestE1DraftAcceptEveryFieldHasACase(t *testing.T) {
 		slices.Sort(out)
 		return out
 	}
-	cardFields := []string{"aggregates", "ceiling", "domain", "environment", "grants", "hold_expiry", "id", "kinds_said", "location", "on_exceed", "revoked_at", "subject", "subjects", "title", "valid_from", "valid_until"}
+	cardFields := []string{"aggregates", "domain", "environment", "grants", "hold_expiry", "id", "kinds_said", "location", "on_exceed", "revoked_at", "subject", "subjects", "title", "valid_from", "valid_until"}
 	grantFields := []string{"action", "entity_states", "kind", "kind_from", "next_steps", "opens", "per_action_max", "purchase", "resources"}
 	if got := tags(contract.Card{}); !slices.Equal(got, cardFields) {
 		t.Fatalf("contract.Card's fields changed: %v; give each new one a row in table A", got)

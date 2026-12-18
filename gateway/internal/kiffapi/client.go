@@ -437,38 +437,6 @@ func (c *Client) CoachGrant(ctx context.Context, key, contract string, targets [
 	return "", CoachGrantBefore{}, errors.Join(ErrNotSigned, apiError(status, raw))
 }
 
-// CoachCard is one of Coach's Cards apps/api grew inside its ceiling, with
-// the tools it added.
-type CoachCard struct {
-	ID    string   `json:"id"`
-	Added []string `json:"added"`
-}
-
-// CoachCards asks apps/api to give each of Coach's Cards signed with the
-// ceiling "Coach's listed tools" the listed tools the account now connects,
-// with no new signature (POST /v1/me/coach-cards). Nothing in the request
-// names a tool: apps/api reads its list, the contract and the Cards.
-func (c *Client) CoachCards(ctx context.Context, key string) ([]CoachCard, error) {
-	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-cards", nil)
-	switch {
-	case errors.Is(err, ErrUnauthorized):
-		return nil, errors.Join(ErrNotSigned, err)
-	case err != nil:
-		return nil, errors.Join(ErrUnavailable, err)
-	case status == http.StatusOK:
-		var out struct {
-			Cards []CoachCard `json:"cards"`
-		}
-		if err := json.Unmarshal(raw, &out); err != nil {
-			return nil, errors.Join(ErrUnavailable, errors.New("kiffapi: coach-cards answered without its Cards"))
-		}
-		return out.Cards, nil
-	case status >= 500:
-		return nil, errors.Join(ErrUnavailable, apiError(status, raw))
-	}
-	return nil, errors.Join(ErrNotSigned, apiError(status, raw))
-}
-
 type deviceGrantKey struct{}
 
 // WriteBeforeHeader carries the digest of what a coach grant's write

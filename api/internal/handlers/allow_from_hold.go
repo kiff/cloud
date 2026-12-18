@@ -252,7 +252,7 @@ func withBreachUnits(units *amountUnits, e mandate.Exception) mandate.Exception 
 // limit is the whole figure.
 func cardBodyOf(m mandate.Mandate) mandateBody {
 	b := mandateBody{ID: m.ID, Subject: m.Subject, Domain: m.Domain, Environment: m.Environment, Location: m.Location,
-		Grants: []mandateGrantBody{}, Aggregates: []mandateAggregateBody{}, Ceiling: m.Ceiling}
+		Grants: []mandateGrantBody{}, Aggregates: []mandateAggregateBody{}}
 	if !m.ValidFrom.IsZero() {
 		from := m.ValidFrom
 		b.ValidFrom = &from

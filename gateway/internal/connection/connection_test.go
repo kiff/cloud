@@ -81,9 +81,6 @@ type fakeAPI struct {
 	// makes apps/api refuse them, as it does a change that isn't only
 	// Coach's listed tools.
 	coachGrants []string
-	// coachCards counts CoachCards calls; coachCardsErr is what it answers.
-	coachCards    int
-	coachCardsErr error
 	// writeBefore is what each contract and targets write said it replaces.
 	writeBefore []string
 	coachRefuse bool
@@ -97,16 +94,6 @@ func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []
 		return "", kiffapi.CoachGrantBefore{}, kiffapi.ErrNotSigned
 	}
 	return "kdg_test", kiffapi.CoachGrantBefore{Contract: "c-before", Targets: "t-before"}, nil
-}
-
-func (f *fakeAPI) CoachCards(_ context.Context, key string) ([]kiffapi.CoachCard, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.coachCards++
-	if f.coachCardsErr != nil {
-		return nil, f.coachCardsErr
-	}
-	return []kiffapi.CoachCard{{ID: "coach-own", Added: []string{"web_read"}}}, nil
 }
 
 type fakePreview struct {

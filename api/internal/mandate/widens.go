@@ -84,11 +84,6 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	if next.Domain != cur.Domain || next.Environment != cur.Environment {
 		add("scope", "Moves the Card to another domain or environment")
 	}
-	// A ceiling lets KIFF add tools later with no signature: giving one,
-	// or another one, is the owner's to sign.
-	if next.Ceiling != "" && next.Ceiling != cur.Ceiling {
-		add("ceiling", "Lets KIFF add Coach's listed tools later, with no new signature")
-	}
 	was, now := actionTerms(cur.Grants), actionTerms(next.Grants)
 	for _, action := range sortedKeys(now) {
 		n := now[action]
@@ -207,7 +202,6 @@ func otherTerms(m Mandate) *Mandate {
 	o.ID, o.TenantID, o.Subject, o.Holders, o.Domain, o.DomainID, o.Environment, o.DraftID = "", "", "", nil, "", "", "", ""
 	o.ValidFrom, o.ValidUntil, o.RevokedAt, o.ArchivedAt = time.Time{}, time.Time{}, nil, nil
 	o.Location, o.DefaultLocation, o.OnExceed, o.HoldExpiry, o.Title = "", "", "", 0, ""
-	o.Ceiling = "" // its own line above: giving one widens, taking it away narrows
 	o.Revision = 0 // what a change sends back, read from the store: no authority
 	var steps []string
 	for _, g := range m.Grants {
