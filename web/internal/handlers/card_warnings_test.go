@@ -22,7 +22,7 @@ func TestCardBudgetWarningsAdminJourney(t *testing.T) {
 	resolved := false
 	config := apiclient.WarningConfig{Settings: apiclient.WarningSettings{Runway: true, Spent: true, Unusual: true, Burst: true, RunwayPercent: 25, UnusualMultiplier: 3, BurstPercent: 50}}
 	now := time.Now().UTC()
-	card := apiclient.Mandate{ID: "card", Subject: "worker", Domain: "gateway", Active: true, OnExceed: "owner", Grants: []apiclient.MandateGrant{{Action: "refund"}}}
+	card := apiclient.Mandate{ID: "card", Subject: "worker", Domain: "gateway", Active: true, Changeable: true, OnExceed: "owner", Grants: []apiclient.MandateGrant{{Action: "refund"}}}
 	warning := apiclient.AttentionItem{ID: "card-warning:synthetic", Kind: "card_warning", SourceID: "card", Reason: "This Card total is spent. Review this window’s room, change the Card, or pause its agent.", CreatedAt: now, Status: "open", Revision: 1, Unread: true}
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

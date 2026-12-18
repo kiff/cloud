@@ -8,18 +8,36 @@ func init() {
 	pt.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sem moeda)",
 
-		UpToEach:             func(amount string) string { return "até " + amount + " por chamada" },
-		AtMost:               func(total string) string { return "ou seja, no máximo " + total },
-		LabelSep:             ": ",
-		ListSep:              ", ",
-		MoreAsksFirst:        "; acima disso, pergunta-lhe primeiro",
-		ThenAsks:             ", depois pergunta-lhe",
-		MoreRefused:          "; acima disso, é recusado",
-		ThenRefused:          ", depois as chamadas são recusadas",
-		EachCallAsks:         "Cada chamada pergunta-lhe primeiro",
-		AccessCallAsks:       "Uma chamada que daria acesso a alguém pergunta-lhe primeiro",
-		AccessCallRefused:    "Uma chamada que daria acesso a alguém é recusada",
-		EachCallRefused:      "Cada chamada é recusada",
+		UpToEach:          func(amount string) string { return "até " + amount + " por chamada" },
+		AtMost:            func(total string) string { return "ou seja, no máximo " + total },
+		LabelSep:          ": ",
+		ListSep:           ", ",
+		MoreAsksFirst:     "; acima disso, pergunta-lhe primeiro",
+		ThenAsks:          ", depois pergunta-lhe",
+		MoreRefused:       "; acima disso, é recusado",
+		ThenRefused:       ", depois as chamadas são recusadas",
+		EachCallAsks:      "Cada chamada pergunta-lhe primeiro",
+		AccessCallAsks:    "Uma chamada que daria acesso a alguém pergunta-lhe primeiro",
+		AccessCallRefused: "Uma chamada que daria acesso a alguém é recusada",
+		EachCallRefused:   "Cada chamada é recusada",
+		NoAnswerMinutes: func(n int64) string {
+			if n == 1 {
+				return "Uma chamada que lhe pergunta é recusada se não responder em 1 minuto"
+			}
+			return "Uma chamada que lhe pergunta é recusada se não responder em " + pt.Count(n) + " minutos"
+		},
+		NoAnswerHours: func(n int64) string {
+			if n == 1 {
+				return "Uma chamada que lhe pergunta é recusada se não responder em 1 hora"
+			}
+			return "Uma chamada que lhe pergunta é recusada se não responder em " + pt.Count(n) + " horas"
+		},
+		NoAnswerDays: func(n int64) string {
+			if n == 1 {
+				return "Uma chamada que lhe pergunta é recusada se não responder em 1 dia"
+			}
+			return "Uma chamada que lhe pergunta é recusada se não responder em " + pt.Count(n) + " dias"
+		},
 		GroupGoesAhead:       "avança sem perguntar",
 		GroupAsksFirst:       "pergunta-lhe primeiro",
 		GroupHandsToYou:      "passa-lhe a si",
@@ -34,7 +52,6 @@ func init() {
 		CatClosed:            "Tudo o resto que altere algo, envie ou partilhe dados",
 		LineUnclearAsks:      "Se não conseguir saber o que um passo faria, pergunta-lhe primeiro.",
 		LineUnclearCant:      "Se não conseguir saber o que um passo faria, não o faz.",
-		Replying:             func(door string) string { return "Responder em " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Disse que «" + tool + "» pode ser desfeito." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Disse que «" + tool + "» só lê." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Disse que «" + tool + "» só altera, não apaga." },

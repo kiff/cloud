@@ -309,11 +309,11 @@ KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
 # route from a registered, live host (api/cmd/api/main.go, commercePictures). Empty: off, neither route is served.
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS:-}"
 # The hosts a computer's ask to its phone may name (the api's asks.Hosts, api/internal/asks): KIFF_ASK_HOST_KIFF is
-# KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, KIFF_ASK_HOST_GATEWAY KIFF's gateway's (Coach's tools batch), each
+# KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, KIFF_ASK_HOST_GATEWAY KIFF's gateway's (Coach's tools batch), KIFF_ASK_HOST_PLANQUE planque's (a Coach connection's approval), each
 # one bare lowercase host (api.kiff.dev), never a URL. The api
 # takes an ask only when its URL's host is one of them, exactly. "-" or unset: empty, and every ask naming that service
 # is refused. Anything else stops the deploy, so a value can never add a line to api.env.
-for v in KIFF_ASK_HOST_KIFF KIFF_ASK_HOST_TAFS KIFF_ASK_HOST_GATEWAY; do
+for v in KIFF_ASK_HOST_KIFF KIFF_ASK_HOST_TAFS KIFF_ASK_HOST_GATEWAY KIFF_ASK_HOST_PLANQUE; do
 	h="${!v:-}"
 	if [ "$h" = "-" ]; then h=""; fi
 	if [ -n "$h" ] && { [[ "$h" == *$'\n'* ]] || ! [[ "$h" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]]; }; then
@@ -653,6 +653,7 @@ KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS}"
 KIFF_ASK_HOST_KIFF="${KIFF_ASK_HOST_KIFF}"
 KIFF_ASK_HOST_TAFS="${KIFF_ASK_HOST_TAFS}"
 KIFF_ASK_HOST_GATEWAY="${KIFF_ASK_HOST_GATEWAY}"
+KIFF_ASK_HOST_PLANQUE="${KIFF_ASK_HOST_PLANQUE}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -971,6 +972,7 @@ KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
 KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}
 KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}
 KIFF_ASK_HOST_GATEWAY=\${KIFF_ASK_HOST_GATEWAY}
+KIFF_ASK_HOST_PLANQUE=\${KIFF_ASK_HOST_PLANQUE}
 RESEND_API_KEY=\${resend_key}
 KIFF_STRIPE_WEBHOOK_SECRET=\${stripe_webhook_secret}
 KIFF_STRIPE_SECRET_KEY=\${stripe_secret_key}

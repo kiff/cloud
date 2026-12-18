@@ -48,8 +48,9 @@ func (h *DashboardHandler) cardSheet(kind string) http.HandlerFunc {
 			http.NotFound(w, r)
 			return
 		}
-		if v.Card.RevokedAt != nil {
-			fail("This Card is revoked, so it cannot be changed.")
+		// KIFF's changeable: a revoked, archived or ended Card takes no change.
+		if !v.Card.Changeable {
+			fail(cardNotChangeable)
 			return
 		}
 		switch kind {

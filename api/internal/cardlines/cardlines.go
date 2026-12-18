@@ -16,8 +16,6 @@ import (
 type Line struct {
 	Group    string `json:"group"`
 	Category string `json:"category"`
-	// Door names the taf's door a replying door's line is for.
-	Door string `json:"door,omitempty"`
 }
 
 // The groups, in the order they're read.
@@ -101,13 +99,6 @@ type Tool struct {
 	Pay        bool
 }
 
-// Door is a taf's door and how it replies to whoever wrote: "auto", "ask",
-// or "" for a door that doesn't reply.
-type Door struct {
-	ID      string `json:"id"`
-	Replies string `json:"replies,omitempty"`
-}
-
 // ErrUnclearUnheld: a tool KIFF can't class runs with no Card holding it, so
 // no line can say what it does. It goes on a Card that holds it, or off.
 var ErrUnclearUnheld = errors.New("unclear_unheld: a tool KIFF can't class runs with no Card holding it; hold it on a Card or take it off")
@@ -118,8 +109,8 @@ var ErrUnclearUnheld = errors.New("unclear_unheld: a tool KIFF can't class runs 
 // browser's pay alone, asks_first when every tool of it is held or the
 // category isn't live, else goes_ahead), then the unclear line (asks_first
 // where a Card holds such calls, else cant), then the closed line, last
-// under cant, then one send line per replying door.
-func Draw(tools []Tool, doors []Door) ([]Line, error) {
+// under cant.
+func Draw(tools []Tool) ([]Line, error) {
 	type state struct{ held, shut, seen bool }
 	cats := map[string]*state{}
 	payOnly, money := true, 0
@@ -181,13 +172,5 @@ func Draw(tools []Tool, doors []Door) ([]Line, error) {
 	// step under an opened browse_act is held (HeldUnknownPageStep), but it's
 	// under the search line, not "anything else".
 	out = append(out, Line{Group: Cant, Category: "closed"})
-	for _, d := range doors {
-		switch strings.ToLower(d.Replies) {
-		case "auto":
-			out = append(out, Line{Group: GoesAhead, Category: "send", Door: d.ID})
-		case "ask":
-			out = append(out, Line{Group: AsksFirst, Category: "send", Door: d.ID})
-		}
-	}
 	return out, nil
 }

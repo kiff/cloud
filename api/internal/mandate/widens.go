@@ -208,6 +208,7 @@ func otherTerms(m Mandate) *Mandate {
 	o.ValidFrom, o.ValidUntil, o.RevokedAt, o.ArchivedAt = time.Time{}, time.Time{}, nil, nil
 	o.Location, o.DefaultLocation, o.OnExceed, o.HoldExpiry, o.Title = "", "", "", 0, ""
 	o.Ceiling = "" // its own line above: giving one widens, taking it away narrows
+	o.Revision = 0 // what a change sends back, read from the store: no authority
 	var steps []string
 	for _, g := range m.Grants {
 		for _, st := range g.NextSteps {

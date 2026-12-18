@@ -190,6 +190,7 @@ type amountUnits struct {
 	r        *http.Request
 	tenantID string
 	cards    map[string]mandate.Mandate
+	list     []mandate.Mandate // the same Cards, as read, for mandate.Allow
 	cardsOK  bool
 	actions  map[string][]domain.ActionSpec
 	domainOK map[string]bool
@@ -237,7 +238,7 @@ func (h *MandatesHandler) amountUnits(r *http.Request, tenantID string) *amountU
 	u := &amountUnits{h: h, r: r, tenantID: tenantID, actions: map[string][]domain.ActionSpec{},
 		domainOK: map[string]bool{}, perCard: map[string]cardUnitKinds{}, lang: replyLanguage(r)}
 	if ms, err := h.store.List(r.Context(), tenantID); err == nil {
-		u.cards, u.cardsOK = make(map[string]mandate.Mandate, len(ms)), true
+		u.cards, u.list, u.cardsOK = make(map[string]mandate.Mandate, len(ms)), ms, true
 		for _, m := range ms {
 			u.cards[m.ID] = m
 		}
@@ -433,6 +434,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		ok = matchingAttribution(e, a, ok)
 		v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, ok), outcomes, e), args, argsOK, e), e), steps, e)
 		v = h.withAskable(r.Context(), tenantID, v, e, now)
+		v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 		// The held call's tool, as the owner reads it.
 		if t := titles[e.Action]; t != "" {
 			v["title"] = t
@@ -441,7 +443,6 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 			v["vendor_tool"] = vt
 		}
 		v = h.withBrowserBlock(r.Context(), tenantID, v, e)
-		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
 		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
 		out = append(out, withHeldWords(v, e, h.appBaseURL, wordsIn(replyLanguage(r))))
 	}
@@ -487,6 +488,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, found),
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
 	v = h.withAskable(r.Context(), tenantID, v, e, now)
+	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
 		v["title"] = t // as the list says it
 	}
@@ -1072,7 +1074,7 @@ func (h *MandatesHandler) checkPasskeyAnswer(w http.ResponseWriter, r *http.Requ
 			"detail": "signed_at must be RFC 3339, within 5 minutes of KIFF's clock"})
 		return nil, false
 	}
-	ok, err := auth.VerifyOwnPasskey(r.Context(), h.passkeys, h.rp, ident, *sig.Passkey, signed.Message())
+	ok, err := auth.VerifyOwnPasskey(r.Context(), h.passkeys, h.rp, ident, *sig.Passkey, signed.Message(), now)
 	switch {
 	case errors.Is(err, auth.ErrPasskeySynced):
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "passkey_synced",

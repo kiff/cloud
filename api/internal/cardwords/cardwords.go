@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/kiff/cloud/api/internal/currency"
@@ -218,6 +219,11 @@ type Card struct {
 	// the call for the owner, so its lines say it asks; anything else
 	// refuses it, and its lines read as bare limits.
 	OnExceed string
+	// HoldFor is how long a call held for the owner waits for their answer
+	// before it is refused (mandate.Mandate.HoldExpiry). Zero is KIFF's
+	// default (mandate.DefaultHoldExpiry), which no line says; any other
+	// wait is a term the owner chose, so a Card that asks says it.
+	HoldFor time.Duration
 }
 
 // IsSum reports whether quantity adds an amount up ("sum(amount)"), not a count.
@@ -413,7 +419,33 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
 		}
 	}
+	if asks {
+		if line := noAnswer(c.HoldFor, w); line != "" {
+			out = append(out, line)
+		}
+	}
 	return out, nil
+}
+
+// noAnswer is the line that says how long a call that asks the owner waits
+// for their answer before it is refused, for a wait other than KIFF's
+// default; "" for the default. The wait is said in days, else hours, else
+// minutes, whichever is whole, and never longer than it is: a wait of 90
+// seconds reads as one minute, so the owner is never told they have time
+// they don't.
+func noAnswer(d time.Duration, w *words.Words) string {
+	if d <= 0 || d == mandate.DefaultHoldExpiry {
+		return ""
+	}
+	switch {
+	case d%(24*time.Hour) == 0:
+		return w.NoAnswerDays(int64(d / (24 * time.Hour)))
+	case d%time.Hour == 0:
+		return w.NoAnswerHours(int64(d / time.Hour))
+	case d < time.Minute:
+		return w.NoAnswerMinutes(1)
+	}
+	return w.NoAnswerMinutes(int64(d / time.Minute))
 }
 
 // sideTotal says whether a, a sum, totals a number that isn't the amount of

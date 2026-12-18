@@ -37,6 +37,10 @@ const (
 	// StatusCancelled is an ask its computer withdrew. It's final: a phone's
 	// answer after it is refused, and it counts as a miss.
 	StatusCancelled = "cancelled"
+	// StatusStale is a Coach connection's ask its phone ended because the
+	// grant changed after the computer showed it: the owner declined nothing,
+	// so it's no miss. Only a planque ask ends stale.
+	StatusStale = "stale"
 	// StatusAnswering: the ask's phone's answer, the one asked, took it and
 	// is acting; the computer can no longer cancel it. It ends done, or goes
 	// back to open when the answer doesn't go through. Read as open.
@@ -51,6 +55,10 @@ const Lifetime = 5 * time.Minute
 const (
 	Misses     = 3
 	MissWindow = time.Hour
+	// StaleCap stale asks from one computer within StaleWindow refuse its
+	// next ask: a stale ask is no miss, so it's capped on its own.
+	StaleCap    = 5
+	StaleWindow = time.Hour
 )
 
 // MaxBody bounds an ask's body: an act's request, not an upload.
@@ -103,6 +111,9 @@ var (
 	ErrOpen = errors.New("asks: this computer has an ask open")
 	// ErrPaused is an ask from a computer whose asks are paused.
 	ErrPaused = errors.New("asks: this computer's asks are paused")
+	// ErrStaleCapped is an ask from a computer with StaleCap stale asks
+	// within StaleWindow.
+	ErrStaleCapped = errors.New("asks: this computer's asks went stale too often within an hour")
 	// ErrNotOpen is a decline of an ask that isn't open.
 	ErrNotOpen = errors.New("asks: this ask isn't open")
 )
@@ -120,6 +131,10 @@ type Store interface {
 	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
 	// when it isn't that phone's, ErrNotOpen when it isn't open.
 	Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
+	// Stale ends an open planque ask to phone, in tenant, as stale: its grant
+	// changed after the computer showed it. ErrNotFound as Decline; ErrNotOpen
+	// for an ask that isn't open or isn't planque's.
+	Stale(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
 	// Cancel ends an open ask of computer, in tenant, as cancelled.
 	// ErrNotFound when it isn't that computer's, ErrNotOpen when it isn't
 	// open.
@@ -284,4 +299,16 @@ func (c Closer) ReleaseAsk(ctx context.Context, id, tenant, phone string, now ti
 		return err
 	}
 	return c.Store.Release(ctx, id, phone, now)
+}
+
+// staleCapped reports whether stales (the ends of one computer's stale asks)
+// hold StaleCap within StaleWindow of now.
+func staleCapped(stales []time.Time, now time.Time) bool {
+	n := 0
+	for _, at := range stales {
+		if now.Sub(at) < StaleWindow {
+			n++
+		}
+	}
+	return n >= StaleCap
 }
