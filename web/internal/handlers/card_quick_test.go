@@ -40,7 +40,11 @@ func (a *quickAPI) serve(w http.ResponseWriter, r *http.Request) {
 		if code == 0 {
 			code = http.StatusCreated
 		}
-		writeJSONForTest(w, code, map[string]any{"domain": r.URL.Query().Get("template")})
+		out := map[string]any{"domain": r.URL.Query().Get("template")}
+		if code == http.StatusForbidden {
+			out = map[string]any{"error": "domain limit reached for this plan", "code": "domain_limit_reached"}
+		}
+		writeJSONForTest(w, code, out)
 	case r.Method == http.MethodGet && r.URL.Path == "/v1/me/mandates":
 		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": []any{}})
 	case r.Method == http.MethodPost && r.URL.Path == "/v1/me/mandates":

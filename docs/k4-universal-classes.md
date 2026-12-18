@@ -488,6 +488,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     class at connect, after a relay's change and at each start, and sent with a batch's preview (`floor`). KIFF reads
     it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
     drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
+  - `GET /v1/connections` serves each tool's stored record as `class`, `class_floor` and `class_unknown` ("" for a row
+    stored before the record was kept), so a builder of the account's Cards reads KIFF's class, never one guessed from a
+    tool's name. They're read only: no request sets them.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
   - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
