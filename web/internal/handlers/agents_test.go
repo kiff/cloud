@@ -75,7 +75,7 @@ func (a *agentsAPI) serve(w http.ResponseWriter, r *http.Request) {
 		writeJSONForTest(w, http.StatusCreated, map[string]any{"id": body["id"], "recorded": true, "sources": []string{"record"}})
 	case r.URL.Path == "/v1/me/mandates":
 		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": []any{
-			map[string]any{"id": "refund-agent-refunds", "subject": "refund-agent", "domain": "card-refund",
+			map[string]any{"id": "refund-agent-refunds", "subject": "refund-agent", "domain": "card-refund", "active": true, "changeable": true,
 				"grants": []any{map[string]any{"action": "REFUND_ORDER"}}},
 		}})
 	case r.URL.Path == "/v1/keys" && r.Method == http.MethodGet && a.keyRevoked:

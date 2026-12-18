@@ -212,7 +212,7 @@ func TestCardsGalleryGroupsCardsByAgent(t *testing.T) {
 }
 
 func taskCard() apiclient.Mandate {
-	return apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund", Active: true,
+	return apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund", Active: true, Changeable: true,
 		Grants:     []apiclient.MandateGrant{{Action: "REFUND_ORDER"}},
 		Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 100000, Window: "calendar_day"}}}
 }
@@ -248,6 +248,7 @@ func TestCardConnectPanel(t *testing.T) {
 	past := time.Now().Add(-time.Hour)
 	revoked := c
 	revoked.RevokedAt = &past
+	revoked = kiffServes(time.Now(), revoked)[0]
 	if strings.Contains(renderCardDetail(t, pages.CardDetailView{Card: &revoked, Tab: "settings"}), "Connect this Card") {
 		t.Error("a revoked card cannot be connected")
 	}

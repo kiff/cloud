@@ -37,7 +37,7 @@ func (a *cardAPI) serve(w http.ResponseWriter, r *http.Request) {
 			map[string]any{"id": "old-agent", "recorded": true, "archived_at": time.Now().Add(-time.Hour)},
 		}})
 	case r.URL.Path == "/v1/me/mandates" && r.Method == http.MethodGet:
-		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": a.cards})
+		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": kiffServesJSON(time.Now(), a.cards...)})
 	case r.URL.Path == "/v1/me/mandates" && r.Method == http.MethodPost:
 		var body map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&body)

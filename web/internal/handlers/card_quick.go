@@ -209,12 +209,12 @@ func isCardOf(m apiclient.Mandate, subject, domain string) bool {
 // are slugs, so "refund-agent" and "refund_agent" share one, and
 // reissuing another agent's Card under it would move that Card to this
 // agent and cancel its held and approved actions. Any Card mine refuses
-// is skipped like one no longer in force.
+// is skipped like one that can no longer be changed.
 func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(apiclient.Mandate) bool) (id string, updating bool) {
 	others := make([]apiclient.Mandate, 0, len(cards))
 	for _, m := range cards {
 		if !mine(m) {
-			m.RevokedAt = &now
+			m.Changeable = false
 		}
 		others = append(others, m)
 	}

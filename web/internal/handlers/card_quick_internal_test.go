@@ -50,18 +50,18 @@ func TestTaskCardID(t *testing.T) {
 	own := func(id string) apiclient.Mandate {
 		return apiclient.Mandate{ID: id, Subject: "refund-agent", Domain: refunds.Template}
 	}
-	active := []apiclient.Mandate{own("refund-agent-refunds")}
+	active := kiffServes(now, own("refund-agent-refunds"))
 	if id, upd := taskCardID("refund-agent", refunds, active, now); id != "refund-agent-refunds" || !upd {
 		t.Errorf("same job again should change the card in force, got %q, %v", id, upd)
 	}
 	revoked := own("refund-agent-refunds")
 	revoked.RevokedAt = &past
-	if id, upd := taskCardID("refund-agent", refunds, []apiclient.Mandate{revoked}, now); id != "refund-agent-refunds-2" || upd {
+	if id, upd := taskCardID("refund-agent", refunds, kiffServes(now, revoked), now); id != "refund-agent-refunds-2" || upd {
 		t.Errorf("a revoked name must not be reused, got %q, %v", id, upd)
 	}
 	expired := own("refund-agent-refunds")
 	expired.ValidUntil = &past
-	expiredThenActive := []apiclient.Mandate{expired, own("refund-agent-refunds-2")}
+	expiredThenActive := kiffServes(now, expired, own("refund-agent-refunds-2"))
 	if id, upd := taskCardID("refund-agent", refunds, expiredThenActive, now); id != "refund-agent-refunds-2" || !upd {
 		t.Errorf("should update the card in force after the expired one, got %q, %v", id, upd)
 	}
@@ -74,11 +74,11 @@ func TestCardID_NeverTakesAnotherAgentsCard(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 9, 23, 12, 0, 0, 0, time.UTC)
 	refunds, _ := pages.CardTaskBySlug("refunds")
-	cards := []apiclient.Mandate{
+	cards := kiffServes(now, []apiclient.Mandate{
 		{ID: "refund-agent-refunds", Subject: "refund_agent", Domain: refunds.Template},
 		{ID: "refund-agent-refunds-2", Subject: "billing-agent", Subjects: []string{"billing-agent", "refund-agent"}, Domain: refunds.Template},
 		{ID: "refund-agent-refunds-3", Subject: "refund-agent", Domain: "another-domain"},
-	}
+	}...)
 	if id, upd := taskCardID("refund-agent", refunds, cards, now); id != "refund-agent-refunds-4" || upd {
 		t.Errorf("task card = %q, %v; want a new refund-agent-refunds-4", id, upd)
 	}
@@ -87,7 +87,7 @@ func TestCardID_NeverTakesAnotherAgentsCard(t *testing.T) {
 	}
 
 	// The unnamed-limit default on the card form follows the same rule.
-	limits := []apiclient.Mandate{{ID: "limit-refund-agent", Subject: "refund_agent", Domain: "refunds"}}
+	limits := kiffServes(now, apiclient.Mandate{ID: "limit-refund-agent", Subject: "refund_agent", Domain: "refunds"})
 	if id, upd := ownCardID(mandateIDFromSubject("refund-agent"), limits, now, func(m apiclient.Mandate) bool {
 		return isCardOf(m, "refund-agent", "refunds")
 	}); id != "limit-refund-agent-2" || upd {

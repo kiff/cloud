@@ -28,7 +28,7 @@ func TestGroupTools(t *testing.T) {
 	revoked.RevokedAt = &now
 	cards := []apiclient.Mandate{toolCard("c1", "stripe_write"), toolCard("c2", "stripe_write"), toolCard("c3", "stripe_read"), revoked}
 
-	groups, chips := GroupTools(tools, cards, true, ToolsFilter{}, now)
+	groups, chips := GroupTools(tools, kiffServes(now, cards...), true, ToolsFilter{}, now)
 	if len(groups) != 2 || groups[0].Host != "mcp.stripe.com" || groups[1].Host != "shop.example.com" {
 		t.Fatalf("groups: %+v", groups)
 	}
@@ -76,7 +76,7 @@ func TestGroupTools(t *testing.T) {
 	anyDomain := toolCard("any", "shop_get_order")
 	anyDomain.Domain = ""
 	multi := []gatewayclient.Connection{{Name: "shop_cancel_order", URL: shop}, {Name: "shop_issue_store_credit", URL: shop}, {Name: "shop_get_order", URL: shop, ReadOnly: true}}
-	groups, chips = GroupTools(multi, []apiclient.Mandate{both, future, elsewhere, anyDomain}, true, ToolsFilter{}, now)
+	groups, chips = GroupTools(multi, kiffServes(now, both, future, elsewhere, anyDomain), true, ToolsFilter{}, now)
 	got := map[string]int{}
 	for _, r := range groups[0].Tools {
 		got[r.Tool.Name] = r.Cards

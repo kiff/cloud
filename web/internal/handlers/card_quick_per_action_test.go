@@ -42,7 +42,7 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 		case r.URL.Path == "/v1/me/domains":
 			_ = json.NewEncoder(w).Encode(map[string]any{"domains": []map[string]string{{"name": "card-refund"}}})
 		case r.Method == "GET" && r.URL.Path == "/v1/me/mandates":
-			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": []apiclient.Mandate{card}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": kiffServes(time.Now(), card)})
 		case r.Method == "POST" && r.URL.Path == "/v1/me/mandates":
 			var req apiclient.IssueMandateRequest
 			_ = json.NewDecoder(r.Body).Decode(&req)
