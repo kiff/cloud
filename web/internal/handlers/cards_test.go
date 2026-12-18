@@ -51,7 +51,7 @@ func TestCardsIndexIsInventoryOnly(t *testing.T) {
 
 func TestIndividualCardSeparatesOverviewStatementAndChanges(t *testing.T) {
 	c := activeCard()
-	st := &apiclient.MandateStatement{Mandate: c, Limits: []apiclient.MandateLimit{{Quantity: "sum(amount_cents)", Limit: 200000, Used: 64000, Remaining: 136000, Window: "calendar_day", Status: "ok"}}, Draws: []apiclient.MandateDraw{{ProposalID: "FR-10042", Action: "ISSUE_REFUND", EntityID: "ord-42", Amount: 64000, DrawnAt: time.Date(2026, 9, 17, 10, 4, 0, 0, time.UTC)}}, Revisions: []apiclient.MandateRevision{{Revision: 1, ChangedAt: time.Date(2026, 9, 12, 9, 30, 0, 0, time.UTC), ChangedBy: "owner@example.com", Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 200000}}}}, Note: "draws are recorded when an action is authorized, not when it executes"}
+	st := &apiclient.MandateStatement{Mandate: c, Limits: []apiclient.MandateLimit{{Quantity: "sum(amount_cents)", Limit: 200000, Used: 64000, Remaining: 136000, Window: "calendar_day", Status: "ok"}}, Draws: []apiclient.MandateDraw{{ProposalID: "FR-10042", Action: "ISSUE_REFUND", EntityID: "ord-42", Amount: 64000, DrawnAt: time.Date(2026, 9, 17, 10, 4, 0, 0, time.UTC)}}, Revisions: []apiclient.MandateRevision{{Revision: 1, ChangedAt: time.Date(2026, 9, 12, 9, 30, 0, 0, time.UTC), ChangedBy: "owner@example.com", Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 200000}}, Lines: []string{"Refunds up to €2,000 a day in total, as KIFF words them"}}}, Note: "draws are recorded when an action is authorized, not when it executes"}
 	base := pages.CardDetailView{Card: &c, Statement: st, Balance: balance(st.Limits...), Tab: "overview"}
 	overview := renderCardDetail(t, base)
 	for _, want := range []string{"Issue refund authority", "€2,000", "€1,360", "left of €2,000 per calendar day", `href="/cards/card-eu/settings"`, `href="/cards/card-eu/revoke"`} {
@@ -122,10 +122,18 @@ func TestIndividualCardSeparatesOverviewStatementAndChanges(t *testing.T) {
 	}
 	base.Tab = "changes"
 	changes := renderCardDetail(t, base)
-	for _, want := range []string{"Issued and changed", "owner@example.com", "€2,000"} {
+	// The history draws KIFF's lines for each change, never its own wording.
+	for _, want := range []string{"Issued and changed", "owner@example.com", "Refunds up to €2,000 a day in total, as KIFF words them"} {
 		if !strings.Contains(changes, collapse(want)) {
 			t.Errorf("changes missing %q", want)
 		}
+	}
+	// Past rows are worded with today's tool classes, and the table says so.
+	if !strings.Contains(changes, collapse("Each change is worded as KIFF words its tools today.")) {
+		t.Error("the history must say its rows are worded as KIFF words its tools today")
+	}
+	if strings.Contains(changes, "Per action") {
+		t.Error("the history still words a change's terms itself")
 	}
 	if strings.Contains(changes, "FR-10042") {
 		t.Error("changes contains movements")
