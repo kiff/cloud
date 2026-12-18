@@ -40,6 +40,10 @@ type Mandate struct {
 	// HoldExpirySeconds is how long work held for the owner waits for an
 	// answer.
 	HoldExpirySeconds int64 `json:"hold_expiry_seconds,omitempty"`
+	// Lines are KIFF's words for the Card's terms, in the language the
+	// request asked for (WithLanguage): what the owner reads of the Card.
+	// Empty when KIFF couldn't word them.
+	Lines []string `json:"lines,omitempty"`
 }
 
 // ComesHome reports whether work outside this Card is held for its
