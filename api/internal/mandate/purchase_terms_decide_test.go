@@ -21,8 +21,35 @@ func buyingMandate() mandate.Mandate {
 
 func pay(amount int64, currency string, agentSays map[string]int64) mandate.Request {
 	r := req("agent://buyer", "CHECKOUT_PAY", "", agentSays)
-	r.PurchaseAmount, r.PurchaseCurrency = amount, currency
+	r.Purchase, r.PurchaseAmount, r.PurchaseCurrency = true, amount, currency
 	return r
+}
+
+// Invariant: a purchase is drawn at the case's most it can charge, in the
+// case's currency. A purchase whose case names no amount, or no currency,
+// is outside the Card, never drawn as 0, and the day keeps its room.
+// Category: money
+// Attack: a case opened with no most (0) or no currency, so the pay draws nothing on the Card's day
+// Refused: outside the Card, the amount uncountable
+func TestAPurchaseWithNoAmountOrCurrencyIsNeverDrawnAsNothing(t *testing.T) {
+	ctx := context.Background()
+	s := seeded(t, buyingMandate())
+	a := mandate.NewAuthorizer(s, nil, at(base))
+	a.ReadsPurchaseTerms(true)
+	for name, r := range map[string]mandate.Request{
+		"no amount":   pay(0, "EUR", nil),
+		"no currency": pay(4000, "", nil),
+		"no either":   pay(0, "", map[string]int64{mandate.PurchaseAmountParam: 1}),
+	} {
+		if d, err := a.Authorize(ctx, "t1", "p-"+name, r); err != nil || d.Allowed() {
+			t.Fatalf("%s: %+v %v", name, d, err)
+		}
+	}
+	for i, amount := range []int64{5000, 3000} {
+		if d, err := a.Authorize(ctx, "t1", fmt.Sprintf("p-day-%d", i), pay(amount, "EUR", nil)); err != nil || !d.Allowed() {
+			t.Fatalf("the day's room after the refused ones, %d: %+v %v", i, d, err)
+		}
+	}
 }
 
 // Invariant: with the purchase rule read as the Card's terms (3.4 step 3,

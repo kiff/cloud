@@ -494,9 +494,30 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	return o, proposalResponse{}, false
 }
 
+type purchaseCaseKey struct{}
+
+// purchaseCase is what a pay's decision reads of its case: the most it can
+// charge and its currency (mandate.Request.PurchaseAmount, Currency).
+type purchaseCase struct {
+	most     int64
+	currency string
+}
+
+// purchaseCaseInto marks req as a purchase drawn at its case's most, in its
+// case's currency, where ctx carries an opened case; a call without one is
+// as it came.
+func purchaseCaseInto(ctx context.Context, req *mandate.Request) {
+	if c, ok := ctx.Value(purchaseCaseKey{}).(purchaseCase); ok {
+		req.Purchase, req.PurchaseAmount, req.PurchaseCurrency = true, c.most, c.currency
+	}
+}
+
 // withPurchaseOpened is ctx for a pay's decision: one decided with its case
 // moves money as that case allows; one that isn't waits for the owner.
+// Either is drawn at the case's most (purchaseCaseInto).
 func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
+	c := o.row.Case
+	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency})
 	if o.decided {
 		return withPurchaseDecided(ctx)
 	}

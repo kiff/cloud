@@ -495,16 +495,32 @@ const PurchaseAmountParam = "kiff.purchase_max"
 // purchaseTermsFor is ms and req for a purchase drawn on the Card's own
 // ledger: req carries KIFF's amount under PurchaseAmountParam, and each Card
 // whose grant for the action buys in the purchase's currency reads its rule
-// as terms (WithPurchaseTerms). A request that isn't a purchase is as it came.
+// as terms (WithPurchaseTerms); one in another currency, or a purchase with
+// no amount or no currency, allows it nothing. A request that isn't a
+// purchase (Request.Purchase) is as it came.
 func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
-	if req.PurchaseAmount <= 0 {
+	if !req.Purchase {
 		return ms, req
 	}
+	// KIFF's amount, replacing any value the agent put under its name. A
+	// case with no amount can't be counted, never as 0: the amount is
+	// uncountable, so every buying grant's figure refuses it. One with no
+	// currency matches no rule's (each names one), so it is refused below.
 	params := maps.Clone(req.Parameters)
 	if params == nil {
 		params = map[string]int64{}
 	}
-	params[PurchaseAmountParam] = req.PurchaseAmount
+	counted := req.PurchaseAmount > 0
+	if counted {
+		params[PurchaseAmountParam] = req.PurchaseAmount
+	} else {
+		uncountable := maps.Clone(req.Uncountable)
+		if uncountable == nil {
+			uncountable = map[string]bool{}
+		}
+		uncountable[PurchaseAmountParam] = true
+		req.Uncountable = uncountable
+	}
 	req.Parameters = params
 	out := make([]Mandate, len(ms))
 	for i, m := range ms {
@@ -513,12 +529,13 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 			if g.Action != req.Action || g.Purchase == nil {
 				continue
 			}
-			if strings.EqualFold(g.Purchase.Currency, req.PurchaseCurrency) {
+			if counted && strings.EqualFold(g.Purchase.Currency, req.PurchaseCurrency) {
 				out[i] = WithPurchaseTerms(m, PurchaseAmountParam)
 			} else {
-				// A purchase in another currency than the rule's is outside
-				// the Card, never summed into its totals: any amount is over
-				// a per-call figure of 0.
+				// A purchase in another currency than the rule's, or with
+				// no amount, is outside the Card, never summed into its
+				// totals: any amount is over a per-call figure of 0, and
+				// none is uncountable.
 				out[i] = withNothingAllowed(m, g.Action)
 			}
 			break

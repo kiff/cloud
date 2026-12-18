@@ -126,11 +126,14 @@ type Request struct {
 	// Parameters are the proposal's numeric parameters, already
 	// validated against the action contract by the time this runs.
 	Parameters map[string]int64
-	// PurchaseAmount and PurchaseCurrency are a purchase's most it can
-	// charge, in minor units, and its checkout's currency, from its case:
-	// KIFF's own, set in process, never read from a request's body. With the
-	// purchase terms read (Authorizer.ReadsPurchaseTerms), a buying grant's
-	// rule in that currency is drawn on the Card's ledger with this amount.
+	// Purchase marks a pay whose purchase case KIFF opened; PurchaseAmount
+	// and PurchaseCurrency are that case's most it can charge, in minor
+	// units, and its checkout's currency: KIFF's own, set in process, never
+	// read from a request's body. With the purchase terms read
+	// (Authorizer.ReadsPurchaseTerms), a buying grant's rule in that
+	// currency is drawn on the Card's ledger with this amount; a purchase
+	// with no amount or no currency is outside the Card.
+	Purchase         bool   `json:"-"`
 	PurchaseAmount   int64  `json:"-"`
 	PurchaseCurrency string `json:"-"`
 	// AmountArg is the argument the call carries its money amount under, as

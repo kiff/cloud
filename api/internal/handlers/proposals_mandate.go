@@ -307,6 +307,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 	}
 	h.classInto(ctx, id.Tenant, &req)
 	withEachCallWhy(&req, classFrom(ctx).eachCallWhy)
+	purchaseCaseInto(ctx, &req)
 	return req
 }
 
