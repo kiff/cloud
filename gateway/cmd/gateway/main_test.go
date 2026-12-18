@@ -57,3 +57,19 @@ func TestTheConnectionHandlerIsGivenTheControlTransport(t *testing.T) {
 		t.Fatalf("the connection handler isn't given the control transport: %s", s[i:i+max(end, 0)])
 	}
 }
+
+// The planques beside this KIFF are set before the gateway records its tools'
+// classes at start: a reviewed row that holds only by planque's cut (the
+// charge read) lowers a tool only on one of their grants, so recorded before
+// them, every such grant was raised by its name at each start.
+func TestThePlanquesAreSetBeforeTheClassesAreRecorded(t *testing.T) {
+	src, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(src)
+	set, record := strings.Index(s, "gateway.SetPlanqueURLs("), strings.Index(s, "catalog.RecordClasses(")
+	if set < 0 || record < 0 || set > record {
+		t.Fatalf("SetPlanqueURLs at %d, RecordClasses at %d: the planques must be set first", set, record)
+	}
+}
