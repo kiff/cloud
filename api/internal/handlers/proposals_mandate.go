@@ -423,14 +423,15 @@ func mandateMessage(d mandate.Decision) string {
 // an approval binds to.
 func stringParameters(params map[string]any) (resources, unreadable map[string]string) {
 	// Grouped as Go's decoder matches a key to a field (foldKey: simple
-	// Unicode folding, so "cuſtomer" is "customer"), never by lower case
-	// alone: two keys a tool could read into one field make every name
-	// they stand for unreadable. Each still reads under its lower case.
+	// Unicode folding, so "cuſtomer" is "customer") and as KIFF keys it
+	// (lower case, so "İnvoice" is "invoice"): two keys a tool could read
+	// into one field, or KIFF under one name, make every name they stand for
+	// unreadable. Each still reads under its lower case.
 	type sentKey struct{ lower, sent string }
 	byFold := map[string][]sentKey{}
 	for k, v := range params {
 		key := strings.ToLower(k)
-		byFold[foldKey(k)] = append(byFold[foldKey(k)], sentKey{key, k + "\x00" + fmt.Sprint(v)})
+		byFold[foldKey(key)] = append(byFold[foldKey(key)], sentKey{key, k + "\x00" + fmt.Sprint(v)})
 		if s, ok := v.(string); ok {
 			if resources == nil {
 				resources = map[string]string{}
@@ -496,12 +497,12 @@ func numericParameters(params map[string]any) (map[string]int64, map[string]bool
 	}
 	out := make(map[string]int64, len(params))
 	uncountable := make(map[string]bool)
-	// Two names one field to Go's decoder (foldKey) make each uncountable,
-	// as two in different case did.
+	// Two names one field to Go's decoder (foldKey), or one name to KIFF
+	// (lower case: "quantİty" is "quantity"), make each uncountable.
 	seen := make(map[string]string, len(params))
 	for k, v := range params {
-		fold := foldKey(k)
 		k = strings.ToLower(k)
+		fold := foldKey(k)
 		if first, dup := seen[fold]; dup {
 			delete(out, first)
 			uncountable[first] = true

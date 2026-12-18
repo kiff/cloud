@@ -293,4 +293,11 @@ func TestNumericParametersRefusesAVariantGoFoldsTogether(t *testing.T) {
 	if _, ok := numeric["amount_cents"]; ok || !uncountable["amount_cents"] || !uncountable["amount_centſ"] {
 		t.Fatalf("numeric = %v, uncountable = %v", numeric, uncountable)
 	}
+	// İ (U+0130) beside i: one name to KIFF, whatever the map's order.
+	for range 50 {
+		numeric, uncountable = numericParameters(map[string]any{"quantity": float64(100), "quant\u0130ty": float64(1)})
+		if _, ok := numeric["quantity"]; ok || !uncountable["quantity"] {
+			t.Fatalf("quantity beside quantİty: numeric = %v, uncountable = %v", numeric, uncountable)
+		}
+	}
 }

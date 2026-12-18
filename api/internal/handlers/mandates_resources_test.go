@@ -117,6 +117,14 @@ func TestStringParametersFoldAsGoReadsAField(t *testing.T) {
 	if _, ok := got["kind"]; ok || unreadable["kind"] == "" {
 		t.Fatalf("kind beside the Kelvin sign: resources %v, unreadable %v", got, unreadable)
 	}
+	// İ (U+0130) has no fold partner, but KIFF keys it by lower case, as
+	// "i": beside "invoice" neither can be read, whatever the map's order.
+	for range 50 {
+		got, unreadable = stringParameters(map[string]any{"invoice": "in_other", "\u0130nvoice": "in_42"})
+		if _, ok := got["invoice"]; ok || unreadable["invoice"] == "" {
+			t.Fatalf("invoice beside İnvoice: resources %v, unreadable %v", got, unreadable)
+		}
+	}
 	got, unreadable = stringParameters(map[string]any{"cuſtomer": "cus_other"})
 	if got["customer"] != "" || got["cuſtomer"] != "cus_other" || unreadable != nil {
 		t.Fatalf("cuſtomer alone: resources %v, unreadable %v; want it under its own name only", got, unreadable)
