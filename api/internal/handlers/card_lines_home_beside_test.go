@@ -51,7 +51,7 @@ func inForceLines(t *testing.T, m mandate.Mandate, classes map[string]tooloutcom
 // refusing Card, while KIFF holds every such call for the owner through the Card beside it
 // Refused: "asks" beside a Card in force for the same agent, in force, that comes home and covers each call; "refused"
 // alone, beside a Card held by another agent, one no longer in force, one that refuses too, or one that covers only some
-// of the calls; the same pair in one draft reads "asks"; the marker is never served
+// of the calls; the same pair in one draft reads "asks", and two drafted Cards that both refuse each read "refused"; the marker is never served
 func TestARefusingCardBesideOneThatComesHomeSaysTheCallAsks(t *testing.T) {
 	now := time.Date(2026, 12, 18, 9, 0, 0, 0, time.UTC)
 	en := wordsIn("en")
@@ -114,6 +114,13 @@ func TestARefusingCardBesideOneThatComesHomeSaysTheCallAsks(t *testing.T) {
 	}
 	if got := jsonStrings(drafted(r, h)[0]["lines"]); !slices.Contains(got, asks) || slices.Contains(got, refused) {
 		t.Errorf("drafted beside a Card that comes home: %q, want %q", got, asks)
+	}
+	// Two drafted Cards that both refuse: neither takes the ask, so each reads refused.
+	r2 := card("r2", mandate.OnExceedRefuse, refundGrant())
+	for i, c := range drafted(r, r2) {
+		if got := jsonStrings(c["lines"]); !slices.Contains(got, refused) || slices.Contains(got, asks) {
+			t.Errorf("drafted beside another refusing Card (%d): %q, want %q", i, got, refused)
+		}
 	}
 	if got := jsonStrings(drafted(r, some)[0]["lines"]); !slices.Contains(got, refused) {
 		t.Errorf("drafted beside a Card covering some calls: %q, want %q", got, refused)
