@@ -304,9 +304,6 @@ func TestACreate403IsThePlanOnlyByItsCode(t *testing.T) {
 		if _, err := cl.CreateDomainBearer(context.Background(), "abc", []byte("domain: x")); !errors.Is(err, c.want) {
 			t.Errorf("%s, YAML create: %v, want %v", name, err, c.want)
 		}
-		if _, err := cl.CreateDomainFromTemplateBearer(context.Background(), "abc", "card-refund"); !errors.Is(err, c.want) {
-			t.Errorf("%s, template create: %v, want %v", name, err, c.want)
-		}
 	}
 }
 
@@ -333,5 +330,36 @@ func TestADraft403IsReadByItsCode(t *testing.T) {
 		if _, err := c.ActivateDraftBearer(context.Background(), "abc", strings.Repeat("a", 64)); !errors.Is(err, want) {
 			t.Errorf("sign, code %q: %v, want %v", code, err, want)
 		}
+		if _, err := c.PutTemplateDraftBearer(context.Background(), "abc", "card-refund"); !errors.Is(err, want) {
+			t.Errorf("save a template, code %q: %v, want %v", code, err, want)
+		}
+	}
+}
+
+// A template draft is saved by its slug alone: no body, the slug in the
+// query, and a 409 is the account's unknown currency.
+func TestATemplateDraftIsSavedByItsSlugAlone(t *testing.T) {
+	t.Parallel()
+	var got string
+	var body []byte
+	srv := fakeAPI(t, map[string]http.HandlerFunc{
+		"PUT /v1/me/domain/draft": func(w http.ResponseWriter, r *http.Request) {
+			got = r.URL.RawQuery
+			body, _ = io.ReadAll(r.Body)
+			if r.URL.Query().Get("template") == "unknown-unit" {
+				w.WriteHeader(http.StatusConflict)
+				_, _ = w.Write([]byte(`{"error":"account_unit_unknown"}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"parsed":{"domain":"card-refund"}}`))
+		},
+	})
+	c := newSessionClient(t, srv)
+	d, err := c.PutTemplateDraftBearer(context.Background(), "abc", "card-refund")
+	if err != nil || d.Parsed == nil || d.Parsed.Domain != "card-refund" || got != "template=card-refund" || len(body) != 0 {
+		t.Errorf("saved %v %v, query %q, body %q", d, err, got, body)
+	}
+	if _, err := c.PutTemplateDraftBearer(context.Background(), "abc", "unknown-unit"); !errors.Is(err, apiclient.ErrAccountUnitUnknown) {
+		t.Errorf("409: %v", err)
 	}
 }

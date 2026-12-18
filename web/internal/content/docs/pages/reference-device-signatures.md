@@ -109,9 +109,10 @@ The window ends after 5 minutes with no use, with no other cap: each
 routine action KIFF accepts inside it, and each device-signed
 `POST /v1/me/window/{id}/renew` (empty body; send it while the person uses
 the app, at most every 30 seconds), moves its end to 5 minutes later. A
-renewal for a window that has ended, or from another session, answers
-`409 window_required` and reopens nothing. It also ends on sign-out, a
-halt, a revoked device or session, and `POST /v1/me/window/{id}/close`
+renewal for a window that has ended, or from another session on the device
+that opened it, answers `409 window_required` and reopens nothing. An
+unknown window, or another device's, answers `404 no_such_window`.
+The window also ends on sign-out, a halt, a revoked device or session, and `POST /v1/me/window/{id}/close`
 (the screen locked). Widening a Card, extra room, resume and sharing are
 never routine (`critical_key_required`), inside a window or not.
 
