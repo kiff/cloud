@@ -314,3 +314,25 @@ func TestACardsOwnTermOnTheSameCountStaysTheOwners(t *testing.T) {
 		t.Fatalf("past the Card's own hourly count, within the rule's day: %+v %v", d, err)
 	}
 }
+
+// Invariant: the rule's own per-purchase figure is refused on a Card that
+// sends what it can't allow to its owner, as on one that refuses: a
+// purchase over it is never held, so no approve-once can waive it.
+// Category: money
+// Attack: a buy over the per-purchase figure on an owner Card, held for the owner and approved once past the rule
+// Refused: the purchase, with nothing held and nothing drawn
+func TestAPurchaseOverItsPerPurchaseFigureIsRefusedOnAnOwnerCard(t *testing.T) {
+	ctx := context.Background()
+	card := buyingMandate()
+	card.OnExceed = mandate.OnExceedOwner
+	s := seeded(t, card)
+	a := mandate.NewAuthorizer(s, nil, at(base))
+	a.ReadsPurchaseTerms(true)
+	d, err := a.Authorize(ctx, "t1", "p-over", pay(6000, "EUR", nil))
+	if err != nil || d.Allowed() || d.Outcome == mandate.OutcomeOwnerRequired || d.ExceptionID != "" || d.NewlyHeld {
+		t.Fatalf("over the per-purchase figure on an owner Card: %+v %v", d, err)
+	}
+	if d, err := a.Authorize(ctx, "t1", "p-within", pay(5000, "EUR", nil)); err != nil || !d.Allowed() {
+		t.Fatalf("at the per-purchase figure, with the day's room untouched: %+v %v", d, err)
+	}
+}
