@@ -555,3 +555,33 @@ func TestARenewalSlidesTheWindowOnlyWhileItIsOpenForItsSession(t *testing.T) {
 		t.Errorf("a tap after Close and a renewal: %d %v", code, out)
 	}
 }
+
+// Invariant: a replayed routine approval never slides the window: only a fresh signature is a use
+// Category: authority
+// Attack: a signed request inside the window, sent again later, keeps the window open with no one using the app
+// Refused: the replay answers signature_replayed and the window's end stays where the first approval put it
+func TestAReplayedApprovalNeverSlidesTheWindow(t *testing.T) {
+	t.Parallel()
+	r := newWindowRig(t)
+	win := r.open()
+	start := r.now
+	r.now = start.Add(time.Minute)
+	body := `{"n":1}`
+	sig := signRequestWindow(t, r.device, "tenant-1", http.MethodPost, "/v1/me/mandates", body, r.now, win)
+	if code, out := r.call(r.phone, http.MethodPost, "/v1/me/mandates", body, sig); code != http.StatusCreated {
+		t.Fatalf("the approval: %d %v", code, out)
+	}
+	slid, _ := r.windows.Get(context.Background(), win)
+	if !slid.ExpiresAt.Equal(start.Add(6 * time.Minute)) {
+		t.Fatalf("the approval at 1:00 left the window ending at %v", slid.ExpiresAt)
+	}
+	// The same signed request, 2 minutes later: within the signature's time,
+	// past the 30-second floor, so a slide would show.
+	r.now = start.Add(3 * time.Minute)
+	if code, out := r.call(r.phone, http.MethodPost, "/v1/me/mandates", body, sig); code != http.StatusConflict || out["error"] != "signature_replayed" {
+		t.Errorf("the replay: %d %v", code, out)
+	}
+	if w, _ := r.windows.Get(context.Background(), win); !w.ExpiresAt.Equal(slid.ExpiresAt) {
+		t.Errorf("a replay moved the window's end from %v to %v", slid.ExpiresAt, w.ExpiresAt)
+	}
+}
