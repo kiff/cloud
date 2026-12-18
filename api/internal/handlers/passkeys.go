@@ -148,6 +148,14 @@ func passkeyView(p auth.StoredPasskey) map[string]any {
 	if p.DeviceID != "" {
 		v["device_id"] = p.DeviceID
 	}
+	// Added in a browser on kiff.dev: how, and for an email code when it
+	// starts to approve (it approves nothing until then).
+	if p.InBrowser() {
+		v["added_by"] = p.AddedBy
+	}
+	if p.HoldUntil != nil {
+		v["approves_from"] = p.HoldUntil.UTC().Format(time.RFC3339)
+	}
 	return v
 }
 
