@@ -36,7 +36,17 @@ func TestTheClassStoredAtConnectIsTheClassACallGets(t *testing.T) {
 			t.Errorf("%s: stored %s at connect, a call gets %s", c.Name, stored, call)
 		}
 	}
-	if got := classOf(details).Class; got != string(gateway.ClassRead) {
-		t.Errorf("Setup's details read is stored %s at connect, want read", got)
+	// The Eval's charge read as planque registers it: stripe_api_read pinned
+	// to GetChargesCharge on planque's grant, its input narrowed to the
+	// charge's id, its answer cut by planque. Its reviewed row makes it a
+	// read, and it's stored as one at connect (Setup Eval run 18: stored
+	// money, so the draft's openings put it on a money lookups' Card).
+	charge := Connection{Name: "read_charge", UpstreamTool: "read_charge", VendorTool: "stripe_api_read", App: "kiff-eval-payments", ReadOnly: true,
+		Mode: gateway.ModeRelay, URL: grant, Audience: grant,
+		FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"GetChargesCharge","stripe_context":"acct_test"}`),
+		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false,"required":["id","idempotency_key"],"properties":{"id":{"type":"string"},` +
+			`"idempotency_key":{"type":"string"},"stripe_api_operation_id":{"type":"string","const":"GetChargesCharge"},"stripe_context":{"type":"string","const":"acct_test"}}}`)}
+	if got := classOf(charge).Class; got != string(gateway.ClassRead) {
+		t.Errorf("the Eval's charge read is stored %s at connect, want read", got)
 	}
 }
