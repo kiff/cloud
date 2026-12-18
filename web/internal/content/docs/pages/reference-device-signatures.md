@@ -250,7 +250,10 @@ no_phone_to_ask`.
   computer showed and nothing else: `{"digest", "kiff_profile"?}`, lowercase
   hex SHA-256 values and a language tag, in its JCS bytes (keys sorted, no
   whitespace, an empty language left out), so the computer can't show the phone
-  words of its own. The phone reads the grant from planque itself, builds the
+  words of its own. In `kiff_profile`, `profile_sha256` and `words_sha256` are
+  what `POST /v1/profiles/words` answers for the grant's profile in that
+  language: `words_sha256` is the SHA-256 of the JCS bytes of the `words`
+  object, which an app can compute from the words it drew. The phone reads the grant from planque itself, builds the
   same body from its read, and signs only when the two are the same bytes;
   otherwise it signs nothing and ends the ask with `POST
   /v1/me/asks/{id}/decline` and `{"reason": "stale"}`: the ask reads

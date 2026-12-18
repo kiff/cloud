@@ -6,11 +6,14 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -20,6 +23,8 @@ import (
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/permit"
+	"github.com/kiff/cloud/api/internal/profile"
 )
 
 // Add this Mac (design/add-this-mac.md): a computer paired in phone mode asks
@@ -838,5 +843,50 @@ func TestAComputerWhoseAsksKeepGoingStaleIsHeldForTheHour(t *testing.T) {
 	}
 	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": `{"digest":"` + d + `"}`}); st != http.StatusTooManyRequests || out["error"] != "asks_stale" {
 		t.Fatalf("past the cap: %d %v", st, out)
+	}
+}
+
+// Invariant: a grant ask with a profile carries the hashes the words route
+// answers, which any app can compute itself: words_sha256 is the SHA-256 of
+// the JCS bytes of the words object, and the ask is accepted only with its
+// kiff_profile members in JCS order. This pins a worked example for the apps.
+// Category: integrity
+// Attack: an app sends kiff_profile out of JCS order
+// Refused: 400 not_askable
+func TestAGrantAskWithAProfileCarriesTheWordsRoutesOwnHashes(t *testing.T) {
+	raw, err := os.ReadFile("../profile/testdata/valid/browser-pay.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ version, lang string }{{profile.WordsVersion, ""}, {profile.WordsVersion2, "de"}} {
+		a, err := renderVersion(raw, c.version, c.lang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The app's own hash: JCS of the words object it drew, then SHA-256.
+		drawn, _ := json.Marshal(a.Words)
+		jcs, err := permit.Canonicalize(drawn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sum := sha256.Sum256(jcs); hex.EncodeToString(sum[:]) != a.WordsSHA256 {
+			t.Fatalf("%s %q: words_sha256 isn't SHA-256(JCS(words))", c.version, c.lang)
+		}
+		r := newAskRig(t)
+		m := mac()
+		d := strings.Repeat("0a", 32)
+		url := "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve"
+		lang := ""
+		if c.lang != "" {
+			lang = `,"words_lang":"` + c.lang + `"`
+		}
+		inOrder := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + a.ProfileSHA256 + `"` + lang + `,"words_sha256":"` + a.WordsSHA256 + `"}}`
+		outOfOrder := `{"digest":"` + d + `","kiff_profile":{"words_sha256":"` + a.WordsSHA256 + `"` + lang + `,"profile_sha256":"` + a.ProfileSHA256 + `"}}`
+		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": outOfOrder}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s %q out of JCS order: %d %v", c.version, c.lang, st, out)
+		}
+		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": inOrder}); st != http.StatusCreated {
+			t.Errorf("%s %q in JCS order: %d %v", c.version, c.lang, st, out)
+		}
 	}
 }
