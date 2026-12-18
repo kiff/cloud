@@ -1120,6 +1120,9 @@ var DefaultRules = map[string]membership.Capability{
 	// A person submitting a draft confirms it when they may; one who may
 	// not leaves it for someone who can.
 	"POST /v1/me/agent-drafts": membership.CapRead,
+	// A draft a signed batch carries (auth.SignedDraftRoute): only with
+	// the grant that batch's signature earned.
+	"POST /v1/me/agent-drafts/signed": membership.CapRead,
 	// Drafts that only wait (kiff/tafs#107); confirming them is cards.manage.
 	"POST /v1/me/agent-drafts/restore":      membership.CapRead,
 	"POST /v1/me/agent-drafts/preview":      membership.CapRead,
@@ -1271,6 +1274,11 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 			// A coach grant admits only the body it was issued for (coach_grant.go).
 			if strings.HasPrefix(strings.TrimSpace(r.Header.Get(DeviceGrantHeader)), CoachGrantPrefix) {
 				return SignedWith{}, false, p.useCoachGrant(w, r, id, pattern)
+			}
+			// A signed batch's draft counts as the batch's signature did.
+			if pattern == SignedDraftRoute {
+				with, ok := p.useSignedDraftGrant(w, r, id)
+				return with, ok, ok
 			}
 			return SignedWith{}, false, p.useGrant(w, r, id, pattern)
 		}

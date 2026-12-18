@@ -44,6 +44,10 @@ type API interface {
 	// apply: the tools named, by their titles, and the Cards in force they
 	// come under (apps/api's POST /v1/me/connections/preview).
 	PreviewBatch(ctx context.Context, key, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass, tools []string) (int, []byte, error)
+	// SubmitSignedDraft hands apps/api a signed batch's bytes, under the
+	// grant its signature earned, to submit the draft they carry (a batch's
+	// draft).
+	SubmitSignedDraft(ctx context.Context, key string, signed []byte) (int, []byte, error)
 	// CoachGrant asks apps/api to grant exactly this contract and these
 	// permit targets for the caller's session, which it does only when they
 	// add or replace Coach's listed tools and change nothing else.

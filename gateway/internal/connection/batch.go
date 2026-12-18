@@ -30,6 +30,36 @@ const maxBatch = 32
 
 type batchRequest struct {
 	Connections []batchConnection `json:"connections"`
+	// Draft is an agent draft the same signature submits, once the batch
+	// is connected (its contract_digest is the contract after it): one
+	// approval connects the tools and puts the Cards in force. Notice is
+	// the notice its signer read with it, {v, digest}. apps/api reads both
+	// from the signed bytes themselves (SubmitSignedDraft), never from here.
+	Draft  json.RawMessage `json:"draft"`
+	Notice json.RawMessage `json:"notice"`
+}
+
+// present reports whether a JSON field was sent with a value.
+func present(raw json.RawMessage) bool {
+	t := bytes.TrimSpace(raw)
+	return len(t) > 0 && !bytes.Equal(t, []byte("null"))
+}
+
+// checkBatchDraft says why a batch's draft and notice can't be taken, or "".
+func checkBatchDraft(req batchRequest, device bool) string {
+	if !present(req.Draft) {
+		if present(req.Notice) {
+			return "a notice is confirmed with the draft it was read with: the batch carries no draft"
+		}
+		return ""
+	}
+	if t := bytes.TrimSpace(req.Draft); t[0] != '{' {
+		return "draft is the agent draft to submit, as agent-drafts takes it"
+	}
+	if !device {
+		return "a batch carries a draft only from a phone or computer that signs it: submit the draft to agent-drafts"
+	}
+	return ""
 }
 
 // batchConnection is one connection of a batch. Replace takes the name over
@@ -63,7 +93,12 @@ func (h *Handler) createBatch(w http.ResponseWriter, r *http.Request, c caller) 
 		writeErr(w, http.StatusBadRequest, "the request body must be a JSON object with the documented fields")
 		return
 	}
-	if msg := checkBatch(req.Connections); msg != "" {
+	withDraft := present(req.Draft)
+	if msg := checkBatch(req.Connections, withDraft); msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
+		return
+	}
+	if msg := checkBatchDraft(req, c.me.DeviceSession); msg != "" {
 		writeErr(w, http.StatusBadRequest, msg)
 		return
 	}
@@ -155,7 +190,32 @@ func (h *Handler) createBatch(w http.ResponseWriter, r *http.Request, c caller) 
 	if replaced == nil {
 		replaced = []string{}
 	}
-	writeJSON(w, status, map[string]any{"connected": made, "already": kept, "replaced": replaced})
+	out := map[string]any{"connected": made, "already": kept, "replaced": replaced}
+	if withDraft {
+		// The draft, once its tools are there: apps/api takes it from the
+		// signed bytes, as the signature's. A refusal keeps what was
+		// connected; the batch sent again, signed again, finds those tools
+		// already there and submits the draft.
+		dstatus, answer, err := h.API.SubmitSignedDraft(r.Context(), c.key, b)
+		switch {
+		case err != nil || dstatus >= 500:
+			if err == nil {
+				err = errors.New("apps/api answered " + strconv.Itoa(dstatus))
+			}
+			if h.Logger != nil {
+				h.Logger.WarnContext(r.Context(), "connections: batch draft unavailable", slog.String("err", err.Error()))
+			}
+			out["draft"] = map[string]string{"error": "KIFF couldn't take the draft; approve the batch again"}
+			status = http.StatusServiceUnavailable
+		case dstatus >= 400:
+			out["draft"] = json.RawMessage(answer)
+			status = dstatus
+		default:
+			out["draft"] = json.RawMessage(answer)
+			status = http.StatusCreated
+		}
+	}
+	writeJSON(w, status, out)
 }
 
 // previewBatch serves POST /v1/connections/batch/preview {connections,
@@ -188,14 +248,15 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 		writeErr(w, http.StatusBadRequest, "the request body must be {connections, draft}: the batch, and the agent draft to word if there is one")
 		return
 	}
-	if msg := checkBatch(req.Connections); msg != "" {
+	// No draft: the batch is asked alone, under the Cards already in force,
+	// and KIFF words what connecting it does. A draft that is there is an
+	// agent draft, or the preview is refused. A batch alone connects at
+	// least one tool; with a draft, its tools may all be there already.
+	alone := req.Draft == nil
+	if msg := checkBatch(req.Connections, !alone); msg != "" {
 		writeErr(w, http.StatusBadRequest, msg)
 		return
 	}
-	// No draft: the batch is asked alone, under the Cards already in force,
-	// and KIFF words what connecting it does. A draft that is there is an
-	// agent draft, or the preview is refused.
-	alone := req.Draft == nil
 	if !alone && (len(bytes.TrimSpace(req.Draft)) == 0 || bytes.TrimSpace(req.Draft)[0] != '{') {
 		writeErr(w, http.StatusBadRequest, "draft is the agent draft to word, as agent-drafts takes it")
 		return
@@ -274,8 +335,13 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 // checkBatch says what's wrong with a batch's size or its kind, or "".
 // Only the account's own control server: a vendor's tool is connected one
 // at a time, as the owner sets each one up.
-func checkBatch(conns []batchConnection) string {
-	if len(conns) == 0 || len(conns) > maxBatch {
+func checkBatch(conns []batchConnection, withDraft bool) string {
+	// With a draft, the tools may all be there already: the batch then
+	// submits the draft alone, under the same signature.
+	if withDraft && conns == nil {
+		return "a batch lists its connections, [] when its draft's tools are all there"
+	}
+	if (len(conns) == 0 && !withDraft) || len(conns) > maxBatch {
 		return "a batch connects between 1 and " + strconv.Itoa(maxBatch) + " tools"
 	}
 	for i := range conns {

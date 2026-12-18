@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"io"
 	"net/http"
@@ -38,7 +39,23 @@ var DeviceGrantRoutes = []string{
 	"PUT /v1/me/domains/gateway",
 	"POST /v1/me/domains",
 	"PUT /v1/me/permit-targets",
+	SignedDraftRoute,
 }
+
+// SignedDraftRoute submits the agent draft a signed batch carries: the
+// gateway's POST /v1/connections/batch {connections, draft, notice}, under
+// one signature. Its body is the batch's bytes exactly as the device signed
+// them, and a grant admits it only when they are (useSignedDraftGrant): the
+// draft and its notice are read from what the person signed, never from
+// anything beside it.
+const SignedDraftRoute = "POST /v1/me/agent-drafts/signed"
+
+// SignedBatchMethod and SignedBatchURI are the signed request a grant's
+// draft comes from: the gateway's batch.
+const (
+	SignedBatchMethod = http.MethodPost
+	SignedBatchURI    = "/v1/connections/batch"
+)
 
 // grantedDomain is the one domain a grant may create.
 const grantedDomain = "gateway"
@@ -99,6 +116,79 @@ func IssueDeviceGrant(ctx context.Context, made SignedRequests, id Identity, now
 		return "", time.Time{}, errors.New("auth: device grant collision")
 	}
 	return token, until, nil
+}
+
+func grantBodyID(issued []byte, key, method, uri, bodySHA256 string) []byte {
+	sum := sha256.Sum256(append(append([]byte("kiff.device-grant.body\n"), issued...), []byte("\n"+key+"\n"+method+"\n"+uri+"\n"+bodySHA256)...))
+	return sum[:]
+}
+
+// RecordGrantBody keeps, beside grant, the request whose signature earned
+// it and the key that signed it (KeyDevice or KeyCritical), until the grant
+// ends: a signed batch's draft is submitted with it only when the bytes are
+// that request's body (SignedDraftRoute), and counts as that key's.
+func RecordGrantBody(ctx context.Context, made SignedRequests, id Identity, grant, key, method, uri, bodySHA256 string, now, until time.Time) error {
+	if len(id.DeviceKey) == 0 || id.DeviceSessionID == "" {
+		return errors.New("auth: a device grant is for a phone's session")
+	}
+	fresh, err := made.Use(ctx, grantBodyID(deviceGrantID(id.Tenant, id.DeviceSessionID, grant), key, method, uri, bodySHA256), now, until)
+	if err != nil {
+		return err
+	}
+	if !fresh {
+		return errors.New("auth: device grant collision")
+	}
+	return nil
+}
+
+// useSignedDraftGrant admits SignedDraftRoute for id's phone session when
+// r carries a live grant of that session, not yet used for it, whose signed
+// request was the gateway's batch with exactly r's body. It answers how that
+// request was signed, so the draft counts as it would signed on its own
+// submit: with the approval key, or the device key alone. It writes the
+// refusal.
+func (p *RoutePolicy) useSignedDraftGrant(w http.ResponseWriter, r *http.Request, id Identity) (SignedWith, bool) {
+	refuse := func() (SignedWith, bool) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "device_grant_invalid",
+			"message": "this isn't the batch the device signed; sign it again"})
+		return SignedWith{}, false
+	}
+	if r.Body == nil || id.DeviceSessionID == "" {
+		return refuse()
+	}
+	b, err := io.ReadAll(io.LimitReader(r.Body, maxSignedBody+1))
+	if err != nil || len(b) > maxSignedBody {
+		return refuse()
+	}
+	r.Body = io.NopCloser(bytes.NewReader(b))
+	sum := sha256.Sum256(b)
+	bodySHA := hex.EncodeToString(sum[:])
+	now := time.Now()
+	if p.now != nil {
+		now = p.now()
+	}
+	issued := deviceGrantID(id.Tenant, id.DeviceSessionID, strings.TrimSpace(r.Header.Get(DeviceGrantHeader)))
+	key := ""
+	for _, k := range []string{KeyCritical, KeyDevice} {
+		seen, err := p.made.Seen(r.Context(), grantBodyID(issued, k, SignedBatchMethod, SignedBatchURI, bodySHA), now)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "device_grant_check_unavailable"})
+			return SignedWith{}, false
+		}
+		if seen {
+			key = k
+			break
+		}
+	}
+	if key == "" {
+		return refuse()
+	}
+	// The grant's one use for this route: after the body, so a wrong body
+	// spends nothing.
+	if !p.useGrant(w, r, id, SignedDraftRoute) {
+		return SignedWith{}, false
+	}
+	return SignedWith{Key: key}, true
 }
 
 // useGrant admits route for id's phone session when r carries a live grant

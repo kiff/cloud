@@ -93,6 +93,7 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 		return
 	}
 	mux.HandleFunc("POST /v1/me/agent-drafts", h.createDraft)
+	mux.HandleFunc("POST /v1/me/agent-drafts/signed", h.signedDraft)
 	mux.HandleFunc("POST /v1/me/agent-drafts/restore", h.restoreDraft)
 	mux.HandleFunc("POST /v1/me/agent-drafts/preview", h.previewDraft)
 	mux.HandleFunc("POST /v1/me/connections/preview", h.previewConnections)
@@ -683,7 +684,8 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	d := agentdrafts.D{ID: "drf_" + ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(), TenantID: tenantID,
 		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
 		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
-		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retireRest, FromHold: fromHold}
+		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retireRest, FromHold: fromHold,
+		Notice: draftNotice(r)}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		return agentdrafts.D{}, "", http.StatusInternalServerError, "save draft failed"
 	}
@@ -707,6 +709,9 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 	}
 	if lines := categoryLinesView(d.Lines, w); lines != nil {
 		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines)
+	}
+	if d.Notice != nil {
+		v["notice"] = map[string]any{"v": d.Notice.V, "digest": d.Notice.Digest} // confirmed with it, under one signature
 	}
 	if len(d.Retires) > 0 {
 		retires := make([]map[string]any, len(d.Retires))

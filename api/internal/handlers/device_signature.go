@@ -273,6 +273,17 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
 		return
 	}
+	// What the grant was earned by, kept beside it: a batch's draft is
+	// submitted with it only as that request's bytes, and counts as this
+	// key's signature (auth.SignedDraftRoute). A tap inside an approval
+	// window earns no draft: the window speaks only for its own taf's
+	// routine steps, so its draft is signed on its own submit.
+	if window == nil {
+		if err := auth.RecordGrantBody(r.Context(), h.made, id, grant, key, ask.method, ask.uri, ask.bodySHA256, now, until); err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
+			return
+		}
+	}
 	out := map[string]any{"signed": true, "key": key, "grant": grant, "grant_until": until.UTC().Format(time.RFC3339)}
 	if window != nil {
 		out["window"] = window

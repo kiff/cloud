@@ -56,3 +56,8 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS from_hold TEXT NOT 
 -- its own design): part of what's confirmed, never what's enforced.
 -- NULL for a draft with none, drawn from its Cards as before.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS lines JSONB NULL;
+
+-- The notice its signer confirmed with it, when one signature covered both
+-- (a batch's draft): {v, digest}, the version and the sha256 of the words
+-- as shown. NULL for every other draft.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS notice JSONB NULL;

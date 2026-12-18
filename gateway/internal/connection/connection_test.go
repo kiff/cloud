@@ -89,6 +89,31 @@ type fakeAPI struct {
 	// writeBefore is what each contract and targets write said it replaces.
 	writeBefore []string
 	coachRefuse bool
+	// signedDrafts are the signed bytes SubmitSignedDraft was sent, with
+	// the grant beside each; draftStatus and draftAnswer are its answer
+	// (201 and a draft view when unset), draftDown makes it unavailable.
+	signedDrafts []fakeSignedDraft
+	draftStatus  int
+	draftAnswer  string
+	draftDown    bool
+}
+
+type fakeSignedDraft struct {
+	key, grant string
+	body       []byte
+}
+
+func (f *fakeAPI) SubmitSignedDraft(ctx context.Context, key string, signed []byte) (int, []byte, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.signedDrafts = append(f.signedDrafts, fakeSignedDraft{key: key, grant: kiffapi.DeviceGrantFrom(ctx), body: append([]byte(nil), signed...)})
+	if f.draftDown {
+		return 0, nil, kiffapi.ErrUnavailable
+	}
+	if f.draftStatus != 0 {
+		return f.draftStatus, []byte(f.draftAnswer), nil
+	}
+	return http.StatusCreated, []byte(`{"id":"drf_1","status":"confirmed","notice":{"v":2,"digest":"d"}}`), nil
 }
 
 func (f *fakeAPI) CoachGrant(_ context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error) {
