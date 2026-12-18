@@ -68,15 +68,25 @@ func (a Aggregate) HoldsCallsOf(action string) bool {
 // every call of an action that declares its item: a call that names one is
 // past 0 for it, and one that names none can't be counted, so it is held.
 // It stops none of an action that doesn't declare it, which it doesn't
-// count. With declares nil, unread, it is taken to stop them, the asking
-// side. HoldsCallsOf is a count for no item on a calendar day alone, the one
-// the Card's lines word as "Each call asks you first".
+// count, nor any where declares are nil, unread: StopsPerItemOf says where
+// such a count may stop them. HoldsCallsOf is a count for no item on a
+// calendar day alone, the one the Card's lines word as "Each call asks you
+// first".
 func (a Aggregate) StopsCallsOf(action string, declares map[string]bool) bool {
 	q := a.Quantity
 	if q.Kind != KindCount || a.Limit != 0 || !q.countsAction(action) {
 		return false
 	}
-	return q.Per == "" || declares == nil || declares[strings.ToLower(q.Per)]
+	return q.Per == "" || declares[strings.ToLower(q.Per)]
+}
+
+// StopsPerItemOf says whether a is a count of 0 per item over action's
+// calls: it stops every one of them if action declares its item, and none
+// if it doesn't (StopsCallsOf), so where that wasn't read, whether it stops
+// them isn't known.
+func (a Aggregate) StopsPerItemOf(action string) bool {
+	q := a.Quantity
+	return q.Kind == KindCount && a.Limit == 0 && q.Per != "" && q.countsAction(action)
 }
 
 // OpensClass says whether g opens class for some of its calls: an opening
@@ -171,6 +181,12 @@ func (m Mandate) StopsCallsOf(action string, declares map[string]bool) bool {
 		}
 	}
 	return false
+}
+
+// StopsPerItemOf says whether m counts 0 calls of action per item
+// (Aggregate.StopsPerItemOf).
+func (m Mandate) StopsPerItemOf(action string) bool {
+	return slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool { return a.StopsPerItemOf(action) })
 }
 
 // HoldsCallsOf says whether m stops every call of action before it runs

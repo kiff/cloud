@@ -9,7 +9,7 @@ import (
 // Invariant: the predicates a Card's terms are read by say what the decision and the served gate need, each pinned case by case
 // Category: authority
 // Attack: a predicate widened in one place (a guard read as the owner's, a sum on any number read as the amount, a count of 0 in any window read as asking every call) so the gate or the decision reads a Card more loosely than signed
-// Refused: each case below holds; HoldsCallsOf keeps the calendar day the draft lines have always read; a count of 0 per item stops the calls of an action that declares its item, or whose declares are unread
+// Refused: each case below holds; HoldsCallsOf keeps the calendar day the draft lines have always read; a count of 0 per item stops the calls of an action that declares its item, and where the declares are unread it is only one that may
 func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 	sum := func(p string) mandate.Quantity { return mandate.Quantity{Kind: mandate.KindSum, Parameter: p} }
 	count := mandate.Quantity{Kind: mandate.KindCount}
@@ -40,11 +40,13 @@ func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 		"0 a calendar day holds":       {zeroDay.HoldsCallsOf(""), true},
 		"0 in a rolling hour":          {zeroHour.HoldsCallsOf(""), false},
 		"0 in a rolling hour stops":    {zeroHour.StopsCallsOf("", nil), true},
+		"0 per another action":         {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice", Actions: []string{"refund"}}, Limit: 0}.StopsPerItemOf("lookup"), false},
 		"0 a calendar day stops":       {zeroDay.StopsCallsOf("", none), true},
 		"0 per item, declared, stops":  {zeroPer.StopsCallsOf("", map[string]bool{"invoice": true}), true},
 		"0 per item, undeclared":       {zeroPer.StopsCallsOf("", map[string]bool{"customer": true}), false},
 		"0 per item, declares none":    {zeroPer.StopsCallsOf("", none), false},
-		"0 per item, unread, stops":    {zeroPer.StopsCallsOf("", nil), true},
+		"0 per item, unread":           {zeroPer.StopsCallsOf("", nil), false},
+		"0 per item may stop":          {zeroPer.StopsPerItemOf("") && !zeroDay.StopsPerItemOf("") && !owner.StopsPerItemOf(""), true},
 		"5 a day stops nothing":        {owner.StopsCallsOf("", nil), false},
 		"0 per item holds no call":     {mandate.Aggregate{Quantity: zeroPer.Quantity, Limit: 0, Window: day}.HoldsCallsOf(""), false},
 		"5 a day holds nothing":        {owner.HoldsCallsOf(""), false},

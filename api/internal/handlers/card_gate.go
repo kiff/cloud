@@ -169,6 +169,12 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	if zero && !m.ComesHome() {
 		v = gateView{class: v.class, gate: gateClosed}
 	}
+	// A count of 0 per item where what the tool declares wasn't read: it
+	// stops every call or none, so KIFF can't say which, unless K4 refuses
+	// them first. Never asks: a call it doesn't count would run unasked.
+	if !zero && tc.Declares == nil && m.StopsPerItemOf(g.Action) && v.gate != gateClosed {
+		v = gateView{class: v.class, gate: gateUnknown}
+	}
 	return v
 }
 

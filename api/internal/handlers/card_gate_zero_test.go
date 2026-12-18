@@ -13,7 +13,7 @@ import (
 // Invariant: a grant on a Card whose count of 0 holds every call of its action ("Each call asks you first") is served asks where the Card comes home, a read's and a change's too, and closed where it doesn't, as KIFF decides those calls: the count's breach holds each one for the owner or refuses it
 // Category: authority
 // Attack: a read the person agreed "asks you each time" is drafted on a Card that holds every call, KIFF holds each one, but the served gate says none, so an app or a check that reads the gate says the read runs unasked and refuses the right Card, or a Card that refuses every call reads as running within its limits
-// Refused: each row, in each window a total resets over, is checked against mandate.Trial on the same Card and call; a hands-out read keeps its access gate where the Card comes home and loses it where the Card refuses; a count of 0 per an item the tool declares asks or refuses alike, a call naming one and one naming none; a count of 0 over other actions, or per an item the tool doesn't declare, changes nothing
+// Refused: each row, in each window a total resets over, is checked against mandate.Trial on the same Card and call; a hands-out read keeps its access gate where the Card comes home and loses it where the Card refuses; a count of 0 per an item the tool declares asks or refuses alike, a call naming one and one naming none, and where what it declares is unread is served unknown, never asks; a count of 0 over other actions, or per an item the tool doesn't declare, changes nothing
 func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 	classes := map[string]tooloutcome.ToolClass{
 		"read_charge":    {Class: "read", Known: true, HandsOutRead: true},
@@ -125,8 +125,8 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 	// A count of 0 per an item the tool declares stops each of its calls: one
 	// that names an item is past 0 for it, one that names none can't be
 	// counted and is held. Asks where the Card comes home, closed where it
-	// refuses, as KIFF decides both calls; and where what the tool declares
-	// wasn't read, it asks too, the safe side.
+	// refuses, as KIFF decides both calls. Where what the tool declares
+	// wasn't read, it stops every call or none: unknown, never asks.
 	perInvoice := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "Invoice"}, Limit: 0, Window: mandate.WindowLifetime}
 	declaresInvoice := map[string]bool{"invoice": true, "note": true}
 	for _, onExceed := range []string{mandate.OnExceedOwner, mandate.OnExceedRefuse} {
@@ -139,11 +139,14 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 			if onExceed == mandate.OnExceedRefuse {
 				want = gateClosed
 			}
-			for name, declares := range map[string]map[string]bool{"declared": declaresInvoice, "unread": nil} {
+			for name, c := range map[string]struct {
+				declares map[string]bool
+				want     string
+			}{"declared": {declaresInvoice, want}, "unread": {nil, gateUnknown}} {
 				tc := classes[action]
-				tc.Declares = declares
-				if v := gateOfBeside(m, g, tc, nil, now); v.gate != want || v.why != "" || v.otherwise != "" {
-					t.Errorf("%s, 0 per invoice %s, on a Card that %s past its limits: %+v, want gate %s", action, name, onExceed, v, want)
+				tc.Declares = c.declares
+				if v := gateOfBeside(m, g, tc, nil, now); v.gate != c.want || v.why != "" || v.otherwise != "" {
+					t.Errorf("%s, 0 per invoice %s, on a Card that %s past its limits: %+v, want gate %s", action, name, onExceed, v, c.want)
 				}
 			}
 			for _, sent := range []map[string]string{{"invoice": "in_42"}, nil} {
@@ -157,6 +160,18 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 					t.Errorf("%s, 0 per invoice, sent %v, on a Card that %s: KIFF decides %s, the gate says %s", action, sent, onExceed, d.Outcome, want)
 				}
 			}
+		}
+	}
+
+	// Unread, a class the Card doesn't open stays closed: K4 refuses its
+	// calls before anything is counted.
+	for _, declares := range []map[string]bool{nil, declaresInvoice} {
+		g := mandate.Grant{Action: "archive"}
+		m := mandate.Mandate{ID: "card-per", Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{perInvoice}, OnExceed: mandate.OnExceedOwner}
+		tc := classes["archive"]
+		tc.Declares = declares
+		if v := gateOfBeside(m, g, tc, nil, now); v.gate != gateClosed {
+			t.Errorf("archive unopened, 0 per invoice, declares %v: gate %s, want closed", declares, v.gate)
 		}
 	}
 
