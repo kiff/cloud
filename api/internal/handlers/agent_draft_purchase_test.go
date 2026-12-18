@@ -304,4 +304,17 @@ func TestAPayWithNoRuleIsRefusedOnlyWhenTheDraftAddsIt(t *testing.T) {
 			t.Errorf("a new pay with no rule (%s): %d %s", action, code, msg)
 		}
 	}
+	// Only the same action is carried: a Card in force under the id with another no-rule grant (the checkout) and no pay
+	// carries nothing, so a draft of that id adding the pay with no rule adds it, and is refused.
+	checkout := map[string]any{"id": "shop-checkout", "subject": "agt_shop", "domain": "gateway",
+		"grants":     []any{map[string]any{"action": "browse_checkout_vqdf"}},
+		"aggregates": []any{map[string]any{"quantity": "count", "limit": 20, "window": "calendar_day"}}}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", checkout); rr.Code != http.StatusCreated {
+		t.Fatalf("a checkout Card issued directly: %d %s", rr.Code, rr.Body.String())
+	}
+	addsPay := `{"id":"shop-checkout","subject":"agt_shop","domain":"gateway","grants":[{"action":"browse_checkout_vqdf"},{"action":"browse_pay_vqdf","opens":[{"class":"money"}]}],` +
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
+	if code, msg := submit(addsPay); code != http.StatusBadRequest || !strings.Contains(msg, "pays a checkout, so its grant carries a purchase rule") {
+		t.Errorf("a pay added beside a carried checkout: %d %s", code, msg)
+	}
 }
