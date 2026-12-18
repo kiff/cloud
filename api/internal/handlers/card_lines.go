@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"reflect"
-	"slices"
 	"strings"
 	"time"
 
@@ -104,23 +103,32 @@ const homeBesideKey = "home_beside"
 // withHomeBeside marks, on each of a draft's Cards that refuses past its
 // limits, each grant whose calls another Card of the draft comes home for:
 // issued together, they're read together on a call (withOwnerAsk), as the
-// refused-and-held pair a money rule is written as. Only a Card read for the
-// same reader counts (sameDraftReader, as sameReader reads Cards in force),
-// and a grant of it applies where mandate.AppliesBeside says so.
+// refused-and-held pair a money rule is written as. Each Card is decoded once
+// (draftedCard), and only a Card read for the same reader counts
+// (mandate.SameReader, as for Cards in force), with a grant that applies
+// where mandate.AppliesBeside says so. A Card that doesn't decode pairs with
+// none: its lines say what it says alone.
 func withHomeBeside(cards []map[string]any) {
+	ms := make([]mandate.Mandate, len(cards))
+	ok := make([]bool, len(cards))
 	for i, c := range cards {
-		if jsonStr(c["on_exceed"]) == mandate.OnExceedOwner {
+		ms[i], ok[i] = draftedCard(c)
+	}
+	for i, c := range cards {
+		if !ok[i] || ms[i].ComesHome() {
 			continue
 		}
-		for _, g := range jsonObjects(c["grants"]) {
-			mine := mandate.Grant{Action: jsonStr(g["action"]), EntityStates: jsonStrings(g["entity_states"])}
-			for j, o := range cards {
-				if j == i || jsonStr(o["on_exceed"]) != mandate.OnExceedOwner || !sameDraftReader(c, o) {
+		for k, g := range jsonObjects(c["grants"]) {
+			if k >= len(ms[i].Grants) || !strings.EqualFold(ms[i].Grants[k].Action, jsonStr(g["action"])) {
+				continue
+			}
+			mine := ms[i].Grants[k]
+			for j, o := range ms {
+				if j == i || !ok[j] || !o.ComesHome() || !mandate.SameReader(ms[i], o) {
 					continue
 				}
-				for _, x := range jsonObjects(o["grants"]) {
-					theirs := mandate.Grant{Action: jsonStr(x["action"]), EntityStates: jsonStrings(x["entity_states"])}
-					if strings.EqualFold(theirs.Action, mine.Action) && mandate.AppliesBeside(theirs, mine) {
+				for _, x := range o.Grants {
+					if strings.EqualFold(x.Action, mine.Action) && mandate.AppliesBeside(x, mine) {
 						g[homeBesideKey] = true
 					}
 				}
@@ -129,25 +137,24 @@ func withHomeBeside(cards []map[string]any) {
 	}
 }
 
-// sameDraftReader says whether drafted Card o is read beside drafted Card c
-// on c's calls, as mandate's sameReader reads Cards in force: o is held by c's
-// subject, in the same domain (by id when either names one) and environment.
-func sameDraftReader(c, o map[string]any) bool {
-	holders := jsonStrings(o["subjects"])
-	if len(holders) == 0 {
-		holders = []string{jsonStr(o["subject"])}
+// draftedCard is a drafted Card's terms as a Card (toMandate), with the
+// policy it is shown with (on_exceed, as the draft would issue it), for
+// reading it beside the draft's other Cards. false when it doesn't decode.
+func draftedCard(c map[string]any) (mandate.Mandate, bool) {
+	b, err := json.Marshal(c)
+	if err != nil {
+		return mandate.Mandate{}, false
 	}
-	if !slices.Contains(holders, jsonStr(c["subject"])) {
-		return false
+	var body mandateBody
+	if json.Unmarshal(b, &body) != nil {
+		return mandate.Mandate{}, false
 	}
-	if id, oid := jsonStr(c["domain_id"]), jsonStr(o["domain_id"]); id != "" || oid != "" {
-		if id != oid {
-			return false
-		}
-	} else if !strings.EqualFold(jsonStr(c["domain"]), jsonStr(o["domain"])) {
-		return false
+	m, err := toMandate(body, "")
+	if err != nil {
+		return mandate.Mandate{}, false
 	}
-	return strings.EqualFold(jsonStr(c["environment"]), jsonStr(o["environment"]))
+	m.OnExceed = jsonStr(c["on_exceed"])
+	return m, true
 }
 
 // dropHomeBeside takes homeBesideKey off a shown Card's grants.

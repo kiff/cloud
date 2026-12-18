@@ -127,6 +127,10 @@ func boundedElsewhere(card Mandate, action string, others []Mandate, now time.Ti
 	return false
 }
 
+// SameReader is sameReader, for the Cards a reader of lines reads together:
+// one predicate, whoever asks.
+func SameReader(card, o Mandate) bool { return sameReader(card, o) }
+
 // sameReader says whether o is read beside card on a call: held by card's
 // subject, in the same tenant, domain and environment.
 func sameReader(card, o Mandate) bool {
