@@ -296,7 +296,7 @@ func (h *BrowserPasskeysHandler) start(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if sent >= auth.BrowserCodesADay {
-			refusePasskey(w, http.StatusTooManyRequests, "code_limit", pw.DayLimit)
+			refusePasskey(w, http.StatusTooManyRequests, "code_limit", pw.CodeLimit)
 			return
 		}
 		// Only the account's own email, as the sign-in provider holds it:
@@ -484,7 +484,7 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 		if err := h.passkeys.RevokeHeld(context.WithoutCancel(r.Context()), id.Tenant, p.KeyID, h.clock()); err != nil {
 			h.logger.ErrorContext(r.Context(), "passkeys browser: an untold held passkey couldn't be removed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		}
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_told", "message": pw.NotAccepted})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_told", "message": pw.NotTold})
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"passkey": passkeyView(p)})
