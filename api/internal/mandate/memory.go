@@ -92,6 +92,33 @@ func (s *MemoryStore) Issue(_ context.Context, m Mandate, by string) error {
 	return nil
 }
 
+// IssueChange issues m only if the Card is still at revision expect and,
+// when it exists, Changeable at at.
+func (s *MemoryStore) IssueChange(_ context.Context, m Mandate, by string, expect int64, at time.Time, covers []UnitCover) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if int64(len(s.revisions[key(m.TenantID, m.ID)])) != expect {
+		return ErrCardRevised
+	}
+	if cur, ok := s.mandates[key(m.TenantID, m.ID)]; ok && expect > 0 {
+		if !cur.Changeable(at) {
+			return ErrCardNotChangeable
+		}
+		// A change never starts a Card early: a start the body leaves out
+		// is the Card's own. And it never cancels a revoke: the Postgres
+		// upsert never writes revoked_at on a reissue, and neither does this.
+		if m.ValidFrom.IsZero() {
+			m.ValidFrom = cur.ValidFrom
+		}
+		m.RevokedAt = cur.RevokedAt
+	}
+	s.issueLocked(m, by)
+	for _, c := range covers {
+		s.closeUnitLocked(m.TenantID, c.Subject, c.Unit, by, ReasonUnitCovered(c.Action, c.Unit), at)
+	}
+	return nil
+}
+
 // IssueAll issues every Card in ms, all or none.
 func (s *MemoryStore) IssueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time) error {
 	return s.IssueAllCovering(ctx, ms, by, expect, retire, at, nil)
@@ -343,6 +370,7 @@ func (s *MemoryStore) ForSubject(_ context.Context, tenantID, subject string) ([
 		if m.TenantID != tenantID || !m.HeldBy(subject) {
 			continue
 		}
+		m.Revision = int64(len(s.revisions[key(m.TenantID, m.ID)]))
 		out = append(out, m)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
@@ -355,6 +383,7 @@ func (s *MemoryStore) List(_ context.Context, tenantID string) ([]Mandate, error
 	var out []Mandate
 	for _, m := range s.mandates {
 		if m.TenantID == tenantID {
+			m.Revision = int64(len(s.revisions[key(m.TenantID, m.ID)]))
 			out = append(out, m)
 		}
 	}
