@@ -29,7 +29,7 @@ var tafsPL = tafsWords{
 	},
 	Cost:        tafsCostPL,
 	Title:       "tafs: agenci AI, którzy wykonują Twoją rutynową pracę",
-	Description: "tafs to aplikacja, w której agenci AI, zwani tafs, wykonują rutynową pracę Twojej firmy, na przykład odpowiadają na e-maile, w granicach limitów, które ustawiasz na Card. Wszystko ponad limity czeka na Twoje „tak”.",
+	Description: "tafs to aplikacja, w której agenci AI, zwani tafs, wykonują rutynową pracę Twojej firmy, na przykład odpowiadają na e-maile, w granicach limitów, które ustawiasz na Card. Wszystko ponad limity czeka na Twoje „tak” albo zostaje odrzucone, jak mówi Card.",
 	Skip:        "Przejdź do treści", Menu: "Menu główne", Languages: "Języki", Pricing: "Ceny", Download: "Pobierz", Scroll: "Przewiń",
 
 	H1: "Asystent, który prowadzi", H1Em: "rutynową pracę Twojej firmy.",
