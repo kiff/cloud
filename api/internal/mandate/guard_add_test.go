@@ -44,10 +44,21 @@ func TestKIFFAddsItsCeilingOnlyWhereAnotherCardBoundsTheMoney(t *testing.T) {
 		"the sibling in another environment": {nil, func(o *mandate.Mandate) { o.Environment = "test" }, false},
 		"the sibling out of force":           {nil, func(o *mandate.Mandate) { o.ValidUntil = now.Add(-time.Minute) }, false},
 		"the sibling's total per item":       {nil, func(o *mandate.Mandate) { o.Aggregates[0].Quantity.Per = "customer" }, false},
-		"the sibling's total a count":        {nil, func(o *mandate.Mandate) { o.Aggregates[0].Quantity = mandate.Quantity{Kind: mandate.KindCount} }, false},
-		"the sibling's total of 0":           {nil, func(o *mandate.Mandate) { o.Aggregates[0].Limit = 0 }, false},
-		"the sibling's only total KIFF's":    {nil, func(o *mandate.Mandate) { o.Aggregates = []mandate.Aggregate{mandate.KIFFGuard()} }, false},
-		"no sibling":                         {nil, func(o *mandate.Mandate) { o.Grants[0].Action = "charge" }, false},
+		// A count of the action's calls bounds the call as a sum does: the owner's own rule (tafs builds this pair for money).
+		"the sibling's total a count of the calls": {nil, func(o *mandate.Mandate) { o.Aggregates[0].Quantity = mandate.Quantity{Kind: mandate.KindCount} }, true},
+		"the sibling's count per item": {nil, func(o *mandate.Mandate) {
+			o.Aggregates[0].Quantity = mandate.Quantity{Kind: mandate.KindCount, Per: "customer"}
+		}, false},
+		"the sibling's count of 0": {nil, func(o *mandate.Mandate) {
+			o.Aggregates[0] = mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay}
+		}, false},
+		"the sibling's count for another action": {nil, func(o *mandate.Mandate) {
+			o.Grants = append(o.Grants, mandate.Grant{Action: "payout"})
+			o.Aggregates[0].Quantity = mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"payout"}}
+		}, false},
+		"the sibling's total of 0":        {nil, func(o *mandate.Mandate) { o.Aggregates[0].Limit = 0 }, false},
+		"the sibling's only total KIFF's": {nil, func(o *mandate.Mandate) { o.Aggregates = []mandate.Aggregate{mandate.KIFFGuard()} }, false},
+		"no sibling":                      {nil, func(o *mandate.Mandate) { o.Grants[0].Action = "charge" }, false},
 		// A total for some actions bounds only theirs: one for payouts never bounds a refund.
 		"the sibling's total for another action": {nil, func(o *mandate.Mandate) {
 			o.Grants = append(o.Grants, mandate.Grant{Action: "payout"})
