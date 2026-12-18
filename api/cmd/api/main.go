@@ -4982,23 +4982,15 @@ func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, 
 	if err != nil {
 		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
 	}
-	now := time.Now()
-	for _, m := range cards {
-		if !m.Active(now) || !slices.Contains(m.HolderList(), agent) {
-			continue
-		}
-		for _, g := range m.Grants {
-			if g.Action != action || g.Purchase == nil || g.Purchase.Currency != currency {
-				continue
-			}
-			revs, err := p.store.Revisions(ctx, tenant, m.ID)
-			if err != nil {
-				return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
-			}
-			return m, len(revs), *g.Purchase, true, nil
-		}
+	m, rule, ok := mandate.BuyingGrant(cards, agent, action, currency, time.Now())
+	if !ok {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
 	}
-	return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+	revs, err := p.store.Revisions(ctx, tenant, m.ID)
+	if err != nil {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
+	}
+	return m, len(revs), rule, true, nil
 }
 
 // stripeLivemode is the Stripe mode a secret key is for: live for sk_live_ and

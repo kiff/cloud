@@ -467,6 +467,38 @@ func TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes(t *testi
 	if mandate.MoneyBounded(split, split.Grants[0], "amount_cents", cards, base, false) {
 		t.Error("a grant served limits while its USD calls ask")
 	}
+	// Each opening's own calls are read as the decision reads them, on the
+	// split Card alone and beside a second Card covering the same action:
+	// the second Card's opening decides too, so an EUR call beside a Card
+	// that opens EUR without within asks, and its line must say so.
+	for _, b := range []struct {
+		why    string
+		beside []mandate.Mandate
+	}{
+		{"alone", nil},
+		{"beside a Card opened within for every call", []mandate.Mandate{gateway("b")}},
+		{"beside a Card opened for every call, not within", []mandate.Mandate{noWithin(gateway("b"))}},
+		{"beside a Card opened only for EUR, not within", []mandate.Mandate{opened(gateway("b"), false, "EUR")}},
+		{"beside a Card opened within only for EUR", []mandate.Mandate{opened(gateway("b"), true, "EUR")}},
+		{"beside a Card opened within for EUR and USD", []mandate.Mandate{opened(gateway("b"), true, "EUR", "USD")}},
+		{"beside a Card with the total and no cap", []mandate.Mandate{noCap(gateway("b"))}},
+	} {
+		cards := append([]mandate.Mandate{split}, b.beside...)
+		for _, o := range split.Grants[0].Opens {
+			served := mandate.MoneyOpeningBounded(split, split.Grants[0], o, "amount_cents", cards, base)
+			decided := mandate.BoundedMoney(cards, withArgs(call, map[string]string{o.Argument: o.Value}), base)
+			if served != decided {
+				t.Errorf("%s, the %s opening: served bounded %v, decided %v", b.why, o.Value, served, decided)
+			}
+		}
+	}
+	// The case the beside read exists for: on its own the split Card runs
+	// EUR within, and a second Card opening EUR without within makes it ask.
+	notWithin := []mandate.Mandate{split, opened(gateway("b"), false, "EUR")}
+	if !mandate.MoneyOpeningBounded(split, split.Grants[0], split.Grants[0].Opens[0], "amount_cents", cards, base) ||
+		mandate.MoneyOpeningBounded(split, split.Grants[0], split.Grants[0].Opens[0], "amount_cents", notWithin, base) {
+		t.Error("the EUR opening's read doesn't follow the second Card")
+	}
 }
 
 // withArgs is r with the call's values for the arguments an opening names.
