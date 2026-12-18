@@ -586,10 +586,10 @@ func TestACountOfZeroOnACardBesideForSomeStatesIsNeverServedNone(t *testing.T) {
 	}
 }
 
-// Invariant: where two Cards in force beside the served one each count 0 of its calls, one coming home and one refusing, the gate is closed in either order, as the decision refuses in either order
+// Invariant: where two Cards in force beside the served one each count 0 of its calls, one coming home and one refusing, the gate is closed in either order, as the decision refuses in either order; and where the served Card's own count of 0 comes home beside one that refuses
 // Category: authority
 // Attack: a Card beside that comes home listed before one that refuses leaves the served row saying the calls ask the owner, while every call is refused
-// Refused: both orders of the two Cards are served closed and checked against mandate.Trial on all three Cards in both orders
+// Refused: every order of the Cards is served closed and checked against mandate.Trial on all of them, with the served Card's own count of 0 coming home too
 func TestTwoCardsBesideWithACountOfZeroAreServedClosedIfEitherRefuses(t *testing.T) {
 	now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
 	read := tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true, Declares: map[string]bool{"invoice": true}}
@@ -603,7 +603,15 @@ func TestTwoCardsBesideWithACountOfZeroAreServedClosedIfEitherRefuses(t *testing
 	m := card("card-own", owns, mandate.OnExceedOwner)
 	home := card("card-home", zero, mandate.OnExceedOwner)
 	refuse := card("card-refuse", zero, mandate.OnExceedRefuse)
-	for _, beside := range [][]mandate.Mandate{{m, home, refuse}, {m, refuse, home}, {home, refuse, m}, {refuse, home, m}} {
+	cases := [][]mandate.Mandate{{m, home, refuse}, {m, refuse, home}, {home, refuse, m}, {refuse, home, m}}
+	// The served Card's own count of 0 comes home; the one beside refuses.
+	ownZero := card("card-own-zero", zero, mandate.OnExceedOwner)
+	cases = append(cases, []mandate.Mandate{ownZero, refuse, home}, []mandate.Mandate{refuse, ownZero, home})
+	for i, beside := range cases {
+		m := m
+		if i >= 4 {
+			m = ownZero
+		}
 		if v := gateOfBeside(m, m.Grants[0], read, beside, now); v.gate != gateClosed {
 			t.Errorf("Cards %s, %s, %s: gate %s, want closed", beside[0].ID, beside[1].ID, beside[2].ID, v.gate)
 		}

@@ -173,8 +173,9 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	// Where the Card with that count of 0 doesn't come home, the count's
 	// breach refuses every call, a hands-out one too: closed, as
 	// draft_lines' lines say (shut). A Card beside it that comes home
-	// doesn't lift the Card's own count of 0.
-	if zero && !m.ComesHome() || !zero && stoppedBeside && !stopper.ComesHome() {
+	// doesn't lift the Card's own count of 0, and the Card's own count of 0
+	// coming home doesn't lift one beside that refuses.
+	if zero && !m.ComesHome() || stoppedBeside && !stopper.ComesHome() {
 		v = gateView{class: v.class, gate: gateClosed}
 	}
 	// A count of 0 per item, on m or a Card beside it, where what the tool
