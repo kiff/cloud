@@ -15,8 +15,7 @@ import (
 // authority itself, so a field KIFF doesn't know is refused, never dropped:
 // a Card stored without a term its author meant to set would bind less than
 // they read. No model and no network: the rig is KIFF's own handler over
-// memory stores. Rows that come from a run of the Setup Eval cite it
-// (context/eval-failures.md in kiff/work).
+// memory stores. Rows that come from an end-to-end run cite what that run sent.
 
 // e1Card is the rig's refund Card (card), with change applied to a copy.
 func e1Card(change func(c map[string]any)) map[string]any {
