@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -610,6 +611,42 @@ func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t
 	}
 	if v := gate(card("c", false, true), card("d", false, false, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
 		t.Errorf("a pair signed before within: %+v", v)
+	}
+}
+
+// Invariant: a money grant's gate_within is read with the Cards beside it, as the decision reads each opening's calls: an opening that runs within on its own Card but asks under a second Card covering the same calls is never served as within
+// Category: authority
+// Attack: a limit split across two Cards (EUR within on one, EUR without within on the other) serves the EUR opening as within, so its line drops "Each call asks you first" while every EUR call asks
+// Refused: nothing; the served field says what KIFF decides, beside every Card that covers the call
+func TestAMoneyOpeningsWithinIsReadBesideTheOtherCards(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}
+	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
+	card := func(id string, opens ...mandate.Opening) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour),
+			Grants: []mandate.Grant{{Action: "payout", Opens: opens, PerAction: cap500}}, Aggregates: []mandate.Aggregate{daySum}}
+	}
+	eur := func(within bool) mandate.Opening {
+		return mandate.Opening{Class: mandate.ClassMoney, Argument: "currency", Value: "EUR", Within: within}
+	}
+	usd := mandate.Opening{Class: mandate.ClassMoney, Argument: "currency", Value: "USD"}
+	split := card("split", eur(true), usd)
+	for _, c := range []struct {
+		why    string
+		beside []mandate.Mandate
+		want   []int
+	}{
+		{"alone", nil, []int{0}},
+		{"beside a Card opening EUR within", []mandate.Mandate{card("b", eur(true))}, []int{0}},
+		{"beside a Card opening EUR without within", []mandate.Mandate{card("b", eur(false))}, nil},
+		{"beside a Card opening every call without within", []mandate.Mandate{card("b", mandate.Opening{Class: mandate.ClassMoney})}, nil},
+	} {
+		v := gateOfBeside(split, split.Grants[0], money, c.beside, now)
+		if v.gate != gateAsks || !slices.Equal(v.within, c.want) {
+			t.Errorf("%s: gate %q, within %v, want asks with %v", c.why, v.gate, v.within, c.want)
+		}
 	}
 }
 
