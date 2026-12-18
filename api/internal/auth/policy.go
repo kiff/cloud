@@ -688,10 +688,9 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// KIFF Guard: a runtime connects, reports what it observed, and in
 	// observe mode saves a draft domain. Activating a draft stays a
 	// person's or an account key's act.
-	"POST /v1/guard/connect":        UnboundKeyOnly,
-	"POST /v1/guard/observations":   UnboundKeyOnly,
-	"PUT /v1/me/domain/draft":       UnboundOrSetupKey, // Coach saves a draft; only the person activates it
-	"PUT /v1/me/domain/draft/built": UnboundOrSetupKey, // build-a-domain's walk; KIFF writes the draft
+	"POST /v1/guard/connect":      UnboundKeyOnly,
+	"POST /v1/guard/observations": UnboundKeyOnly,
+	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach saves a draft; only the person activates it
 }
 
 // runtimeKeyAllowed reports whether runtime key id may use r.
@@ -1027,7 +1026,6 @@ var DefaultRules = map[string]membership.Capability{
 	// Domains.
 	"PUT /v1/me/domain":                 membership.CapDomainsManage,
 	"PUT /v1/me/domain/draft":           membership.CapDomainsManage,
-	"PUT /v1/me/domain/draft/built":     membership.CapDomainsManage,
 	"DELETE /v1/me/domain/draft":        membership.CapDomainsManage,
 	"POST /v1/me/domain/draft/activate": membership.CapDomainsManage,
 	"POST /v1/me/domain/validate":       membership.CapDomainsManage,
