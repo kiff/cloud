@@ -468,9 +468,9 @@ ALTER TABLE cloud_meta.mandate_revisions
 ALTER TABLE cloud_meta.mandates
     ADD COLUMN IF NOT EXISTS draft_id TEXT;
 
--- What KIFF may add to a Card with no new signature: 'coach_listed', the
--- tools on KIFF's list for Coach, or '' for nothing (mandate/coach_ceiling.go).
--- Signed with the Card's terms, so each revision records it too.
+-- Retired: no code reads or writes ceiling (every Card's is ''). Kept so
+-- an instance still running the code before it keeps working through a
+-- deploy; a later schema change drops it.
 ALTER TABLE cloud_meta.mandates
     ADD COLUMN IF NOT EXISTS ceiling TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.mandate_revisions

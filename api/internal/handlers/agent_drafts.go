@@ -1596,8 +1596,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 // what a revision doesn't keep (domain, environment, location, hold
 // expiry) from the Card as it is now.
 func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
-	b := mandateBody{ID: rv.MandateID, Subject: rv.Subject, Domain: cur.Domain, Environment: cur.Environment, Location: cur.Location,
-		Ceiling: rv.Ceiling}
+	b := mandateBody{ID: rv.MandateID, Subject: rv.Subject, Domain: cur.Domain, Environment: cur.Environment, Location: cur.Location}
 	if b.Subject == "" {
 		b.Subject = cur.Subject
 	}
