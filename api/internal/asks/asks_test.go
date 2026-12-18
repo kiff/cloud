@@ -577,6 +577,13 @@ func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
 		// first in others: never an ask, whichever way it would read.
 		`{"connections":[{"name":"b"}],"connections":[{"name":"a","control":true}]}`,
 		`{"connections":[{"name":"a","control":false,"control":true}]}`,
+		// encoding/json matches a key in any case, so "Control" is control
+		// to KIFF and the gateway while a reader that minds case sees the
+		// other: one key in two cases is a key written twice.
+		`{"connections":[{"name":"a","control":false,"Control":true}]}`,
+		`{"connections":[{"name":"a","CONTROL":false,"control":true}]}`,
+		`{"Connections":[{"name":"b"}],"connections":[{"name":"a","control":true}]}`,
+		"{\"connections\":[{\"name\":\"a\",\"control\":false,\"\u212Aind\":1,\"kind\":2,\"Control\":true}]}",
 		`{"connections":[{"name":"a","control":true}]} {}`,
 	} {
 		if BatchAskable([]byte(bad)) {

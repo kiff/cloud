@@ -9,6 +9,7 @@ import (
 	"net/url"
 	pathpkg "path"
 	"strings"
+	"unicode"
 )
 
 // The services an ask's request goes to.
@@ -86,7 +87,10 @@ func BatchAskable(body []byte) bool {
 }
 
 // noRepeatedKeys reports whether raw is exactly one JSON value in which no
-// object names a key twice.
+// object names a key twice, in any case: encoding/json matches a key to a
+// field in any case ("Control" is control), so to KIFF and the gateway two
+// cases of one key are one key written twice, while a reader that minds case
+// (the phone's, the computer's) would read only one of them.
 func noRepeatedKeys(raw []byte) bool {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
@@ -102,10 +106,10 @@ func noRepeatedKeys(raw []byte) bool {
 			for dec.More() {
 				k, err := dec.Token()
 				key, ok := k.(string)
-				if err != nil || !ok || seen[key] {
+				if err != nil || !ok || seen[foldKey(key)] {
 					return false
 				}
-				seen[key] = true
+				seen[foldKey(key)] = true
 				if !walk() {
 					return false
 				}
@@ -264,4 +268,22 @@ func Matches(routes []Route, service, method, path string) bool {
 	req := &http.Request{Method: method, URL: &url.URL{Path: path}, Host: "x"}
 	_, pattern := mux.Handler(req)
 	return pattern != ""
+}
+
+// foldKey is key with each letter as the smallest of its case fold
+// (unicode.SimpleFold's orbit), so two keys encoding/json takes as one
+// (strings.EqualFold, the Kelvin sign and the long s included) fold to the
+// same string.
+func foldKey(key string) string {
+	var b strings.Builder
+	for _, r := range key {
+		least := r
+		for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+			if f < least {
+				least = f
+			}
+		}
+		b.WriteRune(least)
+	}
+	return b.String()
 }
