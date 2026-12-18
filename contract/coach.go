@@ -88,6 +88,3 @@ func CoachListed(name string) (CoachTool, bool) {
 	}
 	return CoachTool{}, false
 }
-
-// CoachTools returns a copy of the list.
-func CoachTools() []CoachTool { return slices.Clone(coachTools) }

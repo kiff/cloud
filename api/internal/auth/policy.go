@@ -461,10 +461,6 @@ var PhoneSessionRules = []string{
 	// A grant for the gateway's two writes of Coach's listed tools, with no new
 	// signature, checked against the account's contract now (coach_grant.go).
 	"POST /v1/me/coach-grant",
-	// Coach's Cards signed with the ceiling "Coach's listed tools" gain the
-	// listed tools the account connected, with no new signature, and only
-	// inside that ceiling (coach_cards.go).
-	"POST /v1/me/coach-cards",
 	// The account's record of every call (kiff/tafs#102): what a taf did,
 	// for the app's Activity and Record. Read only.
 	"GET /v1/me/activity",
@@ -692,10 +688,9 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// KIFF Guard: a runtime connects, reports what it observed, and in
 	// observe mode saves a draft domain. Activating a draft stays a
 	// person's or an account key's act.
-	"POST /v1/guard/connect":        UnboundKeyOnly,
-	"POST /v1/guard/observations":   UnboundKeyOnly,
-	"PUT /v1/me/domain/draft":       UnboundOrSetupKey, // Coach saves a draft; only the person activates it
-	"PUT /v1/me/domain/draft/built": UnboundOrSetupKey, // build-a-domain's walk; KIFF writes the draft
+	"POST /v1/guard/connect":      UnboundKeyOnly,
+	"POST /v1/guard/observations": UnboundKeyOnly,
+	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach saves a draft; only the person activates it
 }
 
 // runtimeKeyAllowed reports whether runtime key id may use r.
@@ -1031,7 +1026,6 @@ var DefaultRules = map[string]membership.Capability{
 	// Domains.
 	"PUT /v1/me/domain":                 membership.CapDomainsManage,
 	"PUT /v1/me/domain/draft":           membership.CapDomainsManage,
-	"PUT /v1/me/domain/draft/built":     membership.CapDomainsManage,
 	"DELETE /v1/me/domain/draft":        membership.CapDomainsManage,
 	"POST /v1/me/domain/draft/activate": membership.CapDomainsManage,
 	"POST /v1/me/domain/validate":       membership.CapDomainsManage,
@@ -1061,7 +1055,6 @@ var DefaultRules = map[string]membership.Capability{
 	// (kiff/tafs#206), which only someone who may connect tools does.
 	"POST /v1/me/device-signature": membership.CapToolsConnect,
 	"POST /v1/me/coach-grant":      membership.CapToolsConnect,
-	"POST /v1/me/coach-cards":      membership.CapToolsConnect,
 	// Setup's read Card, on the owner's approval of a connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads": membership.CapToolsConnect,
 	// Its preview for a re-ask, read by the person approving the connection.

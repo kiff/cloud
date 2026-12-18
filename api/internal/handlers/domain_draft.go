@@ -142,7 +142,6 @@ func NewDraftHandler(
 func (h *DraftHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/domain/draft", h.get)
 	mux.HandleFunc("PUT /v1/me/domain/draft", h.put)
-	mux.HandleFunc("PUT /v1/me/domain/draft/built", h.putBuilt)
 	mux.HandleFunc("DELETE /v1/me/domain/draft", h.delete)
 	mux.HandleFunc("POST /v1/me/domain/draft/activate", h.activate)
 }
@@ -283,14 +282,7 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	h.saveDraft(w, r, id, yamlBytes)
-}
 
-// saveDraft saves yamlBytes as the tenant's draft, prepared by the caller,
-// and answers with the draft as it's read back: its digest, parse and the
-// lines the person reads before signing. The YAML from a body, the
-// catalogue (?template=) and the built walk (putBuilt) is saved this one way.
-func (h *DraftHandler) saveDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, yamlBytes []byte) {
 	// Coach's setup key may save a draft (the owner's yes); it grants
 	// nothing until the person activates it, and it never replaces a draft
 	// the person prepared.

@@ -13,10 +13,10 @@ func TestCoachsListHoldsOnlyHelpingKinds(t *testing.T) {
 			t.Fatalf("%s is on Coach's list, but it stays a person's yes", n)
 		}
 	}
-	if len(CoachTools()) == 0 {
+	if len(coachTools) == 0 {
 		t.Fatal("the list is empty")
 	}
-	for _, tool := range CoachTools() {
+	for _, tool := range coachTools {
 		if tool.Kind != CoachRead && tool.Kind != CoachDraft && tool.Kind != CoachTrial && tool.Kind != CoachReduce {
 			t.Fatalf("%s is a %q", tool.Name, tool.Kind)
 		}
@@ -45,7 +45,7 @@ func TestCoachsStopAndPauseAreAskedEveryCall(t *testing.T) {
 			t.Fatalf("%s: listed %v, asks every call %v", n, ok, tool.AsksEveryCall())
 		}
 	}
-	for _, tool := range CoachTools() {
+	for _, tool := range coachTools {
 		if tool.Kind != CoachReduce && tool.AsksEveryCall() {
 			t.Fatalf("%s asks every call but isn't a reduce", tool.Name)
 		}

@@ -227,13 +227,6 @@ Get the contract onto the tenant:
   they activate it with their own signature. If the person has a draft of
   their own open, your save is refused with 409 `persons_draft`: tell them,
   and don't replace it.
-  Your key saves a standard domain by its slug (`PUT /v1/me/domain/draft?template=<slug>`),
-  or one the person built with you by their answers alone
-  (`PUT /v1/me/domain/draft/built`, JSON: `thing`, `states` in order,
-  `actions` each with `from` states and an optional `to`, `asks` (the actions
-  that ask the person first) and `names.<lang>` in the person's own words).
-  KIFF writes the domain from those answers and picks its slug; any other
-  field, or YAML, is refused with 400 and nothing is saved.
 - A prebuilt template (`GET /v1/templates` lists them) comes into force only
   as a draft the person signs, like any other domain: there's no route that
   applies one directly.
