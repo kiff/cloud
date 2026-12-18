@@ -1,7 +1,6 @@
 package pages
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strconv"
@@ -84,7 +83,12 @@ type MandateFormValues struct {
 	// ceiling, window, expiry and holder can be changed here. It never
 	// merges or flattens grants, which could loosen a limit.
 	PreservedGrants string
-	Window          string
+	// PreservedLines are KIFF's own lines for the Card whose grants are
+	// preserved, as the API serves them on a Card in force: the form
+	// shows these read-only, never wording the grants itself. Display
+	// only: never posted, never part of what is issued.
+	PreservedLines []string
+	Window         string
 	// States narrows a granted action to some of the entity states the
 	// domain already allows it in, keyed by action name. An action
 	// absent here, or present with nothing selected, keeps the
@@ -251,27 +255,6 @@ func revisionHolder(revs []apiclient.MandateRevision, i int) string {
 		}
 	}
 	return cur
-}
-
-// PreservedGrantLines renders preserved grants for reading, one line
-// each: "REFUND_ORDER · only when PAID · at most 10000 of sum(amount)".
-func PreservedGrantLines(preserved string) []string {
-	var gs []apiclient.MandateGrant
-	if err := json.Unmarshal([]byte(preserved), &gs); err != nil {
-		return []string{"unreadable"}
-	}
-	out := make([]string, 0, len(gs))
-	for _, g := range gs {
-		line := g.Action
-		if len(g.EntityStates) > 0 {
-			line += " · only when " + strings.Join(g.EntityStates, ", ")
-		}
-		for _, p := range g.PerActionMax {
-			line += " · at most " + strconv.FormatInt(p.Max, 10) + " of " + p.Quantity
-		}
-		out = append(out, line)
-	}
-	return out
 }
 
 // revisionPerAction names the per-action limits a revision carried, or

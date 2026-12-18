@@ -160,6 +160,10 @@ func (h *DashboardHandler) prefillFromCard(
 			form.ValidUntil = m.ValidUntil.UTC().Add(-24 * time.Hour).Format("2006-01-02")
 		}
 		form.PerActionMax, form.PreservedGrants = grantsForForm(m)
+		if form.PreservedGrants != "" {
+			// KIFF words the Card; the form never says its grants itself.
+			form.PreservedLines = m.Lines
+		}
 		form.OnExceed = "refuse"
 		if m.ComesHome() {
 			form.OnExceed = "owner"
@@ -191,6 +195,18 @@ func (h *DashboardHandler) renderCardForm(
 		return
 	}
 
+	if f := &view.Form; f.PreservedGrants != "" && len(f.PreservedLines) == 0 && f.ID != "" {
+		// A refused change comes back with the grants it posted but not
+		// their lines: read them again from the Card in force, in KIFF's
+		// words. Unread, the form says so rather than wording them itself.
+		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
+			for _, m := range cards {
+				if m.ID == f.ID {
+					f.PreservedLines = m.Lines
+				}
+			}
+		}
+	}
 	domains, err := h.api.ListDomainsBearer(r.Context(), bearer)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "dashboard mandate form: list domains failed", slog.String("err", err.Error()))
