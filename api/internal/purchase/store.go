@@ -213,65 +213,72 @@ func (s *Store) Open(ctx context.Context, c Case) (string, error) {
 // the room first (ErrRoomTaken; the case stays held). Approved, it holds for
 // 15 minutes.
 func (s *Store) Decide(ctx context.Context, tenant, caseID string, version int, digest string, d Decision) error {
+	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		return s.DecideTx(ctx, tx, tenant, caseID, version, digest, d)
+	})
+}
+
+// DecideTx is Decide in tx, a transaction the caller commits: the Card's
+// own, so a purchase decided within its limits is approved in the same
+// commit as the Card's draw for it (mandate.Request.Along), or not at all.
+func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, version int, digest string, d Decision) error {
 	if d.By != ByOwner && d.By != ByCardLimits {
 		return fmt.Errorf("purchase: decided by %q", d.By)
 	}
 	now := s.now()
-	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		r, err := lockLatest(ctx, tx, tenant, caseID)
-		if err != nil {
-			return err
-		}
-		if r.Case.Version != version || r.Digest != digest {
-			return ErrStale
-		}
-		if r.State != StateHeld {
-			return ErrNotHeld
-		}
-		c := r.Case
-		// The Card is locked before anything is counted, so two decisions on
-		// one Card serialize here and the second counts the first. The lock is
-		// the whole Card's, not its room row's: the counts span the Card, while
-		// a room row is one day in one currency, so two decisions in different
-		// currencies, or on either side of midnight, would each take their own
-		// row and count without the other.
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.card/' || $1 || '/' || $2, 0))`,
-			tenant, c.Card.ID); err != nil {
-			return err
-		}
-		day, _ := d.Limits.day(now)
-		if _, err := tx.Exec(ctx, `INSERT INTO purchase.room (tenant_id, card_id, day, currency) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
-			tenant, c.Card.ID, day, c.Currency); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4 FOR UPDATE`,
-			tenant, c.Card.ID, day, c.Currency); err != nil {
-			return err
-		}
-		if d.By == ByCardLimits {
-			if err := s.withinLimits(ctx, tx, c, d.Limits); err != nil {
-				return err
-			}
-		}
-		if err := underCard(ctx, tx, c, d.Limits, now, day); err != nil {
-			return err
-		}
-		limit := d.Limits.PerDay
-		tag, err := tx.Exec(ctx, `UPDATE purchase.room SET used = used + $5
-			WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4 AND ($6 = 0 OR used + $5 <= $6)`,
-			tenant, c.Card.ID, day, c.Currency, c.Price.Max, limit)
-		if err != nil {
-			return err
-		}
-		if tag.RowsAffected() != 1 {
-			return ErrRoomTaken
-		}
-		decided, _ := json.Marshal(d)
-		_, err = tx.Exec(ctx, `UPDATE purchase.cases SET state = 'approved', decided = $4, reserved = $5, room_day = $6, decided_at = $7, valid_until = $8, updated_at = $7
-			WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
-			tenant, caseID, version, decided, c.Price.Max, day, now, now.Add(ValidFor*time.Second))
+	r, err := lockLatest(ctx, tx, tenant, caseID)
+	if err != nil {
 		return err
-	})
+	}
+	if r.Case.Version != version || r.Digest != digest {
+		return ErrStale
+	}
+	if r.State != StateHeld {
+		return ErrNotHeld
+	}
+	c := r.Case
+	// The Card is locked before anything is counted, so two decisions on
+	// one Card serialize here and the second counts the first. The lock is
+	// the whole Card's, not its room row's: the counts span the Card, while
+	// a room row is one day in one currency, so two decisions in different
+	// currencies, or on either side of midnight, would each take their own
+	// row and count without the other.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.card/' || $1 || '/' || $2, 0))`,
+		tenant, c.Card.ID); err != nil {
+		return err
+	}
+	day, _ := d.Limits.day(now)
+	if _, err := tx.Exec(ctx, `INSERT INTO purchase.room (tenant_id, card_id, day, currency) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+		tenant, c.Card.ID, day, c.Currency); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4 FOR UPDATE`,
+		tenant, c.Card.ID, day, c.Currency); err != nil {
+		return err
+	}
+	if d.By == ByCardLimits {
+		if err := s.withinLimits(ctx, tx, c, d.Limits); err != nil {
+			return err
+		}
+	}
+	if err := underCard(ctx, tx, c, d.Limits, now, day); err != nil {
+		return err
+	}
+	limit := d.Limits.PerDay
+	tag, err := tx.Exec(ctx, `UPDATE purchase.room SET used = used + $5
+		WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4 AND ($6 = 0 OR used + $5 <= $6)`,
+		tenant, c.Card.ID, day, c.Currency, c.Price.Max, limit)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return ErrRoomTaken
+	}
+	decided, _ := json.Marshal(d)
+	_, err = tx.Exec(ctx, `UPDATE purchase.cases SET state = 'approved', decided = $4, reserved = $5, room_day = $6, decided_at = $7, valid_until = $8, updated_at = $7
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version, decided, c.Price.Max, day, now, now.Add(ValidFor*time.Second))
+	return err
 }
 
 // withinLimits is what KIFF holds for the owner when it decides within
@@ -366,20 +373,27 @@ func (s *Store) OverCard(ctx context.Context, c Case, l Limits) error {
 // Refuse ends a held case the owner refused. No room was reserved.
 func (s *Store) Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error {
 	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		r, err := lockLatest(ctx, tx, tenant, caseID)
-		if err != nil {
-			return err
-		}
-		if r.Case.Version != version || r.Digest != digest {
-			return ErrStale
-		}
-		if r.State != StateHeld {
-			return ErrNotHeld
-		}
-		_, err = tx.Exec(ctx, `UPDATE purchase.cases SET state = 'refused', updated_at = $4 WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
-			tenant, caseID, version, s.now())
-		return err
+		return s.RefuseTx(ctx, tx, tenant, caseID, version, digest)
 	})
+}
+
+// RefuseTx is Refuse in tx, a transaction the caller commits: the Card's
+// own, so a purchase its Card refused is ended in the same commit as that
+// decision, and no approval can find it held afterwards.
+func (s *Store) RefuseTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, version int, digest string) error {
+	r, err := lockLatest(ctx, tx, tenant, caseID)
+	if err != nil {
+		return err
+	}
+	if r.Case.Version != version || r.Digest != digest {
+		return ErrStale
+	}
+	if r.State != StateHeld {
+		return ErrNotHeld
+	}
+	_, err = tx.Exec(ctx, `UPDATE purchase.cases SET state = 'refused', updated_at = $4 WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version, s.now())
+	return err
 }
 
 // Lease takes the case version's one execution: an approved case, within
