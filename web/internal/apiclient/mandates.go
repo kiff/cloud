@@ -30,10 +30,21 @@ type Mandate struct {
 	Aggregates  []MandateAggregate `json:"aggregates"`
 	Location    string             `json:"location,omitempty"`
 	Active      bool               `json:"active"`
-	ValidFrom   *time.Time         `json:"valid_from,omitempty"`
-	ValidUntil  *time.Time         `json:"valid_until,omitempty"`
-	RevokedAt   *time.Time         `json:"revoked_at,omitempty"`
-	ArchivedAt  *time.Time         `json:"archived_at,omitempty"`
+	// Changeable is KIFF's answer to whether a change can be made to the
+	// Card now (not revoked by now, not archived, not ended); Active is its
+	// answer for a call. Revision is what a change sends back as
+	// expected_revision.
+	Changeable bool `json:"changeable"`
+	// ChangeableServed says KIFF's answer carried changeable at all. A KIFF
+	// from before it never does, and its false then means "not said", not
+	// "can't be changed": a form that would change a Card refuses rather
+	// than issue a second one beside it.
+	ChangeableServed bool       `json:"-"`
+	Revision         int64      `json:"revision"`
+	ValidFrom        *time.Time `json:"valid_from,omitempty"`
+	ValidUntil       *time.Time `json:"valid_until,omitempty"`
+	RevokedAt        *time.Time `json:"revoked_at,omitempty"`
+	ArchivedAt       *time.Time `json:"archived_at,omitempty"`
 	// OnExceed is what happens to work outside the Card: "owner" (it
 	// comes home to the owner) or "refuse".
 	OnExceed string `json:"on_exceed,omitempty"`
@@ -44,6 +55,25 @@ type Mandate struct {
 	// request asked for (WithLanguage): what the owner reads of the Card.
 	// Empty when KIFF couldn't word them.
 	Lines []string `json:"lines,omitempty"`
+}
+
+// UnmarshalJSON reads a Card as KIFF serves it, noting whether changeable
+// was in the answer.
+func (m *Mandate) UnmarshalJSON(b []byte) error {
+	type plain Mandate
+	var p plain
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+	var served struct {
+		Changeable *bool `json:"changeable"`
+	}
+	if err := json.Unmarshal(b, &served); err != nil {
+		return err
+	}
+	*m = Mandate(p)
+	m.ChangeableServed = served.Changeable != nil
+	return nil
 }
 
 // ComesHome reports whether work outside this Card is held for its

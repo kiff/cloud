@@ -93,7 +93,7 @@ func refusedRenderAs(t *testing.T, id string, card apiclient.Mandate, posted []a
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/v1/me/mandates":
-			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": []apiclient.Mandate{card}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": kiffServes(time.Now(), card)})
 		case "/v1/me/domains":
 			_ = json.NewEncoder(w).Encode(map[string]any{"domains": []map[string]string{{"name": "refund-control"}}})
 		case "/v1/me/domains/refund-control":
@@ -167,7 +167,7 @@ func postKept(t *testing.T, card apiclient.Mandate, posted []apiclient.MandateGr
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/v1/me/mandates":
-			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": []apiclient.Mandate{card}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": kiffServes(time.Now(), card)})
 		case r.Method == http.MethodPost && r.URL.Path == "/v1/me/mandates":
 			issued = true
 			_ = json.NewEncoder(w).Encode(map[string]string{"id": "card", "subject": "agent"})

@@ -28,7 +28,7 @@ func TestGroupTools(t *testing.T) {
 	revoked.RevokedAt = &now
 	cards := []apiclient.Mandate{toolCard("c1", "stripe_write"), toolCard("c2", "stripe_write"), toolCard("c3", "stripe_read"), revoked}
 
-	groups, chips := GroupTools(tools, cards, true, ToolsFilter{}, now)
+	groups, chips := GroupTools(tools, kiffServes(now, cards...), true, ToolsFilter{}, now)
 	if len(groups) != 2 || groups[0].Host != "mcp.stripe.com" || groups[1].Host != "shop.example.com" {
 		t.Fatalf("groups: %+v", groups)
 	}
@@ -73,16 +73,19 @@ func TestGroupTools(t *testing.T) {
 	future.ValidFrom = &later
 	elsewhere := toolCard("elsewhere", "shop_cancel_order")
 	elsewhere.Domain = "card-refund"
+	// Archived: KIFF serves it active, and its gateway refuses it.
+	archived := toolCard("archived", "shop_cancel_order")
+	archived.ArchivedAt = &now
 	anyDomain := toolCard("any", "shop_get_order")
 	anyDomain.Domain = ""
 	multi := []gatewayclient.Connection{{Name: "shop_cancel_order", URL: shop}, {Name: "shop_issue_store_credit", URL: shop}, {Name: "shop_get_order", URL: shop, ReadOnly: true}}
-	groups, chips = GroupTools(multi, []apiclient.Mandate{both, future, elsewhere, anyDomain}, true, ToolsFilter{}, now)
+	groups, chips = GroupTools(multi, kiffServes(now, both, future, elsewhere, archived, anyDomain), true, ToolsFilter{}, now)
 	got := map[string]int{}
 	for _, r := range groups[0].Tools {
 		got[r.Tool.Name] = r.Cards
 	}
 	if got["shop_cancel_order"] != 1 || got["shop_issue_store_credit"] != 1 || got["shop_get_order"] != 1 {
-		t.Errorf("covering counts = %v, want 1 each (multi-grant once, future and other domain not)", got)
+		t.Errorf("covering counts = %v, want 1 each (multi-grant once; future, archived and other domain not)", got)
 	}
 	for _, c := range chips {
 		if c.Label == "No Card yet" && c.Count != 0 {
@@ -97,5 +100,31 @@ func TestGroupTools(t *testing.T) {
 	}
 	if NormalizeToolsFilter("", "bogus").Show != ToolsShowAll {
 		t.Error("unknown show is not all")
+	}
+}
+
+// The tool's own form edits the Cards KIFF serves as changeable, and an
+// agent's tool counts as covered only by a Card whose calls go through:
+// neither takes an ended or archived Card.
+func TestToolCardsAndCoverageReadKIFF(t *testing.T) {
+	now := time.Date(2026, 10, 14, 9, 0, 0, 0, time.UTC)
+	past := now.Add(-time.Hour)
+	live := toolCard("live", "shop_refund_order")
+	ended := toolCard("ended", "shop_refund_order")
+	ended.ValidUntil = &past
+	archived := toolCard("archived", "shop_refund_order")
+	archived.ArchivedAt = &past
+	cards := kiffServes(now, live, ended, archived)
+	got := ToolCards(cards, "shop_refund_order", now)
+	if len(got) != 1 || got[0].ID != "live" {
+		t.Errorf("ToolCards = %v, want live alone", got)
+	}
+	for _, c := range []apiclient.Mandate{cards[1], cards[2]} {
+		if _, ok := toolCoverage(AgentSummary{Cards: []apiclient.Mandate{c}}, "shop_refund_order"); ok {
+			t.Errorf("%s covers the tool", c.ID)
+		}
+	}
+	if m, ok := toolCoverage(AgentSummary{Cards: cards}, "shop_refund_order"); !ok || m.ID != "live" {
+		t.Errorf("coverage = %v %v, want live", m.ID, ok)
 	}
 }

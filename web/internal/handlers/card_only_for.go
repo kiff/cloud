@@ -86,8 +86,13 @@ func (h *DashboardHandler) cardOnlyFor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m := cards[i]
-	if m.RevokedAt != nil || !pages.IsToolCard(m) {
+	if !pages.IsToolCard(m) {
 		fail("Only a tool Card in force can be limited here.")
+		return
+	}
+	// KIFF's changeable: a revoked, archived or ended Card takes no change.
+	if !m.Changeable {
+		fail(cardNotChangeable)
 		return
 	}
 	param := h.scopeParam(r.Context(), bearer, pages.ToolCardTool(m))
@@ -181,3 +186,7 @@ func reissueRequest(m apiclient.Mandate) apiclient.IssueMandateRequest {
 	}
 	return req
 }
+
+// cardNotChangeable is what a Card's sheets say for a Card KIFF serves as
+// not changeable.
+const cardNotChangeable = "This Card can no longer be changed: it was revoked, archived or has ended."

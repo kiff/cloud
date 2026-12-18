@@ -25,6 +25,9 @@ type cardAPI struct {
 	reject string
 	// rejectStatus is the refusal's status, 400 when unset.
 	rejectStatus int
+	// unserved names Cards served as a KIFF from before changeable serves
+	// them: without changeable (or revision).
+	unserved map[string]bool
 }
 
 func (a *cardAPI) serve(w http.ResponseWriter, r *http.Request) {
@@ -37,7 +40,14 @@ func (a *cardAPI) serve(w http.ResponseWriter, r *http.Request) {
 			map[string]any{"id": "old-agent", "recorded": true, "archived_at": time.Now().Add(-time.Hour)},
 		}})
 	case r.URL.Path == "/v1/me/mandates" && r.Method == http.MethodGet:
-		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": a.cards})
+		served := kiffServesJSON(time.Now(), a.cards...)
+		for _, m := range served {
+			if id, _ := m["id"].(string); a.unserved[id] {
+				delete(m, "changeable")
+				delete(m, "revision")
+			}
+		}
+		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": served})
 	case r.URL.Path == "/v1/me/mandates" && r.Method == http.MethodPost:
 		var body map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&body)
@@ -327,4 +337,99 @@ func TestToolCard_LifetimeTotal(t *testing.T) {
 	if len(aggs) != 1 || aggs[0].(map[string]any)["window"] != "lifetime" {
 		t.Fatalf("aggregates %v", api.issued[0]["aggregates"])
 	}
+}
+
+// Against a KIFF that doesn't serve changeable, every form that chooses a
+// Card's name refuses and issues nothing (else it would read a Card in
+// force as not changeable and issue <id>-2 beside it). A list where only
+// one Card lacks it refuses too, whichever place that Card has.
+func TestCardForms_RefuseWithoutChangeable(t *testing.T) {
+	t.Parallel()
+	refund := []any{map[string]any{"action": "issue_refund"}}
+	toolCard := map[string]any{"id": "refund-agent-issue-refund", "subject": "refund-agent", "domain": "gateway", "grants": refund,
+		"aggregates": []any{map[string]any{"quantity": "count", "limit": 7, "window": "rolling_1h"}}}
+	other := map[string]any{"id": "other-card", "subject": "billing-agent", "domain": "gateway", "grants": refund}
+	limitCard := map[string]any{"id": "limit-refund-agent", "subject": "refund-agent", "domain": "refunds",
+		"grants": []any{map[string]any{"action": "ISSUE_REFUND"}}}
+	toolForm := url.Values{"agent": {"refund-agent"}, "calls": {"5"}, "window": {"calendar_day"}, "on_exceed": {"refuse"}}
+	cardForm := url.Values{"subject": {"refund-agent"}, "domain": {"refunds"}, "actions": {"ISSUE_REFUND"},
+		"quantity_kind": {"count"}, "limit": {"3"}, "window": {"calendar_day"}}
+	for _, tc := range []struct {
+		name     string
+		cards    []map[string]any
+		unserved string
+		path     string
+		form     url.Values
+	}{
+		{"tool form", []map[string]any{toolCard}, "refund-agent-issue-refund", "/tools/issue_refund/card", toolForm},
+		{"tool form, the second Card unserved", []map[string]any{toolCard, other}, "other-card", "/tools/issue_refund/card", toolForm},
+		{"tool form, the first Card unserved", []map[string]any{other, toolCard}, "other-card", "/tools/issue_refund/card", toolForm},
+		{"unnamed Card form", []map[string]any{limitCard}, "limit-refund-agent", "/cards", cardForm},
+		{"unnamed Card form, another Card unserved", []map[string]any{limitCard, other}, "other-card", "/cards", cardForm},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			api := &cardAPI{cards: tc.cards, unserved: map[string]bool{tc.unserved: true}}
+			h, c := toolCardRig(t, api)
+			rec := postForm(h, c, tc.path, tc.form)
+			if len(api.issued) != 0 {
+				t.Fatalf("issued %v against a KIFF that doesn't serve changeable", api.issued)
+			}
+			if rec.Code == http.StatusSeeOther {
+				t.Fatalf("the form went through: %d → %s", rec.Code, rec.Header().Get("Location"))
+			}
+			if !strings.Contains(rec.Body.String(), "could not be chosen safely") {
+				t.Fatalf("no refusal line; status %d", rec.Code)
+			}
+		})
+	}
+	// The same lists with changeable served issue as before.
+	api := &cardAPI{cards: []map[string]any{toolCard, other}}
+	h, c := toolCardRig(t, api)
+	postForm(h, c, "/tools/issue_refund/card", toolForm)
+	if len(api.issued) != 1 || api.issued[0]["id"] != "refund-agent-issue-refund" {
+		t.Fatalf("with changeable served: issued %v", api.issued)
+	}
+}
+
+// A Card KIFF serves as not changeable (here ended, and archived) is
+// offered no change by its sheets: the "Only for" and holder sheets refuse
+// it when they open, and the "Only for" post before any call, rather than send a change KIFF answers
+// with 412.
+func TestCardSheets_RefuseACardKIFFWontChange(t *testing.T) {
+	t.Parallel()
+	past := time.Now().Add(-time.Hour)
+	refund := []any{map[string]any{"action": "issue_refund"}}
+	for _, card := range []map[string]any{
+		{"id": "refund-agent-issue-refund", "subject": "refund-agent", "domain": "gateway", "grants": refund, "valid_until": past},
+		{"id": "refund-agent-issue-refund", "subject": "refund-agent", "domain": "gateway", "grants": refund, "archived_at": past},
+	} {
+		api := &cardAPI{cards: []map[string]any{card}}
+		h, c := toolCardRig(t, api)
+		rec := postForm(h, c, "/cards/refund-agent-issue-refund/only-for", url.Values{"scope": {"any"}})
+		if len(api.issued) != 0 {
+			t.Fatalf("only-for issued %v on a Card KIFF won't change", api.issued)
+		}
+		if said := flashSet(rec) + rec.Body.String(); !strings.Contains(said, "can no longer be changed") {
+			t.Fatalf("only-for: %d → %s, says %q", rec.Code, rec.Header().Get("Location"), said)
+		}
+		// The sheets themselves: each opens on the Card with its refusal.
+		for _, sheet := range []string{"only-for", "holder"} {
+			rec := send(h, c, http.MethodGet, "/cards/refund-agent-issue-refund/"+sheet)
+			if rec.Code != http.StatusSeeOther || !strings.Contains(flashSet(rec), "can no longer be changed") {
+				t.Fatalf("the %s sheet on %v: %d, flash %q", sheet, card, rec.Code, flashSet(rec))
+			}
+		}
+	}
+}
+
+// flashSet is the flash a redirect sets, or "".
+func flashSet(rec *httptest.ResponseRecorder) string {
+	for _, ck := range rec.Result().Cookies() {
+		if ck.Name == session.FlashCookieName {
+			payload, _, _ := strings.Cut(ck.Value, ".")
+			b, _ := base64.RawURLEncoding.DecodeString(payload)
+			return string(b)
+		}
+	}
+	return ""
 }

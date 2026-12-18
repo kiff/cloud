@@ -85,7 +85,12 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
-	id, updating := taskCardID(view.Form.Subject, task, cards, time.Now())
+	id, updating, err := taskCardID(view.Form.Subject, task, cards, time.Now())
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "task card: choose a name", slog.String("err", err.Error()))
+		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		return
+	}
 
 	// Updating an existing Card changes its daily limit and nothing else.
 	// Reissuing rewrites every term, so the grant is carried over from
@@ -188,7 +193,7 @@ func (h *DashboardHandler) taskDomain(r *http.Request, bearer string, task pages
 // changes that card while it is in force. A card of that name that was
 // revoked, has expired or was archived cannot be revived by re-issuing
 // it (revocation is permanent), so the next free name is used instead.
-func taskCardID(subject string, task pages.CardTask, cards []apiclient.Mandate, now time.Time) (id string, updating bool) {
+func taskCardID(subject string, task pages.CardTask, cards []apiclient.Mandate, now time.Time) (id string, updating bool, err error) {
 	base := strings.TrimPrefix(mandateIDFromSubject(subject), "limit-")
 	if base == "limit" {
 		base = "agent"
@@ -209,17 +214,31 @@ func isCardOf(m apiclient.Mandate, subject, domain string) bool {
 // are slugs, so "refund-agent" and "refund_agent" share one, and
 // reissuing another agent's Card under it would move that Card to this
 // agent and cancel its held and approved actions. Any Card mine refuses
-// is skipped like one no longer in force.
-func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(apiclient.Mandate) bool) (id string, updating bool) {
+// is skipped like one that can no longer be changed.
+func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(apiclient.Mandate) bool) (id string, updating bool, err error) {
+	// Which name is free rests on KIFF's changeable. Where KIFF didn't
+	// serve it (a KIFF from before it), a Card in force reads as not
+	// changeable, and the form would issue a second Card beside it, so
+	// no name is chosen at all.
+	for _, m := range cards {
+		if !m.ChangeableServed {
+			return "", false, errChangeableNotServed
+		}
+	}
 	others := make([]apiclient.Mandate, 0, len(cards))
 	for _, m := range cards {
 		if !mine(m) {
-			m.RevokedAt = &now
+			m.Changeable = false
 		}
 		others = append(others, m)
 	}
-	return freeCardID(base, others, now)
+	id, updating = freeCardID(base, others, now)
+	return id, updating, nil
 }
+
+// errChangeableNotServed is a Card list from a KIFF that doesn't say which
+// Cards can be changed.
+var errChangeableNotServed = errors.New("KIFF did not say which cards can be changed")
 
 // freeCardID is base, or base-2, base-3… when base names a card that is
 // no longer in force (revocation is permanent). updating reports that
@@ -238,14 +257,10 @@ func freeCardID(base string, cards []apiclient.Mandate, now time.Time) (id strin
 		if !taken {
 			return candidate, false
 		}
-		if cardInForce(existing, now) {
+		if existing.Changeable {
 			return candidate, true
 		}
 	}
-}
-
-func cardInForce(m apiclient.Mandate, now time.Time) bool {
-	return m.RevokedAt == nil && m.ArchivedAt == nil && (m.ValidUntil == nil || now.Before(*m.ValidUntil))
 }
 
 // parseTaskLimit reads the daily limit: euros (returned in cents) for a

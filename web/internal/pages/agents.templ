@@ -480,7 +480,6 @@ templ gatewayFormatMemory() {
 }
 
 templ agentCards(v AgentDetailView) {
-	{{ now := time.Now() }}
 	<div class="ac-tab-page">
 		<header class="ag-section-head"><div><h2>Cards</h2><p>What this agent may do, and how much.</p></div><a class="ac-cta" href={ templ.SafeURL("/cards/new?subject=" + url.QueryEscape(v.Agent.ID)) }>Give this agent a Card</a></header>
 		if len(v.Agent.Cards) == 0 {
@@ -489,7 +488,7 @@ templ agentCards(v AgentDetailView) {
 			<div class="ac-slist ag-card-rows">
 				for _, m := range v.Agent.Cards {
 					<a class="ac-srow" href={ templ.SafeURL("/cards/" + url.PathEscape(m.ID)) }>
-						<span class={ "ag-card-glyph", templ.KV("is-off", !cardInForce(m, now)) } aria-hidden="true"></span>
+						<span class={ "ag-card-glyph", templ.KV("is-off", !m.Changeable) } aria-hidden="true"></span>
 						<span class="ac-sl ag-card-text">
 							<span>{ cardTitle(m) }</span>
 							<small>{ cardActions(m) }</small>
@@ -497,7 +496,7 @@ templ agentCards(v AgentDetailView) {
 								<small>{ l }</small>
 							}
 						</span>
-						if cardInForce(m, now) {
+						if m.Changeable {
 							<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardLines(m) }>{ cardRouteTag(m) }
 								if len(m.Lines) > 0 {
 									<span class="sr-only">{ ": " + cardLines(m) }</span>

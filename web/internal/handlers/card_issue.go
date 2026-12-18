@@ -206,7 +206,7 @@ func (h *DashboardHandler) renderCardForm(
 		// issues, so the form shows none and asks for a reload.
 		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
 			f.PreservedChanged = true
-			if m, ok := keptCard(cards, f.ID, f.PreservedGrants, time.Now()); ok {
+			if m, ok := keptCard(cards, f.ID, f.PreservedGrants); ok {
 				f.PreservedLines, f.PreservedChanged = m.Lines, false
 			}
 		}
@@ -313,9 +313,17 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			h.renderCardForm(w, r, s, view)
 			return
 		}
-		req.ID, _ = ownCardID(req.ID, cards, time.Now(), func(m apiclient.Mandate) bool {
+		id, _, err := ownCardID(req.ID, cards, time.Now(), func(m apiclient.Mandate) bool {
 			return isCardOf(m, req.Subject, req.Domain)
 		})
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "card form: choose a name", slog.String("err", err.Error()))
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			view.Rejected = "Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the card."
+			h.renderCardForm(w, r, s, view)
+			return
+		}
+		req.ID = id
 	} else if listErr != nil {
 		h.logger.WarnContext(r.Context(), "card form: list cards before a change failed", slog.String("err", listErr.Error()))
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -330,7 +338,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			req.ValidFrom = c.ValidFrom
 		}
 	}
-	if _, ok := keptCard(cards, req.ID, form.PreservedGrants, time.Now()); form.PreservedGrants != "" && !ok {
+	if _, ok := keptCard(cards, req.ID, form.PreservedGrants); form.PreservedGrants != "" && !ok {
 		// The kept grants are reissued as the form read them. If the Card
 		// in force no longer keeps them, reissuing would put back grants
 		// the owner isn't looking at: refuse, and ask for a reload.
@@ -766,13 +774,13 @@ func sameGrants(a, b string) bool {
 	return reflect.DeepEqual(ga, gb)
 }
 
-// keptCard is the Card id, if it is in force now and keeps exactly the
-// kept grants the form posts. A Card revoked, archived, past its end or
-// missing keeps none: reissuing its grants would bring back a Card the
-// owner isn't changing.
-func keptCard(cards []apiclient.Mandate, id, posted string, now time.Time) (apiclient.Mandate, bool) {
+// keptCard is the Card id, if KIFF says it can be changed and it keeps
+// exactly the kept grants the form posts. A Card revoked, archived, past
+// its end (KIFF's changeable false) or missing keeps none: reissuing its
+// grants would bring back a Card the owner isn't changing.
+func keptCard(cards []apiclient.Mandate, id, posted string) (apiclient.Mandate, bool) {
 	for _, c := range cards {
-		if c.ID != id || !cardInForce(c, now) {
+		if c.ID != id || !c.Changeable {
 			continue
 		}
 		if _, kept := grantsForForm(c); sameGrants(kept, posted) {
