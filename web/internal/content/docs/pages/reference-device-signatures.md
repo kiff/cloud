@@ -264,7 +264,10 @@ no_phone_to_ask`.
   cancelled within an hour; the
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
   signed by its approval key; any other device, the person's other phones
-  included, gets `403 not_its_phone`), and `403 view_only` for any other session.
+  included, gets `403 not_its_phone`), `429 asks_stale` (five asks of a
+  computer's ended stale within an hour of the first of them: it can ask
+  again an hour after that first one), and `403 view_only` for any other
+  session.
 - **Approving a Coach connection** (planque's `POST
   /v1/accounts/{tenant}/grants/{id}/approve`, on planque's host) is asked
   only for one of the account's own grants, with the grant's digest and, for

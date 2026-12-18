@@ -248,7 +248,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	case errors.Is(err, asks.ErrStaleCapped):
 		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "asks_stale",
-			"detail": "this computer's asks went stale too often this hour: what it asked about kept changing. It can ask again an hour after the first of them"})
+			"detail": "this computer's asks went stale too often within an hour: what it asked about kept changing. It can ask again an hour after the first of them"})
 		return
 	case errors.Is(err, asks.ErrPaused):
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused", "phone_name": phone.Name,

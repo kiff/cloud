@@ -113,7 +113,7 @@ var (
 	ErrPaused = errors.New("asks: this computer's asks are paused")
 	// ErrStaleCapped is an ask from a computer with StaleCap stale asks
 	// within StaleWindow.
-	ErrStaleCapped = errors.New("asks: this computer's asks went stale too often this hour")
+	ErrStaleCapped = errors.New("asks: this computer's asks went stale too often within an hour")
 	// ErrNotOpen is a decline of an ask that isn't open.
 	ErrNotOpen = errors.New("asks: this ask isn't open")
 )
