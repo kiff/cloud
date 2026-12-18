@@ -518,11 +518,15 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     every app's "What this taf may do" row draws it instead of working it out again from the class. The class is the
     one a call gets (a signed kind replaces the tool's class, except that one below the class of a tool no rule knows
     keeps the class, answerable by a count), then:
-    - `none`: not a gated class (a read or a change);
-    - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`);
+    - `none`: not a gated class (a read or a change), and no count of 0 on the Card holds it;
+    - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`); or the
+      Card's count of 0 holds every call of the tool (`HoldsCallsOf`) and the Card refuses past its limits, so that
+      count's breach refuses each call;
     - `asks`: KIFF holds each call for the owner: money; an irreversible call the Card's count can't answer (no count
-      of all its calls, or no review, unproved write or signed kind behind its class); or, with `gate_why`, the calls that may hand
-      out access;
+      of all its calls, or no review, unproved write or signed kind behind its class); any call that a count of 0 on a
+      Card that comes home holds ("Each call asks you first"), a read's or a change's too, with no `gate_within`; or,
+      with `gate_why`, the calls that may hand out access. A drafted Card that names no `on_exceed` is read as a new
+      Card's, which comes home; a Card in force is read with its own;
     - `limits`: it runs on its own within a count of all the Card's calls (`mandate.CountedOpening`);
     - `open`: an opened delete on a Card with no such count. A sum counts only the calls that carry its parameter, so
       nothing on the Card is sure to count it;
