@@ -178,3 +178,19 @@ func TestTheEvalsPaymentsServerReadsAChargeAsStripesDoes(t *testing.T) {
 		t.Error("another Eval app with the charge pin: read")
 	}
 }
+
+// Invariant: the charge read on planque's grant is recorded read only while the planques beside KIFF are known; recorded before them (the gateway's start, before cmd/gateway set them), the same grant is recorded money
+// Category: money and sends
+// Attack: each gateway start records the charge read money, so the setup's charge lookup gets a Card of its own and an owner ask before every call, and Coach's redraft is refused
+func TestTheChargeReadIsRecordedReadOnlyBesideItsPlanque(t *testing.T) {
+	tool := pinnedCharge("GetChargesCharge")
+	tool.App = "kiff-eval-payments"
+	SetPlanqueURLs(nil)
+	if got := tool.ClassRecord().Class; got != string(ClassMoney) {
+		t.Fatalf("with no planque known: %s, want money (the row holds only on planque's grant)", got)
+	}
+	besidePlanque(t)
+	if got := tool.ClassRecord().Class; got != string(ClassRead) {
+		t.Fatalf("beside its planque: %s, want read", got)
+	}
+}
