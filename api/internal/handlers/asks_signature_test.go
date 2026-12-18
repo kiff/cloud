@@ -207,3 +207,71 @@ func TestACancelDuringTheCheckOfAnAnswerGrantsNothing(t *testing.T) {
 		t.Errorf("a cancel during the check: %d %s; want 409 ask_cancelled and no grant", rec.Code, rec.Body.String())
 	}
 }
+
+// Coach's tools step (the batch at KIFF's gateway): the gateway checks the
+// phone's signature here, naming the ask, and the ask closes as the
+// gateway's. An ask kept under another service for the same request stays
+// open: a check closes asks only under the service its route belongs to.
+func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	store := asks.NewMemoryStore()
+	mux := http.NewServeMux()
+	handlers.NewDeviceSignatureHandler(nil).WithAsks(asks.Closer{Store: store}).Register(mux)
+	policed := auth.DefaultRoutePolicy().Wrap(mux)
+	_, deviceDER := p256(t)
+	approvalKey, approvalDER := p256(t)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: deviceDER, DeviceSessionID: "sess-phone", DeviceID: "dev_phone", ApprovalKey: approvalDER, ApprovalMode: auth.ApprovalModeKey}
+	const path = "/v1/connections/batch"
+	body := []byte(`{"connections":[{"name":"coach_read","control":true}]}`)
+	now := time.Now().UTC()
+	open := func(id, service string) {
+		t.Helper()
+		a := asks.Ask{ID: id, Tenant: "tenant-1", Subject: "user-abc", Computer: "dev_pc", ComputerName: "Ana's PC", Phone: "dev_phone",
+			Service: service, Method: http.MethodPost, Host: "mcp.kiff.test", Path: path, Body: body, BodySHA256: asks.BodySHA256(body),
+			CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}
+		if err := store.Open(ctx, a, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	at := now
+	check := func(ask string) map[string]any {
+		t.Helper()
+		at = at.Add(time.Second)
+		ts := at.Format(time.RFC3339)
+		digest := sha256.Sum256(auth.RequestMessage("tenant-1", http.MethodPost, path, body, ts))
+		sig, err := ecdsa.SignASN1(rand.Reader, approvalKey, digest[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		req, _ := json.Marshal(map[string]string{"method": http.MethodPost, "uri": path, "body_sha256": asks.BodySHA256(body),
+			"signature": "t=" + ts + ",v1=" + base64.StdEncoding.EncodeToString(sig), "ask": ask})
+		rec := httptest.NewRecorder()
+		withFakeIdentity(policed, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
+		out := map[string]any{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("the check: %d %v", rec.Code, out)
+		}
+		return out
+	}
+	status := func(id string) string {
+		a, err := store.Get(ctx, id, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a.Status
+	}
+	open("ask_tafs", asks.ServiceTafs)
+	if out := check("ask_tafs"); out["ask"] != asks.ClosedChanged || status("ask_tafs") != asks.StatusOpen {
+		t.Errorf("an ask kept as tafs cloud's: %v, ask %s", out["ask"], status("ask_tafs"))
+	}
+	if _, err := store.Cancel(ctx, "ask_tafs", "tenant-1", "dev_pc", now); err != nil {
+		t.Fatal(err)
+	}
+	open("ask_gw", asks.ServiceGateway)
+	if out := check("ask_gw"); out["ask"] != asks.ClosedDone || status("ask_gw") != asks.StatusDone {
+		t.Errorf("the batch asked of the gateway: %v, ask %s", out["ask"], status("ask_gw"))
+	}
+}

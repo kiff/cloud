@@ -1,7 +1,10 @@
 package asks
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	pathpkg "path"
@@ -12,6 +15,8 @@ import (
 const (
 	ServiceKIFF = "kiff"
 	ServiceTafs = "tafs"
+	// ServiceGateway is KIFF's gateway, where the account's tools connect.
+	ServiceGateway = "gateway"
 )
 
 // Route is one act's route, as http.ServeMux reads a pattern.
@@ -28,6 +33,11 @@ func (r Route) pattern() string { return r.Method + " " + r.Path }
 // issuing or widening a Card, and approving one held call once. tafs cloud's: switching to a version,
 // going live, and installing a trial (each checks the
 // signature through KIFF's device-signature, which closes the ask).
+// Coach's tools step: the batch that connects the account's control
+// server's tools at the gateway (checked through device-signature too). The
+// phone sends Coach's draft with it, under the same signature, as its own
+// act. A draft alone is never asked: the computer submits it, and asks only
+// for its confirm, of a draft KIFF already holds.
 //
 // Nothing that adds or removes a device, a key, a passkey or a member,
 // changes sign-in or recovery, releases the account's data, deletes the
@@ -43,6 +53,97 @@ var Askable = []Route{
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/switch"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/live"},
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
+	// Coach's tools step: only the control server's tools (BatchAskable).
+	{ServiceGateway, http.MethodPost, "/v1/connections/batch"},
+}
+
+// Batch is the askable route whose body is a batch of connections.
+var Batch = []Route{{ServiceGateway, http.MethodPost, "/v1/connections/batch"}}
+
+// BatchAskable reports whether body is a batch a computer may ask for: one
+// JSON object whose connections are each the account's control server's
+// (control: true), with no key repeated anywhere, so every reader of it
+// reads the same connections. The gateway checks each connection again when
+// the phone sends it.
+func BatchAskable(body []byte) bool {
+	if !noRepeatedKeys(body) {
+		return false
+	}
+	var b struct {
+		Connections []struct {
+			Control *bool `json:"control"`
+		} `json:"connections"`
+	}
+	if err := json.Unmarshal(body, &b); err != nil || len(b.Connections) == 0 {
+		return false
+	}
+	for _, c := range b.Connections {
+		if c.Control == nil || !*c.Control {
+			return false
+		}
+	}
+	return true
+}
+
+// noRepeatedKeys reports whether raw is exactly one JSON value in which no
+// object names a key twice.
+func noRepeatedKeys(raw []byte) bool {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var walk func() bool
+	walk = func() bool {
+		tok, err := dec.Token()
+		if err != nil {
+			return false
+		}
+		switch tok {
+		case json.Delim('{'):
+			seen := map[string]bool{}
+			for dec.More() {
+				k, err := dec.Token()
+				key, ok := k.(string)
+				if err != nil || !ok || seen[key] {
+					return false
+				}
+				seen[key] = true
+				if !walk() {
+					return false
+				}
+			}
+			_, err := dec.Token()
+			return err == nil
+		case json.Delim('['):
+			for dec.More() {
+				if !walk() {
+					return false
+				}
+			}
+			_, err := dec.Token()
+			return err == nil
+		}
+		return true
+	}
+	if !walk() {
+		return false
+	}
+	_, err := dec.Token()
+	return errors.Is(err, io.EOF)
+}
+
+// CheckedService is the service a request checked through KIFF's
+// device-signature belongs to: the one service, other than KIFF, with an
+// askable route for method and uri; "" for none. KIFF's own routes close
+// their asks where KIFF checks them.
+func CheckedService(method, uri string) string {
+	if strings.ContainsAny(uri, "?#") {
+		return ""
+	}
+	for _, s := range []string{ServiceTafs, ServiceGateway} {
+		if Matches(Askable, s, method, uri) {
+			return s
+		}
+	}
+	return ""
 }
 
 // ApproveOnce is the askable route that answers a held call: its ask
@@ -81,6 +182,10 @@ var NeverAskable = []Route{
 	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/change-card"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/allow-draft"},
 	{ServiceKIFF, http.MethodGet, "/v1/me/card-exceptions/{id}"},
+	// A draft's submit: with Cards in it, the phone's submit issues them, so
+	// a computer would be composing Cards the phone issues in one signature.
+	// The computer submits the draft itself and asks for its confirm.
+	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts"},
 	// The asks themselves.
 	{ServiceKIFF, http.MethodPost, "/v1/me/asks"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/asks/{id}/decline"},
@@ -90,8 +195,9 @@ var NeverAskable = []Route{
 // an ask's url must be https on one of them. A service with no host takes no
 // ask.
 type Hosts struct {
-	KIFF string
-	Tafs string
+	KIFF    string
+	Tafs    string
+	Gateway string
 }
 
 // ErrNotAskable is an ask whose request isn't one Askable names.
@@ -124,6 +230,8 @@ func (h Hosts) Check(method, raw string) (Request, error) {
 		service = ServiceKIFF
 	case h.Tafs != "" && host == strings.ToLower(h.Tafs):
 		service = ServiceTafs
+	case h.Gateway != "" && host == strings.ToLower(h.Gateway):
+		service = ServiceGateway
 	default:
 		return Request{}, ErrNotAskable
 	}

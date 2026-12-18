@@ -15,6 +15,7 @@
 package offering
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 
@@ -74,7 +75,7 @@ type Item struct {
 func (i Item) SoldIn(ch Channel) bool { return i.Products[ch] != "" }
 
 // Catalog is every item, in display order: the plans smallest first, then
-// the packs of credits, then the old packs of tasks. The stores' products
+// the packs of credits by their credits, smallest first, then the old packs of tasks. The stores' products
 // come from the pack table; the web's from Stripe's lookup keys, a pack's
 // from its table row.
 func Catalog(c packs.Catalog) []Item {
@@ -91,16 +92,20 @@ func Catalog(c packs.Catalog) []Item {
 	}
 	out = append(out, Item{ID: Company, Kind: Plan, Name: "Company", Credits: meter.CompanyCreditsPerSeat,
 		Products: products(billing.PriceTeamMonthly, "", "")})
-	var tasks []Item
+	var credits, tasks []Item
 	for _, p := range c.Packs {
 		it := Item{ID: p.ID, Kind: Pack, Name: p.Name, Credits: p.Credits, Tasks: p.Tasks, Once: p.Once,
 			Products: products(p.StripePrice, p.AppleProduct, p.GoogleProduct)}
 		if p.Credits > 0 {
-			out = append(out, it)
+			credits = append(credits, it)
 		} else {
 			tasks = append(tasks, it)
 		}
 	}
+	// By credits, smallest first, whatever the table's order: every app
+	// draws the packs in the order KIFF lists them.
+	slices.SortStableFunc(credits, func(a, b Item) int { return cmp.Compare(a.Credits, b.Credits) })
+	out = append(out, credits...)
 	return append(out, tasks...)
 }
 

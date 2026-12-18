@@ -50,7 +50,7 @@ templ cardTab(v CardDetailView, id, label, suffix string, current bool) {
 templ cardOverview(v CardDetailView) {
 	{{ live := v.Card.RevokedAt == nil }}
 	<div class="ac-overview">
-		<div class="ac-ov-card">@kCard(*v.Card, v.Balance, "")</div>
+		<div class="ac-ov-card">@kCard(*v.Card, "")</div>
 		<div class="ac-ov-side">
 			if ls := v.Balance.Readable(); len(ls) == 0 {
 				<p class="dash-note">Balance unavailable.</p>
