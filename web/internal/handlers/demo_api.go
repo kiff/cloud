@@ -163,7 +163,7 @@ func (a *demoAPI) mandates() []apiclient.Mandate {
 	validUntil := a.now.AddDate(0, 6, 0)
 	return []apiclient.Mandate{
 		{
-			ID: "card-refunds-eu", Subject: "support-agent", Domain: "card-refund", Environment: "production", Active: true,
+			ID: "card-refunds-eu", Subject: "support-agent", Domain: "card-refund", Environment: "production", Active: true, Changeable: true,
 			Grants:     []apiclient.MandateGrant{{Action: "REFUND_ORDER", EntityStates: []string{"PAID"}}},
 			Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 500000, Window: "calendar_day"}},
 			// As KIFF serves them (cardwords.Lines, in English).
@@ -171,7 +171,7 @@ func (a *demoAPI) mandates() []apiclient.Mandate {
 			ValidUntil: &validUntil,
 		},
 		{
-			ID: "card-store-credits", Subject: "support-agent", Domain: "retention-credit", Environment: "production", Active: true,
+			ID: "card-store-credits", Subject: "support-agent", Domain: "retention-credit", Environment: "production", Active: true, Changeable: true,
 			Grants:     []apiclient.MandateGrant{{Action: "ISSUE_STORE_CREDIT", EntityStates: []string{"ELIGIBLE"}}},
 			Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 200000, Window: "calendar_day"}},
 			// As KIFF serves them (cardwords.Lines, in English).
@@ -179,7 +179,7 @@ func (a *demoAPI) mandates() []apiclient.Mandate {
 			ValidUntil: &validUntil,
 		},
 		{
-			ID: "card-plan-changes", Subject: "support-agent", Domain: "subscription-plan-change", Environment: "production", Active: true,
+			ID: "card-plan-changes", Subject: "support-agent", Domain: "subscription-plan-change", Environment: "production", Active: true, Changeable: true,
 			Grants:     []apiclient.MandateGrant{{Action: "CHANGE_PLAN", EntityStates: []string{"ACTIVE"}}},
 			Aggregates: []apiclient.MandateAggregate{{Quantity: "count", Limit: 40, Window: "calendar_day"}},
 			// As KIFF serves them (cardwords.Lines, in English).
