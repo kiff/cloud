@@ -816,3 +816,27 @@ func TestThePhoneEndsAChangedConnectionsAskStale(t *testing.T) {
 		t.Errorf("a KIFF ask ended stale: %d %v", st, out)
 	}
 }
+
+// Invariant: past the stale cap, a computer's next ask is 429 asks_stale.
+// Category: abuse
+// Attack: a computer loops asks for a grant whose body keeps going stale on the phone
+// Refused: 429 asks_stale
+func TestAComputerWhoseAsksKeepGoingStaleIsHeldForTheHour(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	p := phone()
+	d := strings.Repeat("0a", 32)
+	url := "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve"
+	for i := 0; i < asks.StaleCap; i++ {
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": `{"digest":"` + d + `"}`})
+		if st != http.StatusCreated {
+			t.Fatalf("ask %d: %d %v", i, st, out)
+		}
+		if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+out["id"].(string)+"/decline", map[string]any{"reason": "stale"}); st != 200 {
+			t.Fatalf("stale %d: %d %v", i, st, out)
+		}
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": `{"digest":"` + d + `"}`}); st != http.StatusTooManyRequests || out["error"] != "asks_stale" {
+		t.Fatalf("past the cap: %d %v", st, out)
+	}
+}

@@ -733,3 +733,49 @@ func TestAChangedConnectionsAskEndsStaleAndIsNoMiss(t *testing.T) {
 		})
 	}
 }
+
+// Invariant: stale asks are no miss, so they're capped on their own: past
+// StaleCap from one computer within StaleWindow, its next ask is refused
+// until the hour has passed. A computer re-asking a body that never matches
+// can't keep drawing "this request changed" on the phone.
+// Category: abuse
+// Attack: a computer loops asks for a grant whose body it keeps getting wrong, each ending stale
+// Refused: ErrStaleCapped
+func TestStaleAsksFromOneComputerAreCapped(t *testing.T) {
+	ctx := context.Background()
+	planque := func(id string, at time.Time) Ask {
+		a := ask(id, "dev_mac", at)
+		a.Service, a.Host, a.Path = ServicePlanque, "planque.kiff.test", "/v1/accounts/t1/grants/grt_AbCdEfGh12345678/approve"
+		return a
+	}
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			at := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+			for i := 0; i < StaleCap; i++ {
+				id := "s" + string(rune('a'+i))
+				if err := s.Open(ctx, planque(id, at), at); err != nil {
+					t.Fatalf("ask %d: %v", i, err)
+				}
+				if _, err := s.Stale(ctx, id, "t1", "dev_phone", at); err != nil {
+					t.Fatal(err)
+				}
+				at = at.Add(time.Minute)
+			}
+			if err := s.Open(ctx, planque("over", at), at); !errors.Is(err, ErrStaleCapped) {
+				t.Fatalf("past the cap: %v", err)
+			}
+			// Another computer isn't held by this one's.
+			other := planque("other", at)
+			other.Computer = "dev_linux"
+			if err := s.Open(ctx, other, at); err != nil {
+				t.Fatalf("another computer: %v", err)
+			}
+			// Once the first stale ask is older than the window, the computer asks again.
+			later := time.Date(2026, 12, 18, 15, 0, 30, 0, time.UTC)
+			if err := s.Open(ctx, planque("later", later), later); err != nil {
+				t.Fatalf("after the window: %v", err)
+			}
+		})
+	}
+}

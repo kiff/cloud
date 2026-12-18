@@ -65,6 +65,15 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	if s.paused(a.Tenant, a.Computer) {
 		return ErrPaused
 	}
+	var stales []time.Time
+	for _, o := range s.asks {
+		if o.Tenant == a.Tenant && o.Computer == a.Computer && o.Status == StatusStale && o.EndedAt != nil {
+			stales = append(stales, *o.EndedAt)
+		}
+	}
+	if staleCapped(stales, now) {
+		return ErrStaleCapped
+	}
 	a.Status, a.EndedAt = StatusOpen, nil
 	s.asks[a.ID] = copyAsk(a)
 	return nil

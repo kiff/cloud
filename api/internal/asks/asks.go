@@ -55,6 +55,10 @@ const Lifetime = 5 * time.Minute
 const (
 	Misses     = 3
 	MissWindow = time.Hour
+	// StaleCap stale asks from one computer within StaleWindow refuse its
+	// next ask: a stale ask is no miss, so it's capped on its own.
+	StaleCap    = 5
+	StaleWindow = time.Hour
 )
 
 // MaxBody bounds an ask's body: an act's request, not an upload.
@@ -107,6 +111,9 @@ var (
 	ErrOpen = errors.New("asks: this computer has an ask open")
 	// ErrPaused is an ask from a computer whose asks are paused.
 	ErrPaused = errors.New("asks: this computer's asks are paused")
+	// ErrStaleCapped is an ask from a computer with StaleCap stale asks
+	// within StaleWindow.
+	ErrStaleCapped = errors.New("asks: this computer's asks went stale too often this hour")
 	// ErrNotOpen is a decline of an ask that isn't open.
 	ErrNotOpen = errors.New("asks: this ask isn't open")
 )
@@ -292,4 +299,16 @@ func (c Closer) ReleaseAsk(ctx context.Context, id, tenant, phone string, now ti
 		return err
 	}
 	return c.Store.Release(ctx, id, phone, now)
+}
+
+// staleCapped reports whether stales (the ends of one computer's stale asks)
+// hold StaleCap within StaleWindow of now.
+func staleCapped(stales []time.Time, now time.Time) bool {
+	n := 0
+	for _, at := range stales {
+		if now.Sub(at) < StaleWindow {
+			n++
+		}
+	}
+	return n >= StaleCap
 }

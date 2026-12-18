@@ -121,6 +121,14 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if p {
 			return ErrPaused
 		}
+		var stale int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.device_asks WHERE tenant_id = $1 AND computer_id = $2 AND status = 'stale' AND ended_at > $3`,
+			a.Tenant, a.Computer, now.UTC().Add(-StaleWindow)).Scan(&stale); err != nil {
+			return fmt.Errorf("read stale asks: %w", err)
+		}
+		if stale >= StaleCap {
+			return ErrStaleCapped
+		}
 		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
