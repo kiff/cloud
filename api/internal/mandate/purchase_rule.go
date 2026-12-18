@@ -433,3 +433,54 @@ func wayPhrase(action, way string) phrase {
 		return phrase{"Lets %s pay a new way: the shop's page, opened for you to pay yourself", []any{action}}
 	}
 }
+
+// PurchaseTerms are a buying grant's signed purchase rule read as Card
+// terms, so a purchase is drawn on the Card's own ledger: the per-purchase
+// figure is the grant's per-call amount, the day's amount a total of the
+// grant's own calls over the Card's calendar day, and the counts totals of
+// its own calls (Quantity.Actions), never the Card's other calls. Counts are
+// of attempts, so an approval that lapsed unused still counts, as the
+// purchase ledger counts it. A figure the rule doesn't set maps to no term.
+// amount is the parameter the decision's request carries the checkout's
+// most it can charge in, set by KIFF, never by the agent. The terms are
+// read, never signed: WithPurchaseTerms adds them beside the Card's own.
+func PurchaseTerms(g Grant, amount string) ([]PerActionLimit, []Aggregate) {
+	p := g.Purchase
+	if p == nil {
+		return nil, nil
+	}
+	own := []string{g.Action}
+	var per []PerActionLimit
+	var totals []Aggregate
+	if p.PerPurchase > 0 {
+		per = append(per, PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: amount}, Max: p.PerPurchase})
+	}
+	if p.PerDay > 0 {
+		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindSum, Parameter: amount, Actions: own}, Limit: p.PerDay, Window: WindowCalendarDay, Measure: MeasureAttempts})
+	}
+	if p.PerDayCount > 0 {
+		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindCount, Actions: own}, Limit: int64(p.PerDayCount), Window: WindowCalendarDay, Measure: MeasureAttempts})
+	}
+	if p.PerHour > 0 {
+		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindCount, Actions: own}, Limit: int64(p.PerHour), Window: WindowRollingHour, Measure: MeasureAttempts})
+	}
+	return per, totals
+}
+
+// WithPurchaseTerms is m with each buying grant's PurchaseTerms added beside
+// the Card's own terms, never in their place: a Card that holds both keeps
+// the tighter of each, as every term on a Card applies. m itself is
+// untouched.
+func WithPurchaseTerms(m Mandate, amount string) Mandate {
+	out := m
+	out.Grants = slices.Clone(m.Grants)
+	out.Aggregates = slices.Clone(m.Aggregates)
+	for i, g := range out.Grants {
+		per, totals := PurchaseTerms(g, amount)
+		if len(per) > 0 {
+			out.Grants[i].PerAction = append(slices.Clone(g.PerAction), per...)
+		}
+		out.Aggregates = append(out.Aggregates, totals...)
+	}
+	return out
+}
