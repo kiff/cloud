@@ -277,7 +277,7 @@ func TestABrowserPasskeyByEmailIsHeldForADayAndEveryAdminIsTold(t *testing.T) {
 	computer := ana
 	computer.DeviceID = "dev_linux"
 	message := []byte("kiff.request.v1\nanything")
-	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message); err == nil {
+	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message, r.now); err == nil {
 		t.Fatal("a computer's passkey approval (and so a mandate's) took a held passkey")
 	}
 	// After the hold, it approves.
@@ -285,6 +285,14 @@ func TestABrowserPasskeyByEmailIsHeldForADayAndEveryAdminIsTold(t *testing.T) {
 	header = hello.header(t, browserTenant, http.MethodPost, "/v1/ops/accounts/x/rate", body, later, "")
 	if _, _, err := auth.VerifyOpsPasskey(context.Background(), r.passkeys, browserRP, ana, http.MethodPost, "/v1/ops/accounts/x/rate", hex.EncodeToString(sum[:]), header, later); err != nil {
 		t.Fatalf("/ops after the hold: %v", err)
+	}
+	// The computer's verifier reads the same clock: refused at the hold's last
+	// second, approved once it has passed.
+	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message, r.now.Add(auth.PasskeyEmailHold-time.Second)); err == nil {
+		t.Fatal("a computer's passkey approval took a held passkey a second before its hold ends")
+	}
+	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message, later); err != nil {
+		t.Fatalf("a computer's passkey approval after the hold: %v", err)
 	}
 	if got := strings.Join(r.members.audited, ";"); !strings.Contains(got, "added ana pk_") || !strings.Contains(got, "by=email hold") {
 		t.Fatalf("audit %q: want the add, by email, with its hold", got)
