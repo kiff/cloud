@@ -22,6 +22,9 @@ func init() {
 		AddedRemove:  "Kontoseite öffnen",
 		AddedWhy:     "KIFF sendet dies jedem Inhaber und Admin des Kontos, jedes Mal wenn ein Passkey hinzugefügt wird.",
 
+		AddedUndoneSubject: "Der Passkey wurde deinem KIFF-Konto nicht hinzugefügt",
+		AddedUndone:        "Der Passkey aus KIFFs letzter E-Mail wurde doch nicht hinzugefügt. An deinem Konto hat sich nichts geändert.",
+
 		SignInAgain:    "Um einen Passkey hinzuzufügen, melde dich zuerst erneut an: Es ist mehr als 10 Minuten her.",
 		AdminsOnly:     "Nur die Inhaber und Admins des Kontos können hier einen Passkey hinzufügen.",
 		UsePhone:       "Füge ihn in der tafs-App hinzu oder genehmige mit einem Passkey, den du schon hast.",
@@ -55,6 +58,9 @@ func init() {
 		AddedCancel:  "Annuler cette clé d’accès",
 		AddedRemove:  "Ouvrir la page du compte",
 		AddedWhy:     "KIFF envoie ceci à chaque propriétaire et administrateur du compte, chaque fois qu’une clé d’accès est ajoutée.",
+
+		AddedUndoneSubject: "La clé d’accès n’a pas été ajoutée à votre compte KIFF",
+		AddedUndone:        "La clé d’accès du dernier e-mail de KIFF n’a finalement pas été ajoutée. Rien n’a changé sur votre compte.",
 
 		SignInAgain:    "Pour ajouter une clé d’accès, reconnectez-vous d’abord : cela fait plus de 10 minutes.",
 		AdminsOnly:     "Seuls les propriétaires et les administrateurs du compte peuvent ajouter une clé d’accès ici.",
@@ -90,6 +96,9 @@ func init() {
 		AddedRemove:  "Abrir la página de la cuenta",
 		AddedWhy:     "KIFF envía esto a cada propietario y administrador de la cuenta cada vez que se añade una llave de acceso.",
 
+		AddedUndoneSubject: "La llave de acceso no se añadió a tu cuenta de KIFF",
+		AddedUndone:        "La llave de acceso del último correo de KIFF al final no se añadió. No ha cambiado nada en tu cuenta.",
+
 		SignInAgain:    "Para añadir una llave de acceso, vuelve a iniciar sesión primero: han pasado más de 10 minutos.",
 		AdminsOnly:     "Solo los propietarios y administradores de la cuenta pueden añadir una llave de acceso aquí.",
 		UsePhone:       "Añádela desde la app tafs, o aprueba con una llave de acceso que ya tengas.",
@@ -123,6 +132,9 @@ func init() {
 		AddedCancel:  "Annulla questa passkey",
 		AddedRemove:  "Apri la pagina dell’account",
 		AddedWhy:     "KIFF invia questo messaggio a ogni proprietario e amministratore dell’account ogni volta che viene aggiunta una passkey.",
+
+		AddedUndoneSubject: "La passkey non è stata aggiunta al tuo account KIFF",
+		AddedUndone:        "La passkey dell’ultima email di KIFF alla fine non è stata aggiunta. Sul tuo account non è cambiato nulla.",
 
 		SignInAgain:    "Per aggiungere una passkey, accedi di nuovo prima: sono passati più di 10 minuti.",
 		AdminsOnly:     "Solo i proprietari e gli amministratori dell’account possono aggiungere una passkey qui.",
@@ -158,6 +170,9 @@ func init() {
 		AddedRemove:  "Abrir a página da conta",
 		AddedWhy:     "O KIFF envia isto a cada proprietário e administrador da conta sempre que é adicionada uma chave de acesso.",
 
+		AddedUndoneSubject: "A chave de acesso não foi adicionada à sua conta KIFF",
+		AddedUndone:        "Afinal, a chave de acesso do último email do KIFF não foi adicionada. Nada mudou na sua conta.",
+
 		SignInAgain:    "Para adicionar uma chave de acesso, inicie sessão novamente primeiro: passaram mais de 10 minutos.",
 		AdminsOnly:     "Só os proprietários e administradores da conta podem adicionar uma chave de acesso aqui.",
 		UsePhone:       "Adicione-a a partir da app tafs, ou aprove com uma chave de acesso que já tenha.",
@@ -192,6 +207,9 @@ func init() {
 		AddedRemove:  "Accountpagina openen",
 		AddedWhy:     "KIFF stuurt dit naar elke eigenaar en beheerder van het account, elke keer dat er een passkey wordt toegevoegd.",
 
+		AddedUndoneSubject: "De passkey is niet aan je KIFF-account toegevoegd",
+		AddedUndone:        "De passkey uit de laatste e-mail van KIFF is toch niet toegevoegd. Er is niets veranderd aan je account.",
+
 		SignInAgain:    "Log eerst opnieuw in om een passkey toe te voegen: het is meer dan 10 minuten geleden.",
 		AdminsOnly:     "Alleen de eigenaars en beheerders van het account kunnen hier een passkey toevoegen.",
 		UsePhone:       "Voeg hem toe vanuit de tafs-app, of keur goed met een passkey die je al hebt.",
@@ -225,6 +243,9 @@ func init() {
 		AddedCancel:  "Anuluj ten klucz dostępu",
 		AddedRemove:  "Otwórz stronę konta",
 		AddedWhy:     "KIFF wysyła to do każdego właściciela i administratora konta za każdym razem, gdy zostanie dodany klucz dostępu.",
+
+		AddedUndoneSubject: "Klucz dostępu nie został dodany do Twojego konta KIFF",
+		AddedUndone:        "Klucz dostępu z ostatniego e-maila od KIFF jednak nie został dodany. Na Twoim koncie nic się nie zmieniło.",
 
 		SignInAgain:    "Aby dodać klucz dostępu, najpierw zaloguj się ponownie: minęło ponad 10 minut.",
 		AdminsOnly:     "Tylko właściciele i administratorzy konta mogą tu dodać klucz dostępu.",

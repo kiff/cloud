@@ -33,6 +33,10 @@ type PasskeyBrowser struct {
 	AddedCancel string
 	AddedRemove string
 	AddedWhy    string
+	// The email after an add the person was told of didn't happen after all
+	// (an insert that failed after the email path's first email).
+	AddedUndoneSubject string
+	AddedUndone        string
 	// Refusals, as the API sends them.
 	SignInAgain    string
 	AdminsOnly     string
@@ -68,6 +72,9 @@ var passkeyBrowserEN = PasskeyBrowser{
 	AddedCancel:  "Cancel this passkey",
 	AddedRemove:  "Open the Account page",
 	AddedWhy:     "KIFF sends this to every owner and admin of the account each time a passkey is added.",
+
+	AddedUndoneSubject: "The passkey wasn't added to your KIFF account",
+	AddedUndone:        "The passkey in KIFF's last email wasn't added after all. Nothing changed on your account.",
 
 	SignInAgain:    "To add a passkey, sign in again first: it's been more than 10 minutes.",
 	AdminsOnly:     "Only the account's owners and admins can add a passkey here.",
