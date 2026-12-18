@@ -35,7 +35,7 @@ func TestDrawPutsEachCategoryInTheGroupItsCardsMakeTrue(t *testing.T) {
 	groupOf := func(lines []Line, c string) []string {
 		var out []string
 		for _, l := range lines {
-			if l.Category == c && l.Door == "" {
+			if l.Category == c {
 				out = append(out, l.Group)
 			}
 		}
@@ -62,7 +62,7 @@ func TestDrawPutsEachCategoryInTheGroupItsCardsMakeTrue(t *testing.T) {
 		"closed is always under can't":                 {[]Tool{{Category: "read"}}, "closed", []string{Cant}},
 		"a category no Card opens has no line":         {[]Tool{{Category: "read"}}, "change", nil},
 	} {
-		lines, err := Draw(c.tools, nil)
+		lines, err := Draw(c.tools)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -71,15 +71,14 @@ func TestDrawPutsEachCategoryInTheGroupItsCardsMakeTrue(t *testing.T) {
 			t.Errorf("%s: %s is %q, want %q", name, c.category, got, c.want)
 		}
 	}
-	if _, err := Draw([]Tool{{Category: "unclear"}}, nil); !errors.Is(err, ErrUnclearUnheld) {
+	if _, err := Draw([]Tool{{Category: "unclear"}}); !errors.Is(err, ErrUnclearUnheld) {
 		t.Errorf("an unclear tool running unheld: %v", err)
 	}
-	// The closed line is the last cant line, after the shut categories and
-	// the unclear one; then one send line per replying door.
-	lines, _ := Draw([]Tool{{Category: "change", Shut: true}, {Category: "unclear", Shut: true}, {Category: "read"}},
-		[]Door{{ID: "email", Replies: "auto"}, {ID: "sms", Replies: "ask"}, {ID: "web"}})
+	// The closed line is the last line, after the shut categories and the
+	// unclear one.
+	lines, _ := Draw([]Tool{{Category: "change", Shut: true}, {Category: "unclear", Shut: true}, {Category: "read"}})
 	want := []Line{{Group: GoesAhead, Category: "read"}, {Group: Cant, Category: "change"}, {Group: Cant, Category: "unclear"},
-		{Group: Cant, Category: "closed"}, {Group: GoesAhead, Category: "send", Door: "email"}, {Group: AsksFirst, Category: "send", Door: "sms"}}
+		{Group: Cant, Category: "closed"}}
 	if !slices.Equal(lines, want) {
 		t.Errorf("order:\n%+v\nwant\n%+v", lines, want)
 	}

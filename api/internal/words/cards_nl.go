@@ -33,7 +33,6 @@ func init() {
 		CatClosed:            "Al het andere dat iets wijzigt, verzendt of gegevens deelt",
 		LineUnclearAsks:      "Als het niet kan zien wat een stap zou doen, vraagt het je eerst.",
 		LineUnclearCant:      "Als het niet kan zien wat een stap zou doen, doet het die niet.",
-		Replying:             func(door string) string { return "Antwoorden via " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Je zei dat “" + tool + "” ongedaan kan worden gemaakt." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Je zei dat “" + tool + "” alleen leest." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Je zei dat “" + tool + "” alleen wijzigt en niets verwijdert." },

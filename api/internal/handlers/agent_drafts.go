@@ -134,9 +134,6 @@ type agentDraftBody struct {
 	// carries it whenever KIFF fills anything, and a submit carrying one is
 	// taken only while KIFF fills exactly those: otherwise read_again.
 	OpeningsDigest string `json:"openings_digest,omitempty"`
-	// Doors are the taf's doors and how each replies: KIFF draws a send line
-	// for each replying door among the draft's lines (cardlines.Draw).
-	Doors []cardlines.Door `json:"doors,omitempty"`
 	// Lines were the lines Coach wrote for the owner. KIFF now draws them
 	// itself, so what's sent here is never read or shown; the field is
 	// accepted until tafs stops sending it, in the same batch.
@@ -441,7 +438,6 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	// The person who may confirm it has, by submitting it: then the openings
 	// KIFF fills are the ones they read, or nothing is taken.
 	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
-	r = withDraftDoors(r, body.Doors)
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
 }
 
@@ -541,7 +537,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	}
 	// The lines the owner will read, by category, as KIFF draws them for the
 	// Cards stored: what the preview shows is what the draft carries.
-	drawn, err := h.drawLines(r, tenantID, plan.cards, body.Doors)
+	drawn, err := h.drawLines(r, tenantID, plan.cards)
 	if errors.Is(err, cardlines.ErrUnclearUnheld) {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})
 		return

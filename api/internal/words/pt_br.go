@@ -85,7 +85,6 @@ func init() {
 		"CatClosed":              "Tudo o mais que altere algo, envie ou compartilhe dados",
 		"LineUnclearAsks":        "Se não conseguir saber o que uma etapa faria, pergunta a você primeiro.",
 		"LineUnclearCant":        "Se não conseguir saber o que uma etapa faria, não a faz.",
-		"Replying":               "Responder em {0}",
 		"MoreAsksFirst":          "; acima disso, pergunta a você primeiro",
 		"ThenAsks":               ", depois pergunta a você",
 		"AccessCallAsks":         "Uma chamada que daria acesso a alguém pergunta a você primeiro",
