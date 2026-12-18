@@ -81,6 +81,23 @@ jobs:
           grep -q '^KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}$' "$RUNNER_TEMP/command.txt"
           KIFF_PICTURE_HOSTS=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/picture-hosts.txt"
           grep -q '^KIFF_PICTURE_HOSTS="on"$' "$RUNNER_TEMP/picture-hosts.txt"
+          # KIFF's safety ceiling on accept reaches api.env the same way: unset, written empty (off); "on", as given.
+          grep -q '^KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}$' "$RUNNER_TEMP/command.txt"
+          # The money operators reach api.env: unset, written empty (every money write refused); set, as given.
+          grep -q '^KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}$' "$RUNNER_TEMP/command.txt"
+          grep -q '^KIFF_OPS_MONEY_SUBJECTS=""$' "$RUNNER_TEMP/command.txt"
+          KIFF_OPS_MONEY_SUBJECTS=user_abc123,user_DEF456 bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/money-ops.txt"
+          grep -q '^KIFF_OPS_MONEY_SUBJECTS="user_abc123,user_DEF456"$' "$RUNNER_TEMP/money-ops.txt"
+          # Anything but user_… subjects stops the deploy (exit 2): a slug, a space, a trailing comma, or a second line.
+          for bad in 'user-abc123' 'user_abc 123' 'user_abc123,' "$(printf 'user_abc123\nKIFF_ENV=x')"; do
+            set +e
+            KIFF_OPS_MONEY_SUBJECTS="$bad" bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1
+            code=$?
+            set -e
+            [ "$code" = 2 ] || { echo "a money operator list of the wrong shape answered $code, want 2"; exit 1; }
+          done
+          KIFF_GUARD_ON_ACCEPT=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/guard-on-accept.txt"
+          grep -q '^KIFF_GUARD_ON_ACCEPT="on"$' "$RUNNER_TEMP/guard-on-accept.txt"
           # The ask hosts reach api.env: unset, written empty (every ask refused); set, as given.
           grep -q '^KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}$' "$RUNNER_TEMP/command.txt"
@@ -282,6 +299,8 @@ jobs:
       # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
       # their class; unset, none is, and each is irreversible as unknown.
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}
+      # "on": KIFF adds its own safety ceiling to a Card on accept. Unset: off, as before.
+      KIFF_GUARD_ON_ACCEPT: ${{ vars.KIFF_GUARD_ON_ACCEPT }}
       # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
       # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
       KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}
@@ -321,6 +340,9 @@ jobs:
       PROOF_STATE_TOKENS_ARN: ${{ secrets.PROOF_STATE_TOKENS_ARN }}
       CLERK_WEBHOOK_SECRET_ARN: ${{ secrets.CLERK_WEBHOOK_SECRET_ARN }}
       KIFF_OPS_SUBJECTS: ${{ secrets.KIFF_OPS_SUBJECTS }}
+      # The operators who may make money writes in /ops, each with their own passkey: Clerk subjects.
+      # Unset: no one, and every money write is refused.
+      KIFF_OPS_MONEY_SUBJECTS: ${{ secrets.KIFF_OPS_MONEY_SUBJECTS }}
       KIFF_PRUNE_TENANTS: ${{ secrets.KIFF_PRUNE_TENANTS }}
       PERMIT_KEY_SECRET: ${{ secrets.PERMIT_KEY_SECRET }}
       PERMIT_PUBLISHED_SECRET: ${{ secrets.PERMIT_PUBLISHED_SECRET }}
@@ -394,7 +416,7 @@ jobs:
         if: steps.newest.outputs.deploy == 'true'
         run: |
           for n in KIFF_STUB_SUBJECTS KIFF_APPLE_SANDBOX_TENANTS KIFF_GOOGLE_TEST_TENANTS KIFF_APP_SIGNIN_TENANTS KIFF_PROOF_TEST_TENANTS \
-            KIFF_PROOF_TEST_KEYS KIFF_PROOF_SHORT_SESSION_TENANTS KIFF_OPS_SUBJECTS KIFF_PRUNE_TENANTS; do
+            KIFF_PROOF_TEST_KEYS KIFF_PROOF_SHORT_SESSION_TENANTS KIFF_OPS_SUBJECTS KIFF_OPS_MONEY_SUBJECTS KIFF_PRUNE_TENANTS; do
             IFS=',' read -r -a parts <<< "${!n:-}"
             for p in "${parts[@]}"; do
               p="${p//[[:space:]]/}"
