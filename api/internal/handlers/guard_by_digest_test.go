@@ -11,7 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/membership"
 )
 
 // Invariant: with KIFF's ceiling on, a signed draft takes a ceiling KIFF adds only when the digest it signed names it: the preview answers that digest, a signed submit carrying it is stored with the ceiling and confirmed, and one carrying no digest, another digest, or a ceiling KIFF would remove is refused
@@ -211,5 +213,48 @@ func TestARefusedCountTotalBoundsAHeldMoneyCard(t *testing.T) {
 	code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{held}, "openings_digest": out["openings_digest"]})
 	if code != http.StatusCreated {
 		t.Fatalf("the signed submit with the preview's digest: %d %v", code, d)
+	}
+}
+
+// Invariant: a signer who may not confirm (an editor: Cards, but not keys) needs KIFF's digest for a ceiling KIFF adds, as an owner does: a signed submit carrying none is refused and nothing is stored
+// Category: authority
+// Attack: an editor's signed bytes take KIFF's ceiling unshown, since its digest isn't required for openings
+// Refused: 409 read_again, no draft and no Card; the preview's digest is taken, as a draft that waits for an owner
+func TestAMemberWhoCantConfirmNeedsTheDigestForKIFFsCeiling(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	editor := auth.Identity{Subject: "erin", Tenant: "t1", Method: auth.MethodSession, MemberRole: membership.RoleEditor,
+		Roles: membership.IdentityRoles(membership.RoleEditor)}
+	if mayConfirm(editor) {
+		t.Fatal("the editor may confirm, so this row reads nothing new")
+	}
+	bare := map[string]any{"id": "rae-e", "subject": "rae", "domain": "shop", "on_exceed": "owner",
+		"grants": []map[string]any{{"action": "list_orders", "opens": []map[string]any{{"class": "money"}}}}}
+	body := func(digest string) map[string]any {
+		b := map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{bare}}
+		if digest != "" {
+			b["openings_digest"] = digest
+		}
+		return b
+	}
+	drafts := func() int {
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts", nil)
+		var out struct {
+			Drafts []any `json:"drafts"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return len(out.Drafts)
+	}
+	if code, out := r.submit(editor, body("")); code != http.StatusConflict || out["error"] != errReadAgain || r.cardActive("rae-e") || drafts() != 0 {
+		t.Fatalf("an editor's signed submit with no digest: %d %v, issued %v, drafts %d", code, out, r.cardActive("rae-e"), drafts())
+	}
+	rr := do(t, r.mux, editor, http.MethodPost, "/v1/me/agent-drafts/preview", body(""))
+	var p map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &p)
+	digest, _ := p["openings_digest"].(string)
+	if rr.Code != http.StatusOK || digest == "" {
+		t.Fatalf("the editor's preview: %d %v", rr.Code, p)
+	}
+	if code, out := r.submit(editor, body(digest)); code != http.StatusCreated || out["status"] != "draft" || r.cardActive("rae-e") {
+		t.Fatalf("an editor's signed submit with the preview's digest: %d %v, issued %v", code, out, r.cardActive("rae-e"))
 	}
 }
