@@ -899,4 +899,3 @@ var (
 	_ Store = (*PostgresStore)(nil)
 	_ Store = (*MemoryStore)(nil)
 )
-
