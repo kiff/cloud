@@ -1,6 +1,7 @@
 package mandate
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"slices"
@@ -133,9 +134,16 @@ type Request struct {
 	// (Authorizer.ReadsPurchaseTerms), a buying grant's rule in that
 	// currency is drawn on the Card's ledger with this amount; a purchase
 	// with no amount or no currency is outside the Card.
-	Purchase         bool   `json:"-"`
-	PurchaseAmount   int64  `json:"-"`
-	PurchaseCurrency string `json:"-"`
+	Purchase bool `json:"-"`
+	// Along, when set, runs with the decision in the Card transaction that
+	// made it, before it commits: a purchase's case is approved there with
+	// its draw, or ended with its refusal, so the case and the Card's ledger
+	// commit together or not at all. Its error rolls the decision back and
+	// comes out of Authorize as an *AlongError. Set in process, never read
+	// from a request.
+	Along            func(ctx context.Context, tx CardTx, d Decision) error `json:"-"`
+	PurchaseAmount   int64                                                  `json:"-"`
+	PurchaseCurrency string                                                 `json:"-"`
 	// AmountArg is the argument the call carries its money amount under, as
 	// the gateway sent it (kiff_amount_arg, the tool's amount argument). A
 	// sum bounds a money call only on it: a cap or a total on any other

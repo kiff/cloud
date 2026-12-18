@@ -162,7 +162,22 @@ func WithProposalsCheckoutV2Only(on bool) ProposalsOption {
 type openedCase struct {
 	row     purchase.Row
 	decided bool
+	// along approves the case in the Card's own transaction, after its draw
+	// (mandate.Request.Along), where the purchase terms are read: the case
+	// and the Card's ledger commit together. approved says it did.
+	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
+	approved bool
 }
+
+// purchaseCardTx decides a case in its Card's transaction
+// (purchase.Store.CardAlong).
+type purchaseCardTx interface {
+	CardAlong(c purchase.Case, digest string, limits purchase.Limits, approved func()) func(context.Context, mandate.CardTx, mandate.Decision) error
+}
+
+// purchaseTermsReader is an authorizer that says whether it reads a buying
+// grant's rule as its Card's terms (mandate.Authorizer.ReadsPurchaseTerms).
+type purchaseTermsReader interface{ PurchaseTermsRead() bool }
 
 // purchaseRef is the case an allowed or held pay names.
 type purchaseRef struct {
@@ -472,6 +487,15 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		if out, refusal, stop := released(); stop {
 			return out, refusal, stop
 		}
+		if dt, ok := po.cases.(purchaseCardTx); ok && h.readsPurchaseTerms() {
+			// The purchase terms are read: the case is approved in the
+			// Card's own transaction, after its draw, so the two commit
+			// together or not at all, and two purchases at the Card's edge
+			// can't both be approved while its ledger refuses one.
+			o.decided = true
+			o.along = dt.CardAlong(row.Case, row.Digest, limits, func() { o.approved = true })
+			return o, proposalResponse{}, false
+		}
 		err := po.cases.Decide(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest,
 			purchase.Decision{By: purchase.ByCardLimits, Card: row.Case.Card, Limits: limits})
 		switch {
@@ -501,6 +525,7 @@ type purchaseCaseKey struct{}
 type purchaseCase struct {
 	most     int64
 	currency string
+	along    func(ctx context.Context, tx mandate.CardTx, d mandate.Decision) error
 }
 
 // purchaseCaseInto marks req as a purchase drawn at its case's most, in its
@@ -508,7 +533,7 @@ type purchaseCase struct {
 // as it came.
 func purchaseCaseInto(ctx context.Context, req *mandate.Request) {
 	if c, ok := ctx.Value(purchaseCaseKey{}).(purchaseCase); ok {
-		req.Purchase, req.PurchaseAmount, req.PurchaseCurrency = true, c.most, c.currency
+		req.Purchase, req.PurchaseAmount, req.PurchaseCurrency, req.Along = true, c.most, c.currency, c.along
 	}
 }
 
@@ -517,7 +542,7 @@ func purchaseCaseInto(ctx context.Context, req *mandate.Request) {
 // Either is drawn at the case's most (purchaseCaseInto).
 func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 	c := o.row.Case
-	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency})
+	ctx = context.WithValue(ctx, purchaseCaseKey{}, purchaseCase{most: c.Price.Max, currency: c.Currency, along: o.along})
 	if o.decided {
 		return withPurchaseDecided(ctx)
 	}
@@ -527,6 +552,20 @@ func withPurchaseOpened(ctx context.Context, o *openedCase) context.Context {
 // afterPurchase links a held pay's hold to its case, so the owner's answer
 // decides that case, and names the case on the answer.
 func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *openedCase, resp *proposalResponse) {
+	if o.along != nil {
+		// Approved in the Card's transaction, or nothing is bought: an
+		// allowed pay whose case wasn't approved with its draw is refused.
+		if !o.approved {
+			if resp.Outcome == string(outcomeAllowed) {
+				*resp = proposalResponse{ProposalID: resp.ProposalID, Outcome: string(outcomeBlocked), Reasons: []string{reasonPurchaseCase},
+					Message: "KIFF couldn't approve this purchase with its Card's draw; nothing was bought"}
+			}
+			return
+		}
+		if r, err := h.purchaseOpening.cases.Latest(ctx, tenant, o.row.Case.CaseID); err == nil {
+			o.row = r
+		}
+	}
 	c := o.row.Case
 	if resp.Outcome == string(outcomeOwnerRequired) && resp.Exception != nil && !o.decided {
 		if err := h.purchaseOpening.cases.Hold(ctx, tenant, c.CaseID, c.Version, resp.Exception.ID); err != nil && !errors.Is(err, purchase.ErrNotHeld) {
