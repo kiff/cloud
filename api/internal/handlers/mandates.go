@@ -1884,6 +1884,8 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 	// force when each of them happened.
 	revView := make([]map[string]any, 0, len(revs))
 	var titles map[string]string
+	var revClasses map[string]tooloutcome.ToolClass
+	var revClassesRead bool
 	for i, rev := range revs {
 		v := map[string]any{
 			"revision":   rev.Number,
@@ -1921,6 +1923,22 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 				titles = h.toolTitles(r, tenantID)
 			}
 			v["added"] = coachToolsAdded(revs[i-1].Grants, rev.Grants, titles, wordsIn(replyLanguage(r)))
+		}
+		// The Card as it stood after this change, in KIFF's words, read on
+		// its own as a preview is: the owner's history says what each change
+		// held as every screen says a Card, never in a reader's own words.
+		if i == 0 {
+			revClasses, revClassesRead = h.toolClassesRead(r, tenantID)
+		}
+		asOf := *m
+		asOf.Grants, asOf.Aggregates, asOf.ValidUntil = rev.Grants, rev.Aggregates, rev.ValidUntil
+		if rev.OnExceed != "" {
+			asOf.OnExceed = rev.OnExceed
+		}
+		sv := mandateView(asOf, now)
+		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		if l, ok := sv["lines"]; ok {
+			v["lines"] = l
 		}
 		revView = append(revView, v)
 	}

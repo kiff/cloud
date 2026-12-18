@@ -18,7 +18,8 @@ func KIFFGuard() Aggregate {
 //
 //  1. a Card that holds what's past it for its owner, opens money on a grant,
 //     and whose every granted action another Card read beside it bounds
-//     with an owner's money total over all items (boundedElsewhere);
+//     with an owner's total over all items: a sum, or a count of that
+//     action's calls (boundedElsewhere);
 //  2. a Card of money lookups: held for its owner, every grant opening money
 //     for every call and nothing else, with no per-call cap. KIFF asks before
 //     each of those calls; the ceiling only stops a loop;
@@ -104,7 +105,9 @@ func payAndReads(card Mandate, classOf func(string) string) bool {
 }
 
 // boundedElsewhere says whether another Card of others, read beside card,
-// grants action and holds an owner's sum total over all items.
+// grants action and holds an owner's total over all items: a sum, or a
+// count of action's calls (OwnerCountOf), which bounds the call as a sum
+// does. Never KIFF's own ceiling, never per item, never 0.
 func boundedElsewhere(card Mandate, action string, others []Mandate, now time.Time) bool {
 	for _, o := range others {
 		if o.ID == card.ID || !o.Active(now) || !sameReader(card, o) {
@@ -119,7 +122,8 @@ func boundedElsewhere(card Mandate, action string, others []Mandate, now time.Ti
 		}
 		for _, a := range o.Aggregates {
 			// A total bounds the call only when it counts its action's calls.
-			if a.Quantity.Kind == KindSum && a.Limit > 0 && !a.PerItem() && !a.Guard() && a.Quantity.CallsOf(action) {
+			sum := a.Quantity.Kind == KindSum && a.Limit > 0 && !a.PerItem() && !a.Guard() && a.Quantity.CallsOf(action)
+			if sum || a.OwnerCountOf(action) {
 				return true
 			}
 		}

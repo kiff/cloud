@@ -121,6 +121,14 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if p {
 			return ErrPaused
 		}
+		var stale int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.device_asks WHERE tenant_id = $1 AND computer_id = $2 AND status = 'stale' AND ended_at > $3`,
+			a.Tenant, a.Computer, now.UTC().Add(-StaleWindow)).Scan(&stale); err != nil {
+			return fmt.Errorf("read stale asks: %w", err)
+		}
+		if stale >= StaleCap {
+			return ErrStaleCapped
+		}
 		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
@@ -181,6 +189,25 @@ func (s *PostgresStore) Decline(ctx context.Context, id, tenant, phone string, n
 	}
 	if err != nil {
 		return Ask{}, fmt.Errorf("decline ask: %w", err)
+	}
+	return a, nil
+}
+
+func (s *PostgresStore) Stale(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return Ask{}, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'stale', ended_at = $4, body = NULL
+		WHERE id = $1 AND tenant_id = $2 AND phone_id = $3 AND status = 'open' AND taken_at IS NULL AND service = 'planque' RETURNING `+selected, id, tenant, phone, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Tenant != tenant || cur.Phone != phone {
+			return Ask{}, ErrNotFound
+		}
+		return cur, ErrNotOpen
+	}
+	if err != nil {
+		return Ask{}, fmt.Errorf("stale ask: %w", err)
 	}
 	return a, nil
 }
