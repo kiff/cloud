@@ -70,7 +70,7 @@ var passkeyBrowserEN = PasskeyBrowser{
 	SignInAgain:    "To add a passkey, sign in again first: it's been more than 10 minutes.",
 	AdminsOnly:     "Only the account's owners and admins can add a passkey here.",
 	UsePhone:       "Add it from the tafs app, or approve with a passkey you already have.",
-	AskAdmin:       "Another owner or admin of this account can approve, so KIFF can't add a passkey here with an email code. Add it from the tafs app, or ask them to.",
+	AskAdmin:       "Another owner or admin of this account can approve, so KIFF can't add a passkey here with an email code. Add it from the tafs app.",
 	DayLimit:       "You can add one passkey a day in a browser. Try again tomorrow.",
 	AccountLimit:   "Three passkeys were added to this account in a browser today. Try again tomorrow.",
 	CodeWrong:      "This code is wrong or has expired.",
