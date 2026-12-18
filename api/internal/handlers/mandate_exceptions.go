@@ -433,6 +433,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		ok = matchingAttribution(e, a, ok)
 		v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, ok), outcomes, e), args, argsOK, e), e), steps, e)
 		v = h.withAskable(r.Context(), tenantID, v, e, now)
+		v = h.withAllowable(r.Context(), tenantID, v, e, now)
 		// The held call's tool, as the owner reads it.
 		if t := titles[e.Action]; t != "" {
 			v["title"] = t
@@ -441,7 +442,6 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 			v["vendor_tool"] = vt
 		}
 		v = h.withBrowserBlock(r.Context(), tenantID, v, e)
-		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
 		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
 		out = append(out, withHeldWords(v, e, h.appBaseURL, wordsIn(replyLanguage(r))))
 	}
@@ -487,6 +487,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, found),
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
 	v = h.withAskable(r.Context(), tenantID, v, e, now)
+	v = h.withAllowable(r.Context(), tenantID, v, e, now)
 	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
 		v["title"] = t // as the list says it
 	}
