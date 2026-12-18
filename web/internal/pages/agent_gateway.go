@@ -3,7 +3,6 @@ package pages
 import (
 	"encoding/json"
 	"strconv"
-	"time"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 )
@@ -125,9 +124,8 @@ func linkCountLabel(n int) string {
 // A tool no Card of the agent's covers has its calls refused (the gateway
 // says so in its tool list).
 func toolCoverage(a AgentSummary, tool string) (apiclient.Mandate, bool) {
-	now := time.Now()
 	for _, m := range a.Cards {
-		if !cardInForce(m, now) {
+		if !m.Changeable {
 			continue
 		}
 		for _, g := range m.Grants {

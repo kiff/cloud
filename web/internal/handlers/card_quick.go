@@ -238,14 +238,10 @@ func freeCardID(base string, cards []apiclient.Mandate, now time.Time) (id strin
 		if !taken {
 			return candidate, false
 		}
-		if cardInForce(existing, now) {
+		if existing.Changeable {
 			return candidate, true
 		}
 	}
-}
-
-func cardInForce(m apiclient.Mandate, now time.Time) bool {
-	return m.RevokedAt == nil && m.ArchivedAt == nil && (m.ValidUntil == nil || now.Before(*m.ValidUntil))
 }
 
 // parseTaskLimit reads the daily limit: euros (returned in cents) for a

@@ -115,9 +115,8 @@ func (h *DashboardHandler) decorateDomainTab(r *http.Request, bearer string, vie
 		view.ErrMsg = "The cards on this domain could not be read, so which agents may act here is not shown."
 		return
 	}
-	now := time.Now()
 	for _, m := range cards {
-		if m.Domain == view.Selected.Name && cardInForce(m, now) {
+		if m.Domain == view.Selected.Name && m.Changeable {
 			view.DomainCards = append(view.DomainCards, m)
 		}
 	}

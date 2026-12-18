@@ -154,7 +154,7 @@ func GroupTools(tools []gatewayclient.Connection, cards []apiclient.Mandate, car
 func cardsCovering(cards []apiclient.Mandate, tool string, now time.Time) int {
 	n := 0
 	for _, m := range cards {
-		if !cardActiveNow(m, now) || (m.Domain != "" && !strings.EqualFold(m.Domain, "gateway")) {
+		if !m.Active || (m.Domain != "" && !strings.EqualFold(m.Domain, "gateway")) {
 			continue
 		}
 		for _, g := range m.Grants {
@@ -165,19 +165,6 @@ func cardsCovering(cards []apiclient.Mandate, tool string, now time.Time) int {
 		}
 	}
 	return n
-}
-
-// cardActiveNow is the API's Mandate.Active, plus not archived: unlike
-// cardInForce, a Card that has not started yet does not count.
-func cardActiveNow(m apiclient.Mandate, now time.Time) bool {
-	switch {
-	case m.ArchivedAt != nil,
-		m.RevokedAt != nil && !now.Before(*m.RevokedAt),
-		m.ValidFrom != nil && now.Before(*m.ValidFrom),
-		m.ValidUntil != nil && !now.Before(*m.ValidUntil):
-		return false
-	}
-	return true
 }
 
 func toolShown(r ToolListRow, f ToolsFilter) bool {

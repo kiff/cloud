@@ -30,10 +30,16 @@ type Mandate struct {
 	Aggregates  []MandateAggregate `json:"aggregates"`
 	Location    string             `json:"location,omitempty"`
 	Active      bool               `json:"active"`
-	ValidFrom   *time.Time         `json:"valid_from,omitempty"`
-	ValidUntil  *time.Time         `json:"valid_until,omitempty"`
-	RevokedAt   *time.Time         `json:"revoked_at,omitempty"`
-	ArchivedAt  *time.Time         `json:"archived_at,omitempty"`
+	// Changeable is KIFF's answer to whether a change can be made to the
+	// Card now (not revoked by now, not archived, not ended); Active is its
+	// answer for a call. Revision is what a change sends back as
+	// expected_revision.
+	Changeable bool       `json:"changeable"`
+	Revision   int64      `json:"revision"`
+	ValidFrom  *time.Time `json:"valid_from,omitempty"`
+	ValidUntil *time.Time `json:"valid_until,omitempty"`
+	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+	ArchivedAt *time.Time `json:"archived_at,omitempty"`
 	// OnExceed is what happens to work outside the Card: "owner" (it
 	// comes home to the owner) or "refuse".
 	OnExceed string `json:"on_exceed,omitempty"`
