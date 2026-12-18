@@ -223,7 +223,7 @@ func TestAComputersPasskeyWindowIsUsedForPlanquesApprovals(t *testing.T) {
 		t.Errorf("planque's v2 check inside the passkey's window: %v %v open=%v", valid, key, open)
 	}
 	// A use never extends it, as for a phone: 5 minutes from the passkey.
-	if got, err := r.windows.Get(r.ctx, win); err != nil || !got.ExpiresAt.Equal(opened.Add(auth.WindowLength)) {
+	if got, err := r.windows.Get(r.ctx, win); err != nil || !got.ExpiresAt.Equal(opened.Add(auth.WindowIdle)) {
 		t.Errorf("extended: %+v %v", got, err)
 	}
 	// A window id that isn't the open one: not open.
@@ -316,7 +316,7 @@ func TestAComputersPasskeyWindowEnds(t *testing.T) {
 		// Even a window kept for it, opened by its device's passkey, counts
 		// for nothing: the session approves nothing.
 		win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: "dev_view", SessionID: "sess-view",
-			OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowLength), CapAt: r.now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(helloV.der)}
+			OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(helloV.der)}
 		if err := r.windows.Open(r.ctx, win); err != nil {
 			t.Fatal(err)
 		}
@@ -355,22 +355,20 @@ func TestAComputersPasskeyWindowEnds(t *testing.T) {
 	t.Run("expiry ends it", func(t *testing.T) {
 		r := newPasskeyWindowRig(t)
 		win := r.mustOpen(r.openWithPasskey(r.pc, r.hello))
-		r.now = r.now.Add(auth.WindowLength + time.Second)
+		r.now = r.now.Add(auth.WindowIdle + time.Second)
 		closed(t, r, "expired", win)
 	})
 
-	t.Run("the cap ends it, however often it's used", func(t *testing.T) {
+	t.Run("a service's check never slides it", func(t *testing.T) {
 		r := newPasskeyWindowRig(t)
 		start := r.now
 		win := r.mustOpen(r.openWithPasskey(r.pc, r.hello))
-		for at := 4 * time.Minute; at < auth.WindowCap; at += 4 * time.Minute {
-			r.now = start.Add(at)
-			if _, _, open := r.verified("dev_pc", r.pcKey, win); !open {
-				t.Fatalf("closed at +%v, before its cap", at)
-			}
+		r.now = start.Add(4 * time.Minute)
+		if _, _, open := r.verified("dev_pc", r.pcKey, win); !open {
+			t.Fatal("closed at +4m, before its idle")
 		}
-		r.now = start.Add(auth.WindowCap + time.Second)
-		closed(t, r, "past its cap", win)
+		r.now = start.Add(auth.WindowIdle + time.Second)
+		closed(t, r, "idle since its opening", win)
 	})
 }
 
@@ -452,7 +450,7 @@ func TestAWindowCountsOnlyForTheSessionThatOpenedIt(t *testing.T) {
 			{"the computer's", r.pc, r.pcKey, "dev_pc", r.hello.der},
 		} {
 			w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: c.device,
-				OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowLength), CapAt: r.now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(c.openedBy)}
+				OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(c.openedBy)}
 			if err := r.windows.Open(r.ctx, w); err != nil {
 				t.Fatal(err)
 			}

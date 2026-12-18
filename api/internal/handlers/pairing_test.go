@@ -148,7 +148,7 @@ func TestPairingNeedsThePhonesApprovalKey(t *testing.T) {
 	}
 	// An open window, and a tap signed inside it with the device key.
 	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "tenant-1", Subject: "user-abc", DeviceID: "dev_phone", SessionID: "sess-phone",
-		OpenedAt: r.now, ExpiresAt: r.now.Add(5 * time.Minute), CapAt: r.now.Add(15 * time.Minute), OpenedBy: auth.DeviceKeyFingerprint(r.phone.ApprovalKey)}
+		OpenedAt: r.now, ExpiresAt: r.now.Add(5 * time.Minute), OpenedBy: auth.DeviceKeyFingerprint(r.phone.ApprovalKey)}
 	if err := r.windows.Open(context.Background(), win); err != nil {
 		t.Fatal(err)
 	}

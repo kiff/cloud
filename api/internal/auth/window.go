@@ -24,22 +24,24 @@ import (
 // The window is the server's, not the phone's: a hardware timeout on either
 // platform counts any fingerprint on the phone, unlocking it included, so
 // only a record opened by KIFF's own prompt proves the fingerprint was the
-// app's. It ends 5 minutes after that fingerprint, however often it's used,
-// and earlier on sign-out, when the session or
-// device is revoked, on a halt, and when the app closes it (backgrounded
-// over 30 seconds, or the screen locked).
+// app's. It is the person's session: it ends after WindowIdle with no use
+// (KIFF's clock, slid by each use KIFF verifies: a routine approval inside
+// it, or the app's renewal while the person uses it), with no other cap,
+// and earlier on sign-out, when the session or device is revoked, on a
+// halt, and when the app closes it (the screen locked).
 
 const (
-	// WindowLength is how long a window lasts from the fingerprint that
-	// opened it. Approvals inside it don't restart it: one fingerprint
-	// covers up to 5 minutes, as the app's words say.
-	WindowLength = 5 * time.Minute
-	// WindowCap is the most a window lasts from the fingerprint that opened
-	// it: WindowLength, since nothing extends a window.
-	WindowCap = WindowLength
+	// WindowIdle is how long a window lasts with no use: from the
+	// fingerprint that opened it, then from each use that slides it
+	// (Slid). The owner's line: 5 minutes with no use, and no other cap.
+	WindowIdle = 5 * time.Minute
+	// windowSlideEvery is the least time between two slides: a use closer
+	// than that to the last leaves the window as it is, so a renewing app
+	// writes at most once in it.
+	windowSlideEvery = 30 * time.Second
 	// WindowMessage names the message the approval key signs to open one.
 	WindowMessage = "kiff.window.v1"
-	// windowExpiresSkew is how far past now + WindowLength a phone's
+	// windowExpiresSkew is how far past now + WindowIdle a phone's
 	// `expires` may fall, for its clock; the server's own expiry never does.
 	windowExpiresSkew = 30 * time.Second
 )
@@ -77,10 +79,8 @@ type ApprovalWindow struct {
 	// session ends it.
 	SessionID string
 	OpenedAt  time.Time
-	// ExpiresAt moves forward with each approval inside the window, never
-	// past CapAt.
+	// ExpiresAt is WindowIdle after its last use (Slid), or its opening's.
 	ExpiresAt time.Time
-	CapAt     time.Time
 	// OpenedBy is the fingerprint of the approval key that opened it, as
 	// receipts name keys: a window counts only while that key is the
 	// session's, so a new enrolment and re-link end it.
@@ -95,17 +95,22 @@ type ApprovalWindow struct {
 
 // OpenAt reports whether the window is open at now.
 func (w ApprovalWindow) OpenAt(now time.Time) bool {
-	return w.ClosedAt == nil && now.Before(w.ExpiresAt) && now.Before(w.CapAt)
+	return w.ClosedAt == nil && now.Before(w.ExpiresAt)
 }
 
-// Restarted is the expiry an approval at now leaves the window: the one
-// its opening gave it. An approval never extends a window (one fingerprint
-// covers up to WindowLength), and never past the cap.
-func (w ApprovalWindow) Restarted(time.Time) time.Time {
-	if w.ExpiresAt.After(w.CapAt) {
-		return w.CapAt
+// Slid is the expiry a use at now leaves an open window: WindowIdle from
+// now, never earlier than it was. A use within windowSlideEvery of the
+// last slide leaves it as it is (ok false: nothing to write). A window
+// that isn't open at now is never slid: only a fingerprint opens one.
+func (w ApprovalWindow) Slid(now time.Time) (expires time.Time, ok bool) {
+	if !w.OpenAt(now) {
+		return w.ExpiresAt, false
 	}
-	return w.ExpiresAt
+	next := now.Add(WindowIdle)
+	if next.Sub(w.ExpiresAt) < windowSlideEvery {
+		return w.ExpiresAt, false
+	}
+	return next, true
 }
 
 // NewWindowID makes a window id: "win_" and 26 base32 characters.
@@ -126,7 +131,7 @@ var ErrWindowNotFound = errors.New("auth: no such window")
 // which KIFF checks against the session; a phone that doesn't know its
 // session's id leaves them out, and KIFF takes its own. The nonce keeps two
 // openings apart; expires says how long the phone asked for, which the
-// server caps at WindowLength from its own clock.
+// server caps at WindowIdle from its own clock.
 type OpenWindow struct {
 	Message string `json:"message"`
 	Session string `json:"session"`
@@ -143,9 +148,9 @@ type OpenWindow struct {
 var ErrOpenWindow = errors.New("auth: not a kiff.window.v1 opening for this session")
 
 // Check validates the opening for the session id at now and returns the
-// expiry the window gets: the phone's, or now + WindowLength when the
+// expiry the window gets: the phone's, or now + WindowIdle when the
 // phone's is later. An `expires` in the past, malformed, or more than
-// WindowLength (and a little skew) ahead is refused.
+// WindowIdle (and a little skew) ahead is refused.
 func (o OpenWindow) Check(id Identity, now time.Time) (time.Time, error) {
 	if o.Message != WindowMessage || id.DeviceSessionID == "" || id.DeviceID == "" ||
 		(o.Session != "" && o.Session != id.DeviceSessionID) || (o.Device != "" && o.Device != id.DeviceID) {
@@ -164,10 +169,10 @@ func (o OpenWindow) Check(id Identity, now time.Time) (time.Time, error) {
 	if !at.After(now) {
 		return time.Time{}, errors.New("auth: expires is in the past")
 	}
-	if at.After(now.Add(WindowLength + windowExpiresSkew)) {
+	if at.After(now.Add(WindowIdle + windowExpiresSkew)) {
 		return time.Time{}, errors.New("auth: expires is more than 5 minutes ahead")
 	}
-	if most := now.Add(WindowLength); at.After(most) {
+	if most := now.Add(WindowIdle); at.After(most) {
 		at = most
 	}
 	return at, nil
@@ -183,9 +188,11 @@ type WindowStore interface {
 	// OpenFor returns the device's window that is open at now.
 	// ErrWindowNotFound when there's none.
 	OpenFor(ctx context.Context, device string, now time.Time) (ApprovalWindow, error)
-	// Restart moves an open window's expiry to expires. A closed window
-	// stays closed; ErrWindowNotFound when absent.
-	Restart(ctx context.Context, id string, expires time.Time) error
+	// Slide records a use of window id at now (ApprovalWindow.Slid), read
+	// and written as one, and returns the window as it stands. A window
+	// closed or expired at now is returned as it is, never reopened;
+	// ErrWindowNotFound when absent.
+	Slide(ctx context.Context, id string, now time.Time) (ApprovalWindow, error)
 	// Close ends a window at at, for why. Idempotent: a closed one keeps
 	// its first closing. ErrWindowNotFound when absent.
 	Close(ctx context.Context, id string, at time.Time, why string) error
@@ -260,18 +267,18 @@ func (m *MemoryWindowStore) OpenFor(_ context.Context, device string, now time.T
 	return open[0], nil
 }
 
-func (m *MemoryWindowStore) Restart(_ context.Context, id string, expires time.Time) error {
+func (m *MemoryWindowStore) Slide(_ context.Context, id string, now time.Time) (ApprovalWindow, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	w, ok := m.byID[id]
 	if !ok {
-		return ErrWindowNotFound
+		return ApprovalWindow{}, ErrWindowNotFound
 	}
-	if w.ClosedAt == nil {
+	if expires, slid := w.Slid(now); slid {
 		w.ExpiresAt = expires
 		m.byID[id] = w
 	}
-	return nil
+	return w, nil
 }
 
 func (m *MemoryWindowStore) Close(_ context.Context, id string, at time.Time, why string) error {
