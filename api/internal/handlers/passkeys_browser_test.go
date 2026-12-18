@@ -696,7 +696,7 @@ func TestAnEmailPathAddThatFailsAfterItsEmailSaysNothingWasAdded(t *testing.T) {
 	t.Run("a race whose credential landed on this account: no undone email, the add stands", func(t *testing.T) {
 		mem := auth.NewMemoryPasskeyStore()
 		hello := browserHello(t)
-		r := newKDRig(t, landsFirst{mem, hello})
+		r := newKDRig(t, landsFirst{mem, hello, nil})
 		r.mem = mem
 		if status, _ := r.addByEmail("ana", hello); status != http.StatusConflict {
 			t.Fatalf("%d: want 409 passkey_registered", status)
@@ -705,6 +705,23 @@ func TestAnEmailPathAddThatFailsAfterItsEmailSaysNothingWasAdded(t *testing.T) {
 			t.Fatalf("undone mails %v, but the passkey is on the account", got)
 		}
 	})
+	for name, land := range map[string]func(*auth.StoredPasskey){
+		"another person's":    func(p *auth.StoredPasskey) { p.Subject = "ben" },
+		"one already removed": func(p *auth.StoredPasskey) { gone := p.CreatedAt; p.RevokedAt = &gone },
+	} {
+		t.Run("a race whose credential is on the account as "+name+": the undone email goes", func(t *testing.T) {
+			mem := auth.NewMemoryPasskeyStore()
+			hello := browserHello(t)
+			r := newKDRig(t, landsFirst{mem, hello, land})
+			r.mem = mem
+			if status, _ := r.addByEmail("ana", hello); status != http.StatusConflict {
+				t.Fatalf("%d: want 409", status)
+			}
+			if got := undone(r); len(got) != 1 {
+				t.Fatalf("undone mails %v: want one, the person's own add isn't there", got)
+			}
+		})
+	}
 	t.Run("a success never sends it", func(t *testing.T) {
 		r := newKDRig(t)
 		if status, out := r.addByEmail("ana", browserHello(t)); status != http.StatusCreated {
@@ -736,13 +753,19 @@ func TestAnEmailPathAddThatFailsAfterItsEmailSaysNothingWasAdded(t *testing.T) {
 type landsFirst struct {
 	*auth.MemoryPasskeyStore
 	hello windowsHello
+	// change, when set, alters the key that lands first (whose it is, whether it's removed).
+	change func(*auth.StoredPasskey)
 }
 
 func (s landsFirst) Insert(ctx context.Context, p auth.StoredPasskey) error {
 	if bytes.Equal(p.ID, s.hello.credential) {
 		hold := p.CreatedAt.Add(auth.PasskeyEmailHold)
-		_ = s.MemoryPasskeyStore.Insert(ctx, auth.StoredPasskey{Passkey: p.Passkey, Subject: p.Subject, KeyID: auth.NewPasskeyID(), CreatedAt: p.CreatedAt,
-			AddedBy: auth.PasskeyAddedByEmail, HoldUntil: &hold})
+		first := auth.StoredPasskey{Passkey: p.Passkey, Subject: p.Subject, KeyID: auth.NewPasskeyID(), CreatedAt: p.CreatedAt,
+			AddedBy: auth.PasskeyAddedByEmail, HoldUntil: &hold}
+		if s.change != nil {
+			s.change(&first)
+		}
+		_ = s.MemoryPasskeyStore.Insert(ctx, first)
 	}
 	return s.MemoryPasskeyStore.Insert(ctx, p)
 }
