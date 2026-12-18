@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -38,10 +39,12 @@ const Identity = "identity"
 // DataOut is the category of a call that hands out access or lets data leave.
 const DataOut = "data_out"
 
-var groups = map[string]bool{GoesAhead: true, AsksFirst: true, HandsToYou: true, Cant: true}
-
-var categories = map[string]bool{"read": true, "search": true, "change": true, "send": true, "identity": true,
-	"data_out": true, "money": true, "closed": true, "unclear": true}
+// Groups are the groups a line may be in, in the order they're read, and
+// Categories the categories, as a refusal names them.
+var (
+	Groups     = []string{GoesAhead, AsksFirst, HandsToYou, Cant}
+	Categories = []string{"read", "search", "change", "send", Identity, DataOut, "money", "closed", "unclear"}
+)
 
 // MaxLines bounds a draft's lines, and MaxWords one line's words.
 const (
@@ -71,10 +74,12 @@ func Parse(raw json.RawMessage) ([]Line, error) {
 	for i, l := range lines {
 		words := strings.TrimSpace(l.Words)
 		switch {
-		case !groups[l.Group]:
-			return nil, fmt.Errorf("%w: line %d's group %q", ErrShape, i, l.Group)
-		case !categories[l.Category]:
-			return nil, fmt.Errorf("%w: line %d's category %q", ErrShape, i, l.Category)
+		// A refused value names the ones KIFF reads, so the drafter fixes
+		// that line and keeps the others.
+		case !slices.Contains(Groups, l.Group):
+			return nil, fmt.Errorf("%w: line %d's group %q: one of %s", ErrShape, i, l.Group, strings.Join(Groups, ", "))
+		case !slices.Contains(Categories, l.Category):
+			return nil, fmt.Errorf("%w: line %d's category %q: one of %s", ErrShape, i, l.Category, strings.Join(Categories, ", "))
 		case words == "" || utf8.RuneCountInString(words) > MaxWords || strings.ContainsAny(words, "\n\r"):
 			return nil, fmt.Errorf("%w: line %d's words: one line of 1 to %d characters", ErrShape, i, MaxWords)
 		}

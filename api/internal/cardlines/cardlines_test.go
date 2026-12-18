@@ -1,6 +1,7 @@
 package cardlines
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -99,5 +100,29 @@ func TestUnderstatesRefusesAnOpenedCategoryDrawnAsCantOrLeftOut(t *testing.T) {
 	// A hand-over to the person is true of identity by the tool's nature.
 	if got, bad := Understates([]Line{{Group: HandsToYou, Category: "identity", Words: "x"}}, []string{"identity"}, nil); bad {
 		t.Errorf("hands to you for identity: understates %s", got)
+	}
+}
+
+// Invariant: a line refused for its group or its category names every value KIFF reads, in a fixed order, so the drafter fixes that line and keeps the others
+// Category: words
+// Attack: the refusal names only the bad value, so the drafter guesses, or drops every line and the draft is refused as empty (the Setup Eval's loop)
+// Refused: the draft, with the allowed values named
+func TestALineRefusedForItsGroupOrCategoryNamesTheAllowedValues(t *testing.T) {
+	_, err := Parse(json.RawMessage(`[{"group":"goes ahead","category":"read","words":"Reads your orders."}]`))
+	if err == nil || !strings.Contains(err.Error(), `line 0's group "goes ahead": one of goes_ahead, asks_first, hands_to_you, cant`) {
+		t.Errorf("a bad group: %v", err)
+	}
+	_, err = Parse(json.RawMessage(`[{"group":"goes_ahead","category":"reads","words":"Reads your orders."}]`))
+	if err == nil || !strings.Contains(err.Error(), `line 0's category "reads": one of read, search, change, send, identity, data_out, money, closed, unclear`) {
+		t.Errorf("a bad category: %v", err)
+	}
+	// Every value named is one Parse takes.
+	for _, g := range Groups {
+		for _, c := range Categories {
+			raw := json.RawMessage(`[{"group":"` + g + `","category":"` + c + `","words":"A line."}]`)
+			if _, err := Parse(raw); err != nil {
+				t.Errorf("%s/%s, named as allowed, is refused: %v", g, c, err)
+			}
+		}
 	}
 }
