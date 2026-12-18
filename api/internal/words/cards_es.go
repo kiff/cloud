@@ -51,7 +51,6 @@ func init() {
 		CatClosed:            "Todo lo demás que cambie algo, envíe o comparta datos",
 		LineUnclearAsks:      "Si no sabe qué haría un paso, te pregunta primero.",
 		LineUnclearCant:      "Si no sabe qué haría un paso, no lo hace.",
-		Replying:             func(door string) string { return "Responder en " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Dijiste que «" + tool + "» se puede deshacer." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Dijiste que «" + tool + "» solo lee." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Dijiste que «" + tool + "» solo cambia, no borra." },

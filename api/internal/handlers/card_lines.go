@@ -364,7 +364,7 @@ func withShownGrants(gs, shown []map[string]any) {
 // inForceGrantKeys are the fields withKindFloors and withGateWhen show on a
 // grant, put on a Card in force's grants by withInForceLines: display only,
 // none of them part of what was signed.
-var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_unknown", "app",
+var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_choices", "kind_known", "kind_unknown", "app",
 	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from", "gate_within"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.

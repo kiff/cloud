@@ -7,8 +7,8 @@ import (
 )
 
 // The category lines' words: every language KIFF writes Cards in has each of
-// them as its own, none carries a figure (amounts are cardwords' own lines),
-// and the door label holds the door's name as given.
+// them as its own, and none carries a figure (amounts are cardwords' own
+// lines).
 var categoryLineKeys = []string{"GroupGoesAhead", "GroupAsksFirst", "GroupHandsToYou", "GroupCant",
 	"CatRead", "CatSearch", "CatChange", "CatSend", "CatIdentity", "CatDataOut", "CatMoney", "CatClosed",
 	"LineUnclearAsks", "LineUnclearCant"}
@@ -16,25 +16,19 @@ var categoryLineKeys = []string{"GroupGoesAhead", "GroupAsksFirst", "GroupHandsT
 func categoryWords(c Cards) []string {
 	return []string{c.GroupGoesAhead, c.GroupAsksFirst, c.GroupHandsToYou, c.GroupCant,
 		c.CatRead, c.CatSearch, c.CatChange, c.CatSend, c.CatIdentity, c.CatDataOut, c.CatMoney, c.CatClosed,
-		c.LineUnclearAsks, c.LineUnclearCant, c.Replying("{door}")}
+		c.LineUnclearAsks, c.LineUnclearCant}
 }
 
 func TestEveryLanguageHasTheCategoryLines(t *testing.T) {
 	check := func(lang string, w []string) {
 		for i, v := range w {
-			name := "Replying"
-			if i < len(categoryLineKeys) {
-				name = categoryLineKeys[i]
-			}
+			name := categoryLineKeys[i]
 			if strings.TrimSpace(v) == "" || strings.TrimSpace(v) != v {
 				t.Errorf("%s: %s is %q", lang, name, v)
 			}
 			if strings.IndexFunc(v, unicode.IsDigit) >= 0 {
 				t.Errorf("%s: %s carries a figure: %q", lang, name, v)
 			}
-		}
-		if !strings.Contains(w[len(w)-1], "{door}") {
-			t.Errorf("%s: the door label drops the door: %q", lang, w[len(w)-1])
 		}
 	}
 	for _, l := range []Lang{EN, DE, ES, FR, IT, NL, PL, PT} {
@@ -44,7 +38,7 @@ func TestEveryLanguageHasTheCategoryLines(t *testing.T) {
 	for _, m := range []map[string]EmailLines{emailCardLinesMore, emailCardLinesEU, emailCardLinesRest} {
 		for lang, lines := range m {
 			n++
-			for _, k := range append(categoryLineKeys, "Replying") {
+			for _, k := range categoryLineKeys {
 				if lines[k] == "" {
 					t.Errorf("%s: no %s", lang, k)
 				}
