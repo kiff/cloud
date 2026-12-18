@@ -192,6 +192,22 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		}
 	}
 
+	// Unread, a hands-out read opened to hand out access on a Card that comes
+	// home: its calls that hand out ask, but its others would run unasked if
+	// the count doesn't stop them, so it's unknown, never asks with else none.
+	{
+		g := mandate.Grant{Action: "share_read", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}
+		m := mandate.Mandate{ID: "card-share", Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{perInvoice}, OnExceed: mandate.OnExceedOwner}
+		if v := gateOfBeside(m, g, classes["share_read"], nil, now); v.gate != gateUnknown || v.otherwise != "" {
+			t.Errorf("share_read opened, 0 per invoice unread, comes home: %+v, want gate unknown", v)
+		}
+		tc := classes["share_read"]
+		tc.Declares = map[string]bool{"customer": true}
+		if v := gateOfBeside(m, g, tc, nil, now); v.gate != gateAsks || v.why != gateWhyAccess || v.otherwise != gateNone {
+			t.Errorf("share_read opened, 0 per invoice undeclared: %+v, want asks, why access, else none", v)
+		}
+	}
+
 	// Unread, a class the Card doesn't open stays closed: K4 refuses its
 	// calls before anything is counted.
 	for _, declares := range []map[string]bool{nil, declaresInvoice} {
