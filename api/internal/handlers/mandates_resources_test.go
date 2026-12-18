@@ -103,3 +103,22 @@ func TestGatePassesResourcesAndRefusesOutsideTheScope(t *testing.T) {
 		t.Errorf("message = %s", resp.Message)
 	}
 }
+
+// Two names Go's decoder reads into one field (simple Unicode folding: ſ is
+// s, the Kelvin sign is k) are unreadable, as two in different case are: a
+// scope never passes on one while a tool reads the other. A name sent alone
+// still reads only under its own lower case.
+func TestStringParametersFoldAsGoReadsAField(t *testing.T) {
+	got, unreadable := stringParameters(map[string]any{"customer": "cus_in_scope", "cuſtomer": "cus_other"})
+	if _, ok := got["customer"]; ok || !strings.HasPrefix(unreadable["customer"], "sha256:") {
+		t.Fatalf("customer beside cuſtomer: resources %v, unreadable %v", got, unreadable)
+	}
+	got, unreadable = stringParameters(map[string]any{"kind": "refund", "\u212Aind": "payout"})
+	if _, ok := got["kind"]; ok || unreadable["kind"] == "" {
+		t.Fatalf("kind beside the Kelvin sign: resources %v, unreadable %v", got, unreadable)
+	}
+	got, unreadable = stringParameters(map[string]any{"cuſtomer": "cus_other"})
+	if got["customer"] != "" || got["cuſtomer"] != "cus_other" || unreadable != nil {
+		t.Fatalf("cuſtomer alone: resources %v, unreadable %v; want it under its own name only", got, unreadable)
+	}
+}

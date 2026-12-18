@@ -284,3 +284,13 @@ func TestGateRefusesAnActionAboveThePerActionLimit(t *testing.T) {
 		}
 	}
 }
+
+func TestNumericParametersRefusesAVariantGoFoldsTogether(t *testing.T) {
+	numeric, uncountable := numericParameters(map[string]any{
+		"amount_cents": float64(100),
+		"amount_centſ": float64(1),
+	})
+	if _, ok := numeric["amount_cents"]; ok || !uncountable["amount_cents"] || !uncountable["amount_centſ"] {
+		t.Fatalf("numeric = %v, uncountable = %v", numeric, uncountable)
+	}
+}

@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
@@ -421,10 +422,15 @@ func mandateMessage(d mandate.Decision) string {
 // call, and the digest keeps two such calls distinct in the fingerprint
 // an approval binds to.
 func stringParameters(params map[string]any) (resources, unreadable map[string]string) {
-	byName := map[string][]string{}
+	// Grouped as Go's decoder matches a key to a field (foldKey: simple
+	// Unicode folding, so "cuſtomer" is "customer"), never by lower case
+	// alone: two keys a tool could read into one field make every name
+	// they stand for unreadable. Each still reads under its lower case.
+	type sentKey struct{ lower, sent string }
+	byFold := map[string][]sentKey{}
 	for k, v := range params {
 		key := strings.ToLower(k)
-		byName[key] = append(byName[key], k+"\x00"+fmt.Sprint(v))
+		byFold[foldKey(k)] = append(byFold[foldKey(k)], sentKey{key, k + "\x00" + fmt.Sprint(v)})
 		if s, ok := v.(string); ok {
 			if resources == nil {
 				resources = map[string]string{}
@@ -432,23 +438,49 @@ func stringParameters(params map[string]any) (resources, unreadable map[string]s
 			resources[key] = s
 		}
 	}
-	for key, sent := range byName {
-		s, isString := resources[key]
-		if !isString || len(sent) == 1 && len(s) <= mandate.MaxResourceLength {
-			continue
+	for _, group := range byFold {
+		sent := make([]string, 0, len(group))
+		for _, g := range group {
+			sent = append(sent, g.sent)
 		}
-		delete(resources, key)
 		slices.Sort(sent)
-		sum := sha256.Sum256([]byte(strings.Join(sent, "\x00")))
-		if unreadable == nil {
-			unreadable = map[string]string{}
+		for _, g := range group {
+			s, isString := resources[g.lower]
+			if !isString || len(group) == 1 && len(s) <= mandate.MaxResourceLength {
+				continue
+			}
+			delete(resources, g.lower)
+			sum := sha256.Sum256([]byte(strings.Join(sent, "\x00")))
+			if unreadable == nil {
+				unreadable = map[string]string{}
+			}
+			unreadable[g.lower] = "sha256:" + hex.EncodeToString(sum[:])
 		}
-		unreadable[key] = "sha256:" + hex.EncodeToString(sum[:])
 	}
 	if len(resources) == 0 {
 		resources = nil
 	}
 	return resources, unreadable
+}
+
+// foldKey folds a parameter name as encoding/json matches a key to a field:
+// each rune to the smallest of its simple-fold set, so "ſ" (U+017F) is "S"
+// and the Kelvin sign is "K", not only ASCII case. Two names with one fold
+// are one field to a tool that decodes them with Go.
+func foldKey(k string) string {
+	var b strings.Builder
+	for _, r := range k {
+		for {
+			next := unicode.SimpleFold(r)
+			if next <= r {
+				r = next
+				break
+			}
+			r = next
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 // numericParameters projects the proposal's parameters onto the int64s
@@ -464,15 +496,20 @@ func numericParameters(params map[string]any) (map[string]int64, map[string]bool
 	}
 	out := make(map[string]int64, len(params))
 	uncountable := make(map[string]bool)
-	seen := make(map[string]bool, len(params))
+	// Two names one field to Go's decoder (foldKey) make each uncountable,
+	// as two in different case did.
+	seen := make(map[string]string, len(params))
 	for k, v := range params {
+		fold := foldKey(k)
 		k = strings.ToLower(k)
-		if seen[k] {
+		if first, dup := seen[fold]; dup {
+			delete(out, first)
+			uncountable[first] = true
 			delete(out, k)
 			uncountable[k] = true
 			continue
 		}
-		seen[k] = true
+		seen[fold] = k
 		switch n := v.(type) {
 		case int:
 			out[k] = int64(n)
