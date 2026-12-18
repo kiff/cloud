@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,7 +12,12 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
+	"golang.org/x/text/runes"
+	"golang.org/x/text/transform"
+	"golang.org/x/text/unicode/norm"
 	"gopkg.in/yaml.v3"
 
 	"github.com/kiff/cloud/api/internal/domain"
@@ -71,8 +78,8 @@ func readWalk(w http.ResponseWriter, r *http.Request) (builtWalk, bool) {
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
 		return refuse("the body is one JSON object")
 	}
-	if domain.Slugify(walk.Thing) == "" || len(walk.Thing) > 60 {
-		return refuse("thing names the record the job acts on, in letters, up to 60 characters")
+	if !strings.ContainsFunc(walk.Thing, unicode.IsLetter) || utf8.RuneCountInString(walk.Thing) > 60 {
+		return refuse("thing names the record the job acts on, in letters (any language), up to 60 characters")
 	}
 	if len(walk.States) == 0 || len(walk.States) > builtMaxStates {
 		return refuse(fmt.Sprintf("states lists the thing's states in order, 1 to %d", builtMaxStates))
@@ -115,8 +122,18 @@ func readWalk(w http.ResponseWriter, r *http.Request) (builtWalk, bool) {
 // builtSlug is the built domain's slug, from its thing; never one of the
 // catalogue's, since a catalogue slug is read by KIFF's reviewed names and a
 // built draft is Coach's ("Coach wrote these rules").
+//
+// The thing is in the person's language: its accents are folded
+// ("Réservation" is reservation), and a thing with no Latin letters at all
+// ("予約") gets KIFF's own slug, built- and a digest of the thing, since the
+// person reads the domain by its names, never its slug.
 func builtSlug(thing string) string {
-	slug := domain.Slugify(thing)
+	folded, _, _ := transform.String(transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn))), thing)
+	slug := domain.Slugify(folded)
+	if slug == "" {
+		sum := sha256.Sum256([]byte(strings.TrimSpace(thing)))
+		slug = "built-" + hex.EncodeToString(sum[:4])
+	}
 	catalogue := func(s string) bool { _, err := templates.Get(s); return err == nil }
 	if catalogue(slug) {
 		slug += "-own"
@@ -134,7 +151,9 @@ func builtYAML(walk builtWalk) ([]byte, error) {
 	slug := builtSlug(walk.Thing)
 	entity := ""
 	for _, part := range strings.Split(slug, "-") {
-		entity += strings.ToUpper(part[:1]) + part[1:]
+		if part != "" {
+			entity += strings.ToUpper(part[:1]) + part[1:]
+		}
 	}
 	upper := strings.ToUpper(strings.ReplaceAll(slug, "-", "_"))
 	type transition struct {

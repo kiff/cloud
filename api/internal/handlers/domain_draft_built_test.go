@@ -161,3 +161,23 @@ func TestABuiltDraftNeverReplacesThePersonsDraft(t *testing.T) {
 		t.Error("the person's draft was replaced")
 	}
 }
+
+// Invariant: a built domain's thing is in the person's language: accents fold into its slug, and a thing with no Latin
+// letters gets KIFF's own slug, so a walk in any language saves a draft that parses
+// Category: authority
+// Attack: none; a person whose job is named in Japanese, Arabic or Cyrillic can't build a domain
+// Refused: nothing; "Réservation" is reservation, and 予約, حجز and Заказ each save a parsing draft with a built- slug
+func TestABuiltDomainsThingIsInThePersonsLanguage(t *testing.T) {
+	for thing, want := range map[string]string{"Réservation": "reservation", "予約": "built-", "حجز": "built-", "Заказ": "built-"} {
+		drafts := domain.NewMemoryDraftSource()
+		body := strings.Replace(bookingWalk, `"thing": "Booking"`, `"thing": "`+thing+`"`, 1)
+		if code, out := putBuilt(t, draftAs(drafts, coachKey), body); code != http.StatusOK {
+			t.Fatalf("%s: %d %v", thing, code, out)
+		}
+		td, _ := drafts.Load(t.Context(), "tenant-A")
+		parsed, err := domain.ParseAndBuild(td.YAML, executors.DefaultRegistry())
+		if err != nil || !strings.HasPrefix(parsed.Spec.Domain, want) {
+			t.Errorf("%s: domain %q, want %s… (%v)", thing, parsed.Spec.Domain, want, err)
+		}
+	}
+}
