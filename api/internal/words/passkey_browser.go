@@ -60,7 +60,7 @@ var passkeyBrowserEN = PasskeyBrowser{
 	AddedHow:     "How it was confirmed",
 	HowSignIn:    "a recent sign-in",
 	HowCode:      "an email code",
-	HowPasskey:   "a passkey or phone",
+	HowPasskey:   "a passkey already on the account",
 	AddedWasYou:  "If this was you, there's nothing to do.",
 	AddedNotYou:  "If it wasn't, remove it now:",
 	AddedCancel:  "Cancel this passkey",
@@ -70,7 +70,7 @@ var passkeyBrowserEN = PasskeyBrowser{
 	SignInAgain:    "To add a passkey, sign in again first: it's been more than 10 minutes.",
 	AdminsOnly:     "Only the account's owners and admins can add a passkey here.",
 	UsePhone:       "Add it from the tafs app, or approve with a passkey you already have.",
-	AskAdmin:       "Someone on this account can approve this with their phone or passkey: ask them.",
+	AskAdmin:       "Another owner or admin of this account can approve, so KIFF can't add a passkey here with an email code. Add it from the tafs app, or ask them to.",
 	DayLimit:       "You can add one passkey a day in a browser. Try again tomorrow.",
 	AccountLimit:   "Three passkeys were added to this account in a browser today. Try again tomorrow.",
 	CodeWrong:      "This code is wrong or has expired.",
@@ -78,7 +78,7 @@ var passkeyBrowserEN = PasskeyBrowser{
 	NotAccepted:    "This browser or key can't make a passkey KIFF accepts.",
 	AlreadyAdded:   "This passkey is already on a KIFF account.",
 	FlowGone:       "This has expired or was used. Start again.",
-	ApproveWithOne: "Approve adding this passkey with your phone or a passkey you already have.",
+	ApproveWithOne: "Approve adding this passkey with a passkey you already have.",
 }
 
 // PasskeyBrowsers are the other languages' lines, by primary language tag.

@@ -324,7 +324,7 @@ func (h *BrowserPasskeysHandler) start(w http.ResponseWriter, r *http.Request) {
 			exclude = append(exclude, base64.RawURLEncoding.EncodeToString(k.ID))
 		}
 	}
-	out := map[string]any{"flow_id": flowID, "issued_at": f.IssuedAt, "challenge": base64.RawURLEncoding.EncodeToString(challenge[:]),
+	out := map[string]any{"flow_id": flowID, "account": id.Tenant, "issued_at": f.IssuedAt, "challenge": base64.RawURLEncoding.EncodeToString(challenge[:]),
 		"path": path, "rp_id": h.rp.ID, "user_id": base64.RawURLEncoding.EncodeToString(userID[:]), "exclude": exclude,
 		"expires_at": f.ExpiresAt.Format(time.RFC3339)}
 	if path == auth.BrowserFlowPasskey {
@@ -498,12 +498,18 @@ func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity
 		if p.AddedBy == auth.PasskeyAddedByEmail {
 			how = pw.HowSignIn + ", " + pw.HowCode
 		}
+		// Times as the person's language writes a day and its time, in UTC.
+		w := words.OfNotice(lang)
+		when := func(t time.Time) string {
+			t = t.UTC()
+			return w.DayMonth(t.Day(), t.Month(), t.Format("15:04")+" UTC")
+		}
 		lines := []string{pw.AddedLine}
 		if p.HoldUntil != nil {
-			lines = append(lines, pw.Hold(p.HoldUntil.UTC().Format("2 Jan 2006 15:04 UTC")))
+			lines = append(lines, pw.Hold(when(*p.HoldUntil)))
 		}
 		lines = append(lines, "",
-			pw.AddedWhen+": "+p.CreatedAt.UTC().Format("2 Jan 2006 15:04 UTC"),
+			pw.AddedWhen+": "+when(p.CreatedAt),
 			pw.AddedBy+": "+strings.TrimSpace(by),
 			pw.AddedHow+": "+how,
 			"", pw.AddedWasYou, pw.AddedNotYou)
