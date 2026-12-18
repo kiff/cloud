@@ -1,0 +1,198 @@
+package handlers_test
+
+import (
+	"bytes"
+	"context"
+	"crypto/ecdsa"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/asks"
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/handlers"
+	"github.com/kiff/cloud/api/internal/membership"
+)
+
+// Invariant: planque closes a computer's ask for a Coach connection's
+// approval only through KIFF's device verify, with the request's fields, never
+// a message: KIFF rebuilds planque's message from them, with planque's host as
+// KIFF keeps it for the ask, and closes the ask only when the phone's approval
+// key signed exactly the request asked.
+// Category: authority
+// Attack: planque, or anyone with its connector key, closes an ask with a message of its choosing, a path or body other than the one asked, or the device key alone
+// Refused: the ask stays open (changed), or 400 for a message beside an ask
+func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *testing.T) {
+	ctx := context.Background()
+	members := membership.NewMemoryStore()
+	svc := membership.NewService(members)
+	if _, err := svc.EnsureFounder(ctx, "t1", "alice"); err != nil {
+		t.Fatal(err)
+	}
+	devices := auth.NewMemoryDeviceStore()
+	deviceKey, deviceDER := p256(t)
+	approvalKey, approvalDER := p256(t)
+	phone := auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: "t1", Subject: "alice", Name: "phone", Platform: "ios", PublicKey: deviceDER, CreatedAt: time.Now()}
+	if err := devices.Insert(ctx, phone); err != nil {
+		t.Fatal(err)
+	}
+	sessions := auth.NewMemoryDeveloperSessionStore()
+	now := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+	if err := sessions.Insert(ctx, auth.DeveloperSession{ID: "sess-1", Subject: "alice", Tenant: "t1", TokenHash: sha256.Sum256([]byte("tok")), CreatedAt: now,
+		ExpiresAt: now.Add(time.Hour), DevicePublicKey: deviceDER, DeviceID: phone.ID, ApprovalPublicKey: approvalDER}); err != nil {
+		t.Fatal(err)
+	}
+	// The asking computer, with an approval key of its own (a passkey-less Mac would have none; this one has one so the
+	// row reads the ask's phone, not the key's kind).
+	macKey, macDER := p256(t)
+	macApproval, macApprovalDER := p256(t)
+	_ = macKey
+	mac := auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: "t1", Subject: "alice", Name: "mac", Platform: "macos", PublicKey: macDER, CreatedAt: time.Now()}
+	if err := devices.Insert(ctx, mac); err != nil {
+		t.Fatal(err)
+	}
+	if err := sessions.Insert(ctx, auth.DeveloperSession{ID: "sess-mac", Subject: "alice", Tenant: "t1", TokenHash: sha256.Sum256([]byte("tok-mac")), CreatedAt: now,
+		ExpiresAt: now.Add(time.Hour), DevicePublicKey: macDER, DeviceID: mac.ID, ApprovalPublicKey: macApprovalDER}); err != nil {
+		t.Fatal(err)
+	}
+	store := asks.NewMemoryStore()
+	path := "/v1/accounts/t1/grants/grt_AbCdEfGh12345678/approve"
+	body := `{"digest":"` + strings.Repeat("0a", 32) + `"}`
+	open := func(id string) {
+		t.Helper()
+		if err := store.Open(ctx, asks.Ask{ID: id, Tenant: "t1", Subject: "alice", Computer: "dev_mac_" + id, Phone: phone.ID, Service: asks.ServicePlanque,
+			Method: http.MethodPost, Host: "planque.kiff.test", Path: path, Body: []byte(body), BodySHA256: asks.BodySHA256([]byte(body)),
+			CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mux := http.NewServeMux()
+	h := handlers.NewDeviceVerifyHandler(devices, svc).WithSessions(sessions).WithAsks(store)
+	handlers.SetClock(h, func() time.Time { return now.Add(time.Minute) })
+	h.Register(mux)
+	connector := auth.Identity{Tenant: "t1", Subject: "alice", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{auth.RoleConnector}}
+	signedAt := "2026-12-18T14:01:00Z"
+	planqueMessage := func(host, method, uri, bodySHA string) string {
+		return strings.Join([]string{"planque.request.v1", "https://" + host, "t1", method, uri, bodySHA, signedAt}, "\n")
+	}
+	sign := func(key *ecdsa.PrivateKey, msg string) string {
+		digest := sha256.Sum256([]byte(msg))
+		sig, _ := ecdsa.SignASN1(rand.Reader, key, digest[:])
+		return base64.StdEncoding.EncodeToString(sig)
+	}
+	verify := func(req map[string]string) (int, map[string]any) {
+		if req["device_id"] == "" {
+			req["device_id"] = phone.ID
+		}
+		req["capability"] = "tools.connect"
+		b, _ := json.Marshal(req)
+		rec := httptest.NewRecorder()
+		withFakeIdentity(mux, connector).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/devices/verify", bytes.NewReader(b)))
+		var out map[string]any
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
+	}
+	fields := func(ask, sig, method, uri, bodySHA string) map[string]string {
+		return map[string]string{"ask": ask, "signature": sig, "method": method, "uri": uri, "body_sha256": bodySHA, "signed_at": signedAt}
+	}
+	bodySHA := asks.BodySHA256([]byte(body))
+	signedRight := sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, path, bodySHA))
+
+	// A message beside an ask: KIFF never takes the bytes from planque here.
+	open("a1")
+	req := fields("a1", signedRight, http.MethodPost, path, bodySHA)
+	req["message"] = base64.StdEncoding.EncodeToString([]byte(planqueMessage("planque.kiff.test", http.MethodPost, path, bodySHA)))
+	if code, out := verify(req); code != http.StatusBadRequest {
+		t.Errorf("a message beside an ask: %d %v", code, out)
+	}
+	// Signed over another host (the host isn't the request's to say): the signature fails.
+	if _, out := verify(fields("a1", sign(approvalKey, planqueMessage("evil.test", http.MethodPost, path, bodySHA)), http.MethodPost, path, bodySHA)); out["valid"] != false {
+		t.Errorf("signed for another host: %v", out)
+	}
+	// Another route of planque's, or another body: never closes the ask.
+	other := "/v1/accounts/t1/grants/grt_AbCdEfGh12345678/sites/approve"
+	if _, out := verify(fields("a1", sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, other, bodySHA)), http.MethodPost, other, bodySHA)); out["ask"] == asks.ClosedDone {
+		t.Errorf("another route closed the ask: %v", out)
+	}
+	otherBody := asks.BodySHA256([]byte(`{"digest":"` + strings.Repeat("0b", 32) + `"}`))
+	// A named ask this request doesn't close fails the verify, so nothing runs under a wrong ask.
+	if _, out := verify(fields("a1", sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, path, otherBody)), http.MethodPost, path, otherBody)); out["valid"] != false || out["reason"] != "ask_not_this_request" {
+		t.Errorf("another body: %v", out)
+	}
+	// The device key alone signs nothing a computer asked for.
+	if _, out := verify(fields("a1", sign(deviceKey, planqueMessage("planque.kiff.test", http.MethodPost, path, bodySHA)), http.MethodPost, path, bodySHA)); out["valid"] != false || out["reason"] != "ask_not_this_request" {
+		t.Errorf("the device key alone: %v", out)
+	}
+	// A signature from too long ago, or ahead of KIFF's clock: the same window as KIFF's other checks.
+	for _, at := range []string{"2026-12-18T13:50:00Z", "2026-12-18T14:10:00Z"} {
+		f := fields("a1", signedRight, http.MethodPost, path, bodySHA)
+		f["signed_at"] = at
+		if _, out := verify(f); out["valid"] != false || out["reason"] != "signed_at_out_of_range" {
+			t.Errorf("signed at %s: %v", at, out)
+		}
+	}
+	// The asking computer signs its own ask: never the ask's phone, so it fails.
+	byMac := fields("a1", sign(macApproval, planqueMessage("planque.kiff.test", http.MethodPost, path, bodySHA)), http.MethodPost, path, bodySHA)
+	byMac["device_id"] = mac.ID
+	if _, out := verify(byMac); out["valid"] != false {
+		t.Errorf("the computer closed its own ask: %v", out)
+	}
+	// Another account's ask reads as none.
+	if err := store.Open(ctx, asks.Ask{ID: "x1", Tenant: "t2", Subject: "bob", Computer: "dev_bob_mac", Phone: "dev_bob_phone", Service: asks.ServicePlanque,
+		Method: http.MethodPost, Host: "planque.kiff.test", Path: "/v1/accounts/t2/grants/grt_AbCdEfGh12345678/approve", Body: []byte(body), BodySHA256: bodySHA,
+		CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, out := verify(fields("x1", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false || out["reason"] != asks.ClosedNone {
+		t.Errorf("another account's ask: %v", out)
+	}
+	// The phone's approval key over exactly the request asked: the ask closes.
+	if code, out := verify(fields("a1", signedRight, http.MethodPost, path, bodySHA)); code != http.StatusOK || out["valid"] != true || out["key"] != auth.KeyCritical || out["ask"] != asks.ClosedDone {
+		t.Fatalf("the asked request: %d %v", code, out)
+	}
+	if got, _ := store.Get(ctx, "a1", now.Add(time.Minute)); got.Status != asks.StatusDone {
+		t.Errorf("the ask after: %+v", got)
+	}
+	// Closed once: the same answer again fails.
+	if _, out := verify(fields("a1", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false {
+		t.Errorf("a second close: %v", out)
+	}
+	// A cancelled ask: the answer must not act.
+	open("a2")
+	if _, err := store.Cancel(ctx, "a2", "t1", "dev_mac_a2", now); err != nil {
+		t.Fatal(err)
+	}
+	if _, out := verify(fields("a2", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false || out["reason"] != "ask_cancelled" {
+		t.Errorf("a cancelled ask: %v", out)
+	}
+	// An ask that isn't planque's is never closed here.
+	if err := store.Open(ctx, asks.Ask{ID: "k1", Tenant: "t1", Subject: "alice", Computer: "dev_mac_k1", Phone: phone.ID, Service: asks.ServiceKIFF,
+		Method: http.MethodPost, Host: "api.kiff.test", Path: "/v1/me/mandates", Body: []byte(`{}`), BodySHA256: asks.BodySHA256([]byte(`{}`)),
+		CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := verify(fields("k1", signedRight, http.MethodPost, path, bodySHA)); code == http.StatusOK && out["ask"] == asks.ClosedDone {
+		t.Errorf("a KIFF ask closed through verify: %d %v", code, out)
+	}
+	// Fields of the wrong shape.
+	for name, f := range map[string]map[string]string{
+		"a query":           fields("a1", signedRight, http.MethodPost, path+"?x=1", bodySHA),
+		"a ..":              fields("a1", signedRight, http.MethodPost, "/v1/accounts/t1/grants/grt_x/../grt_AbCdEfGh12345678/approve", bodySHA),
+		"an encoded slash":  fields("a1", signedRight, http.MethodPost, "/v1/accounts/t1/grants/grt_AbCdEfGh1234%2F678/approve", bodySHA),
+		"upper-case hex":    fields("a1", signedRight, http.MethodPost, path, strings.ToUpper(bodySHA)),
+		"a GET":             fields("a1", signedRight, http.MethodGet, path, bodySHA),
+		"a body hash":       fields("a1", signedRight, http.MethodPost, path, "nothex"),
+		"no signed_at":      {"ask": "a1", "signature": signedRight, "method": http.MethodPost, "uri": path, "body_sha256": bodySHA},
+		"a line in a field": fields("a1", signedRight, http.MethodPost, path+"\nx", bodySHA),
+	} {
+		if code, out := verify(f); code != http.StatusBadRequest {
+			t.Errorf("%s: %d %v", name, code, out)
+		}
+	}
+}

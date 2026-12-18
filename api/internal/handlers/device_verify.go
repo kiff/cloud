@@ -10,9 +10,11 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	pathpkg "path"
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 )
@@ -40,7 +42,18 @@ type DeviceVerifyHandler struct {
 	// checks keeps KIFF's record of a connection's approval verified inside
 	// an open window, for Setup's read Card later (auth.ApprovalCheck).
 	checks auth.ApprovalCheckStore
-	now    func() time.Time
+	// asks are the computers' asks to their phones: a planque request that
+	// names one closes it here (WithAsks).
+	asks asks.Store
+	now  func() time.Time
+}
+
+// WithAsks lets planque close a computer's ask for a Coach connection's
+// approval: the request's fields in place of a message, KIFF rebuilding
+// planque's message itself, with planque's host as the ask keeps it.
+func (h *DeviceVerifyHandler) WithAsks(store asks.Store) *DeviceVerifyHandler {
+	h.asks = store
+	return h
 }
 
 // NewDeviceVerifyHandler checks signatures against devices, and the
@@ -155,15 +168,41 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 		// Window is the approval window the phone signed in, as its own line
 		// of the signed message (kiff/tafs#494); "" outside one.
 		Window string `json:"window"`
+		// Ask is the computer's ask the phone answers (its Kiff-Ask). With it
+		// planque sends the request's fields, never a message: KIFF builds
+		// planque's message from them, with planque's host as the ask keeps
+		// it, and closes the ask when the phone's approval key signed exactly
+		// what was asked.
+		Ask        string `json:"ask"`
+		Method     string `json:"method"`
+		URI        string `json:"uri"`
+		BodySHA256 string `json:"body_sha256"`
+		SignedAt   string `json:"signed_at"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request"})
 		return
 	}
-	message, err := base64.StdEncoding.DecodeString(req.Message)
-	if err != nil || len(message) == 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "message is the base64 of the bytes signed"})
-		return
+	var asked *asks.Ask
+	var message []byte
+	if req.Ask != "" {
+		a, msg, status, detail := h.askedMessage(r, id.Tenant, req.Ask, req.Message, req.Window, req.Method, req.URI, req.BodySHA256, req.SignedAt)
+		if status != 0 {
+			writeJSON(w, status, map[string]string{"error": "invalid_request", "detail": detail})
+			return
+		}
+		if msg == nil {
+			writeJSON(w, http.StatusOK, map[string]any{"valid": false, "reason": detail})
+			return
+		}
+		asked, message = &a, msg
+	} else {
+		var err error
+		message, err = base64.StdEncoding.DecodeString(req.Message)
+		if err != nil || len(message) == 0 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "message is the base64 of the bytes signed"})
+			return
+		}
 	}
 	// KIFF's own messages are KIFF's to verify, where they're used: a service
 	// signs its own (planque.request.v1), so one can't pass for the other.
@@ -195,6 +234,35 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 	// The device's name, so a service shows the owner "tafs on iPad", not an id.
 	out := map[string]any{"valid": true, "key": key, "device_id": d.ID, "name": d.Name, "subject": d.Subject,
 		"platform": d.Platform, "role": string(m.Role), "attested": d.Attestation != ""}
+	if asked != nil {
+		// Only the phone's approval closes an ask (never the device key alone),
+		// and a cancelled one grants nothing: the computer's Cancel is final.
+		status := asks.ClosedChanged
+		if key == auth.KeyCritical {
+			var cerr error
+			status, cerr = asks.Closer{Store: h.asks}.CloseAsk(r.Context(), asked.ID, id.Tenant, d.ID, asks.ServicePlanque, req.Method, req.URI, req.BodySHA256, now)
+			if cerr != nil {
+				writeServerError(w, r, http.StatusServiceUnavailable, cerr)
+				return
+			}
+		} else if cancelled, cerr := (asks.Closer{Store: h.asks}).Cancelled(r.Context(), asked.ID, id.Tenant, d.ID, now); cerr == nil && cancelled {
+			status = asks.ClosedCancelled
+		}
+		// A named ask that isn't closed by this request fails the verify, so
+		// nothing runs under a wrong ask: another grant or body, the device key
+		// alone, a closed ask, another account's, or a device that isn't the
+		// ask's phone.
+		switch status {
+		case asks.ClosedDone:
+		case asks.ClosedCancelled:
+			no("ask_cancelled")
+			return
+		default:
+			no("ask_not_this_request")
+			return
+		}
+		out["ask"] = status
+	}
 	if req.Window != "" {
 		// The window counts only as the signed bytes name it, as a line of
 		// their own: a window passed beside the signature is nobody's word.
@@ -342,4 +410,58 @@ func verifySignature(keyDER, message []byte, sigB64 string) bool {
 	}
 	digest := sha256.Sum256(message)
 	return ecdsa.VerifyASN1(k, digest[:], sig)
+}
+
+// askedMessage is planque's signed message for a request answering ask,
+// built by KIFF from the request's fields: planque.request.v1, planque's
+// host as the ask keeps it, the tenant, the method, the uri, the body's
+// sha256 and signed_at. A status is a refusal of the request's shape (with
+// detail); a nil message with no status is a valid:false answer (detail is
+// its reason).
+func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, message, window, method, uri, bodySHA, signedAt string) (asks.Ask, []byte, int, string) {
+	switch {
+	case h.asks == nil:
+		return asks.Ask{}, nil, http.StatusBadRequest, "asks aren't verified here"
+	case message != "" || window != "":
+		return asks.Ask{}, nil, http.StatusBadRequest, "a request answering an ask carries its fields, never a message or a window"
+	case method != http.MethodPost || !plainPath(uri) || !asks.Matches(asks.GrantApprove, asks.ServicePlanque, method, uri):
+		return asks.Ask{}, nil, http.StatusBadRequest, "an ask is answered here only by planque's grant approve, a plain path"
+	case !lowerHex64(bodySHA):
+		return asks.Ask{}, nil, http.StatusBadRequest, "body_sha256 is the lowercase hex sha256 of the body signed"
+	}
+	// The same freshness as KIFF's other device-signed checks.
+	at, err := time.Parse(time.RFC3339, signedAt)
+	if err != nil || strings.ContainsAny(signedAt, "\n\r") {
+		return asks.Ask{}, nil, http.StatusBadRequest, "signed_at is the signature's RFC 3339 time"
+	}
+	if d := h.now().Sub(at); d > auth.MaxAnswerSkew || d < -auth.MaxAnswerSkew {
+		return asks.Ask{}, nil, 0, "signed_at_out_of_range"
+	}
+	a, err := h.asks.Get(r.Context(), askID, h.now())
+	if err != nil || a.Tenant != tenant {
+		return asks.Ask{}, nil, 0, asks.ClosedNone
+	}
+	if a.Service != asks.ServicePlanque {
+		return asks.Ask{}, nil, 0, "not_a_planque_ask"
+	}
+	msg := strings.Join([]string{"planque.request.v1", "https://" + a.Host, tenant, method, uri, bodySHA, signedAt}, "\n")
+	return a, []byte(msg), 0, ""
+}
+
+// plainPath is a path with no query, fragment, escape, line break or
+// anything a server would clean into another path.
+func plainPath(p string) bool {
+	return strings.HasPrefix(p, "/v1/") && !strings.ContainsAny(p, "?#%\n\r") && pathpkg.Clean(p) == p
+}
+
+func lowerHex64(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
 }

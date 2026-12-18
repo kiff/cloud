@@ -254,7 +254,13 @@ no_phone_to_ask`.
   otherwise it signs nothing and ends the ask with `POST
   /v1/me/asks/{id}/decline` and `{"reason": "stale"}`: the ask reads
   `stale`, which the pause doesn't count, since the owner declined nothing.
-  Only such an ask can end stale. No site change, scope
+  Only such an ask can end stale. planque closes the ask when it checks the
+  phone's signature with KIFF: it sends the request's method, path, body
+  hash and signing time with the ask's id, never a message, and KIFF
+  rebuilds planque's signed message itself, with planque's host as the ask
+  keeps it. The ask closes only when the phone's approval key signed exactly
+  the request asked; any other answer fails the check, so nothing runs under
+  a wrong ask. No site change, scope
   or Setup's kinds is ever asked: those are the phone's own approve.
 - **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)
   is asked with an empty `body`, `""`: the phone reads the held call itself
