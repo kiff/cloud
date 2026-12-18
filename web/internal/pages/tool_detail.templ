@@ -52,7 +52,11 @@ templ toolOverview(v ToolDetailView) {
 					<a class="ac-srow" href={ templ.SafeURL("/cards/" + url.PathEscape(m.ID)) }>
 						<span class="ac-si">@rowIcon(iconTool)</span>
 						<span class="ac-sl ag-card-text"><span>{ cardTitle(m) }</span><small>{ cardLines(m) }</small></span>
-						<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardLines(m) }>{ cardRouteTag(m) }if len(m.Lines) > 0 {<span class="sr-only">{ ": " + cardLines(m) }</span>}</span>
+						<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardLines(m) }>{ cardRouteTag(m) }
+							if len(m.Lines) > 0 {
+								<span class="sr-only">{ ": " + cardLines(m) }</span>
+							}
+						</span>
 						@chevron()
 					</a>
 				}
