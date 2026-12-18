@@ -42,6 +42,8 @@ type PasskeyBrowser struct {
 	AccountLimit   string
 	CodeWrong      string
 	CodeSpent      string
+	CodeLimit      string
+	NotTold        string
 	NotAccepted    string
 	AlreadyAdded   string
 	FlowGone       string
@@ -71,10 +73,12 @@ var passkeyBrowserEN = PasskeyBrowser{
 	AdminsOnly:     "Only the account's owners and admins can add a passkey here.",
 	UsePhone:       "Add it from the tafs app, or approve with a passkey you already have.",
 	AskAdmin:       "Another owner or admin of this account can approve, so KIFF can't add a passkey here with an email code. Add it from the tafs app.",
-	DayLimit:       "You can add one passkey a day in a browser. Try again tomorrow.",
-	AccountLimit:   "Three passkeys were added to this account in a browser today. Try again tomorrow.",
+	DayLimit:       "You can add one passkey in a browser every 24 hours. Try again 24 hours after the last one.",
+	AccountLimit:   "Three passkeys were added to this account in a browser in the last 24 hours. Try again later.",
 	CodeWrong:      "This code is wrong or has expired.",
 	CodeSpent:      "Too many tries. Ask for a new code.",
+	CodeLimit:      "You've asked for three codes in the last 24 hours, the most KIFF sends. Try again later.",
+	NotTold:        "KIFF couldn't send you the email about this passkey, so it wasn't added. Try again later.",
 	NotAccepted:    "This browser or key can't make a passkey KIFF accepts.",
 	AlreadyAdded:   "This passkey is already on a KIFF account.",
 	FlowGone:       "This has expired or was used. Start again.",
