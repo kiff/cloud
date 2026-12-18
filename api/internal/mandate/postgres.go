@@ -204,6 +204,13 @@ func (s *PostgresStore) WithCards(ctx context.Context, tenantID string, mandateI
 // pgCardTx is the store as seen from inside a Card-locked transaction.
 type pgCardTx struct{ tx pgx.Tx }
 
+// PgxTx is the Card transaction itself, for a Request.Along that writes in
+// the same commit as the draws.
+func (t pgCardTx) PgxTx() pgx.Tx { return t.tx }
+
+// PgxCardTx is a Card transaction on Postgres (PostgresStore.WithCards).
+type PgxCardTx interface{ PgxTx() pgx.Tx }
+
 func (t pgCardTx) ForSubject(ctx context.Context, tenantID, subject string) ([]Mandate, error) {
 	return forSubject(ctx, t.tx, tenantID, subject)
 }

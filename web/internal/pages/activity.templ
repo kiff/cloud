@@ -98,7 +98,7 @@ templ Activity(v ActivityView) {
 					<section class="act-day">
 						<h2>{ d.Label }</h2>
 						<div class="ac-slist tl-list">
-							<div class="act-head" aria-hidden="true"><span>Time</span><span>Agent</span><span>Call</span><span>Amount</span><span>KIFF and you</span><span>The tool</span><span>Receipt</span><span></span></div>
+							<div class="act-head" aria-hidden="true"><span>Time</span><span>Action / agent</span><span>Amount</span><span>KIFF and you</span><span>Tool result</span><span>Receipt</span><span></span></div>
 							for _, r := range d.Rows {
 								@activityRow(r)
 							}
@@ -118,6 +118,10 @@ templ Activity(v ActivityView) {
 						}
 					</nav>
 				}
+				if len(v.Rows) > 0 {
+					// Design book page 04: KIFF's answer and the tool's are two facts.
+					<p class="dash-note act-allowed">Allowed means the call passed its Card check. The tool can still fail.</p>
+				}
 				<p class="dash-note act-foot">Times in your time zone. A receipt is signed shortly after KIFF decides. A domain’s evidence is under Setup › Domain.</p>
 			}
 		</section>
@@ -130,8 +134,11 @@ templ activityRow(r ActivityRow) {
 	{{ label, tone := r.decided() }}
 	<a class="act-row" href={ templ.SafeURL(r.href()) }>
 		<span class="act-when">{ r.Call.CreatedAt.In(components.TimeZone(ctx)).Format("15:04") }</span>
-		<span class="act-agent">{ r.Call.ActorID }</span>
-		<span class="act-call">{ r.Call.ActionName }</span>
+		// The action and who called it, read together (design book page 04).
+		<span class="act-what">
+			<span class="act-call">{ r.Call.ActionName }</span>
+			<span class="act-agent">{ r.Call.ActorID }</span>
+		</span>
 		<span class="act-amount">{ r.amount() }</span>
 		<span class="act-answer">
 			<span class={ "act-chip", "is-" + tone }>{ label }</span>

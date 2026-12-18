@@ -231,6 +231,11 @@ const (
 	// envCheckoutV2Only refuses planque's v1 checkout blocks ("on"), once
 	// planque signs every checkout as v2; unset, v1 and v2 are both read.
 	envCheckoutV2Only = "KIFF_CHECKOUT_V2_ONLY"
+	// envPurchaseTerms=on reads each buying grant's purchase rule as its
+	// Card's own terms, so a purchase is drawn on the Card's ledger at its
+	// case's most (mandate.Authorizer.ReadsPurchaseTerms); unset, the Card
+	// decides as before.
+	envPurchaseTerms = "KIFF_PURCHASE_TERMS"
 	// The purchase receipt key, kid:base64url(seed), its own (never the
 	// permit key's), and the published ones, kid:base64url(pub)[:revoked_at].
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
@@ -2314,8 +2319,9 @@ func newRouter(deps routerDeps) http.Handler {
 			if deps.lockPool != nil {
 				locker = idempotency.NewAdvisoryLocker(deps.lockPool)
 			}
-			propOpts = append(propOpts, handlers.WithProposalsMandates(
-				mandate.NewAuthorizer(deps.mandateStore, locker, nil)))
+			authorizer := mandate.NewAuthorizer(deps.mandateStore, locker, nil)
+			authorizer.ReadsPurchaseTerms(strings.TrimSpace(os.Getenv(envPurchaseTerms)) == "on")
+			propOpts = append(propOpts, handlers.WithProposalsMandates(authorizer))
 			// The one ask per agent, action and unit for calls whose Card
 			// has no limit in their unit (kiff/tafs#464 item 11).
 			if asks, ok := deps.mandateStore.(handlers.CardUnitAsks); ok {

@@ -212,6 +212,16 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		// category or price reason KIFF has no words for is refused here,
 		// never shown raw or with a guess.
 		for _, g := range body.Grants {
+			// A browser's pay buys only under its grant's purchase rule: a
+			// drafted pay without one would be a Card that never buys, signed
+			// as if it did. Refused at the draft, where Coach redrafts it. A
+			// pay the Card in force under this id already grants with no rule
+			// (one issued directly) is carried, never refused: its revision,
+			// restore or "Allow this from now on" keeps its own path.
+			if p := g.Purchase; p == nil && payTool.MatchString(strings.ToLower(strings.TrimSpace(g.Action))) && !payCarried(held[m.ID], g.Action) {
+				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + " pays a checkout, so its grant carries a purchase rule " +
+					"(purchase {mode, currency, categories, and the limits the owner gave}) and opens money; without one KIFF buys nothing under it"
+			}
 			if p := g.Purchase; p != nil {
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
 					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories, Ways: p.Ways}
@@ -1639,6 +1649,18 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 		b.Aggregates = append(b.Aggregates, aggregateBody(a))
 	}
 	return b
+}
+
+// payCarried says whether prev, the Card in force under a draft Card's id,
+// already grants action with no purchase rule: a pay issued directly, which a
+// draft that revises the Card keeps as it was.
+func payCarried(prev mandate.Mandate, action string) bool {
+	for _, g := range prev.Grants {
+		if strings.EqualFold(strings.TrimSpace(g.Action), strings.TrimSpace(action)) && g.Purchase == nil {
+			return true
+		}
+	}
+	return false
 }
 
 // draftCurrentKeys keeps a draft's Card in force to the keys the apps'

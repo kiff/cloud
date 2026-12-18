@@ -829,3 +829,14 @@ func refusalLine(e apiclient.CardException) string {
 	}
 	return line + "."
 }
+
+// approveOnceConsequence is what one approval changes, and what it doesn't.
+// Needs you shows it before the answer wherever Approve once is offered, and
+// under "How approving works" where it isn't.
+const approveOnceConsequence = "Approve once waives only what was reviewed: a per-call limit, or a resource the Card doesn't name. The whole call still counts toward every total on the Card. Raising a total needs a Card revision; extra room covers this window by default."
+
+// offersApproveOnce reports whether this held call offers Approve once to the
+// signed-in person: their role answers holds, and the API's gate allows it.
+func offersApproveOnce(ctx context.Context, e apiclient.CardException) bool {
+	return components.Can(ctx, "holds.answer") && e.MayApproveOnce()
+}

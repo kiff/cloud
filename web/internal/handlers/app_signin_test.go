@@ -26,7 +26,9 @@ type appAPI struct {
 	approves, denies, fails atomic.Int32
 	status                  int
 	body                    string
-	bearer, request         atomic.Value
+	// failTo is where closing a request sends the sheet; empty, the app's.
+	failTo          string
+	bearer, request atomic.Value
 }
 
 func newAppAPI(t *testing.T, status int, body string) (*appAPI, *apiclient.Client) {
@@ -50,7 +52,11 @@ func newAppAPI(t *testing.T, status int, body string) (*appAPI, *apiclient.Clien
 				w.WriteHeader(a.status)
 				return
 			}
-			_, _ = w.Write([]byte(`{"redirect_to":"dev.kiff.tafs:/oauth?error=server_error&state=s1"}`))
+			to := "dev.kiff.tafs:/oauth?error=server_error&state=s1"
+			if a.failTo != "" {
+				to = a.failTo
+			}
+			_, _ = w.Write([]byte(`{"redirect_to":"` + to + `"}`))
 			return
 		default:
 			http.NotFound(w, r)
@@ -444,12 +450,12 @@ func TestAppSignIn_IsNeverFramedAndRunsOnlyItsOwnAndThePinnedScript(t *testing.T
 			}
 		}
 		// Forms go to this site, or by the answer's redirect to the app's
-		// own scheme: exactly that, nothing wider (K5: "Continue as" was
-		// held at form-action 'self').
+		// own scheme or tafs on the web: exactly those, nothing wider (K5:
+		// "Continue as" was held at form-action 'self').
 		_, formAction, _ := strings.Cut(csp, "form-action ")
 		formAction, _, _ = strings.Cut(formAction, ";")
-		if formAction != "'self' dev.kiff.tafs:" {
-			t.Errorf("%s: form-action is %q, not the site and the app's scheme", name, formAction)
+		if formAction != "'self' dev.kiff.tafs: https://tafs.kiff.dev" {
+			t.Errorf("%s: form-action is %q, not the site, the app's scheme and tafs on the web", name, formAction)
 		}
 		scriptSrc, _, _ := strings.Cut(strings.SplitN(csp, "script-src", 2)[1], ";")
 		if strings.Contains(scriptSrc, "unsafe-inline") || strings.Contains(scriptSrc, "unsafe-eval") {
