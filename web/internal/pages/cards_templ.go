@@ -1063,7 +1063,7 @@ func cardTile(m apiclient.Mandate, v CardsView) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = kCard(m, bal, status).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = kCard(m, status).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

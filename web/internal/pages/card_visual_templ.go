@@ -14,7 +14,7 @@ import "github.com/kiff/cloud/web/internal/apiclient"
 // a flat card with the seam, its route as a tag, and three lines — who
 // holds it, what it may do, its limit. Usage sits under it, not inside
 // it.
-func kCard(m apiclient.Mandate, b CardBalance, status string) templ.Component {
+func kCard(m apiclient.Mandate, status string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {

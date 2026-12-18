@@ -450,7 +450,7 @@ templ cardTile(m apiclient.Mandate, v CardsView) {
 	{{ bal := v.Usage[m.ID] }}
 	{{ status := cardStatus(m, bal) }}
 	<a class={ "ac-card", "ac-card-" + statusTone(status) } href={ templ.SafeURL("/cards/" + url.PathEscape(m.ID)) }>
-		@kCard(m, bal, status)
+		@kCard(m, status)
 		@kUsage(bal)
 		if bal.Unknown() {
 			<p class="ac-unknown">

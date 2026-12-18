@@ -50,7 +50,7 @@ func TestACardWithNoServedLinesDrawsNoTermWords(t *testing.T) {
 		{ID: "m_2", OnExceed: "owner", HoldExpirySeconds: 600, Grants: []apiclient.MandateGrant{{Action: "refund_payment"}}},
 	} {
 		b := CardBalance{Limits: []apiclient.MandateLimit{{Quantity: "count", Limit: 5, Window: "calendar_day", Status: "ok", Remaining: 5}}}
-		face := rendered(t, kCard(m, b, ""))
+		face := rendered(t, kCard(m, ""))
 		badge := rendered(t, cardRouteBadge(m))
 		var rows []string
 		for _, g := range cardSettingsGroups(CardDetailView{Card: &m, Balance: b}) {
