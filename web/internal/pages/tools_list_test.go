@@ -102,3 +102,29 @@ func TestGroupTools(t *testing.T) {
 		t.Error("unknown show is not all")
 	}
 }
+
+// The tool's own form edits the Cards KIFF serves as changeable, and an
+// agent's tool counts as covered only by a Card whose calls go through:
+// neither takes an ended or archived Card.
+func TestToolCardsAndCoverageReadKIFF(t *testing.T) {
+	now := time.Date(2026, 10, 14, 9, 0, 0, 0, time.UTC)
+	past := now.Add(-time.Hour)
+	live := toolCard("live", "shop_refund_order")
+	ended := toolCard("ended", "shop_refund_order")
+	ended.ValidUntil = &past
+	archived := toolCard("archived", "shop_refund_order")
+	archived.ArchivedAt = &past
+	cards := kiffServes(now, live, ended, archived)
+	got := ToolCards(cards, "shop_refund_order", now)
+	if len(got) != 1 || got[0].ID != "live" {
+		t.Errorf("ToolCards = %v, want live alone", got)
+	}
+	for _, c := range []apiclient.Mandate{cards[1], cards[2]} {
+		if _, ok := toolCoverage(AgentSummary{Cards: []apiclient.Mandate{c}}, "shop_refund_order"); ok {
+			t.Errorf("%s covers the tool", c.ID)
+		}
+	}
+	if m, ok := toolCoverage(AgentSummary{Cards: cards}, "shop_refund_order"); !ok || m.ID != "live" {
+		t.Errorf("coverage = %v %v, want live", m.ID, ok)
+	}
+}
