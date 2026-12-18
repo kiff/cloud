@@ -44,7 +44,9 @@ GET https://api.kiff.dev/oauth/authorize
   `public_key`, `"approval": "passkey"` and `"key_store": "software"`, and no
   `approval_public_key`, or it's refused before the code is spent. Its session
   is `view` even as the account's first device, its kind is `other` whatever
-  its name says, and the device flow never takes `web`.
+  its name says, and the device flow never takes `web`. A refusal (off, busy,
+  declined, failed) goes back to the way back the request named, so the web
+  hears it on its own page.
 - **CORS:** `https://tafs.kiff.dev`, matched whole, may read the token route,
   the terms, `GET /v1/me` and the sign-out (`handlers.WebCORS`): echoed,
   never `*`, never with credentials. `/oauth/authorize` and the sign-in page

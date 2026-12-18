@@ -149,3 +149,20 @@ func TestTheDeviceFlowRefusesTheWeb(t *testing.T) {
 		t.Fatalf("device start, web: %d %v", w.Code, out)
 	}
 }
+
+// A refusal at the start goes back to the way back the request named: the
+// web hears "no" on its own page, with its state; the apps on theirs.
+func TestARefusalGoesBackToTheWayBackThatAsked(t *testing.T) {
+	r := newAppRig(t, false)
+	for _, back := range []string{appsignin.WebRedirectURI, appsignin.RedirectURI} {
+		q := url.Values{"response_type": {"code"}, "client_id": {appsignin.ClientID}, "redirect_uri": {back},
+			"code_challenge": {strings.Repeat("A", 43)}, "code_challenge_method": {"S256"}, "state": {"state-0123456789abcdef"}}
+		w := httptest.NewRecorder()
+		r.app.Authorize(w, httptest.NewRequest("GET", "/oauth/authorize?"+q.Encode(), nil))
+		loc := w.Header().Get("Location")
+		u, _ := url.Parse(loc)
+		if w.Code != http.StatusFound || !strings.HasPrefix(loc, back+"?") || u.Query().Get("error") != "unsupported_client" || u.Query().Get("state") != "state-0123456789abcdef" {
+			t.Fatalf("%s: %d %q", back, w.Code, loc)
+		}
+	}
+}

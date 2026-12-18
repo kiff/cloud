@@ -186,7 +186,7 @@ func (h *Handler) Authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	state := q.Get("state")
 	back := func(e, desc string) {
-		http.Redirect(w, r, errorRedirect(state, e, desc), http.StatusFound)
+		http.Redirect(w, r, errorRedirect(redirect, state, e, desc), http.StatusFound)
 	}
 	switch {
 	case !h.on:
@@ -288,13 +288,13 @@ func (h *Handler) approve(w http.ResponseWriter, r *http.Request) {
 	if h.only != nil && !h.only[id.Tenant] {
 		// The request is spent and the sheet goes back to the app: no code,
 		// so the token route has nothing to redeem for this account.
-		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "unsupported_client", "signing in inside the app isn't on for this account yet")})
+		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "unsupported_client", "signing in inside the app isn't on for this account yet")})
 		return
 	}
 	raw := randomToken()
 	if !h.keepCode(hashOf(raw), code{challenge: req.challenge, redirect: req.redirect,
 		who: Signed{Subject: id.Subject, Tenant: id.Tenant, Email: id.Email}, expires: h.now().Add(CodeTTL)}) {
-		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "temporarily_unavailable", "too many sign-ins at once; try again")})
+		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "temporarily_unavailable", "too many sign-ins at once; try again")})
 		return
 	}
 	u, _ := url.Parse(req.redirect)
@@ -310,7 +310,7 @@ func (h *Handler) deny(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "access_denied", "the person closed or declined the sign-in")})
+	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "access_denied", "the person closed or declined the sign-in")})
 }
 
 // fail closes the request after the sign-in page couldn't go on: the sheet
@@ -321,7 +321,7 @@ func (h *Handler) fail(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "server_error", "signing in didn't go on; start again from the app")})
+	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "server_error", "signing in didn't go on; start again from the app")})
 }
 
 // takeRequest reads {"request": id} and removes the request, so it's used once.
@@ -471,8 +471,14 @@ func urlSafe(s string) bool {
 	return true
 }
 
-func errorRedirect(state, e, desc string) string {
-	u, _ := url.Parse(RedirectURI)
+// errorRedirect is a refusal sent back to the way back the request named
+// (the apps' scheme, or tafs on the web's page), so whoever asked hears it.
+// Only a registered way back gets here; anything else is the apps'.
+func errorRedirect(redirect, state, e, desc string) string {
+	if redirect != WebRedirectURI {
+		redirect = RedirectURI
+	}
+	u, _ := url.Parse(redirect)
 	q := u.Query()
 	q.Set("error", e)
 	q.Set("error_description", desc)
