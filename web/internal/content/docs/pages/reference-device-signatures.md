@@ -268,6 +268,10 @@ no_phone_to_ask`.
   computer's ended stale within an hour of the first of them: it can ask
   again an hour after that first one), and `403 view_only` for any other
   session.
+  The phone learns which computer is paused from its devices read (`GET /v1/me/devices`):
+  each computer that asks through this phone carries `ask_paused` (`true` or `false`),
+  from the same pause, so the phone offers the lift exactly where it would be taken. No
+  other device's read carries it, and a pause KIFF can't read leaves it off.
 - **Approving a Coach connection** (planque's `POST
   /v1/accounts/{tenant}/grants/{id}/approve`, on planque's host) is asked
   only for one of the account's own grants, with the grant's digest and, for

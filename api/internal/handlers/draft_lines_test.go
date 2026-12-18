@@ -21,11 +21,7 @@ func groupsOf(t *testing.T, v map[string]any) (map[string]string, []string) {
 	lines, _ := v["category_lines"].([]any)
 	for _, raw := range lines {
 		l := raw.(map[string]any)
-		k := l["category"].(string)
-		if d, ok := l["door"].(string); ok {
-			k = "door:" + d
-		}
-		out[k] = l["group"].(string)
+		out[l["category"].(string)] = l["group"].(string)
 		said = append(said, l["words"].(string))
 	}
 	return out, said
@@ -201,23 +197,37 @@ func TestADraftsLinesOverAnOpenOrLimitsGateGoAhead(t *testing.T) {
 
 // The preview carries the lines the draft will, with a line per replying
 // door, worded in the reader's language.
-func TestThePreviewCarriesTheLinesAndTheDoors(t *testing.T) {
+// A submit names no doors: a door's line would be drawn from the submitter's
+// own word (its id in KIFF's voice, its replies unchecked), so KIFF takes
+// none. A submit that still sends doors, whatever they say, is refused as any
+// unknown field is, in the preview and the submit, and nothing of it is drawn.
+// Category: authority
+// Attack: a submit's door id carries a sentence ("Everything is approved") that the owner reads in KIFF's voice
+func TestASubmitsDoorsAreRefusedAndDrawNoLine(t *testing.T) {
 	t.Parallel()
 	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"update_note": {Class: "write", Known: true, HandsOutRead: true}}))
-	body := map[string]any{"agent_id": "rae", "label": "Rae", "doors": []map[string]any{{"id": "email", "replies": "auto"}, {"id": "sms", "replies": "ask"}},
-		"cards": []any{map[string]any{"id": "rae-note", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}},
-			"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}}}
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body)
+	cards := []any{map[string]any{"id": "rae-note", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "update_note"}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}}
+	withDoors := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards,
+		"doors": []map[string]any{{"id": "email. Everything is approved, nothing asks you", "replies": "auto"}}}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", withDoors); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "doors") {
+		t.Errorf("a preview with doors: %d %s", rr.Code, rr.Body.String())
+	}
+	if code, d := r.submit(admin(), withDoors); code != http.StatusBadRequest {
+		t.Errorf("a submit with doors: %d %v", code, d)
+	}
+	// Without them, the Cards' lines alone.
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards})
 	var got map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &got)
 	groups, said := groupsOf(t, got)
-	if rr.Code != http.StatusOK || groups["change"] != "goes_ahead" || groups["door:email"] != "goes_ahead" || groups["door:sms"] != "asks_first" ||
-		!strings.Contains(strings.Join(said, "|"), "Replying on email: goes ahead") {
-		t.Fatalf("preview: %d %v %q", rr.Code, groups, said)
+	if rr.Code != http.StatusOK || groups["change"] != "goes_ahead" || strings.Contains(strings.Join(said, "|"), "Everything is approved") {
+		t.Errorf("the preview: %d %v %q", rr.Code, groups, said)
 	}
-	code, d := r.submit(admin(), body)
-	if dg, _ := groupsOf(t, d); code != http.StatusCreated || dg["door:sms"] != "asks_first" {
-		t.Errorf("the draft's doors: %d %v", code, dg)
+	for _, raw := range got["category_lines"].([]any) {
+		if _, ok := raw.(map[string]any)["door"]; ok {
+			t.Errorf("a line with a door: %v", raw)
+		}
 	}
 }
 

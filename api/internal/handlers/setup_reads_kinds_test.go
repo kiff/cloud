@@ -110,6 +110,12 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	floors := map[string]any{}
 	for _, g := range jsonObjects(plain["grants"]) {
 		floors[jsonStr(g["action"])] = g["kind_floor"]
+		// What it may be signed as is served beside its floor: "it only reads" first
+		// where the floor is a read under the class, and never a kind between.
+		if choices := jsonStrs(g["kind_choices"]); g["kind_floor"] == "read" && jsonStr(g["tool_class"]) != "read" &&
+			(len(choices) < 2 || choices[0] != "read" || choices[1] != jsonStr(g["tool_class"])) {
+			t.Errorf("%s: kind_choices %v under class %v", g["action"], choices, g["tool_class"])
+		}
 	}
 	if floors["other_list"] != "read" || floors["list_accounts"] != "read" && floors["list_accounts"] != nil {
 		t.Fatalf("preview floors: %v", floors)

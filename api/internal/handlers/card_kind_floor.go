@@ -235,6 +235,8 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCountsFor(action)) {
 				g["kind_floor"] = tc.Class
 			}
+			// What the person may sign it as, from that floor: the apps offer exactly these.
+			withKindChoices(g)
 			// Whether review says what the tool does, so the apps mark its
 			// kind known or guessed, and its app, so each row names its own.
 			// Display only: neither changes a class, a floor or a gate.

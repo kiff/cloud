@@ -55,7 +55,6 @@ func init() {
 		CatClosed:            "Anything else that changes something, sends or shares data",
 		LineUnclearAsks:      "If it can't tell what a step would do, it asks you first.",
 		LineUnclearCant:      "If it can't tell what a step would do, it doesn't do it.",
-		Replying:             func(door string) string { return "Replying on " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "You said “" + tool + "” can be undone." },
 		KindYouSaidOnlyReads: func(tool string) string { return "You said “" + tool + "” only reads." },
 		KindYouSaidNoDelete:  func(tool string) string { return "You said “" + tool + "” only changes, it doesn't delete." },

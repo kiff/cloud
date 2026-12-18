@@ -52,7 +52,6 @@ func init() {
 		CatClosed:            "Wszystko inne, co coś zmienia, wysyła lub udostępnia dane",
 		LineUnclearAsks:      "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, najpierw pyta Ciebie.",
 		LineUnclearCant:      "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go.",
-		Replying:             func(door string) string { return "Odpowiadanie przez " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Według Ciebie „" + tool + "” da się cofnąć." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Według Ciebie „" + tool + "” tylko odczytuje." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Według Ciebie „" + tool + "” tylko zmienia, nie usuwa." },
