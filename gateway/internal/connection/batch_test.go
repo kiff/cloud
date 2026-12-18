@@ -338,3 +338,45 @@ func TestANewAccountsFirstBatchFitsInOne(t *testing.T) {
 		t.Fatalf("a refused batch changed the tools: %d", len(conns))
 	}
 }
+
+// A computer asked its phone for Coach's tools: the phone sends the batch
+// with Kiff-Ask, and the gateway hands it to KIFF with the signature, which
+// closes the ask. An ask the computer cancelled connects nothing, and says so.
+func TestABatchAnsweringAComputersAskNamesItToKIFF(t *testing.T) {
+	r := newRig(t, dev)
+	open := openToolServer(t)
+	batch, _ := json.Marshal(map[string]any{"connections": []any{map[string]any{"name": "taf_read", "url": open.URL, "tool": "refund", "mode": "verify",
+		"read_only": true, "audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}}})
+	post := func(ask string) (int, string) {
+		t.Helper()
+		req, _ := http.NewRequest(http.MethodPost, r.srv.URL+"/v1/connections/batch", bytes.NewReader(batch))
+		req.Header.Set("Authorization", "Bearer phone-a")
+		req.Header.Set(kiffapi.DeviceSignatureHeader, "t=ok")
+		req.Header.Set(kiffapi.AskHeader, ask)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var buf bytes.Buffer
+		_, _ = buf.ReadFrom(resp.Body)
+		return resp.StatusCode, buf.String()
+	}
+	r.api.mu.Lock()
+	r.api.askCancelled = "ask_gone"
+	r.api.mu.Unlock()
+	if status, body := post("ask_gone"); status != http.StatusConflict || !strings.Contains(body, "cancelled") {
+		t.Fatalf("a cancelled ask: %d %s", status, body)
+	}
+	if conns, _ := r.store.List(context.Background(), "tenant-a"); len(conns) != 0 {
+		t.Fatalf("a cancelled ask connected %d tools", len(conns))
+	}
+	if status, body := post("ask_1"); status != http.StatusCreated {
+		t.Fatalf("the asked batch: %d %s", status, body)
+	}
+	r.api.mu.Lock()
+	defer r.api.mu.Unlock()
+	if last := r.api.approvals[len(r.api.approvals)-1]; last.Ask != "ask_1" || last.Signature != "t=ok" {
+		t.Fatalf("KIFF was handed %+v", last)
+	}
+}

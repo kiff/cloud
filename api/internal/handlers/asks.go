@@ -205,7 +205,14 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	got, err := h.hosts.Check(strings.ToUpper(req.Method), req.URL)
 	if err != nil || req.Method != strings.ToUpper(req.Method) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
-			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install"})
+			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install, Coach's tools and their draft"})
+		return
+	}
+	// Coach's tools batch: only the account's control server's tools, so the
+	// phone is never shown a batch that connects another server.
+	if asks.Matches(asks.Batch, got.Service, got.Method, got.Path) && !asks.BatchAskable([]byte(req.Body)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+			"detail": "a batch ask names only the account's control server's tools, each with control: true"})
 		return
 	}
 	if asks.Matches(asks.ApproveOnce, got.Service, got.Method, got.Path) && !h.holdAskable(r.Context(), id.Tenant, got.Path, req.Body, now) {

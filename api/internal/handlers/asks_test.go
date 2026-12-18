@@ -32,7 +32,7 @@ const (
 	askMac     = "dev_mac"
 )
 
-var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test"}
+var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test", Gateway: "mcp.kiff.test"}
 
 type askNotes struct {
 	mu  sync.Mutex
@@ -713,4 +713,35 @@ func (a anyAccountHolds) Exception(_ context.Context, _, id string) (mandate.Exc
 		return mandate.Exception{}, mandate.ErrExceptionNotFound
 	}
 	return a.e, nil
+}
+
+// Coach's tools step, asked of the phone: the batch is taken only as the
+// account's control server's tools, and Coach's draft as KIFF's. A batch that
+// names any other server is no ask, so the phone is never shown it.
+func TestCoachsToolsStepIsAskedOnlyAsTheControlServersTools(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	for _, body := range []string{
+		`{"connections":[{"name":"stripe_refund","url":"https://mcp.vendor.example/mcp"}]}`,
+		`{"connections":[{"name":"coach_read","control":true},{"name":"stripe_refund","control":false}]}`,
+		`{"connections":[]}`,
+		`not json`,
+	} {
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://mcp.kiff.test/v1/connections/batch", "body": body})
+		if st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s: %d %v", body, st, out)
+		}
+	}
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://mcp.kiff.test/v1/connections/batch",
+		"body": `{"connections":[{"name":"coach_read","control":true,"url":"https://cloud.tafs.example/mcp"}]}`})
+	if st != http.StatusCreated {
+		t.Fatalf("Coach's tools batch: %d %v", st, out)
+	}
+	// One ask at a time: Coach's draft is asked once the batch's ended.
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+out["id"].(string)+"/cancel", nil); st != http.StatusOK {
+		t.Fatalf("cancel: %d %v", st, out)
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://api.kiff.test/v1/me/agent-drafts", "body": `{"agent_id":"agt_coach"}`}); st != http.StatusCreated {
+		t.Fatalf("Coach's draft: %d %v", st, out)
+	}
 }

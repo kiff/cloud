@@ -14,7 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
-var hosts = Hosts{KIFF: "api.kiff.test", Tafs: "cloud.tafs.test"}
+var hosts = Hosts{KIFF: "api.kiff.test", Tafs: "cloud.tafs.test", Gateway: "mcp.kiff.test"}
 
 // concrete fills a route's wildcards, as a request would name them.
 func concrete(path string) string {
@@ -26,8 +26,11 @@ func concrete(path string) string {
 }
 
 func hostOf(service string) string {
-	if service == ServiceTafs {
+	switch service {
+	case ServiceTafs:
 		return hosts.Tafs
+	case ServiceGateway:
+		return hosts.Gateway
 	}
 	return hosts.KIFF
 }
@@ -478,5 +481,106 @@ func TestOnlyTheAsksPhoneReadsItsCancel(t *testing.T) {
 	}
 	if got, err := c.Cancelled(ctx, "k1", "t1", "dev_phone", t0); err != nil || !got {
 		t.Errorf("its phone: %v %v; want cancelled", got, err)
+	}
+}
+
+// Invariant: Coach's tools step is askable as the phone would send it: the
+// batch to KIFF's gateway on the gateway's host, and Coach's draft on KIFF's.
+// Each is taken only on its own service's host, and a gateway that isn't
+// configured takes no ask.
+// Category: authority
+// Attack: a computer asks for the batch on KIFF's or tafs cloud's host, for another gateway route, or on a gateway host KIFF wasn't given
+// Refused: not_askable
+func TestCoachsToolsStepIsAskableOnItsOwnServices(t *testing.T) {
+	got, err := hosts.Check(http.MethodPost, "https://mcp.kiff.test/v1/connections/batch")
+	if err != nil || got.Service != ServiceGateway || got.Path != "/v1/connections/batch" || got.Host != "mcp.kiff.test" {
+		t.Fatalf("the tools batch: %+v %v", got, err)
+	}
+	if got, err := hosts.Check(http.MethodPost, "https://api.kiff.test/v1/me/agent-drafts"); err != nil || got.Service != ServiceKIFF {
+		t.Fatalf("Coach's draft: %+v %v", got, err)
+	}
+	for _, bad := range []struct{ method, url string }{
+		{http.MethodPost, "https://api.kiff.test/v1/connections/batch"},
+		{http.MethodPost, "https://cloud.tafs.test/v1/connections/batch"},
+		{http.MethodPost, "https://mcp.kiff.test/v1/me/agent-drafts"},
+		{http.MethodPost, "https://mcp.kiff.test/v1/connections"},
+		{http.MethodPost, "https://mcp.kiff.test/v1/connections/coach"},
+		{http.MethodDelete, "https://mcp.kiff.test/v1/connections/batch"},
+		{http.MethodPost, "https://mcp.kiff.test/v1/connections/batch?preview=1"},
+	} {
+		if _, err := hosts.Check(bad.method, bad.url); !errors.Is(err, ErrNotAskable) {
+			t.Errorf("%s %s was taken: %v", bad.method, bad.url, err)
+		}
+	}
+	if _, err := (Hosts{KIFF: "api.kiff.test"}).Check(http.MethodPost, "https://mcp.kiff.test/v1/connections/batch"); !errors.Is(err, ErrNotAskable) {
+		t.Errorf("with no gateway host configured, a batch ask was taken: %v", err)
+	}
+}
+
+// Invariant: a service checking a phone's signature through KIFF closes an
+// ask only under the service its route belongs to: one askable route, one
+// service, so no route is askable under two.
+// Category: authority
+// Attack: a request a phone signed for one service closes an ask made for another
+// Refused: the ask stays open (changed)
+func TestEachCheckedRouteClosesUnderItsOwnService(t *testing.T) {
+	for _, r := range Askable {
+		n := 0
+		for _, s := range []string{ServiceKIFF, ServiceTafs, ServiceGateway} {
+			if Matches(Askable, s, r.Method, concrete(r.Path)) {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s %s is askable under %d services", r.Method, r.Path, n)
+		}
+	}
+	for _, c := range []struct{ method, uri, want string }{
+		{http.MethodPost, "/v1/connections/batch", ServiceGateway},
+		{http.MethodPost, "/v1/tafs/t1/versions/3/live", ServiceTafs},
+		{http.MethodPost, "/v1/tafs/t1/trial/install", ServiceTafs},
+		// A query or a route no service asks for: no service, so no ask closes.
+		{http.MethodPost, "/v1/connections/batch?x=1", ""},
+		{http.MethodPost, "/v1/connections", ""},
+		// KIFF's own routes close where KIFF checks them, never through a service's check.
+		{http.MethodPost, "/v1/me/mandates", ""},
+	} {
+		if got := CheckedService(c.method, c.uri); got != c.want {
+			t.Errorf("%s %s: %q, want %q", c.method, c.uri, got, c.want)
+		}
+	}
+}
+
+// Invariant: a batch is asked for only as the account's control server's
+// tools (every connection control: true), as the gateway's own batch takes
+// it, and as Coach's tools step sends it. Anything else is no ask.
+// Category: authority
+// Attack: a computer asks its phone to connect a vendor's server, or a server of its own, under Coach's step
+// Refused: not_askable
+func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
+	for _, ok := range []string{
+		`{"connections":[{"name":"coach_read","control":true,"url":"https://c.example/mcp"}]}`,
+		`{"connections":[{"name":"a","control":true},{"name":"b","control":true,"replace":true}]}`,
+	} {
+		if !BatchAskable([]byte(ok)) {
+			t.Errorf("refused: %s", ok)
+		}
+	}
+	for _, bad := range []string{
+		``, `{}`, `[]`, `{"connections":[]}`,
+		`{"connections":[{"name":"a"}]}`,
+		`{"connections":[{"name":"a","control":false}]}`,
+		`{"connections":[{"name":"a","control":true},{"name":"b"}]}`,
+		`{"connections":[{"name":"a","control":"true"}]}`,
+		`{"connections":[{"name":"a","control":true}],"connections":[{"name":"b"}]}`,
+		// A key named twice reads as its last value in some readers and its
+		// first in others: never an ask, whichever way it would read.
+		`{"connections":[{"name":"b"}],"connections":[{"name":"a","control":true}]}`,
+		`{"connections":[{"name":"a","control":false,"control":true}]}`,
+		`{"connections":[{"name":"a","control":true}]} {}`,
+	} {
+		if BatchAskable([]byte(bad)) {
+			t.Errorf("taken: %s", bad)
+		}
 	}
 }
