@@ -44,6 +44,14 @@ const (
 	extensionKind     = "extension"
 )
 
+// tafs on the web pairs as platform web, kind browser (design: tafs on the
+// web adds a browser that signed in with KIFF, as the macOS 12 app adds a
+// view-only Mac). Its device key lives in the browser's software store, so it
+// pairs only with key_store software and no approval key: it approves
+// nothing, and a phone's approval makes it ask that phone (mode phone).
+// Neither value pairs any other way.
+const webKind = "browser"
+
 // phonePairingKinds are the phones and tablets that pair from another phone
 // (the desktop-client design, §5.8), each with the kind of key store its approval
 // key is in: the Secure Enclave on iOS and iPadOS, the hardware-backed
@@ -176,6 +184,12 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 			return
 		}
 	}
+	if req.Platform == auth.WebPlatform || req.Kind == webKind {
+		if req.Platform != auth.WebPlatform || req.Kind != webKind || !software || req.DeviceKind != "" {
+			invalid(`a browser pairs with platform web, kind browser and key_store software: it approves nothing`)
+			return
+		}
+	}
 	name, nameOK := cleanDeviceName(req.Name)
 	switch {
 	case req.V != auth.PairingMessage:
@@ -184,8 +198,8 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 	case phonePairingKinds[req.Platform] != "" && req.Kind != phonePairingKinds[req.Platform]:
 		invalid("a phone or tablet pairs with kind enclave (ios, ipados) or keystore (android)")
 		return
-	case phonePairingKinds[req.Platform] == "" && req.Kind != "hello" && req.Kind != "enclave" && req.Kind != "passkey" && req.Kind != extensionKind:
-		invalid("kind is hello, enclave or passkey (extension for the browser extension)")
+	case phonePairingKinds[req.Platform] == "" && req.Kind != "hello" && req.Kind != "enclave" && req.Kind != "passkey" && req.Kind != extensionKind && req.Kind != webKind:
+		invalid("kind is hello, enclave or passkey (extension for the browser extension, browser for tafs on the web)")
 		return
 	case req.DeviceKind != "" && !slices.Contains(pairingDeviceKinds[req.Platform], req.DeviceKind):
 		invalid("device_kind is the phone or tablet's: iphone (ios), ipad (ipados), android_phone or android_tablet (android); a computer leaves it out")
@@ -193,8 +207,8 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 	case req.Kind != "passkey" && req.Credential != nil:
 		invalid("credential comes with kind passkey")
 		return
-	case !pairingPlatforms[req.Platform] && phonePairingKinds[req.Platform] == "" && req.Platform != extensionPlatform:
-		invalid("platform is windows, macos, linux, ios, ipados, android or chrome")
+	case !pairingPlatforms[req.Platform] && phonePairingKinds[req.Platform] == "" && req.Platform != extensionPlatform && req.Platform != auth.WebPlatform:
+		invalid("platform is windows, macos, linux, ios, ipados, android, chrome or web")
 		return
 	case !nameOK || name == "":
 		invalid("name is 1 to 64 characters, without control characters")

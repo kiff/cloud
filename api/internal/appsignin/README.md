@@ -47,10 +47,22 @@ GET https://api.kiff.dev/oauth/authorize
   its name says, and the device flow never takes `web`. A refusal (off, busy,
   declined, failed) goes back to the way back the request named, so the web
   hears it on its own page.
+- **Adding the browser with the phone:** a browser signed in this way is
+  view-only and has no phone to ask. It pairs as `"platform": "web"`,
+  `"kind": "browser"`, with `"key_store": "software"` and no approval key, the
+  only way either value pairs (`handlers` pairing). It approves nothing. A
+  phone holding an approval key that pairs it makes it ask that phone (mode
+  `phone`), as an added Mac does. Paired any other way, it stays `view`.
+  `web` is one of the platforms that ask a phone (`askingPlatforms`); the
+  Chrome extension isn't.
 - **CORS:** `https://tafs.kiff.dev`, matched whole, may read the token route,
-  the terms, `GET /v1/me` and the sign-out (`handlers.WebCORS`): echoed,
-  never `*`, never with credentials. `/oauth/authorize` and the sign-in page
-  are never on the list.
+  the terms, `GET /v1/me` and the sign-out, and, for Needs you and asking the
+  phone, the pairing claim, `GET /v1/me/card-exceptions`, a hold's `reject`,
+  and `POST /v1/me/asks` with an ask's status and its `cancel`
+  (`handlers.WebCORS`): echoed, never `*`, never with credentials, each with
+  only its own method, and the routes with an id matched by a pattern
+  anchored at both ends. `/oauth/authorize`, the sign-in page, approve-once,
+  approving a pairing and adding a passkey are never on the list.
 - **PKCE is required**: `code_challenge_method` must be `S256`. `plain`, or no
   challenge, is `invalid_request`.
 - **`state` is required.** The app checks it on the way back.

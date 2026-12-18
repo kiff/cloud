@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"regexp"
 	"strings"
 )
 
@@ -24,6 +25,26 @@ var webRoutes = map[string]string{
 	"POST /v1/auth/app/token":     "content-type",
 	"GET /v1/me":                  "authorization, kiff-device-signature",
 	"POST /v1/auth/device/logout": "authorization, content-type",
+	// Adding this browser with the phone: the claim, unauthenticated, with its proof.
+	"POST /v1/pair/claim": "content-type",
+	// Needs you: the held calls, read signed.
+	"GET /v1/me/card-exceptions": "authorization, kiff-device-signature",
+	// Asking the phone: the ask, signed by the device key.
+	"POST /v1/me/asks": "authorization, content-type, kiff-device-signature",
+}
+
+// webRoutePatterns are the web's routes with an id in their path, each
+// anchored at both ends and matched with its method only.
+var webRoutePatterns = []struct {
+	method  string
+	path    *regexp.Regexp
+	headers string
+}{
+	// Refuse, signed by the device key.
+	{http.MethodPost, regexp.MustCompile(`^/v1/me/card-exceptions/[^/]+/reject$`), "authorization, content-type, kiff-device-signature"},
+	// An ask's status, and its Cancel.
+	{http.MethodGet, regexp.MustCompile(`^/v1/me/asks/[^/]+$`), "authorization, kiff-device-signature"},
+	{http.MethodPost, regexp.MustCompile(`^/v1/me/asks/[^/]+/cancel$`), "authorization, content-type, kiff-device-signature"},
 }
 
 // webRoute is the route key for a request, or for the request a preflight
@@ -34,8 +55,29 @@ func webRoute(r *http.Request) (string, bool) {
 		method = strings.ToUpper(strings.TrimSpace(r.Header.Get("Access-Control-Request-Method")))
 	}
 	key := method + " " + r.URL.Path
-	_, ok := webRoutes[key]
-	return key, ok
+	if _, ok := webRoutes[key]; ok {
+		return key, true
+	}
+	for _, p := range webRoutePatterns {
+		if method == p.method && p.path.MatchString(r.URL.Path) {
+			return key, true
+		}
+	}
+	return key, false
+}
+
+// webRouteHeaders are the request headers a web route may send.
+func webRouteHeaders(key string) string {
+	if h, ok := webRoutes[key]; ok {
+		return h
+	}
+	method, path, _ := strings.Cut(key, " ")
+	for _, p := range webRoutePatterns {
+		if method == p.method && p.path.MatchString(path) {
+			return p.headers
+		}
+	}
+	return ""
 }
 
 // WebCORS answers tafs on the web's preflights itself (before any auth: a
@@ -56,7 +98,7 @@ func WebCORS(next http.Handler) http.Handler {
 		}
 		w.Header().Set("Access-Control-Allow-Origin", WebOrigin)
 		if r.Method == http.MethodOptions {
-			if headers := webRoutes[key]; headers != "" {
+			if headers := webRouteHeaders(key); headers != "" {
 				w.Header().Set("Access-Control-Allow-Headers", headers)
 			}
 			w.Header().Set("Access-Control-Allow-Methods", strings.SplitN(key, " ", 2)[0])
