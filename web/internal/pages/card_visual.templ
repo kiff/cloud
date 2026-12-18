@@ -22,11 +22,15 @@ templ kCard(m apiclient.Mandate, status string) {
 }
 
 // kUsage is what is left of the Card's first limit, under the card.
+// kUsage is each readable limit's balance as its own block (design book
+// page 01): what is left, then the bar of what is used, with both
+// directions in words and the period in KIFF's words for the window.
 templ kUsage(b CardBalance) {
 	for i, l := range b.Readable() {
 		<div class={ "k-usage", templ.KV("k-usage-more", i > 0) }>
-			<progress max="100" value={ itoa(l.PercentUsed()) } aria-label="Used"></progress>
-			<span><strong>{ balanceValue(l, l.Remaining) }</strong> { cardBalanceLine(l) }</span>
+			<span class="k-usage-left"><strong>{ balanceValue(l, l.Remaining) }</strong> { cardBalanceLine(l) }</span>
+			<progress max="100" value={ itoa(l.PercentUsed()) } aria-label={ usedLine(l) }></progress>
+			<span class="k-usage-used">{ usedLine(l) }</span>
 		</div>
 	}
 }
