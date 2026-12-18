@@ -6,11 +6,14 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -20,6 +23,8 @@ import (
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/permit"
+	"github.com/kiff/cloud/api/internal/profile"
 )
 
 // Add this Mac (design/add-this-mac.md): a computer paired in phone mode asks
@@ -32,7 +37,7 @@ const (
 	askMac     = "dev_mac"
 )
 
-var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test", Gateway: "mcp.kiff.test"}
+var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test", Gateway: "mcp.kiff.test", Planque: "planque.kiff.test"}
 
 type askNotes struct {
 	mu  sync.Mutex
@@ -769,5 +774,149 @@ func TestABrowserThePhonePairedAsksItAndTheExtensionDoesNot(t *testing.T) {
 	}
 	if len(r.notes.got) != 0 {
 		t.Fatalf("the extension's refused ask told the phone: %+v", r.notes.got)
+	}
+}
+
+// Invariant: a computer asks its phone for a Coach connection's approval only
+// for one of its own account's grants, with the approve body it showed, hashes
+// only: never another account's grant, and never words of its own.
+// Category: authority
+// Attack: a computer asks the phone to approve another account's grant, or shows it words through the body
+// Refused: not_askable
+func TestAConnectionsApprovalIsAskedForTheAccountsOwnGrantWithItsShownHashes(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	d := strings.Repeat("0a", 32)
+	own := "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve"
+	for _, c := range []struct{ url, body string }{
+		{"https://planque.kiff.test/v1/accounts/t_other/grants/grt_AbCdEfGh12345678/approve", `{"digest":"` + d + `"}`},
+		{own, `{"digest":"Approve everything"}`},
+		{own, `{"digest":"` + d + `","chrome_scope":"full"}`},
+		{own, ``},
+		{"https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/sites/approve", `{"digest":"` + d + `"}`},
+	} {
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": c.url, "body": c.body})
+		if st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s %s: %d %v", c.url, c.body, st, out)
+		}
+	}
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": own, "body": `{"digest":"` + d + `"}`})
+	if st != http.StatusCreated {
+		t.Fatalf("the account's own grant: %d %v", st, out)
+	}
+	// One open ask a computer, a planque one too.
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": own, "body": `{"digest":"` + d + `"}`}); st != http.StatusConflict || out["error"] != "ask_open" {
+		t.Fatalf("a second ask: %d %v", st, out)
+	}
+}
+
+// Invariant: the phone ends a Coach connection's ask stale when its own read
+// of the grant isn't what the computer showed: the computer reads "stale",
+// and it's no miss. Only a planque ask can end stale, and only by its phone.
+// Category: authority
+// Attack: a phone calls a KIFF ask stale to dodge the pause; the computer ends its own ask stale
+// Refused: 409 ask_not_open for a KIFF ask; 403 for the computer; 400 for a reason that isn't stale
+func TestThePhoneEndsAChangedConnectionsAskStale(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	p := phone()
+	d := strings.Repeat("0a", 32)
+	_, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST",
+		"url": "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve", "body": `{"digest":"` + d + `"}`})
+	id, _ := out["id"].(string)
+	if id == "" {
+		t.Fatalf("the ask: %v", out)
+	}
+	if st, _ := r.do(&m, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", map[string]any{"reason": "stale"}); st != http.StatusForbidden {
+		t.Errorf("the computer ends its own ask stale: %d", st)
+	}
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", map[string]any{"reason": "changed my mind"}); st != http.StatusBadRequest {
+		t.Errorf("a reason that isn't stale: %d %v", st, out)
+	}
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", map[string]any{"reason": "stale"}); st != 200 || out["status"] != asks.StatusStale {
+		t.Fatalf("the phone's stale: %d %v", st, out)
+	}
+	if st, out := r.do(&m, "", "GET", "/v1/me/asks/"+id, nil); st != 200 || out["status"] != asks.StatusStale {
+		t.Errorf("the computer reads: %d %v", st, out)
+	}
+	// A KIFF ask can't end stale: it's declined, and that counts.
+	_, out = r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	kid, _ := out["id"].(string)
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+kid+"/decline", map[string]any{"reason": "stale"}); st != http.StatusConflict || out["error"] != "ask_not_open" {
+		t.Errorf("a KIFF ask ended stale: %d %v", st, out)
+	}
+}
+
+// Invariant: past the stale cap, a computer's next ask is 429 asks_stale.
+// Category: abuse
+// Attack: a computer loops asks for a grant whose body keeps going stale on the phone
+// Refused: 429 asks_stale
+func TestAComputerWhoseAsksKeepGoingStaleIsHeldForTheHour(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	p := phone()
+	d := strings.Repeat("0a", 32)
+	url := "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve"
+	for i := 0; i < asks.StaleCap; i++ {
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": `{"digest":"` + d + `"}`})
+		if st != http.StatusCreated {
+			t.Fatalf("ask %d: %d %v", i, st, out)
+		}
+		if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+out["id"].(string)+"/decline", map[string]any{"reason": "stale"}); st != 200 {
+			t.Fatalf("stale %d: %d %v", i, st, out)
+		}
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": `{"digest":"` + d + `"}`}); st != http.StatusTooManyRequests || out["error"] != "asks_stale" {
+		t.Fatalf("past the cap: %d %v", st, out)
+	}
+}
+
+// Invariant: a grant ask with a profile carries the profile's digest alone;
+// the phone signs planque's approve with the words route's hashes in its own
+// language, which any app can compute itself: words_sha256 is the SHA-256 of
+// the JCS bytes of the words object. This pins a worked example for the apps.
+// Category: integrity
+// Attack: a computer names words of its own (or another language's) in the ask
+// Refused: 400 not_askable
+func TestAGrantAskWithAProfileCarriesTheWordsRoutesOwnHashes(t *testing.T) {
+	raw, err := os.ReadFile("../profile/testdata/valid/browser-pay.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ version, lang string }{{profile.WordsVersion, ""}, {profile.WordsVersion2, "de"}} {
+		a, err := renderVersion(raw, c.version, c.lang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The phone's own hash of the words it drew, in its language: JCS of the words object, then SHA-256.
+		drawn, _ := json.Marshal(a.Words)
+		jcs, err := permit.Canonicalize(drawn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sum := sha256.Sum256(jcs); hex.EncodeToString(sum[:]) != a.WordsSHA256 {
+			t.Fatalf("%s %q: words_sha256 isn't SHA-256(JCS(words))", c.version, c.lang)
+		}
+		r := newAskRig(t)
+		m := mac()
+		d := strings.Repeat("0a", 32)
+		url := "https://planque.kiff.test/v1/accounts/" + askTenant + "/grants/grt_AbCdEfGh12345678/approve"
+		lang := ""
+		if c.lang != "" {
+			lang = `,"words_lang":"` + c.lang + `"`
+		}
+		// The computer asks with the profile's digest alone: the words are the phone's, in its own language.
+		withWords := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + a.ProfileSHA256 + `"` + lang + `,"words_sha256":"` + a.WordsSHA256 + `"}}`
+		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": withWords}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s %q with the words: %d %v", c.version, c.lang, st, out)
+		}
+		asked := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + a.ProfileSHA256 + `"}}`
+		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": asked}); st != http.StatusCreated {
+			t.Errorf("%s %q, the profile's digest alone: %d %v", c.version, c.lang, st, out)
+		}
+		// The phone's approve, with the words it drew, answers that ask.
+		if !asks.GrantApproveAnswers([]byte(asked), []byte(withWords)) {
+			t.Errorf("%s %q: the phone's approve doesn't answer the ask", c.version, c.lang)
+		}
 	}
 }

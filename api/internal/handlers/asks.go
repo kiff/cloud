@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -220,6 +221,13 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "an approve-once ask names a held call of this account that can still be approved once, and carries no body"})
 		return
 	}
+	// A Coach connection's approval: one of this account's grants, its body the
+	// grant's digest and its profile's, hashes only.
+	if asks.Matches(asks.GrantApprove, got.Service, got.Method, got.Path) && !asks.GrantApproveAskable(got.Path, id.Tenant, []byte(req.Body)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+			"detail": "a connection's ask names one of this account's grants, and its body is the grant's digest and its profile's: {digest, kiff_profile?: {profile_sha256}}, hashes only, in JCS bytes"})
+		return
+	}
 	expires := now.Add(asks.Lifetime)
 	if req.Until != nil {
 		if !req.Until.After(now) {
@@ -237,6 +245,10 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, asks.ErrOpen):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_open",
 			"detail": "this computer has an ask waiting on its phone: wait for it, or for it to expire"})
+		return
+	case errors.Is(err, asks.ErrStaleCapped):
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "asks_stale",
+			"detail": "this computer's asks went stale too often within an hour: what it asked about kept changing. It can ask again an hour after the first of them"})
 		return
 	case errors.Is(err, asks.ErrPaused):
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused", "phone_name": phone.Name,
@@ -326,7 +338,25 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 	if !ok || !approved(w, r, id) {
 		return
 	}
-	a, err := h.store.Decline(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
+	// The phone may say why: "stale" ends a Coach connection's ask whose grant
+	// changed after the computer showed it (asks.StatusStale, no miss). No
+	// body, or none named, is a decline.
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	if r.ContentLength != 0 {
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&req); err != nil && !errors.Is(err, io.EOF) || req.Reason != "" && req.Reason != asks.StatusStale {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "a decline's reason, when given, is \"stale\""})
+			return
+		}
+	}
+	end := h.store.Decline
+	if req.Reason == asks.StatusStale {
+		end = h.store.Stale
+	}
+	a, err := end(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
 	switch {
 	case errors.Is(err, asks.ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})

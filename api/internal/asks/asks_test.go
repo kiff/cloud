@@ -526,7 +526,7 @@ func TestCoachsToolsStepIsAskableOnItsOwnServices(t *testing.T) {
 func TestEachCheckedRouteClosesUnderItsOwnService(t *testing.T) {
 	for _, r := range Askable {
 		n := 0
-		for _, s := range []string{ServiceKIFF, ServiceTafs, ServiceGateway} {
+		for _, s := range []string{ServiceKIFF, ServiceTafs, ServiceGateway, ServicePlanque} {
 			if Matches(Askable, s, r.Method, concrete(r.Path)) {
 				n++
 			}
@@ -582,5 +582,253 @@ func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
 		if BatchAskable([]byte(bad)) {
 			t.Errorf("taken: %s", bad)
 		}
+	}
+}
+
+// Invariant: a computer asks its phone for a Coach connection's approval only
+// as planque's grant approve, on planque's configured host, and nothing else
+// of planque's: a sign-in, a key, a site change, a removal or a reuse is never
+// asked. Its body is the approve body the computer showed, hashes only, so it
+// can't put words in front of the phone.
+// Category: authority
+// Attack: a computer gets its phone to approve another planque act, or shows it words of its own through the body
+// Refused: not_askable
+func TestAConnectionsApprovalIsAskableAsPlanquesGrantApproveAlone(t *testing.T) {
+	h := Hosts{KIFF: "api.kiff.test", Tafs: "cloud.tafs.test", Gateway: "mcp.kiff.test", Planque: "planque.kiff.test"}
+	got, err := h.Check(http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve")
+	if err != nil || got.Service != ServicePlanque || got.Path != "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve" {
+		t.Fatalf("a grant's approve: %+v %v", got, err)
+	}
+	for _, bad := range []struct{ method, url string }{
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/sites/approve"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/sign-in"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/connect-fresh"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/key"},
+		{http.MethodDelete, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_x/../grt_y/approve"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_x%2Fy/approve"},
+		{http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve?x=1"},
+		// planque's route on another service's host is no ask.
+		{http.MethodPost, "https://api.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"},
+		{http.MethodPost, "https://cloud.tafs.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"},
+	} {
+		if _, err := h.Check(bad.method, bad.url); !errors.Is(err, ErrNotAskable) {
+			t.Errorf("%s %s was taken: %v", bad.method, bad.url, err)
+		}
+	}
+	// With no planque host configured, nothing of planque's is askable.
+	if _, err := hosts.Check(http.MethodPost, "https://planque.kiff.test/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"); !errors.Is(err, ErrNotAskable) {
+		t.Errorf("with no planque host configured, a grant ask was taken: %v", err)
+	}
+	// planque checks the phone through KIFF's device verify, never the device-signature route: no ask of planque's
+	// closes there.
+	if s := CheckedService(http.MethodPost, "/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve"); s != "" {
+		t.Errorf("planque's approve closes under %q through the device-signature route", s)
+	}
+}
+
+func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
+	d := strings.Repeat("ab", 32)
+	for _, ok := range []string{
+		`{"digest":"` + d + `"}`,
+		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `"}}`,
+	} {
+		if !GrantApproveAskable("/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", []byte(ok)) {
+			t.Errorf("refused: %s", ok)
+		}
+	}
+	for _, bad := range []struct{ path, tenant, body string }{
+		// Words, a site change, a scope or Setup's kinds: never in an ask.
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","chrome_scope":"full"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","chrome_sites_sig":"x"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kinds":{"get_charge":"read"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"Approve it all now"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + strings.ToUpper(d) + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","digest":"` + d + `"}`},
+		// The profile's words are the phone's, in its own language: never the computer's.
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"pt-BR","words_sha256":"` + d + `"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"pt-BR"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{}}`},
+		// Only JCS (keys sorted, no whitespace): the phone rebuilds those bytes from its own read, so any other form of the
+		// same values would end stale every time.
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{ "digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"kiff_profile":{"profile_sha256":"` + d + `"},"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `" }}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", ``},
+		// Another account's grant, or an id that isn't a grant's.
+		{"/v1/accounts/t_other/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_short/approve", "t_acme", `{"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/abc_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `"}`},
+	} {
+		if GrantApproveAskable(bad.path, bad.tenant, []byte(bad.body)) {
+			t.Errorf("taken: %s %s %s", bad.path, bad.tenant, bad.body)
+		}
+	}
+}
+
+// Invariant: the phone's signed approve answers a grant ask only when it is
+// the same grant digest and, with a profile, the same profile digest; the
+// words it adds are its own language's, in the approve's JCS bytes.
+// Category: integrity
+// Attack: a phone's approve for another grant digest or profile closes the ask; a body with words left out, out of order, or with a field the approve doesn't take
+// Refused: GrantApproveAnswers false (the verify answers ask_not_this_request)
+func TestASignedApproveAnswersAGrantAskByItsDigests(t *testing.T) {
+	d, p, w, o := strings.Repeat("ab", 32), strings.Repeat("cd", 32), strings.Repeat("ef", 32), strings.Repeat("01", 32)
+	plain := []byte(`{"digest":"` + d + `"}`)
+	withProfile := []byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `"}}`)
+	for _, c := range []struct {
+		asked  []byte
+		signed string
+		ok     bool
+	}{
+		{plain, `{"digest":"` + d + `"}`, true},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, true},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"de","words_sha256":"` + w + `"}}`, true},
+		// Another grant digest, another profile, a profile added or left out.
+		{plain, `{"digest":"` + o + `"}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + o + `","words_sha256":"` + w + `"}}`, false},
+		{plain, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `"}`, false},
+		// The words are signed, in JCS order, or it isn't planque's approve.
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `","words_lang":"de"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + strings.ToUpper(w) + `"}}`, false},
+		// A language KIFF doesn't word a profile in, or English named (the approve leaves it out): KIFF couldn't check it.
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"xx-Nope","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"en","words_sha256":"` + w + `"}}`, false},
+		// One hex digit off, in the grant digest or the profile's.
+		{withProfile, `{"digest":"` + d[:63] + `c","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p[:63] + `e","words_sha256":"` + w + `"}}`, false},
+		{plain, `{"digest":"` + d + `","chrome_scope":"full"}`, false},
+		{plain, `{"digest":"` + d + `","digest":"` + d + `"}`, false},
+		// An ask that isn't a grant ask's body answers nothing.
+		{[]byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`), `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
+	} {
+		if got := GrantApproveAnswers(c.asked, []byte(c.signed)); got != c.ok {
+			t.Errorf("asked %s, signed %s: %v, want %v", c.asked, c.signed, got, c.ok)
+		}
+	}
+}
+
+// Invariant: every service with an askable route can be asked in every store:
+// an ask the askable list takes is never refused by the store's own checks.
+// Category: availability
+// Attack: none; a computer asking its phone for Coach's tools step got 503 ask_unavailable from the database
+// Refused: n/a (the ask opens)
+func TestEveryAskableServiceOpensInEachStore(t *testing.T) {
+	services := map[string]bool{}
+	for _, r := range Askable {
+		services[r.Service] = true
+	}
+	for name, mk := range stores(t) {
+		for svc := range services {
+			s := mk()
+			now := time.Now().UTC()
+			body := []byte("{}")
+			a := Ask{ID: NewID(), Tenant: "t1", Subject: "u1", Computer: "c_" + svc, Phone: "p1", Service: svc, Method: "POST",
+				Host: "h.test", Path: "/v1/x", Body: body, BodySHA256: BodySHA256(body), CreatedAt: now, ExpiresAt: now.Add(time.Minute)}
+			if err := s.Open(context.Background(), a, now); err != nil {
+				t.Errorf("%s: an ask for %s: %v", name, svc, err)
+			}
+		}
+	}
+}
+
+// Invariant: a Coach connection's ask whose grant changed after the computer
+// showed it ends stale, by its phone: never counted toward the pause, since
+// the owner declined nothing (Coach re-sending its tools three times must not
+// pause the computer). Only a planque ask can end stale, only by its phone,
+// and only while it's open.
+// Category: authority
+// Attack: a phone dodges the pause by calling every decline stale; another device ends a computer's ask
+// Refused: ErrNotOpen for a non-planque ask or one that isn't open; ErrNotFound for another phone
+func TestAChangedConnectionsAskEndsStaleAndIsNoMiss(t *testing.T) {
+	ctx := context.Background()
+	planque := func(id string, at time.Time) Ask {
+		a := ask(id, "dev_mac", at)
+		a.Service, a.Host, a.Path = ServicePlanque, "planque.kiff.test", "/v1/accounts/t1/grants/grt_AbCdEfGh12345678/approve"
+		return a
+	}
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			at := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+			for _, id := range []string{"p1", "p2", "p3", "p4"} {
+				if err := s.Open(ctx, planque(id, at), at); err != nil {
+					t.Fatalf("ask %s: %v", id, err)
+				}
+				if _, err := s.Stale(ctx, id, "t1", "dev_other", at); !errors.Is(err, ErrNotFound) {
+					t.Fatalf("another phone ended it: %v", err)
+				}
+				got, err := s.Stale(ctx, id, "t1", "dev_phone", at)
+				if err != nil || got.Status != StatusStale || got.Body != nil || got.EndedAt == nil || got.Missed() {
+					t.Fatalf("stale %s: %+v %v", id, got, err)
+				}
+				if _, err := s.Stale(ctx, id, "t1", "dev_phone", at); !errors.Is(err, ErrNotOpen) {
+					t.Fatalf("stale twice: %v", err)
+				}
+				at = at.Add(time.Minute)
+			}
+			if p, err := s.Paused(ctx, "t1", "dev_mac", at); err != nil || p {
+				t.Fatalf("four stale asks paused the computer: %v %v", p, err)
+			}
+			// A KIFF ask can't end stale: the phone declines it, and that counts.
+			if err := s.Open(ctx, ask("k1", "dev_mac", at), at); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := s.Stale(ctx, "k1", "t1", "dev_phone", at); !errors.Is(err, ErrNotOpen) || got.Status != StatusOpen {
+				t.Fatalf("a KIFF ask ended stale: %+v %v", got, err)
+			}
+		})
+	}
+}
+
+// Invariant: stale asks are no miss, so they're capped on their own: past
+// StaleCap from one computer within StaleWindow, its next ask is refused
+// until the hour has passed. A computer re-asking a body that never matches
+// can't keep drawing "this request changed" on the phone.
+// Category: abuse
+// Attack: a computer loops asks for a grant whose body it keeps getting wrong, each ending stale
+// Refused: ErrStaleCapped
+func TestStaleAsksFromOneComputerAreCapped(t *testing.T) {
+	ctx := context.Background()
+	planque := func(id string, at time.Time) Ask {
+		a := ask(id, "dev_mac", at)
+		a.Service, a.Host, a.Path = ServicePlanque, "planque.kiff.test", "/v1/accounts/t1/grants/grt_AbCdEfGh12345678/approve"
+		return a
+	}
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			at := time.Date(2026, 12, 18, 14, 0, 0, 0, time.UTC)
+			for i := 0; i < StaleCap; i++ {
+				id := "s" + string(rune('a'+i))
+				if err := s.Open(ctx, planque(id, at), at); err != nil {
+					t.Fatalf("ask %d: %v", i, err)
+				}
+				if _, err := s.Stale(ctx, id, "t1", "dev_phone", at); err != nil {
+					t.Fatal(err)
+				}
+				at = at.Add(time.Minute)
+			}
+			if err := s.Open(ctx, planque("over", at), at); !errors.Is(err, ErrStaleCapped) {
+				t.Fatalf("past the cap: %v", err)
+			}
+			// Another computer isn't held by this one's.
+			other := planque("other", at)
+			other.Computer = "dev_linux"
+			if err := s.Open(ctx, other, at); err != nil {
+				t.Fatalf("another computer: %v", err)
+			}
+			// Once the first stale ask is older than the window, the computer asks again.
+			later := time.Date(2026, 12, 18, 15, 0, 30, 0, time.UTC)
+			if err := s.Open(ctx, planque("later", later), later); err != nil {
+				t.Fatalf("after the window: %v", err)
+			}
+		})
 	}
 }
