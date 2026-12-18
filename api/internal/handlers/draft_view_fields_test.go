@@ -17,15 +17,15 @@ import (
 // refused, the Cards the refusal prescribed included (the owner's "Coach gets
 // stuck", kiff/tafs#3528). So a field added here is added to that list in the
 // same change.
-var shownOnGrant = []string{"app", "gate", "gate_else", "gate_from", "gate_limit", "gate_when", "gate_why", "gate_within", "kind_floor", "kind_known", "kind_unknown", "title", "tool_class"}
+var shownOnGrant = []string{"app", "gate", "gate_else", "gate_from", "gate_limit", "gate_when", "gate_why", "gate_within", "kind_choices", "kind_floor", "kind_known", "kind_unknown", "title", "tool_class"}
 
 // A grant field a draft-view writer sets ("g[...] =", one or two on a line).
 var grantWrite = regexp.MustCompile(`g\["([a-z_]+)"\](?:,\s*g\["([a-z_]+)"\])?\s*=[^=]`)
 
 func TestEveryGrantFieldTheDraftViewWritesIsNamedForTafsCloud(t *testing.T) {
 	got := map[string]bool{"title": true} // withTitles (mandates.go): each grant's tool title
-	// The draft view's grant writers: withKindFloors and withGateWhen.
-	for _, file := range []string{"card_kind_floor.go", "card_gate.go"} {
+	// The draft view's grant writers: withKindFloors (with withKindChoices) and withGateWhen.
+	for _, file := range []string{"card_kind_floor.go", "kind_choices.go", "card_gate.go"} {
 		src, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)

@@ -20,7 +20,7 @@ func tabsFixture(t *testing.T, role string) (http.Handler, *http.Cookie, *apicli
 	t.Helper()
 	created := &apiclient.CreateApproverRequest{}
 	moved := &map[string]any{}
-	card := apiclient.Mandate{ID: "card", Subject: "worker", Domain: "billing", Active: true, OnExceed: "owner",
+	card := apiclient.Mandate{ID: "card", Subject: "worker", Domain: "billing", Active: true, Changeable: true, OnExceed: "owner",
 		Grants: []apiclient.MandateGrant{{Action: "refund", PerActionMax: []apiclient.MandatePerAction{{Quantity: "sum(amount_eur)", Max: 5000}}}},
 		Lines:  []string{"Refund: up to €50.00 a call, more asks you first"}}
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

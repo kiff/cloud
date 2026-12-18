@@ -3,7 +3,6 @@ package pages
 import (
 	"context"
 	"sort"
-	"strings"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/components"
@@ -102,14 +101,4 @@ func gatewayFirst(ctx context.Context, v AgentDetailView) bool {
 		}
 	}
 	return false
-}
-
-// cardAggregates names a Card's running limits ("€1,000 per day"), or
-// "" when it has none.
-func cardAggregates(m apiclient.Mandate) string {
-	var out []string
-	for _, a := range m.Aggregates {
-		out = append(out, strings.TrimSpace(authorityValue(a.Limit, a.Quantity)+" "+windowLabel(a.Window)+eachItem(a.Per)))
-	}
-	return strings.Join(out, "; ")
 }

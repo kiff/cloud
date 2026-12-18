@@ -39,6 +39,43 @@ type StoredPasskey struct {
 	Synced    *bool
 	CreatedAt time.Time
 	RevokedAt *time.Time
+	// AddedBy is how an account passkey was added: "" by the tafs app (an
+	// approval key signed it), PasskeyAddedByPasskey in a browser approved
+	// by one of the person's own passkeys, PasskeyAddedByEmail in a browser
+	// on a code sent to the account's email.
+	AddedBy string
+	// HoldUntil is when a passkey added by an email code starts to approve:
+	// until then it approves nothing (Held). Written once, at the add, from
+	// the server's clock; nil for every other passkey.
+	HoldUntil *time.Time
+	// CancelHash is the SHA-256 of the cancel link's token, which removes
+	// this passkey while it's held, once. Written at the add, never read
+	// back to a caller.
+	CancelHash []byte
+}
+
+// How a passkey was added in a browser (StoredPasskey.AddedBy).
+const (
+	PasskeyAddedByPasskey = "passkey"
+	PasskeyAddedByEmail   = "email"
+)
+
+// Held reports whether the passkey is still in its hold at now: added by an
+// email code less than PasskeyEmailHold ago. A held passkey approves
+// nothing, as if it weren't there.
+func (p StoredPasskey) Held(now time.Time) bool {
+	return p.HoldUntil != nil && now.Before(*p.HoldUntil)
+}
+
+// Approves reports whether the passkey counts for an approval at now: kept,
+// and not held.
+func (p StoredPasskey) Approves(now time.Time) bool {
+	return !p.IsRevoked() && !p.Held(now)
+}
+
+// InBrowser reports whether the passkey was added in a browser.
+func (p StoredPasskey) InBrowser() bool {
+	return p.AddedBy == PasskeyAddedByPasskey || p.AddedBy == PasskeyAddedByEmail
 }
 
 // NewPasskeyID makes a passkey's KeyID: "pk_" and 26 base32 characters.
@@ -82,6 +119,19 @@ type PasskeyStore interface {
 	Revoke(ctx context.Context, tenant, subject, keyID string, at time.Time) error
 	// RevokeForDevice removes the passkeys registered with a device.
 	RevokeForDevice(ctx context.Context, deviceID string, at time.Time) error
+	// CredentialRegistered reports whether a credential id is on any
+	// account, removed, held or not.
+	CredentialRegistered(ctx context.Context, credentialID []byte) (bool, error)
+	// BrowserAdds counts the passkeys added in a browser since then, held,
+	// cancelled and removed ones too: the person's, and the account's.
+	BrowserAdds(ctx context.Context, tenant, subject string, since time.Time) (person, account int, err error)
+	// RevokeHeld removes one of the account's passkeys, by its KeyID, only
+	// while it's held at at. ErrPasskeyNotFound otherwise.
+	RevokeHeld(ctx context.Context, tenant, keyID string, at time.Time) error
+	// CancelHeld removes the passkey whose cancel token hashes to
+	// cancelHash, only while it's held at at, and spends the token.
+	// ErrPasskeyNotFound otherwise.
+	CancelHeld(ctx context.Context, cancelHash []byte, at time.Time) (StoredPasskey, error)
 }
 
 // MemoryPasskeyStore is the in-memory PasskeyStore for tests and dev.
@@ -177,6 +227,59 @@ func (s *MemoryPasskeyStore) RevokeForDevice(_ context.Context, deviceID string,
 		}
 	}
 	return nil
+}
+
+func (s *MemoryPasskeyStore) CredentialRegistered(_ context.Context, credentialID []byte) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, p := range s.keys {
+		if bytes.Equal(p.ID, credentialID) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (s *MemoryPasskeyStore) BrowserAdds(_ context.Context, tenant, subject string, since time.Time) (person, account int, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, p := range s.keys {
+		if p.Tenant != tenant || !p.InBrowser() || p.CreatedAt.Before(since) {
+			continue
+		}
+		account++
+		if p.Subject == subject {
+			person++
+		}
+	}
+	return person, account, nil
+}
+
+func (s *MemoryPasskeyStore) RevokeHeld(_ context.Context, tenant, keyID string, at time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	at = at.UTC()
+	for i, p := range s.keys {
+		if keyID != "" && p.KeyID == keyID && p.Tenant == tenant && p.RevokedAt == nil && p.Held(at) {
+			s.keys[i].RevokedAt = &at
+			return nil
+		}
+	}
+	return ErrPasskeyNotFound
+}
+
+func (s *MemoryPasskeyStore) CancelHeld(_ context.Context, cancelHash []byte, at time.Time) (StoredPasskey, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	at = at.UTC()
+	for i, p := range s.keys {
+		if len(cancelHash) > 0 && bytes.Equal(p.CancelHash, cancelHash) && p.RevokedAt == nil && p.Held(at) {
+			s.keys[i].RevokedAt = &at
+			s.keys[i].CancelHash = nil
+			return s.keys[i], nil
+		}
+	}
+	return StoredPasskey{}, ErrPasskeyNotFound
 }
 
 // PasskeyAssertionHeader carries a passkey's approval of a request, in place
@@ -289,7 +392,7 @@ type PasskeyApproval struct {
 // The replay identity (Approved.Used) is for the caller's used set, which
 // makes each challenge single-use: the counter isn't relied on, since a
 // platform authenticator may keep it at 0. The counter is stored forward.
-func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, id Identity, a Assertion, message []byte) (PasskeyApproval, error) {
+func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, id Identity, a Assertion, message []byte, now time.Time) (PasskeyApproval, error) {
 	if store == nil || id.DeviceID == "" {
 		return PasskeyApproval{}, ErrPasskeyDevice
 	}
@@ -304,7 +407,8 @@ func VerifyOwnPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, 
 	if err != nil {
 		return PasskeyApproval{}, err
 	}
-	if key.IsRevoked() || key.Subject != id.Subject {
+	// A passkey in its hold approves nothing (PasskeyEmailHold).
+	if !key.Approves(now) || key.Subject != id.Subject {
 		return PasskeyApproval{}, ErrPasskeyAccount
 	}
 	own := key.DeviceID != ""
@@ -361,7 +465,7 @@ func VerifyRequestPasskey(ctx context.Context, store PasskeyStore, rp RelyingPar
 		}
 		message = RequestsMessage(id.Tenant, h.At, own, h.With)
 	}
-	ok, err := VerifyOwnPasskey(ctx, store, rp, id, h.Assertion, message)
+	ok, err := VerifyOwnPasskey(ctx, store, rp, id, h.Assertion, message, now)
 	if err != nil {
 		return PasskeyApproval{}, nil, err
 	}

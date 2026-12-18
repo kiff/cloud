@@ -138,6 +138,9 @@ const (
 	envAskHostKIFF    = "KIFF_ASK_HOST_KIFF"
 	envAskHostTafs    = "KIFF_ASK_HOST_TAFS"
 	envAskHostGateway = "KIFF_ASK_HOST_GATEWAY"
+	// envAskHostPlanque is planque's host, where a Coach connection is
+	// approved; unset, no computer asks its phone for one.
+	envAskHostPlanque = "KIFF_ASK_HOST_PLANQUE"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -1443,7 +1446,7 @@ func run() error {
 		halts:         haltStore,
 		asks:          askStore,
 		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
-			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway))},
+			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1911,6 +1914,8 @@ func newRouter(deps routerDeps) http.Handler {
 		}))
 	}
 	auth.NewKeysHandler(deps.apiKeyStore, keysOpts...).Register(authed)
+	// KIFF's Card grammar, read-only and the same for every caller.
+	authed.Handle("GET "+handlers.CardGrammarPath, handlers.CardGrammar())
 	if oauthServer != nil {
 		oauthServer.Register(authed)
 	}
@@ -1959,6 +1964,19 @@ func newRouter(deps routerDeps) http.Handler {
 	if deviceAuth != nil {
 		deviceAuth.RegisterAuthenticated(authed)
 	}
+	// kiff.dev's "Add a passkey", for an owner or admin with no tafs app: a
+	// recent sign-in, then their own passkey, or a code to the account's email
+	// when nobody on the account can sign (held for a day). It is mounted only
+	// with every store and sender it needs.
+	if mn, ok := deps.customerNotifier.(notify.MembershipNotifier); ok && deps.customerNotifier != nil && deps.ownerEmail != nil &&
+		memberSvc != nil && deps.deviceStore != nil && deps.passkeys != nil && deps.signedRequests != nil && deps.pool != nil {
+		browserPasskeys := handlers.NewBrowserPasskeysHandler(handlers.BrowserPasskeysDeps{
+			Passkeys: deps.passkeys, Flows: auth.NewPostgresBrowserFlows(deps.pool), Devices: deps.deviceStore, Members: memberSvc,
+			StepUp: deps.stepUp, Emails: owneremail.NewClerkEmailLookup(), Notices: mn, Tenants: deps.tenantStore,
+			Signed: deps.signedRequests, AppBaseURL: deps.appBaseURL, Logger: deps.logger})
+		browserPasskeys.RegisterAuthenticated(authed)
+		browserPasskeys.RegisterPublic(mux)
+	}
 	// A computer's asks; told below which held calls only the phone answers.
 	var asksHandler *handlers.AsksHandler
 	// planque checks a person's device signature with KIFF.
@@ -1967,7 +1985,12 @@ func newRouter(deps routerDeps) http.Handler {
 		if memberSvc != nil {
 			members = memberSvc
 		}
-		handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks).Register(authed)
+		verifier := handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks)
+		if deps.asks != nil {
+			// planque closes a computer's ask for a Coach connection's approval here.
+			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
+		}
+		verifier.Register(authed)
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})

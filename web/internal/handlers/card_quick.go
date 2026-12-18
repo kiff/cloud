@@ -35,6 +35,7 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 			Subject: strings.TrimSpace(r.PostFormValue("subject")),
 			Limit:   strings.TrimSpace(r.PostFormValue("limit")),
 		},
+		Seen: r.PostFormValue("seen"),
 	}
 	refuse := func(msg string) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -82,10 +83,15 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 	cards, err := h.api.ListMandatesBearer(r.Context(), bearer)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "task card: list cards failed", slog.String("err", err.Error()))
-		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
-	id, updating := taskCardID(view.Form.Subject, task, cards, time.Now())
+	id, updating, err := taskCardID(view.Form.Subject, task, cards, time.Now())
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "task card: choose a name", slog.String("err", err.Error()))
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		return
+	}
 
 	// Updating an existing Card changes its daily limit and nothing else.
 	// Reissuing rewrites every term, so the grant is carried over from
@@ -109,10 +115,11 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	m, err := h.api.IssueMandateBearer(r.Context(), bearer, apiclient.IssueMandateRequest{
-		ID:      id,
-		Subject: view.Form.Subject,
-		Domain:  task.Template,
-		Grants:  grants,
+		ID:               id,
+		ExpectedRevision: seenRevision(r, id),
+		Subject:          view.Form.Subject,
+		Domain:           task.Template,
+		Grants:           grants,
 		Aggregates: []apiclient.MandateAggregate{
 			{Quantity: task.Quantity(), Limit: limit, Window: "calendar_day", Measure: measure},
 		},
@@ -188,7 +195,7 @@ func (h *DashboardHandler) taskDomain(r *http.Request, bearer string, task pages
 // changes that card while it is in force. A card of that name that was
 // revoked, has expired or was archived cannot be revived by re-issuing
 // it (revocation is permanent), so the next free name is used instead.
-func taskCardID(subject string, task pages.CardTask, cards []apiclient.Mandate, now time.Time) (id string, updating bool) {
+func taskCardID(subject string, task pages.CardTask, cards []apiclient.Mandate, now time.Time) (id string, updating bool, err error) {
 	base := strings.TrimPrefix(mandateIDFromSubject(subject), "limit-")
 	if base == "limit" {
 		base = "agent"
@@ -209,17 +216,70 @@ func isCardOf(m apiclient.Mandate, subject, domain string) bool {
 // are slugs, so "refund-agent" and "refund_agent" share one, and
 // reissuing another agent's Card under it would move that Card to this
 // agent and cancel its held and approved actions. Any Card mine refuses
-// is skipped like one no longer in force.
-func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(apiclient.Mandate) bool) (id string, updating bool) {
+// is skipped like one that can no longer be changed.
+func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(apiclient.Mandate) bool) (id string, updating bool, err error) {
+	// Which name is free rests on KIFF's changeable. Where KIFF didn't
+	// serve it (a KIFF from before it), a Card in force reads as not
+	// changeable, and the form would issue a second Card beside it, so
+	// no name is chosen at all.
+	for _, m := range cards {
+		if !m.ChangeableServed {
+			return "", false, errChangeableNotServed
+		}
+	}
 	others := make([]apiclient.Mandate, 0, len(cards))
 	for _, m := range cards {
 		if !mine(m) {
-			m.RevokedAt = &now
+			m.Changeable = false
 		}
 		others = append(others, m)
 	}
-	return freeCardID(base, others, now)
+	id, updating = freeCardID(base, others, now)
+	return id, updating, nil
 }
+
+// seenRevision is what a change to id sends as expected_revision: the
+// revision the form's page read for that Card (its posted "seen",
+// pages.CardsSeen), or 0 when the page never saw a Card with that id (a
+// new Card). The Cards re-listed at submit never set it: a form opened
+// before a change elsewhere then gets KIFF's 412 instead of overwriting.
+func seenRevision(r *http.Request, id string) *int64 {
+	var rev int64
+	if seen, err := url.ParseQuery(r.PostFormValue("seen")); err == nil {
+		if n, err := strconv.ParseInt(seen.Get(id), 10, 64); err == nil && n > 0 {
+			rev = n
+		}
+	}
+	return &rev
+}
+
+// postedRevision is a one-Card form's posted "revision", the Card's as its
+// page read it; 0 when it posted none or no number.
+func postedRevision(r *http.Request) *int64 {
+	var rev int64
+	if n, err := strconv.ParseInt(strings.TrimSpace(r.PostFormValue("revision")), 10, 64); err == nil && n > 0 {
+		rev = n
+	}
+	return &rev
+}
+
+// cardsSeen is the account's Cards as a form's page reads them now
+// (pages.CardsSeen); empty when they can't be read, which makes every
+// change from that page expect a new Card.
+func (h *DashboardHandler) cardsSeen(r *http.Request, bearer string) string {
+	if h.api == nil {
+		return ""
+	}
+	cards, err := h.api.ListMandatesBearer(r.Context(), bearer)
+	if err != nil {
+		return ""
+	}
+	return pages.CardsSeen(cards)
+}
+
+// errChangeableNotServed is a Card list from a KIFF that doesn't say which
+// Cards can be changed.
+var errChangeableNotServed = errors.New("KIFF did not say which cards can be changed")
 
 // freeCardID is base, or base-2, base-3… when base names a card that is
 // no longer in force (revocation is permanent). updating reports that
@@ -238,14 +298,10 @@ func freeCardID(base string, cards []apiclient.Mandate, now time.Time) (id strin
 		if !taken {
 			return candidate, false
 		}
-		if cardInForce(existing, now) {
+		if existing.Changeable {
 			return candidate, true
 		}
 	}
-}
-
-func cardInForce(m apiclient.Mandate, now time.Time) bool {
-	return m.RevokedAt == nil && m.ArchivedAt == nil && (m.ValidUntil == nil || now.Before(*m.ValidUntil))
 }
 
 // parseTaskLimit reads the daily limit: euros (returned in cents) for a

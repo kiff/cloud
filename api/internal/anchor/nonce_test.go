@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/core/types"
-	"github.com/ethereum/go-ethereum/ethclient/simulated"
 )
 
 // TestSubmitRoot_SequentialNoncesNoCollision submits several roots
@@ -27,8 +26,7 @@ func TestSubmitRoot_SequentialNoncesNoCollision(t *testing.T) {
 	}
 	wei := new(big.Int).Mul(big.NewInt(100), big.NewInt(1_000_000_000_000_000_000))
 	alloc := types.GenesisAlloc{wallet.Address(): {Balance: wei}}
-	sim := simulated.NewBackend(alloc)
-	defer sim.Close()
+	sim := openChain(alloc)
 	client := sim.Client()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -100,8 +98,7 @@ func TestSubmitRoot_NonceResyncAfterReset(t *testing.T) {
 	}
 	wei := new(big.Int).Mul(big.NewInt(100), big.NewInt(1_000_000_000_000_000_000))
 	alloc := types.GenesisAlloc{wallet.Address(): {Balance: wei}}
-	sim := simulated.NewBackend(alloc)
-	defer sim.Close()
+	sim := openChain(alloc)
 	client := sim.Client()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -167,8 +164,7 @@ func TestWaitMined_MinesATransactionNoBlockTookYet(t *testing.T) {
 	}
 	wei := new(big.Int).Mul(big.NewInt(100), big.NewInt(1_000_000_000_000_000_000))
 	alloc := types.GenesisAlloc{wallet.Address(): {Balance: wei}}
-	sim := simulated.NewBackend(alloc)
-	defer sim.Close()
+	sim := openChain(alloc)
 	client := sim.Client()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

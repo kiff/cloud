@@ -66,6 +66,8 @@ type ToolCardView struct {
 	Single bool
 	// Editing is the Card being changed, when there is one.
 	Editing string
+	// Seen is the Cards as this page read them (CardsSeen), posted back.
+	Seen string
 }
 
 var windowLabels = map[string]string{"calendar_day": "per day", "rolling_24h": "per 24 hours", "rolling_1h": "per hour", "rolling_7d": "per 7 days", "lifetime": "in total"}

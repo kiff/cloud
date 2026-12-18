@@ -32,6 +32,7 @@
   "hubspot.json",
   "intercom.json",
   "jira.json",
+  "kiff-eval-payments.json",
   "linear.json",
   "linkedin.json",
   "mailchimp.json",
@@ -252,6 +253,11 @@
     "72993c8ef9d3dcd7920b56274ce33a7dda3e8ee1ac66031f8a25e2bc4b5b547a"
   },
   {
+   "file": "kiff-eval-payments.json",
+   "sha256":
+    "a506f96677023dc8d8b1b0623d8739331067a132d5f33560898d05292369a226"
+  },
+  {
    "file": "lexoffice.json",
    "sha256":
     "16d74bbed1253258b55278f7137f909ea8223b87e4f303fa690f670a0a0ff06f"
@@ -369,7 +375,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "63cae4af4dda7f383c5322f36f2a0061564e65b8a8914cc9b70e81e3546473cd"
+    "99d0953e531968a51c71d8b82179853115d46f7f4d36eaeba442bc9839301e0e"
   },
   {
    "file": "supabase.json",

@@ -36,11 +36,12 @@ type ToolSheetView struct {
 
 func (v ToolSheetView) back() string { return toolHref(v.Tool.Name) + "/settings" }
 
-// ToolCards are the tool Cards in force for the named tool.
+// ToolCards are the named tool's Cards that can still be changed, as KIFF
+// serves changeable (not revoked, archived or ended): the ones its form edits.
 func ToolCards(cards []apiclient.Mandate, tool string, now time.Time) []apiclient.Mandate {
 	var out []apiclient.Mandate
 	for _, m := range cards {
-		if IsToolCard(m) && toolCardTool(m) == tool && m.RevokedAt == nil && (m.ValidUntil == nil || m.ValidUntil.After(now)) {
+		if IsToolCard(m) && toolCardTool(m) == tool && m.Changeable {
 			out = append(out, m)
 		}
 	}

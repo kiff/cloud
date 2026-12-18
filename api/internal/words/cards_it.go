@@ -7,18 +7,36 @@ func init() {
 	it.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyAfter: true, CurrencyGap: "\u00a0"}, NoCurrency: "(senza valuta)",
 
-		UpToEach:             func(amount string) string { return "fino a " + amount + " per chiamata" },
-		AtMost:               func(total string) string { return "quindi al massimo " + total },
-		LabelSep:             ": ",
-		ListSep:              ", ",
-		MoreAsksFirst:        "; oltre, ti chiede prima",
-		ThenAsks:             ", poi ti chiede",
-		MoreRefused:          "; oltre, viene rifiutato",
-		ThenRefused:          ", poi le chiamate vengono rifiutate",
-		EachCallAsks:         "Ogni chiamata ti chiede prima",
-		AccessCallAsks:       "Una chiamata che darebbe accesso a qualcuno ti chiede prima",
-		AccessCallRefused:    "Una chiamata che darebbe accesso a qualcuno viene rifiutata",
-		EachCallRefused:      "Ogni chiamata viene rifiutata",
+		UpToEach:          func(amount string) string { return "fino a " + amount + " per chiamata" },
+		AtMost:            func(total string) string { return "quindi al massimo " + total },
+		LabelSep:          ": ",
+		ListSep:           ", ",
+		MoreAsksFirst:     "; oltre, ti chiede prima",
+		ThenAsks:          ", poi ti chiede",
+		MoreRefused:       "; oltre, viene rifiutato",
+		ThenRefused:       ", poi le chiamate vengono rifiutate",
+		EachCallAsks:      "Ogni chiamata ti chiede prima",
+		AccessCallAsks:    "Una chiamata che darebbe accesso a qualcuno ti chiede prima",
+		AccessCallRefused: "Una chiamata che darebbe accesso a qualcuno viene rifiutata",
+		EachCallRefused:   "Ogni chiamata viene rifiutata",
+		NoAnswerMinutes: func(n int64) string {
+			if n == 1 {
+				return "Una chiamata che ti chiede viene rifiutata se non rispondi entro 1 minuto"
+			}
+			return "Una chiamata che ti chiede viene rifiutata se non rispondi entro " + it.Count(n) + " minuti"
+		},
+		NoAnswerHours: func(n int64) string {
+			if n == 1 {
+				return "Una chiamata che ti chiede viene rifiutata se non rispondi entro 1 ora"
+			}
+			return "Una chiamata che ti chiede viene rifiutata se non rispondi entro " + it.Count(n) + " ore"
+		},
+		NoAnswerDays: func(n int64) string {
+			if n == 1 {
+				return "Una chiamata che ti chiede viene rifiutata se non rispondi entro 1 giorno"
+			}
+			return "Una chiamata che ti chiede viene rifiutata se non rispondi entro " + it.Count(n) + " giorni"
+		},
 		GroupGoesAhead:       "procede senza chiedere",
 		GroupAsksFirst:       "ti chiede prima",
 		GroupHandsToYou:      "lo passa a te",
@@ -33,7 +51,6 @@ func init() {
 		CatClosed:            "Tutto il resto che modifica qualcosa, invia o condivide dati",
 		LineUnclearAsks:      "Se non sa dire cosa farebbe un passaggio, ti chiede prima.",
 		LineUnclearCant:      "Se non sa dire cosa farebbe un passaggio, non lo fa.",
-		Replying:             func(door string) string { return "Rispondere su " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Hai detto che «" + tool + "» si può annullare." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Hai detto che «" + tool + "» legge soltanto." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Hai detto che «" + tool + "» modifica soltanto, non elimina." },

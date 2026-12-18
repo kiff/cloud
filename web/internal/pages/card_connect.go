@@ -6,15 +6,9 @@ import (
 	"net/url"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 )
-
-// cardInForce reports whether a card can still authorize anything.
-func cardInForce(m apiclient.Mandate, now time.Time) bool {
-	return m.RevokedAt == nil && m.ArchivedAt == nil && (m.ValidUntil == nil || now.Before(*m.ValidUntil))
-}
 
 // cardConnectOpen opens the connect panel for a card nothing has drawn
 // on in the current window; a card already in use keeps it folded.

@@ -145,9 +145,8 @@ const (
 	// /upgrade; empty, they mail instead (pages.CompanyMail).
 	envBusinessIntakeURL = "KIFF_PRICING_BUSINESS_INTAKE_URL"
 
-	// envTafsCloudURL is tafs cloud's address for the Coach and Buying
-	// settings pages (/dashboard/coach, /dashboard/buying). Empty means its
-	// public one,
+	// envTafsCloudURL is tafs cloud's address for the Buying settings page
+	// (/dashboard/buying). Empty means its public one,
 	// https://cloud.tafs.kiff.dev.
 	envTafsCloudURL = "TAFS_CLOUD_URL"
 	// The v1 offer's app link: TestFlight, then the App Store. The
@@ -351,6 +350,12 @@ func run() error {
 	restorePage := handlers.AccountRestore(sessionAPIClient, logger)
 	mux.Handle("GET /account/restore/{token}", restorePage)
 	mux.Handle("POST /account/restore/{token}", restorePage)
+	// The page a held passkey's emailed cancel link opens: GET shows a
+	// button, its POST (same-origin only) removes that one passkey in its
+	// first day. The token rides in the link's fragment, never in a path.
+	cancelPage := handlers.PasskeyCancel(sessionAPIClient, logger)
+	mux.Handle("GET /passkeys/cancel", cancelPage)
+	mux.Handle("POST /passkeys/cancel", cancelPage)
 	mux.Handle("GET /terms", handlers.Terms())
 	mux.Handle("GET /legal/dpa", handlers.DPA())
 	mux.Handle("GET /legal/sla", handlers.SLA())
@@ -485,12 +490,10 @@ func run() error {
 		handlers.NewDeviceApproveHandler(sessionAPIClient, sessions, bearers, logger).Register(dashboardMux)
 		// Settings › Sign-in: signing in with a code sent by email, on or off.
 		handlers.NewSignInSettingHandler(sessionAPIClient, bearers, logger).Register(dashboardMux)
-		// Settings › Coach: how the person's chats with Coach start, kept by
-		// tafs cloud and changed with their own bearer.
-		tafsCloud := tafscloud.New(os.Getenv(envTafsCloudURL))
-		handlers.NewCoachSettingsHandler(tafsCloud, bearers, logger).Register(dashboardMux)
 		// Settings › Buying: what a taf's orders need besides the payment,
-		// for who manages billing only (tafs cloud answers anyone else 403).
+		// for who manages billing only (tafs cloud answers anyone else 403),
+		// kept by tafs cloud and changed with their own bearer.
+		tafsCloud := tafscloud.New(os.Getenv(envTafsCloudURL))
 		handlers.NewBuyingSettingsHandler(tafsCloud, bearers, logger).Register(dashboardMux)
 
 		// /oauth/consent — an app asks to connect an agent to the KIFF

@@ -22,7 +22,7 @@ import (
 // when their classes can't be read): their irreversible openings read that
 // the app doesn't say what they do.
 func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
-	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"])}
+	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"]), HoldFor: shownHold(shown)}
 	for _, g := range jsonObjects(shown["grants"]) {
 		gr := cardwords.Grant{Action: jsonStr(g["action"]), Title: jsonStr(g["title"])}
 		gr.Amount = unproved.amounts[gr.Action]
@@ -364,7 +364,7 @@ func withShownGrants(gs, shown []map[string]any) {
 // inForceGrantKeys are the fields withKindFloors and withGateWhen show on a
 // grant, put on a Card in force's grants by withInForceLines: display only,
 // none of them part of what was signed.
-var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_unknown", "app",
+var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_choices", "kind_known", "kind_unknown", "app",
 	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from", "gate_within"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
@@ -452,4 +452,28 @@ func unworded(card json.RawMessage) string {
 		}
 	}
 	return ""
+}
+
+// holdKeptKey marks, for its lines alone, the wait a revision keeps from the
+// Card in force when it leaves hold_expiry out (mandate.HoldExpiryKeep), in
+// seconds. It is taken off before the terms are shown: a Card body can't
+// carry it.
+const holdKeptKey = "hold_kept_seconds"
+
+// shownHold is how long a shown Card's held calls wait for the owner: a
+// Card in force serves it as hold_expiry_seconds (mandateView), a draft's
+// Card as its hold_expiry ("1h"), and a revision that leaves it out keeps
+// the Card in force's (holdKeptKey). Zero, KIFF's default, when it has none
+// or one that doesn't read.
+func shownHold(shown map[string]any) time.Duration {
+	if s := jsonInt(shown["hold_expiry_seconds"]); s > 0 {
+		return time.Duration(s) * time.Second
+	}
+	if d, err := time.ParseDuration(strings.TrimSpace(jsonStr(shown["hold_expiry"]))); err == nil && d > 0 {
+		return d
+	}
+	if s := jsonInt(shown[holdKeptKey]); s > 0 {
+		return time.Duration(s) * time.Second
+	}
+	return 0
 }

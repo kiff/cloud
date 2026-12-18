@@ -20,9 +20,42 @@ When reissuing with `POST /v1/me/mandates`, send each grant's
 the Card's name (60 characters at most); `PUT /v1/me/mandates/{id}/title`
 renames it.
 
+Each Card also has `revision`, its latest revision number, and two
+answers KIFF decides so no client decides them for itself: `active`
+(the Card takes calls now) and `changeable` (a change can still be made:
+not revoked by now, not archived, not ended; a Card that starts later is
+changeable before it starts). Send `expected_revision` with
+`POST /v1/me/mandates` to change a Card only as you read it: `0` for a
+new Card, else the `revision` you read. If the Card moved on, or is no
+longer changeable, nothing is issued and KIFF answers `412`. With `code`
+`card_revised`, read the Card again and make the change from its current
+terms; with `card_not_changeable`, no change can be made to it, so issue
+a new Card instead. A change made this way keeps the Card's start when it
+leaves `valid_from` out, and a revoke set for later. A change neither sets
+nor clears a revoke: revoking is its own route.
+
 `draft_id` names the [agent draft](/docs/reference-agent-drafts) whose
 confirmation or trial issued the Card's current terms, to group Cards by
 draft; a Card last issued directly has none.
+
+## The Card grammar
+
+`GET /v1/contract/card-grammar` returns what a Card may say, the same for
+every caller: the quantity forms (`count`, `sum`), the windows a total
+resets over (`calendar_day`, `rolling_1h`, `rolling_24h`, `rolling_7d`,
+`lifetime`), what a total measures, what a call past a total does
+(`on_exceed`: `owner` holds it for the owner, `refuse` refuses it), KIFF's
+own safety ceiling (`guard`) and every bound a Card is held to (`bounds`,
+such as `opens_max` and `hold_expiry_max_seconds`). A length bound's key
+says its unit: `title_max_characters` counts characters, while
+`resource_value_max_bytes` and `opening_value_max_bytes` count UTF-8 bytes
+(an "é" is two). A count of 0 asks every call only on the `on_exceed` that
+`zero_count_asks_every_call_on` names; under any other it refuses every
+call. It carries ids and numbers only: read a window's name from the
+Card's lines, never from its id.
+`KIFF-Grammar-SHA256` (also the `ETag`) is the SHA-256 of the body's
+RFC 8785 form, so a client that keeps a copy sees when it changes. KIFF
+refuses a Card outside it whatever a client draws.
 
 ## Held calls
 
@@ -47,6 +80,17 @@ draft; a Card last issued directly has none.
   `askable_reason` says why: `not_held`, `expired`,
   `not_approvable_once`, `install`, `phone_only` (a purchase or a sealed
   fill, answered on the phone) or `unchecked`.
+- `allowable`: whether the call offers "Allow this from now on", a
+  lasting change to its Card. It's `true` only when KIFF can draft that
+  change: each breach is a per-call amount passed, a total reached or a
+  value outside the Card's scope, on an active Card the agent alone holds.
+  `allow-draft` drafts by the same rule. Show "Allow this from now on"
+  from it alone.
+  When it's `false`, `allowable_reason` says why: `not_held`, `unit`,
+  `install`, `no_breach`, `not_liftable` (no Card change lets it go on
+  its own), `asks_each_time` (the call asks
+  its owner whatever its Cards count), `phone_only` (a purchase or a sealed
+  fill) or `unchecked`.
 
 ## Activity
 

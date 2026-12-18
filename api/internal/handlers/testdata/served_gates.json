@@ -3,6 +3,9 @@
   {
    "action": "refund",
    "gate": "limits",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -10,6 +13,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -17,6 +23,10 @@
   {
    "action": "send_invoice",
    "gate": "limits",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -24,6 +34,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -31,6 +45,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -38,6 +56,10 @@
   {
    "action": "update_note",
    "gate": "limits",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -46,6 +68,11 @@
    "action": "read_mail",
    "gate": "limits",
    "gate_from": "person_read",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": false,
    "kind_unknown": true,
@@ -54,6 +81,9 @@
   {
    "action": "delete_draft",
    "gate": "limits",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -63,6 +93,10 @@
    "gate": "asks",
    "gate_else": "limits",
    "gate_why": "access",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -71,6 +105,10 @@
    "action": "share_every",
    "gate": "asks",
    "gate_why": "access",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -78,6 +116,10 @@
   {
    "action": "stored",
    "gate": "unknown",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -85,6 +127,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -93,6 +140,9 @@
    "action": "refund",
    "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -104,6 +154,9 @@
    "gate_why": "signed_before_within",
    "gate_within": [
     0
+   ],
+   "kind_choices": [
+    "money"
    ],
    "kind_floor": "money",
    "kind_known": true,
@@ -152,6 +205,9 @@
    "gate": "asks",
    "gate_limit": "total",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -159,6 +215,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -166,6 +225,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -173,6 +236,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -180,6 +247,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -187,6 +258,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -194,6 +269,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -202,6 +281,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -209,6 +291,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -216,6 +302,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -223,6 +313,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -230,6 +324,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -240,6 +339,9 @@
    "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -250,6 +352,9 @@
    "gate_limit": "total",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -293,6 +398,9 @@
   {
    "action": "refund",
    "gate": "limits",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -300,6 +408,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -307,6 +418,10 @@
   {
    "action": "send_invoice",
    "gate": "limits",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -314,6 +429,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -321,6 +440,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -328,6 +451,10 @@
   {
    "action": "update_note",
    "gate": "limits",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -336,6 +463,11 @@
    "action": "read_mail",
    "gate": "limits",
    "gate_from": "person_read",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": false,
    "kind_unknown": true,
@@ -344,6 +476,9 @@
   {
    "action": "delete_draft",
    "gate": "limits",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -353,6 +488,10 @@
    "gate": "asks",
    "gate_else": "limits",
    "gate_why": "access",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -361,6 +500,10 @@
    "action": "share_every",
    "gate": "asks",
    "gate_why": "access",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -368,6 +511,10 @@
   {
    "action": "stored",
    "gate": "unknown",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -375,6 +522,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -383,6 +535,9 @@
    "action": "refund",
    "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -394,6 +549,9 @@
    "gate_why": "signed_before_within",
    "gate_within": [
     0
+   ],
+   "kind_choices": [
+    "money"
    ],
    "kind_floor": "money",
    "kind_known": true,
@@ -439,6 +597,9 @@
   {
    "action": "refund",
    "gate": "limits",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -446,6 +607,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -453,6 +617,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -460,6 +628,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -467,6 +639,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -474,6 +650,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -481,6 +661,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -489,6 +673,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -496,6 +683,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -503,6 +694,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -510,6 +705,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -517,6 +716,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -525,6 +729,9 @@
    "action": "refund",
    "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -536,6 +743,9 @@
    "gate_why": "signed_before_within",
    "gate_within": [
     0
+   ],
+   "kind_choices": [
+    "money"
    ],
    "kind_floor": "money",
    "kind_known": true,
@@ -582,6 +792,9 @@
    "gate": "asks",
    "gate_limit": "per_call",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -589,6 +802,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -596,6 +812,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -603,6 +823,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -610,6 +834,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -617,6 +845,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -624,6 +856,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -632,6 +868,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -639,6 +878,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -646,6 +889,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -653,6 +900,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -660,6 +911,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -670,6 +926,9 @@
    "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -680,6 +939,9 @@
    "gate_limit": "per_call",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -725,6 +987,9 @@
    "gate": "asks",
    "gate_limit": "total",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -732,6 +997,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -739,6 +1007,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -746,6 +1018,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -753,6 +1029,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -760,6 +1040,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -767,6 +1051,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -775,6 +1063,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -782,6 +1073,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -789,6 +1084,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -796,6 +1095,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -803,6 +1106,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -813,6 +1121,9 @@
    "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -823,6 +1134,9 @@
    "gate_limit": "total",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -866,6 +1180,9 @@
   {
    "action": "refund",
    "gate": "limits",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -873,6 +1190,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -880,6 +1200,10 @@
   {
    "action": "send_invoice",
    "gate": "limits",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -887,6 +1211,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -894,6 +1222,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -901,6 +1233,10 @@
   {
    "action": "update_note",
    "gate": "limits",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -909,6 +1245,11 @@
    "action": "read_mail",
    "gate": "limits",
    "gate_from": "person_read",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": false,
    "kind_unknown": true,
@@ -917,6 +1258,9 @@
   {
    "action": "delete_draft",
    "gate": "limits",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -926,6 +1270,10 @@
    "gate": "asks",
    "gate_else": "limits",
    "gate_why": "access",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -934,6 +1282,10 @@
    "action": "share_every",
    "gate": "asks",
    "gate_why": "access",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -941,6 +1293,10 @@
   {
    "action": "stored",
    "gate": "unknown",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -948,6 +1304,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -956,6 +1317,9 @@
    "action": "refund",
    "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -967,6 +1331,9 @@
    "gate_why": "signed_before_within",
    "gate_within": [
     0
+   ],
+   "kind_choices": [
+    "money"
    ],
    "kind_floor": "money",
    "kind_known": true,
@@ -1014,6 +1381,9 @@
    "gate": "asks",
    "gate_limit": "total",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1021,6 +1391,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1028,6 +1401,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1035,6 +1412,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1042,6 +1423,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1049,6 +1434,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1056,6 +1445,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -1065,6 +1458,9 @@
    "action": "delete_draft",
    "gate": "limits",
    "gate_limit": "guard",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -1072,6 +1468,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1079,6 +1479,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1086,6 +1490,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1093,6 +1501,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -1103,6 +1516,9 @@
    "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1113,6 +1529,9 @@
    "gate_limit": "total",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1157,6 +1576,9 @@
    "gate": "asks",
    "gate_limit": "total",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1164,6 +1586,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1171,6 +1596,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1178,6 +1607,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1185,6 +1618,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1192,6 +1629,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1199,6 +1640,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -1207,6 +1652,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -1214,6 +1662,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1221,6 +1673,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1228,6 +1684,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1235,6 +1695,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -1245,6 +1710,9 @@
    "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1255,6 +1723,9 @@
    "gate_limit": "total",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1299,6 +1770,9 @@
    "gate": "asks",
    "gate_limit": "total",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1306,6 +1780,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1313,6 +1790,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1320,6 +1801,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1327,6 +1812,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1334,6 +1823,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1341,6 +1834,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -1349,6 +1846,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -1356,6 +1856,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1363,6 +1867,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1370,6 +1878,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1377,6 +1889,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -1387,6 +1904,9 @@
    "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1397,6 +1917,9 @@
    "gate_limit": "total",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1442,6 +1965,9 @@
    "gate": "asks",
    "gate_limit": "total",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1449,6 +1975,9 @@
   {
    "action": "lookup",
    "gate": "asks",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1456,6 +1985,10 @@
   {
    "action": "send_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1463,6 +1996,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1470,6 +2007,10 @@
   {
    "action": "void_invoice",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1477,6 +2018,10 @@
   {
    "action": "update_note",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "tool_class": "irreversible"
@@ -1484,6 +2029,10 @@
   {
    "action": "read_mail",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": false,
    "kind_unknown": true,
@@ -1492,6 +2041,9 @@
   {
    "action": "delete_draft",
    "gate": "open",
+   "kind_choices": [
+    "delete"
+   ],
    "kind_floor": "delete",
    "kind_known": true,
    "tool_class": "delete"
@@ -1499,6 +2051,10 @@
   {
    "action": "share_file",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1506,6 +2062,10 @@
   {
    "action": "share_every",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1513,6 +2073,10 @@
   {
    "action": "stored",
    "gate": "asks",
+   "kind_choices": [
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "irreversible",
    "kind_known": true,
    "tool_class": "irreversible"
@@ -1520,6 +2084,11 @@
   {
    "action": "list_orders",
    "gate": "none",
+   "kind_choices": [
+    "read",
+    "irreversible",
+    "delete"
+   ],
    "kind_floor": "read",
    "kind_known": true,
    "tool_class": "read"
@@ -1530,6 +2099,9 @@
    "gate_limit": "total",
    "gate_when": "only when livemode is false",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1540,6 +2112,9 @@
    "gate_limit": "total",
    "gate_when": "only when currency is one of: EUR, USD",
    "gate_why": "no_owner_figures",
+   "kind_choices": [
+    "money"
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
