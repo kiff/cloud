@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -81,6 +82,23 @@ func TestABuiltDomainIsWrittenByKIFFFromTheWalkAlone(t *testing.T) {
 	}
 	if len(asks) != 3 || asks["CANCEL_BOOKING"] != "required" || asks["CONFIRM_BOOKING"] != "never" || asks["SEND_REMINDER"] != "never" {
 		t.Errorf("approvals %v", asks)
+	}
+	// The permissions, exactly: the agent proposes every action and never
+	// approves (it would approve its own asks); the person approves the asked
+	// ones; an asked action requires the reviewer's permission, an unasked one
+	// only its own.
+	approve := "booking" + domain.ReviewerPermissionSuffix
+	if roles := spec.Permissions.Roles; slices.Contains(roles["agent"], approve) || !slices.Contains(roles["person"], approve) {
+		t.Errorf("roles %v: the agent must never hold %s, the person must", roles, approve)
+	}
+	for _, a := range spec.Actions {
+		want := []string{"booking." + strings.ToLower(a.Name)}
+		if a.Name == "CANCEL_BOOKING" {
+			want = append(want, approve)
+		}
+		if !slices.Equal(a.RequiredPermissions, want) {
+			t.Errorf("%s requires %v, want %v", a.Name, a.RequiredPermissions, want)
+		}
 	}
 	if spec.Names["en"].The != "the booking" {
 		t.Errorf("names %+v", spec.Names)
