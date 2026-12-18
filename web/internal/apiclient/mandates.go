@@ -241,19 +241,9 @@ type MandateRevision struct {
 	Grants     []MandateGrant     `json:"grants,omitempty"`
 	Aggregates []MandateAggregate `json:"aggregates"`
 	ValidUntil *time.Time         `json:"valid_until,omitempty"`
-}
-
-// Ceiling renders the revision's ceilings as one line, for a history
-// row that has to be readable beside the one above it.
-func (r MandateRevision) Ceiling() string {
-	if len(r.Aggregates) == 0 {
-		return "—"
-	}
-	parts := make([]string, 0, len(r.Aggregates))
-	for _, a := range r.Aggregates {
-		parts = append(parts, fmt.Sprintf("%d %s", a.Limit, a.Quantity))
-	}
-	return strings.Join(parts, ", ")
+	// Lines are KIFF's own lines for the Card as it stood after this
+	// issuance: the history shows these, never wording the terms itself.
+	Lines []string `json:"lines,omitempty"`
 }
 
 // By names who made the change, or says plainly that it is not known.

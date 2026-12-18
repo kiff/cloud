@@ -48,6 +48,8 @@ type browserMembers struct {
 	mu      sync.Mutex
 	list    []membership.Member
 	audited []string
+	// failAdded makes RecordPasskeyAdded fail, as a store that can't write.
+	failAdded bool
 }
 
 func (m *browserMembers) List(_ context.Context, tenantID string) ([]membership.Member, error) {
@@ -59,6 +61,9 @@ func (m *browserMembers) List(_ context.Context, tenantID string) ([]membership.
 func (m *browserMembers) RecordPasskeyAdded(_ context.Context, _ string, a membership.Actor, keyID, by string, hold *time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.failAdded {
+		return errors.New("the audit store is gone")
+	}
 	v := "added " + a.Subject + " " + keyID + " by=" + by
 	if hold != nil {
 		v += " hold"
@@ -277,7 +282,7 @@ func TestABrowserPasskeyByEmailIsHeldForADayAndEveryAdminIsTold(t *testing.T) {
 	computer := ana
 	computer.DeviceID = "dev_linux"
 	message := []byte("kiff.request.v1\nanything")
-	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message); err == nil {
+	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message, r.now); err == nil {
 		t.Fatal("a computer's passkey approval (and so a mandate's) took a held passkey")
 	}
 	// After the hold, it approves.
@@ -285,6 +290,14 @@ func TestABrowserPasskeyByEmailIsHeldForADayAndEveryAdminIsTold(t *testing.T) {
 	header = hello.header(t, browserTenant, http.MethodPost, "/v1/ops/accounts/x/rate", body, later, "")
 	if _, _, err := auth.VerifyOpsPasskey(context.Background(), r.passkeys, browserRP, ana, http.MethodPost, "/v1/ops/accounts/x/rate", hex.EncodeToString(sum[:]), header, later); err != nil {
 		t.Fatalf("/ops after the hold: %v", err)
+	}
+	// The computer's verifier reads the same clock: refused at the hold's last
+	// second, approved once it has passed.
+	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message, r.now.Add(auth.PasskeyEmailHold-time.Second)); err == nil {
+		t.Fatal("a computer's passkey approval took a held passkey a second before its hold ends")
+	}
+	if _, err := auth.VerifyOwnPasskey(context.Background(), r.passkeys, browserRP, computer, hello.assert(t, message), message, later); err != nil {
+		t.Fatalf("a computer's passkey approval after the hold: %v", err)
 	}
 	if got := strings.Join(r.members.audited, ";"); !strings.Contains(got, "added ana pk_") || !strings.Contains(got, "by=email hold") {
 		t.Fatalf("audit %q: want the add, by email, with its hold", got)
@@ -655,6 +668,13 @@ type failingInsert struct {
 
 func (s failingInsert) Insert(context.Context, auth.StoredPasskey) error { return s.err }
 
+// failingRevoke is a passkey store whose Revoke fails, so a key can't be taken back.
+type failingRevoke struct{ auth.PasskeyStore }
+
+func (failingRevoke) Revoke(context.Context, string, string, string, time.Time) error {
+	return errors.New("the database is gone")
+}
+
 // Invariant: on the email path the person is told of the add before it's made, so when the add then fails (a race on
 // the credential, a test account's guard, a store error) they're told once, and only they, that nothing was added; a
 // success never sends it, and a failure to send it adds nothing.
@@ -768,4 +788,83 @@ func (s landsFirst) Insert(ctx context.Context, p auth.StoredPasskey) error {
 		_ = s.MemoryPasskeyStore.Insert(ctx, first)
 	}
 	return s.MemoryPasskeyStore.Insert(ctx, p)
+}
+
+// Invariant: a passkey added in the browser stands only with its audit row: when the row can't be written, the key just
+// inserted is removed, the person is told on the email path that nothing was added, no one else is told of the add, and
+// the answer is 503 not_recorded.
+// Category: account auth
+// Attack: a new way to approve money writes exists with no record in the account's history of who added it or how.
+func TestABrowserPasskeyAddWithNoAuditRowDoesntStand(t *testing.T) {
+	mailsAbout := func(r *kdRig, subject string) (to []string) {
+		r.notices.mu.Lock()
+		defer r.notices.mu.Unlock()
+		for i, n := range r.notices.sent {
+			if strings.Contains(n.Subject, subject) {
+				to = append(to, r.notices.to[i])
+			}
+		}
+		return to
+	}
+	t.Run("the email path", func(t *testing.T) {
+		r := newKDRig(t)
+		r.members.failAdded = true
+		status, out := r.addByEmail("ana", browserHello(t))
+		if status != http.StatusServiceUnavailable || out["error"] != "not_recorded" {
+			t.Fatalf("%d %v: want 503 not_recorded", status, out)
+		}
+		if keys, _ := r.mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 0 {
+			t.Fatalf("kept %d passkeys: want the unrecorded one removed", len(keys))
+		}
+		if got := mailsAbout(r, "wasn't added"); strings.Join(got, ",") != "ana@example.com" {
+			t.Fatalf("undone mails to %v: want one, to the person", got)
+		}
+		// The person's own email of the add went before the insert; no one else is told of it.
+		if got := mailsAbout(r, "was added"); strings.Join(got, ",") != "ana@example.com" {
+			t.Fatalf("added mails to %v: want the person's only", got)
+		}
+	})
+	t.Run("the key can't be taken back either: it stands, and everyone is told of the add", func(t *testing.T) {
+		mem := auth.NewMemoryPasskeyStore()
+		r := newKDRig(t, failingRevoke{mem})
+		r.mem = mem
+		r.members.failAdded = true
+		status, out := r.addByEmail("ana", browserHello(t))
+		if status != http.StatusInternalServerError {
+			t.Fatalf("%d %v: want 500", status, out)
+		}
+		// The page shows the API's line, never its own "wasn't added".
+		if msg, _ := out["message"].(string); !strings.HasSuffix(msg, "so it was added.") {
+			t.Fatalf("message %q: want the line saying it was added", msg)
+		}
+		if keys, _ := mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 1 {
+			t.Fatalf("kept %d passkeys: the one that couldn't be removed stands", len(keys))
+		}
+		if got := mailsAbout(r, "wasn't added"); len(got) != 0 {
+			t.Fatalf("undone mails to %v, but the passkey is on the account", got)
+		}
+		if got := mailsAbout(r, "was added"); strings.Join(got, ",") != "ana@example.com,ben@example.com" {
+			t.Fatalf("added mails to %v: want the person and every other admin", got)
+		}
+	})
+	t.Run("the passkey path", func(t *testing.T) {
+		r := newKDRig(t)
+		own := browserHello(t)
+		_ = r.mem.Insert(context.Background(), auth.StoredPasskey{Passkey: auth.Passkey{Tenant: browserTenant, ID: own.credential, PublicKey: own.der}, Subject: "ana", KeyID: auth.NewPasskeyID(), CreatedAt: r.now.Add(-48 * time.Hour)})
+		r.members.failAdded = true
+		_, flow := r.start("ana")
+		hello := browserHello(t)
+		body := addBody(hello, "ana", flow, "", "https://app.kiff.dev", "kiff.dev", createdFlags, -7)
+		header := own.header(t, browserTenant, http.MethodPost, "/v1/me/passkeys/browser", body, r.now, "")
+		status, out := r.as("ana", http.MethodPost, "/v1/me/passkeys/browser", body, map[string]string{auth.PasskeyAssertionHeader: header})
+		if status != http.StatusServiceUnavailable || out["error"] != "not_recorded" {
+			t.Fatalf("%d %v: want 503 not_recorded", status, out)
+		}
+		if keys, _ := r.mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 1 {
+			t.Fatalf("kept %d passkeys: want only the one that approved", len(keys))
+		}
+		if got := append(mailsAbout(r, "was added"), mailsAbout(r, "wasn't added")...); len(got) != 0 {
+			t.Fatalf("mails to %v: nothing was added, and no one was told of it before", got)
+		}
+	})
 }

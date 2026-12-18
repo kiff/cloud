@@ -1914,6 +1914,8 @@ func newRouter(deps routerDeps) http.Handler {
 		}))
 	}
 	auth.NewKeysHandler(deps.apiKeyStore, keysOpts...).Register(authed)
+	// KIFF's Card grammar, read-only and the same for every caller.
+	authed.Handle("GET "+handlers.CardGrammarPath, handlers.CardGrammar())
 	if oauthServer != nil {
 		oauthServer.Register(authed)
 	}

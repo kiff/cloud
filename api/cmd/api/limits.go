@@ -46,11 +46,12 @@ func newAPIServer(addr string, h http.Handler) *http.Server {
 }
 
 // apiFront is what the server answers with, around the API's routes: each
-// request logged (requestlog), session routes checked by country (gate),
-// and every body capped. main builds the server from it, and so do the
-// tests.
+// request logged (requestlog), tafs on the web's CORS (handlers.WebCORS,
+// outside the gate so a refusal is readable too), session routes checked by
+// country (gate), and every body capped. main builds the server from it, and
+// so do the tests.
 func apiFront(routes http.Handler, gate *region.Gate, logger *slog.Logger) http.Handler {
-	return requestlog.Wrap(gate.Wrap(capBodies(routes)), logger)
+	return requestlog.Wrap(handlers.WebCORS(gate.Wrap(capBodies(routes))), logger)
 }
 
 // capBodies caps every request's body at maxRequestBody: one that says it is

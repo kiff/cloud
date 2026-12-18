@@ -1074,7 +1074,7 @@ func (h *MandatesHandler) checkPasskeyAnswer(w http.ResponseWriter, r *http.Requ
 			"detail": "signed_at must be RFC 3339, within 5 minutes of KIFF's clock"})
 		return nil, false
 	}
-	ok, err := auth.VerifyOwnPasskey(r.Context(), h.passkeys, h.rp, ident, *sig.Passkey, signed.Message())
+	ok, err := auth.VerifyOwnPasskey(r.Context(), h.passkeys, h.rp, ident, *sig.Passkey, signed.Message(), now)
 	switch {
 	case errors.Is(err, auth.ErrPasskeySynced):
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "passkey_synced",
