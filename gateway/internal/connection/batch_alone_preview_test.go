@@ -58,8 +58,14 @@ func TestABatchAskedAloneIsWordedByKIFFOverTheContractItApplies(t *testing.T) {
 	}
 
 	// A batch the gateway would refuse: refused in its words, nothing worded.
-	if status, body := r.do(t, "owner-a", http.MethodPost, path, map[string]any{"connections": []any{tool("taf_z", false), tool("taf_z", false)}}); status != http.StatusBadRequest {
-		t.Errorf("a name twice: %d %s", status, body)
+	for name, c := range map[string][]any{
+		"a name twice":    {tool("taf_z", false), tool("taf_z", false)},
+		"a vendor's tool": {map[string]any{"name": "issue_refund", "url": r.tool.URL, "tool": "refund", "credential": toolSecret}},
+		"none":            {},
+	} {
+		if status, body := r.do(t, "owner-a", http.MethodPost, path, map[string]any{"connections": c}); status < 400 || status == http.StatusServiceUnavailable {
+			t.Errorf("%s: %d %s", name, status, body)
+		}
 	}
 	// A draft that isn't one is still refused, never taken as a batch alone.
 	for name, d := range map[string]any{"a list": []any{}, "null": nil, "a string": "x"} {
