@@ -66,6 +66,9 @@ templ DashboardSettings(v DashboardView) {
 						}
 					default:
 						@settingsAccountCard(v)
+						if v.Me != nil && v.Me.Can("keys.manage") {
+							@settingsPasskeysCard(v)
+						}
 						if v.Me != nil {
 							@settingsAccountName(v.Me)
 							@settingsShownName(v.Me)
@@ -97,6 +100,63 @@ templ settingsAccountCard(v DashboardView) {
 		<form method="post" action="/sign-out">
 			<button type="submit" class="btn btn-secondary">Sign out</button>
 		</form>
+	</article>
+}
+
+// settingsPasskeysCard is Settings › Account's Passkeys: the person's
+// passkeys, "Add a passkey" (account-passkey.js makes it in this browser,
+// and the API checks a recent sign-in, then their own passkey or, where
+// nobody on the account can sign, an email code), and the account's
+// passkeys in their first day, which any owner or admin can remove.
+templ settingsPasskeysCard(v DashboardView) {
+	<article class="dash-card" id="passkeys" data-passkeys>
+		<div class="dash-card-heading">
+			<div>
+				<h2>Passkeys</h2>
+				<p class="dash-note">A passkey on this computer, in your password manager or on a security key approves for your KIFF account, as your phone does. It stays on your device or key: KIFF keeps only its public part. One added with an email code approves nothing for its first day.</p>
+			</div>
+		</div>
+		if !v.PasskeysRead {
+			<p class="dash-note">Your passkeys couldn't be read just now.</p>
+		} else if len(v.Passkeys) > 0 {
+			<ul class="st-list">
+				for _, p := range v.Passkeys {
+					<li>
+						<strong>{ passkeyName(p) }</strong>
+						<span class="dash-note">{ passkeyAdded(p) }</span>
+						if p.ApprovesFrom != "" {
+							<span class="dash-note">{ passkeyHeldLine(p) }</span>
+						}
+					</li>
+				}
+			</ul>
+		}
+		<form class="st-passkey-add" data-passkey-add>
+			<label class="dash-note" for="passkey-name">Name it</label>
+			<input id="passkey-name" name="name" type="text" maxlength="64" value="This computer" required/>
+			<div class="st-passkey-code" hidden>
+				<p class="dash-note" data-passkey-code-line></p>
+				<label class="dash-note" for="passkey-code">Code</label>
+				<input id="passkey-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"/>
+			</div>
+			<button type="submit" class="btn btn-primary">Add a passkey</button>
+			<p class="dash-note" role="status" data-passkey-status></p>
+		</form>
+		if len(v.HeldPasskeys) > 0 {
+			<h3>In their first day, approving nothing</h3>
+			<ul class="st-list">
+				for _, p := range v.HeldPasskeys {
+					<li>
+						<strong>{ passkeyName(p) }</strong>
+						<span class="dash-note">{ passkeyHeldLine(p) }</span>
+						<form method="post" action={ templ.SafeURL("/dashboard/passkeys/held/" + p.ID + "/remove") }>
+							<button type="submit" class="btn btn-secondary">Remove</button>
+						</form>
+					</li>
+				}
+			</ul>
+		}
+		<script src="/static/js/account-passkey.js" defer></script>
 	</article>
 }
 

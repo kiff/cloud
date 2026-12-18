@@ -31,8 +31,7 @@ func TestE2E(t *testing.T) {
 	wei := new(big.Int).Mul(big.NewInt(100), big.NewInt(1_000_000_000_000_000_000))
 	alloc := types.GenesisAlloc{wallet.Address(): {Balance: wei}}
 
-	sim := simulated.NewBackend(alloc)
-	defer sim.Close()
+	sim := openChain(alloc)
 
 	client := sim.Client()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

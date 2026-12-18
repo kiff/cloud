@@ -53,7 +53,8 @@ func VerifyOpsPasskey(ctx context.Context, store PasskeyStore, rp RelyingParty, 
 	if err != nil {
 		return nil, time.Time{}, err
 	}
-	if key.IsRevoked() || key.Subject != id.Subject || key.DeviceID != "" {
+	// A passkey in its hold approves nothing, here as everywhere.
+	if !key.Approves(now) || key.Subject != id.Subject || key.DeviceID != "" {
 		return nil, time.Time{}, ErrOpsPasskey
 	}
 	ok, _, err := VerifyAssertion(rp, key.Passkey, id.Tenant, h.Assertion, requestMessage(id.Tenant, method, uri, bodySHA256, h.At))

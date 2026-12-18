@@ -70,28 +70,24 @@ with `409 read_again`, and the person reads the Cards again. A draft an
 agent submits needs no digest: the person reads its openings in the draft
 before they confirm it.
 
-A draft may also carry `lines` at the top level of its body, next to
-`cards`: what its owner reads, by category. Each line has a `group`
-(`goes_ahead`, `asks_first`, `hands_to_you` or `cant`), a `category`
-(`read`, `search`, `change`, `send`, `identity`, `data_out`, `money`,
-`closed` or `unclear`), its `words` (one line of up to 300 characters),
-and for a replying door's line, the `door` it's for. There are at most 30;
-any other shape is refused with `400`.
-They're part of the draft's version, so what the person confirms is what
-they read, and the draft answers them back. They never change what a Card
-enforces. KIFF checks one thing: every category its Cards open, by the
-class KIFF enforces for each tool, is drawn as one the agent may do. A tool
-KIFF has no class for counts as `unclear`, and one whose calls hand out
-access (`gate_why` `access`) as `data_out`; where only some calls do, the
-others count in the tool's own category too. A line puts any category under
-`asks_first` or `hands_to_you` only where the Cards stop every call of it
-before it runs: KIFF asks its owner each call or doesn't open it, or the
-Card allows none a day. `identity` under `hands_to_you` is the one
-exception, since the person does it themselves. A draft whose lines leave a category out, put it
-under `cant`, or promise an ask KIFF won't make is refused with
-`422 lines_understate`. If the account's tools can't be read to check
-that, it's refused with `503`. A draft with no lines is drawn from its
-Cards as before.
+A draft's read carries `category_lines`: what its owner reads, by
+category, drawn by KIFF from the draft's Cards in the reader's language
+(`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
+`hands_to_you` or `cant`), a `category` (`read`, `search`, `change`,
+`send`, `identity`, `data_out`, `money`, `closed` or `unclear`), its
+`words`, and for a replying door's line, the `door` it's for. KIFF draws
+each category the Cards open in the one group they make true, from the
+class it enforces for each tool and its own gate, read beside the
+agent's other Cards and the Cards in force, so no line says more or less
+than the Cards. A door's line comes from the submit's `doors`: each of
+the taf's doors that replies, with its `id` and `replies` (`auto`
+or `ask`). The lines are part of the draft's version, so what the person
+confirms is what they read. A `lines` field in a submit is accepted and
+never read: KIFF draws the lines itself. A draft whose Cards let a tool
+KIFF can't class run with no Card holding it is refused with `422`
+`unclear_unheld`: no line could say what it does, so it goes on a Card
+that holds it, or off. When the account's tools can't be read, the draft
+carries no `category_lines` rather than guessed ones, and isn't refused.
 
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one
