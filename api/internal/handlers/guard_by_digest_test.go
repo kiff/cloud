@@ -184,3 +184,32 @@ func TestKIFFsCeilingKeepsEverySignedNumber(t *testing.T) {
 		t.Fatalf("the Card re-encoded: %s, want max %d kept and the ceiling in", out[0], max)
 	}
 }
+
+// Invariant: a refused Card in force bounded only by a count total bounds a held money Card's every action (rule 1, the count total KIFF reads since #832): with KIFF's ceiling on, the held Card's preview answers with the ceiling in, and the signed submit carrying that digest is stored and confirmed
+// Category: authority
+// Attack: none widens here; a count total read as no bound leaves the held money Card with no aggregate, refused 400 "a mandate with no aggregate bounds nothing" where KIFF's rules give it a ceiling, so the switch turns a Card the owner may sign into a refusal
+// Refused: nothing; the preview answers 200 with KIFF's ceiling in, and the signed submit with its digest answers 201
+func TestARefusedCountTotalBoundsAHeldMoneyCard(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	// rae's refunds Card in force: up to 100 a refund, refused past 5 a day, a count and no money total.
+	refused := mandate.Mandate{ID: "rae-refund", TenantID: "t1", Subject: "rae", Domain: "shop", DomainID: "shop", OnExceed: mandate.OnExceedRefuse,
+		Grants:     []mandate.Grant{{Action: "refund_order", PerAction: []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Max: 100}}}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 5, Window: mandate.WindowCalendarDay}}}
+	if err := r.store.Issue(context.Background(), refused, "alice"); err != nil {
+		t.Fatal(err)
+	}
+	// Held for the owner, refunds opening money, up to 50 a call, no total of its own.
+	held := map[string]any{"id": "rae-money", "subject": "rae", "domain": "shop", "on_exceed": "owner",
+		"grants": []map[string]any{{"action": "refund_order", "opens": []map[string]any{{"class": "money"}},
+			"per_action_max": []map[string]any{{"quantity": "sum(amount)", "max": 50}}}}}
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{held}})
+	var out map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	if rr.Code != http.StatusOK || !strings.Contains(mustJSON(t, out["cards"]), `"origin":"guard"`) {
+		t.Fatalf("a held money Card bounded by a refused count total: %d %v", rr.Code, out)
+	}
+	code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{held}, "openings_digest": out["openings_digest"]})
+	if code != http.StatusCreated {
+		t.Fatalf("the signed submit with the preview's digest: %d %v", code, d)
+	}
+}
