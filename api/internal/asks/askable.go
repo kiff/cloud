@@ -107,7 +107,8 @@ func GrantApproveAnswers(asked, signed []byte) bool {
 }
 
 // grantApprove reads a grant approve body in its JCS bytes alone (keys
-// sorted, no whitespace, no repeated or unknown field, lowercase hex, an
+// sorted, no whitespace, every key plain and named once (plainKeys), no
+// unknown field, lowercase hex, an
 // empty language left out), and answers what an ask matches on: the grant
 // digest and the profile's digest ("" with no profile). An ask's body
 // (signed false) carries the profile's digest alone; a signed body (signed
@@ -115,7 +116,7 @@ func GrantApproveAnswers(asked, signed []byte) bool {
 // language tag, so nothing in it is escaped.
 func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, bool) {
 	var out struct{ digest, profile string }
-	if !noRepeatedKeys(body) {
+	if !plainKeys(body) {
 		return out, false
 	}
 	var req struct {
@@ -210,11 +211,11 @@ var Batch = []Route{{ServiceGateway, http.MethodPost, "/v1/connections/batch"}}
 
 // BatchAskable reports whether body is a batch a computer may ask for: one
 // JSON object whose connections are each the account's control server's
-// (control: true), with no key repeated anywhere, so every reader of it
-// reads the same connections. The gateway checks each connection again when
+// (control: true), every key written once and plainly (plainKeys), so every
+// reader of it reads the same connections. The gateway checks each connection again when
 // the phone sends it.
 func BatchAskable(body []byte) bool {
-	if !noRepeatedKeys(body) {
+	if !plainKeys(body) {
 		return false
 	}
 	var b struct {
@@ -233,9 +234,15 @@ func BatchAskable(body []byte) bool {
 	return true
 }
 
-// noRepeatedKeys reports whether raw is exactly one JSON value in which no
-// object names a key twice.
-func noRepeatedKeys(raw []byte) bool {
+// plainKeys reports whether raw is exactly one JSON value in which every
+// object key is plain (lower-case ASCII letters, digits and _, as tafs cloud
+// writes a batch) and named once, in any case. encoding/json matches a key
+// to a field in any case, Unicode's folding included ("Control" and
+// "connectionſ" fill control and connections), so to KIFF and the gateway
+// such a key is the field a reader that minds case (the phone's, the
+// computer's) doesn't see, and two cases of one key are one key written
+// twice.
+func plainKeys(raw []byte) bool {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	var walk func() bool
@@ -250,7 +257,7 @@ func noRepeatedKeys(raw []byte) bool {
 			for dec.More() {
 				k, err := dec.Token()
 				key, ok := k.(string)
-				if err != nil || !ok || seen[key] {
+				if err != nil || !ok || !plainKey(key) || seen[key] {
 					return false
 				}
 				seen[key] = true
@@ -416,4 +423,19 @@ func Matches(routes []Route, service, method, path string) bool {
 	req := &http.Request{Method: method, URL: &url.URL{Path: path}, Host: "x"}
 	_, pattern := mux.Handler(req)
 	return pattern != ""
+}
+
+// plainKey reports whether key is lower-case ASCII letters, digits and _,
+// at least one.
+func plainKey(key string) bool {
+	if key == "" {
+		return false
+	}
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '_' {
+			return false
+		}
+	}
+	return true
 }
