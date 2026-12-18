@@ -223,17 +223,26 @@ func PartlyBeside(card Mandate, g Grant, beside []Mandate, now time.Time) []Mand
 	return out
 }
 
-// StoppedBeside is the first Card covering g's calls beside card
-// (CoveringBeside) whose count of 0 stops every one of them (StopsCallsOf):
-// past it the call is held for that Card's owner or refused. ok is false
-// where none does.
+// StoppedBeside is a Card covering g's calls beside card (CoveringBeside)
+// whose count of 0 stops every one of them (StopsCallsOf): past it the call
+// is held for that Card's owner or refused. Where several do, it is one that
+// refuses if any does, as the decision refuses where any Card does, whatever
+// their order; otherwise the first. ok is false where none does.
 func StoppedBeside(card Mandate, g Grant, declares map[string]bool, beside []Mandate, now time.Time) (Mandate, bool) {
+	var home Mandate
+	found := false
 	for _, m := range CoveringBeside(card, g, beside, now) {
-		if m.StopsCallsOf(g.Action, declares) {
+		if !m.StopsCallsOf(g.Action, declares) {
+			continue
+		}
+		if !m.ComesHome() {
 			return m, true
 		}
+		if !found {
+			home, found = m, true
+		}
 	}
-	return Mandate{}, false
+	return home, found
 }
 
 // StopsPerItemOf says whether m counts 0 calls of action per item
