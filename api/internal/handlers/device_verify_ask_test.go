@@ -163,12 +163,25 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 	if _, out := verify(fields("a1", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false {
 		t.Errorf("a second close: %v", out)
 	}
+	// One signature closes one ask: a second ask for the same request (planque's approve failed after the close, and the
+	// computer asked again) never closes on the phone's first signature, only on a new one.
+	open("a3")
+	if _, out := verify(fields("a3", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false || out["reason"] != "signature_replayed" {
+		t.Errorf("a second ask on the first signature: %v", out)
+	}
+	if got, _ := store.Get(ctx, "a3", now.Add(time.Minute)); got.Status != asks.StatusOpen {
+		t.Errorf("the second ask after a replayed signature: %+v", got)
+	}
 	// A cancelled ask: the answer must not act.
 	open("a2")
 	if _, err := store.Cancel(ctx, "a2", "t1", "dev_mac_a2", now); err != nil {
 		t.Fatal(err)
 	}
-	if _, out := verify(fields("a2", signedRight, http.MethodPost, path, bodySHA)); out["valid"] != false || out["reason"] != "ask_cancelled" {
+	// The phone answers each ask with its own signature, at its own time.
+	later := "2026-12-18T14:01:30Z"
+	cancelledAnswer := fields("a2", sign(approvalKey, strings.Replace(planqueMessage("planque.kiff.test", http.MethodPost, path, bodySHA), signedAt, later, 1)), http.MethodPost, path, bodySHA)
+	cancelledAnswer["signed_at"] = later
+	if _, out := verify(cancelledAnswer); out["valid"] != false || out["reason"] != "ask_cancelled" {
 		t.Errorf("a cancelled ask: %v", out)
 	}
 	// An ask that isn't planque's is never closed here.

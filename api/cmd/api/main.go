@@ -1986,7 +1986,7 @@ func newRouter(deps routerDeps) http.Handler {
 		verifier := handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks)
 		if deps.asks != nil {
 			// planque closes a computer's ask for a Coach connection's approval here.
-			verifier.WithAsks(deps.asks)
+			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
 		}
 		verifier.Register(authed)
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)

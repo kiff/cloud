@@ -291,7 +291,9 @@ no_phone_to_ask`.
   it, and rebuilds planque's signed message itself, with planque's host as
   the ask keeps it. The ask closes only when the phone's approval key signed
   that request; any other answer fails the check, so nothing runs under a
-  wrong ask. planque then applies the profile only on KIFF's check of the
+  wrong ask. One signature closes one ask: a second ask for the same request
+  answered with the same signature reads `valid: false` with
+  `signature_replayed`, and the phone signs it again. planque then applies the profile only on KIFF's check of the
   signed words against it, as for an approve with no ask. No site change,
   scope or Setup's kinds is ever asked: those are the phone's own approve.
 - **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)

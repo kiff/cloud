@@ -45,6 +45,11 @@ type DeviceVerifyHandler struct {
 	// asks are the computers' asks to their phones: a planque request that
 	// names one closes it here (WithAsks).
 	asks asks.Store
+	// made records each planque request that closed an ask, so one signature
+	// closes one ask: the signed message doesn't name the ask, and a second
+	// ask for the same request would otherwise close on the same signature
+	// (WithSignedRequests; in memory until it's given).
+	made auth.SignedRequests
 	now  func() time.Time
 }
 
@@ -59,7 +64,17 @@ func (h *DeviceVerifyHandler) WithAsks(store asks.Store) *DeviceVerifyHandler {
 // NewDeviceVerifyHandler checks signatures against devices, and the
 // person's role against members.
 func NewDeviceVerifyHandler(devices auth.DeviceStore, members auth.Memberships) *DeviceVerifyHandler {
-	return &DeviceVerifyHandler{devices: devices, members: members, now: time.Now}
+	return &DeviceVerifyHandler{devices: devices, members: members, made: auth.NewMemorySignedRequests(), now: time.Now}
+}
+
+// WithSignedRequests keeps the record of the planque requests that closed an
+// ask in made, shared with KIFF's other signed requests: across restarts and
+// API processes.
+func (h *DeviceVerifyHandler) WithSignedRequests(made auth.SignedRequests) *DeviceVerifyHandler {
+	if made != nil {
+		h.made = made
+	}
+	return h
 }
 
 // WithSessions lets the check find the approval keys of the device's
@@ -244,6 +259,18 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 		// and a cancelled one grants nothing: the computer's Cancel is final.
 		status := asks.ClosedChanged
 		if key == auth.KeyCritical {
+			// One signature closes one ask: the request this device signed is
+			// recorded as made, for as long as its signing time can verify.
+			replay := sha256.Sum256(append([]byte("planque-ask\n"+d.ID+"\n"), message...))
+			fresh, uerr := h.made.Use(r.Context(), replay[:], now, now.Add(2*auth.MaxAnswerSkew))
+			if uerr != nil {
+				writeServerError(w, r, http.StatusServiceUnavailable, uerr)
+				return
+			}
+			if !fresh {
+				no("signature_replayed")
+				return
+			}
 			var cerr error
 			// The request was matched to the ask already (askedMessage): by the
 			// body's hash, or a signed body by its digests. The close is on the
