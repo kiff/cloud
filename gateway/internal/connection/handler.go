@@ -254,6 +254,9 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, c caller) {
 		case errors.Is(err, kiffapi.ErrUnavailable):
 			writeErr(w, http.StatusServiceUnavailable, "KIFF couldn't check the device's approval; approve it again and retry")
 			return
+		case errors.Is(err, kiffapi.ErrAskCancelled):
+			writeErr(w, http.StatusConflict, "the computer cancelled this ask: nothing was connected")
+			return
 		case errors.Is(err, kiffapi.ErrReplayed):
 			writeErr(w, http.StatusConflict, "this approval was already used; approve the request again")
 			return
@@ -976,7 +979,9 @@ func (h *Handler) logClass(r *http.Request, c caller, conn Connection) {
 	if !h.ClassLog || h.Logger == nil {
 		return
 	}
-	t := gateway.Tool{Name: conn.Name, UpstreamTool: conn.UpstreamTool, VendorTool: conn.VendorTool, App: conn.App, DestructiveHint: conn.DestructiveHint, ReadOnly: conn.ReadOnly}
+	// The class stored at connect, as a call reads it (classedToolOf), so the
+	// line names the class the gate uses.
+	t := classedToolOf(conn)
 	class := t.Class()
 	if conn.DestructiveHint && t.Conditioned() {
 		// The reviewed table's condition still lowers this tool on its value,

@@ -131,11 +131,13 @@ const (
 	// phone's session may register as its account's alert target,
 	// such as tafs cloud's. Empty: a phone registers none.
 	envPhoneAlertURLs = "KIFF_PHONE_ALERT_URLS"
-	// envAskHostKIFF and envAskHostTafs are the hosts a computer's ask may
-	// name (design/add-this-mac.md): KIFF's API and tafs cloud's, such as
-	// api.kiff.dev. Empty: that service's acts can't be asked.
-	envAskHostKIFF = "KIFF_ASK_HOST_KIFF"
-	envAskHostTafs = "KIFF_ASK_HOST_TAFS"
+	// envAskHostKIFF, envAskHostTafs and envAskHostGateway are the hosts a
+	// computer's ask may name (design/add-this-mac.md): KIFF's API, tafs
+	// cloud's and KIFF's gateway's, such as api.kiff.dev. Empty: that
+	// service's acts can't be asked.
+	envAskHostKIFF    = "KIFF_ASK_HOST_KIFF"
+	envAskHostTafs    = "KIFF_ASK_HOST_TAFS"
+	envAskHostGateway = "KIFF_ASK_HOST_GATEWAY"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -1434,13 +1436,14 @@ func run() error {
 	broker := stream.NewBroker()
 
 	handler := newRouter(routerDeps{
-		deletionKicks:            kicks,
-		provider:                 provider,
-		apiKeyStore:              apiKeyStore,
-		agentDrafts:              agentDrafts,
-		halts:                    haltStore,
-		asks:                     askStore,
-		askHosts:                 asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs))},
+		deletionKicks: kicks,
+		provider:      provider,
+		apiKeyStore:   apiKeyStore,
+		agentDrafts:   agentDrafts,
+		halts:         haltStore,
+		asks:          askStore,
+		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
+			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1955,6 +1958,19 @@ func newRouter(deps routerDeps) http.Handler {
 	}
 	if deviceAuth != nil {
 		deviceAuth.RegisterAuthenticated(authed)
+	}
+	// kiff.dev's "Add a passkey", for an owner or admin with no tafs app: a
+	// recent sign-in, then their own passkey, or a code to the account's email
+	// when nobody on the account can sign (held for a day). It is mounted only
+	// with every store and sender it needs.
+	if mn, ok := deps.customerNotifier.(notify.MembershipNotifier); ok && deps.customerNotifier != nil && deps.ownerEmail != nil &&
+		memberSvc != nil && deps.deviceStore != nil && deps.passkeys != nil && deps.signedRequests != nil && deps.pool != nil {
+		browserPasskeys := handlers.NewBrowserPasskeysHandler(handlers.BrowserPasskeysDeps{
+			Passkeys: deps.passkeys, Flows: auth.NewPostgresBrowserFlows(deps.pool), Devices: deps.deviceStore, Members: memberSvc,
+			StepUp: deps.stepUp, Emails: owneremail.NewClerkEmailLookup(), Notices: mn, Tenants: deps.tenantStore,
+			Signed: deps.signedRequests, AppBaseURL: deps.appBaseURL, Logger: deps.logger})
+		browserPasskeys.RegisterAuthenticated(authed)
+		browserPasskeys.RegisterPublic(mux)
 	}
 	// A computer's asks; told below which held calls only the phone answers.
 	var asksHandler *handlers.AsksHandler

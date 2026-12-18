@@ -37,8 +37,18 @@ func NewPostgresPasskeyStore(pool *pgxpool.Pool) *PostgresPasskeyStore {
 }
 
 func (s *PostgresPasskeyStore) Insert(ctx context.Context, p StoredPasskey) error {
-	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.passkeys (tenant_id, credential_id, subject, device_id, public_key, sign_count, created_at, key_id, name, synced)
-VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, ''), $9, $10)`, p.Tenant, p.ID, p.Subject, p.DeviceID, p.PublicKey, int64(p.SignCount), p.CreatedAt.UTC(), p.KeyID, p.Name, p.Synced)
+	var hold *time.Time
+	if p.HoldUntil != nil {
+		h := p.HoldUntil.UTC()
+		hold = &h
+	}
+	var cancel []byte
+	if len(p.CancelHash) > 0 {
+		cancel = p.CancelHash
+	}
+	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.passkeys (tenant_id, credential_id, subject, device_id, public_key, sign_count, created_at, key_id, name, synced, added_by, hold_until, cancel_hash)
+VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, ''), $9, $10, $11, $12, $13)`, p.Tenant, p.ID, p.Subject, p.DeviceID, p.PublicKey, int64(p.SignCount), p.CreatedAt.UTC(), p.KeyID, p.Name, p.Synced,
+		p.AddedBy, hold, cancel)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 		return ErrPasskeyDuplicate
@@ -49,12 +59,12 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, ''), $9, $10)`, p.Tenant, p.ID, p
 	return nil
 }
 
-const sqlPasskeyColumns = `tenant_id, credential_id, subject, device_id, public_key, sign_count, created_at, revoked_at, COALESCE(key_id, ''), name, synced`
+const sqlPasskeyColumns = `tenant_id, credential_id, subject, device_id, public_key, sign_count, created_at, revoked_at, COALESCE(key_id, ''), name, synced, added_by, hold_until`
 
 func scanPasskey(row pgx.Row) (StoredPasskey, error) {
 	var p StoredPasskey
 	var count int64
-	if err := row.Scan(&p.Tenant, &p.ID, &p.Subject, &p.DeviceID, &p.PublicKey, &count, &p.CreatedAt, &p.RevokedAt, &p.KeyID, &p.Name, &p.Synced); err != nil {
+	if err := row.Scan(&p.Tenant, &p.ID, &p.Subject, &p.DeviceID, &p.PublicKey, &count, &p.CreatedAt, &p.RevokedAt, &p.KeyID, &p.Name, &p.Synced, &p.AddedBy, &p.HoldUntil); err != nil {
 		return StoredPasskey{}, err
 	}
 	p.SignCount = uint32(count)
@@ -138,4 +148,48 @@ WHERE device_id = $1 AND revoked_at IS NULL`, deviceID, at.UTC()); err != nil {
 		return fmt.Errorf("remove the device's passkeys: %w", err)
 	}
 	return nil
+}
+
+func (s *PostgresPasskeyStore) CredentialRegistered(ctx context.Context, credentialID []byte) (bool, error) {
+	var on bool
+	if err := s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.passkeys WHERE credential_id = $1)`, credentialID).Scan(&on); err != nil {
+		return false, fmt.Errorf("read passkey credentials: %w", err)
+	}
+	return on, nil
+}
+
+func (s *PostgresPasskeyStore) BrowserAdds(ctx context.Context, tenant, subject string, since time.Time) (person, account int, err error) {
+	if err := s.pool.QueryRow(ctx, `SELECT COUNT(*) FILTER (WHERE subject = $2), COUNT(*)
+FROM cloud_meta.passkeys WHERE tenant_id = $1 AND added_by <> '' AND created_at >= $3`, tenant, subject, since.UTC()).Scan(&person, &account); err != nil {
+		return 0, 0, fmt.Errorf("count browser passkeys: %w", err)
+	}
+	return person, account, nil
+}
+
+func (s *PostgresPasskeyStore) RevokeHeld(ctx context.Context, tenant, keyID string, at time.Time) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.passkeys SET revoked_at = $3, cancel_hash = NULL
+WHERE tenant_id = $1 AND key_id = $2 AND revoked_at IS NULL AND hold_until > $3`, tenant, keyID, at.UTC())
+	if err != nil {
+		return fmt.Errorf("remove held passkey: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrPasskeyNotFound
+	}
+	return nil
+}
+
+func (s *PostgresPasskeyStore) CancelHeld(ctx context.Context, cancelHash []byte, at time.Time) (StoredPasskey, error) {
+	if len(cancelHash) == 0 {
+		return StoredPasskey{}, ErrPasskeyNotFound
+	}
+	p, err := scanPasskey(s.pool.QueryRow(ctx, `UPDATE cloud_meta.passkeys SET revoked_at = $2, cancel_hash = NULL
+WHERE cancel_hash = $1 AND revoked_at IS NULL AND hold_until > $2
+RETURNING `+sqlPasskeyColumns, cancelHash, at.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return StoredPasskey{}, ErrPasskeyNotFound
+	}
+	if err != nil {
+		return StoredPasskey{}, fmt.Errorf("cancel held passkey: %w", err)
+	}
+	return p, nil
 }

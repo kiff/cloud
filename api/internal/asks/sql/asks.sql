@@ -31,6 +31,11 @@ CREATE INDEX IF NOT EXISTS device_asks_phone_open ON cloud_meta.device_asks (ten
 ALTER TABLE cloud_meta.device_asks DROP CONSTRAINT IF EXISTS device_asks_status_check;
 ALTER TABLE cloud_meta.device_asks ADD CONSTRAINT device_asks_status_check
     CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled'));
+-- Coach's tools step is asked of the gateway: a table made before it takes
+-- the wider service check here.
+ALTER TABLE cloud_meta.device_asks DROP CONSTRAINT IF EXISTS device_asks_service_check;
+ALTER TABLE cloud_meta.device_asks ADD CONSTRAINT device_asks_service_check
+    CHECK (service IN ('kiff', 'tafs', 'gateway'));
 DROP INDEX IF EXISTS cloud_meta.device_asks_misses;
 CREATE INDEX IF NOT EXISTS device_asks_missed ON cloud_meta.device_asks (tenant_id, computer_id, ended_at) WHERE status IN ('declined', 'expired', 'cancelled');
 

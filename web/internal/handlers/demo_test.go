@@ -107,7 +107,7 @@ func TestDemoCardsStayInsideDemoNamespace(t *testing.T) {
 		`href="/demo/cards/card-store-credits"`,
 		`href="/demo/cards/card-plan-changes"`,
 		"support-agent",
-		"€5,000 a day",
+		"€5,000 in total a day, then calls are refused",
 		"€1,000",
 		"Active",
 	} {

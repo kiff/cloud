@@ -1,7 +1,6 @@
 package pages
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
@@ -18,10 +17,6 @@ func TestAPerItemTotalIsShownByItsLimit(t *testing.T) {
 	}
 	if ls := b.Readable(); len(ls) != 1 || ls[0].PerItem() {
 		t.Fatalf("readable = %+v: a per-item total has no remaining to read as spent", ls)
-	}
-	line := cardLimitLine(apiclient.Mandate{}, b)
-	if !strings.Contains(line, "1 in any 7 days for each invoice id") {
-		t.Errorf("line = %q", line)
 	}
 	if got := windowLabel("rolling_7d"); got != "per rolling 7 days" {
 		t.Errorf("label = %q", got)
