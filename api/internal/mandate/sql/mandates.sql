@@ -468,9 +468,10 @@ ALTER TABLE cloud_meta.mandate_revisions
 ALTER TABLE cloud_meta.mandates
     ADD COLUMN IF NOT EXISTS draft_id TEXT;
 
--- Retired: no code reads or writes ceiling (every Card's is ''). Kept so
--- an instance still running the code before it keeps working through a
--- deploy; a later schema change drops it.
+-- Retired: no code reads it, and every issuance writes '' (postgres.go's
+-- issueStmt), so a Card signed with one before it went loses it. Kept so
+-- an instance on the code before it keeps working through a deploy and a
+-- rollback; a later schema change drops it after the rollback window.
 ALTER TABLE cloud_meta.mandates
     ADD COLUMN IF NOT EXISTS ceiling TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.mandate_revisions

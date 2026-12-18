@@ -398,3 +398,33 @@ func TestPostgres_DraftIDFollowsTheIssuance(t *testing.T) {
 		t.Fatalf("a direct issuance stores draft_id %v (%v), want NULL", stored, err)
 	}
 }
+
+// The retired ceiling: a Card signed with one before it went loses it on
+// its next issuance, in the Card and in the revision written with it, so
+// code that still reads the column (a rollback) has nothing to grow.
+func TestPostgres_ReissuingClearsTheRetiredCeiling(t *testing.T) {
+	pool := requirePostgres(t)
+	seedTenant(t, pool, "pg-ceiling")
+	s := mandate.NewPostgresStore(pool)
+	ctx := context.Background()
+	m := pgMandate("pg-ceiling", "mdt-1")
+	if err := s.Issue(ctx, m, "tester"); err != nil {
+		t.Fatalf("Issue: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE cloud_meta.mandates SET ceiling = 'coach_listed' WHERE tenant_id = $1 AND id = $2`, "pg-ceiling", "mdt-1"); err != nil {
+		t.Fatalf("plant the ceiling: %v", err)
+	}
+	if err := s.Issue(ctx, m, "tester"); err != nil {
+		t.Fatalf("re-Issue: %v", err)
+	}
+	var card, rev string
+	if err := pool.QueryRow(ctx, `SELECT ceiling FROM cloud_meta.mandates WHERE tenant_id = $1 AND id = $2`, "pg-ceiling", "mdt-1").Scan(&card); err != nil {
+		t.Fatalf("read the Card: %v", err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT ceiling FROM cloud_meta.mandate_revisions WHERE tenant_id = $1 AND mandate_id = $2 ORDER BY revision DESC LIMIT 1`, "pg-ceiling", "mdt-1").Scan(&rev); err != nil {
+		t.Fatalf("read the revision: %v", err)
+	}
+	if card != "" || rev != "" {
+		t.Fatalf("the reissue kept the retired ceiling: Card %q, revision %q", card, rev)
+	}
+}

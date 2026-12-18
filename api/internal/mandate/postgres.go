@@ -222,8 +222,8 @@ func (t pgCardTx) RecordAll(ctx context.Context, draws []Draw) error {
 const issueStmt = `
 	INSERT INTO cloud_meta.mandates
 		(id, tenant_id, subject, domain, environment, grants, aggregates,
-		 valid_from, valid_until, revoked_at, location, domain_id, on_exceed, hold_expiry_seconds, title, draft_id)
-	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,NULLIF($16, ''))
+		 valid_from, valid_until, revoked_at, location, domain_id, on_exceed, hold_expiry_seconds, title, draft_id, ceiling)
+	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,NULLIF($16, ''),'')
 	ON CONFLICT (tenant_id, id) DO UPDATE SET
 		subject = EXCLUDED.subject,
 		on_exceed = EXCLUDED.on_exceed,
@@ -239,7 +239,10 @@ const issueStmt = `
 		-- An unnamed title keeps the Card's current one.
 		title = CASE WHEN EXCLUDED.title <> '' THEN EXCLUDED.title ELSE mandates.title END,
 		-- Every issuance says which draft issued it: none when issued directly.
-		draft_id = EXCLUDED.draft_id`
+		draft_id = EXCLUDED.draft_id,
+		-- The retired ceiling (sql/mandates.sql): every issuance clears one
+		-- signed before it went, so no code that still reads it grows a Card.
+		ceiling = ''`
 
 func (s *PostgresStore) Issue(ctx context.Context, m Mandate, by string) error {
 	// The revision is written in the same transaction as the upsert.
@@ -434,10 +437,10 @@ func insertRevision(ctx context.Context, q querier, m Mandate, by string) error 
 	const stmt = `
 		INSERT INTO cloud_meta.mandate_revisions
 			(tenant_id, mandate_id, revision, changed_at, changed_by,
-			 grants, aggregates, valid_until, subject, on_exceed, holders, from_hold, reask)
+			 grants, aggregates, valid_until, subject, on_exceed, holders, from_hold, reask, ceiling)
 		SELECT $1, $2,
 		       COALESCE(MAX(revision), 0) + 1,
-		       NOW(), $3, $4, $5, $6, $7, $8, $9, $10, $11
+		       NOW(), $3, $4, $5, $6, $7, $8, $9, $10, $11, ''
 		  FROM cloud_meta.mandate_revisions
 		 WHERE tenant_id = $1 AND mandate_id = $2`
 	if _, err := q.Exec(ctx, stmt, m.TenantID, m.ID, by, grants, aggs, nullTime(m.ValidUntil), m.Subject, policyOf(m), m.HolderList(), m.FromHold, m.Reask); err != nil {
