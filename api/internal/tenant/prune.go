@@ -178,6 +178,8 @@ var cloudMetaPruned = []pruneStep{
 	{"approval_windows", `DELETE FROM cloud_meta.approval_windows WHERE tenant_id = $1 AND expires_at < $2`},
 	// A pairing is over once its exp has passed, claimed or not (§5).
 	{"pairings", `DELETE FROM cloud_meta.pairings WHERE tenant_id = $1 AND expires_at < $2`},
+	// A browser's passkey add is over once its flow has expired, used or not.
+	{"passkey_browser_flows", `DELETE FROM cloud_meta.passkey_browser_flows WHERE tenant_id = $1 AND expires_at < $2`},
 	// A passkey removed with its device is kept no longer than the device.
 	{"passkeys", `DELETE FROM cloud_meta.passkeys WHERE tenant_id = $1 AND revoked_at < $2`},
 	{"approval_devices", `DELETE FROM cloud_meta.approval_devices d WHERE d.tenant_id = $1 AND d.revoked_at < $2

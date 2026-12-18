@@ -159,6 +159,27 @@ device key alone), by an owner or admin. `GET /v1/me/passkeys` lists them;
 synced to the computer's own cloud account never counts as the second
 device that payments need.
 
+**A passkey added on kiff.dev.** An owner or admin who doesn't use the tafs
+app adds one on the Account page, in the browser (RP ID `kiff.dev`, origin
+`https://app.kiff.dev`, user verified, ES256), within 10 minutes of signing
+in. `POST /v1/me/passkeys/browser/start` starts it and says how it's
+approved; `POST /v1/me/passkeys/browser` adds it, once per start:
+
+- with one of the person's own account passkeys signing the add request
+  (`KIFF-Passkey-Assertion`), when they have one;
+- else, only when nobody on the account can sign (no owner or admin with an
+  approval key or an account passkey), with a code sent to the account's own
+  email: 10 minutes, five tries, one use. A passkey added so approves
+  **nothing for 24 hours**, and any owner or admin can remove it meanwhile
+  (`DELETE /v1/account/passkeys/held/{id}`), as can the link in the email
+  that tells of it, once (`POST /v1/passkeys/cancel`).
+
+A person whose only key is a phone's adds a passkey from the tafs app
+(`use_phone`); where another owner or admin can sign, no code is sent
+(`ask_admin`). One add a day per person and three per account. Every owner
+and admin is emailed at each add. Listed passkeys carry `added_by`
+(`passkey` or `email`) and, while held, `approves_from`.
+
 **A computer's own security key.** A computer whose device key is in
 software pairs (section 9) with `kind: "passkey"`, `key_store: "software"`,
 its security key's `credential` and `credential_proof`. That key alone then
