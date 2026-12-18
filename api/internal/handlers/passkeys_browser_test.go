@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -19,6 +20,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/notify"
 )
 
 // kdRig is kiff.dev's "Add a passkey" over memory stores: an account
@@ -72,6 +74,22 @@ func (m *browserMembers) RecordPasskeyCancelled(_ context.Context, _ string, a m
 	return nil
 }
 
+// refusingNotices is fakeNotices that fails each email to `to` whose subject says `about`.
+type refusingNotices struct {
+	*fakeNotices
+	to, about string
+}
+
+func (n refusingNotices) AccountNotice(ctx context.Context, to string, a notify.AccountNotice) error {
+	if to == n.to && strings.Contains(a.Subject, n.about) {
+		return errors.New("mail refused")
+	}
+	return n.fakeNotices.AccountNotice(ctx, to, a)
+}
+
+// kdNotices, when set, is the rig's notifier in place of its fakeNotices.
+var kdNotices func(*fakeNotices) notify.MembershipNotifier
+
 func newKDRig(t *testing.T, store ...auth.PasskeyStore) *kdRig {
 	t.Helper()
 	r := &kdRig{t: t, now: time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC), mem: auth.NewMemoryPasskeyStore(),
@@ -81,6 +99,10 @@ func newKDRig(t *testing.T, store ...auth.PasskeyStore) *kdRig {
 			{TenantID: browserTenant, Subject: "ben", Role: membership.RoleAdmin, Status: membership.StatusActive},
 			{TenantID: browserTenant, Subject: "cat", Role: membership.RoleViewer, Status: membership.StatusActive},
 		}}}
+	notifier := func(f *fakeNotices) notify.MembershipNotifier { return f }
+	if kdNotices != nil {
+		notifier = kdNotices
+	}
 	r.passkeys = r.mem
 	if len(store) > 0 {
 		r.passkeys = store[0]
@@ -88,7 +110,7 @@ func newKDRig(t *testing.T, store ...auth.PasskeyStore) *kdRig {
 	h := handlers.NewBrowserPasskeysHandler(handlers.BrowserPasskeysDeps{
 		Passkeys: r.passkeys, Flows: r.flows, Devices: r.devices, Members: r.members,
 		StepUp: &auth.StepUp{Window: auth.StepUpWindow, Now: func() time.Time { return r.now }},
-		Emails: fakeEmails{"ana": "ana@example.com", "ben": "ben@example.com", "cat": "cat@example.com"}, Notices: r.notices,
+		Emails: fakeEmails{"ana": "ana@example.com", "ben": "ben@example.com", "cat": "cat@example.com"}, Notices: notifier(r.notices),
 		Signed: auth.NewMemorySignedRequests(), AppBaseURL: "https://app.kiff.dev", RP: browserRP, Clock: func() time.Time { return r.now }})
 	r.mux, r.public = http.NewServeMux(), http.NewServeMux()
 	h.RegisterAuthenticated(r.mux)
@@ -369,6 +391,37 @@ func TestABrowserPasskeyAddIsRefusedOutsideItsConditions(t *testing.T) {
 			if p, _, _ := r.mem.BrowserAdds(context.Background(), browserTenant, "ana", r.now.Add(-time.Hour)); p != 0 {
 				t.Fatalf("%s: a passkey was added", c.name)
 			}
+		}
+	})
+	t.Run("three codes a day", func(t *testing.T) {
+		r := newKDRig(t)
+		for i := 1; i <= auth.BrowserCodesADay; i++ {
+			if status, out := r.start("ana"); status != http.StatusOK {
+				t.Fatalf("code %d: %d %v", i, status, out)
+			}
+		}
+		mails := r.mails()
+		if status, out := r.start("ana"); status != http.StatusTooManyRequests || out["error"] != "code_limit" || r.mails() != mails {
+			t.Fatalf("a fourth code: %d %v, %d mails: want 429 code_limit and no mail", status, out, r.mails()-mails)
+		}
+		r.now = r.now.Add(24*time.Hour + time.Second)
+		if status, _ := r.start("ana"); status != http.StatusOK {
+			t.Fatalf("a day later: %d", status)
+		}
+	})
+	t.Run("the person's own email of the add can't go: nothing is added", func(t *testing.T) {
+		kdNotices = func(f *fakeNotices) notify.MembershipNotifier {
+			return refusingNotices{f, "ana@example.com", "was added"}
+		}
+		t.Cleanup(func() { kdNotices = nil })
+		r := newKDRig(t)
+		_, flow := r.start("ana")
+		status, out := r.as("ana", http.MethodPost, "/v1/me/passkeys/browser", addBody(browserHello(t), "ana", flow, r.sentCode("ana@example.com"), "https://app.kiff.dev", "kiff.dev", createdFlags, -7), nil)
+		if status != http.StatusServiceUnavailable || out["error"] != "not_told" {
+			t.Fatalf("%d %v: want 503 not_told", status, out)
+		}
+		if keys, _ := r.mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 0 {
+			t.Fatalf("kept %d passkeys no one was told of", len(keys))
 		}
 	})
 	t.Run("one add a day per person, held and cancelled ones counted", func(t *testing.T) {

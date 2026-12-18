@@ -181,6 +181,13 @@ func checkBrowserFlows(t *testing.T, flows auth.BrowserFlows, tenantID string) {
 	if _, err := flows.Take(ctx, d, tenantID, "ana", "333333", now); !errors.Is(err, auth.ErrBrowserFlow) {
 		t.Fatalf("twice: %v", err)
 	}
+	// The codes sent: ana's email-path starts today, the passkey path not counted.
+	if n, err := flows.CodesSent(ctx, tenantID, "ana", now.Add(-time.Hour)); err != nil || n != 4 {
+		t.Fatalf("codes sent %d %v, want 4", n, err)
+	}
+	if n, _ := flows.CodesSent(ctx, tenantID, "ana", now.Add(time.Hour)); n != 0 {
+		t.Fatalf("codes sent since later: %d", n)
+	}
 	p := start("ben", "")
 	if f, err := flows.Take(ctx, p, tenantID, "ben", "", now); err != nil || f.Path != auth.BrowserFlowPasskey {
 		t.Fatalf("the passkey path: %+v %v", f, err)

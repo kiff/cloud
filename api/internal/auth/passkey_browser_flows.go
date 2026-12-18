@@ -82,7 +82,14 @@ type BrowserFlows interface {
 	// it (ErrBrowserFlowSpent). Anything not there to take is
 	// ErrBrowserFlow.
 	Take(ctx context.Context, flowHash []byte, tenant, subject, code string, now time.Time) (BrowserFlow, error)
+	// CodesSent counts the person's email-path starts since then, each one a
+	// code sent: what the code cap reads (BrowserCodesADay).
+	CodesSent(ctx context.Context, tenant, subject string, since time.Time) (int, error)
 }
+
+// BrowserCodesADay is how many codes a person can be sent in a day: each
+// opens BrowserFlowTries tries, so it bounds the guesses and the mail.
+const BrowserCodesADay = 3
 
 // NewBrowserFlowID makes a flow id: 32 random bytes, base64url. It goes to
 // the browser alone; KIFF keeps its hash.
@@ -138,7 +145,20 @@ type MemoryBrowserFlows struct {
 
 type memoryFlow struct {
 	BrowserFlow
-	spent bool
+	spent   bool
+	started time.Time
+}
+
+func (s *MemoryBrowserFlows) CodesSent(_ context.Context, tenant, subject string, since time.Time) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := 0
+	for _, f := range s.flows {
+		if f.Tenant == tenant && f.Subject == subject && f.Path == BrowserFlowEmail && !f.started.Before(since) {
+			n++
+		}
+	}
+	return n, nil
 }
 
 // NewMemoryBrowserFlows returns an empty store.
@@ -152,7 +172,8 @@ func (s *MemoryBrowserFlows) Start(_ context.Context, f BrowserFlow) error {
 			s.flows[i].spent = true
 		}
 	}
-	s.flows = append(s.flows, memoryFlow{BrowserFlow: f})
+	// A flow starts BrowserFlowTTL before it expires.
+	s.flows = append(s.flows, memoryFlow{BrowserFlow: f, started: f.ExpiresAt.Add(-BrowserFlowTTL)})
 	return nil
 }
 
@@ -255,4 +276,13 @@ spent_at = CASE WHEN $3 THEN $4::timestamptz ELSE NULL END WHERE flow_hash = $1`
 		return BrowserFlow{}, err
 	}
 	return f, nil
+}
+
+func (s *PostgresBrowserFlows) CodesSent(ctx context.Context, tenant, subject string, since time.Time) (int, error) {
+	var n int
+	if err := s.pool.QueryRow(ctx, `SELECT COUNT(*) FROM cloud_meta.passkey_browser_flows
+WHERE tenant_id = $1 AND subject = $2 AND path = 'email' AND expires_at - INTERVAL '10 minutes' >= $3`, tenant, subject, since.UTC()).Scan(&n); err != nil {
+		return 0, fmt.Errorf("count codes sent: %w", err)
+	}
+	return n, nil
 }
