@@ -461,6 +461,14 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 		cancel = base64.RawURLEncoding.EncodeToString(token)
 		p.CancelHash = auth.CancelTokenHash(cancel)
 	}
+	// On the email path the person's own email of the add goes first, and the
+	// add is made only once it went: a held passkey never exists, let alone
+	// starts to approve, with no one told.
+	person := func(s string) bool { return s == id.Subject }
+	if p.AddedBy == auth.PasskeyAddedByEmail && !h.tellAdded(r.Context(), id, p, cancel, person) {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_told", "message": pw.NotTold})
+		return
+	}
 	switch err := h.passkeys.Insert(r.Context(), p); {
 	case errors.Is(err, auth.ErrPasskeyDuplicate):
 		refusePasskey(w, http.StatusConflict, "passkey_registered", pw.AlreadyAdded)
@@ -478,23 +486,18 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 	if err := h.members.RecordPasskeyAdded(r.Context(), id.Tenant, actor, p.KeyID, f.Path, p.HoldUntil); err != nil {
 		h.logger.ErrorContext(r.Context(), "passkeys browser: audit failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 	}
-	// On the email path the add stands only once the person's own email of it
-	// went: a held passkey must never start to approve with no one told.
-	if told := h.tellAdded(r.Context(), id, p, cancel); !told && p.AddedBy == auth.PasskeyAddedByEmail {
-		if err := h.passkeys.RevokeHeld(context.WithoutCancel(r.Context()), id.Tenant, p.KeyID, h.clock()); err != nil {
-			h.logger.ErrorContext(r.Context(), "passkeys browser: an untold held passkey couldn't be removed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
-		}
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_told", "message": pw.NotTold})
-		return
-	}
+	// Then everyone else who runs the account (and, on the passkey path, the
+	// person too).
+	others := func(s string) bool { return p.AddedBy != auth.PasskeyAddedByEmail || s != id.Subject }
+	h.tellAdded(r.Context(), id, p, cancel, others)
 	writeJSON(w, http.StatusCreated, map[string]any{"passkey": passkeyView(p)})
 }
 
 // tellAdded emails the person and every other owner and admin of the add, in
 // each one's language: when, by whom, how it was confirmed, and for a held
-// passkey when it starts to approve, with the cancel link. It answers whether
-// the person's own email went: on the email path the add stands only then.
-func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity, p auth.StoredPasskey, cancel string) (toldPerson bool) {
+// passkey when it starts to approve, with the cancel link. include picks whom
+// of them this call tells. It answers whether the person's own email went.
+func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity, p auth.StoredPasskey, cancel string, include func(subject string) bool) (toldPerson bool) {
 	ctx = context.WithoutCancel(ctx)
 	subjects := []string{id.Subject}
 	if members, err := h.members.List(ctx, id.Tenant); err == nil {
@@ -508,6 +511,9 @@ func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity
 	}
 	by, _ := h.emails.EmailForSubject(ctx, id.Subject)
 	for _, s := range subjects {
+		if !include(s) {
+			continue
+		}
 		to, err := h.emails.EmailForSubject(ctx, s)
 		if err != nil || strings.TrimSpace(to) == "" {
 			h.logger.WarnContext(ctx, "passkeys browser: no address to tell of an add", slog.String("tenant", id.Tenant))
