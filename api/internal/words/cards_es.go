@@ -16,6 +16,8 @@ func init() {
 		MoreRefused:          "; por encima, se rechaza",
 		ThenRefused:          ", después las llamadas se rechazan",
 		EachCallAsks:         "Cada llamada te pregunta antes",
+		AccessCallAsks:       "Una llamada que daría acceso a alguien te pregunta antes",
+		AccessCallRefused:    "Una llamada que daría acceso a alguien se rechaza",
 		EachCallRefused:      "Cada llamada se rechaza",
 		KindYouSaidUndoable:  func(tool string) string { return "Dijiste que «" + tool + "» se puede deshacer." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Dijiste que «" + tool + "» solo lee." },

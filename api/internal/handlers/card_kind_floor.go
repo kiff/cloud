@@ -217,6 +217,14 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 	}
 	for i, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)
+		// On a Card that refuses past its limits, a grant whose calls a Card
+		// in force beside it comes home for: KIFF holds the ask on them for
+		// the owner (withOwnerAsk), so its openings never read "refused".
+		// For its lines alone (homeBesideKey), never served.
+		delete(g, homeBesideKey)
+		if decoded && self != nil && !self.ComesHome() && mandate.HomeBeside(m, grantOf(*self, m.Grants[i], i), beside, now) {
+			g[homeBesideKey] = true
+		}
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
 			// A read floor (a tool no rule knows, its vendor's read-only) is
@@ -328,3 +336,13 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 // gateLimitGuard is gate_limit for a limits row whose only count is KIFF's
 // safety ceiling (an aggregate of origin guard).
 const gateLimitGuard = "guard"
+
+// grantOf is g, the shown grant at i, with the entity states of the Card's
+// own grant there: the shown terms don't carry them, and which calls a Card
+// beside covers (mandate.AppliesBeside) is read by them.
+func grantOf(self mandate.Mandate, g mandate.Grant, i int) mandate.Grant {
+	if i < len(self.Grants) && strings.EqualFold(self.Grants[i].Action, g.Action) {
+		g.EntityStates = self.Grants[i].EntityStates
+	}
+	return g
+}
