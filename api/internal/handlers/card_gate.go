@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
@@ -144,6 +145,13 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	if zero && m.ComesHome() && v.gate != gateClosed {
 		v.gate, v.within = gateAsks, nil
 	}
+	// A Card in force beside it whose count of 0 stops the calls (the
+	// decision reads every Card covering a call): they ask or are refused as
+	// that Card says, whatever m's own figures leave.
+	stopper, stoppedBeside := mandate.StoppedBeside(m, g, tc.Declares, beside, now)
+	if !zero && stoppedBeside && stopper.ComesHome() && v.gate != gateClosed {
+		v.gate, v.within, v.why, v.limit = gateAsks, nil, "", ""
+	}
 	// A call that hands out access (the gateway's handsOutOnCall) is
 	// irreversible at least, whatever its tool's class, and asks its owner
 	// each call whatever a count says: closed where the Card doesn't open
@@ -166,15 +174,26 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	// breach refuses every call, a hands-out one too: closed, as
 	// draft_lines' lines say (shut). A Card beside it that comes home
 	// doesn't lift the Card's own count of 0.
-	if zero && !m.ComesHome() {
+	if zero && !m.ComesHome() || !zero && stoppedBeside && !stopper.ComesHome() {
 		v = gateView{class: v.class, gate: gateClosed}
 	}
-	// A count of 0 per item where what the tool declares wasn't read: it
-	// stops every call or none, so KIFF can't say which, unless K4 refuses
-	// them first, or the Card comes home and its calls ask either way. Never
-	// asks otherwise: a call it doesn't count would run unasked. Beside a
-	// count of 0 for no item (zero), the gate is already asks or closed.
-	if tc.Declares == nil && m.StopsPerItemOf(g.Action) && v.gate != gateClosed && !(m.ComesHome() && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
+	// A count of 0 per item, on m or a Card beside it, where what the tool
+	// declares wasn't read: it stops every call or none, so KIFF can't say
+	// which, unless K4 refuses them first, or every Card with that count of 0
+	// comes home and the calls ask either way. Never asks otherwise: a call it
+	// doesn't count would run unasked. Beside a count of 0 for no item (zero),
+	// the gate is already asks or closed.
+	perItem := []mandate.Mandate{}
+	if m.StopsPerItemOf(g.Action) {
+		perItem = append(perItem, m)
+	}
+	for _, b := range mandate.CoveringBeside(m, g, beside, now) {
+		if b.StopsPerItemOf(g.Action) {
+			perItem = append(perItem, b)
+		}
+	}
+	allHome := !slices.ContainsFunc(perItem, func(b mandate.Mandate) bool { return !b.ComesHome() })
+	if tc.Declares == nil && len(perItem) > 0 && v.gate != gateClosed && !(allHome && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
 		v = gateView{class: v.class, gate: gateUnknown}
 	}
 	return v

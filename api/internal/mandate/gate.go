@@ -183,6 +183,36 @@ func (m Mandate) StopsCallsOf(action string, declares map[string]bool) bool {
 	return false
 }
 
+// CoveringBeside are the Cards of beside read beside card on a call of g's
+// action, in their order: in force, held by card's subject in its tenant,
+// domain and environment, with a grant of the action that applies to g's
+// calls. The decision reads them with card, every one (Evaluate).
+func CoveringBeside(card Mandate, g Grant, beside []Mandate, now time.Time) []Mandate {
+	var out []Mandate
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
+			continue
+		}
+		if slices.ContainsFunc(m.Grants, func(x Grant) bool { return strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) }) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// StoppedBeside is the first Card covering g's calls beside card
+// (CoveringBeside) whose count of 0 stops every one of them (StopsCallsOf):
+// past it the call is held for that Card's owner or refused. ok is false
+// where none does.
+func StoppedBeside(card Mandate, g Grant, declares map[string]bool, beside []Mandate, now time.Time) (Mandate, bool) {
+	for _, m := range CoveringBeside(card, g, beside, now) {
+		if m.StopsCallsOf(g.Action, declares) {
+			return m, true
+		}
+	}
+	return Mandate{}, false
+}
+
 // StopsPerItemOf says whether m counts 0 calls of action per item
 // (Aggregate.StopsPerItemOf).
 func (m Mandate) StopsPerItemOf(action string) bool {

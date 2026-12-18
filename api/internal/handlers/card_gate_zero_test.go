@@ -393,3 +393,107 @@ func (s contractsGoUnread) LoadByDomain(ctx context.Context, tenantID, domainID 
 	}
 	return s.stubDomainSource.LoadByDomain(ctx, tenantID, domainID)
 }
+
+// Invariant: a grant whose Card leaves its calls room is served as KIFF decides them when another Card in force beside it, read on the same calls, counts 0 of them: asks where that Card comes home, closed where it refuses
+// Category: authority
+// Attack: a read runs within its own Card's count, but a second Card covering it counts 0 calls, so KIFF holds or refuses every call while the first Card's row says it runs on its own
+// Refused: each case is checked against mandate.Trial on both Cards, in either order; a Card beside that isn't in force, isn't read beside the Card or grants another action changes nothing
+func TestACountOfZeroOnACardBesideIsServedAsTheDecisionReadsIt(t *testing.T) {
+	now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	read := tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true, Declares: map[string]bool{"invoice": true}}
+	owns := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 5, Window: mandate.WindowCalendarDay}
+	zero := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowRollingHour}
+	card := func(id, subject, action string, agg mandate.Aggregate, onExceed string, until time.Time) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: subject, Domain: gatewayDomain, Environment: "prod",
+			Grants: []mandate.Grant{{Action: action}}, Aggregates: []mandate.Aggregate{agg}, OnExceed: onExceed,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: until}
+	}
+	m := card("card-own", "agent://a", "read_charge", owns, mandate.OnExceedOwner, now.Add(time.Hour))
+	if v := gateOfBeside(m, m.Grants[0], read, nil, now); v.gate != gateNone {
+		t.Fatalf("alone: gate %s, want none", v.gate)
+	}
+	for _, c := range []struct {
+		name   string
+		beside mandate.Mandate
+		want   string
+	}{
+		{"a Card beside that comes home", card("card-zero", "agent://a", "read_charge", zero, mandate.OnExceedOwner, now.Add(time.Hour)), gateAsks},
+		{"a Card beside that refuses", card("card-zero", "agent://a", "read_charge", zero, mandate.OnExceedRefuse, now.Add(time.Hour)), gateClosed},
+		{"0 per an item the tool declares", card("card-zero", "agent://a", "read_charge",
+			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowLifetime}, mandate.OnExceedOwner, now.Add(time.Hour)), gateAsks},
+		{"0 per an item it doesn't declare", card("card-zero", "agent://a", "read_charge",
+			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "customer"}, Limit: 0, Window: mandate.WindowLifetime}, mandate.OnExceedOwner, now.Add(time.Hour)), gateNone},
+		{"a Card no longer in force", card("card-zero", "agent://a", "read_charge", zero, mandate.OnExceedRefuse, now.Add(-time.Minute)), gateNone},
+		{"another agent's Card", card("card-zero", "agent://b", "read_charge", zero, mandate.OnExceedRefuse, now.Add(time.Hour)), gateNone},
+		{"a Card of another action", card("card-zero", "agent://a", "update_contact", zero, mandate.OnExceedRefuse, now.Add(time.Hour)), gateNone},
+	} {
+		v := gateOfBeside(m, m.Grants[0], read, []mandate.Mandate{m, c.beside}, now)
+		if v.gate != c.want || v.why != "" || v.otherwise != "" || len(v.within) > 0 {
+			t.Errorf("%s: %+v, want gate %s", c.name, v, c.want)
+		}
+		for _, order := range [][]mandate.Mandate{{m, c.beside}, {c.beside, m}} {
+			req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: "read_charge",
+				K4: true, Class: "read", Declares: read.Declares, Resources: map[string]string{"invoice": "in_42", "customer": "cu_7"}}
+			d, err := mandate.Trial(order, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if d.Allowed() != (c.want == gateNone) || (c.want == gateAsks) != (d.Outcome == mandate.OutcomeOwnerRequired) {
+				t.Errorf("%s, Cards %s then %s: KIFF decides %s, the gate says %s", c.name, order[0].ID, order[1].ID, d.Outcome, c.want)
+			}
+		}
+	}
+	// A count of 0 per item on the Card beside, where what the tool declares
+	// wasn't read: KIFF can't say whether it stops the calls.
+	unread := read
+	unread.Declares = nil
+	perInvoice := card("card-zero", "agent://a", "read_charge",
+		mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowLifetime}, mandate.OnExceedOwner, now.Add(time.Hour))
+	if v := gateOfBeside(m, m.Grants[0], unread, []mandate.Mandate{m, perInvoice}, now); v.gate != gateUnknown {
+		t.Errorf("0 per invoice beside, declares unread: gate %s, want unknown", v.gate)
+	}
+	// The calls already ask (a count of 0 for no item beside, coming home):
+	// a count of 0 per invoice beside that comes home too leaves them asking,
+	// whatever the tool declares; one that refuses shuts the calls naming an
+	// invoice, so KIFF can't say which. Checked against the decision, for a
+	// tool that declares an invoice and one that declares none.
+	asking := card("card-ask", "agent://a", "read_charge", zero, mandate.OnExceedOwner, now.Add(time.Hour))
+	for _, c := range []struct {
+		name     string
+		onExceed string
+		want     string
+		outcomes [2]mandate.Outcome
+	}{
+		{"comes home", mandate.OnExceedOwner, gateAsks, [2]mandate.Outcome{mandate.OutcomeOwnerRequired, mandate.OutcomeOwnerRequired}},
+		{"refuses", mandate.OnExceedRefuse, gateUnknown, [2]mandate.Outcome{"", mandate.OutcomeOwnerRequired}},
+	} {
+		per := card("card-zero", "agent://a", "read_charge",
+			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowLifetime}, c.onExceed, now.Add(time.Hour))
+		cards := []mandate.Mandate{m, asking, per}
+		if v := gateOfBeside(m, m.Grants[0], unread, cards, now); v.gate != c.want {
+			t.Errorf("asking beside, 0 per invoice beside that %s, declares unread: gate %s, want %s", c.name, v.gate, c.want)
+		}
+		// The tool declaring an invoice, and naming one; then declaring none.
+		for i, declares := range []map[string]bool{read.Declares, {}} {
+			res := map[string]string{}
+			if declares["invoice"] {
+				res["invoice"] = "in_42"
+			}
+			req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: "read_charge",
+				K4: true, Class: "read", Declares: declares, Resources: res}
+			d, err := mandate.Trial(cards, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := c.outcomes[i]; want != "" && d.Outcome != want || want == "" && (d.Allowed() || d.Outcome == mandate.OutcomeOwnerRequired) {
+				t.Errorf("asking beside, 0 per invoice beside that %s, declares %v: KIFF decides %s", c.name, declares, d.Outcome)
+			}
+		}
+	}
+	// An unopened class stays closed whatever the Card beside does.
+	del := tooloutcome.ToolClass{Class: "delete", Known: true, HandsOutRead: true}
+	md := card("card-own", "agent://a", "archive", owns, mandate.OnExceedOwner, now.Add(time.Hour))
+	if v := gateOfBeside(md, md.Grants[0], del, []mandate.Mandate{card("card-zero", "agent://a", "archive", zero, mandate.OnExceedOwner, now.Add(time.Hour))}, now); v.gate != gateClosed {
+		t.Errorf("an unopened delete beside a Card that comes home: gate %s, want closed", v.gate)
+	}
+}
