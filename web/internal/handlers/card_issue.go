@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -160,6 +161,10 @@ func (h *DashboardHandler) prefillFromCard(
 			form.ValidUntil = m.ValidUntil.UTC().Add(-24 * time.Hour).Format("2006-01-02")
 		}
 		form.PerActionMax, form.PreservedGrants = grantsForForm(m)
+		if form.PreservedGrants != "" {
+			// KIFF words the Card; the form never says its grants itself.
+			form.PreservedLines = m.Lines
+		}
 		form.OnExceed = "refuse"
 		if m.ComesHome() {
 			form.OnExceed = "owner"
@@ -191,6 +196,21 @@ func (h *DashboardHandler) renderCardForm(
 		return
 	}
 
+	if f := &view.Form; f.PreservedGrants != "" && len(f.PreservedLines) == 0 && f.ID != "" {
+		// A refused change comes back with the grants it posted but not
+		// their lines: read them again from the Card in force, in KIFF's
+		// words. Unread, the form says so rather than wording them itself.
+		// The lines are the Card in force's; they are shown only while its
+		// kept grants are the ones this form posts. If the Card changed in
+		// between, its lines would describe other grants than a resubmit
+		// issues, so the form shows none and asks for a reload.
+		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
+			f.PreservedChanged = true
+			if m, ok := keptCard(cards, f.ID, f.PreservedGrants, time.Now()); ok {
+				f.PreservedLines, f.PreservedChanged = m.Lines, false
+			}
+		}
+	}
 	domains, err := h.api.ListDomainsBearer(r.Context(), bearer)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "dashboard mandate form: list domains failed", slog.String("err", err.Error()))
@@ -309,6 +329,15 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			// start later would be in force at once.
 			req.ValidFrom = c.ValidFrom
 		}
+	}
+	if _, ok := keptCard(cards, req.ID, form.PreservedGrants, time.Now()); form.PreservedGrants != "" && !ok {
+		// The kept grants are reissued as the form read them. If the Card
+		// in force no longer keeps them, reissuing would put back grants
+		// the owner isn't looking at: refuse, and ask for a reload.
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		view.Rejected = "This Card changed since this page opened. Reload it to see its actions before you change it."
+		h.renderCardForm(w, r, s, view)
+		return
 	}
 
 	m, err := h.api.IssueMandateBearer(r.Context(), bearer, req)
@@ -725,4 +754,30 @@ func grantsForForm(m apiclient.Mandate) (simple, preserved string) {
 		return "", ""
 	}
 	return "", string(b)
+}
+
+// sameGrants reports whether two kept-grant lists, as the form carries them
+// (JSON), are the same grants. Unreadable is never the same.
+func sameGrants(a, b string) bool {
+	var ga, gb []apiclient.MandateGrant
+	if json.Unmarshal([]byte(a), &ga) != nil || json.Unmarshal([]byte(b), &gb) != nil {
+		return false
+	}
+	return reflect.DeepEqual(ga, gb)
+}
+
+// keptCard is the Card id, if it is in force now and keeps exactly the
+// kept grants the form posts. A Card revoked, archived, past its end or
+// missing keeps none: reissuing its grants would bring back a Card the
+// owner isn't changing.
+func keptCard(cards []apiclient.Mandate, id, posted string, now time.Time) (apiclient.Mandate, bool) {
+	for _, c := range cards {
+		if c.ID != id || !cardInForce(c, now) {
+			continue
+		}
+		if _, kept := grantsForForm(c); sameGrants(kept, posted) {
+			return c, true
+		}
+	}
+	return apiclient.Mandate{}, false
 }
