@@ -267,9 +267,11 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 		cards      []any
 		want       string
 	}{
-		"no Card caps each refund":                        {false, []any{total}, "asks_first"},
-		"a Card in force caps each refund":                {true, []any{total}, "goes_ahead"},
-		"a revision drops the cap of the Card it revises": {true, []any{revision}, "asks_first"},
+		"no Card caps each refund":         {false, []any{total}, "asks_first"},
+		"a Card in force caps each refund": {true, []any{total}, "goes_ahead"},
+		// The draft's other Card is read beside the revision, never beside
+		// the old version it replaces.
+		"a revision drops the cap of the Card it revises": {true, []any{total, revision}, "asks_first"},
 	} {
 		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, tools)
 		if c.capInForce {
