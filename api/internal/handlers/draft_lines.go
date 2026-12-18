@@ -107,16 +107,19 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				return cardlines.Tool{Category: category, Pay: pay && category == "money",
 					Held: owner && (gate == gateAsks || zero), Shut: gate == gateClosed || (!owner && (gate == gateAsks || zero))}
 			}
-			if !tc.Unknown && gv.why == gateWhyAccess {
-				// Calls that hand out access open data leaving, as gate_why
-				// says on the Card tafs cloud and the apps read. Where only
-				// some do, the others open the tool's own category too, held
-				// by what KIFF does with them (gate_else).
-				tools = append(tools, tool(cardlines.DataOut, gv.gate))
-				if gv.otherwise == "" {
+			if !tc.Unknown && tc.HandsOut {
+				// Calls that hand out access open data leaving, gated as KIFF
+				// gates them (accessGate), whether or not that differs from
+				// the tool's other calls (gate_why says so only where it
+				// does). Where only some calls hand out, the others open the
+				// tool's own category too, held by what KIFF does with them.
+				tools = append(tools, tool(cardlines.DataOut, accessGate(g, gv.class)))
+				if tc.HandsOutEvery {
 					continue
 				}
-				gv.gate = gv.otherwise
+				if gv.why == gateWhyAccess {
+					gv.gate = gv.otherwise
+				}
 			}
 			tools = append(tools, tool(c, gv.gate))
 		}

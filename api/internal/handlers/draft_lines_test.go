@@ -158,6 +158,18 @@ func TestADraftsLinesDrawAHandOutAsDataLeaving(t *testing.T) {
 	if groups, _ := groupsOf(t, out); groups["data_out"] != "cant" || groups["change"] != "goes_ahead" {
 		t.Errorf("some calls hand out: %v", groups)
 	}
+	// An irreversible tool whose every call already asks, and that hands out
+	// on some calls: gate_why is empty (the gates agree), and data leaving
+	// is still drawn.
+	asking := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
+		"update_note": {Class: "irreversible", Known: true, HandsOut: true, HandsOutRead: true}}))
+	held := map[string]any{"id": "rae-share", "subject": "rae", "domain": "gateway", "on_exceed": "owner",
+		"grants":     []map[string]any{{"action": "update_note", "opens": []map[string]any{{"class": "irreversible"}}}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}}
+	_, out = asking.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{held}})
+	if groups, _ := groupsOf(t, out); groups["data_out"] != "asks_first" || groups["change"] != "asks_first" {
+		t.Errorf("an irreversible tool that asks and hands out on some calls: %v", groups)
+	}
 }
 
 // A gated class KIFF lets run (gate open: an opened delete nothing counts;
