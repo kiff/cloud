@@ -74,6 +74,17 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 		}
 	}
 
+	// The control server's tool of the same name is never the vendor's describer, read-only or not: the row is
+	// checked on the classed tool, where Control means on the account's own control server.
+	described := setupDetails("kiff-eval-payments", "GetChargesCharge").classedTool()
+	if !reviewedDescriber(described) {
+		t.Fatal("the details read isn't its app's describer")
+	}
+	described.Control = true
+	if reviewedDescriber(described) {
+		t.Error("the control server's tool is its app's describer, want never")
+	}
+
 	// The broad read beside it keeps its own rows: pinned to a charge on planque's grant it's a read by its
 	// reviewed operation row, and pinned to an operation no row names (the charges list) it isn't lowered by the
 	// describer's.

@@ -90,3 +90,36 @@ type unreadablePause struct{ asks.Store }
 func (unreadablePause) Paused(context.Context, string, string, time.Time) (bool, error) {
 	return false, asks.ErrNotFound
 }
+
+// Invariant: ask_paused is put on a computer's row only for the phone one of that computer's own live sessions, in
+// the caller's account and in phone mode, approves through; a session of another account, a revoked one, one in
+// another mode or one through another device tells the caller nothing
+// Category: approval
+// Attack: a session left from another account, or a revoked one, makes a device read and offer a pause it can't lift
+func TestAComputersAskPauseIsReadOnlyThroughItsOwnLiveSession(t *testing.T) {
+	r := newAskRig(t)
+	h := NewDeviceAuthHandler(r.sess, WithDeviceStore(r.devices), WithDeviceAsks(r.store), WithDeviceClock(func() time.Time { return r.now }))
+	caller := auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askPhone}
+	asking := auth.DeveloperSession{ID: "ds_x", Tenant: askTenant, DeviceID: askMac, ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}
+	revoked := r.now.Add(-time.Minute)
+	for name, c := range map[string]struct {
+		change func(*auth.DeveloperSession)
+		told   bool
+	}{
+		"its own live session":  {func(*auth.DeveloperSession) {}, true},
+		"another account's":     {func(s *auth.DeveloperSession) { s.Tenant = "acct_other" }, false},
+		"revoked":               {func(s *auth.DeveloperSession) { s.RevokedAt = &revoked }, false},
+		"in key mode":           {func(s *auth.DeveloperSession) { s.ApprovalMode = auth.ApprovalModeKey }, false},
+		"through another phone": {func(s *auth.DeveloperSession) { s.ApprovesThrough = "dev_phone2" }, false},
+		"through no phone":      {func(s *auth.DeveloperSession) { s.ApprovesThrough = "" }, false},
+		"another computer's":    {func(s *auth.DeveloperSession) { s.DeviceID = "dev_other_mac" }, false},
+	} {
+		s := asking
+		c.change(&s)
+		row := map[string]any{"id": askMac}
+		h.withAskPaused(context.Background(), row, caller, askMac, []auth.DeveloperSession{s}, r.now)
+		if _, told := row["ask_paused"]; told != c.told {
+			t.Errorf("%s: told %v, want %v", name, told, c.told)
+		}
+	}
+}
