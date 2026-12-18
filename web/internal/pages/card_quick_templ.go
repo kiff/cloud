@@ -105,7 +105,7 @@ func CardQuick(v CardQuickView) templ.Component {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " <form class=\"wk-form\" method=\"post\" action=\"/cards/quick\" novalidate><section class=\"wk-step\" data-wk-step=\"1\" data-wk-check=\"choice:task\" data-wk-msg=\"Pick the job.\" aria-labelledby=\"wk-h1\"><div class=\"wk-head\"><h1 id=\"wk-h1\">What job is this Card for?</h1><p>KIFF sets up the job’s rules from its standard template.</p></div><fieldset class=\"wk-choices\"><legend class=\"wk-sr\">Job</legend> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " <form class=\"wk-form\" method=\"post\" action=\"/cards/quick\" novalidate><section class=\"wk-step\" data-wk-step=\"1\" data-wk-check=\"choice:task\" data-wk-msg=\"Pick the job.\" aria-labelledby=\"wk-h1\"><div class=\"wk-head\"><h1 id=\"wk-h1\">What job is this Card for?</h1><p>A job with no rules yet starts from KIFF’s standard rules for it: you read them and sign them before the Card is issued.</p></div><fieldset class=\"wk-choices\"><legend class=\"wk-sr\">Job</legend> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

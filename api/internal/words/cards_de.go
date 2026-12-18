@@ -19,6 +19,21 @@ func init() {
 		AccessCallAsks:       "Ein Aufruf, der jemandem Zugriff geben würde, fragt dich zuerst",
 		AccessCallRefused:    "Ein Aufruf, der jemandem Zugriff geben würde, wird abgelehnt",
 		EachCallRefused:      "Jeder Aufruf wird abgelehnt",
+		GroupGoesAhead:       "läuft ohne Rückfrage",
+		GroupAsksFirst:       "fragt dich zuerst",
+		GroupHandsToYou:      "übergibt an dich",
+		GroupCant:            "kann er nicht",
+		CatRead:              "Lesen oder navigieren, auch Ergebnisseiten",
+		CatSearch:            "Im Suchfeld der Website suchen oder filtern",
+		CatChange:            "Etwas ändern",
+		CatSend:              "Senden oder veröffentlichen",
+		CatIdentity:          "Anmeldung oder Identität",
+		CatDataOut:           "Weitergabe von Daten",
+		CatMoney:             "Geld",
+		CatClosed:            "Alles andere, was etwas ändert, sendet oder Daten weitergibt",
+		LineUnclearAsks:      "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, fragt er dich zuerst.",
+		LineUnclearCant:      "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht.",
+		Replying:             func(door string) string { return "Antworten über " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Du hast gesagt, „" + tool + "“ liest nur." },
 		KindYouSaidNoDelete:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ ändert nur und löscht nicht." },
@@ -109,10 +124,11 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "darf bis " + amount + " mehr kosten als angezeigt, für " + reasons + ""
 		},
-		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "Schreibwarenläden", "stationery_office_supplies_printing_and_writing_paper": "Bürobedarf- und Papierläden", "book_stores": "Buchhandlungen", "electronics_stores": "Elektronikgeschäfte", "grocery_stores_supermarkets": "Lebensmittelgeschäfte und Supermärkte"},
-		PriceReasons: map[string]string{"shipping": "Versand", "tax": "Steuern"},
-		PaysOnly:     func(list string) string { return "bezahlt nur auf diese Arten, in dieser Reihenfolge: " + list },
-		PayWays:      map[string]string{"shop_system": "eine Karte nur für diese Bestellung, über das eigene System des Shops", "card_on_page": "eine Karte nur für diese Bestellung, auf der Seite des Shops", "chrome_ready": "bereit in deinem Chrome, und du bezahlst mit deiner eigenen Karte", "shop_page": "die Seite des Shops, für dich geöffnet, damit du selbst bezahlst"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "Schreibwarenläden", "stationery_office_supplies_printing_and_writing_paper": "Bürobedarf- und Papierläden", "book_stores": "Buchhandlungen", "electronics_stores": "Elektronikgeschäfte", "grocery_stores_supermarkets": "Lebensmittelgeschäfte und Supermärkte"},
+		PurchaseOverRefused: "ein Kauf über einer Grenze wird abgelehnt",
+		PriceReasons:        map[string]string{"shipping": "Versand", "tax": "Steuern"},
+		PaysOnly:            func(list string) string { return "bezahlt nur auf diese Arten, in dieser Reihenfolge: " + list },
+		PayWays:             map[string]string{"shop_system": "eine Karte nur für diese Bestellung, über das eigene System des Shops", "card_on_page": "eine Karte nur für diese Bestellung, auf der Seite des Shops", "chrome_ready": "bereit in deinem Chrome, und du bezahlst mit deiner eigenen Karte", "shop_page": "die Seite des Shops, für dich geöffnet, damit du selbst bezahlst"},
 	}
 }
 
