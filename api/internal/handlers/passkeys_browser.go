@@ -507,7 +507,7 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 			// and no one is told it wasn't added.
 			h.logger.ErrorContext(r.Context(), "passkeys browser: removing an unrecorded key failed; it stands", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", rerr.Error()))
 			h.tellAdded(r.Context(), id, p, cancel, others)
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not add the passkey"})
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not add the passkey", "message": pw.NotRemoved})
 			return
 		}
 		if p.AddedBy == auth.PasskeyAddedByEmail {
