@@ -168,7 +168,7 @@ func TestABuiltDraftNeverReplacesThePersonsDraft(t *testing.T) {
 // Attack: none; a person whose job is named in Japanese, Arabic or Cyrillic can't build a domain
 // Refused: nothing; "Réservation" is reservation, and 予約, حجز and Заказ each save a parsing draft with a built- slug
 func TestABuiltDomainsThingIsInThePersonsLanguage(t *testing.T) {
-	for thing, want := range map[string]string{"Réservation": "reservation", "予約": "built-", "حجز": "built-", "Заказ": "built-"} {
+	for thing, want := range map[string]string{"Réservation": "reservation", "予約": "built-", "حجز": "built-", "Заказ": "built-", "予約 2": "built-"} {
 		drafts := domain.NewMemoryDraftSource()
 		body := strings.Replace(bookingWalk, `"thing": "Booking"`, `"thing": "`+thing+`"`, 1)
 		if code, out := putBuilt(t, draftAs(drafts, coachKey), body); code != http.StatusOK {

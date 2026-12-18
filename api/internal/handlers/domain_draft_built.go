@@ -125,12 +125,12 @@ func readWalk(w http.ResponseWriter, r *http.Request) (builtWalk, bool) {
 //
 // The thing is in the person's language: its accents are folded
 // ("Réservation" is reservation), and a thing with no Latin letters at all
-// ("予約") gets KIFF's own slug, built- and a digest of the thing, since the
+// ("予約", or "予約 2", whose slug would be 2) gets KIFF's own slug, built- and a digest of the thing, since the
 // person reads the domain by its names, never its slug.
 func builtSlug(thing string) string {
 	folded, _, _ := transform.String(transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn))), thing)
 	slug := domain.Slugify(folded)
-	if slug == "" {
+	if !strings.ContainsFunc(slug, unicode.IsLetter) {
 		sum := sha256.Sum256([]byte(strings.TrimSpace(thing)))
 		slug = "built-" + hex.EncodeToString(sum[:4])
 	}
