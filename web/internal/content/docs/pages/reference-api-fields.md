@@ -20,6 +20,20 @@ When reissuing with `POST /v1/me/mandates`, send each grant's
 the Card's name (60 characters at most); `PUT /v1/me/mandates/{id}/title`
 renames it.
 
+Each Card also has `revision`, its latest revision number, and two
+answers KIFF decides so no client decides them for itself: `active`
+(the Card takes calls now) and `changeable` (a change can still be made:
+not revoked by now, not archived, not ended; a Card that starts later is
+changeable before it starts). Send `expected_revision` with
+`POST /v1/me/mandates` to change a Card only as you read it: `0` for a
+new Card, else the `revision` you read. If the Card moved on, or is no
+longer changeable, nothing is issued and KIFF answers `412`. With `code`
+`card_revised`, read the Card again and make the change from its current
+terms; with `card_not_changeable`, no change can be made to it, so issue
+a new Card instead. A change made this way keeps the Card's start when it
+leaves `valid_from` out, and a revoke set for later. A change neither sets
+nor clears a revoke: revoking is its own route.
+
 `draft_id` names the [agent draft](/docs/reference-agent-drafts) whose
 confirmation or trial issued the Card's current terms, to group Cards by
 draft; a Card last issued directly has none.

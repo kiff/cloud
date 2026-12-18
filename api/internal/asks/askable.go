@@ -9,6 +9,8 @@ import (
 	"net/url"
 	pathpkg "path"
 	"strings"
+
+	"github.com/kiff/cloud/api/internal/profile"
 )
 
 // The services an ask's request goes to.
@@ -17,6 +19,10 @@ const (
 	ServiceTafs = "tafs"
 	// ServiceGateway is KIFF's gateway, where the account's tools connect.
 	ServiceGateway = "gateway"
+	// ServicePlanque is planque, where a Coach connection is approved. It
+	// checks the phone through KIFF's device verify, never the
+	// device-signature route, so its asks close there.
+	ServicePlanque = "planque"
 )
 
 // Route is one act's route, as http.ServeMux reads a pattern.
@@ -55,6 +61,148 @@ var Askable = []Route{
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
 	// Coach's tools step: only the control server's tools (BatchAskable).
 	{ServiceGateway, http.MethodPost, "/v1/connections/batch"},
+	// A Coach connection's approval: planque's grant approve alone, its body
+	// the grant's and the profile's digests (GrantApproveAskable).
+	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"},
+}
+
+// GrantApprove is the askable route that approves a Coach connection at
+// planque.
+var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"}}
+
+// GrantApproveAskable reports whether a grant ask may go to the phone: the
+// grant is one of tenant's, by planque's id shape ("grt_" and 16 base64url
+// characters), and body is the grant's digest and, for a grant with a
+// profile, the profile's digest, and nothing else: {digest, kiff_profile?:
+// {profile_sha256}}, lowercase hex, in its JCS bytes. Hashes only, so the
+// computer can't show the phone words of its own. The profile's words are in
+// the phone's language, which the computer can't know: the phone reads the
+// grant and the words itself, checks both digests against the ask, and signs
+// planque's whole approve body with the words it read (GrantApproveAnswers).
+// No site change, scope, or Setup's kinds: those are the phone's own approve,
+// never asked.
+func GrantApproveAskable(path, tenant string, body []byte) bool {
+	parts := strings.Split(path, "/")
+	// "", v1, accounts, {tenant}, grants, {id}, approve
+	if len(parts) != 7 || parts[3] != tenant || tenant == "" || !grantID(parts[5]) {
+		return false
+	}
+	_, ok := grantApprove(body, false)
+	return ok
+}
+
+// GrantApproveAnswers says whether signed, the approve body the phone
+// signed, answers asked, a grant ask's body: the same grant digest, and the
+// same profile when there is one. The phone adds the profile's words in its
+// own language (words_sha256 and words_lang), which a computer can't know;
+// planque applies them only on KIFF's profile approval, which checks those
+// words against the profile, as for an approve with no ask.
+func GrantApproveAnswers(asked, signed []byte) bool {
+	a, ok := grantApprove(asked, false)
+	if !ok {
+		return false
+	}
+	s, ok := grantApprove(signed, true)
+	return ok && a == s
+}
+
+// grantApprove reads a grant approve body in its JCS bytes alone (keys
+// sorted, no whitespace, no repeated or unknown field, lowercase hex, an
+// empty language left out), and answers what an ask matches on: the grant
+// digest and the profile's digest ("" with no profile). An ask's body
+// (signed false) carries the profile's digest alone; a signed body (signed
+// true) carries the words the phone signed too. Its values are hex and a
+// language tag, so nothing in it is escaped.
+func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, bool) {
+	var out struct{ digest, profile string }
+	if !noRepeatedKeys(body) {
+		return out, false
+	}
+	var req struct {
+		Digest  string `json:"digest"`
+		Profile *struct {
+			ProfileSHA256 string  `json:"profile_sha256"`
+			WordsSHA256   *string `json:"words_sha256"`
+			WordsLang     *string `json:"words_lang"`
+		} `json:"kiff_profile"`
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil || dec.More() || !hexSHA256(req.Digest) {
+		return out, false
+	}
+	canonical := `{"digest":"` + req.Digest + `"`
+	if p := req.Profile; p != nil {
+		if !hexSHA256(p.ProfileSHA256) {
+			return out, false
+		}
+		canonical += `,"kiff_profile":{"profile_sha256":"` + p.ProfileSHA256 + `"`
+		if signed {
+			if p.WordsSHA256 == nil || !hexSHA256(*p.WordsSHA256) || p.WordsLang != nil && !servedLang(*p.WordsLang) {
+				return out, false
+			}
+			if p.WordsLang != nil {
+				canonical += `,"words_lang":"` + *p.WordsLang + `"`
+			}
+			canonical += `,"words_sha256":"` + *p.WordsSHA256 + `"`
+		} else if p.WordsSHA256 != nil || p.WordsLang != nil {
+			// The words are the phone's, in its own language: never the computer's.
+			return out, false
+		}
+		canonical += `}`
+		out.profile = p.ProfileSHA256
+	}
+	if string(body) != canonical+"}" {
+		return out, false
+	}
+	out.digest = req.Digest
+	return out, true
+}
+
+// servedLang is a language KIFF words a profile in, other than English
+// (which the approve leaves out): the words the phone signs are ones KIFF
+// can check at apply.
+func servedLang(lang string) bool {
+	got, ok := profile.WordsLang(lang)
+	return ok && got != "" && got == lang
+}
+
+func grantID(id string) bool {
+	rest, ok := strings.CutPrefix(id, "grt_")
+	if !ok || len(rest) != 16 {
+		return false
+	}
+	for _, r := range rest {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+
+func hexSHA256(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+// langTag is empty or a short BCP 47 tag: letters, digits and hyphens.
+func langTag(s string) bool {
+	if len(s) > 16 {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-') {
+			return false
+		}
+	}
+	return true
 }
 
 // Batch is the askable route whose body is a batch of connections.
@@ -198,6 +346,8 @@ type Hosts struct {
 	KIFF    string
 	Tafs    string
 	Gateway string
+	// Planque is planque's host; unset, nothing of planque's is askable.
+	Planque string
 }
 
 // ErrNotAskable is an ask whose request isn't one Askable names.
@@ -232,6 +382,8 @@ func (h Hosts) Check(method, raw string) (Request, error) {
 		service = ServiceTafs
 	case h.Gateway != "" && host == strings.ToLower(h.Gateway):
 		service = ServiceGateway
+	case h.Planque != "" && host == strings.ToLower(h.Planque):
+		service = ServicePlanque
 	default:
 		return Request{}, ErrNotAskable
 	}

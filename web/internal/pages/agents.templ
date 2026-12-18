@@ -492,11 +492,10 @@ templ agentCards(v AgentDetailView) {
 						<span class={ "ag-card-glyph", templ.KV("is-off", !cardInForce(m, now)) } aria-hidden="true"></span>
 						<span class="ac-sl ag-card-text">
 							<span>{ cardTitle(m) }</span>
-							<small>{ cardActions(m) }
-								if agg := cardAggregates(m); agg != "" {
-									{ " · " + agg }
-								}
-							</small>
+							<small>{ cardActions(m) }</small>
+							if l := cardLines(m); l != "" {
+								<small>{ l }</small>
+							}
 						</span>
 						if cardInForce(m, now) {
 							<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardLines(m) }>{ cardRouteTag(m) }

@@ -406,7 +406,9 @@ type deviceRefusal map[string]string
 
 // check reads a device's fields as /v1/auth/device/start always has: the
 // same rules and the same refusals, for every flow that signs a device in.
-func (f deviceFields) check() (deviceIn, deviceRefusal) {
+// web is true only for a sign-in through tafs on the web's redirect
+// (appToken): the one flow that may name the web platform.
+func (f deviceFields) check(web bool) (deviceIn, deviceRefusal) {
 	var deviceKey []byte
 	if strings.TrimSpace(f.PublicKey) != "" {
 		k, err := auth.ParseDeviceKey(f.PublicKey)
@@ -444,6 +446,26 @@ func (f deviceFields) check() (deviceIn, deviceRefusal) {
 			"detail": "a computer sends approval_public_key, or approval \"passkey\": it never approves with its device key"}
 	}
 	platform := strings.TrimSpace(f.Platform)
+	// tafs on the web is a browser: its key is in software, it holds no
+	// approval key, and it never approves. KIFF holds it to that, whatever
+	// else it sends: key_store software and approval passkey, or refused, and
+	// its session is view-only (mintSession: no approval key, never a phone
+	// that enrols). Its kind is always other, so no name ("Chrome · Android")
+	// makes it a phone.
+	if platform == auth.WebPlatform {
+		switch {
+		case !web:
+			return deviceIn{}, deviceRefusal{"error": "invalid_platform", "detail": "web signs in only through tafs on the web"}
+		case deviceKey == nil || approvalKey != nil || !passkey || f.KeyStore != auth.KeyStoreSoftware:
+			return deviceIn{}, deviceRefusal{"error": "invalid_request", "detail": "web sends public_key, approval \"passkey\" and key_store \"software\", and no approval_public_key"}
+		}
+		deviceName, ok := cleanDeviceName(f.DeviceName)
+		if !ok {
+			return deviceIn{}, deviceRefusal{"error": "invalid_device_name", "detail": "device_name is at most 64 characters, without control characters"}
+		}
+		return deviceIn{deviceKey: deviceKey, passkey: true, keyStore: auth.KeyStoreSoftware, platform: platform, platformSent: true,
+			deviceName: deviceName, kind: auth.DeviceOther}, nil
+	}
 	// A device that names no platform is stored with none, never as a phone:
 	// a missing platform proves nothing, and a computer that left it out must
 	// not pass as an iPhone where a phone is trusted more (planque's window
@@ -474,7 +496,7 @@ func (h *DeviceAuthHandler) start(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	in, refusal := req.check()
+	in, refusal := req.check(false)
 	if refusal != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string(refusal))
 		return
