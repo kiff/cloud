@@ -79,10 +79,15 @@ func TestAPreservedCardWithNoLinesSaysSo(t *testing.T) {
 	}
 }
 
-// A refused change comes back from the POST with the grants it posted but no
-// lines: the form reads them again from the Card in force.
-func TestARefusedChangeShowsTheCardInKIFFsLinesAgain(t *testing.T) {
-	card := preservedCard()
+// refusedRender renders the form as a refused POST does, against an API
+// whose Card in force is card, with posted as the kept grants the form posts.
+func refusedRender(t *testing.T, card apiclient.Mandate, posted []apiclient.MandateGrant) string {
+	return refusedRenderAs(t, card.ID, card, posted)
+}
+
+// refusedRenderAs is refusedRender for a form editing the Card named id.
+func refusedRenderAs(t *testing.T, id string, card apiclient.Mandate, posted []apiclient.MandateGrant) string {
+	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/v1/me/mandates":
@@ -101,13 +106,46 @@ func TestARefusedChangeShowsTheCardInKIFFsLinesAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := NewDashboardHandler(api, nil, StaticBearerSource(), nil)
-	grants, _ := json.Marshal(card.Grants)
-	view := pages.CardNewView{Form: pages.MandateFormValues{ID: "card", PreservedGrants: string(grants)}, SelectedDomain: "refund-control", Rejected: "refused"}
+	grants, _ := json.Marshal(posted)
+	view := pages.CardNewView{Form: pages.MandateFormValues{ID: id, PreservedGrants: string(grants)}, SelectedDomain: "refund-control", Rejected: "refused"}
 	rec := httptest.NewRecorder()
 	h.renderCardForm(rec, httptest.NewRequest("POST", "/cards", nil), session.Session{Bearer: "b"}, view)
+	return rec.Body.String()
+}
+
+// A refused change comes back from the POST with the grants it posted but no
+// lines: the form reads them again from the Card in force.
+func TestARefusedChangeShowsTheCardInKIFFsLinesAgain(t *testing.T) {
+	card := preservedCard()
+	html := refusedRender(t, card, card.Grants)
 	for _, l := range card.Lines {
-		if !strings.Contains(rec.Body.String(), l) {
+		if !strings.Contains(html, l) {
 			t.Errorf("after a refusal, KIFF's line %q is not shown again", l)
 		}
+	}
+}
+
+// If the Card changed between the GET and the refused POST, its lines say
+// other grants than a resubmit would issue: none is shown, and the form asks
+// for a reload (qa-kiff's plant).
+func TestARefusedChangeOnACardThatChangedShowsNoLines(t *testing.T) {
+	card := preservedCard()
+	posted := []apiclient.MandateGrant{
+		{Action: "AUTO_REFUND", EntityStates: []string{"PAID"}, PerActionMax: capOn("sum(amount)", 99999)},
+		{Action: "AUTO_REFUND", EntityStates: []string{"DISPUTED"}, PerActionMax: capOn("sum(amount)", 50000)},
+	}
+	html := refusedRender(t, card, posted)
+	for _, l := range card.Lines {
+		if strings.Contains(html, l) {
+			t.Errorf("the changed Card's line %q is shown beside grants it no longer keeps", l)
+		}
+	}
+	if !strings.Contains(html, "This Card changed since this page opened") {
+		t.Error("the form must say the Card changed and ask for a reload")
+	}
+	gone := card
+	gone.ID = "another"
+	if html := refusedRenderAs(t, "card", gone, card.Grants); !strings.Contains(html, "This Card changed since this page opened") {
+		t.Error("a Card no longer in force must read as changed")
 	}
 }

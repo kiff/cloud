@@ -148,7 +148,9 @@ templ cardWalkForm(v CardNewView) {
 					@wkInfoIcon()
 					<span>This Card’s actions are more detailed than this form can edit, so they are kept exactly as they are. Change them through the API.</span>
 				</aside>
-				if len(v.Form.PreservedLines) > 0 {
+				if v.Form.PreservedChanged {
+					<p class="wk-note">This Card changed since this page opened. Reload it to see its actions before you change it.</p>
+				} else if len(v.Form.PreservedLines) > 0 {
 					<p class="wk-sub">The Card in force reads:</p>
 					<ul class="wk-list">
 						for _, line := range v.Form.PreservedLines {

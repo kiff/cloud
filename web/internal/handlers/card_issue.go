@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -199,10 +200,18 @@ func (h *DashboardHandler) renderCardForm(
 		// A refused change comes back with the grants it posted but not
 		// their lines: read them again from the Card in force, in KIFF's
 		// words. Unread, the form says so rather than wording them itself.
+		// The lines are the Card in force's; they are shown only while its
+		// kept grants are the ones this form posts. If the Card changed in
+		// between, its lines would describe other grants than a resubmit
+		// issues, so the form shows none and asks for a reload.
 		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
+			f.PreservedChanged = true
 			for _, m := range cards {
-				if m.ID == f.ID {
-					f.PreservedLines = m.Lines
+				if m.ID != f.ID {
+					continue
+				}
+				if _, kept := grantsForForm(m); sameGrants(kept, f.PreservedGrants) {
+					f.PreservedLines, f.PreservedChanged = m.Lines, false
 				}
 			}
 		}
@@ -741,4 +750,14 @@ func grantsForForm(m apiclient.Mandate) (simple, preserved string) {
 		return "", ""
 	}
 	return "", string(b)
+}
+
+// sameGrants reports whether two kept-grant lists, as the form carries them
+// (JSON), are the same grants. Unreadable is never the same.
+func sameGrants(a, b string) bool {
+	var ga, gb []apiclient.MandateGrant
+	if json.Unmarshal([]byte(a), &ga) != nil || json.Unmarshal([]byte(b), &gb) != nil {
+		return false
+	}
+	return reflect.DeepEqual(ga, gb)
 }

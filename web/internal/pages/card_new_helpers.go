@@ -88,7 +88,11 @@ type MandateFormValues struct {
 	// shows these read-only, never wording the grants itself. Display
 	// only: never posted, never part of what is issued.
 	PreservedLines []string
-	Window         string
+	// PreservedChanged is set when, on a refused change, the Card in force
+	// no longer keeps the grants this form posts: its lines are not shown,
+	// and the form asks for a reload.
+	PreservedChanged bool
+	Window           string
 	// States narrows a granted action to some of the entity states the
 	// domain already allows it in, keyed by action name. An action
 	// absent here, or present with nothing selected, keeps the
