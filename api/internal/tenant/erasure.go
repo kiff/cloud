@@ -71,12 +71,13 @@ var cloudMetaErased = []string{
 	"device_asks",
 	"device_ask_pauses",
 	"developer_sessions",
-	"pairings",         // computers a phone approved, with their keys and names
-	"passkeys",         // a computer's own passkey: its public key and counter
-	"approval_checks",  // KIFF's checks of approvals, before the devices they name
-	"approval_windows", // Before the devices they name
-	"approval_devices", // After the sessions that name them
-	"support_tickets",  // its messages are deleted first, through ticket_id
+	"pairings",              // computers a phone approved, with their keys and names
+	"passkey_browser_flows", // a browser's passkey adds: their flow and code, only hashed
+	"passkeys",              // a computer's own passkey: its public key and counter
+	"approval_checks",       // KIFF's checks of approvals, before the devices they name
+	"approval_windows",      // Before the devices they name
+	"approval_devices",      // After the sessions that name them
+	"support_tickets",       // its messages are deleted first, through ticket_id
 	// The database copy. Anchored hashes stay on chain, unlinkable once
 	// the salt is destroyed. A reported payment's report goes with it.
 	"payment_reports",

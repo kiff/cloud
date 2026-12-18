@@ -253,6 +253,17 @@ KIFF_ANCHOR_INTERVAL="${KIFF_ANCHOR_INTERVAL:-30s}"
 # non-reversible hash of the subject and will never match the gate.
 KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS:-}"
 
+# The operators who may make money writes in /ops (a plan change, bonus credits, an
+# account's rate), each approved with their own KIFF passkey (the api's WithOpsMoney).
+# Clerk subjects, as KIFF_OPS_SUBJECTS, and a shorter list. Unset or "-": no one, so every
+# money write is refused. Anything but a comma-separated list of user_… subjects stops the
+# deploy, so a value can never add a line to api.env.
+KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS:-}"
+if [ "$KIFF_OPS_MONEY_SUBJECTS" = "-" ]; then KIFF_OPS_MONEY_SUBJECTS=""; fi
+if [ -n "$KIFF_OPS_MONEY_SUBJECTS" ] && { [[ "$KIFF_OPS_MONEY_SUBJECTS" == *$'\n'* ]] || ! [[ "$KIFF_OPS_MONEY_SUBJECTS" =~ ^user_[A-Za-z0-9]+(,user_[A-Za-z0-9]+)*$ ]]; }; then
+	fail "KIFF_OPS_MONEY_SUBJECTS must be Clerk subjects (user_…), comma-separated; refusing to deploy" 2
+fi
+
 # The planques that send relay calls on KIFF's permits; each confirms the
 # owner's halt. Comma-separated. Override via
 # .env.deploy / env.
@@ -625,6 +636,7 @@ KIFF_ANCHOR_RPC_URL="${KIFF_ANCHOR_RPC_URL}"
 KIFF_ANCHOR_CONTRACT="${KIFF_ANCHOR_CONTRACT}"
 KIFF_ANCHOR_INTERVAL="${KIFF_ANCHOR_INTERVAL}"
 KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
+KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
 KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT}"
@@ -954,6 +966,7 @@ KIFF_ANCHOR_RPC_URL=\${KIFF_ANCHOR_RPC_URL}
 KIFF_ANCHOR_CONTRACT=\${KIFF_ANCHOR_CONTRACT}
 KIFF_ANCHOR_INTERVAL=\${KIFF_ANCHOR_INTERVAL}
 KIFF_OPS_SUBJECTS=\${KIFF_OPS_SUBJECTS}
+KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}
 KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
 KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}
 KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}

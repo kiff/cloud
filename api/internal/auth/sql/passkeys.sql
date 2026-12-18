@@ -40,3 +40,49 @@ ALTER TABLE cloud_meta.passkeys ADD COLUMN IF NOT EXISTS key_id TEXT NULL;
 ALTER TABLE cloud_meta.passkeys ADD COLUMN IF NOT EXISTS name TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.passkeys ADD COLUMN IF NOT EXISTS synced BOOLEAN NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS passkeys_key_id_idx ON cloud_meta.passkeys (key_id) WHERE key_id IS NOT NULL;
+
+-- A passkey added in a browser (POST /v1/me/passkeys/browser): how
+-- ('passkey', approved by one of the person's own; 'email', on a code sent to
+-- the account's email; '' for the tafs app's), until when one added by email
+-- approves nothing (hold_until, server time at the add, written once), and
+-- the SHA-256 of its cancel link's token (single use, while held).
+ALTER TABLE cloud_meta.passkeys ADD COLUMN IF NOT EXISTS added_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.passkeys ADD COLUMN IF NOT EXISTS hold_until TIMESTAMPTZ NULL;
+ALTER TABLE cloud_meta.passkeys ADD COLUMN IF NOT EXISTS cancel_hash BYTEA NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS passkeys_cancel_hash_idx ON cloud_meta.passkeys (cancel_hash) WHERE cancel_hash IS NOT NULL;
+-- A credential is on one account at most, whatever its state.
+CREATE INDEX IF NOT EXISTS passkeys_credential_idx ON cloud_meta.passkeys (credential_id);
+-- The day limits read these.
+CREATE INDEX IF NOT EXISTS passkeys_browser_adds_idx ON cloud_meta.passkeys (tenant_id, created_at) WHERE added_by <> '';
+
+-- hold_until is written once, at the add: no update sets or shortens it.
+CREATE OR REPLACE FUNCTION cloud_meta.passkeys_keep_hold() RETURNS trigger AS $$
+BEGIN
+    NEW.hold_until := OLD.hold_until;
+    NEW.added_by := OLD.added_by;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS passkeys_keep_hold ON cloud_meta.passkeys;
+CREATE TRIGGER passkeys_keep_hold BEFORE UPDATE ON cloud_meta.passkeys
+    FOR EACH ROW EXECUTE FUNCTION cloud_meta.passkeys_keep_hold();
+
+-- A browser's add of a passkey, from its start to its one use: the challenge's
+-- issued_at, which path approves it ('passkey' or 'email'), and for email the
+-- SHA-256 of the code sent. A new start spends the person's earlier ones. KIFF
+-- keeps the flow id and the code only hashed.
+CREATE TABLE IF NOT EXISTS cloud_meta.passkey_browser_flows (
+    flow_hash  BYTEA       PRIMARY KEY,
+    tenant_id  TEXT        NOT NULL
+        REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    subject    TEXT        NOT NULL,
+    issued_at  TEXT        NOT NULL,
+    path       TEXT        NOT NULL CHECK (path IN ('passkey', 'email')),
+    code_hash  BYTEA       NULL,
+    tries      INT         NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    spent_at   TIMESTAMPTZ NULL
+);
+CREATE INDEX IF NOT EXISTS passkey_browser_flows_person_idx
+    ON cloud_meta.passkey_browser_flows (tenant_id, subject) WHERE spent_at IS NULL;

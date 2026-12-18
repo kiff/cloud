@@ -1964,6 +1964,19 @@ func newRouter(deps routerDeps) http.Handler {
 	if deviceAuth != nil {
 		deviceAuth.RegisterAuthenticated(authed)
 	}
+	// kiff.dev's "Add a passkey", for an owner or admin with no tafs app: a
+	// recent sign-in, then their own passkey, or a code to the account's email
+	// when nobody on the account can sign (held for a day). It is mounted only
+	// with every store and sender it needs.
+	if mn, ok := deps.customerNotifier.(notify.MembershipNotifier); ok && deps.customerNotifier != nil && deps.ownerEmail != nil &&
+		memberSvc != nil && deps.deviceStore != nil && deps.passkeys != nil && deps.signedRequests != nil && deps.pool != nil {
+		browserPasskeys := handlers.NewBrowserPasskeysHandler(handlers.BrowserPasskeysDeps{
+			Passkeys: deps.passkeys, Flows: auth.NewPostgresBrowserFlows(deps.pool), Devices: deps.deviceStore, Members: memberSvc,
+			StepUp: deps.stepUp, Emails: owneremail.NewClerkEmailLookup(), Notices: mn, Tenants: deps.tenantStore,
+			Signed: deps.signedRequests, AppBaseURL: deps.appBaseURL, Logger: deps.logger})
+		browserPasskeys.RegisterAuthenticated(authed)
+		browserPasskeys.RegisterPublic(mux)
+	}
 	// A computer's asks; told below which held calls only the phone answers.
 	var asksHandler *handlers.AsksHandler
 	// planque checks a person's device signature with KIFF.

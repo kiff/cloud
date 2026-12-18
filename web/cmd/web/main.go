@@ -351,6 +351,12 @@ func run() error {
 	restorePage := handlers.AccountRestore(sessionAPIClient, logger)
 	mux.Handle("GET /account/restore/{token}", restorePage)
 	mux.Handle("POST /account/restore/{token}", restorePage)
+	// The page a held passkey's emailed cancel link opens: GET shows a
+	// button, its POST (same-origin only) removes that one passkey in its
+	// first day. The token rides in the link's fragment, never in a path.
+	cancelPage := handlers.PasskeyCancel(sessionAPIClient, logger)
+	mux.Handle("GET /passkeys/cancel", cancelPage)
+	mux.Handle("POST /passkeys/cancel", cancelPage)
 	mux.Handle("GET /terms", handlers.Terms())
 	mux.Handle("GET /legal/dpa", handlers.DPA())
 	mux.Handle("GET /legal/sla", handlers.SLA())

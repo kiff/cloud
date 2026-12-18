@@ -356,6 +356,31 @@ func (s *Service) RecordKeysRevoked(ctx context.Context, tenantID string, actor 
 	})
 }
 
+// RecordPasskeyAdded audits a passkey added in a browser (AuditPasskeyAdded): by the person themself, how ("passkey" or
+// "email"), and for an email code when its hold ends.
+func (s *Service) RecordPasskeyAdded(ctx context.Context, tenantID string, actor Actor, keyID, by string, holdUntil *time.Time) error {
+	v := "key=" + keyID + ",by=" + by
+	if holdUntil != nil {
+		v += ",hold_until=" + holdUntil.UTC().Format(time.RFC3339)
+	}
+	return s.Store.Mutate(ctx, tenantID, func(tx Tx) error {
+		return audit(tx, actor, AuditPasskeyAdded, actor.Subject, "", v)
+	})
+}
+
+// RecordPasskeyCancelled audits a held passkey removed in its hold (AuditPasskeyCancelled): whose it was, and how
+// ("admin" or "link"). The actor is the owner or admin who removed it, or "" for the link.
+func (s *Service) RecordPasskeyCancelled(ctx context.Context, tenantID string, actor Actor, owner, keyID, how string) error {
+	return s.Store.Mutate(ctx, tenantID, func(tx Tx) error {
+		return audit(tx, actor, AuditPasskeyCancelled, owner, "", "key="+keyID+",how="+how)
+	})
+}
+
+// List delegates to the store: the account's members.
+func (s *Service) List(ctx context.Context, tenantID string) ([]Member, error) {
+	return s.Store.List(ctx, tenantID)
+}
+
 // Latest delegates to the store (auth.Memberships).
 func (s *Service) Latest(ctx context.Context, tenantID, subject string) (Member, error) {
 	return s.Store.Latest(ctx, tenantID, subject)
