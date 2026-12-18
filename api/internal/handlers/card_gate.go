@@ -133,13 +133,13 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			}
 		}
 	}
-	// A Card whose count of 0 holds every call of the action (HoldsCallsOf,
-	// "Each call asks you first") stops each one before it runs, whatever
-	// its class: where it comes home, KIFF holds it for the owner
+	// A Card whose count of 0 holds every call of the action (StopsCallsOf,
+	// in any window; "Each call asks you first" on a calendar day) stops each
+	// one before it runs, whatever its class: where it comes home, KIFF holds it for the owner
 	// (askEachCall), so the grant asks, a read or a change too. Where the
 	// class is closed, K4 refuses before anything is counted. No opening
 	// then runs within the figures: every call asks.
-	zero := m.HoldsCallsOf(g.Action)
+	zero := m.StopsCallsOf(g.Action)
 	if zero && m.ComesHome() && v.gate != gateClosed {
 		v.gate, v.within = gateAsks, nil
 	}
@@ -377,12 +377,14 @@ func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 		m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: q, Limit: int64(jsonNumber(a["limit"])),
 			Window: mandate.Window(jsonStr(a["window"])), Origin: mandate.Origin(jsonStr(a["origin"]))})
 	}
-	// What the Card does past its limits: refuse only where it says so. A
-	// draft that names none (OnExceedKeep) is a new Card's default, owner;
-	// a Card in force is read with its own (withKindFloorsBeside's self).
+	// What the Card does past its limits, as policyView reads it: owner, or
+	// refuse for any other value. A draft that names none (OnExceedKeep) is a
+	// new Card's default, owner; the draft view sets the policy it would be
+	// issued with first, and a Card in force is read with its own
+	// (withKindFloorsBeside's self).
 	m.OnExceed = mandate.OnExceedOwner
-	if jsonStr(card["on_exceed"]) == mandate.OnExceedRefuse {
-		m.OnExceed = mandate.OnExceedRefuse
+	if p := jsonStr(card["on_exceed"]); p != "" && p != mandate.OnExceedKeep {
+		m.OnExceed = policyView(p)
 	}
 	return m, true
 }

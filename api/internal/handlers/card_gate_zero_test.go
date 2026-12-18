@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"net/http"
 	"testing"
 	"time"
 
@@ -11,7 +12,7 @@ import (
 // Invariant: a grant on a Card whose count of 0 holds every call of its action ("Each call asks you first") is served asks where the Card comes home, a read's and a change's too, and closed where it doesn't, as KIFF decides those calls: the count's breach holds each one for the owner or refuses it
 // Category: authority
 // Attack: a read the person agreed "asks you each time" is drafted on a Card that holds every call, KIFF holds each one, but the served gate says none, so an app or a check that reads the gate says the read runs unasked and refuses the right Card, or a Card that refuses every call reads as running within its limits
-// Refused: each row is checked against mandate.Trial on the same Card and call; a count of 0 over other actions, or one that isn't a calendar day's, changes nothing
+// Refused: each row, in each window a total resets over, is checked against mandate.Trial on the same Card and call; a hands-out read keeps its access gate where the Card comes home and loses it where the Card refuses; a count of 0 over other actions, or per item, changes nothing
 func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 	classes := map[string]tooloutcome.ToolClass{
 		"read_charge":    {Class: "read", Known: true, HandsOutRead: true},
@@ -21,71 +22,90 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		"refund":         {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
 		"share_link":     {Class: "irreversible", Known: true, HandsOut: true, HandsOutRead: true},
 		"archive":        {Class: "delete", Known: true, HandsOutRead: true},
+		"share_read":     {Class: "read", Known: true, HandsOut: true, HandsOutRead: true},
 	}
 	type row struct {
 		action, opens string
 		within        bool
 		home, refused string // the gate where the Card comes home, and where it refuses
+		homeWhy       string // gate_why where it comes home, with gate_else asks
 	}
 	rows := []row{
-		{"read_charge", "", false, gateAsks, gateClosed},
-		{"update_contact", "", false, gateAsks, gateClosed},
-		{"send_invoice", "irreversible", false, gateAsks, gateClosed},
-		{"delete_draft", "delete", false, gateAsks, gateClosed},
-		{"refund", "money", true, gateAsks, gateClosed},
-		{"share_link", "irreversible", false, gateAsks, gateClosed},
+		{"read_charge", "", false, gateAsks, gateClosed, ""},
+		{"update_contact", "", false, gateAsks, gateClosed, ""},
+		{"send_invoice", "irreversible", false, gateAsks, gateClosed, ""},
+		{"delete_draft", "delete", false, gateAsks, gateClosed, ""},
+		{"refund", "money", true, gateAsks, gateClosed, ""},
+		{"share_link", "irreversible", false, gateAsks, gateClosed, ""},
 		// A class the Card doesn't open is closed either way: K4 refuses it
 		// before anything is counted.
-		{"archive", "", false, gateClosed, gateClosed},
+		{"archive", "", false, gateClosed, gateClosed, ""},
+		// A read whose calls may hand out access, irreversible unopened: those
+		// calls are closed (gate_why access) and the others ask where the Card
+		// comes home; where it refuses, every call is refused alike.
+		{"share_read", "", false, gateClosed, gateClosed, gateWhyAccess},
 	}
 	cap5 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
-	zero := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}
 	now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
-	for _, onExceed := range []string{mandate.OnExceedOwner, mandate.OnExceedRefuse} {
-		for _, r := range rows {
-			g := mandate.Grant{Action: r.action}
-			if r.opens != "" {
-				g.Opens = []mandate.Opening{{Class: r.opens, Within: r.within}}
-			}
-			if r.within {
-				g.PerAction = cap5
-			}
-			m := mandate.Mandate{ID: "card-zero", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
-				Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{zero, daySum}, OnExceed: onExceed,
-				ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
-			tc := classes[r.action]
-			v := gateOfBeside(m, g, tc, nil, now)
-			want := r.home
-			if onExceed == mandate.OnExceedRefuse {
-				want = r.refused
-			}
-			if v.gate != want {
-				t.Errorf("%s on a Card that %s past its limits: gate %s, want %s", r.action, onExceed, v.gate, want)
-			}
-			if v.gate != gateAsks && (v.why != "" || v.otherwise != "") || len(v.within) > 0 {
-				t.Errorf("%s (%s): why %q else %q within %v, want none: every call is held or refused alike", r.action, onExceed, v.why, v.otherwise, v.within)
-			}
-			// The same call, through KIFF's decide: held for the owner where
-			// the gate asks, refused where it's closed.
-			req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: r.action,
-				Parameters: map[string]int64{"amount_cents": 100}, K4: true, Class: tc.Class, AmountArg: tc.Amount}
-			if tc.HandsOut || tc.Class == mandate.ClassMoney || tc.Class == mandate.ClassIrreversible {
-				req.OwnerAsk, req.OwnerAskWhy = "each_call", "every call waits for approval"
-				req.OwnerAskUnlessCounted = !tc.HandsOut
-			}
-			d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if d.Allowed() {
-				t.Errorf("%s (%s): KIFF runs it unasked (%s), the gate says %s", r.action, onExceed, d.Outcome, v.gate)
-			}
-			if want == gateClosed && d.Outcome != mandate.OutcomeCategoryClosed && onExceed == mandate.OnExceedOwner {
-				t.Errorf("%s (%s): KIFF decides %s, the gate says closed", r.action, onExceed, d.Outcome)
+	windows := []mandate.Window{mandate.WindowCalendarDay, mandate.WindowRollingHour, mandate.WindowRollingDay, mandate.WindowRollingWeek, mandate.WindowLifetime}
+	for _, window := range windows {
+		zero := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: window}
+		for _, onExceed := range []string{mandate.OnExceedOwner, mandate.OnExceedRefuse} {
+			for _, r := range rows {
+				g := mandate.Grant{Action: r.action}
+				if r.opens != "" {
+					g.Opens = []mandate.Opening{{Class: r.opens, Within: r.within}}
+				}
+				if r.within {
+					g.PerAction = cap5
+				}
+				m := mandate.Mandate{ID: "card-zero", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
+					Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{zero, daySum}, OnExceed: onExceed,
+					ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+				tc := classes[r.action]
+				v := gateOfBeside(m, g, tc, nil, now)
+				want := r.home
+				if onExceed == mandate.OnExceedRefuse {
+					want = r.refused
+				}
+				if v.gate != want {
+					t.Errorf("%s, a count of 0 %s, on a Card that %s past its limits: gate %s, want %s", r.action, window, onExceed, v.gate, want)
+				}
+				wantWhy, wantElse := "", ""
+				if onExceed == mandate.OnExceedOwner && r.homeWhy != "" {
+					wantWhy, wantElse = r.homeWhy, gateAsks
+				}
+				if v.why != wantWhy || v.otherwise != wantElse || len(v.within) > 0 {
+					t.Errorf("%s (%s, %s): why %q else %q within %v, want why %q else %q and none within", r.action, window, onExceed, v.why, v.otherwise, v.within, wantWhy, wantElse)
+				}
+				// The same call, through KIFF's decide: held for the owner where
+				// the gate asks, refused where it's closed.
+				req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: r.action,
+					Parameters: map[string]int64{"amount_cents": 100}, K4: true, Class: tc.Class, AmountArg: tc.Amount}
+				if tc.HandsOut || tc.Class == mandate.ClassMoney || tc.Class == mandate.ClassIrreversible {
+					req.OwnerAsk, req.OwnerAskWhy = "each_call", "every call waits for approval"
+					req.OwnerAskUnlessCounted = !tc.HandsOut
+				}
+				// A call that hands out access is irreversible at least (the
+				// gateway's CallClassBy).
+				if tc.HandsOut && mandate.ClassRank(req.Class) < mandate.ClassRank(mandate.ClassIrreversible) {
+					req.Class = mandate.ClassIrreversible
+				}
+				d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if d.Allowed() {
+					t.Errorf("%s (%s, %s): KIFF runs it unasked (%s), the gate says %s", r.action, window, onExceed, d.Outcome, v.gate)
+				}
+				if want == gateClosed && d.Outcome != mandate.OutcomeCategoryClosed && onExceed == mandate.OnExceedOwner {
+					t.Errorf("%s (%s, %s): KIFF decides %s, the gate says closed", r.action, window, onExceed, d.Outcome)
+				}
 			}
 		}
 	}
+	zero := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay}
 
 	// A refund opened to run within its figures in test mode alone, and
 	// asked otherwise: without the count of 0, its test-mode opening runs
@@ -101,11 +121,12 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		}
 	}
 
-	// A count of 0 that doesn't hold the action, or isn't a calendar day's,
-	// leaves the gate as the class gives it.
+	// A count of 0 over other actions leaves the gate as the class gives it,
+	// and so does one per item: it stops only the calls of an action that
+	// declares its item, which the Card alone doesn't say (StopsCallsOf).
 	for name, agg := range map[string]mandate.Aggregate{
 		"another action": {Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"send_invoice"}}, Limit: 0, Window: mandate.WindowCalendarDay},
-		"an hour's":      {Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowRollingHour},
+		"each invoice":   {Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowRollingHour},
 	} {
 		g := mandate.Grant{Action: "read_charge"}
 		m := mandate.Mandate{ID: "card-other", Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{agg}, OnExceed: mandate.OnExceedOwner}
@@ -127,8 +148,57 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 	if withKindFloors(card, classes); jsonObjects(card["grants"])[0]["gate"] != gateAsks {
 		t.Errorf("served with no on_exceed: %v, want gate asks", jsonObjects(card["grants"])[0])
 	}
-	card["on_exceed"] = "refuse"
-	if withKindFloors(card, classes); jsonObjects(card["grants"])[0]["gate"] != gateClosed {
-		t.Errorf("served on a Card that refuses: %v, want gate closed", jsonObjects(card["grants"])[0])
+	for _, policy := range []string{"refuse", "anything else"} {
+		card["on_exceed"] = policy
+		if withKindFloors(card, classes); jsonObjects(card["grants"])[0]["gate"] != gateClosed {
+			t.Errorf("served with on_exceed %q: %v, want gate closed, as policyView reads it", policy, jsonObjects(card["grants"])[0])
+		}
+	}
+}
+
+// Invariant: a draft's served gate for a count of 0 reads the policy the Card would be issued with: a revision that names none keeps the Card in force's, so a refusing Card's grant is served closed, never asks
+// Category: authority
+// Attack: an agent re-drafts a refusing Card without its policy, and the person is shown "asks you each time" for calls KIFF will refuse
+// Refused: the draft view settles on_exceed before it serves each grant's gate
+func TestADraftsCountOfZeroIsServedUnderThePolicyItWouldBeIssuedWith(t *testing.T) {
+	tools := classedTools{"refund": {Class: "read", Known: true, HandsOutRead: true}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	zeroDay := func(id, agent, policy string) map[string]any {
+		c := card(id, agent)
+		c["aggregates"] = []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"},
+			{"quantity": "sum(amount_cents)", "limit": 200000, "window": "calendar_day"}}
+		if policy != "" {
+			c["on_exceed"] = policy
+		}
+		return c
+	}
+	gate := func(d map[string]any) any {
+		t.Helper()
+		cards, _ := d["cards"].([]any)
+		if len(cards) != 1 {
+			t.Fatalf("draft: %v", d)
+		}
+		c, _ := cards[0].(map[string]any)
+		grants, _ := c["grants"].([]any)
+		g, _ := grants[0].(map[string]any)
+		return g["gate"]
+	}
+	// A new Card that names no policy comes home: each call asks.
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "bo", "cards": []any{zeroDay("bo-refund", "bo", "")}})
+	if code != http.StatusCreated || gate(d) != gateAsks {
+		t.Fatalf("a new Card, no policy: %d gate %v", code, gate(d))
+	}
+	// Rae's Card in force refuses past its limits; a revision naming no
+	// policy keeps it, so its grant is closed.
+	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{zeroDay("rae-refund", "rae", "refuse")}}); code != http.StatusCreated || d["status"] != "confirmed" {
+		t.Fatalf("start rae: %d %v", code, d)
+	}
+	code, d = r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{zeroDay("rae-refund", "rae", "")}})
+	if code != http.StatusCreated || gate(d) != gateClosed {
+		t.Fatalf("a revision of a refusing Card, no policy: %d gate %v", code, gate(d))
+	}
+	code, d = r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{zeroDay("rae-refund", "rae", "owner")}})
+	if code != http.StatusCreated || gate(d) != gateAsks {
+		t.Fatalf("a revision that comes home: %d gate %v", code, gate(d))
 	}
 }

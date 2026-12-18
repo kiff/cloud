@@ -58,8 +58,17 @@ func (a Aggregate) OwnerTotalOn(action, arg string) bool {
 // call of the Card holds: past it a call is held for its owner or refused,
 // so no call runs unasked.
 func (a Aggregate) HoldsCallsOf(action string) bool {
-	return a.Quantity.Kind == KindCount && a.Window == WindowCalendarDay && a.Limit == 0 &&
-		a.Quantity.CallsOf(action)
+	return a.StopsCallsOf(action) && a.Window == WindowCalendarDay
+}
+
+// StopsCallsOf says whether a stops every call of action before it runs, as
+// the decision breaches it: a count of 0, in any window, for no item, of
+// every call or of the actions it lists (action among them). HoldsCallsOf is
+// its calendar day alone, the one the Card's lines word as "Each call asks
+// you first". A count of 0 per item stops only the calls of an action that
+// declares its item, which the Card alone doesn't say, so it isn't one.
+func (a Aggregate) StopsCallsOf(action string) bool {
+	return a.Quantity.Kind == KindCount && a.Limit == 0 && a.Quantity.CallsOf(action)
 }
 
 // OpensClass says whether g opens class for some of its calls: an opening
@@ -138,6 +147,17 @@ func (m Mandate) OnlyGuardCountsFor(action string) bool {
 func (m Mandate) OwnerTotalFor(action, arg string) bool {
 	for _, a := range m.Aggregates {
 		if a.OwnerTotalOn(action, arg) {
+			return true
+		}
+	}
+	return false
+}
+
+// StopsCallsOf says whether m stops every call of action before it runs, in
+// any window (Aggregate.StopsCallsOf).
+func (m Mandate) StopsCallsOf(action string) bool {
+	for _, a := range m.Aggregates {
+		if a.StopsCallsOf(action) {
 			return true
 		}
 	}
