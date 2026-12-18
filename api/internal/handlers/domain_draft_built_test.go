@@ -1,7 +1,9 @@
 package handlers_test
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -239,5 +241,32 @@ func TestABuiltDomainNeverLandsOnADomainItWouldOverwrite(t *testing.T) {
 		if d := parsed.Spec.Domain; d == avoid || slices.Contains(ids, d) || !strings.HasPrefix(d, avoid+"-own") {
 			t.Errorf("%s: domain %q, want %s-own… and none of %v", thing, d, avoid, ids)
 		}
+	}
+}
+
+// unreadSource is a source whose list of the account's domains can't be read.
+type unreadSource struct{ *domain.MemorySource }
+
+func (unreadSource) List(context.Context, string) ([]domain.TenantDomain, error) {
+	return nil, errors.New("the domains table is unreachable")
+}
+
+// Invariant: a built domain's slug is picked only against the account's domains as read: when they can't be read, no
+// draft is saved
+// Category: authority
+// Attack: a failed read leaves no domain in force to avoid, so the built slug lands on one, which activation would rewrite
+// Refused: 503, and the account has no draft
+func TestABuiltDomainIsNotSavedWhenTheDomainsInForceCantBeRead(t *testing.T) {
+	drafts := domain.NewMemoryDraftSource()
+	h := handlers.NewDraftHandler(unreadSource{domain.NewMemorySource()}, drafts, executors.DefaultRegistry(), &fakeResetter{}, nil)
+	mux := http.NewServeMux()
+	h.Register(mux)
+	rec := httptest.NewRecorder()
+	withFakeIdentity(mux, coachKey).ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft/built", strings.NewReader(bookingWalk)))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("built with the domains unread: %d %s, want 503", rec.Code, rec.Body.String())
+	}
+	if td, err := drafts.Load(t.Context(), "tenant-A"); err == nil && len(td.YAML) > 0 {
+		t.Fatalf("a draft was saved with the domains unread: %s", td.YAML)
 	}
 }
