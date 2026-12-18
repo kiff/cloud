@@ -83,7 +83,11 @@ than the Cards. A door's line comes from the submit's `doors`: each of
 the taf's doors that replies, with its `id` and `replies` (`auto`
 or `ask`). The lines are part of the draft's version, so what the person
 confirms is what they read. A `lines` field in a submit is accepted and
-never read: KIFF draws the lines itself.
+never read: KIFF draws the lines itself. A draft whose Cards let a tool
+KIFF can't class run with no Card holding it is refused with `422`
+`unclear_unheld`: no line could say what it does, so it goes on a Card
+that holds it, or off. When the account's tools can't be read, the draft
+carries no `category_lines` rather than guessed ones, and isn't refused.
 
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one
