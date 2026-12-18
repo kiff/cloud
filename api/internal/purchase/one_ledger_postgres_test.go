@@ -210,3 +210,41 @@ func TestACaseIsNeverApprovedWithoutItsCardsDraw(t *testing.T) {
 		t.Fatalf("the case of a pay no Card drew for is %s", row.State)
 	}
 }
+
+// Invariant: a buy decided in its Card's transaction and the owner's
+// approve-once on another case of the same Card, at once, both finish: the
+// locks are always taken Card first, then the purchase's, so the two never
+// wait on each other in a cycle.
+// Category: money
+// Attack: a buy and an approve-once on one Card at the same moment, deadlocked on each other's lock
+// Refused: nothing; both finish in time
+func TestABuyBesideAnApproveOnceOnTheSameCardBothFinish(t *testing.T) {
+	s, a, _ := oneLedger(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	for round := 0; round < 5; round++ {
+		bought, asked := newCase(t, fmt.Sprintf("pc_buy_%d", round)), newCase(t, fmt.Sprintf("pc_ask_%d", round))
+		db, da := open(t, s, bought), open(t, s, asked)
+		var wg sync.WaitGroup
+		var buyErr, askErr error
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			_, buyErr = a.Authorize(ctx, "t_acme", pid(t, fmt.Sprint("buy", round)), buy(s, bought, db))
+		}()
+		go func() {
+			defer wg.Done()
+			askErr = s.Decide(ctx, asked.Tenant, asked.CaseID, asked.Version, da, owner)
+		}()
+		wg.Wait()
+		if ctx.Err() != nil {
+			t.Fatalf("round %d: a buy beside an approve-once didn't finish: %v, %v", round, buyErr, askErr)
+		}
+		if buyErr != nil || (askErr != nil && !errors.Is(askErr, ErrOverCard) && !errors.Is(askErr, ErrRoomTaken)) {
+			t.Fatalf("round %d: buy %v, approve-once %v", round, buyErr, askErr)
+		}
+		if _, err := s.Pool.Exec(ctx, `DELETE FROM cloud_meta.mandate_draws WHERE tenant_id = 't_acme'`); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
