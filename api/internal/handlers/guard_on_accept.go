@@ -24,11 +24,29 @@ func WithGuardOnAccept(on bool) MandatesOption {
 // owner's own: a signed ceiling is never taken away. changed says whether
 // raw differs from what came in.
 func guardsOnAccept(raw []json.RawMessage, cards, inForce []mandate.Mandate, classOf func(string) string, now time.Time) ([]json.RawMessage, bool) {
+	out, ch := guardsApplied(raw, cards, inForce, classOf, now)
+	return out, ch.changed()
+}
+
+// guardChange is what guardsApplied did to a draft's Cards: the index of
+// each Card KIFF added its ceiling to, carrying none before, and whether it
+// removed or reshaped a ceiling a Card carried. Adding only narrows, so a
+// signed draft takes it when the digest it signed names it (guardLine);
+// removing widens past the signature, so a signed draft never takes it.
+type guardChange struct {
+	added    []int
+	reshaped bool
+}
+
+func (c guardChange) changed() bool { return len(c.added) > 0 || c.reshaped }
+
+// guardsApplied is guardsOnAccept, saying what it changed (guardChange).
+func guardsApplied(raw []json.RawMessage, cards, inForce []mandate.Mandate, classOf func(string) string, now time.Time) ([]json.RawMessage, guardChange) {
+	var ch guardChange
 	if len(raw) != len(cards) {
-		return raw, false
+		return raw, ch
 	}
 	out := make([]json.RawMessage, len(raw))
-	changed := false
 	for i, c := range cards {
 		others := make([]mandate.Mandate, 0, len(cards))
 		for j, o := range cards {
@@ -39,7 +57,7 @@ func guardsOnAccept(raw []json.RawMessage, cards, inForce []mandate.Mandate, cla
 		add := kiffWantsGuard(c, others, inForce, classOf, now)
 		var body map[string]any
 		if err := json.Unmarshal(raw[i], &body); err != nil {
-			return raw, false
+			return raw, guardChange{}
 		}
 		aggs, _ := body["aggregates"].([]any)
 		kept := make([]any, 0, len(aggs)+1)
@@ -69,12 +87,19 @@ func guardsOnAccept(raw []json.RawMessage, cards, inForce []mandate.Mandate, cla
 		}
 		b, err := json.Marshal(body)
 		if err != nil {
-			return raw, false
+			return raw, guardChange{}
 		}
 		out[i] = b
-		changed = changed || string(b) != string(raw[i])
+		if string(b) == string(raw[i]) {
+			continue
+		}
+		if add && len(kept) == len(aggs)+1 {
+			ch.added = append(ch.added, i)
+		} else {
+			ch.reshaped = true
+		}
 	}
-	return out, changed
+	return out, ch
 }
 
 // kiffWantsGuard says whether KIFF's ceiling belongs on c, read without any
@@ -102,27 +127,53 @@ func kiffWantsGuard(c mandate.Mandate, drafted, inForce []mandate.Mandate, class
 }
 
 // ceilingNotKIFFs is why a signed draft, or a preview, is refused with the
-// switch on: KIFF's rules would change its ceiling, and a signed draft's Cards
-// are the bytes signed.
+// switch on: KIFF's rules would remove or reshape its ceiling, and a signed
+// draft's Cards are never wider than the bytes signed.
 const ceilingNotKIFFs = "these Cards' safety ceiling isn't the one KIFF's rules give (count, 10000, calendar_day, origin guard, only where they put it): draft them again as KIFF words them, then sign"
 
 // guardsForDraft is a draft's Cards with KIFF's ceiling as its rules give it
-// (guardsOnAccept), and whether that changed them. A signed draft, or a
-// preview of one to sign, is never rewritten: a change refuses it (409), so
-// the Cards stored are the bytes signed, never wider or narrower after the
-// signature. An unsigned draft is rewritten, and waits for its owner to
-// confirm it as it now reads.
-func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw []json.RawMessage, cards []mandate.Mandate, signed bool) ([]json.RawMessage, bool, int, string) {
+// (guardsOnAccept), and what that changed. A signed draft, or a preview of
+// one to sign, is never made wider: a ceiling removed or reshaped refuses it
+// (409). A ceiling only added is taken, bound by the digest the owner signs
+// (openingsDigest's guard lines): it narrows, answers nothing and is never
+// drawn. Anything that could widen goes in the Cards and is shown. An
+// unsigned draft is rewritten, and waits for its owner to confirm it as it
+// now reads.
+//
+// The Cards in force are read here, before the draft is stored, as the
+// rest of the draft's checks read them; the issue that follows locks only
+// the Cards it writes, revises and retires.
+func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw []json.RawMessage, cards []mandate.Mandate, signed bool) ([]json.RawMessage, guardChange, int, string) {
 	existing, err := h.store.List(r.Context(), tenantID)
 	if err != nil {
-		return nil, false, http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
+		return nil, guardChange{}, http.StatusServiceUnavailable, "the account's Cards could not be read; try again"
 	}
 	inForce := slices.DeleteFunc(existing, func(m mandate.Mandate) bool { return !m.Active(h.now()) })
-	guarded, changed := guardsOnAccept(raw, cards, inForce, h.storedClassOf(r, tenantID), h.now())
-	if changed && signed {
-		return nil, false, http.StatusConflict, ceilingNotKIFFs
+	guarded, ch := guardsApplied(raw, cards, inForce, h.storedClassOf(r, tenantID), h.now())
+	if ch.reshaped && signed {
+		return nil, guardChange{}, http.StatusConflict, ceilingNotKIFFs
 	}
-	return guarded, changed, 0, ""
+	return guarded, ch, 0, ""
+}
+
+// ceilingFirst is guardsForDraft over raw read as drafted Cards, before
+// they're checked: a Card KIFF's rules bound by its ceiling alone holds no
+// total of its own, so it's a Card only once the ceiling is in. A Card that
+// can't be read is left as it came, for draftCards to say why.
+func (h *MandatesHandler) ceilingFirst(r *http.Request, tenantID string, raw []json.RawMessage, signed bool) ([]json.RawMessage, guardChange, int, string) {
+	cards := make([]mandate.Mandate, len(raw))
+	for i, c := range raw {
+		var body mandateBody
+		if json.Unmarshal(c, &body) != nil {
+			return raw, guardChange{}, 0, ""
+		}
+		m, err := draftMandate(body, tenantID)
+		if err != nil {
+			return raw, guardChange{}, 0, ""
+		}
+		cards[i] = m
+	}
+	return h.guardsForDraft(r, tenantID, raw, cards, signed)
 }
 
 type rewriteMarkKey struct{}
