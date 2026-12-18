@@ -57,6 +57,13 @@ const (
 	// appRedirectPrefix is where the API may send the sheet: the app's own
 	// redirect (appsignin.RedirectURI), nowhere else.
 	appRedirectPrefix = appScheme + "/oauth?"
+	// webOrigin is tafs on the web, the API's second way back
+	// (apps/api's appsignin.WebRedirectURI, "https://tafs.kiff.dev/"): a
+	// browser page of its own, matched whole like the app's.
+	webOrigin = "https://tafs.kiff.dev"
+	// webRedirectPrefix is where the API may send a web request's sheet:
+	// that page's root with its answer, nowhere else on that host.
+	webRedirectPrefix = webOrigin + "/?"
 	// appScheme is the apps' return scheme, the same on every platform. The
 	// page's form-action allows it, and only it, beside the page itself:
 	// "Continue as" is a form whose answer redirects to the app, and a
@@ -355,6 +362,10 @@ func (h *AppSignInHandler) answerWith(w http.ResponseWriter, r *http.Request, s 
 	}
 	to, err := call(r.Context(), bearer, v.Request)
 	switch {
+	case err == nil && strings.HasPrefix(to, webRedirectPrefix):
+		// tafs on the web's own page: the browser goes back to it, always,
+		// since it's a page and not an app the browser hands off to.
+		http.Redirect(w, r, to, http.StatusSeeOther)
 	case err == nil && strings.HasPrefix(to, appRedirectPrefix) && approved && signedInPage(r):
 		// The address is the app's own redirect, checked just above.
 		v.Open = template.URL(to)
@@ -437,10 +448,10 @@ func (h *AppSignInHandler) closeFailed(r *http.Request, bearer, request string) 
 		return appBackToApp
 	}
 	to, err := h.api.FailAppSignIn(r.Context(), bearer, request)
-	if err != nil || !strings.HasPrefix(to, appRedirectPrefix) {
+	if err != nil || !wayBack(to) {
 		return appBackToApp
 	}
-	// The address is the app's own redirect, checked just above.
+	// The address is the app's own redirect or the web's, checked just above.
 	return template.URL(to)
 }
 
@@ -575,8 +586,8 @@ func signedInPage(r *http.Request) bool {
 // script, requests and pictures from its frontend host and the hosts its
 // bot and fraud checks use (the provider's documented list), no framing, and
 // forms that go only to this site or, by its redirect, back to the app
-// (appScheme). The server sends a form's answer to the app only at
-// appRedirectPrefix.
+// (appScheme) or to tafs on the web (webOrigin). The server sends a form's
+// answer only to appRedirectPrefix or webRedirectPrefix.
 func appSignInCSP(frontendAPI, nonce string) string {
 	script, connect := "'self' 'nonce-"+nonce+"'", "'self'"
 	if frontendAPI != "" {
@@ -587,7 +598,13 @@ func appSignInCSP(frontendAPI, nonce string) string {
 	return "default-src 'none'; script-src " + script + "; connect-src " + connect +
 		"; img-src 'self' https://img.clerk.com; style-src 'self' 'unsafe-inline'; font-src 'self'" +
 		"; frame-src https://challenges.cloudflare.com https://*.protect.clerk.com; worker-src 'self' blob:" +
-		"; frame-ancestors 'none'; base-uri 'none'; form-action 'self' " + appScheme
+		"; frame-ancestors 'none'; base-uri 'none'; form-action 'self' " + appScheme + " " + webOrigin
+}
+
+// wayBack says to is one of the API's two ways back: the app's redirect or
+// tafs on the web's page, each matched from its start.
+func wayBack(to string) bool {
+	return strings.HasPrefix(to, appRedirectPrefix) || strings.HasPrefix(to, webRedirectPrefix)
 }
 
 // newNonce is a fresh CSP nonce, one per page.

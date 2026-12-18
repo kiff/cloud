@@ -38,6 +38,12 @@ GET https://api.kiff.dev/oauth/authorize
   private-use scheme (RFC 8252 §7.1), which PKCE makes safe. Each is matched
   whole: another path, a query, or another host is a 400 page, never a
   redirect.
+- **KIFF's page in front of it (`/sign-in/app`, `web/internal/handlers/app_signin.go`)
+  lets the sheet go to these same two and nowhere else:** `dev.kiff.tafs:/oauth?…`
+  and `https://tafs.kiff.dev/?…`, each matched from its start. Its `form-action`
+  allows exactly the app's scheme and `https://tafs.kiff.dev`, and "Back to the
+  app" follows the API's close of the request to either. A third way back here
+  needs the page taught it too, in the same change.
 - **The web's way back and the web are bound both ways.** A code sent to
   `https://tafs.kiff.dev/` redeems only with `"platform": "web"`, and `web`
   only with that way back; a mismatch is `invalid_grant`. The web sends
