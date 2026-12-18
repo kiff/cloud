@@ -20,6 +20,7 @@ import (
 func TestABatchsDraftIsSubmittedFromTheSignedBytesOnceItsToolsAreThere(t *testing.T) {
 	r := newRig(t, dev)
 	open := openToolServer(t)
+	controlServers(t, open.URL)
 	tool := func(name string) map[string]any {
 		return map[string]any{"name": name, "url": open.URL, "tool": "refund", "mode": "verify",
 			"audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}
