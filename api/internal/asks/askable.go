@@ -34,8 +34,10 @@ func (r Route) pattern() string { return r.Method + " " + r.Path }
 // going live, and installing a trial (each checks the
 // signature through KIFF's device-signature, which closes the ask).
 // Coach's tools step: the batch that connects the account's control
-// server's tools at the gateway (checked through device-signature too), and
-// Coach's draft of the Cards for them, which the phone sends signed with it.
+// server's tools at the gateway (checked through device-signature too). The
+// phone sends Coach's draft with it, under the same signature, as its own
+// act. A draft alone is never asked: the computer submits it, and asks only
+// for its confirm, of a draft KIFF already holds.
 //
 // Nothing that adds or removes a device, a key, a passkey or a member,
 // changes sign-in or recovery, releases the account's data, deletes the
@@ -53,7 +55,6 @@ var Askable = []Route{
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
 	// Coach's tools step: only the control server's tools (BatchAskable).
 	{ServiceGateway, http.MethodPost, "/v1/connections/batch"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts"},
 }
 
 // Batch is the askable route whose body is a batch of connections.
@@ -181,6 +182,10 @@ var NeverAskable = []Route{
 	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/change-card"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/allow-draft"},
 	{ServiceKIFF, http.MethodGet, "/v1/me/card-exceptions/{id}"},
+	// A draft's submit: with Cards in it, the phone's submit issues them, so
+	// a computer would be composing Cards the phone issues in one signature.
+	// The computer submits the draft itself and asks for its confirm.
+	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts"},
 	// The asks themselves.
 	{ServiceKIFF, http.MethodPost, "/v1/me/asks"},
 	{ServiceKIFF, http.MethodPost, "/v1/me/asks/{id}/decline"},

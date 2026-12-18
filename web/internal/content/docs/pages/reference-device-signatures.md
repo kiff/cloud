@@ -231,8 +231,9 @@ no_phone_to_ask`.
   approving a held call once, tafs cloud's version switch, go-live
   and trial install, and Coach's tools step: the batch that connects the
   account's control server's tools at the gateway (`POST
-  /v1/connections/batch` on the gateway's host) and Coach's draft (`POST
-  /v1/me/agent-drafts`). Never for a pairing, a
+  /v1/connections/batch` on the gateway's host). Never for a draft's
+  submit (`POST /v1/me/agent-drafts`), whose Cards the phone's signature
+  would issue: the computer submits the draft and asks for its confirm. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
   deletion: `400 not_askable`. The url carries no query, since none of these
   acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
@@ -254,7 +255,7 @@ no_phone_to_ask`.
   in the body. Any other batch is `400 not_askable`, so the phone is never
   shown one that connects another server. The phone sends the batch to the
   gateway with `Kiff-Ask`, and Coach's draft after it under the same
-  signature, as its own act.
+  signature, as its own act, drawn from its own read of the step.
 - An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
   with the ask's id and its `expires_at`, never its request), and hears
   again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its

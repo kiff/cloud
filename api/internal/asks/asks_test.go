@@ -61,6 +61,7 @@ func TestNothingThatAddsADeviceOrReleasesDataIsAskable(t *testing.T) {
 		{ServiceKIFF, http.MethodPost, "/v1/me/passkeys"},
 		{ServiceKIFF, http.MethodPut, "/v1/groups/{id}/members/{subject}"},
 		{ServiceKIFF, http.MethodPut, "/v1/me/sign-in"},
+		{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts"},
 	} {
 		found := false
 		for _, r := range NeverAskable {
@@ -485,21 +486,20 @@ func TestOnlyTheAsksPhoneReadsItsCancel(t *testing.T) {
 }
 
 // Invariant: Coach's tools step is askable as the phone would send it: the
-// batch to KIFF's gateway on the gateway's host, and Coach's draft on KIFF's.
-// Each is taken only on its own service's host, and a gateway that isn't
-// configured takes no ask.
+// batch to KIFF's gateway, on the gateway's host only, and a gateway that
+// isn't configured takes no ask. A draft's submit is never askable: with
+// Cards in it, the phone's submit issues them, so the computer would be
+// composing Cards; it submits the draft and asks for its confirm.
 // Category: authority
-// Attack: a computer asks for the batch on KIFF's or tafs cloud's host, for another gateway route, or on a gateway host KIFF wasn't given
+// Attack: a computer asks for the batch on KIFF's or tafs cloud's host, for another gateway route, on a gateway host KIFF wasn't given, or for a draft it composed
 // Refused: not_askable
 func TestCoachsToolsStepIsAskableOnItsOwnServices(t *testing.T) {
 	got, err := hosts.Check(http.MethodPost, "https://mcp.kiff.test/v1/connections/batch")
 	if err != nil || got.Service != ServiceGateway || got.Path != "/v1/connections/batch" || got.Host != "mcp.kiff.test" {
 		t.Fatalf("the tools batch: %+v %v", got, err)
 	}
-	if got, err := hosts.Check(http.MethodPost, "https://api.kiff.test/v1/me/agent-drafts"); err != nil || got.Service != ServiceKIFF {
-		t.Fatalf("Coach's draft: %+v %v", got, err)
-	}
 	for _, bad := range []struct{ method, url string }{
+		{http.MethodPost, "https://api.kiff.test/v1/me/agent-drafts"},
 		{http.MethodPost, "https://api.kiff.test/v1/connections/batch"},
 		{http.MethodPost, "https://cloud.tafs.test/v1/connections/batch"},
 		{http.MethodPost, "https://mcp.kiff.test/v1/me/agent-drafts"},

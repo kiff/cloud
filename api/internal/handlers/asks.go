@@ -205,7 +205,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	got, err := h.hosts.Check(strings.ToUpper(req.Method), req.URL)
 	if err != nil || req.Method != strings.ToUpper(req.Method) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
-			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install, Coach's tools and their draft"})
+			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install, Coach's tools"})
 		return
 	}
 	// Coach's tools batch: only the account's control server's tools, so the
