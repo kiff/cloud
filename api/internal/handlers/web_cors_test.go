@@ -73,6 +73,10 @@ func TestNothingElseGetsTheWebsCORS(t *testing.T) {
 		{"GET", "/v1/me/card-exceptions/exc_1/reject", handlers.WebOrigin, ""},
 		{"POST", "/v1/me/card-exceptions", handlers.WebOrigin, ""},
 		{"GET", "/v1/pair/claim", handlers.WebOrigin, ""},
+		// A step's check is the taf's, never the browser's; nor is the list.
+		{"POST", "/v1/me/handoffs/hof_1/check", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/handoffs", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/handoffs/hof_1/answer/x", handlers.WebOrigin, ""},
 		{"DELETE", "/v1/me", handlers.WebOrigin, ""},
 		{"OPTIONS", "/v1/me", handlers.WebOrigin, "DELETE"},
 		{"OPTIONS", "/v1/me/devices", handlers.WebOrigin, "GET"},
@@ -103,6 +107,8 @@ func TestTheWebsOriginReadsItsPairingHeldAndAskRoutes(t *testing.T) {
 		{"POST", "/v1/me/asks", "authorization, content-type, kiff-device-signature"},
 		{"GET", "/v1/me/asks/ask_1", "authorization, kiff-device-signature"},
 		{"POST", "/v1/me/asks/ask_1/cancel", "authorization, content-type, kiff-device-signature"},
+		{"GET", "/v1/me/handoffs/hof_1", "authorization, kiff-device-signature"},
+		{"POST", "/v1/me/handoffs/hof_1/answer", "authorization, content-type, kiff-device-signature"},
 	} {
 		w, reached := corsRun(c.method, c.path, handlers.WebOrigin, "")
 		if !reached || w.Header().Get("Access-Control-Allow-Origin") != handlers.WebOrigin {

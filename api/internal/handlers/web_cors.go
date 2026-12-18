@@ -45,6 +45,10 @@ var webRoutePatterns = []struct {
 	// An ask's status, and its Cancel.
 	{http.MethodGet, regexp.MustCompile(`^/v1/me/asks/[^/]+$`), "authorization, kiff-device-signature"},
 	{http.MethodPost, regexp.MustCompile(`^/v1/me/asks/[^/]+/cancel$`), "authorization, content-type, kiff-device-signature"},
+	// Your step: the hand-off read for its version, and the person's Done or Skip it, signed by the device key
+	// (kiff.handoff.v1). Answering a step grants nothing, so a view device answers it as any other.
+	{http.MethodGet, regexp.MustCompile(`^/v1/me/handoffs/[^/]+$`), "authorization, kiff-device-signature"},
+	{http.MethodPost, regexp.MustCompile(`^/v1/me/handoffs/[^/]+/answer$`), "authorization, content-type, kiff-device-signature"},
 }
 
 // webRoute is the route key for a request, or for the request a preflight

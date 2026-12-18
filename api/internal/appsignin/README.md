@@ -58,7 +58,9 @@ GET https://api.kiff.dev/oauth/authorize
 - **CORS:** `https://tafs.kiff.dev`, matched whole, may read the token route,
   the terms, `GET /v1/me` and the sign-out, and, for Needs you and asking the
   phone, the pairing claim, `GET /v1/me/card-exceptions`, a hold's `reject`,
-  and `POST /v1/me/asks` with an ask's status and its `cancel`
+  `POST /v1/me/asks` with an ask's status and its `cancel`, and Your step's
+  hand-off read and its answer (`GET /v1/me/handoffs/{id}`, `POST …/answer`,
+  which grants nothing)
   (`handlers.WebCORS`): echoed, never `*`, never with credentials, each with
   only its own method, and the routes with an id matched by a pattern
   anchored at both ends. `/oauth/authorize`, the sign-in page, approve-once,
