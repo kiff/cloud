@@ -1,0 +1,53 @@
+package pages
+
+import "github.com/kiff/cloud/web/internal/components"
+
+// The page a held passkey's cancel link opens, and what it says once its
+// button is used.
+type PasskeyCancelState int
+
+const (
+	// PasskeyCancelAsk: the link was opened; nothing is removed until the
+	// button is used.
+	PasskeyCancelAsk PasskeyCancelState = iota
+	// PasskeyCancelDone: the held passkey is removed.
+	PasskeyCancelDone
+	// PasskeyCancelNotValid: the link removes nothing (used, past the
+	// passkey's hold, or not one).
+	PasskeyCancelNotValid
+	// PasskeyCancelFailed: KIFF couldn't answer; the link still works.
+	PasskeyCancelFailed
+)
+
+// PasskeyCancel is the cancel link's page. The token rides in the link's
+// fragment, which the browser never sends: passkey-cancel.js puts it in the
+// form, so a mail scanner that opens the link removes nothing.
+templ PasskeyCancel(state PasskeyCancelState) {
+	@components.LayoutSite("KIFF — cancel a passkey", "", "css/prose.css", "css/whitepaper.css") {
+		<article class="whitepaper">
+			<div class="whitepaper-body prose">
+				switch state {
+					case PasskeyCancelDone:
+						<h1>The passkey is cancelled</h1>
+						<p>It was removed before it could approve anything. If you didn't add it, sign in and check who can manage your account.</p>
+						<p><a href="/sign-in">Sign in</a></p>
+					case PasskeyCancelNotValid:
+						<h1>This link can't cancel a passkey</h1>
+						<p>It was used already, or the passkey's first day is over. An owner or admin can still remove it on the Account page.</p>
+						<p><a href="/dashboard/settings">Open the Account page</a></p>
+					case PasskeyCancelFailed:
+						<h1>The passkey couldn't be cancelled just now</h1>
+						<p>Nothing changed, and the link still works. Open it from the email again in a few minutes.</p>
+					default:
+						<h1>Cancel this passkey</h1>
+						<p>A passkey was added to a KIFF account in a browser. It approves nothing for its first day. Cancelling it removes it now; nothing else changes.</p>
+						<form method="post" action="/passkeys/cancel" data-passkey-cancel>
+							<input type="hidden" name="token" value=""/>
+							<button type="submit" class="btn btn-primary">Cancel this passkey</button>
+						</form>
+						<script src="/static/js/passkey-cancel.js" defer></script>
+				}
+			</div>
+		</article>
+	}
+}
