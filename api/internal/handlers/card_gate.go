@@ -171,8 +171,10 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	}
 	// A count of 0 per item where what the tool declares wasn't read: it
 	// stops every call or none, so KIFF can't say which, unless K4 refuses
-	// them first. Never asks: a call it doesn't count would run unasked.
-	if !zero && tc.Declares == nil && m.StopsPerItemOf(g.Action) && v.gate != gateClosed {
+	// them first, or the Card comes home and its calls ask either way. Never
+	// asks otherwise: a call it doesn't count would run unasked. Beside a
+	// count of 0 for no item (zero), the gate is already asks or closed.
+	if tc.Declares == nil && m.StopsPerItemOf(g.Action) && v.gate != gateClosed && !(m.ComesHome() && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
 		v = gateView{class: v.class, gate: gateUnknown}
 	}
 	return v

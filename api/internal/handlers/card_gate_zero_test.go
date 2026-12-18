@@ -167,6 +167,31 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		}
 	}
 
+	// Unread, beside a count of 0 for no item: that count already stops
+	// every call, so the gate is what it says, never unknown.
+	for _, onExceed := range []string{mandate.OnExceedOwner, mandate.OnExceedRefuse} {
+		g := mandate.Grant{Action: "read_charge"}
+		both := []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay}, perInvoice}
+		m := mandate.Mandate{ID: "card-both", Grants: []mandate.Grant{g}, Aggregates: both, OnExceed: onExceed}
+		want := gateAsks
+		if onExceed == mandate.OnExceedRefuse {
+			want = gateClosed
+		}
+		if v := gateOfBeside(m, g, classes["read_charge"], nil, now); v.gate != want {
+			t.Errorf("0 a day and 0 per invoice, unread, on a Card that %s: gate %s, want %s", onExceed, v.gate, want)
+		}
+	}
+	// Unread, a call that asks on a Card that comes home asks whether the
+	// count stops it or not: a money call stays asks. On a refusing Card it
+	// may be refused instead: unknown.
+	for _, c := range []struct{ onExceed, want string }{{mandate.OnExceedOwner, gateAsks}, {mandate.OnExceedRefuse, gateUnknown}} {
+		g := mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: mandate.ClassMoney}}}
+		m := mandate.Mandate{ID: "card-money", Grants: []mandate.Grant{g}, Aggregates: []mandate.Aggregate{perInvoice}, OnExceed: c.onExceed}
+		if v := gateOfBeside(m, g, classes["refund"], nil, now); v.gate != c.want {
+			t.Errorf("an asking refund, 0 per invoice unread, on a Card that %s: gate %s, want %s", c.onExceed, v.gate, c.want)
+		}
+	}
+
 	// Unread, a class the Card doesn't open stays closed: K4 refuses its
 	// calls before anything is counted.
 	for _, declares := range []map[string]bool{nil, declaresInvoice} {
