@@ -248,7 +248,8 @@ no_phone_to_ask`.
   /v1/accounts/{tenant}/grants/{id}/approve`, on planque's host) is asked
   only for one of the account's own grants, with the approve body the
   computer showed and nothing else: `{"digest", "kiff_profile"?}`, lowercase
-  hex SHA-256 values and a language tag, so the computer can't show the phone
+  hex SHA-256 values and a language tag, in its JCS bytes (keys sorted, no
+  whitespace, an empty language left out), so the computer can't show the phone
   words of its own. The phone reads the grant from planque itself, builds the
   same body from its read, and signs only when the two are the same bytes;
   otherwise it signs nothing and ends the ask with `POST
