@@ -2,6 +2,7 @@ package mandate
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -481,6 +482,62 @@ func WithPurchaseTerms(m Mandate, amount string) Mandate {
 			out.Grants[i].PerAction = append(slices.Clone(g.PerAction), per...)
 		}
 		out.Aggregates = append(out.Aggregates, totals...)
+	}
+	return out
+}
+
+// PurchaseAmountParam is the parameter a purchase's amount is drawn under
+// when its rule is read as Card terms: KIFF's, set from the purchase's case
+// (Request.PurchaseAmount), and never the agent's, whose own value under
+// this name is replaced.
+const PurchaseAmountParam = "kiff.purchase_max"
+
+// purchaseTermsFor is ms and req for a purchase drawn on the Card's own
+// ledger: req carries KIFF's amount under PurchaseAmountParam, and each Card
+// whose grant for the action buys in the purchase's currency reads its rule
+// as terms (WithPurchaseTerms). A request that isn't a purchase is as it came.
+func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
+	if req.PurchaseAmount <= 0 {
+		return ms, req
+	}
+	params := maps.Clone(req.Parameters)
+	if params == nil {
+		params = map[string]int64{}
+	}
+	params[PurchaseAmountParam] = req.PurchaseAmount
+	req.Parameters = params
+	out := make([]Mandate, len(ms))
+	for i, m := range ms {
+		out[i] = m
+		for _, g := range m.Grants {
+			if g.Action != req.Action || g.Purchase == nil {
+				continue
+			}
+			if strings.EqualFold(g.Purchase.Currency, req.PurchaseCurrency) {
+				out[i] = WithPurchaseTerms(m, PurchaseAmountParam)
+			} else {
+				// A purchase in another currency than the rule's is outside
+				// the Card, never summed into its totals: any amount is over
+				// a per-call figure of 0.
+				out[i] = withNothingAllowed(m, g.Action)
+			}
+			break
+		}
+	}
+	return out, req
+}
+
+// withNothingAllowed is m with action's grant allowing no purchase amount
+// at all (a per-call figure of 0 on KIFF's amount), so the call is outside
+// the Card and its OnExceed decides it.
+func withNothingAllowed(m Mandate, action string) Mandate {
+	out := m
+	out.Grants = slices.Clone(m.Grants)
+	for i, g := range out.Grants {
+		if g.Action == action {
+			out.Grants[i].PerAction = append(slices.Clone(g.PerAction),
+				PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: PurchaseAmountParam}, Max: 0})
+		}
 	}
 	return out
 }

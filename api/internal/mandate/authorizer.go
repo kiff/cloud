@@ -26,7 +26,17 @@ type Authorizer struct {
 	// those gaps.
 	afterDiscover func()
 	beforeWrite   func()
+
+	// purchaseTerms reads each buying grant's purchase rule as the Card's
+	// own terms (KIFF_PURCHASE_TERMS): see ReadsPurchaseTerms.
+	purchaseTerms bool
 }
+
+// ReadsPurchaseTerms sets whether a purchase (Request.PurchaseAmount) is
+// drawn on its Card's own ledger: each buying grant's rule in the
+// purchase's currency read as the Card's terms (WithPurchaseTerms), beside
+// its own, under the Card's lock. Off, the purchase's case decides as before.
+func (a *Authorizer) ReadsPurchaseTerms(on bool) { a.purchaseTerms = on }
 
 // NewAuthorizer returns nil when store is nil, so a caller can treat
 // "no mandate store" as "this deployment has no mandates" rather than
@@ -420,6 +430,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		}
 	}
 
+	if a.purchaseTerms {
+		ms, req = purchaseTermsFor(ms, req)
+	}
 	req = CardsAnswer(ms, req, now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
