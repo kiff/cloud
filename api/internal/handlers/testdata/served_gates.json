@@ -91,8 +91,20 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -117,14 +129,17 @@
     "delete draft",
     "May delete",
     "share file",
-    "May do what can't be undone",
+    "May do what can't be undone · A call that would give someone access asks you first",
     "share every",
-    "May do what can't be undone",
+    "May do what can't be undone · A call that would give someone access asks you first",
     "stored",
     "May do what can't be undone",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "10 calls a day, then it asks you",
     "so at most 5,000 (no currency) in total a day",
     "5,000 (no currency) in total a day, then it asks you"
@@ -135,6 +150,8 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -220,7 +237,19 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -253,6 +282,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD",
     "Each call asks you first"
    ]
   }
@@ -349,8 +381,20 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -375,14 +419,17 @@
     "delete draft",
     "May delete",
     "share file",
-    "May do what can't be undone",
+    "May do what can't be undone · A call that would give someone access asks you first",
     "share every",
-    "May do what can't be undone",
+    "May do what can't be undone · A call that would give someone access asks you first",
     "stored",
     "May do what can't be undone",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "20 calls a day, then it asks you",
     "so at most 10,000 (no currency) in total a day"
    ]
@@ -476,8 +523,20 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -509,7 +568,10 @@
     "May do what can't be undone · Each call asks you first",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -518,6 +580,8 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "per_call",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -603,7 +667,19 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "per_call",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -636,6 +712,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: fee_cents up to 500 (no currency) each",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -644,6 +723,8 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -729,7 +810,19 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -762,6 +855,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "fee_cents 5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -858,8 +954,20 @@
   },
   {
    "action": "refund",
-   "gate": "asks",
+   "gate": "limits",
    "gate_when": "only when livemode is false",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -884,14 +992,17 @@
     "delete draft",
     "May delete",
     "share file",
-    "May do what can't be undone",
+    "May do what can't be undone · A call that would give someone access asks you first",
     "share every",
-    "May do what can't be undone",
+    "May do what can't be undone · A call that would give someone access asks you first",
     "stored",
     "May do what can't be undone",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first",
+    "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "5 calls a day, then it asks you",
     "so at most 2,500 (no currency) in total a day"
    ]
@@ -901,6 +1012,8 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -987,257 +1100,19 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
   },
   {
-   "lines": [
-    "refund: up to 500 (no currency) each; more asks you first",
-    "May move money · Each call asks you first",
-    "lookup",
-    "May move money · Each call asks you first",
-    "send invoice",
-    "May do what can't be undone · Each call asks you first",
-    "void invoice",
-    "May do what can't be undone · Each call asks you first",
-    "void invoice",
-    "May do what can't be undone · Each call asks you first",
-    "update note",
-    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good · Each call asks you first",
-    "read mail",
-    "You said “read mail” only reads. It asks you each time.",
-    "May do what can't be undone",
-    "delete draft",
-    "May delete",
-    "share file",
-    "May do what can't be undone · Each call asks you first",
-    "share every",
-    "May do what can't be undone · Each call asks you first",
-    "stored",
-    "May do what can't be undone · Each call asks you first",
-    "list orders",
-    "refund",
-    "May move money · only when livemode is false · Each call asks you first"
-   ]
-  }
- ],
- "no total": [
-  {
-   "action": "refund",
+   "action": "payout",
    "gate": "asks",
-   "kind_floor": "money",
-   "kind_known": true,
-   "tool_class": "money"
-  },
-  {
-   "action": "lookup",
-   "gate": "asks",
-   "kind_floor": "money",
-   "kind_known": true,
-   "tool_class": "money"
-  },
-  {
-   "action": "send_invoice",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "void_invoice",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "void_invoice",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "update_note",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "read_mail",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "kind_unknown": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "delete_draft",
-   "gate": "open",
-   "kind_floor": "delete",
-   "kind_known": true,
-   "tool_class": "delete"
-  },
-  {
-   "action": "share_file",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "share_every",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "stored",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "list_orders",
-   "gate": "none",
-   "kind_floor": "read",
-   "kind_known": true,
-   "tool_class": "read"
-  },
-  {
-   "action": "refund",
-   "gate": "asks",
-   "gate_when": "only when livemode is false",
-   "kind_floor": "money",
-   "kind_known": true,
-   "tool_class": "money"
-  },
-  {
-   "lines": [
-    "refund: up to 500 (no currency) each; more asks you first",
-    "May move money · Each call asks you first",
-    "lookup",
-    "May move money · Each call asks you first",
-    "send invoice",
-    "May do what can't be undone · Each call asks you first",
-    "void invoice",
-    "May do what can't be undone · Each call asks you first",
-    "void invoice",
-    "May do what can't be undone · Each call asks you first",
-    "update note",
-    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good · Each call asks you first",
-    "read mail",
-    "You said “read mail” only reads. It asks you each time.",
-    "May do what can't be undone",
-    "delete draft",
-    "May delete",
-    "share file",
-    "May do what can't be undone · Each call asks you first",
-    "share every",
-    "May do what can't be undone · Each call asks you first",
-    "stored",
-    "May do what can't be undone · Each call asks you first",
-    "list orders",
-    "refund",
-    "May move money · only when livemode is false · Each call asks you first"
-   ]
-  }
- ],
- "per invoice": [
-  {
-   "action": "refund",
-   "gate": "asks",
-   "kind_floor": "money",
-   "kind_known": true,
-   "tool_class": "money"
-  },
-  {
-   "action": "lookup",
-   "gate": "asks",
-   "kind_floor": "money",
-   "kind_known": true,
-   "tool_class": "money"
-  },
-  {
-   "action": "send_invoice",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "void_invoice",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "void_invoice",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "update_note",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "read_mail",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": false,
-   "kind_unknown": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "delete_draft",
-   "gate": "open",
-   "kind_floor": "delete",
-   "kind_known": true,
-   "tool_class": "delete"
-  },
-  {
-   "action": "share_file",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "share_every",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "stored",
-   "gate": "asks",
-   "kind_floor": "irreversible",
-   "kind_known": true,
-   "tool_class": "irreversible"
-  },
-  {
-   "action": "list_orders",
-   "gate": "none",
-   "kind_floor": "read",
-   "kind_known": true,
-   "tool_class": "read"
-  },
-  {
-   "action": "refund",
-   "gate": "asks",
-   "gate_when": "only when livemode is false",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1270,6 +1145,293 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first"
+   ]
+  }
+ ],
+ "no total": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money · Each call asks you first",
+    "lookup",
+    "May move money · Each call asks you first",
+    "send invoice",
+    "May do what can't be undone · Each call asks you first",
+    "void invoice",
+    "May do what can't be undone · Each call asks you first",
+    "void invoice",
+    "May do what can't be undone · Each call asks you first",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good · Each call asks you first",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone · Each call asks you first",
+    "share every",
+    "May do what can't be undone · Each call asks you first",
+    "stored",
+    "May do what can't be undone · Each call asks you first",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first"
+   ]
+  }
+ ],
+ "per invoice": [
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "lookup",
+   "gate": "asks",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "send_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "void_invoice",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "update_note",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "read_mail",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": false,
+   "kind_unknown": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "delete_draft",
+   "gate": "open",
+   "kind_floor": "delete",
+   "kind_known": true,
+   "tool_class": "delete"
+  },
+  {
+   "action": "share_file",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "share_every",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "stored",
+   "gate": "asks",
+   "kind_floor": "irreversible",
+   "kind_known": true,
+   "tool_class": "irreversible"
+  },
+  {
+   "action": "list_orders",
+   "gate": "none",
+   "kind_floor": "read",
+   "kind_known": true,
+   "tool_class": "read"
+  },
+  {
+   "action": "refund",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "lines": [
+    "refund: up to 500 (no currency) each; more asks you first",
+    "May move money · Each call asks you first",
+    "lookup",
+    "May move money · Each call asks you first",
+    "send invoice",
+    "May do what can't be undone · Each call asks you first",
+    "void invoice",
+    "May do what can't be undone · Each call asks you first",
+    "void invoice",
+    "May do what can't be undone · Each call asks you first",
+    "update note",
+    "May do what its app doesn't say: it could charge you, send, delete or share, maybe for good · Each call asks you first",
+    "read mail",
+    "You said “read mail” only reads. It asks you each time.",
+    "May do what can't be undone",
+    "delete draft",
+    "May delete",
+    "share file",
+    "May do what can't be undone · Each call asks you first",
+    "share every",
+    "May do what can't be undone · Each call asks you first",
+    "stored",
+    "May do what can't be undone · Each call asks you first",
+    "list orders",
+    "refund",
+    "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "1 call in total for each invoice, then it asks you"
    ]
   }
@@ -1278,6 +1440,8 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1363,7 +1527,19 @@
   {
    "action": "refund",
    "gate": "asks",
+   "gate_limit": "total",
    "gate_when": "only when livemode is false",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
    "kind_floor": "money",
    "kind_known": true,
    "tool_class": "money"
@@ -1396,6 +1572,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "0 (no currency) in total a day, then it asks you"
    ]
   }

@@ -54,3 +54,39 @@ func TestDeviceSignedSendsThePasskeyAsItsOwnField(t *testing.T) {
 		t.Fatalf("403: %v, want ErrNotSigned alone", err)
 	}
 }
+
+// A phone's request that answers a computer's ask carries Kiff-Ask: it goes
+// to apps/api as `ask`, so the ask closes there, and only when it's set. An
+// ask its computer cancelled (409 ask_cancelled) is ErrAskCancelled, never
+// "already used".
+func TestDeviceSignedNamesTheAskItAnswers(t *testing.T) {
+	var got map[string]string
+	answer := `{"grant":"kdg_1","ask":"done"}`
+	status := http.StatusOK
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = nil
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(answer))
+	}))
+	defer srv.Close()
+	c := New(srv.URL, srv.Client())
+	h := http.Header{}
+	h.Set(DeviceSignatureHeader, "t=x,v1=sig")
+	if _, err := c.DeviceSigned(context.Background(), "k", "POST", "/v1/connections/batch", "ff", DeviceApprovalFrom(h)); err != nil {
+		t.Fatal(err)
+	}
+	if _, named := got["ask"]; named {
+		t.Fatalf("no Kiff-Ask, but sent %v", got)
+	}
+	h.Set(AskHeader, "ask_1")
+	if _, err := c.DeviceSigned(context.Background(), "k", "POST", "/v1/connections/batch", "ff", DeviceApprovalFrom(h)); err != nil || got["ask"] != "ask_1" {
+		t.Fatalf("Kiff-Ask: sent %v, %v", got, err)
+	}
+	status, answer = http.StatusConflict, `{"error":"ask_cancelled","ask":"cancelled"}`
+	_, err := c.DeviceSigned(context.Background(), "k", "POST", "/v1/connections/batch", "ff", DeviceApprovalFrom(h))
+	if !errors.Is(err, ErrAskCancelled) || !errors.Is(err, ErrNotSigned) || errors.Is(err, ErrReplayed) {
+		t.Fatalf("a cancelled ask: %v", err)
+	}
+}

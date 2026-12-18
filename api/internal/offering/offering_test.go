@@ -3,6 +3,7 @@ package offering
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -220,5 +221,49 @@ func TestCellsAreSwitches(t *testing.T) {
 	}
 	if len(seedOrder) != len(seed) {
 		t.Errorf("seedOrder has %d items, seed %d", len(seedOrder), len(seed))
+	}
+}
+
+// Packs are listed by their credits, smallest first, whatever order the
+// pack table keeps them in: every app draws KIFF's order as it comes (the
+// owner saw 500, 1,500, 1,000 on the iPad). The plans come first, as ever,
+// and the old packs of tasks last.
+func TestPacksAreListedByCreditsSmallestFirst(t *testing.T) {
+	items := catalog(t)
+	var credits []int64
+	seenPack, seenTasks := false, false
+	for _, it := range items {
+		switch {
+		case it.Kind == Plan:
+			if seenPack || seenTasks {
+				t.Fatalf("a plan after the packs: %s", it.ID)
+			}
+		case it.Credits > 0:
+			if seenTasks {
+				t.Fatalf("a credits pack after the packs of tasks: %s", it.ID)
+			}
+			seenPack = true
+			credits = append(credits, int64(it.Credits))
+		default:
+			seenTasks = true
+		}
+	}
+	if len(credits) < 2 || !slices.IsSorted(credits) {
+		t.Fatalf("the packs' credits in order listed: %v", credits)
+	}
+	// Whatever the table's order.
+	c, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	slices.Reverse(c.Packs)
+	var again []int64
+	for _, it := range Catalog(c) {
+		if it.Kind == Pack && it.Credits > 0 {
+			again = append(again, int64(it.Credits))
+		}
+	}
+	if !slices.Equal(again, credits) {
+		t.Fatalf("with the table reversed: %v, want %v", again, credits)
 	}
 }

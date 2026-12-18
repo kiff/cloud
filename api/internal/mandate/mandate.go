@@ -36,6 +36,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -68,6 +69,12 @@ type Quantity struct {
 	// one for the Card. Only on a total (Aggregate), never per action.
 	// Empty is one total for every call, as before.
 	Per string `json:",omitempty"`
+	// Actions are the actions a total counts the calls of: a total that
+	// lists them counts only those calls, so a purchase count is spent on
+	// purchases, never on the Card's lookups. Only on a total (Aggregate),
+	// never per action; each is one the Card grants. Empty counts every
+	// call, as before.
+	Actions []string `json:",omitempty"`
 	// item is the digest of the value one call names, set while that call
 	// is checked and drawn (forCall). Never stored: an argument's value
 	// isn't kept anywhere a draw is.
@@ -87,10 +94,14 @@ func (q Quantity) String() string {
 // each item draws under its own key. Without a call it keys no draw, so a
 // per-item total is never read against the Card's plain one.
 func (q Quantity) Key() string {
-	if q.Per == "" {
-		return q.String()
+	base := q.String()
+	if len(q.Actions) > 0 {
+		base += " for " + strings.Join(q.actionsKey(), ",")
 	}
-	k := q.String() + " per " + strings.ToLower(q.Per)
+	if q.Per == "" {
+		return base
+	}
+	k := base + " per " + strings.ToLower(q.Per)
 	if q.item != "" {
 		k += "=" + q.item
 	}
@@ -102,11 +113,33 @@ func (q Quantity) Key() string {
 // is dropped: a statement shows what was counted, never which digest.
 func SplitKey(key string) (quantity, per string) {
 	q, rest, found := strings.Cut(key, " per ")
-	if !found {
-		return key, ""
+	if found {
+		per, _, _ = strings.Cut(rest, "=")
 	}
-	per, _, _ = strings.Cut(rest, "=")
+	// A total for some actions keeps them in its quantity ("count for
+	// refund"), so two totals of one kind read apart.
 	return q, per
+}
+
+// actionsKey is q's actions as they key a total: folded, sorted, each once.
+func (q Quantity) actionsKey() []string {
+	out := make([]string, 0, len(q.Actions))
+	for _, a := range q.Actions {
+		if a = strings.ToLower(strings.TrimSpace(a)); a != "" && !slices.Contains(out, a) {
+			out = append(out, a)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// countsAction says whether q counts a call of action: every call when it
+// lists no actions, else only one it lists.
+func (q Quantity) countsAction(action string) bool {
+	if len(q.Actions) == 0 {
+		return true
+	}
+	return slices.ContainsFunc(q.Actions, func(a string) bool { return strings.EqualFold(strings.TrimSpace(a), action) })
 }
 
 // forCall is q as it counts one call. A plain quantity counts every call.
@@ -117,6 +150,9 @@ func SplitKey(key string) (quantity, per string) {
 // item is the value as sent, for the owner's words ("" when it is
 // unreadable, and then the digest of what was sent is counted).
 func (q Quantity) forCall(m Mandate, req Request) (counted Quantity, item string, applies, named bool) {
+	if !q.countsAction(req.Action) {
+		return q, "", false, true
+	}
 	if q.Per == "" {
 		return q, "", true, true
 	}
@@ -458,12 +494,6 @@ type Mandate struct {
 	// empty when the Card was issued or reissued directly. Changing only
 	// holders, room or the title keeps it.
 	DraftID string `json:",omitempty"`
-	// RevisedAt is when the Card's latest revision was recorded: when its
-	// current terms were signed. K4's universal classes carry an opening
-	// over only for a Card whose terms were signed before the account's
-	// switch (CarriedOver), so a new revision drops it. Read only, never
-	// issued.
-	RevisedAt time.Time `json:"-"`
 	// Ceiling is what KIFF may later add with no new signature:
 	// CeilingCoachListed, or empty for nothing (coach_ceiling.go). Signed
 	// with the Card's terms; a Card without it never gets it by a reissue.
@@ -622,4 +652,12 @@ func keepHolders(m Mandate, before []string) []string {
 		return before
 	}
 	return []string{m.Subject}
+}
+
+// Same says whether q and o are one quantity: the same kind and parameter,
+// counted for the same actions and per the same item parameter. A total for
+// fewer actions is another total, never the same one narrowed.
+func (q Quantity) Same(o Quantity) bool {
+	return q.Kind == o.Kind && q.Parameter == o.Parameter && strings.EqualFold(q.Per, o.Per) &&
+		slices.Equal(q.actionsKey(), o.actionsKey())
 }

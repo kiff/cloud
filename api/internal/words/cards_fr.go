@@ -10,10 +10,31 @@ func init() {
 
 		UpToEach:             func(amount string) string { return "jusqu'à " + amount + " par appel" },
 		AtMost:               func(total string) string { return "soit au plus " + total },
+		LabelSep:             " : ",
+		ListSep:              ", ",
 		MoreAsksFirst:        " ; au-delà, votre accord est demandé d'abord",
 		ThenAsks:             ", puis votre accord est demandé",
+		MoreRefused:          " ; au-delà, c'est refusé",
+		ThenRefused:          ", puis les appels sont refusés",
 		EachCallAsks:         "Chaque appel attend d'abord votre accord",
+		AccessCallAsks:       "Un appel qui donnerait un accès à quelqu'un attend d'abord votre accord",
+		AccessCallRefused:    "Un appel qui donnerait un accès à quelqu'un est refusé",
 		EachCallRefused:      "Chaque appel est refusé",
+		GroupGoesAhead:       "agit sans demander",
+		GroupAsksFirst:       "vous demande d'abord",
+		GroupHandsToYou:      "vous le confie",
+		GroupCant:            "ne peut pas",
+		CatRead:              "Lire ou naviguer, pages de résultats comprises",
+		CatSearch:            "Rechercher dans le champ du site, ou filtrer",
+		CatChange:            "Modifier quelque chose",
+		CatSend:              "Envoyer ou publier",
+		CatIdentity:          "Connexion ou identité",
+		CatDataOut:           "Données qui sortent",
+		CatMoney:             "Argent",
+		CatClosed:            "Tout le reste qui modifie quelque chose, envoie ou partage des données",
+		LineUnclearAsks:      "S'il ne peut pas savoir ce que ferait une étape, il vous demande d'abord.",
+		LineUnclearCant:      "S'il ne peut pas savoir ce que ferait une étape, il ne la fait pas.",
+		Replying:             func(door string) string { return "Répondre sur " + door },
 		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },
 		KindYouSaidNoDelete: func(tool string) string {
@@ -107,10 +128,11 @@ func init() {
 		PriceUpTo: func(amount, reasons string) string {
 			return "peut coûter jusqu'à " + amount + " de plus qu'affiché, pour " + reasons + ""
 		},
-		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "papeteries", "stationery_office_supplies_printing_and_writing_paper": "magasins de fournitures de bureau et de papier", "book_stores": "librairies", "electronics_stores": "magasins d'électronique", "grocery_stores_supermarkets": "épiceries et supermarchés"},
-		PriceReasons: map[string]string{"shipping": "la livraison", "tax": "les taxes"},
-		PaysOnly:     func(list string) string { return "paie uniquement de ces façons, dans cet ordre : " + list },
-		PayWays:      map[string]string{"shop_system": "une carte créée rien que pour cette commande, via le propre système de la boutique", "card_on_page": "une carte créée rien que pour cette commande, sur la page de la boutique", "chrome_ready": "prêt dans votre Chrome, et vous payez avec votre propre carte", "shop_page": "la page de la boutique, ouverte pour que vous payiez vous-même"},
+		ShopKinds:           map[string]string{"stationery_stores_office_and_school_supply_stores": "papeteries", "stationery_office_supplies_printing_and_writing_paper": "magasins de fournitures de bureau et de papier", "book_stores": "librairies", "electronics_stores": "magasins d'électronique", "grocery_stores_supermarkets": "épiceries et supermarchés"},
+		PurchaseOverRefused: "un achat au-delà d'une limite est refusé",
+		PriceReasons:        map[string]string{"shipping": "la livraison", "tax": "les taxes"},
+		PaysOnly:            func(list string) string { return "paie uniquement de ces façons, dans cet ordre : " + list },
+		PayWays:             map[string]string{"shop_system": "une carte créée rien que pour cette commande, via le propre système de la boutique", "card_on_page": "une carte créée rien que pour cette commande, sur la page de la boutique", "chrome_ready": "prêt dans votre Chrome, et vous payez avec votre propre carte", "shop_page": "la page de la boutique, ouverte pour que vous payiez vous-même"},
 	}
 }
 

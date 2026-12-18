@@ -3,6 +3,7 @@ package mandate
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -74,6 +75,9 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		// would forbid what the grant allows, and a parameter the action
 		// does not declare as a number would never bind.
 		for _, lim := range g.PerAction {
+			if len(lim.Quantity.Actions) > 0 {
+				return fmt.Errorf("%w: a per-action limit on %s already counts only its own action", ErrInvalidMandate, spec.Name)
+			}
 			if lim.Quantity.Per != "" {
 				return fmt.Errorf("%w: a per-action limit on %s can't be per item; one action is on one item",
 					ErrInvalidMandate, spec.Name)
@@ -116,6 +120,9 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		}
 		granted = append(granted, spec)
 	}
+	if err := oneCurrencyPerBuy(m); err != nil {
+		return err
+	}
 
 	guards := 0
 	for _, agg := range m.Aggregates {
@@ -139,10 +146,16 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		if err := validatePer(agg, granted); err != nil {
 			return err
 		}
+		if err := validateActions(m, agg); err != nil {
+			return err
+		}
 		if agg.Quantity.Kind != KindSum {
 			continue
 		}
 		for _, spec := range granted {
+			if !agg.Quantity.countsAction(spec.Name) {
+				continue // a total for some actions sums only their parameter
+			}
 			p, ok := parameterOf(spec, agg.Quantity.Parameter)
 			if !ok {
 				return fmt.Errorf("%w: %s sums %q, which action %s does not declare",
@@ -366,6 +379,33 @@ func validateOpens(action string, os []Opening) error {
 			return fmt.Errorf("%w: %s opens %s twice", ErrInvalidMandate, action, o.Class)
 		}
 		seen[o] = true
+	}
+	return nil
+}
+
+// validateActions checks a total for some actions: each is one the Card
+// grants, written as the grant writes it, listed once, and KIFF's own
+// ceiling counts every call, never some. Every save of a Card is checked,
+// so a Card that drops a grant its total lists is refused.
+func validateActions(m Mandate, agg Aggregate) error {
+	if len(agg.Quantity.Actions) == 0 {
+		return nil
+	}
+	if agg.Guard() {
+		return fmt.Errorf("%w: KIFF's safety ceiling counts every call, never some actions'", ErrInvalidMandate)
+	}
+	for i, a := range agg.Quantity.Actions {
+		// Each as the grant writes it, once: KIFF never folds a list the
+		// owner signs into another one.
+		if a == "" || a != strings.TrimSpace(a) {
+			return fmt.Errorf("%w: %s counts a blank or padded action (%q)", ErrInvalidMandate, agg.Quantity, a)
+		}
+		if slices.ContainsFunc(agg.Quantity.Actions[:i], func(b string) bool { return strings.EqualFold(a, b) }) {
+			return fmt.Errorf("%w: %s counts %q twice", ErrInvalidMandate, agg.Quantity, a)
+		}
+		if !slices.ContainsFunc(m.Grants, func(g Grant) bool { return g.Action == a }) {
+			return fmt.Errorf("%w: %s counts %q, an action the Card doesn't grant as written", ErrInvalidMandate, agg.Quantity, a)
+		}
 	}
 	return nil
 }

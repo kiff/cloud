@@ -19,14 +19,14 @@ func TestEachHeldMondayReadIsHeldByReviewNotAsUnknown(t *testing.T) {
 		t.Fatalf("%d held reads, want 14", len(mondayHeldReads))
 	}
 	for _, n := range mondayHeldReads {
-		tool := Tool{Name: n, VendorTool: n, App: "monday", ReadOnly: true, Universal: true}
+		tool := Tool{Name: n, VendorTool: n, App: "monday", ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", n, c, by)
 		}
 		if got := tool.HandsOutCalls(); got != HandsOutNone {
 			t.Errorf("%s: hands out on %q calls, want none", n, got)
 		}
-		unmarked := Tool{Name: n, VendorTool: n, App: "monday", Universal: true}
+		unmarked := Tool{Name: n, VendorTool: n, App: "monday"}
 		if c, _ := unmarked.ClassBy(); c != ClassIrreversible {
 			t.Errorf("%s unmarked: %s, want irreversible", n, c)
 		}

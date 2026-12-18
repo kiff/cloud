@@ -54,10 +54,13 @@ var (
 	// domain is the tenant's default and backs the singular routes, so
 	// it can't be deleted. The delete flow shows a precise message.
 	ErrDomainIsDefault = errors.New("apiclient: the default domain cannot be deleted")
-	// ErrDomainLimitReached maps the create endpoint's 403: the tenant
-	// is at its plan's domain cap. The create flow shows an
+	// ErrDomainLimitReached maps the create endpoint's 403 with code
+	// domain_limit_reached: the tenant is at its plan's domain cap. The create flow shows an
 	// upgrade/delete message rather than a generic failure.
 	ErrDomainLimitReached = errors.New("apiclient: domain limit reached for this plan")
+	// ErrDomainManageForbidden maps a 403 whose code isn't the plan cap's:
+	// the caller's role can't author a domain. Never worded as the plan.
+	ErrDomainManageForbidden = errors.New("apiclient: this role can't change domains")
 	// ErrDomainRenameUnsupported maps the update endpoint's 409: the
 	// edited YAML changed the domain name. In-place edit keeps the
 	// identity; rename is a separate operation. The edit flow shows a

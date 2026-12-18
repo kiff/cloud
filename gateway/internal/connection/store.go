@@ -99,6 +99,16 @@ type Connection struct {
 	// Paused says why its verify read paused it; nothing is sent through it
 	// until the owner resumes it. "" when it runs.
 	Paused string `json:"paused,omitempty"`
+	// Class, ClassFloor and ClassUnknown are KIFF's class record for the tool,
+	// as stored when it was connected (classOf, gateway.ClassRecord): its class,
+	// the lowest kind a Card may sign for it, and whether no rule or reviewed row
+	// says what it does. Served so a builder of the account's Cards reads the
+	// class KIFF holds, never one it guesses from a name. A row stored before
+	// the class record was kept has no floor, and is served unknown, never as
+	// known with no floor. Read only: no request sets them.
+	Class        string `json:"class"`
+	ClassFloor   string `json:"class_floor"`
+	ClassUnknown bool   `json:"class_unknown"`
 }
 
 // Store keeps connections in gateway.tools.
@@ -122,14 +132,16 @@ const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount
 		 WHERE i.tenant_id = gateway.tools.tenant_id AND i.tool = gateway.tools.name AND i.verify_evidence IS NOT NULL
 		   AND i.updated_at > COALESCE(gateway.tools.resumed_at, '-infinity'::timestamptz)
 		   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
-		 ORDER BY i.updated_at DESC LIMIT 1), '')`
+		 ORDER BY i.updated_at DESC LIMIT 1), ''),
+	class, class_floor, (class_unknown OR class_floor = '')`
 
 func scanConn(row pgx.Row) (Connection, error) {
 	var c Connection
 	var schema, fixed, unit, amount, pins, output []byte
 	err := row.Scan(&c.Name, &c.Description, &c.URL, &c.UpstreamTool, &c.AmountArg, &c.AmountUnit, &c.AmountScale, &c.IdempotencyArg, &c.ReadOnly,
 		&c.Mode, &c.Audience, &c.HasCredential, &schema, &c.CreatedAt, &c.UpdatedAt, &c.OutcomeContract, &c.OutcomeLookupTool, &c.ResourceArg,
-		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &output, &c.Paused)
+		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &output, &c.Paused,
+		&c.Class, &c.ClassFloor, &c.ClassUnknown)
 	c.InputSchema = schema
 	if len(output) > 0 {
 		c.OutputSchema = output
@@ -276,7 +288,7 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 	if err != nil {
 		return err
 	}
-	rec := classOf(c, t.tenantID)
+	rec := classOf(c)
 	tag, err := t.tx.Exec(ctx, `
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
@@ -541,14 +553,13 @@ func (s *Store) ProfileAt(ctx context.Context, tenantID string, revision int64) 
 // and as a batch's preview sends it for KIFF to fill a draft's openings
 // with: the profile's money mark comes with the profile, which writes it
 // again (RecordTenantClasses).
-func classOf(c Connection, tenantID string) gateway.ClassRecord {
+func classOf(c Connection) gateway.ClassRecord {
 	ct := toolOf(c)
 	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
 	// Its URL too: the platform's own tools are named only on its control
 	// hosts (gateway.SetControlHosts), so the class stored is the one a call
 	// gets.
 	ct.UpstreamURL = c.URL
-	ct.Universal = gateway.UniversalFor(tenantID)
 	return ct.ClassRecord()
 }
 

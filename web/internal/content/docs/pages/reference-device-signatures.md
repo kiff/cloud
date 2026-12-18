@@ -102,11 +102,19 @@ confirm, and resume count only with its signature
 
 ## 6. The approval window
 
-`POST /v1/me/window`, signed by the approval key, opens a window of up
-to 5 minutes (capped at 15) for routine actions: a new Card, a narrower
-revision, and a draft's submit and confirm. Inside it, sign with the
-device key as `t=…,v2=…,w=<window id>`. Widening a Card, extra room,
-resume and sharing are never routine (`critical_key_required`).
+`POST /v1/me/window`, signed by the approval key, opens a window for
+routine actions: a new Card, a narrower revision, and a draft's submit and
+confirm. Inside it, sign with the device key as `t=…,v2=…,w=<window id>`.
+The window ends after 5 minutes with no use, with no other cap: each
+routine action KIFF accepts inside it, and each device-signed
+`POST /v1/me/window/{id}/renew` (empty body; send it while the person uses
+the app, at most every 30 seconds), moves its end to 5 minutes later. A
+renewal for a window that has ended, or from another session on the device
+that opened it, answers `409 window_required` and reopens nothing. An
+unknown window, or another device's, answers `404 no_such_window`.
+The window also ends on sign-out, a halt, a revoked device or session, and `POST /v1/me/window/{id}/close`
+(the screen locked). Widening a Card, extra room, resume and sharing are
+never routine (`critical_key_required`), inside a window or not.
 
 ## 7. Held-call alerts for a phone app
 
@@ -221,8 +229,12 @@ no_phone_to_ask`.
   "body"}` and an optional earlier `until`, answers `201 {"id", "status":
   "open", "expires_at", "phone_name"}`. It may ask only for the acts it would
   send itself: confirming an agent's draft, a Card and its extra room,
-  approving a held call once, and tafs cloud's version switch, go-back,
-  go-live and trial install. Never for a pairing, a
+  approving a held call once, tafs cloud's version switch, go-live
+  and trial install, and Coach's tools step: the batch that connects the
+  account's control server's tools at the gateway (`POST
+  /v1/connections/batch` on the gateway's host). Never for a draft's
+  submit (`POST /v1/me/agent-drafts`), whose Cards the phone's signature
+  would issue: the computer submits the draft and asks for its confirm. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
   deletion: `400 not_askable`. The url carries no query, since none of these
   acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
@@ -239,6 +251,12 @@ no_phone_to_ask`.
   itself, over what it shows, so they are never askable, and neither is a
   held call KIFF can't check. Changing the Card, allowing a draft and
   reading the held call are never askable.
+- **Coach's tools batch** is asked only as the account's control server's
+  tools: every connection `control: true`, and no key named twice anywhere
+  in the body. Any other batch is `400 not_askable`, so the phone is never
+  shown one that connects another server. The phone sends the batch to the
+  gateway with `Kiff-Ask`, and Coach's draft after it under the same
+  signature, as its own act, drawn from its own read of the step.
 - An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
   with the ask's id and its `expires_at`, never its request), and hears
   again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its
@@ -262,8 +280,9 @@ no_phone_to_ask`.
   when its approval key approves the held call the ask names, since the
   answer's body is the phone's own signature. A different request runs
   as the phone's own act and answers `changed`, and the ask stays open. A
-  service that checks a signature here passes the header on as `ask`, and
-  the answer carries `ask`. `done` means signed, not ran.
+  service that checks a signature here (tafs cloud, the gateway) passes the
+  header on as `ask`, and the answer carries `ask`. The ask closes only under
+  the service the request's route belongs to. `done` means signed, not ran.
 - Removing the phone, or the computer, ends their open asks (`ended`), and
   the computer reads as `view` from then on. A new phone pairs the computer
   again. The ask's body is deleted when it ends.

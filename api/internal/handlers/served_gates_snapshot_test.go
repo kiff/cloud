@@ -32,6 +32,7 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 		"share_every":  {Class: "irreversible", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true},
 		"stored":       {Class: "irreversible", Known: true},
 		"list_orders":  {Class: "read", Known: true, HandsOutRead: true},
+		"payout":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
 	}
 	sum := func(p string) mandate.Quantity { return mandate.Quantity{Kind: mandate.KindSum, Parameter: p} }
 	count := mandate.Quantity{Kind: mandate.KindCount}
@@ -54,6 +55,10 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 			{Action: "stored", Opens: opens("irreversible", false)},
 			{Action: "list_orders"},
 			{Action: "refund", Opens: []mandate.Opening{{Class: "money", Argument: "livemode", Value: "false", Within: true}}},
+			// One value opened within, another not: its EUR calls run within
+			// the figures and its USD calls ask (gate_within).
+			{Action: "payout", Opens: []mandate.Opening{{Class: "money", Argument: "currency", Value: "EUR", Within: true}, {Class: "money", Argument: "currency", Value: "USD"}},
+				PerAction: []mandate.PerActionLimit{{Quantity: cap, Max: 500}}},
 		}
 	}
 	shapes := map[string]struct {
@@ -77,7 +82,7 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 		m := mandate.Mandate{ID: "card-" + name, TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
 			Grants: grants(sh.cap), Aggregates: sh.aggs, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 		v := mandateView(m, now)
-		withInForceLines(v, toolsOf(classes, true), classes, wordsIn("en"))
+		withInForceLines(v, nil, toolsOf(classes, true), classes, wordsIn("en"), nil, time.Time{})
 		b, _ := json.Marshal(v)
 		var shown map[string]any
 		_ = json.Unmarshal(b, &shown)

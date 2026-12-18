@@ -258,6 +258,9 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, c caller) {
 		case errors.Is(err, kiffapi.ErrUnavailable):
 			writeErr(w, http.StatusServiceUnavailable, "KIFF couldn't check the device's approval; approve it again and retry")
 			return
+		case errors.Is(err, kiffapi.ErrAskCancelled):
+			writeErr(w, http.StatusConflict, "the computer cancelled this ask: nothing was connected")
+			return
 		case errors.Is(err, kiffapi.ErrReplayed):
 			writeErr(w, http.StatusConflict, "this approval was already used; approve the request again")
 			return

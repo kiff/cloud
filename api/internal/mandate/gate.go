@@ -1,6 +1,10 @@
 package mandate
 
-import "strings"
+import (
+	"slices"
+	"strings"
+	"time"
+)
 
 // The predicates a Card's terms are read by, one set for the decision
 // (Evaluate, CountedOpening, BoundedMoney) and for the gate KIFF serves on a
@@ -14,33 +18,48 @@ func (q Quantity) OnAmount(arg string) bool {
 	return q.Kind == KindSum && arg != "" && strings.EqualFold(q.Parameter, arg)
 }
 
-// CountsAllCalls says whether a counts every call of the Card above 0: a
-// count, for no item (Quantity.Per), with a limit. It may be KIFF's own
-// ceiling (Guard).
-func (a Aggregate) CountsAllCalls() bool {
-	return a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0
+// AllCalls says whether q counts every call of its Card: for no item
+// (Per) and no actions (Actions; nil and empty alike). Every reader that
+// asks "does this total count every call" asks this.
+func (q Quantity) AllCalls() bool { return q.Per == "" && len(q.Actions) == 0 }
+
+// CallsOf says whether q counts every call of action: for no item, and
+// every call of the Card or one of the actions it lists.
+func (q Quantity) CallsOf(action string) bool { return q.Per == "" && q.countsAction(action) }
+
+// CountsCallsOf says whether a counts every call of action above 0: a
+// count, for no item, of every call of the Card or of the actions it lists
+// (action among them), with a limit. It may be KIFF's own ceiling, which is
+// never for some actions.
+func (a Aggregate) CountsCallsOf(action string) bool {
+	return a.Quantity.Kind == KindCount && a.Quantity.CallsOf(action) && a.Limit > 0
 }
 
-// OwnerCount says whether a is a count of all the Card's calls above 0 that
-// its owner set: never KIFF's own ceiling, which bounds the calls but never
-// answers an ask the owner didn't count.
-func (a Aggregate) OwnerCount() bool { return a.CountsAllCalls() && !a.Guard() }
+// OwnerCountOf says whether a is a count of action's calls above 0 that its
+// owner set (CountsCallsOf): never KIFF's own ceiling, which bounds the
+// calls but never answers an ask the owner didn't count.
+func (a Aggregate) OwnerCountOf(action string) bool { return a.CountsCallsOf(action) && !a.Guard() }
 
-// OwnerTotalOn says whether a is a total of the owner's above 0, over all
-// the Card's calls, that bounds money carried under arg: an owner's count of
-// all calls (count × the per-call cap bounds it), or a sum of arg. Never
-// KIFF's own ceiling, a total per item or one of 0.
-func (a Aggregate) OwnerTotalOn(arg string) bool {
-	if a.Limit <= 0 || a.PerItem() || a.Guard() {
+// OwnerTotalOn says whether a is a total of the owner's above 0, over every
+// call of action, that bounds money carried under arg: an owner's count of
+// those calls (count × the per-call cap bounds it), or a sum of arg. A total
+// for some actions stands only for a call of one it lists. Never KIFF's own
+// ceiling, a total per item or one of 0.
+func (a Aggregate) OwnerTotalOn(action, arg string) bool {
+	if a.Limit <= 0 || a.Guard() || !a.Quantity.CallsOf(action) {
 		return false
 	}
 	return a.Quantity.Kind == KindCount || a.Quantity.OnAmount(arg)
 }
 
-// HoldsEveryCall says whether a stops every call before it runs: a count of
-// 0 calls a calendar day, for no item.
-func (a Aggregate) HoldsEveryCall() bool {
-	return a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Window == WindowCalendarDay && a.Limit == 0
+// HoldsCallsOf says whether a stops every call of action before it runs: a
+// count of 0 calls a calendar day, for no item, of every call or of the
+// actions it lists (action among them). With action "" only a count of every
+// call of the Card holds: past it a call is held for its owner or refused,
+// so no call runs unasked.
+func (a Aggregate) HoldsCallsOf(action string) bool {
+	return a.Quantity.Kind == KindCount && a.Window == WindowCalendarDay && a.Limit == 0 &&
+		a.Quantity.CallsOf(action)
 }
 
 // OpensClass says whether g opens class for some of its calls: an opening
@@ -86,51 +105,213 @@ func (g Grant) CapsAmount(arg string) bool {
 	return false
 }
 
-// OwnerCounts says whether m holds an owner's count of all its calls above 0
-// (Aggregate.OwnerCount).
-func (m Mandate) OwnerCounts() bool {
+// OwnerCountsFor says whether m holds an owner's count of action's calls
+// above 0 (Aggregate.OwnerCountOf).
+func (m Mandate) OwnerCountsFor(action string) bool {
 	for _, a := range m.Aggregates {
-		if a.OwnerCount() {
+		if a.OwnerCountOf(action) {
 			return true
 		}
 	}
 	return false
 }
 
-// CountsCalls says whether m counts all its calls above 0, its owner's count
-// or KIFF's own ceiling (Aggregate.CountsAllCalls).
-func (m Mandate) CountsCalls() bool {
+// CountsCallsOf says whether m counts every call of action above 0, its
+// owner's count or KIFF's own ceiling (Aggregate.CountsCallsOf).
+func (m Mandate) CountsCallsOf(action string) bool {
 	for _, a := range m.Aggregates {
-		if a.CountsAllCalls() {
+		if a.CountsCallsOf(action) {
 			return true
 		}
 	}
 	return false
 }
 
-// OnlyGuardCounts says whether m counts its calls with KIFF's own ceiling
-// alone.
-func (m Mandate) OnlyGuardCounts() bool { return m.CountsCalls() && !m.OwnerCounts() }
+// OnlyGuardCountsFor says whether m counts action's calls with KIFF's own
+// ceiling alone.
+func (m Mandate) OnlyGuardCountsFor(action string) bool {
+	return m.CountsCallsOf(action) && !m.OwnerCountsFor(action)
+}
 
-// OwnerTotal says whether m holds a total of the owner's that bounds money
-// carried under arg (Aggregate.OwnerTotalOn).
-func (m Mandate) OwnerTotal(arg string) bool {
+// OwnerTotalFor says whether m holds a total of the owner's that bounds
+// money action's calls carry under arg (Aggregate.OwnerTotalOn).
+func (m Mandate) OwnerTotalFor(action, arg string) bool {
 	for _, a := range m.Aggregates {
-		if a.OwnerTotalOn(arg) {
+		if a.OwnerTotalOn(action, arg) {
 			return true
 		}
 	}
 	return false
 }
 
-// HoldsEveryCall says whether m stops every call before it runs
-// (Aggregate.HoldsEveryCall): past it a call is held for its owner or
-// refused, so no call runs unasked.
-func (m Mandate) HoldsEveryCall() bool {
+// HoldsCallsOf says whether m stops every call of action before it runs
+// (Aggregate.HoldsCallsOf).
+func (m Mandate) HoldsCallsOf(action string) bool {
 	for _, a := range m.Aggregates {
-		if a.HoldsEveryCall() {
+		if a.HoldsCallsOf(action) {
 			return true
 		}
 	}
 	return false
+}
+
+// MoneyBounded says whether a money call of grant g on card runs within the
+// Cards' bounds, as BoundedMoney reads a call: g, and each grant of g's
+// action on every Card of beside read with card on a call (held by card's
+// subject, in the same tenant, domain and environment, in force), opens money
+// under within, and together they bound it twice: a per-call cap on the
+// amount carried under arg, and an owner's total counting the action's calls.
+// The cap and the total may sit on different Cards, as a rule written as two
+// Cards is read as one. On card itself, every grant of g's action that
+// applies to g's calls is read, as the decision reads the Card. A Card of beside with card's id is card itself, read as
+// given. beside nil reads card alone.
+//
+// assumeWithin reads every money opening as though it said within: whether
+// the call would run within its figures once signed again under those words
+// (the served reason signed_before_within).
+func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) bool {
+	b := MoneyBoundsOf(card, g, arg, beside, now, assumeWithin)
+	return b.Opens && b.PerCall && b.Total
+}
+
+// MoneyBounds is what MoneyBoundsOf read: whether every Card covering the
+// action opens money (under within, or as though it did), and which of the
+// two bounds they hold between them.
+type MoneyBounds struct {
+	Opens, PerCall, Total bool
+}
+
+// MoneyBoundsOf is MoneyBounded's one read, kept whole: it says which bound
+// is missing (the served reason no_owner_figures), from the same Cards and
+// the same predicates, with no second read.
+func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+	return moneyBoundsFor(card, g, moneyCallsOf(g), arg, beside, now, assumeWithin)
+}
+
+// MoneyOpeningBounded is MoneyBounded for the calls one of g's money openings
+// names alone (o, with its argument and value): whether those run within the
+// Cards' figures on their own while another of g's openings asks.
+func MoneyOpeningBounded(card Mandate, g Grant, o Opening, arg string, beside []Mandate, now time.Time) bool {
+	call := Request{Action: g.Action, Class: ClassMoney}
+	if o.Argument != "" {
+		call.ClassArgs = map[string]string{o.Argument: o.Value}
+	}
+	b := moneyBoundsFor(card, g, []Request{call}, arg, beside, now, false)
+	return b.Opens && b.PerCall && b.Total
+}
+
+// moneyBoundsFor is MoneyBoundsOf for the given calls of g's action.
+func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+	// A Card opens the call's money as the decision reads it (BoundedMoney):
+	// any grant of the action opened money, and any opened it within, for a
+	// gateway call, which carries no state. Never one grant's opening alone:
+	// the call is decided against the whole Card. The calls g's gate stands
+	// for are those its money openings name (gate_when): one call for each,
+	// with that opening's argument and value, and each must be opened for
+	// the gate to say so.
+	opens := func(m Mandate) bool {
+		for _, call := range calls {
+			if !Opened(m, call) || !(assumeWithin || openedWithin(m, call)) {
+				return false
+			}
+		}
+		return true
+	}
+	if !opens(card) {
+		return MoneyBounds{}
+	}
+	b := MoneyBounds{Opens: true, Total: card.OwnerTotalFor(g.Action, arg)}
+	// The served Card's cap, over its grants of the action that apply to the
+	// call (perActionBounds reads every one), never g's alone.
+	for _, x := range card.Grants {
+		if strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) {
+			b.PerCall = b.PerCall || x.CapsAmount(arg)
+		}
+	}
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
+			continue
+		}
+		covers := false
+		for _, x := range m.Grants {
+			// Read as the decision reads it: a gateway money call carries no
+			// entity state, so only a grant naming no state applies to it
+			// (grantsFor). For a state-scoped grant read, one that covers each
+			// of its states applies too.
+			if !strings.EqualFold(x.Action, g.Action) || !appliesBeside(x, g) {
+				continue
+			}
+			covers = true
+			b.PerCall = b.PerCall || x.CapsAmount(arg)
+		}
+		if covers {
+			b.Opens = b.Opens && opens(m)
+			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg)
+		}
+	}
+	return b
+}
+
+// moneyCallsOf is a gateway call of g's action for each of g's money
+// openings: with the opening's argument and value where it names one, and
+// one call with no argument when g opens money for every call (or not at
+// all, which no Card then opens).
+func moneyCallsOf(g Grant) []Request {
+	var calls []Request
+	for _, o := range g.Opens {
+		if o.Class != ClassMoney {
+			continue
+		}
+		if o.Argument == "" {
+			return []Request{{Action: g.Action, Class: ClassMoney}}
+		}
+		calls = append(calls, Request{Action: g.Action, Class: ClassMoney, ClassArgs: map[string]string{o.Argument: o.Value}})
+	}
+	if len(calls) == 0 {
+		return []Request{{Action: g.Action, Class: ClassMoney}}
+	}
+	return calls
+}
+
+// HomeBeside says whether a Card read beside card on g's calls (sameReader),
+// in force and set to come home, has a grant of g's action that applies to
+// every call g stands for (appliesBeside). withOwnerAsk then gives KIFF's ask
+// on those calls to that Card, and card, if it refuses past its limits, gets
+// none: the ask is held for the owner, never refused as a spent limit. Card's
+// own figures still refuse what goes past them. A Card of beside with card's
+// id is card itself, never its own Card beside.
+func HomeBeside(card Mandate, g Grant, beside []Mandate, now time.Time) bool {
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !m.ComesHome() || !sameReader(card, m) {
+			continue
+		}
+		for _, x := range m.Grants {
+			if strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// AppliesBeside is appliesBeside, for a Card's terms read as shown: whether
+// grant x, on a Card beside g's, applies to every call g stands for.
+func AppliesBeside(x, g Grant) bool { return appliesBeside(x, g) }
+
+// appliesBeside says whether grant x, on a Card read beside g's, applies to
+// every call g's served gate stands for, as grantsFor applies grants: x
+// names no state, or g names states and x names each of them.
+func appliesBeside(x, g Grant) bool {
+	if len(x.EntityStates) == 0 {
+		return true
+	}
+	if len(g.EntityStates) == 0 {
+		return false
+	}
+	for _, s := range g.EntityStates {
+		if !slices.ContainsFunc(x.EntityStates, func(t string) bool { return strings.EqualFold(s, t) }) {
+			return false
+		}
+	}
+	return true
 }

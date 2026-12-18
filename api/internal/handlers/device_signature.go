@@ -88,8 +88,8 @@ func (h *DeviceSignatureHandler) WithPasskeys(store auth.PasskeyStore, rp auth.R
 }
 
 // WithAsks closes, through closer, the ask of a computer that a phone's
-// request answers (design/add-this-mac.md): tafs cloud passes the request's
-// Kiff-Ask as `ask`.
+// request answers (design/add-this-mac.md): tafs cloud and the gateway pass
+// the request's Kiff-Ask as `ask`.
 func (h *DeviceSignatureHandler) WithAsks(closer auth.AskCloser) *DeviceSignatureHandler {
 	h.asks = closer
 	return h
@@ -195,7 +195,7 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if werr == nil && open.ID == named && open.Tenant == id.Tenant && open.Subject == id.Subject && auth.WindowOpenedByApprover(r.Context(), h.passkeys, open, id.DeviceSessionID, id.ApprovalKey, id.ApprovalMode) {
-				window["open"], window["expires"] = true, open.Restarted(now).UTC().Format(time.RFC3339)
+				window["open"], window["expires"] = true, open.ExpiresAt.UTC().Format(time.RFC3339)
 			}
 		}
 	}
@@ -232,7 +232,10 @@ func (h *DeviceSignatureHandler) closeAsk(r *http.Request, id auth.Identity, key
 	if key != auth.KeyCritical || window != nil {
 		return "changed"
 	}
-	status, err := h.asks.CloseAsk(r.Context(), a.id, id.Tenant, id.DeviceID, "tafs", a.method, a.uri, a.bodySHA256, now)
+	// The service the request is for, from its route: tafs cloud's, or the
+	// gateway's (Coach's tools batch). A request no service asks for closes
+	// nothing.
+	status, err := h.asks.CloseAsk(r.Context(), a.id, id.Tenant, id.DeviceID, asks.CheckedService(a.method, a.uri), a.method, a.uri, a.bodySHA256, now)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "device-signature: closing an ask failed", slog.String("err", err.Error()))
 		return "unavailable"

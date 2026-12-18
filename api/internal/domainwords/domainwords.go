@@ -13,6 +13,7 @@ package domainwords
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -58,20 +59,46 @@ func Lines(spec domain.Spec, l words.Lang, c Context) ([]string, error) {
 	if !ok {
 		return nil, fmt.Errorf("%w: no domain lines in %s", ErrUnworded, l)
 	}
+	// A standard domain's reviewed names come first; a custom domain is
+	// read by the names its author wrote in the signed bytes, in the
+	// reader's language only, and its first line says who named them.
 	names, ok := words.DomainNamesOf(l, spec.Domain)
+	custom := false
 	if !ok {
-		return nil, fmt.Errorf("%w: no reviewed names for %q in %s", ErrUnworded, spec.Domain, l)
+		own, has := spec.Names[string(l)]
+		if !has {
+			return nil, fmt.Errorf("%w: no names for %q in %s, reviewed or its own", ErrUnworded, spec.Domain, l)
+		}
+		if err := safeNames(own); err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrUnworded, err)
+		}
+		names, custom = words.DomainNames(own), true
 	}
 	var out []string
-	switch c.PreparedBy {
-	case PreparedByCoach:
+	switch {
+	case c.PreparedBy == PreparedByCoach && (custom || !asShipped(spec)):
+		// "from KIFF's … rules" is said only of a template as shipped;
+		// Coach's change to one makes the rules Coach's own.
+		out = append(out, say.Say("DomainPreparedByCoachOwn"))
+	case c.PreparedBy == PreparedByCoach:
 		out = append(out, say.Say("DomainPreparedByCoach", "template", names.Template))
-	case PreparedByPerson:
+	case c.PreparedBy == PreparedByPerson:
 		out = append(out, say.Say("DomainPreparedByYou"))
-	case PreparedByObserved:
+	case c.PreparedBy == PreparedByObserved:
 		out = append(out, say.Say("DomainPreparedByApp"))
 	default:
 		return nil, fmt.Errorf("%w: who prepared it is %q", ErrUnworded, c.PreparedBy)
+	}
+	if custom {
+		// Right after the first line: who wrote the names, not KIFF.
+		key := map[PreparedBy]string{PreparedByCoach: "DomainNamedByCoach", PreparedByPerson: "DomainNamedByYou", PreparedByObserved: "DomainNamedByApp"}[c.PreparedBy]
+		if strings.TrimSpace(say[key]) == "" || strings.TrimSpace(out[0]) == "" {
+			return nil, fmt.Errorf("%w: no lines for a custom domain in %s", ErrUnworded, l)
+		}
+		if strings.TrimSpace(names.Lead) == "" || strings.TrimSpace(names.The) == "" {
+			return nil, fmt.Errorf("%w: the domain names no entity in %s", ErrUnworded, l)
+		}
+		out = append(out, say.Say(key))
 	}
 	if c.Replaces {
 		out = append(out, say.Say("DomainReplaces"))
@@ -326,4 +353,68 @@ func named(m map[string]string, id, what string) (string, error) {
 		return v, nil
 	}
 	return "", fmt.Errorf("%w: no name for %s %q", ErrUnworded, what, id)
+}
+
+// zwnj and zwj, the zero-width non-joiner and joiner, are the two format
+// characters a name may hold: languages KIFF ships spell with them
+// (KIFF's own Sinhala lines use U+200D), and neither reorders a line,
+// breaks one or starts a new one.
+const (
+	zwnj = '\u200C'
+	zwj  = '\u200D'
+)
+
+// maxNameRunes bounds one custom name: a thing, a state, an action, a
+// parameter or a role, as a person reads it in a signed line.
+const maxNameRunes = 64
+
+// safeNames refuses a custom domain's names that would not read as what
+// they are in a signed line: an empty name, one with leading or trailing
+// space, one over maxNameRunes, or one holding a control, format (bidi
+// overrides and isolates, LRM and RLM, the zero-width space, word joiner,
+// BOM, soft hyphen; never the two joiners) or line/paragraph separator
+// character, which could reorder a line, break it, or forge one beneath it.
+func safeNames(n domain.NamesSpec) error {
+	check := func(field, v string) error {
+		switch {
+		case v == "":
+			return fmt.Errorf("%s is empty", field)
+		case strings.TrimSpace(v) != v:
+			return fmt.Errorf("%s has leading or trailing space", field)
+		case utf8.RuneCountInString(v) > maxNameRunes:
+			return fmt.Errorf("%s is over %d characters", field, maxNameRunes)
+		}
+		for _, r := range v {
+			if r == zwnj || r == zwj {
+				continue // spelling in Sinhala, Persian, Urdu, Bengali, Hindi, Nepali
+			}
+			if unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) || r == utf8.RuneError {
+				return fmt.Errorf("%s holds the character %U", field, r)
+			}
+		}
+		return nil
+	}
+	for _, f := range []struct{ field, v string }{{"template", n.Template}, {"lead", n.Lead}, {"the", n.The}} {
+		if err := check(f.field, f.v); err != nil {
+			return err
+		}
+	}
+	for kind, m := range map[string]map[string]string{"states": n.States, "actions": n.Actions, "params": n.Params, "roles": n.Roles} {
+		// Two of a kind that read alike (the same, or the same but for a
+		// joiner, which shows nothing) would let a line name one while the
+		// rules mean the other: "new → watered → watered".
+		seen := make(map[string]string, len(m))
+		for _, k := range slices.Sorted(maps.Keys(m)) {
+			v := m[k]
+			if err := check(kind+"."+k, v); err != nil {
+				return err
+			}
+			read := strings.NewReplacer(string(zwnj), "", string(zwj), "").Replace(v)
+			if other, ok := seen[read]; ok {
+				return fmt.Errorf("%s.%s reads as %s.%s", kind, k, kind, other)
+			}
+			seen[read] = k
+		}
+	}
+	return nil
 }

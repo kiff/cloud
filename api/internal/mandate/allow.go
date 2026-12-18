@@ -173,7 +173,7 @@ func raiseLimit(m *Mandate, req Request, b Breach, kind string, after int64) boo
 		return found
 	}
 	for i, a := range m.Aggregates {
-		if a.Quantity.Key() == b.Quantity.Key() && a.Window == b.Window && a.Quantity.Per == "" && a.Origin == b.Origin &&
+		if a.Quantity.Key() == b.Quantity.Key() && a.Window == b.Window && !a.PerItem() && a.Origin == b.Origin &&
 			(b.Measure == "" || a.EffectiveMeasure() == b.Measure) {
 			m.Aggregates[i].Limit, m.Aggregates[i].ExtraRoom, m.Aggregates[i].Origin, found = after, nil, OriginOwner, true
 		}

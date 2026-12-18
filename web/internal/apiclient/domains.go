@@ -266,38 +266,6 @@ func (d *DomainDetail) AsDomain() *Domain {
 	}
 }
 
-// CreateDomainFromTemplateBearer creates a domain from one of the
-// cloud's starter templates via POST /v1/me/domains?template=<slug>.
-// It becomes the tenant's default when it is the first domain; it never
-// replaces an existing one. Errors follow CreateDomainBearer's contract:
-// 409 → ErrDomainExists, 403 → ErrDomainLimitReached, 401 →
-// ErrUnauthorized.
-func (c *Client) CreateDomainFromTemplateBearer(ctx context.Context, bearer, slug string) (*Domain, error) {
-	resp, err := c.doRaw(ctx, bearer, http.MethodPost, "/v1/me/domains?template="+url.QueryEscape(slug), nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	switch resp.StatusCode {
-	case http.StatusCreated, http.StatusOK:
-		var d Domain
-		if err := json.Unmarshal(body, &d); err != nil {
-			return nil, fmt.Errorf("apiclient: decode create domain response: %w", err)
-		}
-		return &d, nil
-	case http.StatusUnauthorized:
-		return nil, ErrUnauthorized
-	case http.StatusForbidden:
-		return nil, ErrDomainLimitReached
-	case http.StatusConflict:
-		return nil, ErrDomainExists
-	default:
-		return nil, fmt.Errorf("apiclient: POST /v1/me/domains?template=%s unexpected status %d: %s",
-			slug, resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-}
-
 // CreateDomainBearer creates an additional, non-default domain for
 // the tenant from YAML via POST /v1/me/domains. Returns the created
 // domain's summary on 201.
@@ -345,7 +313,7 @@ func (c *Client) CreateDomainBearer(ctx context.Context, bearer string, yaml []b
 	case http.StatusUnauthorized:
 		return nil, ErrUnauthorized
 	case http.StatusForbidden:
-		return nil, ErrDomainLimitReached
+		return nil, forbiddenErr(body)
 	case http.StatusConflict:
 		return nil, ErrDomainExists
 	case http.StatusUnprocessableEntity:
@@ -522,4 +490,18 @@ func (c *Client) UpdateDomainBearer(ctx context.Context, bearer, slug string, ya
 		return nil, fmt.Errorf("apiclient: PUT /v1/me/domains/%s unexpected status %d: %s",
 			slug, resp.StatusCode, strings.TrimSpace(string(body)))
 	}
+}
+
+// forbiddenErr tells a 403's two causes apart by the code KIFF serves: the
+// plan cap (domain_limit_reached) or a role that can't author a domain.
+// Only the cap's code reads as the plan, so a viewer is never told to
+// upgrade.
+func forbiddenErr(body []byte) error {
+	var b struct {
+		Code string `json:"code"`
+	}
+	if json.Unmarshal(body, &b) == nil && b.Code == "domain_limit_reached" {
+		return ErrDomainLimitReached
+	}
+	return ErrDomainManageForbidden
 }

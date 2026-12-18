@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -191,14 +192,39 @@ func kindBelowClass(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 // second layer, and the apps offer the kinds from kind_floor up. A tool
 // whose floor is its class is one no Card may lower.
 func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClass) {
+	withKindFloorsBeside(card, nil, classes, nil, time.Time{})
+}
+
+// withKindFloorsBeside is withKindFloors with the Cards read beside the Card
+// on a call (gateOfBeside): a Card in force's money gate is read with the
+// account's other Cards in force, as the decision reads it.
+func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes map[string]tooloutcome.ToolClass, beside []mandate.Mandate, now time.Time) {
 	if d, _ := card["domain"].(string); d != "" && !strings.EqualFold(d, gatewayDomain) {
 		return
 	}
 	gs := []kindOf{}
 	// The Card's terms, decoded once, for the predicates KIFF decides by.
 	m, decoded := shownMandate(card)
+	// A Card in force is read beside the others as itself: its id, tenant,
+	// holders, domain, environment and validity are the Card's, so the
+	// decision's beside read (sameReader, appliesBeside) takes the account's
+	// other Cards and skips this one, as it does for a call. Only the terms
+	// come from the shown JSON, which is this Card's own view.
+	if decoded && self != nil {
+		grants, aggs := m.Grants, m.Aggregates
+		m = *self
+		m.Grants, m.Aggregates = grants, aggs
+	}
 	for i, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)
+		// On a Card that refuses past its limits, a grant whose calls a Card
+		// in force beside it comes home for: KIFF holds the ask on them for
+		// the owner (withOwnerAsk), so its openings never read "refused".
+		// For its lines alone (homeBesideKey), never served.
+		delete(g, homeBesideKey)
+		if decoded && self != nil && !self.ComesHome() && mandate.HomeBeside(m, grantOf(*self, m.Grants[i], i), beside, now) {
+			g[homeBesideKey] = true
+		}
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
 			// A read floor (a tool no rule knows, its vendor's read-only) is
@@ -206,7 +232,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// tool for every call and the Card counts its calls, so the
 			// person's read lets it run within that count. Elsewhere it would
 			// still ask each call, so the apps offer nothing below its class.
-			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCounts()) {
+			if tc.KindFloor() == mandate.ClassRead && !(decoded && m.Grants[i].OpensEveryCall(mandate.ClassIrreversible) && m.OwnerCountsFor(action)) {
 				g["kind_floor"] = tc.Class
 			}
 			// Whether review says what the tool does, so the apps mark its
@@ -226,7 +252,7 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// row (gateOf): drawn from here, never worked out again by an app.
 			gv := gateView{gate: gateUnknown}
 			if decoded {
-				gv = gateOf(m, m.Grants[i], tc)
+				gv = gateOfBeside(m, m.Grants[i], tc, beside, now)
 			}
 			g["gate"] = gv.gate
 			delete(g, "gate_why")
@@ -236,6 +262,10 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			}
 			if gv.otherwise != "" {
 				g["gate_else"] = gv.otherwise
+			}
+			delete(g, "gate_within")
+			if len(gv.within) > 0 {
+				g["gate_within"] = gv.within
 			}
 			// Where the limits gate comes from the person's signed read
 			// (gateFrom), so the apps say "you said it only reads", never
@@ -249,8 +279,11 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// (cardwords), so the row says the limit is KIFF's (gate_limit:
 			// guard) rather than pointing at a limit the Card doesn't draw.
 			delete(g, "gate_limit")
-			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCounts() {
+			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) {
 				g["gate_limit"] = gateLimitGuard
+			}
+			if gv.limit != "" {
+				g["gate_limit"] = gv.limit
 			}
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
@@ -303,3 +336,13 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 // gateLimitGuard is gate_limit for a limits row whose only count is KIFF's
 // safety ceiling (an aggregate of origin guard).
 const gateLimitGuard = "guard"
+
+// grantOf is g, the shown grant at i, with the entity states of the Card's
+// own grant there: the shown terms don't carry them, and which calls a Card
+// beside covers (mandate.AppliesBeside) is read by them.
+func grantOf(self mandate.Mandate, g mandate.Grant, i int) mandate.Grant {
+	if i < len(self.Grants) && strings.EqualFold(self.Grants[i].Action, g.Action) {
+		g.EntityStates = self.Grants[i].EntityStates
+	}
+	return g
+}

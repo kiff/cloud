@@ -111,6 +111,9 @@ func (h *Handler) createBatch(w http.ResponseWriter, r *http.Request, c caller) 
 		case errors.Is(err, kiffapi.ErrUnavailable):
 			writeErr(w, http.StatusServiceUnavailable, "KIFF couldn't check the device's approval; approve it again and retry")
 			return
+		case errors.Is(err, kiffapi.ErrAskCancelled):
+			writeErr(w, http.StatusConflict, "the computer cancelled this ask: nothing was connected")
+			return
 		case errors.Is(err, kiffapi.ErrReplayed):
 			writeErr(w, http.StatusConflict, "this approval was already used; approve the request again")
 			return
@@ -288,7 +291,7 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 		if conn.Title != "" {
 			titles[conn.Name] = conn.Title
 		}
-		if rec := classOf(conn, c.me.TenantID); rec.Class != "" {
+		if rec := classOf(conn); rec.Class != "" {
 			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown, Floor: rec.Floor}
 		}
 	}
@@ -350,6 +353,13 @@ func (h *Handler) planBatch(ctx, probeCtx context.Context, c caller, conns []bat
 				return nil, nil, nil, status, msg
 			}
 			return nil, nil, nil, status, "connection " + strconv.Itoa(i) + ": " + msg
+		}
+		// A batch is the account's control server's tools (checkBatch), and
+		// control: true is its own word: each is on one of the platform's own
+		// control servers (KIFF_CONTROL_HOSTS), so a batch, asked of a phone
+		// or not, never connects a server of anyone's choosing as Coach's.
+		if !gateway.OnControlHost(conn.URL) {
+			return nil, nil, nil, http.StatusForbidden, "connection " + strconv.Itoa(i) + ": a batch connects only the platform's own control servers"
 		}
 		if seen[conn.Name] {
 			return nil, nil, nil, http.StatusBadRequest, "connection " + strconv.Itoa(i) + ": " + conn.Name + " is named twice in the batch"

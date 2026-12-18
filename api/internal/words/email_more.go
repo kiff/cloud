@@ -296,10 +296,23 @@ func groupLines(group string) EmailLines {
 }
 
 // groupComplete says whether lines has every line of group, with the English one's parts.
+// separatorLines are punctuation, not words: a language may write them as
+// English does, and Thai's ListSep is a space alone.
+var separatorLines = map[string]bool{"LabelSep": true, "ListSep": true}
+
+// blankLine says whether a line is missing its words: empty, or only
+// spaces for any line but a separator.
+func blankLine(name, line string) bool {
+	if separatorLines[name] {
+		return line == ""
+	}
+	return strings.TrimSpace(line) == ""
+}
+
 func groupComplete(lines EmailLines, group string) bool {
 	for k, en := range groupLines(group) {
 		got, ok := lines[k]
-		if !ok || strings.TrimSpace(got) == "" || strings.Join(placeholders(got), " ") != strings.Join(placeholders(en), " ") {
+		if !ok || blankLine(k, got) || strings.Join(placeholders(got), " ") != strings.Join(placeholders(en), " ") {
 			return false
 		}
 		if lineValueProblem(k, got, en) != "" {
@@ -450,7 +463,7 @@ func EmailLinesProblems(lines EmailLines) []string {
 		}
 		got, ok := lines[name]
 		switch {
-		case !ok || strings.TrimSpace(got) == "":
+		case !ok || blankLine(name, got):
 			out = append(out, name+" is missing")
 		case strings.Join(placeholders(got), " ") != strings.Join(placeholders(en), " "):
 			out = append(out, fmt.Sprintf("%s has parts %v, English %v", name, placeholders(got), placeholders(en)))

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -30,12 +31,20 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		}
 		// KIFF's gate on the grant (withKindFloors put it there first): where
 		// every call asks, the opening in the class it was decided in says so.
-		asksIn := everyCallAsksIn(g)
+		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
-		for _, o := range jsonObjects(g["opens"]) {
+		gr.HomeBeside = g[homeBesideKey] == true
+		// An opening whose calls run within the Cards' figures, while the
+		// grant's other calls ask (gate_within), says nothing of asking.
+		within := map[int]bool{}
+		for _, i := range jsonInts(g["gate_within"]) {
+			within[i] = true
+		}
+		for j, o := range jsonObjects(g["opens"]) {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn})
+				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn && !within[j],
+				AccessAsks: accessIn != "" && class == accessIn})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
@@ -47,7 +56,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
-		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Origin: jsonStr(a["origin"]),
+		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Actions: jsonStrings(a["actions"]), Origin: jsonStr(a["origin"]),
 			// Any extra room granted, expired or not, or any active: the
 			// total's ceiling may be above its limit (fails safe).
 			Room: hasItems(a["room_grants"]) || jsonInt(a["extra_room"]) > 0 || a[roomKeptKey] == true})
@@ -57,17 +66,102 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 
 // everyCallAsksIn is the class a shown grant's calls are decided in when
 // KIFF's gate asks the owner before every one of them (gate asks, with no
-// gate_why: not only the calls that may hand out access), else "". The
+// gate_why access: not only the calls that may hand out access), else "". A
+// money reason (signed_before_within, no_owner_figures) says why every call
+// asks, so every call still does. The
 // class is the one withGateWhen reads: the tool's, or the signed kind that
 // replaces it (gateClassOf). A grant with no gate served (its tool's class
 // unread) is "", so its line says no more than the Card does.
 func everyCallAsksIn(g map[string]any) string {
-	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != "" {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) == gateWhyAccess {
 		return ""
 	}
 	unknown, _ := g["kind_unknown"].(bool)
 	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
 	return class
+}
+
+// accessAsksIn is the class a shown grant's calls are decided in when
+// KIFF's gate asks the owner before the calls that would give someone
+// access (gate asks, gate_why access), else "": its opening says so, as one
+// whose every call asks does (everyCallAsksIn).
+func accessAsksIn(g map[string]any) string {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != gateWhyAccess {
+		return ""
+	}
+	unknown, _ := g["kind_unknown"].(bool)
+	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
+	return class
+}
+
+// homeBesideKey marks, for its lines alone, a grant of a Card that refuses
+// past its limits whose calls another Card comes home for: one in force beside
+// it (withKindFloorsBeside), or another of the same draft (withHomeBeside).
+// It's taken off before anything is shown: a Card body can't carry it.
+const homeBesideKey = "home_beside"
+
+// withHomeBeside marks, on each of a draft's Cards that refuses past its
+// limits, each grant whose calls another Card of the draft comes home for:
+// issued together, they're read together on a call (withOwnerAsk), as the
+// refused-and-held pair a money rule is written as. Each Card is decoded once
+// (draftedCard), and only a Card read for the same reader counts
+// (mandate.SameReader, as for Cards in force), with a grant that applies
+// where mandate.AppliesBeside says so. A Card that doesn't decode pairs with
+// none: its lines say what it says alone.
+func withHomeBeside(cards []map[string]any) {
+	ms := make([]mandate.Mandate, len(cards))
+	ok := make([]bool, len(cards))
+	for i, c := range cards {
+		ms[i], ok[i] = draftedCard(c)
+	}
+	for i, c := range cards {
+		if !ok[i] || ms[i].ComesHome() {
+			continue
+		}
+		for k, g := range jsonObjects(c["grants"]) {
+			if k >= len(ms[i].Grants) || !strings.EqualFold(ms[i].Grants[k].Action, jsonStr(g["action"])) {
+				continue
+			}
+			mine := ms[i].Grants[k]
+			for j, o := range ms {
+				if j == i || !ok[j] || !o.ComesHome() || !mandate.SameReader(ms[i], o) {
+					continue
+				}
+				for _, x := range o.Grants {
+					if strings.EqualFold(x.Action, mine.Action) && mandate.AppliesBeside(x, mine) {
+						g[homeBesideKey] = true
+					}
+				}
+			}
+		}
+	}
+}
+
+// draftedCard is a drafted Card's terms as a Card (toMandate), with the
+// policy it is shown with (on_exceed, as the draft would issue it), for
+// reading it beside the draft's other Cards. false when it doesn't decode.
+func draftedCard(c map[string]any) (mandate.Mandate, bool) {
+	b, err := json.Marshal(c)
+	if err != nil {
+		return mandate.Mandate{}, false
+	}
+	var body mandateBody
+	if json.Unmarshal(b, &body) != nil {
+		return mandate.Mandate{}, false
+	}
+	m, err := toMandate(body, "")
+	if err != nil {
+		return mandate.Mandate{}, false
+	}
+	m.OnExceed = jsonStr(c["on_exceed"])
+	return m, true
+}
+
+// dropHomeBeside takes homeBesideKey off a shown Card's grants.
+func dropHomeBeside(card map[string]any) {
+	for _, g := range jsonObjects(card["grants"]) {
+		delete(g, homeBesideKey)
+	}
 }
 
 // roomKeptKey marks, for its lines alone, a revision's total that issuing
@@ -184,6 +278,12 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 		all = append(all, shownCard(c, unproved).Grants...)
 	}
 	alike := cardwords.Alike(all)
+	withHomeBeside(cards)
+	defer func() {
+		for _, c := range cards {
+			dropHomeBeside(c)
+		}
+	}()
 	for _, c := range cards {
 		// A window without words was refused at submit (draftCards); a Card
 		// that has one anyway shows no lines rather than a guessed one.
@@ -206,7 +306,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 // grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
 // so Coach and the apps read a Card in force's tool classes and gates as they
 // read a draft's, never working them out again.
-func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words) {
+func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -215,8 +315,9 @@ func withInForceLines(v map[string]any, unproved cardTools, classes map[string]t
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
-	withKindFloors(shown, classes)
+	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
+	dropHomeBeside(shown)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
 	}
@@ -264,7 +365,7 @@ func withShownGrants(gs, shown []map[string]any) {
 // grant, put on a Card in force's grants by withInForceLines: display only,
 // none of them part of what was signed.
 var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_unknown", "app",
-	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from"}
+	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from", "gate_within"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
@@ -287,6 +388,22 @@ func cardTitle(label string, w *words.Words) string {
 func jsonStr(v any) string {
 	s, _ := v.(string)
 	return s
+}
+
+// jsonInts is a list of whole numbers as served (gate_within): in memory,
+// or decoded from JSON.
+func jsonInts(v any) []int {
+	switch v := v.(type) {
+	case []int:
+		return v
+	case []any:
+		out := make([]int, 0, len(v))
+		for _, x := range v {
+			out = append(out, int(jsonInt(x)))
+		}
+		return out
+	}
+	return nil
 }
 
 // jsonInt is a JSON number as an int64, 0 when it isn't one.

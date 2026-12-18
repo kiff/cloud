@@ -98,6 +98,11 @@ type CardAggregate struct {
 	// Per names a string parameter: the limit is for each of its values
 	// apart ("1 a week per invoice"). Empty is one limit for every call.
 	Per string `json:"per,omitempty"`
+	// Actions, when set, are the only actions whose calls the total counts
+	// ("3 refunds a day"): each one the Card grants, each once, as the
+	// grant writes it. Empty counts every call of the Card. KIFF's own
+	// safety ceiling is never for some actions.
+	Actions []string `json:"actions,omitempty"`
 	// Origin says whose total it is: "owner" (omitted) is a limit the
 	// owner chose; "guard" is KIFF's own safety ceiling on a Card whose
 	// other rules bind, exactly 10,000 calls a calendar day, for no item.

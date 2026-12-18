@@ -67,9 +67,12 @@ type fakeAPI struct {
 	// accepted, once.
 	signedAsks []string
 	// approvals are the device approvals DeviceSigned was given, as sent.
-	approvals  []kiffapi.DeviceApproval
-	signDown   bool
-	signedUsed map[string]bool
+	approvals []kiffapi.DeviceApproval
+	signDown  bool
+	// askCancelled is an ask its computer cancelled: a check naming it is
+	// refused, as apps/api refuses it.
+	askCancelled string
+	signedUsed   map[string]bool
 	// previews are the drafts PreviewDraft was asked to word, with the
 	// contract and titles; previewDown makes it answer KIFF is unavailable.
 	previews    []fakePreview
@@ -169,6 +172,9 @@ func (f *fakeAPI) DeviceSigned(_ context.Context, key, method, uri, bodySHA256 s
 	ok := (approval.Signature == "t=ok") != strings.HasPrefix(approval.Passkey, "t=ok,a=ok")
 	if !ok || (approval.Signature != "" && approval.Passkey != "") {
 		return "", kiffapi.ErrNotSigned
+	}
+	if approval.Ask != "" && approval.Ask == f.askCancelled {
+		return "", errors.Join(kiffapi.ErrNotSigned, kiffapi.ErrAskCancelled)
 	}
 	if f.signedUsed[bodySHA256] {
 		return "", errors.Join(kiffapi.ErrNotSigned, kiffapi.ErrReplayed)

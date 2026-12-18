@@ -131,11 +131,13 @@ const (
 	// phone's session may register as its account's alert target,
 	// such as tafs cloud's. Empty: a phone registers none.
 	envPhoneAlertURLs = "KIFF_PHONE_ALERT_URLS"
-	// envAskHostKIFF and envAskHostTafs are the hosts a computer's ask may
-	// name (design/add-this-mac.md): KIFF's API and tafs cloud's, such as
-	// api.kiff.dev. Empty: that service's acts can't be asked.
-	envAskHostKIFF = "KIFF_ASK_HOST_KIFF"
-	envAskHostTafs = "KIFF_ASK_HOST_TAFS"
+	// envAskHostKIFF, envAskHostTafs and envAskHostGateway are the hosts a
+	// computer's ask may name (design/add-this-mac.md): KIFF's API, tafs
+	// cloud's and KIFF's gateway's, such as api.kiff.dev. Empty: that
+	// service's acts can't be asked.
+	envAskHostKIFF    = "KIFF_ASK_HOST_KIFF"
+	envAskHostTafs    = "KIFF_ASK_HOST_TAFS"
+	envAskHostGateway = "KIFF_ASK_HOST_GATEWAY"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -213,12 +215,6 @@ const (
 	// else, unset included, is off: refused unless KIFF_GOOGLE_TEST_TENANTS
 	// lists the account.
 	envGoogleSandboxAny = "KIFF_GOOGLE_SANDBOX_ANY"
-	// envK4Universal gives accounts their switch time to K4's universal
-	// classes, each "tenant@<RFC 3339 switch time>" (the universal classes
-	// contract): a Card signed before it carries over an opening "unknown is
-	// closed" alone took away. K4 and the universal classes are on for every
-	// account; one with no entry carries nothing over.
-	envK4Universal = "KIFF_K4_UNIVERSAL"
 
 	// envPurchases turns purchases on (Thune): "on", or off.
 	envPurchases = "KIFF_PURCHASES"
@@ -1440,13 +1436,14 @@ func run() error {
 	broker := stream.NewBroker()
 
 	handler := newRouter(routerDeps{
-		deletionKicks:            kicks,
-		provider:                 provider,
-		apiKeyStore:              apiKeyStore,
-		agentDrafts:              agentDrafts,
-		halts:                    haltStore,
-		asks:                     askStore,
-		askHosts:                 asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs))},
+		deletionKicks: kicks,
+		provider:      provider,
+		apiKeyStore:   apiKeyStore,
+		agentDrafts:   agentDrafts,
+		halts:         haltStore,
+		asks:          askStore,
+		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
+			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -2132,9 +2129,8 @@ func newRouter(deps routerDeps) http.Handler {
 		).Register(authed)
 	}
 	if deps.domainSource != nil && deps.executorRegistry != nil {
-		handlers.NewTemplatesHandler(deps.domainSource, deps.executorRegistry, deps.runtimeResetter,
+		handlers.NewTemplatesHandler(
 			handlers.WithTemplatesLogger(deps.logger),
-			handlers.WithTemplatesControlStore(deps.controlStore),
 		).Register(authed)
 		handlers.NewDomainHandler(deps.domainSource, deps.executorRegistry, deps.runtimeResetter,
 			handlers.WithDomainLogger(deps.logger),
@@ -2144,6 +2140,18 @@ func newRouter(deps routerDeps) http.Handler {
 		// /v1/me/domains and /v1/me/domains/{domain}. Read-only; the
 		// control store supplies the evidence entry point + activation,
 		// the decisions reader powers the observed-agents section.
+		// maxDomains is the plan's domain cap, read for create and for a
+		// signed draft that adds a domain.
+		maxDomains := func(ctx context.Context, tenantID string) int {
+			if deps.tenantStore == nil {
+				return 0
+			}
+			t, err := deps.tenantStore.Get(ctx, tenantID)
+			if err != nil {
+				return 0 // allow-when-uncertain; the limiter is a guardrail, not a gate
+			}
+			return tenant.PlanFor(t).MaxDomains
+		}
 		handlers.NewDomainsHandler(deps.domainSource, deps.executorRegistry,
 			handlers.WithDomainsLogger(deps.logger),
 			handlers.WithDomainsControlStore(deps.controlStore),
@@ -2154,21 +2162,15 @@ func newRouter(deps routerDeps) http.Handler {
 			// A connector key removes only the tools it connected.
 			handlers.WithDomainsGatewayOwners(gatewayOwners(deps)),
 			// Enforce the per-plan domain cap at create.
-			handlers.WithDomainsMaxResolver(func(ctx context.Context, tenantID string) int {
-				if deps.tenantStore == nil {
-					return 0
-				}
-				t, err := deps.tenantStore.Get(ctx, tenantID)
-				if err != nil {
-					return 0 // allow-when-uncertain; the limiter is a guardrail, not a gate
-				}
-				return tenant.PlanFor(t).MaxDomains
-			}),
+			handlers.WithDomainsMaxResolver(maxDomains),
 		).Register(authed)
 		if deps.draftSource != nil {
 			handlers.NewDraftHandler(deps.domainSource, deps.draftSource, deps.executorRegistry, deps.runtimeResetter, deps.pool,
 				handlers.WithDraftLogger(deps.logger),
 				handlers.WithDraftControlStore(deps.controlStore),
+				handlers.WithDraftAccountUnits(draftAccountUnits(deps.pool)),
+				// The same cap when a signed draft adds a domain.
+				handlers.WithDraftMaxDomains(maxDomains),
 			).Register(authed)
 		}
 		if deps.controlStore != nil {
@@ -2415,11 +2417,6 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
 		}
-		// K4 decides every account's calls by their class. The universal
-		// classes' switch times: a Card signed before its account's carries
-		// an opening over only for a tool "unknown is closed" alone made
-		// irreversible.
-		propOpts = append(propOpts, handlers.WithProposalsK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...))
 		proposalsHandler = handlers.NewProposalsHandler(deps.tenantRuntime, propOpts...)
 		proposalsHandler.Register(authed)
 
@@ -2584,7 +2581,13 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			handlers.WithMandatesK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...),
+			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
+			// drafted Card and strips a draft's own (2.4). Off by default,
+			// until every live guard is matched by KIFF's rules or kept.
+			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
+			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
+			// actions' calls. Off until every reader of Cards reads them.
+			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),
@@ -4982,23 +4985,15 @@ func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, 
 	if err != nil {
 		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
 	}
-	now := time.Now()
-	for _, m := range cards {
-		if !m.Active(now) || !slices.Contains(m.HolderList(), agent) {
-			continue
-		}
-		for _, g := range m.Grants {
-			if g.Action != action || g.Purchase == nil || g.Purchase.Currency != currency {
-				continue
-			}
-			revs, err := p.store.Revisions(ctx, tenant, m.ID)
-			if err != nil {
-				return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
-			}
-			return m, len(revs), *g.Purchase, true, nil
-		}
+	m, rule, ok := mandate.BuyingGrant(cards, agent, action, currency, time.Now())
+	if !ok {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
 	}
-	return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+	revs, err := p.store.Revisions(ctx, tenant, m.ID)
+	if err != nil {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
+	}
+	return m, len(revs), rule, true, nil
 }
 
 // stripeLivemode is the Stripe mode a secret key is for: live for sk_live_ and
@@ -5061,4 +5056,13 @@ func mandatesAsks(deps routerDeps) handlers.MandatesOption {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesAsks(asks.Closer{Store: deps.asks})
+}
+
+// draftAccountUnits is where a template draft's currency comes from: the
+// account's connected money tools in gateway.tools, or none without a pool.
+func draftAccountUnits(pool *pgxpool.Pool) handlers.AccountUnits {
+	if pool == nil {
+		return nil
+	}
+	return handlers.PostgresAccountUnits(pool)
 }

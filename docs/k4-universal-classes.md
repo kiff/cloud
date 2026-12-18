@@ -276,6 +276,85 @@ the alias, unknown and closed. Nothing stored changes.
    only raises: a tool with none, or one that names nothing that lets anyone in, classes as before. Held by
    `TestAReadWhoseOutputHandsOutAccessAsksEveryCall`, `TestAnOutputSchemaThatNamesNothingChangesNothing` and, through
    the relay and a verified server, `TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall` (api e2e).
+   **Links, by one rule for every app.** A read that hands out a no-sign-in link is kept safe by what
+   the vendor declares, never by its app's row. The 438 `hands_out: link` rows in 59 apps' tables were each written by
+   hand, and an app nobody reviewed handed its links out as plain reads. That made a per-app table needed for safety,
+   which this contract forbids. So:
+   - **The signal.** In the output schema the gateway already keeps (above), at any depth the walk above reads, a link
+     is handed out by:
+     - a string property (or one whose type isn't given, or an array of them) whose name, lowercased with `_`, `-` and
+       `.` removed, ends in `url`, `uri`, `link`, `links` or `href`, or holds `download` or `signed`;
+     - a string with `format: uri` or `format: uri-reference`;
+     - any string beside a property holding `expires`, in the same object. A boolean `is_signed`, or an `expires_at` on
+       its own, hands out nothing.
+
+     No expiry or holder name is needed beside a link: whether it expires changes how long someone keeps it, not
+     whether they get in.
+   - **What it gives.** The read is `irreversible`, `hands_out: link`, asks every call (`each_call`), floored at its
+     class, and isn't `kind_known`, exactly as the narrower shape rule above. It reads names only, never what a person
+     wrote, and is the same for every app.
+   - **Where the schema comes from.** planque relays each managed tool's output schema in its `tools/list`
+     (`outputSchema`, the part of the provider's answer a call carries, or `"unread"` when it couldn't be kept), and the
+     gateway stores it at connect. Before this, the relay listed no output schema, so no shape rule ever read one.
+   - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. A
+     managed read that lists no output schema is not held until the schemas are in, in this order:
+     1. planque's relay lists each managed tool's output schema, from the provider's listing it already keeps, so a
+        tool connected before gets it on its next listing, with no reconnect;
+     2. the gateway backfills the stored schema of every connected managed tool from that listing, and the managed
+        reads still missing one are counted;
+     3. only then is a managed read that lists no output schema held, and anything still missing one gets it by a
+        reconnect.
+
+     Until step 3, and for a read whose schema can carry a field it doesn't name (an object with open
+     `additionalProperties`), or a read from another server that lists no schema, this rule doesn't raise it.
+   - **The answer is read too, on every managed read, always.** Names decide only whether a read asks. They never
+     decide what leaves. planque's answer-time pass (`withoutLinks`) runs on the answer of every managed read that ran
+     without its owner's approval of that call, whatever its schema says. It takes out every string under a key this
+     rule names, and every string value that parses as an `http` or `https` URL, before the answer reaches the taf,
+     unless a lowering below proves that host. So a link under a name no list knows (Stripe's `invoice_pdf`, or `location`, `target`, `share`)
+     never leaves on its own. A call its owner approved, having seen it hands out a link, gets its answer whole.
+     **The signal for "its owner approved this call"** is one the gateway sets on the call it sends planque, and only
+     there: the exception id of the held call the owner approved once, or of the ask the owner answered yes on this
+     call, carried in the call the gateway already signs for planque. KIFF's decide answer is its only source; the taf,
+     the agent and the call's arguments never set it. planque reads it per call, never per app or tool (`withoutLinks`
+     keys by app and tool today, `linkKey`, so this is new). Without it, or with one planque can't verify, planque takes
+     the links out. The pass is managed-only: a vendor's own server or a custom connector relies on KIFF's ask instead
+     (planque's floor serves an unreviewed tool there for KIFF to ask on each call, and a reviewed row such as Stripe's
+     invoice read carries `hands_out: link` in KIFF's own table). The
+     names are read in both places from one pinned list (`testdata/link-names.json`, which the build adds) that both repositories hold to.
+     Held by a test case per repository: a closed schema with a link under an unlisted name, taken out of the answer.
+   - **Lowering needs two.** An app's row may lower a link field this rule raised only by naming the field, the
+     vendor's reference that says the link needs the person's own sign-in (an API self link that answers only with the
+     connection's bearer, or a page on the vendor's own sign-in-only host), and that host. The second signal is checked
+     on every answer, not trusted: planque reads the field's value, and a value whose host isn't the row's host is taken
+     out as above. A row that names no host, or a host anyone can open (a CDN, a storage bucket, a file host), stops the
+     tables loading. A field the row doesn't name keeps the raise, so a field a vendor adds later is never lowered until
+     a review names it.
+   - **The `hands_out: link` rows stay, as raises.** They no longer keep anything safe: `TestEveryLinkRowIsRaisedByTheSchemaAlone`, which the build adds
+     with the rule, takes every `hands_out: link` tool row from `classes/*.json` itself at test time (438 on main today), never from a copied list,
+     so a row added later is held with no other change. It loads each one's stored output schema with every table removed and requires the rule to give `hands_out: link`.
+   - **Rows that hand out a link only by a call's arguments are outside this rule.** The 16 `hands_out_when` and
+     `hands_out_unless` link entries (a select or expand naming `downloadUrl` in Excel, Microsoft Teams, OneDrive and
+     Outlook, `accept=pdf` in Zoho Books and Zoho Invoice, Wrike's `withUrls`, Stripe's `file_link_data`) depend on what
+     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments as
+     today, and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
+     A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
+     the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
+     shrink.
+   - **What lands first, and what the build adds.** This change lands the test set (`testdata/link-rows.json`: the
+     link fields each row names, the 16 argument-conditioned entries, and the sweep's cases) so the build is held to it. The build, in the same
+     PR as the rule, adds `link-names.json`, `TestEveryLinkRowIsRaisedByTheSchemaAlone` and
+     `TestALinkReadLowersOnlyWithTwoSignals`; until then no test reads the set. Before the answer-time pass ships, the
+     live counts are read: managed reads per day that ran without the owner's approval of the call, how many of their
+     answers carry an `http` or `https` value, by toolkit, and how many of those a two-signal lowering would keep.
+   - **The test set is the 59 reviewed apps.** Positive cases: every `hands_out: link` row, through
+     `TestEveryLinkRowIsRaisedByTheSchemaAlone`. Negative cases: every reviewed read whose why says its links need a
+     sign-in, or that planque takes them out. Each one either keeps its raise or lowers only through a two-signal row,
+     and `TestALinkReadLowersOnlyWithTwoSignals` holds that row's host check. The false positives (reads raised whose
+     links do need a sign-in) are counted on the managed catalog, by toolkit and by field name, before the build ships.
+     They decide which lowering rows come first, never whether the rule ships.
+   - **The cases sweep goes on.** Each finding becomes a case for these tests or a two-signal lowering, never a new
+     raise-only row.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
@@ -319,33 +398,26 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 - Tools that were `read` on one signal (planque's read_only plus a read verb) stay `read`, since that's two signals.
 - Tools that were `write` only because nothing matched become `irreversible` and closed. **Each such tool on a live Card is
   listed for the owner before the switch.** Naming a tool on a Card still doesn't open its class: a Card naming
-  `create_client_invoice` gets `category_closed` until the owner opens `irreversible`, as today. The one carry-over, kept as
-  narrow as its purpose (so a Card that worked before the switch doesn't stop at it):
-  - only a tool whose class rises **from `write` to `irreversible` by step 6** (unknown is closed), at the switch;
-  - only on a Card signed **before** that account's switch, and each such tool is on the owner's list first;
-  - **never** a tool that classes `money` or `delete`, and never a tool raised by any other step (an annotation, a verb, a
-    noun, the money mark or an override);
-  - recorded on the Card, and a new Card version drops it: that version opens the class like any other.
-  A Card naming a money tool never pays by being signed before the switch.
+  `create_client_invoice` gets `category_closed` until the owner opens `irreversible`, as today.
+- **Nothing is carried over.** A Card signed before an account went on these classes opens a tool "unknown is closed"
+  raised to `irreversible` only as any Card does: by an opening of that class for it. Until its owner signs it again
+  with that opening, each such call is `category_closed`, refused and never held, and the Card's grant reads as closed.
+  Signed again, it asks the owner each time, or the Card's count answers it, as for any opened irreversible call. (An
+  earlier switch time per account let such a Card keep asking instead; it was removed once every account was a test
+  account, and no account reads it.)
 - **On for every account**, as K4 itself is (the owner's yes, 5 Dec), with no list: the gateway classes every account's
-  tools by this rule. `KIFF_K4_UNIVERSAL` only gives accounts their switch time, each `tenant@<RFC 3339 switch time>`,
-  which KIFF reads for the carry-over. An account with no entry, or one whose time doesn't read, carries nothing over:
-  its Cards open their classes by name. An account made after the switch has no Card from before it, so it needs no
-  entry; an account that had live Cards gets its entry before this is deployed.
+  tools by this rule.
 
 **As built (Part 1):**
 - The gateway tells KIFF `kiff_class_by: "unknown"` beside the class only for a call that step 6 alone made `irreversible`.
   A table, an annotation, a verb, a noun, the money mark or a pinned operation that raises it clears it, and so does a
   reviewed condition that lowers the call (a draft invoice is a `write`). An agent's own `kiff_class_by` is never read.
-- "Signed before the switch" is the Card's latest revision time, as KIFF records it. Any revision after the switch drops the
-  carry-over, a holder-only change included: that Card then opens the class like any other.
-- A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**. The carry-over keeps it
-  from being refused as closed; it never lets it run unasked.
+- KIFF reads `kiff_class_by: "unknown"` only to keep the call's class: such a call stays `irreversible` unless the
+  gateway's floor is a read, and a lower kind the person signed never runs it free. It opens nothing.
 - **An irreversible call honours the Card** (the Card plan: the owner chooses per write). When every Card covering it
   opened `irreversible` for it and holds a count of the owner's above 0 for all its calls ("on its own, up to 10 a
   day"), it runs within that count, and the call past it is outside the Card, as for any total. A Card that opens it
-  with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`), and a carried-over call,
-  ask the owner each time.
+  with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`) asks the owner each time.
 - **A money call honours the Card too** (the Card is the rule, with no hidden rule beside it). When
   every Card covering it opened `money` for it with `within` and the Cards bound it twice, a per-action limit on the
   amount the call carries ("up to €5 each") and a total of the owner's over a window that counts it ("up to €50 a
@@ -416,6 +488,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     class at connect, after a relay's change and at each start, and sent with a batch's preview (`floor`). KIFF reads
     it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
     drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
+  - `GET /v1/connections` serves each tool's stored record as `class`, `class_floor` and `class_unknown` ("" for a row
+    stored before the record was kept), so a builder of the account's Cards reads KIFF's class, never one guessed from a
+    tool's name. They're read only: no request sets them.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
   - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
@@ -483,6 +558,16 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       knows, on a read class or on money never reaches `limits`, so it never carries the mark. A Card in force
       carries it as a draft does (`inForceGrantKeys`). Held by `TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns`,
       which checks the marked shape and the unmarked ones against `classInto` and `mandate.CardsAnswer`.
+    - **`gate_within`: the money openings whose calls run within the figures.** A money grant whose gate is `asks`
+      can still run some of its calls within the Cards' figures: one value opened `within` (EUR), another not (USD).
+      The grant then also shows `gate_within`, the indexes in `opens` of the money openings whose own calls run within
+      the Cards' figures, each read as the decision reads that call (`mandate.MoneyOpeningBounded`, the same bounds as
+      `BoundedMoney`). Those openings' lines say nothing of asking; the others keep "Each call asks you first"
+      (`shownCard`). A grant whose gate isn't `asks`, or whose every money opening asks, carries none. tafs cloud
+      sets it aside with KIFF's other shown fields (`KIFF_SHOWN_ON_GRANT`), and a Card in force carries it as a
+      draft does (`inForceGrantKeys`). Held by `TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes`
+      (each opening's read against the decision) and `TestTheServedGatesOfCardsInForceArePinned` (the `payout`
+      grant on every Card).
   - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
@@ -603,7 +688,6 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     setup, with the Card's other lines; a call no Card opens is refused as closed, and the taf asks;
   - a Card that opens it and holds a count **answers** its calls, as for a reviewed irreversible class: the owner
     consented once. A money call is answered only by a Card that bounds its amount and a total, as any money call is;
-  - never carried over from a Card signed before: that's only for `unknown`;
   - the Card says so: the gateway records it (`gateway.tools.class_unproved`), and when KIFF shows a Card its opening
     on that tool reads that its app doesn't say what it does, that it could charge you, send, delete or share, maybe
     for good (`OpensUnproved`), and its widening line the same (`mandate.UnprovedFormat`), never only "May do what
@@ -670,6 +754,29 @@ vendor's own claim, unchecked, and relayed from servers we don't control. A hint
 - the identity read calls no tool with the read-only mark and an identity noun but no `get_` or `list_` verb (an
   `update_organization` marked read-only is never called), and none the vendor marks destructive.
 
+### The class the connection asks for before it connects a tool
+
+The connection service marks reads before KIFF has connected anything: in its catalog search and app guides, when it
+refuses a setup read that isn't one, and in the `read_only` it declares at connect. It doesn't class them itself. It asks
+KIFF with `POST /v1/classify` on the gateway:
+
+- **Only the connection service is answered.** It signs the request with its event secret. The MAC is taken over
+  `classify:` plus the request's id, its timestamp and the body, so a refund event's signature is never one over this
+  request. A timestamp more than five minutes off is refused.
+- **The body** is a list of 1 to 1000 tools:
+  `{vendor_tool, name, app, description, input_schema, output_schema, read_only_hint, destructive_hint, money, operation}`.
+  `vendor_tool` is required, and a key KIFF doesn't know refuses the whole request.
+- **The answer** has, for each tool in order: `{vendor_tool, class, opens, conditioned, unknown, unproved, floor, known, hands_out}`.
+  This is the class record KIFF stores for that tool when it connects it through one of the connection's grants.
+  - `conditioned` is also true when the tool's app hands out access by an argument a call sends (`hands_out: some`), such
+    as Wrike's `withUrls`. `class` is then what a call that sends neither takes, and KIFF classes each call again.
+  - `classes_version` digests the reviewed tables and the build of the rules that read them. A cache keyed on it is read
+    again when either changes.
+- **The vendor's read-only mark counts only when nothing about the tool says it can change things.** That means its name
+  (GraphQL, execute, raw, a custom request), its description ("including mutations", any request) and its arguments (a
+  document, SQL, a script, a body, a method beside a url) (`MayChange`). Unknown is a write.
+- Answering classes nothing, stores nothing and allows nothing.
+
 ## Part 2: a generic identity read at every callback (planque)
 
 At each OAuth callback, planque reads whose account the sign-in is, by one rule:
@@ -693,7 +800,7 @@ At each OAuth callback, planque reads whose account the sign-in is, by one rule:
 - **The identity read is recorded** in the connection's record, like any call planque makes for it, so "every call is
   recorded" stays true. It's outside any Card: it reads only whose account it is.
 - **The privacy page's account sentence changes first:** a resume finishes only with the same account, read once at sign-in.
-  The new text ships before the identity read, or `KIFF_K4_UNIVERSAL`, is on for any customer.
+  The new text ships before the identity read is on for any customer.
 
 ## Order
 

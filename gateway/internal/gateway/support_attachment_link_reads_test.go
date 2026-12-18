@@ -26,7 +26,7 @@ func TestAnIntercomTicketReadHandsOutALinkEveryCall(t *testing.T) {
 	names := []string{"INTERCOM_GET_TICKET", "INTERCOM_SEARCH_TICKETS"}
 	linkAnsweringReadIsReviewed(t, "intercom", names...)
 	for _, n := range names {
-		tool := Tool{Name: n, VendorTool: n, App: "intercom", ReadOnly: true, Universal: true}
+		tool := Tool{Name: n, VendorTool: n, App: "intercom", ReadOnly: true}
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", n, c, by)
 		}

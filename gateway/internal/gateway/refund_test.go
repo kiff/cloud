@@ -445,6 +445,11 @@ func TestARefundEventRecordsTheRefundsLaterState(t *testing.T) {
 	if b := r.adjustment(t, "op-1"); b.Financial != thune.FinPending {
 		t.Fatalf("a forged event changed the refund: %+v", b)
 	}
+	// An id a classify request is signed under is never an event's, even signed
+	// with the event secret: a classify signature never signs an event.
+	if st := postRefundEvent(t, r, mux, "classify:evk_1", "grt_1", failed, "synthetic-event-secret"); st != http.StatusUnauthorized || r.adjustment(t, "op-1").Financial != thune.FinPending {
+		t.Fatalf("an event under a classify id: %d", st)
+	}
 	// Another connection's grant, or an event about a charge KIFF never
 	// refunded: taken, nothing recorded.
 	if st := postRefundEvent(t, r, mux, "evk_2", "grt_other", failed, "synthetic-event-secret"); st != http.StatusAccepted || r.adjustment(t, "op-1").Financial != thune.FinPending {

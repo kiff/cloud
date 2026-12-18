@@ -101,9 +101,6 @@ type Tool struct {
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
-	// Universal: the tenant is on the universal classes (every account
-	// is), so its class follows that rule (the catalog sets it).
-	Universal bool
 	// Control: the account's own control server's tool (kiff/tafs#206),
 	// granted to SetupReaderRole too, read-only or not.
 	Control bool
@@ -172,6 +169,11 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
+	// asked: the tool is one the connection service asked KIFF to class
+	// before it connects it (classify_route.go), so it is on one of its
+	// grants, as onPlanqueGrant reads a connected tool. Set only by that
+	// route.
+	asked bool
 	// marks are where each value the call types came from, by ref, as the
 	// agents runtime marked the request (provenance.go). Set only by
 	// callTool, from the request's _meta, never from the call's arguments.
@@ -1976,7 +1978,6 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			t.OutputSchema = output
 		}
 		t.FixedArgs = fixed
-		t.Universal = UniversalFor(tenantID)
 		out = append(out, t)
 	}
 	return out, rows.Err()

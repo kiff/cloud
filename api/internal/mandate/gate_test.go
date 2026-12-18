@@ -9,7 +9,7 @@ import (
 // Invariant: the predicates a Card's terms are read by say what the decision and the served gate need, each pinned case by case
 // Category: authority
 // Attack: a predicate widened in one place (a guard read as the owner's, a sum on any number read as the amount, a count of 0 in any window read as asking every call) so the gate or the decision reads a Card more loosely than signed
-// Refused: each case below holds; HoldsEveryCall keeps the calendar day the draft lines have always read
+// Refused: each case below holds; HoldsCallsOf keeps the calendar day the draft lines have always read
 func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 	sum := func(p string) mandate.Quantity { return mandate.Quantity{Kind: mandate.KindSum, Parameter: p} }
 	count := mandate.Quantity{Kind: mandate.KindCount}
@@ -28,17 +28,17 @@ func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 		"no amount argument":           {sum("amount_cents").OnAmount(""), false},
 		"no parameter, no argument":    {sum("").OnAmount(""), false},
 		"a count isn't on the amount":  {count.OnAmount("amount_cents"), false},
-		"the owner's count counts":     {owner.CountsAllCalls() && owner.OwnerCount(), true},
-		"the guard counts":             {guard.CountsAllCalls(), true},
-		"the guard isn't the owner's":  {guard.OwnerCount() || guard.OwnerTotalOn("amount_cents"), false},
-		"per item counts no calls":     {perItem.CountsAllCalls() || perItem.OwnerTotalOn("amount_cents"), false},
-		"a count of 0 counts no calls": {zeroDay.CountsAllCalls() || zeroDay.OwnerTotalOn("amount_cents"), false},
-		"a day sum on the amount":      {amountDay.OwnerTotalOn("amount_cents"), true},
-		"a day sum on a fee":           {feeDay.OwnerTotalOn("amount_cents"), false},
-		"0 a calendar day holds":       {zeroDay.HoldsEveryCall(), true},
-		"0 in a rolling hour":          {zeroHour.HoldsEveryCall(), false},
-		"0 per item holds no call":     {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: day}.HoldsEveryCall(), false},
-		"5 a day holds nothing":        {owner.HoldsEveryCall(), false},
+		"the owner's count counts":     {owner.CountsCallsOf("") && owner.OwnerCountOf(""), true},
+		"the guard counts":             {guard.CountsCallsOf(""), true},
+		"the guard isn't the owner's":  {guard.OwnerCountOf("") || guard.OwnerTotalOn("", "amount_cents"), false},
+		"per item counts no calls":     {perItem.CountsCallsOf("") || perItem.OwnerTotalOn("", "amount_cents"), false},
+		"a count of 0 counts no calls": {zeroDay.CountsCallsOf("") || zeroDay.OwnerTotalOn("", "amount_cents"), false},
+		"a day sum on the amount":      {amountDay.OwnerTotalOn("", "amount_cents"), true},
+		"a day sum on a fee":           {feeDay.OwnerTotalOn("", "amount_cents"), false},
+		"0 a calendar day holds":       {zeroDay.HoldsCallsOf(""), true},
+		"0 in a rolling hour":          {zeroHour.HoldsCallsOf(""), false},
+		"0 per item holds no call":     {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: day}.HoldsCallsOf(""), false},
+		"5 a day holds nothing":        {owner.HoldsCallsOf(""), false},
 	} {
 		if c.got != c.want {
 			t.Errorf("%s: %v, want %v", name, c.got, c.want)
@@ -74,8 +74,8 @@ func TestThePredicateSetReadsCardsAsSigned(t *testing.T) {
 		"an amount total":   {mandate.Mandate{Aggregates: []mandate.Aggregate{amountDay}}, false, false, false, true},
 		"nothing":           {mandate.Mandate{}, false, false, false, false},
 	} {
-		if c.m.OwnerCounts() != c.owner || c.m.CountsCalls() != c.counts || c.m.OnlyGuardCounts() != c.onlyGuard || c.m.OwnerTotal("amount_cents") != c.total {
-			t.Errorf("%s: owner %v counts %v guard only %v total %v", name, c.m.OwnerCounts(), c.m.CountsCalls(), c.m.OnlyGuardCounts(), c.m.OwnerTotal("amount_cents"))
+		if c.m.OwnerCountsFor("") != c.owner || c.m.CountsCallsOf("") != c.counts || c.m.OnlyGuardCountsFor("") != c.onlyGuard || c.m.OwnerTotalFor("", "amount_cents") != c.total {
+			t.Errorf("%s: owner %v counts %v guard only %v total %v", name, c.m.OwnerCountsFor(""), c.m.CountsCallsOf(""), c.m.OnlyGuardCountsFor(""), c.m.OwnerTotalFor("", "amount_cents"))
 		}
 	}
 }

@@ -339,12 +339,18 @@ const PasskeyAssertionHeader = "KIFF-Passkey-Assertion"
 type DeviceApproval struct {
 	Signature string
 	Passkey   string
+	// Ask is the computer's ask the request answers (AskHeader), or "": apps/api
+	// closes it when the approval signed exactly the request asked.
+	Ask string
 }
+
+// AskHeader names, on a phone's request, the ask of a computer it answers.
+const AskHeader = "Kiff-Ask"
 
 // DeviceApprovalFrom reads a request's device approval from its headers,
 // as the device sent them. apps/api takes exactly one of the two.
 func DeviceApprovalFrom(h http.Header) DeviceApproval {
-	return DeviceApproval{Signature: h.Get(DeviceSignatureHeader), Passkey: h.Get(PasskeyAssertionHeader)}
+	return DeviceApproval{Signature: h.Get(DeviceSignatureHeader), Passkey: h.Get(PasskeyAssertionHeader), Ask: h.Get(AskHeader)}
 }
 
 // ErrNotSigned: apps/api says the caller's phone didn't sign the request, or
@@ -355,6 +361,11 @@ var ErrNotSigned = errors.New("kiffapi: the phone's signature on this request wa
 // It comes with ErrNotSigned, so a caller that only knows that one refuses
 // it too.
 var ErrReplayed = errors.New("kiffapi: this approval was already used")
+
+// ErrAskCancelled: the request answers a computer's ask that its computer
+// cancelled (409 ask_cancelled), so nothing is done. It comes with
+// ErrNotSigned, never with ErrReplayed.
+var ErrAskCancelled = errors.New("kiffapi: the computer cancelled this ask")
 
 // DeviceGrantHeader carries the grant DeviceSigned returns, on the writes
 // the gateway then makes with the phone's session.
@@ -373,6 +384,10 @@ func (c *Client) DeviceSigned(ctx context.Context, key, method, uri, bodySHA256 
 	if approval.Passkey != "" {
 		body["passkey"] = approval.Passkey
 	}
+	// Only when the request names one: apps/api refuses a field it doesn't know.
+	if approval.Ask != "" {
+		body["ask"] = approval.Ask
+	}
 	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/device-signature", body)
 	switch {
 	case errors.Is(err, ErrUnauthorized):
@@ -390,6 +405,12 @@ func (c *Client) DeviceSigned(ctx context.Context, key, method, uri, bodySHA256 
 	case status >= 500:
 		return "", errors.Join(ErrUnavailable, apiError(status, raw))
 	case status == http.StatusConflict:
+		var e struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(raw, &e) == nil && e.Error == "ask_cancelled" {
+			return "", errors.Join(ErrNotSigned, ErrAskCancelled, apiError(status, raw))
+		}
 		return "", errors.Join(ErrNotSigned, ErrReplayed, apiError(status, raw))
 	}
 	return "", errors.Join(ErrNotSigned, apiError(status, raw))
@@ -616,6 +637,9 @@ type CardLimit struct {
 	// Per names the argument a per-item total counts each value of apart
 	// ("invoice_id"), with status "per_item": it has no single used or left.
 	Per string `json:"per,omitempty"`
+	// Actions, when set, are the only tools whose calls the total counts;
+	// empty counts every tool the Card covers.
+	Actions []string `json:"actions,omitempty"`
 	// Unit and Scale say what a summed amount means (unit EUR, scale 2:
 	// 8000 is 80.00 EUR), when the domain declares it. Empty unit: bare.
 	Unit  string `json:"unit,omitempty"`

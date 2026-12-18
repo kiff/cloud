@@ -56,9 +56,10 @@ func TestBuild_LoadsSelectedDomain(t *testing.T) {
 	}
 }
 
-// Saving from a domain-scoped Build updates that domain in place (PUT
-// /v1/me/domains/<slug>) and lands on the domain's home — not the
-// singular default activate.
+// Saving from a domain-scoped Build saves that domain's new rules as the
+// draft and lands on the sign page: nothing changes in force, through the
+// per-domain update or the singular default activate, until the person
+// signs.
 func TestBuild_SavesToSelectedDomain(t *testing.T) {
 	t.Parallel()
 	api := &studioFakeAPI{domainYAML: map[string]string{"prod-guardian": prodGuardianYAML}}
@@ -75,25 +76,17 @@ func TestBuild_SavesToSelectedDomain(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("save: status %d, want 303; body=%s", rec.Code, rec.Body.String())
 	}
-	if loc := rec.Header().Get("Location"); loc != "/dashboard/domains/prod-guardian" {
-		t.Errorf("save redirect = %q, want /dashboard/domains/prod-guardian", loc)
+	if loc := rec.Header().Get("Location"); loc != "/dashboard/domain-draft?back=%2Fdashboard%2Fbuild%3Fdomain%3Dprod-guardian" {
+		t.Errorf("save redirect = %q, want the sign page", loc)
 	}
-	// The per-domain update endpoint was hit (not the singular PUT /v1/me/domain).
 	api.mu.Lock()
 	defer api.mu.Unlock()
-	sawPerDomainPut := false
 	for _, o := range api.observed {
-		if o == "PUT /v1/me/domains/prod-guardian" {
-			sawPerDomainPut = true
-		}
-		if o == "PUT /v1/me/domain" {
-			t.Errorf("domain-scoped save must not hit the singular default activate: %s", o)
+		if o == "PUT /v1/me/domains/prod-guardian" || o == "PUT /v1/me/domain" {
+			t.Errorf("a save that changes rules in force with no signature: %s", o)
 		}
 	}
-	if !sawPerDomainPut {
-		t.Errorf("expected PUT /v1/me/domains/prod-guardian; observed=%v", api.observed)
-	}
-	if got := api.domainYAML["prod-guardian"]; !strings.Contains(got, "risk: medium") {
-		t.Errorf("prod-guardian was not updated in place; got:\n%s", got)
+	if !strings.Contains(api.draftYAML, "risk: medium") || strings.Contains(api.domainYAML["prod-guardian"], "risk: medium") {
+		t.Errorf("the edit isn't the draft to sign, or changed the domain in force")
 	}
 }

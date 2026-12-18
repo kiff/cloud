@@ -93,6 +93,16 @@ permissions:
   roles:
     ops_agent:    [orders.refund]
     ops_operator: [orders.refund, orders.approve]
+
+names:                              # what the person reads, by language.
+  en:                               # the person's language (a Card language code).
+    template: order refunds         # the domain, in a sentence.
+    lead: An order goes             # starts the flow line: "An order goes: …".
+    the: the order                  # "only when the order is …".
+    states: {"": new, PAID: paid}   # every state, "" for the start.
+    actions: {REFUND_ORDER: Refund an order}
+    params: {amount_cents: the amount}
+    roles: {ops_agent: Agents, ops_operator: Operators}
 ```
 
 ### Field rules (enforced at domain-set time)
@@ -109,6 +119,18 @@ permissions:
 - `actions[].executor` — required; must be a known executor key. Unknown keys
   fail validation.
 - Unknown YAML fields are rejected — no silent typos.
+- `names` — optional, but a domain KIFF has no reviewed names for (anything but
+  its standard templates) is read only by these. Name **every** state, action,
+  parameter and role, in the language of the person who signs it: KIFF never
+  falls back to another language or to an identifier, so a missing name, or a
+  signer in a language the domain doesn't name, gets no lines
+  (`lines_error: unworded`). Each name is plain words: not empty, no
+  leading or trailing space, at most 64 characters, and no control, format
+  (bidi marks, the zero-width space) or line-separator character, though the
+  zero-width joiner and non-joiner are allowed as spelling. Two states, two
+  actions, two parameters or two roles may not read alike (the same name, or the
+  same but for a joiner). Otherwise the domain gets no lines either. The names
+  are in the bytes the person signs.
 - Validation accumulates **all** errors and reports them together, each with a
   field path (e.g. `actions[2].executor: unknown executor key ...`). A deeper
   build pass then checks state reachability and action-contract completeness.
@@ -190,15 +212,24 @@ Get the contract onto the tenant:
   and get every grammar error back, with field paths, **without** storing.
 - `PUT /v1/me/domain` — set the tenant's first (default) domain from YAML.
 - Draft flow: `PUT /v1/me/domain/draft` saves a draft that grants nothing;
-  `GET /v1/me/domain/draft` serves it with its `digest` and `prepared_by`;
+  `GET /v1/me/domain/draft` serves it with its `digest`, `prepared_by` and
+  `lines` (what the person reads before signing, in their language; a draft
+  KIFF can't word truly has none, and `lines_error` says why);
   `POST /v1/me/domain/draft/activate` with `{"digest": …}` activates exactly
-  that draft (a draft changed since is refused with 409).
+  that draft (a draft changed since is refused with 409). It writes only the
+  domain the draft names: that domain's row if it's in force (the default or
+  not), else a new domain beside the default. An account with no default
+  (none yet, or only domains added beside one) gets the signed domain as its
+  default, its own row promoted in place if it's already there. Signing one domain never changes another, and the `lines` say
+  "replaces" only when the draft's own domain is in force.
 - **If you're an agent drafting for a person** (the setup agent's key): you
   may save the draft, never activate it. Show the person what it says, and
   they activate it with their own signature. If the person has a draft of
   their own open, your save is refused with 409 `persons_draft`: tell them,
   and don't replace it.
-- `POST /v1/me/domain/template` — apply a prebuilt template by slug.
+- A prebuilt template (`GET /v1/templates` lists them) comes into force only
+  as a draft the person signs, like any other domain: there's no route that
+  applies one directly.
 - **Multi-domain**: `POST /v1/me/domains` adds an additional (non-default)
   domain from validated YAML; `PUT /v1/me/domains/{slug}` re-authors one in
   place; `GET /v1/me/domains` lists them; `GET /v1/me/domains/{slug}/yaml`

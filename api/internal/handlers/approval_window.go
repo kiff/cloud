@@ -14,13 +14,15 @@ import (
 // fingerprint, then taps for a few minutes.
 //
 //	POST /v1/me/window              open one: kiff.window.v1, signed by the approval key (PhoneApprovalRules)
+//	POST /v1/me/window/{id}/renew   the person is using the app: device-signed (PhoneSignedRules)
 //	POST /v1/me/window/{id}/close   close it: the app's own hand, device-signed (PhoneSignedRules)
 //	GET  /v1/me/window              the open window, if any, with its words
 //
 // Inside an open window a routine action is signed with the device key and
 // the window's id (auth.RequestMessageWindow); the route policy checks the
-// window, which no approval extends. The window's end is the server's:
-// 5 minutes after the fingerprint, sign-out, a revoked session or device, a halt, or Close.
+// window and slides it. The window's end is the server's: 5 minutes with no
+// use (auth.WindowIdle), sign-out, a revoked session or device, a halt, or
+// Close. A critical action never rides it: the approval key, every time.
 type ApprovalWindowHandler struct {
 	windows auth.WindowStore
 	// passkeys finds a computer's own passkey, for a window it opens: only
@@ -49,6 +51,7 @@ func (h *ApprovalWindowHandler) WithPasskeys(passkeys auth.PasskeyStore) *Approv
 // Register attaches the routes to the authenticated mux.
 func (h *ApprovalWindowHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/window", h.open)
+	mux.HandleFunc("POST /v1/me/window/{id}/renew", h.renew)
 	mux.HandleFunc("POST /v1/me/window/{id}/close", h.close)
 	mux.HandleFunc("GET /v1/me/window", h.get)
 }
@@ -109,7 +112,7 @@ func (h *ApprovalWindowHandler) open(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: id.Tenant, Subject: id.Subject, DeviceID: id.DeviceID, SessionID: id.DeviceSessionID,
-		OpenedAt: now, ExpiresAt: expires, CapAt: now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(openedBy), Agent: req.Agent}
+		OpenedAt: now, ExpiresAt: expires, OpenedBy: auth.DeviceKeyFingerprint(openedBy), Agent: req.Agent}
 	// A window opens only for what can later use it: a passkey opens one
 	// only when it's this computer's own, still registered, not synced. An
 	// account passkey approves each request, never a window.
@@ -124,6 +127,43 @@ func (h *ApprovalWindowHandler) open(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, map[string]any{"window": windowView(win, now, replyLanguage(r))})
+}
+
+// renew is the app saying the person is using it (a tap, typing, scrolling,
+// Coach's reply streaming in front of them, with the screen on): it slides
+// the window WindowIdle from now (auth.ApprovalWindow.Slid). The device
+// key's signature over the request (kiff.request.v1: the path with the
+// window's id, signed_at, used once) is the proof; the body is empty. It
+// counts only for the session that opened the window, while what opened it
+// is still that session's approval authority, as a tap inside it does
+// (auth.WindowOpenedByApprover). A window closed or expired stays so: 409.
+func (h *ApprovalWindowHandler) renew(w http.ResponseWriter, r *http.Request) {
+	id, ok := h.phone(w, r)
+	if !ok {
+		return
+	}
+	win, err := h.windows.Get(r.Context(), r.PathValue("id"))
+	if errors.Is(err, auth.ErrWindowNotFound) || (err == nil && (win.DeviceID != id.DeviceID || win.Tenant != id.Tenant || win.Subject != id.Subject)) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_window"})
+		return
+	}
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "window_unavailable"})
+		return
+	}
+	now := h.now()
+	lang := replyLanguage(r)
+	if !win.OpenAt(now) || !auth.WindowOpenedByApprover(r.Context(), h.passkeys, win, id.DeviceSessionID, id.ApprovalKey, id.ApprovalMode) {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "window_required", "window": windowView(win, now, lang),
+			"detail": "this window isn't open for this session: the next approval asks for the fingerprint"})
+		return
+	}
+	win, err = h.windows.Slide(r.Context(), win.ID, now)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "window_unavailable"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"window": windowView(win, now, lang)})
 }
 
 func (h *ApprovalWindowHandler) close(w http.ResponseWriter, r *http.Request) {
@@ -175,7 +215,7 @@ func (h *ApprovalWindowHandler) get(w http.ResponseWriter, r *http.Request) {
 // windowView is a window as the app reads it, with KIFF's words for it.
 func windowView(w auth.ApprovalWindow, now time.Time, lang string) map[string]any {
 	v := map[string]any{"id": w.ID, "opened": w.OpenedAt.UTC().Format(time.RFC3339), "expires": w.ExpiresAt.UTC().Format(time.RFC3339),
-		"cap": w.CapAt.UTC().Format(time.RFC3339), "open": w.OpenAt(now), "key": auth.KeyDevice, "words": windowWords(&w, now, lang)}
+		"open": w.OpenAt(now), "key": auth.KeyDevice, "words": windowWords(&w, now, lang)}
 	if w.Agent != "" {
 		v["agent"] = w.Agent
 	}
@@ -193,9 +233,6 @@ func windowWords(w *auth.ApprovalWindow, now time.Time, lang string) string {
 		return in.WindowNextApproval
 	}
 	left := w.ExpiresAt.Sub(now)
-	if w.CapAt.Before(w.ExpiresAt) {
-		left = w.CapAt.Sub(now)
-	}
 	minutes := int(left / time.Minute)
 	switch {
 	case left < time.Minute:

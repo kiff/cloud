@@ -67,8 +67,16 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if msg := h.ensureTaskDomain(r, bearer, task); msg != "" {
+	switch sign, msg := h.taskDomain(r, bearer, task); {
+	case msg != "":
 		refuse(msg)
+		return
+	case sign:
+		// The job's rules aren't in force: they wait as the account's draft,
+		// and the person reads them in KIFF's words and signs them first.
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashNotice,
+			Message: "This job needs its own rules first. Read them and sign them, then issue the Card."})
+		http.Redirect(w, r, signHref("/dashboard/domains"), http.StatusSeeOther)
 		return
 	}
 	cards, err := h.api.ListMandatesBearer(r.Context(), bearer)
@@ -131,30 +139,47 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 	http.Redirect(w, r, "/cards/"+url.PathEscape(m.ID), http.StatusSeeOther)
 }
 
-// ensureTaskDomain makes sure the task's domain exists, creating it from
-// the cloud's template when it does not. It returns a sentence for the
-// customer when that cannot be done, or "" when the domain is there.
-func (h *DashboardHandler) ensureTaskDomain(r *http.Request, bearer string, task pages.CardTask) string {
+// taskDomain says whether the task's domain is in force. When it isn't,
+// it saves KIFF's standard domain for the job as the account's draft (never
+// in force: the person signs it on the sign page) and answers sign. A draft
+// the person already has for another domain is never replaced: msg says so.
+// msg is a sentence for the person when the job's rules can't be set up.
+func (h *DashboardHandler) taskDomain(r *http.Request, bearer string, task pages.CardTask) (sign bool, msg string) {
 	domains, err := h.api.ListDomainsBearer(r.Context(), bearer)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "task card: list domains failed", slog.String("err", err.Error()))
-		return "Your setup could not be read, so the card was not issued. Try again in a moment."
+		return false, "Your setup could not be read, so the card was not issued. Try again in a moment."
 	}
 	for _, d := range domains {
 		if d.Name == task.Template {
-			return ""
+			return false, ""
 		}
 	}
-	_, err = h.api.CreateDomainFromTemplateBearer(r.Context(), bearer, task.Template)
+	d, err := h.api.GetDraftBearer(r.Context(), bearer)
 	switch {
-	case err == nil, errors.Is(err, apiclient.ErrDomainExists):
-		return ""
-	case errors.Is(err, apiclient.ErrDomainLimitReached):
-		return "This job needs its own set of rules, and your plan's limit on domains is reached. Remove a domain you no longer use, or upgrade."
+	case errors.Is(err, apiclient.ErrDraftNotFound):
+	case err != nil:
+		h.logger.WarnContext(r.Context(), "task card: read draft failed", slog.String("err", err.Error()))
+		return false, "Your setup could not be read, so the card was not issued. Try again in a moment."
+	case d.Parsed != nil && d.Parsed.Domain == task.Template:
+		return true, ""
 	default:
-		h.logger.WarnContext(r.Context(), "task card: create domain from template failed",
+		return false, "Other rules are waiting for your signature. Read and sign them first, then issue this Card."
+	}
+	_, err = h.api.PutTemplateDraftBearer(r.Context(), bearer, task.Template)
+	switch {
+	case err == nil:
+		return true, ""
+	case errors.Is(err, apiclient.ErrDomainLimitReached):
+		return false, "This job needs its own set of rules, and your plan's limit on domains is reached. Remove a domain you no longer use, or upgrade."
+	case errors.Is(err, apiclient.ErrDomainManageForbidden):
+		return false, "This job needs its own set of rules, and your role on this account can't set them up. Ask an admin or editor of the account."
+	case errors.Is(err, apiclient.ErrAccountUnitUnknown):
+		return false, "This job's rules count amounts in one currency, and KIFF can't read your account's from your connected money tools: none moves money, one doesn't say its currency, or they use more than one. Nothing was saved."
+	default:
+		h.logger.WarnContext(r.Context(), "task card: save the job's rules failed",
 			slog.String("template", task.Template), slog.String("err", err.Error()))
-		return "The rules for this job could not be set up, so the card was not issued. Try again in a moment."
+		return false, "The rules for this job could not be set up, so the card was not issued. Try again in a moment."
 	}
 }
 
