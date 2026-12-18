@@ -48,11 +48,14 @@ draft; a Card last issued directly has none.
   `not_approvable_once`, `install`, `phone_only` (a purchase or a sealed
   fill, answered on the phone) or `unchecked`.
 - `allowable`: whether the call offers "Allow this from now on", a
-  lasting change to its Card. It's `true` only when every breach is one a
-  Card change lifts (a per-call limit passed, a total reached, a value
-  outside the Card's scope). Show "Allow this from now on" from it alone.
+  lasting change to its Card. It's `true` only when KIFF can draft that
+  change: each breach is a per-call amount passed, a total reached or a
+  value outside the Card's scope, on an active Card the agent alone holds.
+  `allow-draft` drafts by the same rule. Show "Allow this from now on"
+  from it alone.
   When it's `false`, `allowable_reason` says why: `not_held`, `unit`,
-  `install`, `no_breach`, `not_liftable`, `asks_each_time` (the call asks
+  `install`, `no_breach`, `not_liftable` (no Card change lets it go on
+  its own), `asks_each_time` (the call asks
   its owner whatever its Cards count), `phone_only` (a purchase or a sealed
   fill) or `unchecked`.
 

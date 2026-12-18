@@ -16,30 +16,25 @@ const (
 	allowableUnit         = "unit"           // a Card's unit count: Coach's to fix, not the owner's
 	allowableInstall      = "install"        // Coach's install: answered once, never by a standing rule
 	allowableNoBreach     = "no_breach"      // nothing on a Card held it, so no Card change lets it through
-	allowableNotLiftable  = "not_liftable"   // a breach no change to a Card lifts
+	allowableNotLiftable  = "not_liftable"   // no change to its Cards lets it go on its own (mandate.Allow)
 	allowableAsksEachTime = "asks_each_time" // the call asks its owner whatever its Cards count
 	allowablePhoneOnly    = "phone_only"     // a purchase or a sealed fill: answered on the phone, never by a standing rule
 	allowableUnchecked    = "unchecked"      // KIFF couldn't tell whether only the phone answers it
 )
 
-// liftable are the breaches a change to a Card can lift: a per-call limit
-// passed, a total reached, a value outside a Card's scope. A "never" is
-// refused, not held, so it never comes here.
-var liftable = map[mandate.Outcome]bool{
-	mandate.OutcomePerActionExceeded: true,
-	mandate.OutcomeLimitReached:      true,
-	mandate.OutcomeResourceOutside:   true,
-}
-
-// heldAllowable is the one rule "Allow this from now on" is offered by: the
-// held call is tenant's and still held, isn't a Card's unit count or Coach's
-// install, has breaches and each is one a change to a Card lifts, doesn't ask
-// its owner whatever its Cards count (mandate.Allow gives such a call no
-// change), and isn't one only the phone answers (a purchase is bought once,
-// a sealed fill opens with the phone's release). A hold KIFF can't check
-// isn't allowable. The reason is "" when it is; err is why a check couldn't
-// be made, for the log.
-func heldAllowable(ctx context.Context, tenant string, e mandate.Exception, now time.Time, phoneOnly PhoneOnlyHolds) (bool, string, error) {
+// heldAllowable is the one rule "Allow this from now on" is offered by, and
+// allow-draft drafts by: the held call is tenant's and still held, isn't
+// Coach's install or a trial's, isn't one only the phone answers (a purchase
+// is bought once, a sealed fill opens with the phone's release), and
+// mandate.Allow finds a change to its Cards that lets it go on its own. That
+// is Allow's own answer over the Cards (cards, all the tenant's or the
+// subject's: Allow reads only those its breaches name), so a per-call count,
+// a per-item total, a scope with no value, a Card held by more than one or
+// no longer active each offer nothing, as they draft nothing. A hold KIFF
+// can't check (cardsOK false, or the phone-only read failed) isn't allowable.
+// The reason is "" when it is; err is why a check couldn't be made, for the
+// log.
+func heldAllowable(ctx context.Context, tenant string, e mandate.Exception, now time.Time, phoneOnly PhoneOnlyHolds, cards []mandate.Mandate, cardsOK bool) (bool, string, error) {
 	switch {
 	case e.TenantID != tenant || e.StatusAt(now) != mandate.ExceptionHeld:
 		return false, allowableNotHeld, nil
@@ -49,14 +44,17 @@ func heldAllowable(ctx context.Context, tenant string, e mandate.Exception, now 
 		return false, allowableInstall, nil
 	case len(e.Breaches) == 0:
 		return false, allowableNoBreach, nil
-	}
-	for _, b := range e.Breaches {
-		if !liftable[b.Outcome] {
-			return false, allowableNotLiftable, nil
-		}
-	}
-	if e.Request.OwnerAsk != "" && !e.Request.OwnerAskUnlessCounted {
+	case e.Request.OwnerAsk != "" && !e.Request.OwnerAskUnlessCounted:
 		return false, allowableAsksEachTime, nil
+	}
+	if _, trial := mandate.TrialAgent(e.Subject); trial {
+		return false, allowableNotLiftable, nil
+	}
+	if !cardsOK {
+		return false, allowableUnchecked, nil
+	}
+	if _, _, _, why := mandate.Allow(cards, e, false, now); why != "" {
+		return false, allowableNotLiftable, nil
 	}
 	if phoneOnly == nil {
 		return false, allowableUnchecked, nil
@@ -73,8 +71,10 @@ func heldAllowable(ctx context.Context, tenant string, e mandate.Exception, now 
 
 // withAllowable adds allowable, and allowable_reason when it isn't, to a held
 // call's view.
-func (h *MandatesHandler) withAllowable(ctx context.Context, tenant string, v map[string]any, e mandate.Exception, now time.Time) map[string]any {
-	ok, why, err := heldAllowable(ctx, tenant, e, now, h)
+// units holds the tenant's Cards, read once per list; the breaches take
+// their units as allow-draft's do.
+func (h *MandatesHandler) withAllowable(ctx context.Context, tenant string, v map[string]any, e mandate.Exception, now time.Time, units *amountUnits) map[string]any {
+	ok, why, err := heldAllowable(ctx, tenant, withBreachUnits(units, e), now, h, units.list, units.cardsOK)
 	if err != nil {
 		h.logger.WarnContext(ctx, "card exceptions: checking a held call for allow failed", slog.String("err", err.Error()))
 	}
