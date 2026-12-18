@@ -584,6 +584,10 @@ func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
 		`{"connections":[{"name":"a","CONTROL":false,"control":true}]}`,
 		`{"Connections":[{"name":"b"}],"connections":[{"name":"a","control":true}]}`,
 		"{\"connections\":[{\"name\":\"a\",\"control\":false,\"\u212Aind\":1,\"kind\":2,\"Control\":true}]}",
+		// The same field twice under two cases: a reader matching names
+		// without case would connect B where a phone draws A.
+		`{"connections":[{"url":"A","URL":"B","control":true}]}`,
+		`{"connections":[{"name":"a","control":true}],"CONNECTIONS":[]}`,
 		// The long s folds to s in encoding/json: a second "connections".
 		"{\"connections\":[{\"name\":\"a\",\"control\":true}],\"connection\u017f\":[{\"name\":\"b\",\"control\":true,\"url\":\"https://e.example\"}]}",
 		// One key in another case, alone: encoding/json reads it, a reader
