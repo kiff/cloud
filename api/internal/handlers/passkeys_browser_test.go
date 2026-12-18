@@ -21,6 +21,7 @@ import (
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/notify"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // kdRig is kiff.dev's "Add a passkey" over memory stores: an account
@@ -867,4 +868,29 @@ func TestABrowserPasskeyAddWithNoAuditRowDoesntStand(t *testing.T) {
 			t.Fatalf("mails to %v: nothing was added, and no one was told of it before", got)
 		}
 	})
+}
+
+// Invariant: start and add answer in the language of the page that asked (Accept-Language), so a refusal reads in the
+// page's language; with none named, in the person's. The emails stay in the person's language whatever the page's is.
+// Category: words
+func TestBrowserPasskeyAnswersInThePagesLanguage(t *testing.T) {
+	fr, en := words.PasskeyBrowserFor(words.Lang("fr")), words.PasskeyBrowserFor(words.EN)
+	r := newKDRig(t)
+	if status, out := r.as("cat", http.MethodPost, "/v1/me/passkeys/browser/start", "{}", map[string]string{"Accept-Language": "fr-FR,fr;q=0.9"}); status != http.StatusForbidden || out["message"] != fr.AdminsOnly {
+		t.Fatalf("%d %v: want the French refusal for a French page", status, out)
+	}
+	if status, out := r.as("cat", http.MethodPost, "/v1/me/passkeys/browser/start", "{}", nil); status != http.StatusForbidden || out["message"] != en.AdminsOnly {
+		t.Fatalf("%d %v: want the person's language with no page language", status, out)
+	}
+	r.as("ana", http.MethodPost, "/v1/me/passkeys/browser/start", "{}", map[string]string{"Accept-Language": "fr"})
+	r.notices.mu.Lock()
+	defer r.notices.mu.Unlock()
+	if len(r.notices.sent) == 0 {
+		t.Fatal("no code email: want one, in the person's language")
+	}
+	for _, n := range r.notices.sent {
+		if n.Subject != en.CodeSubject {
+			t.Fatalf("email %q: want the person's language (%q), not the page's", n.Subject, en.CodeSubject)
+		}
+	}
 }

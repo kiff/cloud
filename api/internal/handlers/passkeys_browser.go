@@ -161,6 +161,18 @@ func (h *BrowserPasskeysHandler) lang(ctx context.Context, tenantID, subject str
 	return lang, words.PasskeyBrowserFor(lang)
 }
 
+// pageWords are the words for what start and add answer: in the language of
+// the page that asked (Accept-Language, as kiff.dev's dashboard sends its
+// own), so a refusal never reads in another language than the page around
+// it; with none named, the person's. The emails stay in the person's.
+func (h *BrowserPasskeysHandler) pageWords(r *http.Request, id auth.Identity) words.PasskeyBrowser {
+	if lang, ok := words.PasskeyBrowserPageLang(r.Header.Get("Accept-Language")); ok {
+		return words.PasskeyBrowserFor(lang)
+	}
+	_, pw := h.lang(r.Context(), id.Tenant, id.Subject)
+	return pw
+}
+
 // checked is what start and add both check before anything else: a person
 // on kiff.dev, an owner or admin, signed in within the step-up window, under
 // the day limits. It answers the refusal itself and false when one applies.
@@ -170,7 +182,7 @@ func (h *BrowserPasskeysHandler) checked(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "browser_session_required"})
 		return id, words.PasskeyBrowser{}, 0, false
 	}
-	_, pw := h.lang(r.Context(), id.Tenant, id.Subject)
+	pw := h.pageWords(r, id)
 	if !id.ManagesAccount() {
 		refusePasskey(w, http.StatusForbidden, "admins_only", pw.AdminsOnly)
 		return id, pw, 0, false
@@ -321,8 +333,9 @@ func (h *BrowserPasskeysHandler) start(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if code != "" {
-		lang, _ := h.lang(r.Context(), id.Tenant, id.Subject)
-		n := notify.AccountNotice{Subject: pw.CodeSubject, Body: pw.Code(code) + "\n\n" + pw.CodeNotYou, Lang: lang}
+		// The email is in the person's language, whatever the page's is.
+		lang, mw := h.lang(r.Context(), id.Tenant, id.Subject)
+		n := notify.AccountNotice{Subject: mw.CodeSubject, Body: mw.Code(code) + "\n\n" + mw.CodeNotYou, Lang: lang}
 		if err := h.notices.AccountNotice(context.WithoutCancel(r.Context()), to, n); err != nil {
 			// The code, the flow and the address are never logged.
 			h.logger.WarnContext(r.Context(), "passkeys browser: code email failed", slog.String("tenant", id.Tenant))

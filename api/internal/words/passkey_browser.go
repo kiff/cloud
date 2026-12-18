@@ -119,6 +119,19 @@ func PasskeyBrowserLang(l Lang) Lang {
 	return EN
 }
 
+// PasskeyBrowserPageLang is the passkey language an Accept-Language header
+// names, chosen as PlanWordsFor chooses (English when it names none of
+// them); ok is false only for an empty header, so the caller keeps its own.
+func PasskeyBrowserPageLang(header string) (Lang, bool) {
+	if strings.TrimSpace(header) == "" {
+		return "", false
+	}
+	return PasskeyBrowserLang(Lang(planTagFor(header, func(tag string) bool {
+		_, ok := PasskeyBrowsers[tag]
+		return ok
+	}))), true
+}
+
 // Code is CodeBody with the code in it.
 func (p PasskeyBrowser) Code(code string) string {
 	return strings.ReplaceAll(p.CodeBody, "{code}", code)
