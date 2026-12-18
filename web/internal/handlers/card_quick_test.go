@@ -20,8 +20,12 @@ type quickAPI struct {
 	mu         sync.Mutex
 	domains    []string
 	createCode int
-	created    []string
-	issued     []map[string]any
+	// draft is the account's draft's domain, "" for none.
+	draft   string
+	drafted []string
+	issued  []map[string]any
+	// created counts a domain put in force without a signature: never.
+	created []string
 }
 
 func (a *quickAPI) serve(w http.ResponseWriter, r *http.Request) {
@@ -34,17 +38,31 @@ func (a *quickAPI) serve(w http.ResponseWriter, r *http.Request) {
 			out = append(out, map[string]any{"name": d})
 		}
 		writeJSONForTest(w, http.StatusOK, map[string]any{"domains": out})
-	case r.Method == http.MethodPost && r.URL.Path == "/v1/me/domains":
-		a.created = append(a.created, r.URL.Query().Get("template"))
+	case r.Method == http.MethodPost && (r.URL.Path == "/v1/me/domains" || r.URL.Path == "/v1/me/domain/draft/activate"):
+		a.created = append(a.created, r.URL.RawQuery)
+		writeJSONForTest(w, http.StatusCreated, map[string]any{})
+	case r.Method == http.MethodGet && r.URL.Path == "/v1/me/domain/draft":
+		if a.draft == "" {
+			writeJSONForTest(w, http.StatusNotFound, map[string]any{"error": "no draft"})
+			return
+		}
+		writeJSONForTest(w, http.StatusOK, map[string]any{"parsed": map[string]any{"domain": a.draft}})
+	case r.Method == http.MethodPut && r.URL.Path == "/v1/me/domain/draft":
+		slug := r.URL.Query().Get("template")
 		code := a.createCode
 		if code == 0 {
-			code = http.StatusCreated
+			code = http.StatusOK
 		}
-		out := map[string]any{"domain": r.URL.Query().Get("template")}
-		if code == http.StatusForbidden {
-			out = map[string]any{"error": "domain limit reached for this plan", "code": "domain_limit_reached"}
+		if code != http.StatusOK {
+			out := map[string]any{"error": "account_unit_unknown"}
+			if code == http.StatusForbidden {
+				out = map[string]any{"error": "domain limit reached for this plan", "code": "domain_limit_reached"}
+			}
+			writeJSONForTest(w, code, out)
+			return
 		}
-		writeJSONForTest(w, code, out)
+		a.drafted, a.draft = append(a.drafted, slug), slug
+		writeJSONForTest(w, http.StatusOK, map[string]any{"parsed": map[string]any{"domain": slug}})
 	case r.Method == http.MethodGet && r.URL.Path == "/v1/me/mandates":
 		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": []any{}})
 	case r.Method == http.MethodPost && r.URL.Path == "/v1/me/mandates":
@@ -86,26 +104,56 @@ func postQuick(h http.Handler, c *http.Cookie, form url.Values) *httptest.Respon
 	return rec
 }
 
-func TestTaskCard_CreatesTheDomainFromItsTemplateAndIssues(t *testing.T) {
+// Invariant: a quick card's job domain comes into force only when the person signs it
+// Category: consent
+// Attack: issuing a quick card for a job with no domain puts KIFF's template in force with rules the person never read
+// Refused: the template is saved as the account's draft, the person is sent to the sign page, and no domain or card is made until they sign
+func TestTaskCard_SendsANewJobsRulesToTheSignPage(t *testing.T) {
 	t.Parallel()
 	api := &quickAPI{domains: []string{"orders"}}
 	h, c := quickRig(t, api)
-	rec := postQuick(h, c, url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"1,000"}})
-
+	form := url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"1,000"}}
+	rec := postQuick(h, c, form)
+	if rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), "/dashboard/domain-draft?back=") {
+		t.Fatalf("got %d → %q, want 303 → the sign page; body %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
+	}
+	if len(api.drafted) != 1 || api.drafted[0] != "card-refund" {
+		t.Errorf("template drafts = %v, want [card-refund]", api.drafted)
+	}
+	if len(api.created) != 0 || len(api.issued) != 0 {
+		t.Errorf("before a signature: created %v, issued %d cards", api.created, len(api.issued))
+	}
+	// Sent again before signing: the same draft, read again, never another.
+	rec = postQuick(h, c, form)
+	if rec.Code != http.StatusSeeOther || !strings.HasPrefix(rec.Header().Get("Location"), "/dashboard/domain-draft") || len(api.drafted) != 1 {
+		t.Errorf("again before signing: %d → %q, drafts %v", rec.Code, rec.Header().Get("Location"), api.drafted)
+	}
+	// Signed: the domain is in force, and the card issues.
+	api.domains, api.draft = append(api.domains, "card-refund"), ""
+	rec = postQuick(h, c, form)
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/cards/refund-agent-refunds" {
-		t.Fatalf("got %d → %q, want 303 → /cards/refund-agent-refunds; body %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
-	}
-	if len(api.created) != 1 || api.created[0] != "card-refund" {
-		t.Errorf("template creates = %v, want [card-refund]", api.created)
-	}
-	if len(api.issued) != 1 {
-		t.Fatalf("issued %d cards, want 1", len(api.issued))
+		t.Fatalf("after signing: %d → %q; body %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
 	}
 	got, _ := json.Marshal(api.issued[0])
 	for _, want := range []string{`"id":"refund-agent-refunds"`, `"subject":"refund-agent"`, `"domain":"card-refund"`, `"action":"REFUND_ORDER"`, `"quantity":"sum(amount_cents)"`, `"limit":100000`, `"window":"calendar_day"`} {
 		if !strings.Contains(string(got), want) {
 			t.Errorf("issued card %s missing %s", got, want)
 		}
+	}
+}
+
+// A draft the person prepared for another domain is never replaced by a
+// quick card's job rules.
+func TestTaskCard_NeverReplacesAnotherDraft(t *testing.T) {
+	t.Parallel()
+	api := &quickAPI{draft: "invoices"}
+	h, c := quickRig(t, api)
+	rec := postQuick(h, c, url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"1,000"}})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Other rules are waiting for your signature") {
+		t.Errorf("another draft waiting: %d", rec.Code)
+	}
+	if len(api.drafted) != 0 || len(api.issued) != 0 {
+		t.Errorf("drafted %v, issued %d", api.drafted, len(api.issued))
 	}
 }
 
@@ -117,8 +165,8 @@ func TestTaskCard_ReusesAnExistingDomain(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("status %d; body %s", rec.Code, rec.Body.String())
 	}
-	if len(api.created) != 0 {
-		t.Errorf("created %v for a domain that already exists", api.created)
+	if len(api.created) != 0 || len(api.drafted) != 0 {
+		t.Errorf("created %v, drafted %v, for a domain that already exists", api.created, api.drafted)
 	}
 	got, _ := json.Marshal(api.issued)
 	if !strings.Contains(string(got), `"quantity":"count"`) || !strings.Contains(string(got), `"limit":40`) {
@@ -137,6 +185,11 @@ func TestTaskCard_RefusalsKeepTheForm(t *testing.T) {
 	}
 	if len(api.issued) != 0 {
 		t.Error("no card may be issued when its rules could not be set up")
+	}
+	api.createCode = http.StatusConflict
+	rec = postQuick(h, c, url.Values{"task": {"store-credit"}, "subject": {"retention-agent"}, "limit": {"500"}})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "don&#39;t name one") && !strings.Contains(rec.Body.String(), "don't name one") {
+		t.Errorf("an unknown account currency should re-render the form; got %d", rec.Code)
 	}
 
 	rec = postQuick(h, c, url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"lots"}})
