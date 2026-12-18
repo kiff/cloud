@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/pages"
@@ -149,6 +150,12 @@ func TestARefusedChangeOnACardThatChangedShowsNoLines(t *testing.T) {
 	if html := refusedRenderAs(t, "card", gone, card.Grants); !strings.Contains(html, "This Card changed since this page opened") {
 		t.Error("a Card no longer in force must read as changed")
 	}
+	revoked := preservedCard()
+	at := time.Now().Add(-time.Hour)
+	revoked.RevokedAt = &at
+	if html := refusedRenderAs(t, "card", revoked, revoked.Grants); !strings.Contains(html, "This Card changed since this page opened") {
+		t.Error("a revoked Card's lines must not be shown as the Card in force")
+	}
 }
 
 // postKept posts a change to the Card named "card" with posted as its kept
@@ -210,6 +217,18 @@ func TestAChangeWithKeptGrantsTheCardNoLongerKeepsIsRefused(t *testing.T) {
 	gone.ID = "another"
 	if issued, _ := postKept(t, gone, card.Grants); issued {
 		t.Fatal("kept grants of a Card no longer in force were reissued")
+	}
+	past := time.Now().Add(-time.Hour)
+	for name, ended := range map[string]func(*apiclient.Mandate){
+		"revoked":  func(m *apiclient.Mandate) { m.RevokedAt = &past },
+		"archived": func(m *apiclient.Mandate) { m.ArchivedAt = &past },
+		"expired":  func(m *apiclient.Mandate) { m.ValidUntil = &past },
+	} {
+		c := preservedCard()
+		ended(&c)
+		if issued, page := postKept(t, c, c.Grants); issued || !strings.Contains(page, "This Card changed since this page opened") {
+			t.Errorf("a %s Card's kept grants were reissued (or the page didn't ask for a reload)", name)
+		}
 	}
 }
 

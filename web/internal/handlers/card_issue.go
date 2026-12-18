@@ -206,13 +206,8 @@ func (h *DashboardHandler) renderCardForm(
 		// issues, so the form shows none and asks for a reload.
 		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
 			f.PreservedChanged = true
-			for _, m := range cards {
-				if m.ID != f.ID {
-					continue
-				}
-				if _, kept := grantsForForm(m); sameGrants(kept, f.PreservedGrants) {
-					f.PreservedLines, f.PreservedChanged = m.Lines, false
-				}
+			if m, ok := keptCard(cards, f.ID, f.PreservedGrants, time.Now()); ok {
+				f.PreservedLines, f.PreservedChanged = m.Lines, false
 			}
 		}
 	}
@@ -335,7 +330,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			req.ValidFrom = c.ValidFrom
 		}
 	}
-	if form.PreservedGrants != "" && !keepsGrants(cards, req.ID, form.PreservedGrants) {
+	if _, ok := keptCard(cards, req.ID, form.PreservedGrants, time.Now()); form.PreservedGrants != "" && !ok {
 		// The kept grants are reissued as the form read them. If the Card
 		// in force no longer keeps them, reissuing would put back grants
 		// the owner isn't looking at: refuse, and ask for a reload.
@@ -771,14 +766,18 @@ func sameGrants(a, b string) bool {
 	return reflect.DeepEqual(ga, gb)
 }
 
-// keepsGrants reports whether the Card id in force keeps exactly the
-// kept grants the form posts. A Card not in force keeps none.
-func keepsGrants(cards []apiclient.Mandate, id, posted string) bool {
+// keptCard is the Card id, if it is in force now and keeps exactly the
+// kept grants the form posts. A Card revoked, archived, past its end or
+// missing keeps none: reissuing its grants would bring back a Card the
+// owner isn't changing.
+func keptCard(cards []apiclient.Mandate, id, posted string, now time.Time) (apiclient.Mandate, bool) {
 	for _, c := range cards {
-		if c.ID == id {
-			_, kept := grantsForForm(c)
-			return sameGrants(kept, posted)
+		if c.ID != id || !cardInForce(c, now) {
+			continue
+		}
+		if _, kept := grantsForForm(c); sameGrants(kept, posted) {
+			return c, true
 		}
 	}
-	return false
+	return apiclient.Mandate{}, false
 }
