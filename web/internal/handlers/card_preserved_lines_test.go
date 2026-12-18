@@ -128,7 +128,7 @@ func TestARefusedChangeShowsTheCardInKIFFsLinesAgain(t *testing.T) {
 
 // If the Card changed between the GET and the refused POST, its lines say
 // other grants than a resubmit would issue: none is shown, and the form asks
-// for a reload (qa-kiff's plant).
+// for a reload.
 func TestARefusedChangeOnACardThatChangedShowsNoLines(t *testing.T) {
 	card := preservedCard()
 	posted := []apiclient.MandateGrant{
