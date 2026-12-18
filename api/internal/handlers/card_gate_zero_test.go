@@ -1,11 +1,15 @@
 package handlers
 
 import (
+	"context"
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -289,7 +293,9 @@ permissions:
 `, 1)
 	yaml = strings.Replace(yaml, "gateway_agent: [tools.refund]", "gateway_agent: [tools.refund, tools.lookup]", 1)
 	tools := classedTools{"refund": {Class: "read", Known: true, HandsOutRead: true}, "lookup": {Class: "read", Known: true, HandsOutRead: true}}
-	r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(tools))
+	unreadable := false
+	r := newDraftRigOn(t, contractsGoUnread{stubDomainSource{yaml: yaml}, &unreadable}, WithMandatesToolTitles(tools))
+	ids := map[string]string{}
 	for _, c := range []struct{ agent, policy, want string }{{"bo", "", gateAsks}, {"rae", "refuse", gateClosed}} {
 		k := card(c.agent+"-refund", c.agent)
 		k["grants"] = append(k["grants"].([]map[string]any), map[string]any{"action": "lookup"})
@@ -302,6 +308,7 @@ permissions:
 		if code != http.StatusCreated || len(cards) != 1 {
 			t.Fatalf("%s: %d %v", c.agent, code, d)
 		}
+		ids[c.agent], _ = d["id"].(string)
 		grants := jsonObjects(jsonObjects(cards)[0]["grants"])
 		if len(grants) != 2 || grants[0]["gate"] != c.want {
 			t.Fatalf("%s, 0 per charge, on_exceed %q: %v, want refund's gate %s", c.agent, c.policy, grants, c.want)
@@ -311,4 +318,37 @@ permissions:
 			t.Errorf("%s, 0 per charge: lookup %v, want gate none", c.agent, grants[1])
 		}
 	}
+
+	// The gateway's contract can't be read when the draft is shown again: KIFF
+	// can't say whether the count stops the calls, so each tool is served
+	// unknown, never none and never asks.
+	unreadable = true
+	for agent, id := range ids {
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts/"+id, nil)
+		var d map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &d)
+		cards, _ := d["cards"].([]any)
+		if rr.Code != http.StatusOK || len(cards) != 1 {
+			t.Fatalf("%s, read again: %d %s", agent, rr.Code, rr.Body)
+		}
+		for _, g := range jsonObjects(jsonObjects(cards)[0]["grants"]) {
+			if g["gate"] != gateUnknown {
+				t.Errorf("%s, the contract unread: %v, want gate unknown", agent, g)
+			}
+		}
+	}
+}
+
+// contractsGoUnread is a domain source whose contracts can't be read once
+// *unreadable is set.
+type contractsGoUnread struct {
+	stubDomainSource
+	unreadable *bool
+}
+
+func (s contractsGoUnread) LoadByDomain(ctx context.Context, tenantID, domainID string) (domain.TenantDomain, error) {
+	if *s.unreadable {
+		return domain.TenantDomain{}, errors.New("the contracts can't be read")
+	}
+	return s.stubDomainSource.LoadByDomain(ctx, tenantID, domainID)
 }
