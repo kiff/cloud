@@ -13,7 +13,7 @@ var tafsEN = tafsWords{
 	Explain:     tafsExplainEN,
 	Cost:        tafsCostEN,
 	Title:       "tafs: AI agents that do your routine work",
-	Description: "tafs is an app where AI agents, called tafs, do your business's routine work, such as answering email, within limits you set on a Card. Anything over the limits waits for your yes.",
+	Description: "tafs is an app where AI agents, called tafs, do your business's routine work, such as answering email, within limits you set on a Card. Past them, it waits for your yes or is refused, as the Card says.",
 	Skip:        "Skip to content", Menu: "Main", Languages: "Languages", Pricing: "Pricing", Download: "Download", Scroll: "Scroll",
 
 	H1: "The assistant that runs", H1Em: "your company's routine work.",

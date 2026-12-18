@@ -29,7 +29,7 @@ var tafsPT = tafsWords{
 	},
 	Cost:        tafsCostPT,
 	Title:       "tafs: agentes de IA que fazem o seu trabalho de rotina",
-	Description: "tafs é uma app em que agentes de IA, os tafs, fazem o trabalho de rotina da sua empresa, como responder a emails, dentro dos limites que define num Card. O que passar dos limites espera pelo seu sim.",
+	Description: "tafs é uma app em que agentes de IA, os tafs, fazem o trabalho de rotina da sua empresa, como responder a emails, dentro dos limites que define num Card. O que passar dos limites espera pelo seu sim ou é recusado, como diz o Card.",
 	Skip:        "Saltar para o conteúdo", Menu: "Menu principal", Languages: "Idiomas", Pricing: "Preços", Download: "Transferir", Scroll: "Deslize",
 
 	H1: "O assistente que trata", H1Em: "do trabalho de rotina da sua empresa.",

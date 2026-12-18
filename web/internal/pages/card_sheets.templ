@@ -2,6 +2,7 @@ package pages
 
 import (
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -317,6 +318,7 @@ templ onlyForSheet(v CardSheetView) {
 		</footer>
 	} else {
 		<form class="wk-form" method="post" action={ templ.SafeURL(cardHref(v.Card, "/only-for")) }>
+			<input type="hidden" name="revision" value={ strconv.FormatInt(v.Card.Revision, 10) }/>
 			<section class="wk-step" data-wk-step="1" aria-labelledby="wk-h1">
 				@agentSheetMsg(v.Flash)
 				<div class="wk-head">

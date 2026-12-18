@@ -63,7 +63,7 @@ func (h *DashboardHandler) sendCardTest(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	now := time.Now().UTC()
-	if !cardInForce(m, now) {
+	if !m.Changeable {
 		fail("This card is no longer in force, so there is nothing to test.")
 		return
 	}
@@ -182,7 +182,7 @@ func (h *DashboardHandler) createCardAgentKey(w http.ResponseWriter, r *http.Req
 		return
 	}
 	task, ok := pages.CardTaskFor(m)
-	if !ok || !cardInForce(m, time.Now()) {
+	if !ok || !m.Changeable {
 		fail("A key with the right role can only be created here for a card in force that was issued for one of the standard jobs.")
 		return
 	}
@@ -247,7 +247,7 @@ func (h *DashboardHandler) grantCardAgentKeyRole(w http.ResponseWriter, r *http.
 		return
 	}
 	task, ok := pages.CardTaskFor(m)
-	if !ok || !cardInForce(m, time.Now()) {
+	if !ok || !m.Changeable {
 		fail("A role can only be granted here for a card in force that was issued for one of the standard jobs.")
 		return
 	}

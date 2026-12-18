@@ -713,8 +713,20 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var body mandateBody
-	if !decodeCardBody(w, http.MaxBytesReader(w, r.Body, 64<<10), &body) {
+	// expected_revision, when sent, is the Card's revision the change was
+	// made from (0: a new Card). KIFF issues the change only if, under the
+	// Card's lock, it is still that revision and still changeable: else 412,
+	// as setHolders answers a holder list that moved on.
+	var in struct {
+		mandateBody
+		ExpectedRevision *int64 `json:"expected_revision"`
+	}
+	if !decodeCardBody(w, http.MaxBytesReader(w, r.Body, 64<<10), &in) {
+		return
+	}
+	body := in.mandateBody
+	if in.ExpectedRevision != nil && *in.ExpectedRevision < 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "expected_revision is the Card's revision as it was read: 0 for a new Card, else its latest revision"})
 		return
 	}
 	m, status, msg := h.prepareCard(r, tenantID, body)
@@ -791,12 +803,24 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	// draws against it (the mandates design amendment, § Locking).
 	// The currency asks it answers close with it (kiff/tafs#464 item 11).
 	issued := func() error { return h.store.Issue(r.Context(), m, issuerOf(id)) }
-	if covers := h.unitCovers(r, tenantID, []mandate.Mandate{m}); len(covers) > 0 {
+	covers := h.unitCovers(r, tenantID, []mandate.Mandate{m})
+	if len(covers) > 0 {
 		issued = func() error {
 			return h.store.IssueAllCovering(r.Context(), []mandate.Mandate{m}, issuerOf(id), nil, nil, h.now(), covers)
 		}
 	}
-	if err := issued(); err != nil {
+	if in.ExpectedRevision != nil {
+		issued = func() error {
+			return h.store.IssueChange(r.Context(), m, issuerOf(id), *in.ExpectedRevision, h.now(), covers)
+		}
+	}
+	if err := issued(); errors.Is(err, mandate.ErrCardRevised) || errors.Is(err, mandate.ErrCardNotChangeable) {
+		writeJSON(w, http.StatusPreconditionFailed, map[string]string{
+			"error": "the card changed since it was read; read it again and make the change from its current terms",
+			"code":  cardChangedCode(err),
+		})
+		return
+	} else if err != nil {
 		h.logger.ErrorContext(r.Context(), "mandates: issue failed",
 			slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "issue mandate failed"})
@@ -818,6 +842,16 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusCreated, mandateView(m, h.now()))
+}
+
+// cardChangedCode names why a change built from a revision was refused:
+// card_revised when the Card moved on, card_not_changeable when it is
+// revoked, archived or ended.
+func cardChangedCode(err error) string {
+	if errors.Is(err, mandate.ErrCardNotChangeable) {
+		return "card_not_changeable"
+	}
+	return "card_revised"
 }
 
 // prepareCard turns a Card body into the Card to issue, checked as
@@ -1850,6 +1884,8 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 	// force when each of them happened.
 	revView := make([]map[string]any, 0, len(revs))
 	var titles map[string]string
+	var revClasses map[string]tooloutcome.ToolClass
+	var revClassesRead bool
 	for i, rev := range revs {
 		v := map[string]any{
 			"revision":   rev.Number,
@@ -1887,6 +1923,22 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 				titles = h.toolTitles(r, tenantID)
 			}
 			v["added"] = coachToolsAdded(revs[i-1].Grants, rev.Grants, titles, wordsIn(replyLanguage(r)))
+		}
+		// The Card as it stood after this change, in KIFF's words, read on
+		// its own as a preview is: the owner's history says what each change
+		// held as every screen says a Card, never in a reader's own words.
+		if i == 0 {
+			revClasses, revClassesRead = h.toolClassesRead(r, tenantID)
+		}
+		asOf := *m
+		asOf.Grants, asOf.Aggregates, asOf.ValidUntil = rev.Grants, rev.Aggregates, rev.ValidUntil
+		if rev.OnExceed != "" {
+			asOf.OnExceed = rev.OnExceed
+		}
+		sv := mandateView(asOf, now)
+		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		if l, ok := sv["lines"]; ok {
+			v["lines"] = l
 		}
 		revView = append(revView, v)
 	}
@@ -2297,6 +2349,10 @@ func mandateView(m mandate.Mandate, now time.Time) map[string]any {
 		"grants": grants, "aggregates": aggs, "active": m.Active(now),
 		"location": m.Location, "on_exceed": policyView(m.OnExceed),
 		"hold_expiry_seconds": int64(m.HoldFor() / time.Second),
+		// What a change sends back as expected_revision, and whether a
+		// change can still be made (Mandate.Changeable): KIFF's answer, so
+		// no client decides "in force" for itself.
+		"revision": m.Revision, "changeable": m.Changeable(now),
 	}
 	if m.DomainID != "" {
 		v["domain_id"] = m.DomainID

@@ -470,6 +470,12 @@ type ToolClass struct {
 	// served gate says "not known" for an opened tool it would otherwise say
 	// runs within the Card's limits, never less asking.
 	HandsOut, HandsOutEvery, HandsOutRead bool
+	// Declares are the string parameters the tool's contract declares, keyed
+	// by lowercase name, as a call's Request.Declares has them: a count of 0
+	// per item stops every call of a tool that declares its item. nil where
+	// the contract wasn't read, and KIFF's served gate then takes such a
+	// count to stop the calls, the asking side.
+	Declares map[string]bool `json:"-"`
 }
 
 // KindFloor is the lowest kind a Card may sign for the tool: its stored

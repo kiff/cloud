@@ -394,6 +394,8 @@ const maxSignedBody = 1 << 20
 // of a call it answered; and it lists the drafts waiting for someone who
 // may confirm them.
 var PhoneSessionRules = []string{
+	// KIFF's Card grammar, to draw a Card's form: no account data.
+	"GET /v1/contract/card-grammar",
 	// The money calls KIFF can't prove, for "Did this happen?".
 	"GET /v1/me/did-this-happen",
 	// Setup's read Card for a connection's re-ask, as its approve would
@@ -584,6 +586,7 @@ func (keyScopeHandler) ServeHTTP(http.ResponseWriter, *http.Request) {}
 // table would count as CapRead. Adding a route is a decision about what
 // the key may read.
 var ReadOnlyKeyRules = []string{
+	"GET /v1/contract/card-grammar",
 	"GET /v1/me",
 	"GET /v1/me/activity",
 	"GET /v1/me/card-exceptions",
@@ -595,8 +598,10 @@ var ReadOnlyKeyRules = []string{
 
 var RuntimeKeyRules = map[string]KeyScope{
 	// Who am I, and my own Card.
-	"GET /v1/me":      AnyRuntimeKey,
-	"GET /v1/me/card": AgentKeyOnly,
+	"GET /v1/me": AnyRuntimeKey,
+	// KIFF's Card grammar: the same bytes for every caller, no account data.
+	"GET /v1/contract/card-grammar": AnyRuntimeKey,
+	"GET /v1/me/card":               AgentKeyOnly,
 	// The kill switches, read by every caller (planque and tafs cloud with
 	// their keys); the read has no write.
 	"GET /v1/switches": AnyRuntimeKey,

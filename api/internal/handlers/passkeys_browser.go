@@ -492,12 +492,30 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 	}
 	ageS := age
 	actor := membership.Actor{Subject: id.Subject, AuthMethod: string(id.Method), ReauthAgeS: &ageS}
-	if err := h.members.RecordPasskeyAdded(r.Context(), id.Tenant, actor, p.KeyID, f.Path, p.HoldUntil); err != nil {
-		h.logger.ErrorContext(r.Context(), "passkeys browser: audit failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
-	}
 	// Then everyone else who runs the account (and, on the passkey path, the
 	// person too).
 	others := func(s string) bool { return p.AddedBy != auth.PasskeyAddedByEmail || s != id.Subject }
+	// A new way to approve stands only with its audit row: else the key just
+	// inserted is removed, the person told on the email path (they were told
+	// of the add), and no one else is told of an add that didn't stand. Taking
+	// authority away (removal, cancel) stays log-only: the safe way to fail.
+	if err := h.members.RecordPasskeyAdded(r.Context(), id.Tenant, actor, p.KeyID, f.Path, p.HoldUntil); err != nil {
+		h.logger.ErrorContext(r.Context(), "passkeys browser: audit failed, removing the key", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", err.Error()))
+		if rerr := h.passkeys.Revoke(r.Context(), id.Tenant, id.Subject, p.KeyID, h.clock()); rerr != nil {
+			// The key stands after all: what people are told matches the
+			// account, so everyone gets the add's own email, as on a success,
+			// and no one is told it wasn't added.
+			h.logger.ErrorContext(r.Context(), "passkeys browser: removing an unrecorded key failed; it stands", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", rerr.Error()))
+			h.tellAdded(r.Context(), id, p, cancel, others)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not add the passkey", "message": pw.NotRemoved})
+			return
+		}
+		if p.AddedBy == auth.PasskeyAddedByEmail {
+			h.tellUndone(r.Context(), id)
+		}
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_recorded", "message": pw.NotRecorded})
+		return
+	}
 	h.tellAdded(r.Context(), id, p, cancel, others)
 	writeJSON(w, http.StatusCreated, map[string]any{"passkey": passkeyView(p)})
 }

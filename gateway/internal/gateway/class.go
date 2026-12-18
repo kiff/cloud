@@ -175,6 +175,13 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	if reviewedRead(t) {
 		return ClassRead, false
 	}
+	// A vendor's describing tool a reviewed row names (stripe_api_details)
+	// answers an operation's parameters, never its data, so it's a read
+	// whatever operation it names (reviewedDescriber): the operation's own
+	// words never raise it.
+	if reviewedDescriber(t) {
+		return ClassRead, false
+	}
 	// A camelCase name (an OpenAPI operation id: searchTickets, postReply) is
 	// read as its words joined by underscores, so its verb is a verb.
 	name := t.Name
@@ -922,6 +929,9 @@ type ClassTable struct {
 	// Operations are the app's reviewed operations of a broad tool, each a
 	// GET in the vendor's own API reference (operationRow).
 	Operations []operationRow `json:"reviewed_operations"`
+	// Describers are the app's reviewed describing tools, each answering an
+	// operation's parameters and never its data (describerRow).
+	Describers []describerRow `json:"reviewed_describers"`
 	// Nouns are the universal nouns that mean something else in this app
 	// (nounRow): Trello's card is a card on a board, not a payment card.
 	Nouns []nounRow `json:"nouns"`
@@ -1107,6 +1117,8 @@ var (
 	// operations are each app's reviewed operation rows, by tool and
 	// operation (operationKey).
 	operations map[string]map[string]operationRow
+	// describers are each app's reviewed describing rows, by tool.
+	describers map[string]map[string]describerRow
 	// appNouns are each app's reviewed noun rows (nounRow), by app.
 	appNouns map[string][]nounRow
 	// twins are each app's pinned twins, by tool and operation
@@ -1121,6 +1133,7 @@ func loadTables() {
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
 	operations = map[string]map[string]operationRow{}
+	describers = map[string]map[string]describerRow{}
 	appNouns = map[string][]nounRow{}
 	twins = map[string]map[string]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
@@ -1265,6 +1278,20 @@ func loadTables() {
 				return
 			}
 			operations[app][k] = o
+		}
+		for _, d := range t.Describers {
+			if msg := d.fault(); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: describer %s %s", e.Name(), d.Tool, msg)
+				return
+			}
+			if describers[app] == nil {
+				describers[app] = map[string]describerRow{}
+			}
+			if _, twice := describers[app][d.Tool]; twice {
+				tablesErr = fmt.Errorf("classes/%s: describer %s has two rows", e.Name(), d.Tool)
+				return
+			}
+			describers[app][d.Tool] = d
 		}
 		for i, n := range t.Nouns {
 			if msg := n.fault(app); msg != "" {
@@ -1548,7 +1575,10 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	// or one its grant doesn't name, is no reviewed read: classed as if the
 	// row weren't there. KIFF doesn't check the call against the closed input
 	// the row relied on, so it holds here whatever reaches the tool.
-	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) {
+	// So is a call of a reviewed describing tool that sends an argument
+	// its grant doesn't name (the row's are the only ones it may name).
+	_, describes := t.describerRow()
+	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) || describes && t.sendsUnnamed(callArgs) {
 		ct := t.classedTool()
 		ct.Settable = nil
 		if uc, uby := ClassifyBy(ct); uc.rank() > c.rank() {

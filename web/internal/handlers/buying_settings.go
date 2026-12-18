@@ -73,7 +73,7 @@ func (h *BuyingSettingsHandler) bearer(r *http.Request) (string, bool) {
 }
 
 func (h *BuyingSettingsHandler) signIn(w http.ResponseWriter, r *http.Request, status int) {
-	http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(BuyingSettingsPath+"?lang="+coachLang(r)), status)
+	http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(BuyingSettingsPath+"?lang="+settingsLang(r)), status)
 }
 
 func (h *BuyingSettingsHandler) show(w http.ResponseWriter, r *http.Request) {
@@ -82,7 +82,7 @@ func (h *BuyingSettingsHandler) show(w http.ResponseWriter, r *http.Request) {
 		h.signIn(w, r, http.StatusFound)
 		return
 	}
-	v := newBuyingView(coachLang(r))
+	v := newBuyingView(settingsLang(r))
 	got, err := h.tafs.Buying(r.Context(), bearer)
 	var refused *tafscloud.BuyingRefusal
 	switch {
@@ -121,7 +121,7 @@ func (h *BuyingSettingsHandler) set(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	lang := coachLang(r)
+	lang := settingsLang(r)
 	want := profileFromForm(r.PostForm)
 	version, _ := strconv.Atoi(r.PostFormValue("version"))
 	v := newBuyingView(lang)
@@ -525,3 +525,18 @@ var buyingPage = template.Must(template.New("buying").Parse(`<!doctype html>
 </body>
 </html>
 `))
+
+// settingsLang is a settings page's language: ?lang= when it names one of the
+// 43 the tafs apps speak (the apps open the page with theirs), the form's own
+// lang on a POST, else the browser's, else English.
+func settingsLang(r *http.Request) string {
+	if l := words.UpgradeTag(r.URL.Query().Get("lang")); l != "" {
+		return l
+	}
+	if r.Method == http.MethodPost {
+		if l := words.UpgradeTag(r.PostFormValue("lang")); l != "" {
+			return l
+		}
+	}
+	return words.UpgradeFromHeader(r.Header.Get("Accept-Language"))
+}

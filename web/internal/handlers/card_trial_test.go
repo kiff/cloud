@@ -69,7 +69,7 @@ func (a *trialAPI) serve(w http.ResponseWriter, r *http.Request) {
 		if a.environment != "" {
 			m["environment"] = a.environment
 		}
-		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": []any{m}})
+		writeJSONForTest(w, http.StatusOK, map[string]any{"mandates": kiffServesJSON(time.Now(), m)})
 	case r.URL.Path == "/v1/me/domains/card-refund/evidence":
 		a.evidenceActor = r.URL.Query().Get("actor")
 		if a.evidenceFails {

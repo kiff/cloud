@@ -46,14 +46,20 @@ type Cards struct {
 	// grants' names, with no figure, total or opening that reads as a call
 	// it lets through.
 	EachCallRefused string
+	// NoAnswerMinutes, NoAnswerHours and NoAnswerDays are the line under a
+	// Card that asks past its limits when its asks wait other than KIFF's
+	// default: a call that asks the owner is refused if they don't answer
+	// within that many minutes, hours or days (cardwords picks the unit).
+	NoAnswerMinutes func(n int64) string
+	NoAnswerHours   func(n int64) string
+	NoAnswerDays    func(n int64) string
 	// The category lines: what a taf may do, by kind of action, as the
 	// person reads it under a Card. A group line is a category's name
 	// labelled with its group's words ("Money: asks you first"); the four
 	// groups and the seven categories are the apps' own words for them.
 	// CatClosed names every other change, send or share, under GroupCant.
 	// An unclear step reads LineUnclearAsks where a Card holds such calls,
-	// else LineUnclearCant. A door's line is labelled Replying(door), with
-	// GroupGoesAhead or GroupAsksFirst. None of these carries a figure.
+	// else LineUnclearCant. None of these carries a figure.
 	GroupGoesAhead  string
 	GroupAsksFirst  string
 	GroupHandsToYou string
@@ -68,7 +74,6 @@ type Cards struct {
 	CatClosed       string
 	LineUnclearAsks string
 	LineUnclearCant string
-	Replying        func(door string) string
 	// A grant whose signed kind is below its tool's class says so on a line
 	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
 	// write, KindYouSaidNoDelete for a delete lowered to irreversible,
