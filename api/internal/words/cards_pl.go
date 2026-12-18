@@ -17,6 +17,8 @@ func init() {
 		MoreRefused:          "; powyżej tego jest odrzucane",
 		ThenRefused:          ", potem wywołania są odrzucane",
 		EachCallAsks:         "Każde wywołanie wymaga najpierw Twojej zgody",
+		AccessCallAsks:       "Wywołanie, które dałoby komuś dostęp, wymaga najpierw Twojej zgody",
+		AccessCallRefused:    "Wywołanie, które dałoby komuś dostęp, jest odrzucane",
 		EachCallRefused:      "Każde wywołanie jest odrzucane",
 		GroupGoesAhead:       "działa bez pytania",
 		GroupAsksFirst:       "najpierw pyta Ciebie",

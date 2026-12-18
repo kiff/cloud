@@ -16,6 +16,8 @@ func init() {
 		MoreRefused:          "; mehr wird abgelehnt",
 		ThenRefused:          ", danach werden Aufrufe abgelehnt",
 		EachCallAsks:         "Bei jedem Aufruf wirst du zuerst gefragt",
+		AccessCallAsks:       "Ein Aufruf, der jemandem Zugriff geben würde, fragt dich zuerst",
+		AccessCallRefused:    "Ein Aufruf, der jemandem Zugriff geben würde, wird abgelehnt",
 		EachCallRefused:      "Jeder Aufruf wird abgelehnt",
 		GroupGoesAhead:       "läuft ohne Rückfrage",
 		GroupAsksFirst:       "fragt dich zuerst",

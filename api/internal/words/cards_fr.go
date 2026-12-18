@@ -17,6 +17,8 @@ func init() {
 		MoreRefused:          " ; au-delà, c'est refusé",
 		ThenRefused:          ", puis les appels sont refusés",
 		EachCallAsks:         "Chaque appel attend d'abord votre accord",
+		AccessCallAsks:       "Un appel qui donnerait un accès à quelqu'un attend d'abord votre accord",
+		AccessCallRefused:    "Un appel qui donnerait un accès à quelqu'un est refusé",
 		EachCallRefused:      "Chaque appel est refusé",
 		GroupGoesAhead:       "agit sans demander",
 		GroupAsksFirst:       "vous demande d'abord",

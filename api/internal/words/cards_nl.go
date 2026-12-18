@@ -16,6 +16,8 @@ func init() {
 		MoreRefused:          "; meer wordt geweigerd",
 		ThenRefused:          ", daarna worden aanroepen geweigerd",
 		EachCallAsks:         "Elke aanroep vraagt je eerst",
+		AccessCallAsks:       "Een aanroep die iemand toegang zou geven, vraagt je eerst",
+		AccessCallRefused:    "Een aanroep die iemand toegang zou geven, wordt geweigerd",
 		EachCallRefused:      "Elke aanroep wordt geweigerd",
 		GroupGoesAhead:       "gaat door zonder te vragen",
 		GroupAsksFirst:       "vraagt het je eerst",

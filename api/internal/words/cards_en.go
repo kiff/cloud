@@ -20,6 +20,8 @@ func init() {
 		MoreRefused:          "; more is refused",
 		ThenRefused:          ", then calls are refused",
 		EachCallAsks:         "Each call asks you first",
+		AccessCallAsks:       "A call that would give someone access asks you first",
+		AccessCallRefused:    "A call that would give someone access is refused",
 		EachCallRefused:      "Each call is refused",
 		GroupGoesAhead:       "goes ahead",
 		GroupAsksFirst:       "asks you first",
