@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -148,4 +149,83 @@ func TestARefusedChangeOnACardThatChangedShowsNoLines(t *testing.T) {
 	if html := refusedRenderAs(t, "card", gone, card.Grants); !strings.Contains(html, "This Card changed since this page opened") {
 		t.Error("a Card no longer in force must read as changed")
 	}
+}
+
+// postKept posts a change to the Card named "card" with posted as its kept
+// grants, against an API whose Card in force is card, and returns whether
+// an issue request reached the API, and the page shown.
+func postKept(t *testing.T, card apiclient.Mandate, posted []apiclient.MandateGrant) (bool, string) {
+	t.Helper()
+	issued := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/me/mandates":
+			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": []apiclient.Mandate{card}})
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/me/mandates":
+			issued = true
+			_ = json.NewEncoder(w).Encode(map[string]string{"id": "card", "subject": "agent"})
+		case r.URL.Path == "/v1/me/domains":
+			_ = json.NewEncoder(w).Encode(map[string]any{"domains": []map[string]string{{"name": "refund-control"}}})
+		case r.URL.Path == "/v1/me/domains/refund-control":
+			_ = json.NewEncoder(w).Encode(map[string]any{"name": "refund-control", "actions": []map[string]string{{"name": "AUTO_REFUND"}}})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	api, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewDashboardHandler(api, keptTestSessions(t), StaticBearerSource(), nil)
+	grants, _ := json.Marshal(posted)
+	form := url.Values{"id": {"card"}, "subject": {"agent"}, "domain": {"refund-control"},
+		"preserved_grants": {string(grants)}, "quantity_kind": {"sum"}, "parameter": {"amount"},
+		"limit": {"600000"}, "window": {"calendar_day"}, "on_exceed": {"refuse"}}
+	req := httptest.NewRequest(http.MethodPost, "/cards", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req = req.WithContext(withSession(req.Context(), session.Session{Subject: "alice", Bearer: "b"}))
+	rec := httptest.NewRecorder()
+	h.issueMandate(rec, req)
+	return issued, rec.Body.String()
+}
+
+// A change posted with kept grants the Card in force no longer keeps is
+// refused before anything is issued: reissuing would put back grants the
+// owner isn't looking at.
+func TestAChangeWithKeptGrantsTheCardNoLongerKeepsIsRefused(t *testing.T) {
+	card := preservedCard()
+	stale := []apiclient.MandateGrant{
+		{Action: "AUTO_REFUND", EntityStates: []string{"PAID"}, PerActionMax: capOn("sum(amount)", 99999)},
+		{Action: "AUTO_REFUND", EntityStates: []string{"DISPUTED"}, PerActionMax: capOn("sum(amount)", 50000)},
+	}
+	issued, page := postKept(t, card, stale)
+	if issued {
+		t.Fatal("grants the Card no longer keeps were reissued")
+	}
+	if !strings.Contains(page, "This Card changed since this page opened") {
+		t.Error("the refusal must say the Card changed and ask for a reload")
+	}
+	gone := card
+	gone.ID = "another"
+	if issued, _ := postKept(t, gone, card.Grants); issued {
+		t.Fatal("kept grants of a Card no longer in force were reissued")
+	}
+}
+
+// The same kept grants go through as before.
+func TestAChangeWithTheSameKeptGrantsIsIssued(t *testing.T) {
+	card := preservedCard()
+	if issued, page := postKept(t, card, card.Grants); !issued {
+		t.Fatalf("an unchanged Card's change was not issued: %s", page[:min(len(page), 400)])
+	}
+}
+
+func keptTestSessions(t *testing.T) *session.Manager {
+	t.Helper()
+	m, err := session.NewManager([]byte("a-test-secret-of-at-least-thirty-two-bytes"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
 }
