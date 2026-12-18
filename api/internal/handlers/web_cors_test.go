@@ -54,7 +54,32 @@ func TestNothingElseGetsTheWebsCORS(t *testing.T) {
 		{"GET", "/v1/me", "http://tafs.kiff.dev", ""},
 		{"GET", "/v1/me", "https://tafs.kiff.dev/", ""},
 		{"GET", "/oauth/authorize", handlers.WebOrigin, ""},
-		{"POST", "/v1/me/asks", handlers.WebOrigin, ""},
+		// The browser never approves: approve-once goes through an ask the phone signs.
+		{"POST", "/v1/me/card-exceptions/exc_1/approve-once", handlers.WebOrigin, ""},
+		{"OPTIONS", "/v1/me/card-exceptions/exc_1/approve-once", handlers.WebOrigin, "POST"},
+		// Nor approves a pairing (the phone does), nor adds a passkey.
+		{"POST", "/v1/me/pairings", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/passkeys", handlers.WebOrigin, ""},
+		// Look-alikes of the routes with an id: anchored at both ends, one segment only.
+		{"POST", "/v1/me/card-exceptions/exc_1/reject/x", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/card-exceptions//reject", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/card-exceptions/a/b/reject", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/asks/a/b", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/asks/", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/asks/a/cancel/x", handlers.WebOrigin, ""},
+		// Only each route's own method.
+		{"DELETE", "/v1/me/asks/ask_1", handlers.WebOrigin, ""},
+		{"OPTIONS", "/v1/me/asks/ask_1", handlers.WebOrigin, "POST"},
+		{"GET", "/v1/me/card-exceptions/exc_1/reject", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/card-exceptions", handlers.WebOrigin, ""},
+		{"GET", "/v1/pair/claim", handlers.WebOrigin, ""},
+		// A step's check is the taf's, never the browser's; nor is the list.
+		{"POST", "/v1/me/handoffs/hof_1/check", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/handoffs", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/handoffs/hof_1/answer/x", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/handoffs/a/b/answer", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/handoffs/a/b", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/handoffs//answer", handlers.WebOrigin, ""},
 		{"DELETE", "/v1/me", handlers.WebOrigin, ""},
 		{"OPTIONS", "/v1/me", handlers.WebOrigin, "DELETE"},
 		{"OPTIONS", "/v1/me/devices", handlers.WebOrigin, "GET"},
@@ -72,5 +97,34 @@ func TestNoOriginPassesUntouched(t *testing.T) {
 	w, reached := corsRun(http.MethodGet, "/v1/me", "", "")
 	if !reached || len(w.Header()) != 0 {
 		t.Fatalf("%v %v", reached, w.Header())
+	}
+}
+
+// Adding this browser with the phone, Needs you, Refuse and asking the phone:
+// each route with its own method and headers, and its preflight answered.
+func TestTheWebsOriginReadsItsPairingHeldAndAskRoutes(t *testing.T) {
+	for _, c := range []struct{ method, path, headers string }{
+		{"POST", "/v1/pair/claim", "content-type"},
+		{"GET", "/v1/me/card-exceptions", "authorization, kiff-device-signature"},
+		{"POST", "/v1/me/card-exceptions/exc_1/reject", "authorization, content-type, kiff-device-signature"},
+		{"POST", "/v1/me/asks", "authorization, content-type, kiff-device-signature"},
+		{"GET", "/v1/me/asks/ask_1", "authorization, kiff-device-signature"},
+		{"POST", "/v1/me/asks/ask_1/cancel", "authorization, content-type, kiff-device-signature"},
+		{"GET", "/v1/me/handoffs/hof_1", "authorization, kiff-device-signature"},
+		{"POST", "/v1/me/handoffs/hof_1/answer", "authorization, content-type, kiff-device-signature"},
+	} {
+		w, reached := corsRun(c.method, c.path, handlers.WebOrigin, "")
+		if !reached || w.Header().Get("Access-Control-Allow-Origin") != handlers.WebOrigin {
+			t.Fatalf("%s %s: %v %v", c.method, c.path, reached, w.Header())
+		}
+		w, reached = corsRun(http.MethodOptions, c.path, handlers.WebOrigin, c.method)
+		if reached || w.Code != http.StatusNoContent || w.Header().Get("Access-Control-Allow-Methods") != c.method ||
+			w.Header().Get("Access-Control-Allow-Headers") != c.headers || w.Header().Get("Access-Control-Allow-Credentials") != "" {
+			t.Fatalf("preflight %s %s: %v %d %v", c.method, c.path, reached, w.Code, w.Header())
+		}
+	}
+	// The held calls' read takes its query; the path alone decides.
+	if w, _ := corsRun(http.MethodGet, "/v1/me/card-exceptions?status=held", handlers.WebOrigin, ""); w.Header().Get("Access-Control-Allow-Origin") != handlers.WebOrigin {
+		t.Fatalf("with its query: %v", w.Header())
 	}
 }
