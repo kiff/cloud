@@ -35,8 +35,12 @@ import (
 const (
 	// ClientID is the tafs apps' client: first party, so there's no consent page.
 	ClientID = "tafs-app"
-	// RedirectURI is the only redirect: a private-use scheme (RFC 8252 §7.1).
+	// RedirectURI is the apps' redirect: a private-use scheme (RFC 8252 §7.1).
 	RedirectURI = "dev.kiff.tafs:/oauth"
+	// WebRedirectURI is tafs on the web's redirect: its own page, on its own
+	// origin. A code sent to it redeems only for a device that says it's the
+	// web (handlers.appToken), and the web only with it: the two are bound.
+	WebRedirectURI = "https://tafs.kiff.dev/"
 	// RequestTTL is how long the sign-in page may take.
 	RequestTTL = 10 * time.Minute
 	// CodeTTL is how long a code may wait to be redeemed.
@@ -174,13 +178,15 @@ func New(on bool, pageURL string, opts ...Option) *Handler {
 // to the app as error and state.
 func (h *Handler) Authorize(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	if q.Get("redirect_uri") != RedirectURI {
+	redirect := q.Get("redirect_uri")
+	// Matched whole: no prefix, no other path, no query.
+	if redirect != RedirectURI && redirect != WebRedirectURI {
 		http.Error(w, "This redirect address is not registered for the tafs app.", http.StatusBadRequest)
 		return
 	}
 	state := q.Get("state")
 	back := func(e, desc string) {
-		http.Redirect(w, r, errorRedirect(state, e, desc), http.StatusFound)
+		http.Redirect(w, r, errorRedirect(redirect, state, e, desc), http.StatusFound)
 	}
 	switch {
 	case !h.on:
@@ -197,7 +203,7 @@ func (h *Handler) Authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := "ar_" + randomToken()
-	if !h.keepRequest(id, request{redirect: RedirectURI, state: state, challenge: q.Get("code_challenge"), expires: h.now().Add(RequestTTL)}) {
+	if !h.keepRequest(id, request{redirect: redirect, state: state, challenge: q.Get("code_challenge"), expires: h.now().Add(RequestTTL)}) {
 		back("temporarily_unavailable", "too many sign-ins at once; try again")
 		return
 	}
@@ -282,13 +288,13 @@ func (h *Handler) approve(w http.ResponseWriter, r *http.Request) {
 	if h.only != nil && !h.only[id.Tenant] {
 		// The request is spent and the sheet goes back to the app: no code,
 		// so the token route has nothing to redeem for this account.
-		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "unsupported_client", "signing in inside the app isn't on for this account yet")})
+		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "unsupported_client", "signing in inside the app isn't on for this account yet")})
 		return
 	}
 	raw := randomToken()
 	if !h.keepCode(hashOf(raw), code{challenge: req.challenge, redirect: req.redirect,
 		who: Signed{Subject: id.Subject, Tenant: id.Tenant, Email: id.Email}, expires: h.now().Add(CodeTTL)}) {
-		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "temporarily_unavailable", "too many sign-ins at once; try again")})
+		writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "temporarily_unavailable", "too many sign-ins at once; try again")})
 		return
 	}
 	u, _ := url.Parse(req.redirect)
@@ -304,7 +310,7 @@ func (h *Handler) deny(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "access_denied", "the person closed or declined the sign-in")})
+	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "access_denied", "the person closed or declined the sign-in")})
 }
 
 // fail closes the request after the sign-in page couldn't go on: the sheet
@@ -315,7 +321,7 @@ func (h *Handler) fail(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "server_error", "signing in didn't go on; start again from the app")})
+	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.redirect, req.state, "server_error", "signing in didn't go on; start again from the app")})
 }
 
 // takeRequest reads {"request": id} and removes the request, so it's used once.
@@ -465,8 +471,14 @@ func urlSafe(s string) bool {
 	return true
 }
 
-func errorRedirect(state, e, desc string) string {
-	u, _ := url.Parse(RedirectURI)
+// errorRedirect is a refusal sent back to the way back the request named
+// (the apps' scheme, or tafs on the web's page), so whoever asked hears it.
+// Only a registered way back gets here; anything else is the apps'.
+func errorRedirect(redirect, state, e, desc string) string {
+	if redirect != WebRedirectURI {
+		redirect = RedirectURI
+	}
+	u, _ := url.Parse(redirect)
 	q := u.Query()
 	q.Set("error", e)
 	q.Set("error_description", desc)
