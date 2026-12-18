@@ -38,17 +38,19 @@ type PasskeyBrowser struct {
 	AddedUndoneSubject string
 	AddedUndone        string
 	// Refusals, as the API sends them.
-	SignInAgain    string
-	AdminsOnly     string
-	UsePhone       string
-	AskAdmin       string
-	DayLimit       string
-	AccountLimit   string
-	CodeWrong      string
-	CodeSpent      string
-	CodeLimit      string
-	NotTold        string
-	NotRecorded    string
+	SignInAgain  string
+	AdminsOnly   string
+	UsePhone     string
+	AskAdmin     string
+	DayLimit     string
+	AccountLimit string
+	CodeWrong    string
+	CodeSpent    string
+	CodeLimit    string
+	NotTold      string
+	NotRecorded  string
+	// NotRemoved: an unrecorded passkey that couldn't be taken off again either.
+	NotRemoved     string
 	NotAccepted    string
 	AlreadyAdded   string
 	FlowGone       string
@@ -88,6 +90,7 @@ var passkeyBrowserEN = PasskeyBrowser{
 	CodeLimit:      "You've asked for three codes in the last 24 hours, the most KIFF sends. Try again later.",
 	NotTold:        "KIFF couldn't send you the email about this passkey, so it wasn't added. Try again later.",
 	NotRecorded:    "KIFF couldn't record this passkey in your account's history, so it wasn't added. Try again later.",
+	NotRemoved:     "KIFF couldn't record this passkey in your account's history, and couldn't remove it again either, so it may still be on your account.",
 	NotAccepted:    "This browser or key can't make a passkey KIFF accepts.",
 	AlreadyAdded:   "This passkey is already on a KIFF account.",
 	FlowGone:       "This has expired or was used. Start again.",

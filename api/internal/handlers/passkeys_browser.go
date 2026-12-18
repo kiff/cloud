@@ -500,6 +500,9 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 		h.logger.ErrorContext(r.Context(), "passkeys browser: audit failed, removing the key", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", err.Error()))
 		if rerr := h.passkeys.Revoke(r.Context(), id.Tenant, id.Subject, p.KeyID, h.clock()); rerr != nil {
 			h.logger.ErrorContext(r.Context(), "passkeys browser: removing an unrecorded key failed", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", rerr.Error()))
+			// The key still stands: never tell anyone it wasn't added.
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "not_removed", "message": pw.NotRemoved})
+			return
 		}
 		if p.AddedBy == auth.PasskeyAddedByEmail {
 			h.tellUndone(r.Context(), id)

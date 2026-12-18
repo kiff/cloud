@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -837,4 +838,34 @@ func TestABrowserPasskeyAddWithNoAuditRowDoesntStand(t *testing.T) {
 			t.Fatalf("mails to %v: nothing was added, and no one was told of it before", got)
 		}
 	})
+}
+
+// revokeFails is a passkey store that can't remove a key.
+type revokeFails struct{ *auth.MemoryPasskeyStore }
+
+func (revokeFails) Revoke(context.Context, string, string, string, time.Time) error {
+	return errors.New("store down")
+}
+
+// Invariant: when a browser passkey's audit row can't be written and the key can't be removed either, no one is told it
+// wasn't added: the answer is 500 not_removed, worded as such, and no "wasn't added" email goes.
+// Category: account auth
+// Attack: a person told a passkey wasn't added stops looking for it while it still approves on their account.
+func TestABrowserPasskeyNeitherRecordedNorRemovedIsNeverCalledNotAdded(t *testing.T) {
+	r := newKDRig(t, revokeFails{auth.NewMemoryPasskeyStore()})
+	r.members.failAdded = true
+	status, out := r.addByEmail("ana", browserHello(t))
+	if status != http.StatusInternalServerError || out["error"] != "not_removed" {
+		t.Fatalf("%d %v: want 500 not_removed", status, out)
+	}
+	if !strings.Contains(fmt.Sprint(out["message"]), "couldn't remove it") {
+		t.Fatalf("message %q: want the not-removed line", out["message"])
+	}
+	r.notices.mu.Lock()
+	defer r.notices.mu.Unlock()
+	for _, n := range r.notices.sent {
+		if strings.Contains(n.Subject, "wasn't added") {
+			t.Fatalf("sent %q: the key still stands", n.Subject)
+		}
+	}
 }
