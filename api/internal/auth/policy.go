@@ -524,6 +524,9 @@ var PhoneSessionRules = []string{
 	// How a draft would read, written nowhere (batch connections): tafs cloud
 	// shows the phone KIFF's lines for the draft the phone then signs.
 	"POST /v1/me/agent-drafts/preview",
+	// How a batch asked alone would read, written nowhere: its tools and the
+	// Cards in force they come under, KIFF's words for the phone to sign.
+	"POST /v1/me/connections/preview",
 	"POST /v1/me/agent-drafts/{id}/redraft",
 	"GET /v1/me/alert-targets",
 	// The owner's halt: halting is one tap; resuming
@@ -1120,6 +1123,7 @@ var DefaultRules = map[string]membership.Capability{
 	// Drafts that only wait (kiff/tafs#107); confirming them is cards.manage.
 	"POST /v1/me/agent-drafts/restore":      membership.CapRead,
 	"POST /v1/me/agent-drafts/preview":      membership.CapRead,
+	"POST /v1/me/connections/preview":       membership.CapRead,
 	"POST /v1/me/agent-drafts/{id}/redraft": membership.CapRead,
 	// Agent keys only (RuntimeKeyRules); a person's session is refused by
 	// the handler, which needs a key bound to an agent.

@@ -95,6 +95,7 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/agent-drafts", h.createDraft)
 	mux.HandleFunc("POST /v1/me/agent-drafts/restore", h.restoreDraft)
 	mux.HandleFunc("POST /v1/me/agent-drafts/preview", h.previewDraft)
+	mux.HandleFunc("POST /v1/me/connections/preview", h.previewConnections)
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.redraftDraft)
 	mux.HandleFunc("GET /v1/me/agent-drafts", h.waitingDrafts)
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}", h.getDraft)
