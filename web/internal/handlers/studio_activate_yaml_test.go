@@ -64,10 +64,10 @@ func postActivateYAML(t *testing.T, gated http.Handler, cookie *http.Cookie, yam
 
 // TestStudioActivateYAML_CompletesDerivedDraftBlockFree is the
 // end-to-end acceptance: an *incomplete* (StageScratch) derived draft
-// exists, and the developer activates a completed kiff.yaml without
-// touching any block-form route. The completed contract validates and
-// becomes the active domain (PUT /v1/me/domain), and we land on the
-// domain home.
+// exists, and the developer brings a completed kiff.yaml without
+// touching any block-form route. The completed contract is saved as the
+// draft and the person lands on the sign page: nothing is in force until
+// they read it and sign.
 func TestStudioActivateYAML_CompletesDerivedDraftBlockFree(t *testing.T) {
 	t.Parallel()
 	// Seed an incomplete derived draft — the case that actually
@@ -82,26 +82,19 @@ func TestStudioActivateYAML_CompletesDerivedDraftBlockFree(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("activate-yaml: status %d, want 303; body=%s", rec.Code, rec.Body.String())
 	}
-	if loc := rec.Header().Get("Location"); loc != "/dashboard/domains" {
-		t.Errorf("activate-yaml redirect = %q, want /dashboard/domains", loc)
+	if loc := rec.Header().Get("Location"); loc != "/dashboard/domain-draft?back=%2Fdashboard%2Fbuild" {
+		t.Errorf("activate-yaml redirect = %q, want the sign page", loc)
 	}
 
 	api.mu.Lock()
 	defer api.mu.Unlock()
-	var sawPutDomain bool
 	for _, o := range api.observed {
-		if o == "PUT /v1/me/domain" {
-			sawPutDomain = true
-		}
-		if strings.HasPrefix(o, "POST /dashboard/build/blocks") {
-			t.Errorf("block-form route used in the block-free path: %s", o)
+		if o == "PUT /v1/me/domain" || strings.HasPrefix(o, "POST /dashboard/build/blocks") {
+			t.Errorf("a path that puts rules in force with no signature: %s", o)
 		}
 	}
-	if !sawPutDomain {
-		t.Errorf("completion did not PUT /v1/me/domain; observed=%v", api.observed)
-	}
-	if !strings.Contains(api.activeYAML, "REQUESTED") {
-		t.Errorf("completed contract did not become active; activeYAML=%q", api.activeYAML)
+	if !strings.Contains(api.draftYAML, "REQUESTED") || api.activeYAML != "" {
+		t.Errorf("the completed contract isn't the draft to sign: draft %q, active %q", api.draftYAML, api.activeYAML)
 	}
 }
 

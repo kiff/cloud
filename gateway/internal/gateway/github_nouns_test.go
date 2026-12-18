@@ -8,7 +8,7 @@ import (
 )
 
 func githubTool(name string, readOnly bool) Tool {
-	return Tool{Name: strings.ToLower(name), VendorTool: name, App: "github", ReadOnly: readOnly, Universal: true}
+	return Tool{Name: strings.ToLower(name), VendorTool: name, App: "github", ReadOnly: readOnly}
 }
 
 // GitHub's reviewed noun rows: "user" in a read planque marks read-only is
@@ -160,7 +160,7 @@ func TestGitHubsReadsOfPeopleWithNoPeopleWordAreHeld(t *testing.T) {
 			t.Errorf("%s: %s, want irreversible", name, c)
 		}
 		// As the classifier is called on a relay call, by the vendor's name.
-		if c := Classify(ClassedTool{Name: name, App: "github", ReadOnly: true, Universal: true}); c != ClassIrreversible {
+		if c := Classify(ClassedTool{Name: name, App: "github", ReadOnly: true}); c != ClassIrreversible {
 			t.Errorf("%s through Classify: %s, want irreversible", name, c)
 		}
 	}

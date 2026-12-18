@@ -163,8 +163,8 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if fixedChanged {
 				after.FixedArgs = next.FixedArgs
 			}
-			old.Class = classOf(conn, c.me.TenantID).Class
-			next.Class = classOf(after, c.me.TenantID).Class
+			old.Class = classOf(conn).Class
+			next.Class = classOf(after).Class
 			changed = true
 			return tx.SetRelay(r.Context(), name, next, old, c.me.CredentialID)
 		}, h.applier(r.Context(), c))

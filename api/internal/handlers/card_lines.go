@@ -33,10 +33,16 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// every call asks, the opening in the class it was decided in says so.
 		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
-		for _, o := range jsonObjects(g["opens"]) {
+		// An opening whose calls run within the Cards' figures, while the
+		// grant's other calls ask (gate_within), says nothing of asking.
+		within := map[int]bool{}
+		for _, i := range jsonInts(g["gate_within"]) {
+			within[i] = true
+		}
+		for j, o := range jsonObjects(g["opens"]) {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn,
+				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn && !within[j],
 				AccessAsks: accessIn != "" && class == accessIn})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
@@ -223,7 +229,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 // grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
 // so Coach and the apps read a Card in force's tool classes and gates as they
 // read a draft's, never working them out again.
-func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
+func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -232,7 +238,7 @@ func withInForceLines(v map[string]any, unproved cardTools, classes map[string]t
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
-	withKindFloorsBeside(shown, classes, beside, now)
+	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
@@ -281,7 +287,7 @@ func withShownGrants(gs, shown []map[string]any) {
 // grant, put on a Card in force's grants by withInForceLines: display only,
 // none of them part of what was signed.
 var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_known", "kind_unknown", "app",
-	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from"}
+	"gate", "gate_why", "gate_else", "gate_when", "gate_limit", "gate_from", "gate_within"}
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
@@ -304,6 +310,22 @@ func cardTitle(label string, w *words.Words) string {
 func jsonStr(v any) string {
 	s, _ := v.(string)
 	return s
+}
+
+// jsonInts is a list of whole numbers as served (gate_within): in memory,
+// or decoded from JSON.
+func jsonInts(v any) []int {
+	switch v := v.(type) {
+	case []int:
+		return v
+	case []any:
+		out := make([]int, 0, len(v))
+		for _, x := range v {
+			out = append(out, int(jsonInt(x)))
+		}
+		return out
+	}
+	return nil
 }
 
 // jsonInt is a JSON number as an int64, 0 when it isn't one.

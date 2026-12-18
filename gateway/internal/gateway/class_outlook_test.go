@@ -50,13 +50,9 @@ func TestKIFFClassesOutlookAsTheReviewerDoes(t *testing.T) {
 			t.Errorf("%s: a row names a catalog tool and says why", tool.Name)
 		}
 		ro := tool.Class == ClassRead
-		today := Classify(ClassedTool{App: "outlook", Name: tool.Name, ReadOnly: ro})
-		universal := Classify(ClassedTool{App: "outlook", Name: tool.Name, ReadOnly: ro, Universal: true})
-		if today.rank() < tool.Class.rank() || universal.rank() < tool.Class.rank() {
-			t.Errorf("%s: KIFF says %s (universal %s), under the reviewer's %s", tool.Name, today, universal, tool.Class)
-		}
-		if today != tool.Class && universal != tool.Class {
-			t.Errorf("%s: KIFF says %s (universal %s), the reviewer %s", tool.Name, today, universal, tool.Class)
+		// Never under the reviewer's class: the rules may raise a row (an unknown verb is closed), never lower one.
+		if got := Classify(ClassedTool{App: "outlook", Name: tool.Name, ReadOnly: ro}); got.rank() < tool.Class.rank() {
+			t.Errorf("%s: KIFF says %s, under the reviewer's %s", tool.Name, got, tool.Class)
 		}
 	}
 }

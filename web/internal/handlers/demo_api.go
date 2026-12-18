@@ -111,8 +111,6 @@ func (a *demoAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.writeJSON(w, http.StatusOK, statement)
 	case r.Method == http.MethodGet && path == "/v1/templates":
 		a.writeJSON(w, http.StatusOK, map[string]any{"templates": a.templates()})
-	case r.Method == http.MethodPost && path == "/v1/me/domain/template":
-		a.writeJSON(w, http.StatusOK, map[string]any{"slug": "card-refund", "name": "Refund on an issued card", "tenant": "tenant-demo", "version": 1})
 	case r.Method == http.MethodGet && path == "/v1/me/agents":
 		a.writeJSON(w, http.StatusOK, map[string]any{"agents": a.agents()})
 	case r.Method == http.MethodGet && path == "/v1/keys":

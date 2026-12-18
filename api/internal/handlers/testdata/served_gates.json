@@ -98,6 +98,18 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money",
@@ -125,6 +137,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "10 calls a day, then it asks you",
     "so at most 5,000 (no currency) in total a day",
     "5,000 (no currency) in total a day, then it asks you"
@@ -230,6 +245,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money",
@@ -257,6 +282,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD",
     "Each call asks you first"
    ]
   }
@@ -360,6 +388,18 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money",
@@ -387,6 +427,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "20 calls a day, then it asks you",
     "so at most 10,000 (no currency) in total a day"
    ]
@@ -487,6 +530,18 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money",
@@ -514,6 +569,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -617,6 +675,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "per_call",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: fee_cents up to 500 (no currency) each",
     "May move money · Each call asks you first",
@@ -644,6 +712,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: fee_cents up to 500 (no currency) each",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -747,6 +818,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money · Each call asks you first",
@@ -774,6 +855,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "fee_cents 5,000 (no currency) in total a day, then it asks you"
    ]
   }
@@ -877,6 +961,18 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "signed_before_within",
+   "gate_within": [
+    0
+   ],
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money",
@@ -904,6 +1000,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR",
+    "May move money · only when currency is USD · Each call asks you first",
     "5 calls a day, then it asks you",
     "so at most 2,500 (no currency) in total a day"
    ]
@@ -1009,6 +1108,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money · Each call asks you first",
@@ -1035,7 +1144,10 @@
     "May do what can't be undone · Each call asks you first",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first"
+    "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first"
    ]
   }
  ],
@@ -1138,6 +1250,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money · Each call asks you first",
@@ -1164,7 +1286,10 @@
     "May do what can't be undone · Each call asks you first",
     "list orders",
     "refund",
-    "May move money · only when livemode is false · Each call asks you first"
+    "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first"
    ]
   }
  ],
@@ -1267,6 +1392,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money · Each call asks you first",
@@ -1294,6 +1429,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "1 call in total for each invoice, then it asks you"
    ]
   }
@@ -1397,6 +1535,16 @@
    "tool_class": "money"
   },
   {
+   "action": "payout",
+   "gate": "asks",
+   "gate_limit": "total",
+   "gate_when": "only when currency is one of: EUR, USD",
+   "gate_why": "no_owner_figures",
+   "kind_floor": "money",
+   "kind_known": true,
+   "tool_class": "money"
+  },
+  {
    "lines": [
     "refund: up to 500 (no currency) each; more asks you first",
     "May move money · Each call asks you first",
@@ -1424,6 +1572,9 @@
     "list orders",
     "refund",
     "May move money · only when livemode is false · Each call asks you first",
+    "payout: up to 500 (no currency) each; more asks you first",
+    "May move money · only when currency is EUR · Each call asks you first",
+    "May move money · only when currency is USD · Each call asks you first",
     "0 (no currency) in total a day, then it asks you"
    ]
   }

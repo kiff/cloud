@@ -213,12 +213,6 @@ const (
 	// else, unset included, is off: refused unless KIFF_GOOGLE_TEST_TENANTS
 	// lists the account.
 	envGoogleSandboxAny = "KIFF_GOOGLE_SANDBOX_ANY"
-	// envK4Universal gives accounts their switch time to K4's universal
-	// classes, each "tenant@<RFC 3339 switch time>" (the universal classes
-	// contract): a Card signed before it carries over an opening "unknown is
-	// closed" alone took away. K4 and the universal classes are on for every
-	// account; one with no entry carries nothing over.
-	envK4Universal = "KIFF_K4_UNIVERSAL"
 
 	// envPurchases turns purchases on (Thune): "on", or off.
 	envPurchases = "KIFF_PURCHASES"
@@ -2132,9 +2126,8 @@ func newRouter(deps routerDeps) http.Handler {
 		).Register(authed)
 	}
 	if deps.domainSource != nil && deps.executorRegistry != nil {
-		handlers.NewTemplatesHandler(deps.domainSource, deps.executorRegistry, deps.runtimeResetter,
+		handlers.NewTemplatesHandler(
 			handlers.WithTemplatesLogger(deps.logger),
-			handlers.WithTemplatesControlStore(deps.controlStore),
 		).Register(authed)
 		handlers.NewDomainHandler(deps.domainSource, deps.executorRegistry, deps.runtimeResetter,
 			handlers.WithDomainLogger(deps.logger),
@@ -2421,11 +2414,6 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
 		}
-		// K4 decides every account's calls by their class. The universal
-		// classes' switch times: a Card signed before its account's carries
-		// an opening over only for a tool "unknown is closed" alone made
-		// irreversible.
-		propOpts = append(propOpts, handlers.WithProposalsK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...))
 		proposalsHandler = handlers.NewProposalsHandler(deps.tenantRuntime, propOpts...)
 		proposalsHandler.Register(authed)
 
@@ -2590,7 +2578,6 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			handlers.WithMandatesK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...),
 			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
 			// drafted Card and strips a draft's own (2.4). Off by default,
 			// until every live guard is matched by KIFF's rules or kept.
@@ -4995,23 +4982,15 @@ func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, 
 	if err != nil {
 		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
 	}
-	now := time.Now()
-	for _, m := range cards {
-		if !m.Active(now) || !slices.Contains(m.HolderList(), agent) {
-			continue
-		}
-		for _, g := range m.Grants {
-			if g.Action != action || g.Purchase == nil || g.Purchase.Currency != currency {
-				continue
-			}
-			revs, err := p.store.Revisions(ctx, tenant, m.ID)
-			if err != nil {
-				return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
-			}
-			return m, len(revs), *g.Purchase, true, nil
-		}
+	m, rule, ok := mandate.BuyingGrant(cards, agent, action, currency, time.Now())
+	if !ok {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
 	}
-	return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+	revs, err := p.store.Revisions(ctx, tenant, m.ID)
+	if err != nil {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, err
+	}
+	return m, len(revs), rule, true, nil
 }
 
 // stripeLivemode is the Stripe mode a secret key is for: live for sk_live_ and

@@ -398,33 +398,26 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 - Tools that were `read` on one signal (planque's read_only plus a read verb) stay `read`, since that's two signals.
 - Tools that were `write` only because nothing matched become `irreversible` and closed. **Each such tool on a live Card is
   listed for the owner before the switch.** Naming a tool on a Card still doesn't open its class: a Card naming
-  `create_client_invoice` gets `category_closed` until the owner opens `irreversible`, as today. The one carry-over, kept as
-  narrow as its purpose (so a Card that worked before the switch doesn't stop at it):
-  - only a tool whose class rises **from `write` to `irreversible` by step 6** (unknown is closed), at the switch;
-  - only on a Card signed **before** that account's switch, and each such tool is on the owner's list first;
-  - **never** a tool that classes `money` or `delete`, and never a tool raised by any other step (an annotation, a verb, a
-    noun, the money mark or an override);
-  - recorded on the Card, and a new Card version drops it: that version opens the class like any other.
-  A Card naming a money tool never pays by being signed before the switch.
+  `create_client_invoice` gets `category_closed` until the owner opens `irreversible`, as today.
+- **Nothing is carried over.** A Card signed before an account went on these classes opens a tool "unknown is closed"
+  raised to `irreversible` only as any Card does: by an opening of that class for it. Until its owner signs it again
+  with that opening, each such call is `category_closed`, refused and never held, and the Card's grant reads as closed.
+  Signed again, it asks the owner each time, or the Card's count answers it, as for any opened irreversible call. (An
+  earlier switch time per account let such a Card keep asking instead; it was removed once every account was a test
+  account, and no account reads it.)
 - **On for every account**, as K4 itself is (the owner's yes, 5 Dec), with no list: the gateway classes every account's
-  tools by this rule. `KIFF_K4_UNIVERSAL` only gives accounts their switch time, each `tenant@<RFC 3339 switch time>`,
-  which KIFF reads for the carry-over. An account with no entry, or one whose time doesn't read, carries nothing over:
-  its Cards open their classes by name. An account made after the switch has no Card from before it, so it needs no
-  entry; an account that had live Cards gets its entry before this is deployed.
+  tools by this rule.
 
 **As built (Part 1):**
 - The gateway tells KIFF `kiff_class_by: "unknown"` beside the class only for a call that step 6 alone made `irreversible`.
   A table, an annotation, a verb, a noun, the money mark or a pinned operation that raises it clears it, and so does a
   reviewed condition that lowers the call (a draft invoice is a `write`). An agent's own `kiff_class_by` is never read.
-- "Signed before the switch" is the Card's latest revision time, as KIFF records it. Any revision after the switch drops the
-  carry-over, a holder-only change included: that Card then opens the class like any other.
-- A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**. The carry-over keeps it
-  from being refused as closed; it never lets it run unasked.
+- KIFF reads `kiff_class_by: "unknown"` only to keep the call's class: such a call stays `irreversible` unless the
+  gateway's floor is a read, and a lower kind the person signed never runs it free. It opens nothing.
 - **An irreversible call honours the Card** (the Card plan: the owner chooses per write). When every Card covering it
   opened `irreversible` for it and holds a count of the owner's above 0 for all its calls ("on its own, up to 10 a
   day"), it runs within that count, and the call past it is outside the Card, as for any total. A Card that opens it
-  with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`), and a carried-over call,
-  ask the owner each time.
+  with no count, a count of 0, a count per value or only KIFF's own ceiling (`origin: guard`) asks the owner each time.
 - **A money call honours the Card too** (the Card is the rule, with no hidden rule beside it). When
   every Card covering it opened `money` for it with `within` and the Cards bound it twice, a per-action limit on the
   amount the call carries ("up to €5 each") and a total of the owner's over a window that counts it ("up to €50 a
@@ -495,6 +488,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     class at connect, after a relay's change and at each start, and sent with a batch's preview (`floor`). KIFF reads
     it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
     drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
+  - `GET /v1/connections` serves each tool's stored record as `class`, `class_floor` and `class_unknown` ("" for a row
+    stored before the record was kept), so a builder of the account's Cards reads KIFF's class, never one guessed from a
+    tool's name. They're read only: no request sets them.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
   - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
@@ -562,6 +558,16 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       knows, on a read class or on money never reaches `limits`, so it never carries the mark. A Card in force
       carries it as a draft does (`inForceGrantKeys`). Held by `TestTheServedGateSaysWhenThePersonsReadIsWhyItRuns`,
       which checks the marked shape and the unmarked ones against `classInto` and `mandate.CardsAnswer`.
+    - **`gate_within`: the money openings whose calls run within the figures.** A money grant whose gate is `asks`
+      can still run some of its calls within the Cards' figures: one value opened `within` (EUR), another not (USD).
+      The grant then also shows `gate_within`, the indexes in `opens` of the money openings whose own calls run within
+      the Cards' figures, each read as the decision reads that call (`mandate.MoneyOpeningBounded`, the same bounds as
+      `BoundedMoney`). Those openings' lines say nothing of asking; the others keep "Each call asks you first"
+      (`shownCard`). A grant whose gate isn't `asks`, or whose every money opening asks, carries none. tafs cloud
+      sets it aside with KIFF's other shown fields (`KIFF_SHOWN_ON_GRANT`), and a Card in force carries it as a
+      draft does (`inForceGrantKeys`). Held by `TestTheServedMoneyReadBoundsAGatewayCallExactlyWhenTheDecisionDoes`
+      (each opening's read against the decision) and `TestTheServedGatesOfCardsInForceArePinned` (the `payout`
+      grant on every Card).
   - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
@@ -682,7 +688,6 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     setup, with the Card's other lines; a call no Card opens is refused as closed, and the taf asks;
   - a Card that opens it and holds a count **answers** its calls, as for a reviewed irreversible class: the owner
     consented once. A money call is answered only by a Card that bounds its amount and a total, as any money call is;
-  - never carried over from a Card signed before: that's only for `unknown`;
   - the Card says so: the gateway records it (`gateway.tools.class_unproved`), and when KIFF shows a Card its opening
     on that tool reads that its app doesn't say what it does, that it could charge you, send, delete or share, maybe
     for good (`OpensUnproved`), and its widening line the same (`mandate.UnprovedFormat`), never only "May do what
@@ -795,7 +800,7 @@ At each OAuth callback, planque reads whose account the sign-in is, by one rule:
 - **The identity read is recorded** in the connection's record, like any call planque makes for it, so "every call is
   recorded" stays true. It's outside any Card: it reads only whose account it is.
 - **The privacy page's account sentence changes first:** a resume finishes only with the same account, read once at sign-in.
-  The new text ships before the identity read, or `KIFF_K4_UNIVERSAL`, is on for any customer.
+  The new text ships before the identity read is on for any customer.
 
 ## Order
 

@@ -120,6 +120,9 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		}
 		granted = append(granted, spec)
 	}
+	if err := oneCurrencyPerBuy(m); err != nil {
+		return err
+	}
 
 	guards := 0
 	for _, agg := range m.Aggregates {

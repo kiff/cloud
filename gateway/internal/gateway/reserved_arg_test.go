@@ -18,7 +18,7 @@ func TestAnArgumentNamedAfterKIFFsOwnNeverSetsThem(t *testing.T) {
 	if p[ClassParam] != string(ClassMoney) {
 		t.Errorf("the agent classed a money call: %v", p)
 	}
-	by := Tool{Name: "send_x", UpstreamTool: "send_client_invoice", ResourceArg: "kiff_class_by", Universal: true}
+	by := Tool{Name: "send_x", UpstreamTool: "send_client_invoice", ResourceArg: "kiff_class_by"}
 	p, err = by.params(map[string]any{"kiff_class_by": ClassByUnknown})
 	if err != nil {
 		t.Fatal(err)

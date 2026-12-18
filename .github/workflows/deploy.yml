@@ -275,10 +275,6 @@ jobs:
       # The accounts whose permits sign their tools' vendor pins ("-" or unset: none). Each goes on only after
       # planque refuses a differing pin for it (PLANQUE_ENFORCE_PINS).
       KIFF_SIGN_PINS: ${{ secrets.KIFF_SIGN_PINS }}
-      # K4's universal classes (the universal classes contract) are on for every account. This gives accounts their
-      # switch time, each "tenant@<RFC 3339 switch time>": a Card signed before it carries over an opening "unknown is
-      # closed" alone took away. Unset or "-": no account carries anything over.
-      KIFF_K4_UNIVERSAL: ${{ secrets.KIFF_K4_UNIVERSAL }}
       # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
       # their class; unset, none is, and each is irreversible as unknown.
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}

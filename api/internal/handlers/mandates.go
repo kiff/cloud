@@ -49,10 +49,6 @@ type MandatesHandler struct {
 	// claimSeal is tafs cloud's public key: the claim secret of Coach's first
 	// draft from a view-only session is sealed to it (WithMandatesClaimSeal).
 	claimSeal *agentdrafts.ClaimSealKey
-	// k4Universal is each account's switch time to K4's universal classes
-	// (KIFF_K4_UNIVERSAL), as the decision reads it: an agent's Card read
-	// says which grants K4 still refuses (withClosed).
-	k4Universal map[string]time.Time
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
@@ -690,7 +686,7 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 	}
 	v := mandateView(m, h.now())
 	// A preview reads its Card alone: it's not in force beside the others yet.
-	withInForceLines(v, toolsOf(classes, read), classes, wordsIn(replyLanguage(r)), nil, time.Time{})
+	withInForceLines(v, nil, toolsOf(classes, read), classes, wordsIn(replyLanguage(r)), nil, time.Time{})
 	out := map[string]any{"id": m.ID}
 	if lines, ok := v["lines"]; ok {
 		out["lines"] = lines
@@ -1214,7 +1210,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		// totals. The apps and Coach read the Card the owner signed from these,
 		// never from the raw terms alone.
 		// Read beside the account's other Cards in force, as a call is decided.
-		withInForceLines(v, unproved, classes, wordsIn(replyLanguage(r)), ms, now)
+		withInForceLines(v, &m, unproved, classes, wordsIn(replyLanguage(r)), ms, now)
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
@@ -1611,7 +1607,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		grants := grantsView(m.Grants)
-		withClosed(grants, m, classes, h.k4Universal[tenantID])
+		withClosed(grants, m, classes)
 		card := map[string]any{
 			"id": m.ID, "grants": grants, "limits": lines,
 			"on_exceed": policyView(m.OnExceed), "location": m.Location,
@@ -1628,7 +1624,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		// The Card as the owner signed it, in KIFF's words: its purchase rule
 		// included, which its limits alone don't say.
 		shown := mandateView(m, now)
-		withInForceLines(shown, toolsOf(classes, classesRead), classes, wordsIn(replyLanguage(r)), ms, now)
+		withInForceLines(shown, &m, toolsOf(classes, classesRead), classes, wordsIn(replyLanguage(r)), ms, now)
 		if l, ok := shown["lines"]; ok {
 			card["lines"] = l
 		}

@@ -228,7 +228,7 @@ func TestRetryAfterResultPurged(t *testing.T) {
 func TestARefusalOfAToolKIFFCantClassNeverAsksToRaiseTheLimit(t *testing.T) {
 	r := newRig(t)
 	unknown := refundTool
-	unknown.UpstreamTool, unknown.Universal = "do_thing", true
+	unknown.UpstreamTool = "do_thing"
 	r.gw.Catalog = catalog{unknown}
 	r.api.refuse[11] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
 	got := r.call(t, "agent-key", amount(11, "op-unknown"))
@@ -284,7 +284,7 @@ func TestARefusalOfAToolKIFFCantClassNeverAsksToRaiseTheLimit(t *testing.T) {
 func TestARefusalOfAnUnreviewedIrreversibleCallNeverAsksToRaiseTheLimit(t *testing.T) {
 	r := newRig(t)
 	closeDispute := refundTool
-	closeDispute.UpstreamTool, closeDispute.Universal = "close_dispute", true
+	closeDispute.UpstreamTool = "close_dispute"
 	r.gw.Catalog = catalog{closeDispute}
 	r.api.refuse[21] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
 	got := r.call(t, "agent-key", amount(21, "op-close"))
