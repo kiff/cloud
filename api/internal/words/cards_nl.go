@@ -7,18 +7,36 @@ func init() {
 	nl.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyGap: "\u00a0"}, NoCurrency: "(geen valuta)",
 
-		UpToEach:             func(amount string) string { return "tot " + amount + " per aanroep" },
-		AtMost:               func(total string) string { return "dus hooguit " + total },
-		LabelSep:             ": ",
-		ListSep:              ", ",
-		MoreAsksFirst:        "; voor meer vraagt het je eerst",
-		ThenAsks:             ", daarna vraagt het je",
-		MoreRefused:          "; meer wordt geweigerd",
-		ThenRefused:          ", daarna worden aanroepen geweigerd",
-		EachCallAsks:         "Elke aanroep vraagt je eerst",
-		AccessCallAsks:       "Een aanroep die iemand toegang zou geven, vraagt je eerst",
-		AccessCallRefused:    "Een aanroep die iemand toegang zou geven, wordt geweigerd",
-		EachCallRefused:      "Elke aanroep wordt geweigerd",
+		UpToEach:          func(amount string) string { return "tot " + amount + " per aanroep" },
+		AtMost:            func(total string) string { return "dus hooguit " + total },
+		LabelSep:          ": ",
+		ListSep:           ", ",
+		MoreAsksFirst:     "; voor meer vraagt het je eerst",
+		ThenAsks:          ", daarna vraagt het je",
+		MoreRefused:       "; meer wordt geweigerd",
+		ThenRefused:       ", daarna worden aanroepen geweigerd",
+		EachCallAsks:      "Elke aanroep vraagt je eerst",
+		AccessCallAsks:    "Een aanroep die iemand toegang zou geven, vraagt je eerst",
+		AccessCallRefused: "Een aanroep die iemand toegang zou geven, wordt geweigerd",
+		EachCallRefused:   "Elke aanroep wordt geweigerd",
+		NoAnswerMinutes: func(n int64) string {
+			if n == 1 {
+				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 minuut antwoordt"
+			}
+			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " minuten antwoordt"
+		},
+		NoAnswerHours: func(n int64) string {
+			if n == 1 {
+				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 uur antwoordt"
+			}
+			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " uur antwoordt"
+		},
+		NoAnswerDays: func(n int64) string {
+			if n == 1 {
+				return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen 1 dag antwoordt"
+			}
+			return "Een aanroep die je vraagt, wordt geweigerd als je niet binnen " + nl.Count(n) + " dagen antwoordt"
+		},
 		GroupGoesAhead:       "gaat door zonder te vragen",
 		GroupAsksFirst:       "vraagt het je eerst",
 		GroupHandsToYou:      "geeft het aan jou",

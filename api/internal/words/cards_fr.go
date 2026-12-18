@@ -8,18 +8,36 @@ func init() {
 	fr.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sans devise)",
 
-		UpToEach:             func(amount string) string { return "jusqu'à " + amount + " par appel" },
-		AtMost:               func(total string) string { return "soit au plus " + total },
-		LabelSep:             " : ",
-		ListSep:              ", ",
-		MoreAsksFirst:        " ; au-delà, votre accord est demandé d'abord",
-		ThenAsks:             ", puis votre accord est demandé",
-		MoreRefused:          " ; au-delà, c'est refusé",
-		ThenRefused:          ", puis les appels sont refusés",
-		EachCallAsks:         "Chaque appel attend d'abord votre accord",
-		AccessCallAsks:       "Un appel qui donnerait un accès à quelqu'un attend d'abord votre accord",
-		AccessCallRefused:    "Un appel qui donnerait un accès à quelqu'un est refusé",
-		EachCallRefused:      "Chaque appel est refusé",
+		UpToEach:          func(amount string) string { return "jusqu'à " + amount + " par appel" },
+		AtMost:            func(total string) string { return "soit au plus " + total },
+		LabelSep:          " : ",
+		ListSep:           ", ",
+		MoreAsksFirst:     " ; au-delà, votre accord est demandé d'abord",
+		ThenAsks:          ", puis votre accord est demandé",
+		MoreRefused:       " ; au-delà, c'est refusé",
+		ThenRefused:       ", puis les appels sont refusés",
+		EachCallAsks:      "Chaque appel attend d'abord votre accord",
+		AccessCallAsks:    "Un appel qui donnerait un accès à quelqu'un attend d'abord votre accord",
+		AccessCallRefused: "Un appel qui donnerait un accès à quelqu'un est refusé",
+		EachCallRefused:   "Chaque appel est refusé",
+		NoAnswerMinutes: func(n int64) string {
+			if n == 1 {
+				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 minute"
+			}
+			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " minutes"
+		},
+		NoAnswerHours: func(n int64) string {
+			if n == 1 {
+				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 heure"
+			}
+			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " heures"
+		},
+		NoAnswerDays: func(n int64) string {
+			if n == 1 {
+				return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de 1 jour"
+			}
+			return "Un appel qui attend votre accord est refusé si vous ne répondez pas dans un délai de " + fr.Count(n) + " jours"
+		},
 		GroupGoesAhead:       "agit sans demander",
 		GroupAsksFirst:       "vous demande d'abord",
 		GroupHandsToYou:      "vous le confie",

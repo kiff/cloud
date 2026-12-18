@@ -22,7 +22,7 @@ import (
 // when their classes can't be read): their irreversible openings read that
 // the app doesn't say what they do.
 func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
-	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"])}
+	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"]), HoldFor: shownHold(shown)}
 	for _, g := range jsonObjects(shown["grants"]) {
 		gr := cardwords.Grant{Action: jsonStr(g["action"]), Title: jsonStr(g["title"])}
 		gr.Amount = unproved.amounts[gr.Action]
@@ -452,4 +452,18 @@ func unworded(card json.RawMessage) string {
 		}
 	}
 	return ""
+}
+
+// shownHold is how long a shown Card's held calls wait for the owner: a
+// Card in force serves it as hold_expiry_seconds (mandateView), a draft's
+// Card as its hold_expiry ("1h"). Zero, KIFF's default, when it has
+// neither or one that doesn't read.
+func shownHold(shown map[string]any) time.Duration {
+	if s := jsonInt(shown["hold_expiry_seconds"]); s > 0 {
+		return time.Duration(s) * time.Second
+	}
+	if d, err := time.ParseDuration(strings.TrimSpace(jsonStr(shown["hold_expiry"]))); err == nil && d > 0 {
+		return d
+	}
+	return 0
 }
