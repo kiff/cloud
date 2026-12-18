@@ -239,6 +239,9 @@ func (h *DashboardHandler) Register(mux *http.ServeMux) {
 	// still lands.
 	mux.HandleFunc("GET /dashboard/examples", redirectPermanent("/cards"))
 	mux.HandleFunc("GET /dashboard/settings", h.settings)
+	mux.HandleFunc("POST /dashboard/passkeys/start", h.passkeyStart)
+	mux.HandleFunc("POST /dashboard/passkeys/add", h.passkeyAdd)
+	mux.HandleFunc("POST /dashboard/passkeys/held/{id}/remove", h.passkeyRemoveHeld)
 	mux.HandleFunc("GET /dashboard/support", h.supportTickets)
 	mux.HandleFunc("GET /dashboard/support/new", h.newSupportTicket)
 	mux.HandleFunc("POST /dashboard/support", h.createSupportTicket)
@@ -436,8 +439,28 @@ func (h *DashboardHandler) settings(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	// Settings › Account reads the person's passkeys, and for an owner or
+	// admin the account's in their first day.
+	var passkeys, held []apiclient.Passkey
+	passkeysRead := false
+	if tab == "account" && h.api != nil {
+		if s, ok := SessionFrom(r.Context()); ok {
+			if bearer, err := h.bearer(r.Context(), s); err == nil {
+				if p, perr := h.api.MyPasskeysBearer(r.Context(), bearer); perr == nil {
+					passkeys, passkeysRead = p, true
+				} else {
+					h.logger.WarnContext(r.Context(), "settings: read passkeys failed", slog.String("err", perr.Error()))
+				}
+				// A person who isn't an owner or admin is refused this read; the card shows no held list then.
+				if p, perr := h.api.HeldPasskeysBearer(r.Context(), bearer); perr == nil {
+					held = p
+				}
+			}
+		}
+	}
 	h.renderTab(w, r, func(v pages.DashboardView) templ.Component {
 		v.SettingsTab, v.SwitchTo, v.NotificationPrefs = tab, switchTo, prefs
+		v.Passkeys, v.HeldPasskeys, v.PasskeysRead = passkeys, held, passkeysRead
 		return pages.DashboardSettings(v)
 	})
 }

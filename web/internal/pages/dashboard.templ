@@ -96,6 +96,14 @@ type DashboardView struct {
 	// rules render as enabled (default-on).
 	NotificationPrefs map[string]bool
 
+	// Passkeys are the person's own passkeys, for Settings › Account's
+	// Passkeys card, and HeldPasskeys the account's in their first day (an
+	// owner or admin's list, to remove one). PasskeysRead says the card's
+	// reads answered; without it the card says they didn't.
+	Passkeys     []apiclient.Passkey
+	HeldPasskeys []apiclient.Passkey
+	PasskeysRead bool
+
 	Flash            *DashboardFlash
 	NotConfiguredMsg string
 	ErrMsg           string
