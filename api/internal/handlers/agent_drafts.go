@@ -817,6 +817,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			var now map[string]any
 			b, _ := json.Marshal(mandateView(cur, h.now()))
 			if json.Unmarshal(b, &now) == nil {
+				draftCurrentKeys(now)
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
 				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
@@ -852,6 +853,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			var now map[string]any
 			b, _ := json.Marshal(mandateView(cur, h.now()))
 			if json.Unmarshal(b, &now) == nil {
+				draftCurrentKeys(now)
 				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
 				shown["revises"], shown["current"] = cur.ID, now
 			}
@@ -1632,4 +1634,15 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 		b.Aggregates = append(b.Aggregates, aggregateBody(a))
 	}
 	return b
+}
+
+// draftCurrentKeys keeps a draft's Card in force to the keys the apps'
+// "Allow this from now on" check reads: it refuses a Card key it doesn't
+// know (kiff/tafs vectors/agent-draft-keys.json, over this answer pinned as
+// contracts/kiff-agent-draft-from-hold.json). revision and changeable are
+// for a Card change, served on the Card's own views; a draft carries them
+// only once every app's check reads them.
+func draftCurrentKeys(current map[string]any) {
+	delete(current, "revision")
+	delete(current, "changeable")
 }
