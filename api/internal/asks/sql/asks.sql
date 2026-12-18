@@ -10,13 +10,13 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_asks (
     computer_id   TEXT        NOT NULL,
     computer_name TEXT        NOT NULL DEFAULT '',
     phone_id      TEXT        NOT NULL,
-    service       TEXT        NOT NULL CHECK (service IN ('kiff', 'tafs')),
+    service       TEXT        NOT NULL CHECK (service IN ('kiff', 'tafs', 'gateway', 'planque')),
     method        TEXT        NOT NULL,
     host          TEXT        NOT NULL,
     path          TEXT        NOT NULL,
     body          BYTEA       NULL,
     body_sha256   TEXT        NOT NULL,
-    status        TEXT        NOT NULL CONSTRAINT device_asks_status_check CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled')),
+    status        TEXT        NOT NULL CONSTRAINT device_asks_status_check CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled', 'stale')),
     created_at    TIMESTAMPTZ NOT NULL,
     expires_at    TIMESTAMPTZ NOT NULL,
     ended_at      TIMESTAMPTZ NULL,
@@ -27,15 +27,17 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_asks (
 CREATE UNIQUE INDEX IF NOT EXISTS device_asks_one_open ON cloud_meta.device_asks (tenant_id, computer_id) WHERE status = 'open';
 CREATE INDEX IF NOT EXISTS device_asks_phone_open ON cloud_meta.device_asks (tenant_id, phone_id) WHERE status = 'open';
 -- A computer's Cancel is a status of its own (it withdrew the ask) and a
--- miss: a table made before it takes the wider check here.
+-- miss, and a Coach connection's ask whose grant changed ends stale (no
+-- miss): a table made before them takes the wider check here.
 ALTER TABLE cloud_meta.device_asks DROP CONSTRAINT IF EXISTS device_asks_status_check;
 ALTER TABLE cloud_meta.device_asks ADD CONSTRAINT device_asks_status_check
-    CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled'));
--- Coach's tools step is asked of the gateway: a table made before it takes
+    CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended', 'cancelled', 'stale'));
+-- Coach's tools step is asked of the gateway, and a Coach connection's
+-- approval of planque: a table made before them takes
 -- the wider service check here.
 ALTER TABLE cloud_meta.device_asks DROP CONSTRAINT IF EXISTS device_asks_service_check;
 ALTER TABLE cloud_meta.device_asks ADD CONSTRAINT device_asks_service_check
-    CHECK (service IN ('kiff', 'tafs', 'gateway'));
+    CHECK (service IN ('kiff', 'tafs', 'gateway', 'planque'));
 DROP INDEX IF EXISTS cloud_meta.device_asks_misses;
 CREATE INDEX IF NOT EXISTS device_asks_missed ON cloud_meta.device_asks (tenant_id, computer_id, ended_at) WHERE status IN ('declined', 'expired', 'cancelled');
 
