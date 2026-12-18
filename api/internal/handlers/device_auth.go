@@ -11,6 +11,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -1706,6 +1707,11 @@ func (h *DeviceAuthHandler) listDevices(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	out := make([]map[string]any, 0)
+	sessions, err := h.sessions.ListActiveForSubject(r.Context(), id.Subject, now)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list devices failed"})
+		return
+	}
 	if h.devices != nil {
 		devices, err := h.devices.ListActive(r.Context(), id.Tenant, id.Subject)
 		if err != nil {
@@ -1719,13 +1725,9 @@ func (h *DeviceAuthHandler) listDevices(w http.ResponseWriter, r *http.Request) 
 			if d.LastUsedAt != nil {
 				v["last_used_at"] = *d.LastUsedAt
 			}
+			h.withAskPaused(r.Context(), v, id, d.ID, sessions, now)
 			out = append(out, v)
 		}
-	}
-	sessions, err := h.sessions.ListActiveForSubject(r.Context(), id.Subject, now)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list devices failed"})
-		return
 	}
 	for _, s := range sessions {
 		if s.Tenant != id.Tenant || len(s.DevicePublicKey) == 0 || (s.DeviceID != "" && h.devices != nil) {
@@ -1740,6 +1742,33 @@ func (h *DeviceAuthHandler) listDevices(w http.ResponseWriter, r *http.Request) 
 		out = append(out, d)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"devices": out})
+}
+
+// withAskPaused puts ask_paused on computer's row of the devices read, for
+// the phone it asks through alone (one of its live sessions in phone mode,
+// approving through the caller's device, as liftPause checks it): whether
+// its asks to this phone are paused (asks.Store.Paused), so the phone offers
+// "Let this computer ask again" exactly where its lift would be taken. Read
+// only. Left off for any other device or caller, and when the pause can't
+// be read: the phone then offers nothing, never a lift it can't confirm.
+func (h *DeviceAuthHandler) withAskPaused(ctx context.Context, v map[string]any, caller auth.Identity, computer string,
+	sessions []auth.DeveloperSession, now time.Time) {
+	if h.asks == nil || caller.DeviceID == "" || computer == caller.DeviceID {
+		return
+	}
+	asksThrough := slices.ContainsFunc(sessions, func(s auth.DeveloperSession) bool {
+		return s.Tenant == caller.Tenant && s.DeviceID == computer && s.ApprovalMode == auth.ApprovalModePhone &&
+			s.ApprovesThrough != "" && s.ApprovesThrough == caller.DeviceID && !s.IsRevoked()
+	})
+	if !asksThrough {
+		return
+	}
+	paused, err := h.asks.Paused(ctx, caller.Tenant, computer, now)
+	if err != nil {
+		h.logger.WarnContext(ctx, "devices: an ask pause could not be read", slog.String("err", err.Error()))
+		return
+	}
+	v["ask_paused"] = paused
 }
 
 // deleteDevice serves DELETE /v1/me/devices/{id}: the device no longer

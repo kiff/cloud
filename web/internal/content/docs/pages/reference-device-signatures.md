@@ -243,6 +243,10 @@ no_phone_to_ask`.
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
   signed by its approval key; any other device, the person's other phones
   included, gets `403 not_its_phone`), and `403 view_only` for any other session.
+  The phone learns which computer is paused from its devices read (`GET /v1/me/devices`):
+  each computer that asks through this phone carries `ask_paused` (`true` or `false`),
+  from the same pause, so the phone offers the lift exactly where it would be taken. No
+  other device's read carries it, and a pause KIFF can't read leaves it off.
 - **Approving a held call once** (`POST /v1/me/card-exceptions/{id}/approve-once`)
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only
