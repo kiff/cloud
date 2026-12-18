@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/mandate"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 )
@@ -240,3 +243,44 @@ var linesYAML = strings.Replace(strings.Replace(refundCentsYAML, "permissions:\n
     executor: cloud.proxy
 permissions:
 `, 1), "[tools.refund]\n`", "[tools.refund, tools.update_note, tools.browse_act_ab12, tools.mystery_tool]\n`", 1)
+
+// Invariant: a draft's money line reads the call as KIFF bounds it: beside the draft's other Cards and the account's Cards in force
+// Category: authority
+// Attack: the account's Card in force caps each refund and the draft adds the day's total; read alone, the draft draws "Money: asks you first" while every call within both runs unasked
+// Refused: money is drawn goes_ahead when the Cards together bound the call, and asks_first when no Card holds the cap
+func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
+	t.Parallel()
+	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", HandsOutRead: true}})
+	within := []mandate.Opening{{Class: mandate.ClassMoney, Within: true}}
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}
+	// The draft: the day's total, no cap on each refund.
+	total := map[string]any{"id": "rae-total", "subject": "rae", "domain": "gateway", "on_exceed": "owner",
+		"grants":     []map[string]any{{"action": "refund", "opens": []map[string]any{{"class": "money", "within": true}}}},
+		"aggregates": []map[string]any{{"quantity": "sum(amount_cents)", "limit": 5000, "window": "calendar_day"}}}
+	for name, c := range map[string]struct {
+		capInForce bool
+		want       string
+	}{
+		"no Card caps each refund":         {false, "asks_first"},
+		"a Card in force caps each refund": {true, "goes_ahead"},
+	} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, tools)
+		if c.capInForce {
+			// Issued as the issue path issues it, with its domain's id (the stub's "gateway").
+			capped := mandate.Mandate{ID: "rae-cap", TenantID: "t1", Subject: "rae", Domain: "gateway", DomainID: "gateway", OnExceed: mandate.OnExceedOwner,
+				ValidFrom: r.now.Add(-time.Hour), ValidUntil: r.now.Add(24 * time.Hour),
+				Grants:     []mandate.Grant{{Action: "refund", Opens: within, PerAction: []mandate.PerActionLimit{{Quantity: sum, Max: 500}}}},
+				Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 20000, Window: mandate.WindowCalendarDay}}}
+			if err := r.store.Issue(context.Background(), capped, "alice"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{total}})
+		if code != http.StatusCreated {
+			t.Fatalf("%s: %d %v", name, code, out)
+		}
+		if groups, _ := groupsOf(t, out); groups["money"] != c.want {
+			t.Errorf("%s: money is %q, want %q (%v)", name, groups["money"], c.want, groups)
+		}
+	}
+}

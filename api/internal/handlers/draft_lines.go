@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
@@ -82,6 +83,14 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			return nil, errLinesUnread
 		}
 	}
+	// A call is bounded by every Card read for it, as KIFF decides it: the
+	// draft's other Cards and the account's Cards in force, the draft's own
+	// in place of the ones it revises.
+	beside, err := h.besideDraft(r, tenantID, cards)
+	if err != nil {
+		return nil, errLinesUnread
+	}
+	now := h.now()
 	for _, m := range cards {
 		if !strings.EqualFold(m.Domain, gatewayDomain) {
 			continue
@@ -94,7 +103,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
-			gv := gateOf(m, g, tc)
+			gv := gateOfBeside(m, g, tc, beside, now)
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
 			}
@@ -125,6 +134,23 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		}
 	}
 	return cardlines.Draw(tools, doors)
+}
+
+// besideDraft is the Cards a drafted call is read beside: the draft's own,
+// and the account's Cards in force but those the draft revises (same id).
+func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []mandate.Mandate) ([]mandate.Mandate, error) {
+	existing, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		return nil, err
+	}
+	now := h.now()
+	beside := slices.Clone(cards)
+	for _, o := range existing {
+		if o.Active(now) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == o.ID }) {
+			beside = append(beside, o)
+		}
+	}
+	return beside, nil
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its
