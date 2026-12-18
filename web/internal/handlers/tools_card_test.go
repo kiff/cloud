@@ -456,6 +456,7 @@ func TestCardForms_ShowTheRevisionRefusal(t *testing.T) {
 			t.Errorf("%s: the page doesn't say %q", code, says)
 		}
 	}
+}
 
 // A Card KIFF serves as not changeable (here ended, and archived) is
 // offered no change by its sheets: the "Only for" and holder sheets refuse
