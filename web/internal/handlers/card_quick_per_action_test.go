@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -78,5 +79,83 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 		}
 	default:
 		t.Fatal("no issue request")
+	}
+}
+
+// A KIFF from before changeable serves no such key: the quick form then
+// can't tell a Card in force from one that can't be changed, and would
+// issue a second Card (<id>-2) beside the one in force. It refuses instead,
+// and issues nothing.
+func TestQuickFormRefusesWithoutChangeable(t *testing.T) {
+	card := apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund", Active: true,
+		Grants:     []apiclient.MandateGrant{{Action: "REFUND_ORDER"}},
+		Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 100000, Window: "calendar_day"}}}
+	raw, err := json.Marshal(card)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var old map[string]any
+	if err := json.Unmarshal(raw, &old); err != nil {
+		t.Fatal(err)
+	}
+	delete(old, "changeable")
+	delete(old, "revision")
+	posted := make(chan struct{}, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/v1/me/domains":
+			_ = json.NewEncoder(w).Encode(map[string]any{"domains": []map[string]string{{"name": "card-refund"}}})
+		case r.Method == "GET" && r.URL.Path == "/v1/me/mandates":
+			_ = json.NewEncoder(w).Encode(map[string]any{"mandates": []map[string]any{old}})
+		case r.Method == "POST" && r.URL.Path == "/v1/me/mandates":
+			posted <- struct{}{}
+			http.Error(w, "unexpected", http.StatusTeapot)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	api, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mgr := newTestSessionManager(t)
+	mux := http.NewServeMux()
+	handlers.NewDashboardHandler(api, mgr, handlers.StaticBearerSource(), nil).Register(mux)
+	issue := httptest.NewRecorder()
+	if err := mgr.Issue(issue, session.Session{Subject: "alice", Bearer: "b", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	rec := postQuick(handlers.RequireSession(mgr)(mux), issue.Result().Cookies()[0], url.Values{"task": {"refunds"}, "subject": {"refund-agent"}, "limit": {"2000"}})
+	select {
+	case <-posted:
+		t.Fatal("a Card was issued against a KIFF that doesn't serve changeable")
+	default:
+	}
+	if rec.Code == http.StatusSeeOther {
+		t.Fatalf("the form went through (status %d)", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "could not be chosen safely") {
+		t.Fatalf("no refusal line in the form; body=%s", rec.Body.String())
+	}
+}
+
+// The client notes whether KIFF's answer carried changeable at all.
+func TestMandateNotesChangeableServed(t *testing.T) {
+	for _, c := range []struct {
+		body string
+		want bool
+	}{
+		{`{"id":"c1","changeable":true}`, true},
+		{`{"id":"c1","changeable":false}`, true},
+		{`{"id":"c1"}`, false},
+	} {
+		var m apiclient.Mandate
+		if err := json.Unmarshal([]byte(c.body), &m); err != nil {
+			t.Fatal(err)
+		}
+		if m.ID != "c1" || m.ChangeableServed != c.want {
+			t.Errorf("%s: served %t, want %t", c.body, m.ChangeableServed, c.want)
+		}
 	}
 }

@@ -52,7 +52,7 @@ func (h *DashboardHandler) toolCardForm(w http.ResponseWriter, r *http.Request) 
 	// Changing a Card starts from its current terms.
 	if v.Form.Agent != "" && !v.NotConfigured && v.LoadError == "" {
 		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
-			if id, updating := toolCardID(v.Form.Agent, v.Tool.Name, cards, time.Now()); updating {
+			if id, updating, err := toolCardID(v.Form.Agent, v.Tool.Name, cards, time.Now()); err == nil && updating {
 				for _, m := range cards {
 					if m.ID == id {
 						v.Form = pages.ToolCardFormFrom(m)
@@ -147,7 +147,12 @@ func (h *DashboardHandler) issueToolCard(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	var updating bool
-	req.ID, updating = toolCardID(f.Agent, v.Tool.Name, cards, time.Now())
+	req.ID, updating, err = toolCardID(f.Agent, v.Tool.Name, cards, time.Now())
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "tool card: choose a name", slog.String("err", err.Error()))
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		return
+	}
 	if updating {
 		keepCardTerms(&req, cards)
 		if stepsPosted {
@@ -260,7 +265,7 @@ func optionalPositive(raw, what string) (int64, bool, string) {
 // reissuing another agent's Card under it would move that Card to this
 // agent. Any other Card using the name, or one no longer in force, is
 // skipped for the next free name.
-func toolCardID(agent, tool string, cards []apiclient.Mandate, now time.Time) (string, bool) {
+func toolCardID(agent, tool string, cards []apiclient.Mandate, now time.Time) (string, bool, error) {
 	base := strings.TrimPrefix(mandateIDFromSubject(agent), "limit-")
 	if base == "limit" {
 		base = "agent"

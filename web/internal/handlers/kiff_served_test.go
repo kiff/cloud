@@ -18,6 +18,7 @@ func kiffServes(now time.Time, cards ...apiclient.Mandate) []apiclient.Mandate {
 		started := m.ValidFrom == nil || !now.Before(*m.ValidFrom)
 		m.Active = !revoked && !ended && started
 		m.Changeable = !revoked && !ended && m.ArchivedAt == nil
+		m.ChangeableServed = true
 		out[i] = m
 	}
 	return out
