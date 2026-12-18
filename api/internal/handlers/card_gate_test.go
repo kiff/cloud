@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
@@ -519,7 +520,7 @@ func TestACardInForceCarriesItsGrantsClassesAndGates(t *testing.T) {
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}},
 		OnExceed:   mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 	v := mandateView(m, now)
-	withInForceLines(v, cardTools{}, classes, wordsIn("en"), nil, time.Time{})
+	withInForceLines(v, nil, cardTools{}, classes, wordsIn("en"), nil, time.Time{})
 	gs := v["grants"].([]map[string]any)
 	for i, want := range []struct{ class, gate, when any }{
 		{"money", gateAsks, nil},
@@ -611,6 +612,63 @@ func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t
 	}
 	if v := gate(card("c", false, true), card("d", false, false, daySum)); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
 		t.Errorf("a pair signed before within: %+v", v)
+	}
+}
+
+// Invariant: a Card in force's served gate and gate_within are read beside the account's other Cards on the served path itself (mandateView, then withInForceLines), with the Card's own identity, as the decision reads a call
+// Category: authority
+// Attack: the served path decodes the Card with no tenant, holder or id, so no Card beside it is ever read: a cap on one Card and the day's total on another serve "asks" for calls KIFF runs within both, and gate_within is never served
+// Refused: nothing; the served row says what KIFF decides
+func TestACardInForceIsServedBesideTheOtherCards(t *testing.T) {
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	classes := map[string]tooloutcome.ToolClass{"payout": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}}
+	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
+	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
+	card := func(id string, g mandate.Grant, aggs ...mandate.Aggregate) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}
+	}
+	served := func(m mandate.Mandate, ms []mandate.Mandate) map[string]any {
+		v := mandateView(m, now)
+		withInForceLines(v, &m, cardTools{}, classes, wordsIn("en"), ms, now)
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out map[string]any
+		if err := json.Unmarshal(b, &out); err != nil {
+			t.Fatal(err)
+		}
+		return jsonObjects(out["grants"])[0]
+	}
+	within := mandate.Opening{Class: mandate.ClassMoney, Within: true}
+	// The cap on c, the day's total on d: KIFF runs each call within both.
+	c := card("c", mandate.Grant{Action: "payout", Opens: []mandate.Opening{within}, PerAction: cap500})
+	d := card("d", mandate.Grant{Action: "payout", Opens: []mandate.Opening{within}}, daySum)
+	if g := served(c, []mandate.Mandate{c, d}); g["gate"] != gateLimits {
+		t.Errorf("the cap's Card beside the total's: served gate %v, want limits", g["gate"])
+	}
+	if g := served(c, []mandate.Mandate{c}); g["gate"] == gateLimits {
+		t.Errorf("the cap's Card alone: served gate %v, never limits with no total", g["gate"])
+	}
+	// One grant, EUR within and USD not, beside a Card opening EUR without within: no opening runs within.
+	eur := func(w bool) mandate.Opening {
+		return mandate.Opening{Class: mandate.ClassMoney, Argument: "currency", Value: "EUR", Within: w}
+	}
+	split := card("split", mandate.Grant{Action: "payout", PerAction: cap500,
+		Opens: []mandate.Opening{eur(true), {Class: mandate.ClassMoney, Argument: "currency", Value: "USD"}}}, daySum)
+	if g := served(split, []mandate.Mandate{split}); !reflect.DeepEqual(g["gate_within"], []any{float64(0)}) {
+		t.Errorf("the split Card alone: gate_within %v, want [0]", g["gate_within"])
+	}
+	other := card("other", mandate.Grant{Action: "payout", Opens: []mandate.Opening{eur(false)}, PerAction: cap500}, daySum)
+	if g := served(split, []mandate.Mandate{split, other}); g["gate_within"] != nil {
+		t.Errorf("the split Card beside one opening EUR without within: gate_within %v, want none", g["gate_within"])
+	}
+	// Another tenant's or another holder's Card is never read beside it.
+	stranger := d
+	stranger.TenantID = "t2"
+	if g := served(c, []mandate.Mandate{c, stranger}); g["gate"] == gateLimits {
+		t.Errorf("beside another tenant's total: served gate %v", g["gate"])
 	}
 }
 

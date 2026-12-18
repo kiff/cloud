@@ -215,7 +215,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 // grants what withKindFloors and withGateWhen show for it (inForceGrantKeys),
 // so Coach and the apps read a Card in force's tool classes and gates as they
 // read a draft's, never working them out again.
-func withInForceLines(v map[string]any, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
+func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTools, classes map[string]tooloutcome.ToolClass, w *words.Words, beside []mandate.Mandate, now time.Time) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -224,7 +224,7 @@ func withInForceLines(v map[string]any, unproved cardTools, classes map[string]t
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
-	withKindFloorsBeside(shown, classes, beside, now)
+	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines

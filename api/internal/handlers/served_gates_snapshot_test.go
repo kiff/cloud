@@ -82,7 +82,7 @@ func TestTheServedGatesOfCardsInForceArePinned(t *testing.T) {
 		m := mandate.Mandate{ID: "card-" + name, TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
 			Grants: grants(sh.cap), Aggregates: sh.aggs, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 		v := mandateView(m, now)
-		withInForceLines(v, toolsOf(classes, true), classes, wordsIn("en"), nil, time.Time{})
+		withInForceLines(v, nil, toolsOf(classes, true), classes, wordsIn("en"), nil, time.Time{})
 		b, _ := json.Marshal(v)
 		var shown map[string]any
 		_ = json.Unmarshal(b, &shown)
