@@ -37,8 +37,7 @@ func TestAnchorAttester_AttestSignsAndAnchors(t *testing.T) {
 	wei := new(big.Int).Mul(big.NewInt(100), big.NewInt(1_000_000_000_000_000_000))
 	alloc := types.GenesisAlloc{wallet.Address(): {Balance: wei}}
 
-	sim := simulated.NewBackend(alloc)
-	defer sim.Close()
+	sim := openChain(alloc)
 	client := sim.Client()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -145,8 +144,7 @@ func TestAnchorAttester_TamperedReceiptFailsOnchainVerify(t *testing.T) {
 
 	wallet, _ := anchor.NewRandomWallet()
 	wei := new(big.Int).Mul(big.NewInt(100), big.NewInt(1_000_000_000_000_000_000))
-	sim := simulated.NewBackend(types.GenesisAlloc{wallet.Address(): {Balance: wei}})
-	defer sim.Close()
+	sim := openChain(types.GenesisAlloc{wallet.Address(): {Balance: wei}})
 	client := sim.Client()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
