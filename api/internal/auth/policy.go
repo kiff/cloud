@@ -1019,7 +1019,6 @@ var DefaultRules = map[string]membership.Capability{
 	"PUT /v1/me/domain/draft":           membership.CapDomainsManage,
 	"DELETE /v1/me/domain/draft":        membership.CapDomainsManage,
 	"POST /v1/me/domain/draft/activate": membership.CapDomainsManage,
-	"POST /v1/me/domain/template":       membership.CapDomainsManage,
 	"POST /v1/me/domain/validate":       membership.CapDomainsManage,
 	"POST /v1/me/domains":               membership.CapDomainsManage,
 	"PUT /v1/me/domains/{domain}":       membership.CapDomainsManage,

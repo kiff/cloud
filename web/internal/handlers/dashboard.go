@@ -127,6 +127,8 @@ func (h *DashboardHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /dashboard/", h.index)
 	mux.HandleFunc("GET /dashboard/domains", h.domains)
 	mux.HandleFunc("GET /dashboard/domains/new", h.newDomain)
+	mux.HandleFunc("GET /dashboard/domain-draft", h.domainDraft)
+	mux.HandleFunc("POST /dashboard/domain-draft", h.signDomainDraft)
 	mux.HandleFunc("POST /dashboard/domains", h.createDomain)
 	mux.HandleFunc("GET /dashboard/domains/{domain}", h.domainDetail)
 	mux.HandleFunc("GET /dashboard/domains/{domain}/edit", h.editDomain)

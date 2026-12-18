@@ -214,38 +214,49 @@ func TestDraftActivate_AnswersTheSignedDomainsVersion(t *testing.T) {
 	}
 }
 
-// Invariant: a signed draft that adds a domain counts against the plan's domain cap, as create does
+// Invariant: a draft that adds a domain counts against the plan's domain cap, at save and at activate, as create does
 // Category: money
-// Attack: an account at its plan's domain cap adds domain after domain by signing drafts, since activate now adds a domain beside the default instead of replacing it
-// Refused: at the cap, signing a new domain is 403 domain limit reached and nothing changes; signing a domain already in force still goes; under the cap a new one goes
+// Attack: an account at its plan's domain cap adds domain after domain by signing drafts, since activate now adds a domain beside the default; or it saves one at the cap and signs it after reading lines activate then refuses
+// Refused: at the cap, saving a new domain's draft is 403 code domain_limit_reached; a draft saved under the cap is refused at activate once the cap is reached; a domain already in force always goes; under the cap a new one goes
 func TestDraftActivate_ANewDomainCountsAgainstThePlansCap(t *testing.T) {
 	t.Parallel()
 	for name, c := range map[string]struct {
-		max      int
-		draft    string
-		want     int
-		wantRows int
+		atSave, atActivate int
+		draft              string
+		wantSave, want     int
+		wantRows           int
 	}{
-		"a new domain at the cap":        {1, strings.TrimSpace(validE2EYAML), http.StatusForbidden, 1},
-		"the domain in force at the cap": {1, strings.Replace(gatewayDefaultYAML, "risk: high", "risk: low", 1), http.StatusOK, 1},
-		"a new domain under the cap":     {2, strings.TrimSpace(validE2EYAML), http.StatusOK, 2},
+		"a new domain saved at the cap":       {1, 1, strings.TrimSpace(validE2EYAML), http.StatusForbidden, http.StatusNotFound, 1},
+		"a new domain, the cap reached after": {2, 1, strings.TrimSpace(validE2EYAML), http.StatusOK, http.StatusForbidden, 1},
+		"the domain in force at the cap":      {1, 1, strings.Replace(gatewayDefaultYAML, "risk: high", "risk: low", 1), http.StatusOK, http.StatusOK, 1},
+		"a new domain under the cap":          {2, 2, strings.TrimSpace(validE2EYAML), http.StatusOK, http.StatusOK, 2},
 	} {
 		src := domain.NewMemorySource()
 		if err := src.Save(context.Background(), "tenant-A", []byte(gatewayDefaultYAML)); err != nil {
 			t.Fatal(err)
 		}
-		max := c.max
+		max := c.atSave
 		h := handlers.NewDraftHandler(src, domain.NewMemoryDraftSource(), executors.DefaultRegistry(), &fakeResetter{}, nil,
 			handlers.WithDraftLogger(slog.New(slog.NewTextHandler(io.Discard, nil))),
 			handlers.WithDraftMaxDomains(func(context.Context, string) int { return max }))
 		inner := http.NewServeMux()
 		h.Register(inner)
 		mux := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}})
-		mux.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(c.draft)))
+		save := httptest.NewRecorder()
+		mux.ServeHTTP(save, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(c.draft)))
+		if save.Code != c.wantSave {
+			t.Errorf("%s: save = %d, want %d: %s", name, save.Code, c.wantSave, save.Body)
+		}
+		max = c.atActivate
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, activateReq(t, mux))
 		if rec.Code != c.want {
 			t.Errorf("%s: activate = %d, want %d: %s", name, rec.Code, c.want, rec.Body)
+		}
+		for _, r := range []*httptest.ResponseRecorder{save, rec} {
+			if r.Code == http.StatusForbidden && !strings.Contains(r.Body.String(), `"code":"domain_limit_reached"`) {
+				t.Errorf("%s: a cap refusal without its code: %s", name, r.Body)
+			}
 		}
 		if all, _ := src.List(context.Background(), "tenant-A"); len(all) != c.wantRows {
 			t.Errorf("%s: %d domains in force, want %d", name, len(all), c.wantRows)
