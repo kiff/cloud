@@ -163,3 +163,36 @@ func TestAPurchaseRulesHourCountsTheLastSixtyMinutes(t *testing.T) {
 		t.Fatalf("once the first purchase left the hour: %+v %v", d, err)
 	}
 }
+
+// Invariant: a Card that buys refuses past its purchase terms, even one
+// signed before a buying Card had to (buyingRefuses is checked at signing):
+// with the terms read, a purchase over its rule, or in another currency, is
+// refused, never held for the owner to approve. A call that isn't a
+// purchase still comes home as the Card says.
+// Category: money
+// Attack: a buying Card stored with on_exceed owner takes an over-limit purchase to an approval the rule exists to stop
+// Refused: refused at decide, with no hold
+func TestABuyingCardSignedBeforeTheRuleStillRefusesAPurchase(t *testing.T) {
+	ctx := context.Background()
+	old := buyingMandate()
+	old.OnExceed = mandate.OnExceedOwner
+	s := seeded(t, old)
+	a := mandate.NewAuthorizer(s, nil, at(base))
+	a.ReadsPurchaseTerms(true)
+	for name, r := range map[string]mandate.Request{
+		"over the rule":    pay(6000, "EUR", nil),
+		"another currency": pay(100, "USD", nil),
+		"no amount at all": pay(0, "EUR", nil),
+	} {
+		d, err := a.Authorize(ctx, "t1", "p-"+name, r)
+		if err != nil || d.Allowed() || d.ExceptionID != "" || d.NewlyHeld {
+			t.Fatalf("%s: %+v %v", name, d, err)
+		}
+	}
+	// Not a purchase: the Card as stored, no purchase terms read.
+	r := pay(6000, "EUR", nil)
+	r.Purchase = false
+	if d, err := a.Authorize(ctx, "t1", "p-not-a-purchase", r); err != nil || !d.Allowed() {
+		t.Fatalf("not a purchase: %+v %v", d, err)
+	}
+}

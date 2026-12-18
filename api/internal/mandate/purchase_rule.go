@@ -496,8 +496,9 @@ const PurchaseAmountParam = "kiff.purchase_max"
 // ledger: req carries KIFF's amount under PurchaseAmountParam, and each Card
 // whose grant for the action buys in the purchase's currency reads its rule
 // as terms (WithPurchaseTerms); one in another currency, or a purchase with
-// no amount or no currency, allows it nothing. A request that isn't a
-// purchase (Request.Purchase) is as it came.
+// no amount or no currency, allows it nothing. Each Card that buys the
+// action refuses past its terms, whatever its stored OnExceed. A request
+// that isn't a purchase (Request.Purchase) is as it came.
 func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 	if !req.Purchase {
 		return ms, req
@@ -538,6 +539,10 @@ func purchaseTermsFor(ms []Mandate, req Request) ([]Mandate, Request) {
 				// none is uncountable.
 				out[i] = withNothingAllowed(m, g.Action)
 			}
+			// A Card that buys refuses past its terms (buyingRefuses), and
+			// one signed before that was checked at signing does too: a
+			// purchase outside it is never held for an approval.
+			out[i].OnExceed = OnExceedRefuse
 			break
 		}
 	}
