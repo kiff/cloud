@@ -584,3 +584,27 @@ func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: every service with an askable route can be asked in every store:
+// an ask the askable list takes is never refused by the store's own checks.
+// Category: availability
+// Attack: none; a computer asking its phone for Coach's tools step got 503 ask_unavailable from the database
+// Refused: n/a (the ask opens)
+func TestEveryAskableServiceOpensInEachStore(t *testing.T) {
+	services := map[string]bool{}
+	for _, r := range Askable {
+		services[r.Service] = true
+	}
+	for name, mk := range stores(t) {
+		for svc := range services {
+			s := mk()
+			now := time.Now().UTC()
+			body := []byte("{}")
+			a := Ask{ID: NewID(), Tenant: "t1", Subject: "u1", Computer: "c_" + svc, Phone: "p1", Service: svc, Method: "POST",
+				Host: "h.test", Path: "/v1/x", Body: body, BodySHA256: BodySHA256(body), CreatedAt: now, ExpiresAt: now.Add(time.Minute)}
+			if err := s.Open(context.Background(), a, now); err != nil {
+				t.Errorf("%s: an ask for %s: %v", name, svc, err)
+			}
+		}
+	}
+}
