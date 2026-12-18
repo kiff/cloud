@@ -1405,9 +1405,9 @@ func agentTools(v AgentDetailView) templ.Component {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var66 string
-						templ_7745c5c3_Var66, templ_7745c5c3_Err = templ.JoinStringErrs(cardRouteConsequence(m))
+						templ_7745c5c3_Var66, templ_7745c5c3_Err = templ.JoinStringErrs(cardLines(m))
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 367, Col: 110}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 367, Col: 99}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var66))
 						if templ_7745c5c3_Err != nil {
@@ -1420,7 +1420,7 @@ func agentTools(v AgentDetailView) templ.Component {
 						var templ_7745c5c3_Var67 string
 						templ_7745c5c3_Var67, templ_7745c5c3_Err = templ.JoinStringErrs(cardRouteTag(m))
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 367, Col: 130}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 367, Col: 119}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var67))
 						if templ_7745c5c3_Err != nil {
@@ -1431,9 +1431,9 @@ func agentTools(v AgentDetailView) templ.Component {
 							return templ_7745c5c3_Err
 						}
 						var templ_7745c5c3_Var68 string
-						templ_7745c5c3_Var68, templ_7745c5c3_Err = templ.JoinStringErrs(": " + cardRouteConsequence(m))
+						templ_7745c5c3_Var68, templ_7745c5c3_Err = templ.JoinStringErrs(": " + cardLines(m))
 						if templ_7745c5c3_Err != nil {
-							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 367, Col: 186}
+							return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 367, Col: 164}
 						}
 						_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var68))
 						if templ_7745c5c3_Err != nil {
@@ -1954,9 +1954,9 @@ func agentCards(v AgentDetailView) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var98 string
-					templ_7745c5c3_Var98, templ_7745c5c3_Err = templ.JoinStringErrs(cardRouteConsequence(m))
+					templ_7745c5c3_Var98, templ_7745c5c3_Err = templ.JoinStringErrs(cardLines(m))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 498, Col: 108}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 498, Col: 97}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var98))
 					if templ_7745c5c3_Err != nil {
@@ -1969,7 +1969,7 @@ func agentCards(v AgentDetailView) templ.Component {
 					var templ_7745c5c3_Var99 string
 					templ_7745c5c3_Var99, templ_7745c5c3_Err = templ.JoinStringErrs(cardRouteTag(m))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 498, Col: 128}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 498, Col: 117}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var99))
 					if templ_7745c5c3_Err != nil {
@@ -1980,9 +1980,9 @@ func agentCards(v AgentDetailView) templ.Component {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var100 string
-					templ_7745c5c3_Var100, templ_7745c5c3_Err = templ.JoinStringErrs(": " + cardRouteConsequence(m))
+					templ_7745c5c3_Var100, templ_7745c5c3_Err = templ.JoinStringErrs(": " + cardLines(m))
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 498, Col: 184}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/agents.templ`, Line: 498, Col: 162}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var100))
 					if templ_7745c5c3_Err != nil {

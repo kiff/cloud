@@ -95,14 +95,17 @@ func cardSettingsGroups(v CardDetailView) []settingsGroup {
 		}
 		return h
 	}
-	limits := []settingsRow{{Label: "Total", Value: cardTotalLabel(v.Balance), Href: href(cardEditHref(m, "limit")), Icon: iconGauge}}
-	if per := cardPerCallLabel(m, v.Balance); per != "" {
-		limits = append(limits, settingsRow{Label: "Most in one call", Value: per, Href: href(cardEditHref(m, "limit")), Icon: iconCoin})
+	// The Card's terms are KIFF's lines, as the owner signed them, never
+	// worded again here; a Card KIFF couldn't word shows none (2.7).
+	var limits []settingsRow
+	for _, l := range m.Lines {
+		limits = append(limits, settingsRow{Value: l, Icon: iconGauge})
 	}
+	limits = append(limits, settingsRow{Label: "Limits", Value: "Change", Href: href(cardEditHref(m, "limit")), Icon: iconCoin})
 	if zone := cardDayZone(m); zone != "" {
 		limits = append(limits, settingsRow{Label: "Day boundary", Value: "Midnight · " + zone, Icon: iconCal})
 	}
-	limits = append(limits, settingsRow{Label: "Past the limit", Value: cardPastLabel(m), Href: href(cardEditHref(m, "past")), Icon: iconShield})
+	limits = append(limits, settingsRow{Label: "Past the limit", Value: "Change", Href: href(cardEditHref(m, "past")), Icon: iconShield})
 	if live {
 		limits = append(limits, settingsRow{Label: "Extra room", Value: "Review", Href: cardHref(m, "/extra-room"), Icon: iconPlus})
 	}
@@ -177,16 +180,6 @@ func cardNextStepsLabel(m apiclient.Mandate) string {
 	return strings.Join(out, ", ")
 }
 
-// cardTotalLabel is the Card's first readable limit: "1,000.00 EUR per
-// calendar day", or "2 per calendar day" for a count.
-func cardTotalLabel(b CardBalance) string {
-	ls := b.Readable()
-	if len(ls) == 0 {
-		return "Unavailable"
-	}
-	return balanceValue(ls[0], ls[0].Limit) + " " + windowLabel(ls[0].Window)
-}
-
 // balanceValue is an amount in the limit's own unit when the API resolved
 // one, else as the Card image shows it (€ for cents, a bare number).
 func balanceValue(l apiclient.MandateLimit, n int64) string {
@@ -196,58 +189,10 @@ func balanceValue(l apiclient.MandateLimit, n int64) string {
 	return authorityValue(n, l.Quantity)
 }
 
-// cardPerCallLabel is the Card's per-action maximum in its unit, read from
-// the limit that adds up the same parameter. Empty when it has none.
-func cardPerCallLabel(m apiclient.Mandate, b CardBalance) string {
-	var out []string
-	for _, g := range m.Grants {
-		for _, p := range g.PerActionMax {
-			out = append(out, perActionValue(p.Quantity, p.Max, b))
-		}
-	}
-	return strings.Join(out, ", ")
-}
-
-func perActionValue(quantity string, n int64, b CardBalance) string {
-	for _, l := range b.Limits {
-		if strings.EqualFold(l.Quantity, quantity) && l.Unit != "" {
-			return scaledNumber(n, l.Scale) + " " + l.Unit
-		}
-	}
-	if strings.Contains(strings.ToLower(quantity), "cent") {
-		return authorityValue(n, quantity)
-	}
-	return strconv.FormatInt(n, 10) + " " + strings.TrimSuffix(strings.TrimPrefix(quantity, "sum("), ")")
-}
-
-// cardPastLabel is the Card's route past its limits, as the walkthrough
-// names it: "Ask · 10 min" or "Stop".
-func cardPastLabel(m apiclient.Mandate) string {
-	if !m.ComesHome() {
-		return "Stop"
-	}
-	for _, o := range wkHoldChoices(HoldFromSeconds(m.HoldExpirySeconds)) {
-		if o.Checked {
-			return "Ask · " + o.Label
-		}
-	}
-	return "Ask"
-}
-
-// cardRouteConsequence is what happens to a call past the Card, in plain
-// words beside its Stop or Ask badge: "Refused outside limits." or "Held
-// for an authorized approver · 10 min".
-func cardRouteConsequence(m apiclient.Mandate) string {
-	if !m.ComesHome() {
-		return "Refused outside limits."
-	}
-	for _, o := range wkHoldChoices(HoldFromSeconds(m.HoldExpirySeconds)) {
-		if o.Checked {
-			return "Held for an authorized approver · " + o.Label
-		}
-	}
-	return "Held for an authorized approver"
-}
+// cardLines is KIFF's lines for the Card's terms, read as one line where
+// space is short (the card's face, a list row). "" when KIFF served none:
+// nothing is drawn in their place.
+func cardLines(m apiclient.Mandate) string { return strings.Join(m.Lines, " · ") }
 
 // cardActionsShort is the Card's middle line: one action, or the first
 // and how many more.
@@ -262,39 +207,6 @@ func cardActionsShort(m apiclient.Mandate) string {
 		return m.Grants[0].Action
 	}
 	return m.Grants[0].Action + " +" + strconv.Itoa(len(m.Grants)-1)
-}
-
-// cardLimitLine is the Card's limit as its bottom line reads: "1,000.00
-// EUR a day · ≤ 50.00 EUR a call". From the statement when it was read,
-// else from the Card's own terms.
-func cardLimitLine(m apiclient.Mandate, b CardBalance) string {
-	short := map[string]string{"calendar_day": "a day", "rolling_24h": "in any 24 h", "rolling_1h": "an hour", "rolling_7d": "in any 7 days", "lifetime": "in total"}
-	var parts []string
-	if ls := b.Readable(); len(ls) > 0 {
-		for _, l := range ls {
-			parts = append(parts, balanceValue(l, l.Limit)+" "+short[l.Window])
-		}
-		for _, l := range b.Limits {
-			if l.PerItem() {
-				parts = append(parts, balanceValue(l, l.Limit)+" "+short[l.Window]+eachItem(l.Per))
-			}
-		}
-	} else {
-		for _, a := range m.Aggregates {
-			parts = append(parts, authorityValue(a.Limit, a.Quantity)+" "+short[a.Window]+eachItem(a.Per))
-		}
-	}
-	s := strings.Join(parts, " · ")
-	if per := cardPerCallLabel(m, b); per != "" && !strings.Contains(per, ",") {
-		if s != "" {
-			s += " · "
-		}
-		s += "≤ " + per + " a call"
-	}
-	if s == "" {
-		return "—"
-	}
-	return s
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }

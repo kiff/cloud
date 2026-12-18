@@ -21,7 +21,8 @@ func tabsFixture(t *testing.T, role string) (http.Handler, *http.Cookie, *apicli
 	created := &apiclient.CreateApproverRequest{}
 	moved := &map[string]any{}
 	card := apiclient.Mandate{ID: "card", Subject: "worker", Domain: "billing", Active: true, OnExceed: "owner",
-		Grants: []apiclient.MandateGrant{{Action: "refund", PerActionMax: []apiclient.MandatePerAction{{Quantity: "sum(amount_eur)", Max: 5000}}}}}
+		Grants: []apiclient.MandateGrant{{Action: "refund", PerActionMax: []apiclient.MandatePerAction{{Quantity: "sum(amount_eur)", Max: 5000}}}},
+		Lines:  []string{"Refund: up to €50.00 a call, more asks you first"}}
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/v1/me":
@@ -79,7 +80,7 @@ func TestCardTabsAndSheets(t *testing.T) {
 		t.Error("the Overview still shows approvers")
 	}
 	settings := send(h, cookie, "GET", "/cards/card/settings").Body.String()
-	for _, want := range []string{"50.00 EUR", "Ask · 10 min", "card=card&amp;step=4", `href="/cards/card/holder"`, `href="/cards/card/revoke"`} {
+	for _, want := range []string{"Refund: up to €50.00 a call, more asks you first", "card=card&amp;step=4", `href="/cards/card/holder"`, `href="/cards/card/revoke"`} {
 		if !strings.Contains(settings, want) {
 			t.Errorf("settings lacks %q", want)
 		}

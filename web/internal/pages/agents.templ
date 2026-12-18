@@ -364,7 +364,7 @@ templ agentTools(v AgentDetailView) {
 								<a class="ac-srow" href={ templ.SafeURL("/cards/" + url.PathEscape(m.ID)) }>
 									<span class="ac-si">@rowIcon(iconTool)</span>
 									<span class="ac-sl ag-card-text"><span class="wk-mono">{ t.Name }</span><small>{ "Covered by " + cardTitle(m) }</small></span>
-									<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardRouteConsequence(m) }>{ cardRouteTag(m) }<span class="sr-only">{ ": " + cardRouteConsequence(m) }</span></span>
+									<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardLines(m) }>{ cardRouteTag(m) }<span class="sr-only">{ ": " + cardLines(m) }</span></span>
 									@chevron()
 								</a>
 							} else {
@@ -495,7 +495,7 @@ templ agentCards(v AgentDetailView) {
 							</small>
 						</span>
 						if cardInForce(m, now) {
-							<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardRouteConsequence(m) }>{ cardRouteTag(m) }<span class="sr-only">{ ": " + cardRouteConsequence(m) }</span></span>
+							<span class={ "k-route-tag", templ.KV("k-route-ask", m.ComesHome()) } title={ cardLines(m) }>{ cardRouteTag(m) }<span class="sr-only">{ ": " + cardLines(m) }</span></span>
 						} else {
 							<span class="ac-badge">Not in force</span>
 						}
