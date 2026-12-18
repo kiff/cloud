@@ -257,12 +257,19 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 	total := map[string]any{"id": "rae-total", "subject": "rae", "domain": "gateway", "on_exceed": "owner",
 		"grants":     []map[string]any{{"action": "refund", "opens": []map[string]any{{"class": "money", "within": true}}}},
 		"aggregates": []map[string]any{{"quantity": "sum(amount_cents)", "limit": 5000, "window": "calendar_day"}}}
+	// A revision of the capping Card that drops its cap: it replaces the
+	// Card in force, never reads beside it.
+	revision := map[string]any{"id": "rae-cap", "subject": "rae", "domain": "gateway", "on_exceed": "owner",
+		"grants":     total["grants"],
+		"aggregates": []map[string]any{{"quantity": "sum(amount_cents)", "limit": 20000, "window": "calendar_day"}}}
 	for name, c := range map[string]struct {
 		capInForce bool
+		cards      []any
 		want       string
 	}{
-		"no Card caps each refund":         {false, "asks_first"},
-		"a Card in force caps each refund": {true, "goes_ahead"},
+		"no Card caps each refund":                        {false, []any{total}, "asks_first"},
+		"a Card in force caps each refund":                {true, []any{total}, "goes_ahead"},
+		"a revision drops the cap of the Card it revises": {true, []any{revision}, "asks_first"},
 	} {
 		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, tools)
 		if c.capInForce {
@@ -275,7 +282,7 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{total}})
+		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
 		if code != http.StatusCreated {
 			t.Fatalf("%s: %d %v", name, code, out)
 		}
