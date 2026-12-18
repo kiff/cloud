@@ -843,7 +843,6 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
 		picks.applyToJSON(shown, picked)
-		withKindFloors(shown, classes)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
 		// keeps it), else the owner's, as for any new Card.
@@ -882,6 +881,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				withRoomKept(shown, mandate.Mandate{}, cur)
 			}
 		}
+		// Each grant's class, floor and gate, read once the Card's policy is
+		// settled above: a count of 0 asks or refuses by it (gateOfBeside).
+		withKindFloors(shown, classes)
 		out = append(out, shown)
 	}
 	// The lines the owner reads before confirming, KIFF's own.

@@ -280,7 +280,7 @@
   },
   {
    "action": "delete_draft",
-   "gate": "open",
+   "gate": "asks",
    "kind_choices": [
     "delete"
    ],
@@ -323,7 +323,7 @@
   },
   {
    "action": "list_orders",
-   "gate": "none",
+   "gate": "asks",
    "kind_choices": [
     "read",
     "irreversible",
