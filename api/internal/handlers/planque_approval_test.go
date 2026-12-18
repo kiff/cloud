@@ -82,7 +82,7 @@ func (r *planqueRig) phone(tenant, subject string) planquePhone {
 func (r *planqueRig) open(p planquePhone, openedBy []byte) auth.ApprovalWindow {
 	r.t.Helper()
 	w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: p.tenant, Subject: p.subject, DeviceID: p.device, SessionID: p.session,
-		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowLength), CapAt: r.now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(openedBy)}
+		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(openedBy)}
 	if err := r.windows.Open(r.ctx, w); err != nil {
 		r.t.Fatal(err)
 	}

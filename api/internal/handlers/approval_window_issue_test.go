@@ -75,7 +75,7 @@ func TestAWindowSignedReissueOfACardNeedsTheApprovalKey(t *testing.T) {
 	}
 	// The window, opened with the approval key from agent-a's step.
 	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "tenant-1", Subject: "user-abc", DeviceID: "dev_phone", SessionID: "sess-phone",
-		OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(approvalDER), Agent: "agent-a"}
+		OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(approvalDER), Agent: "agent-a"}
 	if err := windows.Open(t.Context(), win); err != nil {
 		t.Fatal(err)
 	}

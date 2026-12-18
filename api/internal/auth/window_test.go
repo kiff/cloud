@@ -69,15 +69,15 @@ func TestOpeningAWindowIsCheckedAgainstTheSessionAndTheClock(t *testing.T) {
 	}
 }
 
-// The memory store: one open window per device, restarted up to its cap,
-// closed once, and ended together by what matches.
+// The memory store: one open window per device, slid by each use, closed
+// once, and ended together by what matches.
 func TestWindowStoreKeepsOneOpenWindowPerDevice(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	store := auth.NewMemoryWindowStore()
 	now := time.Date(2026, 11, 5, 12, 0, 0, 0, time.UTC)
 	w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "tenant-1", Subject: "user-abc", DeviceID: "dev_abc", SessionID: "sess-1",
-		OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: "3f2a 91c0 7b1e 0d44"}
+		OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: "3f2a 91c0 7b1e 0d44"}
 	if err := store.Open(ctx, w); err != nil {
 		t.Fatal(err)
 	}
@@ -87,21 +87,20 @@ func TestWindowStoreKeepsOneOpenWindowPerDevice(t *testing.T) {
 	if _, err := store.OpenFor(ctx, "dev_other", now); !errors.Is(err, auth.ErrWindowNotFound) {
 		t.Errorf("another device's window: %v", err)
 	}
-	// An approval never extends it: one fingerprint covers up to 5 minutes.
-	at := now.Add(4 * time.Minute)
-	if e := w.Restarted(at); !e.Equal(now.Add(auth.WindowLength)) || auth.WindowCap != auth.WindowLength {
-		t.Errorf("an approval at 4 minutes moved the expiry to %v (cap %v)", e, auth.WindowCap)
-	}
 	if _, err := store.OpenFor(ctx, "dev_abc", now.Add(4*time.Minute+59*time.Second)); err != nil {
 		t.Errorf("at 4:59: %v", err)
 	}
-	// Expired: not open.
+	// Expired: not open, and a use after it never reopens it.
 	if _, err := store.OpenFor(ctx, "dev_abc", now.Add(5*time.Minute+time.Second)); !errors.Is(err, auth.ErrWindowNotFound) {
 		t.Errorf("after expiry: %v", err)
 	}
+	if got, _ := store.Slide(ctx, w.ID, now.Add(5*time.Minute+time.Second)); got.OpenAt(now.Add(5*time.Minute + time.Second)) {
+		t.Errorf("a use after expiry reopened it: %v", got.ExpiresAt)
+	}
+	at := now.Add(4 * time.Minute)
 	// A new window on the device replaces the open one.
 	w2 := w
-	w2.ID, w2.OpenedAt, w2.ExpiresAt, w2.CapAt = auth.NewWindowID(), at, at.Add(auth.WindowLength), at.Add(auth.WindowCap)
+	w2.ID, w2.OpenedAt, w2.ExpiresAt = auth.NewWindowID(), at, at.Add(auth.WindowIdle)
 	if err := store.Open(ctx, w2); err != nil {
 		t.Fatal(err)
 	}
