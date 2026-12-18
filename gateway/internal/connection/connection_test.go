@@ -77,6 +77,8 @@ type fakeAPI struct {
 	// contract and titles; previewDown makes it answer KIFF is unavailable.
 	previews    []fakePreview
 	previewDown bool
+	// batchPreviews are the batches PreviewBatch was asked to word alone.
+	batchPreviews []fakeBatchPreview
 	// coachGrants are the contracts CoachGrant was asked about; coachRefuse
 	// makes apps/api refuse them, as it does a change that isn't only
 	// Coach's listed tools.
@@ -129,6 +131,24 @@ func (f *fakeAPI) PreviewDraft(_ context.Context, key string, draft json.RawMess
 	}
 	f.previews = append(f.previews, fakePreview{key: key, draft: d, contract: contract, titles: titles, classes: classes})
 	return http.StatusOK, []byte(`{"agent_id":"setup","card_title":"Coach","cards":[],"contract_digest":"d1"}`), nil
+}
+
+type fakeBatchPreview struct {
+	key      string
+	contract string
+	titles   map[string]string
+	classes  map[string]kiffapi.ToolClass
+	tools    []string
+}
+
+func (f *fakeAPI) PreviewBatch(_ context.Context, key, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass, tools []string) (int, []byte, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.previewDown {
+		return 0, nil, kiffapi.ErrUnavailable
+	}
+	f.batchPreviews = append(f.batchPreviews, fakeBatchPreview{key: key, contract: contract, titles: titles, classes: classes, tools: tools})
+	return http.StatusOK, []byte(`{"tools":[],"contract_digest":"b1"}`), nil
 }
 
 func (f *fakeAPI) DeviceSigned(_ context.Context, key, method, uri, bodySHA256 string, approval kiffapi.DeviceApproval) (string, error) {

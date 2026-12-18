@@ -160,7 +160,10 @@ func (h *Handler) createBatch(w http.ResponseWriter, r *http.Request, c caller) 
 
 // previewBatch serves POST /v1/connections/batch/preview {connections,
 // draft}: KIFF's words for an agent draft's Cards as they would read once
-// the batch is connected, before anything is. A first start signs the batch
+// the batch is connected, before anything is. With no draft, the batch is
+// asked alone (the account's Cards are already in force), and KIFF words
+// what connecting it does over the same contract: the tools by their
+// titles, and the Cards in force they come under. A first start signs the batch
 // and the draft together, so the owner reads the draft's Cards over tools
 // not connected yet. Each connection is checked as the batch checks it
 // (planBatch: its server probed), the contract the batch would apply is
@@ -182,14 +185,18 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 	dec := json.NewDecoder(bytes.NewReader(b))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "the request body must be {connections, draft}: the batch, and the agent draft to word")
+		writeErr(w, http.StatusBadRequest, "the request body must be {connections, draft}: the batch, and the agent draft to word if there is one")
 		return
 	}
 	if msg := checkBatch(req.Connections); msg != "" {
 		writeErr(w, http.StatusBadRequest, msg)
 		return
 	}
-	if len(bytes.TrimSpace(req.Draft)) == 0 || bytes.TrimSpace(req.Draft)[0] != '{' {
+	// No draft: the batch is asked alone, under the Cards already in force,
+	// and KIFF words what connecting it does. A draft that is there is an
+	// agent draft, or the preview is refused.
+	alone := req.Draft == nil
+	if !alone && (len(bytes.TrimSpace(req.Draft)) == 0 || bytes.TrimSpace(req.Draft)[0] != '{') {
 		writeErr(w, http.StatusBadRequest, "draft is the agent draft to word, as agent-drafts takes it")
 		return
 	}
@@ -243,9 +250,20 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 		writeErr(w, http.StatusUnprocessableEntity, "the batch's tools don't make a contract KIFF takes, so they would not be connected: "+err.Error())
 		return
 	}
-	st, answer, err := h.API.PreviewDraft(r.Context(), c.key, req.Draft, y, titles, classes)
+	var st int
+	var answer []byte
+	if alone {
+		names := make([]string, 0, len(req.Connections))
+		for _, conn := range req.Connections {
+			names = append(names, conn.Name)
+		}
+		slices.Sort(names)
+		st, answer, err = h.API.PreviewBatch(r.Context(), c.key, y, titles, classes, names)
+	} else {
+		st, answer, err = h.API.PreviewDraft(r.Context(), c.key, req.Draft, y, titles, classes)
+	}
 	if err != nil && !errors.Is(err, kiffapi.ErrUnauthorized) {
-		writeErr(w, http.StatusServiceUnavailable, "KIFF couldn't word the draft; try again")
+		writeErr(w, http.StatusServiceUnavailable, "KIFF couldn't word the batch; try again")
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

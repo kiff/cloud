@@ -40,6 +40,10 @@ type API interface {
 	// PreviewDraft words an agent draft against a contract a batch would
 	// apply, storing nothing (batch preview).
 	PreviewDraft(ctx context.Context, key string, draft json.RawMessage, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass) (int, []byte, error)
+	// PreviewBatch words a batch asked alone against the contract it would
+	// apply: the tools named, by their titles, and the Cards in force they
+	// come under (apps/api's POST /v1/me/connections/preview).
+	PreviewBatch(ctx context.Context, key, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass, tools []string) (int, []byte, error)
 	// CoachGrant asks apps/api to grant exactly this contract and these
 	// permit targets for the caller's session, which it does only when they
 	// add or replace Coach's listed tools and change nothing else.

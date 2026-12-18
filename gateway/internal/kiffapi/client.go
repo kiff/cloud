@@ -867,6 +867,20 @@ func (c *Client) PreviewDraft(ctx context.Context, key string, draft json.RawMes
 	return c.do(ctx, key, http.MethodPost, "/v1/me/agent-drafts/preview", body)
 }
 
+// PreviewBatch has apps/api word a batch asked alone: the contract the batch
+// would apply, its tools' titles and classes, and the names of the tools it
+// connects. KIFF answers what connecting them does, in its own words.
+func (c *Client) PreviewBatch(ctx context.Context, key, contract string, titles map[string]string, classes map[string]ToolClass, tools []string) (int, []byte, error) {
+	body := map[string]any{"contract": contract, "tools": tools}
+	if len(titles) > 0 {
+		body["titles"] = titles
+	}
+	if len(classes) > 0 {
+		body["classes"] = classes
+	}
+	return c.do(ctx, key, http.MethodPost, "/v1/me/connections/preview", body)
+}
+
 // ToolClass is a tool's class as a batch's preview sends it (the batch's
 // tools, as connecting them would store them): KIFF fills a draft's
 // openings from it. Opens is the stored class_opens, as it is.
