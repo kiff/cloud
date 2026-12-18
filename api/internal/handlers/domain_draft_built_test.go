@@ -270,3 +270,30 @@ func TestABuiltDomainIsNotSavedWhenTheDomainsInForceCantBeRead(t *testing.T) {
 		t.Fatalf("a draft was saved with the domains unread: %s", td.YAML)
 	}
 }
+
+// Invariant: a built domain is saved only when KIFF can word it, in each language its names are given in: the person's
+// draft never reads "unworded"
+// Category: words
+// Attack: a walk whose names miss a state or an action, or say a name in markup, saved and shown as a draft no one can read
+// Refused: 400 built_walk_invalid naming the language, and no draft
+func TestABuiltDomainIsSavedOnlyWhenKIFFCanWordIt(t *testing.T) {
+	for name, body := range map[string]string{
+		"a state with no name":       strings.Replace(bookingWalk, `"CANCELLED": "cancelled"`, `"CANCELLED": ""`, 1),
+		"an action with no name":     strings.Replace(bookingWalk, `, "SEND_REMINDER": "send a reminder"`, ``, 1),
+		"no entity":                  strings.Replace(bookingWalk, `"the": "the booking"`, `"the": ""`, 1),
+		"a language KIFF can't word": strings.Replace(bookingWalk, `"names": {"en": {`, `"names": {"xx": {`, 1),
+	} {
+		drafts := domain.NewMemoryDraftSource()
+		code, out := putBuilt(t, draftAs(drafts, coachKey), body)
+		if code != http.StatusBadRequest || out["error"] != "built_walk_invalid" {
+			t.Errorf("%s: %d %v, want 400 built_walk_invalid", name, code, out)
+		}
+		if _, err := drafts.Load(t.Context(), "tenant-A"); err == nil {
+			t.Errorf("%s: a draft was saved", name)
+		}
+	}
+	drafts := domain.NewMemoryDraftSource()
+	if code, out := putBuilt(t, draftAs(drafts, coachKey), bookingWalk); code != http.StatusOK || out["lines_error"] != nil {
+		t.Fatalf("the walk as asked: %d %v", code, out)
+	}
+}

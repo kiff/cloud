@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"regexp"
 	"slices"
@@ -21,7 +22,9 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/domainwords"
 	"github.com/kiff/cloud/api/internal/templates"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // builtWalk is build-a-domain's walk, answered (design/coach-domain-skills.md,
@@ -260,5 +263,27 @@ func (h *DraftHandler) putBuilt(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the built draft couldn't be written"})
 		return
 	}
+	if msg, ok := h.builtWorded(yamlBytes, walk); !ok {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "built_walk_invalid", "message": msg})
+		return
+	}
 	h.saveDraft(w, r, id, yamlBytes)
+}
+
+// builtWorded says whether KIFF can word the built domain in each language
+// its names are given in, as the person's draft will read it: every state,
+// every action and the thing named, in words safeNames takes. A domain KIFF
+// can't word is never saved, so no draft reads "unworded"; the message says
+// which language and what's missing, for Coach to ask the person again.
+func (h *DraftHandler) builtWorded(yamlBytes []byte, walk builtWalk) (string, bool) {
+	parsed, err := domain.ParseAndBuild(yamlBytes, h.registry)
+	if err != nil {
+		return "the walk doesn't make a domain KIFF can read: " + err.Error(), false
+	}
+	for _, lang := range slices.Sorted(maps.Keys(walk.Names)) {
+		if _, err := domainwords.Lines(parsed.Spec, words.Lang(lang), domainwords.Context{PreparedBy: domainwords.PreparedByCoach}); err != nil {
+			return "names." + lang + " can't word this domain: " + err.Error() + "; name the thing, every state and every action in the person's words", false
+		}
+	}
+	return "", true
 }
