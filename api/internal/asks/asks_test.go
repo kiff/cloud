@@ -697,6 +697,12 @@ func TestASignedApproveAnswersAGrantAskByItsDigests(t *testing.T) {
 		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `","words_lang":"de"}}`, false},
 		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"","words_sha256":"` + w + `"}}`, false},
 		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + strings.ToUpper(w) + `"}}`, false},
+		// A language KIFF doesn't word a profile in, or English named (the approve leaves it out): KIFF couldn't check it.
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"xx-Nope","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"en","words_sha256":"` + w + `"}}`, false},
+		// One hex digit off, in the grant digest or the profile's.
+		{withProfile, `{"digest":"` + d[:63] + `c","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p[:63] + `e","words_sha256":"` + w + `"}}`, false},
 		{plain, `{"digest":"` + d + `","chrome_scope":"full"}`, false},
 		{plain, `{"digest":"` + d + `","digest":"` + d + `"}`, false},
 		// An ask that isn't a grant ask's body answers nothing.

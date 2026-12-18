@@ -9,6 +9,8 @@ import (
 	"net/url"
 	pathpkg "path"
 	"strings"
+
+	"github.com/kiff/cloud/api/internal/profile"
 )
 
 // The services an ask's request goes to.
@@ -136,7 +138,7 @@ func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, b
 		}
 		canonical += `,"kiff_profile":{"profile_sha256":"` + p.ProfileSHA256 + `"`
 		if signed {
-			if p.WordsSHA256 == nil || !hexSHA256(*p.WordsSHA256) || p.WordsLang != nil && (*p.WordsLang == "" || !langTag(*p.WordsLang)) {
+			if p.WordsSHA256 == nil || !hexSHA256(*p.WordsSHA256) || p.WordsLang != nil && !servedLang(*p.WordsLang) {
 				return out, false
 			}
 			if p.WordsLang != nil {
@@ -155,6 +157,14 @@ func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, b
 	}
 	out.digest = req.Digest
 	return out, true
+}
+
+// servedLang is a language KIFF words a profile in, other than English
+// (which the approve leaves out): the words the phone signs are ones KIFF
+// can check at apply.
+func servedLang(lang string) bool {
+	got, ok := profile.WordsLang(lang)
+	return ok && got != "" && got == lang
 }
 
 func grantID(id string) bool {

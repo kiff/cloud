@@ -430,7 +430,8 @@ func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, messa
 	var body []byte
 	if body64 != "" {
 		var err error
-		if body, err = base64.StdEncoding.DecodeString(body64); err != nil || len(body) == 0 || bodySHA != "" {
+		// A grant approve is digests and a language tag: a few hundred bytes.
+		if body, err = base64.StdEncoding.DecodeString(body64); err != nil || len(body) == 0 || len(body) > maxAskBody || bodySHA != "" {
 			return asks.Ask{}, nil, http.StatusBadRequest, "body is the base64 of the body signed, sent in place of body_sha256"
 		}
 		bodySHA = asks.BodySHA256(body)
@@ -470,6 +471,9 @@ func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, messa
 	msg := strings.Join([]string{"planque.request.v1", "https://" + a.Host, tenant, method, uri, bodySHA, signedAt}, "\n")
 	return a, []byte(msg), 0, ""
 }
+
+// maxAskBody bounds the approve body planque sends in place of its hash.
+const maxAskBody = 4 << 10
 
 // plainPath is a path with no query, fragment, escape, line break or
 // anything a server would clean into another path.

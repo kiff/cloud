@@ -237,6 +237,24 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 			t.Errorf("%s: %d %v", name, code, out)
 		}
 	}
+	// A signature over another body, sent beside the right one: the signature fails over the right body's hash.
+	wrongSig := withBody(signedBody, approvalKey)
+	wrongSig["signature"] = sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, path, asks.BodySHA256([]byte(strings.Replace(signedBody, wd, strings.Repeat("0f", 32), 1)))))
+	if _, out := verify(wrongSig); out["valid"] != false {
+		t.Errorf("a signature over another body: %v", out)
+	}
+	// A body past 4 KiB is no approve: refused before anything is read.
+	big := withBody(signedBody, approvalKey)
+	big["body"] = base64.StdEncoding.EncodeToString(bytes.Repeat([]byte(" "), 5<<10))
+	if code, out := verify(big); code != http.StatusBadRequest {
+		t.Errorf("a 5 KiB body: %d %v", code, out)
+	}
+	// A KIFF ask is never closed by a body: the fields close is planque's alone.
+	kiffBody := withBody(signedBody, approvalKey)
+	kiffBody["ask"] = "k1"
+	if _, out := verify(kiffBody); out["valid"] != false || out["reason"] != "not_a_planque_ask" {
+		t.Errorf("a KIFF ask closed with a body: %v", out)
+	}
 	// The device key alone over the right body: never a close.
 	if _, out := verify(withBody(signedBody, deviceKey)); out["valid"] != false {
 		t.Errorf("the device key alone over a profile's approve: %v", out)
