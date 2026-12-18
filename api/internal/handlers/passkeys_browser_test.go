@@ -668,6 +668,13 @@ type failingInsert struct {
 
 func (s failingInsert) Insert(context.Context, auth.StoredPasskey) error { return s.err }
 
+// failingRevoke is a passkey store whose Revoke fails, so a key can't be taken back.
+type failingRevoke struct{ auth.PasskeyStore }
+
+func (failingRevoke) Revoke(context.Context, string, string, string, time.Time) error {
+	return errors.New("the database is gone")
+}
+
 // Invariant: on the email path the person is told of the add before it's made, so when the add then fails (a race on
 // the credential, a test account's guard, a store error) they're told once, and only they, that nothing was added; a
 // success never sends it, and a failure to send it adds nothing.
@@ -815,6 +822,24 @@ func TestABrowserPasskeyAddWithNoAuditRowDoesntStand(t *testing.T) {
 		// The person's own email of the add went before the insert; no one else is told of it.
 		if got := mailsAbout(r, "was added"); strings.Join(got, ",") != "ana@example.com" {
 			t.Fatalf("added mails to %v: want the person's only", got)
+		}
+	})
+	t.Run("the key can't be taken back either: it stands, and everyone is told of the add", func(t *testing.T) {
+		mem := auth.NewMemoryPasskeyStore()
+		r := newKDRig(t, failingRevoke{mem})
+		r.mem = mem
+		r.members.failAdded = true
+		if status, out := r.addByEmail("ana", browserHello(t)); status != http.StatusInternalServerError {
+			t.Fatalf("%d %v: want 500", status, out)
+		}
+		if keys, _ := mem.ListForPerson(context.Background(), browserTenant, "ana"); len(keys) != 1 {
+			t.Fatalf("kept %d passkeys: the one that couldn't be removed stands", len(keys))
+		}
+		if got := mailsAbout(r, "wasn't added"); len(got) != 0 {
+			t.Fatalf("undone mails to %v, but the passkey is on the account", got)
+		}
+		if got := mailsAbout(r, "was added"); strings.Join(got, ",") != "ana@example.com,ben@example.com" {
+			t.Fatalf("added mails to %v: want the person and every other admin", got)
 		}
 	})
 	t.Run("the passkey path", func(t *testing.T) {
