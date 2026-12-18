@@ -554,13 +554,20 @@ func (s *Store) ProfileAt(ctx context.Context, tenantID string, revision int64) 
 // with: the profile's money mark comes with the profile, which writes it
 // again (RecordTenantClasses).
 func classOf(c Connection) gateway.ClassRecord {
+	return classedToolOf(c).ClassRecord()
+}
+
+// classedToolOf is c as a call's class reads it (the catalog's tool): its
+// URL too, since the platform's own tools are named only on its control
+// hosts (gateway.SetControlHosts), and its input schema and description,
+// since a reviewed operation or describer row lowers a tool only when what
+// its grant lets the agent set is known (gateway.Tool's settable). Without
+// them the class stored at connect is not the one a call gets.
+func classedToolOf(c Connection) gateway.Tool {
 	ct := toolOf(c)
 	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
-	// Its URL too: the platform's own tools are named only on its control
-	// hosts (gateway.SetControlHosts), so the class stored is the one a call
-	// gets.
-	ct.UpstreamURL = c.URL
-	return ct.ClassRecord()
+	ct.UpstreamURL, ct.InputSchema, ct.Description = c.URL, c.InputSchema, c.Description
+	return ct
 }
 
 func toolOf(c Connection) gateway.Tool {
