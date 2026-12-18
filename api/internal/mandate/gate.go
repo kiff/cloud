@@ -183,6 +183,59 @@ func (m Mandate) StopsCallsOf(action string, declares map[string]bool) bool {
 	return false
 }
 
+// CoveringBeside are the Cards of beside read beside card on a call of g's
+// action, in their order: in force, held by card's subject in its tenant,
+// domain and environment, with a grant of the action that applies to g's
+// calls. The decision reads them with card, every one (Evaluate).
+func CoveringBeside(card Mandate, g Grant, beside []Mandate, now time.Time) []Mandate {
+	var out []Mandate
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
+			continue
+		}
+		if slices.ContainsFunc(m.Grants, func(x Grant) bool { return strings.EqualFold(x.Action, g.Action) && appliesBeside(x, g) }) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// PartlyBeside are the Cards of beside read with card on some of g's calls
+// but not on every one: in force, held by card's subject in its tenant,
+// domain and environment, with a grant of the action scoped to states that
+// share one with g's calls (overlapsBeside), and none that applies to all
+// of them (CoveringBeside). The decision reads each on the calls in its
+// states alone.
+func PartlyBeside(card Mandate, g Grant, beside []Mandate, now time.Time) []Mandate {
+	covering := CoveringBeside(card, g, beside, now)
+	var out []Mandate
+	for _, m := range beside {
+		if m.ID == card.ID || !m.Active(now) || !sameReader(card, m) {
+			continue
+		}
+		if slices.ContainsFunc(covering, func(c Mandate) bool { return c.ID == m.ID }) {
+			continue
+		}
+		if slices.ContainsFunc(m.Grants, func(x Grant) bool { return strings.EqualFold(x.Action, g.Action) && overlapsBeside(x, g) }) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// StoppedBeside is the first Card covering g's calls beside card
+// (CoveringBeside) whose count of 0 stops every one of them (StopsCallsOf):
+// past it the call is held for that Card's owner or refused. ok is false
+// where none does.
+func StoppedBeside(card Mandate, g Grant, declares map[string]bool, beside []Mandate, now time.Time) (Mandate, bool) {
+	for _, m := range CoveringBeside(card, g, beside, now) {
+		if m.StopsCallsOf(g.Action, declares) {
+			return m, true
+		}
+	}
+	return Mandate{}, false
+}
+
 // StopsPerItemOf says whether m counts 0 calls of action per item
 // (Aggregate.StopsPerItemOf).
 func (m Mandate) StopsPerItemOf(action string) bool {
@@ -346,6 +399,20 @@ func AppliesBeside(x, g Grant) bool { return appliesBeside(x, g) }
 // appliesBeside says whether grant x, on a Card read beside g's, applies to
 // every call g's served gate stands for, as grantsFor applies grants: x
 // names no state, or g names states and x names each of them.
+// overlapsBeside says whether x applies to some of g's calls: either reads
+// every state, or a state is in both.
+func overlapsBeside(x, g Grant) bool {
+	if len(x.EntityStates) == 0 || len(g.EntityStates) == 0 {
+		return true
+	}
+	for _, s := range g.EntityStates {
+		if slices.ContainsFunc(x.EntityStates, func(t string) bool { return strings.EqualFold(s, t) }) {
+			return true
+		}
+	}
+	return false
+}
+
 func appliesBeside(x, g Grant) bool {
 	if len(x.EntityStates) == 0 {
 		return true

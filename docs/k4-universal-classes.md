@@ -520,16 +520,20 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     keeps the class, answerable by a count), then:
     - `none`: not a gated class (a read or a change), and no count of 0 on the Card stops it;
     - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`); or a
-      count of 0 on the Card stops every call of the tool, in any window (`StopsCallsOf`), and the Card refuses past
-      its limits, so that count's breach refuses each call. A count of 0 per item stops every call of a tool whose
+      count of 0 on the Card, or on a Card in force beside it that covers the call (the decision reads every one:
+      `mandate.CoveringBeside`, `StoppedBeside`), stops every call of the tool, in any window (`StopsCallsOf`), and that
+      Card refuses past its limits, so that count's breach refuses each call. A count of 0 per item stops every call of a tool whose
       contract declares that item (one that names a value is past 0, one that names none is held), so it is one for
       that tool and none for a tool that doesn't declare it; KIFF reads what each tool declares from the gateway's
       contract beside its class (`ToolClass.Declares`), and where that can't be read serves `unknown` for it, unless
-      K4 refuses the call first, or the Card comes home and the call asks either way (never `asks` otherwise: a call
-      it doesn't count would run unasked);
+      K4 refuses the call first, or every Card with that count of 0 per item, on the Card or beside it, comes home
+      and the call asks either way (never `asks` otherwise: a call it doesn't count would run unasked); and the same where a
+      Card in force beside it counts 0 of the calls in some of their states but not all (`mandate.PartlyBeside`): those
+      calls ask or are refused and the others run, so the gate is `unknown` unless every such Card comes home and the
+      calls ask either way, never `none`;
     - `asks`: KIFF holds each call for the owner: money; an irreversible call the Card's count can't answer (no count
       of all its calls, or no review, unproved write or signed kind behind its class); any call that a count of 0 on a
-      Card that comes home stops, in any window ("Each call asks you first" on a calendar day), a read's or a
+      Card that comes home stops, the Card's own or one beside it, in any window ("Each call asks you first" on a calendar day), a read's or a
       change's too, with no `gate_within`; or, with `gate_why`, the calls that may hand out access. A draft is served
       under the policy it would be issued with: its own, else, on a revision, the Card in force's, else a new Card's,
       which comes home; any value but `owner` refuses, as `policyView` reads it;
