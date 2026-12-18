@@ -113,7 +113,7 @@ templ settingsPasskeysCard(v DashboardView) {
 		<div class="dash-card-heading">
 			<div>
 				<h2>Passkeys</h2>
-				<p class="dash-note">A passkey on this computer, in your password manager or on a security key approves for your KIFF account, as your phone does. It stays on your device or key: KIFF keeps only its public part.</p>
+				<p class="dash-note">A passkey on this computer, in your password manager or on a security key approves for your KIFF account, as your phone does. It stays on your device or key: KIFF keeps only its public part. One added with an email code approves nothing for its first day.</p>
 			</div>
 		</div>
 		if !v.PasskeysRead {
@@ -143,7 +143,7 @@ templ settingsPasskeysCard(v DashboardView) {
 			<p class="dash-note" role="status" data-passkey-status></p>
 		</form>
 		if len(v.HeldPasskeys) > 0 {
-			<h3>In their first day</h3>
+			<h3>In their first day, approving nothing</h3>
 			<ul class="st-list">
 				for _, p := range v.HeldPasskeys {
 					<li>

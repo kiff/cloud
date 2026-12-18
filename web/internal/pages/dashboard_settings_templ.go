@@ -396,7 +396,7 @@ func settingsPasskeysCard(v DashboardView) templ.Component {
 			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<article class=\"dash-card\" id=\"passkeys\" data-passkeys><div class=\"dash-card-heading\"><div><h2>Passkeys</h2><p class=\"dash-note\">A passkey on this computer, in your password manager or on a security key approves for your KIFF account, as your phone does. It stays on your device or key: KIFF keeps only its public part.</p></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<article class=\"dash-card\" id=\"passkeys\" data-passkeys><div class=\"dash-card-heading\"><div><h2>Passkeys</h2><p class=\"dash-note\">A passkey on this computer, in your password manager or on a security key approves for your KIFF account, as your phone does. It stays on your device or key: KIFF keeps only its public part. One added with an email code approves nothing for its first day.</p></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -475,7 +475,7 @@ func settingsPasskeysCard(v DashboardView) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(v.HeldPasskeys) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<h3>In their first day</h3><ul class=\"st-list\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<h3>In their first day, approving nothing</h3><ul class=\"st-list\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
