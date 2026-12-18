@@ -35,8 +35,12 @@ import (
 const (
 	// ClientID is the tafs apps' client: first party, so there's no consent page.
 	ClientID = "tafs-app"
-	// RedirectURI is the only redirect: a private-use scheme (RFC 8252 §7.1).
+	// RedirectURI is the apps' redirect: a private-use scheme (RFC 8252 §7.1).
 	RedirectURI = "dev.kiff.tafs:/oauth"
+	// WebRedirectURI is tafs on the web's redirect: its own page, on its own
+	// origin. A code sent to it redeems only for a device that says it's the
+	// web (handlers.appToken), and the web only with it: the two are bound.
+	WebRedirectURI = "https://tafs.kiff.dev/"
 	// RequestTTL is how long the sign-in page may take.
 	RequestTTL = 10 * time.Minute
 	// CodeTTL is how long a code may wait to be redeemed.
@@ -174,7 +178,9 @@ func New(on bool, pageURL string, opts ...Option) *Handler {
 // to the app as error and state.
 func (h *Handler) Authorize(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	if q.Get("redirect_uri") != RedirectURI {
+	redirect := q.Get("redirect_uri")
+	// Matched whole: no prefix, no other path, no query.
+	if redirect != RedirectURI && redirect != WebRedirectURI {
 		http.Error(w, "This redirect address is not registered for the tafs app.", http.StatusBadRequest)
 		return
 	}
@@ -197,7 +203,7 @@ func (h *Handler) Authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := "ar_" + randomToken()
-	if !h.keepRequest(id, request{redirect: RedirectURI, state: state, challenge: q.Get("code_challenge"), expires: h.now().Add(RequestTTL)}) {
+	if !h.keepRequest(id, request{redirect: redirect, state: state, challenge: q.Get("code_challenge"), expires: h.now().Add(RequestTTL)}) {
 		back("temporarily_unavailable", "too many sign-ins at once; try again")
 		return
 	}

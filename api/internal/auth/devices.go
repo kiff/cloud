@@ -68,7 +68,14 @@ func ValidDevicePlatform(p string) bool { return devicePlatforms[p] }
 // device with none is never taken for a phone.
 // The browser extension's "chrome" is kept too: it only ever pairs view-only,
 // and isn't a platform a device names to sign in.
-func storedDevicePlatform(p string) bool { return p == "" || p == "chrome" || ValidDevicePlatform(p) }
+func storedDevicePlatform(p string) bool {
+	return p == "" || p == "chrome" || p == WebPlatform || ValidDevicePlatform(p)
+}
+
+// WebPlatform is tafs on the web: a browser that signs in through its own
+// page only (appsignin.WebRedirectURI), with a software key and no approval
+// key, so it's always view-only. It isn't a platform the device flow takes.
+const WebPlatform = "web"
 
 // NewDeviceID makes a device id: "dev_" and 26 base32 characters (130
 // random bits).
