@@ -3,7 +3,6 @@ package pages
 import (
 	"net/url"
 	"strconv"
-	"time"
 )
 
 // cardNav is the Card page's four tabs.
@@ -133,7 +132,7 @@ templ cardSettingsPage(v CardDetailView) {
 			</form>
 		}
 	</div>
-	if cardInForce(*v.Card, time.Now()) {
+	if v.Card.Changeable {
 		if IsToolCard(*v.Card) {
 			@toolCardConnect(v)
 		} else {
@@ -193,7 +192,7 @@ templ cardApproversPage(v CardDetailView) {
 			if len(v.Approvers) == 0 && v.ApproverError == "" {
 				<p class="ac-empty">No connected approvers. Held calls wait in Needs you for a signed-in person who may approve.</p>
 			}
-			if v.Card.ComesHome() && cardInForce(*v.Card, time.Now()) && len(v.ApproverScopes) > 0 && v.ApproverError == "" {
+			if v.Card.ComesHome() && v.Card.Changeable && len(v.ApproverScopes) > 0 && v.ApproverError == "" {
 				<a class="ac-cta" href={ templ.SafeURL(cardHref(*v.Card, "/approvers/new")) }>Connect an approver</a>
 			} else if v.Card.ComesHome() && len(v.ApproverScopes) == 0 {
 				<p class="dash-note">An approver answers held calls up to an amount, so it needs a Card with a per-call amount limit.</p>

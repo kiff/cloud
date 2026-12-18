@@ -44,7 +44,7 @@ func TestASubmitConfirmsOnlyTheOpeningsItsPreviewShowed(t *testing.T) {
 	}
 
 	read := preview()
-	if read == openingsDigest(nil, nil) {
+	if read == openingsDigest(nil, nil, nil) {
 		t.Fatal("a preview that fills an opening answers the digest of nothing")
 	}
 
@@ -63,7 +63,7 @@ func TestASubmitConfirmsOnlyTheOpeningsItsPreviewShowed(t *testing.T) {
 	if code, out := submit("sha256:" + read[len(read)-8:] + read[len("sha256:"):len(read)-8]); code != http.StatusConflict || out["error"] != errReadAgain {
 		t.Fatalf("a changed digest: %d %v", code, out)
 	}
-	if code, out := submit(openingsDigest(nil, nil)); code != http.StatusConflict || out["error"] != errReadAgain {
+	if code, out := submit(openingsDigest(nil, nil, nil)); code != http.StatusConflict || out["error"] != errReadAgain {
 		t.Fatalf("the digest of nothing, something to fill: %d %v", code, out)
 	}
 	if n := issued(); n != 0 {
@@ -91,7 +91,7 @@ func TestNothingFilledIsADigestAndAnAgentsDraftNeedsNone(t *testing.T) {
 	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "sam", "cards": []any{cardMax("sam-refund", "sam", 10000)}})
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
-	if out["openings_digest"] != openingsDigest(nil, nil) {
+	if out["openings_digest"] != openingsDigest(nil, nil, nil) {
 		t.Fatalf("a preview that fills nothing: %s", rr.Body.String())
 	}
 	if code, out := r.submit(admin(), map[string]any{"agent_id": "sam", "cards": []any{cardMax("sam-refund", "sam", 10000)}}); code != http.StatusCreated {
@@ -102,7 +102,7 @@ func TestNothingFilledIsADigestAndAnAgentsDraftNeedsNone(t *testing.T) {
 	if code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 10000)}}); code != http.StatusCreated || out["status"] != "draft" {
 		t.Fatalf("an agent's draft, no digest: %d %v", code, out)
 	}
-	if code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 10000)}, "openings_digest": openingsDigest(nil, nil)}); code != http.StatusConflict || out["error"] != errReadAgain {
+	if code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 10000)}, "openings_digest": openingsDigest(nil, nil, nil)}); code != http.StatusConflict || out["error"] != errReadAgain {
 		t.Fatalf("an agent's draft with a digest KIFF doesn't fill: %d %v", code, out)
 	}
 }
@@ -118,14 +118,14 @@ func TestTheOpeningsDigestNamesEachFilledOpening(t *testing.T) {
 			{Action: "send", Opens: []mandateOpeningBody{{Class: "irreversible", Argument: arg, Value: value}}},
 			{Action: "own", Opens: []mandateOpeningBody{{Class: "money"}}}}})}
 	}
-	whole, narrow, other := openingsDigest(before, fill("", "")), openingsDigest(before, fill("operation", "finalize")), openingsDigest(before, fill("operation", "void"))
-	if whole == narrow || narrow == other || whole == openingsDigest(nil, nil) {
+	whole, narrow, other := openingsDigest(before, fill("", ""), nil), openingsDigest(before, fill("operation", "finalize"), nil), openingsDigest(before, fill("operation", "void"), nil)
+	if whole == narrow || narrow == other || whole == openingsDigest(nil, nil, nil) {
 		t.Errorf("digests: %s %s %s", whole, narrow, other)
 	}
-	if openingsDigest(before, before) != openingsDigest(nil, nil) {
+	if openingsDigest(before, before, nil) != openingsDigest(nil, nil, nil) {
 		t.Error("nothing filled isn't the digest of nothing")
 	}
-	if narrow != openingsDigest(before, fill("operation", "finalize")) {
+	if narrow != openingsDigest(before, fill("operation", "finalize"), nil) {
 		t.Error("the same fill gives another digest")
 	}
 }
@@ -148,7 +148,7 @@ func TestABatchsPreviewFillsWithTheClassesItsToolsWillHave(t *testing.T) {
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	digest, _ := out["openings_digest"].(string)
-	if rr.Code != http.StatusOK || digest == "" || digest == openingsDigest(nil, nil) || !strings.Contains(mustJSON(t, out["cards"]), `"opens":[{"class":"irreversible"}]`) {
+	if rr.Code != http.StatusOK || digest == "" || digest == openingsDigest(nil, nil, nil) || !strings.Contains(mustJSON(t, out["cards"]), `"opens":[{"class":"irreversible"}]`) {
 		t.Fatalf("a batch's preview with its tools' classes: %d %s", rr.Code, rr.Body.String())
 	}
 	submit := func() (int, map[string]any) {

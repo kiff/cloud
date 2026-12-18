@@ -46,6 +46,13 @@ type Cards struct {
 	// grants' names, with no figure, total or opening that reads as a call
 	// it lets through.
 	EachCallRefused string
+	// NoAnswerMinutes, NoAnswerHours and NoAnswerDays are the line under a
+	// Card that asks past its limits when its asks wait other than KIFF's
+	// default: a call that asks the owner is refused if they don't answer
+	// within that many minutes, hours or days (cardwords picks the unit).
+	NoAnswerMinutes func(n int64) string
+	NoAnswerHours   func(n int64) string
+	NoAnswerDays    func(n int64) string
 	// The category lines: what a taf may do, by kind of action, as the
 	// person reads it under a Card. A group line is a category's name
 	// labelled with its group's words ("Money: asks you first"); the four

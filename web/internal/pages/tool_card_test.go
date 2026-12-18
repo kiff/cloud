@@ -13,7 +13,7 @@ import (
 )
 
 func toolCardForTest() apiclient.Mandate {
-	return apiclient.Mandate{ID: "refund-agent-issue-refund", Subject: "refund-agent", Domain: "gateway", Active: true,
+	return apiclient.Mandate{ID: "refund-agent-issue-refund", Subject: "refund-agent", Domain: "gateway", Active: true, Changeable: true,
 		OnExceed: "owner", HoldExpirySeconds: 86400,
 		Grants: []apiclient.MandateGrant{{Action: "issue_refund",
 			PerActionMax: []apiclient.MandatePerAction{{Quantity: "sum(amount_eur)", Max: 500}}}},

@@ -23,6 +23,7 @@ templ CardQuick(v CardQuickView) {
 				</div>
 			}
 			<form class="wk-form" method="post" action="/cards/quick" novalidate>
+				@cardsSeen(v.Seen)
 				<section class="wk-step" data-wk-step="1" data-wk-check="choice:task" data-wk-msg="Pick the job." aria-labelledby="wk-h1">
 					<div class="wk-head">
 						<h1 id="wk-h1">What job is this Card for?</h1>
