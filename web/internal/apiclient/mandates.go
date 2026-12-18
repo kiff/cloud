@@ -432,7 +432,7 @@ func (c *Client) IssueMandateBearer(ctx context.Context, bearer string, req Issu
 			switch e.Code {
 			case CodeCardNotChangeable:
 				return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: e.Code,
-					Message: "this Card can no longer be changed: it was revoked, archived or has ended, so nothing was changed. Issue a new Card instead."}
+					Message: "this Card can no longer be changed: it was revoked or archived, or it has ended, so nothing was changed. Issue a new Card instead."}
 			default:
 				return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: CodeCardRevised,
 					Message: "this Card changed since this page opened, so nothing was changed. Open it again to see its current terms, then make your change."}

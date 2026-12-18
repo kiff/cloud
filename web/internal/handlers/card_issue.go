@@ -321,7 +321,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		if err != nil {
 			h.logger.WarnContext(r.Context(), "card form: list cards for a name failed", slog.String("err", err.Error()))
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			view.Rejected = "Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the card."
+			view.Rejected = "Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the Card."
 			h.renderCardForm(w, r, s, view)
 			return
 		}
@@ -331,7 +331,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		if err != nil {
 			h.logger.WarnContext(r.Context(), "card form: choose a name", slog.String("err", err.Error()))
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			view.Rejected = "Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the card."
+			view.Rejected = "Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the Card."
 			h.renderCardForm(w, r, s, view)
 			return
 		}
@@ -339,7 +339,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 	} else if listErr != nil {
 		h.logger.WarnContext(r.Context(), "card form: list cards before a change failed", slog.String("err", listErr.Error()))
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		view.Rejected = "Your existing cards could not be read, so this one was not changed. Try again in a moment."
+		view.Rejected = "Your existing Cards could not be read, so this one was not changed. Try again in a moment."
 		h.renderCardForm(w, r, s, view)
 		return
 	}

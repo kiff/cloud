@@ -83,13 +83,13 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 	cards, err := h.api.ListMandatesBearer(r.Context(), bearer)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "task card: list cards failed", slog.String("err", err.Error()))
-		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
 	id, updating, err := taskCardID(view.Form.Subject, task, cards, time.Now())
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "task card: choose a name", slog.String("err", err.Error()))
-		refuse("Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
+		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
 

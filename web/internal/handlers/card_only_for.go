@@ -192,4 +192,4 @@ func reissueRequest(m apiclient.Mandate) apiclient.IssueMandateRequest {
 
 // cardNotChangeable is what a Card's sheets say for a Card KIFF serves as
 // not changeable.
-const cardNotChangeable = "This Card can no longer be changed: it was revoked, archived or has ended."
+const cardNotChangeable = "This Card can no longer be changed: it was revoked or archived, or it has ended."
