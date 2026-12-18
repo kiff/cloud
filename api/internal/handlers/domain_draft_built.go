@@ -119,24 +119,35 @@ func readWalk(w http.ResponseWriter, r *http.Request) (builtWalk, bool) {
 	return walk, true
 }
 
-// builtSlug is the built domain's slug, from its thing; never one of the
-// catalogue's, since a catalogue slug is read by KIFF's reviewed names and a
-// built draft is Coach's ("Coach wrote these rules").
+// builtSlug is the built domain's slug, from its thing, and never one that
+// would land on another domain: a domain's id is its slug, so a slug that is
+// gateway, the default's id, one of the catalogue's (read by KIFF's reviewed
+// names; a built draft is Coach's) or a domain the account has in force would
+// overwrite or silently revise that domain when signed. Such a slug takes
+// -own, then -own-2 and on, until it's free.
 //
 // The thing is in the person's language: its accents are folded
 // ("Réservation" is reservation), and a thing with no Latin letters at all
-// ("予約", or "予約 2", whose slug would be 2) gets KIFF's own slug, built- and a digest of the thing, since the
-// person reads the domain by its names, never its slug.
-func builtSlug(thing string) string {
+// ("予約", or "予約 2", whose slug would be 2) gets KIFF's own slug, built-
+// and a digest of the thing, since the person reads the domain by its
+// names, never its slug.
+func builtSlug(thing string, inForce []string) string {
 	folded, _, _ := transform.String(transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn))), thing)
-	slug := domain.Slugify(folded)
-	if !strings.ContainsFunc(slug, unicode.IsLetter) {
+	base := domain.Slugify(folded)
+	if !strings.ContainsFunc(base, unicode.IsLetter) {
 		sum := sha256.Sum256([]byte(strings.TrimSpace(thing)))
-		slug = "built-" + hex.EncodeToString(sum[:4])
+		base = "built-" + hex.EncodeToString(sum[:4])
 	}
-	catalogue := func(s string) bool { _, err := templates.Get(s); return err == nil }
-	if catalogue(slug) {
-		slug += "-own"
+	taken := func(s string) bool {
+		_, err := templates.Get(s)
+		return err == nil || s == "gateway" || s == domain.DefaultDomainID || slices.Contains(inForce, s)
+	}
+	slug := base
+	for n := 1; taken(slug); n++ {
+		slug = base + "-own"
+		if n > 1 {
+			slug += fmt.Sprintf("-%d", n)
+		}
 	}
 	return slug
 }
@@ -147,8 +158,8 @@ func builtSlug(thing string) string {
 // builtExecutor, approval required exactly on the asked actions, and two
 // roles: the taf's agent may propose every action, and the person approves
 // the asked ones.
-func builtYAML(walk builtWalk) ([]byte, error) {
-	slug := builtSlug(walk.Thing)
+func builtYAML(walk builtWalk, inForce []string) ([]byte, error) {
+	slug := builtSlug(walk.Thing, inForce)
 	entity := ""
 	for _, part := range strings.Split(slug, "-") {
 		if part != "" {
@@ -235,7 +246,16 @@ func (h *DraftHandler) putBuilt(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	yamlBytes, err := builtYAML(walk)
+	existing, err := h.source.List(r.Context(), id.Tenant)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account's domains couldn't be read, so no slug is safe to pick; try again"})
+		return
+	}
+	inForce := make([]string, 0, len(existing))
+	for _, d := range existing {
+		inForce = append(inForce, d.DomainID)
+	}
+	yamlBytes, err := builtYAML(walk, inForce)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the built draft couldn't be written"})
 		return

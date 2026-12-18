@@ -10,6 +10,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/executors"
+	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/templates"
 )
 
@@ -196,6 +197,47 @@ func TestABuiltDomainsThingIsInThePersonsLanguage(t *testing.T) {
 		parsed, err := domain.ParseAndBuild(td.YAML, executors.DefaultRegistry())
 		if err != nil || !strings.HasPrefix(parsed.Spec.Domain, want) {
 			t.Errorf("%s: domain %q, want %s… (%v)", thing, parsed.Spec.Domain, want, err)
+		}
+	}
+}
+
+// Invariant: a built domain never lands on a domain it would overwrite: a domain's id is its slug, so a thing slugged as
+// gateway (Coach's Cards' contract), the default's id, or a domain the account has in force gets a slug of its own
+// Category: authority
+// Attack: a walk whose thing is "Gateway", or the name of a domain in force, so that signing the built draft overwrites
+// the gateway's contract or silently revises the domain in force
+// Refused: the built draft's domain is never gateway, default or an id in force; it takes -own (then -own-2)
+func TestABuiltDomainNeverLandsOnADomainItWouldOverwrite(t *testing.T) {
+	src := domain.NewMemorySource()
+	if err := src.Save(t.Context(), "tenant-A", []byte(strings.Replace(validYAML, "domain: test-domain", "domain: booking", 1))); err != nil {
+		t.Fatal(err)
+	}
+	inForce, _ := src.List(t.Context(), "tenant-A")
+	ids := []string{}
+	for _, d := range inForce {
+		ids = append(ids, d.DomainID)
+	}
+	h := handlers.NewDraftHandler(src, domain.NewMemoryDraftSource(), executors.DefaultRegistry(), &fakeResetter{}, nil)
+	mux := http.NewServeMux()
+	h.Register(mux)
+	coach := withFakeIdentity(mux, coachKey)
+	for thing, avoid := range map[string]string{"Gateway": "gateway", "Default": domain.DefaultDomainID, "Booking": "booking"} {
+		rec := httptest.NewRecorder()
+		coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft/built",
+			strings.NewReader(strings.Replace(bookingWalk, `"thing": "Booking"`, `"thing": "`+thing+`"`, 1))))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", thing, rec.Code, rec.Body.String())
+		}
+		var out struct {
+			YAML string `json:"yaml"`
+		}
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		parsed, err := domain.ParseAndBuild([]byte(out.YAML), executors.DefaultRegistry())
+		if err != nil {
+			t.Fatalf("%s: %v", thing, err)
+		}
+		if d := parsed.Spec.Domain; d == avoid || slices.Contains(ids, d) || !strings.HasPrefix(d, avoid+"-own") {
+			t.Errorf("%s: domain %q, want %s-own… and none of %v", thing, d, avoid, ids)
 		}
 	}
 }
