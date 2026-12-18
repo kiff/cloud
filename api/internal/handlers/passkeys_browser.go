@@ -470,7 +470,7 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err = h.passkeys.Insert(r.Context(), p)
-	if err != nil && p.AddedBy == auth.PasskeyAddedByEmail {
+	if err != nil && p.AddedBy == auth.PasskeyAddedByEmail && !h.landedHere(r.Context(), id, reg.CredentialID, err) {
 		// The person was told of this add before it was made: tell them, once,
 		// that nothing was added. Only them: no one else was told of it.
 		h.tellUndone(r.Context(), id)
@@ -565,6 +565,17 @@ func (h *BrowserPasskeysHandler) tellAdded(ctx context.Context, id auth.Identity
 		}
 	}
 	return toldPerson
+}
+
+// landedHere reports whether a duplicate at the insert is this same
+// credential, just added to this person on this account (a second tab): then
+// the email already sent is true, and no "wasn't added" follows it.
+func (h *BrowserPasskeysHandler) landedHere(ctx context.Context, id auth.Identity, credential []byte, err error) bool {
+	if !errors.Is(err, auth.ErrPasskeyDuplicate) {
+		return false
+	}
+	k, ferr := h.passkeys.Find(ctx, id.Tenant, credential)
+	return ferr == nil && !k.IsRevoked() && k.Subject == id.Subject
 }
 
 // tellUndone emails the person that the passkey KIFF's last email told them

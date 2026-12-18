@@ -693,6 +693,18 @@ func TestAnEmailPathAddThatFailsAfterItsEmailSaysNothingWasAdded(t *testing.T) {
 			}
 		})
 	}
+	t.Run("a race whose credential landed on this account: no undone email, the add stands", func(t *testing.T) {
+		mem := auth.NewMemoryPasskeyStore()
+		hello := browserHello(t)
+		r := newKDRig(t, landsFirst{mem, hello})
+		r.mem = mem
+		if status, _ := r.addByEmail("ana", hello); status != http.StatusConflict {
+			t.Fatalf("%d: want 409 passkey_registered", status)
+		}
+		if got := undone(r); len(got) != 0 {
+			t.Fatalf("undone mails %v, but the passkey is on the account", got)
+		}
+	})
 	t.Run("a success never sends it", func(t *testing.T) {
 		r := newKDRig(t)
 		if status, out := r.addByEmail("ana", browserHello(t)); status != http.StatusCreated {
@@ -717,4 +729,20 @@ func TestAnEmailPathAddThatFailsAfterItsEmailSaysNothingWasAdded(t *testing.T) {
 			t.Fatal("a passkey was kept")
 		}
 	})
+}
+
+// landsFirst is a passkey store where the same credential lands on the account (a second tab) just before this add's
+// Insert, which then finds it a duplicate.
+type landsFirst struct {
+	*auth.MemoryPasskeyStore
+	hello windowsHello
+}
+
+func (s landsFirst) Insert(ctx context.Context, p auth.StoredPasskey) error {
+	if bytes.Equal(p.ID, s.hello.credential) {
+		hold := p.CreatedAt.Add(auth.PasskeyEmailHold)
+		_ = s.MemoryPasskeyStore.Insert(ctx, auth.StoredPasskey{Passkey: p.Passkey, Subject: p.Subject, KeyID: auth.NewPasskeyID(), CreatedAt: p.CreatedAt,
+			AddedBy: auth.PasskeyAddedByEmail, HoldUntil: &hold})
+	}
+	return s.MemoryPasskeyStore.Insert(ctx, p)
 }
