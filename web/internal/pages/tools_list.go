@@ -154,7 +154,9 @@ func GroupTools(tools []gatewayclient.Connection, cards []apiclient.Mandate, car
 func cardsCovering(cards []apiclient.Mandate, tool string, now time.Time) int {
 	n := 0
 	for _, m := range cards {
-		if !m.Active || (m.Domain != "" && !strings.EqualFold(m.Domain, "gateway")) {
+		// KIFF's active leaves archived out of it; its gateway refuses an
+		// archived Card all the same, so it covers nothing.
+		if !m.Active || m.ArchivedAt != nil || (m.Domain != "" && !strings.EqualFold(m.Domain, "gateway")) {
 			continue
 		}
 		for _, g := range m.Grants {

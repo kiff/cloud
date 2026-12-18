@@ -73,16 +73,19 @@ func TestGroupTools(t *testing.T) {
 	future.ValidFrom = &later
 	elsewhere := toolCard("elsewhere", "shop_cancel_order")
 	elsewhere.Domain = "card-refund"
+	// Archived: KIFF serves it active, and its gateway refuses it.
+	archived := toolCard("archived", "shop_cancel_order")
+	archived.ArchivedAt = &now
 	anyDomain := toolCard("any", "shop_get_order")
 	anyDomain.Domain = ""
 	multi := []gatewayclient.Connection{{Name: "shop_cancel_order", URL: shop}, {Name: "shop_issue_store_credit", URL: shop}, {Name: "shop_get_order", URL: shop, ReadOnly: true}}
-	groups, chips = GroupTools(multi, kiffServes(now, both, future, elsewhere, anyDomain), true, ToolsFilter{}, now)
+	groups, chips = GroupTools(multi, kiffServes(now, both, future, elsewhere, archived, anyDomain), true, ToolsFilter{}, now)
 	got := map[string]int{}
 	for _, r := range groups[0].Tools {
 		got[r.Tool.Name] = r.Cards
 	}
 	if got["shop_cancel_order"] != 1 || got["shop_issue_store_credit"] != 1 || got["shop_get_order"] != 1 {
-		t.Errorf("covering counts = %v, want 1 each (multi-grant once, future and other domain not)", got)
+		t.Errorf("covering counts = %v, want 1 each (multi-grant once; future, archived and other domain not)", got)
 	}
 	for _, c := range chips {
 		if c.Label == "No Card yet" && c.Count != 0 {
