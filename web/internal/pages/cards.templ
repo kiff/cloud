@@ -418,11 +418,7 @@ templ cardList(v CardsView) {
 				<span class="ac-list-mark" aria-hidden="true"></span>
 				<span><strong>{ m.Subject }</strong><small>{ cardActions(m) }</small>@cardRouteBadge(m)</span>
 				<span><small>Domain</small>{ m.Domain } · { m.Environment }</span>
-				<span><small>Authority</small>
-					if len(m.Aggregates) > 0 {
-						{ authorityValue(m.Aggregates[0].Limit, m.Aggregates[0].Quantity) } { windowLabel(m.Aggregates[0].Window) }{ eachItem(m.Aggregates[0].Per) }
-					}
-				</span>
+				<span><small>Authority</small>{ cardLines(m) }</span>
 				<span class={ "ac-status", "ac-status-" + statusTone(cardStatus(m, bal)) }>{ cardStatus(m, bal) }</span>
 			</a>
 		}
