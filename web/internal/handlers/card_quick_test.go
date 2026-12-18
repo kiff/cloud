@@ -188,7 +188,7 @@ func TestTaskCard_RefusalsKeepTheForm(t *testing.T) {
 	}
 	api.createCode = http.StatusConflict
 	rec = postQuick(h, c, url.Values{"task": {"store-credit"}, "subject": {"retention-agent"}, "limit": {"500"}})
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "don&#39;t name one") && !strings.Contains(rec.Body.String(), "don't name one") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "can&#39;t read your account&#39;s") && !strings.Contains(rec.Body.String(), "can't read your account's") {
 		t.Errorf("an unknown account currency should re-render the form; got %d", rec.Code)
 	}
 

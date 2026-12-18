@@ -75,7 +75,7 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 		// The job's rules aren't in force: they wait as the account's draft,
 		// and the person reads them in KIFF's words and signs them first.
 		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashNotice,
-			Message: "This job needs its own rules first. Read them and sign them, then issue the card."})
+			Message: "This job needs its own rules first. Read them and sign them, then issue the Card."})
 		http.Redirect(w, r, signHref("/dashboard/domains"), http.StatusSeeOther)
 		return
 	}
@@ -164,7 +164,7 @@ func (h *DashboardHandler) taskDomain(r *http.Request, bearer string, task pages
 	case d.Parsed != nil && d.Parsed.Domain == task.Template:
 		return true, ""
 	default:
-		return false, "Other rules are waiting for your signature. Sign or discard them first, then issue this card."
+		return false, "Other rules are waiting for your signature. Read and sign them first, then issue this Card."
 	}
 	_, err = h.api.PutTemplateDraftBearer(r.Context(), bearer, task.Template)
 	switch {
@@ -175,7 +175,7 @@ func (h *DashboardHandler) taskDomain(r *http.Request, bearer string, task pages
 	case errors.Is(err, apiclient.ErrDomainManageForbidden):
 		return false, "This job needs its own set of rules, and your role on this account can't set them up. Ask an admin or editor of the account."
 	case errors.Is(err, apiclient.ErrAccountUnitUnknown):
-		return false, "This job's rules count amounts in your account's currency, and your connected money tools don't name one. Connect the tool that moves the money, then try again."
+		return false, "This job's rules count amounts in one currency, and KIFF can't read your account's from your connected money tools: none moves money, one doesn't say its currency, or they use more than one. Nothing was saved."
 	default:
 		h.logger.WarnContext(r.Context(), "task card: save the job's rules failed",
 			slog.String("template", task.Template), slog.String("err", err.Error()))
