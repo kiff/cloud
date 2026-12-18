@@ -13,7 +13,9 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/kiff/cloud/web/internal/session"
 	"github.com/kiff/cloud/web/internal/tafscloud"
 	"github.com/kiff/cloud/web/internal/words"
 )
@@ -280,7 +282,7 @@ func TestBuyingFormWalksTheVector(t *testing.T) {
 			if !c.OK {
 				api.setErr = &tafscloud.BuyingRefusal{Code: c.Code}
 			}
-			status, body, hdr := serveBuying(api, coachRequest(http.MethodPost, BuyingSettingsPath, form, true))
+			status, body, hdr := serveBuying(api, settingsRequest(http.MethodPost, BuyingSettingsPath, form, true))
 			if vectorHidden(v, c.Body) {
 				if api.got != nil {
 					t.Fatal("a character that doesn't show was sent to tafs cloud")
@@ -337,7 +339,7 @@ func TestBuyingHiddenInEveryLanguage(t *testing.T) {
 		form := url.Values{"lang": {lang}, "version": {"0"}, "buyer_name": {"Ana\u202eLind"}, "buyer_email": {"orders@example.com"},
 			"d_line1": {"1 Main St"}, "d_postal_code": {"75002"}, "d_city": {"Paris"}, "d_country": {"FR"}, "doc_kind": {"files"}}
 		api := &fakeBuyingAPI{}
-		_, body, _ := serveBuying(api, coachRequest(http.MethodPost, BuyingSettingsPath, form, true))
+		_, body, _ := serveBuying(api, settingsRequest(http.MethodPost, BuyingSettingsPath, form, true))
 		w := words.BuyingIn(lang)
 		for _, s := range []string{w.Refusal(words.BuyingHidden), w.BuyerTitle, w.Save} {
 			if !strings.Contains(body, shown(s)) {
@@ -362,7 +364,7 @@ func TestBuyingStaleShowsItAsItStands(t *testing.T) {
 	api := &fakeBuyingAPI{setErr: &tafscloud.BuyingRefusal{Code: "stale", Current: &now}}
 	form := url.Values{"lang": {"fr"}, "version": {"6"}, "buyer_name": {"Ana Lind"}, "buyer_email": {"orders@example.com"},
 		"d_line1": {"12 rue de la Paix"}, "d_postal_code": {"75002"}, "d_city": {"Paris"}, "d_country": {"FR"}, "doc_kind": {"files"}}
-	status, body, _ := serveBuying(api, coachRequest(http.MethodPost, BuyingSettingsPath, form, true))
+	status, body, _ := serveBuying(api, settingsRequest(http.MethodPost, BuyingSettingsPath, form, true))
 	if status != http.StatusOK {
 		t.Fatalf("status %d", status)
 	}
@@ -381,7 +383,7 @@ func TestBuyingStaleShowsItAsItStands(t *testing.T) {
 func TestBuyingForbiddenShowsNoForm(t *testing.T) {
 	t.Parallel()
 	api := &fakeBuyingAPI{readErr: &tafscloud.BuyingRefusal{Code: "forbidden"}}
-	status, body, _ := serveBuying(api, coachRequest(http.MethodGet, BuyingSettingsPath+"?lang=de", nil, true))
+	status, body, _ := serveBuying(api, settingsRequest(http.MethodGet, BuyingSettingsPath+"?lang=de", nil, true))
 	de := words.BuyingIn("de")
 	if status != http.StatusOK || !strings.Contains(body, shown(de.Refusal("forbidden"))) {
 		t.Fatalf("status %d, no forbidden line", status)
@@ -404,7 +406,7 @@ func TestBuyingReadShowsTheProfile(t *testing.T) {
 			Connections: []tafscloud.BuyingConnection{{Grant: "g_drive1", Name: "Google Drive", Taf: "taf_books"}, {Grant: "g_qonto", Name: "Qonto"}},
 		},
 	}
-	status, body, hdr := serveBuying(api, coachRequest(http.MethodGet, BuyingSettingsPath+"?lang=ar&saved=1", nil, true))
+	status, body, hdr := serveBuying(api, settingsRequest(http.MethodGet, BuyingSettingsPath+"?lang=ar&saved=1", nil, true))
 	if status != http.StatusOK {
 		t.Fatalf("status %d", status)
 	}
@@ -434,7 +436,7 @@ func TestBuyingReadShowsTheProfile(t *testing.T) {
 
 func TestBuyingNoneYetIsAnEmptyForm(t *testing.T) {
 	t.Parallel()
-	_, body, _ := serveBuying(&fakeBuyingAPI{}, coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+	_, body, _ := serveBuying(&fakeBuyingAPI{}, settingsRequest(http.MethodGet, BuyingSettingsPath, nil, true))
 	for _, want := range []string{`name="version" value="0"`, `value="files" checked`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q", want)
@@ -473,11 +475,11 @@ func TestBuyingFormLeavesOutWhatIsntThere(t *testing.T) {
 
 func TestBuyingSignedOutAndCrossSite(t *testing.T) {
 	t.Parallel()
-	status, _, hdr := serveBuying(&fakeBuyingAPI{}, coachRequest(http.MethodGet, BuyingSettingsPath, nil, false))
+	status, _, hdr := serveBuying(&fakeBuyingAPI{}, settingsRequest(http.MethodGet, BuyingSettingsPath, nil, false))
 	if status != http.StatusFound || !strings.HasPrefix(hdr.Get("Location"), "/sign-in?next=") {
 		t.Errorf("signed out: %d to %q", status, hdr.Get("Location"))
 	}
-	r := coachRequest(http.MethodPost, BuyingSettingsPath, url.Values{"buyer_name": {"x"}}, true)
+	r := settingsRequest(http.MethodPost, BuyingSettingsPath, url.Values{"buyer_name": {"x"}}, true)
 	r.Header.Set("Sec-Fetch-Site", "cross-site")
 	api := &fakeBuyingAPI{}
 	if status, _, _ := serveBuying(api, r); status != http.StatusForbidden || api.got != nil {
@@ -485,7 +487,7 @@ func TestBuyingSignedOutAndCrossSite(t *testing.T) {
 	}
 	api = &fakeBuyingAPI{setErr: tafscloud.ErrSignedOut}
 	form := url.Values{"buyer_name": {"Ana"}, "buyer_email": {"a@example.com"}, "doc_kind": {"files"}}
-	if status, _, hdr := serveBuying(api, coachRequest(http.MethodPost, BuyingSettingsPath, form, true)); status != http.StatusSeeOther || !strings.HasPrefix(hdr.Get("Location"), "/sign-in") {
+	if status, _, hdr := serveBuying(api, settingsRequest(http.MethodPost, BuyingSettingsPath, form, true)); status != http.StatusSeeOther || !strings.HasPrefix(hdr.Get("Location"), "/sign-in") {
 		t.Errorf("signed out on save: %d", status)
 	}
 }
@@ -502,7 +504,7 @@ func TestBuyingPlacesAreChosenNotTyped(t *testing.T) {
 		Connections: []tafscloud.BuyingConnection{{Grant: "g_drive1", Name: "Google Drive", Taf: "taf_books"}},
 		Company:     &company,
 	}}
-	_, body, _ := serveBuying(api, coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+	_, body, _ := serveBuying(api, settingsRequest(http.MethodGet, BuyingSettingsPath, nil, true))
 	en := words.BuyingIn("en")
 	for _, kind := range []string{"drive", "accounting"} {
 		if !strings.Contains(body, `value="`+kind+`">`) {
@@ -531,7 +533,7 @@ func TestBuyingPlacesAreChosenNotTyped(t *testing.T) {
 	// Each kind takes its own list's grant, never the other's.
 	f := url.Values{"doc_kind": {"accounting"}, "doc_drive": {"g_drive1"}, "doc_accounting": {"g_qonto"}, "doc_folder": {"x"}}
 	_, none, _ := serveBuying(&fakeBuyingAPI{places: tafscloud.BuyingPlaces{Tafs: []tafscloud.Taf{}, Connections: []tafscloud.BuyingConnection{}}},
-		coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+		settingsRequest(http.MethodGet, BuyingSettingsPath, nil, true))
 	for _, want := range []string{`value="drive">`, `value="accounting">`} {
 		if !strings.Contains(none, want) {
 			t.Errorf("with no connection: missing %q", want)
@@ -541,7 +543,7 @@ func TestBuyingPlacesAreChosenNotTyped(t *testing.T) {
 		t.Error("with no connection, each choice needs its line and no empty list")
 	}
 	// Lists tafs cloud couldn't read are never shown as empty ones.
-	_, unread, _ := serveBuying(&fakeBuyingAPI{}, coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+	_, unread, _ := serveBuying(&fakeBuyingAPI{}, settingsRequest(http.MethodGet, BuyingSettingsPath, nil, true))
 	if strings.Contains(unread, shown(en.DocumentsNoConnection)) || strings.Contains(unread, shown(en.DocumentsNoTaf)) ||
 		strings.Count(unread, shown(en.Unavailable)) != 3 {
 		t.Error("unread lists read as empty ones")
@@ -553,4 +555,20 @@ func TestBuyingPlacesAreChosenNotTyped(t *testing.T) {
 	if d := profileFromForm(f).DocumentsTo; d != (tafscloud.BuyingDocuments{Kind: "drive", Connection: "g_drive1", Folder: "x"}) {
 		t.Errorf("drive sends %+v", d)
 	}
+}
+
+// settingsRequest is a request to a settings page, with a form when given and
+// a signed-in session when signedIn.
+func settingsRequest(method, target string, form url.Values, signedIn bool) *http.Request {
+	var r *http.Request
+	if form != nil {
+		r = httptest.NewRequest(method, target, strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	} else {
+		r = httptest.NewRequest(method, target, nil)
+	}
+	if signedIn {
+		r = r.WithContext(withSession(r.Context(), session.Session{Subject: "alice", Bearer: "bearer-1", ExpiresAt: time.Now().Add(time.Hour)}))
+	}
+	return r
 }

@@ -19,7 +19,9 @@ func KIFFGuard() Aggregate {
 //  1. a Card that holds what's past it for its owner, opens money on a grant,
 //     and whose every granted action another Card read beside it bounds
 //     with an owner's total over all items: a sum, or a count of that
-//     action's calls (boundedElsewhere);
+//     action's calls (boundedElsewhere). Rule 1 checks no per-call cap: a
+//     money call runs unasked only where BoundedMoney finds a cap and an
+//     owner's total on it, call by call, so a Card with neither still asks;
 //  2. a Card of money lookups: held for its owner, every grant opening money
 //     for every call and nothing else, with no per-call cap. KIFF asks before
 //     each of those calls; the ceiling only stops a loop;
@@ -31,8 +33,8 @@ func KIFFGuard() Aggregate {
 //     checkout's describe). The purchase rule bounds what each purchase
 //     spends; the ceiling only stops a loop.
 //
-// The ceiling only narrows: it never answers an ask (OwnerCount and
-// OwnerTotalOn exclude it), so a Card that leaves force later leaves card
+// The ceiling only narrows: it never answers an ask (OwnerCountsFor and
+// OwnerTotalFor exclude it), so a Card that leaves force later leaves card
 // asking, never wider.
 func NeedsGuard(card Mandate, others []Mandate, classOf func(action string) string, now time.Time) bool {
 	if len(card.Aggregates) > 0 || len(card.Grants) == 0 {
