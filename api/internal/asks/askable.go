@@ -9,7 +9,6 @@ import (
 	"net/url"
 	pathpkg "path"
 	"strings"
-	"unicode"
 )
 
 // The services an ask's request goes to.
@@ -63,11 +62,11 @@ var Batch = []Route{{ServiceGateway, http.MethodPost, "/v1/connections/batch"}}
 
 // BatchAskable reports whether body is a batch a computer may ask for: one
 // JSON object whose connections are each the account's control server's
-// (control: true), with no key repeated anywhere, so every reader of it
-// reads the same connections. The gateway checks each connection again when
+// (control: true), every key written once and plainly (plainKeys), so every
+// reader of it reads the same connections. The gateway checks each connection again when
 // the phone sends it.
 func BatchAskable(body []byte) bool {
-	if !noRepeatedKeys(body) {
+	if !plainKeys(body) {
 		return false
 	}
 	var b struct {
@@ -86,12 +85,15 @@ func BatchAskable(body []byte) bool {
 	return true
 }
 
-// noRepeatedKeys reports whether raw is exactly one JSON value in which no
-// object names a key twice, in any case: encoding/json matches a key to a
-// field in any case ("Control" is control), so to KIFF and the gateway two
-// cases of one key are one key written twice, while a reader that minds case
-// (the phone's, the computer's) would read only one of them.
-func noRepeatedKeys(raw []byte) bool {
+// plainKeys reports whether raw is exactly one JSON value in which every
+// object key is plain (lower-case ASCII letters, digits and _, as tafs cloud
+// writes a batch) and named once, in any case. encoding/json matches a key
+// to a field in any case, Unicode's folding included ("Control" and
+// "connectionſ" fill control and connections), so to KIFF and the gateway
+// such a key is the field a reader that minds case (the phone's, the
+// computer's) doesn't see, and two cases of one key are one key written
+// twice.
+func plainKeys(raw []byte) bool {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	var walk func() bool
@@ -106,10 +108,10 @@ func noRepeatedKeys(raw []byte) bool {
 			for dec.More() {
 				k, err := dec.Token()
 				key, ok := k.(string)
-				if err != nil || !ok || seen[foldKey(key)] {
+				if err != nil || !ok || !plainKey(key) || seen[key] {
 					return false
 				}
-				seen[foldKey(key)] = true
+				seen[key] = true
 				if !walk() {
 					return false
 				}
@@ -270,20 +272,17 @@ func Matches(routes []Route, service, method, path string) bool {
 	return pattern != ""
 }
 
-// foldKey is key with each letter as the smallest of its case fold
-// (unicode.SimpleFold's orbit), so two keys encoding/json takes as one
-// (strings.EqualFold, the Kelvin sign and the long s included) fold to the
-// same string.
-func foldKey(key string) string {
-	var b strings.Builder
-	for _, r := range key {
-		least := r
-		for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
-			if f < least {
-				least = f
-			}
-		}
-		b.WriteRune(least)
+// plainKey reports whether key is lower-case ASCII letters, digits and _,
+// at least one.
+func plainKey(key string) bool {
+	if key == "" {
+		return false
 	}
-	return b.String()
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '_' {
+			return false
+		}
+	}
+	return true
 }
