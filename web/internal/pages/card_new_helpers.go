@@ -3,7 +3,6 @@ package pages
 import (
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -259,22 +258,6 @@ func revisionHolder(revs []apiclient.MandateRevision, i int) string {
 		}
 	}
 	return cur
-}
-
-// revisionPerAction names the per-action limits a revision carried, or
-// "none" when it had none, so a change to a cap is visible between two
-// history rows that share a ceiling.
-func revisionPerAction(r apiclient.MandateRevision) string {
-	var out []string
-	for _, g := range r.Grants {
-		for _, p := range g.PerActionMax {
-			out = append(out, g.Action+" ≤ "+strconv.FormatInt(p.Max, 10)+" of "+p.Quantity)
-		}
-	}
-	if len(out) == 0 {
-		return "none"
-	}
-	return strings.Join(out, "; ")
 }
 
 // ActionsForForm is the actions to offer as checkboxes: none when the

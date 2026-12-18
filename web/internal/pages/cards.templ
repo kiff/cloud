@@ -573,14 +573,20 @@ templ cardHistory(st *apiclient.MandateStatement) {
 		} else {
 			<table class="ac-ledger">
 				<thead>
-					<tr><th>When</th><th>Ceiling</th><th>Per action</th><th>Holder</th><th>By</th></tr>
+					<tr><th>When</th><th>The Card after this change</th><th>Holder</th><th>By</th></tr>
 				</thead>
 				<tbody>
 					for i, r := range st.Revisions {
 						<tr>
 							<td>{ r.ChangedAt.Format("2006-01-02 15:04") }</td>
-							<td>{ revisionCeiling(r) }</td>
-							<td>{ revisionPerAction(r) }</td>
+							<td>
+								if len(r.Lines) == 0 {
+									—
+								}
+								for _, line := range r.Lines {
+									<div>{ line }</div>
+								}
+							</td>
 							<td>{ revisionHolder(st.Revisions, i) }</td>
 							<td>{ r.By() }</td>
 						</tr>
@@ -590,6 +596,7 @@ templ cardHistory(st *apiclient.MandateStatement) {
 			<p class="dash-note ac-note">
 				Each row is the Card after that change. A change doesn’t reset what was already used, so raising a ceiling adds only the difference.
 			</p>
+			<p class="dash-note ac-note">Each change is worded as KIFF words its tools today.</p>
 		}
 	</div>
 }
