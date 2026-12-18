@@ -70,3 +70,26 @@ func TestATotalForSomeActionsIsPunctuatedInItsLanguage(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a grant line with only caps beside the amount it moves joins them as the reader's language writes them too
+// Category: truth
+// Attack: a money grant whose only caps are on a fee and a tip reads "Refund a payment: fee …, tip …" with English marks in French or Japanese
+// Refused: the side caps alone take the language's LabelSep and ListSep, as caps on the amount do
+func TestAGrantLineWithOnlySideCapsIsPunctuatedInItsLanguage(t *testing.T) {
+	c := Card{OnExceed: "owner", Grants: []Grant{{Action: "create_refund", Title: "Refund a payment", Amount: "amount",
+		Opens: []Opening{{Class: "money"}}, PerAction: []PerAction{
+			{Quantity: "sum(fee)", Max: 500, Unit: "EUR", Scale: 2},
+			{Quantity: "sum(tip)", Max: 200, Unit: "EUR", Scale: 2},
+		}}}}
+	for _, l := range []words.Lang{words.EN, words.FR, "ja", "km", "th"} {
+		w := words.Of(l)
+		got, err := Lines(c, Alike(c.Grants), w)
+		if err != nil || len(got) == 0 {
+			t.Fatalf("%s: %q (%v)", l, got, err)
+		}
+		fee, tip := "fee "+w.UpToEach(Money(500, "EUR", 2, w)), "tip "+w.UpToEach(Money(200, "EUR", 2, w))
+		if want := "Refund a payment" + w.LabelSep + fee + w.ListSep + tip; got[0] != want {
+			t.Errorf("%s:\n got %q\nwant %q", l, got[0], want)
+		}
+	}
+}

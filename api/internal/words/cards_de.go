@@ -16,6 +16,8 @@ func init() {
 		MoreRefused:          "; mehr wird abgelehnt",
 		ThenRefused:          ", danach werden Aufrufe abgelehnt",
 		EachCallAsks:         "Bei jedem Aufruf wirst du zuerst gefragt",
+		AccessCallAsks:       "Ein Aufruf, der jemandem Zugriff geben würde, fragt dich zuerst",
+		AccessCallRefused:    "Ein Aufruf, der jemandem Zugriff geben würde, wird abgelehnt",
 		EachCallRefused:      "Jeder Aufruf wird abgelehnt",
 		KindYouSaidUndoable:  func(tool string) string { return "Du hast gesagt, „" + tool + "“ lässt sich rückgängig machen." },
 		KindYouSaidOnlyReads: func(tool string) string { return "Du hast gesagt, „" + tool + "“ liest nur." },

@@ -59,6 +59,12 @@ type Grant struct {
 	// time, never that it runs on its own. It isn't one of the Card's terms:
 	// KIFF sets it from the gate when it writes the lines.
 	EveryCallAsks bool
+	// HomeBeside: on a Card that refuses past its limits, another Card read
+	// beside it comes home for this grant's calls (mandate.HomeBeside), so
+	// KIFF's ask on them is held for the owner, never refused: its openings
+	// say the call asks, never that it is refused. It isn't one of the Card's
+	// terms: KIFF sets it from the Cards beside when it writes the lines.
+	HomeBeside bool
 }
 
 // Resources is a grant's scope: the one parameter it names, and every value
@@ -96,6 +102,18 @@ type Opening struct {
 	// draws nothing. It isn't one of the Card's terms: KIFF sets it from
 	// the gate when it writes the lines.
 	EachAsks bool
+	// AccessAsks: KIFF asks the owner before a call this opening lets
+	// through only where it would give someone access (the grant's gate
+	// asks, with gate_why access), so the line says so: "May share data ·
+	// A call that would give someone access asks you first". Like EachAsks,
+	// it is the served gate's, not one of the Card's terms.
+	AccessAsks bool
+	// Refused: the Card refuses past its limits (OnExceed not owner) and no
+	// Card beside it comes home for the call (Grant.HomeBeside). KIFF's ask
+	// on a call is then a breach that Card refuses (mandate's refuses), so
+	// the call never reaches the owner, and EachAsks and AccessAsks say it is
+	// refused instead: "Each call is refused".
+	Refused bool
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -323,8 +341,9 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			// the grant's own line does (a kind the owner lowered that asks
 			// each time), its opening doesn't say it twice.
 			if eachCallAsks(c, g.Action) || (line != "" && !runsOnItsOwn(g, c)) {
-				o.EachAsks = false
+				o.EachAsks, o.AccessAsks = false, false
 			}
+			o.Refused = c.OnExceed != mandate.OnExceedOwner && !g.HomeBeside
 			// An opening the person's read needs reads why it's there.
 			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
 			if o.SaidRead {
@@ -706,8 +725,15 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 	if o.Argument != "" {
 		line += " · " + w.OnlyWhen(o.Argument, o.Value)
 	}
-	if o.EachAsks {
+	switch {
+	case o.EachAsks && o.Refused:
+		line += " · " + w.EachCallRefused
+	case o.EachAsks:
 		line += " · " + w.EachCallAsks
+	case o.AccessAsks && o.Refused:
+		line += " · " + w.AccessCallRefused
+	case o.AccessAsks:
+		line += " · " + w.AccessCallAsks
 	}
 	return line, nil
 }

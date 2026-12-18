@@ -20,7 +20,9 @@ import (
 // planque signs its request in one of two forms (kiff/planque
 // internal/device.Message):
 //   - planque.request.v1, seven lines, signed by the device's own key, as
-//     before approval windows;
+//     before approval windows, or by the approval key one of the device's
+//     sessions holds, behind its fingerprint or face (the stronger key, as
+//     KIFF's device check at the tap takes it too: DeviceVerifyHandler);
 //   - planque.request.v2, the same seven lines and the approval window's id
 //     as an eighth, signed by the same device key inside a window: it counts
 //     only while that window is open for this device, its person and
@@ -177,6 +179,15 @@ func (a planqueApproval) check(ctx context.Context, tenant, deviceID string, mes
 		return auth.ApprovalDevice{}, membership.Member{}, "not_an_approval", nil
 	}
 	d, m, reason, err := checkDevice(ctx, a.devices, a.members, tenant, deviceID, message, sig, capability)
+	if err == nil && reason == "signature_invalid" && window == "" {
+		// Not the device's own key: the approval key of one of its sessions,
+		// as KIFF's device check at the tap reads it. A window's tap is the
+		// device key's only, so a v2 never comes here.
+		if d, m, reason, err = a.checkApprovalKey(ctx, tenant, deviceID, message, sig, capability, now); err == nil && reason == "approval_key_required" {
+			reason = "signature_invalid"
+		}
+		return d, m, reason, err
+	}
 	if err != nil || reason != "" || window == "" {
 		return d, m, reason, err
 	}

@@ -62,7 +62,7 @@ func gatedLines(t *testing.T, card map[string]any, classes map[string]tooloutcom
 // before. The words never say less than KIFF does, nor more.
 // Category: authority
 // Attack: a money Card reads "May move money" beside "€300 in total a day", which reads as money running on its own up to €300, while KIFF asks before every call
-// Refused: an opening whose grant's served gate asks for all its calls adds EachCallAsks; limits, a gate for only the calls that hand out access, no gate served, a count of 0 and a kind the owner lowered add nothing
+// Refused: an opening whose grant's served gate asks for all its calls adds EachCallAsks, and one whose gate asks for only the calls that hand out access adds AccessCallAsks; limits, no gate served, a count of 0 and a kind the owner lowered add nothing
 func TestAnOpeningSaysEachCallAsksWhereKIFFsGateDoes(t *testing.T) {
 	classes := map[string]tooloutcome.ToolClass{
 		"refund":     {Class: "money", Known: true, HandsOutRead: true},
@@ -115,6 +115,18 @@ func TestAnOpeningSaysEachCallAsksWhereKIFFsGateDoes(t *testing.T) {
 		lines = gatedLines(t, cardOf("share_file", map[string]any{"class": "irreversible"}, count(20)), classes, w)
 		if hasAsk(lines, w) {
 			t.Errorf("%s: an opening whose gate asks only for the calls that hand out access: %q", l, lines)
+		}
+		// ... it says the calls that would give someone access ask.
+		if w.AccessCallAsks == "" || w.AccessCallAsks == w.EachCallAsks {
+			t.Fatalf("%s: the access ask's line is %q", l, w.AccessCallAsks)
+		}
+		if !slices.Contains(lines, w.OpensIrreversible+" · "+w.AccessCallAsks) {
+			t.Errorf("%s: a sharing opening within its count doesn't say a call that gives access asks: %q", l, lines)
+		}
+		// A count of 0 says every call asks on its own line: not this too.
+		lines = gatedLines(t, cardOf("share_file", map[string]any{"class": "irreversible"}, count(0)), classes, w)
+		if slices.ContainsFunc(lines, func(s string) bool { return strings.Contains(s, w.AccessCallAsks) }) {
+			t.Errorf("%s: a Card that asks before every call also says a call that gives access asks: %q", l, lines)
 		}
 		// No class read, no gate served: the line says no more than the Card.
 		lines = gatedLines(t, cardOf("unread_tool", money, daily()), classes, w)
