@@ -48,6 +48,7 @@ type PasskeyBrowser struct {
 	CodeSpent      string
 	CodeLimit      string
 	NotTold        string
+	NotRecorded    string
 	NotAccepted    string
 	AlreadyAdded   string
 	FlowGone       string
@@ -86,6 +87,7 @@ var passkeyBrowserEN = PasskeyBrowser{
 	CodeSpent:      "Too many tries. Ask for a new code.",
 	CodeLimit:      "You've asked for three codes in the last 24 hours, the most KIFF sends. Try again later.",
 	NotTold:        "KIFF couldn't send you the email about this passkey, so it wasn't added. Try again later.",
+	NotRecorded:    "KIFF couldn't record this passkey in your account's history, so it wasn't added. Try again later.",
 	NotAccepted:    "This browser or key can't make a passkey KIFF accepts.",
 	AlreadyAdded:   "This passkey is already on a KIFF account.",
 	FlowGone:       "This has expired or was used. Start again.",

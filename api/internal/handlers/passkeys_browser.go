@@ -492,8 +492,20 @@ func (h *BrowserPasskeysHandler) add(w http.ResponseWriter, r *http.Request) {
 	}
 	ageS := age
 	actor := membership.Actor{Subject: id.Subject, AuthMethod: string(id.Method), ReauthAgeS: &ageS}
+	// A new way to approve stands only with its audit row: else the key just
+	// inserted is removed, the person told on the email path (they were told
+	// of the add), and no one else is told of an add that didn't stand. Taking
+	// authority away (removal, cancel) stays log-only: the safe way to fail.
 	if err := h.members.RecordPasskeyAdded(r.Context(), id.Tenant, actor, p.KeyID, f.Path, p.HoldUntil); err != nil {
-		h.logger.ErrorContext(r.Context(), "passkeys browser: audit failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		h.logger.ErrorContext(r.Context(), "passkeys browser: audit failed, removing the key", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", err.Error()))
+		if rerr := h.passkeys.Revoke(r.Context(), id.Tenant, id.Subject, p.KeyID, h.clock()); rerr != nil {
+			h.logger.ErrorContext(r.Context(), "passkeys browser: removing an unrecorded key failed", slog.String("tenant", id.Tenant), slog.String("key", p.KeyID), slog.String("err", rerr.Error()))
+		}
+		if p.AddedBy == auth.PasskeyAddedByEmail {
+			h.tellUndone(r.Context(), id)
+		}
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "not_recorded", "message": pw.NotRecorded})
+		return
 	}
 	// Then everyone else who runs the account (and, on the passkey path, the
 	// person too).
