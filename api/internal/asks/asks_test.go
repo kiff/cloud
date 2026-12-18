@@ -632,8 +632,7 @@ func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
 	d := strings.Repeat("ab", 32)
 	for _, ok := range []string{
 		`{"digest":"` + d + `"}`,
-		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"}}`,
-		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"pt-BR","words_sha256":"` + d + `"}}`,
+		`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `"}}`,
 	} {
 		if !GrantApproveAskable("/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", []byte(ok)) {
 			t.Errorf("refused: %s", ok)
@@ -647,13 +646,16 @@ func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"Approve it all now"}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + strings.ToUpper(d) + `"}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","digest":"` + d + `"}`},
-		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `","words_lang":"Ask me"}}`},
+		// The profile's words are the phone's, in its own language: never the computer's.
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"pt-BR","words_sha256":"` + d + `"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"pt-BR"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{}}`},
 		// Only JCS (keys sorted, no whitespace): the phone rebuilds those bytes from its own read, so any other form of the
 		// same values would end stale every time.
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{ "digest":"` + d + `"}`},
-		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"kiff_profile":{"profile_sha256":"` + d + `","words_sha256":"` + d + `"},"digest":"` + d + `"}`},
-		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"words_sha256":"` + d + `","profile_sha256":"` + d + `"}}`},
-		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `","words_lang":"","words_sha256":"` + d + `"}}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"kiff_profile":{"profile_sha256":"` + d + `"},"digest":"` + d + `"}`},
+		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + d + `" }}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", `{}`},
 		{"/v1/accounts/t_acme/grants/grt_AbCdEfGh12345678/approve", "t_acme", ``},
 		// Another account's grant, or an id that isn't a grant's.
@@ -663,6 +665,45 @@ func TestAGrantAskIsItsApproveBodyAndItsGrantsShape(t *testing.T) {
 	} {
 		if GrantApproveAskable(bad.path, bad.tenant, []byte(bad.body)) {
 			t.Errorf("taken: %s %s %s", bad.path, bad.tenant, bad.body)
+		}
+	}
+}
+
+// Invariant: the phone's signed approve answers a grant ask only when it is
+// the same grant digest and, with a profile, the same profile digest; the
+// words it adds are its own language's, in the approve's JCS bytes.
+// Category: integrity
+// Attack: a phone's approve for another grant digest or profile closes the ask; a body with words left out, out of order, or with a field the approve doesn't take
+// Refused: GrantApproveAnswers false (the verify answers ask_not_this_request)
+func TestASignedApproveAnswersAGrantAskByItsDigests(t *testing.T) {
+	d, p, w, o := strings.Repeat("ab", 32), strings.Repeat("cd", 32), strings.Repeat("ef", 32), strings.Repeat("01", 32)
+	plain := []byte(`{"digest":"` + d + `"}`)
+	withProfile := []byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `"}}`)
+	for _, c := range []struct {
+		asked  []byte
+		signed string
+		ok     bool
+	}{
+		{plain, `{"digest":"` + d + `"}`, true},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, true},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"de","words_sha256":"` + w + `"}}`, true},
+		// Another grant digest, another profile, a profile added or left out.
+		{plain, `{"digest":"` + o + `"}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + o + `","words_sha256":"` + w + `"}}`, false},
+		{plain, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `"}`, false},
+		// The words are signed, in JCS order, or it isn't planque's approve.
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `","words_lang":"de"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_lang":"","words_sha256":"` + w + `"}}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + strings.ToUpper(w) + `"}}`, false},
+		{plain, `{"digest":"` + d + `","chrome_scope":"full"}`, false},
+		{plain, `{"digest":"` + d + `","digest":"` + d + `"}`, false},
+		// An ask that isn't a grant ask's body answers nothing.
+		{[]byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`), `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
+	} {
+		if got := GrantApproveAnswers(c.asked, []byte(c.signed)); got != c.ok {
+			t.Errorf("asked %s, signed %s: %v, want %v", c.asked, c.signed, got, c.ok)
 		}
 	}
 }

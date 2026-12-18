@@ -846,12 +846,12 @@ func TestAComputerWhoseAsksKeepGoingStaleIsHeldForTheHour(t *testing.T) {
 	}
 }
 
-// Invariant: a grant ask with a profile carries the hashes the words route
-// answers, which any app can compute itself: words_sha256 is the SHA-256 of
-// the JCS bytes of the words object, and the ask is accepted only with its
-// kiff_profile members in JCS order. This pins a worked example for the apps.
+// Invariant: a grant ask with a profile carries the profile's digest alone;
+// the phone signs planque's approve with the words route's hashes in its own
+// language, which any app can compute itself: words_sha256 is the SHA-256 of
+// the JCS bytes of the words object. This pins a worked example for the apps.
 // Category: integrity
-// Attack: an app sends kiff_profile out of JCS order
+// Attack: a computer names words of its own (or another language's) in the ask
 // Refused: 400 not_askable
 func TestAGrantAskWithAProfileCarriesTheWordsRoutesOwnHashes(t *testing.T) {
 	raw, err := os.ReadFile("../profile/testdata/valid/browser-pay.json")
@@ -863,7 +863,7 @@ func TestAGrantAskWithAProfileCarriesTheWordsRoutesOwnHashes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The app's own hash: JCS of the words object it drew, then SHA-256.
+		// The phone's own hash of the words it drew, in its language: JCS of the words object, then SHA-256.
 		drawn, _ := json.Marshal(a.Words)
 		jcs, err := permit.Canonicalize(drawn)
 		if err != nil {
@@ -880,13 +880,18 @@ func TestAGrantAskWithAProfileCarriesTheWordsRoutesOwnHashes(t *testing.T) {
 		if c.lang != "" {
 			lang = `,"words_lang":"` + c.lang + `"`
 		}
-		inOrder := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + a.ProfileSHA256 + `"` + lang + `,"words_sha256":"` + a.WordsSHA256 + `"}}`
-		outOfOrder := `{"digest":"` + d + `","kiff_profile":{"words_sha256":"` + a.WordsSHA256 + `"` + lang + `,"profile_sha256":"` + a.ProfileSHA256 + `"}}`
-		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": outOfOrder}); st != http.StatusBadRequest || out["error"] != "not_askable" {
-			t.Errorf("%s %q out of JCS order: %d %v", c.version, c.lang, st, out)
+		// The computer asks with the profile's digest alone: the words are the phone's, in its own language.
+		withWords := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + a.ProfileSHA256 + `"` + lang + `,"words_sha256":"` + a.WordsSHA256 + `"}}`
+		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": withWords}); st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s %q with the words: %d %v", c.version, c.lang, st, out)
 		}
-		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": inOrder}); st != http.StatusCreated {
-			t.Errorf("%s %q in JCS order: %d %v", c.version, c.lang, st, out)
+		asked := `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + a.ProfileSHA256 + `"}}`
+		if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": url, "body": asked}); st != http.StatusCreated {
+			t.Errorf("%s %q, the profile's digest alone: %d %v", c.version, c.lang, st, out)
+		}
+		// The phone's approve, with the words it drew, answers that ask.
+		if !asks.GrantApproveAnswers([]byte(asked), []byte(withWords)) {
+			t.Errorf("%s %q: the phone's approve doesn't answer the ask", c.version, c.lang)
 		}
 	}
 }

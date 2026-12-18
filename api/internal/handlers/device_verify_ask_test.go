@@ -196,4 +196,57 @@ func TestPlanqueClosesAConnectionsAskThroughDeviceVerifyByTheRequestsFields(t *t
 			t.Errorf("%s: %d %v", name, code, out)
 		}
 	}
+	// A grant with a profile: the ask carries the profile's digest alone, and the phone signs planque's whole approve,
+	// with the profile's words in its own language. planque sends that body itself, and KIFF matches it to the ask by its
+	// two digests before it checks the signature over the body's own hash.
+	pd, wd := strings.Repeat("0c", 32), strings.Repeat("0d", 32)
+	asked := `{"digest":"` + strings.Repeat("0a", 32) + `","kiff_profile":{"profile_sha256":"` + pd + `"}}`
+	if err := store.Open(ctx, asks.Ask{ID: "p1", Tenant: "t1", Subject: "alice", Computer: "dev_mac_p1", Phone: phone.ID, Service: asks.ServicePlanque,
+		Method: http.MethodPost, Host: "planque.kiff.test", Path: path, Body: []byte(asked), BodySHA256: asks.BodySHA256([]byte(asked)),
+		CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
+		t.Fatal(err)
+	}
+	signedBody := `{"digest":"` + strings.Repeat("0a", 32) + `","kiff_profile":{"profile_sha256":"` + pd + `","words_lang":"de","words_sha256":"` + wd + `"}}`
+	withBody := func(b string, key *ecdsa.PrivateKey) map[string]string {
+		f := fields("p1", sign(key, planqueMessage("planque.kiff.test", http.MethodPost, path, asks.BodySHA256([]byte(b)))), http.MethodPost, path, "")
+		delete(f, "body_sha256")
+		f["body"] = base64.StdEncoding.EncodeToString([]byte(b))
+		return f
+	}
+	// Another profile's words, or a body with no words: not this ask's.
+	for _, b := range []string{
+		`{"digest":"` + strings.Repeat("0a", 32) + `","kiff_profile":{"profile_sha256":"` + strings.Repeat("0e", 32) + `","words_sha256":"` + wd + `"}}`,
+		`{"digest":"` + strings.Repeat("0b", 32) + `","kiff_profile":{"profile_sha256":"` + pd + `","words_sha256":"` + wd + `"}}`,
+		asked,
+	} {
+		if _, out := verify(withBody(b, approvalKey)); out["valid"] != false || out["reason"] != "ask_not_this_request" {
+			t.Errorf("signed %s: %v", b, out)
+		}
+	}
+	// The signed body's hash alone can't close it: the ask's bytes aren't the body signed.
+	if _, out := verify(fields("p1", sign(approvalKey, planqueMessage("planque.kiff.test", http.MethodPost, path, asks.BodySHA256([]byte(signedBody)))), http.MethodPost, path, asks.BodySHA256([]byte(signedBody)))); out["valid"] != false || out["reason"] != "ask_not_this_request" {
+		t.Errorf("the signed body's hash alone: %v", out)
+	}
+	// A body and a hash together, or a body that isn't base64: the request's shape is refused.
+	both := withBody(signedBody, approvalKey)
+	both["body_sha256"] = asks.BodySHA256([]byte(signedBody))
+	notBase64 := withBody(signedBody, approvalKey)
+	notBase64["body"] = "not base64!"
+	for name, f := range map[string]map[string]string{"a body and a hash": both, "a body not in base64": notBase64} {
+		if code, out := verify(f); code != http.StatusBadRequest {
+			t.Errorf("%s: %d %v", name, code, out)
+		}
+	}
+	// The device key alone over the right body: never a close.
+	if _, out := verify(withBody(signedBody, deviceKey)); out["valid"] != false {
+		t.Errorf("the device key alone over a profile's approve: %v", out)
+	}
+	// The phone's approval key over the whole approve, the words its own: the ask closes.
+	if code, out := verify(withBody(signedBody, approvalKey)); code != http.StatusOK || out["valid"] != true || out["ask"] != asks.ClosedDone {
+		t.Fatalf("a profile grant's approve: %d %v", code, out)
+	}
+	if got, _ := store.Get(ctx, "p1", now.Add(time.Minute)); got.Status != asks.StatusDone {
+		t.Errorf("the profile ask after: %+v", got)
+	}
+
 }

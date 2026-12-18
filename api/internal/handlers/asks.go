@@ -222,10 +222,10 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A Coach connection's approval: one of this account's grants, its body the
-	// approve the computer showed, hashes only.
+	// grant's digest and its profile's, hashes only.
 	if asks.Matches(asks.GrantApprove, got.Service, got.Method, got.Path) && !asks.GrantApproveAskable(got.Path, id.Tenant, []byte(req.Body)) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
-			"detail": "a connection's ask names one of this account's grants, and its body is the approve shown: {digest, kiff_profile?}, hashes only"})
+			"detail": "a connection's ask names one of this account's grants, and its body is the grant's digest and its profile's: {digest, kiff_profile?: {profile_sha256}}, hashes only, in JCS bytes"})
 		return
 	}
 	expires := now.Add(asks.Lifetime)

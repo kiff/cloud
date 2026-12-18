@@ -177,7 +177,12 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 		Method     string `json:"method"`
 		URI        string `json:"uri"`
 		BodySHA256 string `json:"body_sha256"`
-		SignedAt   string `json:"signed_at"`
+		// Body is the approve body signed, base64, sent in place of
+		// body_sha256: the phone signs the profile's words in its own
+		// language, so the body isn't the ask's bytes, and KIFF matches it
+		// to the ask by its digests (asks.GrantApproveAnswers).
+		Body     string `json:"body"`
+		SignedAt string `json:"signed_at"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request"})
@@ -186,7 +191,7 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 	var asked *asks.Ask
 	var message []byte
 	if req.Ask != "" {
-		a, msg, status, detail := h.askedMessage(r, id.Tenant, req.Ask, req.Message, req.Window, req.Method, req.URI, req.BodySHA256, req.SignedAt)
+		a, msg, status, detail := h.askedMessage(r, id.Tenant, req.Ask, req.Message, req.Window, req.Method, req.URI, req.BodySHA256, req.Body, req.SignedAt)
 		if status != 0 {
 			writeJSON(w, status, map[string]string{"error": "invalid_request", "detail": detail})
 			return
@@ -240,7 +245,10 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 		status := asks.ClosedChanged
 		if key == auth.KeyCritical {
 			var cerr error
-			status, cerr = asks.Closer{Store: h.asks}.CloseAsk(r.Context(), asked.ID, id.Tenant, d.ID, asks.ServicePlanque, req.Method, req.URI, req.BodySHA256, now)
+			// The request was matched to the ask already (askedMessage): by the
+			// body's hash, or a signed body by its digests. The close is on the
+			// ask's own body.
+			status, cerr = asks.Closer{Store: h.asks}.CloseAsk(r.Context(), asked.ID, id.Tenant, d.ID, asks.ServicePlanque, req.Method, req.URI, asked.BodySHA256, now)
 			if cerr != nil {
 				writeServerError(w, r, http.StatusServiceUnavailable, cerr)
 				return
@@ -418,7 +426,15 @@ func verifySignature(keyDER, message []byte, sigB64 string) bool {
 // sha256 and signed_at. A status is a refusal of the request's shape (with
 // detail); a nil message with no status is a valid:false answer (detail is
 // its reason).
-func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, message, window, method, uri, bodySHA, signedAt string) (asks.Ask, []byte, int, string) {
+func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, message, window, method, uri, bodySHA, body64, signedAt string) (asks.Ask, []byte, int, string) {
+	var body []byte
+	if body64 != "" {
+		var err error
+		if body, err = base64.StdEncoding.DecodeString(body64); err != nil || len(body) == 0 || bodySHA != "" {
+			return asks.Ask{}, nil, http.StatusBadRequest, "body is the base64 of the body signed, sent in place of body_sha256"
+		}
+		bodySHA = asks.BodySHA256(body)
+	}
 	switch {
 	case h.asks == nil:
 		return asks.Ask{}, nil, http.StatusBadRequest, "asks aren't verified here"
@@ -443,6 +459,13 @@ func (h *DeviceVerifyHandler) askedMessage(r *http.Request, tenant, askID, messa
 	}
 	if a.Service != asks.ServicePlanque {
 		return asks.Ask{}, nil, 0, "not_a_planque_ask"
+	}
+	// The request is this ask's: its body's bytes (body_sha256), or a signed
+	// body whose digests are the ask's (body), on the ask's own path. Anything
+	// else fails here, so the signature is never checked for a request the ask
+	// didn't name.
+	if body != nil && !asks.GrantApproveAnswers(a.Body, body) || body == nil && bodySHA != a.BodySHA256 || uri != a.Path {
+		return asks.Ask{}, nil, 0, "ask_not_this_request"
 	}
 	msg := strings.Join([]string{"planque.request.v1", "https://" + a.Host, tenant, method, uri, bodySHA, signedAt}, "\n")
 	return a, []byte(msg), 0, ""

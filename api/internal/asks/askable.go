@@ -60,7 +60,7 @@ var Askable = []Route{
 	// Coach's tools step: only the control server's tools (BatchAskable).
 	{ServiceGateway, http.MethodPost, "/v1/connections/batch"},
 	// A Coach connection's approval: planque's grant approve alone, its body
-	// the approve the computer showed, hashes only (GrantApproveAskable).
+	// the grant's and the profile's digests (GrantApproveAskable).
 	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"},
 }
 
@@ -70,49 +70,91 @@ var GrantApprove = []Route{{ServicePlanque, http.MethodPost, "/v1/accounts/{tena
 
 // GrantApproveAskable reports whether a grant ask may go to the phone: the
 // grant is one of tenant's, by planque's id shape ("grt_" and 16 base64url
-// characters), and body is the approve the computer showed and nothing else,
-// {digest, kiff_profile?} with lowercase hex sha256 values and a language tag,
-// in its JCS bytes.
-// Hashes only, so the computer can't show the phone words of its own; the
-// phone builds the same body from its own read of the grant and signs only
-// when they're the same bytes. No site change, scope, or Setup's kinds: those
-// are the phone's own approve, never asked.
+// characters), and body is the grant's digest and, for a grant with a
+// profile, the profile's digest, and nothing else: {digest, kiff_profile?:
+// {profile_sha256}}, lowercase hex, in its JCS bytes. Hashes only, so the
+// computer can't show the phone words of its own. The profile's words are in
+// the phone's language, which the computer can't know: the phone reads the
+// grant and the words itself, checks both digests against the ask, and signs
+// planque's whole approve body with the words it read (GrantApproveAnswers).
+// No site change, scope, or Setup's kinds: those are the phone's own approve,
+// never asked.
 func GrantApproveAskable(path, tenant string, body []byte) bool {
 	parts := strings.Split(path, "/")
 	// "", v1, accounts, {tenant}, grants, {id}, approve
-	if len(parts) != 7 || parts[3] != tenant || tenant == "" || !grantID(parts[5]) || !noRepeatedKeys(body) {
+	if len(parts) != 7 || parts[3] != tenant || tenant == "" || !grantID(parts[5]) {
 		return false
+	}
+	_, ok := grantApprove(body, false)
+	return ok
+}
+
+// GrantApproveAnswers says whether signed, the approve body the phone
+// signed, answers asked, a grant ask's body: the same grant digest, and the
+// same profile when there is one. The phone adds the profile's words in its
+// own language (words_sha256 and words_lang), which a computer can't know;
+// planque applies them only on KIFF's profile approval, which checks those
+// words against the profile, as for an approve with no ask.
+func GrantApproveAnswers(asked, signed []byte) bool {
+	a, ok := grantApprove(asked, false)
+	if !ok {
+		return false
+	}
+	s, ok := grantApprove(signed, true)
+	return ok && a == s
+}
+
+// grantApprove reads a grant approve body in its JCS bytes alone (keys
+// sorted, no whitespace, no repeated or unknown field, lowercase hex, an
+// empty language left out), and answers what an ask matches on: the grant
+// digest and the profile's digest ("" with no profile). An ask's body
+// (signed false) carries the profile's digest alone; a signed body (signed
+// true) carries the words the phone signed too. Its values are hex and a
+// language tag, so nothing in it is escaped.
+func grantApprove(body []byte, signed bool) (struct{ digest, profile string }, bool) {
+	var out struct{ digest, profile string }
+	if !noRepeatedKeys(body) {
+		return out, false
 	}
 	var req struct {
 		Digest  string `json:"digest"`
 		Profile *struct {
-			ProfileSHA256 string `json:"profile_sha256"`
-			WordsSHA256   string `json:"words_sha256"`
-			WordsLang     string `json:"words_lang"`
+			ProfileSHA256 string  `json:"profile_sha256"`
+			WordsSHA256   *string `json:"words_sha256"`
+			WordsLang     *string `json:"words_lang"`
 		} `json:"kiff_profile"`
 	}
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil || dec.More() || !hexSHA256(req.Digest) {
-		return false
+		return out, false
 	}
-	if p := req.Profile; p != nil && (!hexSHA256(p.ProfileSHA256) || !hexSHA256(p.WordsSHA256) || !langTag(p.WordsLang)) {
-		return false
-	}
-	// Only its JCS bytes (keys sorted, no whitespace, an empty language left
-	// out): the phone rebuilds those from its own read and signs only when
-	// they're equal, and the ask closes on their hash. Any other form of the
-	// same values would end stale every time. Its values are hex and a
-	// language tag, so nothing in it is escaped.
 	canonical := `{"digest":"` + req.Digest + `"`
 	if p := req.Profile; p != nil {
-		canonical += `,"kiff_profile":{"profile_sha256":"` + p.ProfileSHA256 + `"`
-		if p.WordsLang != "" {
-			canonical += `,"words_lang":"` + p.WordsLang + `"`
+		if !hexSHA256(p.ProfileSHA256) {
+			return out, false
 		}
-		canonical += `,"words_sha256":"` + p.WordsSHA256 + `"}`
+		canonical += `,"kiff_profile":{"profile_sha256":"` + p.ProfileSHA256 + `"`
+		if signed {
+			if p.WordsSHA256 == nil || !hexSHA256(*p.WordsSHA256) || p.WordsLang != nil && (*p.WordsLang == "" || !langTag(*p.WordsLang)) {
+				return out, false
+			}
+			if p.WordsLang != nil {
+				canonical += `,"words_lang":"` + *p.WordsLang + `"`
+			}
+			canonical += `,"words_sha256":"` + *p.WordsSHA256 + `"`
+		} else if p.WordsSHA256 != nil || p.WordsLang != nil {
+			// The words are the phone's, in its own language: never the computer's.
+			return out, false
+		}
+		canonical += `}`
+		out.profile = p.ProfileSHA256
 	}
-	return string(body) == canonical+"}"
+	if string(body) != canonical+"}" {
+		return out, false
+	}
+	out.digest = req.Digest
+	return out, true
 }
 
 func grantID(id string) bool {
