@@ -41,7 +41,7 @@ func TestAWindowCountsOnlyForWhatOpenedIt(t *testing.T) {
 	}
 	window := func(openedBy []byte) auth.ApprovalWindow {
 		return auth.ApprovalWindow{ID: "win_1", Tenant: "t1", Subject: "alice", DeviceID: "dev_pc", SessionID: "sess-pc",
-			OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(openedBy)}
+			OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(openedBy)}
 	}
 	for _, c := range []struct {
 		name     string

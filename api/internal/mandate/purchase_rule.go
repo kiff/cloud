@@ -11,7 +11,8 @@ import (
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
 // purchase asked of the owner, or, in "Buy within these limits", decided by
-// KIFF when it's inside each limit, and held for the owner when it isn't.
+// KIFF when it's inside each limit. In either mode a purchase over one of the
+// rule's figures is refused without asking.
 // Buying moves money, so the grant must open money (K4). Amounts are in
 // Currency's minor units.
 type PurchaseRule struct {

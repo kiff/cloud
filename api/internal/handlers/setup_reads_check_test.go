@@ -78,7 +78,7 @@ func newApprovalCheckWorld(t *testing.T) *approvalCheckWorld {
 		t.Fatal(err)
 	}
 	w.window = auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: w.dev.ID, SessionID: sess.ID,
-		OpenedAt: w.now, ExpiresAt: w.now.Add(auth.WindowLength), CapAt: w.now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(ader)}
+		OpenedAt: w.now, ExpiresAt: w.now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(ader)}
 	if err := w.windows.Open(w.ctx, w.window); err != nil {
 		t.Fatal(err)
 	}

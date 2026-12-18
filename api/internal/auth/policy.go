@@ -336,8 +336,10 @@ var PhoneSignedRules = []string{
 	"POST /v1/me/device/relink",
 	// Opening an approval window (kiff/tafs#494): the approval key signs
 	// it, behind the fingerprint, so the handler refuses a device-signed
-	// opening. Closing it takes nothing: the device key.
+	// opening. Renewing it while the person uses the app, and closing it,
+	// take nothing: the device key.
 	"POST /v1/me/window",
+	"POST /v1/me/window/{id}/renew",
 	"POST /v1/me/window/{id}/close",
 	// Pairing a computer (the desktop client contract, §5): the approval key signs
 	// it, and the handler refuses a session that has none.
@@ -921,6 +923,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/device/approval-key":         membership.CapPersonal,
 	"POST /v1/me/device/relink":               membership.CapPersonal,
 	"POST /v1/me/window":                      membership.CapPersonal,
+	"POST /v1/me/window/{id}/renew":           membership.CapPersonal,
 	"POST /v1/me/window/{id}/close":           membership.CapPersonal,
 	"POST /v1/me/pairings":                    membership.CapPersonal,
 	"POST /v1/me/passkeys":                    membership.CapPersonal,
@@ -1464,8 +1467,15 @@ func (p *RoutePolicy) verifySigned(w http.ResponseWriter, r *http.Request, id Id
 			"message": "this signed request was already made; sign it again to repeat it"})
 		return SignedWith{}, false
 	}
-	// An approval inside the window doesn't restart it: it ends WindowLength
-	// after the fingerprint that opened it.
+	// A routine approval inside the window is a use: the window slides to
+	// WindowIdle from now (ApprovalWindow.Slid). Only after the signature is
+	// fresh, so a replay never keeps a window open. A slide that can't be
+	// written leaves the approval as it is: the window then ends sooner.
+	if with.Window != "" {
+		if _, err := p.windows.Slide(r.Context(), with.Window, now); err != nil {
+			slog.WarnContext(r.Context(), "window: sliding failed", slog.String("err", err.Error()))
+		}
+	}
 	return with, true
 }
 

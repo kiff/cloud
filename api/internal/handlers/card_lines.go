@@ -31,8 +31,9 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		}
 		// KIFF's gate on the grant (withKindFloors put it there first): where
 		// every call asks, the opening in the class it was decided in says so.
-		asksIn := everyCallAsksIn(g)
+		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
+		gr.HomeBeside = g[homeBesideKey] == true
 		// An opening whose calls run within the Cards' figures, while the
 		// grant's other calls ask (gate_within), says nothing of asking.
 		within := map[int]bool{}
@@ -42,7 +43,8 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		for j, o := range jsonObjects(g["opens"]) {
 			class := jsonStr(o["class"])
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: class, Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn && !within[j]})
+				Unproved: isUnproved(unproved.unproved, gr.Action), EachAsks: asksIn != "" && class == asksIn && !within[j],
+				AccessAsks: accessIn != "" && class == accessIn})
 		}
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
@@ -77,6 +79,89 @@ func everyCallAsksIn(g map[string]any) string {
 	unknown, _ := g["kind_unknown"].(bool)
 	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
 	return class
+}
+
+// accessAsksIn is the class a shown grant's calls are decided in when
+// KIFF's gate asks the owner before the calls that would give someone
+// access (gate asks, gate_why access), else "": its opening says so, as one
+// whose every call asks does (everyCallAsksIn).
+func accessAsksIn(g map[string]any) string {
+	if jsonStr(g["gate"]) != gateAsks || jsonStr(g["gate_why"]) != gateWhyAccess {
+		return ""
+	}
+	unknown, _ := g["kind_unknown"].(bool)
+	class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
+	return class
+}
+
+// homeBesideKey marks, for its lines alone, a grant of a Card that refuses
+// past its limits whose calls another Card comes home for: one in force beside
+// it (withKindFloorsBeside), or another of the same draft (withHomeBeside).
+// It's taken off before anything is shown: a Card body can't carry it.
+const homeBesideKey = "home_beside"
+
+// withHomeBeside marks, on each of a draft's Cards that refuses past its
+// limits, each grant whose calls another Card of the draft comes home for:
+// issued together, they're read together on a call (withOwnerAsk), as the
+// refused-and-held pair a money rule is written as. Each Card is decoded once
+// (draftedCard), and only a Card read for the same reader counts
+// (mandate.SameReader, as for Cards in force), with a grant that applies
+// where mandate.AppliesBeside says so. A Card that doesn't decode pairs with
+// none: its lines say what it says alone.
+func withHomeBeside(cards []map[string]any) {
+	ms := make([]mandate.Mandate, len(cards))
+	ok := make([]bool, len(cards))
+	for i, c := range cards {
+		ms[i], ok[i] = draftedCard(c)
+	}
+	for i, c := range cards {
+		if !ok[i] || ms[i].ComesHome() {
+			continue
+		}
+		for k, g := range jsonObjects(c["grants"]) {
+			if k >= len(ms[i].Grants) || !strings.EqualFold(ms[i].Grants[k].Action, jsonStr(g["action"])) {
+				continue
+			}
+			mine := ms[i].Grants[k]
+			for j, o := range ms {
+				if j == i || !ok[j] || !o.ComesHome() || !mandate.SameReader(ms[i], o) {
+					continue
+				}
+				for _, x := range o.Grants {
+					if strings.EqualFold(x.Action, mine.Action) && mandate.AppliesBeside(x, mine) {
+						g[homeBesideKey] = true
+					}
+				}
+			}
+		}
+	}
+}
+
+// draftedCard is a drafted Card's terms as a Card (toMandate), with the
+// policy it is shown with (on_exceed, as the draft would issue it), for
+// reading it beside the draft's other Cards. false when it doesn't decode.
+func draftedCard(c map[string]any) (mandate.Mandate, bool) {
+	b, err := json.Marshal(c)
+	if err != nil {
+		return mandate.Mandate{}, false
+	}
+	var body mandateBody
+	if json.Unmarshal(b, &body) != nil {
+		return mandate.Mandate{}, false
+	}
+	m, err := toMandate(body, "")
+	if err != nil {
+		return mandate.Mandate{}, false
+	}
+	m.OnExceed = jsonStr(c["on_exceed"])
+	return m, true
+}
+
+// dropHomeBeside takes homeBesideKey off a shown Card's grants.
+func dropHomeBeside(card map[string]any) {
+	for _, g := range jsonObjects(card["grants"]) {
+		delete(g, homeBesideKey)
+	}
 }
 
 // roomKeptKey marks, for its lines alone, a revision's total that issuing
@@ -193,6 +278,12 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 		all = append(all, shownCard(c, unproved).Grants...)
 	}
 	alike := cardwords.Alike(all)
+	withHomeBeside(cards)
+	defer func() {
+		for _, c := range cards {
+			dropHomeBeside(c)
+		}
+	}()
 	for _, c := range cards {
 		// A window without words was refused at submit (draftCards); a Card
 		// that has one anyway shows no lines rather than a guessed one.
@@ -226,6 +317,7 @@ func withInForceLines(v map[string]any, self *mandate.Mandate, unproved cardTool
 	}
 	withKindFloorsBeside(shown, self, classes, beside, now)
 	withOwnLines(shown, unproved, w)
+	dropHomeBeside(shown)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
 	}

@@ -33,11 +33,42 @@ type Cards struct {
 	MoreRefused  string
 	ThenRefused  string
 	EachCallAsks string
+	// AccessCallAsks is said on an opening whose calls KIFF asks the owner
+	// about only where one would give someone access (the grant's gate_why
+	// is access): the Card's limits don't let such a call run on its own.
+	AccessCallAsks string
+	// AccessCallRefused is said in its place on a Card that refuses past
+	// its limits: KIFF's ask on such a call is a breach that Card refuses,
+	// so the call never reaches the owner.
+	AccessCallRefused string
 	// EachCallRefused is a count of 0 on a Card that refuses past its
 	// limits: every call is refused, so it is the Card's one line under its
 	// grants' names, with no figure, total or opening that reads as a call
 	// it lets through.
 	EachCallRefused string
+	// The category lines: what a taf may do, by kind of action, as the
+	// person reads it under a Card. A group line is a category's name
+	// labelled with its group's words ("Money: asks you first"); the four
+	// groups and the seven categories are the apps' own words for them.
+	// CatClosed names every other change, send or share, under GroupCant.
+	// An unclear step reads LineUnclearAsks where a Card holds such calls,
+	// else LineUnclearCant. A door's line is labelled Replying(door), with
+	// GroupGoesAhead or GroupAsksFirst. None of these carries a figure.
+	GroupGoesAhead  string
+	GroupAsksFirst  string
+	GroupHandsToYou string
+	GroupCant       string
+	CatRead         string
+	CatSearch       string
+	CatChange       string
+	CatSend         string
+	CatIdentity     string
+	CatDataOut      string
+	CatMoney        string
+	CatClosed       string
+	LineUnclearAsks string
+	LineUnclearCant string
+	Replying        func(door string) string
 	// A grant whose signed kind is below its tool's class says so on a line
 	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
 	// write, KindYouSaidNoDelete for a delete lowered to irreversible,
@@ -173,7 +204,10 @@ type Cards struct {
 	TypedNotChecked string
 	PriceUpTo       func(amount, list string) string
 	ShopKinds       map[string]string
-	PriceReasons    map[string]string
+	// PurchaseOverRefused follows a purchase line's last figure: a purchase
+	// over any of them is refused without asking, in either mode.
+	PurchaseOverRefused string
+	PriceReasons        map[string]string
 	// PaysOnly is the ways a purchase rule lets a purchase be paid, in the
 	// owner's order (PayWays' words, numbered and joined by "; "): shown
 	// whenever the rule names ways, since the owner signs them.

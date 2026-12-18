@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -128,6 +129,43 @@ func (c *Client) PutDraftBearer(ctx context.Context, bearer string, yaml []byte)
 	default:
 		return nil, fmt.Errorf("apiclient: put draft unexpected status %d: %s",
 			resp.StatusCode, strings.TrimSpace(string(respBody)))
+	}
+}
+
+// ErrAccountUnitUnknown is a template draft whose amounts need the
+// account's currency when its connected money tools don't name exactly one:
+// nothing was saved.
+var ErrAccountUnitUnknown = errors.New("apiclient: the account's currency isn't known for this template")
+
+// PutTemplateDraftBearer saves one of KIFF's standard domains, by its slug,
+// as the tenant's draft (PUT /v1/me/domain/draft?template=<slug>, no body):
+// KIFF writes its YAML from its catalogue. Nothing comes into force until
+// the person signs the draft. 409 account_unit_unknown → ErrAccountUnitUnknown;
+// 403 → ErrDomainLimitReached (its code) or ErrDomainManageForbidden; 401 →
+// ErrUnauthorized.
+func (c *Client) PutTemplateDraftBearer(ctx context.Context, bearer, slug string) (*Draft, error) {
+	resp, err := c.doRaw(ctx, bearer, http.MethodPut, "/v1/me/domain/draft?template="+url.QueryEscape(slug), nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	switch resp.StatusCode {
+	case http.StatusOK:
+		var d Draft
+		if err := json.Unmarshal(body, &d); err != nil {
+			return nil, fmt.Errorf("apiclient: decode template draft: %w", err)
+		}
+		return &d, nil
+	case http.StatusUnauthorized:
+		return nil, ErrUnauthorized
+	case http.StatusForbidden:
+		return nil, forbiddenErr(body)
+	case http.StatusConflict:
+		return nil, ErrAccountUnitUnknown
+	default:
+		return nil, fmt.Errorf("apiclient: PUT /v1/me/domain/draft?template=%s unexpected status %d: %s",
+			slug, resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 }
 

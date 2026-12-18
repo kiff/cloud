@@ -125,8 +125,9 @@ func (r *windowRig) routine(path, window string) (int, map[string]any) {
 
 // kiff/tafs#494: one fingerprint opens a window, held by KIFF; inside it a
 // routine action is a tap, signed with the device key and the window's id;
-// a critical action still needs the approval key; the window restarts with
-// each approval, ends at its cap, and ends on Close, a halt, or expiry.
+// a critical action still needs the approval key; each tap slides the
+// window to 5 minutes from it, with no other cap, and it ends after 5
+// minutes with no use, on Close, or on a halt.
 func TestAFingerprintOpensAWindowThenTapsSignRoutineActions(t *testing.T) {
 	t.Parallel()
 	r := newWindowRig(t)
@@ -159,9 +160,9 @@ func TestAFingerprintOpensAWindowThenTapsSignRoutineActions(t *testing.T) {
 	if code, out := r.routine("/v1/me/mandates", win); code != http.StatusCreated || out["key"] != auth.KeyDevice || out["window"] != win {
 		t.Fatalf("a routine action inside the window: %d %v", code, out)
 	}
-	// The approval didn't restart it: 5 minutes from the fingerprint.
-	if w, _ := r.windows.Get(context.Background(), win); !w.ExpiresAt.Equal(w.OpenedAt.Add(5 * time.Minute)) {
-		t.Errorf("an approval extended the window: expires %v", w.ExpiresAt)
+	// The tap slid it: 5 minutes from the tap.
+	if w, _ := r.windows.Get(context.Background(), win); !w.ExpiresAt.Equal(r.now.Add(5 * time.Minute)) {
+		t.Errorf("a tap at 1:00 left the window expiring at %v", w.ExpiresAt)
 	}
 	// Replayed: refused.
 	code, out := r.call(r.phone, http.MethodPost, "/v1/me/mandates", `{"n":`+r.now.Format("150405")+`}`,
@@ -192,23 +193,20 @@ func TestAFingerprintOpensAWindowThenTapsSignRoutineActions(t *testing.T) {
 	if code, out := r.routine("/v1/keys", win); code != http.StatusCreated || out["key"] != auth.KeyDevice || out["window"] != "" {
 		t.Errorf("a device-key route with a window: %d %v", code, out)
 	}
-	// One fingerprint covers up to 5 minutes, however often it's used: a tap
-	// at 4:00 and one at 4:59 are taps; at 5:01 the next takes the fingerprint.
+	// Five minutes with no use end it, and only that: a tap at 5:30, past
+	// the opening's 5 minutes but within 5 of the last tap, is a tap; 5
+	// minutes and a second after it, the next takes the fingerprint.
 	opened, _ := r.windows.Get(context.Background(), win)
-	r.now = opened.OpenedAt.Add(4 * time.Minute)
+	r.now = opened.OpenedAt.Add(5*time.Minute + 30*time.Second)
 	if code, out := r.routine("/v1/me/mandates", win); code != http.StatusCreated {
-		t.Fatalf("a tap at 4:00: %d %v", code, out)
+		t.Fatalf("a tap at 5:30, 4:30 after the last: %d %v", code, out)
 	}
-	r.now = opened.OpenedAt.Add(4*time.Minute + 59*time.Second)
-	if code, out := r.routine("/v1/me/mandates", win); code != http.StatusCreated {
-		t.Fatalf("a tap at 4:59: %d %v", code, out)
-	}
-	r.now = opened.OpenedAt.Add(5*time.Minute + time.Second)
+	r.now = r.now.Add(5*time.Minute + time.Second)
 	if code, out := r.routine("/v1/me/mandates", win); code != http.StatusForbidden || out["error"] != "window_required" {
-		t.Errorf("a tap at 5:01, after taps at 4:00 and 4:59: %d %v", code, out)
+		t.Errorf("a tap 5:01 after the last: %d %v", code, out)
 	}
 	if code, out := r.call(r.phone, http.MethodGet, "/v1/me/window", "", ""); code != http.StatusOK || out["window"] != nil || out["words"] != "Your fingerprint or face at the next approval" {
-		t.Errorf("reading past 5 minutes: %d %v", code, out)
+		t.Errorf("reading after 5 minutes with no use: %d %v", code, out)
 	}
 
 	// A fresh fingerprint opens a new window; Close ends it.
@@ -271,7 +269,7 @@ func TestANewApprovalKeyEndsTheSessionsWindows(t *testing.T) {
 	r.policed = auth.DefaultRoutePolicy().WithWindows(r.windows).WithClock(func() time.Time { return r.now }).Wrap(inner)
 	// A window the session opened earlier, under a key it no longer has.
 	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "tenant-1", Subject: "user-abc", DeviceID: "dev_phone", SessionID: "sess-phone",
-		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowLength), CapAt: r.now.Add(auth.WindowCap), OpenedBy: "old key"}
+		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowIdle), OpenedBy: "old key"}
 	if err := r.windows.Open(context.Background(), win); err != nil {
 		t.Fatal(err)
 	}
@@ -368,7 +366,7 @@ func TestDeviceVerifySaysWhichKeyAndCountsAWindowOnlyFromTheSignedBytes(t *testi
 		t.Fatal(err)
 	}
 	windows := auth.NewMemoryWindowStore()
-	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: d.ID, SessionID: "sess-1", OpenedAt: now, ExpiresAt: now.Add(auth.WindowLength), CapAt: now.Add(auth.WindowCap),
+	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: d.ID, SessionID: "sess-1", OpenedAt: now, ExpiresAt: now.Add(auth.WindowIdle),
 		OpenedBy: auth.DeviceKeyFingerprint(approvalDER)}
 	if err := windows.Open(ctx, win); err != nil {
 		t.Fatal(err)
@@ -474,5 +472,116 @@ func TestDidThisHappenNoNeedsTheApprovalKeyEvenInsideAWindow(t *testing.T) {
 	}
 	if code, out := r.call(r.phone, http.MethodPost, check, "", ""); code != http.StatusForbidden {
 		t.Fatalf("not sure unsigned: %d %v", code, out)
+	}
+}
+
+// renew is the app's renewal of window, signed by the device key.
+func (r *windowRig) renew(id auth.Identity, window string) (int, map[string]any) {
+	path := "/v1/me/window/" + window + "/renew"
+	return r.call(id, http.MethodPost, path, "", signRequest(r.t, r.device, "tenant-1", http.MethodPost, path, "", r.now))
+}
+
+// Invariant: while the person uses the app, its renewal slides the window 5 minutes from the use, signed by the device key, for the session that opened it alone; it never reopens a window that ended
+// Category: authority
+// Attack: a renewal after the window expired or closed, from another session on the phone, or another phone, keeps the taps going without a fingerprint
+// Refused: those answer window_required or no_such_window and the window stays as it was; an unsigned renewal is refused by the route policy
+func TestARenewalSlidesTheWindowOnlyWhileItIsOpenForItsSession(t *testing.T) {
+	t.Parallel()
+	r := newWindowRig(t)
+	win := r.open()
+	start := r.now
+
+	// In use at 4:00: open until 9:00, so a tap at 8:00 is a tap.
+	r.now = start.Add(4 * time.Minute)
+	code, out := r.renew(r.phone, win)
+	if w, _ := out["window"].(map[string]any); code != http.StatusOK || w["expires"] != start.Add(9*time.Minute).Format(time.RFC3339) || w["open"] != true {
+		t.Fatalf("a renewal at 4:00: %d %v", code, out)
+	}
+	if _, has := out["window"].(map[string]any)["cap"]; has {
+		t.Errorf("a window served with a cap: %v", out)
+	}
+	// Within 30 seconds of the last slide: nothing moves.
+	r.now = start.Add(4*time.Minute + 20*time.Second)
+	if code, out := r.renew(r.phone, win); code != http.StatusOK || out["window"].(map[string]any)["expires"] != start.Add(9*time.Minute).Format(time.RFC3339) {
+		t.Errorf("a renewal 20 seconds later: %d %v", code, out)
+	}
+	r.now = start.Add(8 * time.Minute)
+	if code, out := r.routine("/v1/me/mandates", win); code != http.StatusCreated {
+		t.Fatalf("a tap at 8:00 after a renewal at 4:00: %d %v", code, out)
+	}
+
+	// Another session on the same phone, holding the same key, renews nothing.
+	other := r.phone
+	other.DeviceSessionID = "sess-other"
+	if code, out := r.renew(other, win); code != http.StatusConflict || out["error"] != "window_required" {
+		t.Errorf("another session's renewal: %d %v", code, out)
+	}
+	// Another phone's renewal reads as no window.
+	elsewhere := r.phone
+	elsewhere.DeviceID = "dev_other"
+	r.now = r.now.Add(time.Second) // its own signature, not a replay of the last
+	if code, out := r.renew(elsewhere, win); code != http.StatusNotFound || out["error"] != "no_such_window" {
+		t.Errorf("another phone's renewal: %d %v", code, out)
+	}
+	// Unsigned: the route policy refuses it before the handler.
+	path := "/v1/me/window/" + win + "/renew"
+	if code, _ := r.call(r.phone, http.MethodPost, path, "", ""); code != http.StatusForbidden {
+		t.Errorf("an unsigned renewal: %d", code)
+	}
+	if w, _ := r.windows.Get(context.Background(), win); !w.ExpiresAt.Equal(start.Add(13 * time.Minute)) {
+		t.Errorf("refused renewals moved the window to %v", w.ExpiresAt)
+	}
+
+	// 5 minutes with no use: ended, and a renewal never reopens it.
+	r.now = start.Add(13*time.Minute + time.Second)
+	if code, out := r.renew(r.phone, win); code != http.StatusConflict || out["error"] != "window_required" {
+		t.Errorf("a renewal after 5 minutes with no use: %d %v", code, out)
+	}
+	if code, out := r.routine("/v1/me/mandates", win); code != http.StatusForbidden || out["error"] != "window_required" {
+		t.Errorf("a tap after a late renewal: %d %v", code, out)
+	}
+
+	// Closed by the app (the screen locked): a renewal never reopens it.
+	win2 := r.open()
+	close := "/v1/me/window/" + win2 + "/close"
+	if code, _ := r.call(r.phone, http.MethodPost, close, `{}`, signRequest(t, r.device, "tenant-1", http.MethodPost, close, `{}`, r.now)); code != http.StatusOK {
+		t.Fatalf("closing: %d", code)
+	}
+	r.now = r.now.Add(time.Minute)
+	if code, out := r.renew(r.phone, win2); code != http.StatusConflict || out["error"] != "window_required" {
+		t.Errorf("a renewal after Close: %d %v", code, out)
+	}
+	if code, out := r.routine("/v1/me/mandates", win2); code != http.StatusForbidden || out["error"] != "window_required" {
+		t.Errorf("a tap after Close and a renewal: %d %v", code, out)
+	}
+}
+
+// Invariant: a replayed routine approval never slides the window: only a fresh signature is a use
+// Category: authority
+// Attack: a signed request inside the window, sent again later, keeps the window open with no one using the app
+// Refused: the replay answers signature_replayed and the window's end stays where the first approval put it
+func TestAReplayedApprovalNeverSlidesTheWindow(t *testing.T) {
+	t.Parallel()
+	r := newWindowRig(t)
+	win := r.open()
+	start := r.now
+	r.now = start.Add(time.Minute)
+	body := `{"n":1}`
+	sig := signRequestWindow(t, r.device, "tenant-1", http.MethodPost, "/v1/me/mandates", body, r.now, win)
+	if code, out := r.call(r.phone, http.MethodPost, "/v1/me/mandates", body, sig); code != http.StatusCreated {
+		t.Fatalf("the approval: %d %v", code, out)
+	}
+	slid, _ := r.windows.Get(context.Background(), win)
+	if !slid.ExpiresAt.Equal(start.Add(6 * time.Minute)) {
+		t.Fatalf("the approval at 1:00 left the window ending at %v", slid.ExpiresAt)
+	}
+	// The same signed request, 2 minutes later: within the signature's time,
+	// past the 30-second floor, so a slide would show.
+	r.now = start.Add(3 * time.Minute)
+	if code, out := r.call(r.phone, http.MethodPost, "/v1/me/mandates", body, sig); code != http.StatusConflict || out["error"] != "signature_replayed" {
+		t.Errorf("the replay: %d %v", code, out)
+	}
+	if w, _ := r.windows.Get(context.Background(), win); !w.ExpiresAt.Equal(slid.ExpiresAt) {
+		t.Errorf("a replay moved the window's end from %v to %v", slid.ExpiresAt, w.ExpiresAt)
 	}
 }

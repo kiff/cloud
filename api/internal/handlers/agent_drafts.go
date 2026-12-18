@@ -20,6 +20,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -133,8 +134,12 @@ type agentDraftBody struct {
 	// carries it whenever KIFF fills anything, and a submit carrying one is
 	// taken only while KIFF fills exactly those: otherwise read_again.
 	OpeningsDigest string `json:"openings_digest,omitempty"`
-	// Lines are the lines its owner reads (cardlines): the Card as lines by
-	// category. Part of the draft's version; never what a Card enforces.
+	// Doors are the taf's doors and how each replies: KIFF draws a send line
+	// for each replying door among the draft's lines (cardlines.Draw).
+	Doors []cardlines.Door `json:"doors,omitempty"`
+	// Lines were the lines Coach wrote for the owner. KIFF now draws them
+	// itself, so what's sent here is never read or shown; the field is
+	// accepted until tafs stops sending it, in the same batch.
 	Lines json.RawMessage `json:"lines,omitempty"`
 }
 
@@ -436,7 +441,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	// The person who may confirm it has, by submitting it: then the openings
 	// KIFF fills are the ones they read, or nothing is taken.
 	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
-	r = withDraftLines(r, body.Lines)
+	r = withDraftDoors(r, body.Doors)
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
 }
 
@@ -532,6 +537,18 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	for _, k := range []string{"no_tools", "revision", "retires"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
+		}
+	}
+	// The lines the owner will read, by category, as KIFF draws them for the
+	// Cards stored: what the preview shows is what the draft carries.
+	drawn, err := h.drawLines(r, tenantID, plan.cards, body.Doors)
+	if errors.Is(err, cardlines.ErrUnclearUnheld) {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})
+		return
+	}
+	if raw, _ := json.Marshal(drawn); len(drawn) > 0 {
+		if lines := categoryLinesView(raw, wordsIn(replyLanguage(r))); lines != nil {
+			v["category_lines"] = lines
 		}
 	}
 	writeJSON(w, http.StatusOK, v)
@@ -687,8 +704,8 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
 	}
-	if len(d.Lines) > 0 {
-		v["lines"] = d.Lines // what its owner reads, by category (cardlines)
+	if lines := categoryLinesView(d.Lines, w); lines != nil {
+		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines)
 	}
 	if len(d.Retires) > 0 {
 		retires := make([]map[string]any, len(d.Retires))

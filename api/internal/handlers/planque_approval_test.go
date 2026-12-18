@@ -82,7 +82,7 @@ func (r *planqueRig) phone(tenant, subject string) planquePhone {
 func (r *planqueRig) open(p planquePhone, openedBy []byte) auth.ApprovalWindow {
 	r.t.Helper()
 	w := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: p.tenant, Subject: p.subject, DeviceID: p.device, SessionID: p.session,
-		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowLength), CapAt: r.now.Add(auth.WindowCap), OpenedBy: auth.DeviceKeyFingerprint(openedBy)}
+		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(openedBy)}
 	if err := r.windows.Open(r.ctx, w); err != nil {
 		r.t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func planqueSign(k *ecdsa.PrivateKey, msg string) string {
 }
 
 // The owner's approval of a profile, as planque forwards it: v1 signed by
-// the device's key, as before windows; v2 signed by the device key inside
+// the device's key, as before windows, or by its approval key; v2 signed by the device key inside
 // an approval window that is open for that phone, person and account and
 // was opened by the approval key the session holds now. Every other v2 is
 // refused (kiff/tafs#494: the v30 phone's approvals were refused as
@@ -176,9 +176,13 @@ func TestAProfileApprovalSignedInsideAWindowCounts(t *testing.T) {
 	refused("v2 naming a window that isn't open", check(alice.device, stranger, planqueSign(alice.deviceKey, stranger)), "window_required")
 	// Another phone of the same person names this phone's window.
 	refused("v2 from another phone", check(otherPhone.device, v2, planqueSign(otherPhone.deviceKey, v2)), "window_required")
-	// A v2 signed by the approval key, or a v1 by the approval key: not the device's key.
+	// A v2 signed by the approval key: a window's tap is the device key's only.
 	refused("v2 signed by the approval key", check(alice.device, v2, planqueSign(alice.approvalKey, v2)), "signature_invalid")
-	refused("v1 signed by the approval key", check(alice.device, v1, planqueSign(alice.approvalKey, v1)), "signature_invalid")
+	// A v1 by this phone's approval key, behind its fingerprint or face: the
+	// stronger key, as planque and KIFF's device check at the tap take it.
+	valid("v1 signed by the approval key", check(alice.device, v1, planqueSign(alice.approvalKey, v1)))
+	// Another phone's approval key, for this phone: no.
+	refused("v1 signed by another phone's approval key", check(alice.device, v1, planqueSign(otherPhone.approvalKey, v1)), "signature_invalid")
 	// Another account's phone, inside its own window, for this account's grant.
 	ew := r.open(elsewhere, elsewhere.approvalDER)
 	cross := planqueMessage("t1", uri, body, r.now, ew.ID)
