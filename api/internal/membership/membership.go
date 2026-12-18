@@ -102,6 +102,13 @@ const (
 	AuditSoDDisabled    = "governance.sod_disabled"
 	AuditBackfilled     = "member.backfilled"
 	AuditFounded        = "member.founded"
+	// AuditPasskeyAdded is a passkey added in a browser on kiff.dev: the
+	// passkey's id, how it was approved, and, for an email code, when its
+	// hold ends. Never a code, a challenge or key material.
+	AuditPasskeyAdded = "member.passkey_added"
+	// AuditPasskeyCancelled is a held passkey removed in its hold, by an
+	// owner or admin or by the cancel link.
+	AuditPasskeyCancelled = "member.passkey_cancelled"
 )
 
 // AuditEvent is one row of the append-only membership trail.
