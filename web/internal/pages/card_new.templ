@@ -83,6 +83,7 @@ func cardNewTitle(v CardNewView) string {
 templ cardWalkForm(v CardNewView) {
 	<form method="post" action="/cards" class={ "wk-form", templ.KV("is-count-only", v.CountingOnly()) } id="wk-form" data-wk-issue novalidate>
 		<input type="hidden" name="domain" value={ v.SelectedDomain }/>
+		@cardsSeen(v.Seen)
 		<section class="wk-step" data-wk-step="1" data-wk-check="agent" data-wk-msg="Choose the agent, or type its id." aria-labelledby="wk-h1">
 			<div class="wk-head">
 				<h1 id="wk-h1">Which agent is this Card for?</h1>

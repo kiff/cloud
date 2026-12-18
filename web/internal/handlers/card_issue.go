@@ -72,10 +72,16 @@ func (h *DashboardHandler) cardNew(w http.ResponseWriter, r *http.Request) {
 	// is for changing a card and for anyone who asks for it.
 	q := r.URL.Query()
 	if q.Get("card") == "" && q.Get("advanced") == "" {
+		// The form posts back the Cards as it read them, so a Card it
+		// changes is changed from those terms.
+		seen := ""
+		if bearer, err := h.bearer(r.Context(), s); err == nil {
+			seen = h.cardsSeen(r, bearer)
+		}
 		_ = pages.CardQuick(pages.CardQuickView{
 			Email: s.Email, Subject: s.Subject, DisplayName: s.DisplayName,
-			Flash: convertFlash(flash),
-			Form:  pages.CardQuickForm{Subject: strings.TrimSpace(q.Get("subject")), Task: strings.TrimSpace(q.Get("task")), Limit: pages.PrefillLimit(q.Get("limit"))},
+			Flash: convertFlash(flash), Seen: seen,
+			Form: pages.CardQuickForm{Subject: strings.TrimSpace(q.Get("subject")), Task: strings.TrimSpace(q.Get("task")), Limit: pages.PrefillLimit(q.Get("limit"))},
 		}).Render(r.Context(), w)
 		return
 	}
@@ -196,6 +202,11 @@ func (h *DashboardHandler) renderCardForm(
 		return
 	}
 
+	// A form opened fresh reads the Cards it may change; one posted back
+	// keeps the Cards as its page read them.
+	if r.Method == http.MethodGet {
+		view.Seen = h.cardsSeen(r, bearer)
+	}
 	if f := &view.Form; f.PreservedGrants != "" && len(f.PreservedLines) == 0 && f.ID != "" {
 		// A refused change comes back with the grants it posted but not
 		// their lines: read them again from the Card in force, in KIFF's
@@ -206,7 +217,7 @@ func (h *DashboardHandler) renderCardForm(
 		// issues, so the form shows none and asks for a reload.
 		if cards, err := h.api.ListMandatesBearer(r.Context(), bearer); err == nil {
 			f.PreservedChanged = true
-			if m, ok := keptCard(cards, f.ID, f.PreservedGrants, time.Now()); ok {
+			if m, ok := keptCard(cards, f.ID, f.PreservedGrants); ok {
 				f.PreservedLines, f.PreservedChanged = m.Lines, false
 			}
 		}
@@ -275,6 +286,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		DisplayName:    s.DisplayName,
 		Form:           form,
 		SelectedDomain: domainName,
+		Seen:           r.PostFormValue("seen"),
 	}
 
 	req, err := buildIssueMandateRequest(form, domainName)
@@ -309,17 +321,25 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		if err != nil {
 			h.logger.WarnContext(r.Context(), "card form: list cards for a name failed", slog.String("err", err.Error()))
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			view.Rejected = "Your existing cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the card."
+			view.Rejected = "Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the Card."
 			h.renderCardForm(w, r, s, view)
 			return
 		}
-		req.ID, _ = ownCardID(req.ID, cards, time.Now(), func(m apiclient.Mandate) bool {
+		id, _, err := ownCardID(req.ID, cards, time.Now(), func(m apiclient.Mandate) bool {
 			return isCardOf(m, req.Subject, req.Domain)
 		})
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "card form: choose a name", slog.String("err", err.Error()))
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			view.Rejected = "Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment, or name the Card."
+			h.renderCardForm(w, r, s, view)
+			return
+		}
+		req.ID = id
 	} else if listErr != nil {
 		h.logger.WarnContext(r.Context(), "card form: list cards before a change failed", slog.String("err", listErr.Error()))
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		view.Rejected = "Your existing cards could not be read, so this one was not changed. Try again in a moment."
+		view.Rejected = "Your existing Cards could not be read, so this one was not changed. Try again in a moment."
 		h.renderCardForm(w, r, s, view)
 		return
 	}
@@ -330,7 +350,8 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			req.ValidFrom = c.ValidFrom
 		}
 	}
-	if _, ok := keptCard(cards, req.ID, form.PreservedGrants, time.Now()); form.PreservedGrants != "" && !ok {
+	req.ExpectedRevision = seenRevision(r, req.ID)
+	if _, ok := keptCard(cards, req.ID, form.PreservedGrants); form.PreservedGrants != "" && !ok {
 		// The kept grants are reissued as the form read them. If the Card
 		// in force no longer keeps them, reissuing would put back grants
 		// the owner isn't looking at: refuse, and ask for a reload.
@@ -766,13 +787,13 @@ func sameGrants(a, b string) bool {
 	return reflect.DeepEqual(ga, gb)
 }
 
-// keptCard is the Card id, if it is in force now and keeps exactly the
-// kept grants the form posts. A Card revoked, archived, past its end or
-// missing keeps none: reissuing its grants would bring back a Card the
-// owner isn't changing.
-func keptCard(cards []apiclient.Mandate, id, posted string, now time.Time) (apiclient.Mandate, bool) {
+// keptCard is the Card id, if KIFF says it can be changed and it keeps
+// exactly the kept grants the form posts. A Card revoked, archived, past
+// its end (KIFF's changeable false) or missing keeps none: reissuing its
+// grants would bring back a Card the owner isn't changing.
+func keptCard(cards []apiclient.Mandate, id, posted string) (apiclient.Mandate, bool) {
 	for _, c := range cards {
-		if c.ID != id || !cardInForce(c, now) {
+		if c.ID != id || !c.Changeable {
 			continue
 		}
 		if _, kept := grantsForForm(c); sameGrants(kept, posted) {

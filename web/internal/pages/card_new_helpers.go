@@ -17,6 +17,8 @@ import (
 // re-implement the cloud's validation: a card that cannot be issued is
 // refused by the api, whose sentence is shown verbatim in Rejected.
 type CardNewView struct {
+	// Seen is the Cards as this page read them (CardsSeen), posted back.
+	Seen        string
 	Email       string
 	Subject     string
 	DisplayName string
