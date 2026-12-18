@@ -25,6 +25,8 @@ type cardAPI struct {
 	reject string
 	// rejectStatus is the refusal's status, 400 when unset.
 	rejectStatus int
+	// rejectCode is the refusal's code, none when unset.
+	rejectCode string
 	// unserved names Cards served as a KIFF from before changeable serves
 	// them: without changeable (or revision).
 	unserved map[string]bool
@@ -56,7 +58,11 @@ func (a *cardAPI) serve(w http.ResponseWriter, r *http.Request) {
 			if status == 0 {
 				status = http.StatusBadRequest
 			}
-			writeJSONForTest(w, status, map[string]any{"error": a.reject})
+			refused := map[string]any{"error": a.reject}
+			if a.rejectCode != "" {
+				refused["code"] = a.rejectCode
+			}
+			writeJSONForTest(w, status, refused)
 			return
 		}
 		a.issued = append(a.issued, body)
@@ -141,7 +147,7 @@ func TestToolCard_IssuesOnTheGatewayDomain(t *testing.T) {
 	}
 	got, _ := json.Marshal(api.issued[0])
 	want := `{"aggregates":[{"limit":2000,"quantity":"sum(amount_eur)","window":"calendar_day"},{"limit":20,"quantity":"count","window":"calendar_day"}],` +
-		`"domain":"gateway","grants":[{"action":"issue_refund","entity_states":null,"per_action_max":[{"max":500,"quantity":"sum(amount_eur)"}]}],` +
+		`"domain":"gateway","expected_revision":0,"grants":[{"action":"issue_refund","entity_states":null,"per_action_max":[{"max":500,"quantity":"sum(amount_eur)"}]}],` +
 		`"hold_expiry":"24h","id":"refund-agent-issue-refund","on_exceed":"owner","subject":"refund-agent"}`
 	if string(got) != want {
 		t.Fatalf("issued\n%s\nwant\n%s", got, want)
@@ -388,5 +394,66 @@ func TestCardForms_RefuseWithoutChangeable(t *testing.T) {
 	postForm(h, c, "/tools/issue_refund/card", toolForm)
 	if len(api.issued) != 1 || api.issued[0]["id"] != "refund-agent-issue-refund" {
 		t.Fatalf("with changeable served: issued %v", api.issued)
+	}
+}
+
+// Each Card form sends the revision it read as expected_revision: the
+// listed Card's revision when it changes that Card, 0 for a new one, so
+// KIFF refuses a change made from terms that moved on since the list.
+func TestCardForms_SendTheRevisionRead(t *testing.T) {
+	t.Parallel()
+	refund := []any{map[string]any{"action": "issue_refund"}}
+	toolCard := map[string]any{"id": "refund-agent-issue-refund", "subject": "refund-agent", "domain": "gateway", "grants": refund, "revision": 4}
+	taken := map[string]any{"id": "refund-agent-issue-refund", "subject": "billing-agent", "domain": "gateway", "grants": refund, "revision": 9}
+	limitCard := map[string]any{"id": "limit-refund-agent", "subject": "refund-agent", "domain": "refunds",
+		"grants": []any{map[string]any{"action": "ISSUE_REFUND"}}, "revision": 2}
+	toolForm := url.Values{"agent": {"refund-agent"}, "calls": {"5"}, "window": {"calendar_day"}, "on_exceed": {"refuse"}}
+	cardForm := url.Values{"subject": {"refund-agent"}, "domain": {"refunds"}, "actions": {"ISSUE_REFUND"},
+		"quantity_kind": {"count"}, "limit": {"3"}, "window": {"calendar_day"}}
+	for _, tc := range []struct {
+		name   string
+		cards  []map[string]any
+		path   string
+		form   url.Values
+		id     string
+		wantRv float64
+	}{
+		{"tool form, its own Card", []map[string]any{toolCard}, "/tools/issue_refund/card", toolForm, "refund-agent-issue-refund", 4},
+		{"tool form, the name taken", []map[string]any{taken}, "/tools/issue_refund/card", toolForm, "refund-agent-issue-refund-2", 0},
+		{"unnamed Card form, its own Card", []map[string]any{limitCard}, "/cards", cardForm, "limit-refund-agent", 2},
+		{"unnamed Card form, a new Card", nil, "/cards", cardForm, "limit-refund-agent", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			api := &cardAPI{cards: tc.cards}
+			h, c := toolCardRig(t, api)
+			postForm(h, c, tc.path, tc.form)
+			if len(api.issued) != 1 || api.issued[0]["id"] != tc.id {
+				t.Fatalf("issued %v, want %s", api.issued, tc.id)
+			}
+			if rv, ok := api.issued[0]["expected_revision"].(float64); !ok || rv != tc.wantRv {
+				t.Fatalf("expected_revision = %v, want %v", api.issued[0]["expected_revision"], tc.wantRv)
+			}
+		})
+	}
+}
+
+// KIFF's 412 for a Card that moved on reaches the form as its plain
+// sentence, and nothing is issued.
+func TestCardForms_ShowTheRevisionRefusal(t *testing.T) {
+	t.Parallel()
+	toolForm := url.Values{"agent": {"refund-agent"}, "calls": {"5"}, "window": {"calendar_day"}, "on_exceed": {"refuse"}}
+	for code, says := range map[string]string{
+		"card_revised":        "changed since this page opened",
+		"card_not_changeable": "can no longer be changed",
+	} {
+		api := &cardAPI{reject: "mandate: precondition", rejectStatus: http.StatusPreconditionFailed, rejectCode: code}
+		h, c := toolCardRig(t, api)
+		rec := postForm(h, c, "/tools/issue_refund/card", toolForm)
+		if len(api.issued) != 0 || rec.Code == http.StatusSeeOther {
+			t.Fatalf("%s: issued %v, status %d", code, api.issued, rec.Code)
+		}
+		if !strings.Contains(rec.Body.String(), says) {
+			t.Errorf("%s: the page doesn't say %q", code, says)
+		}
 	}
 }

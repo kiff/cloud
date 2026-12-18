@@ -172,7 +172,9 @@ func scopeValues(keep []string, add string, current *apiclient.MandateResources,
 // omitted expiry would end it never.
 func reissueRequest(m apiclient.Mandate) apiclient.IssueMandateRequest {
 	req := apiclient.IssueMandateRequest{ID: m.ID, Subject: m.Subject, Domain: m.Domain, Environment: m.Environment,
-		Grants: slices.Clone(m.Grants), ValidFrom: m.ValidFrom, ValidUntil: m.ValidUntil, OnExceed: m.OnExceed}
+		Grants: slices.Clone(m.Grants), ValidFrom: m.ValidFrom, ValidUntil: m.ValidUntil, OnExceed: m.OnExceed,
+		// Made from the Card as read: KIFF refuses it if the Card moved on.
+		ExpectedRevision: &m.Revision}
 	for _, a := range m.Aggregates {
 		req.Aggregates = append(req.Aggregates, apiclient.MandateAggregate{Quantity: a.Quantity, Limit: a.Limit, Window: a.Window, Measure: a.Measure})
 	}

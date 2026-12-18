@@ -153,6 +153,7 @@ func (h *DashboardHandler) issueToolCard(w http.ResponseWriter, r *http.Request)
 		refuse("Your existing Cards could not be read, so a name for this one could not be chosen safely. Try again in a moment.")
 		return
 	}
+	req.ExpectedRevision = expectedRevision(cards, req.ID)
 	if updating {
 		keepCardTerms(&req, cards)
 		if stepsPosted {

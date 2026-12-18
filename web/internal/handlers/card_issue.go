@@ -338,6 +338,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 			req.ValidFrom = c.ValidFrom
 		}
 	}
+	req.ExpectedRevision = expectedRevision(cards, req.ID)
 	if _, ok := keptCard(cards, req.ID, form.PreservedGrants); form.PreservedGrants != "" && !ok {
 		// The kept grants are reissued as the form read them. If the Card
 		// in force no longer keeps them, reissuing would put back grants

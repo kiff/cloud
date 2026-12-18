@@ -339,6 +339,14 @@ type MandateRejectedError struct {
 // (words.CardPhone).
 const CodeCriticalKeyRequired = "critical_key_required"
 
+// KIFF's 412 codes for a change made from a revision it no longer is:
+// CodeCardRevised, the Card changed since it was read; CodeCardNotChangeable,
+// it was revoked, archived or ended, so no change can be made to it.
+const (
+	CodeCardRevised       = "card_revised"
+	CodeCardNotChangeable = "card_not_changeable"
+)
+
 // CriticalKeyRequired reports whether err is the cloud's refusal of a change
 // that widens a Card (CodeCriticalKeyRequired), from any Card route: a
 // MandateRejectedError's code, or a StatusError's 403 answer that names it.
@@ -385,6 +393,11 @@ type IssueMandateRequest struct {
 	// HoldExpiry is how long work held for the owner waits ("10m" to
 	// "168h"). Empty keeps the Card's current one, 10 minutes when new.
 	HoldExpiry string `json:"hold_expiry,omitempty"`
+	// ExpectedRevision is the Card's revision as the form read it (0 for a
+	// new Card): KIFF makes the change only if the Card is still at it and
+	// can still be changed, else 412 (CodeCardRevised, CodeCardNotChangeable).
+	// Nil sends none: KIFF then changes the Card as it stands.
+	ExpectedRevision *int64 `json:"expected_revision,omitempty"`
 }
 
 // IssueMandateBearer creates or updates a mandate.
@@ -409,10 +422,21 @@ func (c *Client) IssueMandateBearer(ctx context.Context, bearer string, req Issu
 	if resp.StatusCode >= 400 && resp.StatusCode < 500 {
 		var e struct {
 			Error string `json:"error"`
+			Code  string `json:"code"`
 		}
 		var msg string
 		if err := json.Unmarshal(body, &e); err == nil {
 			msg = strings.TrimSpace(e.Error)
+		}
+		if resp.StatusCode == http.StatusPreconditionFailed {
+			switch e.Code {
+			case CodeCardNotChangeable:
+				return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: e.Code,
+					Message: "this Card can no longer be changed: it was revoked, archived or has ended, so nothing was changed. Issue a new Card instead."}
+			default:
+				return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: CodeCardRevised,
+					Message: "this Card changed since this page opened, so nothing was changed. Open it again to see its current terms, then make your change."}
+			}
 		}
 		if msg == CodeCriticalKeyRequired {
 			return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: msg, Message: words.CardPhone("en")}

@@ -114,10 +114,11 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	m, err := h.api.IssueMandateBearer(r.Context(), bearer, apiclient.IssueMandateRequest{
-		ID:      id,
-		Subject: view.Form.Subject,
-		Domain:  task.Template,
-		Grants:  grants,
+		ID:               id,
+		ExpectedRevision: expectedRevision(cards, id),
+		Subject:          view.Form.Subject,
+		Domain:           task.Template,
+		Grants:           grants,
 		Aggregates: []apiclient.MandateAggregate{
 			{Quantity: task.Quantity(), Limit: limit, Window: "calendar_day", Measure: measure},
 		},
@@ -234,6 +235,20 @@ func ownCardID(base string, cards []apiclient.Mandate, now time.Time, mine func(
 	}
 	id, updating = freeCardID(base, others, now)
 	return id, updating, nil
+}
+
+// expectedRevision is what a change to id sends as expected_revision: the
+// listed Card's revision, or 0 when no Card has that id (a new Card). KIFF
+// then refuses a change made from terms that moved on since the list.
+func expectedRevision(cards []apiclient.Mandate, id string) *int64 {
+	var rev int64
+	for _, m := range cards {
+		if m.ID == id {
+			rev = m.Revision
+			break
+		}
+	}
+	return &rev
 }
 
 // errChangeableNotServed is a Card list from a KIFF that doesn't say which

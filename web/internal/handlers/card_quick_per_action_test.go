@@ -34,7 +34,7 @@ func TestQuickReissueKeepsEveryGrant(t *testing.T) {
 
 func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 	t.Helper()
-	card := apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund",
+	card := apiclient.Mandate{ID: "refund-agent-refunds", Subject: "refund-agent", Domain: "card-refund", Revision: 5,
 		Grants:     grants,
 		Aggregates: []apiclient.MandateAggregate{{Quantity: "sum(amount_cents)", Limit: 100000, Window: "calendar_day"}}}
 	posted := make(chan apiclient.IssueMandateRequest, 1)
@@ -73,6 +73,9 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 	case got := <-posted:
 		if got.ID != card.ID {
 			t.Fatalf("expected the existing Card to be updated, got %q", got.ID)
+		}
+		if got.ExpectedRevision == nil || *got.ExpectedRevision != 5 {
+			t.Fatalf("expected_revision = %v, want the listed Card's 5", got.ExpectedRevision)
 		}
 		if !reflect.DeepEqual(got.Grants, grants) {
 			t.Fatalf("quick update changed the grants:\nbefore %+v\nafter  %+v", grants, got.Grants)

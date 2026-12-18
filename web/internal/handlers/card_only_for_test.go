@@ -21,7 +21,7 @@ func TestCardOnlyFor(t *testing.T) {
 		"grants": []any{map[string]any{"action": "issue_refund", "next_steps": []string{"return_first"},
 			"resources": map[string]any{"parameter": "order", "values": []string{"1043", "1044"}}}},
 		"aggregates": []any{map[string]any{"quantity": "sum(amount_eur)", "limit": 30000, "window": "calendar_day", "measure": "effects"}},
-		"valid_from": from, "valid_until": until, "on_exceed": "owner", "hold_expiry_seconds": 86400,
+		"valid_from": from, "valid_until": until, "on_exceed": "owner", "hold_expiry_seconds": 86400, "revision": 6,
 	}, {
 		// Scoped on an argument the tool no longer names (it names order).
 		"id": "refund-agent-issue-refund-old", "subject": "refund-agent", "domain": "gateway", "active": true,
@@ -53,6 +53,9 @@ func TestCardOnlyFor(t *testing.T) {
 	res := grant["resources"].(map[string]any)
 	if res["parameter"] != "order" || strings.Join(toStrings(res["values"]), ",") != "1043,1051,1060" {
 		t.Fatalf("scope: %v", res)
+	}
+	if rv, _ := got["expected_revision"].(float64); rv != 6 {
+		t.Fatalf("expected_revision = %v, want the Card's 6", got["expected_revision"])
 	}
 	if got["id"] != "refund-agent-issue-refund" || got["on_exceed"] != "owner" || got["hold_expiry"] != "86400s" ||
 		got["valid_from"] != from.Format(time.RFC3339) ||
