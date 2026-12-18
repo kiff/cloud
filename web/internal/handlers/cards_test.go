@@ -128,6 +128,10 @@ func TestIndividualCardSeparatesOverviewStatementAndChanges(t *testing.T) {
 			t.Errorf("changes missing %q", want)
 		}
 	}
+	// Past rows are worded with today's tool classes, and the table says so.
+	if !strings.Contains(changes, collapse("Each change is worded as KIFF words its tools today.")) {
+		t.Error("the history must say its rows are worded as KIFF words its tools today")
+	}
 	if strings.Contains(changes, "Per action") {
 		t.Error("the history still words a change's terms itself")
 	}
