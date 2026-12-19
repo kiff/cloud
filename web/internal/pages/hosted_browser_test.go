@@ -120,12 +120,14 @@ func TestEveryNoScreenshotSentenceIsInItsParagraph(t *testing.T) {
 	}
 }
 
-// As shipped only shots is on, as planque's PLANQUE_HOSTED_SCREENSHOTS is live;
-// every other feature switch is off, each waiting for its words in every
-// language and its planque switch. With every switch off the paragraph is
-// the base text, word for word.
+// As shipped shots is on, as planque's PLANQUE_HOSTED_SCREENSHOTS is live, and
+// downloads, the page first: planque's PLANQUE_BROWSER_DOWNLOADS names an
+// account only once this deploy is live, and its file reads refuse a taf's key,
+// Setup's and an API key. Every other feature switch is off, each waiting for
+// its words in every language and its planque switch. With every switch off
+// the paragraph is the base text, word for word.
 func TestBrowserSwitchesAsShippedMatchPlanque(t *testing.T) {
-	want := browserSwitches{Customers: true, Shots: true}
+	want := browserSwitches{Customers: true, Shots: true, Downloads: true}
 	if hostedBrowserSwitches != want {
 		t.Errorf("hosted_browser.json: %+v, want %+v (each switch as planque runs it)", hostedBrowserSwitches, want)
 	}
