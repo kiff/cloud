@@ -1,5 +1,7 @@
 package components
 
+import "context"
+
 import "github.com/kiff/cloud/web/internal/notify"
 
 // DashboardLayout wraps the authenticated dashboard surfaces in the
@@ -108,6 +110,12 @@ templ dashShell(activeTab string, chrome DashboardChrome) {
 			</div>
 		</header>
 		<nav class="dash-sidebar" aria-label="Dashboard sections">
+			// Design book page 10: on a small screen (820 px or less) the sections are one disclosure that names the
+			// page you're on and lists every destination when opened, pushing the page down; no script. Everything
+			// after it in this one nav is what it opens. On a wider screen it isn't shown and the sidebar is as it was.
+			<details class="dash-sections">
+				<summary class="dash-sections-summary">Sections<span aria-hidden="true"> · </span><span class="sr-only">, now: </span>{ dashSectionLabel(ctx, activeTab) }</summary>
+			</details>
 			// What someone opens daily comes first: their agents' cards and
 			// what those cards decided. The machinery a card runs on — the
 			// domain and its contract, runtimes, keys — is setup, visited
@@ -476,4 +484,23 @@ templ accountSwitcher(a AccountSwitch) {
 			</div>
 		</details>
 	}
+}
+
+// dashSectionLabel is the name the nav gives the page activeTab is, as the
+// sidebar shows it (a personal account's names where they differ); a tab the
+// nav doesn't list reads as Dashboard.
+func dashSectionLabel(ctx context.Context, activeTab string) string {
+	personal := map[string]string{"cards": "My Cards", "agents": "My agents", "tools": "Connected tools", "needs-you": "Needs you"}
+	if IsPersonal(ctx) {
+		if l, ok := personal[activeTab]; ok {
+			return l
+		}
+	}
+	names := map[string]string{"cards": "Cards", "agents": "Agents", "tools": "Tools", "connections": "Connections", "activity": "Activity",
+		"domains": "Domain", "studio": "Build", "controls": "Govern", "keys": "API keys", "people": "People", "settings": "Settings", "support": "Support",
+		"needs-you": "Needs you"}
+	if l, ok := names[activeTab]; ok {
+		return l
+	}
+	return "Dashboard"
 }
