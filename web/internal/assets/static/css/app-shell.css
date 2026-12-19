@@ -766,6 +766,75 @@ a.dash-sidebar-footer:hover {
   }
 }
 
+/* ── Book page 10: small screens' sections disclosure ─────────────
+ * One nav tree. On a wide screen the disclosure isn't shown and the
+ * sidebar is as it was. At 820 px or less, a closed disclosure hides
+ * everything after it in the nav, and an open one lists it vertically,
+ * pushing the page down: every destination, the labels, the domain
+ * selector, the theme and Docs, with no sideways scroll. No script: a
+ * <details> opens and closes from the keyboard as from a tap. */
+.dash-sections { display: none; }
+
+@media (max-width: 820px) {
+  /* The one column is the screen's width, never the widest page's: the
+   * menu, its theme row and its summary stay inside it. */
+  .dash-shell { grid-template-columns: minmax(0, 1fr); }
+  .dash-sidebar {
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .dash-sections { display: block; }
+  .dash-sections-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--rule-soft);
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .dash-sections-summary::-webkit-details-marker { display: none; }
+  .dash-sections-summary::after {
+    content: "▾";
+    margin-left: auto;
+    transition: transform .15s;
+  }
+  .dash-sections[open] .dash-sections-summary::after { transform: rotate(180deg); }
+  .dash-sections-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .dash-sections:not([open]) ~ * { display: none !important; }
+  .dash-sections[open] ~ .dash-nav-item {
+    display: flex;
+    justify-items: start;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    white-space: normal;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+  }
+  .dash-sections[open] ~ .dash-nav-active {
+    border-left-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 8%, transparent);
+  }
+  .dash-sections[open] ~ .dash-nav-label,
+  .dash-sections[open] ~ .dash-domain-select,
+  .dash-sections[open] ~ .dash-sidebar-footer { display: block; }
+  .dash-sections[open] ~ .dash-theme-row { justify-content: flex-start; }
+}
+@media (max-width: 820px) and (prefers-reduced-motion: reduce) {
+  .dash-sections-summary::after { transition: none; }
+}
+
 /* ── Topbar notification bell ──────────────────────────────────────
  * A no-JS <details> popover. Lives in app-shell.css (not
  * dashboard.css) so it renders on every shell, including Studio. The
