@@ -63,13 +63,17 @@ templ Tools(v ToolsView) {
 				<div class="dash-header-text">
 					<p class="eyebrow">Gateway</p>
 					<h1>Tools</h1>
-					<p class="dash-note">Remote MCP tools your agents reach through KIFF. Each call is checked against the agent's Card first. Remove the agent's direct access to the same tool.</p>
+					<p class="dash-note">Remote MCP tools your agents reach through KIFF. Each call is checked against the agent's Card first.</p>
 				</div>
 				if !v.NotConfigured {
 					<a class="btn btn-primary" href="/tools/new">Connect a tool</a>
 				}
 			</header>
 			@flashBanner(v.Flash)
+			if !v.NotConfigured {
+				// Book page 06: the standing advice, kept in view beside the table, never a sign that a bypass was found.
+				<p class="tl-advisory" role="note"><span class="tl-advisory-mark" aria-hidden="true">i</span>Remove the agent's direct access to the same tool.</p>
+			}
 			if v.NotConfigured {
 				<div class="dash-warn">Tools cannot be connected from this deployment: it has no KIFF gateway configured.</div>
 			} else if v.LoadError != "" {

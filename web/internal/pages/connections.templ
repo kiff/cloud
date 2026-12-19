@@ -48,12 +48,11 @@ templ Connections(v ConnectionsView) {
 				</div>
 			} else {
 				<div class="dash-table-wrap">
-					<table class="dash-table">
+					<table class="dash-table cn-table">
 						<thead>
 							<tr>
 								<th scope="col">Agent</th>
 								<th scope="col">Client</th>
-								<th scope="col">How it connects</th>
 								<th scope="col">Granted by</th>
 								<th scope="col">Created</th>
 								<th scope="col">Last used</th>
@@ -64,20 +63,23 @@ templ Connections(v ConnectionsView) {
 						<tbody>
 							for _, row := range v.Rows {
 								<tr>
-									<td><a href={ templ.SafeURL(agentHref(row.Agent) + "/tools") }><code>{ row.Agent }</code></a></td>
-									<td>{ row.Client }</td>
-									<td>{ row.How }</td>
-									<td><code>{ row.GrantedBy }</code></td>
-									<td>{ row.Created }</td>
-									<td>{ row.LastUsed }</td>
-									<td>{ row.Status }</td>
-									<td>
+									<td data-label="Agent"><a href={ templ.SafeURL(agentHref(row.Agent) + "/tools") }><code>{ row.Agent }</code></a></td>
+									<td class="cn-client" data-label="Client">
+										// Book page 07: the client, and under it how it connects, so two rows of one agent read apart.
+										<span class="cn-client-name">{ row.Client }</span>
+										<span class="cn-client-how"><span class="sr-only">How it connects: </span>{ row.How }</span>
+									</td>
+									<td data-label="Granted by"><code>{ row.GrantedBy }</code></td>
+									<td data-label="Created">{ row.Created }</td>
+									<td data-label="Last used">{ row.LastUsed }</td>
+									<td data-label="Status">{ row.Status }</td>
+									<td class="cn-action">
 										if row.RevokeURL != "" {
 											<form method="post" action={ templ.SafeURL(row.RevokeURL) }>
 												if row.KeyRevoke {
 													<input type="hidden" name="next" value="/connections"/>
 												}
-												<button class="btn btn-secondary btn-sm" type="submit">Revoke</button>
+												<button class="btn btn-secondary btn-sm" type="submit" aria-label={ "Revoke " + row.Client + " for " + row.Agent }>Revoke</button>
 											</form>
 										}
 									</td>

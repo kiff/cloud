@@ -31,10 +31,18 @@ no `agent_id`.
 
 For an admin connecting planque to an account by hand: on **API keys**,
 choose **Create API key**, then **Connector key (for planque)**. Only an
-admin is offered it, and only an admin's request mints it. It holds the
-`connector` role alone and is bound to no agent: it connects tools and
-does nothing else. It is shown once. Give it to planque within 15 minutes:
-a connector key never used stops working after that.
+admin is offered it, and only an admin's request mints it. It is shown once.
+Give it to planque within 15 minutes: a connector key never used stops
+working after that.
+
+It holds the `connector` role alone and is bound to no agent. It reaches
+only what planque needs: to connect tools (the gateway's domains and permit
+targets, profile words and the owner's approvals of them, Setup's read Card
+on the owner's signed approval, a vendor's sign-out, and the hosts a page's
+pictures came from); to check a device's signature, the owner's and each
+agent's halt, and KIFF's kill switches; and to hold a hosted browser
+session's credits, which that session then spends. Every other route
+refuses it.
 
 ## Key expiry
 
