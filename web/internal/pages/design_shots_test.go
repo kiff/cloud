@@ -76,4 +76,21 @@ func TestDesignShots(t *testing.T) {
 		v.Counts.All = 4
 		return Activity(v).Render(ctx, b)
 	})
+
+	// 08 Govern: an enforcing control over a week's window, and the same control over an empty window.
+	govern := func(total int) *ControlEvidence {
+		return &ControlEvidence{
+			Control:   ControlEvidenceControl{ID: "ctl-1", Domain: "orders", Action: "refund.create", Mode: "enforce"},
+			Window:    ControlEvidenceWindow{From: at.AddDate(0, 0, -7), To: at},
+			Decisions: ControlEvidenceDecisions{Total: total, Counts: map[string]int{"allowed": total * 3 / 4, "blocked": total / 4}},
+		}
+	}
+	for name, total := range map[string]int{"govern": 12, "govern-empty": 0} {
+		ev := govern(total)
+		write(name, func(b *bytes.Buffer) error {
+			return DashboardControls(DashboardControlsView{Email: "alex@example.org", DisplayName: "Alex", Me: me, Evidence: ev,
+				Controls: []apiclient.Control{{ID: "ctl-1", Domain: "orders", Actions: []string{"refund.create"}}}}).Render(ctx, b)
+		})
+	}
 }
+
