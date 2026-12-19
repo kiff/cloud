@@ -29,6 +29,11 @@ const (
 	passkeyFlowPath   = "/dashboard/passkeys"
 )
 
+// passkeyPageLang is the Account › Passkeys page's language. The page is in
+// English, so KIFF's refusals shown on it are too, never in another
+// language than the page around them. Its emails stay in the person's.
+const passkeyPageLang = "en"
+
 func (h *DashboardHandler) passkeyBearer(w http.ResponseWriter, r *http.Request) (string, bool) {
 	s, ok := SessionFrom(r.Context())
 	if !ok || h.api == nil {
@@ -62,7 +67,7 @@ func (h *DashboardHandler) passkeyStart(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	a, err := h.api.PasskeyBrowserStartBearer(r.Context(), bearer)
+	a, err := h.api.PasskeyBrowserStartBearer(apiclient.WithLanguage(r.Context(), passkeyPageLang), bearer)
 	if err != nil {
 		if errors.Is(err, apiclient.ErrUnauthorized) {
 			writeJSONError(w, http.StatusUnauthorized, "sign_in")
@@ -117,7 +122,7 @@ func (h *DashboardHandler) passkeyAdd(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusConflict, "flow_gone")
 		return
 	}
-	a, err := h.api.PasskeyBrowserAddBearer(r.Context(), bearer, []byte(req.Body), strings.TrimSpace(req.Passkey))
+	a, err := h.api.PasskeyBrowserAddBearer(apiclient.WithLanguage(r.Context(), passkeyPageLang), bearer, []byte(req.Body), strings.TrimSpace(req.Passkey))
 	if err != nil {
 		if errors.Is(err, apiclient.ErrUnauthorized) {
 			writeJSONError(w, http.StatusUnauthorized, "sign_in")

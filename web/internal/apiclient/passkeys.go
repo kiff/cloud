@@ -93,6 +93,10 @@ func (c *Client) passkeyAnswer(ctx context.Context, bearer, path string, body []
 	if assertion != "" {
 		req.Header.Set("KIFF-Passkey-Assertion", assertion)
 	}
+	// KIFF words its refusals in the page's language (WithLanguage).
+	if lang := LanguageFrom(ctx); lang != "" {
+		req.Header.Set("Accept-Language", lang)
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return PasskeyAnswer{}, fmt.Errorf("apiclient: POST %s: %w", path, err)
