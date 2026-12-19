@@ -43,6 +43,12 @@ templ DashboardKeys(v DashboardView) {
 										<input type="radio" name="kind" value="read-only"/>
 										Read-only account key: reads activity, held work and Cards; changes nothing. Needs a sign-in in the last ten minutes.
 									</label>
+									if v.Me.MemberRole == "admin" {
+										<label>
+											<input type="radio" name="kind" value="connector"/>
+											Connector key (for planque): connects tools and does nothing else. Give it to planque within 15 minutes, or it stops working.
+										</label>
+									}
 								</fieldset>
 								<label class="dash-disclosure-label">
 									Expires

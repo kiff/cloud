@@ -948,10 +948,21 @@ func tenantHasSubmittedProposal(v pages.DashboardView) bool {
 // key for an agent or a service.
 const keyKindReadOnly = "read-only"
 
+// keyKindConnector is the Create form's choice for planque's connector
+// key, offered to an admin alone: the API mints the connector role alone,
+// bound to no agent, and one never used stops working after 15 minutes
+// (KIFF's own rule), so it's minted to be handed to planque at once. A
+// person mints it where a phone can't: a proof test account's phone holds
+// a test key, and KIFF refuses it any key.
+const keyKindConnector = "connector"
+
 // keyRolesFor is what the API is asked to put on a new key of kind.
 func keyRolesFor(kind string) []string {
-	if kind == keyKindReadOnly {
+	switch kind {
+	case keyKindReadOnly:
 		return []string{"viewer"}
+	case keyKindConnector:
+		return []string{"connector"}
 	}
 	return nil
 }
@@ -995,7 +1006,19 @@ func (h *DashboardHandler) createKey(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/sign-in", http.StatusFound)
 		return
 	}
-	created, err := h.api.CreateExpiringKeyBearer(r.Context(), bearer, label, keyRolesFor(strings.TrimSpace(r.PostFormValue("kind"))),
+	kind := strings.TrimSpace(r.PostFormValue("kind"))
+	if kind == keyKindConnector {
+		// An admin's alone, checked here, not only by the form leaving the
+		// choice out: the API's own rule refuses it to anyone else too.
+		if me, err := h.api.GetMeBearer(r.Context(), bearer); err != nil || me.MemberRole != "admin" {
+			_ = h.sessions.IssueFlash(w, session.Flash{
+				Kind: session.FlashError, Message: "Only an admin can create a connector key.",
+			})
+			http.Redirect(w, r, target, http.StatusSeeOther)
+			return
+		}
+	}
+	created, err := h.api.CreateExpiringKeyBearer(r.Context(), bearer, label, keyRolesFor(kind),
 		keyExpiryFor(strings.TrimSpace(r.PostFormValue("expires")), time.Now()))
 	if apiclient.IsReauthRequired(err) {
 		// A read-only account key reads the whole account, so the API
