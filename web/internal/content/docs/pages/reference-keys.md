@@ -33,7 +33,7 @@ For an admin connecting planque to an account by hand: on **API keys**,
 choose **Create API key**, then **Connector key (for planque)**. Only an
 admin is offered it, and only an admin's request mints it. It holds the
 `connector` role alone and is bound to no agent: it connects tools and
-does nothing else. It is shown once. Give it to planque within 15 minutes:
+reaches nothing else of the account. It is shown once. Give it to planque within 15 minutes:
 a connector key never used stops working after that.
 
 ## Key expiry

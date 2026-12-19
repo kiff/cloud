@@ -62,7 +62,7 @@ func DashboardKeys(v DashboardView) templ.Component {
 					return templ_7745c5c3_Err
 				}
 				if v.Me.MemberRole == "admin" {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<label><input type=\"radio\" name=\"kind\" value=\"connector\"> Connector key (for planque): connects tools and does nothing else. Give it to planque within 15 minutes, or it stops working.</label>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<label><input type=\"radio\" name=\"kind\" value=\"connector\"> Connector key (for planque): connects tools and reaches nothing else of the account. Give it to planque within 15 minutes, or it stops working.</label>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}

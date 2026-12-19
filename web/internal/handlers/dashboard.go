@@ -411,6 +411,8 @@ func (h *DashboardHandler) rememberScope(w http.ResponseWriter, s session.Sessio
 // once lands) redirect back here so the user lands on the
 // matching tab after the action.
 func (h *DashboardHandler) keysIndex(w http.ResponseWriter, r *http.Request) {
+	// A new key is shown once, on this page: never kept by the browser's cache, nor any key's line.
+	w.Header().Set("Cache-Control", "no-store")
 	h.renderTab(w, r, pages.DashboardKeys)
 }
 
@@ -1009,7 +1011,9 @@ func (h *DashboardHandler) createKey(w http.ResponseWriter, r *http.Request) {
 	kind := strings.TrimSpace(r.PostFormValue("kind"))
 	if kind == keyKindConnector {
 		// An admin's alone, checked here, not only by the form leaving the
-		// choice out: the API's own rule refuses it to anyone else too.
+		// choice out. The API's own rule refuses it to anyone else too
+		// (keys_handler.go, rolesAreSubsetOf: a non-admin mints only roles
+		// it holds). Keep the two in step.
 		if me, err := h.api.GetMeBearer(r.Context(), bearer); err != nil || me.MemberRole != "admin" {
 			_ = h.sessions.IssueFlash(w, session.Flash{
 				Kind: session.FlashError, Message: "Only an admin can create a connector key.",

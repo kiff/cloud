@@ -347,6 +347,28 @@ func TestKeysHandler_Create_RoleSubsetRule(t *testing.T) {
 		}
 	})
 
+	// The dashboard's Connector key (for planque) asks for the connector role
+	// alone; its own admin check stands beside this one (dashboard.go,
+	// createKey), so a non-admin is refused here too.
+	t.Run("only an admin can mint a connector key", func(t *testing.T) {
+		for _, roles := range [][]string{{"viewer"}, {"operator"}, nil} {
+			srv, _, token := keysServerAs(t, "tenant-acme", "member-subject", roles)
+			resp, raw := doJSON(t, "POST", srv.URL+"/v1/keys", token, map[string]any{
+				"label": "planque", "roles": []string{"connector"},
+			})
+			if resp.StatusCode != http.StatusForbidden {
+				t.Fatalf("roles %v: status: got %d, want 403; body=%s", roles, resp.StatusCode, raw)
+			}
+		}
+		srv, _, token := keysServerAs(t, "tenant-acme", "admin-subject", []string{"admin"})
+		resp, raw := doJSON(t, "POST", srv.URL+"/v1/keys", token, map[string]any{
+			"label": "planque", "roles": []string{"connector"},
+		})
+		if resp.StatusCode != http.StatusCreated || !strings.Contains(string(raw), `"roles":["connector"]`) {
+			t.Fatalf("admin: status %d, want 201 with the connector role alone; body=%s", resp.StatusCode, raw)
+		}
+	})
+
 	t.Run("no-role caller can mint a no-role key", func(t *testing.T) {
 		srv, _, token := keysServerAs(t, "tenant-acme", "anon-subject", nil)
 		resp, raw := doJSON(t, "POST", srv.URL+"/v1/keys", token, map[string]any{
