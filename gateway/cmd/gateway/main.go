@@ -329,10 +329,13 @@ func run(args []string) error {
 	// connects a tool (classify_route.go), signed with the same secret.
 	// KIFF_CLASSIFY_TEST_SECRET, the test stack's classify-only key, signs
 	// the classify route alone; unset, only the connection's secret does.
-	classifyTest := os.Getenv("KIFF_CLASSIFY_TEST_SECRET")
-	g.RegisterPlanqueRoutes(mux, os.Getenv("KIFF_PLANQUE_EVENT_SECRET"), classifyTest, buildCommit())
-	if classifyTest != "" {
+	eventSecret, classifyTest := os.Getenv("KIFF_PLANQUE_EVENT_SECRET"), os.Getenv("KIFF_CLASSIFY_TEST_SECRET")
+	g.RegisterPlanqueRoutes(mux, eventSecret, classifyTest, buildCommit())
+	switch {
+	case gateway.ClassifyTakesTestKey(eventSecret, classifyTest):
 		logger.Info("gateway: the classify route also takes the test stack's classify-only key")
+	case classifyTest != "":
+		logger.Warn("gateway: KIFF_CLASSIFY_TEST_SECRET is set but not taken: the classify route needs the connection's secret, and a different key")
 	}
 	if g.Resource != "" {
 		mux.HandleFunc("GET /.well-known/oauth-protected-resource/mcp", g.ResourceMetadata)

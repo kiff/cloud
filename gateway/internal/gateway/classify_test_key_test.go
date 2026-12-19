@@ -116,6 +116,15 @@ func TestUnsettingTheClassifyTestKeyRevokesIt(t *testing.T) {
 	if code := askClassifySigned(t, r, mux, planqueEventSecret, "req-prod-1", classifyAsk); code != http.StatusOK {
 		t.Errorf("classify, the connection's secret: %d, want 200", code)
 	}
+	// Taken only beside a different connection secret: what the gateway logs as on.
+	for _, c := range []struct {
+		secret, test string
+		takes        bool
+	}{{planqueEventSecret, classifyTestKey, true}, {planqueEventSecret, "", false}, {"", classifyTestKey, false}, {planqueEventSecret, planqueEventSecret, false}} {
+		if got := gateway.ClassifyTakesTestKey(c.secret, c.test); got != c.takes {
+			t.Errorf("ClassifyTakesTestKey(%q, %q) = %v", c.secret, c.test, got)
+		}
+	}
 	// No connection secret: no route, whatever the test key.
 	none := http.NewServeMux()
 	r.gw.RegisterPlanqueRoutes(none, "", classifyTestKey, "abc")

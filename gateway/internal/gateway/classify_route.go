@@ -102,10 +102,16 @@ func (g *Gateway) RegisterClassify(mux *http.ServeMux, secret, testSecret, build
 		return
 	}
 	signers := []string{secret}
-	if testSecret != "" && testSecret != secret {
+	if ClassifyTakesTestKey(secret, testSecret) {
 		signers = append(signers, testSecret)
 	}
 	mux.HandleFunc("POST "+ClassifyPath, func(w http.ResponseWriter, r *http.Request) { g.classify(w, r, signers, build) })
+}
+
+// ClassifyTakesTestKey says whether the classify route takes testSecret
+// beside secret: only when both are set and they differ.
+func ClassifyTakesTestKey(secret, testSecret string) bool {
+	return secret != "" && testSecret != "" && testSecret != secret
 }
 
 // signedByOne is signedByConnection for any one of secrets.
