@@ -92,7 +92,7 @@ func TestDashboard_KeysPageOffersTheConnectorKindToAnAdmin(t *testing.T) {
 	t.Parallel()
 	v := freshDashboardView()
 	v.Me.MemberRole = "admin"
-	if body := renderKeys(t, v); !strings.Contains(body, `name="kind" value="connector"`) || !strings.Contains(body, "within 15 minutes") || !strings.Contains(body, "reaches nothing else of the account") {
+	if body := renderKeys(t, v); !strings.Contains(body, `name="kind" value="connector"`) || !strings.Contains(body, "within 15 minutes") || !strings.Contains(body, "run its hosted browser, holding that browser") {
 		t.Error("an admin isn't offered the connector key")
 	}
 	v.Me.MemberRole = "member"
