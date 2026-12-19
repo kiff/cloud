@@ -1561,15 +1561,44 @@ func (t Tool) CallClassMarked(callArgs map[string]any, marks map[string]string) 
 }
 
 func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
+	c, args, by, _ := t.callClassRaised(callArgs, marks)
+	return c, args, by
+}
+
+// The reasons a call's own arguments raised its class above its tool's
+// (callClassRaised), as the gateway logs them (logClassRaised): names only.
+const (
+	// RaisedByRecords: a browse_open carrying a value marked records.
+	RaisedByRecords = "records"
+	// RaisedByHandsOut: a call whose arguments hand something out.
+	RaisedByHandsOut = "hands_out"
+	// RaisedByMoneyNamed: a read whose arguments name an amount or currency.
+	RaisedByMoneyNamed = "money_named"
+	// RaisedByUnreviewedArgs: a reviewed row's call sending an argument the
+	// row holds, or one its grant doesn't name.
+	RaisedByUnreviewedArgs = "unreviewed_args"
+)
+
+// callClassRaised is callClassMarkedBy, and which of the call's own
+// arguments last raised its class (RaisedBy…), or "" when the class is the
+// tool's own. It decides nothing callClassMarkedBy doesn't.
+func (t Tool) callClassRaised(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string, string) {
 	c, args, by := t.callClassBy(callArgs, marks)
+	raised := ""
 	if t.opensARecord(marks) {
+		if w := worse(c, ClassIrreversible); w != c {
+			raised = RaisedByRecords
+		}
 		c, by = worse(c, ClassIrreversible), ""
 	}
 	if t.handsOutOnCall(callArgs) {
+		if w := worse(c, ClassIrreversible); w != c {
+			raised = RaisedByHandsOut
+		}
 		c, by = worse(c, ClassIrreversible), ""
 	}
 	if t.PersonMaySayRead(c, by) && namesMoney(callArgs) {
-		c, by = ClassMoney, ""
+		c, by, raised = ClassMoney, "", RaisedByMoneyNamed
 	}
 	// A call that sends an argument its reviewed operation row holds (expand),
 	// or one its grant doesn't name, is no reviewed read: classed as if the
@@ -1582,10 +1611,10 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 		ct := t.classedTool()
 		ct.Settable = nil
 		if uc, uby := ClassifyBy(ct); uc.rank() > c.rank() {
-			c, by = uc, uby
+			c, by, raised = uc, uby, RaisedByUnreviewedArgs
 		}
 	}
-	return c, args, by
+	return c, args, by, raised
 }
 
 // namesMoney says whether a call's arguments, at any depth, carry money:

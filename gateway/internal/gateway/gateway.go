@@ -1279,6 +1279,9 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
+	if created {
+		a.logClassRaised(ctx, t, in.Key, args)
+	}
 	// The work below must finish even if the agent disconnects: a
 	// decision or a forward without its record is the failure to avoid.
 	// The taf's words go with this call's proposal, a retry's included.
@@ -1728,6 +1731,39 @@ func (a *agent) logOutcome(ctx context.Context, in invocation.Invocation) {
 		attrs = append(attrs, slog.Any("reasons", in.Reasons))
 	}
 	a.g.Logger.LogAttrs(ctx, level, "gateway: call outcome", attrs...)
+}
+
+// logClassRaised writes, once as a call begins, why a gated class (K4:
+// irreversible, delete or money) is the call's: its tool's own class and why
+// (ClassByUnknown, ClassByUnproved), and what in the call raised it above that
+// (RaisedBy…), under the tool's classed name. A refusal for a closed category
+// then tells, by one grep on its invocation, whether the call carried a
+// record, handed something out or named money, or whether its tool was
+// unknown. Like logOutcome, it carries names only: never an argument, a mark's
+// field, a value or a word.
+func (a *agent) logClassRaised(ctx context.Context, t Tool, key string, args map[string]any) {
+	if a.g.Logger == nil {
+		return
+	}
+	class, _, _, raised := t.callClassRaised(args, t.marks)
+	if !class.Gated() {
+		return
+	}
+	own, ownBy := t.ClassBy()
+	attrs := []slog.Attr{
+		slog.String("event", "gateway_class_raised"),
+		slog.String("invocation", key),
+		slog.String("classed_tool", t.classedName()),
+		slog.String("kiff_class", string(class)),
+		slog.String("tool_class", string(own)),
+	}
+	if ownBy != "" {
+		attrs = append(attrs, slog.String("tool_class_by", ownBy))
+	}
+	if raised != "" {
+		attrs = append(attrs, slog.String("raised_by", raised))
+	}
+	a.g.Logger.LogAttrs(ctx, slog.LevelInfo, "gateway: call class", attrs...)
 }
 
 // retry answers a call that is a retry of an invocation.
