@@ -1175,14 +1175,8 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	// The rows the owner saw are the ones KIFF holds for this draft, or nothing is issued.
-	if held, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id")); err == nil {
-		have := kiffDigests{Rows: held.KiffRowsDigest, Lines: held.KiffLinesDigest, Lang: held.KiffLinesLang}
-		if why := kiffDigestsRefusal(have, body.kiffDigests); why != "" {
-			writeJSON(w, http.StatusConflict, draftError(why))
-			return
-		}
-	}
+	// The rows this approval signs go with it: the confirm holds them to the draft it reads (kiffDigestsHeldTo).
+	r = withKiffDigests(r, body.kiffDigests)
 	confirm := func(r *http.Request, id auth.Identity, draftID, version string) (agentdrafts.D, int, string) {
 		return h.confirmDraft(r, id, draftID, version, picks)
 	}
@@ -1228,6 +1222,10 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	}
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
+	}
+	// The rows the owner saw are the ones this draft holds, read in this one read, or nothing is issued.
+	if why := kiffDigestsHeldTo(r, cur); why != "" {
+		return agentdrafts.D{}, http.StatusConflict, why
 	}
 	var raw []json.RawMessage
 	_ = json.Unmarshal(cur.Cards, &raw)

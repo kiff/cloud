@@ -6,7 +6,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"sort"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 )
 
 // KIFF's two digests of what an owner reads before agreeing to a draft (NOW 10 (a), the KIFF half). A sheet that draws
@@ -69,9 +73,8 @@ func kiffDigestsOf(lang string, cards []byte, shown []any, categoryLines any) ki
 	}
 }
 
-// kiffDigest is "sha256:" and the hex of the canonical JSON of v: keys sorted, no whitespace, no HTML escaping,
-// strings as UTF-8 exactly as served (no normalisation), no trailing newline. A device rebuilds it from the served
-// fields the same way (tafs vectors/kiff-rows-digest.json).
+// kiffDigest is "sha256:" and the hex of the canonical JSON of v (kiffCanonical). A device rebuilds it from the
+// served fields the same way (tafs vectors/kiff-rows-digest.json).
 func kiffDigest(v any) string {
 	// Through JSON once, so the encoding sees what a device decodes: numbers as served, maps whose keys sort.
 	b, err := json.Marshal(v)
@@ -83,13 +86,98 @@ func kiffDigest(v any) string {
 		return ""
 	}
 	var out bytes.Buffer
-	enc := json.NewEncoder(&out)
-	enc.SetEscapeHTML(false)
-	if err := enc.Encode(round); err != nil {
+	if err := kiffCanonical(&out, round); err != nil {
 		return ""
 	}
-	sum := sha256.Sum256(bytes.TrimSuffix(out.Bytes(), []byte("\n")))
+	sum := sha256.Sum256(out.Bytes())
 	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// kiffCanonical writes v, as decoded from JSON, canonically: objects with their keys sorted by their UTF-8 bytes, no
+// whitespace, numbers as Go writes a decoded number (an integer with no fraction or exponent), and strings with only
+// what JSON requires escaped: '"', '\\', and U+0000 to U+001F (\b, \f, \n, \r, \t, else \u00xx in lowercase hex).
+// Every other character goes as its UTF-8 bytes, U+2028 and U+2029 and the direction marks included, so a device that
+// follows the vector writes the same bytes as KIFF (encoding/json escapes U+2028 and U+2029, so it isn't used here).
+func kiffCanonical(out *bytes.Buffer, v any) error {
+	switch x := v.(type) {
+	case nil:
+		out.WriteString("null")
+	case bool:
+		if x {
+			out.WriteString("true")
+		} else {
+			out.WriteString("false")
+		}
+	case float64:
+		b, err := json.Marshal(x)
+		if err != nil {
+			return err
+		}
+		out.Write(b)
+	case string:
+		kiffQuote(out, x)
+	case []any:
+		out.WriteByte('[')
+		for i, e := range x {
+			if i > 0 {
+				out.WriteByte(',')
+			}
+			if err := kiffCanonical(out, e); err != nil {
+				return err
+			}
+		}
+		out.WriteByte(']')
+	case map[string]any:
+		keys := make([]string, 0, len(x))
+		for k := range x {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		out.WriteByte('{')
+		for i, k := range keys {
+			if i > 0 {
+				out.WriteByte(',')
+			}
+			kiffQuote(out, k)
+			out.WriteByte(':')
+			if err := kiffCanonical(out, x[k]); err != nil {
+				return err
+			}
+		}
+		out.WriteByte('}')
+	default:
+		return fmt.Errorf("kiff digest: %T isn't JSON", v)
+	}
+	return nil
+}
+
+func kiffQuote(out *bytes.Buffer, s string) {
+	out.WriteByte('"')
+	for _, r := range s {
+		switch r {
+		case '"':
+			out.WriteString(`\"`)
+		case '\\':
+			out.WriteString(`\\`)
+		case '\b':
+			out.WriteString(`\b`)
+		case '\f':
+			out.WriteString(`\f`)
+		case '\n':
+			out.WriteString(`\n`)
+		case '\r':
+			out.WriteString(`\r`)
+		case '\t':
+			out.WriteString(`\t`)
+		default:
+			if r < 0x20 {
+				fmt.Fprintf(out, `\u%04x`, r)
+			} else {
+				out.WriteRune(r)
+			}
+		}
+	}
+	out.WriteByte('"')
 }
 
 type kiffDigestsKey struct{}
@@ -115,4 +203,10 @@ func kiffDigestsRefusal(held, signed kiffDigests) string {
 		return "rows_changed: the rows this approval signs aren't the ones KIFF holds for this draft; read it again"
 	}
 	return ""
+}
+
+// kiffDigestsHeldTo is why the approval r carries doesn't bind d, the draft it confirms as read in the confirm's own
+// read, or "". It's checked there, never in a read of its own, so no failed read can skip it.
+func kiffDigestsHeldTo(r *http.Request, d agentdrafts.D) string {
+	return kiffDigestsRefusal(kiffDigests{Rows: d.KiffRowsDigest, Lines: d.KiffLinesDigest, Lang: d.KiffLinesLang}, kiffDigestsFrom(r))
 }

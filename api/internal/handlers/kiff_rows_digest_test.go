@@ -2,14 +2,18 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"sync/atomic"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -92,8 +96,9 @@ func TestASubmitIsHeldToTheRowsItsSheetDrew(t *testing.T) {
 
 	read := preview("fr", 10000)
 
-	// Row 4: KIFF's class for the tool changes after the preview, so its gate does.
-	tools["refund"] = tooloutcome.ToolClass{Class: "read"}
+	// Row 4: KIFF's class for the tool changes after the preview, so its gate does: asks becomes closed (a Card that
+	// doesn't open money). asks to limits is a gate change too (TestEachGateFieldIsBound).
+	tools["refund"] = tooloutcome.ToolClass{Class: "money"}
 	if code, out := r.submit(agent, withDigests(refundDraft(10000), read)); code != http.StatusConflict || out["error"] != "rows_changed" {
 		t.Fatalf("a gate changed since the preview: %d %v", code, out)
 	}
@@ -103,10 +108,24 @@ func TestASubmitIsHeldToTheRowsItsSheetDrew(t *testing.T) {
 	if code, out := r.submit(agent, withDigests(refundDraft(9000), read)); code != http.StatusConflict || out["error"] != "rows_changed" {
 		t.Fatalf("a body changed since the preview: %d %v", code, out)
 	}
-	// Row 11: the lines' digest from another language, the rows' the same.
+	// Row 11: the lines' digest from another language, the rows' the same; and, in the same language, a lines' digest
+	// over a line whose text changed.
 	en := preview("en", 10000)
 	if code, out := r.submit(agent, withDigests(refundDraft(10000), kiffDigests{Rows: read.Rows, Lines: en.Lines, Lang: read.Lang})); code != http.StatusConflict || out["error"] != "rows_changed" {
 		t.Fatalf("lines from another preview: %d %v", code, out)
+	}
+	served := doIn(t, r.mux, agent, "fr", http.MethodPost, "/v1/me/agent-drafts/preview", refundDraft(10000))
+	shown, _ := served["cards"].([]any)
+	for _, c := range shown {
+		c.(map[string]any)["lines"] = []any{"Rembourse un paiement, sans limite"}
+	}
+	cards, _ := json.Marshal([]any{cardMax("rae-refund", "rae", 10000)})
+	swapped := kiffDigestsOf("fr", cards, shown, served["category_lines"])
+	if swapped.Lines == read.Lines {
+		t.Fatal("a line's text changed and the lines' digest didn't")
+	}
+	if code, out := r.submit(agent, withDigests(refundDraft(10000), kiffDigests{Rows: read.Rows, Lines: swapped.Lines, Lang: "fr"})); code != http.StatusConflict || out["error"] != "rows_changed" {
+		t.Fatalf("a line's text changed, same language: %d %v", code, out)
 	}
 	// Part of them: refused as malformed.
 	if code, out := r.submit(agent, withDigests(refundDraft(10000), kiffDigests{Rows: read.Rows})); code != http.StatusBadRequest {
@@ -200,7 +219,7 @@ func TestAGrantWithNoClassIsBoundAsUnknown(t *testing.T) {
 
 // kiffRowsVector is tafs's vectors/kiff-rows-digest.json, byte for byte (testdata/kiff-rows-digest.json): every app
 // rebuilds both digests from it as KIFF does.
-const kiffRowsVector = "sha256:7bf4343d290853dbfe6157aae257f835cd7c2659ac77f9a8c031cc21b7f3fdeb"
+const kiffRowsVector = "sha256:7e218caaee9530543c4ff5e678584a5f995fa2f8d47b7e0647a74a6fcda1d515"
 
 // Row 8: the encoding is canonical (keys sorted, no whitespace, no HTML escaping, UTF-8 as served), pinned by the
 // shared vector, whose bytes are pinned here too.
@@ -243,4 +262,79 @@ func TestTheDigestsMatchTheSharedVector(t *testing.T) {
 func hexSum(s string) string {
 	sum := sha256.Sum256([]byte(s))
 	return hex.EncodeToString(sum[:])
+}
+
+// Row 4's other half: every gate field is bound, so asks to limits, a limit's kind, or why it asks each change the
+// rows' digest; a field KIFF shows but doesn't decide by (tool_class) doesn't.
+func TestEachGateFieldIsBound(t *testing.T) {
+	t.Parallel()
+	of := func(g map[string]any) string {
+		return kiffDigestsOf("en", []byte(`[]`), []any{map[string]any{"grants": []any{g}}}, nil).Rows
+	}
+	asks := of(map[string]any{"gate": "asks"})
+	for _, g := range []map[string]any{{"gate": "limits"}, {"gate": "asks", "gate_why": "access"}, {"gate": "limits", "gate_limit": "guard"},
+		{"gate": "asks", "gate_else": "open"}, {"gate": "asks", "gate_within": []any{0}}} {
+		if of(g) == asks {
+			t.Errorf("%v binds as plain asks", g)
+		}
+	}
+	if of(map[string]any{"gate": "asks", "tool_class": "money"}) != asks {
+		t.Error("tool_class, which KIFF doesn't decide by, moved the rows' digest")
+	}
+}
+
+// The encoding writes U+2028, U+2029 and the direction marks as their bytes (encoding/json escapes the first two),
+// and a backslash in the text stays a backslash: a literal "\u2028" is never read as the character.
+func TestTheCanonicalEncodingWritesTextAsServed(t *testing.T) {
+	t.Parallel()
+	for in, want := range map[string]string{
+		"a\u2028b\u2029c\u202ed\u2066e": "\"a\u2028b\u2029c\u202ed\u2066e\"",
+		`a\u2028b`:                      `"a\\u2028b"`,
+		"tab\there\x01":                 `"tab\there\u0001"`,
+		`<&> "q"`:                       `"<&> \"q\""`,
+	} {
+		var b bytes.Buffer
+		if err := kiffCanonical(&b, in); err != nil || b.String() != want {
+			t.Errorf("%q writes %q, want %q", in, b.String(), want)
+		}
+	}
+}
+
+// Review must 1: the approval's digests are checked in the confirm's own read of the draft, so a store that fails a
+// read confirms nothing, and the next confirm without the digests the draft holds is refused.
+// Category: authority
+// Attack: a store error skips the rows check and an approval without them issues the Card
+func TestAFailedReadConfirmsNothing(t *testing.T) {
+	t.Parallel()
+	flaky := &failingDrafts{Store: agentdrafts.NewMemoryStore()}
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: "irreversible"}}), WithMandatesAgentDrafts(flaky, auth.NewMemoryAPIKeyStore()))
+	agent := agentKey("setup-agent", "")
+	read := digestsOf(doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", refundDraft(10000)))
+	code, d := r.submit(agent, withDigests(refundDraft(10000), read))
+	if code != http.StatusCreated {
+		t.Fatalf("submit: %d %v", code, d)
+	}
+	flaky.failNext.Store(true)
+	if c := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]}).Code; c == http.StatusOK {
+		t.Fatalf("a confirm during a failed read: %d", c)
+	}
+	if c := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]}).Code; c != http.StatusConflict {
+		t.Fatalf("a confirm without the digests the draft holds: %d", c)
+	}
+	if r.cardActive("rae-refund") {
+		t.Fatal("the Card was issued without the rows its sheet drew")
+	}
+}
+
+// failingDrafts is a draft store whose next Get fails once failNext is set.
+type failingDrafts struct {
+	agentdrafts.Store
+	failNext atomic.Bool
+}
+
+func (f *failingDrafts) Get(ctx context.Context, tenantID, id string) (agentdrafts.D, error) {
+	if f.failNext.Swap(false) {
+		return agentdrafts.D{}, errors.New("the store is down")
+	}
+	return f.Store.Get(ctx, tenantID, id)
 }

@@ -1,5 +1,5 @@
 {
-  "about": "KIFF's kiff_rows_digest and kiff_lines_digest (kiff/cloud api/internal/handlers/kiff_rows_digest.go): each case's inputs as KIFF serves them, and both digests. Canonical JSON: keys sorted, no whitespace, no HTML escaping, UTF-8 as served, no trailing newline; then sha256. kiff_rows_digest = {v:1, body: the canonical digest of cards (sha256:<hex>), cards: [{grants: [each grant's gate, gate_why, gate_else, gate_when, gate_limit, gate_from, gate_within that are present]}]}. kiff_lines_digest = {v:1, lang, cards: [{lines}], category_lines}.",
+  "about": "KIFF's kiff_rows_digest and kiff_lines_digest (kiff/cloud api/internal/handlers/kiff_rows_digest.go): each case's inputs as KIFF serves them, and both digests. Canonical JSON: objects with keys sorted by their UTF-8 bytes, no whitespace, numbers as integers with no fraction, strings with only '\"', '\\\\' and U+0000 to U+001F escaped (\\b \\f \\n \\r \\t, else \\u00xx lowercase), every other character as its UTF-8 bytes (U+2028, U+2029 and direction marks included); then SHA-256, written \"sha256:\" and lowercase hex. kiff_rows_digest = {v:1, body: the canonical digest of cards, cards: [{grants: [each grant's gate, gate_why, gate_else, gate_when, gate_limit, gate_from, gate_within that are present]}]}. kiff_lines_digest = {v:1, lang, cards: [{lines}], category_lines}. This file is JSON written by encoding/json, so its own U+2028 and U+2029 are escaped here; decoded, they are the characters.",
   "cases": [
     {
       "cards": [
@@ -211,6 +211,169 @@
           ],
           "lines": [
             "Lists charges"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "category_lines": [
+        {
+          "category": "money",
+          "group": "asks_first",
+          "words": "Déplace de l’argent : vous demande d’abord"
+        }
+      ],
+      "kiff_lines_digest": "sha256:1503de5fd6d9a83ac5eab0055cf01b70cf9b2646f278582b06c729736e484ca6",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "fr",
+      "name": "French with its non-breaking spaces (U+00A0 before € and before :), bound as served",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "Rembourse un paiement, jusqu’à 100,00 € chacun"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "kiff_lines_digest": "sha256:772d3d7884cfdc7a3f31b2f053857c51ebcc65a25f957c6e5f8792bd4baef8c3",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "ar",
+      "name": "a right-to-left line, with no direction marks in the bound text (encoding only: KIFF serves its 8 languages and English)",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "يسترد دفعة، حتى 100٫00 € لكل منها"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "kiff_lines_digest": "sha256:97d10d23ce33642143d37918ef21d4773d8a69faf24990c3275fa39c07dd5320",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "en",
+      "name": "a line holding U+2028, written as its bytes, never escaped",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "Refunds a charge\u2028up to €100.00 each"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "kiff_lines_digest": "sha256:09da3cb8c0d2a68ddbff2756c999ec8efe62f00b89dc2e1f96d21b889fb73029",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "en",
+      "name": "a line holding a direction override (U+202E), bound as served",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "Refunds a charge ‮up to €100.00 each"
           ]
         }
       ]
