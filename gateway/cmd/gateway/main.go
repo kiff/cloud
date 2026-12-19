@@ -325,11 +325,15 @@ func run(args []string) error {
 	mux.Handle("/mcp", g.Server(version))
 	g.RegisterReconciliation(mux)
 	// The refund events the connection hands KIFF (refund_events.go), when
-	// it has a signing secret for them.
-	g.RegisterRefundEvents(mux, os.Getenv("KIFF_PLANQUE_EVENT_SECRET"))
-	// The classes the connection asks for before it connects a tool
-	// (classify_route.go), signed with the same secret.
-	g.RegisterClassify(mux, os.Getenv("KIFF_PLANQUE_EVENT_SECRET"), buildCommit())
+	// it has a signing secret for them, and the classes it asks for before it
+	// connects a tool (classify_route.go), signed with the same secret.
+	// KIFF_CLASSIFY_TEST_SECRET, the test stack's classify-only key, signs
+	// the classify route alone; unset, only the connection's secret does.
+	classifyTest := os.Getenv("KIFF_CLASSIFY_TEST_SECRET")
+	g.RegisterPlanqueRoutes(mux, os.Getenv("KIFF_PLANQUE_EVENT_SECRET"), classifyTest, buildCommit())
+	if classifyTest != "" {
+		logger.Info("gateway: the classify route also takes the test stack's classify-only key")
+	}
 	if g.Resource != "" {
 		mux.HandleFunc("GET /.well-known/oauth-protected-resource/mcp", g.ResourceMetadata)
 		mux.HandleFunc("GET /.well-known/oauth-protected-resource", g.ResourceMetadata)

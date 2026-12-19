@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"sort"
 	"sync"
+	"time"
 )
 
 // The connection service needs a tool's class before KIFF connects it: its
@@ -78,24 +79,53 @@ type ClassifyResponse struct {
 	Tools          []ClassifyAnswer `json:"tools"`
 }
 
+// RegisterPlanqueRoutes serves what the connection service sends KIFF,
+// signed with eventSecret, its signing secret for KIFF: refund events
+// (RegisterRefundEvents) and the classify route (RegisterClassify).
+// classifyTestSecret, the test stack's classify-only key, goes to the
+// classify route alone: a request it signs is refused everywhere else.
+func (g *Gateway) RegisterPlanqueRoutes(mux *http.ServeMux, eventSecret, classifyTestSecret, build string) {
+	g.RegisterRefundEvents(mux, eventSecret)
+	g.RegisterClassify(mux, eventSecret, classifyTestSecret, build)
+}
+
 // RegisterClassify serves the classify route when secret, the connection's
-// signing secret for KIFF, is set. build is the commit the gateway was built
-// from, or "": it is part of ClassesVersion, since the rules are code.
-func (g *Gateway) RegisterClassify(mux *http.ServeMux, secret, build string) {
+// signing secret for KIFF, is set. testSecret, the test stack's own key for
+// this route (KIFF_CLASSIFY_TEST_SECRET), signs here too, and nowhere else:
+// classifying reads no account and writes nothing, so it gives the test
+// stack only what the rules in this repository already say. Unset, or the
+// same as secret, only secret signs; unsetting it and deploying revokes it.
+// build is the commit the gateway was built from, or "": it is part of
+// ClassesVersion, since the rules are code.
+func (g *Gateway) RegisterClassify(mux *http.ServeMux, secret, testSecret, build string) {
 	if secret == "" {
 		return
 	}
-	mux.HandleFunc("POST "+ClassifyPath, func(w http.ResponseWriter, r *http.Request) { g.classify(w, r, secret, build) })
+	signers := []string{secret}
+	if testSecret != "" && testSecret != secret {
+		signers = append(signers, testSecret)
+	}
+	mux.HandleFunc("POST "+ClassifyPath, func(w http.ResponseWriter, r *http.Request) { g.classify(w, r, signers, build) })
 }
 
-func (g *Gateway) classify(w http.ResponseWriter, r *http.Request, secret, build string) {
+// signedByOne is signedByConnection for any one of secrets.
+func signedByOne(secrets []string, id, timestamp, signature string, body []byte, now time.Time) bool {
+	for _, s := range secrets {
+		if signedByConnection(s, id, timestamp, signature, body, now) {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *Gateway) classify(w http.ResponseWriter, r *http.Request, signers []string, build string) {
 	raw, err := io.ReadAll(io.LimitReader(r.Body, maxClassifyBody+1))
 	if err != nil || len(raw) > maxClassifyBody {
 		http.Error(w, "the request is over its limit", http.StatusRequestEntityTooLarge)
 		return
 	}
 	id, ts := r.Header.Get("Planque-Request-Id"), r.Header.Get("Planque-Request-Timestamp")
-	if id == "" || !signedByConnection(secret, classifyIDPrefix+id, ts, r.Header.Get("Planque-Request-Signature"), raw, g.now()) {
+	if id == "" || !signedByOne(signers, classifyIDPrefix+id, ts, r.Header.Get("Planque-Request-Signature"), raw, g.now()) {
 		http.Error(w, "the request's signature is invalid or expired", http.StatusUnauthorized)
 		return
 	}
