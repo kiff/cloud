@@ -585,3 +585,44 @@ func TestACountOfZeroOnACardBesideForSomeStatesIsNeverServedNone(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: where two Cards in force beside the served one each count 0 of its calls, one coming home and one refusing, the gate is closed in either order, as the decision refuses in either order; and where the served Card's own count of 0 comes home beside one that refuses
+// Category: authority
+// Attack: a Card beside that comes home listed before one that refuses leaves the served row saying the calls ask the owner, while every call is refused
+// Refused: every order of the Cards is served closed and checked against mandate.Trial on all of them, with the served Card's own count of 0 coming home too
+func TestTwoCardsBesideWithACountOfZeroAreServedClosedIfEitherRefuses(t *testing.T) {
+	now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	read := tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true, Declares: map[string]bool{"invoice": true}}
+	owns := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 5, Window: mandate.WindowCalendarDay}
+	zero := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowRollingHour}
+	card := func(id string, agg mandate.Aggregate, onExceed string) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
+			Grants: []mandate.Grant{{Action: "read_charge"}}, Aggregates: []mandate.Aggregate{agg}, OnExceed: onExceed,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+	}
+	m := card("card-own", owns, mandate.OnExceedOwner)
+	home := card("card-home", zero, mandate.OnExceedOwner)
+	refuse := card("card-refuse", zero, mandate.OnExceedRefuse)
+	cases := [][]mandate.Mandate{{m, home, refuse}, {m, refuse, home}, {home, refuse, m}, {refuse, home, m}}
+	// The served Card's own count of 0 comes home; the one beside refuses.
+	ownZero := card("card-own-zero", zero, mandate.OnExceedOwner)
+	cases = append(cases, []mandate.Mandate{ownZero, refuse, home}, []mandate.Mandate{refuse, ownZero, home})
+	for i, beside := range cases {
+		m := m
+		if i >= 4 {
+			m = ownZero
+		}
+		if v := gateOfBeside(m, m.Grants[0], read, beside, now); v.gate != gateClosed {
+			t.Errorf("Cards %s, %s, %s: gate %s, want closed", beside[0].ID, beside[1].ID, beside[2].ID, v.gate)
+		}
+		req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: "read_charge",
+			K4: true, Class: "read", Declares: read.Declares, Resources: map[string]string{"invoice": "in_42"}}
+		d, err := mandate.Trial(beside, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Allowed() || d.Outcome == mandate.OutcomeOwnerRequired {
+			t.Errorf("Cards %s, %s, %s: KIFF decides %s, want refused", beside[0].ID, beside[1].ID, beside[2].ID, d.Outcome)
+		}
+	}
+}
