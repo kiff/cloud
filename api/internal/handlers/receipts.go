@@ -80,6 +80,8 @@ func withWords(rec receipt.Receipt, r *http.Request) worded {
 // as GET /v1/receipts/{trace_id} so the dashboard can render
 // rows without re-fetching for the row's basics.
 func (h *ReceiptsHandler) list(w http.ResponseWriter, r *http.Request) {
+	// A receipt is the account's own record of a call, money included: no cache keeps it, in a browser or between.
+	w.Header().Set("Cache-Control", "no-store")
 	id, err := auth.IdentityFrom(r.Context())
 	if err != nil {
 		writeReceiptError(w, http.StatusUnauthorized, err)
@@ -167,6 +169,8 @@ func parseOffset(raw string, max int) int {
 // 403 here would leak the receipt's existence to a tenant that
 // has no business knowing it; 404 is the safer answer.
 func (h *ReceiptsHandler) get(w http.ResponseWriter, r *http.Request) {
+	// A receipt is the account's own record of a call, money included: no cache keeps it, in a browser or between.
+	w.Header().Set("Cache-Control", "no-store")
 	id, err := auth.IdentityFrom(r.Context())
 	if err != nil {
 		writeReceiptError(w, http.StatusUnauthorized, err)

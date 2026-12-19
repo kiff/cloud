@@ -31,6 +31,13 @@ var webRoutes = map[string]string{
 	"GET /v1/me/card-exceptions": "authorization, kiff-device-signature",
 	// Asking the phone: the ask, signed by the device key.
 	"POST /v1/me/asks": "authorization, content-type, kiff-device-signature",
+	// Home and the Overview: which tafs the person may use or manage, and who uses each (the account's groups and
+	// people), each read signed, as the Mac reads them.
+	"GET /v1/me/access":      "authorization, kiff-device-signature",
+	"GET /v1/groups":         "authorization, kiff-device-signature",
+	"GET /v1/tenant/members": "authorization, kiff-device-signature",
+	// Plan & usage: the plan and its billing, read signed.
+	"GET /v1/me/usage": "authorization, kiff-device-signature",
 }
 
 // webRoutePatterns are the web's routes with an id in their path, each
@@ -49,6 +56,12 @@ var webRoutePatterns = []struct {
 	// (kiff.handoff.v1). Answering a step grants nothing, so a view device answers it as any other.
 	{http.MethodGet, regexp.MustCompile(`^/v1/me/handoffs/[^/]+$`), "authorization, kiff-device-signature"},
 	{http.MethodPost, regexp.MustCompile(`^/v1/me/handoffs/[^/]+/answer$`), "authorization, content-type, kiff-device-signature"},
+	// Reads only, each signed: a taf's grants (who uses it, on the Overview), a call's receipt (the receipt sheet's
+	// bytes, checked on the page), and a draft of Cards (Coach's cards). Never a draft's confirm, redraft or discard,
+	// and never a grant's change: those stay the approving device's.
+	{http.MethodGet, regexp.MustCompile(`^/v1/agents/[^/]+/grants$`), "authorization, kiff-device-signature"},
+	{http.MethodGet, regexp.MustCompile(`^/v1/receipts/[^/]+$`), "authorization, kiff-device-signature"},
+	{http.MethodGet, regexp.MustCompile(`^/v1/me/agent-drafts/[^/]+$`), "authorization, kiff-device-signature"},
 }
 
 // webRoute is the route key for a request, or for the request a preflight

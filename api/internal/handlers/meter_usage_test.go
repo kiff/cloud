@@ -472,3 +472,13 @@ func TestUsageNamesItsAgents(t *testing.T) {
 		t.Fatalf("a counted task's agent: %v", items)
 	}
 }
+
+// The plan and what was used is the account's own: no cache keeps the
+// answer, in the browser (tafs on the web reads it) or between.
+func TestUsageIsNeverStored(t *testing.T) {
+	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-10-25T09:12:00Z"})
+	rr := serve(r.mux, r.admin(), http.MethodGet, "/v1/me/usage", "", nil)
+	if rr.Code != http.StatusOK || rr.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("GET /v1/me/usage: %d, Cache-Control %q", rr.Code, rr.Header().Get("Cache-Control"))
+	}
+}
