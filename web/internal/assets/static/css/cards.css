@@ -1228,5 +1228,6 @@ form:has(#room-duration option[value="until_date"]:checked) .room-until { displa
   .cn-table td { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:.75rem; padding:.3rem 0; border:0; overflow-wrap:anywhere; }
   .cn-table td[data-label]::before { content:attr(data-label); color:var(--fg-muted,#8a8378); font-size:.8rem; }
   .cn-table td.cn-action { display:block; padding-top:.5rem; }
+  .cn-table td.cn-client .cn-client-name, .cn-table td.cn-client .cn-client-how { grid-column:2; }
   .cn-table td.cn-action .btn { min-height:44px; }
 }
