@@ -46,7 +46,7 @@ func TestAppSignInInABrowserFromTheSignUpStepComesBackToTheApp(t *testing.T) {
 	appSignInInABrowser(t, standInProviderScript+standInFromSignUp, theApp)
 }
 
-// tafs on the web's sign-in, end to end in a real browser (the owner's failure, 18 Dec, fixed in #849): the web client
+// tafs on the web's sign-in, end to end in a real browser (the iPad's failure of 18 Dec): the web client
 // starts KIFF's authorize as tafs's web/src/signin.js does (its client, PKCE S256, a fresh state, tafs.kiff.dev as the
 // way back), the browser lands on /sign-in/app, the person signs in on its form, the page answers the request, and the
 // browser arrives on the web client's own address with the code and the state it sent: never KIFF's home, and never
