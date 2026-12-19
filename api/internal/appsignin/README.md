@@ -43,7 +43,10 @@ GET https://api.kiff.dev/oauth/authorize
   and `https://tafs.kiff.dev/?…`, each matched from its start. Its `form-action`
   allows exactly the app's scheme and `https://tafs.kiff.dev`, and "Back to the
   app" follows the API's close of the request to either. A third way back here
-  needs the page taught it too, in the same change.
+  needs the page taught it too, in the same change. Both ways are signed in end
+  to end in a real Chrome (`web/internal/handlers/app_signin_browser_test.go`):
+  the app's, and the web's from a computer's and an iPad's Chrome, which must
+  arrive on `https://tafs.kiff.dev/` with the code and the state it sent.
 - **The web's way back and the web are bound both ways.** A code sent to
   `https://tafs.kiff.dev/` redeems only with `"platform": "web"`, and `web`
   only with that way back; a mismatch is `invalid_grant`. The web sends
