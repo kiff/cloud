@@ -1,0 +1,219 @@
+{
+  "about": "KIFF's kiff_rows_digest and kiff_lines_digest (kiff/cloud api/internal/handlers/kiff_rows_digest.go): each case's inputs as KIFF serves them, and both digests. Canonical JSON: keys sorted, no whitespace, no HTML escaping, UTF-8 as served, no trailing newline; then sha256. kiff_rows_digest = {v:1, body: the canonical digest of cards (sha256:<hex>), cards: [{grants: [each grant's gate, gate_why, gate_else, gate_when, gate_limit, gate_from, gate_within that are present]}]}. kiff_lines_digest = {v:1, lang, cards: [{lines}], category_lines}.",
+  "cases": [
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "category_lines": [
+        {
+          "category": "money",
+          "group": "asks_first",
+          "words": "Moves money: asks you first"
+        }
+      ],
+      "kiff_lines_digest": "sha256:aba0fc3e16bb02ad2e6b9634408ddf63256f58f573a7d2e28376269e5eefff9e",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "en",
+      "name": "a refund Card, English",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "Refunds a charge, up to €100.00 each"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "category_lines": [
+        {
+          "category": "money",
+          "group": "asks_first",
+          "words": "Déplace de l’argent : vous demande d’abord"
+        }
+      ],
+      "kiff_lines_digest": "sha256:8503bfb12e289a1e963e75a0862ac08fc1c7cdb94e06ab3ce2994a12713f01da",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "fr",
+      "name": "the same Card, French: the same rows, other lines",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "Rembourse un paiement, jusqu’à 100,00 € chacun"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "category_lines": [
+        {
+          "category": "money",
+          "group": "asks_first",
+          "words": "Moves money: asks you first"
+        }
+      ],
+      "kiff_lines_digest": "sha256:c59c5501296b68f89c61928cc7e3e176be91fa59c5354f565839390fbb55e296",
+      "kiff_rows_digest": "sha256:71a155cebe48b43957cc6dbfdfadeea743c76c40e1f73477dc4e042bc667bb80",
+      "lang": "en",
+      "name": "a line holding a character that draws nothing, bound as served",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "limits",
+              "gate_limit": "guard",
+              "tool_class": "irreversible"
+            }
+          ],
+          "lines": [
+            "Refunds a charge​, up to €100.00 each"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "refund",
+              "per_action_max": [
+                {
+                  "max": 10000,
+                  "quantity": "sum(amount_cents)"
+                }
+              ]
+            }
+          ],
+          "id": "rae-refund",
+          "subject": "rae"
+        }
+      ],
+      "category_lines": null,
+      "kiff_lines_digest": "sha256:fe1c8fe01f252a660317343b753de21c86b0c279241084ffce00940281f973bb",
+      "kiff_rows_digest": "sha256:5c5d83eec68af24e5cfe542e4cf0611f49554ca0153390c3a604ea0c0fb19e8e",
+      "lang": "en",
+      "name": "a grant KIFF can't class",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "refund",
+              "gate": "unknown"
+            }
+          ],
+          "lines": [
+            "Refunds a charge"
+          ]
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "domain": "gateway",
+          "grants": [
+            {
+              "action": "list_charges"
+            }
+          ],
+          "id": "rae-read",
+          "subject": "rae"
+        }
+      ],
+      "category_lines": [
+        {
+          "category": "read",
+          "group": "goes_ahead",
+          "words": "Reads: goes ahead without asking"
+        }
+      ],
+      "kiff_lines_digest": "sha256:af60ff809f3b8a19e459d462050c30eaaacfaecc28a60dfb2aa18487e30316ef",
+      "kiff_rows_digest": "sha256:9a9204ccc089ea4031b471196c681fa1bc8d316d2b7c1d39fd3b6c2f3b5130be",
+      "lang": "en",
+      "name": "a read with no figure",
+      "shown": [
+        {
+          "grants": [
+            {
+              "action": "list_charges",
+              "gate": "open"
+            }
+          ],
+          "lines": [
+            "Lists charges"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -33,14 +33,14 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
-confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines`
+confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines, kiff_rows_digest, kiff_lines_digest, kiff_lines_lang`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
 	var cardIDs, revises, retires, trial, lines []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
-		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines)
+		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines, &d.KiffRowsDigest, &d.KiffLinesDigest, &d.KiffLinesLang)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -90,10 +90,11 @@ func (p *PostgresStore) Create(ctx context.Context, d D) error {
 		retires = []byte("[]")
 	}
 	_, err = p.pool.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
-    (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+    (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
+     kiff_rows_digest, kiff_lines_digest, kiff_lines_lang)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
-		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines))
+		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines), d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang)
 	if err != nil {
 		return fmt.Errorf("create agent draft: %w", err)
 	}

@@ -56,3 +56,9 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS from_hold TEXT NOT 
 -- its own design): part of what's confirmed, never what's enforced.
 -- NULL for a draft with none, drawn from its Cards as before.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS lines JSONB NULL;
+
+-- What a sheet that drew its rows signed back (kiff_rows_digest, kiff_lines_digest and the lines' language): the
+-- approval must carry the same. '' for every other draft.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_rows_digest TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_lines_digest TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_lines_lang TEXT NOT NULL DEFAULT '';
