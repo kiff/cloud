@@ -686,6 +686,15 @@
 .ag-name code { display:block; font-size:.94rem; overflow-wrap:anywhere; }
 .ag-cell-label { display:none; }
 .ag-count,.ag-last { color:var(--fg-muted,#8a8378); font-size:.85rem; line-height:1.45; overflow-wrap:anywhere; }
+/* Book page 05: the decision, then its time on the line below; a row whose
+   decisions couldn't be read carries its own cue (a marker and the warning
+   tone, never colour alone), so it doesn't read as an agent that's quiet. */
+.ag-last-decision,.ag-last-time,.ag-last-unread { display:block; }
+.ag-last-time { font-size:.8rem; }
+.ag-last-unread { color:var(--warn-fg,#8a5300); font-weight:600; }
+.ag-cue { display:inline-flex; align-items:center; justify-content:center; width:1.1em; height:1.1em; margin-right:.35em; border:1.5px solid currentColor; border-radius:50%; font-size:.75em; line-height:1; vertical-align:.1em; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .ag-last-unread { color:var(--warn-fg-dark,#f0c675); } }
+html[data-theme="dark"] .ag-last-unread { color:var(--warn-fg-dark,#f0c675); }
 .ag-connection { display:block; }
 .ag-status { display:inline-block; width:fit-content; font-size:.78rem; font-weight:600; }
 .ag-status-ok { color:#2f8f5b; }
@@ -1199,4 +1208,25 @@ form:has(#room-duration option[value="until_date"]:checked) .room-until { displa
 .rc-fold .ny-args { margin-top:0; }
 @media (min-width:900px) {
   .rc-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px; align-items:start; }
+}
+
+/* Book page 06: the direct-access advice, a standing note in the neutral
+   tone with a marker, not a warning: it's always true, never a finding. */
+.tl-advisory { display:flex; align-items:flex-start; gap:.6rem; margin:0 0 1.25rem; padding:.75rem 1rem; border:1px solid var(--rule,#e7e2d9); border-left:3px solid var(--fg-muted,#8a8378); border-radius:4px; font-size:.9rem; line-height:1.45; }
+.tl-advisory-mark { flex:none; display:inline-flex; align-items:center; justify-content:center; width:1.25rem; height:1.25rem; border:1.5px solid currentColor; border-radius:50%; font-size:.75rem; font-weight:600; font-style:italic; }
+
+/* Book page 07: a connection's client with its method under it. */
+.cn-client-name,.cn-client-how { display:block; }
+.cn-client-how { color:var(--fg-muted,#8a8378); font-size:.85rem; }
+/* On a narrow screen each connection is a labeled block, never a table that
+   runs off the side with Revoke out of view (the book's shared rule:
+   collapse columns into labeled rows before clipping). */
+@media (max-width: 640px) {
+  .cn-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .cn-table, .cn-table tbody, .cn-table tr, .cn-table td { display:block; width:auto; }
+  .cn-table tr { padding:.75rem 0; border-bottom:1px solid var(--rule,#e7e2d9); }
+  .cn-table td { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:.75rem; padding:.3rem 0; border:0; overflow-wrap:anywhere; }
+  .cn-table td[data-label]::before { content:attr(data-label); color:var(--fg-muted,#8a8378); font-size:.8rem; }
+  .cn-table td.cn-action { display:block; padding-top:.5rem; }
+  .cn-table td.cn-action .btn { min-height:44px; }
 }
