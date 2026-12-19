@@ -303,6 +303,17 @@
 
 .ac-empty { display: grid; gap: 0.8rem; justify-items: start; }
 
+/* Design book page 09: a personal account's first visit. The words and one
+   link to Tools, beside an example Card marked as one. */
+.ac-empty.ac-first { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:center; max-width:none; padding:28px 24px; text-align:left; color:var(--fg); border:1px solid var(--rule); background:var(--bg-elev); }
+.ac-first-text { display:grid; gap:0.6rem; justify-items:start; }
+.ac-first-text h2 { margin:0; }
+.ac-first-text .dash-note { margin:0; }
+.ac-first-text .btn { margin-top:0.6rem; }
+.ac-example { margin:0; display:grid; gap:8px; width:100%; max-width:22rem; }
+.ac-example-card { pointer-events:none; user-select:none; }
+@media (min-width:821px) { .ac-empty.ac-first { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:40px; } .ac-example { justify-self:end; } }
+
 /* The statement. Deliberately ledger-shaped. */
 .ac-statement {
   margin-top: 1.5rem;
@@ -906,6 +917,10 @@ html[data-theme="dark"] .ag-status-ok,html[data-theme="dark"] .ac-connection-on 
 .ac-balance strong { font-size:clamp(32px,6vw,44px); font-weight:700; letter-spacing:-.02em; line-height:1.05; overflow-wrap:anywhere; }
 .ac-balance span, .ac-balance-more { font-size:15px; color:var(--fg-muted); margin:0; }
 .ac-balance-more strong { color:var(--fg); }
+.ac-balance .ac-balance-used { font-size:13px; font-variant-numeric:tabular-nums; }
+/* Design book page 02: the per-call rule beside the balance, apart from it. */
+.ac-balance-rule { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--rule-soft); font-size:14px; color:var(--fg-muted); }
+.ac-balance-rule strong { display:block; color:var(--fg); font-size:16px; font-variant-numeric:tabular-nums; }
 .ac-balance progress { appearance:none; width:100%; height:6px; border:0; border-radius:999px; overflow:hidden; background:var(--rule-soft); }
 .ac-balance progress::-webkit-progress-bar { background:var(--rule-soft); }
 .ac-balance progress::-webkit-progress-value { background:var(--accent); }
@@ -1007,13 +1022,16 @@ div.ac-srow { cursor:default; }
 .k-agent { font-family:var(--font-mono, monospace); font-size:13px; color:#a79f93; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .k-actions { font-family:var(--font-mono, monospace); font-size:clamp(16px,2.2vw,20px); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .k-limit { font-family:var(--font-mono, monospace); font-size:13px; color:#d6cfc4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Design book page 01: each readable limit is its own aligned block: what is
+   left, the bar, and what is used, both in words. */
 .k-usage { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--fg-muted); }
-.k-usage strong { color:var(--fg); font-size:15px; }
+.k-usage strong { color:var(--fg); font-size:15px; font-variant-numeric:tabular-nums; }
+.k-usage-used { font-size:12px; font-variant-numeric:tabular-nums; }
+.k-usage-more { margin-top:6px; padding-top:8px; border-top:1px solid var(--rule-soft); }
 .k-usage progress { appearance:none; width:100%; height:5px; border:0; border-radius:999px; overflow:hidden; background:var(--rule-soft); }
 .k-usage progress::-webkit-progress-bar { background:var(--rule-soft); }
 .k-usage progress::-webkit-progress-value { background:var(--accent); }
 .k-usage progress::-moz-progress-bar { background:var(--accent); }
-.k-usage-more progress { display:none; }
 .ac-ov-card { max-width:34rem; width:100%; }
 
 /* Settings use the width on a desktop: two, then three columns. */
