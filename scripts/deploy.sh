@@ -86,9 +86,9 @@ PROOF_GITHUB_TOKEN_ARN="${PROOF_GITHUB_TOKEN_ARN:-}"
 DB_SECRET_ARN="${DB_SECRET_ARN:-}"
 # KIFF's one secret: a JSON of named values (clerk_secret_key, session_secret, anchor_private_key,
 # web_demo_key, resend_api_key, stripe_webhook_secret, stripe_secret_key, clerk_webhook_secret,
-# gateway_keys, permit_key, permit_published, planque_event_secret, control_transport_secret, proof_state_tokens,
-# proof_github_token, google_play_service_account, signin_code_key, gateway_call_key,
-# gateway_call_verify), by its full ARN. Set: every value is read from it,
+# gateway_keys, permit_key, permit_published, planque_event_secret, control_transport_secret,
+# classify_test_secret, proof_state_tokens, proof_github_token, google_play_service_account,
+# signin_code_key, gateway_call_key, gateway_call_verify), by its full ARN. Set: every value is read from it,
 # once: each field must be a non-empty string, a required name it lacks stops the deploy, and an
 # optional name it lacks is read from its own secret if that's still named, else off. Empty: each
 # value is read from its own secret below, as before. The database's own (DB_SECRET_ARN, RDS-managed
@@ -869,6 +869,13 @@ control_transport_secret=""
 if [ -n "\$kiff_bundle" ]; then
 	control_transport_secret=\$(secret_value control_transport_secret "" optional)
 fi
+# The test stack's classify-only key (classify_test_secret, in KIFF's one secret only): the gateway's
+# classify route takes it beside the connection's secret, and no other route does. Absent: off. To
+# revoke it, remove it from KIFF's one secret and deploy.
+classify_test_secret=""
+if [ -n "\$kiff_bundle" ]; then
+	classify_test_secret=\$(secret_value classify_test_secret "" optional)
+fi
 proof_state_tokens=""
 if [ -n "\$PROOF_STATE_TOKENS_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	proof_state_tokens=\$(secret_value proof_state_tokens "\$PROOF_STATE_TOKENS_ARN" optional)
@@ -1096,6 +1103,7 @@ KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
+KIFF_CLASSIFY_TEST_SECRET=\${classify_test_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
 KIFF_CONTROL_TRANSPORT_ORIGINS=\${KIFF_CONTROL_TRANSPORT_ORIGINS}

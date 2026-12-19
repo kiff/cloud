@@ -804,6 +804,13 @@ KIFF with `POST /v1/classify` on the gateway:
 - **Only the connection service is answered.** It signs the request with its event secret. The MAC is taken over
   `classify:` plus the request's id, its timestamp and the body, so a refund event's signature is never one over this
   request. A timestamp more than five minutes off is refused.
+- **The test stack's classify-only key** (`KIFF_CLASSIFY_TEST_SECRET`, `classify_test_secret` in KIFF's one secret)
+  signs this route too, the same way, and no other. A request it signs gets 401 on the refund events route, the one
+  other route the connection's signature guards. It's minted fresh for the test stack and lives only in KIFF's secret
+  store and the test stack's connection service. Classifying reads no account and writes nothing, so the key gives the
+  test stack only what the rules in this repository say. The bounds are the same: the body's 4 MiB, 1000 tools and the
+  five minutes. **Unset means off**, and so does a key equal to the connection's own. To revoke it, remove it from KIFF's
+  one secret and deploy. To rotate it, mint a new one; no old key is kept.
 - **The body** is a list of 1 to 1000 tools:
   `{vendor_tool, name, app, description, input_schema, output_schema, read_only_hint, destructive_hint, money, operation}`.
   `vendor_tool` is required, and a key KIFF doesn't know refuses the whole request.
