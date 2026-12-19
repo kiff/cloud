@@ -57,49 +57,59 @@ func DashboardKeys(v DashboardView) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if v.Me != nil {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"dash-header-actions\"><details class=\"dash-disclosure dash-autoclose\"><summary class=\"btn btn-primary\">Create API key</summary><form method=\"post\" action=\"/dashboard/keys\" class=\"dash-disclosure-panel\"><label class=\"dash-disclosure-label\">Label <input name=\"label\" placeholder=\"e.g. production\" maxlength=\"200\"></label><fieldset class=\"dash-disclosure-label dash-key-kind\"><legend>Kind</legend> <label><input type=\"radio\" name=\"kind\" value=\"agent\" checked> Agent or service key: an agent or service calls KIFF with it</label> <label><input type=\"radio\" name=\"kind\" value=\"read-only\"> Read-only account key: reads activity, held work and Cards; changes nothing. Needs a sign-in in the last ten minutes.</label></fieldset><label class=\"dash-disclosure-label\">Expires <select name=\"expires\"><option value=\"\" selected>Default</option> <option value=\"30\">In 30 days</option> <option value=\"90\">In 90 days</option> <option value=\"365\">In a year</option></select></label><p class=\"dash-hint\">Default: a read-only key expires in 90 days; an agent or service key never does.</p><button type=\"submit\" class=\"btn btn-secondary\">Create</button><p class=\"dash-hint\">The key is shown once and never stored.</p></form></details></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"dash-header-actions\"><details class=\"dash-disclosure dash-autoclose\"><summary class=\"btn btn-primary\">Create API key</summary><form method=\"post\" action=\"/dashboard/keys\" class=\"dash-disclosure-panel\"><label class=\"dash-disclosure-label\">Label <input name=\"label\" placeholder=\"e.g. production\" maxlength=\"200\"></label><fieldset class=\"dash-disclosure-label dash-key-kind\"><legend>Kind</legend> <label><input type=\"radio\" name=\"kind\" value=\"agent\" checked> Agent or service key: an agent or service calls KIFF with it</label> <label><input type=\"radio\" name=\"kind\" value=\"read-only\"> Read-only account key: reads activity, held work and Cards; changes nothing. Needs a sign-in in the last ten minutes.</label> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				if v.Me.MemberRole == "admin" {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<label><input type=\"radio\" name=\"kind\" value=\"connector\"> Connector key (for planque): connects tools and does nothing else. Give it to planque within 15 minutes, or it stops working.</label>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</fieldset><label class=\"dash-disclosure-label\">Expires <select name=\"expires\"><option value=\"\" selected>Default</option> <option value=\"30\">In 30 days</option> <option value=\"90\">In 90 days</option> <option value=\"365\">In a year</option></select></label><p class=\"dash-hint\">Default: a read-only key expires in 90 days; an agent or service key never does.</p><button type=\"submit\" class=\"btn btn-secondary\">Create</button><p class=\"dash-hint\">The key is shown once and never stored.</p></form></details></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</header>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</header>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if v.NotConfiguredMsg != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div class=\"dash-warn\"><strong>API not configured.</strong> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"dash-warn\"><strong>API not configured.</strong> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var3 string
 				templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(v.NotConfiguredMsg)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dashboard_keys.templ`, Line: 66, Col: 84}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dashboard_keys.templ`, Line: 72, Col: 84}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
 			if v.ErrMsg != "" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"dash-warn\"><strong>Heads up:</strong> ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<div class=\"dash-warn\"><strong>Heads up:</strong> ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(v.ErrMsg)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dashboard_keys.templ`, Line: 69, Col: 64}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dashboard_keys.templ`, Line: 75, Col: 64}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -114,7 +124,7 @@ func DashboardKeys(v DashboardView) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
