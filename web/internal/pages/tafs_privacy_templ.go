@@ -57,13 +57,13 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("en"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 37, Col: 431}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 37, Col: 431}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". A Windows PC without a TPM can't sign in to tafs. KIFF keeps the key's public half, the device's name and platform, and when it was added and last used, so it can check your answers to held calls and your approvals of connections. In a browser, tafs on the web makes a key that the browser can't export, kept in that site's own storage. That browser can show what waits for you, and refuse it or set it aside, but never approve or delete: you approve on your phone. When you sign out, the browser forgets your session and its key, and the next sign-in there is a new device. It keeps nothing else: your tafs' chats, records and amounts are read each time and not stored in the browser. On a computer others use, sign out when you're done.</li><li><strong>Your watch:</strong> a watch holds no password or key, talks only to your paired phone and, on a call, to tafs cloud's relay, and never approves. On a call with a taf, started while your watch can reach your phone, what the watch's microphone hears goes through tafs cloud's relay to Microsoft Azure in the EU, as on your phone, and the watch keeps none of it, nor the call's one-use ticket once the call ends. Outside a call, it sends what you say to Coach, or to the taf you chose, only as text, through the phone, once you've allowed the AI. The watch's own speech service, Apple's or Google's, turns your words into that text. On Wear OS, if it stops before you've finished, your phone's own recognizer does it instead, on the phone. It can refuse, halt or send to Coach or a taf only while it has a screen lock or passcode and is unlocked. What you send to a taf goes into that taf's own chat, as if you'd written it on your phone. A taf's chat, amounts included, is read through the phone each time it's open, and the watch keeps only the recent messages its own section below describes. With the apps closed, your phone passes new answers and messages on to the watch through the system's own phone-to-watch link (Apple's on an Apple Watch, Google Play services' on Wear OS), which holds them on the phone and the watch only until the watch takes them in; the push that wakes your phone carries no words. An answer that arrives while you're not looking at the watch also shows as a notification, on your iPhone and Apple Watch or on your Wear OS watch, with its words but without any amount the app recognizes by its currency sign, code or name, and stays until you dismiss it; a locked Wear OS watch shows only that an answer is ready.</li><li><strong>Apple Watch:</strong> it shows each taf's page without keeping it. So that it opens at once, it keeps each taf's name and whether it's halted or paused, in a file it can't read while it's locked, only while the watch has a passcode. That goes when you or your iPhone sign out, the next time the app opens or closes without a passcode, and after 24 hours. It keeps your Inbox, in a file it can't read while it's locked: each held call as its taf's name and what it asks, without any amount the app recognizes by its currency sign, code or name, and Coach's replies to what you sent from the watch, as text. If you sign out on the watch, it also keeps that you did, until you sign in again on the watch. Apart from that, it keeps nothing unless the watch has a passcode. The Inbox goes when you sign out on the watch or your iPhone signs out, or the next time the app opens or closes without a passcode. The only notifications it shows are your iPhone's. When you tap the microphone on a watch with a passcode, it records what you say, for up to 30 seconds, and sends the recording only to your paired iPhone. Your iPhone turns it into text with its own speech recognition, on the iPhone, then deletes it: no recording goes to KIFF or to any speech service, and every copy is gone within 2 minutes. If an app closes or is put away before then, its copy is deleted within 2 minutes of the app running again. You read the text on the watch before you send it. With Speech Recognition off for tafs on your iPhone (Settings › Privacy & Security › Speech Recognition), nothing is turned into text, and you can type your message instead. What you dictate with the keyboard goes through the watch's own speech service, as above. So a thread opens at once, it also keeps the last 30 messages of each of up to 20 threads you've opened on it, Coach's and your tafs', as text only and without any amount the app recognizes by its currency sign, code or name, locked like the Inbox; they go when the Inbox does, and when a thread hasn't been opened for 30 days. If you keep a message to Coach for later, it also keeps that one message, as text, in its own file, locked like the Inbox's, and sends it when your iPhone is back. It's deleted once sent, when you delete it, when you or your iPhone sign out, or if the watch no longer has a passcode.</li><li><strong>Wear OS:</strong> it shows your account's email and today's calendar without keeping them. So that it opens at once, it keeps, encrypted, the count of what waits for you, and each taf's name and whether it's halted or paused: never an amount, a held call's details or a taf's chat. That's cleared when you sign out, when the watch locks or comes off your wrist, and after 24 hours. It keeps your Inbox, where each line is a taf's name and what it says, without any amount the app recognizes by its currency sign, code or name, and one message kept for later, as text. Signing out, on the watch or on the phone, clears all of it. For its tile, it also keeps the count of what waits for you, shown only while the watch is unlocked, and cleared when you sign out, or the next time the tile shows while the watch is locked or has no screen lock. For its Talk tile, it also keeps, encrypted, the names of up to four tafs, the ones you pinned or the last two you called from the watch, shown only while the watch is unlocked, and cleared when you sign out, or the next time a tile shows while the watch is locked or has no screen lock. The tile can still show them for up to 2 minutes after the watch locks. Which tafs you pinned, and the last two you called from the watch, it keeps as ids only, until you sign out. After you sign out on the watch, it keeps a note that you did, until you sign in again. The Inbox also goes the next time the app opens or closes while the watch is locked or has no screen lock. A message kept for later stays until you send or delete it, since you asked for it to be sent. If the watch's speech service stops before you've finished, the watch sends the recording to your phone, which turns it into text on the phone itself, never on a server. The recording is deleted on both, once the text is back or you cancel, and after 2 minutes at most. Only the text goes on to Coach or your taf. A taf's result can stay in the watch's notifications until you dismiss it or sign out on the watch. So a thread opens at once, it also keeps the last 30 messages of each of up to 20 threads you've opened on it, Coach's and your tafs', as text only and without any amount the app recognizes by its currency sign, code or name, encrypted; they go when you sign out, on the watch or on the phone, and when a thread hasn't been opened for 30 days, and a watch with no screen lock keeps none. A message kept for later also goes if the watch no longer has a screen lock.</li><li><strong>Passkeys:</strong> when you approve with a passkey on your computer, such as Windows Hello or a security key, your face, fingerprint or PIN stays with the computer's own system. KIFF keeps the passkey's public key, its id, a counter and a name, never anything secret, and refuses a passkey that syncs to other devices.</li><li><strong>Alerts:</strong> on a phone, a tablet or a Mac running the iPad app, when you turn them on, we keep the device's push token with your KIFF person id, and the language the app showed. An alert goes through Apple or Google with only which taf and what it wants, and in a door's alert the name or email address of who wrote in: never an amount or a request's details. The app adds those on the device itself, from KIFF, so an unlocked phone's alert can show an amount, a merchant or a person. A watch that mirrors such an alert can show the same. On a locked Android phone it shows only \"A taf needs you\", and on a locked iPhone too, unless you've set its previews to show always. On a Windows PC, a Linux computer or a Mac with the macOS 12 app, alerts are made by the app itself while it runs, with no push token and through no other company. On Windows and Linux they show which taf, what it wants to do, the amount, why and by when; on the macOS 12 app they show KIFF's words for the call, once you turn them on, and a locked screen shows what the Mac's preview setting allows. On Windows they're off until you turn them on, and show only \"A taf needs you\" while the screen is locked. One shown before the screen locked keeps its details in Windows' notification list. On Linux they're on until you turn them off, and what a locked screen shows depends on your desktop. A phone that passes updates to a watch keeps its push token registered even with alerts off, only so a silent push can wake it to pass updates to the watch; that push carries no words and shows nothing.</li><li><strong>Language:</strong> the tafs service keeps the account's language, from whoever last chatted with Coach, for up to three months, so a taf's reports come in it.</li><li><strong>Your tools:</strong> when you connect a tool, you sign in at the tool's own provider. For an app planque signs in to itself, such as Stripe, or a key you give, planque keeps that token or key for your company, encrypted. For a managed connection, Composio, the connection service planque works with, holds the sign-in, and planque keeps only the connection's record and the tools you approved (see <a href=\"#google\">Google user data</a>). A connection's record can include the account it's signed in to (its name or email, and the id its provider, or Composio on a managed connection, gives it; for a bank, the organisation's name, its country and the last characters of its id), read from the provider when you sign in, so the app can show you which one it is, so a sign-in started again finishes only with that same account, and, for a bank, so an invoice carries only the fields its country takes. KIFF uses managed connections only for the apps named on <a href=\"/subprocessors#composio\">/subprocessors</a>.</li><li id=\"app-events\"><strong>App events:</strong> when you approve an app's event for a taf, such as a new order, the app tells Composio, the connection service, which tells planque. planque passes what happened on to tafs, keeping it only until it's delivered; Composio may keep it in its logs for up to a year, in the United States, as it does a managed call's input and answer. The taf's run reads it as it reads what a tool returns, so it goes to the AI model with that run and is kept as the run is. An event that arrives just before the taf is ready to read it waits up to 10 minutes. One that arrives while the account has no credits, or while the taf waits for your consent to AI use, or while it or the account is halted, waits up to 48 hours, then is reported unanswered and deleted within a day after.</li><li><strong>Your browser (Chrome):</strong> when you pair the tafs extension with your phone, a taf can work in the Chrome profile you paired, only on the sites its connection lists. If you approve it on your phone, it can instead open and read any public site within its Card's limits. It never opens our own sites or a page where you sign in to an account or run a cloud's console. It opens mail, files and messages, health, government and sensitive sites only where its Card names them. It signs in, submits a form or uploads a file only on a site its Card names for that, and asks you first anywhere else. It opens its own tabs in a tab group you can see, pause or stop, and it pauses when you touch one of them. A taf you start from the extension's side panel works in the tab you're on in that window instead, if it's on a page it may open: the tab joins its group and is treated as one of its own, and it stays open when the taf stops. It joins that tab only when that page is the first one it needs. There it can click and type, only on its own sites, or, with any-site access, only where its Card allows that step. In that tab it reads the page where it is, and opens any other page in a tab of its own; only a step it takes there, such as a click, can move your tab, and only to a page it may open. It reads those pages as text and form fields, with password, card and code fields removed, never your other tabs. In that text, card numbers are cut to their last four digits, and keys, tokens, IBANs and links that carry a password or token are masked where they can be recognized. That text goes to our AI provider as part of the run, and is kept with the run like any tool's result. Each step goes on the Record with its site and the field's name, never what was typed into a secret field. For each change a taf makes, KIFF keeps the page before and after, as text with those fields removed, for at most 30 days, and deletes it sooner when you disconnect or delete your account. These pages can show other people's details, such as your customers'; KIFF processes them for you, as processor. On your computer the extension keeps its own key, its KIFF session and which Coach chats were begun in it, never your passwords: at a sign-in page, the taf stops and asks you to sign in yourself, in your own tab. You can also talk to Coach from the extension's side panel. Coach reads the page only once you've let it, in the extension, with a consent of its own that you can withdraw there, and you can always send a message without the page. When you send it a message there, the page in front goes with that message, as its visible text only, never what you typed, except on a finance, adult or piracy site, a password manager, or a site you switched off for Coach. Field values and passwords aren't read; card numbers are cut to their last four digits; keys and labelled secrets are masked. One-time codes named as one in English, French, Spanish or German in the page's text are masked too. It goes to our AI provider for that message only; tafs keeps the page only until the answer is done, and keeps the site's name with your chat, shown as “Reading:”, for 30 days. Coach's answer may quote the page and is kept with your chat like any answer. The same goes for a message you send there to a taf, under the same consent, but only on one of that taf's own sites: elsewhere nothing is read, in that turn the taf only reads, and its answer may quote the page. For a taf, the page's text is kept with its run only until that run ends. The side panel shows the chats begun in that Chrome since you paired it; your other chats stay on your phone and your other devices. When a taf works in that Chrome for a message you sent from another device, the panel also shows that run: the message, its steps and its answer, never the rest of that chat, until you delete that chat, unpair the Chrome, or move the taf to another Chrome. You can also attach files to a message there: like files attached in the tafs apps, they go to our AI provider with that message and are kept with it for 30 days, or sooner if the chat is removed (a file no message uses, about an hour), and only the person who attached a file can open it. It also keeps its pairing with your phone, the sites you switched off for Coach and a random id for this Chrome profile, which goes to KIFF with each pairing so your phone can tell this Chrome again. Uninstalling deletes all of it; unpairing deletes all but that id and the sites switched off for Coach. A taf never pays without your approval on your phone. For each step that acts (a click, typing, a submit), including one you approved, it also keeps one screenshot of the page, taken just before the act, for the record; never for a page it only reads, never on a finance, adult or piracy site or a password manager, and with password, card and code fields hidden before it is taken. Text that looks like a card number or a key is blacked out too, but something written in another way may still show. Screenshots are kept in encrypted storage, tied to that step, for 30 days, then deleted automatically, or sooner when you disconnect, unpair the Chrome or delete your account. Those kept screenshots never go to our AI provider. You see each one under its step in the taf's Activity. Screenshots are taken only if your account's AI consent covers pictures; without it, a taf works in your Chrome without any. If your account's AI consent covers pictures, a taf may also send our AI provider a screenshot of a page it works on, taken the same way: with password, card and code fields hidden, and never on a finance, adult or piracy site or a password manager. Only a fingerprint of that screenshot (a hash) is kept, under its step. tafs recognises finance sites (banks, payments, investment, crypto and wallets), adult and piracy sites, and password managers by a list and by words in their address, so a site it doesn't recognise is treated like any other. Mail, health and government sites aren't among them: a taf works on one only when its Card names it, as on any other site. If you said yes to it, a taf's own tabs also ask each site not to sell or share your data, with the Global Privacy Control signal. The site decides whether to honour it. A taf never answers a cookie banner for you: it stays yours to answer.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ". A Windows PC without a TPM can't sign in to tafs. KIFF keeps the key's public half, the device's name and platform, and when it was added and last used, so it can check your answers to held calls and your approvals of connections. In a browser, tafs on the web makes a key that the browser can't export, kept in that site's own storage. That browser can show what waits for you, and refuse it or set it aside, but never approve or delete: you approve on your phone. When you sign out, the browser forgets your session and its key, and the next sign-in there is a new device. It also keeps the language you chose and whether you've seen the “How tafs works” cards, and those two stay after you sign out. It keeps nothing else: your tafs' chats, records and amounts are read each time and not stored in the browser. On a computer others use, sign out when you're done.</li><li><strong>Your watch:</strong> a watch holds no password or key, talks only to your paired phone and, on a call, to tafs cloud's relay, and never approves. On a call with a taf, started while your watch can reach your phone, what the watch's microphone hears goes through tafs cloud's relay to Microsoft Azure in the EU, as on your phone, and the watch keeps none of it, nor the call's one-use ticket once the call ends. Outside a call, it sends what you say to Coach, or to the taf you chose, only as text, through the phone, once you've allowed the AI. The watch's own speech service, Apple's or Google's, turns your words into that text. On Wear OS, if it stops before you've finished, your phone's own recognizer does it instead, on the phone. It can refuse, halt or send to Coach or a taf only while it has a screen lock or passcode and is unlocked. What you send to a taf goes into that taf's own chat, as if you'd written it on your phone. A taf's chat, amounts included, is read through the phone each time it's open, and the watch keeps only the recent messages its own section below describes. With the apps closed, your phone passes new answers and messages on to the watch through the system's own phone-to-watch link (Apple's on an Apple Watch, Google Play services' on Wear OS), which holds them on the phone and the watch only until the watch takes them in; the push that wakes your phone carries no words. An answer that arrives while you're not looking at the watch also shows as a notification, on your iPhone and Apple Watch or on your Wear OS watch, with its words but without any amount the app recognizes by its currency sign, code or name, and stays until you dismiss it; a locked Wear OS watch shows only that an answer is ready.</li><li><strong>Apple Watch:</strong> it shows each taf's page without keeping it. So that it opens at once, it keeps each taf's name and whether it's halted or paused, in a file it can't read while it's locked, only while the watch has a passcode. That goes when you or your iPhone sign out, the next time the app opens or closes without a passcode, and after 24 hours. It keeps your Inbox, in a file it can't read while it's locked: each held call as its taf's name and what it asks, without any amount the app recognizes by its currency sign, code or name, and Coach's replies to what you sent from the watch, as text. If you sign out on the watch, it also keeps that you did, until you sign in again on the watch. Apart from that, it keeps nothing unless the watch has a passcode. The Inbox goes when you sign out on the watch or your iPhone signs out, or the next time the app opens or closes without a passcode. The only notifications it shows are your iPhone's. When you tap the microphone on a watch with a passcode, it records what you say, for up to 30 seconds, and sends the recording only to your paired iPhone. Your iPhone turns it into text with its own speech recognition, on the iPhone, then deletes it: no recording goes to KIFF or to any speech service, and every copy is gone within 2 minutes. If an app closes or is put away before then, its copy is deleted within 2 minutes of the app running again. You read the text on the watch before you send it. With Speech Recognition off for tafs on your iPhone (Settings › Privacy & Security › Speech Recognition), nothing is turned into text, and you can type your message instead. What you dictate with the keyboard goes through the watch's own speech service, as above. So a thread opens at once, it also keeps the last 30 messages of each of up to 20 threads you've opened on it, Coach's and your tafs', as text only and without any amount the app recognizes by its currency sign, code or name, locked like the Inbox; they go when the Inbox does, and when a thread hasn't been opened for 30 days. If you keep a message to Coach for later, it also keeps that one message, as text, in its own file, locked like the Inbox's, and sends it when your iPhone is back. It's deleted once sent, when you delete it, when you or your iPhone sign out, or if the watch no longer has a passcode.</li><li><strong>Wear OS:</strong> it shows your account's email and today's calendar without keeping them. So that it opens at once, it keeps, encrypted, the count of what waits for you, and each taf's name and whether it's halted or paused: never an amount, a held call's details or a taf's chat. That's cleared when you sign out, when the watch locks or comes off your wrist, and after 24 hours. It keeps your Inbox, where each line is a taf's name and what it says, without any amount the app recognizes by its currency sign, code or name, and one message kept for later, as text. Signing out, on the watch or on the phone, clears all of it. For its tile, it also keeps the count of what waits for you, shown only while the watch is unlocked, and cleared when you sign out, or the next time the tile shows while the watch is locked or has no screen lock. For its Talk tile, it also keeps, encrypted, the names of up to four tafs, the ones you pinned or the last two you called from the watch, shown only while the watch is unlocked, and cleared when you sign out, or the next time a tile shows while the watch is locked or has no screen lock. The tile can still show them for up to 2 minutes after the watch locks. Which tafs you pinned, and the last two you called from the watch, it keeps as ids only, until you sign out. After you sign out on the watch, it keeps a note that you did, until you sign in again. The Inbox also goes the next time the app opens or closes while the watch is locked or has no screen lock. A message kept for later stays until you send or delete it, since you asked for it to be sent. If the watch's speech service stops before you've finished, the watch sends the recording to your phone, which turns it into text on the phone itself, never on a server. The recording is deleted on both, once the text is back or you cancel, and after 2 minutes at most. Only the text goes on to Coach or your taf. A taf's result can stay in the watch's notifications until you dismiss it or sign out on the watch. So a thread opens at once, it also keeps the last 30 messages of each of up to 20 threads you've opened on it, Coach's and your tafs', as text only and without any amount the app recognizes by its currency sign, code or name, encrypted; they go when you sign out, on the watch or on the phone, and when a thread hasn't been opened for 30 days, and a watch with no screen lock keeps none. A message kept for later also goes if the watch no longer has a screen lock.</li><li><strong>Passkeys:</strong> when you approve with a passkey on your computer, such as Windows Hello or a security key, your face, fingerprint or PIN stays with the computer's own system. KIFF keeps the passkey's public key, its id, a counter and a name, never anything secret, and refuses a passkey that syncs to other devices.</li><li><strong>Alerts:</strong> on a phone, a tablet or a Mac running the iPad app, when you turn them on, we keep the device's push token with your KIFF person id, and the language the app showed. An alert goes through Apple or Google with only which taf and what it wants, and in a door's alert the name or email address of who wrote in: never an amount or a request's details. The app adds those on the device itself, from KIFF, so an unlocked phone's alert can show an amount, a merchant or a person. A watch that mirrors such an alert can show the same. On a locked Android phone it shows only \"A taf needs you\", and on a locked iPhone too, unless you've set its previews to show always. On a Windows PC, a Linux computer or a Mac with the macOS 12 app, alerts are made by the app itself while it runs, with no push token and through no other company. On Windows and Linux they show which taf, what it wants to do, the amount, why and by when; on the macOS 12 app they show KIFF's words for the call, once you turn them on, and a locked screen shows what the Mac's preview setting allows. On Windows they're off until you turn them on, and show only \"A taf needs you\" while the screen is locked. One shown before the screen locked keeps its details in Windows' notification list. On Linux they're on until you turn them off, and what a locked screen shows depends on your desktop. A phone that passes updates to a watch keeps its push token registered even with alerts off, only so a silent push can wake it to pass updates to the watch; that push carries no words and shows nothing.</li><li><strong>Language:</strong> the tafs service keeps the account's language, from whoever last chatted with Coach, for up to three months, so a taf's reports come in it.</li><li><strong>Your tools:</strong> when you connect a tool, you sign in at the tool's own provider. For an app planque signs in to itself, such as Stripe, or a key you give, planque keeps that token or key for your company, encrypted. For a managed connection, Composio, the connection service planque works with, holds the sign-in, and planque keeps only the connection's record and the tools you approved (see <a href=\"#google\">Google user data</a>). A connection's record can include the account it's signed in to (its name or email, and the id its provider, or Composio on a managed connection, gives it; for a bank, the organisation's name, its country and the last characters of its id), read from the provider when you sign in, so the app can show you which one it is, so a sign-in started again finishes only with that same account, and, for a bank, so an invoice carries only the fields its country takes. KIFF uses managed connections only for the apps named on <a href=\"/subprocessors#composio\">/subprocessors</a>.</li><li id=\"app-events\"><strong>App events:</strong> when you approve an app's event for a taf, such as a new order, the app tells Composio, the connection service, which tells planque. planque passes what happened on to tafs, keeping it only until it's delivered; Composio may keep it in its logs for up to a year, in the United States, as it does a managed call's input and answer. The taf's run reads it as it reads what a tool returns, so it goes to the AI model with that run and is kept as the run is. An event that arrives just before the taf is ready to read it waits up to 10 minutes. One that arrives while the account has no credits, or while the taf waits for your consent to AI use, or while it or the account is halted, waits up to 48 hours, then is reported unanswered and deleted within a day after.</li><li><strong>Your browser (Chrome):</strong> when you pair the tafs extension with your phone, a taf can work in the Chrome profile you paired, only on the sites its connection lists. If you approve it on your phone, it can instead open and read any public site within its Card's limits. It never opens our own sites or a page where you sign in to an account or run a cloud's console. It opens mail, files and messages, health, government and sensitive sites only where its Card names them. It signs in, submits a form or uploads a file only on a site its Card names for that, and asks you first anywhere else. It opens its own tabs in a tab group you can see, pause or stop, and it pauses when you touch one of them. A taf you start from the extension's side panel works in the tab you're on in that window instead, if it's on a page it may open: the tab joins its group and is treated as one of its own, and it stays open when the taf stops. It joins that tab only when that page is the first one it needs. There it can click and type, only on its own sites, or, with any-site access, only where its Card allows that step. In that tab it reads the page where it is, and opens any other page in a tab of its own; only a step it takes there, such as a click, can move your tab, and only to a page it may open. It reads those pages as text and form fields, with password, card and code fields removed, never your other tabs. In that text, card numbers are cut to their last four digits, and keys, tokens, IBANs and links that carry a password or token are masked where they can be recognized. That text goes to our AI provider as part of the run, and is kept with the run like any tool's result. Each step goes on the Record with its site and the field's name, never what was typed into a secret field. For each change a taf makes, KIFF keeps the page before and after, as text with those fields removed, for at most 30 days, and deletes it sooner when you disconnect or delete your account. These pages can show other people's details, such as your customers'; KIFF processes them for you, as processor. On your computer the extension keeps its own key, its KIFF session and which Coach chats were begun in it, never your passwords: at a sign-in page, the taf stops and asks you to sign in yourself, in your own tab. You can also talk to Coach from the extension's side panel. Coach reads the page only once you've let it, in the extension, with a consent of its own that you can withdraw there, and you can always send a message without the page. When you send it a message there, the page in front goes with that message, as its visible text only, never what you typed, except on a finance, adult or piracy site, a password manager, or a site you switched off for Coach. Field values and passwords aren't read; card numbers are cut to their last four digits; keys and labelled secrets are masked. One-time codes named as one in English, French, Spanish or German in the page's text are masked too. It goes to our AI provider for that message only; tafs keeps the page only until the answer is done, and keeps the site's name with your chat, shown as “Reading:”, for 30 days. Coach's answer may quote the page and is kept with your chat like any answer. The same goes for a message you send there to a taf, under the same consent, but only on one of that taf's own sites: elsewhere nothing is read, in that turn the taf only reads, and its answer may quote the page. For a taf, the page's text is kept with its run only until that run ends. The side panel shows the chats begun in that Chrome since you paired it; your other chats stay on your phone and your other devices. When a taf works in that Chrome for a message you sent from another device, the panel also shows that run: the message, its steps and its answer, never the rest of that chat, until you delete that chat, unpair the Chrome, or move the taf to another Chrome. You can also attach files to a message there: like files attached in the tafs apps, they go to our AI provider with that message and are kept with it for 30 days, or sooner if the chat is removed (a file no message uses, about an hour), and only the person who attached a file can open it. It also keeps its pairing with your phone, the sites you switched off for Coach and a random id for this Chrome profile, which goes to KIFF with each pairing so your phone can tell this Chrome again. Uninstalling deletes all of it; unpairing deletes all but that id and the sites switched off for Coach. A taf never pays without your approval on your phone. For each step that acts (a click, typing, a submit), including one you approved, it also keeps one screenshot of the page, taken just before the act, for the record; never for a page it only reads, never on a finance, adult or piracy site or a password manager, and with password, card and code fields hidden before it is taken. Text that looks like a card number or a key is blacked out too, but something written in another way may still show. Screenshots are kept in encrypted storage, tied to that step, for 30 days, then deleted automatically, or sooner when you disconnect, unpair the Chrome or delete your account. Those kept screenshots never go to our AI provider. You see each one under its step in the taf's Activity. Screenshots are taken only if your account's AI consent covers pictures; without it, a taf works in your Chrome without any. If your account's AI consent covers pictures, a taf may also send our AI provider a screenshot of a page it works on, taken the same way: with password, card and code fields hidden, and never on a finance, adult or piracy site or a password manager. Only a fingerprint of that screenshot (a hash) is kept, under its step. tafs recognises finance sites (banks, payments, investment, crypto and wallets), adult and piracy sites, and password managers by a list and by words in their address, so a site it doesn't recognise is treated like any other. Mail, health and government sites aren't among them: a taf works on one only when its Card names it, as on any other site. If you said yes to it, a taf's own tabs also ask each site not to sell or share your data, with the Global Privacy Control signal. The site decides whether to honour it. A taf never answers a cookie banner for you: it stays yours to answer.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -75,7 +75,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("en").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 48, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 48, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -88,7 +88,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("en").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 48, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 48, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -106,7 +106,7 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("en").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 50, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 50, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -119,7 +119,7 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("en").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 50, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 50, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -137,7 +137,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("en").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 52, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 52, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -150,7 +150,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("en").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 52, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 52, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -168,7 +168,7 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("en"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 56, Col: 638}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 56, Col: 638}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -177,7 +177,7 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("en"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 56, Col: 661}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 56, Col: 661}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -195,7 +195,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("en").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 59, Col: 49}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 59, Col: 49}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -208,7 +208,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var13 string
 				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("en").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 59, Col: 91}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 59, Col: 91}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 				if templ_7745c5c3_Err != nil {
@@ -239,7 +239,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("en").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 84, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 84, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -258,7 +258,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("en").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 87, Col: 41}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 87, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -276,7 +276,7 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("en"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 104, Col: 285}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 104, Col: 285}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -294,7 +294,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("en").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 108, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 108, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -313,7 +313,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("en").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 111, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 111, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -332,7 +332,7 @@ func TafsPrivacy() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("en").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 114, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 114, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -350,7 +350,7 @@ func TafsPrivacy() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("en"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 125, Col: 437}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 125, Col: 437}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -451,7 +451,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 169, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 169, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -470,7 +470,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 172, Col: 111}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 172, Col: 111}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -489,7 +489,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 176, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 176, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -498,7 +498,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("en"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 176, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -507,7 +507,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("en").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 176, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 176, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -520,7 +520,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("en").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 177, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 177, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -538,7 +538,7 @@ func tafsPrivacyGoogle() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 180, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 180, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -551,7 +551,7 @@ func tafsPrivacyGoogle() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 180, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 180, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -630,7 +630,7 @@ func tafsPrivacyGoogle() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 215, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 215, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -648,7 +648,7 @@ func tafsPrivacyGoogle() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 218, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 218, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -661,7 +661,7 @@ func tafsPrivacyGoogle() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tafs_privacy.templ`, Line: 218, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_privacy.templ`, Line: 218, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {
