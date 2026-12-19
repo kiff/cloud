@@ -212,6 +212,16 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		// category or price reason KIFF has no words for is refused here,
 		// never shown raw or with a guess.
 		for _, g := range body.Grants {
+			// A browser's pay buys only under its grant's purchase rule: a
+			// drafted pay without one would be a Card that never buys, signed
+			// as if it did. Refused at the draft, where Coach redrafts it. A
+			// pay the Card in force under this id already grants with no rule
+			// (one issued directly) is carried, never refused: its revision,
+			// restore or "Allow this from now on" keeps its own path.
+			if p := g.Purchase; p == nil && payTool.MatchString(strings.ToLower(strings.TrimSpace(g.Action))) && !payCarried(held[m.ID], g.Action, now) {
+				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + " pays a checkout, so its grant carries a purchase rule " +
+					"(purchase {mode, currency, categories, and the limits the owner gave}) and opens money; without one KIFF buys nothing under it"
+			}
 			if p := g.Purchase; p != nil {
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
 					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories, Ways: p.Ways}
@@ -833,7 +843,6 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
 		picks.applyToJSON(shown, picked)
-		withKindFloors(shown, classes)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
 		// keeps it), else the owner's, as for any new Card.
@@ -872,6 +881,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				withRoomKept(shown, mandate.Mandate{}, cur)
 			}
 		}
+		// Each grant's class, floor and gate, read once the Card's policy is
+		// settled above: a count of 0 asks or refuses by it (gateOfBeside).
+		withKindFloors(shown, classes)
 		out = append(out, shown)
 	}
 	// The lines the owner reads before confirming, KIFF's own.
@@ -1611,8 +1623,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 // what a revision doesn't keep (domain, environment, location, hold
 // expiry) from the Card as it is now.
 func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
-	b := mandateBody{ID: rv.MandateID, Subject: rv.Subject, Domain: cur.Domain, Environment: cur.Environment, Location: cur.Location,
-		Ceiling: rv.Ceiling}
+	b := mandateBody{ID: rv.MandateID, Subject: rv.Subject, Domain: cur.Domain, Environment: cur.Environment, Location: cur.Location}
 	if b.Subject == "" {
 		b.Subject = cur.Subject
 	}
@@ -1637,6 +1648,22 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 		b.Aggregates = append(b.Aggregates, aggregateBody(a))
 	}
 	return b
+}
+
+// payCarried says whether prev, the Card in force under a draft Card's id,
+// already grants action with no purchase rule: a pay issued directly, which a
+// draft that revises the Card keeps as it was. A Card no longer in force
+// (revoked or expired) carries nothing: its pay would be new again.
+func payCarried(prev mandate.Mandate, action string, now time.Time) bool {
+	if prev.ID == "" || !prev.Active(now) {
+		return false
+	}
+	for _, g := range prev.Grants {
+		if strings.EqualFold(strings.TrimSpace(g.Action), strings.TrimSpace(action)) && g.Purchase == nil {
+			return true
+		}
+	}
+	return false
 }
 
 // draftCurrentKeys keeps a draft's Card in force to the keys the apps'

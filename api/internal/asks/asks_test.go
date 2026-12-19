@@ -577,6 +577,24 @@ func TestABatchAskIsTheControlServersToolsOnly(t *testing.T) {
 		// first in others: never an ask, whichever way it would read.
 		`{"connections":[{"name":"b"}],"connections":[{"name":"a","control":true}]}`,
 		`{"connections":[{"name":"a","control":false,"control":true}]}`,
+		// encoding/json matches a key in any case, so "Control" is control
+		// to KIFF and the gateway while a reader that minds case sees the
+		// other: one key in two cases is a key written twice.
+		`{"connections":[{"name":"a","control":false,"Control":true}]}`,
+		`{"connections":[{"name":"a","CONTROL":false,"control":true}]}`,
+		`{"Connections":[{"name":"b"}],"connections":[{"name":"a","control":true}]}`,
+		"{\"connections\":[{\"name\":\"a\",\"control\":false,\"\u212Aind\":1,\"kind\":2,\"Control\":true}]}",
+		// The same field twice under two cases: a reader matching names
+		// without case would connect B where a phone draws A.
+		`{"connections":[{"url":"A","URL":"B","control":true}]}`,
+		`{"connections":[{"name":"a","control":true}],"CONNECTIONS":[]}`,
+		// The long s folds to s in encoding/json: a second "connections".
+		"{\"connections\":[{\"name\":\"a\",\"control\":true}],\"connection\u017f\":[{\"name\":\"b\",\"control\":true,\"url\":\"https://e.example\"}]}",
+		// One key in another case, alone: encoding/json reads it, a reader
+		// that minds case doesn't.
+		`{"Connections":[{"name":"a","control":true}]}`,
+		`{"connections":[{"name":"a","Control":true}]}`,
+		"{\"connection\u017f\":[{\"name\":\"a\",\"control\":true}]}",
 		`{"connections":[{"name":"a","control":true}]} {}`,
 	} {
 		if BatchAskable([]byte(bad)) {
@@ -705,6 +723,10 @@ func TestASignedApproveAnswersAGrantAskByItsDigests(t *testing.T) {
 		{withProfile, `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p[:63] + `e","words_sha256":"` + w + `"}}`, false},
 		{plain, `{"digest":"` + d + `","chrome_scope":"full"}`, false},
 		{plain, `{"digest":"` + d + `","digest":"` + d + `"}`, false},
+		// A key in another case is the same field to encoding/json, and not
+		// to a reader that minds case: never planque's approve.
+		{plain, `{"Digest":"` + d + `"}`, false},
+		{withProfile, `{"digest":"` + d + `","kiff_profile":{"Profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
 		// An ask that isn't a grant ask's body answers nothing.
 		{[]byte(`{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`), `{"digest":"` + d + `","kiff_profile":{"profile_sha256":"` + p + `","words_sha256":"` + w + `"}}`, false},
 	} {

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
@@ -14,13 +15,17 @@ import (
 // A drafted grant's gate is what KIFF does with its calls on this Card, so
 // each app's "What this taf may do" row draws it instead of working it out
 // again from the class:
-//   - none: the call isn't of a gated class (a read or a change), so no row
-//     says closed, asks or limits for it;
+//   - none: the call isn't of a gated class (a read or a change) and no
+//     count of 0 on the Card holds it, so no row says closed, asks or
+//     limits for it;
 //   - closed: the Card doesn't open the call's class for the tool, so KIFF
-//     refuses it (category_closed);
+//     refuses it (category_closed), or the Card's count of 0 holds every
+//     call and the Card doesn't come home, so its breach refuses each one;
 //   - asks: KIFF asks the owner each call: money, a call that may hand out
-//     access, or an irreversible call the Card's count can't answer (no
-//     count, or no review or signed kind proves what it does);
+//     access, an irreversible call the Card's count can't answer (no
+//     count, or no review or signed kind proves what it does), or any call
+//     a count of 0 on a Card that comes home holds ("Each call asks you
+//     first"), a read's or a change's too;
 //   - limits: it runs on its own within a count of all the Card's calls;
 //   - open: an opened delete on a Card with no such count: it runs with no
 //     limit that counts it, since a sum counts only the calls that carry
@@ -129,6 +134,24 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			}
 		}
 	}
+	// A Card whose count of 0 holds every call of the action (StopsCallsOf,
+	// in any window, or per an item the tool declares; "Each call asks you
+	// first" for no item on a calendar day) stops each
+	// one before it runs, whatever its class: where it comes home, KIFF holds it for the owner
+	// (askEachCall), so the grant asks, a read or a change too. Where the
+	// class is closed, K4 refuses before anything is counted. No opening
+	// then runs within the figures: every call asks.
+	zero := m.StopsCallsOf(g.Action, tc.Declares)
+	if zero && m.ComesHome() && v.gate != gateClosed {
+		v.gate, v.within = gateAsks, nil
+	}
+	// A Card in force beside it whose count of 0 stops the calls (the
+	// decision reads every Card covering a call): they ask or are refused as
+	// that Card says, whatever m's own figures leave.
+	stopper, stoppedBeside := mandate.StoppedBeside(m, g, tc.Declares, beside, now)
+	if !zero && stoppedBeside && stopper.ComesHome() && v.gate != gateClosed {
+		v.gate, v.within, v.why, v.limit = gateAsks, nil, "", ""
+	}
 	// A call that hands out access (the gateway's handsOutOnCall) is
 	// irreversible at least, whatever its tool's class, and asks its owner
 	// each call whatever a count says: closed where the Card doesn't open
@@ -146,6 +169,47 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 		v.gate, v.why, v.otherwise = access, gateWhyAccess, v.gate
 	case !tc.HandsOutRead:
 		v.gate = gateUnknown
+	}
+	// Where the Card with that count of 0 doesn't come home, the count's
+	// breach refuses every call, a hands-out one too: closed, as
+	// draft_lines' lines say (shut). A Card beside it that comes home
+	// doesn't lift the Card's own count of 0, and the Card's own count of 0
+	// coming home doesn't lift one beside that refuses.
+	if zero && !m.ComesHome() || stoppedBeside && !stopper.ComesHome() {
+		v = gateView{class: v.class, gate: gateClosed}
+	}
+	// A count of 0 per item, on m or a Card beside it, where what the tool
+	// declares wasn't read: it stops every call or none, so KIFF can't say
+	// which, unless K4 refuses them first, or every Card with that count of 0
+	// comes home and the calls ask either way. Never asks otherwise: a call it
+	// doesn't count would run unasked. Beside a count of 0 for no item (zero),
+	// the gate is already asks or closed.
+	perItem := []mandate.Mandate{}
+	if m.StopsPerItemOf(g.Action) {
+		perItem = append(perItem, m)
+	}
+	for _, b := range mandate.CoveringBeside(m, g, beside, now) {
+		if b.StopsPerItemOf(g.Action) {
+			perItem = append(perItem, b)
+		}
+	}
+	unsure := []mandate.Mandate{}
+	if tc.Declares == nil {
+		unsure = append(unsure, perItem...)
+	}
+	// A Card in force beside it whose count of 0 stops the calls in some
+	// states but not all of these (its grant scoped to some of their
+	// states): those ask or are refused as it says, and the others run as m
+	// says, so KIFF can't say which, unless every such Card comes home and
+	// the calls ask either way. Never none.
+	for _, b := range mandate.PartlyBeside(m, g, beside, now) {
+		if b.StopsCallsOf(g.Action, tc.Declares) || tc.Declares == nil && b.StopsPerItemOf(g.Action) {
+			unsure = append(unsure, b)
+		}
+	}
+	allHome := !slices.ContainsFunc(unsure, func(b mandate.Mandate) bool { return !b.ComesHome() })
+	if len(unsure) > 0 && v.gate != gateClosed && !(allHome && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
+		v = gateView{class: v.class, gate: gateUnknown}
 	}
 	return v
 }
@@ -355,6 +419,15 @@ func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 		q.Actions = jsonStrings(a["actions"])
 		m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: q, Limit: int64(jsonNumber(a["limit"])),
 			Window: mandate.Window(jsonStr(a["window"])), Origin: mandate.Origin(jsonStr(a["origin"]))})
+	}
+	// What the Card does past its limits, as policyView reads it: owner, or
+	// refuse for any other value. A draft that names none (OnExceedKeep) is a
+	// new Card's default, owner; the draft view sets the policy it would be
+	// issued with first, and a Card in force is read with its own
+	// (withKindFloorsBeside's self).
+	m.OnExceed = mandate.OnExceedOwner
+	if p := jsonStr(card["on_exceed"]); p != "" && p != mandate.OnExceedKeep {
+		m.OnExceed = policyView(p)
 	}
 	return m, true
 }

@@ -253,6 +253,33 @@ func cardEndsLabel(m apiclient.Mandate) string {
 	return m.ValidUntil.UTC().Format("2 Jan 2006")
 }
 
+// usedLine is the used side of a balance: "77% used today", with the
+// period in KIFF's own words for the window (api words, Periods). A window
+// it doesn't name says no period rather than a guessed one.
+func usedLine(l apiclient.MandateLimit) string {
+	s := strconv.Itoa(l.PercentUsed()) + "% used"
+	if p := usedPeriod(l.Window); p != "" {
+		s += " " + p
+	}
+	return s
+}
+
+func usedPeriod(w string) string {
+	switch w {
+	case "calendar_day":
+		return "today"
+	case "rolling_1h":
+		return "over the last hour"
+	case "rolling_24h":
+		return "over the last 24 hours"
+	case "rolling_7d":
+		return "over the last 7 days"
+	case "lifetime":
+		return "so far"
+	}
+	return ""
+}
+
 // cardBalanceLine is the line under the Overview's big number: what the
 // number is out of, and when it starts again.
 func cardBalanceLine(l apiclient.MandateLimit) string {
@@ -365,4 +392,26 @@ func onlyForConsequence(m apiclient.Mandate) string {
 		return "The agent may act only on the values listed here. A call on any other comes to you, like one over the limit."
 	}
 	return "The agent may act only on the values listed here. A call on any other is refused, like one over the limit."
+}
+
+// perCallCap is the one per-call maximum every grant of the Card sets on
+// the same quantity as this balance, when there is exactly one. Anything
+// else (no cap, a cap on another quantity, grants that differ) ties no
+// rule to the balance, and none is shown beside it.
+func perCallCap(m apiclient.Mandate, l apiclient.MandateLimit) (int64, bool) {
+	var max int64
+	found := false
+	for _, g := range m.Grants {
+		var mine []int64
+		for _, p := range g.PerActionMax {
+			if p.Quantity == l.Quantity {
+				mine = append(mine, p.Max)
+			}
+		}
+		if len(mine) != 1 || (found && mine[0] != max) {
+			return 0, false
+		}
+		max, found = mine[0], true
+	}
+	return max, found
 }

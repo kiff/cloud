@@ -202,14 +202,16 @@ func plainKeys(raw json.RawMessage) bool {
 		}
 		switch t {
 		case json.Delim('{'):
-			seen := map[string]bool{}
+			// Folded as Go's decoder matches a key to a field (simple Unicode
+			// folding, so ſ is s), never by lower case alone.
+			var seen []string
 			for dec.More() {
 				k, err := dec.Token()
 				key, ok := k.(string)
-				if err != nil || !ok || seen[strings.ToLower(key)] {
+				if err != nil || !ok || slices.ContainsFunc(seen, func(s string) bool { return strings.EqualFold(s, key) }) {
 					return false
 				}
-				seen[strings.ToLower(key)] = true
+				seen = append(seen, key)
 				if !walk() {
 					return false
 				}

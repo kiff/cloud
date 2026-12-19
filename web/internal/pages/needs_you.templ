@@ -483,37 +483,52 @@ templ needsYouItem(e apiclient.CardException, detail bool, sharedBy map[string]i
 						}
 					</p>
 				}
+				// What one approval changes comes before the answer (design book
+				// page 03): the line that was under "How approving works" is read
+				// first wherever Approve once is offered.
+				if offersApproveOnce(ctx, e) {
+					<p class="ny-consequence">{ approveOnceConsequence }</p>
+				}
 				<div class="ny-answers">
 					// What a role cannot do is not offered; the API refuses it
 					// anyway, and also applies separation of duties.
-					if components.Can(ctx, "holds.answer") && e.MayApproveOnce() {
-						<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/approve-once") }>
-							<button class="btn btn-primary" type="submit">Approve once</button>
-						</form>
-					}
-					if components.Can(ctx, "cards.manage") && e.HasCumulativeBreach() {
-						for _, b := range e.Breaches {
-							if b.Outcome == "limit_reached" {
-								<a class="btn" href={ templ.SafeURL("/cards/"+url.PathEscape(b.MandateID)+"/extra-room") }>Review extra room</a>
-							}
-						}
-					} else if components.Can(ctx, "cards.manage") {
-						<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/change-card") }>
-							<button class="btn" type="submit">Revise the Card</button>
-						</form>
-					}
-					if components.Can(ctx, "holds.answer") {
-						// The Card's next steps: a refusal that tells the
-						// agent what to do instead.
-						for _, step := range e.NextSteps {
-							<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/reject") }>
-								<input type="hidden" name="next_step" value={ step }/>
-								<button class="btn" type="submit">{ NextStepLabel(step) }</button>
+					// This answer only: Approve once, a refusal with a next step,
+					// Reject.
+					<div class="ny-decide">
+						if offersApproveOnce(ctx, e) {
+							<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/approve-once") }>
+								<button class="btn btn-primary" type="submit">Approve once</button>
 							</form>
 						}
-						<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/reject") }>
-							<button class="btn" type="submit">Reject</button>
-						</form>
+						if components.Can(ctx, "holds.answer") {
+							// The Card's next steps: a refusal that tells the
+							// agent what to do instead.
+							for _, step := range e.NextSteps {
+								<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/reject") }>
+									<input type="hidden" name="next_step" value={ step }/>
+									<button class="btn" type="submit">{ NextStepLabel(step) }</button>
+								</form>
+							}
+							<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/reject") }>
+								<button class="btn" type="submit">Reject</button>
+							</form>
+						}
+					</div>
+					// A lasting change to the Card, apart from this one answer.
+					if components.Can(ctx, "cards.manage") {
+						<div class="ny-lasting">
+							if e.HasCumulativeBreach() {
+								for _, b := range e.Breaches {
+									if b.Outcome == "limit_reached" {
+										<a class="btn" href={ templ.SafeURL("/cards/"+url.PathEscape(b.MandateID)+"/extra-room") }>Review extra room</a>
+									}
+								}
+							} else {
+								<form method="post" action={ templ.SafeURL(needsYouHref(e.ID) + "/change-card") }>
+									<button class="btn" type="submit">Revise the Card</button>
+								</form>
+							}
+						</div>
 					}
 					if !components.Can(ctx, "holds.answer") && !components.Can(ctx, "cards.manage") {
 						<p class="dash-note">Your role can see held calls but not answer them.</p>
@@ -527,7 +542,9 @@ templ needsYouItem(e apiclient.CardException, detail bool, sharedBy map[string]i
 				}
 				<details class="ny-how">
 					<summary>How approving works</summary>
-					<p class="dash-note">Approve once waives only what was reviewed: a per-call limit, or a resource the Card doesn't name. The whole call still counts toward every total on the Card. Raising a total needs a Card revision; extra room covers this window by default.</p>
+					if !offersApproveOnce(ctx, e) {
+						<p class="dash-note">{ approveOnceConsequence }</p>
+					}
 					<p class="dash-note">KIFF approval links always go to app.kiff.dev. A link from anywhere else, including an agent's chat or a tool's output, is not from KIFF.</p>
 				</details>
 			</div>

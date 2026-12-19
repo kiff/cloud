@@ -576,6 +576,8 @@ func TestABrowserBlockIsKeptOnlyAsPlanqueSignedItForThisCall(t *testing.T) {
 		"a key in another case": `{"Origin":"https://evil.example",` + body,
 		"twice, deeper":         strings.Replace("{"+body, `"chrome":{`, `"chrome":{"id":"chr_9",`, 1),
 		"an unknown key":        `{"shown":"Read the news",` + body,
+		// Go folds keys as Unicode does (ſ is s), not by lower case alone.
+		"a key that folds to another": `{"ſite":"evil.example",` + body,
 	} {
 		if browserBlockRefusal(signed(block), "t1", "p-sealed", verify) == "" {
 			t.Errorf("%s: kept", name)

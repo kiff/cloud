@@ -429,17 +429,41 @@ templ cardList(v CardsView) {
 // authority for anyone. The whole point of the control is that a person
 // decided; a starter card issued by the product would be the product
 // granting authority to itself.
+// cardsEmpty is the first visit. A personal account gets the design book's
+// page 09: the real first step, one link to Tools, and an example Card that
+// says it is an example and does nothing (no link, no form, no id). A
+// workspace keeps its issuance as it was.
 templ cardsEmpty() {
-	<div class="dash-empty ac-empty">
-		<h2>No Cards yet</h2>
-		<p class="dash-note">A Card lets one agent do one kind of job, up to a limit you set. Until an agent holds one, those actions are refused. Nothing is issued automatically.</p>
-		if components.IsPersonal(ctx) {
-			<p class="dash-note">Connect the tool first, then give the agent a Card for it.</p>
-			<a class="btn btn-primary" href="/tools">Give an agent a Card</a>
-		} else {
+	if components.IsPersonal(ctx) {
+		<div class="dash-empty ac-empty ac-first">
+			<div class="ac-first-text">
+				<p class="eyebrow">No Cards yet</p>
+				<h2>Start with a tool.</h2>
+				<p class="dash-note">Connect the tool first. Then give an agent a Card that says what it can do and how much.</p>
+				<p class="dash-note">Until the agent holds a Card, those actions are refused. Nothing is issued automatically.</p>
+				<a class="btn btn-primary" href="/tools">Choose a tool →</a>
+			</div>
+			<figure class="ac-example">
+				<figcaption class="eyebrow">Example only</figcaption>
+				<div class="k-card ac-example-card">
+					<svg class="k-seam" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M262 0 L292 44 Q306 68 290 94 L272 124 Q264 138 264 156 L264 214"></path></svg>
+					<span class="k-tag k-tag-ask">ASK</span>
+					<span class="k-status">Example</span>
+					<span class="k-lines">
+						<span class="k-agent">orders-agent</span>
+						<span class="k-actions">refund.create</span>
+						<span class="k-limit">€150 per refund</span>
+					</span>
+				</div>
+			</figure>
+		</div>
+	} else {
+		<div class="dash-empty ac-empty">
+			<h2>No Cards yet</h2>
+			<p class="dash-note">A Card lets one agent do one kind of job, up to a limit you set. Until an agent holds one, those actions are refused. Nothing is issued automatically.</p>
 			<a class="btn btn-primary" href="/cards/new">Issue a card</a>
-		}
-	</div>
+		</div>
+	}
 }
 
 templ cardTile(m apiclient.Mandate, v CardsView) {

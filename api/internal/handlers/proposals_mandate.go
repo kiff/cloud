@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -12,10 +13,12 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/purchase"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -111,6 +114,9 @@ func (h *ProposalsHandler) mandateRefusal(
 
 	req := h.mandateRequest(ctx, id, prop, spec, currentState)
 	d, err := h.mandates.Authorize(ctx, id.Tenant, prop.ID, req)
+	if along := (*mandate.AlongError)(nil); errors.As(err, &along) {
+		return h.purchaseNotApproved(ctx, id, prop, along.Err), true
+	}
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
@@ -307,6 +313,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 	}
 	h.classInto(ctx, id.Tenant, &req)
 	withEachCallWhy(&req, classFrom(ctx).eachCallWhy)
+	purchaseCaseInto(ctx, &req)
 	return req
 }
 
@@ -336,6 +343,34 @@ func declaredStrings(spec domain.Spec, action string) map[string]bool {
 // uncertain because blocking production traffic over our meter is the
 // worse failure, a mandate is the authority itself — allowing here
 // means acting with authority nobody could confirm.
+// readsPurchaseTerms says whether the Cards read a buying grant's rule as
+// their terms (mandate.Authorizer.PurchaseTermsRead).
+func (h *ProposalsHandler) readsPurchaseTerms() bool {
+	r, ok := h.mandates.(purchaseTermsReader)
+	return ok && r.PurchaseTermsRead()
+}
+
+// purchaseNotApproved refuses a pay whose case couldn't be approved in its
+// Card's transaction: the draw was undone with it, and nothing was bought.
+func (h *ProposalsHandler) purchaseNotApproved(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, err error) proposalResponse {
+	reason, msg := reasonPurchaseCase, "KIFF couldn't approve this purchase with its Card's draw; nothing was bought"
+	switch {
+	case errors.Is(err, purchase.ErrOverCard):
+		reason, msg = reasonPurchaseOverCard, strings.TrimPrefix(err.Error(), purchase.ErrOverCard.Error()+": ")+
+			"; nothing was bought. Tell the owner: only widening the Card allows it, and an approval can't."
+	case errors.Is(err, purchase.ErrOutsideLimits):
+		msg = strings.TrimPrefix(err.Error(), purchase.ErrOutsideLimits.Error()+": ") + "; nothing was bought"
+	case errors.Is(err, purchase.ErrRoomTaken), errors.Is(err, purchase.ErrStale), errors.Is(err, purchase.ErrNotHeld):
+		msg = "another purchase on this Card was decided first; nothing was bought, ask again"
+	default:
+		h.logger.ErrorContext(ctx, "proposals: purchase not approved in its Card's transaction",
+			slog.String("tenant", id.Tenant), slog.String("proposal", prop.ID), slog.String("err", err.Error()))
+	}
+	reasons := []string{reason}
+	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+	return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: reasons, Message: msg}
+}
+
 func (h *ProposalsHandler) mandateUnavailable(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, err error) proposalResponse {
 	h.logger.ErrorContext(ctx, "proposals: mandate check unavailable; refusing",
 		slog.String("tenant", id.Tenant),
@@ -387,10 +422,16 @@ func mandateMessage(d mandate.Decision) string {
 // call, and the digest keeps two such calls distinct in the fingerprint
 // an approval binds to.
 func stringParameters(params map[string]any) (resources, unreadable map[string]string) {
-	byName := map[string][]string{}
+	// Grouped as Go's decoder matches a key to a field (foldKey: simple
+	// Unicode folding, so "cuſtomer" is "customer") and as KIFF keys it
+	// (lower case, so "İnvoice" is "invoice"): two keys a tool could read
+	// into one field, or KIFF under one name, make every name they stand for
+	// unreadable. Each still reads under its lower case.
+	type sentKey struct{ lower, sent string }
+	byFold := map[string][]sentKey{}
 	for k, v := range params {
 		key := strings.ToLower(k)
-		byName[key] = append(byName[key], k+"\x00"+fmt.Sprint(v))
+		byFold[foldKey(key)] = append(byFold[foldKey(key)], sentKey{key, k + "\x00" + fmt.Sprint(v)})
 		if s, ok := v.(string); ok {
 			if resources == nil {
 				resources = map[string]string{}
@@ -398,23 +439,49 @@ func stringParameters(params map[string]any) (resources, unreadable map[string]s
 			resources[key] = s
 		}
 	}
-	for key, sent := range byName {
-		s, isString := resources[key]
-		if !isString || len(sent) == 1 && len(s) <= mandate.MaxResourceLength {
-			continue
+	for _, group := range byFold {
+		sent := make([]string, 0, len(group))
+		for _, g := range group {
+			sent = append(sent, g.sent)
 		}
-		delete(resources, key)
 		slices.Sort(sent)
-		sum := sha256.Sum256([]byte(strings.Join(sent, "\x00")))
-		if unreadable == nil {
-			unreadable = map[string]string{}
+		for _, g := range group {
+			s, isString := resources[g.lower]
+			if !isString || len(group) == 1 && len(s) <= mandate.MaxResourceLength {
+				continue
+			}
+			delete(resources, g.lower)
+			sum := sha256.Sum256([]byte(strings.Join(sent, "\x00")))
+			if unreadable == nil {
+				unreadable = map[string]string{}
+			}
+			unreadable[g.lower] = "sha256:" + hex.EncodeToString(sum[:])
 		}
-		unreadable[key] = "sha256:" + hex.EncodeToString(sum[:])
 	}
 	if len(resources) == 0 {
 		resources = nil
 	}
 	return resources, unreadable
+}
+
+// foldKey folds a parameter name as encoding/json matches a key to a field:
+// each rune to the smallest of its simple-fold set, so "ſ" (U+017F) is "S"
+// and the Kelvin sign is "K", not only ASCII case. Two names with one fold
+// are one field to a tool that decodes them with Go.
+func foldKey(k string) string {
+	var b strings.Builder
+	for _, r := range k {
+		for {
+			next := unicode.SimpleFold(r)
+			if next <= r {
+				r = next
+				break
+			}
+			r = next
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
 }
 
 // numericParameters projects the proposal's parameters onto the int64s
@@ -430,15 +497,20 @@ func numericParameters(params map[string]any) (map[string]int64, map[string]bool
 	}
 	out := make(map[string]int64, len(params))
 	uncountable := make(map[string]bool)
-	seen := make(map[string]bool, len(params))
+	// Two names one field to Go's decoder (foldKey), or one name to KIFF
+	// (lower case: "quantİty" is "quantity"), make each uncountable.
+	seen := make(map[string]string, len(params))
 	for k, v := range params {
 		k = strings.ToLower(k)
-		if seen[k] {
+		fold := foldKey(k)
+		if first, dup := seen[fold]; dup {
+			delete(out, first)
+			uncountable[first] = true
 			delete(out, k)
 			uncountable[k] = true
 			continue
 		}
-		seen[k] = true
+		seen[fold] = k
 		switch n := v.(type) {
 		case int:
 			out[k] = int64(n)

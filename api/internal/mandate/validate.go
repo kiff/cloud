@@ -37,9 +37,6 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 	if len(m.Grants) == 0 {
 		return fmt.Errorf("%w: at least one grant is required", ErrInvalidMandate)
 	}
-	if err := validateCeiling(m); err != nil {
-		return err
-	}
 	if len(m.Aggregates) == 0 {
 		return fmt.Errorf("%w: a mandate with no aggregate bounds nothing", ErrInvalidMandate)
 	}

@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"slices"
 
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -50,6 +51,21 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 			m = map[string]tooloutcome.ToolClass{}
 		}
 		maps.Copy(m, o.classes)
+	}
+	// What each tool's contract declares, for a count of 0 per item
+	// (tooloutcome.ToolClass.Declares): unread, each stays nil.
+	if len(m) > 0 {
+		if actions, _, err := h.actionsFor(r, tenantID, gatewayDomain); err == nil {
+			m = maps.Clone(m)
+			spec := domain.Spec{Actions: actions}
+			for name, tc := range m {
+				tc.Declares = declaredStrings(spec, name)
+				if tc.Declares == nil {
+					tc.Declares = map[string]bool{}
+				}
+				m[name] = tc
+			}
+		}
 	}
 	return m, true
 }

@@ -57,8 +57,21 @@ templ cardOverview(v CardDetailView) {
 				<div class="ac-balance">
 					<strong>{ balanceValue(ls[0], ls[0].Remaining) }</strong>
 					<span>{ cardBalanceLine(ls[0]) }</span>
-					<progress max="100" value={ strconv.Itoa(ls[0].PercentUsed()) } aria-label="Used"></progress>
+					<progress max="100" value={ strconv.Itoa(ls[0].PercentUsed()) } aria-label={ usedLine(ls[0]) }></progress>
+					<span class="ac-balance-used">{ usedLine(ls[0]) }</span>
 				</div>
+				// The rule beside the balance (design book page 02), only where the
+				// Card ties them: every grant caps one call on this same quantity.
+				if max, ok := perCallCap(*v.Card, ls[0]); ok {
+					<p class="ac-balance-rule">
+						<strong>{ balanceValue(ls[0], max) } each</strong>
+						if v.Card.ComesHome() {
+							A call above it waits for you, whatever is left.
+						} else {
+							A call above it is refused, whatever is left.
+						}
+					</p>
+				}
 				for _, l := range ls[1:] {
 					<p class="ac-balance-more"><strong>{ balanceValue(l, l.Remaining) }</strong> { cardBalanceLine(l) }</p>
 				}
