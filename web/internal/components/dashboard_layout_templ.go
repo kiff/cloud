@@ -355,14 +355,14 @@ func dashShell(activeTab string, chrome DashboardChrome) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span></a></div></header><nav class=\"dash-sidebar\" aria-label=\"Dashboard sections\"><details class=\"dash-sections\"><summary class=\"dash-sections-summary\">Sections<span aria-hidden=\"true\">· </span><span class=\"sr-only\">, now: </span>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span></a></div></header><nav class=\"dash-sidebar\" aria-label=\"Dashboard sections\"><details class=\"dash-sections\"><summary class=\"dash-sections-summary\">Sections<span aria-hidden=\"true\">·</span><span class=\"sr-only\">, now: </span>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dashSectionLabel(ctx, activeTab))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/dashboard_layout.templ`, Line: 117, Col: 157}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/dashboard_layout.templ`, Line: 117, Col: 155}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 		if templ_7745c5c3_Err != nil {

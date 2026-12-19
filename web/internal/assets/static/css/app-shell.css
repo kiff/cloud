@@ -776,7 +776,11 @@ a.dash-sidebar-footer:hover {
 .dash-sections { display: none; }
 
 @media (max-width: 820px) {
+  /* The one column is the screen's width, never the widest page's: the
+   * menu, its theme row and its summary stay inside it. */
+  .dash-shell { grid-template-columns: minmax(0, 1fr); }
   .dash-sidebar {
+    min-width: 0;
     flex-direction: column;
     align-items: stretch;
     overflow: visible;
@@ -787,6 +791,7 @@ a.dash-sidebar-footer:hover {
   .dash-sections-summary {
     display: flex;
     align-items: center;
+    gap: 0.35em;
     min-height: 44px;
     padding: 0 12px;
     border: 1px solid var(--rule-soft);
@@ -824,6 +829,7 @@ a.dash-sidebar-footer:hover {
   .dash-sections[open] ~ .dash-nav-label,
   .dash-sections[open] ~ .dash-domain-select,
   .dash-sections[open] ~ .dash-sidebar-footer { display: block; }
+  .dash-sections[open] ~ .dash-theme-row { justify-content: flex-start; }
 }
 @media (max-width: 820px) and (prefers-reduced-motion: reduce) {
   .dash-sections-summary::after { transition: none; }
