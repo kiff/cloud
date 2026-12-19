@@ -134,6 +134,10 @@ type agentDraftBody struct {
 	// carries it whenever KIFF fills anything, and a submit carrying one is
 	// taken only while KIFF fills exactly those: otherwise read_again.
 	OpeningsDigest string `json:"openings_digest,omitempty"`
+	// The digests its preview served (kiff_rows_digest.go), from a sheet that draws its rows: given, the draft is
+	// taken only while its preview in that language still answers both, and it holds them, so its approval is
+	// held to them.
+	kiffDigests
 	// Lines were the lines Coach wrote for the owner. KIFF now draws them
 	// itself, so what's sent here is never read or shown; the field is
 	// accepted until tafs stops sending it, in the same batch.
@@ -445,6 +449,31 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 			"message": "the account's tools changed since these Cards were worded; read them again"})
 		return
 	}
+	// A sheet that drew this draft's rows sends back what its preview served: the draft is taken only if a preview
+	// of the same body, in the same language, still answers both digests, and it then holds them.
+	if !body.kiffDigests.empty() {
+		if !body.kiffDigests.whole() {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "kiff_rows_digest, kiff_lines_digest and kiff_lines_lang go together, as the preview served them"})
+			return
+		}
+		again := r.Clone(r.Context())
+		again.Header = r.Header.Clone()
+		again.Header.Set("Accept-Language", body.Lang)
+		plain := body
+		plain.kiffDigests = kiffDigests{}
+		v, status, msg := h.previewView(again, tenantID, plain)
+		if status != 0 {
+			writeJSON(w, status, map[string]string{"error": msg})
+			return
+		}
+		now := kiffDigests{Rows: jsonStr(v["kiff_rows_digest"]), Lines: jsonStr(v["kiff_lines_digest"]), Lang: jsonStr(v["kiff_lines_lang"])}
+		if now != body.kiffDigests {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "rows_changed",
+				"message": "what KIFF shows for these Cards changed since their preview; preview them again"})
+			return
+		}
+		r = withKiffDigests(r, body.kiffDigests)
+	}
 	// The person who may confirm it has, by submitting it: then the openings
 	// KIFF fills are the ones they read, or nothing is taken.
 	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
@@ -493,20 +522,29 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "titles and classes go with contract"})
 		return
 	}
-	agentID, err := agents.NormalizeID(body.AgentID)
-	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "agent_id: " + err.Error()})
-		return
-	}
-	label := strings.TrimSpace(body.Label)
-	if len([]rune(label)) > 100 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "label is at most 100 characters"})
-		return
-	}
-	filled, status, msg := h.fillOpenings(r, tenantID, body.Cards, "")
+	v, status, msg := h.previewView(r, tenantID, body)
 	if status != 0 {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
+	}
+	writeJSON(w, http.StatusOK, v)
+}
+
+// previewView is what a preview of body answers, or why it can't: the body a submit would take, checked as a submit
+// checks it, worded in r's language, with the digests a sheet that draws it signs back. A submit carrying those
+// digests is checked against this same view (createDraft).
+func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body agentDraftBody) (map[string]any, int, string) {
+	agentID, err := agents.NormalizeID(body.AgentID)
+	if err != nil {
+		return nil, http.StatusBadRequest, "agent_id: " + err.Error()
+	}
+	label := strings.TrimSpace(body.Label)
+	if len([]rune(label)) > 100 {
+		return nil, http.StatusBadRequest, "label is at most 100 characters"
+	}
+	filled, status, msg := h.fillOpenings(r, tenantID, body.Cards, "")
+	if status != 0 {
+		return nil, status, msg
 	}
 	sent := body.Cards
 	body.Cards = filled
@@ -519,20 +557,17 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	if h.guardOnAccept {
 		cards, ch, status, msg := h.ceilingFirst(r, tenantID, body.Cards, true)
 		if status != 0 {
-			writeJSON(w, status, map[string]string{"error": msg})
-			return
+			return nil, status, msg
 		}
 		body.Cards, guarded = cards, ch.added
 	}
 	plan, status, msg := h.draftCards(r, tenantID, agentID, body.Cards, body.NoTools, false)
 	if status != 0 {
-		writeJSON(w, status, map[string]string{"error": msg})
-		return
+		return nil, status, msg
 	}
 	// The ceiling's shape without its mark is refused before anything is worded.
 	if status, msg := h.unmarkedCeilingRefusal(r, tenantID, plan.cards); status != 0 {
-		writeJSON(w, status, map[string]string{"error": msg})
-		return
+		return nil, status, msg
 	}
 	openings := openingsDigest(sent, filled, guarded)
 	raw := body.Cards
@@ -556,15 +591,19 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	// Cards stored: what the preview shows is what the draft carries.
 	drawn, err := h.drawLines(r, tenantID, plan.cards)
 	if errors.Is(err, cardlines.ErrUnclearUnheld) {
-		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})
-		return
+		return nil, http.StatusUnprocessableEntity, err.Error()
 	}
 	if raw, _ := json.Marshal(drawn); len(drawn) > 0 {
 		if lines := categoryLinesView(raw, wordsIn(replyLanguage(r))); lines != nil {
 			v["category_lines"] = lines
 		}
 	}
-	writeJSON(w, http.StatusOK, v)
+	// What a sheet that draws these rows signs back (kiff_rows_digest.go): the rows as stored and gated, and the
+	// words served beside them in this language.
+	shown, _ := full["cards"].([]any)
+	dg := kiffDigestsOf(replyLanguage(r), cards, shown, v["category_lines"])
+	v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = dg.Rows, dg.Lines, dg.Lang
+	return v, 0, ""
 }
 
 // submitDraft checks raw as issuing would, stores the draft, and confirms
@@ -699,6 +738,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
 		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retireRest, FromHold: fromHold}
+	if dg := kiffDigestsFrom(r); dg.whole() {
+		d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang = dg.Rows, dg.Lines, dg.Lang
+	}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		return agentdrafts.D{}, "", http.StatusInternalServerError, "save draft failed"
 	}
@@ -719,6 +761,10 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 	}
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
+	}
+	if d.KiffRowsDigest != "" {
+		// What its sheet drew and its approval must sign (kiff_rows_digest.go).
+		v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang
 	}
 	if lines := categoryLinesView(d.Lines, w); lines != nil {
 		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines)
@@ -1086,6 +1132,8 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		// (draft_kinds.go).
 		Kinds     map[string]string `json:"kinds"`
 		KindsSaid map[string]string `json:"kinds_said"`
+		// The digests of the rows its sheet drew (kiff_rows_digest.go), inside what this approval signs.
+		kiffDigests
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err == nil {
@@ -1127,6 +1175,8 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
+	// The rows this approval signs go with it: the confirm holds them to the draft it reads (kiffDigestsHeldTo).
+	r = withKiffDigests(r, body.kiffDigests)
 	confirm := func(r *http.Request, id auth.Identity, draftID, version string) (agentdrafts.D, int, string) {
 		return h.confirmDraft(r, id, draftID, version, picks)
 	}
@@ -1172,6 +1222,10 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	}
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
+	}
+	// The rows the owner saw are the ones this draft holds, read in this one read, or nothing is issued.
+	if why := kiffDigestsHeldTo(r, cur); why != "" {
+		return agentdrafts.D{}, http.StatusConflict, why
 	}
 	var raw []json.RawMessage
 	_ = json.Unmarshal(cur.Cards, &raw)
