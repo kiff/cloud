@@ -92,11 +92,24 @@ func TestDashboard_KeysPageOffersTheConnectorKindToAnAdmin(t *testing.T) {
 	t.Parallel()
 	v := freshDashboardView()
 	v.Me.MemberRole = "admin"
-	if body := renderKeys(t, v); !strings.Contains(body, `name="kind" value="connector"`) || !strings.Contains(body, "within 15 minutes") {
+	if body := renderKeys(t, v); !strings.Contains(body, `name="kind" value="connector"`) || !strings.Contains(body, "within 15 minutes") || !strings.Contains(body, "run its hosted browser, holding that browser") {
 		t.Error("an admin isn't offered the connector key")
 	}
 	v.Me.MemberRole = "member"
 	if body := renderKeys(t, v); strings.Contains(body, `value="connector"`) {
 		t.Error("a member is offered the connector key")
+	}
+}
+
+// The keys page, where a new key is shown once, is never kept by the browser's cache.
+func TestDashboard_KeysPageIsNeverCached(t *testing.T) {
+	t.Parallel()
+	h, c, _, _ := connectorRig(t, "admin", false)
+	req := httptest.NewRequest(http.MethodGet, "/dashboard/keys", nil)
+	req.AddCookie(c)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+		t.Fatalf("Cache-Control = %q, want no-store", got)
 	}
 }
