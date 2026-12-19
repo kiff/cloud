@@ -893,7 +893,7 @@ a.cr-tile:hover {
 
 /* Metric-strip / summary header: label on the left, window selector on the
    right — co-locating the window control with the numbers it scopes (and
-   with the "from–to" label in the Status tile) instead of floating up in
+   with its "from–to" period beside the heading) instead of floating up in
    the page header. */
 .cr-metrics-head {
   display: flex;
@@ -906,6 +906,29 @@ a.cr-tile:hover {
 
 .cr-metrics-head .eyebrow {
   margin: 0;
+}
+
+/* Book page 08: the window's period, inside the panel its counts are in. */
+.cr-metrics-period {
+  margin: 0;
+  color: var(--fg-muted, #6b6f76);
+  font-size: 0.85rem;
+}
+
+/* Book page 08: how the control acts now, beside the action, apart from
+   the window's counts. */
+.cr-mode-now {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.cr-mode-now span {
+  color: var(--fg-muted, #6b6f76);
+}
+.cr-mode-now strong {
+  text-transform: capitalize;
 }
 
 /* ── Requests-over-time chart (Activity → Decisions tab) ─────────────
