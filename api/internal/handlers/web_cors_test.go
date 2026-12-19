@@ -83,6 +83,33 @@ func TestNothingElseGetsTheWebsCORS(t *testing.T) {
 		{"DELETE", "/v1/me", handlers.WebOrigin, ""},
 		{"OPTIONS", "/v1/me", handlers.WebOrigin, "DELETE"},
 		{"OPTIONS", "/v1/me/devices", handlers.WebOrigin, "GET"},
+		// The web's reads stay reads: a grant's change, a draft's confirm, redraft, replay or discard, and the
+		// draft list's restore and preview are the approving device's, never the browser's.
+		{"POST", "/v1/agents/rae/grants", handlers.WebOrigin, ""},
+		{"DELETE", "/v1/agents/rae/grants", handlers.WebOrigin, ""},
+		{"OPTIONS", "/v1/agents/rae/grants", handlers.WebOrigin, "POST"},
+		{"POST", "/v1/me/agent-drafts/d_1/confirm", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/agent-drafts/d_1/redraft", handlers.WebOrigin, ""},
+		{"POST", "/v1/me/agent-drafts/d_1/replay", handlers.WebOrigin, ""},
+		{"DELETE", "/v1/me/agent-drafts/d_1", handlers.WebOrigin, ""},
+		{"OPTIONS", "/v1/me/agent-drafts/d_1", handlers.WebOrigin, "DELETE"},
+		{"POST", "/v1/me/agent-drafts/restore", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/agent-drafts", handlers.WebOrigin, ""},
+		{"POST", "/v1/groups", handlers.WebOrigin, ""},
+		{"POST", "/v1/tenant/members", handlers.WebOrigin, ""},
+		{"OPTIONS", "/v1/me/access", handlers.WebOrigin, "POST"},
+		// Look-alikes: one segment, anchored, nothing under them.
+		{"GET", "/v1/agents/a/b/grants", handlers.WebOrigin, ""},
+		{"GET", "/v1/agents//grants", handlers.WebOrigin, ""},
+		{"GET", "/v1/agents/rae/grants/x", handlers.WebOrigin, ""},
+		{"GET", "/v1/receipts/", handlers.WebOrigin, ""},
+		{"GET", "/v1/receipts/t/x", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/agent-drafts/d_1/x", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/usage/credits/runs", handlers.WebOrigin, ""},
+		{"GET", "/v1/me/access/x", handlers.WebOrigin, ""},
+		// And the reads themselves from any other origin.
+		{"GET", "/v1/me/usage", "https://tafs.kiff.dev.evil", ""},
+		{"GET", "/v1/receipts/01KTRACE", "null", ""},
 	}
 	for _, c := range cases {
 		w, reached := corsRun(c.method, c.path, c.origin, c.asks)
@@ -112,6 +139,14 @@ func TestTheWebsOriginReadsItsPairingHeldAndAskRoutes(t *testing.T) {
 		{"POST", "/v1/me/asks/ask_1/cancel", "authorization, content-type, kiff-device-signature"},
 		{"GET", "/v1/me/handoffs/hof_1", "authorization, kiff-device-signature"},
 		{"POST", "/v1/me/handoffs/hof_1/answer", "authorization, content-type, kiff-device-signature"},
+		// Home, the Overview, Plan & usage, the receipt sheet and Coach's cards: reads, each signed.
+		{"GET", "/v1/me/access", "authorization, kiff-device-signature"},
+		{"GET", "/v1/groups", "authorization, kiff-device-signature"},
+		{"GET", "/v1/tenant/members", "authorization, kiff-device-signature"},
+		{"GET", "/v1/me/usage", "authorization, kiff-device-signature"},
+		{"GET", "/v1/agents/rae/grants", "authorization, kiff-device-signature"},
+		{"GET", "/v1/receipts/01KTRACE", "authorization, kiff-device-signature"},
+		{"GET", "/v1/me/agent-drafts/d_1", "authorization, kiff-device-signature"},
 	} {
 		w, reached := corsRun(c.method, c.path, handlers.WebOrigin, "")
 		if !reached || w.Header().Get("Access-Control-Allow-Origin") != handlers.WebOrigin {
