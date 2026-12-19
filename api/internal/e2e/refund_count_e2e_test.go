@@ -101,7 +101,9 @@ func TestARefundRuleOfFiftyEachAndFiveADayHoldsTheSixth(t *testing.T) {
 		}
 		defer resp.Body.Close()
 		var c struct{ Received, Calls int64 }
-		_ = json.NewDecoder(resp.Body).Decode(&c)
+		if err := json.NewDecoder(resp.Body).Decode(&c); err != nil {
+			t.Fatalf("the processor's count: %v", err)
+		}
 		return c.Received + c.Calls
 	}
 	refund := func(n int, cents int64) (map[string]any, string) {
