@@ -64,6 +64,10 @@ const ReasonPurchasesOff = "purchases_off"
 // refused before it's decided, never held as a plain money call.
 const ReasonPayNameUnread = "pay_name_unread"
 
+// ReasonPayNoCase: a described pay KIFF allowed with no purchase case, never
+// sent: a pay is a purchase case or nothing.
+const ReasonPayNoCase = "pay_no_case"
+
 // ReasonPurchaseNotExecuted: an approved purchase whose execution stopped
 // before its pay was sent (no lease, card or pay permit): nothing was paid.
 const ReasonPurchaseNotExecuted = "purchase_not_executed"

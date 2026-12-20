@@ -3,6 +3,7 @@ package gateway_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"os"
 	"slices"
@@ -36,12 +37,13 @@ func payRig(t *testing.T, purchases bool) *rig {
 // Attack: a taf's pay is decided with no checkout, or one the taf wrote, so KIFF opens a purchase from the taf's words
 // Refused: the describe is decided as a read, "<call>:describe", with its own permit for exactly {url, ref, checkout_describe, op}, sent with the gateway's header naming the pay; the pay's decision carries planque's block byte for byte; a pay planque won't describe is refused and nothing is bought
 func TestAPayIsDescribedBeforeItsDecided(t *testing.T) {
-	r := payRig(t, true)
+	r, api, _ := purchaseRig(t)
 	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-pay"})
 	key, _ := call["invocation"].(string)
 	if key == "" {
 		t.Fatalf("no invocation: %v", call)
 	}
+	pulled(t, api)
 	describe := key + ":describe"
 	pr, ok := r.api.permits[describe]
 	if !ok || pr.Tool != "browse_pay" || pr.Audience != "planque" {
@@ -63,8 +65,8 @@ func TestAPayIsDescribedBeforeItsDecided(t *testing.T) {
 	if !slices.Equal(r.tool.tools, []string{"browse_pay", "browse_pay"}) {
 		t.Fatalf("sent: %v", r.tool.tools)
 	}
-	if r.tool.calls[0]["planque_op"] != describe || r.tool.calls[1]["planque_op"] != key {
-		t.Fatalf("the describe went first, then the pay: %v", r.tool.calls)
+	if r.tool.calls[0]["planque_op"] != describe || r.tool.calls[1]["planque_op"] != key+":pay" {
+		t.Fatalf("the describe went first, then the case's pay: %v", r.tool.calls)
 	}
 	if !slices.Equal(r.tool.payDescribes, []string{key, ""}) {
 		t.Fatalf("the describe header: %v", r.tool.payDescribes)
@@ -78,12 +80,13 @@ func TestAPayIsDescribedBeforeItsDecided(t *testing.T) {
 func TestARelaysPayIsDescribedWithItsCredential(t *testing.T) {
 	relayPay := browsePayTool
 	relayPay.Mode = gateway.ModeRelay
-	r := payRig(t, true)
+	r, api, _ := purchaseRig(t)
 	r.gw.Catalog = catalog{relayPay}
 	r.gw.Credentials = creds{"t1/browse_pay": "relay-transport"}
 	r.tool.wantBearer = "relay-transport"
 	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-pay"})
 	key, _ := call["invocation"].(string)
+	pulled(t, api)
 	if call["state"] == "refused" || string(r.api.blocks[key]) != string(checkoutBlock) {
 		t.Fatalf("the relay's pay wasn't described: %v", call)
 	}
@@ -281,7 +284,7 @@ func TestALateReleaseIsDescribedAgain(t *testing.T) {
 		r.tool.payDescribed = out
 	}
 	args := map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-late"}
-	r := payRig(t, true)
+	r, api, _ := purchaseRig(t)
 	r.api.holdPays = true
 	first := block(*r.now)
 	describing(r, first)
@@ -301,6 +304,7 @@ func TestALateReleaseIsDescribedAgain(t *testing.T) {
 	describing(r, fresh)
 	r.api.approved[key] = true
 	call = r.callNamed(t, "browse_pay", args)
+	pulled(t, api)
 	if call["state"] != "forwarded" || string(r.api.blocks[key]) != string(fresh) {
 		t.Fatalf("a late release: %v %s", call, r.api.blocks[key])
 	}
@@ -467,5 +471,62 @@ func TestAPayNamedOutsideThePatternIsRefused(t *testing.T) {
 				t.Errorf("%s, purchases %v: %v, sent %v, decided %v", name, on, call, r.tool.tools, r.api.permits)
 			}
 		}
+	}
+}
+
+// pulled waits for a case's pay to be pulled, on its own goroutine once submitted.
+func pulled(t *testing.T, api *purchaseAPI) {
+	t.Helper()
+	select {
+	case <-api.pulledOnce:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the pay was never pulled")
+	}
+}
+
+// Invariant: a pay is a purchase case or nothing: a described pay KIFF allows with no case is never sent
+// Category: authority
+// Attack: with purchases on, a pay planque described is decided allowed with no purchase case (an API that opened none, or answers without one), and the gateway sends the taf's own pay: it pays outside a case's amount, card and delivery, with no receipt of the case's
+// Refused: the pay is refused pay_no_case after its describe, whether allowed at once or released after its hold, under its plain or its grant's marked name; only the describe reached the tool, and the taf's pay never did
+func TestADescribedPayAllowedWithNoCaseIsRefused(t *testing.T) {
+	noCase := func(t *testing.T, r *rig, call map[string]any) {
+		t.Helper()
+		reasons, _ := json.Marshal(call["reasons"])
+		if call["state"] != "refused" || call["sent"] != "no" || !strings.Contains(string(reasons), gateway.ReasonPayNoCase) {
+			t.Fatalf("a pay allowed with no case: %v", call)
+		}
+		// Only its describes reached the tool (a release describes again): the taf's pay never did.
+		if len(r.tool.calls) == 0 {
+			t.Fatal("not described")
+		}
+		for _, c := range r.tool.calls {
+			if c[gateway.CheckoutDescribeArg] == nil || !strings.Contains(fmt.Sprint(c["planque_op"]), ":describe") {
+				t.Fatalf("the pay reached the tool: %v", r.tool.calls)
+			}
+		}
+	}
+	for _, tool := range []gateway.Tool{browsePayTool, suffixedPay(gateway.ModeRelay)} {
+		t.Run(tool.Name+" allowed", func(t *testing.T) {
+			r := payRig(t, true)
+			r.gw.Catalog = catalog{tool}
+			call := r.callNamed(t, tool.Name, map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-nocase"})
+			noCase(t, r, call)
+			if len(r.api.blocks) != 1 {
+				t.Fatalf("the pay wasn't decided with its block: %v", r.api.blocks)
+			}
+		})
+		t.Run(tool.Name+" released", func(t *testing.T) {
+			r := payRig(t, true)
+			r.gw.Catalog = catalog{tool}
+			r.api.holdPays = true
+			args := map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-nocase-held"}
+			call := r.callNamed(t, tool.Name, args)
+			key, _ := call["invocation"].(string)
+			if call["state"] != "held" {
+				t.Fatalf("held: %v", call)
+			}
+			r.api.approved[key] = true
+			noCase(t, r, r.callNamed(t, tool.Name, args))
+		})
 	}
 }

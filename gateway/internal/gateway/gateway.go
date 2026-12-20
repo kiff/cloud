@@ -1432,6 +1432,15 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 			// never sent as the taf wrote it (purchase_exec.go).
 			return a.executePurchase(ctx, t, in, from, *d.Purchase)
 		}
+		// A described pay KIFF allowed with no purchase case is never sent
+		// as the taf wrote it: a pay is a case or nothing, so nothing pays
+		// outside a case's amount, card and delivery.
+		if a.describesPay(t) {
+			return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
+				Message: "Not sent: KIFF allowed this pay without opening its purchase, so nothing was paid. Read the checkout again and pay it once more.",
+				Reasons: []string{ReasonPayNoCase},
+			}, nil)
+		}
 		return a.forward(ctx, t, in, from, body, d)
 	case "approved_no_room":
 		// Keep the operation held, with its original arguments and binding.
