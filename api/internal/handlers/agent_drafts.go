@@ -134,6 +134,11 @@ type agentDraftBody struct {
 	// carries it whenever KIFF fills anything, and a submit carrying one is
 	// taken only while KIFF fills exactly those: otherwise read_again.
 	OpeningsDigest string `json:"openings_digest,omitempty"`
+	// Replaces is the waiting draft these Cards take the place of, at the version read: the set tafs cloud built from
+	// the rules the owner agreed, in place of the asking agent's own draft for the same agent. Inside the signed body,
+	// so the owner signs which draft it replaces. Taken only from one who may confirm; it mints no claim secret, since
+	// the replaced draft's claim moves to it (agentdrafts.Replaceable).
+	Replaces *agentdrafts.Replacement `json:"replaces,omitempty"`
 	// The digests its preview served (kiff_rows_digest.go), from a sheet that draws its rows: given, the draft is
 	// taken only while its preview in that language still answers both, and it holds them, so its approval is
 	// held to them.
@@ -474,6 +479,17 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		}
 		r = withKiffDigests(r, body.kiffDigests)
 	}
+	if body.Replaces != nil {
+		if !mayConfirm(id) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "only one who may confirm replaces a waiting draft"})
+			return
+		}
+		if status, msg := h.replacesRead(r, tenantID, agentID, body.Replaces); status != 0 {
+			writeJSON(w, status, map[string]string{"error": msg})
+			return
+		}
+		r = r.WithContext(context.WithValue(r.Context(), replacesKey{}, body.Replaces))
+	}
 	// The person who may confirm it has, by submitting it: then the openings
 	// KIFF fills are the ones they read, or nothing is taken.
 	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
@@ -541,6 +557,11 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	label := strings.TrimSpace(body.Label)
 	if len([]rune(label)) > 100 {
 		return nil, http.StatusBadRequest, "label is at most 100 characters"
+	}
+	if body.Replaces != nil {
+		if status, msg := h.replacesRead(r, tenantID, agentID, body.Replaces); status != 0 {
+			return nil, status, msg
+		}
 	}
 	filled, status, msg := h.fillOpenings(r, tenantID, body.Cards, "")
 	if status != 0 {
@@ -730,6 +751,14 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 			secret, hash = "", ""
 		}
 	}
+	replaces, _ := r.Context().Value(replacesKey{}).(*agentdrafts.Replacement)
+	if replaces != nil {
+		if plan.revision {
+			return agentdrafts.D{}, "", http.StatusConflict, "a revision of an agent's Cards replaces no waiting draft"
+		}
+		// The replaced draft's claim moves to this one (the store, in one step): no secret is made for it.
+		secret, hash = "", ""
+	}
 	retiring := make([]string, len(plan.retires))
 	for i, rv := range plan.retires {
 		retiring[i] = rv.ID
@@ -741,10 +770,50 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if dg := kiffDigestsFrom(r); dg.whole() {
 		d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang = dg.Rows, dg.Lines, dg.Lang
 	}
+	d.Replaces = replaces
 	if err := h.drafts.Create(r.Context(), d); err != nil {
+		if replaces != nil {
+			if status, msg := replaceRefusal(err); status != 0 {
+				return agentdrafts.D{}, "", status, msg
+			}
+		}
 		return agentdrafts.D{}, "", http.StatusInternalServerError, "save draft failed"
 	}
 	return d, secret, 0, ""
+}
+
+// replacesKey carries a submit's replaces from createDraft to newDraft.
+type replacesKey struct{}
+
+// replacesRead says why a draft for agentID can't replace rp's draft now, as the store would refuse it, or 0: the
+// same account and agent, that draft still waiting at the version read and no revision. The store checks again, in
+// the step that makes the new draft, so a draft that moves meanwhile is still refused.
+func (h *MandatesHandler) replacesRead(r *http.Request, tenantID, agentID string, rp *agentdrafts.Replacement) (int, string) {
+	if strings.TrimSpace(rp.Draft) == "" || strings.TrimSpace(rp.Version) == "" {
+		return http.StatusBadRequest, "replaces is {draft, version}: the waiting draft and the version read"
+	}
+	old, err := h.drafts.Get(r.Context(), tenantID, rp.Draft)
+	if err != nil {
+		return replaceRefusal(err)
+	}
+	return replaceRefusal(agentdrafts.Replaceable(old, agentdrafts.D{TenantID: tenantID, AgentID: agentID, Replaces: rp}, h.now()))
+}
+
+// replaceRefusal is the answer to a replace the store refused, or 0 for none.
+func replaceRefusal(err error) (int, string) {
+	switch {
+	case err == nil:
+		return 0, ""
+	case errors.Is(err, agentdrafts.ErrNotFound):
+		return http.StatusNotFound, "the draft it replaces isn't one of this account's"
+	case errors.Is(err, agentdrafts.ErrVersion):
+		return http.StatusConflict, errReadAgain
+	case errors.Is(err, agentdrafts.ErrExpired):
+		return http.StatusConflict, "the draft it replaces expired"
+	case errors.Is(err, agentdrafts.ErrState):
+		return http.StatusConflict, "the draft it replaces isn't waiting for this agent, or was replaced already"
+	}
+	return http.StatusServiceUnavailable, "the draft it replaces could not be read; try again"
 }
 
 func draftView(d agentdrafts.D, w *words.Words) map[string]any {
@@ -755,6 +824,12 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 		"card_title": cardTitle(d.Label, w)}
 	if len(cards) == 0 {
 		v["no_tools"] = true // an agent that holds no Card (kiff/agents#91)
+	}
+	if d.Replaces != nil {
+		v["replaces"] = d.Replaces // the waiting draft it took the place of, at the version read
+	}
+	if d.ReplacedBy != "" {
+		v["replaced_by"] = d.ReplacedBy // the draft that took its place; a claim on this one is that one's
 	}
 	if d.Revision {
 		v["revision"] = true // it revises an agent's Cards; no key comes out of it (kiff/tafs#107)

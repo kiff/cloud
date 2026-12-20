@@ -62,3 +62,11 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS lines JSONB NULL;
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_rows_digest TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_lines_digest TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS kiff_lines_lang TEXT NOT NULL DEFAULT '';
+
+-- A draft that takes a waiting draft's place (Replaces): the draft and the version it was read at, '' for every
+-- other draft; and on the replaced one, the draft that took its place. A draft is replaced at most once.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_draft TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_version TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaced_by TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS agent_drafts_replaces_idx ON cloud_meta.agent_drafts (tenant_id, replaces_draft)
+    WHERE replaces_draft <> '';
