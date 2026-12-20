@@ -79,7 +79,7 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 		// that asks the owner before each lookup doesn't hold it, or no refund could ever be checked and sent. Its note
 		// says whether KIFF let it through unasked, so the refusal below tells the agent nothing it read.
 		noted, note := withCaseNote(ctx)
-		out, _, err := a.callTool(withCaseRead(noted), read.Name, args)
+		out, _, err := a.callTool(noted, read.Name, args) // PLANT: no case-read mark
 		if err != nil {
 			return unverified("the read to check it failed")
 		}

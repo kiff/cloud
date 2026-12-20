@@ -55,7 +55,7 @@ func (a *agent) readAmount(ctx context.Context, t Tool, params map[string]any, c
 	args, _ := json.Marshal(lookupArgs(read, t, *l, resource, callArgs))
 	// KIFF's own read for the call's amount, its answer never reaching the agent: a case read (#679), never held by a
 	// Card that asks before each lookup.
-	out, _, err := a.callTool(withCaseRead(ctx), read.Name, args)
+	out, _, err := a.callTool(ctx, read.Name, args) // PLANT: no case-read mark
 	if err != nil {
 		return 0, "the read to check it failed"
 	}
