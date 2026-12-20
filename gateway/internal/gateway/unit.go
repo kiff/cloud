@@ -75,7 +75,9 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 	key := unitKey{a.me.TenantID, l.Tool, string(args)}
 	unit, ok := a.g.units.get(key, a.g.now())
 	if !ok {
-		out, _, err := a.callTool(ctx, read.Name, args)
+		// KIFF's own read for the call's currency, its answer never reaching the agent: a case read (#679), so a Card
+		// that asks the owner before each lookup doesn't hold it, or no refund could ever be checked and sent.
+		out, _, err := a.callTool(withCaseRead(ctx), read.Name, args)
 		if err != nil {
 			return unverified("the read to check it failed")
 		}
