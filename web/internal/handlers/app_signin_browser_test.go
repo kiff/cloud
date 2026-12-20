@@ -34,7 +34,7 @@ import (
 // The pages, the callback and the request's checks are the web's own. It runs where a Chrome is found
 // (findChrome: KIFF_TEST_CHROME, else a Chrome installed); on CI a missing Chrome fails it, and elsewhere it's skipped.
 func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *testing.T) {
-	appSignInInABrowser(t, standInProviderScript)
+	appSignInInABrowser(t, standInProviderScript, theApp)
 }
 
 // The owner's repro, 16 Dec: the app's sign-in showed the provider's sign-up step, the person took its "Sign in" link,
@@ -43,7 +43,61 @@ func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *tes
 // this site, with no sign-up URL: one page for both), and that page ends on the provider's after-sign-in URL, the
 // site's home. Both ways between the two steps stay on this page and come back to the app.
 func TestAppSignInInABrowserFromTheSignUpStepComesBackToTheApp(t *testing.T) {
-	appSignInInABrowser(t, standInProviderScript+standInFromSignUp)
+	appSignInInABrowser(t, standInProviderScript+standInFromSignUp, theApp)
+}
+
+// tafs on the web's sign-in, end to end in a real browser (the iPad's failure of 18 Dec): the web client
+// starts KIFF's authorize as tafs's web/src/signin.js does (its client, PKCE S256, a fresh state, tafs.kiff.dev as the
+// way back), the browser lands on /sign-in/app, the person signs in on its form, the page answers the request, and the
+// browser arrives on the web client's own address with the code and the state it sent: never KIFF's home, and never
+// "We couldn't sign you in just now". tafs.kiff.dev is this test's server, mapped in the browser's resolver; the page
+// there is a stand-in that only records the address it was opened at.
+func TestTafsOnTheWebSignsInThroughThePageAndComesBackToTheWeb(t *testing.T) {
+	appSignInInABrowser(t, standInProviderScript, theWeb(computerAgent))
+}
+
+// The same from an iPad's Chrome, the browser the owner signed in from: the page answers a web request the same way
+// on every device, a 303 to the web, never the computer's "you're signed in" page.
+func TestTafsOnTheWebSignsInFromAnIPadsChromeAndComesBackToTheWeb(t *testing.T) {
+	appSignInInABrowser(t, standInProviderScript, theWeb(iPadChromeAgent))
+}
+
+// And from the provider's sign-up step, as the app's: both ways between the two steps come back to the web.
+func TestTafsOnTheWebSignsInFromTheSignUpStepAndComesBackToTheWeb(t *testing.T) {
+	appSignInInABrowser(t, standInProviderScript+standInFromSignUp, theWeb(computerAgent))
+}
+
+const (
+	computerAgent   = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+	iPadChromeAgent = "Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1"
+	// webHost is tafs on the web, mapped to the test's server in the browser.
+	webHost = "tafs.kiff.dev"
+	// webState is the web client's state, 128 bits as base64url, as signin.js's newTrip makes it.
+	webState = "Hq3kR9vXbN2mT7wLpY4cZA"
+)
+
+// signInClient is who starts the sign-in: the app (its custom scheme, the computer's "you're signed in" page after) or
+// tafs on the web (its page, with the code and state in its address).
+type signInClient struct {
+	start     url.Values // the authorize request's query
+	answer    string     // the API's approve: where the sheet goes
+	userAgent string
+	web       bool
+}
+
+var theApp = signInClient{
+	start:  url.Values{"client_id": {"tafs-app"}, "redirect_uri": {"dev.kiff.tafs:/oauth"}, "response_type": {"code"}, "state": {"s1"}},
+	answer: "dev.kiff.tafs:/oauth?code=c1&state=s1", userAgent: computerAgent,
+}
+
+func theWeb(agent string) signInClient {
+	return signInClient{
+		start: url.Values{"response_type": {"code"}, "client_id": {"tafs-app"}, "redirect_uri": {"https://" + webHost + "/"},
+			"code_challenge": {"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"}, "code_challenge_method": {"S256"},
+			"state": {webState}, "ui_locales": {"en"}},
+		answer:    "https://" + webHost + "/?code=c1&state=" + webState,
+		userAgent: agent, web: true,
+	}
 }
 
 // standInFromSignUp makes the stand-in's form start on its sign-up step, as the provider's does: its "Sign in" link
@@ -64,7 +118,7 @@ const standInFromSignUp = `(function () {
   };
 })();`
 
-func appSignInInABrowser(t *testing.T, script string) {
+func appSignInInABrowser(t *testing.T, script string, who signInClient) {
 	t.Helper()
 	chrome := findChrome()
 	if chrome == "" {
@@ -89,6 +143,12 @@ func appSignInInABrowser(t *testing.T, script string) {
 
 	mux := http.NewServeMux()
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// tafs on the web's own page, at the address the sheet came back to.
+		if r.Host == webHost {
+			seen("WEB " + r.Method + " " + r.URL.RequestURI())
+			_, _ = w.Write([]byte("<!doctype html><title>tafs</title><p>tafs on the web.</p>"))
+			return
+		}
 		seen(r.Method + " " + r.URL.Path)
 		mux.ServeHTTP(w, r)
 	}))
@@ -108,7 +168,7 @@ func appSignInInABrowser(t *testing.T, script string) {
 			approvedFor.Store(in.Request)
 			approvedBearer.Store(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
 			approves.Add(1)
-			_ = json.NewEncoder(w).Encode(map[string]string{"redirect_to": "dev.kiff.tafs:/oauth?code=c1&state=s1"})
+			_ = json.NewEncoder(w).Encode(map[string]string{"redirect_to": who.answer})
 		default:
 			http.NotFound(w, r)
 		}
@@ -141,8 +201,7 @@ func appSignInInABrowser(t *testing.T, script string) {
 	})
 
 	// The app's start: its authorize, in a fresh browser profile.
-	start := api.URL + "/oauth/authorize?" + url.Values{"client_id": {"tafs-app"}, "redirect_uri": {"dev.kiff.tafs:/oauth"},
-		"response_type": {"code"}, "state": {"s1"}}.Encode()
+	start := api.URL + "/oauth/authorize?" + who.start.Encode()
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 	// Chrome's helpers can still write to the profile as it stops: it's removed best effort, never a failure.
@@ -152,22 +211,23 @@ func appSignInInABrowser(t *testing.T, script string) {
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(profile) })
 	cmd := exec.CommandContext(ctx, chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
-		"--ignore-certificate-errors", "--user-data-dir="+profile,
-		"--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", start)
+		"--ignore-certificate-errors", "--user-data-dir="+profile, "--host-resolver-rules=MAP "+webHost+":443 "+host, "--no-proxy-server",
+		"--user-agent="+who.userAgent, start)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL); _ = cmd.Wait() })
 
-	for approves.Load() == 0 && ctx.Err() == nil {
+	for ctx.Err() == nil {
 		mu.Lock()
-		home := false
+		home, back := false, false
 		for _, p := range paths {
 			home = home || p == "GET /"
+			back = back || strings.HasPrefix(p, "WEB ")
 		}
 		mu.Unlock()
-		if home {
+		if home || (approves.Load() > 0 && (!who.web || back)) {
 			break
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -189,6 +249,24 @@ func appSignInInABrowser(t *testing.T, script string) {
 	}
 	// The way back: the page, the form's sign-in through the callback, then the page again, which answered.
 	want := []string{"GET /sign-in/app", "GET /sign-in/callback", "POST /sign-in/callback", "GET /sign-in/app"}
+	if who.web {
+		// Then the web's own page, once, at its address with the code and the state it sent, and nothing after.
+		want = append(want, "WEB GET /?code=c1&state="+webState)
+		// The browser's own favicon fetch isn't a stop.
+		var web, stops []string
+		for _, p := range got {
+			if strings.HasSuffix(p, " /favicon.ico") {
+				continue
+			}
+			stops = append(stops, p)
+			if strings.HasPrefix(p, "WEB ") {
+				web = append(web, p)
+			}
+		}
+		if len(web) != 1 || stops[len(stops)-1] != want[len(want)-1] {
+			t.Fatalf("the browser didn't come back to the web once, with its code and state, as its last stop: %q", got)
+		}
+	}
 	i := 0
 	for _, p := range got {
 		if i < len(want) && p == want[i] {

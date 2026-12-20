@@ -132,6 +132,9 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
+	// KiffRowsDigest, KiffLinesDigest and KiffLinesLang are what a sheet that drew its rows signed back
+	// (kiff/cloud handlers, kiff_rows_digest.go): its approval must carry the same. "" for every other draft.
+	KiffRowsDigest, KiffLinesDigest, KiffLinesLang string
 }
 
 // Trial is a draft's trial: the trial Cards it issued, when it started,

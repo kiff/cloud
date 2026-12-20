@@ -76,4 +76,45 @@ func TestDesignShots(t *testing.T) {
 		v.Counts.All = 4
 		return Activity(v).Render(ctx, b)
 	})
+
+	// 05 Agents: a quiet agent, an unread one, and one past the latest 100 decisions.
+	write("agents", func(b *bytes.Buffer) error {
+		last := &apiclient.ProposalDecision{Outcome: "allowed", ActionName: "refund.create", CreatedAt: at.Add(-4 * time.Minute)}
+		return Agents(AgentsView{Email: "alex@example.org", DisplayName: "Alex", Me: me, Partial: []string{"decisions"}, Agents: []AgentSummary{
+			{ID: "orders-agent", Last: last},
+			{ID: "inbox-agent", DecisionsFailed: true},
+			{ID: "returns-agent", DecisionsUnknown: true},
+			{ID: "stock-agent"},
+		}}).Render(ctx, b)
+	})
+
+	// 06 Tools: the direct-access advice under the header.
+	write("tools", func(b *bytes.Buffer) error {
+		return Tools(ToolsView{Email: "alex@example.org", DisplayName: "Alex"}).Render(ctx, b)
+	})
+
+	// 07 Connections: two rows of one agent, a sign-in and a key.
+	write("connections", func(b *bytes.Buffer) error {
+		return Connections(ConnectionsView{Email: "alex@example.org", DisplayName: "Alex", Rows: []ConnectionRow{
+			{Agent: "orders-agent", Client: "Support desk", How: "Sign-in", GrantedBy: "alex", Created: "18 Dec", LastUsed: "4 min ago", Status: "Live", RevokeURL: "/connections/c1/revoke"},
+			{Agent: "orders-agent", Client: "orders-batch", How: "Key", GrantedBy: "alex", Created: "12 Dec", LastUsed: "2 h ago", Status: "Idle", RevokeURL: "/dashboard/keys/k1/revoke", KeyRevoke: true},
+			{Agent: "stock-agent", Client: "Stock sync", How: "Code", GrantedBy: "sam", Created: "9 Dec", LastUsed: "1 d ago", Status: "Live", RevokeURL: "/connections/c3/revoke"},
+		}}).Render(ctx, b)
+	})
+
+	// 08 Govern: an enforcing control over a week's window, and the same control over an empty window.
+	govern := func(total int) *ControlEvidence {
+		return &ControlEvidence{
+			Control:   ControlEvidenceControl{ID: "ctl-1", Domain: "orders", Action: "refund.create", Mode: "enforce"},
+			Window:    ControlEvidenceWindow{From: at.AddDate(0, 0, -7), To: at},
+			Decisions: ControlEvidenceDecisions{Total: total, Counts: map[string]int{"allowed": total * 3 / 4, "blocked": total / 4}},
+		}
+	}
+	for name, total := range map[string]int{"govern": 12, "govern-empty": 0} {
+		ev := govern(total)
+		write(name, func(b *bytes.Buffer) error {
+			return DashboardControls(DashboardControlsView{Email: "alex@example.org", DisplayName: "Alex", Me: me, Evidence: ev,
+				Controls: []apiclient.Control{{ID: "ctl-1", Domain: "orders", Actions: []string{"refund.create"}}}}).Render(ctx, b)
+		})
+	}
 }

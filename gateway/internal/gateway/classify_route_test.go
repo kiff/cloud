@@ -24,7 +24,7 @@ func classifyRoute(t *testing.T, build string) *http.ServeMux {
 	t.Helper()
 	g := &Gateway{Now: func() time.Time { return classifyNow }}
 	mux := http.NewServeMux()
-	g.RegisterClassify(mux, classifySecret, build)
+	g.RegisterClassify(mux, classifySecret, "", build)
 	return mux
 }
 
@@ -93,7 +93,7 @@ func TestOnlyTheConnectionServiceIsToldAClass(t *testing.T) {
 	}
 	// No secret, no route.
 	none := http.NewServeMux()
-	(&Gateway{}).RegisterClassify(none, "", "abc")
+	(&Gateway{}).RegisterClassify(none, "", "", "abc")
 	if code, _ := askClassify(t, none, body, signClassify("req-1", body, classifyIDPrefix)); code != http.StatusNotFound {
 		t.Errorf("with no secret: %d, want 404 (no route)", code)
 	}

@@ -415,3 +415,32 @@ func TestReceiptsHandler_StepWordsInALanguageBeyondTheEight(t *testing.T) {
 		t.Fatalf("Catalan: %#v, want %q", got.StepWords, want)
 	}
 }
+
+// A receipt is the account's own record of a call, money included: its
+// answer, a refusal as much as the receipt, is never stored by a cache, in
+// the browser (tafs on the web reads it) or between.
+func TestReceiptsAreNeverStored(t *testing.T) {
+	t.Parallel()
+
+	store := receipt.NewMemoryStore()
+	if err := store.Save(context.Background(), fixtureReceipt("ten-A", "trace-001")); err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	mux := http.NewServeMux()
+	handlers.NewReceiptsHandler(store).Register(mux)
+
+	for _, c := range []struct {
+		path, tenant string
+		code         int
+	}{
+		{"/v1/receipts/trace-001", "ten-A", http.StatusOK},
+		{"/v1/receipts/trace-001", "ten-B", http.StatusNotFound},
+		{"/v1/receipts", "ten-A", http.StatusOK},
+	} {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, authedRequest(t, "GET", c.path, c.tenant))
+		if rec.Code != c.code || rec.Header().Get("Cache-Control") != "no-store" {
+			t.Fatalf("%s as %s: %d, Cache-Control %q", c.path, c.tenant, rec.Code, rec.Header().Get("Cache-Control"))
+		}
+	}
+}

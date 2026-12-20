@@ -672,6 +672,8 @@ func (h *MeterUsageHandler) period(r *http.Request, t tenant.Tenant) (time.Time,
 }
 
 func (h *MeterUsageHandler) usage(w http.ResponseWriter, r *http.Request) {
+	// The plan, its billing and what was used: no cache keeps it, in a browser or between.
+	w.Header().Set("Cache-Control", "no-store")
 	id, t, ok := h.account(w, r)
 	if !ok {
 		return

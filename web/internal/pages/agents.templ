@@ -83,9 +83,10 @@ templ Agents(v AgentsView) {
 								<span class="ag-count"><span class="ag-cell-label">Keys</span>{ fmt.Sprintf("%d", len(a.Keys)) } { plural(len(a.Keys), "key", "keys") }</span>
 								<span class="ag-last"><span class="ag-cell-label">Last verified activity</span>
 									if a.Last != nil {
-										{ decisionOutcomeLabel(a.Last.Outcome) } { a.Last.ActionName } · { timeAgo(a.Last.CreatedAt) }
+										<span class="ag-last-decision">{ decisionOutcomeLabel(a.Last.Outcome) } { a.Last.ActionName }</span>
+										<span class="ag-last-time">{ timeAgo(a.Last.CreatedAt) }</span>
 									} else if a.DecisionsFailed {
-										Recent decisions could not be read
+										<span class="ag-last-unread"><span class="ag-cue" aria-hidden="true">!</span>Recent decisions could not be read</span>
 									} else if a.DecisionsUnknown {
 										Not in the latest 100 decisions
 									} else {

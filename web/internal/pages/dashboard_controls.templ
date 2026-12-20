@@ -63,6 +63,11 @@ templ DashboardControls(v DashboardControlsView) {
 				</div>
 				<div class="dash-header-actions cr-header-actions">
 					@controlRoomStateSwitch(v)
+					if v.Evidence != nil {
+						// Book page 08: the mode is how the control acts now, beside the action, apart from the
+						// window's counts below.
+						<p class="cr-mode-now"><span>Status</span><strong>{ controlRoomModeLabel(v.Evidence.Control.Mode) }</strong></p>
+					}
 					if controlRoomHasEvidence(v) {
 						<a class="btn btn-primary" href={ templ.SafeURL(controlRoomProofPackHref(v.Evidence)) }>Export proof pack</a>
 					}
@@ -298,18 +303,19 @@ func controlRoomStateClass(v DashboardControlsView, state string) string {
 
 templ ControlRoomMetrics(e *ControlEvidence, windowOpts []WindowOption) {
 	<section class="dash-card cr-metrics">
-		if len(windowOpts) > 0 {
-			<div class="cr-metrics-head">
-				<p class="eyebrow">Decisions in this window</p>
+		// The period the counts below cover, inside their own panel, with the selector when there's one.
+		<div class="cr-metrics-head">
+			<p class="eyebrow">Decisions in this window</p>
+			<p class="cr-metrics-period">{ controlRoomWindowLabel(e) }</p>
+			if len(windowOpts) > 0 {
 				@evidenceWindowSelector(windowOpts)
-			</div>
-		}
+			}
+		</div>
 		<div class="dash-metrics">
 			<div class="dash-metric"><span>Allowed</span><strong>{ fmt.Sprintf("%d", controlRoomDecisionCount(e, "allowed")) }</strong><small>before executor ran</small></div>
 			<div class="dash-metric"><span>Blocked</span><strong>{ fmt.Sprintf("%d", controlRoomDecisionCount(e, "blocked")) }</strong><small>withheld before execution</small></div>
 			<div class="dash-metric"><span>Held</span><strong>{ fmt.Sprintf("%d", controlRoomDecisionCount(e, "approval_required")) }</strong><small>waiting for a person</small></div>
 			<div class="dash-metric"><span>Receipts</span><strong>{ fmt.Sprintf("%d", e.Receipts.Count) }</strong><small>signed</small></div>
-			<div class="dash-metric"><span>Status</span><strong>{ controlRoomModeLabel(e.Control.Mode) }</strong><small>{ controlRoomWindowLabel(e) }</small></div>
 		</div>
 	</section>
 }
