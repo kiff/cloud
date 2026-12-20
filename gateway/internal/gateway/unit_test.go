@@ -228,7 +228,7 @@ func TestUnitLookupNeedsAnAmountUnitAndResource(t *testing.T) {
 // Category: authority
 // Attack: none; with the charge read asking each call (the setup benchmark's task 06: read_charge at gate asks, the
 // refund's unit_lookup through it), every refund was refused amount_unit_unverified, its currency read waiting for the
-// owner, though #679 says a refund's own charge reads are never held
+// owner, though a refund's own charge reads are never held
 // Refused: nothing; the currency read carries the case-read mark and isn't held, and the refund reaches its own Card
 func TestARefundsCurrencyReadIsntHeldWhenTheLookupAsksEachCall(t *testing.T) {
 	r := newRig(t)

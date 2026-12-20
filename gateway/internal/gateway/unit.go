@@ -75,7 +75,7 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 	key := unitKey{a.me.TenantID, l.Tool, string(args)}
 	unit, unasked, ok := a.g.units.get(key, a.g.now())
 	if !ok {
-		// KIFF's own read for the call's currency, its answer never reaching the agent: a case read (#679), so a Card
+		// KIFF's own read for the call's currency, its answer never reaching the agent: a case read, as the refund case's own reads are, so a Card
 		// that asks the owner before each lookup doesn't hold it, or no refund could ever be checked and sent. Its note
 		// says whether KIFF let it through unasked, so the refusal below tells the agent nothing it read.
 		noted, note := withCaseNote(ctx)

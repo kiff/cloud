@@ -256,7 +256,7 @@ func unread(r *rig) int {
 // Invariant: KIFF's own read of a write's amount is never held by a Card that asks the owner before each lookup.
 // Category: authority
 // Attack: none; with the read asking each call, the amount read waited for the owner and the write couldn't be decided
-// Refused: nothing; the amount read carries the case-read mark (#679) and isn't held, and the write reaches its own Card
+// Refused: nothing; the amount read carries the case-read mark and isn't held, and the write reaches its own Card
 func TestAWritesAmountReadIsntHeldWhenTheLookupAsksEachCall(t *testing.T) {
 	r := newRig(t)
 	r.gw.Catalog = catalog{disputeAnswer, orderDetails}
