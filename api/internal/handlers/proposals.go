@@ -27,6 +27,7 @@ import (
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 	kiffruntime "github.com/kiff/kiff/pkg/kiff/runtime"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
@@ -1178,7 +1179,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			// executing: that case's decision is the owner's one decision.
 			ctx = withPurchaseDecided(ctx)
 		}
-		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && contract.IsBrowsePay(b.Tool) {
 			// The same for the case's pay: permitGate checked its purchase is
 			// exactly the case's, under the lease KIFF took. Its permit names
 			// the owner's approval of the case, as planque requires of a pay.

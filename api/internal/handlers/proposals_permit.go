@@ -13,6 +13,7 @@ import (
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/contract"
 )
 
 // Execution permits. A decide request for a call whose
@@ -210,7 +211,7 @@ func (h *ProposalsHandler) permitGate(ctx context.Context, id auth.Identity, pro
 	// when that purchase is exactly the case's (purchase.AllowsPay): its
 	// lease and holder, amount, currency, shop, digest, checkout, delivery
 	// and issued card. Any other is refused, never trimmed.
-	if target.Tool == purchase.ToolBrowsePay {
+	if contract.IsBrowsePay(target.Tool) {
 		if raw, ok := purchaseArgOf(req.Arguments); ok {
 			if why := h.purchasePayRefusal(ctx, id.Tenant, raw); why != "" {
 				return refuse(outcomeBlocked, reasonPurchasePay, why)

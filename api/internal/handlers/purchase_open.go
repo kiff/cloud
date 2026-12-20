@@ -21,6 +21,7 @@ import (
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -236,7 +237,7 @@ var waysThatFit = []string{mandate.WayCardOnPage, mandate.WayShopPage}
 // the gateway's "tc-<hex>", so a taf can't name a pay as a describe; no
 // argument is read, since each relay names its operation argument its way.
 func isPay(req *permit.Request, proposalID string) bool {
-	if req == nil || req.Tool != purchase.ToolBrowsePay || strings.HasSuffix(proposalID, ":describe") {
+	if req == nil || !contract.IsBrowsePay(req.Tool) || strings.HasSuffix(proposalID, ":describe") {
 		return false
 	}
 	// A pay that carries a purchase executes a case already decided: its
@@ -430,7 +431,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	checkout, err := purchase.CheckoutOf(b)
 	if err == nil {
 		err = po.cases.KeepOpening(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout,
-			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref})
+			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref, Tool: pay.Tool})
 	}
 	if err != nil {
 		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))

@@ -365,8 +365,8 @@ func (s *Store) PayCalls(ctx context.Context, tenant string, proposalIDs []strin
 	if err := s.Pool.QueryRow(ctx, `SELECT to_regclass('cloud_meta.permit_bindings') IS NOT NULL`).Scan(&exists); err != nil || !exists {
 		return out, err
 	}
-	rows, err := s.Pool.Query(ctx, `SELECT op FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = ANY($2) AND tool = $3`,
-		tenant, proposalIDs, ToolBrowsePay)
+	rows, err := s.Pool.Query(ctx, `SELECT op FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = ANY($2) AND tool ~ $3`,
+		tenant, proposalIDs, contract.BrowsePayPattern)
 	if err != nil {
 		return nil, err
 	}

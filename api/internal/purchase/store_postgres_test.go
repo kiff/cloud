@@ -2,6 +2,7 @@ package purchase
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -724,5 +725,27 @@ func TestThePausedSwitchDeclinesAnApprovedCasesCard(t *testing.T) {
 	paused = false
 	if a := s.Authorize(ctx, auth("iauth_p2", "ic_paused", 8570)); !a.Approved {
 		t.Fatalf("switched back on: %+v", a)
+	}
+}
+
+// A case keeps the pay's served name from its opening, so its pay permit is
+// bound to the name the relay checks; a case kept without one mints the plain name.
+func TestACaseKeepsItsPaysServedName(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	for _, tc := range []struct{ id, kept, want string }{{"pc_marked", "browse_pay_k3x9", "browse_pay_k3x9"}, {"pc_plain", "browse_pay", "browse_pay"}, {"pc_none", "", "browse_pay"}} {
+		c := newCase(t, tc.id)
+		open(t, s, c)
+		page := PayPage{Audience: "https://planque.test/mcp/t/grt_1", URL: "https://shop.example/pay", Ref: "e7", Tool: tc.kept}
+		if err := s.KeepOpening(ctx, c.Tenant, c.CaseID, c.Version, json.RawMessage(`{}`), page); err != nil {
+			t.Fatal(err)
+		}
+		got, err := s.PageOf(ctx, c.Tenant, c.CaseID, c.Version)
+		if err != nil || got != page {
+			t.Fatalf("%s: kept %+v, read %+v %v", tc.id, page, got, err)
+		}
+		if got.PayTool() != tc.want {
+			t.Errorf("%s: the pay permit's tool %q, want %q", tc.id, got.PayTool(), tc.want)
+		}
 	}
 }

@@ -145,6 +145,8 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS checkout JSONB;
 -- checkout block came through, and the checkout page and control. The pay's
 -- permit is minted from these, never from a call.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_audience TEXT NOT NULL DEFAULT '';
+-- The pay's tool as its connection serves it for the grant (browse_pay, or with the grant's mark): its permit is bound to that name.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_tool TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_url TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_ref TEXT NOT NULL DEFAULT '';
 

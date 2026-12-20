@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
@@ -34,8 +35,10 @@ const CheckoutDescribeHeader = "KIFF-Checkout-Describe"
 // arguments, under its permit. Only the gateway sets it; tafs never see it.
 const CheckoutDescribeArg = "checkout_describe"
 
-// payTool is planque's call that pays a checkout.
-const payTool = "browse_pay"
+// isPay says t is planque's call that pays a checkout, by its upstream name
+// as the connection server serves it for a grant ("browse_pay", or with the
+// grant's mark): contract.IsBrowsePay, the one test KIFF's API reads a pay by.
+func isPay(t Tool) bool { return contract.IsBrowsePay(t.UpstreamTool) }
 
 // PurchaseArg is a pay's purchase argument, {lease, checkout, delivery,
 // card_id}: built by the gateway from the case KIFF leased, never taken from
@@ -56,6 +59,11 @@ const ReasonPayNotRelayed = "pay_not_relayed"
 // no amount, approved, and refused only by planque).
 const ReasonPurchasesOff = "purchases_off"
 
+// ReasonPayNameUnread: a connection whose upstream name looks like the
+// browser's pay (contract.LooksBrowsePay) but isn't one KIFF reads as a pay:
+// refused before it's decided, never held as a plain money call.
+const ReasonPayNameUnread = "pay_name_unread"
+
 // ReasonPurchaseNotExecuted: an approved purchase whose execution stopped
 // before its pay was sent (no lease, card or pay permit): nothing was paid.
 const ReasonPurchaseNotExecuted = "purchase_not_executed"
@@ -69,7 +77,7 @@ func (a *agent) purchases() bool {
 // describesPay says t's call is a relay's pay the gateway describes first:
 // purchases are on for the calling account.
 func (a *agent) describesPay(t Tool) bool {
-	return a.purchases() && t.UpstreamTool == payTool && t.needsPermit()
+	return a.purchases() && isPay(t) && t.needsPermit()
 }
 
 // describePay gets planque's signed checkout block for the pay in, or why it

@@ -100,6 +100,7 @@ func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 type fakeOpener struct {
 	rows     map[string]purchase.Row
 	checkout map[string]json.RawMessage
+	pages    map[string]purchase.PayPage
 	decided  *purchase.Decision
 	held     string
 	decide   error
@@ -149,9 +150,15 @@ func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID str
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
 }
-func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, _ purchase.PayPage) error {
+func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, page purchase.PayPage) error {
 	if f.checkout == nil {
 		f.checkout = map[string]json.RawMessage{}
+	}
+	if f.pages == nil {
+		f.pages = map[string]purchase.PayPage{}
+	}
+	if _, ok := f.pages[caseID]; !ok {
+		f.pages[caseID] = page
 	}
 	if _, ok := f.checkout[caseID]; !ok {
 		f.checkout[caseID] = checkout
@@ -619,5 +626,38 @@ func TestPlanquesV2VectorIsReadAsPlanqueSignsIt(t *testing.T) {
 		if !verify(r.Label, r.Block, r.Sig) {
 			t.Errorf("%s: its signature doesn't hold under %s", r.Name, r.Label)
 		}
+	}
+}
+
+// Invariant: a grant's pay, served as "browse_pay_<mark>", opens its case as "browse_pay" does, and its case keeps that name for its pay's permit
+// Category: authority
+// Attack: a hosted browser's pay reaches KIFF under its grant's served name and is read as no pay at all, so no case opens and it's decided as a plain money call (a test purchase, 20 Dec)
+// Refused: isPay reads the marked name (its describe still isn't a pay, and a name outside the pattern isn't one); the marked pay opens its case, and the case keeps the served name
+func TestAGrantsMarkedPayOpensItsCase(t *testing.T) {
+	args := json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)
+	marked := &permit.Request{Tool: "browse_pay_k3x9", Audience: "https://planque.example/mcp/t1/g_web", Arguments: args}
+	if !isPay(marked, "op-pay") || isPay(marked, "op-pay:describe") {
+		t.Fatal("isPay on the marked pay")
+	}
+	for _, odd := range []string{"browse_pay_K3X9", "browse_pay_k3x9_2", "browse_payment"} {
+		if isPay(&permit.Request{Tool: odd, Arguments: args}, "op-pay") {
+			t.Errorf("isPay(%q)", odd)
+		}
+	}
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_k3x9"}
+	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
+		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
+	f := &fakeOpener{rows: map[string]purchase.Row{}}
+	h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+		purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+	block := signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", nil))
+	o, resp, stop := h.openPurchase(context.Background(), id, prop, marked, block)
+	if stop || o == nil || o.row.Case.CaseID != purchase.CaseIDFor("t1", "op-pay") || o.row.Case.Price.Total != 8420 {
+		t.Fatalf("the marked pay's case: %+v %+v", o, resp)
+	}
+	if page := f.pages[o.row.Case.CaseID]; page.Tool != "browse_pay_k3x9" || page.PayTool() != "browse_pay_k3x9" {
+		t.Fatalf("the case's pay page: %+v", page)
 	}
 }
