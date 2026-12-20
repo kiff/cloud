@@ -1353,14 +1353,14 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	// A call in another unit than its Card counts is never decided on the
 	// Card: KIFF records it as blocked, for the owner's record, and it is
 	// refused here whatever KIFF answers.
-	if reason, msg, unit := a.checkUnit(ctx, t, params, in.Arguments); reason != "" {
+	if reasons, msg, unit := a.checkUnit(ctx, t, params, in.Arguments); len(reasons) > 0 {
 		blocked := maps.Clone(params)
 		blocked[UnitParam] = unit
 		if _, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, blocked, forwardArgs(t, in))); err != nil && a.g.Logger != nil {
 			a.g.Logger.WarnContext(ctx, "gateway: a call refused for its unit was not recorded by KIFF",
 				slog.String("invocation", in.Key), slog.String("err", err.Error()))
 		}
-		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: []string{reason}}, nil)
+		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file

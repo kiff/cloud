@@ -257,3 +257,30 @@ func TestARefundsCurrencyReadIsntHeldWhenTheLookupAsksEachCall(t *testing.T) {
 		t.Fatalf("%d case reads, want the one currency read", marked)
 	}
 }
+
+// Invariant: a refund refused on a currency KIFF read without asking its owner tells the agent none of it.
+// Category: privacy
+// Attack: with the charge read asking each call, the agent sends refunds on charge ids it was never shown, to learn each
+// charge's currency from the refusal, without the owner ever being asked
+// Refused: the refusal names no currency, in words or in codes, the first time or from the cache; KIFF's record keeps it
+func TestAnUnaskedCurrencyReadTellsTheAgentNoCurrency(t *testing.T) {
+	r := newRig(t)
+	r.gw.Catalog = catalog{lookupRefund, orderDetails}
+	r.tool.currency = map[string]string{"o-usd": "usd"}
+	r.api.mu.Lock()
+	r.api.holdTools = map[string]bool{"order_details": true}
+	r.api.mu.Unlock()
+	for _, op := range []string{"op-usd", "op-usd-2"} { // the second reads the currency from the cache
+		got := r.call(t, "agent-key", orderCall(300, "o-usd", op))
+		if !got.isError || writes(r) != 0 || strings.Contains(strings.ToUpper(got.text), "USD") || strings.Contains(got.text, "EUR") {
+			t.Fatalf("%s: %+v, writes %d", op, got, writes(r))
+		}
+		want(t, op, got, map[string]any{"state": "refused", "sent": "no", "reasons": []string{gateway.ReasonCaseRefused}})
+		r.api.mu.Lock()
+		told := r.api.params[got.call["invocation"].(string)][gateway.UnitParam]
+		r.api.mu.Unlock()
+		if told != "USD" {
+			t.Fatalf("%s: KIFF was told %v", op, told)
+		}
+	}
+}
