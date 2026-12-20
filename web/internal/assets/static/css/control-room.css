@@ -528,13 +528,22 @@
 }
 
 @media (max-width: 720px) {
+  /* The caption on its own row and the four postures sharing the width, so
+     all four show down to 320 px with nothing to scroll. */
   .cr-state-switch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    overflow-x: auto;
+  }
+
+  .cr-state-caption {
+    grid-column: 1 / -1;
+    padding: 2px 6px 4px;
   }
 
   .cr-state-option {
-    flex: 1 0 auto;
+    min-width: 0;
+    padding: 0 6px;
     justify-content: center;
   }
 
