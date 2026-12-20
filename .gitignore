@@ -8,3 +8,7 @@
 # What trail build writes beside it: a local graph cache, and an .ignore for search tools.
 /graft/
 /.ignore
+
+# Python bytecode from running the repo's scripts locally.
+__pycache__/
+*.pyc

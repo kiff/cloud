@@ -53,7 +53,9 @@ func (a *agent) readAmount(ctx context.Context, t Tool, params map[string]any, c
 		return 0, "the read set up to check it, " + l.Tool + ", has a lookup of its own"
 	}
 	args, _ := json.Marshal(lookupArgs(read, t, *l, resource, callArgs))
-	out, _, err := a.callTool(ctx, read.Name, args)
+	// KIFF's own read for the call's amount, its answer never reaching the agent: a case read, as the refund case's own reads are, never held by a
+	// Card that asks before each lookup.
+	out, _, err := a.callTool(withCaseRead(ctx), read.Name, args)
 	if err != nil {
 		return 0, "the read to check it failed"
 	}

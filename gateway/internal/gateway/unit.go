@@ -50,13 +50,13 @@ func (t Tool) Lookup() contract.LookupTool {
 // UnitUnverified); "" when the unit matches or t has no lookup. A resource's unit is read once and kept for unitTTL: a
 // payment's currency doesn't change. callArgs are the call's own arguments,
 // which the read shares where it takes them (lookupArgs).
-func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, callArgs json.RawMessage) (reason, message, observed string) {
+func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, callArgs json.RawMessage) (reasons []string, message, observed string) {
 	l := t.UnitLookup
 	if l == nil {
-		return "", "", ""
+		return nil, "", ""
 	}
-	unverified := func(why string) (string, string, string) {
-		return ReasonUnitUnverified, "KIFF couldn't check this call's currency (" + why + "), so it didn't send it. " +
+	unverified := func(why string) ([]string, string, string) {
+		return []string{ReasonUnitUnverified}, "KIFF couldn't check this call's currency (" + why + "), so it didn't send it. " +
 			"Do not retry it; tell the account owner.", UnitUnverified
 	}
 	resource, _ := params[t.ResourceArg].(string)
@@ -73,9 +73,13 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 	// The unit is kept per resource and scope: the same id in another
 	// account is another resource.
 	key := unitKey{a.me.TenantID, l.Tool, string(args)}
-	unit, ok := a.g.units.get(key, a.g.now())
+	unit, unasked, ok := a.g.units.get(key, a.g.now())
 	if !ok {
-		out, _, err := a.callTool(ctx, read.Name, args)
+		// KIFF's own read for the call's currency, its answer never reaching the agent: a case read, as the refund case's own reads are, so a Card
+		// that asks the owner before each lookup doesn't hold it, or no refund could ever be checked and sent. Its note
+		// says whether KIFF let it through unasked, so the refusal below tells the agent nothing it read.
+		noted, note := withCaseNote(ctx)
+		out, _, err := a.callTool(withCaseRead(noted), read.Name, args)
 		if err != nil {
 			return unverified("the read to check it failed")
 		}
@@ -83,14 +87,25 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 		if unit, why = unitIn(out, l.Path); why != "" {
 			return unverified(why)
 		}
-		a.g.units.put(key, unit, a.g.now())
+		unasked = note.Unasked
+		a.g.units.put(key, unit, unasked, a.g.now())
 	}
 	if !strings.EqualFold(unit, t.AmountUnit) {
-		return ReasonUnitMismatch, fmt.Sprintf("This call is in %s and the Card's limits are in %s, so KIFF didn't send it. "+
+		if unasked {
+			// The currency was read for this call without its owner being asked, though a Card asks before each such
+			// read: the agent learns none of it, in words or in codes. KIFF's record keeps the currency (observed) and
+			// the mismatch after ReasonCaseRefused, which is all the agent is answered (callOf).
+			return []string{ReasonCaseRefused, ReasonUnitMismatch}, unitRefusalUnasked, strings.ToUpper(unit)
+		}
+		return []string{ReasonUnitMismatch}, fmt.Sprintf("This call is in %s and the Card's limits are in %s, so KIFF didn't send it. "+
 			"Do not retry it; tell the account owner.", strings.ToUpper(unit), strings.ToUpper(t.AmountUnit)), strings.ToUpper(unit)
 	}
-	return "", "", ""
+	return nil, "", ""
 }
+
+// unitRefusalUnasked is the agent's words for a call refused on a currency KIFF read without asking the owner, though
+// a Card asks before each such read: it names no currency, so a refusal can't be used to learn one.
+const unitRefusalUnasked = "Not sent: KIFF's check of this call refused it. The owner can see why in KIFF; do not retry it."
 
 // lookupArgs is what the read is called with: the resource under the read's
 // argument, and each other argument of the call that both tools' schemas
@@ -207,7 +222,9 @@ type unitKey struct{ tenant, tool, read string }
 
 type unitEntry struct {
 	unit string
-	at   time.Time
+	// unasked: the read that found it went through without its owner being asked, though a Card asks before each.
+	unasked bool
+	at      time.Time
 }
 
 // unitCache keeps each resource's unit, per account and read.
@@ -216,24 +233,24 @@ type unitCache struct {
 	m  map[unitKey]unitEntry
 }
 
-func (c *unitCache) get(k unitKey, now time.Time) (string, bool) {
+func (c *unitCache) get(k unitKey, now time.Time) (unit string, unasked, ok bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	e, ok := c.m[k]
-	if !ok || now.Sub(e.at) >= unitTTL {
-		return "", false
+	e, found := c.m[k]
+	if !found || now.Sub(e.at) >= unitTTL {
+		return "", false, false
 	}
-	return e.unit, true
+	return e.unit, e.unasked, true
 }
 
 // maxUnits bounds the cache; a full one starts again.
 const maxUnits = 10000
 
-func (c *unitCache) put(k unitKey, unit string, now time.Time) {
+func (c *unitCache) put(k unitKey, unit string, unasked bool, now time.Time) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.m == nil || len(c.m) >= maxUnits {
 		c.m = map[unitKey]unitEntry{}
 	}
-	c.m[k] = unitEntry{unit, now}
+	c.m[k] = unitEntry{unit: unit, unasked: unasked, at: now}
 }

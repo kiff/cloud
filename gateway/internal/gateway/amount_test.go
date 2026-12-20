@@ -252,3 +252,25 @@ func unread(r *rig) int {
 	}
 	return n
 }
+
+// Invariant: KIFF's own read of a write's amount is never held by a Card that asks the owner before each lookup.
+// Category: authority
+// Attack: none; with the read asking each call, the amount read waited for the owner and the write couldn't be decided
+// Refused: nothing; the amount read carries the case-read mark and isn't held, and the write reaches its own Card
+func TestAWritesAmountReadIsntHeldWhenTheLookupAsksEachCall(t *testing.T) {
+	r := newRig(t)
+	r.gw.Catalog = catalog{disputeAnswer, orderDetails}
+	r.tool.amounts = map[string]any{"o-small": 30}
+	r.api.mu.Lock()
+	r.api.holdTools = map[string]bool{"order_details": true}
+	r.api.mu.Unlock()
+	got := r.call(t, "agent-key", disputeCall("o-small", "op-small"))
+	if got.isError || answers(r) != 1 {
+		t.Fatalf("the dispute: %+v, answers %d", got, answers(r))
+	}
+	r.api.mu.Lock()
+	defer r.api.mu.Unlock()
+	if p := r.api.params[got.call["invocation"].(string)]; p["amount_eur"] != int64(30) || p[gateway.CaseReadParam] != nil {
+		t.Fatalf("KIFF decided the write on %v", p)
+	}
+}

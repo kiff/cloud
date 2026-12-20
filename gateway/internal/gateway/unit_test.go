@@ -223,3 +223,64 @@ func TestUnitLookupNeedsAnAmountUnitAndResource(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: KIFF's own read of a refund's currency is never held by a Card that asks the owner before each lookup.
+// Category: authority
+// Attack: none; with the charge read asking each call (the setup benchmark's task 06: read_charge at gate asks, the
+// refund's unit_lookup through it), every refund was refused amount_unit_unverified, its currency read waiting for the
+// owner, though a refund's own charge reads are never held
+// Refused: nothing; the currency read carries the case-read mark and isn't held, and the refund reaches its own Card
+func TestARefundsCurrencyReadIsntHeldWhenTheLookupAsksEachCall(t *testing.T) {
+	r := newRig(t)
+	r.gw.Catalog = catalog{lookupRefund, orderDetails}
+	r.tool.currency = map[string]string{"o-eur": "eur"}
+	r.api.mu.Lock()
+	r.api.holdTools = map[string]bool{"order_details": true}
+	r.api.mu.Unlock()
+	got := r.call(t, "agent-key", orderCall(500, "o-eur", "op-eur"))
+	if got.isError || writes(r) != 1 || strings.Contains(got.text, "couldn't check this call's currency") {
+		t.Fatalf("the refund: %+v, writes %d", got, writes(r))
+	}
+	// Only KIFF's own read carried the mark: the refund itself didn't.
+	r.api.mu.Lock()
+	defer r.api.mu.Unlock()
+	marked := 0
+	for _, p := range r.api.params {
+		if p[gateway.CaseReadParam] == true {
+			marked++
+			if _, ok := p["amount_eur"]; ok {
+				t.Fatalf("the refund itself was marked a case read: %v", p)
+			}
+		}
+	}
+	if marked != 1 {
+		t.Fatalf("%d case reads, want the one currency read", marked)
+	}
+}
+
+// Invariant: a refund refused on a currency KIFF read without asking its owner tells the agent none of it.
+// Category: privacy
+// Attack: with the charge read asking each call, the agent sends refunds on charge ids it was never shown, to learn each
+// charge's currency from the refusal, without the owner ever being asked
+// Refused: the refusal names no currency, in words or in codes, the first time or from the cache; KIFF's record keeps it
+func TestAnUnaskedCurrencyReadTellsTheAgentNoCurrency(t *testing.T) {
+	r := newRig(t)
+	r.gw.Catalog = catalog{lookupRefund, orderDetails}
+	r.tool.currency = map[string]string{"o-usd": "usd"}
+	r.api.mu.Lock()
+	r.api.holdTools = map[string]bool{"order_details": true}
+	r.api.mu.Unlock()
+	for _, op := range []string{"op-usd", "op-usd-2"} { // the second reads the currency from the cache
+		got := r.call(t, "agent-key", orderCall(300, "o-usd", op))
+		if !got.isError || writes(r) != 0 || strings.Contains(strings.ToUpper(got.text), "USD") || strings.Contains(got.text, "EUR") {
+			t.Fatalf("%s: %+v, writes %d", op, got, writes(r))
+		}
+		want(t, op, got, map[string]any{"state": "refused", "sent": "no", "reasons": []string{gateway.ReasonCaseRefused}})
+		r.api.mu.Lock()
+		told := r.api.params[got.call["invocation"].(string)][gateway.UnitParam]
+		r.api.mu.Unlock()
+		if told != "USD" {
+			t.Fatalf("%s: KIFF was told %v", op, told)
+		}
+	}
+}
