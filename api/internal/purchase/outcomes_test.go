@@ -185,7 +185,7 @@ func TestOnlyABoundPayTakesItsLeasesCaseAndACallHasOneCase(t *testing.T) {
 	}
 }
 
-// PayCalls reads only browse_pay bindings, in the tenant asked.
+// PayCalls reads only the browser's pay bindings, by its served name (a grant's mark included), in the tenant asked.
 func TestPayCallsAreBrowsePayBindingsOnly(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
@@ -197,11 +197,12 @@ func TestPayCallsAreBrowsePayBindingsOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := s.Pool.Exec(ctx, `INSERT INTO cloud_meta.permit_bindings (tenant_id, op, tool, args_sha256, audience, created_at) VALUES
-		('t_acme', 'tc-pc-pay', 'browse_pay', 'x', 'a', now()), ('t_acme', 'tc-pc-refund', 'refund', 'x', 'a', now()), ('t_other', 'tc-pc-other', 'browse_pay', 'x', 'a', now())`); err != nil {
+		('t_acme', 'tc-pc-pay', 'browse_pay', 'x', 'a', now()), ('t_acme', 'tc-pc-refund', 'refund', 'x', 'a', now()), ('t_other', 'tc-pc-other', 'browse_pay', 'x', 'a', now()),
+		('t_acme', 'tc-pc-marked', 'browse_pay_k3x9', 'x', 'a', now()), ('t_acme', 'tc-pc-odd', 'browse_pay_K3X9', 'x', 'a', now()), ('t_acme', 'tc-pc-payments', 'browse_payments', 'x', 'a', now())`); err != nil {
 		t.Fatal(err)
 	}
-	got, err := s.PayCalls(ctx, "t_acme", []string{"tc-pc-pay", "tc-pc-refund", "tc-pc-other"})
-	if err != nil || len(got) != 1 || !got["tc-pc-pay"] {
+	got, err := s.PayCalls(ctx, "t_acme", []string{"tc-pc-pay", "tc-pc-refund", "tc-pc-other", "tc-pc-marked", "tc-pc-odd", "tc-pc-payments"})
+	if err != nil || len(got) != 2 || !got["tc-pc-pay"] || !got["tc-pc-marked"] {
 		t.Fatalf("got %v %v", got, err)
 	}
 }

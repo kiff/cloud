@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // The pay that executes a case (Thune, planque-pay): browse_pay with a
@@ -116,23 +118,37 @@ type PayPage struct {
 	Audience string
 	URL      string
 	Ref      string
+	// Tool is the pay's tool as the connection serves it for its grant
+	// ("browse_pay", or with the grant's mark): the case's pay permit is
+	// bound to it, since the relay checks a permit against the name called.
+	// Empty on a case opened before it was kept: the plain name.
+	Tool string
 }
 
 // KeepOpening keeps, once, what a case version's pay is minted from: the
 // checkout planque signed, and the pay's page.
 func (s *Store) KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page PayPage) error {
-	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4, pay_audience = $5, pay_url = $6, pay_ref = $7
+	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4, pay_audience = $5, pay_url = $6, pay_ref = $7, pay_tool = $8
 		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND checkout IS NULL`,
-		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref)
+		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref, page.Tool)
 	return err
 }
 
 // PageOf is a case version's pay page, as kept at opening.
 func (s *Store) PageOf(ctx context.Context, tenant, caseID string, version int) (PayPage, error) {
 	var p PayPage
-	err := s.Pool.QueryRow(ctx, `SELECT pay_audience, pay_url, pay_ref FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
-		tenant, caseID, version).Scan(&p.Audience, &p.URL, &p.Ref)
+	err := s.Pool.QueryRow(ctx, `SELECT pay_audience, pay_url, pay_ref, pay_tool FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version).Scan(&p.Audience, &p.URL, &p.Ref, &p.Tool)
 	return p, err
+}
+
+// PayTool is the tool a case's pay permit is bound to: the pay's own name as
+// kept at opening, else the plain name.
+func (p PayPage) PayTool() string {
+	if contract.IsBrowsePay(p.Tool) {
+		return p.Tool
+	}
+	return ToolBrowsePay
 }
 
 // PayOp and CardOp are the operations a case's pay and card are permitted

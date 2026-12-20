@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
@@ -265,7 +266,7 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	}
 	// KIFF's "ask each call" (askEachCall): a count of 0 on a Card that asks
 	// the owner holds every call until the owner approves it.
-	if f.holdPays && p.Permit != nil && p.Permit.Tool == "browse_pay" && !strings.Contains(p.ID, ":describe") && !f.approved[p.ID] {
+	if f.holdPays && p.Permit != nil && contract.IsBrowsePay(p.Permit.Tool) && !strings.Contains(p.ID, ":describe") && !f.approved[p.ID] {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
 	}
@@ -445,8 +446,9 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 		f.mu.Unlock()
 		return nil, errors.New("initialize: status 401")
 	}
-	// planque answers a pay's checkout block only to its describe.
-	if tool == "browse_pay" && f.payDescribed != nil && mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader) != "" {
+	// planque answers a pay's checkout block only to its describe, under the
+	// pay's served name ("browse_pay", or with its grant's mark).
+	if contract.IsBrowsePay(tool) && f.payDescribed != nil && mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader) != "" {
 		d := f.payDescribed
 		f.mu.Unlock()
 		return d, nil

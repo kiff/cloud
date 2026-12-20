@@ -330,7 +330,7 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 			if perr != nil {
 				why = "the pay's amount can't be signed"
 			} else {
-				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: purchase.ToolBrowsePay, ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
+				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: page.PayTool(), ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
 			}
 		}
 	}

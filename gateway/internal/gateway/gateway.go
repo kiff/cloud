@@ -1211,17 +1211,34 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	// A pay's purchase is KIFF's alone: the gateway builds it from the case
 	// KIFF leased (purchase_exec.go). One in a taf's own arguments is refused,
 	// never dropped, and nothing is decided, held or sent.
-	if t.UpstreamTool == payTool {
+	// A connection named like the browser's pay that KIFF can't read as one
+	// is never decided as a plain call: refused before anything is decided,
+	// held or sent.
+	if contract.LooksBrowsePay(t.UpstreamTool) {
+		return kiffResult("Not sent: this connection is named like a browser's pay, but KIFF can't read it as one, so nothing was decided or paid.",
+			Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNameUnread}, Retry: "none"}), "", nil
+	}
+	if isPay(t) {
 		if _, ok := args[PurchaseArg]; ok {
 			return nil, "", invalid(PurchaseArg + " is set by KIFF, never by the caller: send the pay without it")
 		}
-		// With purchases on, a pay is a purchase case or nothing: one whose
+		// A pay is a purchase case or nothing. With purchases on, one whose
 		// connection takes no permit (sealed) can't be described by planque,
 		// open a case or carry KIFF's permits, so it's refused before
 		// anything is decided, held or sent.
 		if a.purchases() && !t.needsPermit() {
 			return kiffResult("Not sent: a pay goes through planque's relay, where KIFF opens its purchase from planque's signed checkout. This connection can't, so nothing was decided or paid.",
 				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNotRelayed}, Retry: "none"}), "", nil
+		}
+		// With purchases off for this account, a pay opens no case and is
+		// never described, so KIFF can't read its amount, and planque pays
+		// only a pay KIFF described (its browsePay checks that first). Held,
+		// it would ask the owner to approve an amount nobody read, for a pay
+		// that can't be made; so it's refused before anything is decided,
+		// held or sent.
+		if !a.purchases() {
+			return kiffResult("Not sent: purchases aren't on for this account, so KIFF opens no purchase for this pay and can't read its amount. Nothing was decided, held or paid.",
+				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPurchasesOff}, Retry: "none"}), "", nil
 		}
 	}
 	// A call that doesn't fit its tool's schema is refused before anything is

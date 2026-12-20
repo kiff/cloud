@@ -429,3 +429,35 @@ func TestNoPermitIsMintedWhilePurchasesArePaused(t *testing.T) {
 		t.Fatalf("a card permit, switched back on: %d %s", code, body)
 	}
 }
+
+// Invariant: a case's pay permit is bound to the pay's own served name, which the relay checks a permit against
+// Category: authority
+// Attack: a grant's pay served as "browse_pay_<mark>" gets a permit bound to "browse_pay", which the relay refuses as another tool's, so an approved purchase is never paid; or a permit bound to a name the case didn't keep
+// Refused: the permit names the tool the case kept at opening when it's the browser's pay, else the plain name
+func TestACasesPayPermitNamesItsServedTool(t *testing.T) {
+	for _, tc := range []struct{ kept, want string }{{"browse_pay_k3x9", "browse_pay_k3x9"}, {"", "browse_pay"}, {"browse_open_k3x9", "browse_pay"}} {
+		store, call := execRig(t, "exc_owner")
+		store.page.Tool = tc.kept
+		if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+			t.Fatalf("lease: %d %s", code, body)
+		}
+		if code, body := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusOK {
+			t.Fatalf("card permit: %d %s", code, body)
+		}
+		if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); code != http.StatusNoContent {
+			t.Fatalf("the card recorded: %d", code)
+		}
+		code, body := call(execAgent, "POST", "/pay", holderBody)
+		if code != http.StatusOK {
+			t.Fatalf("pay permit: %d %s", code, body)
+		}
+		var pay struct {
+			Permit string `json:"permit"`
+		}
+		_ = json.Unmarshal([]byte(body), &pay)
+		d := claimsOf(t, pay.Permit)["authorization_details"].([]any)[0].(map[string]any)
+		if d["tool"] != tc.want {
+			t.Errorf("kept %q: the pay's permit names %v, want %q", tc.kept, d["tool"], tc.want)
+		}
+	}
+}

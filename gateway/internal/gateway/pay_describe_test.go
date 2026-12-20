@@ -131,31 +131,57 @@ func TestAPayPlanqueWontDescribeIsRefused(t *testing.T) {
 	}
 }
 
-// Invariant: with purchases on for some accounts only (a test phase), every other account's pay goes as with purchases off
+// Invariant: with purchases on for some accounts only (a test phase), every other account's pay goes as with purchases off: refused
 // Category: authority
 // Attack: purchases turned on for one test account open purchase cases, describes and card permits for every account's pays
-// Refused: an account not in PurchaseTenants has its pay sent as with purchases off, never described; the listed account's pay is described first
+// Refused: an account not in PurchaseTenants has its pay refused purchases_off, never described, decided or sent; the listed account's pay is described first
 func TestPurchasesForOneAccountLeaveEveryOtherAsOff(t *testing.T) {
 	r := payRig(t, true)
 	r.gw.PurchaseTenants = map[string]bool{"t_test_only": true}
-	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-other"})
-	if !slices.Equal(r.tool.tools, []string{"browse_pay"}) || r.tool.payDescribes[0] != "" {
-		t.Fatalf("another account's pay: sent %v, describes %v", r.tool.tools, r.tool.payDescribes)
-	}
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-other"})
+	refusedOff(t, r, call)
 	listed := payRig(t, true)
 	listed.gw.PurchaseTenants = map[string]bool{"t1": true}
-	call := listed.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-listed"})
+	call = listed.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-listed"})
 	key, _ := call["invocation"].(string)
 	if _, ok := listed.api.permits[key+":describe"]; !ok {
 		t.Fatalf("the listed account's pay wasn't described first: %v", listed.api.permits)
 	}
 }
 
-func TestWithPurchasesOffAPayIsNotDescribed(t *testing.T) {
+// Invariant: with purchases off, a pay is refused before it's decided, never held with no amount or sent
+// Category: authority
+// Attack: a pay on an account purchases aren't on for is held as a plain money call with no amount read, the owner approves an amount nobody read, and the pay is sent (a test purchase, 20 Dec: only planque's check stopped it)
+// Refused: purchases_off, with nothing described, decided, held or sent, on a relay and on a sealed connection alike
+func TestWithPurchasesOffAPayIsRefusedBeforeItsDecided(t *testing.T) {
+	for _, mode := range []string{gateway.ModeVerify, gateway.ModeRelay, gateway.ModeSealed} {
+		r := payRig(t, false)
+		pay := browsePayTool
+		pay.Mode = mode
+		r.gw.Catalog = catalog{pay}
+		call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-pay"})
+		refusedOff(t, r, call)
+	}
+	// A tool that isn't the pay, on the same account, goes on as before.
 	r := payRig(t, false)
-	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-pay"})
-	if !slices.Equal(r.tool.tools, []string{"browse_pay"}) || r.tool.payDescribes[0] != "" {
-		t.Fatalf("sent: %v %v", r.tool.tools, r.tool.payDescribes)
+	open := gateway.Tool{Name: "browse_open", UpstreamURL: "http://planque.test/relay/t1/grt_1", UpstreamTool: "browse_open", IdempotencyArg: "planque_op", Mode: gateway.ModeVerify, Audience: "planque",
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"}},"required":["url"]}`)}
+	r.gw.Catalog = catalog{open}
+	call := r.callNamed(t, "browse_open", map[string]any{"url": "https://shop.example/checkout", gateway.OperationArg: "op-open"})
+	if call["state"] == "refused" || !slices.Equal(r.tool.tools, []string{"browse_open"}) {
+		t.Fatalf("browse_open with purchases off: %v, sent %v", call, r.tool.tools)
+	}
+}
+
+// refusedOff checks call was refused purchases_off with nothing described, decided or sent.
+func refusedOff(t *testing.T, r *rig, call map[string]any) {
+	t.Helper()
+	reasons, _ := json.Marshal(call["reasons"])
+	if call["state"] != "refused" || call["sent"] != "no" || !strings.Contains(string(reasons), gateway.ReasonPurchasesOff) {
+		t.Fatalf("a pay with purchases off: %v", call)
+	}
+	if len(r.tool.tools) != 0 || len(r.api.permits) != 0 || len(r.api.blocks) != 0 {
+		t.Fatalf("sent %v, decided %v, blocks %v", r.tool.tools, r.api.permits, r.api.blocks)
 	}
 }
 
@@ -364,5 +390,82 @@ func TestKIFFsDescribesArePlanquesDescribeOps(t *testing.T) {
 	}
 	if past := gateway.DescribeID(v.Pay.Op, invocation.MaxDescribes+1); !slices.Contains(v.DescribeOps.Refused, past) {
 		t.Errorf("the n after KIFF's cap, %q, isn't one planque refuses", past)
+	}
+}
+
+// suffixedPay is a hosted browser's pay as planque registers it for a grant: its
+// served name, "browse_pay" with the grant's mark, upstream as KIFF's name.
+func suffixedPay(mode string) gateway.Tool {
+	t := browsePayTool
+	t.Name, t.UpstreamTool, t.Mode = "browse_pay_k3x9", "browse_pay_k3x9", mode
+	return t
+}
+
+// Invariant: a grant's pay, served as "browse_pay_<mark>", is a pay to the gateway as "browse_pay" is
+// Category: authority
+// Attack: a hosted browser's pay registered under its grant's served name skips every check that reads the exact name "browse_pay": it is never described, opens no case, and is held and sent as a plain money call with no amount (a test purchase, 20 Dec)
+// Refused: with purchases on it is described first, under its own name; with purchases off it is refused purchases_off; a caller's purchase argument is refused; a sealed one is refused pay_not_relayed; nothing is held plain
+func TestAGrantsMarkedPayIsAPay(t *testing.T) {
+	// Purchases on, listed: described first, under the served name.
+	r := payRig(t, true)
+	r.gw.Catalog = catalog{suffixedPay(gateway.ModeRelay)}
+	call := r.callNamed(t, "browse_pay_k3x9", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-marked"})
+	key, _ := call["invocation"].(string)
+	pr, ok := r.api.permits[key+":describe"]
+	if !ok || pr.Tool != "browse_pay_k3x9" || string(r.api.blocks[key]) != string(checkoutBlock) {
+		t.Fatalf("the marked pay wasn't described first: %v, permit %+v", call, pr)
+	}
+	if len(r.tool.tools) < 1 || r.tool.tools[0] != "browse_pay_k3x9" || r.tool.payDescribes[0] != key {
+		t.Fatalf("the describe: sent %v, headers %v", r.tool.tools, r.tool.payDescribes)
+	}
+	// Purchases off: refused before anything is described, decided or sent.
+	for _, mode := range []string{gateway.ModeVerify, gateway.ModeRelay, gateway.ModeSealed} {
+		off := payRig(t, false)
+		off.gw.Catalog = catalog{suffixedPay(mode)}
+		refusedOff(t, off, off.callNamed(t, "browse_pay_k3x9", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-off"}))
+	}
+	// Purchases on for another account only: the same.
+	other := payRig(t, true)
+	other.gw.PurchaseTenants = map[string]bool{"t_test_only": true}
+	other.gw.Catalog = catalog{suffixedPay(gateway.ModeRelay)}
+	refusedOff(t, other, other.callNamed(t, "browse_pay_k3x9", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-other"}))
+	// A caller's own purchase argument: refused, purchases on or off.
+	for _, on := range []bool{true, false} {
+		own := payRig(t, on)
+		own.gw.Catalog = catalog{suffixedPay(gateway.ModeRelay)}
+		_, out := own.rpc(t, "agent-key", "tools/call", map[string]any{"name": "browse_pay_k3x9", "arguments": map[string]any{
+			"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-own", gateway.PurchaseArg: map[string]any{"card_id": "ic_other"}}})
+		if e, _ := out["error"].(map[string]any); e == nil || e["code"] != float64(-32602) || len(own.tool.tools) != 0 {
+			t.Errorf("purchases %v, a caller's purchase on the marked pay: %v, sent %v", on, out, own.tool.tools)
+		}
+	}
+	// Sealed with purchases on: refused pay_not_relayed, nothing decided.
+	sealed := payRig(t, true)
+	sealed.gw.Catalog = catalog{suffixedPay(gateway.ModeSealed)}
+	call = sealed.callNamed(t, "browse_pay_k3x9", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-sealed"})
+	reasons, _ := json.Marshal(call["reasons"])
+	if call["state"] != "refused" || !strings.Contains(string(reasons), gateway.ReasonPayNotRelayed) || len(sealed.tool.tools) != 0 || len(sealed.api.permits) != 0 {
+		t.Fatalf("a sealed marked pay: %v, sent %v, decided %v", call, sealed.tool.tools, sealed.api.permits)
+	}
+}
+
+// Invariant: a connection named like the browser's pay that KIFF can't read as one is refused, never decided as a plain call
+// Category: authority
+// Attack: a pay registered under a name the pay test doesn't read ("browse_pay_K3X9", "browse_pay_k3x9_2") goes as a plain money call, never described
+// Refused: pay_name_unread before anything is described, decided, held or sent, purchases on or off
+func TestAPayNamedOutsideThePatternIsRefused(t *testing.T) {
+	for _, name := range []string{"browse_pay_K3X9", "browse_pay_k3x9_2", "browse_pay_"} {
+		for _, on := range []bool{true, false} {
+			r := payRig(t, on)
+			odd := browsePayTool
+			odd.Name, odd.UpstreamTool, odd.Mode = "pay_odd", name, gateway.ModeRelay
+			r.gw.Catalog = catalog{odd}
+			call := r.callNamed(t, "pay_odd", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-odd"})
+			reasons, _ := json.Marshal(call["reasons"])
+			if call["state"] != "refused" || call["sent"] != "no" || !strings.Contains(string(reasons), gateway.ReasonPayNameUnread) ||
+				len(r.tool.tools) != 0 || len(r.api.permits) != 0 {
+				t.Errorf("%s, purchases %v: %v, sent %v, decided %v", name, on, call, r.tool.tools, r.api.permits)
+			}
+		}
 	}
 }
