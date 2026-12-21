@@ -115,7 +115,7 @@ func init() {
 
 		CardOf:            func(label string) string { return "Card – " + label },
 		TafCard:           "Card tafa",
-		OpensMoney:        "Może przesyłać pieniądze",
+		OpensMoney:        "Może przenosić pieniądze",
 		OpensDelete:       "Może usuwać",
 		OpensIrreversible: "Może robić to, czego nie da się cofnąć",
 		OnlyWhen:          func(arg, value string) string { return "tylko gdy " + arg + " to " + value + "" },

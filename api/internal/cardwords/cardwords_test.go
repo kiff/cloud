@@ -360,7 +360,7 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 		words.IT: {"Può spostare denaro", "Acquisti: ti chiede ogni volta · fino a 5\u00a0€ per acquisto · 3 acquisti al giorno · un acquisto oltre un limite viene rifiutato · solo questi tipi di negozio: cartolerie"},
 		words.PT: {"Pode movimentar dinheiro", "Compras: pergunta-lhe sempre · até 5\u00a0€ por compra · 3 compras por dia · uma compra acima de um limite é recusada · só estes tipos de loja: papelarias"},
 		words.NL: {"Mag geld verplaatsen", "Aankopen: vraagt het je elke keer · tot €\u00a05 per aankoop · 3 aankopen per dag · een aankoop boven een grens wordt geweigerd · alleen deze soorten winkels: kantoorboekhandels"},
-		words.PL: {"Może przesyłać pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · zakup ponad limit jest odrzucany · tylko te rodzaje sklepów: sklepy papiernicze"},
+		words.PL: {"Może przenosić pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · zakup ponad limit jest odrzucany · tylko te rodzaje sklepów: sklepy papiernicze"},
 	}
 	for lang, w := range want {
 		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
