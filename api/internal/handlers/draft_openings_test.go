@@ -490,7 +490,8 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 		got := map[string]int{}
 		for _, c := range d.Cards {
 			for _, a := range c.Aggregates {
-				if a["per"] != nil && a["per"] != "" && a["window"] == "lifetime" && a["limit"] == float64(1) {
+				// KIFF's own: marked as its fill from the tool's data, never the owner's.
+				if a["origin"] == "data" && a["per"] != nil && a["per"] != "" && a["window"] == "lifetime" && a["limit"] == float64(1) {
 					got[c.ID]++
 				}
 			}
@@ -498,11 +499,12 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 		return got
 	}
 	got := perCharge(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})))
-	if want := map[string]int{"sam-refund": 1, "sam-already": 1}; !maps.Equal(got, want) {
+	// sam-already keeps the owner's own count, unmarked, and gets no second.
+	if want := map[string]int{"sam-refund": 1}; !maps.Equal(got, want) {
 		t.Fatalf("one per charge on the named account: %v, want %v", got, want)
 	}
 	got = perCharge(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true)))
-	if want := map[string]int{"sam-already": 1}; !maps.Equal(got, want) {
+	if want := map[string]int{}; !maps.Equal(got, want) {
 		t.Fatalf("on an account not named: %v, want %v", got, want)
 	}
 	// The owner reads what KIFF added: the digest names the total.

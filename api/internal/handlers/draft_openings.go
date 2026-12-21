@@ -397,6 +397,6 @@ func draftOnePerObject(body *mandateBody, classes map[string]tooloutcome.ToolCla
 			return false
 		}
 	}
-	body.Aggregates = append(body.Aggregates, contract.CardAggregate{Quantity: "count", Limit: 1, Window: "lifetime", Per: per})
+	body.Aggregates = append(body.Aggregates, contract.CardAggregate{Quantity: "count", Limit: 1, Window: "lifetime", Per: per, Origin: string(mandate.OriginData)})
 	return true
 }

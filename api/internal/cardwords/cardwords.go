@@ -25,6 +25,7 @@ import (
 	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // PerAction is one per-action limit of a grant, as a Card's view shows it.
@@ -255,7 +256,7 @@ func RefusesEveryCall(c Card) bool {
 		return false
 	}
 	for _, a := range c.Aggregates {
-		if a.Origin != string(mandate.OriginGuard) && !IsSum(a.Quantity) && a.Limit == 0 && a.allCalls() && !a.Room {
+		if !kiffs(a) && !IsSum(a.Quantity) && a.Limit == 0 && a.allCalls() && !a.Room {
 			return true
 		}
 	}
@@ -373,9 +374,10 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
-		if a.Origin == string(mandate.OriginGuard) {
-			// KIFF's safety ceiling, validated as its own (a count a calendar
-			// day, for no item): enforced as any count, but never a line of
+		if kiffs(a) {
+			// KIFF's own totals (its safety ceiling, a count a calendar day for
+			// no item; its fill from a tool's data, one per object for ever),
+			// each validated as its own: enforced as any count, but never a line of
 			// the Card. The Card says its protections in plain words, with no
 			// call counts shown, and only a limit the owner set is drawn
 			// (d-2026-12-09-owner-protect-job, d-2026-12-03-card-counts-all).
@@ -483,7 +485,7 @@ func sumParameter(quantity string) string {
 // drawn) or a count of 0, with no money grant capped, with caps in more than
 // one unit or scale (no one figure says them), or past what a figure holds.
 func moneyMost(c Card, a Aggregate) (most int64, unit string, scale int, ok bool) {
-	if IsSum(a.Quantity) || a.Per != "" || a.Origin == string(mandate.OriginGuard) || a.Limit <= 0 {
+	if IsSum(a.Quantity) || a.Per != "" || kiffs(a) || a.Limit <= 0 {
 		return 0, "", 0, false
 	}
 	var largest int64
@@ -600,7 +602,7 @@ func opensEveryCall(g Grant) bool {
 // (mandate.CountedOpening).
 func countsCalls(c Card, action string) bool {
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit > 0 && a.callsOf(action) && a.Origin != string(mandate.OriginGuard) {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.callsOf(action) && !kiffs(a) {
 			return true
 		}
 	}
@@ -612,7 +614,7 @@ func countsCalls(c Card, action string) bool {
 // read asks each time, and its opening reads as any other.
 func callsCount(c Card, action string, w *words.Words) string {
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit > 0 && a.callsOf(action) && a.Origin != string(mandate.OriginGuard) {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.callsOf(action) && !kiffs(a) {
 			if line, ok := Calls(a.Limit, a.Window, w); ok {
 				return line
 			}
@@ -629,7 +631,7 @@ func eachCallAsks(c Card, action string) bool {
 		return false
 	}
 	for _, a := range c.Aggregates {
-		if !IsSum(a.Quantity) && a.Limit == 0 && a.callsOf(action) && a.Origin != string(mandate.OriginGuard) {
+		if !IsSum(a.Quantity) && a.Limit == 0 && a.callsOf(action) && !kiffs(a) {
 			return true
 		}
 	}
@@ -1054,4 +1056,11 @@ func group(digits, sep string) string {
 		return "-" + b.String()
 	}
 	return b.String()
+}
+
+// kiffs reports whether a is a total KIFF set itself (contract.KIFFOrigins:
+// its safety ceiling, or a fill from a tool's data), never a figure the owner
+// chose: never drawn as the owner's limit.
+func kiffs(a Aggregate) bool {
+	return slices.Contains(contract.KIFFOrigins, a.Origin)
 }
