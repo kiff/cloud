@@ -70,7 +70,31 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 			}
 		}
 	}
+	// Where one call per object bounds money: on the accounts named alone.
+	if h.oncePerObjectTenants[tenantID] && len(m) > 0 {
+		m = maps.Clone(m)
+		for name, tc := range m {
+			// Served as the decision reads it: only where the tool's contract
+			// declares the object's argument, so a count per it counts the call.
+			if o := objectOf(tc); o != "" && tc.Declares[o] {
+				tc.Object = o
+			}
+			m[name] = tc
+		}
+	}
 	return m, true
+}
+
+// objectOf is the argument tc's tool acts on one existing object by, from
+// KIFF's tool data: its declared resource, when it moves money and its
+// lookup reads that same argument (a refund of a charge). "" otherwise.
+// The decision then counts the call by it only where the call's contract
+// declares it (mandate.onceBounds reads Request.Declares).
+func objectOf(tc tooloutcome.ToolClass) string {
+	if tc.Class != mandate.ClassMoney || tc.Resource == "" || tc.LookupArg != tc.Resource {
+		return ""
+	}
+	return strings.ToLower(tc.Resource)
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools

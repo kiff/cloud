@@ -485,6 +485,12 @@ type ToolClass struct {
 	// the contract wasn't read, and KIFF's served gate then takes such a
 	// count to stop the calls, the asking side.
 	Declares map[string]bool `json:"-"`
+	// Object is the argument the tool acts on one existing object by, where a
+	// count of one call per object bounds its money (mandate.OnceOn): the
+	// Resource, when the tool moves money and its lookup reads that same
+	// argument, on an account named for it. Set by the reader of the
+	// account's classes, never stored; "" elsewhere.
+	Object string `json:"-"`
 }
 
 // KindFloor is the lowest kind a Card may sign for the tool: its stored

@@ -193,6 +193,11 @@ type Request struct {
 	// that declares its parameter, and holds such a call that names none.
 	// It takes no part in the fingerprint.
 	Declares map[string]bool `json:",omitempty"`
+	// ObjectArg is the argument the call's tool acts on one existing object
+	// by (its declared resource, from KIFF's tool data), on an account where
+	// a count of one call per object bounds money (BoundedMoney); "" for none.
+	// It takes no part in the fingerprint.
+	ObjectArg string `json:",omitempty"`
 	// TrialDraft is the draft whose trial made the call (kiff/tafs#173),
 	// whose Cards Subject (its TrialSubject) holds. Kept on a held call
 	// for its owner's record; it takes no part in the decision.
@@ -731,7 +736,7 @@ func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
 			return false
 		}
 		perAction = perAction || perActionBounds(m, req)
-		total = total || totalBounds(m, req)
+		total = total || totalBounds(m, req) || onceBounds(m, req)
 		n++
 	}
 	return n > 0 && perAction && total
@@ -782,6 +787,17 @@ func totalBounds(m Mandate, req Request) bool {
 		}
 	}
 	return false
+}
+
+// onceBounds says whether m counts req's calls once per the object req's
+// tool acts on, for ever (Mandate.OncePerObjectFor), and the count counts
+// this very call: its action declares the object's argument and the call
+// names one (Quantity.forCall applies and is named). Each call is then capped
+// and can't repeat on its object. A call naming none, or declaring none, is
+// no bound here.
+func onceBounds(m Mandate, req Request) bool {
+	obj := strings.ToLower(strings.TrimSpace(req.ObjectArg))
+	return obj != "" && req.Declares[obj] && strings.TrimSpace(req.Resources[obj]) != "" && m.OncePerObjectFor(req.Action, obj)
 }
 
 // carriesAmount says whether req carries param once, as a whole number of 0
