@@ -2289,6 +2289,10 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsToolProfiles(tooloutcome.NewPostgres(deps.pool)))
 			}
 		}
+		if deps.pool != nil {
+			propOpts = append(propOpts, handlers.WithProposalsOncePerObject(tooloutcome.NewPostgres(deps.pool),
+				strings.Split(os.Getenv("KIFF_ONCE_PER_OBJECT_TENANTS"), ",")))
+		}
 		// Live decision events → dashboard SSE (best-effort; nil-safe).
 		if deps.broker != nil {
 			propOpts = append(propOpts, handlers.WithProposalsEventPublisher(deps.broker))
@@ -2614,6 +2618,7 @@ func newRouter(deps routerDeps) http.Handler {
 			// KIFF_GUARD_ON_ACCEPT_TENANTS: the same, for these accounts alone
 			// (comma-separated ids), so a test account tries it first.
 			handlers.WithGuardOnAcceptFor(strings.Split(os.Getenv("KIFF_GUARD_ON_ACCEPT_TENANTS"), ",")),
+			handlers.WithOncePerObjectFor(strings.Split(os.Getenv("KIFF_ONCE_PER_OBJECT_TENANTS"), ",")),
 			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
 			// actions' calls. Off until every reader of Cards reads them.
 			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),

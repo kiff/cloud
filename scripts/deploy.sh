@@ -275,6 +275,9 @@ KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
 KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT:-}"
 # Optional: the accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated ids.
 KIFF_GUARD_ON_ACCEPT_TENANTS="${KIFF_GUARD_ON_ACCEPT_TENANTS:-}"
+# Optional: the accounts where a money tool acting on one object runs within its per-call cap and a count of one
+# call per object, without an owner's total, comma-separated ids. Unset: none.
+KIFF_ONCE_PER_OBJECT_TENANTS="${KIFF_ONCE_PER_OBJECT_TENANTS:-}"
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -643,6 +646,7 @@ KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
 KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT}"
 KIFF_GUARD_ON_ACCEPT_TENANTS="${KIFF_GUARD_ON_ACCEPT_TENANTS}"
+KIFF_ONCE_PER_OBJECT_TENANTS="${KIFF_ONCE_PER_OBJECT_TENANTS}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -1015,6 +1019,7 @@ KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
 KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}
 KIFF_GUARD_ON_ACCEPT_TENANTS=\${KIFF_GUARD_ON_ACCEPT_TENANTS}
+KIFF_ONCE_PER_OBJECT_TENANTS=\${KIFF_ONCE_PER_OBJECT_TENANTS}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}

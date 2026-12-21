@@ -171,6 +171,34 @@ func (m Mandate) OwnerTotalFor(action, arg string) bool {
 	return false
 }
 
+// OnceOn says whether a counts action's calls once for each object, for
+// ever: a count of 1, lifetime, per object (the argument the tool acts on
+// one existing object by, from KIFF's tool data), counting attempts, with no
+// extra room. The owner's or KIFF's (origin data), never KIFF's guard. On a
+// money tool that acts on one object, that is a volume bound beside the
+// per-call cap: each call is capped and can't repeat on its object.
+func (a Aggregate) OnceOn(action, object string) bool {
+	q := a.Quantity
+	return object != "" && q.Kind == KindCount && strings.EqualFold(q.Per, object) && a.Limit == 1 &&
+		a.Window == WindowLifetime && !a.Guard() && q.countsAction(action) &&
+		a.EffectiveMeasure() == MeasureAttempts && len(a.ExtraRoom) == 0
+}
+
+// OncePerObjectFor says whether m counts action's calls once per object, for
+// ever (Aggregate.OnceOn), and refuses past it: a second call on one object
+// is refused, never asked. object "" is a tool that acts on no one object.
+func (m Mandate) OncePerObjectFor(action, object string) bool {
+	if m.OnExceed != OnExceedRefuse {
+		return false
+	}
+	for _, a := range m.Aggregates {
+		if a.OnceOn(action, object) {
+			return true
+		}
+	}
+	return false
+}
+
 // StopsCallsOf says whether m stops every call of action before it runs, in
 // any window (Aggregate.StopsCallsOf), declares being the string parameters
 // action declares. A total per an item action doesn't declare, on a Card
@@ -288,7 +316,15 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 // the call would run within its figures once signed again under those words
 // (the served reason signed_before_within).
 func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) bool {
-	b := MoneyBoundsOf(card, g, arg, beside, now, assumeWithin)
+	return MoneyBoundedOn(card, g, arg, "", beside, now, assumeWithin)
+}
+
+// MoneyBoundedOn is MoneyBounded for a tool that acts on one existing object
+// by the argument object (its declared resource, from KIFF's tool data; ""
+// for none): there, a count of one call per object, for ever, bounds how
+// many capped calls run, as an owner's total does (OncePerObjectFor).
+func MoneyBoundedOn(card Mandate, g Grant, arg, object string, beside []Mandate, now time.Time, assumeWithin bool) bool {
+	b := MoneyBoundsOn(card, g, arg, object, beside, now, assumeWithin)
 	return b.Opens && b.PerCall && b.Total
 }
 
@@ -303,23 +339,35 @@ type MoneyBounds struct {
 // is missing (the served reason no_owner_figures), from the same Cards and
 // the same predicates, with no second read.
 func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
-	return moneyBoundsFor(card, g, moneyCallsOf(g), arg, beside, now, assumeWithin)
+	return MoneyBoundsOn(card, g, arg, "", beside, now, assumeWithin)
+}
+
+// MoneyBoundsOn is MoneyBoundsOf for a tool acting on one object by object
+// (MoneyBoundedOn).
+func MoneyBoundsOn(card Mandate, g Grant, arg, object string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+	return moneyBoundsFor(card, g, moneyCallsOf(g), arg, object, beside, now, assumeWithin)
 }
 
 // MoneyOpeningBounded is MoneyBounded for the calls one of g's money openings
 // names alone (o, with its argument and value): whether those run within the
 // Cards' figures on their own while another of g's openings asks.
 func MoneyOpeningBounded(card Mandate, g Grant, o Opening, arg string, beside []Mandate, now time.Time) bool {
+	return MoneyOpeningBoundedOn(card, g, o, arg, "", beside, now)
+}
+
+// MoneyOpeningBoundedOn is MoneyOpeningBounded for a tool acting on one object
+// by object (MoneyBoundedOn).
+func MoneyOpeningBoundedOn(card Mandate, g Grant, o Opening, arg, object string, beside []Mandate, now time.Time) bool {
 	call := Request{Action: g.Action, Class: ClassMoney}
 	if o.Argument != "" {
 		call.ClassArgs = map[string]string{o.Argument: o.Value}
 	}
-	b := moneyBoundsFor(card, g, []Request{call}, arg, beside, now, false)
+	b := moneyBoundsFor(card, g, []Request{call}, arg, object, beside, now, false)
 	return b.Opens && b.PerCall && b.Total
 }
 
 // moneyBoundsFor is MoneyBoundsOf for the given calls of g's action.
-func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg, object string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
 	// A Card opens the call's money as the decision reads it (BoundedMoney):
 	// any grant of the action opened money, and any opened it within, for a
 	// gateway call, which carries no state. Never one grant's opening alone:
@@ -338,7 +386,7 @@ func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside [
 	if !opens(card) {
 		return MoneyBounds{}
 	}
-	b := MoneyBounds{Opens: true, Total: card.OwnerTotalFor(g.Action, arg)}
+	b := MoneyBounds{Opens: true, Total: card.OwnerTotalFor(g.Action, arg) || card.OncePerObjectFor(g.Action, object)}
 	// The served Card's cap, over its grants of the action that apply to the
 	// call (perActionBounds reads every one), never g's alone.
 	for _, x := range card.Grants {
@@ -364,7 +412,7 @@ func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside [
 		}
 		if covers {
 			b.Opens = b.Opens && opens(m)
-			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg)
+			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg) || m.OncePerObjectFor(g.Action, object)
 		}
 	}
 	return b
