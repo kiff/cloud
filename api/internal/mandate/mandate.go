@@ -145,7 +145,12 @@ func (q Quantity) countsAction(action string) bool {
 // forCall is q as it counts one call. A plain quantity counts every call.
 // A per-item one applies only to an action that declares its parameter
 // (applies); for such an action, a call that names no value (named false)
-// can't be counted, so it is held for the owner. counted keys the draw
+// can't be counted, so it is held for the owner. An action whose call
+// declares no such parameter is passed over only when another action the
+// total counts could be the one that declares it (soleCounted): on a Card
+// where this action is the only one counted, the total was accepted because
+// this action declared it, so a call that no longer does is held, never let
+// past its count. counted keys the draw
 // by a digest of the value, salted by the Card, never the value itself;
 // item is the value as sent, for the owner's words ("" when it is
 // unreadable, and then the digest of what was sent is counted).
@@ -158,6 +163,9 @@ func (q Quantity) forCall(m Mandate, req Request) (counted Quantity, item string
 	}
 	p := strings.ToLower(q.Per)
 	if !req.Declares[p] {
+		if q.soleCounted(m, req.Action) {
+			return q, "", true, false
+		}
 		return q, "", false, false
 	}
 	if sent, unreadable := req.Unreadable[p]; unreadable {
@@ -170,6 +178,17 @@ func (q Quantity) forCall(m Mandate, req Request) (counted Quantity, item string
 	}
 	q.item = itemDigest(m.ID, p, sameItem(v))
 	return q, v, true, true
+}
+
+// soleCounted says whether action is the only action of m's grants that q
+// counts (a total naming its actions counts no other grant).
+func (q Quantity) soleCounted(m Mandate, action string) bool {
+	for _, g := range m.Grants {
+		if q.countsAction(g.Action) && !strings.EqualFold(g.Action, action) {
+			return false
+		}
+	}
+	return true
 }
 
 // sameItem is a value as an item is counted: trimmed and case-folded, so
