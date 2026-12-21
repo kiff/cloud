@@ -69,6 +69,9 @@ const (
 	// taken only from a call whose body KIFF verified as the gateway's own.
 	GatewayRecipientCheckedParam = contract.ParamRecipientChecked
 	GatewayRecipientWroteAtParam = contract.ParamRecipientWroteAt
+	// GatewayReachesUnboundParam marks an irreversible call that can reach
+	// someone with nothing binding who (mandate.Request.ReachesUnbound).
+	GatewayReachesUnboundParam = contract.ParamReachesUnbound
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
@@ -98,6 +101,7 @@ type callClass struct {
 	// recipientChecked and recipientWroteAt: the gateway's recipient read.
 	recipientChecked bool
 	recipientWroteAt time.Time
+	reachesUnbound   bool
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -118,13 +122,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	amountArg, okAmount := prop.Parameters[GatewayAmountArgParam]
 	recipientChecked, okRecipient := prop.Parameters[GatewayRecipientCheckedParam]
 	wroteAt, okWrote := prop.Parameters[GatewayRecipientWroteAtParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote {
+	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam {
 			params[k] = p
 		}
 	}
@@ -141,6 +146,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.words, _ = words.(bool)
 	out.amountArg, _ = amountArg.(string)
 	out.recipientChecked, _ = recipientChecked.(bool)
+	out.reachesUnbound, _ = reaches.(bool)
 	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
@@ -210,6 +216,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	c := classFrom(ctx)
 	req.K4, req.Class, req.ClassArgs, req.AmountArg = true, c.class, c.args, c.amountArg
 	req.RecipientChecked, req.RecipientWroteAt = c.recipientChecked, c.recipientWroteAt
+	req.ReachesUnbound = c.reachesUnbound
 	if req.Class == "" {
 		req.Class = "write"
 	}

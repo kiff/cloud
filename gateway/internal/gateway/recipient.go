@@ -30,6 +30,43 @@ const (
 	RecipientWroteAtParam = contract.ParamRecipientWroteAt
 )
 
+// ReachesUnboundParam marks an irreversible call that can reach someone with
+// nothing binding who (reachesUnbound): a count never answers it.
+const ReachesUnboundParam = contract.ParamReachesUnbound
+
+// sendVerbs are the class rule's verbs for a tool that reaches someone.
+var sendVerbs = []string{"send_", "reply_", "forward_"}
+
+// reachesUnbound says whether t can reach someone and nothing binds who: it
+// takes an argument that may carry an address (contract.AddressArg), or its
+// name is a send verb, and it has no recipient lookup and no recipients on
+// file (an invoice's send, invoice_ask.go). Such an irreversible call asks
+// its owner even on a counted opening.
+func (t Tool) reachesUnbound() bool {
+	if t.RecipientLookup != nil || t.ReadOnly {
+		return false
+	}
+	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.invoiceAsk != nil {
+		return false
+	}
+	name := strings.ToLower(t.classedName())
+	for _, v := range sendVerbs {
+		if strings.HasPrefix(name, v) {
+			return true
+		}
+	}
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	_ = json.Unmarshal(t.InputSchema, &s)
+	for n, raw := range s.Properties {
+		if contract.AddressArg(n, raw) {
+			return true
+		}
+	}
+	return false
+}
+
 // recipientReadTimeout bounds the read: a slow one is unbound, never waited on.
 const recipientReadTimeout = 15 * time.Second
 

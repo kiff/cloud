@@ -49,4 +49,9 @@ const (
 	// mailbox received a message its provider vouched for (RFC 3339), or
 	// empty when it never did or the read failed.
 	ParamRecipientWroteAt = "kiff_recipient_wrote_at"
+	// ParamReachesUnbound is true for an irreversible call on a tool that can
+	// reach someone (an address argument, or a send verb) with nothing that
+	// binds who: no recipient lookup and no recipients on file. A count never
+	// answers it in its owner's place.
+	ParamReachesUnbound = "kiff_reaches_unbound"
 )

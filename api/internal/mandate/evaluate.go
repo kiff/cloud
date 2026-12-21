@@ -125,7 +125,12 @@ type Request struct {
 	// Card's own window (recipientBound).
 	RecipientChecked bool      `json:",omitempty"`
 	RecipientWroteAt time.Time `json:",omitempty"`
-	Subject          string
+	// ReachesUnbound: the call is irreversible on a tool that can reach
+	// someone (an address argument, or a send verb) with nothing binding who
+	// (no recipient lookup, no recipients on file). A count never answers it
+	// in its owner's place. Set only from a call the gateway signed.
+	ReachesUnbound bool `json:",omitempty"`
+	Subject        string
 	// Domain is the current name (slug) of the domain the request is in;
 	// DomainID is that domain's immutable id. A card issued with a
 	// DomainID matches the id, so it survives a rename; one issued before
@@ -649,7 +654,7 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
 			return false
 		}
-		if req.RecipientChecked && !recipientBound(m, req, now) {
+		if req.ReachesUnbound || (req.RecipientChecked && !recipientBound(m, req, now)) {
 			return false
 		}
 		n++

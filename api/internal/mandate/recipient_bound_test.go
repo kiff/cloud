@@ -2,6 +2,7 @@ package mandate_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -117,5 +118,52 @@ func TestAHeldSendKeepsItsRecipientCheckOnRetry(t *testing.T) {
 	bound.RecipientWroteAt = base.Add(-time.Minute)
 	if got, err := r.a.Authorize(ctx, tenantID, "p2", bound); err != nil || got.Outcome != mandate.OutcomeWithinLimit {
 		t.Fatalf("a send to someone who wrote in: %+v %v", got, err)
+	}
+}
+
+// Invariant: a count answers an irreversible call in its owner's place only when nothing about who it reaches is
+// unbound: a tool that can reach someone with nothing binding who always asks; a bound send runs within the count and
+// is refused past it; an irreversible tool that reaches no one keeps the owner's counted opening.
+// Category: authority
+// Attack: 12's Card opens sends on the person's count, and the taf uses a send tool connected with no recipient
+// lookup, so it writes to anyone unasked
+// Refused: that send asks (owner_required on a Card that holds; never answered by the count), however much room is left
+func TestACountNeverAnswersASendThatReachesAnyone(t *testing.T) {
+	m := mandate.Mandate{ID: "c12", TenantID: tenantID, Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+		ValidFrom: base.Add(-48 * time.Hour), ValidUntil: base.Add(48 * time.Hour),
+		Grants: []mandate.Grant{{Action: "sendMessage", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}},
+			{Action: "close_dispute", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"sendMessage", "close_dispute"}}, Limit: 20, Window: mandate.WindowCalendarDay}}}
+	r := newRig(t, m)
+	ctx := context.Background()
+	call := func(action string) mandate.Request {
+		return mandate.Request{Subject: "agent://a", Domain: "gateway", Action: action, K4: true, Class: mandate.ClassIrreversible,
+			OwnerAsk: "class_asks_owner", OwnerAskWhy: "an irreversible call waits for the owner", OwnerAskUnlessCounted: true}
+	}
+	decide := func(id string, req mandate.Request) mandate.Decision {
+		t.Helper()
+		d, err := r.a.Authorize(ctx, tenantID, id, req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	unbound := call("sendMessage")
+	unbound.ReachesUnbound = true
+	if d := decide("p-unbound", unbound); d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Errorf("a send with no lookup, room left: %+v, want it to ask", d)
+	}
+	if d := decide("p-dispute", call("close_dispute")); d.Outcome != mandate.OutcomeWithinLimit {
+		t.Errorf("an irreversible tool reaching no one: %+v, want the owner's counted opening to answer it", d)
+	}
+	bound := call("sendMessage")
+	bound.RecipientChecked, bound.RecipientWroteAt = true, base.Add(-time.Minute)
+	for i := 2; i <= 20; i++ {
+		if d := decide(fmt.Sprintf("p-bound-%d", i), bound); d.Outcome != mandate.OutcomeWithinLimit {
+			t.Fatalf("bound send %d: %+v, want it to run", i, d)
+		}
+	}
+	if d := decide("p-bound-21", bound); d.Allowed() {
+		t.Errorf("the 21st call on the count: %+v, want it outside the Card", d)
 	}
 }

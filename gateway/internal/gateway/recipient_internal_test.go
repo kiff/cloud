@@ -98,3 +98,38 @@ func TestNoOneRidesBesideTheOneWhoWroteIn(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: an irreversible call on a tool that can reach someone, with nothing binding who, is marked for KIFF so
+// a count never answers it: a send verb or an address argument, and no recipient lookup or recipients on file.
+// Category: authority
+// Attack: a send tool connected with no recipient lookup, on a Card that opens irreversible on the person's count,
+// writes to anyone unasked; or a send named by an address argument alone
+// Refused: the call carries kiff_reaches_unbound; a lookup, recipients on file (Qonto's invoice send), a read, or a
+// tool that reaches no one (close_dispute) carry nothing, so the owner's counted opening still answers them
+func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
+	plain := json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"note":{"type":"string"}}}`)
+	withTo := json.RawMessage(`{"type":"object","properties":{"to":{"type":"string"},"body":{"type":"string"}}}`)
+	for name, c := range map[string]struct {
+		tool Tool
+		want bool
+	}{
+		"a send verb, no lookup":               {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: plain}, true},
+		"a reply verb":                         {Tool{Name: "reply_to_ticket", UpstreamTool: "reply_to_ticket", InputSchema: plain}, true},
+		"a forward verb":                       {Tool{Name: "forward_email", UpstreamTool: "forward_email", InputSchema: plain}, true},
+		"an address argument, any name":        {Tool{Name: "notify", UpstreamTool: "notify", InputSchema: withTo}, true},
+		"a send with a recipient lookup":       {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: withTo, RecipientLookup: &RecipientLookup{RecipientArg: "to"}}, false},
+		"an invoice's recipients on file":      {Tool{Name: "send_client_invoice", UpstreamTool: "send_client_invoice", App: "qonto", InputSchema: plain}, false},
+		"a read":                               {Tool{Name: "send_log", UpstreamTool: "send_log", ReadOnly: true, InputSchema: plain}, false},
+		"an irreversible tool reaching no one": {Tool{Name: "close_dispute", UpstreamTool: "close_dispute", InputSchema: plain}, false},
+	} {
+		if got := c.tool.reachesUnbound(); got != c.want {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+	}
+	// On the call, beside its class: only an irreversible one.
+	send := Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: withTo}
+	p, err := send.params(map[string]any{"to": "eve@shop.example", "body": "hi"})
+	if err != nil || p[ReachesUnboundParam] != true || p[ClassParam] != string(ClassIrreversible) {
+		t.Fatalf("a send with no lookup: %v %v", p, err)
+	}
+}

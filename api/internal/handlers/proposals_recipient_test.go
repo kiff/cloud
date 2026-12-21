@@ -21,7 +21,7 @@ func TestARecipientsWroteInTimeIsReadOnlyFromTheGatewaysSignedCall(t *testing.T)
 	prop := func(wrote string) kiffproposal.ActionProposal {
 		return kiffproposal.ActionProposal{ID: "p1", ActionName: "sendMessage", ActorID: "agt_1",
 			Parameters: map[string]any{GatewayClassParam: mandate.ClassIrreversible, GatewayRecipientCheckedParam: true,
-				GatewayRecipientWroteAtParam: wrote, "to": "ana@example.com"}}
+				GatewayRecipientWroteAtParam: wrote, GatewayReachesUnboundParam: true, "to": "ana@example.com"}}
 	}
 	at := time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 	for name, c := range map[string]struct {
@@ -38,7 +38,7 @@ func TestARecipientsWroteInTimeIsReadOnlyFromTheGatewaysSignedCall(t *testing.T)
 		"another domain, signed":         {withGatewaySigned(context.Background()), domain.Spec{Domain: "billing"}, "2026-12-21T09:00:00Z", false, time.Time{}},
 	} {
 		got, out := takeClass(c.ctx, c.spec, prop(c.wrote))
-		for _, p := range []string{GatewayRecipientCheckedParam, GatewayRecipientWroteAtParam} {
+		for _, p := range []string{GatewayRecipientCheckedParam, GatewayRecipientWroteAtParam, GatewayReachesUnboundParam} {
 			if _, left := out.Parameters[p]; left {
 				t.Errorf("%s: %s stayed in the proposal's parameters", name, p)
 			}
@@ -48,6 +48,9 @@ func TestARecipientsWroteInTimeIsReadOnlyFromTheGatewaysSignedCall(t *testing.T)
 		}
 		req := mandate.Request{}
 		(&ProposalsHandler{}).classInto(withClass(context.Background(), got), "t1", &req)
+		if req.ReachesUnbound != c.wantChecked {
+			t.Errorf("%s: decided with reaches_unbound=%v, want %v", name, req.ReachesUnbound, c.wantChecked)
+		}
 		if req.RecipientChecked != c.wantChecked || !req.RecipientWroteAt.Equal(c.want) {
 			t.Errorf("%s: decided with checked=%v wrote_at=%v, want %v %v", name, req.RecipientChecked, req.RecipientWroteAt, c.wantChecked, c.want)
 		}

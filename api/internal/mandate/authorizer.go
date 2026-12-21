@@ -457,6 +457,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	if found && ex.Request.RecipientChecked && !req.RecipientChecked && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
 		req.RecipientChecked, req.RecipientWroteAt = true, ex.Request.RecipientWroteAt
 	}
+	if found && ex.Request.ReachesUnbound && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+		req.ReachesUnbound = true
+	}
 
 	if a.purchaseTerms {
 		ms, req = purchaseTermsFor(ms, req)
