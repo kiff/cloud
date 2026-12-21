@@ -44,6 +44,7 @@ func TestADraftCreateIsAWriteOnlyOnKIFFsOwnTerms(t *testing.T) {
 		"the field not fixed":             {marked("create_invoice", "", `{}`, draftStatus), ClassIrreversible},
 		"another value named":             {marked("create_invoice", "", `{"status":"open"}`, &DraftFixed{Field: "status", Value: "open"}), ClassIrreversible},
 		"not a create":                    {marked("send_invoice", "", `{"status":"draft"}`, draftStatus), ClassIrreversible},
+		"an unproved update":              {marked("update_note", "", `{"status":"draft"}`, draftStatus), ClassIrreversible},
 		"a create that also sends":        {marked("create_invoice_send", "", `{"status":"draft"}`, draftStatus), ClassIrreversible},
 		"money":                           {money, ClassMoney},
 		"the vendor's destructive mark":   {destructive, ClassIrreversible},
