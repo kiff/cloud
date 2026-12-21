@@ -519,3 +519,61 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 		t.Fatal("an added total isn't in the digest the owner signs")
 	}
 }
+
+// One per object compares the vendor's own names: a narrowed read that renames its argument (planque's "id" for the
+// vendor's "charge", said in its schema's x-vendor-param) still reads the refund's charge, so the Card is counted; a
+// payout whose lookup reads another object isn't, and nor is a Card with a second object or a read beside it. A tool
+// registered before the vendor's name was said behaves as it did.
+func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
+	t.Parallel()
+	classes := map[string]tooloutcome.ToolClass{
+		"refund_renamed": {Class: "money", Resource: "charge", LookupArg: "id", LookupVendor: "charge"},
+		"refund_unsaid":  {Class: "money", Resource: "charge", LookupArg: "id"},
+		"refund_same":    {Class: "money", Resource: "charge", LookupArg: "charge"},
+		"payout":         {Class: "money", Resource: "account", LookupArg: "payment"},
+		"payout_renamed": {Class: "money", Resource: "account", LookupArg: "id", LookupVendor: "payment"},
+		"refund_invoice": {Class: "money", Resource: "invoice", LookupArg: "invoice"},
+		"list_charges":   {Class: "read"},
+	}
+	card := func(actions ...string) *mandateBody {
+		b := &mandateBody{Domain: gatewayDomain}
+		for _, a := range actions {
+			b.Grants = append(b.Grants, mandateGrantBody{Action: a})
+		}
+		return b
+	}
+	for _, c := range []struct {
+		actions []string
+		filled  bool
+		why     string
+	}{
+		{[]string{"refund_renamed"}, true, ""},
+		{[]string{"refund_same"}, true, ""},
+		{[]string{"refund_unsaid"}, false, "lookup_reads_another"},
+		{[]string{"payout"}, false, "lookup_reads_another"},
+		{[]string{"payout_renamed"}, false, "lookup_reads_another"},
+		{[]string{"refund_renamed", "refund_invoice"}, false, "two_objects"},
+		{[]string{"refund_renamed", "list_charges"}, false, "another_grant_beside"},
+	} {
+		b := card(c.actions...)
+		why := onePerObjectSkip(b, classes, true, false, false)
+		if got := draftOnePerObject(b, classes); got != c.filled || why != c.why {
+			t.Errorf("%v: filled %v (want %v), skipped for %q (want %q)", c.actions, got, c.filled, why, c.why)
+		}
+		if c.filled && (len(b.Aggregates) != 1 || b.Aggregates[0].Per != "charge") {
+			t.Errorf("%v: counted per %+v, want the refund's own argument", c.actions, b.Aggregates)
+		}
+	}
+	if got := objectOf(classes["refund_renamed"]); got != "charge" {
+		t.Errorf("the served gate's object: %q, want charge", got)
+	}
+	// The Card's own state names the skip first.
+	for want, args := range map[string][3]bool{"cards_unread": {false, false, false}, "signed": {true, true, false}, "in_force": {true, false, true}} {
+		if why := onePerObjectSkip(card("refund_renamed"), classes, args[0], args[1], args[2]); why != want {
+			t.Errorf("skip: %q, want %q", why, want)
+		}
+	}
+	if why := onePerObjectSkip(card("list_charges"), classes, true, false, false); why != "" {
+		t.Errorf("a Card with no money grant has nothing to fill: %q", why)
+	}
+}

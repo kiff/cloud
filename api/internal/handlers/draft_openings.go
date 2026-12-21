@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -97,10 +98,21 @@ func (h *MandatesHandler) servedObjects(tenantID string, m map[string]tooloutcom
 // The decision then counts the call by it only where the call's contract
 // declares it (mandate.onceBounds reads Request.Declares).
 func objectOf(tc tooloutcome.ToolClass) string {
-	if tc.Class != mandate.ClassMoney || tc.Resource == "" || tc.LookupArg != tc.Resource {
+	if tc.Class != mandate.ClassMoney || !looksUpItsObject(tc) {
 		return ""
 	}
 	return strings.ToLower(tc.Resource)
+}
+
+// looksUpItsObject says whether tc's lookup reads the object tc names, compared in the vendor's own names: a narrowed
+// read may rename its argument (planque's "id" for Stripe's "charge"), and its schema then says the vendor's name
+// (x-vendor-param). The gateway always calls the lookup with the call's resource, so the names are what tells a refund
+// of a charge (the lookup reads that charge) from a payout to an account whose lookup reads something else.
+func looksUpItsObject(tc tooloutcome.ToolClass) bool {
+	if tc.Resource == "" || tc.LookupArg == "" {
+		return false
+	}
+	return cmp.Or(tc.ResourceVendor, tc.Resource) == cmp.Or(tc.LookupVendor, tc.LookupArg)
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools
@@ -251,6 +263,12 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		policed := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
 		// One per object, the same way: named accounts, new unsigned Cards.
 		counted := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftOnePerObject(&body, classes)
+		if !counted && h.guardOnAcceptTenants[tenantID] {
+			// Which condition left a money Card unfilled, by name and count only, so a run says it without a read.
+			if why := onePerObjectSkip(&body, classes, listed, signed, inForce[body.ID]); why != "" && h.logger != nil {
+				h.logger.InfoContext(r.Context(), "drafts: one per object not filled", slog.String("condition", why), slog.Int("grants", len(body.Grants)))
+			}
+		}
 		if !opened && !policed && !counted {
 			continue
 		}
@@ -407,6 +425,48 @@ func draftPolicy(body *mandateBody, tenantID string, classes map[string]tooloutc
 // a read beside it would spend the refund's one. A Card that already counts
 // per that argument, or holds anything else, is left as drafted. It reports
 // whether it added it.
+// onePerObjectSkip names why a new Card holding a money grant wasn't counted one per object: "" for a Card with no
+// money grant (nothing was to be filled) or one that was. The names are conditions, never a tool's arguments.
+func onePerObjectSkip(body *mandateBody, classes map[string]tooloutcome.ToolClass, listed, signed, inForce bool) string {
+	money := slices.ContainsFunc(body.Grants, func(g mandateGrantBody) bool { return classes[g.Action].Class == mandate.ClassMoney })
+	if body.Domain != gatewayDomain || !money {
+		return ""
+	}
+	switch {
+	case !listed:
+		return "cards_unread"
+	case signed:
+		return "signed"
+	case inForce:
+		return "in_force"
+	}
+	per := ""
+	for _, g := range body.Grants {
+		tc := classes[g.Action]
+		switch {
+		case tc.Class != mandate.ClassMoney:
+			return "another_grant_beside"
+		case g.Purchase != nil:
+			return "purchase"
+		case tc.Resource == "":
+			return "no_object"
+		case tc.LookupArg == "":
+			return "no_lookup"
+		case !looksUpItsObject(tc):
+			return "lookup_reads_another"
+		case per != "" && per != tc.Resource:
+			return "two_objects"
+		}
+		per = tc.Resource
+	}
+	for _, a := range body.Aggregates {
+		if a.Per == per {
+			return "already_counted"
+		}
+	}
+	return ""
+}
+
 func draftOnePerObject(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
 	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
 		return false
@@ -414,7 +474,7 @@ func draftOnePerObject(body *mandateBody, classes map[string]tooloutcome.ToolCla
 	per := ""
 	for _, g := range body.Grants {
 		tc, ok := classes[g.Action]
-		if !ok || tc.Class != mandate.ClassMoney || tc.Resource == "" || tc.LookupArg != tc.Resource || g.Purchase != nil {
+		if !ok || tc.Class != mandate.ClassMoney || !looksUpItsObject(tc) || g.Purchase != nil {
 			return false
 		}
 		if per != "" && per != tc.Resource {

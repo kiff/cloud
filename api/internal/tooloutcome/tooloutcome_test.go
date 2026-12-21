@@ -371,6 +371,21 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 	if err != nil || got["refund"].Resource != "charge" || got["refund"].LookupArg != "charge" || got["dispute"].LookupArg != "dispute" || got["reviewed"].Resource != "" {
 		t.Fatalf("after resource_arg and the lookups: %+v %+v %v", got["refund"], got["dispute"], err)
 	}
+	// The vendor's own names, where a tool's schema says them (x-vendor-param): the lookup tool's for its argument,
+	// the tool's own for its resource; none said reads "", so the names themselves are the vendor's.
+	if got["refund"].ResourceVendor != "" || got["refund"].LookupVendor != "" {
+		t.Fatalf("before any x-vendor-param: %+v", got["refund"])
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS input_schema jsonb;
+		INSERT INTO gateway.tools (tenant_id, name, class, resource_arg, unit_lookup, input_schema) VALUES
+		('t1', 'refund_v', 'money', 'charge', '{"tool":"read_v","argument":"id","path":"currency"}', '{"properties":{"charge":{"type":"string"}}}'),
+		('t1', 'read_v', 'money', '', NULL, '{"properties":{"id":{"type":"string","x-vendor-param":"charge"}}}')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.ToolClasses(ctx, "t1")
+	if tc := got["refund_v"]; err != nil || tc.Resource != "charge" || tc.LookupArg != "id" || tc.LookupVendor != "charge" || tc.ResourceVendor != "" {
+		t.Fatalf("the vendor's names: %+v %v", tc, err)
+	}
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call

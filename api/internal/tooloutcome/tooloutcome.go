@@ -471,6 +471,10 @@ type ToolClass struct {
 	// for none. A money tool whose lookup reads the object it names
 	// (Resource) acts on one existing object: a refund of a charge.
 	LookupArg string
+	// ResourceVendor and LookupVendor are the vendor's own names for Resource and LookupArg, where the tool that takes
+	// them renames them (its schema's x-vendor-param, from planque's narrowing: Stripe's charge read takes "id" for
+	// the vendor's "charge"); "" where the schema says none, so the name itself is the vendor's.
+	ResourceVendor, LookupVendor string
 	// HandsOut: some call of the tool hands out access
 	// (gateway.tools.class_hands_out 'some' or 'every'), so that call asks
 	// its owner whatever a Card counts; HandsOutEvery: every call does
@@ -533,7 +537,12 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''),
 		COALESCE(to_jsonb(t) ->> 'resource_arg', ''),
-		COALESCE(to_jsonb(t) -> 'unit_lookup' ->> 'argument', to_jsonb(t) -> 'amount_lookup' ->> 'argument', '')
+		COALESCE(to_jsonb(t) -> 'unit_lookup' ->> 'argument', to_jsonb(t) -> 'amount_lookup' ->> 'argument', ''),
+		COALESCE(to_jsonb(t) -> 'input_schema' -> 'properties' -> (to_jsonb(t) ->> 'resource_arg') ->> 'x-vendor-param', ''),
+		COALESCE((SELECT to_jsonb(l) -> 'input_schema' -> 'properties' ->
+			(COALESCE(to_jsonb(t) -> 'unit_lookup', to_jsonb(t) -> 'amount_lookup') ->> 'argument') ->> 'x-vendor-param'
+			FROM gateway.tools l WHERE l.tenant_id = t.tenant_id
+			AND l.name = COALESCE(to_jsonb(t) -> 'unit_lookup', to_jsonb(t) -> 'amount_lookup') ->> 'tool'), '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -545,7 +554,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.Resource, &tc.LookupArg); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.Resource, &tc.LookupArg, &tc.ResourceVendor, &tc.LookupVendor); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is
