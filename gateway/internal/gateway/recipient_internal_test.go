@@ -15,7 +15,7 @@ import (
 // address; a From the provider didn't authenticate; a received time KIFF can't read; the address in another case
 // Refused: plainAddress refuses all but one plain address, and wroteIn counts only an authenticated message from it
 func TestARecipientBindsOnlyToSomeoneWhoWroteInAuthenticated(t *testing.T) {
-	for _, v := range []any{"ana@example.com", "ana.b+tag@sub.example.com"} {
+	for _, v := range []any{"ana@example.com", "ana.b+tag@shop.example"} {
 		if _, ok := plainAddress(v); !ok {
 			t.Errorf("%v: not read as one address", v)
 		}
@@ -46,7 +46,7 @@ func TestARecipientBindsOnlyToSomeoneWhoWroteInAuthenticated(t *testing.T) {
 	}{
 		"wrote in, vouched for":           {answer(ana("2026-12-21T09:00:00Z", true)), at("2026-12-21T09:00:00Z")},
 		"the latest of two":               {answer(ana("2026-12-20T09:00:00Z", true), ana("2026-12-21T08:00:00Z", true)), at("2026-12-21T08:00:00Z")},
-		"the domain in another case":      {answer(map[string]any{"from": "ana@EXAMPLE.com", "received_at": "2026-12-21T09:00:00Z", "authenticated": true}), at("2026-12-21T09:00:00Z")},
+		"the domain in another case":      {answer(map[string]any{"from": "ana@EXAMPLE.COM", "received_at": "2026-12-21T09:00:00Z", "authenticated": true}), at("2026-12-21T09:00:00Z")},
 		"not vouched for":                 {answer(ana("2026-12-21T09:00:00Z", false)), time.Time{}},
 		"a verdict that isn't true":       {answer(ana("2026-12-21T09:00:00Z", "pass")), time.Time{}},
 		"no verdict":                      {answer(map[string]any{"from": "ana@example.com", "received_at": "2026-12-21T09:00:00Z"}), time.Time{}},
