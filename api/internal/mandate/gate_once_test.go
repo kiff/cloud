@@ -14,6 +14,11 @@ func TestOnceOnIsOneCallPerObjectWithNoExtraRoom(t *testing.T) {
 	if room.OnceOn("create_refund", "charge") {
 		t.Fatal("a count with extra room isn't once per object")
 	}
+	effects := once
+	effects.Measure = MeasureEffects
+	if effects.OnceOn("create_refund", "charge") {
+		t.Fatal("a count of effects isn't once per object: an attempt that failed at the vendor could be tried again")
+	}
 	day := once
 	day.Window = WindowCalendarDay
 	if day.OnceOn("create_refund", "charge") {
