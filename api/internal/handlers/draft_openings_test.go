@@ -505,4 +505,15 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 	if want := map[string]int{"sam-already": 1}; !maps.Equal(got, want) {
 		t.Fatalf("on an account not named: %v, want %v", got, want)
 	}
+	// The owner reads what KIFF added: the digest names the total.
+	before, _ := json.Marshal(card("sam-refund", "create_refund"))
+	after := mandateBody{}
+	_ = json.Unmarshal(before, &after)
+	if !draftOnePerObject(&after, tools) {
+		t.Fatal("nothing added")
+	}
+	filled, _ := json.Marshal(after)
+	if openingsDigest([]json.RawMessage{before}, []json.RawMessage{filled}, nil) == openingsDigest([]json.RawMessage{before}, []json.RawMessage{before}, nil) {
+		t.Fatal("an added total isn't in the digest the owner signs")
+	}
 }
