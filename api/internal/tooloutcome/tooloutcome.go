@@ -545,7 +545,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 			ELSE '' END,
 		COALESCE((SELECT to_jsonb(l) -> 'input_schema' -> 'properties' ->
 			(COALESCE(to_jsonb(t) -> 'unit_lookup', to_jsonb(t) -> 'amount_lookup') ->> 'argument') ->> 'x-vendor-param'
-			FROM gateway.tools l WHERE l.tenant_id = t.tenant_id AND COALESCE(to_jsonb(l) ->> 'vendor_tool', '') <> ''
+			FROM gateway.tools l WHERE l.tenant_id = t.tenant_id
 			AND l.name = COALESCE(to_jsonb(t) -> 'unit_lookup', to_jsonb(t) -> 'amount_lookup') ->> 'tool'), '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
