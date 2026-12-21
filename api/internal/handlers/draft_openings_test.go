@@ -419,6 +419,24 @@ actions:
     risk: medium
     approval: never
     executor: cloud.proxy
+  - name: refund_invoice
+    allowed_states: [requested]
+    parameters:
+      - name: invoice
+        type: string
+    required_permissions: [tools.refund_invoice]
+    risk: medium
+    approval: never
+    executor: cloud.proxy
+  - name: get_charge
+    allowed_states: [requested]
+    parameters:
+      - name: charge
+        type: string
+    required_permissions: [tools.get_charge]
+    risk: low
+    approval: never
+    executor: cloud.proxy
   - name: list_charges
     allowed_states: [requested]
     required_permissions: [tools.list_charges]
@@ -427,7 +445,7 @@ actions:
     executor: cloud.proxy
 permissions:
   roles:
-    gateway_agent: [tools.create_refund, tools.payout, tools.list_charges]
+    gateway_agent: [tools.create_refund, tools.payout, tools.get_charge, tools.list_charges, tools.refund_invoice]
 `
 
 // One refund per charge comes from the tool's own data, never from Coach remembering it: on an account named, a new
@@ -440,6 +458,10 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 		"create_refund": {Class: "money", Resource: "charge", LookupArg: "charge"},
 		"payout":        {Class: "money", Resource: "account", LookupArg: "payment"},
 		"list_charges":  {Class: "read"},
+		// A read that names the charge and looks it up: a read, so never counted.
+		"get_charge": {Class: "read", Resource: "charge", LookupArg: "charge"},
+		// A refund of another kind of object: one Card can't count one per both.
+		"refund_invoice": {Class: "money", Resource: "invoice", LookupArg: "invoice"},
 	}
 	card := func(id string, actions ...string) map[string]any {
 		var grants []map[string]any
@@ -452,7 +474,8 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 	already := card("sam-already", "create_refund")
 	already["aggregates"] = []map[string]any{{"quantity": "count", "limit": 1, "window": "lifetime", "per": "charge"}}
 	perCharge := func(rig *draftRig) map[string]int {
-		cards := []any{card("sam-refund", "create_refund"), card("sam-beside", "create_refund", "list_charges"), card("sam-payout", "payout"), already}
+		cards := []any{card("sam-refund", "create_refund"), card("sam-beside", "create_refund", "list_charges"),
+			card("sam-read-beside", "create_refund", "get_charge"), card("sam-two", "create_refund", "refund_invoice"), card("sam-payout", "payout"), already}
 		rr := do(t, rig.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "cards": cards})
 		if rr.Code != http.StatusCreated {
 			t.Fatalf("drafting: %d %s", rr.Code, rr.Body.String())
@@ -467,7 +490,7 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 		got := map[string]int{}
 		for _, c := range d.Cards {
 			for _, a := range c.Aggregates {
-				if a["per"] == "charge" && a["window"] == "lifetime" && a["limit"] == float64(1) {
+				if a["per"] != nil && a["per"] != "" && a["window"] == "lifetime" && a["limit"] == float64(1) {
 					got[c.ID]++
 				}
 			}
