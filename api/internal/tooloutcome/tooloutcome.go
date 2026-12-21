@@ -538,10 +538,14 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''),
 		COALESCE(to_jsonb(t) ->> 'resource_arg', ''),
 		COALESCE(to_jsonb(t) -> 'unit_lookup' ->> 'argument', to_jsonb(t) -> 'amount_lookup' ->> 'argument', ''),
-		COALESCE(to_jsonb(t) -> 'input_schema' -> 'properties' -> (to_jsonb(t) ->> 'resource_arg') ->> 'x-vendor-param', ''),
+		-- x-vendor-param only on a relay's tool (vendor_tool set): planque's narrowing says it, never a vendor's own
+		-- server, whose schema could otherwise name any argument the object a money tool acts on.
+		CASE WHEN COALESCE(to_jsonb(t) ->> 'vendor_tool', '') <> ''
+			THEN COALESCE(to_jsonb(t) -> 'input_schema' -> 'properties' -> (to_jsonb(t) ->> 'resource_arg') ->> 'x-vendor-param', '')
+			ELSE '' END,
 		COALESCE((SELECT to_jsonb(l) -> 'input_schema' -> 'properties' ->
 			(COALESCE(to_jsonb(t) -> 'unit_lookup', to_jsonb(t) -> 'amount_lookup') ->> 'argument') ->> 'x-vendor-param'
-			FROM gateway.tools l WHERE l.tenant_id = t.tenant_id
+			FROM gateway.tools l WHERE l.tenant_id = t.tenant_id AND COALESCE(to_jsonb(l) ->> 'vendor_tool', '') <> ''
 			AND l.name = COALESCE(to_jsonb(t) -> 'unit_lookup', to_jsonb(t) -> 'amount_lookup') ->> 'tool'), '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
