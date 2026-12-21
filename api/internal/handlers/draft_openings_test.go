@@ -307,7 +307,7 @@ func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 func TestARevisionKeepsItsCardsOwnPolicy(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{"list_tickets": {Class: "read"}}
-	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore(), guardOnAccept: true}
+	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore(), guardOnAcceptTenants: map[string]bool{"t1": true}}
 	m := mandate.Mandate{TenantID: "t1", ID: "sam-reads", Subject: "sam", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
 		Grants: []mandate.Grant{{Action: "list_tickets"}}}
 	if err := h.store.Issue(context.Background(), m, "test"); err != nil {
@@ -324,7 +324,7 @@ func TestARevisionKeepsItsCardsOwnPolicy(t *testing.T) {
 func TestASignedDraftsPolicyIsNeverFilled(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{"list_tickets": {Class: "read"}}
-	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore(), guardOnAccept: true}
+	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore(), guardOnAcceptTenants: map[string]bool{"t1": true}}
 	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
 	req := httptest.NewRequest(http.MethodPost, "/", nil)
 	req = req.WithContext(auth.WithSignedWith(req.Context(), auth.SignedWith{Key: auth.KeyCritical}))
@@ -360,7 +360,7 @@ func TestTheReadsFillsGuardsHoldEachOnItsOwn(t *testing.T) {
 	tools := classedTools{"list_tickets": {Class: "read"}}
 	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
 	req := httptest.NewRequest(http.MethodPost, "/", nil)
-	h := &MandatesHandler{titles: tools, store: unlistedStore{mandate.NewMemoryStore()}, guardOnAccept: true}
+	h := &MandatesHandler{titles: tools, store: unlistedStore{mandate.NewMemoryStore()}, guardOnAcceptTenants: map[string]bool{"t1": true}}
 	if out, status, _ := h.fillOpenings(req, "t1", []json.RawMessage{raw}, ""); status != 0 || string(out[0]) != string(raw) {
 		t.Fatalf("the Cards unread, a policy was filled: %d %s", status, out[0])
 	}
@@ -375,5 +375,17 @@ func TestTheReadsFillsGuardsHoldEachOnItsOwn(t *testing.T) {
 	WithGuardOnAcceptFor([]string{"", "  ", " t_test "})(g)
 	if g.guardsOn("") || !g.guardsOn("t_test") || g.guardsOn("t1") {
 		t.Fatalf("the accounts on: %v", g.guardOnAcceptTenants)
+	}
+}
+
+// The every-account switch (KIFF_GUARD_ON_ACCEPT) turns KIFF's ceiling on everywhere, never this fill: a reads Card
+// is filled only on an account named.
+func TestTheEveryAccountSwitchDoesntFillAReadsCard(t *testing.T) {
+	t.Parallel()
+	h := &MandatesHandler{titles: classedTools{"list_tickets": {Class: "read"}}, store: mandate.NewMemoryStore(), guardOnAccept: true}
+	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
+	out, status, _ := h.fillOpenings(httptest.NewRequest(http.MethodPost, "/", nil), "t1", []json.RawMessage{raw}, "")
+	if status != 0 || string(out[0]) != string(raw) {
+		t.Fatalf("filled by the every-account switch: %d %s", status, out[0])
 	}
 }

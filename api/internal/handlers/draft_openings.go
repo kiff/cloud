@@ -215,8 +215,9 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 			continue
 		}
 		opened := draftOpenings(&body, classes)
-		// With KIFF's ceiling (guardsOn): the account takes KIFF's fills together.
-		policed := h.guardsOn(tenantID) && listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
+		// Only on an account named (KIFF_GUARD_ON_ACCEPT_TENANTS), never by the
+		// every-account switch: a new fill reaches the accounts it's tried on alone.
+		policed := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
 		if !opened && !policed {
 			continue
 		}
