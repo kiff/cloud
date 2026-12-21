@@ -195,7 +195,8 @@
     "May move money · only when currency is USD · Each call asks you first",
     "10 calls a day, then it asks you",
     "so at most 5,000 (no currency) in total a day",
-    "5,000 (no currency) in total a day, then it asks you"
+    "5,000 (no currency) in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -390,7 +391,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD",
-    "Each call asks you first"
+    "Each call asks you first",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -589,7 +591,8 @@
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
     "20 calls a day, then it asks you",
-    "so at most 10,000 (no currency) in total a day"
+    "so at most 10,000 (no currency) in total a day",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -782,7 +785,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
-    "5,000 (no currency) in total a day, then it asks you"
+    "5,000 (no currency) in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -977,7 +981,8 @@
     "payout: fee_cents up to 500 (no currency) each",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "5,000 (no currency) in total a day, then it asks you"
+    "5,000 (no currency) in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -1172,7 +1177,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "fee_cents 5,000 (no currency) in total a day, then it asks you"
+    "fee_cents 5,000 (no currency) in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -1371,7 +1377,8 @@
     "May move money · only when currency is EUR",
     "May move money · only when currency is USD · Each call asks you first",
     "5 calls a day, then it asks you",
-    "so at most 2,500 (no currency) in total a day"
+    "so at most 2,500 (no currency) in total a day",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -1566,7 +1573,8 @@
     "May move money · only when livemode is false · Each call asks you first",
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
-    "May move money · only when currency is USD · Each call asks you first"
+    "May move money · only when currency is USD · Each call asks you first",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -1760,7 +1768,8 @@
     "May move money · only when livemode is false · Each call asks you first",
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
-    "May move money · only when currency is USD · Each call asks you first"
+    "May move money · only when currency is USD · Each call asks you first",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -1955,7 +1964,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "1 call in total for each invoice, then it asks you"
+    "1 call in total for each invoice, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ],
@@ -2150,7 +2160,8 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
-    "0 (no currency) in total a day, then it asks you"
+    "0 (no currency) in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
  ]

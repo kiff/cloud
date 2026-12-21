@@ -32,8 +32,9 @@ func TestACardThatAsksSaysAWaitTheOwnerChose(t *testing.T) {
 		{mandate.OnExceedOwner, 150 * time.Second, "A call that asks you is refused if you don't answer within 2 minutes"},
 		{mandate.OnExceedOwner, 24 * time.Hour, "A call that asks you is refused if you don't answer within 1 day"},
 		{mandate.OnExceedOwner, mandate.MaxHoldExpiry, "A call that asks you is refused if you don't answer within 7 days"},
-		{mandate.OnExceedOwner, 0, ""},
-		{mandate.OnExceedOwner, mandate.DefaultHoldExpiry, ""},
+		// KIFF's default, named or not, is said too: the owner always knows the wait.
+		{mandate.OnExceedOwner, 0, "A call that asks you is refused if you don't answer within 10 minutes"},
+		{mandate.OnExceedOwner, mandate.DefaultHoldExpiry, "A call that asks you is refused if you don't answer within 10 minutes"},
 		{"refuse", time.Hour, ""},
 	} {
 		lines, err := Lines(card(c.on, c.d), nil, en)
