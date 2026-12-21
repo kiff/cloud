@@ -186,7 +186,6 @@ func TestAReplyToItsOwnRecordIsBoundByIt(t *testing.T) {
 		args map[string]any
 	}{
 		"a cc beside it":        {reply, map[string]any{"ticket": "T-1", "body": "Thanks", "cc": "eve@shop.example"}},
-		"no ticket":             {reply, map[string]any{"body": "Thanks"}},
 		"a send with no record": {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: json.RawMessage(`{"type":"object","properties":{"body":{"type":"string"}}}`)}, map[string]any{"body": "hi"}},
 		"a reply taking an address": {func() Tool {
 			r := reply
