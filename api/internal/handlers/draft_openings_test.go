@@ -201,3 +201,103 @@ func TestADraftIsFilledOnEveryAccountAndNeverFromAHold(t *testing.T) {
 		t.Fatal("an account with no switch: the draft wasn't filled")
 	}
 }
+
+// ticketsYAML is the gateway domain with two reads and a write.
+const ticketsYAML = `domain: gateway
+entity: ToolCall
+events: [TOOL_CALL_REQUESTED]
+states: [requested]
+transitions:
+  - on: TOOL_CALL_REQUESTED
+    from: ""
+    to: requested
+actions:
+  - name: list_tickets
+    allowed_states: [requested]
+    required_permissions: [tools.list_tickets]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: fetch_ticket
+    allowed_states: [requested]
+    required_permissions: [tools.fetch_ticket]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: refund
+    allowed_states: [requested]
+    required_permissions: [tools.refund]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: no_such_tool
+    allowed_states: [requested]
+    required_permissions: [tools.no_such_tool]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+permissions:
+  roles:
+    gateway_agent: [tools.list_tickets, tools.fetch_ticket, tools.refund, tools.no_such_tool]
+`
+
+// KIFF's draft fills what happens past a new Card's limits when the draft names none, from its tools' classes and
+// the decided defaults: a Card of plain reads refuses past its count (d-2026-12-20-reads-own-count-refuse); a Card
+// with a write, a tool whose class KIFF can't read, or a policy of its own is left as drafted (a new Card's default
+// holds for the owner). The filled policy is in the digest the owner signs, as a filled opening is.
+func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"list_tickets": {Class: "read"}, "fetch_ticket": {Class: "read"}, "refund": {Class: "irreversible"}}
+	r := newDraftRigOn(t, stubDomainSource{yaml: ticketsYAML}, WithMandatesToolTitles(tools))
+	reads := func(id string, policy string) map[string]any {
+		c := map[string]any{"id": id, "subject": "sam", "domain": "gateway",
+			"grants":     []map[string]any{{"action": "list_tickets"}, {"action": "fetch_ticket"}},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}
+		if policy != "" {
+			c["on_exceed"] = policy
+		}
+		return c
+	}
+	withWrite := reads("sam-mixed", "")
+	withWrite["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "refund"}}
+	unclassed := reads("sam-unclassed", "")
+	unclassed["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "no_such_tool"}}
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "sam",
+		"cards": []any{reads("sam-reads", ""), reads("sam-reads-owner", "owner"), withWrite, unclassed}})
+	if code != http.StatusCreated {
+		t.Fatalf("drafting: %d %v", code, d)
+	}
+	got := map[string]any{}
+	for _, c := range d["cards"].([]any) {
+		got[c.(map[string]any)["id"].(string)] = c.(map[string]any)["on_exceed"]
+	}
+	want := map[string]any{"sam-reads": "refuse", "sam-reads-owner": "owner", "sam-mixed": "owner", "sam-unclassed": "owner"}
+	for id, w := range want {
+		if got[id] != w {
+			t.Errorf("%s: on_exceed %v, want %v", id, got[id], w)
+		}
+	}
+	// The owner reads what KIFF filled: the digest names the policy.
+	before, _ := json.Marshal(reads("sam-reads", ""))
+	after, _ := json.Marshal(func() map[string]any { c := reads("sam-reads", ""); c["on_exceed"] = "refuse"; return c }())
+	if openingsDigest([]json.RawMessage{before}, []json.RawMessage{after}, nil) == openingsDigest([]json.RawMessage{before}, []json.RawMessage{before}, nil) {
+		t.Fatal("a filled policy isn't in the digest the owner signs")
+	}
+}
+
+// A revision that names no policy keeps its Card's own (OnExceedKeep): KIFF fills only a new Card's.
+func TestARevisionKeepsItsCardsOwnPolicy(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"list_tickets": {Class: "read"}}
+	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore()}
+	m := mandate.Mandate{TenantID: "t1", ID: "sam-reads", Subject: "sam", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+		Grants: []mandate.Grant{{Action: "list_tickets"}}}
+	if err := h.store.Issue(context.Background(), m, "test"); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
+	out, status, _ := h.fillOpenings(httptest.NewRequest(http.MethodPost, "/", nil), "t1", []json.RawMessage{raw}, "")
+	if status != 0 || string(out[0]) != string(raw) {
+		t.Fatalf("a revision's policy was filled: %d %s", status, out[0])
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -190,12 +191,29 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 	if len(classes) == 0 {
 		return raw, 0, ""
 	}
+	// The account's Cards in force: a revision that names no policy keeps
+	// its Card's own (OnExceedKeep), so only a new Card's is filled. Unread,
+	// none is filled.
+	inForce, listed := map[string]bool{}, false
+	if h.store == nil {
+		// No store: no Card is known to be new.
+	} else if ms, err := h.store.List(r.Context(), tenantID); err == nil {
+		listed = true
+		for _, m := range ms {
+			inForce[m.ID] = true
+		}
+	}
 	out := slices.Clone(raw)
 	for i, c := range raw {
 		var body mandateBody
 		dec := json.NewDecoder(bytes.NewReader(c))
 		dec.DisallowUnknownFields()
-		if dec.Decode(&body) != nil || !draftOpenings(&body, classes) {
+		if dec.Decode(&body) != nil {
+			continue
+		}
+		opened := draftOpenings(&body, classes)
+		policed := listed && !inForce[body.ID] && draftPolicy(&body, classes)
+		if !opened && !policed {
 			continue
 		}
 		filled, err := json.Marshal(body)
@@ -239,6 +257,18 @@ func openingsDigest(before, after []json.RawMessage, guarded []int) string {
 			for _, o := range g.Opens {
 				line("opening", now.ID, g.Action, o.Class, o.Argument, o.Value)
 			}
+		}
+	}
+	for i := range after {
+		if i >= len(before) || bytes.Equal(before[i], after[i]) {
+			continue
+		}
+		var was, now mandateBody
+		if json.Unmarshal(before[i], &was) != nil || json.Unmarshal(after[i], &now) != nil {
+			continue
+		}
+		if strings.TrimSpace(was.OnExceed) == "" && now.OnExceed != "" {
+			line("on_exceed", now.ID, now.OnExceed)
 		}
 	}
 	for _, i := range guarded {
@@ -286,4 +316,26 @@ func openingsRead(r *http.Request, got string, guardAdded bool) bool {
 		return w.digest == got
 	}
 	return !w.required && !guardAdded || got == openingsDigest(nil, nil, nil)
+}
+
+// draftPolicy fills what happens past a new gateway Card's limits when its
+// draft names none, from its tools' classes and the decided defaults, and
+// reports whether it filled anything: a Card whose every grant is a plain
+// read refuses past its count (d-2026-12-20-reads-own-count-refuse), not
+// holding a read for its owner. Any other Card is left as drafted (the
+// owner's hold, the default for a new Card): a write past a figure the person
+// names alone holds for them, and a pay's Card always does. A tool whose
+// class isn't read, or isn't known, leaves the Card as it is.
+func draftPolicy(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
+	if strings.TrimSpace(body.OnExceed) != "" || body.Domain != gatewayDomain || len(body.Grants) == 0 {
+		return false
+	}
+	for _, g := range body.Grants {
+		tc, ok := classes[g.Action]
+		if !ok || tc.Class == "" || mandate.GatedClass(tc.Class) || len(g.Opens) > 0 || g.Purchase != nil {
+			return false
+		}
+	}
+	body.OnExceed = mandate.OnExceedRefuse
+	return true
 }
