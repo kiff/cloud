@@ -201,6 +201,9 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + err.Error()
 		}
 		m, status, msg := h.prepareCard(r, tenantID, body)
+		if status == http.StatusBadRequest && strings.Contains(msg, errNoAggregate) && h.toolsUnclassed(r, tenantID, body) {
+			msg = errToolsUnclassed
+		}
 		if status == 0 && setupReadsReserved(m.ID) {
 			status, msg = http.StatusForbidden, errSetupReadsReserved
 		}
@@ -1804,4 +1807,30 @@ func payCarried(prev mandate.Mandate, action string, now time.Time) bool {
 func draftCurrentKeys(current map[string]any) {
 	delete(current, "revision")
 	delete(current, "changeable")
+}
+
+// errNoAggregate is mandate's refusal of a Card with no total (Validate).
+const errNoAggregate = "a mandate with no aggregate bounds nothing"
+
+// errToolsUnclassed answers a gateway Card with no total whose tools KIFF
+// hasn't classed yet, their connection not connected: KIFF adds its own
+// count to such a Card once it knows what the tools do (mandate.NeedsGuard),
+// so the agent drafts it again then, and never asks the owner for a figure.
+const errToolsUnclassed = "tools_unclassed: KIFF adds its own count to this Card once its tools' connection is connected " +
+	"and KIFF knows what they do; draft it again then, with no total of your own, and ask the owner for no figure"
+
+// toolsUnclassed says whether body is a gateway Card one of whose tools KIFF
+// has no class for yet (gateway.tools records a tool once its connection is
+// connected).
+func (h *MandatesHandler) toolsUnclassed(r *http.Request, tenantID string, body mandateBody) bool {
+	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
+		return false
+	}
+	classes := h.toolClasses(r, tenantID)
+	for _, g := range body.Grants {
+		if tc, ok := classes[g.Action]; !ok || tc.Class == "" {
+			return true
+		}
+	}
+	return false
 }
