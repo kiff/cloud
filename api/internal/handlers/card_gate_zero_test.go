@@ -201,10 +201,13 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		if v := gateOfBeside(m, g, classes["share_read"], nil, now); v.gate != gateUnknown || v.otherwise != "" {
 			t.Errorf("share_read opened, 0 per invoice unread, comes home: %+v, want gate unknown", v)
 		}
+		// Declared without the invoice: the count, the Card's only one for
+		// share_read, holds every call (Quantity.forCall), the access ones and
+		// the rest alike, so it asks with nothing that runs otherwise.
 		tc := classes["share_read"]
 		tc.Declares = map[string]bool{"customer": true}
-		if v := gateOfBeside(m, g, tc, nil, now); v.gate != gateAsks || v.why != gateWhyAccess || v.otherwise != gateNone {
-			t.Errorf("share_read opened, 0 per invoice undeclared: %+v, want asks, why access, else none", v)
+		if v := gateOfBeside(m, g, tc, nil, now); v.gate != gateAsks || v.otherwise != "" {
+			t.Errorf("share_read opened, 0 per invoice undeclared: %+v, want asks, nothing otherwise", v)
 		}
 	}
 
@@ -220,16 +223,19 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		}
 	}
 
-	// A count of 0 over other actions leaves the gate as the class gives it,
-	// and so does one per an item the tool doesn't declare: it counts none of
-	// its calls (StopsCallsOf), as KIFF lets them run.
+	// A count of 0 over other actions leaves the gate as the class gives it.
+	// One per an item the tool doesn't declare, on a Card counting its calls
+	// alone, holds every call (Quantity.forCall), so the gate asks: the
+	// total was accepted because the tool declared it, and a call that no
+	// longer does is never let past it.
 	for name, c := range map[string]struct {
 		agg      mandate.Aggregate
 		declares map[string]bool
+		want     string
 	}{
-		"another action":          {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"send_invoice"}}, Limit: 0, Window: mandate.WindowCalendarDay}, nil},
-		"an item it doesn't name": {perInvoice, map[string]bool{"customer": true}},
-		"an item, declaring none": {perInvoice, map[string]bool{}},
+		"another action":          {mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"send_invoice"}}, Limit: 0, Window: mandate.WindowCalendarDay}, nil, gateNone},
+		"an item it doesn't name": {perInvoice, map[string]bool{"customer": true}, gateAsks},
+		"an item, declaring none": {perInvoice, map[string]bool{}, gateAsks},
 	} {
 		g := mandate.Grant{Action: "read_charge"}
 		m := mandate.Mandate{ID: "card-other", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
@@ -237,13 +243,13 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 		tc := classes["read_charge"]
 		tc.Declares = c.declares
-		if v := gateOfBeside(m, g, tc, nil, now); v.gate != gateNone {
-			t.Errorf("a count of 0 over %s: gate %s, want none", name, v.gate)
+		if v := gateOfBeside(m, g, tc, nil, now); v.gate != c.want {
+			t.Errorf("a count of 0 over %s: gate %s, want %s", name, v.gate, c.want)
 		}
 		req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: "read_charge",
 			K4: true, Class: tc.Class, Declares: c.declares, Resources: map[string]string{"invoice": "in_42"}}
-		if d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now); err != nil || !d.Allowed() {
-			t.Errorf("a count of 0 over %s: KIFF decides %v (%v), the gate says none", name, d.Outcome, err)
+		if d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now); err != nil || d.Allowed() != (c.want == gateNone) {
+			t.Errorf("a count of 0 over %s: KIFF decides %v (%v), the gate says %s", name, d.Outcome, err, c.want)
 		}
 	}
 
@@ -422,7 +428,7 @@ func TestACountOfZeroOnACardBesideIsServedAsTheDecisionReadsIt(t *testing.T) {
 		{"0 per an item the tool declares", card("card-zero", "agent://a", "read_charge",
 			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowLifetime}, mandate.OnExceedOwner, now.Add(time.Hour)), gateAsks},
 		{"0 per an item it doesn't declare", card("card-zero", "agent://a", "read_charge",
-			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "customer"}, Limit: 0, Window: mandate.WindowLifetime}, mandate.OnExceedOwner, now.Add(time.Hour)), gateNone},
+			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "customer"}, Limit: 0, Window: mandate.WindowLifetime}, mandate.OnExceedOwner, now.Add(time.Hour)), gateAsks},
 		{"a Card no longer in force", card("card-zero", "agent://a", "read_charge", zero, mandate.OnExceedRefuse, now.Add(-time.Minute)), gateNone},
 		{"another agent's Card", card("card-zero", "agent://b", "read_charge", zero, mandate.OnExceedRefuse, now.Add(time.Hour)), gateNone},
 		{"a Card of another action", card("card-zero", "agent://a", "update_contact", zero, mandate.OnExceedRefuse, now.Add(time.Hour)), gateNone},
@@ -465,7 +471,9 @@ func TestACountOfZeroOnACardBesideIsServedAsTheDecisionReadsIt(t *testing.T) {
 		outcomes [2]mandate.Outcome
 	}{
 		{"comes home", mandate.OnExceedOwner, gateAsks, [2]mandate.Outcome{mandate.OutcomeOwnerRequired, mandate.OutcomeOwnerRequired}},
-		{"refuses", mandate.OnExceedRefuse, gateUnknown, [2]mandate.Outcome{"", mandate.OutcomeOwnerRequired}},
+		// Declaring none, the refusing Card counts read_charge alone, so it
+		// refuses the call as one naming no invoice, never lets it ask.
+		{"refuses", mandate.OnExceedRefuse, gateUnknown, [2]mandate.Outcome{"", mandate.OutcomeResourceOutside}},
 	} {
 		per := card("card-zero", "agent://a", "read_charge",
 			mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: 0, Window: mandate.WindowLifetime}, c.onExceed, now.Add(time.Hour))

@@ -201,6 +201,9 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + err.Error()
 		}
 		m, status, msg := h.prepareCard(r, tenantID, body)
+		if status == http.StatusBadRequest && strings.Contains(msg, errNoAggregate) && h.toolsUnclassed(r, tenantID, body) {
+			msg = errToolsUnclassed
+		}
 		if status == 0 && setupReadsReserved(m.ID) {
 			status, msg = http.StatusForbidden, errSetupReadsReserved
 		}
@@ -1804,4 +1807,36 @@ func payCarried(prev mandate.Mandate, action string, now time.Time) bool {
 func draftCurrentKeys(current map[string]any) {
 	delete(current, "revision")
 	delete(current, "changeable")
+}
+
+// errNoAggregate is mandate's refusal of a Card with no total (Validate).
+const errNoAggregate = "a mandate with no aggregate bounds nothing"
+
+// errToolsUnclassed answers a gateway Card with no total whose tools KIFF
+// hasn't classed yet, their connection not connected. KIFF adds its own count
+// only to the kinds of Card its rules give one (mandate.NeedsGuard), which it
+// can tell only once it knows what the tools do: so the agent drafts the Card
+// again then, and asks the owner for no figure before KIFF has answered it.
+const errToolsUnclassed = "tools_unclassed: KIFF doesn't know yet what this Card's tools do, as their connection isn't connected: " +
+	"draft it again once it is, when KIFF adds its own count where its rules give one; until KIFF answers that draft, ask the owner for no figure"
+
+// toolsUnclassed says whether body is a gateway Card one of whose tools KIFF
+// has no class for yet (gateway.tools records a tool once its connection is
+// connected), on an account where KIFF adds its own count (guardsOn): only
+// there is "draft it again once connected" true. A record that can't be read
+// says nothing of a tool, so the refusal stays as it was.
+func (h *MandatesHandler) toolsUnclassed(r *http.Request, tenantID string, body mandateBody) bool {
+	if body.Domain != gatewayDomain || len(body.Grants) == 0 || !h.guardsOn(tenantID) {
+		return false
+	}
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		return false
+	}
+	for _, g := range body.Grants {
+		if tc, ok := classes[g.Action]; !ok || tc.Class == "" {
+			return true
+		}
+	}
+	return false
 }

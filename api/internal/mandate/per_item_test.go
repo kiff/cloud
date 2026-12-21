@@ -279,3 +279,36 @@ func TestPostgres_PerItemTotal(t *testing.T) {
 		t.Fatalf("plain count = %d, want 2", n)
 	}
 }
+
+// Invariant: a total per item counts the call of the one action it counts, even when that call no longer declares the
+// parameter; it is passed over only where another action it counts could be the one that declares it.
+// Category: authority
+// Attack: the tool is registered again without the parameter its Card counts by, so a second refund of one charge runs
+// past "once per charge"
+// Refused: on a Card counting that action alone, the call is held for its owner, never let past its count
+func TestAPerItemTotalHoldsTheCallOfItsOneActionThatNoLongerDeclaresIt(t *testing.T) {
+	undeclared := func() mandate.Request {
+		r := remind("in_1")
+		r.Declares = map[string]bool{"to": true}
+		return r
+	}
+	alone := reminderCard("")
+	alone.Grants = []mandate.Grant{{Action: "SEND_REMINDER"}}
+	r := newRig(t, alone)
+	if d := r.authorize("a1", undeclared()); d.Allowed() || d.Outcome != mandate.OutcomeResourceOutside {
+		t.Fatalf("the Card's one action, undeclared: %s (%s), want held as an item it can't count", d.Outcome, d.Reason)
+	}
+	// A total naming the action alone holds it too, beside another action.
+	named := reminderCard("")
+	named.Aggregates = append([]mandate.Aggregate(nil), named.Aggregates...)
+	named.Aggregates[0].Quantity.Actions = []string{"SEND_REMINDER"}
+	r = newRig(t, named)
+	if d := r.authorize("n1", undeclared()); d.Allowed() || d.Outcome != mandate.OutcomeResourceOutside {
+		t.Fatalf("named alone, undeclared: %s (%s)", d.Outcome, d.Reason)
+	}
+	// Beside another action it counts, which may be the declarer: passed over, as before.
+	r = newRig(t, reminderCard(""))
+	if d := r.authorize("l1", listInvoices()); !d.Allowed() {
+		t.Fatalf("a list beside the reminders: %s (%s)", d.Outcome, d.Reason)
+	}
+}

@@ -1,7 +1,6 @@
 package cardwords
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/words"
@@ -25,7 +24,8 @@ func TestAGrantLineIsPunctuatedInItsLanguage(t *testing.T) {
 		"th":     "Refund a payment: สูงสุด €40 ต่อครั้ง สูงสุด €5 ต่อครั้ง; มากกว่านั้นจะถามคุณก่อน",
 	} {
 		got, err := Lines(c, Alike(c.Grants), words.Of(l))
-		if err != nil || !slices.Equal(got, []string{want}) {
+		// The grant line alone: the Card's wait line follows it, pinned in no_answer_test.go.
+		if err != nil || len(got) == 0 || got[0] != want {
 			t.Errorf("%s:\n got %q (%v)\nwant %q", l, got, err, want)
 		}
 	}

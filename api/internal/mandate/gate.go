@@ -201,14 +201,25 @@ func (m Mandate) OncePerObjectFor(action, object string) bool {
 
 // StopsCallsOf says whether m stops every call of action before it runs, in
 // any window (Aggregate.StopsCallsOf), declares being the string parameters
-// action declares.
+// action declares. A total per an item action doesn't declare, on a Card
+// where action is the only one it counts, stops them too, whatever its
+// figure: the decision holds each such call, as one naming no item
+// (Quantity.forCall). declares nil is unread, and stops none here.
 func (m Mandate) StopsCallsOf(action string, declares map[string]bool) bool {
 	for _, a := range m.Aggregates {
-		if a.StopsCallsOf(action, declares) {
+		if a.StopsCallsOf(action, declares) || a.undeclaredSole(m, action, declares) {
 			return true
 		}
 	}
 	return false
+}
+
+// undeclaredSole says whether a is a count per an item action's call doesn't
+// declare, on m where action is the only action it counts.
+func (a Aggregate) undeclaredSole(m Mandate, action string, declares map[string]bool) bool {
+	q := a.Quantity
+	return declares != nil && q.Kind == KindCount && q.Per != "" && q.countsAction(action) &&
+		!declares[strings.ToLower(q.Per)] && q.soleCounted(m, action)
 }
 
 // CoveringBeside are the Cards of beside read beside card on a call of g's
