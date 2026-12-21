@@ -79,6 +79,12 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// DraftFixed: the tool is a create its relay read as making a draft and
+	// nothing else, on KIFF's own terms (Tool.draftFixed). The name rule's
+	// raise for creating an invoice (which may issue it) is lifted; every
+	// other raise stands: a send or access word, a delete, money, the
+	// vendor's destructive mark, a reviewed or draft row.
+	DraftFixed bool
 	// Planque: the tool is one of planque's grants (onPlanqueGrant), whose
 	// answers planque cuts to its allow-lists.
 	Planque bool
@@ -184,10 +190,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	}
 	// A camelCase name (an OpenAPI operation id: searchTickets, postReply) is
 	// read as its words joined by underscores, so its verb is a verb.
-	name := t.Name
-	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
-		name = snake(name)
-	}
+	name := camelWords(t.Name)
 	decisive := strings.ToLower(name)
 	c := nameClass(t, decisive)
 	// A name that starts with its app's name (Composio's STRIPE_VOID_INVOICE,
@@ -307,7 +310,7 @@ func nameClass(t ClassedTool, n string) Class {
 	if access {
 		c = worse(c, ClassIrreversible)
 	}
-	if hasPrefix(n, irreversibleVerbs) || containsAny(n, irreversibleWords) || (strings.HasPrefix(n, "create_") && strings.Contains(n, "invoice")) {
+	if hasPrefix(n, irreversibleVerbs) || containsAny(n, irreversibleWords) || (strings.HasPrefix(n, "create_") && strings.Contains(n, "invoice") && !t.DraftFixed) {
 		// Creating an invoice may issue it (a vendor that finalises unless
 		// told draft): irreversible until a signed draft pin says otherwise.
 		c = worse(c, ClassIrreversible)
@@ -501,6 +504,20 @@ func plainOperation(op string) bool {
 	}
 	return true
 }
+
+// camelWords is a camelCase name (an OpenAPI operation id: searchTickets,
+// postReply) as its words joined by underscores, so its verb is a verb; any
+// other name as it is.
+func camelWords(name string) string {
+	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
+		return snake(name)
+	}
+	return name
+}
+
+// ruleName is a tool's name as the rules read it (ruleClassBy): its words
+// (camelWords), lower-cased.
+func ruleName(name string) string { return strings.ToLower(camelWords(name)) }
 
 func snake(op string) string {
 	var b strings.Builder
@@ -712,7 +729,7 @@ func (t Tool) WorstClass() Class {
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
 	c, by := ClassifyBy(t.classedTool())
-	if c == ClassWrite && t.unproved() {
+	if c == ClassWrite && t.unproved() && !t.draftFixed() {
 		return ClassIrreversible, ClassByUnproved
 	}
 	if c == ClassRead && t.shapeHandsOut() {
@@ -723,9 +740,44 @@ func (t Tool) ClassBy() (Class, string) {
 	return c, by
 }
 
+// draftFixed says whether t is a create its relay read as making a draft
+// and leaving nothing to send it, on KIFF's own terms: the relay's evidence
+// names a field fixed to "draft" (the owner's own term), and the tool's own
+// fixed arguments hold it there, so no call can set another; its name at the
+// vendor is a create, by KIFF's own verb rule; nothing marks it money, read,
+// destructive or the platform's own; it pins no vendor operation; and no
+// reviewed or draft row of its app names it, a row standing over any
+// evidence (Qonto's reviewed create_client_invoice keeps its condition).
+// Then the rules' raise for an unproved write, and for creating an invoice,
+// is lifted, and only those (ClassBy, nameClass).
+func (t Tool) draftFixed() bool {
+	d := t.DraftFixed
+	if d == nil || d.Field == "" || d.Value != "draft" {
+		return false
+	}
+	if t.Money || t.ReadOnly || t.DestructiveHint || t.Control || t.pinnedOperation() != "" {
+		return false
+	}
+	if !strings.HasPrefix(ruleName(t.classedName()), "create_") {
+		return false
+	}
+	if _, ok := tableEntry(t.App, t.classedName()); ok {
+		return false
+	}
+	if _, ok := draftEntry(t.App, t.Name); ok {
+		return false
+	}
+	fixed, err := t.fixedArgs()
+	if err != nil {
+		return false
+	}
+	v, ok := fixed[d.Field].(string)
+	return ok && v == "draft"
+}
+
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t)}
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:

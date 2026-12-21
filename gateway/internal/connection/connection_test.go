@@ -1088,3 +1088,58 @@ func TestVendorPinsAreKeptOnlyForARelaysTool(t *testing.T) {
 		t.Fatalf("a direct tool's pins: %d %s", status, body)
 	}
 }
+
+// A relay's draft evidence is kept for its tool, and KIFF classes a create it
+// holds a write, on its own terms: the field fixed to draft by the
+// registration. The same create with no evidence, or with its field fixed to
+// anything else, stays irreversible, and a tool registered straight to KIFF
+// keeps no evidence, as it keeps no pins.
+func TestADraftCreatesEvidenceIsKeptOnlyForARelaysTool(t *testing.T) {
+	r := newRig(t, dev)
+	relay, direct := openToolServer(t), openToolServer(t)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	create := func(name, url, fixed string, evidence bool) map[string]any {
+		body := map[string]any{"name": name, "url": url, "tool": "refund", "vendor_tool": "create_invoice", "mode": "verify",
+			"audience": "https://planque.example/v1/relay", "idempotency_argument": "idem", "fixed_arguments": map[string]any{"total": fixed}}
+		if evidence {
+			body["draft_fixed"] = map[string]any{"field": "total", "value": "draft", "description_sha256": "d1"}
+		}
+		return body
+	}
+	for _, c := range []struct {
+		name, url, fixed string
+		evidence         bool
+		class, kept      string
+	}{
+		{"relay_draft", relay.URL, "draft", true, `"class":"write"`, `"draft_fixed":{"field":"total","value":"draft","description_sha256":"d1"}`},
+		{"relay_plain", relay.URL, "draft", false, `"class":"irreversible"`, ""},
+		{"relay_final", relay.URL, "finalized", true, `"class":"irreversible"`, `"draft_fixed"`},
+		// Classed by its own name, as a tool registered straight is: not lowered.
+		{"direct_draft", direct.URL, "draft", true, `"class":"money"`, ""},
+	} {
+		status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", create(c.name, c.url, c.fixed, c.evidence))
+		if status != http.StatusCreated || !strings.Contains(body, c.class) {
+			t.Fatalf("%s: %d %s", c.name, status, body)
+		}
+		if kept := strings.Contains(body, `"draft_fixed"`); kept != (c.kept != "") || (c.kept != "" && !strings.Contains(body, c.kept)) {
+			t.Fatalf("%s's evidence: %s", c.name, body)
+		}
+	}
+	// A patch never adds evidence in place: its body holds only the relay's
+	// own fields, and the tool stays as it was.
+	patch := map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{},
+		"draft_fixed": map[string]any{"field": "total", "value": "draft", "description_sha256": "d1"}}
+	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/relay_plain", patch); status != http.StatusBadRequest {
+		t.Fatalf("a patch adding evidence: %d %s", status, body)
+	}
+	// As the gateway reads it for a call: the same class.
+	tools, err := gateway.PostgresCatalog{Pool: r.store.Pool}.Tools(context.Background(), "tenant-a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tl := range tools {
+		if want := map[string]gateway.Class{"relay_draft": gateway.ClassWrite, "relay_final": gateway.ClassIrreversible, "relay_plain": gateway.ClassIrreversible}[tl.Name]; want != "" && tl.Class() != want {
+			t.Errorf("%s, as a call reads it: %s, want %s", tl.Name, tl.Class(), want)
+		}
+	}
+}
