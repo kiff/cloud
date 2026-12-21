@@ -136,3 +136,28 @@ func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
 		t.Fatalf("a send with no lookup: %v %v", p, err)
 	}
 }
+
+// Invariant: a call names its address argument for KIFF's Card scope only when that argument is the tool's resource
+// and the call sets no other address beside it.
+// Category: authority
+// Attack: a door answer with a cc beside its listed recipient, or a tool whose resource isn't an address, borrowing a
+// Card's resource scope as the binding of who it reaches
+// Refused: addressResource is "" for each, so the count never answers them
+func TestOnlyTheOneAddressResourceIsNamedForTheCardsScope(t *testing.T) {
+	door := Tool{Name: "door_answer_d1", ResourceArg: "to", InputSchema: json.RawMessage(`{"type":"object","properties":{"answer_id":{"type":"string"},"to":{"type":"string"},"cc":{"type":"string"}}}`)}
+	if got := door.addressResource(map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); got != "to" {
+		t.Errorf("the door's listed recipient: %q", got)
+	}
+	if got := door.addressResource(map[string]any{"answer_id": "ack", "to": "operator@desk.example", "cc": "eve@shop.example"}); got != "" {
+		t.Errorf("a cc beside it: %q", got)
+	}
+	notAddress := door
+	notAddress.ResourceArg = "answer_id"
+	if got := notAddress.addressResource(map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); got != "" {
+		t.Errorf("a resource that isn't an address: %q", got)
+	}
+	p, err := door.params(map[string]any{"answer_id": "ack", "to": "operator@desk.example"})
+	if err != nil || p[ReachesUnboundParam] != true || p[ReachesByParam] != "to" {
+		t.Fatalf("the door call: %v %v", p, err)
+	}
+}

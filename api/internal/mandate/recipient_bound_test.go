@@ -167,3 +167,42 @@ func TestACountNeverAnswersASendThatReachesAnyone(t *testing.T) {
 		t.Errorf("the 21st call on the count: %+v, want it outside the Card", d)
 	}
 }
+
+// Invariant: a Card binds who a send reaches by its own terms when its grant scopes the call's one address argument
+// to the addresses it lists: a door's answer to its listed recipient runs on the count, and any other address is
+// outside the Card. With no such scope, a send that can reach anyone asks.
+// Category: authority
+// Attack: option 3 holding every door answer, or a door Card with no listed recipients letting its count answer a
+// send to anyone
+// Refused: the listed address runs; another is resource_not_on_card; an unscoped Card's send asks
+func TestACardThatListsTheRecipientBindsWhoASendReaches(t *testing.T) {
+	door := func(id string, scoped bool) mandate.Mandate {
+		g := mandate.Grant{Action: "door_answer_d1", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}
+		if scoped {
+			g.Resources = &mandate.ResourceScope{Parameter: "to", Values: []string{"operator@desk.example"}}
+		}
+		return mandate.Mandate{ID: id, TenantID: tenantID, Subject: "agent://desk", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+			ValidFrom: base.Add(-48 * time.Hour), ValidUntil: base.Add(48 * time.Hour), Grants: []mandate.Grant{g},
+			Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"door_answer_d1"}}, Limit: 5, Window: mandate.WindowCalendarDay}}}
+	}
+	answer := func(to, by string) mandate.Request {
+		return mandate.Request{Subject: "agent://desk", Domain: "gateway", Action: "door_answer_d1", K4: true, Class: mandate.ClassIrreversible,
+			OwnerAsk: "class_asks_owner", OwnerAskWhy: "an irreversible call waits for the owner", OwnerAskUnlessCounted: true,
+			ReachesUnbound: true, ReachesBy: by, Resources: map[string]string{"to": to}}
+	}
+	ctx := context.Background()
+	scoped := newRig(t, door("door-scoped", true))
+	if d, err := scoped.a.Authorize(ctx, tenantID, "p1", answer("operator@desk.example", "to")); err != nil || d.Outcome != mandate.OutcomeWithinLimit {
+		t.Errorf("the listed recipient: %+v %v, want it to run", d, err)
+	}
+	if d, err := scoped.a.Authorize(ctx, tenantID, "p2", answer("eve@shop.example", "to")); err != nil || d.Allowed() {
+		t.Errorf("another address: %+v %v, want it outside the Card", d, err)
+	}
+	if d, err := scoped.a.Authorize(ctx, tenantID, "p3", answer("operator@desk.example", "")); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Errorf("a call that sets another address beside it (no ReachesBy): %+v %v, want it to ask", d, err)
+	}
+	open := newRig(t, door("door-open", false))
+	if d, err := open.a.Authorize(ctx, tenantID, "p4", answer("eve@shop.example", "to")); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Errorf("a Card that lists no recipient: %+v %v, want it to ask", d, err)
+	}
+}

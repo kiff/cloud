@@ -34,6 +34,31 @@ const (
 // nothing binding who (reachesUnbound): a count never answers it.
 const ReachesUnboundParam = contract.ParamReachesUnbound
 
+// ReachesByParam names the call's one address argument when it's the tool's
+// resource argument (addressResource).
+const ReachesByParam = contract.ParamReachesBy
+
+// addressResource is t's resource argument when it's the call's one argument
+// that may reach someone: a Card that scopes it to listed addresses binds who
+// (a door's listed recipient). "" when the resource isn't an address, or the
+// call sets another address beside it.
+func (t Tool) addressResource(args map[string]any) string {
+	if t.ResourceArg == "" || t.ResourcePath != "" {
+		return ""
+	}
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	_ = json.Unmarshal(t.InputSchema, &s)
+	if !contract.AddressArg(t.ResourceArg, s.Properties[t.ResourceArg]) {
+		return ""
+	}
+	if anotherAddress(args, RecipientLookup{RecipientArg: t.ResourceArg}, t) {
+		return ""
+	}
+	return t.ResourceArg
+}
+
 // sendVerbs are the class rule's verbs for a tool that reaches someone.
 var sendVerbs = []string{"send_", "reply_", "forward_"}
 

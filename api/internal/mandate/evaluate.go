@@ -130,7 +130,11 @@ type Request struct {
 	// (no recipient lookup, no recipients on file). A count never answers it
 	// in its owner's place. Set only from a call the gateway signed.
 	ReachesUnbound bool `json:",omitempty"`
-	Subject        string
+	// ReachesBy, with ReachesUnbound, is the call's one address argument when
+	// it's also its resource: a Card whose grant scopes it to listed addresses
+	// binds who (scopedRecipient), so its count may answer the call.
+	ReachesBy string `json:",omitempty"`
+	Subject   string
 	// Domain is the current name (slug) of the domain the request is in;
 	// DomainID is that domain's immutable id. A card issued with a
 	// DomainID matches the id, so it survives a rename; one issued before
@@ -654,12 +658,29 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
 			return false
 		}
-		if req.ReachesUnbound || (req.RecipientChecked && !recipientBound(m, req, now)) {
+		if (req.ReachesUnbound && !scopedRecipient(m, req)) || (req.RecipientChecked && !recipientBound(m, req, now)) {
 			return false
 		}
 		n++
 	}
 	return n > 0
+}
+
+// scopedRecipient says whether m binds who req reaches by its own terms: every
+// grant of m for req's action scopes the call's one address argument
+// (ReachesBy) to the addresses it lists, so a call to any other is outside the
+// Card (resourceBreach). A door's answer to its listed recipient.
+func scopedRecipient(m Mandate, req Request) bool {
+	if req.ReachesBy == "" {
+		return false
+	}
+	gs := m.grantsFor(req.Action, req.EntityState)
+	for _, g := range gs {
+		if g.Resources == nil || !strings.EqualFold(g.Resources.Parameter, req.ReachesBy) || len(g.Resources.Values) == 0 {
+			return false
+		}
+	}
+	return len(gs) > 0
 }
 
 // recipientBound says whether req's recipient wrote in within m's own window

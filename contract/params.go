@@ -54,4 +54,9 @@ const (
 	// binds who: no recipient lookup and no recipients on file. A count never
 	// answers it in its owner's place.
 	ParamReachesUnbound = "kiff_reaches_unbound"
+	// ParamReachesBy names, beside ParamReachesUnbound, the call's one
+	// address argument when it's also the tool's resource argument: a Card
+	// whose grant scopes that argument to the addresses it lists binds who
+	// (a door's listed recipient), so its count may answer the call.
+	ParamReachesBy = "kiff_reaches_by"
 )
