@@ -161,3 +161,41 @@ func TestOnlyTheOneAddressResourceIsNamedForTheCardsScope(t *testing.T) {
 		t.Fatalf("the door call: %v %v", p, err)
 	}
 }
+
+// Invariant: a send-verb call is bound by the record it answers when its tool takes no address and the call names
+// that record and sets no address anywhere; any address, or no record, leaves it unbound.
+// Category: authority
+// Attack: a desk's reply held though it can only reach its ticket's requester; or a reply tool that also takes a cc,
+// or a send with no record, borrowing that binding to write to anyone
+// Refused: the reply to its ticket isn't marked; a cc beside it, no ticket, or a send with no resource is marked
+func TestAReplyToItsOwnRecordIsBoundByIt(t *testing.T) {
+	reply := Tool{Name: "reply_to_ticket", UpstreamTool: "reply_to_ticket", ResourceArg: "ticket",
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"ticket":{"type":"string"},"body":{"type":"string"}}}`)}
+	marked := func(tool Tool, args map[string]any) bool {
+		p, err := tool.params(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p[ReachesUnboundParam] == true
+	}
+	if marked(reply, map[string]any{"ticket": "T-1", "body": "Thanks"}) {
+		t.Error("a reply to its ticket is marked unbound")
+	}
+	for name, c := range map[string]struct {
+		tool Tool
+		args map[string]any
+	}{
+		"a cc beside it":        {reply, map[string]any{"ticket": "T-1", "body": "Thanks", "cc": "eve@shop.example"}},
+		"no ticket":             {reply, map[string]any{"body": "Thanks"}},
+		"a send with no record": {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: json.RawMessage(`{"type":"object","properties":{"body":{"type":"string"}}}`)}, map[string]any{"body": "hi"}},
+		"a reply taking an address": {func() Tool {
+			r := reply
+			r.InputSchema = json.RawMessage(`{"type":"object","properties":{"ticket":{"type":"string"},"to":{"type":"string"}}}`)
+			return r
+		}(), map[string]any{"ticket": "T-1", "to": "eve@shop.example"}},
+	} {
+		if !marked(c.tool, c.args) {
+			t.Errorf("%s: not marked unbound", name)
+		}
+	}
+}

@@ -1168,7 +1168,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[ClassReviewedParam] = true
 	}
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
-	if class == ClassIrreversible && t.reachesUnbound() {
+	if class == ClassIrreversible && t.reachesUnbound() && !t.boundByRecord(args) {
 		params[ReachesUnboundParam] = true
 		if by := t.addressResource(args); by != "" {
 			params[ReachesByParam] = by

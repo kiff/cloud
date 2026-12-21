@@ -59,6 +59,37 @@ func (t Tool) addressResource(args map[string]any) string {
 	return t.ResourceArg
 }
 
+// boundByRecord says whether a send-verb call is bound by the record it
+// answers: its tool takes no argument that may carry an address, it names a
+// resource (a ticket, a thread, a message), and the call sets no address
+// anywhere. Who it reaches is that record's own, never something the agent
+// writes, and the Card's scope on the resource still applies (a desk's reply
+// to its ticket).
+func (t Tool) boundByRecord(args map[string]any) bool {
+	if t.ResourceArg == "" || t.ResourcePath != "" || t.addressArgs() {
+		return false
+	}
+	if r, _ := args[t.ResourceArg].(string); strings.TrimSpace(r) == "" {
+		return false
+	}
+	return !anotherAddress(args, RecipientLookup{RecipientArg: t.ResourceArg}, t)
+}
+
+// addressArgs says whether t's schema has an argument that may carry an
+// address (contract.AddressArg).
+func (t Tool) addressArgs() bool {
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	_ = json.Unmarshal(t.InputSchema, &s)
+	for n, raw := range s.Properties {
+		if contract.AddressArg(n, raw) {
+			return true
+		}
+	}
+	return false
+}
+
 // sendVerbs are the class rule's verbs for a tool that reaches someone.
 var sendVerbs = []string{"send_", "reply_", "forward_"}
 
