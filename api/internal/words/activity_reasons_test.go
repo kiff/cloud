@@ -49,7 +49,7 @@ func TestEachWholeActivityHasItsReasons(t *testing.T) {
 // wholeActivity are the languages whose Activity group is all their own words: a person who reads their Card in one
 // of them reads its Activity rows and refusals in it too. A line left out would make the language fall back to English
 // as a whole without a word, so the list pins them.
-var wholeActivity = []string{"ar", "he", "ur", "bg", "ca", "cs", "el", "et", "hr", "hu", "lt", "lv", "ro", "sk", "sl"}
+var wholeActivity = []string{"ar", "he", "ur", "bg", "ca", "cs", "el", "et", "hr", "hu", "lt", "lv", "ro", "sk", "sl", "ja", "ko", "zh", "tr", "id", "vi", "th", "hi", "az", "bn", "hy", "ka", "km", "lo", "mk", "mn", "ne", "sq", "sr", "tk"}
 
 // TestWholeActivityStaysWhole: each language in wholeActivity has every Activity line, so none falls back to English.
 func TestWholeActivityStaysWhole(t *testing.T) {
