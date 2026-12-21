@@ -70,19 +70,25 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 			}
 		}
 	}
-	// Where one call per object bounds money: on the accounts named alone.
-	if h.oncePerObjectTenants[tenantID] && len(m) > 0 {
-		m = maps.Clone(m)
-		for name, tc := range m {
-			// Served as the decision reads it: only where the tool's contract
-			// declares the object's argument, so a count per it counts the call.
-			if o := objectOf(tc); o != "" && tc.Declares[o] {
-				tc.Object = o
-			}
-			m[name] = tc
-		}
+	return h.servedObjects(tenantID, m), true
+}
+
+// servedObjects sets each money tool's Object (objectOf) where one call per
+// object bounds money: on the accounts named alone, and only where the
+// tool's contract declares the object's argument, so a count per it counts
+// the call as the decision does.
+func (h *MandatesHandler) servedObjects(tenantID string, m map[string]tooloutcome.ToolClass) map[string]tooloutcome.ToolClass {
+	if !h.oncePerObjectTenants[tenantID] || len(m) == 0 {
+		return m
 	}
-	return m, true
+	m = maps.Clone(m)
+	for name, tc := range m {
+		if o := objectOf(tc); o != "" && tc.Declares[o] {
+			tc.Object = o
+		}
+		m[name] = tc
+	}
+	return m
 }
 
 // objectOf is the argument tc's tool acts on one existing object by, from
