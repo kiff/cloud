@@ -265,8 +265,11 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		counted := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftOnePerObject(&body, classes)
 		if !counted && h.guardOnAcceptTenants[tenantID] {
 			// Which condition left a money Card unfilled, by name and count only, so a run says it without a read.
-			if why := onePerObjectSkip(&body, classes, listed, signed, inForce[body.ID]); why != "" && h.logger != nil {
-				h.logger.InfoContext(r.Context(), "drafts: one per object not filled", slog.String("condition", why), slog.Int("grants", len(body.Grants)))
+			if why := onePerObjectSkip(&body, classes, listed, signed, inForce[body.ID]); why != "" {
+				noteFillSkip(r, fillSkip{Card: body.ID, Fill: "one_per_object", Condition: why})
+				if h.logger != nil {
+					h.logger.InfoContext(r.Context(), "drafts: one per object not filled", slog.String("condition", why), slog.Int("grants", len(body.Grants)))
+				}
 			}
 		}
 		if !opened && !policed && !counted {
@@ -489,4 +492,34 @@ func draftOnePerObject(body *mandateBody, classes map[string]tooloutcome.ToolCla
 	}
 	body.Aggregates = append(body.Aggregates, contract.CardAggregate{Quantity: "count", Limit: 1, Window: "lifetime", Per: per, Origin: string(mandate.OriginData)})
 	return true
+}
+
+// fillSkip is a fill KIFF tried on a draft's Card and left out, and why (onePerObjectSkip's condition name): served in
+// the draft's answer as fills_skipped, so the agent and a run's report count it rather than read it from KIFF's log.
+// Names only: the Card's id, the fill's and the condition's.
+type fillSkip struct {
+	Card      string `json:"card"`
+	Fill      string `json:"fill"`
+	Condition string `json:"condition"`
+}
+
+type fillSkipsKey struct{}
+
+// withFillSkips gives r a place for the fills its draft's Cards skip (noteFillSkip), read back by fillSkipsOf.
+func withFillSkips(r *http.Request) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), fillSkipsKey{}, new([]fillSkip)))
+}
+
+func noteFillSkip(r *http.Request, s fillSkip) {
+	if p, ok := r.Context().Value(fillSkipsKey{}).(*[]fillSkip); ok {
+		*p = append(*p, s)
+	}
+}
+
+// fillSkipsOf is what the request's fills skipped, in the Cards' order; nil for none.
+func fillSkipsOf(r *http.Request) []fillSkip {
+	if p, ok := r.Context().Value(fillSkipsKey{}).(*[]fillSkip); ok && len(*p) > 0 {
+		return *p
+	}
+	return nil
 }

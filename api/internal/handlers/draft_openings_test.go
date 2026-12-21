@@ -582,3 +582,49 @@ func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
 		t.Errorf("a Card with no money grant has nothing to fill: %q", why)
 	}
 }
+
+// A fill KIFF tried and left out is served in the draft's answer (fills_skipped), each Card by id with its condition,
+// so a run's report counts it instead of reading KIFF's log: on the accounts named, where KIFF tries the fill.
+func TestADraftsAnswerSaysWhichFillsItSkipped(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{
+		"create_refund": {Class: "money", Resource: "charge", LookupArg: "charge"},
+		"payout":        {Class: "money", Resource: "account", LookupArg: "payment"},
+		"list_charges":  {Class: "read"},
+	}
+	card := func(id string, actions ...string) map[string]any {
+		var grants []map[string]any
+		for _, a := range actions {
+			grants = append(grants, map[string]any{"action": a})
+		}
+		return map[string]any{"id": id, "subject": "sam", "domain": "gateway", "on_exceed": "refuse", "grants": grants,
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
+	}
+	skipped := func(rig *draftRig) map[string]string {
+		cards := []any{card("sam-refund", "create_refund"), card("sam-beside", "create_refund", "list_charges"), card("sam-payout", "payout")}
+		rr := do(t, rig.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "cards": cards})
+		if rr.Code != http.StatusCreated {
+			t.Fatalf("drafting: %d %s", rr.Code, rr.Body.String())
+		}
+		var d struct {
+			Skipped []fillSkip `json:"fills_skipped"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &d)
+		got := map[string]string{}
+		for _, s := range d.Skipped {
+			if s.Fill != "one_per_object" {
+				t.Errorf("fill %q, want one_per_object", s.Fill)
+			}
+			got[s.Card] = s.Condition
+		}
+		return got
+	}
+	got := skipped(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})))
+	want := map[string]string{"sam-beside": "another_grant_beside", "sam-payout": "lookup_reads_another"}
+	if !maps.Equal(got, want) {
+		t.Fatalf("named account: %v, want %v (sam-refund is filled, so never skipped)", got, want)
+	}
+	if got := skipped(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))); len(got) != 0 {
+		t.Fatalf("an account not named, where KIFF tries no fill: %v", got)
+	}
+}

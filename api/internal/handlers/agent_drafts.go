@@ -541,10 +541,14 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "titles and classes go with contract"})
 		return
 	}
+	r = withFillSkips(r)
 	v, status, msg := h.previewView(r, tenantID, body)
 	if status != 0 {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
+	}
+	if s := fillSkipsOf(r); s != nil {
+		v["fills_skipped"] = s
 	}
 	writeJSON(w, http.StatusOK, v)
 }
@@ -636,7 +640,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 // it where they see its terms, with the phone's signature. retireRest
 // retires the agent's Cards raw doesn't name (draftCards).
 func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, confirm, retireRest bool) {
-	r = withRewriteMark(r)
+	r = withFillSkips(withRewriteMark(r))
 	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retireRest, "")
 	if status != 0 {
 		if msg == errReadAgain {
@@ -689,6 +693,9 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 			return
 		}
 		v["sealed_claim"] = sealed
+	}
+	if s := fillSkipsOf(r); s != nil {
+		v["fills_skipped"] = s
 	}
 	writeJSON(w, http.StatusCreated, v)
 }
