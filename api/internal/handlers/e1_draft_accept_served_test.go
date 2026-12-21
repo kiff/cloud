@@ -136,3 +136,24 @@ func TestE1DraftAcceptServesTheCeilingMarkedAndUndrawn(t *testing.T) {
 		}
 	}
 }
+
+// KIFF's ceiling can be on for a test account alone (KIFF_GUARD_ON_ACCEPT_TENANTS) before every account takes it: a
+// Card drafted with no total is served with KIFF's ceiling on that account, and refused as bounding nothing on
+// another, as before.
+func TestKIFFsCeilingIsOnForTheAccountsNamedAlone(t *testing.T) {
+	tools := WithMandatesToolTitles(classedTools{"refund": tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true}})
+	draft := func(r *draftRig) int {
+		c := card("e1-tenant", "rae")
+		c["aggregates"] = []map[string]any{}
+		return do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}}).Code
+	}
+	if code := draft(newDraftRig(t, WithGuardOnAcceptFor([]string{" t1 ", ""}), tools)); code != http.StatusCreated {
+		t.Fatalf("the account named: %d", code)
+	}
+	if code := draft(newDraftRig(t, WithGuardOnAcceptFor([]string{"t_other"}), tools)); code == http.StatusCreated {
+		t.Fatalf("another account: %d", code)
+	}
+	if code := draft(newDraftRig(t, WithGuardOnAccept(true), tools)); code != http.StatusCreated {
+		t.Fatalf("every account: %d", code)
+	}
+}
