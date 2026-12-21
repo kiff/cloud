@@ -249,7 +249,7 @@ permissions:
 `
 
 // KIFF's draft fills what happens past a new Card's limits when the draft names none, from its tools' classes and
-// the decided defaults: a Card of plain reads refuses past its count (d-2026-12-20-reads-own-count-refuse); a Card
+// the decided defaults: a Card of plain reads refuses past its count, as a reads Card under KIFF's count does; a Card
 // with a write, a tool whose class KIFF can't read, or a policy of its own is left as drafted (a new Card's default
 // holds for the owner). The filled policy is in the digest the owner signs, as a filled opening is.
 func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {

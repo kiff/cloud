@@ -325,7 +325,7 @@ func openingsRead(r *http.Request, got string, guardAdded bool) bool {
 // draftPolicy fills what happens past a new gateway Card's limits when its
 // draft names none, from its tools' classes and the decided defaults, and
 // reports whether it filled anything: a Card whose every grant is a plain
-// read refuses past its count (d-2026-12-20-reads-own-count-refuse), not
+// read refuses past its count, as a reads Card under KIFF's count does, not
 // holding a read for its owner. Any other Card is left as drafted (the
 // owner's hold, the default for a new Card): a write past a figure the person
 // names alone holds for them, and a pay's Card always does. A tool whose
