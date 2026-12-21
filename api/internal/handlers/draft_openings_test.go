@@ -236,9 +236,15 @@ actions:
     risk: low
     approval: never
     executor: cloud.proxy
+  - name: fetch_ticket_unclassed
+    allowed_states: [requested]
+    required_permissions: [tools.fetch_ticket_unclassed]
+    risk: low
+    approval: never
+    executor: cloud.proxy
 permissions:
   roles:
-    gateway_agent: [tools.list_tickets, tools.fetch_ticket, tools.refund, tools.no_such_tool]
+    gateway_agent: [tools.list_tickets, tools.fetch_ticket, tools.refund, tools.no_such_tool, tools.fetch_ticket_unclassed]
 `
 
 // KIFF's draft fills what happens past a new Card's limits when the draft names none, from its tools' classes and
@@ -247,7 +253,7 @@ permissions:
 // holds for the owner). The filled policy is in the digest the owner signs, as a filled opening is.
 func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 	t.Parallel()
-	tools := classedTools{"list_tickets": {Class: "read"}, "fetch_ticket": {Class: "read"}, "refund": {Class: "irreversible"}}
+	tools := classedTools{"list_tickets": {Class: "read"}, "fetch_ticket": {Class: "read"}, "refund": {Class: "irreversible"}, "no_such_tool": {Class: "write"}}
 	r := newDraftRigOn(t, stubDomainSource{yaml: ticketsYAML}, WithMandatesToolTitles(tools))
 	reads := func(id string, policy string) map[string]any {
 		c := map[string]any{"id": id, "subject": "sam", "domain": "gateway",
@@ -260,10 +266,13 @@ func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 	}
 	withWrite := reads("sam-mixed", "")
 	withWrite["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "refund"}}
+	// A plain write: ungated as a read is, yet not a read.
+	withPlainWrite := reads("sam-write", "")
+	withPlainWrite["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "no_such_tool"}}
 	unclassed := reads("sam-unclassed", "")
-	unclassed["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "no_such_tool"}}
+	unclassed["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "fetch_ticket_unclassed"}}
 	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "sam",
-		"cards": []any{reads("sam-reads", ""), reads("sam-reads-owner", "owner"), withWrite, unclassed}})
+		"cards": []any{reads("sam-reads", ""), reads("sam-reads-owner", "owner"), withWrite, withPlainWrite, unclassed}})
 	if code != http.StatusCreated {
 		t.Fatalf("drafting: %d %v", code, d)
 	}
@@ -271,7 +280,7 @@ func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 	for _, c := range d["cards"].([]any) {
 		got[c.(map[string]any)["id"].(string)] = c.(map[string]any)["on_exceed"]
 	}
-	want := map[string]any{"sam-reads": "refuse", "sam-reads-owner": "owner", "sam-mixed": "owner", "sam-unclassed": "owner"}
+	want := map[string]any{"sam-reads": "refuse", "sam-reads-owner": "owner", "sam-mixed": "owner", "sam-write": "owner", "sam-unclassed": "owner"}
 	for id, w := range want {
 		if got[id] != w {
 			t.Errorf("%s: on_exceed %v, want %v", id, got[id], w)

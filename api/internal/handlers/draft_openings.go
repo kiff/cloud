@@ -332,7 +332,7 @@ func draftPolicy(body *mandateBody, classes map[string]tooloutcome.ToolClass) bo
 	}
 	for _, g := range body.Grants {
 		tc, ok := classes[g.Action]
-		if !ok || tc.Class == "" || mandate.GatedClass(tc.Class) || len(g.Opens) > 0 || g.Purchase != nil {
+		if !ok || tc.Class != mandate.ClassRead || len(g.Opens) > 0 || g.Purchase != nil {
 			return false
 		}
 	}
