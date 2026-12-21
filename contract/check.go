@@ -138,6 +138,15 @@ func CheckSettled(r *Registration, mode string) (int, string) {
 			return 0, msg
 		}
 	}
+	if l := r.RecipientLookup; l != nil {
+		if mode == ModeVerify {
+			return 0, "in verify mode KIFF can't read the recipient at the call; leave recipient_lookup empty"
+		}
+		l.RecipientArg, l.Tool, l.Argument = strings.TrimSpace(l.RecipientArg), strings.TrimSpace(l.Tool), strings.TrimSpace(l.Argument)
+		if msg := l.Valid(LookupTool{Name: r.Name, AmountArg: r.AmountArg, ResourceArg: r.ResourceArg, ReadOnly: r.ReadOnly}); msg != "" {
+			return 0, msg
+		}
+	}
 	return scale, ""
 }
 

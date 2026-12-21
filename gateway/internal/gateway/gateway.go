@@ -161,6 +161,10 @@ type Tool struct {
 	// dispute's): the call doesn't carry one, and KIFF puts what the read
 	// says under AmountArg before deciding (amount.go).
 	AmountLookup *UnitLookup
+	// RecipientLookup, when set, is the read that says whether a send's
+	// recipient wrote in: KIFF makes it at the call and tells the decision
+	// (recipient.go), so a Card's opening answers only a send to someone who did.
+	RecipientLookup *RecipientLookup
 	// Case, when set, is the profile operation's case block: a refund
 	// that goes through thune's governed path (refund.go).
 	Case *CaseProfile
@@ -1269,6 +1273,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		}
 		return a.amountRefused(ctx, t, name, op, args, params, why)
 	}
+	a.withRecipient(ctx, t, params, asJSON(args))
 	if a.trial != "" && a.trialDraft == "" {
 		sends, err := a.trialSends(ctx)
 		if err != nil {
@@ -1960,7 +1965,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision)
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -1969,10 +1974,10 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	var out []Tool
 	for rows.Next() {
 		var t Tool
-		var schema, fixed, unit, amount, profile, pins, draft, output []byte
+		var schema, fixed, unit, amount, profile, pins, draft, output, recipient []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
 			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &output,
-			&t.Paused, &profile); err != nil {
+			&t.Paused, &profile, &recipient); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {
@@ -2009,6 +2014,13 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 				return nil, fmt.Errorf("gateway: amount_lookup of %s: %w", t.Name, err)
 			}
 			t.AmountLookup = &l
+		}
+		if len(recipient) > 0 {
+			var l RecipientLookup
+			if err := json.Unmarshal(recipient, &l); err != nil {
+				return nil, fmt.Errorf("gateway: recipient_lookup of %s: %w", t.Name, err)
+			}
+			t.RecipientLookup = &l
 		}
 		t.InputSchema = schema
 		if len(output) > 0 {

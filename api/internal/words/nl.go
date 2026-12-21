@@ -69,6 +69,7 @@ var nl = Words{
 		"mandate_unreadable_resource":      "KIFF kon niet lezen waar het om ging.",
 		"mandate_not_covered":              "Geen enkele Card dekt deze tool.",
 		"mandate_category_closed":          "Het staat dicht op je Card tot je het opent.",
+		"mandate_recipient_unbound":        "Het was gericht aan iemand die je in de periode van je Card niet heeft geschreven, dus je Card heeft het geweigerd.",
 		"mandate_expired":                  "De Card is verlopen.",
 		"no_mandate_issued":                "Geen enkele Card dekt deze tool.",
 		"amount_unit_mismatch":             "Het was in een andere valuta dan die van de Card.",

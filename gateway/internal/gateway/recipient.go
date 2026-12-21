@@ -1,0 +1,158 @@
+package gateway
+
+import (
+	"context"
+	"encoding/json"
+	"net/mail"
+	"strings"
+	"time"
+
+	"github.com/kiff/cloud/gateway/internal/invocation"
+
+	"github.com/kiff/cloud/contract"
+)
+
+// A person can open "send them yourself, up to 20 a day" for answers to people
+// who wrote in. KIFF holds that to who a send reaches: a tool's RecipientLookup
+// names one of the agent's own reads on the same connection that lists the
+// mailbox's messages from an address. At the call the gateway makes that read,
+// as KIFF and never the agent (a case read: its answer never reaches the agent),
+// and tells the decision when the recipient last wrote in, as the mailbox
+// received a message its own mail provider vouched for. A Card's opening then
+// answers the send only when that's within the Card's own window (api's
+// recipientBound); on a Card set to refuse, any other send is refused. A
+// recipient that isn't one plain address, a read that fails or is slow, and
+// an answer KIFF can't read are all "never wrote in".
+
+// RecipientCheckedParam and RecipientWroteAtParam carry the read to KIFF.
+const (
+	RecipientCheckedParam = contract.ParamRecipientChecked
+	RecipientWroteAtParam = contract.ParamRecipientWroteAt
+)
+
+// recipientReadTimeout bounds the read: a slow one is unbound, never waited on.
+const recipientReadTimeout = 15 * time.Second
+
+// withRecipient puts what the recipient read says into params, for a send
+// whose tool has a recipient lookup. Nothing for any other tool.
+func (a *agent) withRecipient(ctx context.Context, t Tool, params map[string]any, callArgs json.RawMessage) {
+	if t.RecipientLookup == nil || t.ReadOnly {
+		return
+	}
+	params[RecipientCheckedParam] = true
+	params[RecipientWroteAtParam] = ""
+	if at := a.recipientWroteAt(ctx, t, callArgs); !at.IsZero() {
+		params[RecipientWroteAtParam] = at.UTC().Format(time.RFC3339)
+	}
+}
+
+// recipientWroteAt is when the call's one recipient last wrote in, or zero.
+func (a *agent) recipientWroteAt(ctx context.Context, t Tool, callArgs json.RawMessage) time.Time {
+	l := *t.RecipientLookup
+	var args map[string]any
+	if json.Unmarshal(callArgs, &args) != nil {
+		return time.Time{}
+	}
+	to, ok := plainAddress(args[l.RecipientArg])
+	if !ok {
+		return time.Time{}
+	}
+	read, err := a.tool(ctx, l.Tool)
+	if err != nil || !read.ReadOnly || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
+		return time.Time{}
+	}
+	// A read with a lookup of its own could loop back here (readAmount).
+	if read.AmountLookup != nil || read.UnitLookup != nil || read.RecipientLookup != nil {
+		return time.Time{}
+	}
+	in := lookupArgs(read, t, UnitLookup{Argument: l.Argument}, to, callArgs)
+	delete(in, l.RecipientArg)
+	for k, v := range l.Fixed {
+		in[k] = v
+	}
+	in[l.Argument] = to
+	body, _ := json.Marshal(in)
+	rctx, cancel := context.WithTimeout(withCaseRead(ctx), recipientReadTimeout)
+	defer cancel()
+	out, _, err := a.callTool(rctx, read.Name, body)
+	if err != nil || rctx.Err() != nil {
+		return time.Time{}
+	}
+	return wroteIn(out, l, to)
+}
+
+// plainAddress is v as one plain address ("ana@example.com"): never a list, a
+// display name, or anything net/mail reads otherwise.
+func plainAddress(v any) (string, bool) {
+	s, ok := v.(string)
+	if !ok || s == "" || strings.TrimSpace(s) != s || strings.ContainsAny(s, ",;<>\"()") {
+		return "", false
+	}
+	a, err := mail.ParseAddress(s)
+	if err != nil || a.Name != "" || a.Address != s {
+		return "", false
+	}
+	return s, true
+}
+
+// sameAddress compares two addresses as mail does: the local part exactly,
+// the domain in any case.
+func sameAddress(a, b string) bool {
+	ai, bi := strings.LastIndexByte(a, '@'), strings.LastIndexByte(b, '@')
+	return ai > 0 && bi > 0 && a[:ai] == b[:bi] && strings.EqualFold(a[ai+1:], b[bi+1:])
+}
+
+// wroteIn is the latest time the mailbox received a message from to that its
+// provider vouched for, in the read's answer, or zero. A message only to that
+// address (one the taf sent) never counts: KIFF compares the From itself.
+func wroteIn(raw json.RawMessage, l RecipientLookup, to string) time.Time {
+	var res struct {
+		IsError bool                       `json:"isError"`
+		Meta    map[string]json.RawMessage `json:"_meta"`
+	}
+	if json.Unmarshal(raw, &res) != nil || res.IsError {
+		return time.Time{}
+	}
+	if m, ok := res.Meta[MetaKey]; ok {
+		var c Call
+		if json.Unmarshal(m, &c) != nil || c.State != string(invocation.StateForwarded) {
+			return time.Time{}
+		}
+	}
+	var latest time.Time
+	for _, d := range resultDocs(raw) {
+		doc, ok := d.(map[string]any)
+		if !ok {
+			continue
+		}
+		items, ok := lookupPath(doc, l.Items)
+		if !ok {
+			continue
+		}
+		list, ok := items.([]any)
+		if !ok {
+			continue
+		}
+		for _, it := range list {
+			msg, ok := it.(map[string]any)
+			if !ok {
+				continue
+			}
+			from, _ := lookupPath(msg, l.From)
+			fs, _ := from.(string)
+			if a, ok := plainAddress(fs); !ok || !sameAddress(a, to) {
+				continue
+			}
+			if v, _ := lookupPath(msg, l.Authenticated); v != true {
+				continue
+			}
+			r, _ := lookupPath(msg, l.Received)
+			rs, _ := r.(string)
+			at, err := time.Parse(time.RFC3339, rs)
+			if err == nil && at.After(latest) {
+				latest = at
+			}
+		}
+	}
+	return latest
+}

@@ -174,6 +174,9 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS unit_lookup jsonb;
 -- the read says under amount_arg before deciding; a call that carries the
 -- amount itself, or whose amount can't be read, is refused. NULL: none.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS amount_lookup jsonb;
+-- recipient_lookup is the read that says whether a send's recipient wrote in
+-- (contract.RecipientLookup): KIFF makes it at the call. NULL: none.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS recipient_lookup jsonb;
 
 -- The account's own control server (kiff/tafs#206): a tool in verify mode
 -- that a person connected, never a connector key, and whose tools the

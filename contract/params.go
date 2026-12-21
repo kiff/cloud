@@ -42,4 +42,11 @@ const (
 	// ParamAmountArg names the argument the call carries its money amount
 	// under: a money call's sums bound it only on that argument.
 	ParamAmountArg = "kiff_amount_arg"
+	// ParamRecipientChecked is true when the gateway read, at the call, who a
+	// send reaches (a recipient lookup).
+	ParamRecipientChecked = "kiff_recipient_checked"
+	// ParamRecipientWroteAt is when that recipient last wrote in, as the
+	// mailbox received a message its provider vouched for (RFC 3339), or
+	// empty when it never did or the read failed.
+	ParamRecipientWroteAt = "kiff_recipient_wrote_at"
 )

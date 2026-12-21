@@ -66,6 +66,7 @@ var en = Words{
 		"mandate_unreadable_resource":      "KIFF couldn't read what it acted on.",
 		"mandate_not_covered":              "No Card covers this tool.",
 		"mandate_category_closed":          "It's closed on your Card until you open it.",
+		"mandate_recipient_unbound":        "It was addressed to someone who hasn't written to you in your Card's period, so your Card refused it.",
 		"mandate_expired":                  "Its Card has expired.",
 		"no_mandate_issued":                "No Card covers this tool.",
 		"amount_unit_mismatch":             "It was in another currency than the Card's.",

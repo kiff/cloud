@@ -75,6 +75,9 @@ type Connection struct {
 	// AmountLookup is the read that says a call's amount, for a tool whose
 	// calls don't carry one.
 	AmountLookup *gateway.UnitLookup `json:"amount_lookup,omitempty"`
+	// RecipientLookup is the read that says whether a send's recipient
+	// wrote in, made at the call.
+	RecipientLookup *gateway.RecipientLookup `json:"recipient_lookup,omitempty"`
 	// ReadOnly is the owner's declaration that the tool only reads.
 	ReadOnly bool `json:"read_only"`
 	// Control marks the account's own control server (kiff/tafs#206):
@@ -137,15 +140,15 @@ const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount
 		   AND i.updated_at > COALESCE(gateway.tools.resumed_at, '-infinity'::timestamptz)
 		   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 		 ORDER BY i.updated_at DESC LIMIT 1), ''),
-	class, class_floor, (class_unknown OR class_floor = '')`
+	class, class_floor, (class_unknown OR class_floor = ''), recipient_lookup`
 
 func scanConn(row pgx.Row) (Connection, error) {
 	var c Connection
-	var schema, fixed, unit, amount, pins, draft, output []byte
+	var schema, fixed, unit, amount, pins, draft, output, recipient []byte
 	err := row.Scan(&c.Name, &c.Description, &c.URL, &c.UpstreamTool, &c.AmountArg, &c.AmountUnit, &c.AmountScale, &c.IdempotencyArg, &c.ReadOnly,
 		&c.Mode, &c.Audience, &c.HasCredential, &schema, &c.CreatedAt, &c.UpdatedAt, &c.OutcomeContract, &c.OutcomeLookupTool, &c.ResourceArg,
 		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &draft, &output, &c.Paused,
-		&c.Class, &c.ClassFloor, &c.ClassUnknown)
+		&c.Class, &c.ClassFloor, &c.ClassUnknown, &recipient)
 	c.InputSchema = schema
 	if len(output) > 0 {
 		c.OutputSchema = output
@@ -172,6 +175,12 @@ func scanConn(row pgx.Row) (Connection, error) {
 		var l gateway.UnitLookup
 		if err = json.Unmarshal(amount, &l); err == nil {
 			c.AmountLookup = &l
+		}
+	}
+	if err == nil && len(recipient) > 0 {
+		var l gateway.RecipientLookup
+		if err = json.Unmarshal(recipient, &l); err == nil {
+			c.RecipientLookup = &l
 		}
 	}
 	return c, err
@@ -314,6 +323,12 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 	}
 	if tag.RowsAffected() == 0 {
 		return ErrExists
+	}
+	if c.RecipientLookup != nil {
+		b, _ := json.Marshal(c.RecipientLookup)
+		if _, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET recipient_lookup = $3 WHERE tenant_id = $1 AND name = $2`, t.tenantID, c.Name, b); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -583,7 +598,7 @@ func classedToolOf(c Connection) gateway.Tool {
 func toolOf(c Connection) gateway.Tool {
 	return gateway.Tool{Name: c.Name, UpstreamTool: c.UpstreamTool, AmountArg: c.AmountArg, AmountUnit: c.AmountUnit,
 		AmountScale: c.AmountScale, ResourceArg: c.ResourceArg, ReadOnly: c.ReadOnly, Mode: c.Mode, Audience: c.Audience, OutcomeContract: c.OutcomeContract, OutcomeLookupTool: c.OutcomeLookupTool, ConnectionCreatedAt: c.CreatedAt,
-		UnitLookup: c.UnitLookup, AmountLookup: c.AmountLookup, Control: c.Control, AmountFormat: c.AmountFormat,
+		UnitLookup: c.UnitLookup, AmountLookup: c.AmountLookup, RecipientLookup: c.RecipientLookup, Control: c.Control, AmountFormat: c.AmountFormat,
 		AmountPath: c.AmountPath, ResourcePath: c.ResourcePath, OutputSchema: c.OutputSchema}
 }
 

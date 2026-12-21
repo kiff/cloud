@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"time"
+
 	"context"
 
 	"github.com/kiff/cloud/api/internal/domain"
@@ -62,6 +64,11 @@ const (
 	// amount under (gateway.AmountArgParam): a money call's sums bound it
 	// only on that argument (mandate.Request.AmountArg).
 	GatewayAmountArgParam = contract.ParamAmountArg
+	// GatewayRecipientCheckedParam and GatewayRecipientWroteAtParam are the
+	// gateway's read of who a send reaches (mandate.Request.RecipientChecked),
+	// taken only from a call whose body KIFF verified as the gateway's own.
+	GatewayRecipientCheckedParam = contract.ParamRecipientChecked
+	GatewayRecipientWroteAtParam = contract.ParamRecipientWroteAt
 )
 
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
@@ -88,6 +95,9 @@ type callClass struct {
 	// amountArg: the argument the call's amount is under
 	// (GatewayAmountArgParam), or "".
 	amountArg string
+	// recipientChecked and recipientWroteAt: the gateway's recipient read.
+	recipientChecked bool
+	recipientWroteAt time.Time
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -106,13 +116,15 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	words, okWords := prop.Parameters[GatewayClassWordsParam]
 	why, okWhy := prop.Parameters[GatewayEachCallWhyParam]
 	amountArg, okAmount := prop.Parameters[GatewayAmountArgParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount {
+	recipientChecked, okRecipient := prop.Parameters[GatewayRecipientCheckedParam]
+	wroteAt, okWrote := prop.Parameters[GatewayRecipientWroteAtParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam {
 			params[k] = p
 		}
 	}
@@ -128,6 +140,11 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.caseRead, _ = caseRead.(bool)
 	out.words, _ = words.(bool)
 	out.amountArg, _ = amountArg.(string)
+	out.recipientChecked, _ = recipientChecked.(bool)
+	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
+		// An answer KIFF can't read is "never wrote in".
+		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
+	}
 	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords {
 		out.eachCallWhy = w
 	}
@@ -192,6 +209,7 @@ func classFrom(ctx context.Context) callClass {
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
 	req.K4, req.Class, req.ClassArgs, req.AmountArg = true, c.class, c.args, c.amountArg
+	req.RecipientChecked, req.RecipientWroteAt = c.recipientChecked, c.recipientWroteAt
 	if req.Class == "" {
 		req.Class = "write"
 	}

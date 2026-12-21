@@ -55,6 +55,11 @@ const (
 	// owner didn't open that category for. Refused, never held: opening a
 	// category is a change to the Card, with the approval key.
 	OutcomeCategoryClosed Outcome = "category_closed"
+	// OutcomeRecipientUnbound is a send a Card set to refuse opened, to an
+	// address that isn't someone who wrote in: the gateway read, at the call,
+	// no message from it that its own mail provider vouched for, within the
+	// Card's window for the action (Request.RecipientChecked).
+	OutcomeRecipientUnbound Outcome = "recipient_unbound"
 )
 
 // Request is the proposal being evaluated, reduced to what a mandate
@@ -111,7 +116,16 @@ type Request struct {
 	// gateway read its tables for this call (kiff_class_floor). Empty: the
 	// class itself.
 	ClassFloor string `json:",omitempty"`
-	Subject    string
+	// RecipientChecked: the gateway read, at the call, who it reaches (a send
+	// whose tool names its recipient and a lookup for it). RecipientWroteAt is
+	// when that address last wrote in, as the mailbox received the message and
+	// its own mail provider vouched for its From, or zero when it never did, or
+	// the read failed. Set only from a call the gateway signed. A Card's opening
+	// lets such a send run unasked only to an address that wrote in within the
+	// Card's own window (recipientBound).
+	RecipientChecked bool      `json:",omitempty"`
+	RecipientWroteAt time.Time `json:",omitempty"`
+	Subject          string
 	// Domain is the current name (slug) of the domain the request is in;
 	// DomainID is that domain's immutable id. A card issued with a
 	// DomainID matches the id, so it survives a rename; one issued before
@@ -406,6 +420,18 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 			}
 		}
 	}
+	// A send the gateway checked the recipient of, on a Card set to refuse:
+	// to anyone who didn't write in within the Card's window, it's refused,
+	// as a Card set to refuse can't ask. A Card that holds asks instead
+	// (CountedOpening).
+	if req.K4 && req.RecipientChecked && req.Class == ClassIrreversible {
+		for _, m := range covering {
+			if m.OnExceed == OnExceedRefuse && !recipientBound(m, req, now) {
+				return Decision{Outcome: OutcomeRecipientUnbound, MandateID: m.ID,
+					Reason: "the address isn't someone who wrote in within this Card's window, as their own mail provider vouched"}, nil
+			}
+		}
+	}
 	// What the action is taken on, then how large it is: both are
 	// outside the Card however much its totals have left, and both would
 	// still refuse on a fresh Card.
@@ -623,9 +649,32 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
 			return false
 		}
+		if req.RecipientChecked && !recipientBound(m, req, now) {
+			return false
+		}
 		n++
 	}
 	return n > 0
+}
+
+// recipientBound says whether req's recipient wrote in within m's own window
+// for req's action: the window of the person's count on it (OwnerCountOf),
+// from its start to now. With no such count, or no message the gateway read,
+// it isn't: a send is opened only on a count the person typed, and only to
+// someone who wrote in.
+func recipientBound(m Mandate, req Request, now time.Time) bool {
+	if req.RecipientWroteAt.IsZero() || req.RecipientWroteAt.After(now) {
+		return false
+	}
+	for _, a := range m.Aggregates {
+		if !a.OwnerCountOf(req.Action) {
+			continue
+		}
+		if start, err := a.Window.Start(now, m.Loc()); err == nil && !req.RecipientWroteAt.Before(start) {
+			return true
+		}
+	}
+	return false
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in
