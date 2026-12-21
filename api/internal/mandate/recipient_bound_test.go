@@ -201,6 +201,15 @@ func TestACardThatListsTheRecipientBindsWhoASendReaches(t *testing.T) {
 	if d, err := scoped.a.Authorize(ctx, tenantID, "p3", answer("operator@desk.example", "")); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
 		t.Errorf("a call that sets another address beside it (no ReachesBy): %+v %v, want it to ask", d, err)
 	}
+	// A scope on another argument doesn't bind who: the answer still asks.
+	other := door("door-other", true)
+	other.Grants[0].Resources = &mandate.ResourceScope{Parameter: "answer_id", Values: []string{"ack"}}
+	otherRig := newRig(t, other)
+	byAnswer := answer("eve@shop.example", "to")
+	byAnswer.Resources["answer_id"] = "ack"
+	if d, err := otherRig.a.Authorize(ctx, tenantID, "p5", byAnswer); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Errorf("a Card that scopes another argument: %+v %v, want it to ask", d, err)
+	}
 	open := newRig(t, door("door-open", false))
 	if d, err := open.a.Authorize(ctx, tenantID, "p4", answer("eve@shop.example", "to")); err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
 		t.Errorf("a Card that lists no recipient: %+v %v, want it to ask", d, err)
