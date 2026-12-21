@@ -92,6 +92,9 @@ func (a *agent) GetTask(ctx context.Context, id string) (mcp.Task, error) {
 		if why := a.withLookedUpAmount(ctx, t, params, in.Arguments); why != "" && in.State == invocation.StateHeld {
 			return taskOf(in), nil
 		}
+		// Who a send reaches is read again too: a held send is never decided
+		// without it (KIFF also keeps the hold's own, Authorize).
+		a.withRecipient(ctx, t, params, in.Arguments)
 		if _, err := a.retry(context.WithoutCancel(ctx), t, in, params); err != nil {
 			return mcp.Task{}, err
 		}

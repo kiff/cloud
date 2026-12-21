@@ -122,6 +122,35 @@ func anotherAddress(args map[string]any, l RecipientLookup, t Tool) bool {
 		if contract.AddressArg(name, s.Properties[name]) && othersSet(map[string]any{name: v}, []string{name}) {
 			return true
 		}
+		if nestedAddress(v, 0) {
+			return true
+		}
+	}
+	return false
+}
+
+// nestedAddress says whether v, an argument's value, holds an address-like
+// field anywhere inside it (options.cc, message.bcc) that's set.
+func nestedAddress(v any, depth int) bool {
+	if depth > 8 {
+		return true
+	}
+	switch x := v.(type) {
+	case map[string]any:
+		for k, c := range x {
+			if contract.AddressArg(k, nil) && othersSet(map[string]any{k: c}, []string{k}) {
+				return true
+			}
+			if nestedAddress(c, depth+1) {
+				return true
+			}
+		}
+	case []any:
+		for _, c := range x {
+			if nestedAddress(c, depth+1) {
+				return true
+			}
+		}
 	}
 	return false
 }

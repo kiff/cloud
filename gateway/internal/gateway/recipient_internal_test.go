@@ -55,6 +55,7 @@ func TestARecipientBindsOnlyToSomeoneWhoWroteInAuthenticated(t *testing.T) {
 		"another sender":                  {answer(map[string]any{"from": "eve@example.com", "received_at": "2026-12-21T09:00:00Z", "authenticated": true}), time.Time{}},
 		"a display name in the From":      {answer(map[string]any{"from": "Ana <ana@example.com>", "received_at": "2026-12-21T09:00:00Z", "authenticated": true}), time.Time{}},
 		"the read's own error":            {mcp.TextResult(`{"data":[{"from":"ana@example.com","received_at":"2026-12-21T09:00:00Z","authenticated":true}]}`, true), time.Time{}},
+		"a read KIFF refused":             {json.RawMessage(`{"content":[{"type":"text","text":"{\"data\":[{\"from\":\"ana@example.com\",\"received_at\":\"2026-12-21T09:00:00Z\",\"authenticated\":true}]}"}],"_meta":{"dev.kiff/call":{"state":"refused"}}}`), time.Time{}},
 		"an answer KIFF can't read":       {json.RawMessage(`not json`), time.Time{}},
 	} {
 		if got := wroteIn(c.raw, l, "ana@example.com"); !got.Equal(c.want) {
@@ -73,6 +74,8 @@ func TestNoOneRidesBesideTheOneWhoWroteIn(t *testing.T) {
 	l := RecipientLookup{RecipientArg: "to", Others: []string{"cc", "copy_list"}}
 	unbound := func(args map[string]any) bool { return othersSet(args, l.Others) || anotherAddress(args, l, tool) }
 	for name, args := range map[string]map[string]any{
+		"a cc nested in an object":   {"to": "ana@example.com", "options": map[string]any{"cc": "eve@example.com"}},
+		"a bcc nested in a list":     {"to": "ana@example.com", "messages": []any{map[string]any{"bcc": []any{"eve@example.com"}}}},
 		"a list only others names":   {"to": "ana@example.com", "copy_list": []any{"eve@example.com"}},
 		"cc set":                     {"to": "ana@example.com", "cc": []any{"eve@example.com"}},
 		"cc as text":                 {"to": "ana@example.com", "cc": "eve@example.com"},

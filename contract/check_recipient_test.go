@@ -81,3 +81,23 @@ func TestARecipientLookupNamesEveryArgumentThatReachesSomeone(t *testing.T) {
 		t.Error("the recipient named again among the others")
 	}
 }
+
+// Invariant: the whole registration check (Check) refuses a recipient lookup on a send with an address argument it
+// doesn't name, as every caller runs it.
+// Category: authority
+// Attack: a connect that runs Check, not the connect handler's own steps, takes a lookup on to while bcc is free
+// Refused: Check answers 400 naming bcc; named in others, it passes
+func TestCheckRefusesALookupThatLeavesAnAddressUnnamed(t *testing.T) {
+	tool := Tool{Name: "sendMessage", InputSchema: json.RawMessage(`{"type":"object","properties":{"to":{"type":"string"},"bcc":{"type":"string"},"body":{"type":"string"},"op":{"type":"string"}}}`)}
+	reg := func(others ...string) Registration {
+		return Registration{Name: "send_mail", URL: "https://mail.example.com/mcp", Tool: "sendMessage", IdempotencyArg: "op",
+			RecipientLookup: &RecipientLookup{RecipientArg: "to", Others: others, Tool: "listMessages", Argument: "with",
+				Items: "data", From: "from", Received: "received_at", Authenticated: "authenticated"}}
+	}
+	if status, msg := Check(reg(), tool, nil); status != 400 || !strings.Contains(msg, "must name bcc") {
+		t.Errorf("bcc left unnamed: %d %q", status, msg)
+	}
+	if status, msg := Check(reg("bcc"), tool, nil); status != 0 {
+		t.Errorf("bcc named: %d %q", status, msg)
+	}
+}

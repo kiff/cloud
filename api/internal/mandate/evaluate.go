@@ -659,22 +659,26 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 
 // recipientBound says whether req's recipient wrote in within m's own window
 // for req's action: the window of the person's count on it (OwnerCountOf),
-// from its start to now. With no such count, or no message the gateway read,
-// it isn't: a send is opened only on a count the person typed, and only to
-// someone who wrote in.
+// from its start to now, and with several, within every one of them (the
+// narrowest), so a wider count never stretches it. With no such count, a
+// window KIFF can't read, or no message the gateway read, it isn't: a send is
+// opened only on a count the person typed, and only to someone who wrote in.
 func recipientBound(m Mandate, req Request, now time.Time) bool {
 	if req.RecipientWroteAt.IsZero() || req.RecipientWroteAt.After(now) {
 		return false
 	}
+	counted := false
 	for _, a := range m.Aggregates {
 		if !a.OwnerCountOf(req.Action) {
 			continue
 		}
-		if start, err := a.Window.Start(now, m.Loc()); err == nil && !req.RecipientWroteAt.Before(start) {
-			return true
+		start, err := a.Window.Start(now, m.Loc())
+		if err != nil || req.RecipientWroteAt.Before(start) {
+			return false
 		}
+		counted = true
 	}
-	return false
+	return counted
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in

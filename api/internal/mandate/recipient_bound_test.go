@@ -1,6 +1,7 @@
 package mandate_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -66,10 +67,55 @@ func TestASendRunsOpenedOnlyToSomeoneWhoWroteIn(t *testing.T) {
 	if d, _ := mandate.Evaluate([]mandate.Mandate{week}, send(now.Add(-6*24*time.Hour)), none, now); !d.Allowed() {
 		t.Errorf("wrote in within the person's week: %+v", d)
 	}
+	// Two of the person's counts: the narrowest window binds, never the widest.
+	both := card(mandate.OnExceedRefuse, twentyADay, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"sendMessage"}}, Limit: 100, Window: mandate.WindowRollingWeek})
+	if d, _ := mandate.Evaluate([]mandate.Mandate{both}, send(now.Add(-3*24*time.Hour)), none, now); d.Outcome != mandate.OutcomeRecipientUnbound {
+		t.Errorf("wrote in within the week but not the day: %+v, want recipient_unbound", d)
+	}
 	// A call the gateway didn't check the recipient of keeps today's rule: the opening answers it.
 	unchecked := today
 	unchecked.RecipientChecked, unchecked.RecipientWroteAt = false, time.Time{}
 	if !mandate.CountedOpening([]mandate.Mandate{refuse}, unchecked, now) {
 		t.Error("a call with no recipient check: the opening no longer answers it")
+	}
+}
+
+// Invariant: a held send keeps its recipient check: a retry that carries none is decided on the hold's own reading,
+// never on less, so a poll never lets an unbound send run.
+// Category: authority
+// Attack: a send to a stranger is held on a Card that comes home; the agent polls tasks/get, whose retry carries no
+// recipient check, and the opening answers it as if it were bound
+// Refused: the retry is held again under the same hold, nothing drawn; once approved, it runs once
+func TestAHeldSendKeepsItsRecipientCheckOnRetry(t *testing.T) {
+	m := mandate.Mandate{ID: "c12", TenantID: tenantID, Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+		ValidFrom: base.Add(-48 * time.Hour), ValidUntil: base.Add(48 * time.Hour),
+		Grants:     []mandate.Grant{{Action: "sendMessage", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount, Actions: []string{"sendMessage"}}, Limit: 20, Window: mandate.WindowCalendarDay}}}
+	r := newRig(t, m)
+	ctx := context.Background()
+	send := func(checked bool) mandate.Request {
+		return mandate.Request{Subject: "agent://a", Domain: "gateway", Action: "sendMessage", K4: true, Class: mandate.ClassIrreversible,
+			OwnerAsk: "class_asks_owner", OwnerAskWhy: "an irreversible call waits for the owner", OwnerAskUnlessCounted: true,
+			RecipientChecked: checked}
+	}
+	held, err := r.a.Authorize(ctx, tenantID, "p1", send(true))
+	if err != nil || held.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("a send to a stranger on a Card that holds: %+v %v", held, err)
+	}
+	again, err := r.a.Authorize(ctx, tenantID, "p1", send(false))
+	if err != nil || again.Outcome != mandate.OutcomeOwnerRequired || again.ExceptionID != held.ExceptionID {
+		t.Fatalf("a retry without the recipient check: %+v %v", again, err)
+	}
+	if _, err := r.store.ApproveOnce(ctx, tenantID, held.ExceptionID, "owner@x", r.clock); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := r.a.Authorize(ctx, tenantID, "p1", send(false)); err != nil || got.Outcome != mandate.OutcomeWithinLimit {
+		t.Fatalf("the approved send: %+v %v", got, err)
+	}
+	// A send someone wrote in for runs on the opening alone, unheld.
+	bound := send(true)
+	bound.RecipientWroteAt = base.Add(-time.Minute)
+	if got, err := r.a.Authorize(ctx, tenantID, "p2", bound); err != nil || got.Outcome != mandate.OutcomeWithinLimit {
+		t.Fatalf("a send to someone who wrote in: %+v %v", got, err)
 	}
 }
