@@ -25,6 +25,10 @@ func TestADraftCreateIsAWriteOnlyOnKIFFsOwnTerms(t *testing.T) {
 	if c := marked("create_invoice", "", `{"status":"draft"}`, draftStatus).WorstClass(); c != ClassWrite {
 		t.Fatalf("its worst call: %s", c)
 	}
+	// An OpenAPI operation id, read as the rules read it (createInvoice is create_invoice).
+	if c := marked("createInvoice", "", `{"status":"draft"}`, draftStatus).Class(); c != ClassWrite {
+		t.Fatalf("a camelCase draft create: %s", c)
+	}
 	// An unproved create with no invoice in its name: the unproved raise is lifted the same way.
 	if c := marked("create_note", "", `{"status":"draft"}`, draftStatus).Class(); c != ClassWrite {
 		t.Fatalf("an unproved draft create: %s", c)

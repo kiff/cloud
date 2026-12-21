@@ -190,10 +190,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	}
 	// A camelCase name (an OpenAPI operation id: searchTickets, postReply) is
 	// read as its words joined by underscores, so its verb is a verb.
-	name := t.Name
-	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
-		name = snake(name)
-	}
+	name := camelWords(t.Name)
 	decisive := strings.ToLower(name)
 	c := nameClass(t, decisive)
 	// A name that starts with its app's name (Composio's STRIPE_VOID_INVOICE,
@@ -508,6 +505,20 @@ func plainOperation(op string) bool {
 	return true
 }
 
+// camelWords is a camelCase name (an OpenAPI operation id: searchTickets,
+// postReply) as its words joined by underscores, so its verb is a verb; any
+// other name as it is.
+func camelWords(name string) string {
+	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
+		return snake(name)
+	}
+	return name
+}
+
+// ruleName is a tool's name as the rules read it (ruleClassBy): its words
+// (camelWords), lower-cased.
+func ruleName(name string) string { return strings.ToLower(camelWords(name)) }
+
 func snake(op string) string {
 	var b strings.Builder
 	for i, r := range op {
@@ -747,7 +758,7 @@ func (t Tool) draftFixed() bool {
 	if t.Money || t.ReadOnly || t.DestructiveHint || t.Control || t.pinnedOperation() != "" {
 		return false
 	}
-	if !strings.HasPrefix(t.classedName(), "create_") {
+	if !strings.HasPrefix(ruleName(t.classedName()), "create_") {
 		return false
 	}
 	if _, ok := tableEntry(t.App, t.classedName()); ok {
