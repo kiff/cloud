@@ -60,6 +60,12 @@ type Registration struct {
 	// permit: a value at a vendor path, or a marker that takes the permit's
 	// op. Kept only for a relay's tool, as App is.
 	VendorPins []Pin `json:"vendor_pins"`
+	// DraftFixed is the relay's reading, from the vendor's own description,
+	// that the tool creates a draft and leaves nothing to send it
+	// (DraftFixed). It lowers the class of a create the rules otherwise hold
+	// irreversible, on KIFF's own terms (gateway Tool.draftFixed), and
+	// nothing else. Kept only for a relay's tool, as App is.
+	DraftFixed *DraftFixed `json:"draft_fixed"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
 	// behaviour (identical calls within the window are one).
 	ReadOnly bool `json:"read_only"`
@@ -241,4 +247,16 @@ func pinPath(path string) bool {
 		}
 	}
 	return true
+}
+
+// DraftFixed is a relay's evidence that a create makes a draft and leaves
+// nothing to send it, all read from the vendor's own description by the
+// schema's types alone: the body's one switch is Field, an enum the grant
+// fixes to Value ("draft"); no other boolean or enum, at any depth; no object
+// whose fields the schema doesn't list. DescriptionSHA256 names the
+// description it was read from.
+type DraftFixed struct {
+	Field             string `json:"field"`
+	Value             string `json:"value"`
+	DescriptionSHA256 string `json:"description_sha256"`
 }

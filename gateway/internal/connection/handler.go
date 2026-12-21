@@ -391,10 +391,17 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if h.onRelay(u.String()) && len(req.VendorPins) > 0 {
 		pins = req.VendorPins
 	}
+	// A relay's draft evidence, kept as it says it, as its pins are: KIFF
+	// reads it on its own terms (gateway Tool.draftFixed), never past them.
+	var draft *gateway.DraftFixed
+	if h.onRelay(u.String()) && req.DraftFixed != nil {
+		d := *req.DraftFixed
+		draft = &d
+	}
 	return Connection{Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
 		AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), AmountScale: scale, AmountFormat: req.AmountFormat,
 		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, OutputSchema: keptOutput(remote.OutputSchema), ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
-		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins}, 0, ""
+		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins, DraftFixed: draft}, 0, ""
 }
 
 // discoveredTool is a remote tool as the connect form offers it: the
