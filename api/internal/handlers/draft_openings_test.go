@@ -10,6 +10,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -341,5 +342,38 @@ func TestAReadsCardIsLeftAsDraftedWhereKIFFsFillsAreOff(t *testing.T) {
 	out, status, _ := h.fillOpenings(httptest.NewRequest(http.MethodPost, "/", nil), "t1", []json.RawMessage{raw}, "")
 	if status != 0 || string(out[0]) != string(raw) {
 		t.Fatalf("filled where KIFF's fills are off: %d %s", status, out[0])
+	}
+}
+
+// unlistedStore is a store whose Cards can't be read.
+type unlistedStore struct{ mandate.Store }
+
+func (unlistedStore) List(context.Context, string) ([]mandate.Mandate, error) {
+	return nil, errors.New("the Cards couldn't be read")
+}
+
+// The guards of the reads Card's fill, each on its own: an account's Cards that can't be read fill nothing (a Card
+// in force would be taken as new); a count of 0 per item is the person's "ask me each time" too; a blank account id
+// turns nothing on, and an id is read without its spaces.
+func TestTheReadsFillsGuardsHoldEachOnItsOwn(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"list_tickets": {Class: "read"}}
+	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	h := &MandatesHandler{titles: tools, store: unlistedStore{mandate.NewMemoryStore()}, guardOnAccept: true}
+	if out, status, _ := h.fillOpenings(req, "t1", []json.RawMessage{raw}, ""); status != 0 || string(out[0]) != string(raw) {
+		t.Fatalf("the Cards unread, a policy was filled: %d %s", status, out[0])
+	}
+	perItem := mandateBody{ID: "sam-reads", Domain: gatewayDomain, Grants: []mandateGrantBody{{Action: "list_tickets"}}}
+	if err := json.Unmarshal([]byte(`[{"quantity":"count","limit":0,"window":"lifetime","per":"ticket"}]`), &perItem.Aggregates); err != nil {
+		t.Fatal(err)
+	}
+	if draftPolicy(&perItem, "t1", tools) || perItem.OnExceed != "" {
+		t.Fatalf("a count of 0 per item filled: %q", perItem.OnExceed)
+	}
+	g := &MandatesHandler{}
+	WithGuardOnAcceptFor([]string{"", "  ", " t_test "})(g)
+	if g.guardsOn("") || !g.guardsOn("t_test") || g.guardsOn("t1") {
+		t.Fatalf("the accounts on: %v", g.guardOnAcceptTenants)
 	}
 }

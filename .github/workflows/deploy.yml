@@ -306,8 +306,9 @@ jobs:
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}
       # "on": KIFF adds its own safety ceiling to a Card on accept. Unset: off, as before.
       KIFF_GUARD_ON_ACCEPT: ${{ vars.KIFF_GUARD_ON_ACCEPT }}
-      # The accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated. Unset: none.
-      KIFF_GUARD_ON_ACCEPT_TENANTS: ${{ vars.KIFF_GUARD_ON_ACCEPT_TENANTS }}
+      # The accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated: ids, so a secret, never
+      # a variable a job's log prints. Unset: none.
+      KIFF_GUARD_ON_ACCEPT_TENANTS: ${{ secrets.KIFF_GUARD_ON_ACCEPT_TENANTS }}
       # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
       # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
       KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}
