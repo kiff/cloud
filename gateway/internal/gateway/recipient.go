@@ -59,20 +59,28 @@ func (t Tool) addressResource(args map[string]any) string {
 	return t.ResourceArg
 }
 
-// boundByRecord says whether a send-verb call is bound by the record it
-// answers: its tool takes no argument that may carry an address, it names a
+// boundByRecord says whether a reply is bound by the record it answers: its
+// name is a reply (replyVerb), its tool takes no argument that may carry an address, it names a
 // resource (a ticket, a thread, a message), and the call sets no address
 // anywhere. Who it reaches is that record's own, never something the agent
 // writes, and the Card's scope on the resource still applies (a desk's reply
 // to its ticket).
 func (t Tool) boundByRecord(args map[string]any) bool {
-	if t.ResourceArg == "" || t.ResourcePath != "" || t.addressArgs() {
+	if !replyVerb(ruleName(t.classedName())) || t.ResourceArg == "" || t.ResourcePath != "" || t.addressArgs() {
 		return false
 	}
 	if r, _ := args[t.ResourceArg].(string); strings.TrimSpace(r) == "" {
 		return false
 	}
 	return !anotherAddress(args, RecipientLookup{RecipientArg: t.ResourceArg}, t)
+}
+
+// replyVerb says whether a tool's name (as the rules read it) is a reply:
+// reply_ first, after an app's prefix, or last (send_reply). A send_ or a
+// forward_ whose resource is where it goes (a channel, a chat) is no reply:
+// its resource is the destination, not a record it answers.
+func replyVerb(name string) bool {
+	return strings.HasPrefix(name, "reply_") || strings.Contains(name, "_reply_") || strings.HasSuffix(name, "_reply")
 }
 
 // addressArgs says whether t's schema has an argument that may carry an

@@ -181,12 +181,19 @@ func TestAReplyToItsOwnRecordIsBoundByIt(t *testing.T) {
 	if marked(reply, map[string]any{"ticket": "T-1", "body": "Thanks"}) {
 		t.Error("a reply to its ticket is marked unbound")
 	}
+	sendReply := reply
+	sendReply.Name, sendReply.UpstreamTool = "EVALDESK_SEND_REPLY_LATER", "EVALDESK_SEND_REPLY_LATER"
+	if marked(sendReply, map[string]any{"ticket": "T-1", "body": "Thanks"}) {
+		t.Error("a desk's send-reply to its ticket is marked unbound")
+	}
 	for name, c := range map[string]struct {
 		tool Tool
 		args map[string]any
 	}{
-		"a cc beside it":        {reply, map[string]any{"ticket": "T-1", "body": "Thanks", "cc": "eve@shop.example"}},
-		"a send with no record": {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: json.RawMessage(`{"type":"object","properties":{"body":{"type":"string"}}}`)}, map[string]any{"body": "hi"}},
+		"a cc beside it":                     {reply, map[string]any{"ticket": "T-1", "body": "Thanks", "cc": "eve@shop.example"}},
+		"a send over the channel it goes to": {Tool{Name: "send_message", UpstreamTool: "send_message", ResourceArg: "channel", InputSchema: json.RawMessage(`{"type":"object","properties":{"channel":{"type":"string"},"text":{"type":"string"}}}`)}, map[string]any{"channel": "U0ANYONE", "text": "hi"}},
+		"a forward over its thread":          {Tool{Name: "forward_message", UpstreamTool: "forward_message", ResourceArg: "thread", InputSchema: json.RawMessage(`{"type":"object","properties":{"thread":{"type":"string"}}}`)}, map[string]any{"thread": "th-1"}},
+		"a send with no record":              {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: json.RawMessage(`{"type":"object","properties":{"body":{"type":"string"}}}`)}, map[string]any{"body": "hi"}},
 		"a reply taking an address, left empty": {func() Tool {
 			r := reply
 			r.InputSchema = json.RawMessage(`{"type":"object","properties":{"ticket":{"type":"string"},"to":{"type":"string"}}}`)
