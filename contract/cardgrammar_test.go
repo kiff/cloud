@@ -13,17 +13,18 @@ func TestCardGrammarPinsEveryBound(t *testing.T) {
 	g := CardGrammar()
 	b := g.Bounds
 	ints := map[string][2]int64{
-		"grants_min":               {int64(*b.GrantsMin), 1},
-		"totals_min":               {int64(*b.TotalsMin), 1},
-		"per_action_max_min":       {*b.PerActionMaxMin, 1},
-		"hold_expiry_min_seconds":  {*b.HoldExpiryMinSeconds, 60},
-		"hold_expiry_max_seconds":  {*b.HoldExpiryMaxSeconds, 7 * 24 * 3600},
-		"title_max_characters":     {int64(*b.TitleMaxCharacters), 60},
-		"holders_max":              {int64(*b.HoldersMax), 20},
-		"resource_values_max":      {int64(*b.ResourceValuesMax), 100},
-		"resource_value_max_bytes": {int64(*b.ResourceValueMaxBytes), 256},
-		"opens_max":                {int64(*b.OpensMax), 6},
-		"opening_value_max_bytes":  {int64(*b.OpeningValueMaxBytes), 64},
+		"grants_min":                  {int64(*b.GrantsMin), 1},
+		"totals_min":                  {int64(*b.TotalsMin), 1},
+		"per_action_max_min":          {*b.PerActionMaxMin, 1},
+		"hold_expiry_min_seconds":     {*b.HoldExpiryMinSeconds, 60},
+		"hold_expiry_max_seconds":     {*b.HoldExpiryMaxSeconds, 7 * 24 * 3600},
+		"hold_expiry_default_seconds": {*b.HoldExpiryDefaultSeconds, 600},
+		"title_max_characters":        {int64(*b.TitleMaxCharacters), 60},
+		"holders_max":                 {int64(*b.HoldersMax), 20},
+		"resource_values_max":         {int64(*b.ResourceValuesMax), 100},
+		"resource_value_max_bytes":    {int64(*b.ResourceValueMaxBytes), 256},
+		"opens_max":                   {int64(*b.OpensMax), 6},
+		"opening_value_max_bytes":     {int64(*b.OpeningValueMaxBytes), 64},
 	}
 	for name, v := range ints {
 		if v[0] != v[1] {
