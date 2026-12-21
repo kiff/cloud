@@ -38,7 +38,7 @@ type e1GuardRow struct {
 	card    map[string]any
 	signed  bool
 	off     bool   // the switch off: the rollback path
-	class   string // refund's tool class: read where ""
+	class   string // refund's tool class: read where "", none recorded where "unclassed", the record unread where "unread"
 	code    int
 	error   string
 	status  string // the draft's status where accepted: confirmed (signed) or draft (waiting)
@@ -77,6 +77,14 @@ func TestE1DraftAcceptGuard(t *testing.T) {
 		// (NeedsGuard): kept only because the Card in force was signed with it.
 		{id: "B5 a change's new Card with no total", why: "KIFF's rules put no ceiling on a change's Card, so it bounds nothing",
 			class: "write", card: e1Reads("e1-b5w"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
+		// B6: the tools' connection isn't connected yet, so KIFF has no class for them and can't add its count: the
+		// refusal says how (draft again once connected), never asks the owner for a figure.
+		{id: "B6 a reads Card with no total, its tools unclassed", why: "run 01: a refusal with no how made Coach ask the person for a figure",
+			class: "unclassed", card: e1Reads("e1-b6"), code: http.StatusBadRequest, error: "card 0: " + errToolsUnclassed},
+		{id: "B6 the same with the tools' record unread", why: "an unread record says nothing of a tool's connection",
+			class: "unread", card: e1Reads("e1-b6u"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
+		{id: "B6 the same with the switch off", why: "KIFF adds no count there, so it never says it will",
+			class: "unclassed", off: true, card: e1Reads("e1-b6o"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
 		{id: "B5 a change's revision with no total of the owner's", why: "a signed ceiling is never taken away, though the rules would add none",
 			class: "write", inForce: []mandate.Mandate{inForceGuarded}, card: e1Reads("e1-kept"), code: http.StatusCreated, status: "draft", guards: 1, totals: 1},
 		{id: "B5 a revision that adds the owner's total", why: "the owner's own total binds it now: the ceiling goes",
@@ -91,7 +99,15 @@ func TestE1DraftAcceptGuard(t *testing.T) {
 			if class == "" {
 				class = "read"
 			}
-			opts := []MandatesOption{WithMandatesToolTitles(classedTools{"refund": {Class: class, Known: true, HandsOutRead: true}})}
+			tools := classedTools{"refund": {Class: class, Known: true, HandsOutRead: true}}
+			if class == "unclassed" {
+				tools = classedTools{}
+			}
+			var titles GatewayToolTitles = tools
+			if class == "unread" {
+				titles = unreadableClasses{}
+			}
+			opts := []MandatesOption{WithMandatesToolTitles(titles)}
 			if !row.off {
 				opts = append(opts, WithGuardOnAccept(true))
 			}
