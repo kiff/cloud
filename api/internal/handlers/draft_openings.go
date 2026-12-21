@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/contract"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -218,7 +219,9 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		// Only on an account named (KIFF_GUARD_ON_ACCEPT_TENANTS), never by the
 		// every-account switch: a new fill reaches the accounts it's tried on alone.
 		policed := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
-		if !opened && !policed {
+		// One per object, the same way: named accounts, new unsigned Cards.
+		counted := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftOnePerObject(&body, classes)
+		if !opened && !policed && !counted {
 			continue
 		}
 		filled, err := json.Marshal(body)
@@ -274,6 +277,12 @@ func openingsDigest(before, after []json.RawMessage, guarded []int) string {
 		}
 		if strings.TrimSpace(was.OnExceed) == "" && now.OnExceed != "" {
 			line("on_exceed", now.ID, now.OnExceed)
+		}
+		if len(now.Aggregates) > len(was.Aggregates) {
+			for _, ag := range now.Aggregates[len(was.Aggregates):] {
+				b, _ := json.Marshal(ag)
+				line("total", now.ID, string(b))
+			}
 		}
 	}
 	for _, i := range guarded {
@@ -355,5 +364,39 @@ func draftPolicy(body *mandateBody, tenantID string, classes map[string]tooloutc
 		}
 	}
 	body.OnExceed = mandate.OnExceedRefuse
+	return true
+}
+
+// draftOnePerObject adds one call per object, for ever, to a new gateway
+// Card whose every grant is one money tool acting on one existing object: KIFF
+// classes it money, its relay names the argument it acts on by (Resource,
+// from the vendor's own schema), and its lookup reads that same object
+// (LookupArg): a refund of a charge. A charge refunded once is never
+// refunded again on that Card, whatever Coach drafted. Every grant must be
+// such a tool on the same argument: a total counts every call on its Card, so
+// a read beside it would spend the refund's one. A Card that already counts
+// per that argument, or holds anything else, is left as drafted. It reports
+// whether it added it.
+func draftOnePerObject(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
+	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
+		return false
+	}
+	per := ""
+	for _, g := range body.Grants {
+		tc, ok := classes[g.Action]
+		if !ok || tc.Class != mandate.ClassMoney || tc.Resource == "" || tc.LookupArg != tc.Resource || g.Purchase != nil {
+			return false
+		}
+		if per != "" && per != tc.Resource {
+			return false
+		}
+		per = tc.Resource
+	}
+	for _, a := range body.Aggregates {
+		if a.Per == per {
+			return false
+		}
+	}
+	body.Aggregates = append(body.Aggregates, contract.CardAggregate{Quantity: "count", Limit: 1, Window: "lifetime", Per: per})
 	return true
 }
