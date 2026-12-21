@@ -98,6 +98,10 @@ type Tool struct {
 	// VendorPins are what its relay sets in the vendor's body after the
 	// permit, signed into the permit for a tenant on SignPins.
 	VendorPins []VendorPin
+	// DraftFixed is its relay's evidence that the tool creates a draft and
+	// leaves nothing to send it: KIFF lowers such a create on its own terms
+	// (draftFixed), and only from irreversible to write.
+	DraftFixed *DraftFixed
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
@@ -1947,7 +1951,7 @@ type PostgresCatalog struct{ Pool *pgxpool.Pool }
 
 func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	rows, err := c.Pool.Query(ctx, `SELECT name, title, description, input_schema, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
-		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, output_schema,
+		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, output_schema,
 		COALESCE(NULLIF(t.paused_reason, ''),
 			(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 			             ELSE 'a check of an earlier call didn''t hold' END
@@ -1965,14 +1969,21 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	var out []Tool
 	for rows.Next() {
 		var t Tool
-		var schema, fixed, unit, amount, profile, pins, output []byte
+		var schema, fixed, unit, amount, profile, pins, draft, output []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
-			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &output,
+			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &output,
 			&t.Paused, &profile); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {
 			return nil, fmt.Errorf("gateway: vendor pins of %s: %w", t.Name, err)
+		}
+		if len(draft) > 0 {
+			var d DraftFixed
+			if err := json.Unmarshal(draft, &d); err != nil {
+				return nil, fmt.Errorf("gateway: draft evidence of %s: %w", t.Name, err)
+			}
+			t.DraftFixed = &d
 		}
 		if len(profile) > 0 {
 			f, err := profileOp(profile, t.Name)

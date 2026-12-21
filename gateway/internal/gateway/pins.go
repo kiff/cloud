@@ -14,6 +14,10 @@ import (
 // on KIFF_SIGN_PINS, so the relay can check what it sends against them.
 type VendorPin = contract.Pin
 
+// DraftFixed is a relay's evidence that a create makes a draft and leaves
+// nothing to send it (contract.DraftFixed, Tool.draftFixed).
+type DraftFixed = contract.DraftFixed
+
 // The bounds on a tool's pins.
 const (
 	MaxVendorPins   = contract.MaxVendorPins

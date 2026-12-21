@@ -191,6 +191,9 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_tool text NOT NULL DEF
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app text NOT NULL DEFAULT '';
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS destructive_hint boolean NOT NULL DEFAULT false;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_pins jsonb;
+-- A relay's evidence that a create makes a draft and leaves nothing to send
+-- it (contract.DraftFixed): KIFF lowers such a create on its own terms only.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS draft_fixed jsonb;
 
 -- Connection profiles: each profile the owner approved, kept by
 -- revision so a decided call keeps the profile it was decided under (floor
