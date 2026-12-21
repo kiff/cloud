@@ -115,6 +115,9 @@ func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
 	}{
 		"a send verb, no lookup":               {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: plain}, true},
 		"a reply verb":                         {Tool{Name: "reply_to_ticket", UpstreamTool: "reply_to_ticket", InputSchema: plain}, true},
+		"a camelCase send":                     {Tool{Name: "sendEmail", UpstreamTool: "sendEmail", InputSchema: plain}, true},
+		"a camelCase reply":                    {Tool{Name: "replyToTicket", UpstreamTool: "replyToTicket", InputSchema: plain}, true},
+		"an app's prefix, then the verb":       {Tool{Name: "GMAIL_SEND_EMAIL", UpstreamTool: "GMAIL_SEND_EMAIL", InputSchema: plain}, true},
 		"a forward verb":                       {Tool{Name: "forward_email", UpstreamTool: "forward_email", InputSchema: plain}, true},
 		"an address argument, any name":        {Tool{Name: "notify", UpstreamTool: "notify", InputSchema: withTo}, true},
 		"a send with a recipient lookup":       {Tool{Name: "send_message", UpstreamTool: "send_message", InputSchema: withTo, RecipientLookup: &RecipientLookup{RecipientArg: "to"}}, false},

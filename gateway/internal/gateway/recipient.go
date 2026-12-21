@@ -49,9 +49,11 @@ func (t Tool) reachesUnbound() bool {
 	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.invoiceAsk != nil {
 		return false
 	}
-	name := strings.ToLower(t.classedName())
+	// Its words as the rules read them (ruleName: sendEmail is send_email),
+	// the verb first or after an app's prefix (GMAIL_SEND_EMAIL).
+	name := ruleName(t.classedName())
 	for _, v := range sendVerbs {
-		if strings.HasPrefix(name, v) {
+		if strings.HasPrefix(name, v) || strings.Contains(name, "_"+v) {
 			return true
 		}
 	}
