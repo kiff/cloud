@@ -98,6 +98,14 @@ and the sender's own mail provider vouched for the From (`true` on a
 pass). A recipient that isn't one plain address, a list or a display
 name, never binds. Neither does a read that fails or is slow.
 
+Name the send's other arguments that reach someone in `others`
+(`["cc", "bcc", "reply_to"]`): a call that sets any of them is never
+bound, so no one rides beside the one who wrote in. KIFF refuses a
+lookup when the send's schema has an argument that may reach someone (an
+email format, or a name like `cc` or `recipients`) that isn't the
+recipient or in `others`. At the call, any such argument the call sets,
+listed in the schema or not, leaves the send unbound too.
+
 A Card that opens `irreversible` sends on the person's own count then
 lets a send run on its own only to someone who wrote in within that
 count's window. On a Card set to refuse, any other send is refused,

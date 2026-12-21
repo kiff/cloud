@@ -54,7 +54,7 @@ func (a *agent) recipientWroteAt(ctx context.Context, t Tool, callArgs json.RawM
 		return time.Time{}
 	}
 	to, ok := plainAddress(args[l.RecipientArg])
-	if !ok {
+	if !ok || othersSet(args, l.Others) || anotherAddress(args, l, t) {
 		return time.Time{}
 	}
 	read, err := a.tool(ctx, l.Tool)
@@ -79,6 +79,51 @@ func (a *agent) recipientWroteAt(ctx context.Context, t Tool, callArgs json.RawM
 		return time.Time{}
 	}
 	return wroteIn(out, l, to)
+}
+
+// othersSet says whether the call sets any of the send's other arguments that
+// reach someone (cc, bcc…): then it's never bound, whoever is in its one
+// recipient.
+func othersSet(args map[string]any, others []string) bool {
+	for _, o := range others {
+		switch v := args[o].(type) {
+		case nil:
+		case string:
+			if strings.TrimSpace(v) != "" {
+				return true
+			}
+		case []any:
+			if len(v) > 0 {
+				return true
+			}
+		case map[string]any:
+			if len(v) > 0 {
+				return true
+			}
+		default:
+			return true
+		}
+	}
+	return false
+}
+
+// anotherAddress says whether the call sets any argument besides its one
+// recipient that may reach someone (contract.AddressArg), declared by the
+// send's schema or not: a call can carry an argument its tool doesn't list.
+func anotherAddress(args map[string]any, l RecipientLookup, t Tool) bool {
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	_ = json.Unmarshal(t.InputSchema, &s)
+	for name, v := range args {
+		if name == l.RecipientArg || name == OperationArg || name == t.IdempotencyArg {
+			continue
+		}
+		if contract.AddressArg(name, s.Properties[name]) && othersSet(map[string]any{name: v}, []string{name}) {
+			return true
+		}
+	}
+	return false
 }
 
 // plainAddress is v as one plain address ("ana@example.com"): never a list, a

@@ -370,6 +370,11 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
 	}
+	if l := req.RecipientLookup; l != nil {
+		if msg := contract.CheckRecipientArgs(remote.InputSchema, *l); msg != "" {
+			return Connection{}, http.StatusBadRequest, msg
+		}
+	}
 	desc := strings.TrimSpace(req.Description)
 	if desc == "" {
 		desc = remote.Description

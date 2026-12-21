@@ -134,9 +134,12 @@ type UnitLookup struct {
 // each message's sender at From, when the mailbox received it at Received
 // (RFC 3339, the mailbox's own time, never a header the sender wrote), and its
 // mail provider's verdict on that sender at Authenticated (true only on a
-// pass). A message counts only when all three say so.
+// pass). A message counts only when all three say so. Others are the call's
+// other arguments that reach someone (cc, bcc, reply_to): a call that sets any
+// of them is never bound, so no one rides beside the one who wrote in.
 type RecipientLookup struct {
 	RecipientArg  string            `json:"recipient_argument"`
+	Others        []string          `json:"others,omitempty"`
 	Tool          string            `json:"tool"`
 	Argument      string            `json:"argument"`
 	Fixed         map[string]string `json:"fixed,omitempty"`
@@ -159,6 +162,13 @@ func (l RecipientLookup) Valid(t LookupTool) string {
 		return "recipient_lookup.tool must name another of the account's tools: a read on the same connection"
 	case !ValidToolName(l.Argument):
 		return "recipient_lookup.argument must name the read's argument that takes the address"
+	}
+	seen := map[string]bool{l.RecipientArg: true}
+	for _, o := range l.Others {
+		if !ValidToolName(o) || seen[o] {
+			return "recipient_lookup.others must name the call's other arguments that reach someone, each once and never the recipient_argument"
+		}
+		seen[o] = true
 	}
 	for k, v := range l.Fixed {
 		if !ValidToolName(k) || k == l.Argument || len(v) > 256 {

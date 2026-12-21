@@ -52,6 +52,17 @@ func TestASendTellsKIFFWhenItsRecipientWroteIn(t *testing.T) {
 			t.Errorf("to %q: KIFF decided on checked=%v wrote_at=%v, want %q", to, p[gateway.RecipientCheckedParam], p[gateway.RecipientWroteAtParam], want)
 		}
 	}
+	// Someone who wrote in under to, and a stranger beside them: never bound.
+	beside := send("ana@example.com", "op-beside")
+	beside["bcc"] = "eve@example.com"
+	_, bout := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "sendMessage", "arguments": beside})
+	bres, _ := bout["result"].(map[string]any)
+	bmeta, _ := bres["_meta"].(map[string]any)
+	if c, _ := bmeta[gateway.MetaKey].(map[string]any); c != nil {
+		if key, _ := c["invocation"].(string); key != "" && r.api.params[key][gateway.RecipientWroteAtParam] != "" {
+			t.Errorf("to bound with a bcc beside it: KIFF decided on %v", r.api.params[key])
+		}
+	}
 	// The read is KIFF's: the inbox, for the one address, in the send's own mailbox.
 	r.tool.mu.Lock()
 	var reads []map[string]any
@@ -62,7 +73,7 @@ func TestASendTellsKIFFWhenItsRecipientWroteIn(t *testing.T) {
 	}
 	r.tool.mu.Unlock()
 	if len(reads) != 3 {
-		t.Fatalf("%d recipient reads, want 3 (none for a list or a display name)", len(reads))
+		t.Fatalf("%d recipient reads, want 3 (none for a list, a display name or a stranger beside)", len(reads))
 	}
 	for _, a := range reads {
 		if a["folder"] != "inbox" || a["mailbox"] != "support" || a["to"] != nil {

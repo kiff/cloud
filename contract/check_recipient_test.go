@@ -1,6 +1,7 @@
 package contract
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -42,5 +43,41 @@ func TestARecipientLookupIsTakenOnlyAsKIFFCanReadIt(t *testing.T) {
 		if _, msg := CheckSettled(r, c.mode); !strings.Contains(msg, c.want) {
 			t.Errorf("%s: %q, want it to say %q", name, msg, c.want)
 		}
+	}
+}
+
+// Invariant: a recipient lookup is taken only when every argument of the send that may reach someone is its one
+// recipient or one of its others, by the send's own schema.
+// Category: authority
+// Attack: a send that also takes cc, bcc or a list of emails connects with a lookup on to alone, so someone who wrote
+// in goes under to and anyone else beside them
+// Refused: CheckRecipientArgs names the argument that's missing from others
+func TestARecipientLookupNamesEveryArgumentThatReachesSomeone(t *testing.T) {
+	schema := json.RawMessage(`{"type":"object","properties":{"mailbox":{"type":"string"},"to":{"type":"string"},"subject":{"type":"string"},"body":{"type":"string"},
+		"cc":{"type":"array","items":{"type":"string"}},"reply_to":{"type":"string"},"notify":{"type":"string","format":"email"},"extraRecipients":{"type":"array"}}}`)
+	l := RecipientLookup{RecipientArg: "to", Others: []string{"cc", "reply_to", "notify", "extraRecipients"}}
+	if msg := CheckRecipientArgs(schema, l); msg != "" {
+		t.Fatalf("every address named: %s", msg)
+	}
+	for _, missing := range []string{"cc", "reply_to", "notify", "extraRecipients"} {
+		m := l
+		m.Others = nil
+		for _, o := range l.Others {
+			if o != missing {
+				m.Others = append(m.Others, o)
+			}
+		}
+		if msg := CheckRecipientArgs(schema, m); !strings.Contains(msg, "must name "+missing) {
+			t.Errorf("%s left out: %q", missing, msg)
+		}
+	}
+	if msg := CheckRecipientArgs(schema, RecipientLookup{RecipientArg: "cc", Others: []string{"to", "reply_to", "notify", "extraRecipients"}}); !strings.Contains(msg, "string arguments") {
+		t.Errorf("a list as the one recipient: %q", msg)
+	}
+	if msg := CheckRecipientArgs(schema, RecipientLookup{RecipientArg: "recipient"}); !strings.Contains(msg, "string arguments") {
+		t.Errorf("a recipient the send doesn't take: %q", msg)
+	}
+	if (RecipientLookup{RecipientArg: "to", Tool: "list", Argument: "with", Items: "a", From: "b", Received: "c", Authenticated: "d", Others: []string{"to"}}).Valid(LookupTool{Name: "send"}) == "" {
+		t.Error("the recipient named again among the others")
 	}
 }

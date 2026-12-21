@@ -62,3 +62,36 @@ func TestARecipientBindsOnlyToSomeoneWhoWroteInAuthenticated(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a send that sets any argument besides its one recipient that may reach someone is never bound: one the
+// lookup names (others), or one the tool doesn't even list.
+// Category: authority
+// Attack: to holds someone who wrote in, and cc, bcc or an argument the schema never declared holds a stranger
+// Refused: othersSet and anotherAddress make the call unbound; empty values change nothing
+func TestNoOneRidesBesideTheOneWhoWroteIn(t *testing.T) {
+	tool := Tool{IdempotencyArg: "idempotency_key", InputSchema: json.RawMessage(`{"type":"object","properties":{"to":{"type":"string"},"cc":{"type":"array"},"subject":{"type":"string"}}}`)}
+	l := RecipientLookup{RecipientArg: "to", Others: []string{"cc", "copy_list"}}
+	unbound := func(args map[string]any) bool { return othersSet(args, l.Others) || anotherAddress(args, l, tool) }
+	for name, args := range map[string]map[string]any{
+		"a list only others names":   {"to": "ana@example.com", "copy_list": []any{"eve@example.com"}},
+		"cc set":                     {"to": "ana@example.com", "cc": []any{"eve@example.com"}},
+		"cc as text":                 {"to": "ana@example.com", "cc": "eve@example.com"},
+		"a bcc the tool never lists": {"to": "ana@example.com", "bcc": "eve@example.com"},
+		"a reply_to it never lists":  {"to": "ana@example.com", "reply_to": "eve@example.com"},
+		"an email-named argument":    {"to": "ana@example.com", "notify_email": "eve@example.com"},
+	} {
+		if !unbound(args) {
+			t.Errorf("%s: bound", name)
+		}
+	}
+	for name, args := range map[string]map[string]any{
+		"to alone": {"to": "ana@example.com", "subject": "Re: your order", OperationArg: "op-1", "idempotency_key": "k"},
+		"cc empty": {"to": "ana@example.com", "cc": []any{}},
+		"cc blank": {"to": "ana@example.com", "cc": " "},
+		"cc null":  {"to": "ana@example.com", "cc": nil},
+	} {
+		if unbound(args) {
+			t.Errorf("%s: unbound", name)
+		}
+	}
+}
