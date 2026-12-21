@@ -1821,12 +1821,17 @@ const errToolsUnclassed = "tools_unclassed: KIFF adds its own count to this Card
 
 // toolsUnclassed says whether body is a gateway Card one of whose tools KIFF
 // has no class for yet (gateway.tools records a tool once its connection is
-// connected).
+// connected), on an account where KIFF adds its own count (guardsOn): only
+// there is "draft it again once connected" true. A record that can't be read
+// says nothing of a tool, so the refusal stays as it was.
 func (h *MandatesHandler) toolsUnclassed(r *http.Request, tenantID string, body mandateBody) bool {
-	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
+	if body.Domain != gatewayDomain || len(body.Grants) == 0 || !h.guardsOn(tenantID) {
 		return false
 	}
-	classes := h.toolClasses(r, tenantID)
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		return false
+	}
 	for _, g := range body.Grants {
 		if tc, ok := classes[g.Action]; !ok || tc.Class == "" {
 			return true
