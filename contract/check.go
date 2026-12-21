@@ -138,6 +138,15 @@ func CheckSettled(r *Registration, mode string) (int, string) {
 			return 0, msg
 		}
 	}
+	if l := r.RecipientLookup; l != nil {
+		if mode == ModeVerify {
+			return 0, "in verify mode KIFF can't read the recipient at the call; leave recipient_lookup empty"
+		}
+		l.RecipientArg, l.Tool, l.Argument = strings.TrimSpace(l.RecipientArg), strings.TrimSpace(l.Tool), strings.TrimSpace(l.Argument)
+		if msg := l.Valid(LookupTool{Name: r.Name, AmountArg: r.AmountArg, ResourceArg: r.ResourceArg, ReadOnly: r.ReadOnly}); msg != "" {
+			return 0, msg
+		}
+	}
 	return scale, ""
 }
 
@@ -245,7 +254,71 @@ func Check(r Registration, tool Tool, outcomeLookup *Tool) (int, string) {
 	if _, msg := CheckSettled(&r, mode); msg != "" {
 		return http.StatusBadRequest, msg
 	}
+	if l := r.RecipientLookup; l != nil {
+		if msg := CheckRecipientArgs(tool.InputSchema, *l); msg != "" {
+			return http.StatusBadRequest, msg
+		}
+	}
 	return 0, ""
+}
+
+// CheckRecipientArgs checks a recipient lookup against the send's schema: its
+// recipient_argument is one of the send's string arguments, and every argument
+// that may reach someone (addressArg) is it or one of its others, so no
+// address goes unchecked beside the one KIFF reads.
+func CheckRecipientArgs(schema json.RawMessage, l RecipientLookup) string {
+	var s struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	}
+	if json.Unmarshal(schema, &s) != nil {
+		return "recipient_lookup needs the send's schema to list its arguments"
+	}
+	var rec struct {
+		Type string `json:"type"`
+	}
+	if raw, ok := s.Properties[l.RecipientArg]; !ok || json.Unmarshal(raw, &rec) != nil || rec.Type != "string" {
+		return "recipient_lookup.recipient_argument must be one of the send's string arguments"
+	}
+	named := map[string]bool{l.RecipientArg: true}
+	for _, o := range l.Others {
+		named[o] = true
+	}
+	for name, raw := range s.Properties {
+		if !named[name] && AddressArg(name, raw) {
+			return "recipient_lookup.others must name " + name + ": it may reach someone, and KIFF checks only who the lookup says"
+		}
+	}
+	return ""
+}
+
+// AddressArg says whether a send's argument may carry who it reaches: an
+// email format (or a list of them), or a name that says so (to, cc, bcc,
+// reply_to, recipients, an email or an address). Named wrongly it's only
+// asked to be listed, never let through.
+func AddressArg(name string, raw json.RawMessage) bool {
+	var p struct {
+		Format string `json:"format"`
+		Items  struct {
+			Format string `json:"format"`
+		} `json:"items"`
+	}
+	_ = json.Unmarshal(raw, &p)
+	for _, f := range []string{p.Format, p.Items.Format} {
+		if f == "email" || f == "idn-email" {
+			return true
+		}
+	}
+	n := strings.ToLower(strings.NewReplacer("_", "", "-", "", ".", "").Replace(name))
+	switch n {
+	case "to", "cc", "bcc", "replyto", "sendto":
+		return true
+	}
+	for _, w := range []string{"recipient", "email", "address"} {
+		if strings.Contains(n, w) {
+			return true
+		}
+	}
+	return strings.HasPrefix(n, "cc") || strings.HasPrefix(n, "bcc")
 }
 
 // SchemaProps reads the top-level properties of a tool's input schema and the

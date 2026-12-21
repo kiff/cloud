@@ -78,6 +78,40 @@ the call doesn't carry its amount, an `amount_lookup`. Each names one of
 the agent's read tools on the same connection, for example
 `{"tool": "stripe_payment_intent", "argument": "intent", "path": "currency"}`.
 
+### Who a send reaches
+
+A tool that sends to someone can name a `recipient_lookup`: the call's
+argument that takes its one recipient, and one of the agent's read tools
+on the same connection that lists the mailbox's messages from an address.
+KIFF makes that read at the call, never the agent, and its answer never
+reaches the agent:
+
+```json
+{"recipient_argument": "to", "tool": "listMessages", "argument": "with",
+ "fixed": {"folder": "inbox"}, "items": "data", "from": "from",
+ "received": "received_at", "authenticated": "authenticated"}
+```
+
+A message counts only when all three say so: it's from that address,
+the mailbox received it (its own time, never a header the sender wrote),
+and the sender's own mail provider vouched for the From (`true` on a
+pass). A recipient that isn't one plain address, a list or a display
+name, never binds. Neither does a read that fails or is slow.
+
+Name the send's other arguments that reach someone in `others`
+(`["cc", "bcc", "reply_to"]`): a call that sets any of them is never
+bound, so no one rides beside the one who wrote in. KIFF refuses a
+lookup when the send's schema has an argument that may reach someone (an
+email format, or a name like `cc` or `recipients`) that isn't the
+recipient or in `others`. At the call, any such argument the call sets,
+listed in the schema or not, leaves the send unbound too.
+
+A Card that opens `irreversible` sends on the person's own count then
+lets a send run on its own only to someone who wrote in within that
+count's window. On a Card set to refuse, any other send is refused,
+`recipient_unbound`. On a Card that holds, it asks as before. Not on
+`verify` connections.
+
 ### Trusted no-effect outcomes
 
 Set `outcome_contract: "terminal_no_effect_v1"` only for a tool that

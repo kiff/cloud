@@ -451,6 +451,19 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		}
 	}
 
+	// A held send keeps its recipient check: a retry that carries none (a
+	// poll that didn't read the mailbox again) is decided on the hold's own
+	// reading, never on less.
+	if found && ex.Request.RecipientChecked && !req.RecipientChecked && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+		req.RecipientChecked, req.RecipientWroteAt = true, ex.Request.RecipientWroteAt
+	}
+	if found && ex.Request.ReachesUnbound && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+		req.ReachesUnbound = true
+		if req.ReachesBy == "" {
+			req.ReachesBy = ex.Request.ReachesBy
+		}
+	}
+
 	if a.purchaseTerms {
 		ms, req = purchaseTermsFor(ms, req)
 	}

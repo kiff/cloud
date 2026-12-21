@@ -27,6 +27,9 @@ import (
 // result (dotted, "currency").
 type UnitLookup = contract.UnitLookup
 
+// RecipientLookup is where a send's recipient is checked (recipient.go).
+type RecipientLookup = contract.RecipientLookup
+
 // UnitParam is the parameter KIFF is told a refused call's unit in: as the
 // read said it, or UnitUnverified (apps/api's GatewayUnitParam).
 const (

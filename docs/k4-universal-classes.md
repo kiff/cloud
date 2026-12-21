@@ -538,7 +538,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       change's too, with no `gate_within`; or, with `gate_why`, the calls that may hand out access. A draft is served
       under the policy it would be issued with: its own, else, on a revision, the Card in force's, else a new Card's,
       which comes home; any value but `owner` refuses, as `policyView` reads it;
-    - `limits`: it runs on its own within a count of all the Card's calls (`mandate.CountedOpening`);
+    - `limits`: it runs on its own within a count of all the Card's calls (`mandate.CountedOpening`). A send whose
+      tool names a `recipient_lookup` runs on its own only to someone who wrote in within that count's window, as
+      the gateway read the mailbox at the call; on a Card set to refuse, any other send is `recipient_unbound`;
     - `open`: an opened delete on a Card with no such count. A sum counts only the calls that carry its parameter, so
       nothing on the Card is sure to count it;
     - `unknown`: the gateway hasn't said whether a call of it may hand out access, and the calls that would get

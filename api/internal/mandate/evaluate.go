@@ -55,6 +55,11 @@ const (
 	// owner didn't open that category for. Refused, never held: opening a
 	// category is a change to the Card, with the approval key.
 	OutcomeCategoryClosed Outcome = "category_closed"
+	// OutcomeRecipientUnbound is a send a Card set to refuse opened, to an
+	// address that isn't someone who wrote in: the gateway read, at the call,
+	// no message from it that its own mail provider vouched for, within the
+	// Card's window for the action (Request.RecipientChecked).
+	OutcomeRecipientUnbound Outcome = "recipient_unbound"
 )
 
 // Request is the proposal being evaluated, reduced to what a mandate
@@ -111,7 +116,25 @@ type Request struct {
 	// gateway read its tables for this call (kiff_class_floor). Empty: the
 	// class itself.
 	ClassFloor string `json:",omitempty"`
-	Subject    string
+	// RecipientChecked: the gateway read, at the call, who it reaches (a send
+	// whose tool names its recipient and a lookup for it). RecipientWroteAt is
+	// when that address last wrote in, as the mailbox received the message and
+	// its own mail provider vouched for its From, or zero when it never did, or
+	// the read failed. Set only from a call the gateway signed. A Card's opening
+	// lets such a send run unasked only to an address that wrote in within the
+	// Card's own window (recipientBound).
+	RecipientChecked bool      `json:",omitempty"`
+	RecipientWroteAt time.Time `json:",omitempty"`
+	// ReachesUnbound: the call is irreversible on a tool that can reach
+	// someone (an address argument, or a send verb) with nothing binding who
+	// (no recipient lookup, no recipients on file). A count never answers it
+	// in its owner's place. Set only from a call the gateway signed.
+	ReachesUnbound bool `json:",omitempty"`
+	// ReachesBy, with ReachesUnbound, is the call's one address argument when
+	// it's also its resource: a Card whose grant scopes it to listed addresses
+	// binds who (scopedRecipient), so its count may answer the call.
+	ReachesBy string `json:",omitempty"`
+	Subject   string
 	// Domain is the current name (slug) of the domain the request is in;
 	// DomainID is that domain's immutable id. A card issued with a
 	// DomainID matches the id, so it survives a rename; one issued before
@@ -406,6 +429,18 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 			}
 		}
 	}
+	// A send the gateway checked the recipient of, on a Card set to refuse:
+	// to anyone who didn't write in within the Card's window, it's refused,
+	// as a Card set to refuse can't ask. A Card that holds asks instead
+	// (CountedOpening).
+	if req.K4 && req.RecipientChecked && req.Class == ClassIrreversible {
+		for _, m := range covering {
+			if m.OnExceed == OnExceedRefuse && !recipientBound(m, req, now) {
+				return Decision{Outcome: OutcomeRecipientUnbound, MandateID: m.ID,
+					Reason: "KIFF couldn't confirm the send goes only to one person who wrote in within this Card's window, as their own mail provider vouched"}, nil
+			}
+		}
+	}
 	// What the action is taken on, then how large it is: both are
 	// outside the Card however much its totals have left, and both would
 	// still refuse on a fresh Card.
@@ -623,9 +658,53 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
 			return false
 		}
+		if (req.ReachesUnbound && !scopedRecipient(m, req)) || (req.RecipientChecked && !recipientBound(m, req, now)) {
+			return false
+		}
 		n++
 	}
 	return n > 0
+}
+
+// scopedRecipient says whether m binds who req reaches by its own terms: every
+// grant of m for req's action scopes the call's one address argument
+// (ReachesBy) to the addresses it lists, so a call to any other is outside the
+// Card (resourceBreach). A door's answer to its listed recipient.
+func scopedRecipient(m Mandate, req Request) bool {
+	if req.ReachesBy == "" {
+		return false
+	}
+	gs := m.grantsFor(req.Action, req.EntityState)
+	for _, g := range gs {
+		if g.Resources == nil || !strings.EqualFold(g.Resources.Parameter, req.ReachesBy) || len(g.Resources.Values) == 0 {
+			return false
+		}
+	}
+	return len(gs) > 0
+}
+
+// recipientBound says whether req's recipient wrote in within m's own window
+// for req's action: the window of the person's count on it (OwnerCountOf),
+// from its start to now, and with several, within every one of them (the
+// narrowest), so a wider count never stretches it. With no such count, a
+// window KIFF can't read, or no message the gateway read, it isn't: a send is
+// opened only on a count the person typed, and only to someone who wrote in.
+func recipientBound(m Mandate, req Request, now time.Time) bool {
+	if req.RecipientWroteAt.IsZero() || req.RecipientWroteAt.After(now) {
+		return false
+	}
+	counted := false
+	for _, a := range m.Aggregates {
+		if !a.OwnerCountOf(req.Action) {
+			continue
+		}
+		start, err := a.Window.Start(now, m.Loc())
+		if err != nil || req.RecipientWroteAt.Before(start) {
+			return false
+		}
+		counted = true
+	}
+	return counted
 }
 
 // BoundedMoney reports whether every Card of ms that covers req and is in

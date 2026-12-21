@@ -39,8 +39,12 @@ type Registration struct {
 	// AmountLookup names the read that says a call's amount (a dispute's),
 	// for a tool whose calls don't carry one: KIFF reads it, never the agent.
 	AmountLookup *UnitLookup `json:"amount_lookup"`
-	Credential   string      `json:"credential"`
-	Description  string      `json:"description"`
+	// RecipientLookup names the read that says whether a send's recipient
+	// wrote in (RecipientLookup): KIFF reads it at the call, never the agent,
+	// and a Card's opening lets the send run unasked only to someone who did.
+	RecipientLookup *RecipientLookup `json:"recipient_lookup"`
+	Credential      string           `json:"credential"`
+	Description     string           `json:"description"`
 	// Title is the name people see. Empty: the vendor's own MCP title, or
 	// its tool's name in words.
 	Title string `json:"title"`
@@ -122,6 +126,61 @@ type UnitLookup struct {
 	Tool     string `json:"tool"`
 	Argument string `json:"argument"`
 	Path     string `json:"path"`
+}
+
+// RecipientLookup is where a send's recipient is checked at the call: the
+// call's RecipientArg is one address; the read tool Tool, called with it as
+// Argument and with Fixed's values, lists the mailbox's messages at Items, and
+// each message's sender at From, when the mailbox received it at Received
+// (RFC 3339, the mailbox's own time, never a header the sender wrote), and its
+// mail provider's verdict on that sender at Authenticated (true only on a
+// pass). A message counts only when all three say so. Others are the call's
+// other arguments that reach someone (cc, bcc, reply_to): a call that sets any
+// of them is never bound, so no one rides beside the one who wrote in.
+type RecipientLookup struct {
+	RecipientArg  string            `json:"recipient_argument"`
+	Others        []string          `json:"others,omitempty"`
+	Tool          string            `json:"tool"`
+	Argument      string            `json:"argument"`
+	Fixed         map[string]string `json:"fixed,omitempty"`
+	Items         string            `json:"items"`
+	From          string            `json:"from"`
+	Received      string            `json:"received"`
+	Authenticated string            `json:"authenticated"`
+}
+
+// Valid reports what is wrong with l as t's recipient lookup, "" when
+// nothing: t is a write, the read is another tool, and every name and path
+// is one KIFF can read.
+func (l RecipientLookup) Valid(t LookupTool) string {
+	switch {
+	case t.ReadOnly:
+		return "recipient_lookup is for a send: a read reaches no one"
+	case !ValidToolName(l.RecipientArg) || l.RecipientArg == t.AmountArg || l.RecipientArg == t.ResourceArg:
+		return "recipient_lookup.recipient_argument must name the call's argument that takes its one recipient"
+	case !ValidToolName(l.Tool) || l.Tool == t.Name:
+		return "recipient_lookup.tool must name another of the account's tools: a read on the same connection"
+	case !ValidToolName(l.Argument):
+		return "recipient_lookup.argument must name the read's argument that takes the address"
+	}
+	seen := map[string]bool{l.RecipientArg: true}
+	for _, o := range l.Others {
+		if !ValidToolName(o) || seen[o] {
+			return "recipient_lookup.others must name the call's other arguments that reach someone, each once and never the recipient_argument"
+		}
+		seen[o] = true
+	}
+	for k, v := range l.Fixed {
+		if !ValidToolName(k) || k == l.Argument || len(v) > 256 {
+			return "recipient_lookup.fixed must name the read's other arguments, each with a short value"
+		}
+	}
+	for name, p := range map[string]string{"items": l.Items, "from": l.From, "received": l.Received, "authenticated": l.Authenticated} {
+		if _, ok := PathSegments(p); !ok {
+			return "recipient_lookup." + name + " must be a dotted path in the read's result, such as messages"
+		}
+	}
+	return ""
 }
 
 // LookupTool is what a lookup is checked against: the tool it looks up for.
