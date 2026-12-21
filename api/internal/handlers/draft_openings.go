@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/auth"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -194,6 +195,8 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 	// The account's Cards in force: a revision that names no policy keeps
 	// its Card's own (OnExceedKeep), so only a new Card's is filled. Unread,
 	// none is filled.
+	// A signed draft is stored as it was signed: its policy is never filled.
+	_, signed := auth.SignedWithFrom(r.Context())
 	inForce, listed := map[string]bool{}, false
 	if h.store == nil {
 		// No store: no Card is known to be new.
@@ -212,7 +215,7 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 			continue
 		}
 		opened := draftOpenings(&body, classes)
-		policed := listed && !inForce[body.ID] && draftPolicy(&body, classes)
+		policed := listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
 		if !opened && !policed {
 			continue
 		}
@@ -325,14 +328,27 @@ func openingsRead(r *http.Request, got string, guardAdded bool) bool {
 // holding a read for its owner. Any other Card is left as drafted (the
 // owner's hold, the default for a new Card): a write past a figure the person
 // names alone holds for them, and a pay's Card always does. A tool whose
-// class isn't read, or isn't known, leaves the Card as it is.
-func draftPolicy(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
+// class isn't read, or isn't known, leaves the Card as it is, and so does a
+// count of 0 (the person's "ask me each time").
+func draftPolicy(body *mandateBody, tenantID string, classes map[string]tooloutcome.ToolClass) bool {
 	if strings.TrimSpace(body.OnExceed) != "" || body.Domain != gatewayDomain || len(body.Grants) == 0 {
 		return false
 	}
 	for _, g := range body.Grants {
 		tc, ok := classes[g.Action]
 		if !ok || tc.Class != mandate.ClassRead || len(g.Opens) > 0 || g.Purchase != nil {
+			return false
+		}
+	}
+	// A count of 0 is the person's "ask me each time": it holds every call
+	// for them, so the Card keeps the owner's hold. A Card that doesn't read
+	// as one is left too.
+	m, err := draftMandate(*body, tenantID)
+	if err != nil {
+		return false
+	}
+	for _, g := range m.Grants {
+		if m.StopsCallsOf(g.Action, nil) || m.StopsPerItemOf(g.Action) {
 			return false
 		}
 	}

@@ -269,10 +269,18 @@ func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 	// A plain write: ungated as a read is, yet not a read.
 	withPlainWrite := reads("sam-write", "")
 	withPlainWrite["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "no_such_tool"}}
+	// The person's "ask me each time": a count of 0 holds every call for them.
+	zero := reads("sam-zero", "")
+	zero["aggregates"] = []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}
 	unclassed := reads("sam-unclassed", "")
 	unclassed["grants"] = []map[string]any{{"action": "list_tickets"}, {"action": "fetch_ticket_unclassed"}}
-	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "sam",
-		"cards": []any{reads("sam-reads", ""), reads("sam-reads-owner", "owner"), withWrite, withPlainWrite, unclassed}})
+	// Submitted as Coach submits a draft, unsigned: the person signs it at approval.
+	body := map[string]any{"agent_id": "sam",
+		"cards": []any{reads("sam-reads", ""), reads("sam-reads-owner", "owner"), withWrite, withPlainWrite, unclassed, zero}}
+	rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", body)
+	var d map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &d)
+	code := rr.Code
 	if code != http.StatusCreated {
 		t.Fatalf("drafting: %d %v", code, d)
 	}
@@ -280,7 +288,7 @@ func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 	for _, c := range d["cards"].([]any) {
 		got[c.(map[string]any)["id"].(string)] = c.(map[string]any)["on_exceed"]
 	}
-	want := map[string]any{"sam-reads": "refuse", "sam-reads-owner": "owner", "sam-mixed": "owner", "sam-write": "owner", "sam-unclassed": "owner"}
+	want := map[string]any{"sam-reads": "refuse", "sam-reads-owner": "owner", "sam-mixed": "owner", "sam-write": "owner", "sam-unclassed": "owner", "sam-zero": "owner"}
 	for id, w := range want {
 		if got[id] != w {
 			t.Errorf("%s: on_exceed %v, want %v", id, got[id], w)
@@ -308,5 +316,19 @@ func TestARevisionKeepsItsCardsOwnPolicy(t *testing.T) {
 	out, status, _ := h.fillOpenings(httptest.NewRequest(http.MethodPost, "/", nil), "t1", []json.RawMessage{raw}, "")
 	if status != 0 || string(out[0]) != string(raw) {
 		t.Fatalf("a revision's policy was filled: %d %s", status, out[0])
+	}
+}
+
+// A signed draft is stored as it was signed: KIFF never fills its policy.
+func TestASignedDraftsPolicyIsNeverFilled(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"list_tickets": {Class: "read"}}
+	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore()}
+	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	req = req.WithContext(auth.WithSignedWith(req.Context(), auth.SignedWith{Key: auth.KeyCritical}))
+	out, status, _ := h.fillOpenings(req, "t1", []json.RawMessage{raw}, "")
+	if status != 0 || string(out[0]) != string(raw) {
+		t.Fatalf("a signed draft's policy was filled: %d %s", status, out[0])
 	}
 }
