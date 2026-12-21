@@ -575,7 +575,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	// ceiling KIFF adds is named in the digest the owner signs, as an opening
 	// it fills is, and never drawn.
 	var guarded []int
-	if h.guardOnAccept {
+	if h.guardsOn(tenantID) {
 		cards, ch, status, msg := h.ceilingFirst(r, tenantID, body.Cards, true)
 		if status != 0 {
 			return nil, status, msg
@@ -702,7 +702,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	raw = filled
 	var guarded []int
 	_, signed := auth.SignedWithFrom(r.Context())
-	if h.guardOnAccept {
+	if h.guardsOn(tenantID) {
 		// KIFF's ceiling goes into the Cards before they're read, worded and
 		// versioned: a Card it bounds by its ceiling alone has no total of its
 		// own. A signed draft is never made wider: a ceiling KIFF would remove

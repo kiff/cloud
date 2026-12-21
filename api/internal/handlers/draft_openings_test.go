@@ -254,7 +254,7 @@ permissions:
 func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{"list_tickets": {Class: "read"}, "fetch_ticket": {Class: "read"}, "refund": {Class: "irreversible"}, "no_such_tool": {Class: "write"}}
-	r := newDraftRigOn(t, stubDomainSource{yaml: ticketsYAML}, WithMandatesToolTitles(tools))
+	r := newDraftRigOn(t, stubDomainSource{yaml: ticketsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"}))
 	reads := func(id string, policy string) map[string]any {
 		c := map[string]any{"id": id, "subject": "sam", "domain": "gateway",
 			"grants":     []map[string]any{{"action": "list_tickets"}, {"action": "fetch_ticket"}},
@@ -306,7 +306,7 @@ func TestADraftsReadsOnlyCardRefusesPastItsCount(t *testing.T) {
 func TestARevisionKeepsItsCardsOwnPolicy(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{"list_tickets": {Class: "read"}}
-	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore()}
+	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore(), guardOnAccept: true}
 	m := mandate.Mandate{TenantID: "t1", ID: "sam-reads", Subject: "sam", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
 		Grants: []mandate.Grant{{Action: "list_tickets"}}}
 	if err := h.store.Issue(context.Background(), m, "test"); err != nil {
@@ -323,12 +323,23 @@ func TestARevisionKeepsItsCardsOwnPolicy(t *testing.T) {
 func TestASignedDraftsPolicyIsNeverFilled(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{"list_tickets": {Class: "read"}}
-	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore()}
+	h := &MandatesHandler{titles: tools, store: mandate.NewMemoryStore(), guardOnAccept: true}
 	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
 	req := httptest.NewRequest(http.MethodPost, "/", nil)
 	req = req.WithContext(auth.WithSignedWith(req.Context(), auth.SignedWith{Key: auth.KeyCritical}))
 	out, status, _ := h.fillOpenings(req, "t1", []json.RawMessage{raw}, "")
 	if status != 0 || string(out[0]) != string(raw) {
 		t.Fatalf("a signed draft's policy was filled: %d %s", status, out[0])
+	}
+}
+
+// The fill is on only where KIFF's own fills are (guardsOn): another account's reads Card is left as drafted.
+func TestAReadsCardIsLeftAsDraftedWhereKIFFsFillsAreOff(t *testing.T) {
+	t.Parallel()
+	h := &MandatesHandler{titles: classedTools{"list_tickets": {Class: "read"}}, store: mandate.NewMemoryStore(), guardOnAcceptTenants: map[string]bool{"t_test": true}}
+	raw, _ := json.Marshal(map[string]any{"id": "sam-reads", "subject": "sam", "domain": "gateway", "grants": []map[string]any{{"action": "list_tickets"}}})
+	out, status, _ := h.fillOpenings(httptest.NewRequest(http.MethodPost, "/", nil), "t1", []json.RawMessage{raw}, "")
+	if status != 0 || string(out[0]) != string(raw) {
+		t.Fatalf("filled where KIFF's fills are off: %d %s", status, out[0])
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -16,6 +17,28 @@ import (
 // guard is accepted as validateGuard allows, as before.
 func WithGuardOnAccept(on bool) MandatesOption {
 	return func(h *MandatesHandler) { h.guardOnAccept = on }
+}
+
+// WithGuardOnAcceptFor turns KIFF's own ceiling on for these accounts alone
+// (KIFF_GUARD_ON_ACCEPT_TENANTS): a test account tries it before every account
+// takes it. Blank ids are passed over.
+func WithGuardOnAcceptFor(tenants []string) MandatesOption {
+	return func(h *MandatesHandler) {
+		for _, t := range tenants {
+			if t = strings.TrimSpace(t); t != "" {
+				if h.guardOnAcceptTenants == nil {
+					h.guardOnAcceptTenants = map[string]bool{}
+				}
+				h.guardOnAcceptTenants[t] = true
+			}
+		}
+	}
+}
+
+// guardsOn says whether KIFF's own ceiling is on for tenantID: on every
+// account (WithGuardOnAccept), or on that one (WithGuardOnAcceptFor).
+func (h *MandatesHandler) guardsOn(tenantID string) bool {
+	return h.guardOnAccept || h.guardOnAcceptTenants[tenantID]
 }
 
 // guardsOnAccept is raw with KIFF's ceiling as KIFF's rules give it: each
@@ -302,7 +325,7 @@ func unmarkedCeilingWhy(cards, inForce []mandate.Mandate) string {
 // shape unmarked, as some did until the ceiling's mark was written, and its
 // Card is issued as before.
 func (h *MandatesHandler) unmarkedCeilingRefusal(r *http.Request, tenantID string, cards []mandate.Mandate) (int, string) {
-	if !h.guardOnAccept || !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
+	if !h.guardsOn(tenantID) || !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
 		return 0, ""
 	}
 	existing, err := h.store.List(r.Context(), tenantID)

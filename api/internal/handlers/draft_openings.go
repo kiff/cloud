@@ -215,7 +215,8 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 			continue
 		}
 		opened := draftOpenings(&body, classes)
-		policed := listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
+		// With KIFF's ceiling (guardsOn): the account takes KIFF's fills together.
+		policed := h.guardsOn(tenantID) && listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
 		if !opened && !policed {
 			continue
 		}
