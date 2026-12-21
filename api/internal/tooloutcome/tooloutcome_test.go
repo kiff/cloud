@@ -356,6 +356,21 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 			t.Errorf("%s: HandsOut %v HandsOutEvery %v HandsOutRead %v, want %v", name, tc.HandsOut, tc.HandsOutEvery, tc.HandsOutRead, want)
 		}
 	}
+	// The object a tool acts on, and the one its lookup reads: none until the
+	// gateway has the columns, then as stored, a unit lookup's argument first.
+	if tc := got["reviewed"]; tc.Resource != "" || tc.LookupArg != "" {
+		t.Fatalf("before resource_arg and the lookups: %+v", tc)
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN resource_arg text NOT NULL DEFAULT '', ADD COLUMN unit_lookup jsonb, ADD COLUMN amount_lookup jsonb;
+		INSERT INTO gateway.tools (tenant_id, name, class, resource_arg, unit_lookup, amount_lookup) VALUES
+		('t1', 'refund', 'money', 'charge', '{"tool":"read_charge","argument":"charge","path":"currency"}', NULL),
+		('t1', 'dispute', 'money', 'dispute', NULL, '{"tool":"read_dispute","argument":"dispute","path":"amount"}')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.ToolClasses(ctx, "t1")
+	if err != nil || got["refund"].Resource != "charge" || got["refund"].LookupArg != "charge" || got["dispute"].LookupArg != "dispute" || got["reviewed"].Resource != "" {
+		t.Fatalf("after resource_arg and the lookups: %+v %+v %v", got["refund"], got["dispute"], err)
+	}
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call

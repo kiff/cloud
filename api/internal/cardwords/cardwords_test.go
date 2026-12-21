@@ -616,3 +616,26 @@ func TestARefusedCardInFrench(t *testing.T) {
 		t.Errorf("fr: %q %v", got, err)
 	}
 }
+
+// KIFF's fill from a tool's data (one refund per charge, for ever) is KIFF's, as its safety ceiling is: enforced, but
+// never drawn as a limit the owner set. The same count with no origin is the owner's, and drawn.
+func TestKIFFsTotalFromDataIsNeverDrawnAsTheOwners(t *testing.T) {
+	refund := Grant{Action: "refund", PerAction: []PerAction{{Quantity: "sum(amount_cents)", Max: 500, Unit: "EUR", Scale: 2}},
+		Opens: []Opening{{Class: mandate.ClassMoney}}, Amount: "amount_cents"}
+	card := func(origin string) Card {
+		return Card{Grants: []Grant{refund}, Aggregates: []Aggregate{
+			{Quantity: "sum(amount_cents)", Limit: 5000, Window: "calendar_day", Unit: "EUR", Scale: 2},
+			{Quantity: "count", Limit: 1, Window: "lifetime", Per: "charge", Origin: origin}}}
+	}
+	kiffs, err := Lines(card(string(mandate.OriginData)), nil, en)
+	if err != nil {
+		t.Fatal(err)
+	}
+	owners, err := Lines(card(""), nil, en)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(owners) != len(kiffs)+1 {
+		t.Fatalf("the owner's count drawn, KIFF's not: owner's %q, KIFF's %q", owners, kiffs)
+	}
+}

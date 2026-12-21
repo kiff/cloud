@@ -11,6 +11,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -387,5 +388,134 @@ func TestTheEveryAccountSwitchDoesntFillAReadsCard(t *testing.T) {
 	out, status, _ := h.fillOpenings(httptest.NewRequest(http.MethodPost, "/", nil), "t1", []json.RawMessage{raw}, "")
 	if status != 0 || string(out[0]) != string(raw) {
 		t.Fatalf("filled by the every-account switch: %d %s", status, out[0])
+	}
+}
+
+// refundsYAML is the gateway domain with a refund of a charge, a refund of something else, and a read.
+const refundsYAML = `domain: gateway
+entity: ToolCall
+events: [TOOL_CALL_REQUESTED]
+states: [requested]
+transitions:
+  - on: TOOL_CALL_REQUESTED
+    from: ""
+    to: requested
+actions:
+  - name: create_refund
+    allowed_states: [requested]
+    parameters:
+      - name: charge
+        type: string
+    required_permissions: [tools.create_refund]
+    risk: medium
+    approval: never
+    executor: cloud.proxy
+  - name: payout
+    allowed_states: [requested]
+    parameters:
+      - name: account
+        type: string
+    required_permissions: [tools.payout]
+    risk: medium
+    approval: never
+    executor: cloud.proxy
+  - name: refund_invoice
+    allowed_states: [requested]
+    parameters:
+      - name: invoice
+        type: string
+    required_permissions: [tools.refund_invoice]
+    risk: medium
+    approval: never
+    executor: cloud.proxy
+  - name: get_charge
+    allowed_states: [requested]
+    parameters:
+      - name: charge
+        type: string
+    required_permissions: [tools.get_charge]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: list_charges
+    allowed_states: [requested]
+    required_permissions: [tools.list_charges]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+permissions:
+  roles:
+    gateway_agent: [tools.create_refund, tools.payout, tools.get_charge, tools.list_charges, tools.refund_invoice]
+`
+
+// One refund per charge comes from the tool's own data, never from Coach remembering it: on an account named, a new
+// Card whose grants are a money tool that acts on one object its lookup reads (a refund of a charge) gets one call
+// per charge, for ever. A Card with a read beside it (a total counts every call on its Card), a money tool naming no
+// object or looking up another, or a Card that already counts per charge is left as drafted; another account too.
+func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{
+		"create_refund": {Class: "money", Resource: "charge", LookupArg: "charge"},
+		"payout":        {Class: "money", Resource: "account", LookupArg: "payment"},
+		"list_charges":  {Class: "read"},
+		// A read that names the charge and looks it up: a read, so never counted.
+		"get_charge": {Class: "read", Resource: "charge", LookupArg: "charge"},
+		// A refund of another kind of object: one Card can't count one per both.
+		"refund_invoice": {Class: "money", Resource: "invoice", LookupArg: "invoice"},
+	}
+	card := func(id string, actions ...string) map[string]any {
+		var grants []map[string]any
+		for _, a := range actions {
+			grants = append(grants, map[string]any{"action": a})
+		}
+		return map[string]any{"id": id, "subject": "sam", "domain": "gateway", "on_exceed": "refuse", "grants": grants,
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
+	}
+	already := card("sam-already", "create_refund")
+	already["aggregates"] = []map[string]any{{"quantity": "count", "limit": 1, "window": "lifetime", "per": "charge"}}
+	perCharge := func(rig *draftRig) map[string]int {
+		cards := []any{card("sam-refund", "create_refund"), card("sam-beside", "create_refund", "list_charges"),
+			card("sam-read-beside", "create_refund", "get_charge"), card("sam-two", "create_refund", "refund_invoice"), card("sam-payout", "payout"), already}
+		rr := do(t, rig.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "cards": cards})
+		if rr.Code != http.StatusCreated {
+			t.Fatalf("drafting: %d %s", rr.Code, rr.Body.String())
+		}
+		var d struct {
+			Cards []struct {
+				ID         string           `json:"id"`
+				Aggregates []map[string]any `json:"aggregates"`
+			} `json:"cards"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &d)
+		got := map[string]int{}
+		for _, c := range d.Cards {
+			for _, a := range c.Aggregates {
+				// KIFF's own: marked as its fill from the tool's data, never the owner's.
+				if a["origin"] == "data" && a["per"] != nil && a["per"] != "" && a["window"] == "lifetime" && a["limit"] == float64(1) {
+					got[c.ID]++
+				}
+			}
+		}
+		return got
+	}
+	got := perCharge(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})))
+	// sam-already keeps the owner's own count, unmarked, and gets no second.
+	if want := map[string]int{"sam-refund": 1}; !maps.Equal(got, want) {
+		t.Fatalf("one per charge on the named account: %v, want %v", got, want)
+	}
+	got = perCharge(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true)))
+	if want := map[string]int{}; !maps.Equal(got, want) {
+		t.Fatalf("on an account not named: %v, want %v", got, want)
+	}
+	// The owner reads what KIFF added: the digest names the total.
+	before, _ := json.Marshal(card("sam-refund", "create_refund"))
+	after := mandateBody{}
+	_ = json.Unmarshal(before, &after)
+	if !draftOnePerObject(&after, tools) {
+		t.Fatal("nothing added")
+	}
+	filled, _ := json.Marshal(after)
+	if openingsDigest([]json.RawMessage{before}, []json.RawMessage{filled}, nil) == openingsDigest([]json.RawMessage{before}, []json.RawMessage{before}, nil) {
+		t.Fatal("an added total isn't in the digest the owner signs")
 	}
 }
