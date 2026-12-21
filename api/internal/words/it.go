@@ -70,7 +70,7 @@ var it = Words{
 		"mandate_unreadable_resource":      "KIFF non ha potuto leggere su cosa agiva.",
 		"mandate_not_covered":              "Nessuna Card copre questo strumento.",
 		"mandate_category_closed":          "È chiuso sulla tua Card finché non lo apri.",
-		"mandate_recipient_unbound":        "Era indirizzato a qualcuno che non ti ha scritto nel periodo della tua Card, quindi la tua Card l'ha rifiutato.",
+		"mandate_recipient_unbound":        "La tua Card lo lascia partire in automatico soltanto verso una persona che ti ha scritto nel periodo della tua Card, e KIFF non ha potuto confermarlo qui, quindi la tua Card l'ha rifiutato.",
 		"mandate_expired":                  "La sua Card è scaduta.",
 		"no_mandate_issued":                "Nessuna Card copre questo strumento.",
 		"amount_unit_mismatch":             "Era in una valuta diversa da quella della Card.",

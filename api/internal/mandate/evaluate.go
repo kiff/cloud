@@ -437,7 +437,7 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 		for _, m := range covering {
 			if m.OnExceed == OnExceedRefuse && !recipientBound(m, req, now) {
 				return Decision{Outcome: OutcomeRecipientUnbound, MandateID: m.ID,
-					Reason: "the address isn't someone who wrote in within this Card's window, as their own mail provider vouched"}, nil
+					Reason: "KIFF couldn't confirm the send goes only to one person who wrote in within this Card's window, as their own mail provider vouched"}, nil
 			}
 		}
 	}
