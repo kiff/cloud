@@ -534,6 +534,9 @@ func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
 		"payout_renamed": {Class: "money", Resource: "account", LookupArg: "id", LookupVendor: "payment"},
 		"refund_invoice": {Class: "money", Resource: "invoice", LookupArg: "invoice"},
 		"list_charges":   {Class: "read"},
+		// The tool renames its own resource: its vendor's name is what's compared, its own is what's counted.
+		"refund_rv":     {Class: "money", Resource: "charge_id", ResourceVendor: "charge", LookupArg: "charge"},
+		"refund_rv_off": {Class: "money", Resource: "charge", ResourceVendor: "account", LookupArg: "charge"},
 	}
 	card := func(actions ...string) *mandateBody {
 		b := &mandateBody{Domain: gatewayDomain}
@@ -554,13 +557,15 @@ func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
 		{[]string{"payout_renamed"}, false, "lookup_reads_another"},
 		{[]string{"refund_renamed", "refund_invoice"}, false, "two_objects"},
 		{[]string{"refund_renamed", "list_charges"}, false, "another_grant_beside"},
+		{[]string{"refund_rv"}, true, ""},
+		{[]string{"refund_rv_off"}, false, "lookup_reads_another"},
 	} {
 		b := card(c.actions...)
 		why := onePerObjectSkip(b, classes, true, false, false)
 		if got := draftOnePerObject(b, classes); got != c.filled || why != c.why {
 			t.Errorf("%v: filled %v (want %v), skipped for %q (want %q)", c.actions, got, c.filled, why, c.why)
 		}
-		if c.filled && (len(b.Aggregates) != 1 || b.Aggregates[0].Per != "charge") {
+		if c.filled && (len(b.Aggregates) != 1 || b.Aggregates[0].Per != classes[c.actions[0]].Resource) {
 			t.Errorf("%v: counted per %+v, want the refund's own argument", c.actions, b.Aggregates)
 		}
 	}
