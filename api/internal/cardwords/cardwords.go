@@ -421,7 +421,9 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
 		}
 	}
-	if asks {
+	// A wait the Card names is said as before; KIFF's default only where a
+	// call can ask (mayAsk), so a Card with nothing to pass says no wait.
+	if asks && (c.HoldFor > 0 || mayAsk(c)) {
 		if line := noAnswer(c.HoldFor, w); line != "" {
 			out = append(out, line)
 		}
@@ -429,15 +431,33 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	return out, nil
 }
 
+// mayAsk says whether some call on c can reach its owner for an answer: a
+// cap or a total of the owner's it can pass, or a gate KIFF serves as
+// asking. A Card with none of these never asks, so its lines say no wait.
+func mayAsk(c Card) bool {
+	for _, g := range c.Grants {
+		if len(g.PerAction) > 0 || g.EveryCallAsks {
+			return true
+		}
+		for _, o := range g.Opens {
+			if o.EachAsks || o.AccessAsks {
+				return true
+			}
+		}
+	}
+	return slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return !kiffs(a) })
+}
+
 // noAnswer is the line that says how long a call that asks the owner waits
-// for their answer before it is refused, for a wait other than KIFF's
-// default; "" for the default. The wait is said in days, else hours, else
-// minutes, whichever is whole, and never longer than it is: a wait of 90
-// seconds reads as one minute, so the owner is never told they have time
-// they don't.
+// for their answer before it is refused: the Card's own wait, or KIFF's
+// default where it names none (mandate.DefaultHoldExpiry), so the owner is
+// told the wait on every Card that asks. The wait is said in days, else
+// hours, else minutes, whichever is whole, and never longer than it is: a
+// wait of 90 seconds reads as one minute, so the owner is never told they
+// have time they don't.
 func noAnswer(d time.Duration, w *words.Words) string {
-	if d <= 0 || d == mandate.DefaultHoldExpiry {
-		return ""
+	if d <= 0 {
+		d = mandate.DefaultHoldExpiry
 	}
 	switch {
 	case d%(24*time.Hour) == 0:
