@@ -1813,11 +1813,12 @@ func draftCurrentKeys(current map[string]any) {
 const errNoAggregate = "a mandate with no aggregate bounds nothing"
 
 // errToolsUnclassed answers a gateway Card with no total whose tools KIFF
-// hasn't classed yet, their connection not connected: KIFF adds its own
-// count to such a Card once it knows what the tools do (mandate.NeedsGuard),
-// so the agent drafts it again then, and never asks the owner for a figure.
-const errToolsUnclassed = "tools_unclassed: KIFF adds its own count to this Card once its tools' connection is connected " +
-	"and KIFF knows what they do; draft it again then, with no total of your own, and ask the owner for no figure"
+// hasn't classed yet, their connection not connected. KIFF adds its own count
+// only to the kinds of Card its rules give one (mandate.NeedsGuard), which it
+// can tell only once it knows what the tools do: so the agent drafts the Card
+// again then, and asks the owner for no figure before KIFF has answered it.
+const errToolsUnclassed = "tools_unclassed: KIFF doesn't know yet what this Card's tools do, as their connection isn't connected: " +
+	"draft it again once it is, when KIFF adds its own count where its rules give one; until KIFF answers that draft, ask the owner for no figure"
 
 // toolsUnclassed says whether body is a gateway Card one of whose tools KIFF
 // has no class for yet (gateway.tools records a tool once its connection is
