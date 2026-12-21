@@ -86,6 +86,8 @@ func TestCardGrammarLoaderFailsClosed(t *testing.T) {
 		"no guard":                            strings.Replace(good, `"guard":`, `"guard_off":`, 1),
 		"trailing data":                       good + "{}",
 		"min above max":                       strings.Replace(good, `"hold_expiry_min_seconds": 60`, `"hold_expiry_min_seconds": 700000`, 1),
+		"default above max":                   strings.Replace(good, `"hold_expiry_default_seconds": 600`, `"hold_expiry_default_seconds": 700000`, 1),
+		"default below min":                   strings.Replace(good, `"hold_expiry_default_seconds": 600`, `"hold_expiry_default_seconds": 30`, 1),
 		"a quantity, no shape":                strings.Replace(good, `{"id": "count", "parameter": false, "per_action": false}`, `{"id": "count"}`, 1),
 	}
 	for name, broken := range cases {
