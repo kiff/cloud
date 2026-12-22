@@ -86,6 +86,23 @@ func trialDraftFrom(ctx context.Context) string {
 	return s
 }
 
+type practiceKey struct{}
+
+// withPractice marks ctx as deciding a practice run's read, made for real on
+// the Cards in force. It's only ever stricter than a call without it.
+func withPractice(ctx context.Context) context.Context {
+	return context.WithValue(ctx, practiceKey{}, true)
+}
+
+func practicing(ctx context.Context) bool {
+	v, _ := ctx.Value(practiceKey{}).(bool)
+	return v
+}
+
+// asksNoOne says a call that would ask its owner is refused instead
+// (trialWouldAsk): a trial's, and a practice run's.
+func asksNoOne(ctx context.Context) bool { return trialDraftFrom(ctx) != "" || practicing(ctx) }
+
 // trialRefusal refuses a trial's call unless its trial is open: the
 // draft is the agent's own and being tried, its Cards not lapsed. Recorded
 // under the trial, so its counts include it.

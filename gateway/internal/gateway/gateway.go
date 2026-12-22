@@ -102,6 +102,9 @@ type Tool struct {
 	// leaves nothing to send it: KIFF lowers such a create on its own terms
 	// (draftFixed), and only from irreversible to write.
 	DraftFixed *DraftFixed
+	// ReadMark is which list its relay's read-only mark comes from
+	// (contract.ReadMark), "" for none kept or the app's own say.
+	ReadMark string
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
@@ -177,6 +180,9 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
+	// practice: a practice run's read KIFF is sure of (surelyReads), made for
+	// real. Set only by callTool.
+	practice bool
 	// asked: the tool is one the connection service asked KIFF to class
 	// before it connects it (classify_route.go), so it is on one of its
 	// grants, as onPlanqueGrant reads a connected tool. Set only by that
@@ -1300,12 +1306,16 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		}
 		if !sends {
 			// A trial's call is decided and never sent: no invocation, no
-			// proposal, nothing forwarded. Reads included: a tool's read-only
-			// flag can be a model's claim no vendor confirmed (kiff/agents#139),
-			// so it can't decide what a trial sends.
-			return a.trialResult(ctx, t, params), "", nil
+			// proposal, nothing forwarded. But for a read KIFF is sure of, which
+			// goes on below as any call, once the Cards allow it (practice.go).
+			out, read := a.trialResult(ctx, t, params)
+			if !read {
+				return out, "", nil
+			}
+			t.practice = true
+		} else {
+			a.trialDraft = a.trial
 		}
-		a.trialDraft = a.trial
 	}
 	argsJSON, _ := json.Marshal(args)
 
@@ -1347,7 +1357,7 @@ func operationReused(op string) json.RawMessage {
 func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, body json.RawMessage) kiffapi.Proposal {
 	words := tafWordsFrom(ctx)
 	p := kiffapi.Proposal{ID: in.Key, Domain: Domain, EntityID: in.Key, EntityType: "ToolCall",
-		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
+		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, Practice: t.practice, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}
@@ -1971,7 +1981,7 @@ type PostgresCatalog struct{ Pool *pgxpool.Pool }
 
 func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	rows, err := c.Pool.Query(ctx, `SELECT name, title, description, input_schema, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
-		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, output_schema,
+		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, output_schema, read_mark,
 		COALESCE(NULLIF(t.paused_reason, ''),
 			(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 			             ELSE 'a check of an earlier call didn''t hold' END
@@ -1991,7 +2001,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 		var t Tool
 		var schema, fixed, unit, amount, profile, pins, draft, output, recipient []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
-			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &output,
+			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &output, &t.ReadMark,
 			&t.Paused, &profile, &recipient); err != nil {
 			return nil, err
 		}

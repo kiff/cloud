@@ -18,9 +18,9 @@ import (
 // A trial's call is decided by apps/api against the agent's Cards (POST
 // /v1/gateway/trial) and never sent: it creates no invocation, asks for no
 // proposal, and reaches no tool. Its result says what KIFF would do, as a
-// plain result the agent reads and goes on from. Reads are no exception: a
-// tool's read-only flag may be a model's claim that no vendor confirmed
-// (kiff/agents#139), and a "read" that writes must not run in a trial.
+// plain result the agent reads and goes on from. A read is an exception only
+// where KIFF itself is sure of it, never on the tool's read-only flag alone
+// (practice.go): a "read" that writes must not run in a trial.
 
 // TrialHeader carries a trial's draft: "live" for the agent's Cards as
 // they stand, or the id of the draft whose Cards decide.
@@ -63,24 +63,21 @@ type TrialDecision struct {
 	Title string `json:"title,omitempty"`
 }
 
-// trialResult decides a trial's write and sends nothing. When KIFF can't
-// be asked, the write counts as refused; it is never sent either way.
-func (a *agent) trialResult(ctx context.Context, t Tool, params map[string]any) json.RawMessage {
-	var d kiffapi.TrialDecision
-	var err error
-	if a.trialRun == "" {
-		// Without its run its earlier writes can't be counted: each would
-		// look like the first, overstating what the version can do.
-		d = kiffapi.TrialDecision{Decision: "refused", Message: "this trial names no run (" + TrialRunHeader + "), so its earlier writes can't be counted"}
-	} else {
-		d, err = a.g.API.Trial(ctx, a.key, kiffapi.TrialCall{ActionName: t.Name, Parameters: a.withHold(params), Draft: a.trial, Run: a.trialRun})
+// trialResult decides a trial's call and sends nothing. When KIFF can't
+// be asked, the call counts as refused; it is never sent either way. read says
+// the call is a read to make for real: one KIFF is sure of, allowed on the
+// Cards of the draft being tried and on those in force, which nobody would be
+// asked about.
+func (a *agent) trialResult(ctx context.Context, t Tool, params map[string]any) (out json.RawMessage, read bool) {
+	td := a.trialDecision(ctx, t, params, a.trial)
+	sure := t.surelyReads(params)
+	if sure && td.Decision == "allowed" && a.trial != trialLive {
+		// A version's wider read waits for its signature: what's read is what
+		// the person signed already.
+		td = a.trialDecision(ctx, t, params, trialLive)
 	}
-	td := TrialDecision{Decision: d.Decision, Reason: d.Message, Title: t.Title}
-	if err != nil {
-		td = TrialDecision{Decision: "refused", Reason: "KIFF couldn't decide this call", Title: t.Title}
-		if a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: trial call not decided", slog.String("tool", t.Name), slog.String("err", err.Error()))
-		}
+	if sure && td.Decision == "allowed" {
+		return nil, true
 	}
 	var text string
 	switch td.Decision {
@@ -93,10 +90,30 @@ func (a *agent) trialResult(ctx context.Context, t Tool, params map[string]any) 
 		text = "Trial: KIFF would refuse this call: " + strings.TrimSuffix(td.Reason, ".") + "."
 	}
 	if t.ReadOnly {
-		text += " In a trial nothing is sent, reads included, so there is no data: go on as if it had answered."
+		text += " It wasn't looked at in this practice run, so you have no data from it. Say what you couldn't look at, and never make up what it holds."
 	} else {
 		text += " Nothing was sent; go on as if it were done."
 	}
 	return withCall(mcp.TextResult(text, false),
-		Call{State: "trial", Sent: "no", Retry: "none", Trial: &td})
+		Call{State: "trial", Sent: "no", Retry: "none", Trial: &td}), false
+}
+
+// trialLive is a trial decided on the Cards in force.
+const trialLive = "live"
+
+// trialDecision is KIFF's decision on a trial's call on draft's Cards.
+func (a *agent) trialDecision(ctx context.Context, t Tool, params map[string]any, draft string) TrialDecision {
+	if a.trialRun == "" {
+		// Without its run its earlier writes can't be counted: each would
+		// look like the first, overstating what the version can do.
+		return TrialDecision{Decision: "refused", Reason: "this trial names no run (" + TrialRunHeader + "), so its earlier writes can't be counted", Title: t.Title}
+	}
+	d, err := a.g.API.Trial(ctx, a.key, kiffapi.TrialCall{ActionName: t.Name, Parameters: a.withHold(params), Draft: draft, Run: a.trialRun})
+	if err != nil {
+		if a.g.Logger != nil {
+			a.g.Logger.WarnContext(ctx, "gateway: trial call not decided", slog.String("tool", t.Name), slog.String("err", err.Error()))
+		}
+		return TrialDecision{Decision: "refused", Reason: "KIFF couldn't decide this call", Title: t.Title}
+	}
+	return TrialDecision{Decision: d.Decision, Reason: d.Message, Title: t.Title}
 }
