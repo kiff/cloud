@@ -52,8 +52,8 @@ func TestFixedArgumentIsSentAndNestedAmountDecided(t *testing.T) {
 	for _, p := range r.api.params {
 		params = p
 	}
-	// Beside them, the call's class (K4), which the gateway always sends.
-	if params["amount"] != int64(2000) || params["charge"] != "ch_1" || params[gateway.ClassParam] == nil || params[gateway.ClassFloorParam] != params[gateway.ClassParam] || params[gateway.AmountArgParam] != "amount" || len(params) != 5 {
+	// Beside them, the call's class (K4), which the gateway always sends, and its amount's argument and currency.
+	if params["amount"] != int64(2000) || params["charge"] != "ch_1" || params[gateway.ClassParam] == nil || params[gateway.ClassFloorParam] != params[gateway.ClassParam] || params[gateway.AmountArgParam] != "amount" || params[gateway.AmountCurrencyParam] != "EUR" || len(params) != 6 {
 		t.Fatalf("proposal parameters = %v, want the nested amount and charge under their Card names, and the class", params)
 	}
 }
