@@ -419,6 +419,9 @@ func TestRunsStartedTogetherShareTheAllowance(t *testing.T) {
 	if got := hold(started[0], now); got.MicroUSD != meter.NoPlanRunMicroUSD {
 		t.Errorf("the same run, asked again: %+v, want its one hold", got)
 	}
+	if got, err := m.HoldNoPlanRun(ctx, id, "", meter.NoPlanRunMicroUSD, time.Time{}, now); err == nil || got != (meter.NoPlanHold{}) {
+		t.Errorf("a run with no name: %+v %v, want no money and an error", got, err)
+	}
 	if got := hold("late", now.Add(7*24*time.Hour)); !got.Running {
 		t.Errorf("a week on, with three waiting for their person: %+v, want theirs still held", got)
 	}

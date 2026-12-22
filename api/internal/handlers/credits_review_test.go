@@ -21,7 +21,7 @@ func TestCoachStartsForAReviewAccountOnNoPlan(t *testing.T) {
 		if who == "taf" {
 			id = r.taf("agt-refunds")
 		}
-		rr := serve(mux, id, http.MethodGet, "/v1/me/credits/allowance", "", nil)
+		rr := serve(mux, id, http.MethodGet, "/v1/me/credits/allowance?run=run-1", "", nil)
 		var out map[string]any
 		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
 			t.Fatalf("%s: %d %s", who, rr.Code, rr.Body.String())

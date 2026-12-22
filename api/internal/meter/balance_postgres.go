@@ -2,6 +2,7 @@ package meter
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -44,11 +45,13 @@ type NoPlanHold struct {
 // asking again keeps one hold.
 //
 // The run's report lets its hold go (KeepRun); with none, it lapses after
-// NoPlanHoldFor. A run with no name can't be let go, so nothing is held for it: the
-// answer is only what it could have had.
+// NoPlanHoldFor. A run with no name could never be let go, so it's an error.
 func (p *Postgres) HoldNoPlanRun(ctx context.Context, tenantID, run string, most int64, since, now time.Time) (NoPlanHold, error) {
 	fail := func(err error) (NoPlanHold, error) {
 		return NoPlanHold{}, fmt.Errorf("meter: hold a run with no plan: %w", err)
+	}
+	if run == "" {
+		return fail(errors.New("the run has no name"))
 	}
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
@@ -72,9 +75,6 @@ func (p *Postgres) HoldNoPlanRun(ctx context.Context, tenantID, run string, most
 		return NoPlanHold{Running: spent < NoPlanMicroUSD}, nil
 	}
 	out := NoPlanHold{MicroUSD: held, Last: held == NoPlanMicroUSD-spent}
-	if run == "" {
-		return out, nil
-	}
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO cloud_meta.no_plan_holds (tenant_id, run_id, made_at, micro_usd) VALUES ($1, $2, $3, $4)
 		ON CONFLICT (tenant_id, run_id) DO UPDATE SET made_at = EXCLUDED.made_at, micro_usd = EXCLUDED.micro_usd`,

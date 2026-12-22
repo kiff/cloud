@@ -40,12 +40,11 @@ func TestWithNoPlanOnlyAWaitingTafPractises(t *testing.T) {
 	if _, out := r.allowance(r.setup()); out["allowed"] != true || out["left_micro_usd"] != float64(40_000) {
 		t.Errorf("Coach, out of the same sum: %v", out)
 	}
-	// A run with no name can't be held for: Coach's goes as it did, a taf's doesn't start.
-	if _, out := r.allowanceFor(taf, ""); out["allowed"] != false {
-		t.Errorf("a taf that waits, its run not named: %v", out)
-	}
-	if _, out := r.allowanceFor(r.setup(), ""); out["allowed"] != true || out["left_micro_usd"] != nil {
-		t.Errorf("Coach, its run not named: %v", out)
+	// A run with no name can't be held for, so it isn't told it may start: neither a taf's nor Coach's.
+	for who, id := range map[string]auth.Identity{"a taf that waits": taf, "Coach": r.setup()} {
+		if code, out := r.allowanceFor(id, ""); code != http.StatusBadRequest || out["allowed"] != nil || out["left_micro_usd"] != nil {
+			t.Errorf("%s, its run not named: %d %v", who, code, out)
+		}
 	}
 	if code, _ := r.allowanceFor(taf, "?run=a%20b"); code != http.StatusBadRequest {
 		t.Errorf("a run that is no run's id: %d", code)

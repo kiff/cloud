@@ -278,8 +278,11 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	waits := false
 	if err == nil && !setup && b.Kind == meter.BalanceNone {
 		waits, err = h.waits(r.Context(), id)
-		// Practice starts only as a run KIFF can hold for: one its runtime names.
-		waits = waits && run != ""
+	}
+	if err == nil && (setup || waits) && b.Kind == meter.BalanceNone && run == "" {
+		// Its money is held under its name, and let go at the report of the same name.
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "with no plan, name the run that's about to start: ?run=, one id for one run, the one its usage report names"})
+		return
 	}
 	switch {
 	case err != nil:
@@ -321,7 +324,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	if why != "" {
 		out["why"] = why
 	}
-	if hold.MicroUSD > 0 && run != "" {
+	if hold.MicroUSD > 0 {
 		// The most this run may cost, held for it: the runtime stops it there. last
 		// says whether stopping there uses the allowance up, so nobody is told so
 		// while some is left.
