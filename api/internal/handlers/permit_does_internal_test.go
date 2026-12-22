@@ -16,14 +16,16 @@ func TestWhatACallDoesIsNotHowStrictlyItsDecided(t *testing.T) {
 		class callClass
 		want  string
 	}{
-		"a read":                                  {callClass{class: "read", floor: "read"}, contract.DoesLook},
-		"a tool no rule knows, marked read-only":  {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "read"}, contract.DoesLook},
-		"a read that hands out a link":            {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead}, contract.DoesLook},
-		"a tool no rule knows, not marked":        {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "irreversible"}, contract.DoesChange},
-		"a reviewed send, whatever floor arrived": {callClass{class: "irreversible", reviewed: true, floor: "read"}, contract.DoesChange},
-		"money, whatever floor arrived":           {callClass{class: "money", floor: "read"}, contract.DoesChange},
-		"a write":                                 {callClass{class: "write", floor: "write"}, contract.DoesChange},
-		"a call the gateway didn't class":         {callClass{}, ""},
+		"a read":                                              {callClass{class: "read", floor: "read"}, contract.DoesLook},
+		"a tool no rule knows, marked read-only":              {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "read"}, contract.DoesLook},
+		"a read that hands out a link":                        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead}, contract.DoesLook},
+		"a tool no rule knows, not marked":                    {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "irreversible"}, ""},
+		"get_message on a server nobody reviewed, not marked": {callClass{class: "irreversible", by: mandate.ClassByUnproved, floor: "write"}, ""},
+		"an invoice made there":                               {callClass{class: "irreversible", floor: "write"}, contract.DoesChange},
+		"a reviewed send, whatever floor arrived":             {callClass{class: "irreversible", reviewed: true, floor: "read"}, contract.DoesChange},
+		"money, whatever floor arrived":                       {callClass{class: "money", floor: "read"}, contract.DoesChange},
+		"a write":                                             {callClass{class: "write", floor: "write"}, contract.DoesChange},
+		"a call the gateway didn't class":                     {callClass{}, ""},
 	} {
 		if got := c.class.does(); got != c.want {
 			t.Errorf("%s: %q, want %q", name, got, c.want)
