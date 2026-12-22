@@ -81,11 +81,13 @@ func TestACardNoRuleMakesIsNotReadAsOne(t *testing.T) {
 		t.Fatalf("one limit of one tool: %+v, %v", h, ok)
 	}
 	for name, change := range map[string]func(*mandate.Mandate){
-		"two totals":          func(m *mandate.Mandate) { m.Aggregates = append(m.Aggregates, m.Aggregates[0]) },
-		"a cap and a total":   func(m *mandate.Mandate) { m.Grants[0].PerAction = []mandate.PerActionLimit{{Quantity: sum, Max: 5}} },
-		"a total of two":      func(m *mandate.Mandate) { m.Grants = append(m.Grants, mandate.Grant{Action: "post"}) },
-		"a purchase":          func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
-		"one customer alone":  func(m *mandate.Mandate) { m.Grants[0].Resources = &mandate.ResourceScope{Parameter: "customer", Values: []string{"cus_1"}} },
+		"two totals":        func(m *mandate.Mandate) { m.Aggregates = append(m.Aggregates, m.Aggregates[0]) },
+		"a cap and a total": func(m *mandate.Mandate) { m.Grants[0].PerAction = []mandate.PerActionLimit{{Quantity: sum, Max: 5}} },
+		"a total of two":    func(m *mandate.Mandate) { m.Grants = append(m.Grants, mandate.Grant{Action: "post"}) },
+		"a purchase":        func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
+		"one customer alone": func(m *mandate.Mandate) {
+			m.Grants[0].Resources = &mandate.ResourceScope{Parameter: "customer", Values: []string{"cus_1"}}
+		},
 		"a kind they signed":  func(m *mandate.Mandate) { m.Grants[0].Kind = mandate.ClassWrite },
 		"a refusal, no limit": func(m *mandate.Mandate) { m.Aggregates = nil },
 	} {
