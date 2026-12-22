@@ -218,6 +218,7 @@ func (h *MandatesHandler) draftOverInForce(r *http.Request, tenantID string, d a
 		if err != nil {
 			return nil, err
 		}
+		c = h.signedNow(r, tenantID, c)
 		if i := slices.IndexFunc(out, func(m mandate.Mandate) bool { return m.ID == c.ID }); i >= 0 {
 			out[i] = mandate.AsIssuedOver(c, &out[i])
 		} else {

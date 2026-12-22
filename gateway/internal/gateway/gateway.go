@@ -345,6 +345,11 @@ const EachCallWhyParam = contract.ParamEachCallWhy
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
 const AmountArgParam = contract.ParamAmountArg
 
+// AmountCurrencyParam is the currency that amount is in, as apps/api reads it
+// (GatewayAmountCurrencyParam). Sent only when this call's is known
+// (saysCurrency): a connection's own currency isn't what its vendor charges in.
+const AmountCurrencyParam = contract.ParamAmountCurrency
+
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
@@ -1278,6 +1283,9 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
+	if name := t.missingCurrency(asJSON(args)); name != "" {
+		return nil, "", invalid(name + " is required: say the currency this amount is in")
+	}
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
 	if why := a.withLookedUpAmount(ctx, t, params, asJSON(args)); why != "" {
@@ -1385,6 +1393,9 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 				slog.String("invocation", in.Key), slog.String("err", err.Error()))
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
+	}
+	if t.saysCurrency(in.Arguments) {
+		params[AmountCurrencyParam] = t.AmountUnit
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file

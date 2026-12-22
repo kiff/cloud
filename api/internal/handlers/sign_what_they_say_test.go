@@ -36,7 +36,7 @@ func saidCard(tool, class string, totals ...map[string]any) map[string]any {
 func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 	zero := map[string]any{"quantity": "count", "limit": 0, "window": "calendar_day"}
 	forty := map[string]any{"quantity": "count", "limit": 40, "window": "lifetime"}
-	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount_cents"}
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"}
 	write := tooloutcome.ToolClass{Class: "write", Known: true, HandsOutRead: true}
 	of := func(change func(*tooloutcome.ToolClass)) tooloutcome.ToolClass { tc := write; change(&tc); return tc }
 	refusing := func(c map[string]any) map[string]any { c["on_exceed"] = mandate.OnExceedRefuse; return c }

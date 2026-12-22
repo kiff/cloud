@@ -207,6 +207,13 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 	return beside, nil
 }
 
+// saidMoneyRuns says whether a draft's stored lines told its owner that money
+// goes ahead.
+func saidMoneyRuns(raw json.RawMessage) bool {
+	var lines []cardlines.Line
+	return json.Unmarshal(raw, &lines) == nil && slices.Contains(lines, cardlines.Line{Group: cardlines.GoesAhead, Category: "money"})
+}
+
 // categoryLinesView is a draft's stored lines in w's words, each with its
 // group and category, for the apps to head by group; nil when the
 // draft has none or KIFF has no words for one of them.

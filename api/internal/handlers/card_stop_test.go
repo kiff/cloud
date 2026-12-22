@@ -19,7 +19,7 @@ import (
 // no amount known or no class yet, with no total, hoping the cap reads as a bound
 // Refused: 400 in each; 503 where the tools can't be read; the same Card on the money's own amount is taken
 func TestACardWithNoTotalIsCappedOnTheMoneyItsToolMoves(t *testing.T) {
-	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount_cents"}
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"}
 	with := func(change func(*tooloutcome.ToolClass)) GatewayToolTitles {
 		tc := money
 		change(&tc)

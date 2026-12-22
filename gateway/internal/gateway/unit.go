@@ -30,6 +30,9 @@ type UnitLookup = contract.UnitLookup
 // RecipientLookup is where a send's recipient is checked (recipient.go).
 type RecipientLookup = contract.RecipientLookup
 
+// A call that names its own currency beside its amount needs no read: it is
+// compared as it stands, whether or not the tool has a lookup (carriedUnit).
+
 // UnitParam is the parameter KIFF is told a refused call's unit in: as the
 // read said it, or UnitUnverified (apps/api's GatewayUnitParam).
 const (
@@ -54,6 +57,9 @@ func (t Tool) Lookup() contract.LookupTool {
 // payment's currency doesn't change. callArgs are the call's own arguments,
 // which the read shares where it takes them (lookupArgs).
 func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, callArgs json.RawMessage) (reasons []string, message, observed string) {
+	if unit, ok := t.carriedUnit(callArgs); ok && t.AmountUnit != "" && !strings.EqualFold(unit, t.AmountUnit) {
+		return []string{ReasonUnitMismatch}, unitMismatch(unit, t.AmountUnit), strings.ToUpper(unit)
+	}
 	l := t.UnitLookup
 	if l == nil {
 		return nil, "", ""
@@ -100,10 +106,144 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 			// the mismatch after ReasonCaseRefused, which is all the agent is answered (callOf).
 			return []string{ReasonCaseRefused, ReasonUnitMismatch}, unitRefusalUnasked, strings.ToUpper(unit)
 		}
-		return []string{ReasonUnitMismatch}, fmt.Sprintf("This call is in %s and the Card's limits are in %s, so KIFF didn't send it. "+
-			"Do not retry it; tell the account owner.", strings.ToUpper(unit), strings.ToUpper(t.AmountUnit)), strings.ToUpper(unit)
+		return []string{ReasonUnitMismatch}, unitMismatch(unit, t.AmountUnit), strings.ToUpper(unit)
 	}
 	return nil, "", ""
+}
+
+func unitMismatch(unit, card string) string {
+	return fmt.Sprintf("This call is in %s and the Card's limits are in %s, so KIFF didn't send it. "+
+		"Do not retry it; tell the account owner.", strings.ToUpper(unit), strings.ToUpper(card))
+}
+
+// carriedUnit is the currency a call that carries an amount names itself, and
+// whether it names one: an argument called currency, or currency code, beside
+// the amount or on the call. The connection's fixed arguments count too, since
+// they are what's sent. Where it names several, one that isn't the Card's
+// counts. One that isn't text is in no unit KIFF knows.
+func (t Tool) carriedUnit(callArgs json.RawMessage) (unit string, named bool) {
+	if t.AmountArg == "" {
+		return "", false
+	}
+	var args map[string]any
+	_ = json.Unmarshal(callArgs, &args)
+	fixed, _ := t.fixedArgs()
+	for _, doc := range []map[string]any{fixed, args} {
+		for _, in := range t.besideAmount(doc) {
+			for name, v := range in {
+				if !currencyName(name) || named && !strings.EqualFold(unit, t.AmountUnit) {
+					continue
+				}
+				s, _ := v.(string)
+				unit, named = strings.TrimSpace(s), true
+			}
+		}
+	}
+	return unit, named
+}
+
+func currencyName(name string) bool {
+	n := strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(name))
+	return n == "currency" || n == "currencycode"
+}
+
+// besideAmount is where doc, a call's arguments, may name its currency: the
+// object its amount is in, and the call itself.
+func (t Tool) besideAmount(doc map[string]any) []map[string]any {
+	i := strings.LastIndex(t.amountPath(), ".")
+	if i <= 0 {
+		return []map[string]any{doc}
+	}
+	v, _ := lookupPath(doc, t.amountPath()[:i])
+	beside, _ := v.(map[string]any)
+	return []map[string]any{beside, doc}
+}
+
+// saysCurrency says whether a call checkUnit let through is known to be in its
+// Card's currency: a lookup read it, or the call carries it, the connection's
+// fixed arguments with it, in an argument the tool declares. One the tool
+// doesn't declare may be ignored by its vendor, which then charges in a
+// currency nobody named.
+func (t Tool) saysCurrency(callArgs json.RawMessage) bool {
+	if t.AmountUnit == "" || t.AmountArg == "" {
+		return false
+	}
+	if t.UnitLookup != nil {
+		return true
+	}
+	var args map[string]any
+	_ = json.Unmarshal(callArgs, &args)
+	fixed, _ := t.fixedArgs()
+	for _, doc := range []map[string]any{fixed, args} {
+		beside := t.besideAmount(doc)
+		for i, schema := range t.schemaBesideAmount() {
+			for name := range schema.Properties {
+				if _, ok := beside[i][name]; ok && currencyName(name) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// EveryCallSaysCurrency says whether each of the tool's calls is known to be in
+// the Card's currency (gateway.tools.amount_unit_said): a lookup reads it, the
+// connection fixes it, or the tool requires it, which KIFF holds each call to
+// (missingCurrency). Only then does a total in money read, before it's signed,
+// as enough by itself.
+func (t Tool) EveryCallSaysCurrency() bool {
+	return t.saysCurrency(nil) || t.requiredCurrency() != ""
+}
+
+// missingCurrency is the currency argument t requires and a call leaves out, or
+// "". Such a call goes back to the agent, as one with no amount does: a vendor
+// that doesn't hold to its own schema would charge in a currency nobody named.
+func (t Tool) missingCurrency(callArgs json.RawMessage) string {
+	if t.saysCurrency(callArgs) {
+		return ""
+	}
+	return t.requiredCurrency()
+}
+
+// requiredCurrency is the currency argument t's schema requires beside its
+// amount or on the call, or "".
+func (t Tool) requiredCurrency() string {
+	if t.AmountUnit == "" || t.AmountArg == "" {
+		return ""
+	}
+	for _, schema := range t.schemaBesideAmount() {
+		for _, name := range schema.Required {
+			if _, declared := schema.Properties[name]; declared && currencyName(name) {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
+// objectSchema is an object's own properties, and which it requires.
+type objectSchema struct {
+	Properties map[string]json.RawMessage `json:"properties"`
+	Required   []string                   `json:"required"`
+}
+
+// schemaBesideAmount is the declared arguments of each object besideAmount
+// reads, in its order: empty where the tool's schema doesn't say.
+func (t Tool) schemaBesideAmount() []objectSchema {
+	var call objectSchema
+	_ = json.Unmarshal(t.InputSchema, &call)
+	path := strings.Split(t.amountPath(), ".")
+	if len(path) == 1 {
+		return []objectSchema{call}
+	}
+	in := call
+	for _, p := range path[:len(path)-1] {
+		var next objectSchema
+		_ = json.Unmarshal(in.Properties[p], &next)
+		in = next
+	}
+	return []objectSchema{in, call}
 }
 
 // unitRefusalUnasked is the agent's words for a call refused on a currency KIFF read without asking the owner, though
