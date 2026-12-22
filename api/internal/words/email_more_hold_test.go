@@ -110,7 +110,7 @@ func TestTheCardsTermsAreInEachEULanguage(t *testing.T) {
 			}
 		}
 		for _, n := range []int64{1, 2, 3, 5, 11, 21, 102} {
-			for name, got := range map[string]string{"PurchasesADay": w.PurchasesADay(n), "PurchasesAnHour": w.PurchasesAnHour(n), "SafetyCeiling": w.SafetyCeiling(n)} {
+			for name, got := range map[string]string{"PurchasesADay": w.PurchasesADay(n), "PurchasesAnHour": w.PurchasesAnHour(n)} {
 				if !strings.Contains(got, w.Count(n)) || strings.ContainsAny(got, "{}|=") {
 					t.Errorf("%s: %s(%d) reads %q", l, name, n, got)
 				}

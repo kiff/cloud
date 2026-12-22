@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/words"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -59,8 +60,9 @@ func TestASignedDraftTakesKIFFsCeilingOnlyByTheDigestItSigned(t *testing.T) {
 	if code != http.StatusOK || digest == "" || digest == openingsDigest(nil, nil, nil) {
 		t.Fatalf("preview of Cards KIFF adds its ceiling to: %d %v", code, out)
 	}
-	// The Cards previewed are the Cards stored, ceiling in; their lines never draw it.
-	if shown := mustJSON(t, out["cards"]); !strings.Contains(shown, `"origin":"guard"`) || strings.Contains(mustJSON(t, out["cards"].([]any)[0].(map[string]any)["lines"]), "10") {
+	// The Cards previewed are the Cards stored, ceiling in; their lines say it in words, never its figure.
+	lines := mustJSON(t, out["cards"].([]any)[0].(map[string]any)["lines"])
+	if shown := mustJSON(t, out["cards"]); !strings.Contains(shown, `"origin":"guard"`) || !strings.Contains(lines, words.Of(words.EN).KiffStopAsks) || strings.ContainsAny(strings.ReplaceAll(lines, "10 minutes", ""), "0123456789") {
 		t.Fatalf("the preview's Cards: %s", shown)
 	}
 

@@ -50,10 +50,12 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 	check("read", got)
 }
 
-// KIFF's safety ceiling on a drafted Card is never one of its lines (no call
-// counts shown), and its origin stays on the Card's terms the owner signs,
-// so it's still enforced and still KIFF's.
-func TestAgentDraftNeverSaysKIFFsSafetyCeiling(t *testing.T) {
+// KIFF's safety ceiling on a drafted Card is said in words, never as a count
+// (no call counts shown, d-2026-12-09-owner-protect-job; a stop the person
+// never set is still said, d-2026-12-05-send-words-shown), and its origin
+// stays on the Card's terms the owner signs, so it's still enforced and
+// still KIFF's.
+func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
 	r := newDraftRig(t, WithMandatesToolTitles(fakeTitles{"refund": "Refund a payment"}))
 	c := card("rae-refund", "rae")
 	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
@@ -66,7 +68,7 @@ func TestAgentDraftNeverSaysKIFFsSafetyCeiling(t *testing.T) {
 	for _, l := range shown["lines"].([]any) {
 		got = append(got, l.(string))
 	}
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", "A call that asks you is refused if you don't answer within 10 minutes"}
+	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", words.Of(words.EN).KiffStopAsks, "A call that asks you is refused if you don't answer within 10 minutes"}
 	if !slices.Equal(got, want) {
 		t.Errorf("lines = %q, want %q", got, want)
 	}
