@@ -525,7 +525,7 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 // the lookup names its argument, so a refund whose lookup calls the charge "id" (Stripe's own read, 07's recorded call)
 // is counted per charge, as one whose lookup says "charge" is. A tool with no resource or no lookup, a Card with a
 // second object, and a Card with a read beside it aren't. Counted per the refund's own argument.
-func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
+func TestOnePerObjectNeedsNoNameMatch(t *testing.T) {
 	t.Parallel()
 	classes := map[string]tooloutcome.ToolClass{
 		"refund_renamed": {Class: "money", Resource: "charge", LookupArg: "id"},
@@ -592,11 +592,12 @@ func TestADraftsAnswerSaysWhichFillsItSkipped(t *testing.T) {
 		return map[string]any{"id": id, "subject": "sam", "domain": "gateway", "on_exceed": "refuse", "grants": grants,
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
 	}
-	skipped := func(rig *draftRig) map[string]string {
+	// The submit's answer (201) and the preview's (200) say the same.
+	skippedAt := func(rig *draftRig, path string, code int) map[string]string {
 		cards := []any{card("sam-refund", "create_refund"), card("sam-beside", "create_refund", "list_charges"), card("sam-payout", "payout")}
-		rr := do(t, rig.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "cards": cards})
-		if rr.Code != http.StatusCreated {
-			t.Fatalf("drafting: %d %s", rr.Code, rr.Body.String())
+		rr := do(t, rig.mux, agentKey("setup-agent", ""), http.MethodPost, path, map[string]any{"agent_id": "sam", "cards": cards})
+		if rr.Code != code {
+			t.Fatalf("%s: %d %s", path, rr.Code, rr.Body.String())
 		}
 		var d struct {
 			Skipped []fillSkip `json:"fills_skipped"`
@@ -611,12 +612,17 @@ func TestADraftsAnswerSaysWhichFillsItSkipped(t *testing.T) {
 		}
 		return got
 	}
-	got := skipped(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})))
 	want := map[string]string{"sam-beside": "another_grant_beside", "sam-payout": "no_lookup"}
-	if !maps.Equal(got, want) {
-		t.Fatalf("named account: %v, want %v (sam-refund is filled, so never skipped)", got, want)
-	}
-	if got := skipped(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))); len(got) != 0 {
-		t.Fatalf("an account not named, where KIFF tries no fill: %v", got)
+	for _, at := range []struct {
+		path string
+		code int
+	}{{"/v1/me/agent-drafts/preview", http.StatusOK}, {"/v1/me/agent-drafts", http.StatusCreated}} {
+		got := skippedAt(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})), at.path, at.code)
+		if !maps.Equal(got, want) {
+			t.Fatalf("%s, named account: %v, want %v (sam-refund is filled, so never skipped)", at.path, got, want)
+		}
+		if got := skippedAt(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true)), at.path, at.code); len(got) != 0 {
+			t.Fatalf("%s, an account not named, where KIFF tries no fill: %v", at.path, got)
+		}
 	}
 }

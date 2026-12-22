@@ -70,6 +70,14 @@ with `409 read_again`, and the person reads the Cards again. A draft an
 agent submits needs no digest: the person reads its openings in the draft
 before they confirm it.
 
+A submit's answer and a preview's also carry `fills_skipped` where KIFF
+tried to fill a Card and left it out: each one's `card` (its id), its
+`fill` (`one_per_object`, a count of one call per object) and its
+`condition`, the reason by name (`no_object`, `no_lookup`,
+`another_grant_beside`, `two_objects`, `purchase`, `already_counted`, or
+the Card's own state: `cards_unread`, `signed`, `in_force`). It's left
+out when nothing was skipped. It names no value of the call or the Card.
+
 A draft's read carries `category_lines`: what its owner reads, by
 category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
