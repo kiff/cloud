@@ -345,9 +345,9 @@ const EachCallWhyParam = contract.ParamEachCallWhy
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
 const AmountArgParam = contract.ParamAmountArg
 
-// AmountCurrencyParam is the currency that amount is in (AmountUnit), as
-// apps/api reads it (GatewayAmountCurrencyParam). checkUnit has refused a call
-// that says another.
+// AmountCurrencyParam is the currency that amount is in, as apps/api reads it
+// (GatewayAmountCurrencyParam). Sent only when this call's is known
+// (saysCurrency): a connection's own currency isn't what its vendor charges in.
 const AmountCurrencyParam = contract.ParamAmountCurrency
 
 // The values of EachCallWhyParam.
@@ -1139,9 +1139,6 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		delete(params, t.ResourceArg)
 	} else if t.AmountArg != "" {
 		params[AmountArgParam] = t.AmountArg
-		if t.AmountUnit != "" {
-			params[AmountCurrencyParam] = t.AmountUnit
-		}
 	}
 	// A sealed fill asks whatever the tool's own code would say: it is
 	// allowed only once, with the phone's release.
@@ -1389,6 +1386,9 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 				slog.String("invocation", in.Key), slog.String("err", err.Error()))
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
+	}
+	if t.saysCurrency(in.Arguments) {
+		params[AmountCurrencyParam] = t.AmountUnit
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file

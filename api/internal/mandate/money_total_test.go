@@ -4,6 +4,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/idempotency"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
@@ -46,6 +47,8 @@ func TestAWeeksTotalLetsPaymentsRunInsideIt(t *testing.T) {
 	none.Parameters = nil
 	unnamed := func(string, string) string { return "" }
 	in := func(unit string) mandate.Request { r := moneyAsk(2000); r.AmountUnit = unit; return r }
+	unbound := moneyAsk(2000)
+	unbound.ReachesUnbound, unbound.ReachesBy = true, "to"
 	one := func(m mandate.Mandate) []mandate.Mandate { return []mandate.Mandate{m} }
 	for name, row := range map[string]struct {
 		cards []mandate.Mandate
@@ -72,6 +75,7 @@ func TestAWeeksTotalLetsPaymentsRunInsideIt(t *testing.T) {
 		"signed with no currency known, then one named":  {one(mandate.AsSignedNow(weekly("c", home, 20000), unnamed)), in("EUR"), 0, asks},
 		"signed in euros, the connection names none now": {one(weekly("c", home, 20000)), in(""), 0, asks},
 		"signed in euros, the connection counts dollars": {one(weekly("c", home, 20000)), in("USD"), 0, asks},
+		"it can pay someone the Card doesn't name":       {one(weekly("c", home, 20000)), unbound, 0, asks},
 		"no amount on the payment":                       {one(weekly("c", home, 20000)), none, 0, asks},
 	} {
 		d, err := mandate.Trial(row.cards, row.req, used(row.used), base)
@@ -102,11 +106,29 @@ func TestAWeeksTotalLetsPaymentsRunInsideIt(t *testing.T) {
 // Attack: ten payments of €40 at once under €200 a week, each checked before any is counted
 // Refused: five run; the rest are stopped
 func TestPaymentsAtOnceStayInsideTheWeek(t *testing.T) {
-	s := mandate.NewMemoryStore()
-	if err := s.Issue(t.Context(), weekly("c", mandate.OnExceedRefuse, 20000), "owner@x"); err != nil {
+	paymentsAtOnce(t, mandate.NewMemoryStore(), &mutexLocker{}, tenantID)
+}
+
+// The same on Postgres, held by the lock production holds a Card with, on a pool of its own as there.
+func TestPostgres_PaymentsAtOnceStayInsideTheWeek(t *testing.T) {
+	const tenant = "pg-week-at-once"
+	pool, locks := requirePostgres(t), requirePostgres(t)
+	seedTenant(t, pool, tenant)
+	for _, table := range []string{"mandate_draws", "mandate_proposal_claims"} {
+		if _, err := pool.Exec(t.Context(), "DELETE FROM cloud_meta."+table+" WHERE tenant_id = $1", tenant); err != nil {
+			t.Fatal(err)
+		}
+	}
+	paymentsAtOnce(t, mandate.NewPostgresStore(pool), idempotency.NewAdvisoryLocker(locks), tenant)
+}
+
+// paymentsAtOnce makes ten payments of €40 at once under €200 a week.
+func paymentsAtOnce(t *testing.T, s mandate.Store, locker mandate.Locker, tenantID string) {
+	t.Helper()
+	if err := s.Issue(t.Context(), weekly("c", mandate.OnExceedRefuse, 20000, func(m *mandate.Mandate) { m.TenantID = tenantID }), "owner@x"); err != nil {
 		t.Fatal(err)
 	}
-	a := mandate.NewAuthorizer(s, &mutexLocker{}, at(base))
+	a := mandate.NewAuthorizer(s, locker, at(base))
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	ran := 0

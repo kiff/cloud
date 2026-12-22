@@ -42,9 +42,9 @@ const (
 	// ParamAmountArg names the argument the call carries its money amount
 	// under: a money call's sums bound it only on that argument.
 	ParamAmountArg = "kiff_amount_arg"
-	// ParamAmountCurrency is the currency that amount is in, as the tool's
-	// connection names it: absent when it names none. A total in money lets a
-	// call run by itself only in its own currency.
+	// ParamAmountCurrency is the currency this call's amount is known to be in:
+	// read by a lookup, fixed by the connection, or named by the call. Absent
+	// otherwise, and a total in money alone doesn't let the call run then.
 	ParamAmountCurrency = "kiff_amount_currency"
 	// ParamRecipientChecked is true when the gateway read, at the call, who a
 	// send reaches (a recipient lookup).

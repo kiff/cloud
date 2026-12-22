@@ -195,8 +195,9 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 	withKindFloorsBeside(card, nil, classes, nil, time.Time{})
 }
 
-// currencyOf is the currency each tool's amount is in, as its connection names
-// it (mandate.AsSignedNow): "" for another argument, or a tool that names none.
+// currencyOf is the currency every call of a tool is known to carry its amount
+// in (mandate.AsSignedNow): "" for another argument, or where a call may not
+// say it, whatever its connection names.
 func currencyOf(classes map[string]tooloutcome.ToolClass) func(action, param string) string {
 	return func(action, param string) string {
 		if tc, ok := toolClassOf(classes, action); ok && strings.EqualFold(tc.Amount, param) {

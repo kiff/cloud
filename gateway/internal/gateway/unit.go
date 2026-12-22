@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -118,9 +119,10 @@ func unitMismatch(unit, card string) string {
 
 // carriedUnit is the currency a call that carries an amount names itself, and
 // whether it names one: an argument called currency, or currency code, beside
-// the amount, else on the call. The connection's fixed arguments count too,
-// since they are what's sent. One that isn't text is in no unit KIFF knows.
-func (t Tool) carriedUnit(callArgs json.RawMessage) (string, bool) {
+// the amount or on the call. The connection's fixed arguments count too, since
+// they are what's sent. Where it names several, one that isn't the Card's
+// counts. One that isn't text is in no unit KIFF knows.
+func (t Tool) carriedUnit(callArgs json.RawMessage) (unit string, named bool) {
 	if t.AmountArg == "" {
 		return "", false
 	}
@@ -128,21 +130,112 @@ func (t Tool) carriedUnit(callArgs json.RawMessage) (string, bool) {
 	_ = json.Unmarshal(callArgs, &args)
 	fixed, _ := t.fixedArgs()
 	for _, doc := range []map[string]any{fixed, args} {
-		beside := doc
-		if i := strings.LastIndex(t.amountPath(), "."); i > 0 {
-			v, _ := lookupPath(doc, t.amountPath()[:i])
-			beside, _ = v.(map[string]any)
-		}
-		for _, in := range []map[string]any{beside, doc} {
+		for _, in := range t.besideAmount(doc) {
 			for name, v := range in {
-				if n := strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(name)); n == "currency" || n == "currencycode" {
-					s, _ := v.(string)
-					return strings.TrimSpace(s), true
+				if !currencyName(name) || named && !strings.EqualFold(unit, t.AmountUnit) {
+					continue
 				}
+				s, _ := v.(string)
+				unit, named = strings.TrimSpace(s), true
 			}
 		}
 	}
-	return "", false
+	return unit, named
+}
+
+func currencyName(name string) bool {
+	n := strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(name))
+	return n == "currency" || n == "currencycode"
+}
+
+// besideAmount is where doc, a call's arguments, may name its currency: the
+// object its amount is in, and the call itself.
+func (t Tool) besideAmount(doc map[string]any) []map[string]any {
+	i := strings.LastIndex(t.amountPath(), ".")
+	if i <= 0 {
+		return []map[string]any{doc}
+	}
+	v, _ := lookupPath(doc, t.amountPath()[:i])
+	beside, _ := v.(map[string]any)
+	return []map[string]any{beside, doc}
+}
+
+// saysCurrency says whether a call checkUnit let through is known to be in its
+// Card's currency: a lookup read it, the connection fixes it, or the call names
+// it in an argument the tool declares. One the tool doesn't declare may be
+// ignored by its vendor, which then charges in a currency nobody named.
+func (t Tool) saysCurrency(callArgs json.RawMessage) bool {
+	if every, onCall := t.currencyArgs(); every || !onCall {
+		return every
+	}
+	var args map[string]any
+	_ = json.Unmarshal(callArgs, &args)
+	docs := t.besideAmount(args)
+	for i, schema := range t.schemaBesideAmount() {
+		for name := range schema.Properties {
+			if _, ok := docs[i][name]; ok && currencyName(name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// EveryCallSaysCurrency says whether each of the tool's calls is known to be in
+// the Card's currency (gateway.tools.amount_unit_said): only then does a total
+// in money read, before it's signed, as enough by itself.
+func (t Tool) EveryCallSaysCurrency() bool {
+	every, _ := t.currencyArgs()
+	return every
+}
+
+// currencyArgs says whether every call is known to be in the Card's currency (a
+// lookup, a fixed argument, or one the tool requires), else whether a call can
+// name it in an argument the tool declares.
+func (t Tool) currencyArgs() (every, onCall bool) {
+	if t.AmountUnit == "" || t.AmountArg == "" {
+		return false, false
+	}
+	if t.UnitLookup != nil {
+		return true, true
+	}
+	if _, fixed := t.carriedUnit(nil); fixed {
+		return true, true
+	}
+	for _, schema := range t.schemaBesideAmount() {
+		for name := range schema.Properties {
+			if !currencyName(name) {
+				continue
+			}
+			onCall = true
+			every = every || slices.Contains(schema.Required, name)
+		}
+	}
+	return every, onCall
+}
+
+// objectSchema is an object's own properties, and which it requires.
+type objectSchema struct {
+	Properties map[string]json.RawMessage `json:"properties"`
+	Required   []string                   `json:"required"`
+}
+
+// schemaBesideAmount is the declared arguments of each object besideAmount
+// reads, in its order: empty where the tool's schema doesn't say.
+func (t Tool) schemaBesideAmount() []objectSchema {
+	var call objectSchema
+	_ = json.Unmarshal(t.InputSchema, &call)
+	path := strings.Split(t.amountPath(), ".")
+	if len(path) == 1 {
+		return []objectSchema{call}
+	}
+	in := call
+	for _, p := range path[:len(path)-1] {
+		var next objectSchema
+		_ = json.Unmarshal(in.Properties[p], &next)
+		in = next
+	}
+	return []objectSchema{in, call}
 }
 
 // unitRefusalUnasked is the agent's words for a call refused on a currency KIFF read without asking the owner, though

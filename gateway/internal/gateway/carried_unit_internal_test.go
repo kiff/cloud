@@ -53,15 +53,52 @@ func TestAPaymentInAnotherCurrencyIsNeverCountedInTheCards(t *testing.T) {
 	}
 }
 
-// Invariant: KIFF is told the currency a call's amount is in only as its connection names it
+// Invariant: KIFF is told a call's currency only when this call's is known, and a tool reads as always saying it only when
+// every call does
 // Category: money
-// Attack: an amount decided as euros on a tool whose connection never said its currency
-// Refused: no currency goes with such a call
-func TestTheCurrencyGoesWithTheCallOnlyWhenKnown(t *testing.T) {
-	for unit, want := range map[string]any{"EUR": "EUR", "": nil} {
-		p, err := Tool{Name: "pay", AmountArg: "amount", AmountUnit: unit, InputSchema: json.RawMessage(`{"type":"object"}`)}.params(map[string]any{"amount": json.Number("2000")})
-		if err != nil || p[AmountCurrencyParam] != want {
-			t.Errorf("a connection that names %q: %v %v, want %v", unit, p[AmountCurrencyParam], err, want)
+// Attack: a connection somebody set to euros, on an app that charges dollars: the tool takes no currency, the taf leaves it
+// off, or it names euros in an argument the app never reads, and dollars are counted against "€200 a week"
+// Refused: no currency goes with such a call, so a total alone lets none run; and before it's signed, the tool isn't one
+// whose calls always say it
+func TestACurrencyIsKnownOnlyFromTheCall(t *testing.T) {
+	schema := func(s string) json.RawMessage { return json.RawMessage(`{"type":"object",` + s + `}`) }
+	const amount = `"amount":{"type":"integer"}`
+	none := Tool{Name: "pay", AmountArg: "amount", AmountUnit: "EUR", InputSchema: schema(`"properties":{` + amount + `}`)}
+	with := func(change func(*Tool)) Tool { t := none; change(&t); return t }
+	optional := with(func(t *Tool) { t.InputSchema = schema(`"properties":{` + amount + `,"currency":{"type":"string"}}`) })
+	required := with(func(t *Tool) {
+		t.InputSchema = schema(`"properties":{` + amount + `,"currency":{"type":"string"}},"required":["amount","currency"]`)
+	})
+	nested := with(func(t *Tool) {
+		t.AmountPath = "total.value"
+		t.InputSchema = schema(`"properties":{"total":{"type":"object","properties":{"value":{},"currency_code":{}},"required":["value","currency_code"]}}`)
+	})
+	for name, c := range map[string]struct {
+		tool        Tool
+		args        string
+		call, every bool
+	}{
+		"the tool takes no currency":            {none, `{"amount":2000}`, false, false},
+		"it takes none, and the call names one": {none, `{"amount":2000,"currency":"EUR"}`, false, false},
+		"it can, and the call doesn't":          {optional, `{"amount":2000}`, false, false},
+		"it can, and the call does":             {optional, `{"amount":2000,"currency":"eur"}`, true, false},
+		"it must, and the call does":            {required, `{"amount":2000,"currency":"eur"}`, true, true},
+		"beside a nested amount":                {nested, `{"total":{"value":2000,"currency_code":"EUR"}}`, true, true},
+		"the connection sends one itself":       {with(func(t *Tool) { t.FixedArgs = json.RawMessage(`{"currency":"eur"}`) }), `{"amount":2000}`, true, true},
+		"a lookup reads it":                     {with(func(t *Tool) { t.UnitLookup = &UnitLookup{Tool: "get", Argument: "id", Path: "currency"} }), `{"amount":2000}`, true, true},
+		"the connection names no currency":      {with(func(t *Tool) { t.InputSchema, t.AmountUnit = required.InputSchema, "" }), `{"amount":2000,"currency":"eur"}`, false, false},
+	} {
+		if got := c.tool.saysCurrency(json.RawMessage(c.args)); got != c.call {
+			t.Errorf("%s: this call's known %v, want %v", name, got, c.call)
+		}
+		if got := c.tool.EveryCallSaysCurrency(); got != c.every || c.tool.ClassRecord().UnitSaid != c.every {
+			t.Errorf("%s: every call's known %v, want %v", name, got, c.every)
+		}
+	}
+	// Two names for it that disagree: refused, whichever is read first.
+	for range 20 {
+		if reasons, _, unit := (&agent{}).checkUnit(t.Context(), none, nil, json.RawMessage(`{"amount":2000,"currency":"eur","currency_code":"usd"}`)); !slices.Equal(reasons, []string{ReasonUnitMismatch}) || unit != "USD" {
+			t.Fatalf("euros and dollars on one call: %v in %q, want refused in USD", reasons, unit)
 		}
 	}
 }
