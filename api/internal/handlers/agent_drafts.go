@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log/slog"
 	"maps"
@@ -269,20 +268,18 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		if m.Subject != agentID || len(m.HolderList()) != 1 {
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a draft's Cards are held by its agent alone"
 		}
-		// A draft comes from a runtime, not a person writing the Card: a tool
-		// that moves an amount is limited on that amount, never by its calls
-		// alone (kiff/tafs#138).
+		// A tool that moves an amount is limited on that amount, never by its
+		// calls alone (kiff/tafs#138), wherever a call of it can run without
+		// asking. Where KIFF asks before every one ("ask me before every
+		// payment"), nothing runs that a limit would stop.
 		if m.Domain != "" {
 			actions, _, err := h.actionsFor(r, tenantID, m.Domain)
 			if err != nil {
 				return draftPlan{}, http.StatusServiceUnavailable, "card " + strconv.Itoa(i) + ": the domain's action contracts could not be read"
 			}
-			if open := mandate.UncappedAmounts(m, actions, h.amountOf(r, tenantID, m.Domain)); len(open) > 0 {
+			if open := mandate.UncappedAmounts(h.withoutAsked(r, tenantID, asStored(m, existing)), actions, h.amountOf(r, tenantID, m.Domain)); len(open) > 0 {
 				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": limit the amount of " + strings.Join(open, ", ") +
 					" with per_action_max or an aggregate on sum(<amount>); a call count alone lets each call move any amount"
-			}
-			if msg := lifetimeCapOnWrite(m, actions); msg != "" {
-				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + msg
 			}
 		}
 		if seen[m.ID] {
@@ -339,49 +336,28 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 	return plan, 0, ""
 }
 
+// withoutAsked is m with only the grants some call of which can run without
+// asking: those KIFF's gate on the Card alone (gateOf) doesn't say ask, on a
+// Card that comes home. A tool with no class stored is never one that asks.
+func (h *MandatesHandler) withoutAsked(r *http.Request, tenantID string, m mandate.Mandate) mandate.Mandate {
+	if !m.ComesHome() || !gatewayCard(m) {
+		return m
+	}
+	classes, _ := h.toolClassesRead(r, tenantID)
+	m.Grants = slices.DeleteFunc(slices.Clone(m.Grants), func(g mandate.Grant) bool {
+		tc, ok := toolClassOf(classes, g.Action)
+		if !ok || tc.Class == "" {
+			return false
+		}
+		v := gateOf(m, g, tc)
+		return v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks) && len(v.within) == 0
+	})
+	return m
+}
+
 // buys says a Card has a purchase rule on one of its grants.
 func buys(m mandate.Mandate) bool {
 	return slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil })
-}
-
-// lifetimeCapOnWrite says why a draft's Card can't count a write over its
-// whole life across every item, or "". A runtime drafts "one invoice per
-// order, ever" as one count, lifetime, on the tool: signed so, the taf stops
-// after its first order. A limit for each item is a total per the action's
-// resource argument (its one string parameter); with none, or several,
-// the limit is the taf's instructions, which KIFF can't count. A read's lifetime count, a
-// lifetime sum (a budget) and a count per item are all drafted as asked.
-func lifetimeCapOnWrite(m mandate.Mandate, actions []domain.ActionSpec) string {
-	for _, a := range m.Aggregates {
-		if a.Quantity.Kind != mandate.KindCount || a.Window != mandate.WindowLifetime || a.PerItem() {
-			continue
-		}
-		for _, g := range m.Grants {
-			i := slices.IndexFunc(actions, func(s domain.ActionSpec) bool { return s.Name == g.Action })
-			if i < 0 || actions[i].Risk == "low" {
-				continue
-			}
-			// The item is the action's resource argument: in the gateway's
-			// contract, its one string parameter (pins aren't parameters).
-			// With none, or several, nothing says which, so none is guessed.
-			var strs []string
-			for _, p := range actions[i].Parameters {
-				if p.Type == "string" {
-					strs = append(strs, p.Name)
-				}
-			}
-			per := ""
-			if len(strs) == 1 {
-				per = strs[0]
-			}
-			why := fmt.Sprintf("it counts %s %d in its whole life, across every item, so the taf would stop after its first", g.Action, a.Limit)
-			if per == "" {
-				return why + "; " + g.Action + " names no single item to count per, so a limit for each item goes in the taf's instructions, and its rules say KIFF can't count it"
-			}
-			return why + fmt.Sprintf("; a limit for each item is a total per %s: {\"quantity\": \"count\", \"window\": \"lifetime\", \"limit\": %d, \"per\": %q}, beside the day's total", per, a.Limit, per)
-		}
-	}
-	return ""
 }
 
 // latestRevision is the number of a Card's latest revision, 0 with none.

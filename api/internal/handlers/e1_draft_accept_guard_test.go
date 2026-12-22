@@ -73,10 +73,9 @@ func TestE1DraftAcceptGuard(t *testing.T) {
 		// B5: a revision of a Card in force signed with KIFF's ceiling keeps it.
 		{id: "B5 a revision with no total of the owner's", why: "a signed ceiling is never taken away",
 			inForce: []mandate.Mandate{inForceGuarded}, card: e1Reads("e1-kept"), code: http.StatusCreated, status: "draft", guards: 1, totals: 1},
-		// The same on a change's Card, which KIFF's rules give no ceiling
-		// (NeedsGuard): kept only because the Card in force was signed with it.
-		{id: "B5 a change's new Card with no total", why: "KIFF's rules put no ceiling on a change's Card, so it bounds nothing",
-			class: "write", card: e1Reads("e1-b5w"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
+		// A plain write's Card with no total of the owner's: they gave no figure, and past KIFF's ceiling it asks.
+		{id: "B5 a change's new Card with no total", why: "a plain write needs no figure the owner never gave",
+			class: "write", card: e1Reads("e1-b5w"), code: http.StatusCreated, status: "draft", guards: 1, totals: 1},
 		// B6: the tools' connection isn't connected yet, so KIFF has no class for them and can't add its count: the
 		// refusal says how (draft again once connected), never asks the owner for a figure.
 		{id: "B6 a reads Card with no total, its tools unclassed", why: "run 01: a refusal with no how made Coach ask the person for a figure",
@@ -85,7 +84,7 @@ func TestE1DraftAcceptGuard(t *testing.T) {
 			class: "unread", card: e1Reads("e1-b6u"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
 		{id: "B6 the same with the switch off", why: "KIFF adds no count there, so it never says it will",
 			class: "unclassed", off: true, card: e1Reads("e1-b6o"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
-		{id: "B5 a change's revision with no total of the owner's", why: "a signed ceiling is never taken away, though the rules would add none",
+		{id: "B5 a change's revision with no total of the owner's", why: "a signed ceiling is never taken away",
 			class: "write", inForce: []mandate.Mandate{inForceGuarded}, card: e1Reads("e1-kept"), code: http.StatusCreated, status: "draft", guards: 1, totals: 1},
 		{id: "B5 a revision that adds the owner's total", why: "the owner's own total binds it now: the ceiling goes",
 			inForce: []mandate.Mandate{inForceGuarded}, card: e1Reads("e1-kept", owner), code: http.StatusCreated, status: "draft", guards: 0, totals: 1},

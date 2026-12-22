@@ -150,7 +150,7 @@ func guardsApplied(raw []json.RawMessage, cards, inForce []mandate.Mandate, clas
 // Cards drafted with it and those in force, or a signed guard on the Card
 // in force that c revises, kept while c holds no total of the owner's own.
 func kiffWantsGuard(c mandate.Mandate, drafted, inForce []mandate.Mandate, classOf func(string) string, now time.Time) bool {
-	stripped := c
+	stripped := asStored(c, inForce)
 	stripped.Aggregates = slices.DeleteFunc(slices.Clone(c.Aggregates), mandate.Aggregate.Guard)
 	others := slices.Clone(drafted)
 	for _, o := range inForce {
@@ -167,6 +167,23 @@ func kiffWantsGuard(c mandate.Mandate, drafted, inForce []mandate.Mandate, class
 	return slices.ContainsFunc(inForce, func(o mandate.Mandate) bool {
 		return o.ID == c.ID && slices.ContainsFunc(o.Aggregates, mandate.Aggregate.Guard)
 	})
+}
+
+// asStored is c with what happens past its limits as the store will write it: a
+// Card that doesn't say keeps the policy of the one in force it revises, and a
+// new one asks its owner (mandate.OnExceedKeep). A rule that reads whether a
+// Card comes home reads the Card that will be in force.
+func asStored(c mandate.Mandate, inForce []mandate.Mandate) mandate.Mandate {
+	if c.OnExceed != mandate.OnExceedKeep && c.OnExceed != "" {
+		return c
+	}
+	c.OnExceed = mandate.OnExceedOwner
+	for _, o := range inForce {
+		if o.ID == c.ID {
+			c.OnExceed = o.OnExceed
+		}
+	}
+	return c
 }
 
 // ceilingNotKIFFs is why a signed draft, or a preview, is refused with the
@@ -284,12 +301,13 @@ func (h *MandatesHandler) guardRefusal(r *http.Request, tenantID string, m manda
 }
 
 // storedClassOf is the class KIFF decides an action's calls in, from the
-// gateway's stored classes; "" for a tool it has no known class for.
+// gateway's stored classes; "" for a tool it has none for. A tool no rule
+// knows is irreversible, as KIFF decides it: opened, each of its calls asks.
 func (h *MandatesHandler) storedClassOf(r *http.Request, tenantID string) func(string) string {
 	classes, _ := h.toolClassesRead(r, tenantID)
 	return func(action string) string {
 		tc, ok := toolClassOf(classes, action)
-		if !ok || tc.Unknown {
+		if !ok {
 			return ""
 		}
 		return tc.Class

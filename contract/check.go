@@ -309,6 +309,9 @@ func addressArg(name string, raw json.RawMessage, depth int) bool {
 		Format     string                     `json:"format"`
 		Items      json.RawMessage            `json:"items"`
 		Properties map[string]json.RawMessage `json:"properties"`
+		AnyOf      []json.RawMessage          `json:"anyOf"`
+		OneOf      []json.RawMessage          `json:"oneOf"`
+		AllOf      []json.RawMessage          `json:"allOf"`
 	}
 	_ = json.Unmarshal(raw, &p)
 	if p.Format == "email" || p.Format == "idn-email" {
@@ -320,6 +323,12 @@ func addressArg(name string, raw json.RawMessage, depth int) bool {
 		}
 		for n, field := range p.Properties {
 			if addressArg(n, field, depth-1) {
+				return true
+			}
+		}
+		// A field that may be absent is often written as one of two shapes.
+		for _, shape := range slices.Concat(p.AnyOf, p.OneOf, p.AllOf) {
+			if addressArg("", shape, depth-1) {
 				return true
 			}
 		}
