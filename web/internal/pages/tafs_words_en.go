@@ -18,7 +18,7 @@ var tafsEN = tafsWords{
 
 	H1: "The assistant that runs", H1Em: "your company's routine work.",
 	Lede:     "Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords.",
-	Jobs:     [4]string{"Acknowledge every support ticket", "Follow up new leads", "Chase late parcels", "Save a customer who cancels"},
+	Jobs:     [4]string{"Acknowledge every support ticket", "Follow up new leads", "Chase late parcels", "File your receipts"},
 	HeroRing: "no blind access · signed on your phone ·", YesNo: "yes/no",
 
 	Taf: tafsScreen{Big: "A taf is a job you give to an agent.", Small: "tafs runs them for your business.", Giant: "taf", Idx: "What it is",
@@ -27,7 +27,7 @@ var tafsEN = tafsWords{
 		Small: "So the jobs that matter never get handed over. We think that's backwards.", Giant: "Blindly?", Idx: "The problem",
 		Ring: "your customers · your data · your deadlines ·", Stickers: []string{"full access", "✕ no thanks"}},
 	Stop:      "stop",
-	Does:      tafsScreen{Idx: "What it does", Ring: "tickets · leads · parcels · cancellations · follow-ups ·"},
+	Does:      tafsScreen{Idx: "What it does", Ring: "tickets · leads · parcels · receipts · follow-ups ·"},
 	DoesLines: [3][2]string{{"Takes the routine", "off your desk."}, {"Keeps every customer", "answered."}, {"Keeps you out of", "trouble."}},
 	Different: tafsScreen{Big: "No answer means no.",
 		Small: "Every taf works under a Card you sign. The limits live outside the AI, so it can't talk its way past them.",
