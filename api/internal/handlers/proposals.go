@@ -1352,7 +1352,9 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// is executed from KIFF's own card and pay permits, minted from the case
 	// (handlers.PurchaseExec), so the opening pay gets no permit of its own.
 	if req.Permit != nil && opened == nil {
-		h.mintPermit(ctx, id, prop, binding, &resp)
+		// The class as it was decided on: only the gateway's own word is one.
+		class, _ := takeClass(ctx, spec, prop)
+		h.mintPermit(permit.WithClass(ctx, class.class), id, prop, binding, &resp)
 	}
 	h.applyMode(ctx, id.Tenant, mode, &resp)
 	h.recordBillableOperation(ctx, id.Tenant, prop.ID, resp.Outcome)

@@ -58,6 +58,12 @@ type Detail struct {
 	// month, the phone door's §0b condition 7): the relay claims only on a
 	// permit that names one.
 	Hold string `json:"hold,omitempty"`
+	// Class is what KIFF decided this call is, as the gateway read it: read,
+	// write, irreversible, delete or money (contract.PermitClass). The relay
+	// goes by it and never by what a tool was the day it was connected.
+	// Approval beside it says the person was asked and said yes. Absent for a
+	// call the gateway gave no class.
+	Class string `json:"class,omitempty"`
 	// Pins are the values the relay sets in the vendor's body after the
 	// permit, by vendor path, a marker's as the op: the relay checks what
 	// it sends against them. Absent when the call's tool has none, or its

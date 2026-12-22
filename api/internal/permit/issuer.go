@@ -190,7 +190,7 @@ func (i *Issuer) Mint(ctx context.Context, tenantID, sub, op, card, act, run, ap
 	c := Claims{
 		Iss: i.Iss, Aud: b.Audience, Sub: sub, Iat: now.Unix(), Exp: now.Add(life).Unix(), Jti: NewJTI(),
 		Details: []Detail{{Type: DetailType, Tenant: tenantID, Tool: b.Tool, ArgsSHA256: b.ArgsSHA256,
-			Op: op, Card: card, Decision: op, Approval: approval, Run: run, Hold: HoldOf(ctx), Pins: signedPins(b.Pins, op)}},
+			Op: op, Card: card, Decision: op, Approval: approval, Run: run, Hold: HoldOf(ctx), Class: classOf(ctx), Pins: signedPins(b.Pins, op)}},
 	}
 	if act != "" {
 		c.Act = &Actor{Sub: act}
@@ -239,6 +239,19 @@ func atPath(raw json.RawMessage, path string) (json.RawMessage, bool) {
 		cur = v
 	}
 	return cur, true
+}
+
+type classKey struct{}
+
+// WithClass marks ctx as minting a permit for a call KIFF classed so
+// (Detail.Class).
+func WithClass(ctx context.Context, class string) context.Context {
+	return context.WithValue(ctx, classKey{}, class)
+}
+
+func classOf(ctx context.Context) string {
+	s, _ := ctx.Value(classKey{}).(string)
+	return s
 }
 
 type holdKey struct{}
