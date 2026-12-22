@@ -4,6 +4,7 @@ package gateway
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -351,6 +352,11 @@ const EachCallWhyParam = contract.ParamEachCallWhy
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
 const AmountArgParam = contract.ParamAmountArg
 
+// AmountCurrencyParam is the currency that amount is in, as apps/api reads it
+// (GatewayAmountCurrencyParam). Sent only when this call's is known
+// (saysCurrency): a connection's own currency isn't what its vendor charges in.
+const AmountCurrencyParam = contract.ParamAmountCurrency
+
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
@@ -697,6 +703,9 @@ type agent struct {
 	// trialDraft is set once KIFF said the KIFF-Trial draft is being tried
 	// (kiff/tafs#173): its calls are sent, decided on its trial Cards.
 	trialDraft string
+	// waits: the agent is a new taf its person hasn't started: nothing it
+	// calls is sent.
+	waits bool
 	// related is the related object the call's amount lookup named (a
 	// dispute's charge), for ClaimRelated; "" for none.
 	related string
@@ -739,10 +748,19 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	case oauth && resource != "" && me.Resource != resource:
 		return nil, errors.New("this token was issued for another KIFF gateway URL")
 	}
-	return &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
+	a := &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
 		trial: strings.TrimSpace(r.Header.Get(TrialHeader)), trialRun: strings.TrimSpace(r.Header.Get(TrialRunHeader)),
 		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader)),
-		hold: len(r.Header.Values(HoldHeader)) > 0}, nil
+		hold: len(r.Header.Values(HoldHeader)) > 0}
+	if me.WaitsForStart {
+		// Every call of it is a trial's, whatever the request says: KIFF
+		// decides each and nothing is sent. KIFF's API refuses to let one
+		// through too (its startRefusal). Its Cards in force decide, unless the
+		// request names a draft.
+		a.waits = true
+		a.trial, a.trialRun = cmp.Or(a.trial, "live"), cmp.Or(a.trialRun, a.agentRun, "waits-for-start")
+	}
+	return a, nil
 }
 
 // OAuthTokenPrefix marks an OAuth access token.
@@ -1284,6 +1302,9 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
+	if name := t.missingCurrency(asJSON(args)); name != "" {
+		return nil, "", invalid(name + " is required: say the currency this amount is in")
+	}
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
 	if why := a.withLookedUpAmount(ctx, t, params, asJSON(args)); why != "" {
@@ -1395,6 +1416,9 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 				slog.String("invocation", in.Key), slog.String("err", err.Error()))
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
+	}
+	if t.saysCurrency(in.Arguments) {
+		params[AmountCurrencyParam] = t.AmountUnit
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file

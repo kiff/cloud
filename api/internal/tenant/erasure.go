@@ -44,6 +44,7 @@ var cloudMetaErased = []string{
 	"access_backfill_invites",
 	"access_group_members", // the account's groups' people
 	"access_groups",
+	"agent_starts", // which new tafs wait for their person to start them
 	"agents",
 	"guard_observations",
 	"guard_connections",

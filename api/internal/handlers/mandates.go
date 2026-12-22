@@ -28,6 +28,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
@@ -40,6 +41,7 @@ import (
 // would make every limit advisory — the same escalation the decide path
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
+	starts starts.Store // the tafs that wait for their Start; nil: none can be made
 	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
 	// strips a draft's own (WithGuardOnAccept). Off by default.
 	guardOnAccept bool
@@ -939,7 +941,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if m.Domain != "" {
 		m.DomainID = domainID
 	}
-	return m, 0, ""
+	return h.signedNow(r, tenantID, m), 0, ""
 }
 
 // issuerOf names the management identity behind a change, for the
@@ -1938,7 +1940,7 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 			asOf.OnExceed = rev.OnExceed
 		}
 		sv := mandateView(asOf, now)
-		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		withInForceLines(sv, &asOf, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
 		if l, ok := sv["lines"]; ok {
 			v["lines"] = l
 		}

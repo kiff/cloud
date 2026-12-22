@@ -27,10 +27,10 @@ type gateRow struct {
 func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 	money := []any{map[string]any{"class": "money"}}
 	classes := map[string]tooloutcome.ToolClass{
-		"refund":               {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"refund":               {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"},
 		"search_charges":       {Class: "money", Known: true, HandsOutRead: true},
 		"list_payment_intents": {Class: "money", Known: true, HandsOutRead: true},
-		"retrieve_refund":      {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"retrieve_refund":      {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"},
 		"refund_unstored":      {Class: "money", Known: true, HandsOutRead: true},
 		"list_refunds":         {Class: "money", Known: true, HandsOutRead: true},
 		"send_invoice":         {Class: "irreversible", Known: true, HandsOutRead: true},
@@ -124,7 +124,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 	// refund opened within asks.
 	sumOnly := []gateRow{
 		{map[string]any{"action": "refund", "opens": within},
-			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}}, gateAsks},
+			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}}, gateLimits},
 	}
 	// Case H, a refunds Card with €5 a refund and a daily sum of a fee the
 	// refund doesn't carry: the day isn't bounded, so a refund asks.
@@ -140,7 +140,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 	fee5g := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "fee_cents"}, Max: 500}}
 	feeCap := []gateRow{
 		{map[string]any{"action": "refund", "opens": within, "per_action_max": fee5},
-			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: fee5g}, gateAsks},
+			mandate.Grant{Action: "refund", Opens: []mandate.Opening{{Class: "money", Within: true}}, PerAction: fee5g}, gateLimits},
 	}
 	// Case J, a refunds Card with €5 a refund and a daily sum, for a tool
 	// whose amount argument isn't stored: no sum is known to be its amount,
@@ -191,9 +191,10 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 			m := mandate.Mandate{ID: "card-" + c.name, TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
 				Grants: []mandate.Grant{r.g}, Aggregates: c.aggs, OnExceed: mandate.OnExceedOwner,
 				ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+			m = mandate.AsSignedNow(m, currencyOf(classes)) // a drafted Card, as its owner would sign it
 			req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: r.g.Action,
 				Parameters: map[string]int64{"amount_cents": 100, "fee_cents": 100}, K4: true, Class: tc.Class, ClassArgs: map[string]string{"livemode": "false"},
-				AmountArg: tc.Amount}
+				AmountArg: tc.Amount, AmountUnit: tc.AmountUnit}
 			byKind := false
 			if r.g.Kind != "" {
 				if tc.Unknown && mandate.ClassRank(r.g.Kind) < mandate.ClassRank(tc.Class) {
@@ -580,7 +581,7 @@ func TestAMoneyOpeningsWithinIsKept(t *testing.T) {
 // Refused: limits across two Cards; asks with signed_before_within only where signing again with within would bound it
 func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
-	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}
 	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
 	card := func(id string, within, caps bool, aggs ...mandate.Aggregate) mandate.Mandate {
@@ -621,7 +622,7 @@ func TestAMoneyGateIsReadBesideTheOtherCardsAndSaysWhenItWasSignedBeforeWithin(t
 // Refused: nothing; the served row says what KIFF decides
 func TestACardInForceIsServedBesideTheOtherCards(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
-	classes := map[string]tooloutcome.ToolClass{"payout": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}}
+	classes := map[string]tooloutcome.ToolClass{"payout": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}}
 	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
 	card := func(id string, g mandate.Grant, aggs ...mandate.Aggregate) mandate.Mandate {
@@ -678,7 +679,7 @@ func TestACardInForceIsServedBesideTheOtherCards(t *testing.T) {
 // Refused: nothing; the served field says what KIFF decides, beside every Card that covers the call
 func TestAMoneyOpeningsWithinIsReadBesideTheOtherCards(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
-	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}
 	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
 	daySum := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 5000, Window: mandate.WindowCalendarDay}
 	card := func(id string, opens ...mandate.Opening) mandate.Mandate {
@@ -713,7 +714,7 @@ func TestAMoneyOpeningsWithinIsReadBesideTheOtherCards(t *testing.T) {
 // other Cards; a lookup with no amount, or a grant a Card covering it doesn't open, gets no such reason
 func TestAMoneyGateNamesTheOwnersMissingFigure(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
-	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}
+	money := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}
 	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
 	total := func(actions ...string) mandate.Aggregate {
 		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents", Actions: actions}, Limit: 5000, Window: mandate.WindowCalendarDay}
@@ -738,15 +739,36 @@ func TestAMoneyGateNamesTheOwnersMissingFigure(t *testing.T) {
 		beside []mandate.Mandate
 		limit  string
 	}{
-		{"no cap", card("c", true, false, total()), nil, gateLimitPerCall},
+		{"a count, no cap", card("c", true, false, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowRollingHour}), nil, gateLimitPerCall},
 		{"no total", card("c", true, true), nil, gateLimitTotal},
 		{"neither", card("c", true, false), nil, gateLimitBoth},
 		{"a total for another action only", card("c", true, true, total("lookup")), nil, gateLimitTotal},
-		{"the total on another Card", card("c", true, false), []mandate.Mandate{card("d", true, false, total())}, gateLimitPerCall},
 	} {
 		v := gate(money, c.m, c.beside...)
 		if v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != c.limit {
 			t.Errorf("%s: %+v, want asks, no_owner_figures, %s", c.why, v, c.limit)
+		}
+	}
+	// A total in the amount is enough, on this Card or one beside it, once signed as enough: one signed before asks, and says
+	// that's why.
+	for why, c := range map[string][]mandate.Mandate{
+		"on this Card":    {card("c", true, false, total())},
+		"on another Card": {card("c", true, false), card("d", true, false, total())},
+	} {
+		if v := gate(money, c[0], c[1:]...); v.gate != gateAsks || v.why != gateWhySignedBeforeWithin {
+			t.Errorf("a total alone %s, signed before: %+v, want asks, signed_before_within", why, v)
+		}
+		for i := range c {
+			c[i] = mandate.AsSignedNow(c[i], currencyOf(map[string]tooloutcome.ToolClass{"refund": money}))
+		}
+		if v := gate(money, c[0], c[1:]...); v.gate != gateLimits || v.why != "" {
+			t.Errorf("a total alone %s, signed now: %+v, want limits", why, v)
+		}
+		// The connection names no currency for the amount: each asks, and a limit on each payment is what's missing.
+		unnamed := money
+		unnamed.AmountUnit = ""
+		if v := gate(unnamed, c[0], c[1:]...); v.gate != gateAsks || v.why != gateWhyNoOwnerFigures || v.limit != gateLimitPerCall {
+			t.Errorf("a total alone %s, no currency known: %+v, want asks, per_call", why, v)
 		}
 	}
 	if v := gate(money, card("c", true, true, total("refund"))); v.gate != gateLimits || v.why != "" || v.limit != "" {

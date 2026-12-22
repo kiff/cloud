@@ -414,6 +414,10 @@ var PhoneSessionRules = []string{
 	// the intent signed by the approval key, behind the screen lock, which
 	// the handler verifies; nothing is erased until it finishes.
 	"POST /v1/account-deletions",
+	// Starting a new taf that waits: one tap, unsigned, sent on with the
+	// phone's session. The person signed its Cards already, behind their
+	// screen lock; this grants nothing more, and only lets it begin.
+	"POST /v1/me/agents/{id}/start",
 	"GET /v1/me",
 	// Groups and who each agent is shared with, and the person's own
 	// access to each agent: the tafs app shows what KIFF says.
@@ -690,7 +694,7 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// person's or an account key's act.
 	"POST /v1/guard/connect":      UnboundKeyOnly,
 	"POST /v1/guard/observations": UnboundKeyOnly,
-	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach saves a draft; only the person activates it
+	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach's is refused with why (domain_holds_no_taf); only the person activates one
 }
 
 // runtimeKeyAllowed reports whether runtime key id may use r.
@@ -1022,6 +1026,7 @@ var DefaultRules = map[string]membership.Capability{
 	"GET /v1/me/oversight-reads":      membership.CapRead,
 	"GET /v1/oversight/reads":         membership.CapMembersManage,
 	"POST /v1/me/agents/{id}/archive": membership.CapCardsManage,
+	"POST /v1/me/agents/{id}/start":   membership.CapCardsManage,
 
 	// Domains.
 	"PUT /v1/me/domain":                 membership.CapDomainsManage,

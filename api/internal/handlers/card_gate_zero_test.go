@@ -24,7 +24,7 @@ func TestACountOfZeroIsServedAsTheAskOrRefusalItIs(t *testing.T) {
 		"update_contact": {Class: "write", Known: true, HandsOutRead: true},
 		"send_invoice":   {Class: "irreversible", Known: true, HandsOutRead: true},
 		"delete_draft":   {Class: "delete", Known: true, HandsOutRead: true},
-		"refund":         {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"refund":         {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"},
 		"share_link":     {Class: "irreversible", Known: true, HandsOut: true, HandsOutRead: true},
 		"archive":        {Class: "delete", Known: true, HandsOutRead: true},
 		"share_read":     {Class: "read", Known: true, HandsOut: true, HandsOutRead: true},

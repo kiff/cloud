@@ -171,6 +171,11 @@ func TestACallWhoseCurrencyCantBeCheckedIsNotSent(t *testing.T) {
 			d.UpstreamURL = "http://other.test/mcp"
 			r.gw.Catalog = catalog{lookupRefund, d}
 		}, "isn't a read on the same connection"},
+		"the read can't be made": {func(r *rig) {
+			d := orderDetails
+			d.FixedArgs = json.RawMessage(`{"order":"o-2"}`)
+			r.gw.Catalog = catalog{lookupRefund, d}
+		}, "the read to check it failed"},
 		"the answer has no currency": {func(r *rig) {}, "the read's answer doesn't say it"},
 	}
 	for name, c := range cases {

@@ -63,10 +63,13 @@ var ErrNoSuchAgent = errors.New("kiffapi: no such agent on the account")
 
 // Me is who a key speaks for.
 type Me struct {
-	APIKey   bool     `json:"api_key"`
-	TenantID string   `json:"tenant_id"`
-	AgentID  string   `json:"agent_id"`
-	Roles    []string `json:"roles"`
+	APIKey   bool   `json:"api_key"`
+	TenantID string `json:"tenant_id"`
+	AgentID  string `json:"agent_id"`
+	// WaitsForStart: the agent is a new taf its person hasn't started, so
+	// each of its calls is decided and none is sent.
+	WaitsForStart bool     `json:"waits_for_start"`
+	Roles         []string `json:"roles"`
 	// CredentialID is the key the caller authenticated with, also the
 	// key behind an OAuth access token.
 	CredentialID string `json:"credential_id"`

@@ -47,7 +47,7 @@ const TrialSendsCapability = "dev.kiff/trial-sends"
 // whose calls are sent: KIFF-Trial names a draft KIFF says is being tried.
 // "live", or a draft only waiting, is a trial that sends nothing.
 func (a *agent) trialSends(ctx context.Context) (bool, error) {
-	if !strings.HasPrefix(a.trial, "drf_") {
+	if a.waits || !strings.HasPrefix(a.trial, "drf_") {
 		return false, nil
 	}
 	return a.g.API.TrialOpen(ctx, a.key, a.trial)
