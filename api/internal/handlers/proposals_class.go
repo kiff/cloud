@@ -60,6 +60,9 @@ const (
 	// the owner's hold and the agent's line (withEachCallWhy) and takes no
 	// part in the decision or in what a yes binds.
 	GatewayEachCallWhyParam = contract.ParamEachCallWhy
+	// GatewayHandsOverParam says the call hands out access by its connection's
+	// mark or a reviewed row, for its permit (callClass.does).
+	GatewayHandsOverParam = contract.ParamHandsOver
 	// GatewayAmountArgParam names the argument the call carries its money
 	// amount under (gateway.AmountArgParam): a money call's sums bound it
 	// only on that argument (mandate.Request.AmountArg).
@@ -116,6 +119,8 @@ type callClass struct {
 	// (GatewayAmountCurrencyParam), or "".
 	amountUnit string
 	ownList    bool
+	// handsOver: the gateway's GatewayHandsOverParam.
+	handsOver bool
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -140,13 +145,14 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit {
+	handsOver, okOver := prop.Parameters[GatewayHandsOverParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit && !okOver {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayHandsOverParam {
 			params[k] = p
 		}
 	}
@@ -167,6 +173,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.reachesBy, _ = reachesBy.(string)
 	out.amountUnit, _ = amountUnit.(string)
 	out.ownList, _ = ownList.(bool)
+	out.handsOver, _ = handsOver.(bool)
 	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
@@ -206,23 +213,25 @@ func purchaseDecided(ctx context.Context) bool {
 	return v
 }
 
-// does is what the call does, for its permit. One whose answer hands out access
-// says so: KIFF asks about each of its calls as one that does, so a permit for it
-// is its person's yes to the link or the code itself. KIFF decides a tool nobody
-// reviewed that its vendor marks read-only (gateway.Tool.PersonMaySayRead) as
-// strictly as a change, and it still only looks. "" where KIFF doesn't know: a
-// call the gateway didn't class, or a tool nobody reviewed and nothing marks,
-// whose name proves nothing either way.
+// does is what the call does, for its permit. One that hands out access by its
+// connection's mark or a reviewed row says so (GatewayHandsOverParam): KIFF asks
+// about each of its calls, so a permit for it is its person's yes to what its
+// answer holds. KIFF decides two kinds of look as strictly as a change, and they
+// still only look: a read held for the shape of its answer alone
+// (eachCallWhyHandsOutRead), and a tool nobody reviewed that its vendor marks
+// read-only (gateway.Tool.PersonMaySayRead). "" where KIFF doesn't know: a call
+// the gateway didn't class, a tool nobody reviewed and nothing marks, whose name
+// proves nothing either way, or one held for its answer and not marked a read.
 func (c callClass) does() string {
 	switch {
 	case c.class == "":
 		return ""
-	case c.eachCallWhy == eachCallWhyHandsOutRead, c.eachCallWhy == eachCallWhyHandsOut:
+	case c.handsOver:
 		return contract.DoesHandOver
-	case c.class == mandate.ClassRead,
+	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
 		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
 		return contract.DoesLook
-	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown:
+	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown, c.eachCallWhy == eachCallWhyHandsOut:
 		return ""
 	}
 	return contract.DoesChange

@@ -18,10 +18,12 @@ func TestWhatACallDoesIsNotHowStrictlyItsDecided(t *testing.T) {
 	}{
 		"a read":                                              {callClass{class: "read", floor: "read"}, contract.DoesLook},
 		"a tool no rule knows, marked read-only":              {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "read"}, contract.DoesLook},
-		"a read that hands out a link":                        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead}, contract.DoesHandOver},
+		"a read that hands out a link":                        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead, handsOver: true}, contract.DoesHandOver},
+		"a read held for its answer's shape alone":            {callClass{class: "irreversible", floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead}, contract.DoesLook},
 		"a tool no rule knows, not marked":                    {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "irreversible"}, ""},
 		"get_message on a server nobody reviewed, not marked": {callClass{class: "irreversible", by: mandate.ClassByUnproved, floor: "write"}, ""},
-		"one that hands out a link, not marked a read":        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOut}, contract.DoesHandOver},
+		"one that hands out a link, not marked a read":        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOut, handsOver: true}, contract.DoesHandOver},
+		"one held for its answer's shape, not marked a read":  {callClass{class: "irreversible", floor: "irreversible", eachCallWhy: eachCallWhyHandsOut}, ""},
 		"an invoice made there":                               {callClass{class: "irreversible", floor: "write"}, contract.DoesChange},
 		"a reviewed send, whatever floor arrived":             {callClass{class: "irreversible", reviewed: true, floor: "read"}, contract.DoesChange},
 		"money, whatever floor arrived":                       {callClass{class: "money", floor: "read"}, contract.DoesChange},
@@ -37,6 +39,13 @@ func TestWhatACallDoesIsNotHowStrictlyItsDecided(t *testing.T) {
 // Only a call the gateway signed says what it does: a taf calling KIFF itself can't have its look signed as a change.
 func TestOnlyTheGatewaySaysWhatACallDoes(t *testing.T) {
 	spec := domain.Spec{Domain: gatewayDomain}
+	over := kiffproposal.ActionProposal{Parameters: map[string]any{GatewayClassParam: "irreversible", GatewayHandsOverParam: true}}
+	if class, rest := takeClass(t.Context(), spec, over); class.does() != "" || len(rest.Parameters) != 0 {
+		t.Errorf("a taf's own word that its call hands over: %q %v", class.does(), rest.Parameters)
+	}
+	if class, rest := takeClass(withGatewaySigned(t.Context()), spec, over); class.does() != contract.DoesHandOver || len(rest.Parameters) != 0 {
+		t.Errorf("the gateway's: %q %v", class.does(), rest.Parameters)
+	}
 	prop := kiffproposal.ActionProposal{Parameters: map[string]any{GatewayClassParam: "write"}}
 	for name, c := range map[string]struct {
 		ctx  context.Context

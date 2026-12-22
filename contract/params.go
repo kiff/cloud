@@ -25,6 +25,11 @@ const (
 	ParamClassWords = "kiff_class_words"
 	// ParamEachCallWhy says why a call that asks every call asks.
 	ParamEachCallWhy = "kiff_each_call_why"
+	// ParamHandsOver is true for a call whose answer hands out access by its
+	// connection's own mark (Registration.HandOver) or by a reviewed row, never
+	// by what KIFF guessed from the shape of an answer: its permit says so
+	// (DoesHandOver).
+	ParamHandsOver = "kiff_hands_over"
 	// ParamOwnerAsk is the reason code the call asks its owner with
 	// (OwnerAsk*).
 	ParamOwnerAsk = "kiff_owner_ask"

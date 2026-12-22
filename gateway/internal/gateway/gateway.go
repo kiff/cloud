@@ -347,6 +347,10 @@ func (t Tool) ownerAsk() string {
 // part in the decision (GatewayEachCallWhyParam).
 const EachCallWhyParam = contract.ParamEachCallWhy
 
+// HandsOverParam says a call hands out access by its connection's mark or a
+// reviewed row (handsOver), so its permit says so.
+const HandsOverParam = contract.ParamHandsOver
+
 // AmountArgParam names the argument a call carries its money amount under,
 // the tool's AmountArg, so apps/api bounds a money call only by sums on it
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
@@ -1191,6 +1195,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	}
 	if why := t.eachCallWhy(args, params); why != "" {
 		params[EachCallWhyParam] = why
+		if why != EachCallWhyRecords && t.handsOver(args) {
+			params[HandsOverParam] = true
+		}
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
 	// apps/api decides on it only for an account K4 is on for.
