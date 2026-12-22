@@ -387,3 +387,22 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NO
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_hand text NOT NULL DEFAULT '';
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS invocations_held_hand ON gateway.invocations (tenant_id, held_hand) WHERE held_hand <> '';
+
+-- Whose question a call is, where not the taf's own owner's: a hash of the
+-- person's run grant or of the version being tried. Calls asked for different
+-- ones never share a question.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS asked_for text NOT NULL DEFAULT '';
+
+-- Operation ids that joined a call waiting for its person (joinWaiting): key
+-- is the id's own key, invocation_key the call whose one answer it shares.
+CREATE TABLE IF NOT EXISTS gateway.joined_calls (
+    key            text PRIMARY KEY,
+    invocation_key text NOT NULL,
+    tenant_id      text NOT NULL,
+    joined_at      timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS joined_calls_tenant ON gateway.joined_calls (tenant_id);
+
+-- The same call still being decided or waiting for its person.
+CREATE INDEX IF NOT EXISTS invocations_same_call
+    ON gateway.invocations (credential_id, tool, args_hash) WHERE state IN ('deciding', 'held');

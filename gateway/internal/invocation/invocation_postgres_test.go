@@ -146,6 +146,12 @@ func TestOperationID(t *testing.T) {
 	if _, _, err := s.Begin(ctx, call("cred-op", "op-a", `{"amount_eur":900}`)); !errors.Is(err, invocation.ErrOperationReused) {
 		t.Fatalf("reused id with other arguments: %v", err)
 	}
+	if _, _, err := s.Begin(ctx, call("cred-op", "op-b", `{"amount_eur":500}`)); !errors.Is(err, invocation.ErrSameCallDeciding) {
+		t.Fatalf("a new operation id while the same call is being decided: %v", err)
+	}
+	if ok, err := s.Transition(ctx, first.Key, []invocation.State{invocation.StateDeciding}, invocation.StateForwarding, invocation.Update{}); !ok || err != nil {
+		t.Fatalf("transition: %v %v", ok, err)
+	}
 	second, created, _ := s.Begin(ctx, call("cred-op", "op-b", `{"amount_eur":500}`))
 	if !created || second.Key == first.Key {
 		t.Fatal("a new operation id was not a new invocation")
@@ -567,5 +573,79 @@ func TestAHeldCallsHandEndsOnce(t *testing.T) {
 	}
 	if _, err := s.HeldByHand(ctx, "t1", "hh_once1"); err == nil {
 		t.Fatal("an ended hand is still found")
+	}
+}
+
+// Invariant: while a call waits for its person, the same call is the same question, whatever its operation id, and its
+// one outcome is every joined call's, for good; a call that differs in anything is its own
+// Category: failure-modes
+// Attack: a taf that runs again while a payment waits asks for it under a new id, so one tired yes for each pays it twice;
+// or repeats the joined id after the payment ran, hoping it opens a new one
+// Refused: the new id joins, and keeps reading the first call after it ran; another amount, agent, credential or tool, a
+// wait that has ended, or the same call made anew once it's answered, is a new call
+func TestTheSameCallJoinsTheOneWaitingForItsPerson(t *testing.T) {
+	s, now := newStore(t)
+	ctx := context.Background()
+	const args = `{"charge":"ch_1","amount_eur":80}`
+	begin := func(c invocation.Call) (invocation.Invocation, bool) {
+		t.Helper()
+		in, created, err := s.Begin(ctx, c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return in, created
+	}
+	move := func(key string, from, to invocation.State, u invocation.Update) {
+		t.Helper()
+		if ok, err := s.Transition(ctx, key, []invocation.State{from}, to, u); !ok || err != nil {
+			t.Fatalf("%s to %s: %v %v", from, to, ok, err)
+		}
+	}
+	first, _ := begin(call("cred-join", "run-1", args))
+	ends := t0.Add(10 * time.Hour)
+	move(first.Key, invocation.StateDeciding, invocation.StateHeld, invocation.Update{HoldExpiresAt: &ends})
+
+	*now = t0.Add(5 * time.Hour)
+	for _, op := range []string{"run-2", "run-2", "run-3", ""} {
+		if in, created := begin(call("cred-join", op, args)); created || in.Key != first.Key {
+			t.Errorf("the same call as %q while the first waits: created %v, key %s, want it joined", op, created, in.Key)
+		}
+	}
+	other := call("cred-join", "run-4", args)
+	other.AgentID = "another-agent"
+	tool := call("cred-join", "run-5", args)
+	tool.Tool = "void_invoice"
+	theirs := call("cred-join", "run-10", args)
+	theirs.AskedFor = "someone's own run"
+	for name, c := range map[string]invocation.Call{"a cent more": call("cred-join", "run-6", `{"charge":"ch_1","amount_eur":80.01}`),
+		"asked for a person's own run": theirs, "another agent": other, "another tool": tool, "another credential": call("cred-join-2", "run-7", args)} {
+		if in, created := begin(c); !created || in.Key == first.Key {
+			t.Errorf("%s: joined the waiting call", name)
+		}
+	}
+	if _, _, err := s.Begin(ctx, call("cred-join", "run-2", `{"charge":"ch_1","amount_eur":90}`)); !errors.Is(err, invocation.ErrOperationReused) {
+		t.Errorf("a joined id with other arguments: %v, want it refused as reused", err)
+	}
+
+	// It runs once: every joined id reads that one outcome, and the same call made anew is new.
+	move(first.Key, invocation.StateHeld, invocation.StateForwarding, invocation.Update{})
+	move(first.Key, invocation.StateForwarding, invocation.StateForwarded, invocation.Update{})
+	*now = t0.Add(20 * time.Hour)
+	for _, op := range []string{"run-1", "run-2", "run-3"} {
+		if in, created := begin(call("cred-join", op, args)); created || in.Key != first.Key || in.State != invocation.StateForwarded {
+			t.Errorf("%s after it ran: created %v, %s in %s, want the first call's outcome", op, created, in.Key, in.State)
+		}
+	}
+	anew, created := begin(call("cred-join", "run-8", args))
+	if !created || anew.Key == first.Key {
+		t.Fatal("the same call made anew after the answer was not a new call")
+	}
+
+	// A wait that has ended is no question to join.
+	past := now.Add(time.Minute)
+	move(anew.Key, invocation.StateDeciding, invocation.StateHeld, invocation.Update{HoldExpiresAt: &past})
+	*now = past
+	if in, created := begin(call("cred-join", "run-9", args)); !created || in.Key == anew.Key {
+		t.Error("joined a call whose wait has ended")
 	}
 }

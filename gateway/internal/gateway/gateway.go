@@ -1305,13 +1305,16 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	}
 	argsJSON, _ := json.Marshal(args)
 
-	in, created, err := a.g.Store.Begin(ctx, invocation.Call{
+	in, created, err := a.begin(ctx, invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
 		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
 		Measure: measureOf(t), KiffClass: classSent(params),
 	})
 	if errors.Is(err, invocation.ErrOperationReused) {
 		return operationReused(op), "", nil
+	}
+	if errors.Is(err, invocation.ErrSameCallDeciding) {
+		return sameCallDeciding(op), "", nil
 	}
 	if err != nil {
 		return nil, "", err
@@ -1329,6 +1332,45 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		out = a.withRelated(work, t, out)
 	}
 	return withTrialDraft(withResource(out, t), a.trialDraft), in.Key, err
+}
+
+// How long a call waits for the same call, under another operation id, to be
+// decided: long enough for a decision, and never a hold's own wait.
+const (
+	sameCallWait = 5 * time.Second
+	sameCallPoll = 50 * time.Millisecond
+)
+
+// begin is Store.Begin for a call that may be the same as one being decided at
+// this moment: whether that one waits for its person, and is then this call's
+// question too, is known only once it's decided.
+func (a *agent) begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error) {
+	if a.runGrant != "" || a.trialDraft != "" {
+		// A person's run asks them, and a trial asks on its draft's Cards.
+		h := sha256.Sum256([]byte(a.runGrant + "\x00" + a.trialDraft))
+		c.AskedFor = hex.EncodeToString(h[:])
+	}
+	deadline := time.Now().Add(sameCallWait)
+	for {
+		in, created, err := a.g.Store.Begin(ctx, c)
+		if !errors.Is(err, invocation.ErrSameCallDeciding) || time.Now().After(deadline) {
+			return in, created, err
+		}
+		select {
+		case <-ctx.Done():
+			return in, false, ctx.Err()
+		case <-time.After(sameCallPoll):
+		}
+	}
+}
+
+// sameCallDeciding answers a call whose twin was still being decided after
+// sameCallWait: nothing was recorded or sent, and it may be made again as it is.
+func sameCallDeciding(op string) json.RawMessage {
+	return kiffResult(fmt.Sprintf("KIFF is still deciding the same call made a moment ago, so this one was not sent. "+
+		"Retry the same call in about %d seconds.", retryKIFFDown),
+		Call{State: string(invocation.StateFailed), OperationID: op, Sent: "no",
+			Reasons: []string{ReasonDecideUnavailable}, Retry: "same_call", RetryAfterS: retryKIFFDown})
 }
 
 // operationReused refuses an operation id already used for this tool with

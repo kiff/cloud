@@ -272,6 +272,9 @@ var gatewayPruned = []pruneStep{
 	{"invocations", `DELETE FROM gateway.invocations WHERE tenant_id = $1 AND updated_at < $2
 		AND state NOT IN ('deciding', 'forwarding', 'held')`},
 	{"dedup_slots", `DELETE FROM gateway.dedup_slots WHERE tenant_id = $1 AND opened_at < $2`},
+	// After the calls: an operation id goes once the call it joined has.
+	{"joined_calls", `DELETE FROM gateway.joined_calls j WHERE j.tenant_id = $1 AND j.joined_at < $2
+		AND NOT EXISTS (SELECT 1 FROM gateway.invocations i WHERE i.key = j.invocation_key)`},
 }
 
 // schemaPruned run in the account's own schema, with $1 the cutoff.

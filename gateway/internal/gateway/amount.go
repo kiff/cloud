@@ -163,12 +163,15 @@ const AmountUnverifiedParam = contract.ParamAmountUnverified
 // never decided without its amount.
 func (a *agent) amountRefused(ctx context.Context, t Tool, name, op string, args, params map[string]any, why string) (json.RawMessage, string, error) {
 	argsJSON, _ := json.Marshal(args)
-	in, created, err := a.g.Store.Begin(ctx, invocation.Call{
+	in, created, err := a.begin(ctx, invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
 		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, KiffClass: classSent(params),
 	})
 	if errors.Is(err, invocation.ErrOperationReused) {
 		return operationReused(op), "", nil
+	}
+	if errors.Is(err, invocation.ErrSameCallDeciding) {
+		return sameCallDeciding(op), "", nil
 	}
 	if err != nil {
 		return nil, "", err

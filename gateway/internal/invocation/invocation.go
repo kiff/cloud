@@ -37,6 +37,11 @@ const (
 	StateUnknown State = "unknown"
 )
 
+// ErrSameCallDeciding: the same call, under another operation id, is being
+// decided right now, so whether it will wait for its person isn't known yet.
+// Nothing was recorded: begin again in a moment.
+var ErrSameCallDeciding = errors.New("the same call is being decided")
+
 // ErrOperationReused: the same kiff_operation_id with other arguments.
 var ErrOperationReused = errors.New("invocation: operation id reused with different arguments")
 
@@ -127,6 +132,10 @@ type Call struct {
 	// call's outcome line says the class KIFF was told, never one worked out
 	// again later.
 	KiffClass string
+	// AskedFor says whose question it is where that isn't the taf's own Cards'
+	// owner: the person whose run it is, or the version being tried. "" for any
+	// other call. Only calls asked for the same one share a question (joinWaiting).
+	AskedFor string
 }
 
 // CanonicalJSON re-encodes v with object keys sorted (encoding/json
@@ -296,6 +305,13 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 	}
 	defer tx.Rollback(ctx)
 
+	// One caller at a time begins a given call, so what one of them records
+	// is what the next one reads.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
+		hash("begin", c.CredentialID, c.Tool, argsHash)); err != nil {
+		return Invocation{}, false, err
+	}
+
 	var key string
 	if c.OperationID != "" {
 		// An operation id that is the key of this credential's own
@@ -316,7 +332,17 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 			}
 		}
 		key = operationKey(c)
+		if in, ok, err := s.joinWaiting(ctx, tx, c, key, argsHash, now); err != nil {
+			return Invocation{}, false, err
+		} else if ok {
+			return in, false, tx.Commit(ctx)
+		}
 	} else {
+		if in, ok, err := s.joinWaiting(ctx, tx, c, "", argsHash, now); err != nil {
+			return Invocation{}, false, err
+		} else if ok {
+			return in, false, tx.Commit(ctx)
+		}
 		if c.ReadOnly {
 			k, joined, err := s.readOnlySlot(ctx, tx, c, argsHash, now)
 			if err != nil {
@@ -359,11 +385,11 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 
 	in, err := scan(tx.QueryRow(ctx, `
 		INSERT INTO gateway.invocations
-		  (key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments, state, created_at, updated_at, profile_revision, measure, kiff_class)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13)
+		  (key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments, state, created_at, updated_at, profile_revision, measure, kiff_class, asked_for)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10, $11, $12, $13, $14)
 		ON CONFLICT (key) DO NOTHING
 		RETURNING `+cols,
-		key, c.TenantID, c.CredentialID, c.AgentID, c.Tool, c.OperationID, argsHash, canon, StateDeciding, now, c.ProfileRevision, nullableJSON(c.Measure), c.KiffClass))
+		key, c.TenantID, c.CredentialID, c.AgentID, c.Tool, c.OperationID, argsHash, canon, StateDeciding, now, c.ProfileRevision, nullableJSON(c.Measure), c.KiffClass, c.AskedFor))
 	if err == nil {
 		return in, true, tx.Commit(ctx)
 	}
@@ -379,6 +405,71 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 		return Invocation{}, false, ErrOperationReused
 	}
 	return in, false, tx.Commit(ctx)
+}
+
+// joinWaiting is the call that c joins instead of asking its person again:
+// while a call waits for its person, the same call (the same credential, agent,
+// tool and arguments, asked for the same person's run or trial, whatever its
+// operation id) is the same question. Its one
+// answer is every joined call's, and the call runs at most once on it. Once it
+// has run, been refused or its wait has ended, the same call made anew is new.
+//
+// opKey is c's key under its operation id, "" without one. A joined operation
+// id stays joined (gateway.joined_calls): repeated after the answer, it reads
+// that call's outcome and never opens a call of its own.
+func (s *Store) joinWaiting(ctx context.Context, tx pgx.Tx, c Call, opKey, argsHash string, now time.Time) (Invocation, bool, error) {
+	if opKey != "" {
+		// Its own call, or the one it joined before: the caller answers both.
+		var used bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM gateway.invocations WHERE key = $1)`, opKey).Scan(&used); err != nil || used {
+			return Invocation{}, false, err
+		}
+		in, err := scan(tx.QueryRow(ctx, `SELECT `+cols+` FROM gateway.invocations
+			WHERE key = (SELECT invocation_key FROM gateway.joined_calls WHERE key = $1)`, opKey))
+		switch {
+		case err == nil && in.ArgsHash != argsHash:
+			return Invocation{}, false, ErrOperationReused
+		case err == nil:
+			return in, true, nil
+		case !errors.Is(err, ErrNotFound):
+			return Invocation{}, false, err
+		}
+	}
+	in, err := scan(tx.QueryRow(ctx, `SELECT `+cols+` FROM gateway.invocations
+		WHERE credential_id = $1 AND agent_id = $2 AND tool = $3 AND args_hash = $4 AND asked_for = $6
+		  AND (state = 'deciding' OR state = 'held' AND (hold_expires_at IS NULL OR hold_expires_at > $5))
+		ORDER BY state = 'held' DESC, created_at, key LIMIT 1`,
+		c.CredentialID, c.AgentID, c.Tool, argsHash, now, c.AskedFor))
+	if errors.Is(err, ErrNotFound) {
+		return Invocation{}, false, nil
+	}
+	if err != nil {
+		return Invocation{}, false, err
+	}
+	if in.State == StateDeciding {
+		// Two calls with no operation id are one call already, within the
+		// identical-call window. Two reads at once do no harm.
+		if c.ReadOnly || opKey == "" && in.OperationID == "" {
+			return Invocation{}, false, nil
+		}
+		return Invocation{}, false, ErrSameCallDeciding
+	}
+	if opKey != "" {
+		if _, err := tx.Exec(ctx, `INSERT INTO gateway.joined_calls (key, invocation_key, tenant_id, joined_at) VALUES ($1, $2, $3, $4)`,
+			opKey, in.Key, c.TenantID, now); err != nil {
+			return Invocation{}, false, err
+		}
+		return in, true, nil
+	}
+	// Without an operation id, the joined call is what an identical call made
+	// within the window from now is a repeat of.
+	_, err = tx.Exec(ctx, `
+		INSERT INTO gateway.dedup_slots (credential_id, tool, args_hash, invocation_key, opened_at, tenant_id)
+		VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (credential_id, tool, args_hash) DO UPDATE
+		   SET invocation_key = EXCLUDED.invocation_key, opened_at = EXCLUDED.opened_at`,
+		c.CredentialID, c.Tool, argsHash, in.Key, now, c.TenantID)
+	return in, err == nil, err
 }
 
 // readOnlySlot resolves the dedup slot for a read-only call without an

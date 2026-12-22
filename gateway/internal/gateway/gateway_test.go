@@ -747,6 +747,55 @@ func TestApprovedHoldForwardsOnceUnderConcurrentRetries(t *testing.T) {
 	}
 }
 
+// Invariant: while a payment waits for its person, the same payment asked again is that one question, and one yes pays
+// it once
+// Category: failure-modes
+// Attack: a taf that runs again overnight asks for the same refund under a new operation id each time, several at once,
+// and the person approves what waits
+// Refused: one question however many ask; one payment, whose result every one of them reads; a cent more is its own question
+func TestOneWaitingPaymentIsOneQuestionAndOnePayment(t *testing.T) {
+	r := newRig(t)
+	ids := []string{"night-1", "night-2", "night-3", "night-4", "night-5"}
+	all := func() []result {
+		out := make([]result, len(ids))
+		var wg sync.WaitGroup
+		for i, id := range ids {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				out[i] = r.call(t, "agent-key", amount(5000, id))
+			}()
+		}
+		wg.Wait()
+		return out
+	}
+	urls := map[any]bool{}
+	for i, got := range all() {
+		if got.call["state"] != "held" {
+			t.Fatalf("%s: %+v, want it held", ids[i], got)
+		}
+		urls[got.call["review_url"]] = true
+	}
+	r.api.mu.Lock()
+	asked := len(r.api.ingested)
+	r.api.mu.Unlock()
+	if len(urls) != 1 || asked != 1 {
+		t.Fatalf("%d questions, %d calls recorded for one refund asked %d times, want 1 and 1", len(urls), asked, len(ids))
+	}
+	if got := r.call(t, "agent-key", amount(5001, "night-6")); got.call["state"] != "held" || urls[got.call["review_url"]] {
+		t.Fatalf("a refund a cent larger: %+v, want its own question", got)
+	}
+	r.api.approveAll()
+	for i, got := range all() {
+		if got.isError || !strings.Contains(got.text, "refund 1 issued") {
+			t.Errorf("%s after the yes: %+v, want the one refund's result", ids[i], got)
+		}
+	}
+	if r.tool.count() != 1 {
+		t.Fatalf("one yes sent %d refunds, want 1", r.tool.count())
+	}
+}
+
 // A retry after forwarded, inside the window and without an operation
 // id, replays the result; the tool receives one call.
 func TestRetryAfterForwardedReplays(t *testing.T) {
