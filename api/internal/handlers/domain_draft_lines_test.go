@@ -64,7 +64,7 @@ func readDraft(t *testing.T, src domain.Source, drafts domain.DraftSource, lang 
 
 // Invariant: the draft read serves the lines a person reads before signing, from the stored bytes, who saved them and whether a domain is active, in the person's language
 // Category: consent
-// Attack: the person signs Coach's or an app's rules read as their own, isn't told signing replaces the rules in use, or reads lines in a language or of bytes other than the ones the digest names
+// Attack: the person signs an app's rules read as their own, isn't told signing replaces the rules in use, or reads lines in a language or of bytes other than the ones the digest names
 // Refused: lines equal domainwords.Lines of the stored draft with the row's author and the active domain's presence, in the Accept-Language KIFF has
 func TestTheDraftReadServesTheLinesToSign(t *testing.T) {
 	t.Parallel()
@@ -79,10 +79,10 @@ func TestTheDraftReadServesTheLinesToSign(t *testing.T) {
 		header string
 		lang   words.Lang
 	}{
-		"the person's, nothing active":    {domain.PreparedByPerson, false, "", words.EN},
-		"Coach's, replacing the active":   {domain.PreparedByCoach, true, "", words.EN},
-		"an app's, in French":             {domain.PreparedByObserved, false, "fr-FR,fr;q=0.9,en;q=0.5", words.FR},
-		"Coach's, in Japanese, replacing": {domain.PreparedByCoach, true, "ja", words.Lang("ja")},
+		"the person's, nothing active":   {domain.PreparedByPerson, false, "", words.EN},
+		"an app's, replacing the active": {domain.PreparedByObserved, true, "", words.EN},
+		"an app's, in French":            {domain.PreparedByObserved, false, "fr-FR,fr;q=0.9,en;q=0.5", words.FR},
+		"theirs, in Japanese, replacing": {domain.PreparedByPerson, true, "ja", words.Lang("ja")},
 	} {
 		src := domain.NewMemorySource()
 		if c.active {
@@ -140,7 +140,7 @@ func TestADraftKIFFCantWordIsServedWithoutLines(t *testing.T) {
 		"the active domain unread":   {failingSource{domain.NewMemorySource()}, invoicesInEuros(t), "unknown"},
 	} {
 		drafts := domain.NewMemoryDraftSource()
-		if err := drafts.Save(context.Background(), "tenant-A", c.yaml, domain.PreparedByCoach); err != nil {
+		if err := drafts.Save(context.Background(), "tenant-A", c.yaml, domain.PreparedByPerson); err != nil {
 			t.Fatal(err)
 		}
 		got := readDraft(t, c.src, drafts, "")
@@ -219,11 +219,11 @@ func TestTheReplaceLineFollowsTheDraftsOwnDomain(t *testing.T) {
 			t.Fatal(err)
 		}
 		drafts := domain.NewMemoryDraftSource()
-		if err := drafts.Save(context.Background(), "tenant-A", y, domain.PreparedByCoach); err != nil {
+		if err := drafts.Save(context.Background(), "tenant-A", y, domain.PreparedByPerson); err != nil {
 			t.Fatal(err)
 		}
 		got := readDraft(t, src, drafts, "")
-		want, err := domainwords.Lines(parsed.Spec, words.EN, domainwords.Context{PreparedBy: domainwords.PreparedByCoach, Replaces: c.replaces})
+		want, err := domainwords.Lines(parsed.Spec, words.EN, domainwords.Context{PreparedBy: domainwords.PreparedByPerson, Replaces: c.replaces})
 		if err != nil {
 			t.Fatal(err)
 		}
