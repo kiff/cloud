@@ -3,13 +3,15 @@ package handlers
 import (
 	"context"
 	"encoding/json"
-	"github.com/kiff/cloud/api/internal/mandate"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // groupsOf is a draft's or preview's category lines as category → group
@@ -384,5 +386,52 @@ func TestADraftsLinesIgnoreAnotherAgentsCardInForce(t *testing.T) {
 	}
 	if groups, _ := groupsOf(t, out); groups["change"] != "goes_ahead" {
 		t.Errorf("another agent's refusing Card read on this draft: %v", groups)
+	}
+}
+
+// Invariant: a draft says of each tool what KIFF does with its calls, where a kind's tools don't all do the same
+// Category: words
+// Attack: a taf's Cards ask before each page it opens and let it read one, and its owner reads and signs "read or navigate,
+// results pages included: goes ahead"
+// Refused: the page opened asks, by its name, the page read goes ahead by its own, and the kind has no line
+func TestADraftNamesTheToolThatAsksBesideOneThatDoesnt(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"update_note": {Class: "read", Known: true, HandsOutRead: true}, "mystery_tool": {Class: "read", Known: true, HandsOutRead: true}}
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(tools))
+	one := func(id, action string, aggregates []map[string]any) map[string]any {
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": action}}, "aggregates": aggregates}
+	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
+		one("rae-open", "update_note", []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}), one("rae-read", "mystery_tool", []map[string]any{{"quantity": "count", "limit": 500, "window": "calendar_day"}})}})
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, out)
+	}
+	var said []string
+	for _, l := range out["category_lines"].([]any) {
+		if l := l.(map[string]any); l["category"] == "read" {
+			said = append(said, l["group"].(string)+": "+l["words"].(string))
+		}
+	}
+	want := []string{"goes_ahead: " + cardwords.Name("mystery_tool", "") + ": goes ahead", "asks_first: " + cardwords.Name("update_note", "") + ": asks you first"}
+	if !slices.Equal(said, want) {
+		t.Errorf("the lines on reading: %q, want %q", said, want)
+	}
+}
+
+// Invariant: a draft whose lines told its owner that money goes ahead is known by them, on the kind's line or on one tool's
+// Category: authority
+// Attack: a Card's refund runs within its total and its payment asks, so each has its own line; read as saying nothing of
+// money, its approval would make the refund ask, against what was signed. Or a line that asks is taken for one that runs
+// Refused: any money line that goes ahead counts, and none that asks does
+func TestALineOnOneMoneyToolSaysMoneyRuns(t *testing.T) {
+	for raw, want := range map[string]bool{
+		`[{"group":"goes_ahead","category":"money"}]`: true,
+		`[{"group":"asks_first","category":"money","tool":"Pay"},{"group":"goes_ahead","category":"money","tool":"Refund"}]`: true,
+		`[{"group":"asks_first","category":"money","tool":"Pay"},{"group":"goes_ahead","category":"read"}]`:                  false,
+		`[{"group":"cant","category":"money"}]`: false, `[]`: false, ``: false,
+	} {
+		if got := saidMoneyRuns(json.RawMessage(raw)); got != want {
+			t.Errorf("%s: %v, want %v", raw, got, want)
+		}
 	}
 }

@@ -91,6 +91,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		pay        bool
 	}
 	merged := map[key]*calls{}
+	names := map[string]string{} // each action as its Card writes it
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -119,6 +120,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			if !drafted(g.Action) {
 				continue
 			}
+			names[strings.ToLower(g.Action)] = g.Action
 			zero := m.HoldsCallsOf(g.Action)
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
@@ -179,10 +181,23 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			}
 		}
 	}
-	tools := make([]cardlines.Tool, 0, len(keys))
+	// One tool's calls of a category are one tool to its reader: where some run
+	// within their figures and others ask, it goes ahead, as its limits say.
+	titles := h.toolTitles(r, tenantID)
+	var tools []cardlines.Tool
+	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		tools = append(tools, cardlines.Tool{Category: k.category, Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay})
+		t := cardlines.Tool{Category: k.category, Name: cardwords.Name(names[k.action], titles[names[k.action]]), Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		one := key{category: k.category, action: k.action}
+		i, ok := at[one]
+		if !ok {
+			at[one] = len(tools)
+			tools = append(tools, t)
+			continue
+		}
+		had := &tools[i]
+		had.Held, had.Shut = (had.Held || had.Shut) && (t.Held || t.Shut) && !(had.Shut && t.Shut), had.Shut && t.Shut
 	}
 	return cardlines.Draw(tools)
 }
@@ -211,7 +226,9 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 // goes ahead.
 func saidMoneyRuns(raw json.RawMessage) bool {
 	var lines []cardlines.Line
-	return json.Unmarshal(raw, &lines) == nil && slices.Contains(lines, cardlines.Line{Group: cardlines.GoesAhead, Category: "money"})
+	return json.Unmarshal(raw, &lines) == nil && slices.ContainsFunc(lines, func(l cardlines.Line) bool {
+		return l.Group == cardlines.GoesAhead && l.Category == "money"
+	})
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its

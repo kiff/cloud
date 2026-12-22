@@ -49,18 +49,18 @@ func TestDrawPutsEachCategoryInTheGroupItsCardsMakeTrue(t *testing.T) {
 		"running within its figures, a live category goes ahead": {[]Tool{{Category: "read"}}, "read", []string{GoesAhead}},
 		"held, it asks":  {[]Tool{{Category: "change", Held: true}}, "change", []string{AsksFirst}},
 		"shut, it can't": {[]Tool{{Category: "change", Shut: true}}, "change", []string{Cant}},
-		"one tool held and one running: it goes ahead": {[]Tool{{Category: "change", Held: true}, {Category: "change"}}, "change", []string{GoesAhead}},
-		"one held and one shut: it asks":               {[]Tool{{Category: "change", Held: true}, {Category: "change", Shut: true}}, "change", []string{AsksFirst}},
-		"not live, it never goes ahead":                {[]Tool{{Category: DataOut}}, DataOut, []string{AsksFirst}},
-		"identity hands to you":                        {[]Tool{{Category: Identity}}, Identity, []string{HandsToYou}},
-		"the browser's pay alone hands to you":         {[]Tool{{Category: "money", Pay: true}}, "money", []string{HandsToYou}},
-		"the browser's pay held asks":                  {[]Tool{{Category: "money", Pay: true, Held: true}}, "money", []string{AsksFirst}},
-		"money with another tool follows its Cards":    {[]Tool{{Category: "money", Pay: true}, {Category: "money"}}, "money", []string{GoesAhead}},
-		"an unclear tool held asks":                    {[]Tool{{Category: "unclear", Held: true}}, "unclear", []string{AsksFirst}},
-		"an unclear tool shut can't":                   {[]Tool{{Category: "unclear", Shut: true}}, "unclear", []string{Cant}},
-		"no unclear tool: its line can't":              {[]Tool{{Category: "read"}}, "unclear", []string{Cant}},
-		"closed is always under can't":                 {[]Tool{{Category: "read"}}, "closed", []string{Cant}},
-		"a category no Card opens has no line":         {[]Tool{{Category: "read"}}, "change", nil},
+		"one tool held and one running: a line for each": {[]Tool{{Category: "change", Held: true}, {Category: "change"}}, "change", []string{GoesAhead, AsksFirst}},
+		"one held and one shut: a line for each":         {[]Tool{{Category: "change", Held: true}, {Category: "change", Shut: true}}, "change", []string{AsksFirst, Cant}},
+		"not live, it never goes ahead":                  {[]Tool{{Category: DataOut}}, DataOut, []string{AsksFirst}},
+		"identity hands to you":                          {[]Tool{{Category: Identity}}, Identity, []string{HandsToYou}},
+		"the browser's pay alone hands to you":           {[]Tool{{Category: "money", Pay: true}}, "money", []string{HandsToYou}},
+		"the browser's pay held asks":                    {[]Tool{{Category: "money", Pay: true, Held: true}}, "money", []string{AsksFirst}},
+		"the browser's pay beside a refund that runs":    {[]Tool{{Category: "money", Pay: true}, {Category: "money"}}, "money", []string{GoesAhead, HandsToYou}},
+		"an unclear tool held asks":                      {[]Tool{{Category: "unclear", Held: true}}, "unclear", []string{AsksFirst}},
+		"an unclear tool shut can't":                     {[]Tool{{Category: "unclear", Shut: true}}, "unclear", []string{Cant}},
+		"no unclear tool: its line can't":                {[]Tool{{Category: "read"}}, "unclear", []string{Cant}},
+		"closed is always under can't":                   {[]Tool{{Category: "read"}}, "closed", []string{Cant}},
+		"a category no Card opens has no line":           {[]Tool{{Category: "read"}}, "change", nil},
 	} {
 		lines, err := Draw(c.tools)
 		if err != nil {
@@ -81,5 +81,24 @@ func TestDrawPutsEachCategoryInTheGroupItsCardsMakeTrue(t *testing.T) {
 		{Group: Cant, Category: "closed"}}
 	if !slices.Equal(lines, want) {
 		t.Errorf("order:\n%+v\nwant\n%+v", lines, want)
+	}
+}
+
+// Invariant: no line says of a kind of tool what isn't true of each tool in it
+// Category: words
+// Attack: a Card holds one tool that opens a page, which asks, and one that reads it, which doesn't; its owner signs "read or
+// navigate: goes ahead" and is then asked before every page
+// Refused: where a kind's tools don't all do the same, each has its own line, by its name, and the kind has none
+func TestAKindOfToolNeverSpeaksForOneThatDoesOtherwise(t *testing.T) {
+	open, read, find := Tool{Category: "read", Name: "Open a page", Held: true}, Tool{Category: "read", Name: "Read a page"}, Tool{Category: "read", Name: "Find in a page"}
+	got, err := Draw([]Tool{open, read, find, {Category: "search", Name: "Search a site"}})
+	want := []Line{{GoesAhead, "read", "Find in a page"}, {GoesAhead, "read", "Read a page"}, {AsksFirst, "read", "Open a page"},
+		{GoesAhead, "search", ""}, {Cant, "unclear", ""}, {Cant, "closed", ""}}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("mixed: %+v %v\nwant %+v", got, err, want)
+	}
+	read.Held, find.Held = true, true
+	if got, _ := Draw([]Tool{open, read, find}); !slices.Equal(got, []Line{{AsksFirst, "read", ""}, {Cant, "unclear", ""}, {Cant, "closed", ""}}) {
+		t.Errorf("all held: %+v; want one line for the kind", got)
 	}
 }
