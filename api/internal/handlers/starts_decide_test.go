@@ -1,15 +1,21 @@
 package handlers_test
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/starts"
+	kiffadapter "github.com/kiff/kiff/pkg/kiff/adapter"
 )
 
 // unreadStarts can't be read.
@@ -54,4 +60,69 @@ func TestATafThatWaitsIsLetThroughNowhere(t *testing.T) {
 	if _, d := down.call(t, agent, "tc-unread", 1000, ""); d.Outcome != "blocked" || !slices.Contains(d.Reasons, "start_unavailable") {
 		t.Errorf("unreadable: %+v", d)
 	}
+}
+
+// Invariant: while a taf waits, only a practice run's read that the gateway vouches for goes through, and it asks nobody
+// Category: authority
+// Attack: a taf that waits says "practice" on a payment, or on a call with no class; the taf's own key says it with no
+// gateway's signature; a practice read above what its Card allows opens a question to its person
+// Refused: each; the vouched read inside its Card is allowed, and the question is a refusal (trial_would_ask) with nothing held
+func TestAPracticeReadIsAllAWaitingTafMayDo(t *testing.T) {
+	store := starts.NewMemoryStore()
+	r := newSentTrialRig(t, handlers.WithProposalsStarts(store))
+	agent := gatewayKey("refund-agent", "")
+	if err := store.Wait(t.Context(), r.tnt, "refund-agent", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		amount   int
+		class    any
+		practice bool
+		outcome  string
+		reason   string
+	}{
+		"a practice read":                {1000, "read", true, "allowed", ""},
+		"a practice read past its Card":  {9000, "read", true, "", "trial_would_ask"},
+		"a read nobody says is practice": {1000, "read", false, "blocked", "waits_for_start"},
+		"practice on a write":            {1000, "write", true, "blocked", "waits_for_start"},
+		"practice on an irreversible":    {1000, "irreversible", true, "blocked", "waits_for_start"},
+		"practice with no class":         {1000, nil, true, "blocked", "waits_for_start"},
+	} {
+		d := r.practice(t, agent, "tc-"+name, c.amount, c.class, c.practice)
+		if c.outcome != "" && d.Outcome != c.outcome || c.outcome == "" && d.Outcome == "allowed" || c.reason != "" && !slices.Contains(d.Reasons, c.reason) {
+			t.Errorf("%s: %+v, want %s %s", name, d, c.outcome, c.reason)
+		}
+	}
+	if held, err := r.store.Exceptions(t.Context(), r.tnt, ""); err != nil || len(held) != 0 {
+		t.Errorf("a practice run asked its person: %+v, %v", held, err)
+	}
+	drawn := r.used(t, "card-refunds")
+	b, _ := json.Marshal(map[string]any{"id": "tc-own", "entity_id": "tc-own", "entity_type": "ToolCall", "action_name": "refund_payment", "actor_id": agent.AgentID,
+		"parameters": map[string]any{"amount": 1000, handlers.GatewayClassParam: "read"}, "practice": true})
+	req := httptest.NewRequest(http.MethodPost, "/v1/proposals/decide", bytes.NewReader(b)) // no gateway's signature
+	rec := httptest.NewRecorder()
+	r.serve(agent).ServeHTTP(rec, req)
+	if strings.Contains(rec.Body.String(), `"allowed"`) || r.used(t, "card-refunds") != drawn {
+		t.Errorf("the taf's own key, vouching for itself: %d %s", rec.Code, rec.Body)
+	}
+}
+
+// practice decides a call as the gateway sends a practice run's.
+func (r sentTrialRig) practice(t *testing.T, id auth.Identity, call string, amount int, class any, practice bool) decided {
+	t.Helper()
+	resolved, err := r.rt.For(t.Context(), r.tnt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = resolved.IngestRaw(t.Context(), kiffadapter.RawInput{ID: "evt-" + call, Adapter: "cloud", Type: "TOOL_CALL_REQUESTED",
+		Source: "kiff-gateway", ReceivedAt: time.Now().UTC(), EntityID: call, EntityType: "ToolCall", ActorID: id.AgentID, Payload: map[string]any{}})
+	params := map[string]any{"amount": amount}
+	if class != nil {
+		params[handlers.GatewayClassParam] = class
+	}
+	rec := drivePost(t, r.serve(id), "/v1/proposals/decide", map[string]any{"id": call, "entity_id": call, "entity_type": "ToolCall",
+		"action_name": "refund_payment", "actor_id": id.AgentID, "parameters": params, "practice": practice})
+	var d decided
+	_ = json.Unmarshal(rec.Body.Bytes(), &d)
+	return d
 }

@@ -458,8 +458,9 @@ func TestAgentCardDuringATrialIsTheDrafts(t *testing.T) {
 	if code != http.StatusOK || len(trial.Cards) != 1 || maxOf(trial, "rae-refund") != 15000 || maxOf(trial, "rae-read") != -1 {
 		t.Fatalf("the Card during a trial of going back: %d %+v", code, trial)
 	}
-	if code, _ := read(d["id"].(string)); code != http.StatusConflict {
-		t.Fatalf("a confirmed draft, as a trial: %d", code)
+	// Signed: its Cards are the ones in force, so a trial that still names it reads those.
+	if code, trial := read(d["id"].(string)); code != http.StatusOK || len(trial.Cards) == 0 {
+		t.Fatalf("a confirmed draft, as a trial: %d %+v", code, trial)
 	}
 }
 

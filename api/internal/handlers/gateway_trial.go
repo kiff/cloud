@@ -262,8 +262,9 @@ func (h *ProposalsHandler) trialDraftCards(ctx context.Context, id auth.Identity
 
 // trialDraft reads the draft a trial is decided against: the agent's own,
 // still waiting for its owner, each Card held by the agent alone. It
-// returns its Cards and the ones it retires, or a reason and a message why
-// it can't be tried. A trial's decisions and the Card shown to the agent
+// returns its Cards and the ones it retires, none of either for a draft its
+// owner signed already (the Cards in force decide), or a reason and a message
+// why it can't be tried. A trial's decisions and the Card shown to the agent
 // during it (GET /v1/me/card?trial=) both come from here, so the agent is
 // told the Cards its calls are decided on.
 func trialDraft(ctx context.Context, drafts agentdrafts.Store, now time.Time, id auth.Identity, draftID string) (cards []mandate.Mandate, retire []string, reason, msg string) {
@@ -278,6 +279,10 @@ func trialDraft(ctx context.Context, drafts agentdrafts.Store, now time.Time, id
 		return nil, nil, "trial_draft_unavailable", "KIFF couldn't read this version's draft."
 	case d.AgentID != id.AgentID:
 		return nil, nil, "trial_draft_other_agent", "this version's draft is for another agent."
+	case d.Status == agentdrafts.Confirmed || d.Status == agentdrafts.Claimed:
+		// Signed: its Cards are the ones in force, and a version that still
+		// names it is tried on those.
+		return nil, nil, "", ""
 	case d.Status != agentdrafts.Draft:
 		return nil, nil, "trial_draft_not_waiting", "this version's draft is " + string(d.Status) + ", not waiting for its owner: try the version against the live Cards."
 	case !now.Before(d.ExpiresAt):
