@@ -78,6 +78,16 @@ the call doesn't carry its amount, an `amount_lookup`. Each names one of
 the agent's read tools on the same connection, for example
 `{"tool": "stripe_payment_intent", "argument": "intent", "path": "currency"}`.
 
+### A read that hands its links over
+
+A relay leaves out of a look's answer the links and codes that let somebody
+in, such as a meeting's. Where a job needs them, connect the same read a
+second time, under a name of its own, with `"hand_over": true`: KIFF asks
+its person about each call, whatever a Card counts, and the permit of one
+they approved says `"does": "hand_over"`. The relay passes an answer on
+whole for that word alone. It's for a relay's read: any other tool is
+refused.
+
 ### Who a send reaches
 
 A tool that sends to someone can name a `recipient_lookup`: the call's

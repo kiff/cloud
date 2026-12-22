@@ -106,7 +106,9 @@ the alias, unknown and closed. Nothing stored changes.
    URL) also carries `hands_out` (`credential` or `link`), and the gateway reads it: every such call asks its owner
    (`each_call`), whatever a Card counts and whatever planque's read-only mark says, since a count can't say who ends up
    holding what it hands out. A free query counts as one (QuickBooks' queries and its change feed can answer an
-   attachment's no-sign-in link, and nothing holds a query to its own entity). A row that only lets a person in (a
+   attachment's no-sign-in link, and nothing holds a query to its own entity). A read connected as the form that hands its links
+   over (`hand_over`, beside a look whose relay leaves them out) is one by that mark alone, and asks the same way. A row
+   that only lets a person in (a
    calendar share, a channel invite) stays counted as the owner opens it. The loader refuses a `hands_out` other than
    those two, or on a row below `irreversible`. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
    whose why or name says it hands one out to the mark, and `TestAReviewedToolThatHandsOutALinkIsHeldOnEveryCall`

@@ -206,21 +206,23 @@ func purchaseDecided(ctx context.Context) bool {
 	return v
 }
 
-// does is what the call does, for its permit. KIFF decides two kinds of look as
-// strictly as a change, and they still only look: a read whose answer hands out
-// access (eachCallWhyHandsOutRead), and a tool nobody reviewed that its vendor
-// marks read-only (gateway.Tool.PersonMaySayRead). "" where KIFF doesn't know: a
-// call the gateway didn't class, a tool nobody reviewed and nothing marks, whose
-// name proves nothing either way, or one that hands out access and isn't marked a
-// read.
+// does is what the call does, for its permit. One whose answer hands out access
+// says so: KIFF asks about each of its calls as one that does, so a permit for it
+// is its person's yes to the link or the code itself. KIFF decides a tool nobody
+// reviewed that its vendor marks read-only (gateway.Tool.PersonMaySayRead) as
+// strictly as a change, and it still only looks. "" where KIFF doesn't know: a
+// call the gateway didn't class, or a tool nobody reviewed and nothing marks,
+// whose name proves nothing either way.
 func (c callClass) does() string {
 	switch {
 	case c.class == "":
 		return ""
-	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
+	case c.eachCallWhy == eachCallWhyHandsOutRead, c.eachCallWhy == eachCallWhyHandsOut:
+		return contract.DoesHandOver
+	case c.class == mandate.ClassRead,
 		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
 		return contract.DoesLook
-	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown, c.eachCallWhy == eachCallWhyHandsOut:
+	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown:
 		return ""
 	}
 	return contract.DoesChange

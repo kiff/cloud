@@ -62,7 +62,7 @@ type Tool struct {
 	Description string
 	InputSchema json.RawMessage
 	// OutputSchema is the output schema the tool's server listed for it, as
-	// stored at connect, or nil: it only raises a read (shapeHandsOut).
+	// stored at connect, or nil: it only raises a read (answerHandsOut).
 	OutputSchema json.RawMessage
 	UpstreamURL  string
 	UpstreamTool string
@@ -85,6 +85,9 @@ type Tool struct {
 	// FixedArgs are arguments KIFF always sends and the agent can't set,
 	// e.g. {"stripe_api_operation_id": "PostRefunds"}.
 	FixedArgs json.RawMessage
+	// HandOver: the tool is a read's second form, whose answer comes with the
+	// links and codes that let somebody in (contract.Registration.HandOver).
+	HandOver bool
 	// ReadOnly: the owner declared the tool only reads. Its calls are
 	// decided as any other, but never treated as retries.
 	ReadOnly bool
@@ -2022,7 +2025,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -2034,7 +2037,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 		var schema, fixed, unit, amount, profile, pins, draft, output, recipient []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
 			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &output,
-			&t.Paused, &profile, &recipient); err != nil {
+			&t.Paused, &profile, &recipient, &t.HandOver); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {

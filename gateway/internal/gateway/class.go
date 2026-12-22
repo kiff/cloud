@@ -744,9 +744,10 @@ func (t Tool) ClassBy() (Class, string) {
 	if c == ClassWrite && t.unproved() && !t.draftFixed() {
 		return ClassIrreversible, ClassByUnproved
 	}
-	if c == ClassRead && t.shapeHandsOut() {
-		// A read whose output schema hands out access is no read: it's
-		// irreversible and asks every call (handsOut), whatever its name.
+	if c == ClassRead && t.answerHandsOut() {
+		// A read whose output schema hands out access is no read, nor is one
+		// connected to hand it over: it's irreversible and asks every call
+		// (handsOut), whatever its name.
 		return ClassIrreversible, ""
 	}
 	return c, by
@@ -1596,9 +1597,9 @@ func (t Tool) handsOut() bool {
 	if dt, ok := draftEntry(t.App, t.classedName()); ok && dt.handsOut != "" {
 		return true
 	}
-	// So does an output schema that hands out access, on any class: the
-	// shape only raises (shapeHandsOut).
-	return t.shapeHandsOut()
+	// So does an answer that hands out access, on any class: it only raises
+	// (answerHandsOut).
+	return t.answerHandsOut()
 }
 
 func tableClass(app, name string) (Class, bool) {

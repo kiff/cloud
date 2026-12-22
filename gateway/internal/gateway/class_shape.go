@@ -291,8 +291,9 @@ func shapeBookmark(k string) bool {
 	return false
 }
 
-// shapeHandsOut says t's stored output schema hands out access
-// (shapeHandsOutAccess). A tool with none stored says nothing.
-func (t Tool) shapeHandsOut() bool {
-	return shapeHandsOutAccess(t.OutputSchema)
+// answerHandsOut says t's answer hands out access: it was connected as the form
+// of a read that does (HandOver), or its stored output schema says so
+// (shapeHandsOutAccess). A tool with neither says nothing.
+func (t Tool) answerHandsOut() bool {
+	return t.HandOver || shapeHandsOutAccess(t.OutputSchema)
 }

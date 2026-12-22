@@ -43,8 +43,12 @@ type Registration struct {
 	// wrote in (RecipientLookup): KIFF reads it at the call, never the agent,
 	// and a Card's opening lets the send run unasked only to someone who did.
 	RecipientLookup *RecipientLookup `json:"recipient_lookup"`
-	Credential      string           `json:"credential"`
-	Description     string           `json:"description"`
+	// HandOver connects a read's second form: the same read, whose answer comes
+	// with the links and codes that let somebody in, where the read beside it
+	// leaves them out. KIFF asks about each of its calls. A relay's read only.
+	HandOver    bool   `json:"hand_over"`
+	Credential  string `json:"credential"`
+	Description string `json:"description"`
 	// Title is the name people see. Empty: the vendor's own MCP title, or
 	// its tool's name in words.
 	Title string `json:"title"`

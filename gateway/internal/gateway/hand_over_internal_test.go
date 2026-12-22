@@ -1,0 +1,41 @@
+package gateway
+
+import "testing"
+
+// Invariant: a read connected to hand its links over (hand_over) asks on every call and is never taken for the look beside it
+// Category: authority
+// Attack: the same reviewed read, connected a second time to answer with its links, runs free as the look does; it's run in a
+// practice; a Card signs it as a lower class than it is; a call's own argument takes the mark away
+// Refused: it's irreversible at its floor too, each call asks as one that hands out a link, and a practice never runs it
+func TestAReadThatHandsItsLinksOverIsNeverTheLook(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	grant := testPlanque + "/mcp/acct/grt_1"
+	for _, c := range []struct{ app, vendor string }{{"gmail", "GMAIL_FETCH_EMAILS"}, {"outlook", "OUTLOOK_LIST_EVENTS"}, {"acme", "ACME_LIST_CONTACTS"}} {
+		look := Tool{Name: "x", App: c.app, VendorTool: c.vendor, UpstreamTool: c.vendor, ReadOnly: true, UpstreamURL: grant, Audience: grant, Mode: ModeRelay,
+			InputSchema: []byte(`{"type":"object","properties":{"id":{"type":"string"}}}`)}
+		if p, err := look.params(map[string]any{"id": "1"}); err != nil || p[ClassParam] != string(ClassRead) || p[OwnerAskParam] != nil {
+			t.Fatalf("%s: the look itself: %v %v", c.vendor, p, err)
+		}
+		over := look
+		over.HandOver = true
+		for _, args := range []map[string]any{{"id": "1"}, {"id": "1", "hand_over": false}} {
+			p, err := over.params(args)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p[ClassParam] != string(ClassIrreversible) || p[ClassFloorParam] != string(ClassIrreversible) {
+				t.Errorf("%s %v: class %v, floor %v; want irreversible for both", c.vendor, args, p[ClassParam], p[ClassFloorParam])
+			}
+			if p[OwnerAskParam] != OwnerAskEachCall || p[EachCallWhyParam] != EachCallWhyHandsOutRead {
+				t.Errorf("%s %v: asks %v, why %v; want each_call, %s", c.vendor, args, p[OwnerAskParam], p[EachCallWhyParam], EachCallWhyHandsOutRead)
+			}
+			if over.surelyReads(p) {
+				t.Errorf("%s: a practice runs it", c.vendor)
+			}
+		}
+		if r := over.ClassRecord(); r.Class != string(ClassIrreversible) || r.Floor != string(ClassIrreversible) || r.HandsOut != HandsOutEvery || r.Known {
+			t.Errorf("%s: its record is %+v", c.vendor, r)
+		}
+	}
+}

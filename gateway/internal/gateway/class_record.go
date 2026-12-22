@@ -55,7 +55,7 @@ func (t Tool) ClassRecord() ClassRecord {
 	// A class the output schema raised (a reviewed read whose answer hands out
 	// access) wasn't given by review, so it isn't known: only a reviewed
 	// irreversible row says so itself (classReviewed).
-	shaped := t.shapeHandsOut() && !t.classReviewed(c)
+	shaped := t.answerHandsOut() && !t.classReviewed(c)
 	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
 		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls(),
 		UnitSaid: t.EveryCallSaysCurrency()}

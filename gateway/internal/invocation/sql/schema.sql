@@ -394,3 +394,8 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NO
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_hand text NOT NULL DEFAULT '';
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS invocations_held_hand ON gateway.invocations (tenant_id, held_hand) WHERE held_hand <> '';
+
+-- A read's second form, whose answer comes with the links and codes that let
+-- somebody in (contract.Registration's hand_over): KIFF asks about each of its
+-- calls. false for every tool connected before it.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS hand_over boolean NOT NULL DEFAULT false;

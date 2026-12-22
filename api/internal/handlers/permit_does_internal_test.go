@@ -18,10 +18,10 @@ func TestWhatACallDoesIsNotHowStrictlyItsDecided(t *testing.T) {
 	}{
 		"a read":                                              {callClass{class: "read", floor: "read"}, contract.DoesLook},
 		"a tool no rule knows, marked read-only":              {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "read"}, contract.DoesLook},
-		"a read that hands out a link":                        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead}, contract.DoesLook},
+		"a read that hands out a link":                        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOutRead}, contract.DoesHandOver},
 		"a tool no rule knows, not marked":                    {callClass{class: "irreversible", by: mandate.ClassByUnknown, floor: "irreversible"}, ""},
 		"get_message on a server nobody reviewed, not marked": {callClass{class: "irreversible", by: mandate.ClassByUnproved, floor: "write"}, ""},
-		"one that hands out a link, not marked a read":        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOut}, ""},
+		"one that hands out a link, not marked a read":        {callClass{class: "irreversible", reviewed: true, floor: "irreversible", eachCallWhy: eachCallWhyHandsOut}, contract.DoesHandOver},
 		"an invoice made there":                               {callClass{class: "irreversible", floor: "write"}, contract.DoesChange},
 		"a reviewed send, whatever floor arrived":             {callClass{class: "irreversible", reviewed: true, floor: "read"}, contract.DoesChange},
 		"money, whatever floor arrived":                       {callClass{class: "money", floor: "read"}, contract.DoesChange},
