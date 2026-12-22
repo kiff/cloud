@@ -126,6 +126,9 @@ type D struct {
 	// together. Revoked in the same transaction as its Cards are issued,
 	// and refused the same way once one has moved on.
 	Retires []Revised
+	// WaitsForStart makes the new taf wait for its person's Start: nothing it
+	// calls is sent until then. In its version (VersionWaiting).
+	WaitsForStart bool
 	// RetireRest is a restore (kiff/tafs#107): confirming retires every
 	// other Card the agent holds alone then, even one issued after the
 	// draft was made, which then refuses the confirmation. Kept apart from
@@ -237,6 +240,13 @@ func VersionWithLines(agentID, label string, cards, lines json.RawMessage, retir
 		h.Write([]byte{0})
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// VersionWaiting is version for a draft whose taf waits for its Start, so the
+// owner signs that too.
+func VersionWaiting(version string) string {
+	sum := sha256.Sum256([]byte(version + "\x00waits_for_start"))
+	return hex.EncodeToString(sum[:])
 }
 
 // NewClaimSecret returns a claim secret and the hash a store keeps.
@@ -437,6 +447,8 @@ func Replaceable(old, d D, at time.Time) error {
 	switch {
 	case old.TenantID != d.TenantID:
 		return ErrNotFound
+	case old.WaitsForStart && !d.WaitsForStart:
+		return ErrState // a taf made to wait isn't let loose by another draft
 	case old.AgentID != d.AgentID || old.Status != Draft || old.Revision || d.Revision || old.ReplacedBy != "":
 		return ErrState
 	case !at.Before(old.ExpiresAt):

@@ -35,7 +35,7 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines, kiff_rows_digest, kiff_lines_digest, kiff_lines_lang,
-replaces_draft, replaces_version, replaced_by`
+replaces_draft, replaces_version, replaced_by, waits_for_start`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
@@ -44,7 +44,7 @@ func scan(row pgx.Row) (D, error) {
 	var replacesDraft, replacesVersion string
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines, &d.KiffRowsDigest, &d.KiffLinesDigest, &d.KiffLinesLang,
-		&replacesDraft, &replacesVersion, &d.ReplacedBy)
+		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -121,11 +121,11 @@ WHERE tenant_id = $1 AND id = $2`, d.TenantID, old.ID, d.ID); err != nil {
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     kiff_rows_digest, kiff_lines_digest, kiff_lines_lang, replaces_draft, replaces_version)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+     kiff_rows_digest, kiff_lines_digest, kiff_lines_lang, replaces_draft, replaces_version, waits_for_start)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
 		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines), d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang,
-		replacesDraft, replacesVersion)
+		replacesDraft, replacesVersion, d.WaitsForStart)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if d.Replaces != nil && errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique_violation: replaced already

@@ -194,6 +194,9 @@ func (f *fakeAPI) Me(_ context.Context, key string) (kiffapi.Me, error) {
 	case "chat-key", "chat-key-2":
 		// An account with chat approvals on (a personal one by default).
 		return kiffapi.Me{TenantID: "t1", AgentID: "chat-agent-" + key, ChatApprovals: true, Roles: []string{gateway.Role}}, nil
+	case "waiting-key":
+		// A new taf its person hasn't started.
+		return kiffapi.Me{TenantID: "t1", AgentID: "coding-agent", Roles: []string{gateway.Role}, WaitsForStart: true}, nil
 	case "unbound-key":
 		return kiffapi.Me{TenantID: "t1"}, nil
 	case "no-tools-key":

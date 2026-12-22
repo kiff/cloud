@@ -128,6 +128,9 @@ type agentDraftBody struct {
 	// that contract is in force, so what the owner read is what is checked
 	// (draft_preview_contract.go).
 	ContractDigest string `json:"contract_digest,omitempty"`
+	// WaitsForStart makes the new taf wait for its person's Start: nothing it
+	// calls is sent until they tap (starts.go). Part of the version they sign.
+	WaitsForStart bool `json:"waits_for_start,omitempty"`
 	// OpeningsDigest is the openings KIFF filled into the Cards' grants, as
 	// its preview answered it (openingsDigest). A submit that confirms
 	// carries it whenever KIFF fills anything, and a submit carrying one is
@@ -474,6 +477,9 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	// The person who may confirm it has, by submitting it: then the openings
 	// KIFF fills are the ones they read, or nothing is taken.
 	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
+	if body.WaitsForStart {
+		r = r.WithContext(context.WithValue(r.Context(), waitsKey{}, true))
+	}
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
 }
 
@@ -740,6 +746,10 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		// The replaced draft's claim moves to this one (the store, in one step): no secret is made for it.
 		secret, hash = "", ""
 	}
+	waits, _ := r.Context().Value(waitsKey{}).(bool)
+	if waits && (plan.revision || agentID == auth.SetupAgentID) {
+		return agentdrafts.D{}, "", http.StatusConflict, errAlreadyWorks
+	}
 	retiring := make([]string, len(plan.retires))
 	for i, rv := range plan.retires {
 		retiring[i] = rv.ID
@@ -752,6 +762,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang = dg.Rows, dg.Lines, dg.Lang
 	}
 	d.Replaces = replaces
+	if waits {
+		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
+	}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		if replaces != nil {
 			if status, msg := replaceRefusal(err); status != 0 {
@@ -762,6 +775,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	return d, secret, 0, ""
 }
+
+// waitsKey carries a submit's waits_for_start from createDraft to newDraft.
+type waitsKey struct{}
 
 // replacesKey carries a submit's replaces from createDraft to newDraft.
 type replacesKey struct{}
@@ -831,6 +847,9 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 			retires[i] = map[string]any{"id": rv.ID, "revision": rv.Revision}
 		}
 		v["retires"] = retires // revoked on confirmation (kiff/tafs#107)
+	}
+	if d.WaitsForStart {
+		v["waits_for_start"] = true // nothing it calls is sent until its person starts it (starts.go)
 	}
 	if d.ConfirmedAt != nil {
 		v["confirmed_by"], v["confirmed_at"], v["card_ids"] = d.ConfirmedBy, *d.ConfirmedAt, d.CardIDs
@@ -1340,6 +1359,13 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), agentdrafts.ConfirmTimeout)
 	defer cancel()
+	if cur.WaitsForStart && cur.Version == version && h.now().Before(cur.ExpiresAt) {
+		// First, before anything it issues. Another version, or an expired
+		// draft, is refused just below and makes nothing wait.
+		if status, msg := h.waitFor(ctx, tenantID, cur.AgentID); status != 0 {
+			return agentdrafts.D{}, status, msg
+		}
+	}
 	d, err := h.drafts.Confirm(ctx, tenantID, draftID, version, id.Subject, string(id.MemberRole), ids, h.now())
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
