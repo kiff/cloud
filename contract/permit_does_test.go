@@ -8,8 +8,8 @@ func TestAPermitSaysWhetherItsCallIsALook(t *testing.T) {
 		t.Fatal(len(vs), err)
 	}
 	for _, v := range vs {
-		if got := PermitLook(v.Detail.Class, v.Detail.Approval); got != v.Look {
-			t.Errorf("%s: %s, want %s", v.ID, got, v.Look)
+		if got := PermitLooks(v.Does); got != v.Looks {
+			t.Errorf("%s: %v, want %v", v.ID, got, v.Looks)
 		}
 	}
 }

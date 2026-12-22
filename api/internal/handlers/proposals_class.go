@@ -203,6 +203,22 @@ func purchaseDecided(ctx context.Context) bool {
 	return v
 }
 
+// does is what the call does, for its permit. KIFF decides two kinds of look as
+// strictly as a change, and they still only look: a read whose answer hands out
+// access (eachCallWhyHandsOutRead), and a tool nobody reviewed that its vendor
+// marks read-only (gateway.Tool.PersonMaySayRead). "" for a call the gateway
+// didn't class.
+func (c callClass) does() string {
+	switch {
+	case c.class == "":
+		return ""
+	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
+		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
+		return contract.DoesLook
+	}
+	return contract.DoesChange
+}
+
 func withClass(ctx context.Context, c callClass) context.Context {
 	return context.WithValue(ctx, classKey{}, c)
 }

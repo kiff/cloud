@@ -1,9 +1,6 @@
 [
- {"id": "a look that ran unasked", "detail": {"class": "read"}, "look": "yes"},
- {"id": "a look its person was asked about and allowed", "detail": {"class": "read", "approval": "exc_1"}, "look": "no"},
- {"id": "a look that hands out access, which always asks", "detail": {"class": "irreversible", "approval": "exc_2"}, "look": "no"},
- {"id": "a write", "detail": {"class": "write"}, "look": "no"},
- {"id": "a payment", "detail": {"class": "money", "approval": "exc_3"}, "look": "no"},
- {"id": "a permit from before the class was signed", "detail": {}, "look": "unknown"},
- {"id": "a class nobody named", "detail": {"class": "peek"}, "look": "unknown"}
+ {"id": "a look, whether or not its person was asked", "does": "look", "looks": true},
+ {"id": "a change, whether or not its person was asked", "does": "change", "looks": false},
+ {"id": "a permit that doesn't say", "does": "", "looks": true},
+ {"id": "a word nobody named", "does": "peek", "looks": true}
 ]

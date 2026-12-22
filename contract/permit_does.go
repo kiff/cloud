@@ -1,0 +1,38 @@
+package contract
+
+import "encoding/json"
+
+// PermitDoes is the claim, in an execution permit's authorization detail, that
+// says what KIFF decided the call does: DoesLook or DoesChange. It isn't how
+// strictly the call was decided, nor whether its person was asked: a mail they
+// agreed to have read still holds what somebody else wrote. KIFF signs it, and a
+// relay goes by it, never by what a tool was the day it was connected.
+const (
+	PermitDoes = "does"
+
+	DoesLook   = "look"
+	DoesChange = "change"
+)
+
+// PermitLooks says whether a permit's call is to be treated as a look: whatever
+// KIFF didn't sign as a change is, a permit that doesn't say and a word unknown
+// here included, since a look's answer is the one held to more.
+func PermitLooks(does string) bool { return does != DoesChange }
+
+// PermitVector is one case both sides test: the claim KIFF signs, and how a relay
+// treats it.
+type PermitVector struct {
+	ID    string `json:"id"`
+	Does  string `json:"does"`
+	Looks bool   `json:"looks"`
+}
+
+// PermitVectors is the permit cases.
+func PermitVectors() ([]PermitVector, error) {
+	b, err := vectorFiles.ReadFile("testdata/permits.json")
+	if err != nil {
+		return nil, err
+	}
+	var out []PermitVector
+	return out, json.Unmarshal(b, &out)
+}
