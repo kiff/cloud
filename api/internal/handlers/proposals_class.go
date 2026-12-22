@@ -60,9 +60,6 @@ const (
 	// the owner's hold and the agent's line (withEachCallWhy) and takes no
 	// part in the decision or in what a yes binds.
 	GatewayEachCallWhyParam = contract.ParamEachCallWhy
-	// GatewayHandsOverParam says the call hands out access by its connection's
-	// mark or a reviewed row, for its permit (callClass.does).
-	GatewayHandsOverParam = contract.ParamHandsOver
 	// GatewayAmountArgParam names the argument the call carries its money
 	// amount under (gateway.AmountArgParam): a money call's sums bound it
 	// only on that argument (mandate.Request.AmountArg).
@@ -86,6 +83,7 @@ const (
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
 const (
 	eachCallWhyHandsOutRead = "hands_out_read"
+	eachCallWhyHandOver     = "hand_over"
 	eachCallWhyRecords      = "records"
 	// eachCallWhyHandsOut: its answer hands out access, and whether the call only
 	// looks isn't known. It words nothing: only the permit's does reads it.
@@ -119,8 +117,6 @@ type callClass struct {
 	// (GatewayAmountCurrencyParam), or "".
 	amountUnit string
 	ownList    bool
-	// handsOver: the gateway's GatewayHandsOverParam.
-	handsOver bool
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -145,14 +141,13 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
 	ownList, okOwn := prop.Parameters[GatewayOwnListParam]
-	handsOver, okOver := prop.Parameters[GatewayHandsOverParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit && !okOver {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okOwn && !okUnit {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam && k != GatewayHandsOverParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayOwnListParam && k != GatewayAmountCurrencyParam {
 			params[k] = p
 		}
 	}
@@ -173,12 +168,11 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.reachesBy, _ = reachesBy.(string)
 	out.amountUnit, _ = amountUnit.(string)
 	out.ownList, _ = ownList.(bool)
-	out.handsOver, _ = handsOver.(bool)
 	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
 	}
-	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords || w == eachCallWhyHandsOut {
+	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords || w == eachCallWhyHandsOut || w == eachCallWhyHandOver {
 		out.eachCallWhy = w
 	}
 	if m, ok := a.(map[string]any); ok {
@@ -213,20 +207,20 @@ func purchaseDecided(ctx context.Context) bool {
 	return v
 }
 
-// does is what the call does, for its permit. One that hands out access by its
-// connection's mark or a reviewed row says so (GatewayHandsOverParam): KIFF asks
-// about each of its calls, so a permit for it is its person's yes to what its
-// answer holds. KIFF decides two kinds of look as strictly as a change, and they
-// still only look: a read held for the shape of its answer alone
-// (eachCallWhyHandsOutRead), and a tool nobody reviewed that its vendor marks
-// read-only (gateway.Tool.PersonMaySayRead). "" where KIFF doesn't know: a call
-// the gateway didn't class, a tool nobody reviewed and nothing marks, whose name
-// proves nothing either way, or one held for its answer and not marked a read.
+// does is what the call does, for its permit. A read connected to hand its links
+// over (eachCallWhyHandOver) says so: each of its calls asks, in words that say
+// the links go to the agent, so a permit for it is its person's yes to that. KIFF
+// decides two kinds of look as strictly as a change, and they still only look: a
+// read whose answer hands out access (eachCallWhyHandsOutRead), and a tool nobody
+// reviewed that its vendor marks read-only (gateway.Tool.PersonMaySayRead). ""
+// where KIFF doesn't know: a call the gateway didn't class, a tool nobody
+// reviewed and nothing marks, whose name proves nothing either way, or one that
+// hands out access and isn't marked a read.
 func (c callClass) does() string {
 	switch {
 	case c.class == "":
 		return ""
-	case c.handsOver:
+	case c.eachCallWhy == eachCallWhyHandOver:
 		return contract.DoesHandOver
 	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
 		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
@@ -366,6 +360,7 @@ func cardsMayAnswer(class string, c callClass, byKind, unread bool) bool {
 // record, may not wait.
 const (
 	handsOutReadWhy = "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time"
+	handOverWhy     = "this read gives you the links and codes in its answer, so it waits for approval each time"
 	recordsOutWhy   = "this call carries a value from the person's records to a site, so it waits for approval"
 )
 
@@ -380,6 +375,8 @@ func withEachCallWhy(req *mandate.Request, why string) {
 	switch why {
 	case eachCallWhyHandsOutRead:
 		req.OwnerAskWhy = handsOutReadWhy
+	case eachCallWhyHandOver:
+		req.OwnerAskWhy = handOverWhy
 	case eachCallWhyRecords:
 		req.OwnerAskWhy = recordsOutWhy
 	}

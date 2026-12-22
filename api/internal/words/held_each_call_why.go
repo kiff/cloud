@@ -19,6 +19,19 @@ var handsOutRead = map[*Words]string{
 	&pt: "Isto apenas lê, mas a resposta contém um link ou uma chave que abre sem iniciar sessão, por isso verifique o que lê antes de o aprovar",
 }
 
+// handOver is the line for a read connected to hand its links over: the yes to
+// it is what lets them through, so it says who gets them.
+var handOver = map[*Words]string{
+	&en: "This gives your agent the links and codes in what it reads, and whoever has one can use it, so check what it reads before you approve it",
+	&de: "Damit bekommt dein Agent die Links und Codes aus dem, was er liest, und wer einen hat, kann ihn benutzen; prüfe also, was gelesen wird, bevor du es genehmigst",
+	&es: "Esto le da a tu agente los enlaces y códigos de lo que lee, y quien tenga uno puede usarlo, así que comprueba qué lee antes de aprobarlo",
+	&fr: "Ceci donne à votre agent les liens et les codes de ce qu'il lit, et quiconque en a un peut s'en servir, alors vérifiez ce qu'il lit avant de l'approuver",
+	&it: "Questo dà al tuo agente i link e i codici di ciò che legge, e chi ne ha uno può usarlo, quindi controlla cosa legge prima di approvarlo",
+	&nl: "Dit geeft je agent de links en codes in wat hij leest, en wie er een heeft kan die gebruiken, dus controleer wat het leest voordat je het goedkeurt",
+	&pl: "To przekazuje Twojemu agentowi linki i kody z tego, co odczytuje, a każdy, kto je ma, może ich użyć, więc sprawdź, co odczytuje, zanim to zatwierdzisz",
+	&pt: "Isto dá ao seu agente os links e os códigos do que lê, e quem tiver um pode usá-lo, por isso verifique o que lê antes de o aprovar",
+}
+
 var recordsOut = map[*Words]string{
 	&en: "This sends a value from your records to a site, so check what it sends before you approve it",
 	&de: "Damit wird ein Wert aus deinen Unterlagen an eine Website gesendet; prüfe also, was gesendet wird, bevor du es genehmigst",
@@ -36,16 +49,25 @@ func (w *Words) HeldHandsOutRead() string {
 	return heldLine(handsOutRead, handsOutReadVariant, w)
 }
 
+// HeldHandOver is w's line for a held read that hands its links over, or ""
+// when w has none yet.
+func (w *Words) HeldHandOver() string {
+	return heldLine(handOver, handOverVariant, w)
+}
+
 // HeldRecordsOut is w's line for a held call carrying a value from the
 // owner's records to a site, or "" when w has none yet.
 func (w *Words) HeldRecordsOut() string {
 	return heldLine(recordsOut, recordsOutVariant, w)
 }
 
-// The two lines in a regional variant's own words.
+// The three lines in a regional variant's own words.
 var (
 	handsOutReadVariant = map[Lang]string{
 		"pt-BR": "Isso só lê, mas a resposta tem um link ou uma chave que abre sem entrar, então confira o que lê antes de aprovar",
+	}
+	handOverVariant = map[Lang]string{
+		"pt-BR": "Isso dá ao seu agente os links e os códigos do que ele lê, e quem tiver um pode usar, então confira o que ele lê antes de aprovar",
 	}
 	recordsOutVariant = map[Lang]string{
 		"pt-BR": "Isso envia um dado dos seus registros para um site, então confira o que envia antes de aprovar",

@@ -30,8 +30,8 @@ func TestAReadThatHandsItsLinksOverIsNeverTheLook(t *testing.T) {
 			if p[ClassParam] != string(ClassIrreversible) || p[ClassFloorParam] != string(ClassIrreversible) {
 				t.Errorf("%s %v: class %v, floor %v; want irreversible for both", c.vendor, args, p[ClassParam], p[ClassFloorParam])
 			}
-			if p[OwnerAskParam] != OwnerAskEachCall || p[EachCallWhyParam] != EachCallWhyHandsOutRead || p[HandsOverParam] != true {
-				t.Errorf("%s %v: asks %v, why %v; want each_call, %s", c.vendor, args, p[OwnerAskParam], p[EachCallWhyParam], EachCallWhyHandsOutRead)
+			if p[OwnerAskParam] != OwnerAskEachCall || p[EachCallWhyParam] != EachCallWhyHandOver {
+				t.Errorf("%s %v: asks %v, why %v; want each_call, %s", c.vendor, args, p[OwnerAskParam], p[EachCallWhyParam], EachCallWhyHandOver)
 			}
 			if over.surelyReads(p) {
 				t.Errorf("%s: a practice runs it", c.vendor)
@@ -51,27 +51,21 @@ func TestAReadThatHandsItsLinksOverIsNeverTheLook(t *testing.T) {
 	}
 }
 
-// Invariant: a call says it hands access over (kiff_hands_over) only by its connection's mark or a reviewed row
+// Invariant: only a read's own mark says its links are handed over (kiff_each_call_why "hand_over")
 // Category: authority
-// Attack: a read KIFF holds for the shape of its answer alone is approved, and a password reset in that answer goes through whole
-// Refused: the shape holds the call, and never says it hands over; a reviewed row does, and so does what a call asks for by one
-func TestOnlyAMarkOrAReviewedRowSaysACallHandsOver(t *testing.T) {
-	link := []byte(`{"type":"object","properties":{"download_url":{"type":"string"}}}`)
-	for name, c := range map[string]struct {
-		tool Tool
-		args map[string]any
-		over bool
-	}{
-		"an answer's shape alone":                   {Tool{Name: "x", App: "acme", VendorTool: "ACME_LIST_FILES", UpstreamTool: "ACME_LIST_FILES", ReadOnly: true, OutputSchema: link}, nil, false},
-		"a reviewed row":                            {Tool{Name: "x", App: "stripe", VendorTool: "STRIPE_RETRIEVE_CHARGE", UpstreamTool: "STRIPE_RETRIEVE_CHARGE", ReadOnly: true}, map[string]any{"charge": "ch_1"}, true},
-		"the row's name on the vendor's own server": {Tool{Name: "x", VendorTool: "STRIPE_RETRIEVE_CHARGE", UpstreamTool: "STRIPE_RETRIEVE_CHARGE", ReadOnly: true, UpstreamURL: "https://mcp.stripe.com/"}, map[string]any{"charge": "ch_1"}, false},
+// Attack: a read KIFF holds for the shape of its answer, for a schema it can't read or by a reviewed row is approved, and a
+// password reset in that answer goes through whole, to a person who connected nothing to hand over
+// Refused: each says it hands out access, and never that it hands it over
+func TestOnlyTheMarkHandsLinksOver(t *testing.T) {
+	for name, tool := range map[string]Tool{
+		"an answer's shape": {OutputSchema: []byte(`{"type":"object","properties":{"reset_url":{"type":"string"},"expires_at":{"type":"string"}}}`)},
+		"an unread schema":  {OutputSchema: []byte(`[1,2]`)},
+		"a reviewed row":    {App: "stripe", VendorTool: "STRIPE_RETRIEVE_CHARGE", UpstreamTool: "STRIPE_RETRIEVE_CHARGE"},
 	} {
-		p, err := c.tool.params(c.args)
-		if err != nil || p[OwnerAskParam] != OwnerAskEachCall {
-			t.Fatalf("%s isn't held: %v %v", name, p, err)
-		}
-		if got := p[HandsOverParam] == true; got != c.over {
-			t.Errorf("%s: hands over %v, want %v", name, got, c.over)
+		tool.Name, tool.ReadOnly = "list_things", true
+		p, err := tool.params(nil)
+		if err != nil || p[OwnerAskParam] != OwnerAskEachCall || p[EachCallWhyParam] != EachCallWhyHandsOutRead {
+			t.Errorf("%s: %v %v; want it held as one that hands out", name, p, err)
 		}
 	}
 }

@@ -11,6 +11,7 @@ func TestBrazilsHeldLinesAreItsOwn(t *testing.T) {
 		"HeldInstall":           (*Words).HeldInstall,
 		"HeldMoneyAmountUnread": (*Words).HeldMoneyAmountUnread,
 		"HeldHandsOutRead":      (*Words).HeldHandsOutRead,
+		"HeldHandOver":          (*Words).HeldHandOver,
 		"HeldRecordsOut":        (*Words).HeldRecordsOut,
 	} {
 		got := line(br)

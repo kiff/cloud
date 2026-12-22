@@ -1574,36 +1574,7 @@ const (
 // handsOut says t's app's reviewed table marks it as handing out access
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
-	if t.HandOver || t.reviewedHandsOut(t.raiseApp()) {
-		return true
-	}
-	// A spelling no twin can be matched to, on a tool that has twins, hands
-	// out as one would (twinUnsure).
-	if !t.caseRead && twinUnsure(t.raiseApp(), t.classedName(), t.pinnedOperation()) {
-		return true
-	}
-	// A draft that says a call hands out access raises it too: it asks.
-	if dt, ok := draftEntry(t.App, t.classedName()); ok && dt.handsOut != "" {
-		return true
-	}
-	// So does an answer that hands out access, on any class: it only raises
-	// (answerHandsOut).
-	return t.answerHandsOut()
-}
-
-// handsOver says a call of t hands out access by its connection's mark or by a
-// reviewed row, so a yes to it covers what its answer holds (HandsOverParam). A
-// guess (an answer's shape, a draft, a spelling nothing matches) holds the call
-// all the same, and never says so. The rows are its own app's, which only a
-// relay's tool keeps: the word gives something, so an app read from a server's
-// host (raiseApp) doesn't count.
-func (t Tool) handsOver(callArgs map[string]any) bool {
-	return t.HandOver || t.App != "" && (t.reviewedHandsOut(t.App) || t.handsOutOnCall(callArgs))
-}
-
-// reviewedHandsOut says a reviewed row of app's says t hands out access on
-// every call.
-func (t Tool) reviewedHandsOut(app string) bool {
+	app := t.raiseApp()
 	if tt, ok := tableEntry(app, t.classedName()); ok && tt.handsOut != "" {
 		return true
 	}
@@ -1616,8 +1587,21 @@ func (t Tool) reviewedHandsOut(app string) bool {
 	// A pinned read whose row holds only by planque's cut hands out a link
 	// wherever the row doesn't lower it: off planque's grants, or with a held
 	// argument open, its answer comes whole (operationRow.PlanqueCut).
-	o, ok := operationEntry(app, t.classedName(), t.pinnedOperation())
-	return ok && o.PlanqueCut && !t.caseRead && !reviewedRead(t.classedTool())
+	if o, ok := operationEntry(app, t.classedName(), t.pinnedOperation()); ok && o.PlanqueCut && !t.caseRead && !reviewedRead(t.classedTool()) {
+		return true
+	}
+	// A spelling no twin can be matched to, on a tool that has twins, hands
+	// out as one would (twinUnsure).
+	if !t.caseRead && twinUnsure(app, t.classedName(), t.pinnedOperation()) {
+		return true
+	}
+	// A draft that says a call hands out access raises it too: it asks.
+	if dt, ok := draftEntry(t.App, t.classedName()); ok && dt.handsOut != "" {
+		return true
+	}
+	// So does an answer that hands out access, on any class: it only raises
+	// (answerHandsOut).
+	return t.answerHandsOut()
 }
 
 func tableClass(app, name string) (Class, bool) {

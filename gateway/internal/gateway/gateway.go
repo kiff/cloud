@@ -347,10 +347,6 @@ func (t Tool) ownerAsk() string {
 // part in the decision (GatewayEachCallWhyParam).
 const EachCallWhyParam = contract.ParamEachCallWhy
 
-// HandsOverParam says a call hands out access by its connection's mark or a
-// reviewed row (handsOver), so its permit says so.
-const HandsOverParam = contract.ParamHandsOver
-
 // AmountArgParam names the argument a call carries its money amount under,
 // the tool's AmountArg, so apps/api bounds a money call only by sums on it
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
@@ -369,6 +365,11 @@ const (
 	// hands out, never whether it made it. It words nothing.
 	EachCallWhyHandsOut = "hands_out"
 	EachCallWhyRecords  = "records"
+	// EachCallWhyHandOver: a read connected to hand its links over (HandOver),
+	// and the one why whose yes lets them through: the hold says they go to the
+	// agent, and the permit says hand_over (contract.DoesHandOver). Never what
+	// KIFF read in a row or guessed from an answer's shape.
+	EachCallWhyHandOver = "hand_over"
 )
 
 // eachCallWhy is EachCallWhyParam for a call sent with params: "" unless it
@@ -383,7 +384,9 @@ func (t Tool) eachCallWhy(args, params map[string]any) string {
 		return EachCallWhyRecords
 	case !t.handsOut() && !t.handsOutOnCall(args):
 		return ""
-	case t.ReadOnly || t.HandOver && t.looksWithoutTheMark():
+	case t.HandOver && t.looksWithoutTheMark():
+		return EachCallWhyHandOver
+	case t.ReadOnly:
 		return EachCallWhyHandsOutRead
 	}
 	return EachCallWhyHandsOut
@@ -1195,9 +1198,6 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	}
 	if why := t.eachCallWhy(args, params); why != "" {
 		params[EachCallWhyParam] = why
-		if why != EachCallWhyRecords && t.handsOver(args) {
-			params[HandsOverParam] = true
-		}
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
 	// apps/api decides on it only for an account K4 is on for.
