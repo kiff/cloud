@@ -104,7 +104,7 @@
    "y": 610,
    "label": "refused: halted",
    "variant": "return",
-   "note": "Decide-time refusal: API HTTP layer, not yet published"
+   "note": "Decide-time refusal: the API HTTP layer"
   },
   {
    "from": "gw",
