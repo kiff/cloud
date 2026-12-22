@@ -1,12 +1,15 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/starts"
+	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
 // Invariant: with no plan, a taf's run starts only while KIFF's own record says it waits for its person's Start, inside the one
@@ -70,5 +73,43 @@ func TestWithNoPlanOnlyAWaitingTafPractises(t *testing.T) {
 	}
 	if rr := serve(solo.mux, solo.taf("agt-refunds"), http.MethodPut, "/v1/me/runs/s1/usage", aRun, nil); rr.Code != http.StatusNoContent || !solo.ledger.kept["s1"].Counted {
 		t.Errorf("its run on Solo: %d, kept %+v", rr.Code, solo.ledger.kept["s1"])
+	}
+}
+
+// Invariant: a look before a plan is a practice run's, of a taf KIFF read as waiting, on the gateway's word
+// Category: money and sends
+// Attack: a waiting taf's read that isn't practice, a wait that can't be read, a taf's own word, or a send is let through free
+// Refused: each; a waiting taf's practice read and Coach's own read are looks
+func TestALookBeforeAPlanIsKIFFsWord(t *testing.T) {
+	store := starts.NewMemoryStore()
+	if err := store.Wait(t.Context(), "t1", "rae", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	signed := withGatewaySigned(t.Context())
+	practice := withPractice(signed, "matched")
+	call := func(class string) kiffproposal.ActionProposal {
+		return kiffproposal.ActionProposal{ID: "p1", ActorID: "rae", Parameters: map[string]any{GatewayClassParam: class}}
+	}
+	coach := agentKey(auth.SetupAgentID, "")
+	coach.Roles = []string{auth.RoleSetupReader}
+	for name, c := range map[string]struct {
+		ctx   context.Context
+		id    auth.Identity
+		store starts.Store
+		class string
+		want  bool
+	}{
+		"a waiting taf's practice read": {practice, agentKey("rae", ""), store, "read", true},
+		"Coach's read":                  {signed, coach, store, "read", true},
+		"its read that isn't practice":  {signed, agentKey("rae", ""), store, "read", false},
+		"a wait that can't be read":     {practice, agentKey("rae", ""), downStarts{}, "read", false},
+		"nothing keeps the waits":       {practice, agentKey("rae", ""), nil, "read", false},
+		"its own word":                  {withPractice(t.Context(), "matched"), agentKey("rae", ""), store, "read", false},
+		"its write":                     {practice, agentKey("rae", ""), store, "write", false},
+		"Coach's write":                 {signed, coach, store, "write", false},
+	} {
+		if got := (&ProposalsHandler{starts: c.store}).freeLook(c.ctx, c.id, call(c.class)); got != c.want {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
 	}
 }
