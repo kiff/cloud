@@ -277,9 +277,10 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 				g["gate_from"] = from
 			}
 			// A limits row whose only count is KIFF's safety ceiling: the
-			// ceiling counts the calls but is never a line of the Card
-			// (cardwords), so the row says the limit is KIFF's (gate_limit:
-			// guard) rather than pointing at a limit the Card doesn't draw.
+			// ceiling counts the calls, and the Card says it only in words
+			// with no figure (cardwords), so the row says the limit is
+			// KIFF's (gate_limit: guard) rather than pointing at a count the
+			// Card doesn't draw.
 			delete(g, "gate_limit")
 			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && decoded && m.OnlyGuardCountsFor(action) {
 				g["gate_limit"] = gateLimitGuard

@@ -584,17 +584,32 @@ func TestLinesSayKIFFsSafetyStopInWords(t *testing.T) {
 	if want := []string{"Pay", "200 calls a day, then calls are refused", en.KiffStopRefused}; err != nil || !slices.Equal(got, want) {
 		t.Fatalf("on a Card that refuses: got %q %v\nwant %q", got, err, want)
 	}
-	for _, lang := range words.All {
+	// Every language a Card's lines are served in: the apps' eight, the
+	// e-mails' others, and the regional variants.
+	langs := slices.Clone(words.All)
+	for code := range words.EmailMore {
+		langs = append(langs, words.Lang(code))
+	}
+	for code := range words.EmailVariants {
+		langs = append(langs, words.Lang(code))
+	}
+	for _, lang := range langs {
 		w := words.Of(lang)
 		for _, c := range []struct {
 			onExceed, line string
-		}{{"owner", w.KiffStopAsks}, {"refuse", w.KiffStopRefused}} {
+			wait           bool
+		}{{"owner", w.KiffStopAsks, true}, {"refuse", w.KiffStopRefused, false}} {
 			got, err := Lines(Card{OnExceed: c.onExceed, Grants: grants, Aggregates: aggs[1:]}, nil, w)
-			if err != nil || len(got) != 2 || got[1] != c.line || c.line == "" {
-				t.Errorf("%s, %s: a guard alone reads %q %v, want the grant's line and %q", lang, c.onExceed, got, err, c.line)
+			// A Card that asks only past KIFF's stop still says how long it waits.
+			want := []string{"Pay", c.line}
+			if c.wait {
+				want = append(want, noAnswer(0, w))
+			}
+			if err != nil || len(got) != len(want) || got[1] != c.line || c.line == "" || (c.wait && got[2] != want[2]) {
+				t.Errorf("%s, %s: a guard alone reads %q %v, want %q", lang, c.onExceed, got, err, want)
 			}
 			for _, l := range got {
-				if strings.ContainsAny(l, "0123456789") {
+				if l != noAnswer(0, w) && strings.ContainsAny(l, "0123456789") {
 					t.Errorf("%s: the Card shows the ceiling's figure: %q", lang, l)
 				}
 			}
