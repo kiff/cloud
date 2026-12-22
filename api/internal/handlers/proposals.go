@@ -566,9 +566,10 @@ type proposalRequest struct {
 	// Cards alone (mandate.TrialSubject), and refused once the trial ends.
 	// Only a key bound to the draft's agent may name it.
 	TrialDraft string `json:"trial_draft,omitempty"`
-	// Practice says a practice run's read made this call: decided on the
-	// Cards in force as any call, but it asks no one (asksNoOne).
-	Practice bool `json:"practice,omitempty"`
+	// Practice says a practice run's read made this call, and how the gateway
+	// knows it reads (contract.PracticeKnown): decided on the Cards in force as
+	// any call, but it asks no one (asksNoOne).
+	Practice string `json:"practice,omitempty"`
 
 	// RunGrant is the run grant of the person whose run makes the call,
 	// sent by the gateway from the run's KIFF-Run-Grant. KIFF checks it is
@@ -1028,8 +1029,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		ctx = withTrialDraft(ctx, draft)
 	}
 
-	if req.Practice {
-		ctx = withPractice(ctx)
+	if known := req.Practice; known != "" {
+		if !contract.ValidPractice(known) {
+			known = "unknown" // still practice, so still the stricter of the two
+		}
+		ctx = withPractice(ctx, known)
 	}
 
 	ctx = withTafWords(ctx, string(req.TafAbout), string(req.TafReason))
@@ -2821,8 +2825,8 @@ func attributionData(ctx context.Context, id auth.Identity, prop kiffproposal.Ac
 	if draft := trialDraftFrom(ctx); draft != "" {
 		data["trial_draft"] = draft
 	}
-	if practicing(ctx) {
-		data["practice"] = true
+	if known := practiceFrom(ctx); known != "" {
+		data["practice"] = known
 	}
 	// Run context, stamped only when the harness actually
 	// asserted one. The three states a reader must be able to tell

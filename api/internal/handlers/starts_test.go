@@ -159,7 +159,7 @@ func TestAWaitingTafCantVouchForItsOwnPracticeRead(t *testing.T) {
 	}
 	h := &ProposalsHandler{starts: store, tenants: noRuntimes{}, logger: testLogger()}
 	prop := kiffproposal.ActionProposal{ID: "p1", ActionName: "read_mail", ActorID: "rae", Parameters: map[string]any{GatewayClassParam: "read"}}
-	said := withPractice(t.Context())
+	said := withPractice(t.Context(), "matched")
 	if resp, refused := h.startRefusal(said, agentKey("rae", ""), prop); !refused || !slices.Contains(resp.Reasons, reasonWaitsForStart) {
 		t.Errorf("its own word: refused %v, %+v", refused, resp)
 	}

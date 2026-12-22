@@ -178,9 +178,9 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
-	// practice: a practice run's read KIFF is sure of (surelyReads), made for
-	// real. Set only by callTool.
-	practice bool
+	// practice: how KIFF knows what a practice run's read does (howLookIsKnown),
+	// on one made for real; "" on any other call. Set only by callTool.
+	practice string
 	// asked: the tool is one the connection service asked KIFF to class
 	// before it connects it (classify_route.go), so it is on one of its
 	// grants, as onPlanqueGrant reads a connected tool. Set only by that
@@ -1330,7 +1330,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 			if !read {
 				return out, "", nil
 			}
-			t.practice = true
+			t.practice = t.howLookIsKnown()
 		} else {
 			a.trialDraft = a.trial
 		}
@@ -1655,6 +1655,11 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// this answer's images once, below.
 		stored, media := keptWithoutMedia(answered)
 		te := toolError(stored)
+		if t.practice != "" {
+			// What a practice run looked at goes to the agent once, below, and
+			// is kept nowhere: its person hasn't started the taf.
+			stored, media = mcp.TextResult(practiceNotKept, te != ""), true
+		}
 		// Read from the answer itself, so what the kept copy leaves out
 		// never decides them.
 		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, a.g.Relays, a.me.TenantID, answered)

@@ -34,6 +34,7 @@ func TestAPracticeRunReadsOnlyWhatKIFFIsSureOf(t *testing.T) {
 		"read-only by a hint, no row":                                {tool("acme", "ACME_LIST_CONTACTS"), false},
 		"the row's name on another app":                              {tool("acme", "GMAIL_FETCH_EMAILS"), false},
 		"not one of planque's grants":                                {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" }), false},
+		"a pinned read reviewed another way":                         {pinnedCharge("GetChargesCharge"), false},
 		"a browser's step":                                           {tool("browser", "browse_read"), false},
 		"the relay doesn't mark it read-only":                        {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), false},
 	} {
@@ -62,13 +63,20 @@ func TestALookSaysItsCallItsPageAndHowWeKnow(t *testing.T) {
 	if msg := good.fault(ClassRead); msg != "" {
 		t.Fatalf("a whole one: %s", msg)
 	}
+	const filter, filterPage = "POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter", "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter"
+	if msg := (looks{Call: filter, Page: filterPage, Known: "matched"}).fault(ClassRead); msg != "" {
+		t.Fatalf("a POST named in code: %s", msg)
+	}
 	for name, l := range map[string]looks{
-		"no call":             {Page: good.Page, Known: good.Known},
-		"no path":             {Call: "GET", Page: good.Page, Known: good.Known},
-		"a call that deletes": {Call: "DELETE /v1/things", Page: good.Page, Known: good.Known},
-		"no page":             {Call: good.Call, Known: good.Known},
-		"no way we know":      {Call: good.Call, Page: good.Page},
-		"known by its name":   {Call: good.Call, Page: good.Page, Known: "named"},
+		"a POST named in code, on another page": {Call: filter, Page: good.Page, Known: good.Known},
+		"an append beside it":                   {Call: "POST /v4/spreadsheets/{spreadsheetId}/values/{range}:append", Page: filterPage, Known: good.Known},
+		"no call":                               {Page: good.Page, Known: good.Known},
+		"no path":                               {Call: "GET", Page: good.Page, Known: good.Known},
+		"a call that deletes":                   {Call: "DELETE /v1/things", Page: good.Page, Known: good.Known},
+		"a POST on the row's own word":          {Call: "POST /v1/things/search", Page: good.Page, Known: good.Known},
+		"no page":                               {Call: good.Call, Known: good.Known},
+		"no way we know":                        {Call: good.Call, Page: good.Page},
+		"known by its name":                     {Call: good.Call, Page: good.Page, Known: "named"},
 	} {
 		if l.fault(ClassRead) == "" {
 			t.Errorf("%s: taken", name)
