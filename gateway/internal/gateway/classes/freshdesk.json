@@ -238,6 +238,42 @@
     "page": "https://developers.freshdesk.com/api/#search_companies",
     "known": "matched"
    }
+  },
+  {
+   "name": "FRESHDESK_GET_SEARCH",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the tickets that fit the filter. The call searches tickets alone: the filter names their fields and reaches no other kind of record.",
+   "looks": {
+    "call": "GET /api/v2/search/tickets",
+    "page": "https://developers.freshdesk.com/api/#filter_tickets",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "FRESHDESK_SEARCH_CONTACTS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the contacts that fit the filter. The call searches contacts alone.",
+   "looks": {
+    "call": "GET /api/v2/search/contacts",
+    "page": "https://developers.freshdesk.com/api/#filter_contacts",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "FRESHDESK_SEARCH_COMPANIES",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the companies that fit the filter. The call searches companies alone.",
+   "looks": {
+    "call": "GET /api/v2/search/companies",
+    "page": "https://developers.freshdesk.com/api/#filter_companies",
+    "known": "matched"
+   }
   }
  ]
 }

@@ -29,11 +29,11 @@ func TestAPracticeRunLooksAtCustomersAndTickets(t *testing.T) {
 		},
 		"zendesk": {
 			"ZENDESK_SEARCH_ZENDESK_ORGANIZATIONS": true,
-			"ZENDESK_GET_ZENDESK_TICKET_BY_ID":     false, "ZENDESK_GET_USER": false, "ZENDESK_LIST_ZENDESK_TICKETS": false,
+			"ZENDESK_GET_ZENDESK_TICKET_BY_ID":     false, "ZENDESK_GET_USER": false, "ZENDESK_LIST_ZENDESK_TICKETS": false, "ZENDESK_SEARCH_ZENDESK": false,
 		},
 		"freshdesk": {
-			"FRESHDESK_GET_CONTACTS": true, "FRESHDESK_SEARCH_COMPANY": true,
-			"FRESHDESK_GET_CONTACT": false, "FRESHDESK_VIEW_TICKET": false, "FRESHDESK_GET_SEARCH": false, "FRESHDESK_EXPORT_CONTACTS": false,
+			"FRESHDESK_GET_CONTACTS": true, "FRESHDESK_SEARCH_COMPANY": true, "FRESHDESK_GET_SEARCH": true,
+			"FRESHDESK_GET_CONTACT": false, "FRESHDESK_VIEW_TICKET": false, "FRESHDESK_EXPORT_CONTACTS": false,
 		},
 	} {
 		for name, want := range names {
