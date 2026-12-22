@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/pgschema"
@@ -83,6 +84,22 @@ func (s *PostgresStore) List(ctx context.Context, tenantID string) ([]Agent, err
 		out = append(out, a)
 	}
 	return out, rows.Err()
+}
+
+func (s *PostgresStore) Get(ctx context.Context, tenantID, id string) (Agent, error) {
+	a := Agent{TenantID: tenantID}
+	err := s.pool.QueryRow(ctx, `
+		SELECT id, created_at, created_by, archived_at, kind, name
+		  FROM cloud_meta.agents
+		 WHERE tenant_id = $1 AND id = $2`, tenantID, id).
+		Scan(&a.ID, &a.CreatedAt, &a.CreatedBy, &a.ArchivedAt, &a.Kind, &a.Name)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Agent{}, ErrNotFound
+	}
+	if err != nil {
+		return Agent{}, fmt.Errorf("get agent: %w", err)
+	}
+	return a, nil
 }
 
 func (s *PostgresStore) Archive(ctx context.Context, tenantID, id string, at time.Time) error {

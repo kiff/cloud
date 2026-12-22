@@ -120,7 +120,7 @@ func (h *ProposalsHandler) mandateRefusal(
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
-	if h.ownListCall(ctx, id.Tenant, subject, d) {
+	if h.ownListCall(ctx, id.Tenant, subject, req, d) {
 		// Its permit names no Card. The operation still gets one permit only
 		// (permit.Issuer.Mint).
 		recordCovering(ctx, nil, true, "")
