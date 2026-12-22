@@ -495,6 +495,32 @@ func TestAYesPassesTheTotalItsOwnerWasShown(t *testing.T) {
 		t.Fatalf("approved at 135, then the day's total lowered to 50: %+v", d)
 	}
 
+	// Another Card's total filled up after the yes: they weren't shown that one.
+	second := homeCard("card-second", 1_000_000, 22_000)
+	r = newRig(t, ask, second)
+	r.decide("t1", 12_000)
+	held = r.decide("t2", 9_000)
+	yes(r, held)
+	yes(r, r.decide("t3", 5_000))
+	r.decide("t3", 5_000)
+	if d := r.decide("t2", 9_000); d.Allowed() {
+		t.Fatalf("approved past one Card's 135, then another Card's 220 filled up: %+v", d)
+	}
+
+	// The day's total became the week's since the yes.
+	r = newRig(t, ask)
+	r.decide("u1", 12_000)
+	held = r.decide("u2", 9_000)
+	yes(r, held)
+	week := homeCard("card-ask", 1_000_000, 13_500)
+	week.Aggregates[0].Window = mandate.WindowRollingWeek
+	if err := r.store.Issue(ctx, week, "owner@x"); err != nil {
+		t.Fatal(err)
+	}
+	if d := r.decide("u2", 9_000); d.Allowed() {
+		t.Fatalf("approved past a day's total, now a week's: %+v", d)
+	}
+
 	// KIFF's own ceiling is no limit of the owner's.
 	for origin, want := range map[mandate.Origin]bool{"": true, mandate.OriginGuard: false} {
 		e := mandate.Exception{Breaches: []mandate.Breach{{MandateID: "m", Outcome: mandate.OutcomeLimitReached, Limit: 10_000, Origin: origin}}}
