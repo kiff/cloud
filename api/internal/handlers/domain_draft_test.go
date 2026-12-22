@@ -409,8 +409,8 @@ func TestADomainDraftActivatesOnlyAsShown(t *testing.T) {
 // Category: honesty
 // Attack: Coach's key saves a domain by its slug or as YAML, or one it saved before is still waiting, and the person signs
 // "refund an order, only when it's paid", which holds none of their taf's calls
-// Refused: the save is 409 domain_holds_no_taf and keeps nothing; a waiting one is read with no lines, for that reason, and
-// can't be activated; the person's own domain still is
+// Refused: the save is 409 domain_holds_no_taf and keeps nothing; a waiting one is no draft, to read, finish or sign, even
+// by the digest they read; the person's own replaces it, and is signed
 func TestNoDomainIsPreparedOrSignedForATaf(t *testing.T) {
 	t.Parallel()
 	drafts := domain.NewMemoryDraftSource()
@@ -427,19 +427,16 @@ func TestNoDomainIsPreparedOrSignedForATaf(t *testing.T) {
 	if err := drafts.Save(t.Context(), "tenant-A", []byte(validYAML), domain.PreparedByCoach); err != nil {
 		t.Fatal(err)
 	}
+	digest := domain.DraftDigest([]byte(validYAML))
 	rec := httptest.NewRecorder()
 	owner.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/me/domain/draft", nil))
-	var got struct {
-		Lines      []string `json:"lines"`
-		LinesError string   `json:"lines_error"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || len(got.Lines) != 0 || got.LinesError != "holds_no_taf" {
-		t.Errorf("read: %d %s", rec.Code, rec.Body)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("read: %d %s, want no draft", rec.Code, rec.Body)
 	}
 	rec = httptest.NewRecorder()
-	owner.ServeHTTP(rec, activateReq(t, owner))
-	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "domain_holds_no_taf") {
-		t.Errorf("signed: %d %s", rec.Code, rec.Body)
+	owner.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader(`{"digest":"`+digest+`"}`)))
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("signed: %d %s, want no draft", rec.Code, rec.Body)
 	}
 	if code, out := putDraft(t, owner, "", validYAML); code != http.StatusOK {
 		t.Fatalf("the person's own: %d %v", code, out)

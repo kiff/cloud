@@ -690,7 +690,7 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// person's or an account key's act.
 	"POST /v1/guard/connect":      UnboundKeyOnly,
 	"POST /v1/guard/observations": UnboundKeyOnly,
-	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach saves a draft; only the person activates it
+	"PUT /v1/me/domain/draft":     UnboundOrSetupKey, // Coach's is refused with why (domain_holds_no_taf); only the person activates one
 }
 
 // runtimeKeyAllowed reports whether runtime key id may use r.

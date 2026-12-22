@@ -177,8 +177,6 @@ const (
 	// linesUnknown: KIFF couldn't read whether a domain is active, so it
 	// can't say whether signing replaces it.
 	linesUnknown = "unknown"
-	// linesHoldsNoTaf: Coach prepared it for a taf (domainHoldsNoTaf).
-	linesHoldsNoTaf = "holds_no_taf"
 )
 
 // domainHoldsNoTaf refuses a domain prepared for a taf. A taf's calls are all
@@ -187,7 +185,7 @@ const (
 // the person read. It comes back when a taf's calls are decided in it.
 func domainHoldsNoTaf(w http.ResponseWriter) {
 	writeJSON(w, http.StatusConflict, map[string]string{"error": "domain_holds_no_taf",
-		"message": "a domain doesn't hold a taf's calls yet, so none is prepared or signed for one. What the person wants held goes on the taf's Card"})
+		"message": "a domain doesn't hold a taf's calls yet, so none is prepared for one. What the person wants held goes on the taf's Card"})
 }
 
 // draftLines are a parsed draft's lines in lang: who prepared it (from its
@@ -196,9 +194,6 @@ func (h *DraftHandler) draftLines(ctx context.Context, tenant string, yaml []byt
 	// Signing replaces exactly the domain the draft names, when it is in
 	// force (activate writes by the draft's own domain id); any other
 	// domain stays as it is, so its presence alone isn't a replace.
-	if by == domain.PreparedByCoach {
-		return nil, linesHoldsNoTaf
-	}
 	replaces := false
 	id, _ := domain.DeriveStorageIdentity(yaml) // the id activate writes
 	if _, err := h.source.LoadByDomain(ctx, tenant, id); err == nil {
@@ -220,6 +215,18 @@ func (h *DraftHandler) draftLines(ctx context.Context, tenant string, yaml []byt
 	return lines, ""
 }
 
+// waiting is the tenant's draft, as the person can read, sign or finish it:
+// ErrDraftNotFound for one Coach saved before it could save none, since signing
+// it would hold nothing on their taf (domainHoldsNoTaf). Their own save
+// replaces it.
+func (h *DraftHandler) waiting(ctx context.Context, tenant string) (domain.TenantDraft, error) {
+	td, err := h.drafts.Load(ctx, tenant)
+	if err == nil && td.PreparedBy == domain.PreparedByCoach {
+		return domain.TenantDraft{}, domain.ErrDraftNotFound
+	}
+	return td, err
+}
+
 // get returns the tenant's current draft YAML.
 func (h *DraftHandler) get(w http.ResponseWriter, r *http.Request) {
 	id, ok := h.requireIdentity(w, r)
@@ -227,7 +234,7 @@ func (h *DraftHandler) get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	td, err := h.drafts.Load(r.Context(), id.Tenant)
+	td, err := h.waiting(r.Context(), id.Tenant)
 	if err != nil {
 		if errors.Is(err, domain.ErrDraftNotFound) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no draft"})
@@ -392,7 +399,7 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	td, err := h.drafts.Load(r.Context(), id.Tenant)
+	td, err := h.waiting(r.Context(), id.Tenant)
 	if err != nil {
 		if errors.Is(err, domain.ErrDraftNotFound) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no draft to activate"})
@@ -409,10 +416,6 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 	if domain.DraftDigest(td.YAML) != body.Digest {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "draft_changed",
 			"message": "the draft changed since it was shown; read it again and sign what it says now"})
-		return
-	}
-	if td.PreparedBy == domain.PreparedByCoach {
-		domainHoldsNoTaf(w)
 		return
 	}
 	parsed, err := domain.ParseAndBuild(td.YAML, h.registry)
