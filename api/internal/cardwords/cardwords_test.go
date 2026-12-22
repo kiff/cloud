@@ -565,31 +565,57 @@ func TestATitlesDirectionMarksNeverReorderTheScope(t *testing.T) {
 	}
 }
 
-// Invariant: KIFF's safety ceiling (origin "guard") is never a line of the Card, in any language: the Card says its protections with no call counts shown, and only a limit the owner set is drawn; the owner's own count beside it reads as before
+// Invariant: KIFF's safety ceiling (origin "guard") is said on the Card once, in words with no figure, in every language, with what happens past it on that Card; the owner's own count beside it reads as before
 // Category: words
-// Attack: a Card shows "KIFF's safety ceiling: 10,000 calls a day" beside a lookup, a call count the person never set and the owner ruled out, so the Card reads as a quota to spend
-// Refused: Lines writes no line for a guard-origin total, alone or beside the owner's count, in every Card language
-func TestLinesNeverSayKIFFsSafetyCeiling(t *testing.T) {
+// Attack: a Card holds a stop the person never set and never reads it, so the first they hear of it is a call it stops (d-2026-12-05-send-words-shown); or the Card shows "10,000 calls a day", a count the owner ruled out (d-2026-12-09-owner-protect-job)
+// Refused: Lines writes KiffStopAsks on a Card that comes home and KiffStopRefused on one that refuses, after the limits, never a digit of the ceiling, in every Card language
+func TestLinesSayKIFFsSafetyStopInWords(t *testing.T) {
 	grants := []Grant{{Action: "browse_pay", Title: "Pay"}}
 	aggs := []Aggregate{
 		{Quantity: "count", Limit: 200, Window: "calendar_day"},
 		{Quantity: "count", Limit: 10000, Window: "calendar_day", Origin: "guard"},
 	}
 	got, err := Lines(Card{OnExceed: "owner", Grants: grants, Aggregates: aggs}, nil, en)
-	want := []string{"Pay", "200 calls a day, then it asks you", defaultWait}
+	want := []string{"Pay", "200 calls a day, then it asks you", en.KiffStopAsks, defaultWait}
 	if err != nil || !slices.Equal(got, want) {
 		t.Fatalf("got %q %v\nwant %q", got, err, want)
 	}
-	for _, lang := range words.All {
+	got, err = Lines(Card{OnExceed: "refuse", Grants: grants, Aggregates: aggs}, nil, en)
+	if want := []string{"Pay", "200 calls a day, then calls are refused", en.KiffStopRefused}; err != nil || !slices.Equal(got, want) {
+		t.Fatalf("on a Card that refuses: got %q %v\nwant %q", got, err, want)
+	}
+	// Every language a Card's lines are served in: the apps' eight, the
+	// e-mails' others, and the regional variants.
+	langs := slices.Clone(words.All)
+	for code := range words.EmailMore {
+		langs = append(langs, words.Lang(code))
+	}
+	for code := range words.EmailVariants {
+		langs = append(langs, words.Lang(code))
+	}
+	for _, lang := range langs {
 		w := words.Of(lang)
-		got, err := Lines(Card{OnExceed: "owner", Grants: grants, Aggregates: aggs[1:]}, nil, w)
-		if err != nil || len(got) != 1 {
-			t.Errorf("%s: a guard alone reads %q %v, want only the grant's line", lang, got, err)
-		}
-		for _, l := range got {
-			if l == w.SafetyCeiling(10000) {
-				t.Errorf("%s: the guard is a line of the Card: %q", lang, l)
+		for _, c := range []struct {
+			onExceed, line string
+			wait           bool
+		}{{"owner", w.KiffStopAsks, true}, {"refuse", w.KiffStopRefused, false}} {
+			got, err := Lines(Card{OnExceed: c.onExceed, Grants: grants, Aggregates: aggs[1:]}, nil, w)
+			// A Card that asks only past KIFF's stop still says how long it waits.
+			want := []string{"Pay", c.line}
+			if c.wait {
+				want = append(want, noAnswer(0, w))
 			}
+			if err != nil || len(got) != len(want) || got[1] != c.line || c.line == "" || (c.wait && got[2] != want[2]) {
+				t.Errorf("%s, %s: a guard alone reads %q %v, want %q", lang, c.onExceed, got, err, want)
+			}
+			for _, l := range got {
+				if l != noAnswer(0, w) && strings.ContainsAny(l, "0123456789") {
+					t.Errorf("%s: the Card shows the ceiling's figure: %q", lang, l)
+				}
+			}
+		}
+		if w.KiffStopAsks == w.KiffStopRefused {
+			t.Errorf("%s: the stop reads the same whether it asks or refuses: %q", lang, w.KiffStopAsks)
 		}
 	}
 }

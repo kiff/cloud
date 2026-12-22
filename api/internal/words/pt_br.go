@@ -78,6 +78,8 @@ func init() {
 		"CardChangeBody":         "{0} alterou um Card de {1} para que a ação retida {2} em {3} pudesse prosseguir. A separação de funções está ativada, então isto é uma alteração do Card, não uma aprovação de um aprovador; ela fica registrada no Card.",
 		"CardChangeSubject":      "Um Card foi alterado para deixar passar uma ação retida",
 		"EachCallAsks":           "Cada chamada pergunta a você primeiro",
+		"KiffStopAsks":           "O KIFF também tem um limite de segurança próprio: se isso rodar um número muito grande de vezes em um dia, cada chamada depois disso pergunta a você primeiro.",
+		"KiffStopRefused":        "O KIFF também tem um limite de segurança próprio: se isso rodar um número muito grande de vezes em um dia, cada chamada depois disso é recusada.",
 		"GroupAsksFirst":         "pergunta a você primeiro",
 		"GroupHandsToYou":        "passa para você",
 		"CatSearch":              "Buscar na caixa do site, ou filtrar",

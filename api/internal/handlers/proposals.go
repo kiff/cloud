@@ -1285,9 +1285,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// The meters: a call that would count past what the
-	// plan allows is refused before anything is sent. A trial decides and
-	// sends nothing, so it never counts and is never stopped here.
-	if h.meterLimits != nil && trialDraftFrom(ctx) == "" {
+	// plan allows is refused before anything is sent. So is a tried version's
+	// (trial_draft): its call is sent when its Cards allow it, so it needs a
+	// plan as any call does. A trial that sends nothing never comes here
+	// (POST /v1/gateway/trial).
+	if h.meterLimits != nil {
 		reason, msg, merr := h.meterLimits.Refusal(ctx, id.Tenant, prop.ActorID, prop.ActionName)
 		if merr != nil {
 			h.logger.WarnContext(r.Context(), "proposals: meter limit check failed",

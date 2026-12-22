@@ -286,8 +286,8 @@ func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]
 			}
 		}
 		for _, l := range c.Limits {
-			// KIFF's safety ceiling is never a line of the Card, and its
-			// count is never said: a call past it is refused in its own
+			// KIFF's safety ceiling is never a line of an agent's Card, and
+			// its count is never said: a call past it is refused in its own
 			// words. Read as "10000 calls left" it was told to a person as
 			// the taf's lookups left (14 Dec, the Refunds desk).
 			if l.Origin == "guard" {
