@@ -79,12 +79,21 @@ const (
 // (not an object, past the walk's bounds, or a reference it doesn't hold) is
 // held: what wasn't read can't be said to let no one in.
 func shapeHandsOutAccess(output json.RawMessage) bool {
+	link, key := shapeOpens(output)
+	return link || key
+}
+
+// shapeOpens is shapeHandsOutAccess by what is handed out: link where every
+// field that says so holds a link, which the relay that brings the answer can
+// leave out (linksLeftOut), and key for a credential, a token that lasts or
+// opens something, or a schema KIFF couldn't read whole.
+func shapeOpens(output json.RawMessage) (link, key bool) {
 	if t := bytes.TrimSpace(output); len(t) == 0 || bytes.Equal(t, []byte("null")) {
-		return false
+		return false, false
 	}
 	var root map[string]any
 	if json.Unmarshal(output, &root) != nil {
-		return true
+		return false, true
 	}
 	defs := map[string]map[string]any{}
 	for _, key := range []string{"$defs", "definitions"} {
@@ -127,6 +136,8 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 		}
 		return out
 	}
+	// walk says whether n holds a key, and notes a link: the whole schema is
+	// read for a key, whatever links it names.
 	var walk func(n map[string]any) bool
 	walk = func(n map[string]any) bool {
 		if n == nil {
@@ -146,7 +157,7 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 			}
 		}
 		props, _ := n["properties"].(map[string]any)
-		link, token, lasts := false, false, false
+		aLink, token, lasts := false, false, false
 		names := make([]string, 0, len(props))
 		for prop := range props {
 			names = append(names, prop)
@@ -163,22 +174,19 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 					return true
 				}
 				if shapeStringTyped(f) {
-					if accessHolders[k] {
-						return true
-					}
-					link = link || shapeIsLink(k, f)
+					link = link || accessHolders[k]
+					aLink = aLink || shapeIsLink(k, f)
 					token = token || strings.HasSuffix(k, "token") && !shapeBookmark(k)
 				}
-				if k == "images" && shapeMapOfStrings(f) {
-					return true
-				}
+				link = link || k == "images" && shapeMapOfStrings(f)
 			}
 			lasts = lasts || shapeIsExpiry(k) || accessScopeProps[k]
 			if walk(pm) {
 				return true
 			}
 		}
-		if (link || token) && lasts {
+		link = link || aLink && lasts
+		if token && lasts {
 			return true
 		}
 		// Every other place a schema holds a schema, so "at any depth" is
@@ -218,7 +226,8 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 		}
 		return false
 	}
-	return walk(root) || unread
+	key = walk(root) || unread
+	return link, key
 }
 
 func shapeIsExpiry(k string) bool {
@@ -291,8 +300,29 @@ func shapeBookmark(k string) bool {
 	return false
 }
 
-// shapeHandsOut says t's stored output schema hands out access
-// (shapeHandsOutAccess). A tool with none stored says nothing.
+// shapeHandsOut says t's answer hands out access, by its stored output schema
+// (shapeOpens): a key always, a link unless it's left out before the answer
+// reaches the taf (linksLeftOut). A tool with none stored says nothing.
 func (t Tool) shapeHandsOut() bool {
-	return shapeHandsOutAccess(t.OutputSchema)
+	link, key := shapeOpens(t.OutputSchema)
+	return key || link && !t.linksLeftOut()
+}
+
+// linksLeftOut says every link that lets its holder in is taken out of t's
+// answer before the taf reads it, so asking its owner first would protect
+// nobody. It holds for a look on one of planque's grants, and only there:
+//   - planque leaves such links out of the answer to every call whose permit
+//     says it only looks, for every app, read from the link itself;
+//   - the permit says so of a tool the rules class a read (apps/api
+//     callClass.does), and nothing raises one call of it above that: no
+//     reviewed condition, and no vendor operation it pins.
+//
+// A tool whose reviewed row says it hands out a link is its row's (handsOut):
+// its job is the link, and planque passes its answer on whole.
+func (t Tool) linksLeftOut() bool {
+	if !t.asked && !onPlanqueGrant(t) || t.Conditioned() || t.pinnedOperation() != "" {
+		return false
+	}
+	c, _ := ClassifyBy(t.classedTool())
+	return c == ClassRead
 }
