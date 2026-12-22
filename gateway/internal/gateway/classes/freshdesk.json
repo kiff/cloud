@@ -202,6 +202,42 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers one solution folder (GET /api/v2/solutions/folders/{id}): its name, description, visibility and the companies or contact segments it's visible to. It carries no key and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "FRESHDESK_GET_CONTACTS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of contacts, by email, phone, company or state.",
+   "looks": {
+    "call": "GET /api/v2/contacts",
+    "page": "https://developers.freshdesk.com/api/#list_all_contacts",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "FRESHDESK_GET_COMPANIES",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of companies.",
+   "looks": {
+    "call": "GET /api/v2/companies",
+    "page": "https://developers.freshdesk.com/api/#list_all_companies",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "FRESHDESK_SEARCH_COMPANY",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the companies whose name has a word that starts with what is asked.",
+   "looks": {
+    "call": "GET /api/v2/companies/autocomplete",
+    "page": "https://developers.freshdesk.com/api/#search_companies",
+    "known": "matched"
+   }
   }
  ]
 }
