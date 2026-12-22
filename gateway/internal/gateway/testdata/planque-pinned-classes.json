@@ -170,7 +170,7 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "40d28b21ebb6be434057268b72ad3cd6cdb1b03c5651a78b69a6d9381aac49b6"
+    "d4461bfb3d997953d12c8ca347df5fa7883743b594939038dfc1e83ade0d31e2"
   },
   {
    "file": "github.json",
@@ -230,7 +230,7 @@
   {
    "file": "hubspot.json",
    "sha256":
-    "02cfc4e7af9adfe1866187e973a0fe81a35feb850e54f3f5ef0883116207a170"
+    "d6aaa3fe495b818b1f321ec6581d9ff1e5ef78002b96fb5e93ec5d0478fc82b8"
   },
   {
    "file": "intercom.json",
@@ -320,7 +320,7 @@
   {
    "file": "pipedrive.json",
    "sha256":
-    "00d3035e8fe755f2d8b04a372f424f3011b71de834d04dbf5352e3165ff0f069"
+    "eb135fef66603b8cda7e41fbf8c77b7bc36f897764bc94da2a598b6a7c791ac9"
   },
   {
    "file": "qonto.json",
@@ -340,7 +340,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "8f93deb647afeaffab4fd1e11a95e695240fca30ca35aebefee7423209eb2dc7"
+    "4e9755e2a4a3d4076b4583a4376eea75a08672647b36cab47d52850e33286033"
   },
   {
    "file": "sentry.json",
@@ -375,7 +375,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "99d0953e531968a51c71d8b82179853115d46f7f4d36eaeba442bc9839301e0e"
+    "8d10ca2882dc7b08696921f53648dfe1d7a89054a92680ba96869574b42baeab"
   },
   {
    "file": "supabase.json",
@@ -410,7 +410,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "42006c0c351e238235f51f9ec5f28855d67487fa6dddbcb92566ed27d3083782"
+    "26984782cb70f2f238cd7a794e7ca2d50c57b2009d6a0e8bf94f2eb024e0363b"
   },
   {
    "file": "zoho-books.json",

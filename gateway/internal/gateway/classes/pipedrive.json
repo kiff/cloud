@@ -53,6 +53,105 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the status, the redirect location and a short body of Pipedrive's authorization page for the app and callback the call names (GET oauth.pipedrive.com/oauth/authorize). It doesn't use the connection's own sign-in. A person who completes it grants their own Pipedrive to that app, and the code goes to the app's callback, not to the caller, so it hands nothing of the account's out. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "PIPEDRIVE_GET_PERSON",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one person by id.",
+   "looks": {
+    "call": "GET /api/v2/persons/{id}",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPerson",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "custom_fields",
+     "id",
+     "include_fields"
+    ]
+   }
+  },
+  {
+   "name": "PIPEDRIVE_LIST_PERSONS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of persons.",
+   "looks": {
+    "call": "GET /api/v2/persons",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPersons",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "cursor",
+     "custom_fields",
+     "deal_id",
+     "filter_id",
+     "ids",
+     "include_fields",
+     "include_labels",
+     "include_option_labels",
+     "limit",
+     "org_id",
+     "owner_id",
+     "sort_by",
+     "sort_direction",
+     "updated_since",
+     "updated_until"
+    ]
+   }
+  },
+  {
+   "name": "PIPEDRIVE_LIST_DEALS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of deals that are not archived.",
+   "looks": {
+    "call": "GET /api/v2/deals",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Deals#getDeals",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "cursor",
+     "custom_fields",
+     "filter_id",
+     "ids",
+     "include_fields",
+     "include_labels",
+     "include_option_labels",
+     "limit",
+     "org_id",
+     "owner_id",
+     "person_id",
+     "pipeline_id",
+     "sort_by",
+     "sort_direction",
+     "stage_id",
+     "status",
+     "updated_since",
+     "updated_until"
+    ]
+   }
+  },
+  {
+   "name": "PIPEDRIVE_GET_ORGANIZATION",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one organization by id.",
+   "looks": {
+    "call": "GET /api/v2/organizations/{id}",
+    "page": "https://developers.pipedrive.com/docs/api/v1/Organizations#getOrganization",
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": [
+     "custom_fields",
+     "id",
+     "include_fields"
+    ]
+   }
   }
  ]
 }

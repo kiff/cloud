@@ -1257,7 +1257,19 @@
    "name": "STRIPE_GET_INVOICES_INVOICE_LINES",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/invoices/{invoice}/lines",
+    "page": "https://docs.stripe.com/api/invoice-line-item/retrieve",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "ending_before",
+     "invoice",
+     "limit",
+     "starting_after"
+    ]
+   }
   },
   {
    "name": "STRIPE_GET_INVOICE_PAYMENTS_ID",
@@ -1728,7 +1740,18 @@
    "name": "STRIPE_LIST_COUPONS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/coupons",
+    "page": "https://docs.stripe.com/api/coupons/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "ending_before",
+     "limit",
+     "starting_after"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_CREDIT_NOTES",
@@ -1753,7 +1776,21 @@
    "name": "STRIPE_LIST_DISPUTES",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/disputes",
+    "page": "https://docs.stripe.com/api/disputes/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "charge",
+     "created",
+     "ending_before",
+     "limit",
+     "payment_intent",
+     "starting_after"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_ENTITLEMENTS_FEATURES",
@@ -1797,7 +1834,23 @@
    "name": "STRIPE_LIST_INVOICEITEMS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/invoiceitems",
+    "page": "https://docs.stripe.com/api/invoiceitems/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "created",
+     "customer",
+     "customer_account",
+     "ending_before",
+     "invoice",
+     "limit",
+     "pending",
+     "starting_after"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_INVOICES",
@@ -1852,7 +1905,21 @@
    "name": "STRIPE_LIST_PLANS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/plans",
+    "page": "https://docs.stripe.com/api/plans/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "active",
+     "created",
+     "ending_before",
+     "limit",
+     "product",
+     "starting_after"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_PRICES",
@@ -1864,7 +1931,23 @@
    "name": "STRIPE_LIST_PRODUCTS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/products",
+    "page": "https://docs.stripe.com/api/products/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "active",
+     "created",
+     "ending_before",
+     "ids",
+     "limit",
+     "shippable",
+     "starting_after",
+     "url"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_PRODUCTS_PRODUCT_FEATURES",
@@ -1882,7 +1965,22 @@
    "name": "STRIPE_LIST_QUOTES",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/quotes",
+    "page": "https://docs.stripe.com/api/quotes/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "customer",
+     "customer_account",
+     "ending_before",
+     "limit",
+     "starting_after",
+     "status",
+     "test_clock"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_RADAR_EARLY_FRAUD_WARNINGS",
@@ -1937,13 +2035,45 @@
    "name": "STRIPE_LIST_SUBSCRIPTIONS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/subscriptions",
+    "page": "https://docs.stripe.com/api/subscriptions/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "automatic_tax",
+     "collection_method",
+     "created",
+     "current_period_end",
+     "current_period_start",
+     "customer",
+     "ending_before",
+     "limit",
+     "price",
+     "starting_after",
+     "status",
+     "test_clock"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_SUBSCRIPTION_ITEMS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/subscription_items",
+    "page": "https://docs.stripe.com/api/subscription_items/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "ending_before",
+     "limit",
+     "starting_after",
+     "subscription"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_TAX_CODES",
@@ -1955,7 +2085,21 @@
    "name": "STRIPE_LIST_TAX_RATES",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/tax_rates",
+    "page": "https://docs.stripe.com/api/tax_rates/list",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "active",
+     "created",
+     "ending_before",
+     "inclusive",
+     "limit",
+     "starting_after"
+    ]
+   }
   },
   {
    "name": "STRIPE_LIST_TAX_REGISTRATIONS",
@@ -2392,19 +2536,52 @@
    "name": "STRIPE_SEARCH_PRICES",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/prices/search",
+    "page": "https://docs.stripe.com/api/prices/search",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "limit",
+     "page",
+     "query"
+    ]
+   }
   },
   {
    "name": "STRIPE_SEARCH_PRODUCTS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/products/search",
+    "page": "https://docs.stripe.com/api/products/search",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "limit",
+     "page",
+     "query"
+    ]
+   }
   },
   {
    "name": "STRIPE_SEARCH_SUBSCRIPTIONS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v1/subscriptions/search",
+    "page": "https://docs.stripe.com/api/subscriptions/search",
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": [
+     "limit",
+     "page",
+     "query"
+    ]
+   }
   },
   {
    "name": "STRIPE_SEND_INVOICE",
