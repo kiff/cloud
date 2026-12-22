@@ -160,6 +160,29 @@ type draftPlan struct {
 	retires  []agentdrafts.Revised // by id
 }
 
+// storedDraft is what a stored draft would issue (draftCards), its Cards as its
+// owner read them (asRead). Every door that signs one takes it from here:
+// confirming it and trying it.
+func (h *MandatesHandler) storedDraft(r *http.Request, tenantID string, d agentdrafts.D) (draftPlan, int, string) {
+	var raw []json.RawMessage
+	_ = json.Unmarshal(d.Cards, &raw)
+	// A draft is stored with no Cards only when it asked for no tools.
+	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest)
+	for i := range plan.cards {
+		plan.cards[i] = asRead(d, plan.cards[i])
+	}
+	return plan, status, msg
+}
+
+// asRead is m, a Card of the stored draft d, with each payment that its owner
+// read asks asking: its tool named no currency yet, or a total wasn't enough
+// when they read it. Tool by tool, since a line that says one goes ahead says
+// nothing of another; and in the currency they read it in, since 200 of
+// another isn't the 200 they signed.
+func asRead(d agentdrafts.D, m mandate.Mandate) mandate.Mandate {
+	return mandate.WithTotalsOf(m, saidMoneyRuns(d.Lines))
+}
+
 // draftCards decodes and checks a draft's Cards as issuing would: each is
 // held by the draft's agent alone. A Card with a new id is a new Card. A
 // Card with an id the agent already holds, alone and in force, revises it
@@ -901,7 +924,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				continue
 			}
 			if m, err := draftMandate(body, tenantID); err == nil {
-				drafted = append(drafted, h.signedNow(r, tenantID, m))
+				drafted = append(drafted, asRead(d, h.signedNow(r, tenantID, m)))
 			}
 		}
 		ws, err := h.widensInForce(r, tenantID, drafted)
@@ -992,7 +1015,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
 			if m, err := draftMandate(body, tenantID); err == nil {
-				if sameTerms(mandate.AsIssuedOver(h.signedNow(r, tenantID, m), &cur), cur) {
+				if sameTerms(mandate.AsIssuedOver(asRead(d, h.signedNow(r, tenantID, m)), &cur), cur) {
 					shown["unchanged"] = true
 				}
 				// Issuing it keeps the Card's extra room (keepRoom): its
@@ -1034,9 +1057,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 // its owner reads, v carries those of what it now shows (kiffDigestsHeldTo).
 func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, shown []map[string]any, picks *kindPicks) {
 	delete(v, "category_lines")
-	var raw []json.RawMessage
-	_ = json.Unmarshal(d.Cards, &raw)
-	if plan, status, _ := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest); status == 0 && picks.applyTo(plan.cards) == "" {
+	if plan, status, _ := h.storedDraft(r, tenantID, d); status == 0 && picks.applyTo(plan.cards) == "" {
 		if drawn, err := h.drawLines(r, tenantID, plan.cards); err == nil && len(drawn) > 0 {
 			b, _ := json.Marshal(drawn)
 			if lines := categoryLinesView(b, wordsIn(replyLanguage(r))); lines != nil {
@@ -1332,10 +1353,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	if why := h.kiffDigestsHeldTo(r, tenantID, cur, picks); why != "" {
 		return agentdrafts.D{}, http.StatusConflict, why
 	}
-	var raw []json.RawMessage
-	_ = json.Unmarshal(cur.Cards, &raw)
-	// A draft is stored with no Cards only when it asked for no tools.
-	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, cur.RetireRest)
+	plan, status, msg := h.storedDraft(r, tenantID, cur)
 	if status != 0 {
 		return agentdrafts.D{}, status, "the draft could not be confirmed: " + msg
 	}
@@ -1344,14 +1362,6 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg
 	}
 	cards := plan.cards
-	// A payment they read asks, asks: its tool named no currency yet, or a
-	// total wasn't enough when they read it. Tool by tool, since a line that
-	// says one goes ahead says nothing of another; and in the currency they
-	// read it in, since 200 of another isn't the 200 they signed.
-	told := saidMoneyRuns(cur.Lines)
-	for i := range cards {
-		cards[i] = mandate.WithTotalsOf(cards[i], told)
-	}
 	if msg := picks.applyTo(cards); msg != "" {
 		return agentdrafts.D{}, http.StatusBadRequest, msg
 	}
@@ -1640,9 +1650,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID string,
 	if window && (agent == "" || d.AgentID != agent) {
 		return nil, true, 0, ""
 	}
-	var raw []json.RawMessage
-	_ = json.Unmarshal(d.Cards, &raw)
-	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest)
+	plan, status, msg := h.storedDraft(r, tenantID, d)
 	if status != 0 {
 		return nil, false, status, "the draft could not be confirmed: " + msg
 	}
