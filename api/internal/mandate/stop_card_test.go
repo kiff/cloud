@@ -1,6 +1,7 @@
 package mandate_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -117,6 +118,8 @@ func TestOnlyAStopOnMoneyIsTakenWithNoTotal(t *testing.T) {
 		"opens nothing":      func(m *mandate.Mandate) { m.Grants[0].Opens = nil },
 		"opens a delete":     func(m *mandate.Mandate) { m.Grants[0].Opens = []mandate.Opening{{Class: mandate.ClassDelete}} },
 		"comes home":         func(m *mandate.Mandate) { m.OnExceed = mandate.OnExceedOwner },
+		"doesn't say":        func(m *mandate.Mandate) { m.OnExceed = mandate.OnExceedKeep },
+		"says nothing":       func(m *mandate.Mandate) { m.OnExceed = "" },
 		"buys":               func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
 		"one grant uncapped": func(m *mandate.Mandate) { g := m.Grants[0]; g.PerAction = nil; m.Grants = append(m.Grants, g) },
 	} {
@@ -145,5 +148,35 @@ func TestACardKIFFWritesWithNoTotalIsNoStop(t *testing.T) {
 	}
 	if reads.StopsOnly() {
 		t.Error("Setup's read Card is read as a stop")
+	}
+}
+
+// Invariant: the decision KIFF serves holds a stop as the trial does: alone it refuses every call, and beside a Card
+// that asks, a call under it is held
+// Category: authority
+// Attack: the rule kept in the trial alone, so a stop signed for a payment lets a write on the same tool run for real
+// Refused: Authorize refuses it, and holds it beside a Card that asks
+func TestAStopIsHeldOnTheDecisionServed(t *testing.T) {
+	write := moneyAsk(400)
+	write.Class, write.OwnerAsk, write.OwnerAskWhy, write.OwnerAskUnlessCounted = "write", "", "", false
+	for name, row := range map[string]struct {
+		cards []mandate.Mandate
+		want  mandate.Outcome
+	}{
+		"alone":                   {[]mandate.Mandate{stop("card-stop", 500)}, mandate.OutcomeLimitReached},
+		"beside a Card that asks": {[]mandate.Mandate{stop("card-stop", 500), asksEach("card-ask")}, mandate.OutcomeOwnerRequired},
+	} {
+		st := seeded(t, row.cards[0])
+		for _, m := range row.cards[1:] {
+			m.TenantID = tenantID
+			if err := st.Issue(context.Background(), m, "owner"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		a := mandate.NewAuthorizer(st, &mutexLocker{}, at(base))
+		d, err := a.Authorize(context.Background(), tenantID, "op-"+name, write)
+		if err != nil || d.Outcome != row.want {
+			t.Errorf("%s: %s (%s) %v, want %s", name, d.Outcome, d.Reason, err, row.want)
+		}
 	}
 }

@@ -49,6 +49,11 @@ func TestACardWithNoTotalIsCappedOnTheMoneyItsToolMoves(t *testing.T) {
 		if code != row.code || !strings.Contains(got, row.says) {
 			t.Errorf("%s: %d %q, want %d %q", name, code, got, row.code, row.says)
 		}
+		// The same Card, not saying what happens past its limit, would be stored as one that asks: never a stop.
+		delete(c, "on_exceed")
+		if code, out := newDraftRig(t, WithMandatesToolTitles(row.tools)).submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}}); code != http.StatusBadRequest {
+			t.Errorf("%s, with no on_exceed: %d %v, want refused", name, code, out)
+		}
 	}
 }
 

@@ -127,10 +127,11 @@ type Request struct {
 	// Card's own window (recipientBound).
 	RecipientChecked bool      `json:",omitempty"`
 	RecipientWroteAt time.Time `json:",omitempty"`
-	// ReachesUnbound: the call is irreversible on a tool that can reach
-	// someone (an address argument, or a send verb) with nothing binding who
-	// (no recipient lookup, no recipients on file). A count never answers it
-	// in its owner's place. Set only from a call the gateway signed.
+	// ReachesUnbound: the call can reach someone (its tool takes an address,
+	// or is named a send) with nothing binding who (no recipient lookup, no
+	// recipients on file), and no review says it reaches no one. It asks its
+	// owner whatever its class or a Card's kind or count says (reachBound). Set
+	// only from a call the gateway signed.
 	ReachesUnbound bool `json:",omitempty"`
 	// ReachesBy, with ReachesUnbound, is the call's one address argument when
 	// it's also its resource: a Card whose grant scopes it to listed addresses
@@ -433,9 +434,9 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 	}
 	// A send the gateway checked the recipient of, on a Card set to refuse:
 	// to anyone who didn't write in within the Card's window, it's refused,
-	// as a Card set to refuse can't ask. A Card that holds asks instead
-	// (CountedOpening).
-	if req.K4 && req.RecipientChecked && req.Class == ClassIrreversible {
+	// as a Card set to refuse can't ask, whatever the call's class. A Card that
+	// holds asks instead (reachBound).
+	if req.K4 && req.RecipientChecked {
 		for _, m := range covering {
 			if m.OnExceed == OnExceedRefuse && !recipientBound(m, req, now) {
 				return Decision{Outcome: OutcomeRecipientUnbound, MandateID: m.ID,
@@ -660,12 +661,26 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 		if !Opened(m, req) || !m.OwnerCountsFor(req.Action) {
 			return false
 		}
+		n++
+	}
+	return n > 0 && reachBound(ms, req, now)
+}
+
+// reachBound says whether who req reaches is known: it reaches no one the
+// gateway said it can, or every Card of ms that covers it and is in force binds
+// who, by the addresses it lists (scopedRecipient) or by who wrote in
+// (recipientBound). It rests on that fact and never on req's class: a person who
+// signs a tool as a write says what it does, not who it may write to.
+func reachBound(ms []Mandate, req Request, now time.Time) bool {
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
 		if (req.ReachesUnbound && !scopedRecipient(m, req)) || (req.RecipientChecked && !recipientBound(m, req, now)) {
 			return false
 		}
-		n++
 	}
-	return n > 0
+	return true
 }
 
 // scopedRecipient says whether m binds who req reaches by its own terms: every
@@ -827,15 +842,27 @@ func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 // instead (Request.OwnerAskUnlessCounted, cardsAnswer). The Card's limits
 // then decide it as they decide any call: within them it runs, outside them
 // it is held or refused as the Card says. Anything else keeps its ask.
+//
+// A call that can reach someone none of its Cards binds (reachBound) asks
+// whatever else is true of it, a run's hold on it included.
 func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 	if req.OwnerAskUnlessCounted && cardsAnswer(ms, req, now) {
 		req.OwnerAsk, req.OwnerAskWhy = "", ""
+	}
+	if req.K4 && !reachBound(ms, req, now) {
+		switch req.OwnerAsk {
+		case "":
+			req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "KIFF can't tell who this call reaches, so it waits for approval"
+		case OwnerAskRunRecord:
+			req = WithOwnAsk(req, false)
+		}
 	}
 	return req
 }
 
 // StopsOnly says whether m is a stop on money and nothing more ("never over
-// €5"): it holds no total, refuses past its limits, and each of its grants
+// €5"): it holds no total, says it refuses past its limits (one that doesn't
+// say is stored as one that asks), and each of its grants
 // opens money, caps each call and buys nothing (a purchase rule lets a buy
 // run). Its limits refuse what goes past them, and it lets no call run, since
 // nothing on it counts them (StoppedOnly). It is the one Card Validate takes
@@ -845,7 +872,7 @@ func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 // This reads the Card's shape alone. Whether a cap is on the money the tool
 // moves is read against the tool when the Card is signed.
 func (m Mandate) StopsOnly() bool {
-	if len(m.Aggregates) > 0 || len(m.Grants) == 0 || m.ComesHome() {
+	if len(m.Aggregates) > 0 || len(m.Grants) == 0 || m.OnExceed != OnExceedRefuse {
 		return false
 	}
 	for _, g := range m.Grants {
