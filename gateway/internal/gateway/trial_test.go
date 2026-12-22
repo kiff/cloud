@@ -257,3 +257,26 @@ func TestTrialOpenUnknownSendsNothing(t *testing.T) {
 		t.Fatalf("sent %d, invocations %d, trials %d", r.tool.count(), r.invocations(t), len(r.api.trials))
 	}
 }
+
+// Invariant: each call of a taf its person hasn't started is decided and never sent, whatever the request says
+// Category: authority
+// Attack: its schedule or a door starts a run with no KIFF-Trial header, or with a version being tried, whose calls are sent
+// Refused: KIFF decides each, and the tool receives none; the same calls with the key of an agent at work are sent
+func TestATafThatWaitsSendsNothing(t *testing.T) {
+	r := newRig(t)
+	r.api.mu.Lock()
+	r.api.trying["drf_try"] = true
+	r.api.mu.Unlock()
+	for _, header := range []string{"", "live", "drf_try"} {
+		got := r.trialCall(t, "waiting-key", header, "issue_refund", amount(500, "op-waits-"+header))
+		if tr := trialOf(t, got); tr["decision"] != "allowed" || !strings.Contains(got.text, "Nothing was sent") {
+			t.Errorf("header %q: %+v", header, got)
+		}
+	}
+	if r.tool.count() != 0 || r.invocations(t) != 0 {
+		t.Fatalf("a taf that waits sent %d calls, recorded %d", r.tool.count(), r.invocations(t))
+	}
+	if got := r.trialCall(t, "agent-key", "", "issue_refund", amount(500, "op-at-work")); got.isError || r.tool.count() != 1 {
+		t.Fatalf("an agent at work: %+v, sent %d", got, r.tool.count())
+	}
+}

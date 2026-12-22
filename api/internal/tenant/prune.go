@@ -222,6 +222,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"alert_targets":                  "settings: where alerts go",
 	"guard_connections":              "the guards connected; their observations are pruned",
 	"guard_decision_cursors":         "how far each guard has reconciled",
+	"agent_starts":                   "whether a taf was started; without it, one that waits would run",
 	"halts":                          "each agent's halt, on or off; a resumed one's time refuses permits from before it",
 	"payment_reports":                "a payment its owner reported as unexpected: kept with its receipt",
 	"mandate_draws":                  "what a live Card has drawn, its accounting; goes with its Card",

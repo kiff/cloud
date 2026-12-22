@@ -4,6 +4,7 @@ package gateway
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -696,6 +697,9 @@ type agent struct {
 	// trialDraft is set once KIFF said the KIFF-Trial draft is being tried
 	// (kiff/tafs#173): its calls are sent, decided on its trial Cards.
 	trialDraft string
+	// waits: the agent is a new taf its person hasn't started: nothing it
+	// calls is sent.
+	waits bool
 	// related is the related object the call's amount lookup named (a
 	// dispute's charge), for ClaimRelated; "" for none.
 	related string
@@ -738,10 +742,19 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	case oauth && resource != "" && me.Resource != resource:
 		return nil, errors.New("this token was issued for another KIFF gateway URL")
 	}
-	return &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
+	a := &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
 		trial: strings.TrimSpace(r.Header.Get(TrialHeader)), trialRun: strings.TrimSpace(r.Header.Get(TrialRunHeader)),
 		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader)),
-		hold: len(r.Header.Values(HoldHeader)) > 0}, nil
+		hold: len(r.Header.Values(HoldHeader)) > 0}
+	if me.WaitsForStart {
+		// Every call of it is a trial's, whatever the request says: KIFF
+		// decides each and nothing is sent. KIFF's API refuses to let one
+		// through too (its startRefusal). Its Cards in force decide, unless the
+		// request names a draft.
+		a.waits = true
+		a.trial, a.trialRun = cmp.Or(a.trial, "live"), cmp.Or(a.trialRun, a.agentRun, "waits-for-start")
+	}
+	return a, nil
 }
 
 // OAuthTokenPrefix marks an OAuth access token.

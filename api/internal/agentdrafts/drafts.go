@@ -126,6 +126,9 @@ type D struct {
 	// together. Revoked in the same transaction as its Cards are issued,
 	// and refused the same way once one has moved on.
 	Retires []Revised
+	// WaitsForStart makes the new taf wait for its person's Start: nothing it
+	// calls is sent until then. In its version (VersionWaiting).
+	WaitsForStart bool
 	// RetireRest is a restore (kiff/tafs#107): confirming retires every
 	// other Card the agent holds alone then, even one issued after the
 	// draft was made, which then refuses the confirmation. Kept apart from
@@ -239,6 +242,13 @@ func VersionWithLines(agentID, label string, cards, lines json.RawMessage, retir
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// VersionWaiting is version for a draft whose taf waits for its Start, so the
+// owner signs that too.
+func VersionWaiting(version string) string {
+	sum := sha256.Sum256([]byte(version + "\x00waits_for_start"))
+	return hex.EncodeToString(sum[:])
+}
+
 // NewClaimSecret returns a claim secret and the hash a store keeps.
 func NewClaimSecret() (secret, hash string) {
 	var b [32]byte
@@ -282,6 +292,9 @@ type Store interface {
 	EndTrial(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 	// TryingFor lists the agent's drafts being tried, lapsed or not.
 	TryingFor(ctx context.Context, tenantID, agentID string) ([]D, error)
+	// SignedToWait says whether a confirmed draft of agentID's says it waits
+	// for its person's Start (WaitsForStart).
+	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
 	Finish(ctx context.Context, tenantID, id string) (D, error)
 	// Fail moves a confirming draft to rolling_back.
@@ -437,6 +450,8 @@ func Replaceable(old, d D, at time.Time) error {
 	switch {
 	case old.TenantID != d.TenantID:
 		return ErrNotFound
+	case old.WaitsForStart && !d.WaitsForStart:
+		return ErrState // a taf made to wait isn't let loose by another draft
 	case old.AgentID != d.AgentID || old.Status != Draft || old.Revision || d.Revision || old.ReplacedBy != "":
 		return ErrState
 	case !at.Before(old.ExpiresAt):
@@ -604,6 +619,17 @@ func (m *MemoryStore) TryingFor(_ context.Context, tenantID, agentID string) ([]
 		}
 	}
 	return out, nil
+}
+
+func (m *MemoryStore) SignedToWait(_ context.Context, tenantID, agentID string) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.AgentID == agentID && d.WaitsForStart && (d.Status == Confirmed || d.Status == Claimed) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // move changes a draft's status from one of `from`; s.mu must be held.

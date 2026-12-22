@@ -70,3 +70,10 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_version TE
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaced_by TEXT NOT NULL DEFAULT '';
 CREATE UNIQUE INDEX IF NOT EXISTS agent_drafts_replaces_idx ON cloud_meta.agent_drafts (tenant_id, replaces_draft)
     WHERE replaces_draft <> '';
+
+-- The new taf waits for its person's Start: nothing it calls is sent until then
+-- (cloud_meta.agent_starts, written as it's confirmed).
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS waits_for_start BOOLEAN NOT NULL DEFAULT false;
+-- Read at each call of an agent with no such record (SignedToWait).
+CREATE INDEX IF NOT EXISTS agent_drafts_waits_idx ON cloud_meta.agent_drafts (tenant_id, agent_id)
+    WHERE waits_for_start;

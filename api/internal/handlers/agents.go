@@ -15,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/guard"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/starts"
 )
 
 // AgentsHandler serves the tenant's agents:
@@ -22,12 +23,14 @@ import (
 //	GET  /v1/me/agents               — every agent, recorded or implicit
 //	POST /v1/me/agents               — add an agent (management)
 //	POST /v1/me/agents/{id}/archive  — archive an agent (management)
+//	POST /v1/me/agents/{id}/start    — start a taf that waits (its person)
 //
 // An agent is one name. Most exist today only implicitly: as a card's
 // holder, a bound key's agent_id or a guard runtime's agent_id. The
 // list joins the records with those names, each marked with where it
 // was seen, so nothing needs migrating and nothing is hidden.
 type AgentsHandler struct {
+	starts   starts.Store
 	store    agents.Store
 	mandates mandate.Store
 	keys     auth.APIKeyStore
@@ -95,6 +98,7 @@ func (h *AgentsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/agents", h.list)
 	mux.HandleFunc("POST /v1/me/agents", h.create)
 	mux.HandleFunc("POST /v1/me/agents/{id}/archive", h.archive)
+	mux.HandleFunc("POST /v1/me/agents/{id}/start", h.start)
 	mux.HandleFunc("POST /v1/agents/self/archive", h.archiveSelf)
 }
 

@@ -98,6 +98,7 @@ import (
 	"github.com/kiff/cloud/api/internal/requestlog"
 	cloudruntime "github.com/kiff/cloud/api/internal/runtime"
 	"github.com/kiff/cloud/api/internal/settle"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/support"
 	"github.com/kiff/cloud/api/internal/switches"
@@ -624,6 +625,15 @@ func run() error {
 		}
 		haltStore = halts.NewPostgresStore(pool)
 	}
+	// The new tafs that wait for their person's Start.
+	var startStore starts.Store = starts.NewMemoryStore()
+	if pool != nil {
+		if err := starts.ApplySchema(ctx, pool); err != nil {
+			return fmt.Errorf("apply agent_starts: %w", err)
+		}
+		startStore = starts.NewPostgresStore(pool)
+	}
+	startStore = starts.Checked(startStore, agentDrafts)
 	// The computers' asks to their phones (design/add-this-mac.md).
 	var askStore asks.Store = asks.NewMemoryStore()
 	if pool != nil {
@@ -1449,6 +1459,7 @@ func run() error {
 		apiKeyStore:   apiKeyStore,
 		agentDrafts:   agentDrafts,
 		halts:         haltStore,
+		starts:        startStore,
 		asks:          askStore,
 		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
 			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
@@ -1593,6 +1604,7 @@ type routerDeps struct {
 	// halts are the owner's halts, and planques the planques that confirm
 	// them.
 	halts    halts.Store
+	starts   starts.Store
 	planques halts.Confirmer
 	// asks are the computers' asks to their phones, and askHosts the hosts
 	// an ask may name (design/add-this-mac.md). Nil: no computer asks.
@@ -2052,6 +2064,9 @@ func newRouter(deps routerDeps) http.Handler {
 			reader := &switches.Reader{Store: sw}
 			meOpts = append(meOpts, handlers.WithMeRate(rates, func(ctx context.Context) bool { return reader.On(ctx, switches.OpsDiscounts) }))
 		}
+		if deps.starts != nil {
+			meOpts = append(meOpts, handlers.WithMeStarts(deps.starts))
+		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)
 		if deps.stripe != nil {
@@ -2370,6 +2385,9 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		// A halted agent's calls are refused, and after a resume the ones
 		// asked before it.
+		if deps.starts != nil {
+			propOpts = append(propOpts, handlers.WithProposalsStarts(deps.starts))
+		}
 		if deps.halts != nil {
 			propOpts = append(propOpts, handlers.WithProposalsHalts(deps.halts))
 			haltsHandler := handlers.NewHaltsHandler(deps.halts, deps.planques, deps.receiptStore, deps.logger).WithWindows(deps.windows)
@@ -2624,6 +2642,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
+			handlers.WithMandatesStarts(deps.starts),
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
@@ -2657,6 +2676,7 @@ func newRouter(deps routerDeps) http.Handler {
 		handlers.WithAgentsSources(deps.mandateStore, deps.apiKeyStore, deps.guardStore),
 		handlers.WithAgentsAccess(deps.accessStore),
 		handlers.WithAgentsUnshare(accessHandler.RemoveAgentGrants),
+		handlers.WithAgentsStarts(deps.starts),
 		handlers.WithAgentsLogger(deps.logger),
 	).Register(authed)
 	accessHandler.Register(authed)

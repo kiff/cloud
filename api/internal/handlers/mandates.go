@@ -28,6 +28,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
@@ -40,6 +41,7 @@ import (
 // would make every limit advisory — the same escalation the decide path
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
+	starts starts.Store // the tafs that wait for their Start; nil: none can be made
 	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
 	// strips a draft's own (WithGuardOnAccept). Off by default.
 	guardOnAccept bool

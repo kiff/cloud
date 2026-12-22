@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/starts"
 	"io"
 	"log/slog"
 	"net/http"
@@ -28,6 +29,7 @@ import (
 // when identity has no tenant (defence in depth — the auth
 // middleware already enforces this).
 type MeHandler struct {
+	starts     starts.Store
 	tenants    tenant.Store
 	emails     EmailLookup
 	logger     *slog.Logger
@@ -228,6 +230,9 @@ type MeResponse struct {
 	ShownName string   `json:"shown_name,omitempty"`
 	APIKey    bool     `json:"api_key"`
 	Roles     []string `json:"roles,omitempty"`
+	// WaitsForStart: the key's agent is a new taf its person hasn't started,
+	// so nothing it calls is sent (starts.go).
+	WaitsForStart bool `json:"waits_for_start,omitempty"`
 	// AgentID is the agent the authenticating key is bound to, so a
 	// caller holding only that key (the KIFF gateway, the cards-for-any-agent design) can name
 	// the agent in the proposals it sends. Empty for unbound keys and
@@ -389,6 +394,14 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		writeInternal(w, r, err)
 		return
 	}
+	// Unread is no answer: the gateway sends nothing for a taf it can't place.
+	waits := false
+	if h.starts != nil && id.AgentID != "" {
+		if waits, _, err = h.starts.Waits(r.Context(), id.Tenant, id.AgentID); err != nil {
+			writeInternal(w, r, err)
+			return
+		}
+	}
 	limits := tenant.PlanFor(t)
 	email := h.email(r, id)
 	caps, sod := h.capabilities(r.Context(), id, t.ID)
@@ -406,12 +419,13 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		// The cloud's keys handler refuses any role escalation
 		// (rolesAreSubsetOf), so exposing the read here is safe:
 		// the caller already knows what they hold.
-		Roles:        append([]string(nil), id.Roles...),
-		AgentID:      id.AgentID,
-		CredentialID: id.Metadata["api_key_id"],
-		Resource:     id.Metadata["oauth_resource"],
-		MemberRole:   string(id.MemberRole),
-		Capabilities: caps,
+		Roles:         append([]string(nil), id.Roles...),
+		AgentID:       id.AgentID,
+		WaitsForStart: waits,
+		CredentialID:  id.Metadata["api_key_id"],
+		Resource:      id.Metadata["oauth_resource"],
+		MemberRole:    string(id.MemberRole),
+		Capabilities:  caps,
 		// A phone's session: other KIFF services, such as the
 		// gateway, let it read but not change the account.
 		DeviceSession:      len(id.DeviceKey) > 0,

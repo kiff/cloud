@@ -45,6 +45,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/runcontext"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
@@ -141,6 +142,7 @@ type MeterLimits interface {
 }
 
 type ProposalsHandler struct {
+	starts starts.Store // optional; the tafs that wait for their Start
 	// switches are the kill switches: with purchases off (or unread), no
 	// purchase starts, no case's card is made and no pay is sent.
 	switches    *switches.Reader
@@ -1099,6 +1101,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// The owner's halt binds in observe mode too: the mode is labelled, the
 	// refusal isn't advisory (like limit_exceeded in applyMode).
 	if refusal, refused := h.haltRefusal(ctx, id, prop, rt); refused {
+		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
+		refusal.Mode = string(mode)
+		writeJSON(w, statusForResponse(refusal), refusal)
+		return
+	}
+	// A new taf nobody started yet, in the same place for the same reason.
+	if refusal, refused := h.startRefusal(ctx, id, prop); refused {
 		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
 		refusal.Mode = string(mode)
 		writeJSON(w, statusForResponse(refusal), refusal)
