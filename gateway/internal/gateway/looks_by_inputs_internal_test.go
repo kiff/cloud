@@ -3,6 +3,7 @@ package gateway
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -39,27 +40,43 @@ func (c vendorCall) fits(needs, takes []string) bool {
 	return ids == 0
 }
 
-// A Stripe look is matched by what the tool takes in, against Stripe's own
-// description of its API: the call its row names takes those inputs, and no
-// call that isn't a GET does. So a tool that changes something can't have a
-// row here, whatever it's called.
-func TestNoStripeLookTakesWhatAWriteTakes(t *testing.T) {
-	raw, err := os.ReadFile("testdata/stripe-calls.json")
+// A look is matched by what its tool takes in, against the vendor's own
+// description of its API: the call its row names takes those inputs, and no call
+// that isn't a GET does, but one of postsThatOnlyRead. So a tool that changes
+// something can't have a row in these apps, whatever it's called. Every app whose
+// vendor publishes its description has its file here, testdata/<app>-calls.json.
+func TestNoLookTakesWhatAWriteTakes(t *testing.T) {
+	files, err := filepath.Glob("testdata/*-calls.json")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no published calls to check by: %v", err)
+	}
+	for _, file := range files {
+		app := strings.TrimSuffix(filepath.Base(file), "-calls.json")
+		t.Run(app, func(t *testing.T) { looksByInputs(t, app, file) })
+	}
+}
+
+func looksByInputs(t *testing.T, app, file string) {
+	raw, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Adds are inputs the connector gives the tool that the vendor's call
+	// doesn't have, each read in the tool's own description.
+	type inputs struct {
+		Name  string   `json:"name"`
+		Needs []string `json:"needs"`
+		Takes []string `json:"takes"`
+		Adds  []string `json:"adds"`
+	}
 	var data struct {
 		Calls []vendorCall `json:"calls"`
-		Tools []struct {
-			Name  string   `json:"name"`
-			Needs []string `json:"needs"`
-			Takes []string `json:"takes"`
-		} `json:"tools"`
+		Tools []inputs     `json:"tools"`
 	}
 	if err := json.Unmarshal(raw, &data); err != nil {
 		t.Fatal(err)
 	}
-	table, err := classFiles.ReadFile("classes/stripe.json")
+	table, err := classFiles.ReadFile("classes/" + app + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +91,7 @@ func TestNoStripeLookTakesWhatAWriteTakes(t *testing.T) {
 	}
 	writes := func(needs, takes []string) (fit []string) {
 		for _, c := range data.Calls {
-			if !strings.HasPrefix(c.Call, "GET ") && c.fits(needs, takes) {
+			if _, reads := postsThatOnlyRead[c.Call]; !reads && !strings.HasPrefix(c.Call, "GET ") && c.fits(needs, takes) {
 				fit = append(fit, c.Call)
 			}
 		}
@@ -85,13 +102,7 @@ func TestNoStripeLookTakesWhatAWriteTakes(t *testing.T) {
 		if row.Looks == nil {
 			continue
 		}
-		i := slices.IndexFunc(data.Tools, func(d struct {
-			Name  string   `json:"name"`
-			Needs []string `json:"needs"`
-			Takes []string `json:"takes"`
-		}) bool {
-			return d.Name == row.Name
-		})
+		i := slices.IndexFunc(data.Tools, func(d inputs) bool { return d.Name == row.Name })
 		if i < 0 {
 			t.Errorf("%s: a look with no inputs to check it by", row.Name)
 			continue
@@ -104,20 +115,20 @@ func TestNoStripeLookTakesWhatAWriteTakes(t *testing.T) {
 			t.Errorf("%s: %s doesn't take its inputs", row.Name, row.Looks.Call)
 		}
 		if fit := writes(tool.Needs, tool.Takes); len(fit) > 0 {
-			t.Errorf("%s: a call that isn't a GET takes its inputs too: %v", row.Name, fit)
+			t.Errorf("%s: a call that changes something takes its inputs too: %v", row.Name, fit)
 		}
-		// expand can pull another record into the answer, an invoice's
-		// payment page among them.
-		if slices.Contains(tool.Needs, "expand") || slices.Contains(tool.Takes, "expand") {
+		// Stripe's expand can pull another record into the answer, an
+		// invoice's payment page among them.
+		if app == "stripe" && slices.Contains(slices.Concat(tool.Needs, tool.Takes), "expand") {
 			t.Errorf("%s: takes expand", row.Name)
 		}
 	}
 	if seen == 0 {
-		t.Fatal("no Stripe look was checked")
+		t.Fatal("no look was checked")
 	}
-	// The check can say no: a tool that takes one subscription's id could be
-	// the one that cancels it.
-	if fit := writes([]string{"subscription_id"}, nil); !slices.Contains(fit, "DELETE /v1/subscriptions/{subscription_exposed_id}") {
-		t.Errorf("one subscription's id fits no cancel: %v", fit)
+	// The check can say no: a tool that takes one record's id alone could be
+	// the one that deletes it.
+	if fit := writes([]string{"one_id"}, nil); !slices.ContainsFunc(fit, func(c string) bool { return strings.HasPrefix(c, "DELETE ") }) {
+		t.Errorf("one id fits no delete: %v", fit)
 	}
 }
