@@ -62,8 +62,35 @@ func TestALimitAgreedAgainIsANewCard(t *testing.T) {
 	if again, _ := Write(f, rules); again.Cards[0].ID == id {
 		t.Error("a limit agreed again took the id of the Card that ended")
 	}
-	f.Before = first.Holds
+	f.Before = []Held{{CardID: id, Tool: "post", Limit: &rules[0].Limits[0]}}
 	if kept, _ := Write(f, rules); kept.Cards[0].ID != id || len(kept.Ends) != 0 {
 		t.Errorf("a limit still in force lost its Card: %s, ends %v", kept.Cards[0].ID, kept.Ends)
+	}
+}
+
+// A Card with a term no rule has is never read as a rule: written again from one, the term would be lost.
+func TestACardNoRuleMakesIsNotReadAsOne(t *testing.T) {
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
+	card := func(change func(*mandate.Mandate)) mandate.Mandate {
+		m := mandate.Mandate{ID: "c", OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "pay"}},
+			Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 200, Window: mandate.WindowCalendarDay}}}
+		change(&m)
+		return m
+	}
+	if h, ok := HeldBy(card(func(*mandate.Mandate) {})); !ok || h.Tool != "pay" || *h.Limit != (Limit{Of: "sum(amount)", Most: 200, Window: "calendar_day", Past: PastRefused}) {
+		t.Fatalf("one limit of one tool: %+v, %v", h, ok)
+	}
+	for name, change := range map[string]func(*mandate.Mandate){
+		"two totals":          func(m *mandate.Mandate) { m.Aggregates = append(m.Aggregates, m.Aggregates[0]) },
+		"a cap and a total":   func(m *mandate.Mandate) { m.Grants[0].PerAction = []mandate.PerActionLimit{{Quantity: sum, Max: 5}} },
+		"a total of two":      func(m *mandate.Mandate) { m.Grants = append(m.Grants, mandate.Grant{Action: "post"}) },
+		"a purchase":          func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
+		"one customer alone":  func(m *mandate.Mandate) { m.Grants[0].Resources = &mandate.ResourceScope{Parameter: "customer", Values: []string{"cus_1"}} },
+		"a kind they signed":  func(m *mandate.Mandate) { m.Grants[0].Kind = mandate.ClassWrite },
+		"a refusal, no limit": func(m *mandate.Mandate) { m.Aggregates = nil },
+	} {
+		if h, ok := HeldBy(card(change)); ok {
+			t.Errorf("%s: read as %+v", name, h)
+		}
 	}
 }

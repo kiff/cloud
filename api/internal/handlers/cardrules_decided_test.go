@@ -19,7 +19,6 @@ type ruled struct {
 	a       *mandate.Authorizer
 	now     time.Time
 	classes map[string]tooloutcome.ToolClass
-	holds   []cardrules.Held
 	ever    map[string]bool
 }
 
@@ -43,7 +42,23 @@ func newRuled(t *testing.T) *ruled {
 // sign writes the Cards the rules make and puts them in force, ending those no rule needs.
 func (r *ruled) sign(rules ...cardrules.Rule) cardrules.Written {
 	r.t.Helper()
-	w, problems := cardrules.Write(cardrules.From{Agent: "rae", Domain: gatewayDomain, Classes: r.classes, Before: r.holds,
+	// What's in force is read from the Cards alone.
+	inForce, err := r.store.List(context.Background(), "t1")
+	if err != nil {
+		r.t.Fatal(err)
+	}
+	var before []cardrules.Held
+	for _, m := range inForce {
+		if !m.Active(r.now) {
+			continue
+		}
+		h, ok := cardrules.HeldBy(m)
+		if !ok {
+			r.t.Fatalf("KIFF can't read a Card it wrote: %+v", m)
+		}
+		before = append(before, h)
+	}
+	w, problems := cardrules.Write(cardrules.From{Agent: "rae", Domain: gatewayDomain, Classes: r.classes, Before: before,
 		Taken: func(id string) bool { return r.ever[id] }}, rules)
 	if len(problems) > 0 {
 		r.t.Fatalf("KIFF can't hold them: %+v", problems)
@@ -80,7 +95,6 @@ func (r *ruled) sign(rules ...cardrules.Rule) cardrules.Written {
 			r.t.Fatal(err)
 		}
 	}
-	r.holds = w.Holds
 	r.now = r.now.Add(time.Minute)
 	return w
 }

@@ -67,19 +67,19 @@ type Problem struct {
 	Can   []string `json:"can,omitempty"`
 }
 
-// Held is a Card already written from a rule: the tool and the limit it holds, or a Card of tools with none (Shared).
+// Held is what a Card in force holds, read from the Card itself (HeldBy): the one limit of its one tool, or tools with
+// none (Shared). Nothing else is kept of the rules it came from, so nothing can say otherwise than the Card signed.
 type Held struct {
-	CardID string `json:"card_id"`
-	Tool   string `json:"tool,omitempty"`
-	Limit  *Limit `json:"limit,omitempty"`
+	CardID string
+	Tool   string
+	Limit  *Limit
 	// Shared is Runs or Asks on the Card of the tools with no limit that run, or that ask each time.
-	Shared string `json:"shared,omitempty"`
+	Shared string
 }
 
-// Written is what the rules make: the Cards, what each holds, and the Cards of before that no rule needs now.
+// Written is what the rules make: the Cards, and the Cards of before that no rule needs now.
 type Written struct {
 	Cards []contract.Card
-	Holds []Held
 	Ends  []string
 }
 
@@ -89,7 +89,7 @@ type From struct {
 	Domain string
 	// Classes are the account's tools as KIFF classes them.
 	Classes map[string]tooloutcome.ToolClass
-	// Before are the agent's Cards in force written from rules.
+	// Before is what each of the agent's Cards in force holds (HeldBy).
 	Before []Held
 	// Taken says a Card id was ever used on the account.
 	Taken func(id string) bool
@@ -134,7 +134,6 @@ func Write(f From, rules []Rule) (Written, []Problem) {
 			card.Aggregates = []contract.CardAggregate{{Quantity: Count, Limit: 0, Window: string(mandate.WindowCalendarDay)}}
 		}
 		out.Cards = append(out.Cards, card)
-		out.Holds = append(out.Holds, Held{CardID: card.ID, Shared: shared})
 	}
 
 	for _, r := range rules {
@@ -167,13 +166,50 @@ func Write(f From, rules []Rule) (Written, []Problem) {
 			}
 			card.Grants = []contract.CardGrant{grant}
 			out.Cards = append(out.Cards, card)
-			out.Holds = append(out.Holds, Held{CardID: card.ID, Tool: r.Tool, Limit: &r.Limits[i]})
 		}
 	}
 	for _, h := range left {
 		out.Ends = append(out.Ends, h.CardID)
 	}
 	return out, nil
+}
+
+// HeldBy reads what m holds, or says it's no Card a rule makes: one with several limits, a purchase, or a term no rule
+// has (a scope, a state, a kind its owner signed). KIFF's own ceiling is no limit of its owner's.
+func HeldBy(m mandate.Mandate) (Held, bool) {
+	var totals []mandate.Aggregate
+	for _, a := range m.Aggregates {
+		if !a.Guard() {
+			totals = append(totals, a)
+		}
+	}
+	caps := 0
+	for _, g := range m.Grants {
+		if g.Purchase != nil || len(g.EntityStates) > 0 || g.Resources != nil || len(g.NextSteps) > 0 || g.Kind != "" {
+			return Held{}, false
+		}
+		caps += len(g.PerAction)
+	}
+	h := Held{CardID: m.ID}
+	past := PastAsks
+	if m.OnExceed == mandate.OnExceedRefuse {
+		past = PastRefused
+	}
+	switch {
+	case caps == 0 && len(totals) == 0 && past == PastAsks:
+		h.Shared = Runs
+	case caps == 0 && len(totals) == 1 && totals[0].Limit == 0 && totals[0].Quantity.Key() == Count && past == PastAsks:
+		h.Shared = Asks
+	case len(m.Grants) != 1 || caps+len(totals) != 1:
+		return Held{}, false
+	case caps == 1:
+		c := m.Grants[0].PerAction[0]
+		h.Tool, h.Limit = m.Grants[0].Action, &Limit{Of: c.Quantity.String(), Most: c.Max, Window: Each, Past: past}
+	default:
+		t := totals[0]
+		h.Tool, h.Limit = m.Grants[0].Action, &Limit{Of: t.Quantity.String(), Most: t.Limit, Window: string(t.Window), Past: past, Per: t.Quantity.Per}
+	}
+	return h, true
 }
 
 // check is every rule KIFF can't hold as it was agreed.
