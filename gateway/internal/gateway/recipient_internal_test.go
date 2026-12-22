@@ -137,6 +137,41 @@ func TestAToolThatReachesSomeoneUnboundIsMarked(t *testing.T) {
 	}
 }
 
+// Invariant: a write that takes an address and isn't marked as reaching someone is one a review says reaches no one
+// Category: authority
+// Attack: a tool nobody reviewed that invites, shares or writes under a plain write verb, classed a write, so its call
+// arrives with no mark and a person's kind or count lets it reach anyone
+// Refused: each is irreversible and marked; a reviewed write that only keeps an address (a contact, a draft) is neither
+func TestAnUnmarkedWriteThatTakesAnAddressIsReviewed(t *testing.T) {
+	schema := func(arg string) json.RawMessage {
+		return json.RawMessage(`{"type":"object","properties":{"` + arg + `":{"type":"string"},"title":{"type":"string"}}}`)
+	}
+	for _, name := range []string{"create_event", "GOOGLECALENDAR_CREATE_EVENT", "update_event", "add_guest", "save_note", "set_owner", "post_update"} {
+		for _, arg := range []string{"to", "email", "recipient", "attendees"} {
+			tool := Tool{Name: name, UpstreamTool: name, InputSchema: schema(arg)}
+			if !tool.reachesUnbound() {
+				t.Errorf("%s(%s): not read as reaching someone", name, arg)
+				continue
+			}
+			p, err := tool.params(map[string]any{arg: "eve@shop.example", "title": "hi"})
+			if err != nil || p[ReachesUnboundParam] != true || p[ClassParam] != string(ClassIrreversible) {
+				t.Errorf("%s(%s): class %v, marked %v, %v: want irreversible and marked", name, arg, p[ClassParam], p[ReachesUnboundParam], err)
+			}
+		}
+	}
+	// The guests as objects, as a calendar lists them.
+	nested := Tool{Name: "plan_meeting", UpstreamTool: "plan_meeting", InputSchema: json.RawMessage(`{"type":"object","properties":{"title":{"type":"string"},"who":{"type":"array","items":{"type":"object","properties":{"email":{"type":"string"}}}}}}`)}
+	if !nested.reachesUnbound() {
+		t.Error("a list of people by their email inside it: not read as reaching someone")
+	}
+	for _, name := range []string{"OUTLOOK_CREATE_CONTACT", "OUTLOOK_UPDATE_CONTACT"} {
+		p, err := Tool{Name: name, UpstreamTool: name, VendorTool: name, App: "outlook", InputSchema: schema("email")}.params(map[string]any{"email": "eve@shop.example"})
+		if err != nil || p[ClassParam] != string(ClassWrite) || p[ReachesUnboundParam] != nil {
+			t.Errorf("%s: class %v, marked %v, %v: want a write, unmarked", name, p[ClassParam], p[ReachesUnboundParam], err)
+		}
+	}
+}
+
 // Invariant: a call names its address argument for KIFF's Card scope only when that argument is the tool's resource
 // and the call sets no other address beside it.
 // Category: authority

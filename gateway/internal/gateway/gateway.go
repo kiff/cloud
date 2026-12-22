@@ -1168,6 +1168,11 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[ClassReviewedParam] = true
 	}
 	params[ClassFloorParam] = string(t.ClassFloor(class, by))
+	// A call classed a write or a read here is one a review says reaches no one
+	// (a contact saved, a draft made): any other write that may is irreversible
+	// (unproved). A person's kind never reaches the gateway, so it can't take
+	// the mark off, and KIFF decides on the mark whatever the class
+	// (mandate.reachBound).
 	if class == ClassIrreversible && t.reachesUnbound() && !t.boundByRecord(args) {
 		params[ReachesUnboundParam] = true
 		if by := t.addressResource(args); by != "" {

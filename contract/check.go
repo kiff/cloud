@@ -291,21 +291,37 @@ func CheckRecipientArgs(schema json.RawMessage, l RecipientLookup) string {
 	return ""
 }
 
-// AddressArg says whether a send's argument may carry who it reaches: an
-// email format (or a list of them), or a name that says so (to, cc, bcc,
-// reply_to, recipients, an email or an address). Named wrongly it's only
-// asked to be listed, never let through.
+// AddressArg says whether a call's argument may carry who it reaches: an
+// email format, a name that says so (to, cc, bcc, reply_to, recipients, an
+// email or an address, or the people invited: attendees, guests, invitees,
+// participants), or a field of it, at any depth KIFF reads, that is either
+// (attendees: [{"email": …}]). Named wrongly it's only asked to be listed,
+// never let through.
 func AddressArg(name string, raw json.RawMessage) bool {
+	return addressArg(name, raw, maxAddressDepth)
+}
+
+// maxAddressDepth bounds how deep addressArg reads a schema's fields.
+const maxAddressDepth = 6
+
+func addressArg(name string, raw json.RawMessage, depth int) bool {
 	var p struct {
-		Format string `json:"format"`
-		Items  struct {
-			Format string `json:"format"`
-		} `json:"items"`
+		Format     string                     `json:"format"`
+		Items      json.RawMessage            `json:"items"`
+		Properties map[string]json.RawMessage `json:"properties"`
 	}
 	_ = json.Unmarshal(raw, &p)
-	for _, f := range []string{p.Format, p.Items.Format} {
-		if f == "email" || f == "idn-email" {
+	if p.Format == "email" || p.Format == "idn-email" {
+		return true
+	}
+	if depth > 0 {
+		if len(p.Items) > 0 && addressArg("", p.Items, depth-1) {
 			return true
+		}
+		for n, field := range p.Properties {
+			if addressArg(n, field, depth-1) {
+				return true
+			}
 		}
 	}
 	n := strings.ToLower(strings.NewReplacer("_", "", "-", "", ".", "").Replace(name))
@@ -313,7 +329,7 @@ func AddressArg(name string, raw json.RawMessage) bool {
 	case "to", "cc", "bcc", "replyto", "sendto":
 		return true
 	}
-	for _, w := range []string{"recipient", "email", "address"} {
+	for _, w := range []string{"recipient", "email", "address", "attendee", "guest", "invite", "participant"} {
 		if strings.Contains(n, w) {
 			return true
 		}
