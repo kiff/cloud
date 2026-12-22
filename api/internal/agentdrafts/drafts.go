@@ -292,6 +292,9 @@ type Store interface {
 	EndTrial(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 	// TryingFor lists the agent's drafts being tried, lapsed or not.
 	TryingFor(ctx context.Context, tenantID, agentID string) ([]D, error)
+	// SignedToWait says whether a confirmed draft of agentID's says it waits
+	// for its person's Start (WaitsForStart).
+	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
 	Finish(ctx context.Context, tenantID, id string) (D, error)
 	// Fail moves a confirming draft to rolling_back.
@@ -616,6 +619,17 @@ func (m *MemoryStore) TryingFor(_ context.Context, tenantID, agentID string) ([]
 		}
 	}
 	return out, nil
+}
+
+func (m *MemoryStore) SignedToWait(_ context.Context, tenantID, agentID string) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.AgentID == agentID && d.WaitsForStart && (d.Status == Confirmed || d.Status == Claimed) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // move changes a draft's status from one of `from`; s.mu must be held.

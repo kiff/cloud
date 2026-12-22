@@ -52,10 +52,9 @@ func exercise(t *testing.T, s starts.Store, tid string) {
 	ctx, at := t.Context(), time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
 	is := func(when string, waits, known bool) {
 		t.Helper()
-		w, err := s.Waits(ctx, tid, "rae")
-		k, kerr := s.Known(ctx, tid, "rae")
-		if err != nil || kerr != nil || w != waits || k != known {
-			t.Fatalf("%s: waits %v, known %v (%v, %v); want %v, %v", when, w, k, err, kerr, waits, known)
+		w, k, err := s.Waits(ctx, tid, "rae")
+		if err != nil || w != waits || k != known {
+			t.Fatalf("%s: waits %v, known %v (%v); want %v, %v", when, w, k, err, waits, known)
 		}
 	}
 	is("never made waiting", false, false)

@@ -633,6 +633,7 @@ func run() error {
 		}
 		startStore = starts.NewPostgresStore(pool)
 	}
+	startStore = starts.Checked(startStore, agentDrafts)
 	// The computers' asks to their phones (design/add-this-mac.md).
 	var askStore asks.Store = asks.NewMemoryStore()
 	if pool != nil {

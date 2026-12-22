@@ -244,6 +244,12 @@ WHERE tenant_id = $1 AND agent_id = $2 AND status = 'trying' ORDER BY created_at
 	return out, rows.Err()
 }
 
+func (p *PostgresStore) SignedToWait(ctx context.Context, tenantID, agentID string) (signed bool, err error) {
+	err = p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND agent_id = $2 AND waits_for_start AND status IN ('confirmed', 'claimed'))`, tenantID, agentID).Scan(&signed)
+	return signed, err
+}
+
 // move changes a draft's status from one of `from`, setting reason when
 // it isn't empty.
 func (p *PostgresStore) move(ctx context.Context, tenantID, id string, to Status, reason string, from ...Status) (D, error) {

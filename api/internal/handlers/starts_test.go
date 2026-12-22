@@ -1,13 +1,17 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/starts"
+	"github.com/kiff/cloud/api/internal/tenant"
 )
 
 // Invariant: a new taf waits from the draft its person signs, before anything is issued, and only for them to start
@@ -23,7 +27,7 @@ func TestATafWaitsFromItsDraftUntilItsPersonStartsIt(t *testing.T) {
 	waiting := func(agent string) map[string]any {
 		return map[string]any{"agent_id": agent, "label": "Rae", "cards": []any{card(agent+"-refund", agent)}, "waits_for_start": true}
 	}
-	waits := func() bool { w, _ := store.Waits(t.Context(), "t1", "rae"); return w }
+	waits := func() bool { w, _, _ := store.Waits(t.Context(), "t1", "rae"); return w }
 	start := func(id auth.Identity, agent string) int {
 		return do(t, r.mux, id, http.MethodPost, "/v1/me/agents/"+agent+"/start", nil).Code
 	}
@@ -46,10 +50,13 @@ func TestATafWaitsFromItsDraftUntilItsPersonStartsIt(t *testing.T) {
 		t.Fatalf("confirmed: %d %s, waits %v", rr.Code, rr.Body, waits())
 	}
 
+	cli := admin()
+	cli.Method = auth.MethodDeveloper
 	viewOnly := admin()
 	viewOnly.ApprovalMode = auth.ApprovalModeView
 	account := auth.Identity{Subject: "k", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{"admin"}}
-	for name, id := range map[string]auth.Identity{"the taf's own key": agentKey("rae", ""), "Coach's key": setup, "an account key": account, "a view-only session": viewOnly} {
+	for name, id := range map[string]auth.Identity{"the taf's own key": agentKey("rae", ""), "Coach's key": setup, "an account key": account, "a view-only session": viewOnly,
+		"a developer session with no device's key, which any program on the computer can use": cli} {
 		if code := start(id, "rae"); code != http.StatusForbidden || !waits() {
 			t.Errorf("%s starts it: %d, waits %v", name, code, waits())
 		}
@@ -57,8 +64,10 @@ func TestATafWaitsFromItsDraftUntilItsPersonStartsIt(t *testing.T) {
 	if code := start(admin(), "nobody"); code != http.StatusNotFound {
 		t.Errorf("one that never waited: %d", code)
 	}
-	for range 2 {
-		if code := start(admin(), "rae"); code != http.StatusOK || waits() {
+	phone := cli // the same method, bound to the phone's key
+	phone.DeviceKey = []byte("key")
+	for _, id := range []auth.Identity{phone, admin()} {
+		if code := start(id, "rae"); code != http.StatusOK || waits() {
 			t.Fatalf("its person: %d, waits %v", code, waits())
 		}
 	}
@@ -76,7 +85,7 @@ func TestATafWaitsFromItsDraftUntilItsPersonStartsIt(t *testing.T) {
 	if status, msg := r.h.waitFor(t.Context(), "t1", "old"); status != http.StatusConflict {
 		t.Errorf("one that held a key: %d %s", status, msg)
 	}
-	if w, _ := store.Waits(t.Context(), "t1", "old"); w || waits() {
+	if w, _, _ := store.Waits(t.Context(), "t1", "old"); w || waits() {
 		t.Error("a taf at work waits")
 	}
 }
@@ -94,5 +103,45 @@ func TestAWaitKIFFCantKeepMakesNoTaf(t *testing.T) {
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	if rr.Code != http.StatusServiceUnavailable || r.cardActive("rae-refund") {
 		t.Errorf("%d %v, its Card in force: %v", rr.Code, out, r.cardActive("rae-refund"))
+	}
+}
+
+// downStarts can't be read.
+type downStarts struct{ starts.Store }
+
+func (downStarts) Waits(context.Context, string, string) (bool, bool, error) {
+	return false, false, errors.New("down")
+}
+
+// Invariant: KIFF never tells the gateway a taf runs when it couldn't read whether it waits
+// Category: authority
+// Attack: the wait can't be read, so the gateway is told nothing and sends the taf's calls
+// Refused: GET /v1/me with the taf's key fails; a wait it reads is said, to the taf's key only
+func TestMeSaysATafWaitsOrFails(t *testing.T) {
+	store, tid := tenant.NewMemoryStore(), tenant.NewID()
+	if err := store.Create(t.Context(), tenant.Tenant{ID: tid, Slug: "waits", Status: tenant.StatusActive}); err != nil {
+		t.Fatal(err)
+	}
+	waiting := starts.NewMemoryStore()
+	if err := waiting.Wait(t.Context(), tid, "rae", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	me := func(s starts.Store, id auth.Identity) (int, bool) {
+		id.Tenant = tid
+		mux := http.NewServeMux()
+		NewMeHandler(store, WithMeStarts(s)).Register(mux)
+		rr := do(t, mux, id, http.MethodGet, "/v1/me", nil)
+		var out MeResponse
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out.WaitsForStart
+	}
+	if code, waits := me(waiting, agentKey("rae", "")); code != http.StatusOK || !waits {
+		t.Errorf("a taf that waits: %d %v", code, waits)
+	}
+	if code, waits := me(waiting, agentKey("another", "")); code != http.StatusOK || waits {
+		t.Errorf("another agent: %d %v", code, waits)
+	}
+	if code, _ := me(downStarts{}, agentKey("rae", "")); code != http.StatusInternalServerError {
+		t.Errorf("unreadable: %d", code)
 	}
 }

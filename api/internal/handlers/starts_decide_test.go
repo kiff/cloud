@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/starts"
@@ -21,8 +22,8 @@ import (
 // unreadStarts can't be read.
 type unreadStarts struct{ starts.Store }
 
-func (unreadStarts) Waits(context.Context, string, string) (bool, error) {
-	return false, errors.New("down")
+func (unreadStarts) Waits(context.Context, string, string) (bool, bool, error) {
+	return false, false, errors.New("down")
 }
 
 // Invariant: nothing a new taf calls is allowed until its person starts it, whatever the call says of itself
@@ -125,4 +126,36 @@ func (r sentTrialRig) practice(t *testing.T, id auth.Identity, call string, amou
 	var d decided
 	_ = json.Unmarshal(rec.Body.Bytes(), &d)
 	return d
+}
+
+// Invariant: a taf whose signed draft says it waits doesn't run because its record is gone, and another account's wait is not its own
+// Category: authority
+// Attack: the record of a wait is lost, and the taf nobody started runs; or the same agent id waiting on another account stops this one
+// Refused: the first waits until its person starts it; the second runs
+func TestALostWaitStillWaits(t *testing.T) {
+	r := newSentTrialRig(t)
+	store := starts.Checked(starts.NewMemoryStore(), r.drafts)
+	on := func(h ...handlers.ProposalsOption) sentTrialRig { return newSentTrialRigFor(t, r.tnt, h...) }
+	r2 := on(handlers.WithProposalsStarts(store))
+	agent := gatewayKey("refund-agent", "")
+	if err := store.Wait(t.Context(), "another-account", "refund-agent", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if _, d := r2.call(t, agent, "tc-other-account", 1000, ""); d.Outcome != "allowed" {
+		t.Fatalf("another account's wait: %+v", d)
+	}
+	now := time.Now()
+	if err := r.drafts.Create(t.Context(), agentdrafts.D{ID: "drf_signed", TenantID: r.tnt, AgentID: "refund-agent", Version: "v2",
+		Status: agentdrafts.Claimed, WaitsForStart: true, CreatedAt: now, ExpiresAt: now.Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, d := r2.call(t, agent, "tc-lost", 1000, ""); d.Outcome != "blocked" || !slices.Contains(d.Reasons, "waits_for_start") {
+		t.Fatalf("its record is gone: %+v", d)
+	}
+	if started, err := store.Start(t.Context(), r.tnt, "refund-agent", "alice", now); err != nil || !started {
+		t.Fatalf("its person can't start it: %v %v", started, err)
+	}
+	if _, d := r2.call(t, agent, "tc-started", 1000, ""); d.Outcome != "allowed" {
+		t.Errorf("started: %+v", d)
+	}
 }
