@@ -29,13 +29,53 @@ type Store interface {
 	// Wait makes agent wait for its Start: once, and the same again changes
 	// nothing. ErrStarted when it was started.
 	Wait(ctx context.Context, tenant, agent string, at time.Time) error
-	// Waits says whether agent waits: false for one never made waiting.
-	Waits(ctx context.Context, tenant, agent string) (bool, error)
-	// Known says whether agent was ever made waiting, started since or not.
-	Known(ctx context.Context, tenant, agent string) (bool, error)
+	// Waits says whether agent waits, and whether it was ever made waiting,
+	// started since or not: both false for one that never was.
+	Waits(ctx context.Context, tenant, agent string) (waits, known bool, err error)
 	// Start lets agent run, for good. started is false when there was nothing
 	// to start: never made waiting, or started already.
 	Start(ctx context.Context, tenant, agent, by string, at time.Time) (started bool, err error)
+}
+
+// Signed says whether a draft that agent's person signed says it waits for its
+// Start (agentdrafts.Store).
+type Signed interface {
+	SignedToWait(ctx context.Context, tenant, agent string) (bool, error)
+}
+
+// Checked is s, read beside the drafts: an agent with no record whose signed
+// draft says it waits has lost its record, so it waits, and its person can
+// still start it. Without this a lost record would let a taf nobody started run.
+func Checked(s Store, d Signed) Store { return checked{s, d} }
+
+type checked struct {
+	Store
+	drafts Signed
+}
+
+func (c checked) Waits(ctx context.Context, tenant, agent string) (waits, known bool, err error) {
+	if waits, known, err = c.Store.Waits(ctx, tenant, agent); err != nil || known {
+		return waits, known, err
+	}
+	signed, err := c.drafts.SignedToWait(ctx, tenant, agent)
+	return signed, signed, err
+}
+
+func (c checked) Start(ctx context.Context, tenant, agent, by string, at time.Time) (bool, error) {
+	_, known, err := c.Store.Waits(ctx, tenant, agent)
+	if err != nil {
+		return false, err
+	}
+	if !known {
+		signed, err := c.drafts.SignedToWait(ctx, tenant, agent)
+		if err != nil || !signed {
+			return false, err
+		}
+		if err := c.Store.Wait(ctx, tenant, agent, at); err != nil && !errors.Is(err, ErrStarted) {
+			return false, err
+		}
+	}
+	return c.Store.Start(ctx, tenant, agent, by, at)
 }
 
 //go:embed sql/starts.sql
@@ -69,7 +109,7 @@ func (s *PostgresStore) Wait(ctx context.Context, tenant, agent string, at time.
 	return nil
 }
 
-func (s *PostgresStore) read(ctx context.Context, tenant, agent string) (known, waits bool, err error) {
+func (s *PostgresStore) Waits(ctx context.Context, tenant, agent string) (waits, known bool, err error) {
 	err = s.pool.QueryRow(ctx, `SELECT started_at IS NULL FROM cloud_meta.agent_starts WHERE tenant_id = $1 AND agent_id = $2`, tenant, agent).Scan(&waits)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, false, nil
@@ -77,17 +117,7 @@ func (s *PostgresStore) read(ctx context.Context, tenant, agent string) (known, 
 	if err != nil {
 		return false, false, fmt.Errorf("starts: read: %w", err)
 	}
-	return true, waits, nil
-}
-
-func (s *PostgresStore) Waits(ctx context.Context, tenant, agent string) (bool, error) {
-	_, waits, err := s.read(ctx, tenant, agent)
-	return waits, err
-}
-
-func (s *PostgresStore) Known(ctx context.Context, tenant, agent string) (bool, error) {
-	known, _, err := s.read(ctx, tenant, agent)
-	return known, err
+	return waits, true, nil
 }
 
 func (s *PostgresStore) Start(ctx context.Context, tenant, agent, by string, at time.Time) (bool, error) {
@@ -119,17 +149,11 @@ func (s *MemoryStore) Wait(_ context.Context, tenant, agent string, _ time.Time)
 	return nil
 }
 
-func (s *MemoryStore) Waits(_ context.Context, tenant, agent string) (bool, error) {
+func (s *MemoryStore) Waits(_ context.Context, tenant, agent string) (waits, known bool, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.m[[2]string{tenant, agent}], nil
-}
-
-func (s *MemoryStore) Known(_ context.Context, tenant, agent string) (bool, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	_, known := s.m[[2]string{tenant, agent}]
-	return known, nil
+	waits, known = s.m[[2]string{tenant, agent}]
+	return waits, known, nil
 }
 
 func (s *MemoryStore) Start(_ context.Context, tenant, agent, _ string, _ time.Time) (bool, error) {

@@ -397,7 +397,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 	// Unread is no answer: the gateway sends nothing for a taf it can't place.
 	waits := false
 	if h.starts != nil && id.AgentID != "" {
-		if waits, err = h.starts.Waits(r.Context(), id.Tenant, id.AgentID); err != nil {
+		if waits, _, err = h.starts.Waits(r.Context(), id.Tenant, id.AgentID); err != nil {
 			writeInternal(w, r, err)
 			return
 		}

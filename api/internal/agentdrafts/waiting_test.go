@@ -43,6 +43,33 @@ func checkWaiting(t *testing.T, s agentdrafts.Store, tenantID, otherTenant strin
 	if _, err := s.Confirm(ctx, tenantID, confirmed.ID, confirmed.Version, "alice", "admin", nil, now); err != nil {
 		t.Fatal(err)
 	}
+	// SignedToWait reads only what was signed, on its own account.
+	for id, sign := range map[string]bool{"drf_s_signed": true, "drf_s_open": false} {
+		d := draft(id, tenantID, now.Add(-26*time.Hour), 25*time.Hour)
+		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
+		if sign {
+			d.ExpiresAt = now.Add(time.Hour)
+		}
+		if err := s.Create(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+		if sign {
+			if _, err := s.Confirm(ctx, tenantID, id, d.Version, "alice", "admin", nil, now); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Finish(ctx, tenantID, id); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for agent, want := range map[string]bool{"a-drf_s_signed": true, "a-drf_s_open": false, "a-drf_w_confirmed": false} {
+		if got, err := s.SignedToWait(ctx, tenantID, agent); err != nil || got != want {
+			t.Errorf("%s signed to wait: %v %v, want %v", agent, got, err, want)
+		}
+	}
+	if got, err := s.SignedToWait(ctx, otherTenant, "a-drf_s_signed"); err != nil || got {
+		t.Errorf("another account's draft: %v %v", got, err)
+	}
 	if _, err := s.Discard(ctx, tenantID, "drf_w_discarded"); err != nil {
 		t.Fatal(err)
 	}

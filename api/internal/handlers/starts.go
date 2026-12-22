@@ -62,7 +62,7 @@ func (h *ProposalsHandler) startRefusal(ctx context.Context, id auth.Identity, p
 		h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
 		return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: reasons, Message: msg}, true
 	}
-	waits, err := h.starts.Waits(ctx, id.Tenant, agent)
+	waits, _, err := h.starts.Waits(ctx, id.Tenant, agent)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "proposals: whether an agent waits for its Start is unreadable; refusing", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonStartUnavailable, "KIFF couldn't read whether this taf was started, so nothing was sent")
@@ -81,7 +81,7 @@ func (h *MandatesHandler) waitFor(ctx context.Context, tenantID, agentID string)
 	if h.starts == nil {
 		return http.StatusServiceUnavailable, "KIFF can't keep a taf waiting for its Start here, so it wasn't made"
 	}
-	known, err := h.starts.Known(ctx, tenantID, agentID)
+	_, known, err := h.starts.Waits(ctx, tenantID, agentID)
 	if err != nil {
 		return http.StatusServiceUnavailable, "whether this taf was started could not be read; try again"
 	}
@@ -109,6 +109,14 @@ func (h *MandatesHandler) waitFor(ctx context.Context, tenantID, agentID string)
 
 const errAlreadyWorks = "waits_for_start is for a new taf: this one is at work already, and a draft never stops it"
 
+// personsTap says whether id is a session a person is in: a browser's, or one
+// bound to a device's key, as the apps' are. A developer session with no such
+// key is a file on a computer, which any program there can use alone, so it's
+// no tap. Neither is a view-only session.
+func personsTap(id auth.Identity) bool {
+	return id.IsPerson() && !id.ViewOnly() && (id.Method == auth.MethodSession || len(id.DeviceKey) > 0)
+}
+
 // start lets a taf that waits run, for good: the person's own act, from their
 // own session. No key starts one, an account's included, so neither the taf nor
 // whatever set it up can. It grants nothing: the Cards were signed with the
@@ -118,8 +126,8 @@ func (h *AgentsHandler) start(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if !id.IsPerson() || id.APIKey || id.ViewOnly() || !isMandateManagement(id) {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only a person who may run this taf starts it, from their own session"})
+	if !personsTap(id) || !isMandateManagement(id) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only a person who may run this taf starts it, from their phone, their computer's app or their browser"})
 		return
 	}
 	if h.starts == nil {
@@ -146,7 +154,7 @@ func (h *AgentsHandler) start(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !started {
-		known, err := h.starts.Known(r.Context(), tenantID, agentID)
+		_, known, err := h.starts.Waits(r.Context(), tenantID, agentID)
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "whether it was started could not be read; try again"})
 			return
