@@ -84,6 +84,9 @@ const (
 const (
 	eachCallWhyHandsOutRead = "hands_out_read"
 	eachCallWhyRecords      = "records"
+	// eachCallWhyHandsOut: its answer hands out access, and whether the call only
+	// looks isn't known. It words nothing: only the permit's does reads it.
+	eachCallWhyHandsOut = "hands_out"
 )
 
 // callClass is a call's class as the gateway sent it.
@@ -99,7 +102,7 @@ type callClass struct {
 	// (GatewayClassWordsParam).
 	words bool
 	// eachCallWhy: why the call asks every call (GatewayEachCallWhyParam),
-	// one of its two values, or "".
+	// one of its three values, or "".
 	eachCallWhy string
 	// amountArg: the argument the call's amount is under
 	// (GatewayAmountArgParam), or "".
@@ -168,7 +171,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
 	}
-	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords {
+	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords || w == eachCallWhyHandsOut {
 		out.eachCallWhy = w
 	}
 	if m, ok := a.(map[string]any); ok {
@@ -207,8 +210,9 @@ func purchaseDecided(ctx context.Context) bool {
 // strictly as a change, and they still only look: a read whose answer hands out
 // access (eachCallWhyHandsOutRead), and a tool nobody reviewed that its vendor
 // marks read-only (gateway.Tool.PersonMaySayRead). "" where KIFF doesn't know: a
-// call the gateway didn't class, or a tool nobody reviewed and nothing marks, whose
-// name proves nothing either way.
+// call the gateway didn't class, a tool nobody reviewed and nothing marks, whose
+// name proves nothing either way, or one that hands out access and isn't marked a
+// read.
 func (c callClass) does() string {
 	switch {
 	case c.class == "":
@@ -216,7 +220,7 @@ func (c callClass) does() string {
 	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
 		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
 		return contract.DoesLook
-	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown:
+	case c.by == mandate.ClassByUnproved, c.by == mandate.ClassByUnknown, c.eachCallWhy == eachCallWhyHandsOut:
 		return ""
 	}
 	return contract.DoesChange
