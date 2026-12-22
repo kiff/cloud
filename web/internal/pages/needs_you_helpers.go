@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -242,12 +243,12 @@ func FillBreachWindows(e *apiclient.CardException, cards []apiclient.Mandate) {
 	}
 }
 
-// pastKIFFsLimit says a held call is past a total no yes passes and no change to
-// the Card lifts: KIFF's own ceiling on calls a day. Every total of the owner's
-// takes a yes, so a total KIFF says takes none is that one. A button missing for
-// another reason (a role, unreadable room, no word from KIFF) isn't explained as this.
+// pastKIFFsLimit says a held call is past KIFF's own ceiling on calls a day,
+// which no yes passes and no change to the Card lifts.
 func pastKIFFsLimit(e apiclient.CardException) bool {
-	return e.Status == "held" && !e.RoomUnavailable && e.CanApproveOnce != nil && !*e.CanApproveOnce && e.HasCumulativeBreach()
+	return e.Status == "held" && !e.RoomUnavailable && slices.ContainsFunc(e.Breaches, func(b apiclient.CardBreach) bool {
+		return b.Outcome == "limit_reached" && b.Origin == "guard"
+	})
 }
 
 // answerByLabel is when a held action stops waiting for an answer, in

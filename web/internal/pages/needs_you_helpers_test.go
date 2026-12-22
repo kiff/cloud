@@ -101,13 +101,16 @@ func TestPastKIFFsOwnLimitOnlyARefusalIsOffered(t *testing.T) {
 		return apiclient.CardException{ID: "exc_1", Status: "held", CanApproveOnce: can, Breaches: []apiclient.CardBreach{b}}
 	}
 	total := apiclient.CardBreach{Outcome: "limit_reached", Quantity: "count", Limit: 10000}
+	ceiling := total
+	ceiling.Origin = "guard"
 	line := words.HeldIn("en").PastKIFFsLimit
 	for name, c := range map[string]struct {
 		e     apiclient.CardException
 		kiffs bool
 	}{
-		"KIFF's ceiling":     {held(&no, total), true},
+		"KIFF's ceiling":     {held(&no, ceiling), true},
 		"the owner's total":  {held(&yes, total), false},
+		"a total, no yes":    {held(&no, total), false},
 		"no limit in a unit": {held(&no, apiclient.CardBreach{Outcome: "unit_mismatch"}), false},
 	} {
 		screens := map[string]templ.Component{"the list": needsYouItem(c.e, true, nil),
@@ -133,7 +136,7 @@ func TestPastKIFFsOwnLimitOnlyARefusalIsOffered(t *testing.T) {
 		"room unreadable":  func(e *apiclient.CardException) { e.RoomUnavailable = true },
 		"approved no room": func(e *apiclient.CardException) { e.Status = "approved_no_room" },
 	} {
-		e := held(&no, total)
+		e := held(&no, ceiling)
 		change(&e)
 		if pastKIFFsLimit(e) {
 			t.Errorf("%s: said to be KIFF's limit", name)
