@@ -184,11 +184,19 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	// One tool's calls of a category are one tool to its reader: where some run
 	// within their figures and others ask, it goes ahead, as its limits say.
 	titles := h.toolTitles(r, tenantID)
+	alike := map[string]int{} // how many tools read by each name
+	for action, name := range names {
+		names[action] = cardwords.Name(name, titles[name])
+		alike[strings.ToLower(names[action])]++
+	}
 	var tools []cardlines.Tool
 	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		t := cardlines.Tool{Category: k.category, Name: cardwords.Name(names[k.action], titles[names[k.action]]), Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		if alike[strings.ToLower(t.Name)] > 1 {
+			t.Name += " · " + cardwords.ToolWords(k.action) // as a Card's own lines tell two apart
+		}
 		one := key{category: k.category, action: k.action}
 		i, ok := at[one]
 		if !ok {
@@ -222,13 +230,14 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 	return beside, nil
 }
 
-// saidMoneyRuns says whether a draft's stored lines told its owner that money
-// goes ahead.
-func saidMoneyRuns(raw json.RawMessage) bool {
+// saidMoneyRuns says of a tool whether a draft's stored lines told its owner
+// that its payments go ahead.
+func saidMoneyRuns(raw json.RawMessage) func(action string) bool {
 	var lines []cardlines.Line
-	return json.Unmarshal(raw, &lines) == nil && slices.ContainsFunc(lines, func(l cardlines.Line) bool {
-		return l.Group == cardlines.GoesAhead && l.Category == "money"
-	})
+	if json.Unmarshal(raw, &lines) != nil {
+		lines = nil
+	}
+	return func(action string) bool { return cardlines.Says(lines, cardlines.GoesAhead, "money", action) }
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its

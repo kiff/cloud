@@ -21,6 +21,20 @@ type Line struct {
 	// the category's tools don't all do the same (Draw); "" for a line that
 	// speaks for its whole category.
 	Tool string `json:"tool,omitempty"`
+	// Actions are the tools the line speaks for, by the actions their Cards
+	// grant, lowercase. Never drawn: what a confirmation reads to know which
+	// tool its owner was told of (Says).
+	Actions []string `json:"actions,omitempty"`
+}
+
+// Says is whether lines told their owner that action's calls of category are
+// in group: on a line that speaks for that tool, never on another tool's. A
+// kind's line from before lines named their tools speaks for every one.
+func Says(lines []Line, group, category, action string) bool {
+	return slices.ContainsFunc(lines, func(l Line) bool {
+		return l.Group == group && l.Category == category &&
+			(slices.Contains(l.Actions, strings.ToLower(action)) || len(l.Actions) == 0 && l.Tool == "")
+	})
 }
 
 // groups are the groups, in the order they're read.
@@ -102,6 +116,7 @@ var live = []string{"read", "search", "change", "send", "money"}
 // the browser's pay, which hands its checkout to the person.
 type Tool struct {
 	Category   string
+	Action     string // as its Cards grant it
 	Name       string // for people, on a line of its own
 	Held, Shut bool
 	Pay        bool
@@ -141,20 +156,24 @@ func Draw(tools []Tool) ([]Line, error) {
 		var each []Line
 		for _, t := range tools {
 			if t.Category == c {
-				each = append(each, Line{Group: groupOf(t), Category: c, Tool: t.Name})
+				each = append(each, Line{Group: groupOf(t), Category: c, Tool: t.Name, Actions: []string{strings.ToLower(t.Action)}})
 			}
 		}
 		if len(each) == 0 {
 			continue
 		}
 		if !slices.ContainsFunc(each, func(l Line) bool { return l.Group != each[0].Group }) {
-			out = append(out, Line{Group: each[0].Group, Category: c})
+			kind := Line{Group: each[0].Group, Category: c}
+			for _, l := range each {
+				kind.Actions = append(kind.Actions, l.Actions...)
+			}
+			out = append(out, kind)
 			continue
 		}
 		slices.SortStableFunc(each, func(a, b Line) int {
-			return cmp.Or(cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)), cmp.Compare(a.Tool, b.Tool))
+			return cmp.Or(cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)), cmp.Compare(a.Tool, b.Tool), cmp.Compare(a.Actions[0], b.Actions[0]))
 		})
-		out = append(out, slices.Compact(each)...)
+		out = append(out, each...)
 	}
 	unclear := Cant
 	for _, t := range tools {

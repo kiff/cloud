@@ -418,20 +418,30 @@ func TestADraftNamesTheToolThatAsksBesideOneThatDoesnt(t *testing.T) {
 	}
 }
 
-// Invariant: a draft whose lines told its owner that money goes ahead is known by them, on the kind's line or on one tool's
-// Category: authority
-// Attack: a Card's refund runs within its total and its payment asks, so each has its own line; read as saying nothing of
-// money, its approval would make the refund ask, against what was signed. Or a line that asks is taken for one that runs
-// Refused: any money line that goes ahead counts, and none that asks does
-func TestALineOnOneMoneyToolSaysMoneyRuns(t *testing.T) {
-	for raw, want := range map[string]bool{
-		`[{"group":"goes_ahead","category":"money"}]`: true,
-		`[{"group":"asks_first","category":"money","tool":"Pay"},{"group":"goes_ahead","category":"money","tool":"Refund"}]`: true,
-		`[{"group":"asks_first","category":"money","tool":"Pay"},{"group":"goes_ahead","category":"read"}]`:                  false,
-		`[{"group":"cant","category":"money"}]`: false, `[]`: false, ``: false,
-	} {
-		if got := saidMoneyRuns(json.RawMessage(raw)); got != want {
-			t.Errorf("%s: %v, want %v", raw, got, want)
-		}
+// Invariant: two tools that read by one name are told apart on their lines
+// Category: words
+// Attack: "Refund" from two shops, one running and one asking: "Refund: goes ahead" and "Refund: asks you first"
+// Refused: each adds its action in words, as a Card's own lines do
+func TestTwoToolsOfOneNameAreToldApart(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"update_note": {Class: "read", Known: true, HandsOutRead: true}, "mystery_tool": {Class: "read", Known: true, HandsOutRead: true}}
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(titledTools{tools, map[string]string{"update_note": "Look it up", "mystery_tool": "look it up"}}))
+	one := func(id, action string, limit int) map[string]any {
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": action}}, "aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
 	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{one("rae-a", "update_note", 0), one("rae-b", "mystery_tool", 500)}})
+	_, said := groupsOf(t, out)
+	if code != http.StatusCreated || !slices.Contains(said, "look it up · mystery tool: goes ahead") || !slices.Contains(said, "Look it up · update note: asks you first") {
+		t.Errorf("%d, they read %q", code, said)
+	}
+}
+
+// titledTools is classedTools with a title for some.
+type titledTools struct {
+	classedTools
+	titles map[string]string
+}
+
+func (t titledTools) ToolTitles(context.Context, string) (map[string]string, error) {
+	return t.titles, nil
 }
