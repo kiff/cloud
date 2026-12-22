@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Outcome is what the mandate check contributes to a decision.
@@ -828,6 +830,51 @@ func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 	if req.OwnerAskUnlessCounted && cardsAnswer(ms, req, now) {
 		req.OwnerAsk, req.OwnerAskWhy = "", ""
+	}
+	return req
+}
+
+// StopsOnly says whether m is a stop on money and nothing more ("never over
+// €5"): it holds no total, refuses past its limits, and each of its grants
+// opens money, caps each call and buys nothing (a purchase rule lets a buy
+// run). Its limits refuse what goes past them, and it lets no call run, since
+// nothing on it counts them (StoppedOnly). It is the one Card Validate takes
+// with no total. A Card KIFF writes with none (Setup's reads) is no stop: it
+// opens no money, and decides as it did.
+//
+// This reads the Card's shape alone. Whether a cap is on the money the tool
+// moves is read against the tool when the Card is signed.
+func (m Mandate) StopsOnly() bool {
+	if len(m.Aggregates) > 0 || len(m.Grants) == 0 || m.ComesHome() {
+		return false
+	}
+	for _, g := range m.Grants {
+		if !g.OpensClass(ClassMoney) || len(g.PerAction) == 0 || g.Purchase != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// StoppedOnly is req asking on every call (contract.OwnerAskEachCall) when every Card
+// covering it in force only stops (StopsOnly), whatever the call's class: a
+// stop never lets one run by itself. None of them comes home, so the ask is
+// refused (withOwnerAsk). Beside any other Card, that Card decides under the
+// stop's limits, as it would alone. A request that already
+// asks keeps its own ask, and one no Card covers is left as it is.
+func StoppedOnly(ms []Mandate, req Request, now time.Time) Request {
+	covered := false
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		if !m.StopsOnly() {
+			return req
+		}
+		covered = true
+	}
+	if covered && req.OwnerAsk == "" {
+		req.OwnerAsk, req.OwnerAskWhy = contract.OwnerAskEachCall, "the Cards covering this call only stop it past a limit, so none lets it run on its own"
 	}
 	return req
 }
