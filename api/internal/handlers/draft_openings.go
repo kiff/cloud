@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"github.com/kiff/cloud/api/internal/auth"
-	"github.com/kiff/cloud/contract"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -71,15 +70,6 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 		}
 	}
 	return m, true
-}
-
-// looksUpItsObject says whether tc's lookup reads the object tc names: tc declares the resource it acts on, and a
-// unit or amount lookup. The gateway always calls the lookup with the call's own resource value, under whatever the
-// lookup names its argument (gateway unit.go, lookupArgs; the connect check's sameAs pins it), so the lookup reads that
-// object by construction. No name is compared: the lookup's argument is the read tool's own word, and a vendor's
-// schema may call the charge "id" there.
-func looksUpItsObject(tc tooloutcome.ToolClass) bool {
-	return tc.Resource != "" && tc.LookupArg != ""
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools
@@ -228,18 +218,7 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		// Only on an account named (KIFF_GUARD_ON_ACCEPT_TENANTS), never by the
 		// every-account switch: a new fill reaches the accounts it's tried on alone.
 		policed := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftPolicy(&body, tenantID, classes)
-		// One per object, the same way: named accounts, new unsigned Cards.
-		counted := h.guardOnAcceptTenants[tenantID] && listed && !signed && !inForce[body.ID] && draftOnePerObject(&body, classes)
-		if !counted && h.guardOnAcceptTenants[tenantID] {
-			// Which condition left a money Card unfilled, by name and count only, so a run says it without a read.
-			if why := onePerObjectSkip(&body, classes, listed, signed, inForce[body.ID]); why != "" {
-				noteFillSkip(r, fillSkip{Card: body.ID, Fill: "one_per_object", Condition: why})
-				if h.logger != nil {
-					h.logger.InfoContext(r.Context(), "drafts: one per object not filled", slog.String("condition", why), slog.Int("grants", len(body.Grants)))
-				}
-			}
-		}
-		if !opened && !policed && !counted {
+		if !opened && !policed {
 			continue
 		}
 		filled, err := json.Marshal(body)
@@ -383,108 +362,4 @@ func draftPolicy(body *mandateBody, tenantID string, classes map[string]tooloutc
 	}
 	body.OnExceed = mandate.OnExceedRefuse
 	return true
-}
-
-// draftOnePerObject adds one call per object, for ever, to a new gateway
-// Card whose every grant is one money tool acting on one existing object: KIFF
-// classes it money, its relay names the argument it acts on by (Resource,
-// from the vendor's own schema), and its lookup reads that same object
-// (LookupArg): a refund of a charge. A charge refunded once is never
-// refunded again on that Card, whatever Coach drafted. Every grant must be
-// such a tool on the same argument: a total counts every call on its Card, so
-// a read beside it would spend the refund's one. A Card that already counts
-// per that argument, or holds anything else, is left as drafted. It reports
-// whether it added it.
-// onePerObjectSkip names why a new Card holding a money grant wasn't counted one per object: "" for a Card with no
-// money grant (nothing was to be filled) or one that was. The names are conditions, never a tool's arguments.
-func onePerObjectSkip(body *mandateBody, classes map[string]tooloutcome.ToolClass, listed, signed, inForce bool) string {
-	money := slices.ContainsFunc(body.Grants, func(g mandateGrantBody) bool { return classes[g.Action].Class == mandate.ClassMoney })
-	if body.Domain != gatewayDomain || !money {
-		return ""
-	}
-	switch {
-	case !listed:
-		return "cards_unread"
-	case signed:
-		return "signed"
-	case inForce:
-		return "in_force"
-	}
-	per := ""
-	for _, g := range body.Grants {
-		tc := classes[g.Action]
-		switch {
-		case tc.Class != mandate.ClassMoney:
-			return "another_grant_beside"
-		case g.Purchase != nil:
-			return "purchase"
-		case tc.Resource == "":
-			return "no_object"
-		case tc.LookupArg == "":
-			return "no_lookup"
-		case per != "" && per != tc.Resource:
-			return "two_objects"
-		}
-		per = tc.Resource
-	}
-	for _, a := range body.Aggregates {
-		if a.Per == per {
-			return "already_counted"
-		}
-	}
-	return ""
-}
-
-func draftOnePerObject(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
-	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
-		return false
-	}
-	per := ""
-	for _, g := range body.Grants {
-		tc, ok := classes[g.Action]
-		if !ok || tc.Class != mandate.ClassMoney || !looksUpItsObject(tc) || g.Purchase != nil {
-			return false
-		}
-		if per != "" && per != tc.Resource {
-			return false
-		}
-		per = tc.Resource
-	}
-	for _, a := range body.Aggregates {
-		if a.Per == per {
-			return false
-		}
-	}
-	body.Aggregates = append(body.Aggregates, contract.CardAggregate{Quantity: "count", Limit: 1, Window: "lifetime", Per: per, Origin: string(mandate.OriginData)})
-	return true
-}
-
-// fillSkip is a fill KIFF tried on a draft's Card and left out, and why (onePerObjectSkip's condition name): served in
-// the draft's answer as fills_skipped, so the agent and a run's report count it rather than read it from KIFF's log.
-// Names only: the Card's id, the fill's and the condition's.
-type fillSkip struct {
-	Card      string `json:"card"`
-	Fill      string `json:"fill"`
-	Condition string `json:"condition"`
-}
-
-type fillSkipsKey struct{}
-
-// withFillSkips gives r a place for the fills its draft's Cards skip (noteFillSkip), read back by fillSkipsOf.
-func withFillSkips(r *http.Request) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), fillSkipsKey{}, new([]fillSkip)))
-}
-
-func noteFillSkip(r *http.Request, s fillSkip) {
-	if p, ok := r.Context().Value(fillSkipsKey{}).(*[]fillSkip); ok {
-		*p = append(*p, s)
-	}
-}
-
-// fillSkipsOf is what the request's fills skipped, in the Cards' order; nil for none.
-func fillSkipsOf(r *http.Request) []fillSkip {
-	if p, ok := r.Context().Value(fillSkipsKey{}).(*[]fillSkip); ok && len(*p) > 0 {
-		return *p
-	}
-	return nil
 }

@@ -312,16 +312,7 @@ const (
 	// calls a calendar day, for no item. It's said as KIFF's, never as the
 	// owner's limit.
 	OriginGuard Origin = "guard"
-	// OriginData is a total KIFF fills from a tool's own data: one call per
-	// object, for ever (count 1, lifetime, per the argument the tool acts on),
-	// on a Card of money tools that each act on one existing object, as a
-	// refund acts on its charge. It's said as KIFF's, never as the owner's.
-	OriginData Origin = "data"
 )
-
-// KIFFs reports whether a is a total KIFF set, not the owner: its safety
-// ceiling (OriginGuard) or a fill from a tool's data (OriginData).
-func (a Aggregate) KIFFs() bool { return a.Origin == OriginGuard || a.Origin == OriginData }
 
 // GuardLimit is KIFF's safety ceiling: the only figure a guard may carry.
 const GuardLimit = 10_000
@@ -330,17 +321,15 @@ const GuardLimit = 10_000
 func (a Aggregate) Guard() bool { return a.Origin == OriginGuard }
 
 // ParseOrigin reads the authored origin: "owner" or empty for the owner's,
-// "guard" or "data" for KIFF's.
+// "guard" for KIFF's.
 func ParseOrigin(s string) (Origin, error) {
 	switch s {
 	case "", "owner":
 		return OriginOwner, nil
 	case "guard":
 		return OriginGuard, nil
-	case "data":
-		return OriginData, nil
 	}
-	return "", fmt.Errorf("%w: origin must be \"owner\", \"guard\" or \"data\", got %q", ErrInvalidMandate, s)
+	return "", fmt.Errorf("%w: origin must be \"owner\" or \"guard\", got %q", ErrInvalidMandate, s)
 }
 
 // PerItem reports whether a is counted for each value of a parameter apart.

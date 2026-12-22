@@ -9,12 +9,12 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
-// Invariant: a count of one call per object only refuses: a refund capped per call with a count of one per charge, for
-// ever, and no total of the person's, never runs on its own, whoever wrote the count (the person, or KIFF from the
-// tool's data). A count per item is no total, since a fresh charge each time is never counted; a day total runs it
+// Invariant: a count of one call per object only refuses: a refund capped per call with the person's count of one per
+// charge, for ever, and no total, never runs on its own. A count per item is no total, since a fresh charge each time
+// is never counted; a day total runs it
 // Category: authority
-// Attack: a capped refund on a Card counting once per charge, KIFF's own or the person's, hoping the count stands as
-// the total that lets money run, so refunds of fresh charges run unasked without end
+// Attack: a capped refund on a Card counting once per charge, hoping the count stands as the total that lets money
+// run, so refunds of fresh charges run unasked without end
 // Refused: the refund is held for its owner; the second on a charge is refused at the count; with the person's day
 // total beside, it runs
 func TestARefundCappedAndOncePerChargeAsks(t *testing.T) {
@@ -41,7 +41,7 @@ func TestARefundCappedAndOncePerChargeAsks(t *testing.T) {
 		r.Declares = map[string]bool{"charge": true}
 		return r
 	}
-	for _, origin := range []mandate.Origin{mandate.OriginData, ""} {
+	for _, origin := range []mandate.Origin{""} {
 		ms := []mandate.Mandate{capped, once(origin)}
 		if mandate.BoundedMoney(ms, refund(), base) {
 			t.Errorf("origin %q: a once-per-charge count read as a total that bounds the money", origin)
@@ -56,7 +56,7 @@ func TestARefundCappedAndOncePerChargeAsks(t *testing.T) {
 	// The person's day total beside it bounds the money: then it runs.
 	day := bounded("card-day", 500, 5000)
 	day.OnExceed = mandate.OnExceedRefuse
-	if d := trial([]mandate.Mandate{capped, once(mandate.OriginData), day}, refund(), 0); !d.Allowed() {
+	if d := trial([]mandate.Mandate{capped, once(""), day}, refund(), 0); !d.Allowed() {
 		t.Fatalf("with the person's day total: %s (%s), want it runs", d.Outcome, d.Reason)
 	}
 }
@@ -70,7 +70,7 @@ func TestRefundsOfOneChargeAtOnceRunOnce(t *testing.T) {
 	m := bounded("card-1", 500, 50000)
 	m.OnExceed = mandate.OnExceedRefuse
 	m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "charge"}, Limit: 1,
-		Window: mandate.WindowLifetime, Origin: mandate.OriginData})
+		Window: mandate.WindowLifetime})
 	s := seeded(t, m)
 	a := mandate.NewAuthorizer(s, &mutexLocker{}, at(base))
 	refund := func(charge string) mandate.Request {

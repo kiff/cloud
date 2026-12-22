@@ -1117,7 +1117,7 @@
    },
    "want": {
     "status": 400,
-    "error": "card 0: mandate: invalid: origin must be \"owner\", \"guard\" or \"data\", got \"kiff\""
+    "error": "card 0: mandate: invalid: origin must be \"owner\" or \"guard\", got \"kiff\""
    }
   }
  ]

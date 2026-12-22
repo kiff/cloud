@@ -462,15 +462,6 @@ type ToolClass struct {
 	// (gateway.tools.amount_arg), or "". A sum on any other parameter isn't
 	// a bound the gate can say the call runs within.
 	Amount string
-	// Resource is the argument a call names the object it acts on by
-	// (gateway.tools.resource_arg: a refund's charge), from its relay, which
-	// reads it from the vendor's own schema; "" for none.
-	Resource string
-	// LookupArg is the argument the tool's unit or amount lookup reads its
-	// object by (gateway.tools.unit_lookup or amount_lookup's argument); ""
-	// for none. A money tool whose lookup reads the object it names
-	// (Resource) acts on one existing object: a refund of a charge.
-	LookupArg string
 	// HandsOut: some call of the tool hands out access
 	// (gateway.tools.class_hands_out 'some' or 'every'), so that call asks
 	// its owner whatever a Card counts; HandsOutEvery: every call does
@@ -525,9 +516,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
 		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
 		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
-		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''),
-		COALESCE(to_jsonb(t) ->> 'resource_arg', ''),
-		COALESCE(to_jsonb(t) -> 'unit_lookup' ->> 'argument', to_jsonb(t) -> 'amount_lookup' ->> 'argument', '')
+		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -539,7 +528,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.Resource, &tc.LookupArg); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is

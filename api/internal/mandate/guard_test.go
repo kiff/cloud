@@ -256,52 +256,30 @@ func TestAllowRaisesOnlyTheHeldTotal(t *testing.T) {
 }
 
 func TestAnOriginIsExactlyOwnerOrGuard(t *testing.T) {
-	for _, s := range []string{" guard", "guard ", "Guard", " owner", "kiff"} {
+	for _, s := range []string{" guard", "guard ", "Guard", " owner", "kiff", "data"} {
 		if _, err := mandate.ParseOrigin(s); !errors.Is(err, mandate.ErrInvalidMandate) {
 			t.Errorf("ParseOrigin(%q) = %v, want refused: what's stored must be what's shown", s, err)
 		}
 	}
-	for s, want := range map[string]mandate.Origin{"": mandate.OriginOwner, "owner": mandate.OriginOwner, "guard": mandate.OriginGuard, "data": mandate.OriginData} {
+	for s, want := range map[string]mandate.Origin{"": mandate.OriginOwner, "owner": mandate.OriginOwner, "guard": mandate.OriginGuard} {
 		if got, err := mandate.ParseOrigin(s); err != nil || got != want {
 			t.Errorf("ParseOrigin(%q) = %q, %v", s, got, err)
 		}
 	}
 }
 
-// Invariant: a total marked as KIFF's fill from a tool's data is exactly one call per object, for ever.
+// Invariant: KIFF fills no total from a tool's data, so no Card may carry one marked as KIFF's that way: a total is the
+// owner's, or KIFF's safety ceiling, and nothing else
 // Category: authority
-// Attack: a draft marks a figure of its own, a day's count or money as KIFF's data fill, so the owner never reads it
-// as their limit
-// Refused: every data total that isn't exactly one call per object, for ever
-func TestKIFFsTotalFromDataIsExactlyOnePerObjectForEver(t *testing.T) {
+// Attack: a draft marks a count of its own as KIFF's "data", so the owner never reads it as their limit
+// Refused: an origin of "data" is refused like any origin that isn't the owner's or the guard's
+func TestATotalMarkedAsKIFFsDataIsRefused(t *testing.T) {
 	refund := []domain.ActionSpec{{Name: "DEPLOY_SERVICE", AllowedStates: []string{"HEALTHY"},
 		Parameters: []domain.ParameterSpec{{Name: "charge", Type: "string"}}}}
-	data := func() mandate.Mandate {
-		m := countMandate(2, mandate.WindowCalendarDay)
-		m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "charge"},
-			Limit: 1, Window: mandate.WindowLifetime, Origin: mandate.OriginData})
-		return m
-	}
-	if err := mandate.Validate(data(), refund); err != nil {
-		t.Fatalf("one per charge, for ever: %v", err)
-	}
-	if !data().Aggregates[1].KIFFs() || !guard().KIFFs() || data().Aggregates[0].KIFFs() {
-		t.Fatal("KIFFs: KIFF's two origins are KIFF's, the owner's isn't")
-	}
-	for name, edit := range map[string]func(*mandate.Aggregate){
-		"another figure": func(a *mandate.Aggregate) { a.Limit = 2 },
-		"a day":          func(a *mandate.Aggregate) { a.Window = mandate.WindowCalendarDay },
-		"for no item":    func(a *mandate.Aggregate) { a.Quantity.Per = "" },
-		"money": func(a *mandate.Aggregate) {
-			a.Quantity = mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents", Per: "charge"}
-		},
-		"effects":    func(a *mandate.Aggregate) { a.Measure = mandate.MeasureEffects },
-		"extra room": func(a *mandate.Aggregate) { a.ExtraRoom = []mandate.RoomGrant{{ID: "r1", Amount: 5}} },
-	} {
-		m := data()
-		edit(&m.Aggregates[1])
-		if err := mandate.Validate(m, refund); !errors.Is(err, mandate.ErrInvalidMandate) {
-			t.Errorf("%s: a data total that isn't one per object, for ever, was kept: %v", name, err)
-		}
+	m := countMandate(2, mandate.WindowCalendarDay)
+	m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "charge"},
+		Limit: 1, Window: mandate.WindowLifetime, Origin: "data"})
+	if err := mandate.Validate(m, refund); !errors.Is(err, mandate.ErrInvalidMandate) {
+		t.Fatalf("a total marked as KIFF's data: %v, want refused", err)
 	}
 }
