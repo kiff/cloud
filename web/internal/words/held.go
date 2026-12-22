@@ -14,7 +14,7 @@ type Held struct {
 	Why, Card, Sends, ArgsUnavailable, NoArgs string
 
 	AnswerByF                 string // the deadline
-	PastTotal, ManagerCanAdd  string
+	PastKIFFsLimit            string // KIFF's own ceiling on calls a day
 	ApproveOnce, Refuse       string // the glossary's
 	ReviseCard, ExtraRoom     string
 	RoleCantAnswer            string
@@ -54,8 +54,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "What this call would send to the tool could not be read. Reload to try again, and don’t approve it on the agent’s description.",
 		NoArgs:          "Sent to the tool with no arguments.",
 		AnswerByF:       "Answer by %s. After that it is refused, and the agent has to ask again.",
-		PastTotal:       "This call is past a limit that one approval can't pass. The Card needs changing first.",
-		ManagerCanAdd:   "Someone who manages Cards can add it.",
+		PastKIFFsLimit:  "This call is past KIFF's own daily limit on calls, not one of your Card's. No approval passes it, and changing the Card doesn't either.",
 		ApproveOnce:     "Approve once", Refuse: "Refuse",
 		ReviseCard: "Revise the Card", ExtraRoom: "Review extra room",
 		RoleCantAnswer: "Your role on this account sees held calls but does not answer them.",
@@ -85,8 +84,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "Was dieser Aufruf an das Tool senden würde, ließ sich nicht lesen. Lade neu, um es erneut zu versuchen, und genehmige ihn nicht auf die Beschreibung des Agenten hin.",
 		NoArgs:          "Ohne Argumente an das Tool gesendet.",
 		AnswerByF:       "Antworte bis %s. Danach wird er abgelehnt, und der Agent muss erneut fragen.",
-		PastTotal:       "Dieser Aufruf überschreitet ein Limit, das eine einzelne Genehmigung nicht aufheben kann. Zuerst muss die Card geändert werden.",
-		ManagerCanAdd:   "Jemand, der Cards verwaltet, kann ihn hinzufügen.",
+		PastKIFFsLimit:  "Dieser Aufruf überschreitet KIFFs eigenes Tageslimit für Aufrufe, keines deiner Card. Keine Genehmigung hebt es auf, und eine Änderung der Card auch nicht.",
 		ApproveOnce:     "Einmal genehmigen", Refuse: "Ablehnen",
 		ReviseCard: "Card überarbeiten", ExtraRoom: "Zusätzlichen Spielraum prüfen",
 		RoleCantAnswer: "Deine Rolle in diesem Konto sieht zurückgehaltene Aufrufe, beantwortet sie aber nicht.",
@@ -116,8 +114,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "Ce que cet appel enverrait à l'outil n'a pas pu être lu. Rechargez pour réessayer, et ne l'approuvez pas sur la seule description de l'agent.",
 		NoArgs:          "Envoyé à l'outil sans arguments.",
 		AnswerByF:       "Répondez avant %s. Ensuite, il est refusé et l'agent doit redemander.",
-		PastTotal:       "Cet appel dépasse une limite qu'une seule approbation ne peut pas lever. Il faut d'abord modifier la Card.",
-		ManagerCanAdd:   "Une personne qui gère les Cards peut l'ajouter.",
+		PastKIFFsLimit:  "Cet appel dépasse la limite quotidienne d'appels propre à KIFF, et non une limite de votre Card. Aucune approbation ne la lève, et modifier la Card non plus.",
 		ApproveOnce:     "Approuver une fois", Refuse: "Refuser",
 		ReviseCard: "Réviser la Card", ExtraRoom: "Examiner une marge supplémentaire",
 		RoleCantAnswer: "Votre rôle sur ce compte voit les appels retenus, mais n'y répond pas.",
@@ -147,8 +144,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "No se pudo leer lo que esta llamada enviaría a la herramienta. Recarga para intentarlo de nuevo y no la apruebes por la descripción del agente.",
 		NoArgs:          "Enviada a la herramienta sin argumentos.",
 		AnswerByF:       "Responde antes de %s. Después se rechaza y el agente tiene que volver a pedirlo.",
-		PastTotal:       "Esta llamada supera un límite que una sola aprobación no puede levantar. Primero hay que modificar la Card.",
-		ManagerCanAdd:   "Alguien que gestione las Cards puede añadirlo.",
+		PastKIFFsLimit:  "Esta llamada supera el límite diario de llamadas propio de KIFF, no uno de tu Card. Ninguna aprobación lo levanta, y modificar la Card tampoco.",
 		ApproveOnce:     "Aprobar una vez", Refuse: "Rechazar",
 		ReviseCard: "Modificar la Card", ExtraRoom: "Revisar margen adicional",
 		RoleCantAnswer: "Tu rol en esta cuenta ve las llamadas retenidas, pero no las responde.",
@@ -178,8 +174,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "Non è stato possibile leggere cosa questa chiamata invierebbe allo strumento. Ricarica per riprovare e non approvarla sulla descrizione dell'agente.",
 		NoArgs:          "Inviata allo strumento senza argomenti.",
 		AnswerByF:       "Rispondi entro %s. Dopo viene rifiutata e l'agente deve chiedere di nuovo.",
-		PastTotal:       "Questa chiamata supera un limite che una sola approvazione non può sospendere. Prima bisogna modificare la Card.",
-		ManagerCanAdd:   "Chi gestisce le Card può aggiungerlo.",
+		PastKIFFsLimit:  "Questa chiamata supera il limite giornaliero di chiamate proprio di KIFF, non uno della tua Card. Nessuna approvazione lo sospende, e nemmeno modificare la Card.",
 		ApproveOnce:     "Approva una volta", Refuse: "Rifiuta",
 		ReviseCard: "Modifica la Card", ExtraRoom: "Valuta un margine extra",
 		RoleCantAnswer: "Il tuo ruolo in questo account vede le chiamate trattenute, ma non vi risponde.",
@@ -209,8 +204,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "Não foi possível ler o que esta chamada enviaria para a ferramenta. Recarregue para tentar novamente e não a aprove com base na descrição do agente.",
 		NoArgs:          "Enviada para a ferramenta sem argumentos.",
 		AnswerByF:       "Responda até %s. Depois disso é recusada e o agente tem de pedir novamente.",
-		PastTotal:       "Esta chamada ultrapassa um limite que uma única aprovação não pode levantar. Primeiro é preciso alterar o Card.",
-		ManagerCanAdd:   "Quem gere os Cards pode adicioná-la.",
+		PastKIFFsLimit:  "Esta chamada ultrapassa o limite diário de chamadas do próprio KIFF, não um do seu Card. Nenhuma aprovação o levanta, nem alterar o Card.",
 		ApproveOnce:     "Aprovar uma vez", Refuse: "Recusar",
 		ReviseCard: "Alterar o Card", ExtraRoom: "Analisar margem adicional",
 		RoleCantAnswer: "A sua função nesta conta vê as chamadas retidas, mas não lhes responde.",
@@ -240,8 +234,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "Wat deze aanroep naar de tool zou sturen, kon niet worden gelezen. Laad opnieuw om het nog eens te proberen, en keur hem niet goed op basis van de beschrijving van de agent.",
 		NoArgs:          "Zonder argumenten naar de tool gestuurd.",
 		AnswerByF:       "Antwoord vóór %s. Daarna wordt hij geweigerd en moet de agent het opnieuw vragen.",
-		PastTotal:       "Deze aanroep gaat over een limiet die één goedkeuring niet kan opheffen. De Card moet eerst worden gewijzigd.",
-		ManagerCanAdd:   "Iemand die Cards beheert, kan die toevoegen.",
+		PastKIFFsLimit:  "Deze aanroep gaat over KIFF's eigen daglimiet voor aanroepen, niet over een limiet van je Card. Geen goedkeuring heft die op, en de Card wijzigen ook niet.",
 		ApproveOnce:     "Eenmalig goedkeuren", Refuse: "Weigeren",
 		ReviseCard: "De Card herzien", ExtraRoom: "Extra ruimte bekijken",
 		RoleCantAnswer: "Je rol in dit account ziet vastgehouden aanroepen, maar beantwoordt ze niet.",
@@ -271,8 +264,7 @@ var held = map[string]Held{
 		ArgsUnavailable: "Nie udało się odczytać, co to wywołanie wysłałoby do narzędzia. Odśwież, aby spróbować ponownie, i nie zatwierdzaj go na podstawie opisu agenta.",
 		NoArgs:          "Wysłane do narzędzia bez argumentów.",
 		AnswerByF:       "Odpowiedz do %s. Potem zostanie odrzucone, a agent będzie musiał zapytać ponownie.",
-		PastTotal:       "To wywołanie przekracza limit, którego jedno zatwierdzenie nie może znieść. Najpierw trzeba zmienić Card.",
-		ManagerCanAdd:   "Może go dodać osoba zarządzająca Card.",
+		PastKIFFsLimit:  "To wywołanie przekracza dzienny limit wywołań samego KIFF, a nie limit Twojej Card. Żadne zatwierdzenie go nie znosi, ani zmiana Card.",
 		ApproveOnce:     "Zatwierdź raz", Refuse: "Odrzuć",
 		ReviseCard: "Zmień Card", ExtraRoom: "Sprawdź dodatkowy zapas",
 		RoleCantAnswer: "Twoja rola na tym koncie widzi oczekujące wywołania, ale na nie nie odpowiada.",
