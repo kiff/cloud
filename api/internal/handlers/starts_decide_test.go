@@ -78,16 +78,17 @@ func TestAPracticeReadIsAllAWaitingTafMayDo(t *testing.T) {
 	for name, c := range map[string]struct {
 		amount   int
 		class    any
-		practice bool
+		practice string
 		outcome  string
 		reason   string
 	}{
-		"a practice read":                {1000, "read", true, "allowed", ""},
-		"a practice read past its Card":  {9000, "read", true, "", "trial_would_ask"},
-		"a read nobody says is practice": {1000, "read", false, "blocked", "waits_for_start"},
-		"practice on a write":            {1000, "write", true, "blocked", "waits_for_start"},
-		"practice on an irreversible":    {1000, "irreversible", true, "blocked", "waits_for_start"},
-		"practice with no class":         {1000, nil, true, "blocked", "waits_for_start"},
+		"a practice read": {1000, "read", "matched", "allowed", ""},
+		"a practice read known a way KIFF has no name for": {1000, "read", "because", "allowed", ""},
+		"a practice read past its Card":                    {9000, "read", "matched", "", "trial_would_ask"},
+		"a read nobody says is practice":                   {1000, "read", "", "blocked", "waits_for_start"},
+		"practice on a write":                              {1000, "write", "matched", "blocked", "waits_for_start"},
+		"practice on an irreversible":                      {1000, "irreversible", "matched", "blocked", "waits_for_start"},
+		"practice with no class":                           {1000, nil, "matched", "blocked", "waits_for_start"},
 	} {
 		d := r.practice(t, agent, "tc-"+name, c.amount, c.class, c.practice)
 		if c.outcome != "" && d.Outcome != c.outcome || c.outcome == "" && d.Outcome == "allowed" || c.reason != "" && !slices.Contains(d.Reasons, c.reason) {
@@ -99,7 +100,7 @@ func TestAPracticeReadIsAllAWaitingTafMayDo(t *testing.T) {
 	}
 	drawn := r.used(t, "card-refunds")
 	b, _ := json.Marshal(map[string]any{"id": "tc-own", "entity_id": "tc-own", "entity_type": "ToolCall", "action_name": "refund_payment", "actor_id": agent.AgentID,
-		"parameters": map[string]any{"amount": 1000, handlers.GatewayClassParam: "read"}, "practice": true})
+		"parameters": map[string]any{"amount": 1000, handlers.GatewayClassParam: "read"}, "practice": "matched"})
 	req := httptest.NewRequest(http.MethodPost, "/v1/proposals/decide", bytes.NewReader(b)) // no gateway's signature
 	rec := httptest.NewRecorder()
 	r.serve(agent).ServeHTTP(rec, req)
@@ -109,7 +110,7 @@ func TestAPracticeReadIsAllAWaitingTafMayDo(t *testing.T) {
 }
 
 // practice decides a call as the gateway sends a practice run's.
-func (r sentTrialRig) practice(t *testing.T, id auth.Identity, call string, amount int, class any, practice bool) decided {
+func (r sentTrialRig) practice(t *testing.T, id auth.Identity, call string, amount int, class any, practice string) decided {
 	t.Helper()
 	resolved, err := r.rt.For(t.Context(), r.tnt)
 	if err != nil {
