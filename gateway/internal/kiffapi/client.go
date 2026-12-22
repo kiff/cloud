@@ -521,6 +521,9 @@ func (c *Client) Me(ctx context.Context, key string) (Me, error) {
 type AgentCard struct {
 	AgentID string `json:"agent_id"`
 	Cards   []Card `json:"cards"`
+	// OwnList: the agent is a taf, which keeps its own list of items with no
+	// Card. False from an API that doesn't say.
+	OwnList bool `json:"own_list"`
 }
 
 // Card is one Card in an AgentCard.

@@ -797,7 +797,8 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 	// listed as they are: every call is still decided when it is made.
 	// In a trial, the Cards its calls are decided on (kiff/tafs#107).
 	card, cardErr := a.g.API.AgentCard(ctx, a.key, a.trial)
-	// An agent is shown only the account's tools a Card of its own covers.
+	// An agent is shown only the account's tools a Card of its own covers,
+	// and a taf the ones that keep its own list, which need no Card.
 	// A taf isn't shown another taf's tools on the same account, or a tool
 	// of its own connection no Card covers: a call to one is refused, and a
 	// refused read stops the taf's writes for the session (a version's trial
@@ -818,7 +819,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		var covered []Tool
 		if cardErr == nil {
 			for _, t := range tools {
-				if slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
+				if card.OwnList && t.ownList() || slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
 					covered = append(covered, t)
 				}
 			}
@@ -834,7 +835,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		if note := t.fixedNote(); note != "" {
 			desc = strings.TrimSpace(desc + "\n\n" + note)
 		}
-		if cardErr == nil {
+		if cardErr == nil && !(card.OwnList && t.ownList()) {
 			desc = withCardLine(desc, card, t)
 		}
 		var schema map[string]any
@@ -1181,6 +1182,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	}
 	if t.caseRead {
 		params[CaseReadParam] = true
+	}
+	if t.ownList() {
+		params[OwnListParam] = true
 	}
 	return params, nil
 }
