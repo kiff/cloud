@@ -40,7 +40,7 @@ func TestPostgresStore(t *testing.T) {
 	}
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM cloud_meta.tenants WHERE id = $1`, tid) })
 	_, _ = pool.Exec(ctx, `DELETE FROM cloud_meta.agent_starts WHERE tenant_id = $1`, tid)
-	exercise(t, starts.NewPostgresStore(pool), tid)
+	exercise(t, starts.NewPostgresStore(pool, signed{}), tid)
 }
 
 // Invariant: a taf waits only when it was made waiting, and once started it never waits again
@@ -67,6 +67,9 @@ func exercise(t *testing.T, s starts.Store, tid string) {
 		}
 		is("made waiting", true, true)
 	}
+	if w, k, err := s.Waits(ctx, tid+"-other", "rae"); err != nil || w || k {
+		t.Fatalf("one account's wait answered for another's: %v %v %v", w, k, err)
+	}
 	if started, err := s.Start(ctx, tid+"-other", "rae", "mallory", at); err != nil || started {
 		t.Fatalf("another account's start: %v %v", started, err)
 	}
@@ -78,4 +81,31 @@ func exercise(t *testing.T, s starts.Store, tid string) {
 		t.Fatalf("made to wait again: %v", err)
 	}
 	is("started", false, true)
+}
+
+// signed answers whether a draft was signed to wait, or that it can't be read.
+type signed struct {
+	waits bool
+	err   error
+}
+
+func (s signed) SignedToWait(context.Context, string, string) (bool, error) { return s.waits, s.err }
+
+// Invariant: an agent with no record is said to run only when its drafts were read and say so
+// Category: authority
+// Attack: the drafts can't be read, so a taf whose record is lost is taken for one never made to wait, and runs
+// Refused: the error is answered, to the read and to a start; with its drafts read, a lost record waits
+func TestAWaitWhoseDraftsCantBeReadIsNoAnswer(t *testing.T) {
+	ctx, at := t.Context(), time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
+	down := starts.Checked(starts.NewMemoryStore(), signed{err: errors.New("down")})
+	if waits, known, err := down.Waits(ctx, "t1", "rae"); err == nil {
+		t.Errorf("read as waits %v, known %v, with no error", waits, known)
+	}
+	if started, err := down.Start(ctx, "t1", "rae", "alice", at); err == nil || started {
+		t.Errorf("started %v, %v", started, err)
+	}
+	lost := starts.Checked(starts.NewMemoryStore(), signed{waits: true})
+	if waits, known, err := lost.Waits(ctx, "t1", "rae"); err != nil || !waits || !known {
+		t.Errorf("a lost record: %v %v %v", waits, known, err)
+	}
 }
