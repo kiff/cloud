@@ -9,7 +9,8 @@ import (
 
 // CategoryWords are the lines in w's language: a category's name labelled
 // with its group's words ("Money: asks you first"), and the unclear line as
-// its own sentence for its group. A group or category KIFF has no words for
+// its own sentence for its group, and a line for one tool by its name ("Open a
+// page: asks you first"). A group or category KIFF has no words for
 // is an error, never a guessed line.
 func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 	groups := map[string]string{cardlines.GoesAhead: w.GroupGoesAhead, cardlines.AsksFirst: w.GroupAsksFirst, cardlines.HandsToYou: w.GroupHandsToYou, cardlines.Cant: w.GroupCant}
@@ -22,6 +23,8 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 			return nil, fmt.Errorf("a group %q, which KIFF has no words for", l.Group)
 		}
 		switch {
+		case l.Tool != "":
+			out = append(out, labelled(l.Tool, group, w))
 		case l.Category == "unclear" && l.Group == cardlines.AsksFirst:
 			out = append(out, w.LineUnclearAsks)
 		case l.Category == "unclear" && l.Group == cardlines.Cant:
