@@ -901,7 +901,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				continue
 			}
 			if m, err := draftMandate(body, tenantID); err == nil {
-				drafted = append(drafted, m)
+				drafted = append(drafted, h.signedNow(r, tenantID, m))
 			}
 		}
 		ws, err := h.widensInForce(r, tenantID, drafted)
@@ -948,7 +948,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
 				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
-				withKindFloors(now, classes)
+				withKindFloorsBeside(now, &cur, classes, nil, h.now())
 				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
 				rt["current"] = now
 			}
@@ -992,7 +992,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
 			if m, err := draftMandate(body, tenantID); err == nil {
-				if sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
+				if sameTerms(mandate.AsIssuedOver(h.signedNow(r, tenantID, m), &cur), cur) {
 					shown["unchanged"] = true
 				}
 				// Issuing it keeps the Card's extra room (keepRoom): its
@@ -1095,7 +1095,8 @@ func sameTerms(m, cur mandate.Mandate) bool {
 		m.ValidUntil.Equal(cur.ValidUntil) && m.ValidFrom.Equal(cur.ValidFrom) &&
 		m.Location == cur.Location && m.RevokedAt == nil && cur.RevokedAt == nil &&
 		slices.Equal(totals(m.Aggregates), totals(cur.Aggregates)) &&
-		grants(m.Grants) == grants(cur.Grants)
+		grants(m.Grants) == grants(cur.Grants) &&
+		slices.EqualFunc(m.Grants, cur.Grants, func(a, b mandate.Grant) bool { return slices.Equal(a.Opens, b.Opens) })
 }
 
 // hold0 is a Card's hold expiry, its default when unset.
@@ -1343,6 +1344,13 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg
 	}
 	cards := plan.cards
+	if !saidMoneyRuns(cur.Lines) {
+		// They read that each payment asks: a draft from before a total was
+		// enough, or from before the tool named its currency. So it asks.
+		for i := range cards {
+			cards[i] = mandate.AsSignedNow(cards[i], func(string, string) string { return "" })
+		}
+	}
 	if msg := picks.applyTo(cards); msg != "" {
 		return agentdrafts.D{}, http.StatusBadRequest, msg
 	}

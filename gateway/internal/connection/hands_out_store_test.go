@@ -31,6 +31,8 @@ func TestAConnectedToolIsStoredWithWhichCallsHandOut(t *testing.T) {
 	conns := []connection.Connection{
 		{Name: "shaped", URL: "https://mine.example/mcp", UpstreamTool: "get_doc", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp", InputSchema: schema, OutputSchema: json.RawMessage(`"unread"`)},
 		{Name: "mail", URL: "https://mine.example/mcp", UpstreamTool: "OUTLOOK_GET_MESSAGE", VendorTool: "OUTLOOK_GET_MESSAGE", App: "outlook", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp", InputSchema: schema},
+		{Name: "pay", URL: "https://mine.example/mcp", UpstreamTool: "pay", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp", AmountArg: "amount", AmountUnit: "EUR",
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"amount":{},"currency":{}},"required":["amount","currency"]}`)},
 		{Name: "notes", URL: "https://mine.example/mcp", UpstreamTool: "update_note", Mode: gateway.ModeVerify, Audience: "https://mine.example/mcp", InputSchema: schema},
 	}
 	if err := store.Change(ctx, "tenant-o", func(tx *connection.Tx) error {
@@ -50,6 +52,12 @@ func TestAConnectedToolIsStoredWithWhichCallsHandOut(t *testing.T) {
 		}
 		if stored == nil || *stored != want {
 			t.Errorf("%s: class_hands_out %v, want %s", name, stored, want)
+		}
+	}
+	for name, want := range map[string]bool{"pay": true, "notes": false} {
+		var said bool
+		if err := pool.QueryRow(ctx, `SELECT amount_unit_said FROM gateway.tools WHERE tenant_id = 'tenant-o' AND name = $1`, name).Scan(&said); err != nil || said != want {
+			t.Errorf("%s: amount_unit_said %v %v, want %v", name, said, err, want)
 		}
 	}
 	// The next start finds nothing to write: the insert stored what the

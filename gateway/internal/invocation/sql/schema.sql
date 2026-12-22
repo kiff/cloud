@@ -336,6 +336,13 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_known boolean NOT NULL 
 -- gateway that doesn't write it, never says less asking than KIFF does.
 -- Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out text CHECK (class_hands_out IN ('none', 'some', 'every'));
+-- amount_unit_said: each of the tool's calls is known to be in amount_unit
+-- (gateway Tool.EveryCallSaysCurrency): a lookup reads it, the connection fixes
+-- it, or the tool requires an argument that names it, and a call that leaves it
+-- off goes back to the agent. Only then does a Card's
+-- total in money read as enough by itself. false until written, and while a
+-- relay's change is being recorded. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS amount_unit_said boolean NOT NULL DEFAULT false;
 -- output_schema: the output schema the tool's server listed for it at connect
 -- (MCP's outputSchema), or NULL for none. A read whose output schema hands
 -- out access is irreversible and asks every call (gateway shapeHandsOut); it

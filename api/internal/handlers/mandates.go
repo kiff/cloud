@@ -941,7 +941,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if m.Domain != "" {
 		m.DomainID = domainID
 	}
-	return m, 0, ""
+	return h.signedNow(r, tenantID, m), 0, ""
 }
 
 // issuerOf names the management identity behind a change, for the
@@ -1940,7 +1940,7 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 			asOf.OnExceed = rev.OnExceed
 		}
 		sv := mandateView(asOf, now)
-		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		withInForceLines(sv, &asOf, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
 		if l, ok := sv["lines"]; ok {
 			v["lines"] = l
 		}

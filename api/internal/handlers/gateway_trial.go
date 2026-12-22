@@ -219,6 +219,15 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 		return gatewayTrialResponse{Decision: "allowed", Message: "KIFF would allow this call"}, http.StatusOK
 	}
 	call := h.mandateRequest(ctx, id, prop, spec, gatewayTrialState)
+	for i := range draftCards {
+		// As its owner would sign it, in the currency the call is in.
+		draftCards[i] = mandate.AsSignedNow(draftCards[i], func(action, param string) string {
+			if strings.EqualFold(action, call.Action) && strings.EqualFold(param, call.AmountArg) {
+				return call.AmountUnit
+			}
+			return ""
+		})
+	}
 	d, err := trier.TrialWith(ctx, id.Tenant, run, call, draftCards, retire)
 	if err != nil {
 		return map[string]string{"error": "the agent's Cards could not be read"}, http.StatusServiceUnavailable

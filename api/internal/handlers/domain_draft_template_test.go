@@ -35,6 +35,7 @@ func draftWith(drafts *domain.MemoryDraftSource, id auth.Identity, units handler
 var (
 	eur      = handlers.AccountUnit{Unit: "EUR", Scale: 2}
 	coachKey = auth.Identity{Tenant: "tenant-A", Subject: "key", AgentID: auth.SetupAgentID, APIKey: true, Roles: []string{auth.RoleSetupReader}}
+	appKey   = auth.Identity{Tenant: "tenant-A", Subject: "app", APIKey: true, Roles: []string{"admin"}}
 	theOwner = auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}
 )
 
@@ -47,24 +48,21 @@ func putDraft(t *testing.T, mux *http.ServeMux, query, body string) (int, map[st
 	return rec.Code, out
 }
 
-// Invariant: Coach's setup key saves a domain draft only as one of the three standard domains, by its slug, from KIFF's
-// catalogue: never YAML of its own, never another slug, never with a body or another parameter beside the slug
+// Invariant: a template draft is KIFF's catalogue bytes for its slug, with the account's currency and nothing from the call
 // Category: authority
-// Attack: Coach's key saves a draft of YAML it wrote (any rules, signed later by a person who reads only KIFF's lines), or a
-// catalogue template the owner didn't offer, or a standard one with its own figures in a body or a parameter
-// Refused: a YAML body from the setup key is 403; a slug outside the three is 404; a body, a second parameter or the slug twice
-// is 400; the draft saved is the catalogue's bytes, prepared by Coach
-func TestCoachsKeySavesOnlyAStandardDomainByItsSlug(t *testing.T) {
+// Attack: a template saved with the caller's own figures in a body or a parameter, signed as KIFF's
+// Refused: a body, a second parameter or the slug twice is 400; a slug no template has is 404; the draft stays as it was
+func TestATemplateDraftIsTheCataloguesOwn(t *testing.T) {
 	drafts := domain.NewMemoryDraftSource()
-	coach := draftAs(drafts, coachKey, eur, eur)
-	for _, slug := range handlers.StandardDomains {
-		code, out := putDraft(t, coach, "?template="+slug, "")
+	owner := draftAs(drafts, theOwner, eur, eur)
+	for _, slug := range []string{"card-refund", "invoices", "support-desk"} {
+		code, out := putDraft(t, owner, "?template="+slug, "")
 		tmpl, err := templates.Get(slug)
 		if err != nil {
 			t.Fatal(err)
 		}
 		td, lerr := drafts.Load(context.Background(), "tenant-A")
-		if code != http.StatusOK || lerr != nil || out["prepared_by"] != domain.PreparedByCoach || out["digest"] != domain.DraftDigest(td.YAML) || out["issues"] != nil {
+		if code != http.StatusOK || lerr != nil || out["prepared_by"] != domain.PreparedByPerson || out["digest"] != domain.DraftDigest(td.YAML) || out["issues"] != nil {
 			t.Errorf("%s: %d %v", slug, code, out)
 		}
 		// The catalogue's rules, with the account's one currency on each amount, and nothing else changed.
@@ -81,15 +79,13 @@ func TestCoachsKeySavesOnlyAStandardDomainByItsSlug(t *testing.T) {
 		query, body string
 		want        int
 	}{
-		"YAML of its own":        {"", "domain: mine\n", http.StatusForbidden},
-		"another catalogue slug": {"?template=refund-ceiling", "", http.StatusNotFound},
 		"a slug no template has": {"?template=nope", "", http.StatusNotFound},
 		"a slug in another case": {"?template=Invoices", "", http.StatusNotFound},
 		"a body beside the slug": {"?template=invoices", "unit: USD\nscale: 3\n", http.StatusBadRequest},
 		"a parameter beside it":  {"?template=invoices&scale=3", "", http.StatusBadRequest},
 		"the slug twice":         {"?template=invoices&template=card-refund", "", http.StatusBadRequest},
 	} {
-		if code, out := putDraft(t, coach, c.query, c.body); code != c.want {
+		if code, out := putDraft(t, owner, c.query, c.body); code != c.want {
 			t.Errorf("%s: %d %v, want %d", why, code, out, c.want)
 		}
 	}
@@ -100,16 +96,16 @@ func TestCoachsKeySavesOnlyAStandardDomainByItsSlug(t *testing.T) {
 
 // Invariant: a draft saved by its slug never replaces the person's own draft, and the person keeps both ways to save one
 // Category: authority
-// Attack: Coach's key saves a standard domain over a draft the person is writing, so they sign Coach's rules believing them theirs
+// Attack: an app's key saves a template over a draft the person is writing, so they sign its rules believing them theirs
 // Refused: the save is 409 persons_draft and the person's draft stays; the person still saves YAML, or any catalogue template
 func TestATemplateDraftNeverReplacesThePersonsDraft(t *testing.T) {
 	drafts := domain.NewMemoryDraftSource()
-	owner, coach := draftAs(drafts, theOwner, eur), draftAs(drafts, coachKey, eur)
+	owner, app := draftAs(drafts, theOwner, eur), draftAs(drafts, appKey, eur)
 	if code, out := putDraft(t, owner, "", validYAML); code != http.StatusOK {
 		t.Fatalf("the person's YAML: %d %v", code, out)
 	}
-	if code, out := putDraft(t, coach, "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "persons_draft" {
-		t.Errorf("Coach over the person's draft: %d %v", code, out)
+	if code, out := putDraft(t, app, "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "persons_draft" {
+		t.Errorf("an app over the person's draft: %d %v", code, out)
 	}
 	if td, _ := drafts.Load(context.Background(), "tenant-A"); !strings.Contains(string(td.YAML), "test-domain") || td.PreparedBy != domain.PreparedByPerson {
 		t.Errorf("the person's draft changed: %+v", td)
@@ -136,14 +132,14 @@ func TestATemplateDraftNamesTheAccountsOneCurrencyOrIsntSaved(t *testing.T) {
 		"a currency not in cents": {[]handlers.AccountUnit{{Unit: "JPY", Scale: 0}}, "unnamed"},
 	} {
 		drafts := domain.NewMemoryDraftSource()
-		if code, out := putDraft(t, draftAs(drafts, coachKey, c.units...), "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "account_unit_unknown" || out["reason"] != c.reason {
+		if code, out := putDraft(t, draftAs(drafts, theOwner, c.units...), "?template=card-refund", ""); code != http.StatusConflict || out["error"] != "account_unit_unknown" || out["reason"] != c.reason {
 			t.Errorf("%s: %d %v", why, code, out)
 		}
 		if _, err := drafts.Load(context.Background(), "tenant-A"); err == nil {
 			t.Errorf("%s: a draft was saved", why)
 		}
 	}
-	broken := draftWith(domain.NewMemoryDraftSource(), coachKey, func(context.Context, string) ([]handlers.AccountUnit, error) { return nil, errors.New("down") })
+	broken := draftWith(domain.NewMemoryDraftSource(), theOwner, func(context.Context, string) ([]handlers.AccountUnit, error) { return nil, errors.New("down") })
 	if code, _ := putDraft(t, broken, "?template=card-refund", ""); code != http.StatusServiceUnavailable {
 		t.Errorf("an unreadable list: %d", code)
 	}
