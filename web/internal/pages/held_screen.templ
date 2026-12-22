@@ -124,13 +124,8 @@ templ heldScreenCall(v HeldScreenView, e apiclient.CardException) {
 				if by := heldDeadline(e, components.TimeZone(ctx)); by != "" {
 					<p class="ny-deadline">{ v.W.AnswerBy(by) }</p>
 				}
-				if pastTotalHint(e) != "" && components.Can(ctx, "holds.answer") {
-					<p class="dash-note">
-						{ v.W.PastTotal }
-						if !components.Can(ctx, "cards.manage") {
-							{ " " + v.W.ManagerCanAdd }
-						}
-					</p>
+				if pastKIFFsLimit(e) && components.Can(ctx, "holds.answer") {
+					<p class="dash-note">{ v.W.PastKIFFsLimit }</p>
 				}
 				<div class="ny-answers">
 					if components.Can(ctx, "holds.answer") && e.MayApproveOnce() {
@@ -138,7 +133,9 @@ templ heldScreenCall(v HeldScreenView, e apiclient.CardException) {
 							<button class="btn btn-primary" type="submit">{ v.W.ApproveOnce }</button>
 						</form>
 					}
-					if components.Can(ctx, "cards.manage") && e.HasCumulativeBreach() {
+					if pastKIFFsLimit(e) {
+						// Nothing about the Card lets it through: only a refusal is offered.
+					} else if components.Can(ctx, "cards.manage") && e.HasCumulativeBreach() {
 						for _, b := range e.Breaches {
 							if b.Outcome == "limit_reached" {
 								<a class="btn" href={ templ.SafeURL("/cards/"+url.PathEscape(b.MandateID)+"/extra-room") }>{ v.W.ExtraRoom }</a>

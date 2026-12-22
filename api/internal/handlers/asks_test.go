@@ -453,7 +453,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{ID: "exc_done", TenantID: askTenant, ProposalID: "prp_done", Status: mandate.ExceptionApproved, Breaches: once, ExpiresAt: &later},
 		{ID: "exc_past", TenantID: askTenant, ProposalID: "prp_past", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &before},
 		{ID: "exc_day", TenantID: askTenant, ProposalID: "prp_day", Status: mandate.ExceptionHeld, ExpiresAt: &later,
-			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}},
+			Breaches: []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1, Origin: mandate.OriginGuard}}},
 		// Holds only the phone answers, over what it drew: a purchase, a sealed fill, and Coach's install.
 		{ID: "exc_purchase", TenantID: askTenant, ProposalID: "prp_purchase", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
 		{ID: "exc_sealed", TenantID: askTenant, ProposalID: "prp_sealed", Status: mandate.ExceptionHeld, Breaches: once, ExpiresAt: &later},
@@ -486,7 +486,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{"another account's hold", "exc_theirs", ""},
 		{"a hold already answered", "exc_done", ""},
 		{"a hold past its time", "exc_past", ""},
-		{"a hold past a day's total", "exc_day", ""},
+		{"a hold at KIFF's own ceiling", "exc_day", ""},
 		{"a hold KIFF doesn't have", "exc_none", ""},
 		{"a body of {}", "exc_ok", "{}"},
 		{"a body of null", "exc_ok", "null"},
