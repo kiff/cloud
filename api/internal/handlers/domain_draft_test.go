@@ -405,56 +405,56 @@ func TestADomainDraftActivatesOnlyAsShown(t *testing.T) {
 	}
 }
 
-// Invariant: Coach's saved domain draft grants nothing: it's marked as Coach's, the active domain and the runtime are untouched, and only the person's activate changes them
-// Category: authority
-// Attack: Coach's save of a domain draft takes effect on calls before the person signs it, or reads as the person's own
-// Refused: after Coach's save the active domain is unchanged and no runtime is reset; the draft is served prepared_by coach, read from the row
-func TestCoachsDomainDraftGrantsNothing(t *testing.T) {
+// Invariant: no domain is prepared or signed for a taf while a taf's calls aren't decided in it
+// Category: honesty
+// Attack: Coach's key saves a domain by its slug or as YAML, or one it saved before is still waiting, and the person signs
+// "refund an order, only when it's paid", which holds none of their taf's calls
+// Refused: the save is 409 domain_holds_no_taf and keeps nothing; a waiting one is read with no lines, for that reason, and
+// can't be activated; the person's own domain still is
+func TestNoDomainIsPreparedOrSignedForATaf(t *testing.T) {
 	t.Parallel()
-	src := domain.NewMemorySource()
 	drafts := domain.NewMemoryDraftSource()
-	resetter := &fakeResetter{}
-	h := handlers.NewDraftHandler(src, drafts, executors.DefaultRegistry(), resetter, nil, handlers.WithDraftAccountUnits(oneEUR))
-	inner := http.NewServeMux()
-	h.Register(inner)
-	coach := withFakeIdentity(inner, auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}})
+	coach, owner := draftAs(drafts, coachKey, eur), draftAs(drafts, theOwner, eur)
+	for name, c := range map[string][2]string{"a standard domain": {"?template=card-refund", ""}, "YAML of its own": {"", validYAML}} {
+		if code, out := putDraft(t, coach, c[0], c[1]); code != http.StatusConflict || out["error"] != "domain_holds_no_taf" {
+			t.Errorf("%s: %d %v", name, code, out)
+		}
+		if _, err := drafts.Load(t.Context(), "tenant-A"); err == nil {
+			t.Fatalf("%s: a draft was kept", name)
+		}
+	}
+	// One saved before.
+	if err := drafts.Save(t.Context(), "tenant-A", []byte(validYAML), domain.PreparedByCoach); err != nil {
+		t.Fatal(err)
+	}
 	rec := httptest.NewRecorder()
-	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft?template=support-desk", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("Coach's save: %d %s", rec.Code, rec.Body.String())
+	owner.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/me/domain/draft", nil))
+	var got struct {
+		Lines      []string `json:"lines"`
+		LinesError string   `json:"lines_error"`
 	}
-	var saved struct {
-		Digest, PreparedBy string `json:"-"`
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || len(got.Lines) != 0 || got.LinesError != "holds_no_taf" {
+		t.Errorf("read: %d %s", rec.Code, rec.Body)
 	}
-	var body map[string]any
-	_ = json.Unmarshal(rec.Body.Bytes(), &body)
-	saved.Digest, _ = body["digest"].(string)
-	saved.PreparedBy, _ = body["prepared_by"].(string)
-	stored, _ := drafts.Load(context.Background(), "tenant-A")
-	if saved.PreparedBy != domain.PreparedByCoach || saved.Digest != domain.DraftDigest(stored.YAML) {
-		t.Errorf("Coach's save served %+v", saved)
-	}
-	if _, err := src.Load(context.Background(), "tenant-A"); err == nil {
-		t.Error("Coach's draft reached the active domain")
-	}
-	if len(resetter.calls) != 0 {
-		t.Errorf("Coach's save reset the runtime: %v", resetter.calls)
-	}
-	// Coach's key can't activate it, even with its digest: activation is the person's.
 	rec = httptest.NewRecorder()
-	coach.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/domain/draft/activate", strings.NewReader(`{"digest":"`+saved.Digest+`"}`)))
-	if rec.Code == http.StatusOK {
-		t.Fatal("Coach's key activated a domain")
+	owner.ServeHTTP(rec, activateReq(t, owner))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "domain_holds_no_taf") {
+		t.Errorf("signed: %d %s", rec.Code, rec.Body)
 	}
-	if td, err := drafts.Load(context.Background(), "tenant-A"); err != nil || td.PreparedBy != domain.PreparedByCoach {
-		t.Errorf("the stored draft: %+v %v", td, err)
+	if code, out := putDraft(t, owner, "", validYAML); code != http.StatusOK {
+		t.Fatalf("the person's own: %d %v", code, out)
+	}
+	rec = httptest.NewRecorder()
+	owner.ServeHTTP(rec, activateReq(t, owner))
+	if rec.Code != http.StatusOK {
+		t.Errorf("the person's own, signed: %d %s", rec.Code, rec.Body)
 	}
 }
 
-// Invariant: who prepared a domain draft is said truly for each saver: the person's own session, Coach's setup key, or an unbound runtime key (KIFF Guard's observe mode)
+// Invariant: who prepared a domain draft is said truly for each saver: the person's own session, or an API key (KIFF Guard's observe mode, an app)
 // Category: authority
 // Attack: a draft an unbound runtime key saved is stored as the person's, so its lines read "you wrote these rules" and the person signs on that
-// Refused: prepared_by is person only for a person's session, coach for the setup key, observed for an unbound runtime key
+// Refused: prepared_by is person only for a person's session, observed for any key
 func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 	t.Parallel()
 	for name, c := range map[string]struct {
@@ -462,7 +462,6 @@ func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 		want string
 	}{
 		"the person":             {auth.Identity{Tenant: "tenant-A", Subject: "subj", Roles: []string{"tenant_owner"}}, domain.PreparedByPerson},
-		"Coach's setup key":      {auth.Identity{Tenant: "tenant-A", Subject: "coach", AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}, APIKey: true}, domain.PreparedByCoach},
 		"an unbound runtime key": {auth.Identity{Tenant: "tenant-A", Subject: "guard", APIKey: true}, domain.PreparedByObserved},
 		"an account key":         {auth.Identity{Tenant: "tenant-A", Subject: "app", APIKey: true, Roles: []string{"admin"}}, domain.PreparedByObserved},
 	} {
@@ -471,11 +470,7 @@ func TestADomainDraftSaysTrulyWhoPreparedIt(t *testing.T) {
 		inner := http.NewServeMux()
 		h.Register(inner)
 		rec := httptest.NewRecorder()
-		// Coach's key saves only a standard domain by its slug; every other saver sends YAML.
 		req := httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft", strings.NewReader(validYAML))
-		if auth.IsSetup(c.id) {
-			req = httptest.NewRequest(http.MethodPut, "/v1/me/domain/draft?template=invoices", nil)
-		}
 		withFakeIdentity(inner, c.id).ServeHTTP(rec, req)
 		td, err := drafts.Load(context.Background(), "tenant-A")
 		if rec.Code != http.StatusOK || err != nil || td.PreparedBy != c.want {

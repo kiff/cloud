@@ -177,7 +177,18 @@ const (
 	// linesUnknown: KIFF couldn't read whether a domain is active, so it
 	// can't say whether signing replaces it.
 	linesUnknown = "unknown"
+	// linesHoldsNoTaf: Coach prepared it for a taf (domainHoldsNoTaf).
+	linesHoldsNoTaf = "holds_no_taf"
 )
+
+// domainHoldsNoTaf refuses a domain prepared for a taf. A taf's calls are all
+// decided in the gateway's domain, by its Cards: a domain signed beside it is
+// read for none of them, so "a refund only when it's paid" would hold nothing
+// the person read. It comes back when a taf's calls are decided in it.
+func domainHoldsNoTaf(w http.ResponseWriter) {
+	writeJSON(w, http.StatusConflict, map[string]string{"error": "domain_holds_no_taf",
+		"message": "a domain doesn't hold a taf's calls yet, so none is prepared or signed for one. What the person wants held goes on the taf's Card"})
+}
 
 // draftLines are a parsed draft's lines in lang: who prepared it (from its
 // row), and that signing replaces the active domain exactly when one is.
@@ -185,6 +196,9 @@ func (h *DraftHandler) draftLines(ctx context.Context, tenant string, yaml []byt
 	// Signing replaces exactly the domain the draft names, when it is in
 	// force (activate writes by the draft's own domain id); any other
 	// domain stays as it is, so its presence alone isn't a replace.
+	if by == domain.PreparedByCoach {
+		return nil, linesHoldsNoTaf
+	}
 	replaces := false
 	id, _ := domain.DeriveStorageIdentity(yaml) // the id activate writes
 	if _, err := h.source.LoadByDomain(ctx, tenant, id); err == nil {
@@ -251,12 +265,17 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Coach prepares a domain for a taf, and a domain holds nothing on a taf's
+	// calls (domainHoldsNoTaf), so it saves none.
+	if auth.IsSetup(id) {
+		domainHoldsNoTaf(w)
+		return
+	}
 	// A standard domain by its slug (?template=): KIFF's catalogue YAML,
-	// never the caller's. Coach's setup key saves only this way, and only
-	// one of the standard domains; any other YAML it would send is refused.
+	// never the caller's.
 	var yamlBytes []byte
 	if _, bySlug := r.URL.Query()["template"]; bySlug {
-		if yamlBytes, ok = templateDraft(w, r, auth.IsSetup(id)); !ok {
+		if yamlBytes, ok = templateDraft(w, r); !ok {
 			return
 		}
 		filled, err := withAccountUnit(r.Context(), h.units, id.Tenant, yamlBytes)
@@ -273,28 +292,16 @@ func (h *DraftHandler) put(w http.ResponseWriter, r *http.Request) {
 		}
 		yamlBytes = filled
 	} else {
-		if auth.IsSetup(id) {
-			writeJSON(w, http.StatusForbidden, map[string]string{"error": "setup_key_saves_a_template",
-				"message": "Coach's key saves a standard domain by its slug (?template=), never YAML"})
-			return
-		}
 		if yamlBytes, ok = h.readYAMLBody(w, r); !ok {
 			return
 		}
 	}
 
-	// Coach's setup key may save a draft (the owner's yes); it grants
-	// nothing until the person activates it, and it never replaces a draft
-	// the person prepared.
 	// Who wrote it, from the caller and never a body: only the person's own
-	// session is the person. Coach's setup key is Coach, and any other API
-	// key (a runtime key, an account key an app or a script uses) saved
-	// what an app gave it: observed.
+	// session is the person. An API key (a runtime key, an account key an app
+	// or a script uses) saved what an app gave it: observed.
 	by := domain.PreparedByPerson
-	switch {
-	case auth.IsSetup(id):
-		by = domain.PreparedByCoach
-	case id.APIKey:
+	if id.APIKey {
 		by = domain.PreparedByObserved
 	}
 	// A draft that would add a domain past the plan's cap is refused here
@@ -402,6 +409,10 @@ func (h *DraftHandler) activate(w http.ResponseWriter, r *http.Request) {
 	if domain.DraftDigest(td.YAML) != body.Digest {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "draft_changed",
 			"message": "the draft changed since it was shown; read it again and sign what it says now"})
+		return
+	}
+	if td.PreparedBy == domain.PreparedByCoach {
+		domainHoldsNoTaf(w)
 		return
 	}
 	parsed, err := domain.ParseAndBuild(td.YAML, h.registry)
