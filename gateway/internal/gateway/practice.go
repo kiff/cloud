@@ -73,7 +73,7 @@ var postsThatOnlyRead = map[string]string{
 // app's name isn't one. Money and a destructive mark are settled before this.
 func lookedUp(t ClassedTool) bool {
 	row, ok := tableEntry(t.App, t.Name)
-	return ok && row.looks && t.Planque && t.ReadOnly
+	return ok && row.looks != "" && t.Planque && t.ReadOnly
 }
 
 func (l looks) fault(class Class) string {
