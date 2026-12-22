@@ -356,6 +356,21 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 			t.Errorf("%s: HandsOut %v HandsOutEvery %v HandsOutRead %v, want %v", name, tc.HandsOut, tc.HandsOutEvery, tc.HandsOutRead, want)
 		}
 	}
+	// A connection's currency is the calls' only where every call says it: none before the column, and none where one may not.
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN amount_unit text NOT NULL DEFAULT '';
+		INSERT INTO gateway.tools (tenant_id, name, class, amount_unit) VALUES ('t1', 'pay_unsaid', 'money', 'EUR'), ('t1', 'pay_said', 'money', 'EUR')`); err != nil {
+		t.Fatal(err)
+	}
+	if got, err = r.ToolClasses(ctx, "t1"); err != nil || got["pay_said"].AmountUnit != "" {
+		t.Fatalf("before amount_unit_said: %+v %v", got["pay_said"], err)
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN amount_unit_said boolean NOT NULL DEFAULT false;
+		UPDATE gateway.tools SET amount_unit_said = true WHERE name = 'pay_said'`); err != nil {
+		t.Fatal(err)
+	}
+	if got, err = r.ToolClasses(ctx, "t1"); err != nil || got["pay_said"].AmountUnit != "EUR" || got["pay_unsaid"].AmountUnit != "" {
+		t.Fatalf("amount_unit_said: %+v %+v %v", got["pay_said"], got["pay_unsaid"], err)
+	}
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call

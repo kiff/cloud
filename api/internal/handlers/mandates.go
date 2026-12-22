@@ -939,7 +939,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if m.Domain != "" {
 		m.DomainID = domainID
 	}
-	return m, 0, ""
+	return h.signedNow(r, tenantID, m), 0, ""
 }
 
 // issuerOf names the management identity behind a change, for the
@@ -1673,7 +1673,16 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		}
 		cards = append(cards, card)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards})
+	out := map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards}
+	// A taf keeps its own list with no Card (ownListCall), so the gateway
+	// lists those tools for it. Unread, it's told of none.
+	if taf, err := isTaf(r.Context(), h.agents, tenantID, holderOf(id.AgentID, other)); err != nil {
+		h.logger.WarnContext(r.Context(), "mandates: whether an agent is a taf couldn't be read",
+			slog.String("tenant", tenantID), slog.String("err", err.Error()))
+	} else if taf {
+		out["own_list"] = true
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // holderOf is the agent a Card read is for: the one named, else the caller's.
@@ -1929,7 +1938,7 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 			asOf.OnExceed = rev.OnExceed
 		}
 		sv := mandateView(asOf, now)
-		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		withInForceLines(sv, &asOf, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
 		if l, ok := sv["lines"]; ok {
 			v["lines"] = l
 		}

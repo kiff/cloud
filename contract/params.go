@@ -42,6 +42,10 @@ const (
 	// ParamAmountArg names the argument the call carries its money amount
 	// under: a money call's sums bound it only on that argument.
 	ParamAmountArg = "kiff_amount_arg"
+	// ParamAmountCurrency is the currency this call's amount is known to be in:
+	// read by a lookup, fixed by the connection, or named by the call. Absent
+	// otherwise, and a total in money alone doesn't let the call run then.
+	ParamAmountCurrency = "kiff_amount_currency"
 	// ParamRecipientChecked is true when the gateway read, at the call, who a
 	// send reaches (a recipient lookup).
 	ParamRecipientChecked = "kiff_recipient_checked"
@@ -59,4 +63,9 @@ const (
 	// whose grant scopes that argument to the addresses it lists binds who
 	// (a door's listed recipient), so its count may answer the call.
 	ParamReachesBy = "kiff_reaches_by"
+	// ParamOwnList is true for a call on the platform's own control server
+	// that keeps or reads the calling agent's own list of items. Nothing leaves
+	// the platform by it, it reaches and charges no one, and it deletes
+	// nothing, so a taf makes it with no Card.
+	ParamOwnList = "kiff_own_list"
 )

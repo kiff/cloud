@@ -794,8 +794,7 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "per_call",
-   "gate_why": "no_owner_figures",
+   "gate_why": "signed_before_within",
    "kind_choices": [
     "money"
    ],
@@ -927,9 +926,8 @@
   {
    "action": "refund",
    "gate": "asks",
-   "gate_limit": "per_call",
    "gate_when": "only when livemode is false",
-   "gate_why": "no_owner_figures",
+   "gate_why": "signed_before_within",
    "kind_choices": [
     "money"
    ],
@@ -940,9 +938,8 @@
   {
    "action": "payout",
    "gate": "asks",
-   "gate_limit": "per_call",
    "gate_when": "only when currency is one of: EUR, USD",
-   "gate_why": "no_owner_figures",
+   "gate_why": "signed_before_within",
    "kind_choices": [
     "money"
    ],

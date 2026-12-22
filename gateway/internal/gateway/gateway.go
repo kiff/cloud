@@ -345,6 +345,11 @@ const EachCallWhyParam = contract.ParamEachCallWhy
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
 const AmountArgParam = contract.ParamAmountArg
 
+// AmountCurrencyParam is the currency that amount is in, as apps/api reads it
+// (GatewayAmountCurrencyParam). Sent only when this call's is known
+// (saysCurrency): a connection's own currency isn't what its vendor charges in.
+const AmountCurrencyParam = contract.ParamAmountCurrency
+
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
@@ -797,7 +802,8 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 	// listed as they are: every call is still decided when it is made.
 	// In a trial, the Cards its calls are decided on (kiff/tafs#107).
 	card, cardErr := a.g.API.AgentCard(ctx, a.key, a.trial)
-	// An agent is shown only the account's tools a Card of its own covers.
+	// An agent is shown only the account's tools a Card of its own covers,
+	// and a taf the ones that keep its own list, which need no Card.
 	// A taf isn't shown another taf's tools on the same account, or a tool
 	// of its own connection no Card covers: a call to one is refused, and a
 	// refused read stops the taf's writes for the session (a version's trial
@@ -818,7 +824,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		var covered []Tool
 		if cardErr == nil {
 			for _, t := range tools {
-				if slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
+				if card.OwnList && t.ownList() || slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
 					covered = append(covered, t)
 				}
 			}
@@ -834,7 +840,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 		if note := t.fixedNote(); note != "" {
 			desc = strings.TrimSpace(desc + "\n\n" + note)
 		}
-		if cardErr == nil {
+		if cardErr == nil && !(card.OwnList && t.ownList()) {
 			desc = withCardLine(desc, card, t)
 		}
 		var schema map[string]any
@@ -1182,6 +1188,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if t.caseRead {
 		params[CaseReadParam] = true
 	}
+	if t.ownList() {
+		params[OwnListParam] = true
+	}
 	return params, nil
 }
 
@@ -1273,6 +1282,9 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	params, err := t.params(args)
 	if err != nil {
 		return nil, "", err
+	}
+	if name := t.missingCurrency(asJSON(args)); name != "" {
+		return nil, "", invalid(name + " is required: say the currency this amount is in")
 	}
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
@@ -1381,6 +1393,9 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 				slog.String("invocation", in.Key), slog.String("err", err.Error()))
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: reasons}, nil)
+	}
+	if t.saysCurrency(in.Arguments) {
+		params[AmountCurrencyParam] = t.AmountUnit
 	}
 	// An invoice's finalise or send asks its owner with what KIFF read of the
 	// invoice, and a send goes only to the client's address on file

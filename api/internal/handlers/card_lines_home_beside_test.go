@@ -14,7 +14,7 @@ import (
 // one that comes home (h), both in force for the same agent: the
 // refused-and-held pair a money rule is written as (cardsFromRules).
 func homeBesideWorld(now time.Time) (map[string]tooloutcome.ToolClass, func(id, onExceed string, g mandate.Grant, aggs ...mandate.Aggregate) mandate.Mandate) {
-	classes := map[string]tooloutcome.ToolClass{"refund": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", HandsOutRead: true}}
+	classes := map[string]tooloutcome.ToolClass{"refund": {Class: mandate.ClassMoney, Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}}
 	card := func(id, onExceed string, g mandate.Grant, aggs ...mandate.Aggregate) mandate.Mandate {
 		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", OnExceed: onExceed,
 			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}

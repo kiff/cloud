@@ -13,7 +13,7 @@ import (
 func TestACardKIFFCantReadIsServedUnknown(t *testing.T) {
 	classes := map[string]tooloutcome.ToolClass{
 		"delete_draft": {Class: "delete", Known: true, HandsOutRead: true},
-		"refund":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"},
+		"refund":       {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"},
 	}
 	for name, aggs := range map[string][]any{
 		"a total KIFF can't read": {map[string]any{"quantity": "sum", "limit": float64(500), "window": "calendar_day"}},
