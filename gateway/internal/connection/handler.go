@@ -403,17 +403,10 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 		d := *req.DraftFixed
 		draft = &d
 	}
-	// Where a relay's read-only mark comes from, for a practice run
-	// (gateway Tool.surelyReads). Nobody else says it, and one KIFF doesn't
-	// know is none.
-	mark := ""
-	if h.onRelay(u.String()) && req.ReadOnly && contract.ValidReadMark(req.ReadMark) {
-		mark = req.ReadMark
-	}
 	return Connection{Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
 		AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), AmountScale: scale, AmountFormat: req.AmountFormat,
 		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, OutputSchema: keptOutput(remote.OutputSchema), ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
-		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, RecipientLookup: req.RecipientLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins, DraftFixed: draft, ReadMark: mark}, 0, ""
+		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, RecipientLookup: req.RecipientLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins, DraftFixed: draft}, 0, ""
 }
 
 // discoveredTool is a remote tool as the connect form offers it: the

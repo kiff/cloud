@@ -336,12 +336,6 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_known boolean NOT NULL 
 -- gateway that doesn't write it, never says less asking than KIFF does.
 -- Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out text CHECK (class_hands_out IN ('none', 'some', 'every'));
--- read_mark: which list the relay's read-only mark comes from
--- (contract.ReadMark): the operation's own method, or a connector's catalogue at
--- the version pinned. '' for none kept, and for an app's own hint. A practice
--- run reads for real only what KIFF is sure of (gateway Tool.surelyReads); no
--- class, floor or gate reads it.
-ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS read_mark text NOT NULL DEFAULT '';
 -- amount_unit_said: each of the tool's calls is known to be in amount_unit
 -- (gateway Tool.EveryCallSaysCurrency): a lookup reads it, the connection fixes
 -- it, or the tool requires an argument that names it, and a call that leaves it

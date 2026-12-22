@@ -37,9 +37,6 @@ type relayState struct {
 	// before the profile's money mark: the change's record says what it
 	// moved.
 	Class string `json:"class,omitempty"`
-	// ReadMark is which list the tool's read-only mark comes from, "" for
-	// none.
-	ReadMark string `json:"read_mark,omitempty"`
 }
 
 var (
@@ -104,15 +101,6 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			}
 			old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins}
 			next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins}
-			old.ReadMark, next.ReadMark = conn.ReadMark, conn.ReadMark
-			if req.ReadMark != nil {
-				// Its relay's word for now: taken away as it's given, and one
-				// KIFF doesn't know, or on a tool that isn't a read, is none.
-				next.ReadMark = ""
-				if conn.ReadOnly && contract.ValidReadMark(*req.ReadMark) {
-					next.ReadMark = *req.ReadMark
-				}
-			}
 			fixedChanged := false
 			if req.FixedArgs != nil {
 				have := canonicalFixed(conn.FixedArgs)
@@ -167,7 +155,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				why = "destructive_hint true to false"
 				return errLowers
 			}
-			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && !fixedChanged && old.ReadMark == next.ReadMark {
+			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && !fixedChanged {
 				return nil
 			}
 			after := conn
@@ -369,9 +357,9 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// conditioned, which gets no opening).
 	// Fixed arguments are written only when the relay sent them; COALESCE
 	// keeps the tool's own otherwise (the handler never sends a removal).
-	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), read_mark = $7, updated_at = now(),
+	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), updated_at = now(),
 			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false, class_floor = '', class_known = false, class_hands_out = NULL, amount_unit_said = false
-		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.ReadMark)
+		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs))
 	if err != nil {
 		return err
 	}

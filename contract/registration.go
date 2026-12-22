@@ -70,9 +70,6 @@ type Registration struct {
 	// irreversible, on KIFF's own terms (gateway Tool.draftFixed), and
 	// nothing else. Kept only for a relay's tool, as App is.
 	DraftFixed *DraftFixed `json:"draft_fixed"`
-	// ReadMark is which list the relay's read_only comes from (ReadMark),
-	// absent when it's the app's own say.
-	ReadMark string `json:"read_mark,omitempty"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
 	// behaviour (identical calls within the window are one).
 	ReadOnly bool `json:"read_only"`
@@ -101,9 +98,6 @@ type RelayUpdate struct {
 	DestructiveHint *bool           `json:"destructive_hint"`
 	VendorPins      *[]Pin          `json:"vendor_pins"`
 	FixedArgs       json.RawMessage `json:"fixed_arguments,omitempty"`
-	// ReadMark is which list the tool's read-only mark comes from (ReadMark);
-	// absent leaves it as it is, "" takes it away.
-	ReadMark *string `json:"read_mark,omitempty"`
 }
 
 // Custody modes.
