@@ -349,7 +349,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /api/conversations.history",
+    "page": "https://docs.slack.dev/reference/methods/conversations.history",
+    "known": "matched"
+   }
   },
   {
    "name": "SLACK_FETCH_ITEM_REACTIONS",
@@ -363,7 +368,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /api/conversations.replies",
+    "page": "https://docs.slack.dev/reference/methods/conversations.replies",
+    "known": "stated"
+   }
   },
   {
    "name": "SLACK_FETCH_TEAM_INFO",
@@ -552,7 +562,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /api/conversations.list",
+    "page": "https://docs.slack.dev/reference/methods/conversations.list",
+    "known": "matched"
+   }
   },
   {
    "name": "SLACK_LIST_ALL_USERS",

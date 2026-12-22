@@ -108,21 +108,36 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/messages",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/messages/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/threads/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_FORWARD_MESSAGE",
@@ -158,7 +173,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/drafts/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_GET_FILTER",
@@ -172,7 +192,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/labels/{id}",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_GET_LANGUAGE_SETTINGS",
@@ -193,7 +218,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/profile",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_GET_VACATION_SETTINGS",
@@ -235,7 +265,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/drafts",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_LIST_FILTERS",
@@ -263,7 +298,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/labels",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_LIST_SEND_AS",
@@ -284,7 +324,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read.",
+   "looks": {
+    "call": "GET /gmail/v1/users/{userId}/threads",
+    "page": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list",
+    "known": "matched"
+   }
   },
   {
    "name": "GMAIL_MODIFY_THREAD_LABELS",

@@ -1,6 +1,9 @@
 package gateway
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // A practice run (a trial that sends nothing, trial.go) reads for real, so its
 // person sees their taf at work on their own things. Only what the same signed
@@ -12,8 +15,8 @@ import "strings"
 // (kiffapi.Proposal.Practice), and it only makes the decision stricter. A read
 // that would ask its owner after all is refused, and nobody is asked.
 
-// surelyReads says whether KIFF is sure this call only reads: a reviewed row
-// says so, KIFF classes the call a read, at its floor too, it's on one of
+// surelyReads says whether KIFF is sure this call only reads: its reviewed row
+// says which vendor call it makes (looks), KIFF classes the call a read, at its floor too, it's on one of
 // planque's own grants, and nothing on it asks, reaches someone or moves money.
 // A read-only hint, the app's own or a catalogue's, isn't enough: it says a tool
 // writes nothing, not that it starts nothing. A browser's step is never one:
@@ -25,8 +28,42 @@ func (t Tool) surelyReads(params map[string]any) bool {
 	if params[ClassParam] != string(ClassRead) || params[ClassFloorParam] != string(ClassRead) || params[ReachesUnboundParam] != nil || params[OwnerAskParam] != nil {
 		return false
 	}
-	if c, ok := tableClass(t.App, t.classedName()); ok {
-		return c == ClassRead
+	if row, ok := tableEntry(t.App, t.classedName()); ok {
+		return row.class == ClassRead && row.looks
 	}
 	return reviewedRead(t.classedTool())
+}
+
+// looks is what a person read about a tool the table says only reads: the call
+// it makes at the vendor, the vendor's own page that says what that call does,
+// and how we know our tool makes that one. A row without it may rest on a mark
+// and a verb in the tool's name, which is no reason to look at somebody's things
+// before they've started their taf.
+type looks struct {
+	// Call is the method and path, as the vendor's reference writes them.
+	Call string `json:"call"`
+	Page string `json:"page"`
+	// Known is one of howKnown.
+	Known string `json:"known"`
+}
+
+// howKnown are the ways we know which call a tool makes: "stated", the tool's
+// own page names it; "matched", its description and inputs fit one call of the
+// vendor's and no other; "seen", it was made once on a test account and nothing
+// there changed.
+var howKnown = []string{"stated", "matched", "seen"}
+
+func (l looks) fault(class Class) string {
+	method, path, _ := strings.Cut(l.Call, " ")
+	switch {
+	case class != ClassRead:
+		return "is on a tool that doesn't only read"
+	case method != "GET" && method != "POST" || !strings.HasPrefix(path, "/"):
+		return "names no call: a GET, or a POST the page says only reads, and its path"
+	case !strings.HasPrefix(l.Page, "https://"):
+		return "names no page of the vendor's"
+	case !slices.Contains(howKnown, l.Known):
+		return "doesn't say how we know the tool makes that call"
+	}
+	return ""
 }

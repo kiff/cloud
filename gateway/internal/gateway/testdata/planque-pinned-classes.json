@@ -180,7 +180,7 @@
   {
    "file": "gmail.json",
    "sha256":
-    "566d97ad10c61afde8f775ddedd40add6c47633efd13091f8bc05a173af9dd44"
+    "c0e8a75e011e1079c6d9841421daf0dd03181827789885b9bad203d3b533ce5a"
   },
   {
    "file": "google-analytics.json",
@@ -220,7 +220,7 @@
   {
    "file": "googlesheets.json",
    "sha256":
-    "b43b3788c0a6a3af5703a87a56d71e4a68603f90ee5bea9680e2baf948c2a2d3"
+    "6e19e9a05211d6b3b014d40209f85c4c81dd84bd6bb4ae1cd9a9abc7d18cf6ee"
   },
   {
    "file": "googlesuper.json",
@@ -310,7 +310,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "c4bb5415ba06e54bb671713175f43c00255d3000811f86a40f3b608bee6db9f4"
+    "68411b0b1ec902a84119b3c8baf5f8dbaa291574de565d5f86ad6d355f862e30"
   },
   {
    "file": "phone.json",
@@ -365,7 +365,7 @@
   {
    "file": "slack.json",
    "sha256":
-    "fbc1d6d5d9071918a8aee5b1df5a72fb30c339a40f42858b461ce13b8cfcc7c9"
+    "e93244e4a3e016c4831884bdbeb8d86075588c38068f74b7643ad8d523ee7e37"
   },
   {
    "file": "slackbot.json",
