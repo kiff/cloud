@@ -467,7 +467,7 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	if a.purchaseTerms {
 		ms, req = purchaseTermsFor(ms, req)
 	}
-	req = CardsAnswer(ms, req, now)
+	req = StoppedOnly(ms, CardsAnswer(ms, req, now), now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
 		return Decision{}, err
