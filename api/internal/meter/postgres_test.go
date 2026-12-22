@@ -339,7 +339,16 @@ func TestNoPlanSpentSince(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if all, err := m.NoPlanSpent(ctx, "t-no-plan", time.Time{}); err != nil || all != 520_000 {
+	// Practice comes out of the same sum; a run of a taf at work whose plan ended under it doesn't, and nor does one on a plan.
+	for _, r := range []meter.RunReport{{Run: "practice", CostMicroUSD: 7_000, Waits: true, NoPlan: true}, {Run: "tried", CostMicroUSD: 3_000, Trigger: "trial", NoPlan: true},
+		{Run: "lapsed", CostMicroUSD: 90_000, NoPlan: true}, {Run: "paid", CostMicroUSD: 90_000, Trigger: "trial"}} {
+		r.Tenant, r.Agent, r.RuntimeAgent, r.Status = "t-no-plan", "rae", "taf-1", "COMPLETED"
+		r.Started, r.Ended = reset.Add(-2*time.Hour), reset.Add(-time.Hour)
+		if _, _, err := m.KeepRun(ctx, r, reset.Add(-24*time.Hour), reset.Add(24*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if all, err := m.NoPlanSpent(ctx, "t-no-plan", time.Time{}); err != nil || all != 530_000 {
 		t.Fatalf("every run: %d %v", all, err)
 	}
 	if since, err := m.NoPlanSpent(ctx, "t-no-plan", reset); err != nil || since != 20_000 {

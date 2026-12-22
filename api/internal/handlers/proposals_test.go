@@ -883,12 +883,13 @@ type stubMeterLimits struct {
 	reason        string
 	asked         int
 	agent, action string
+	looks         []bool
 }
 
-func (s *stubMeterLimits) Refusal(_ context.Context, _, agent, action string) (string, string, error) {
+func (s *stubMeterLimits) Refusal(_ context.Context, _, agent, action string, look bool) (string, string, error) {
 	s.asked++
-	s.agent, s.action = agent, action
-	if s.reason == "" {
+	s.agent, s.action, s.looks = agent, action, append(s.looks, look)
+	if s.reason == "" || look {
 		return "", "", nil
 	}
 	return s.reason, "Nothing was sent.", nil

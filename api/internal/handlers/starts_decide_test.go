@@ -160,3 +160,34 @@ func TestALostWaitStillWaits(t *testing.T) {
 		t.Errorf("started: %+v", d)
 	}
 }
+
+// Invariant: with no plan KIFF lets through only a look it vouches for: a waiting taf's practice read, and Coach's own read
+// Category: money and sends
+// Attack: a taf that was started says its read is practice; a waiting taf or Coach sends something; a read says nothing of practice
+// Refused: each, plan_not_started or, while it waits, waits_for_start; the two looks go on to their Cards
+func TestBeforeAPlanOnlyALookGoesThrough(t *testing.T) {
+	store := starts.NewMemoryStore()
+	limits := &stubMeterLimits{reason: "plan_not_started"}
+	r := newSentTrialRig(t, handlers.WithProposalsStarts(store), handlers.WithProposalsMeterLimits(limits))
+	taf, coach := gatewayKey("refund-agent", ""), gatewayKey("refund-agent", "")
+	coach.AgentID, coach.Roles = auth.SetupAgentID, []string{auth.RoleSetupReader}
+	try := func(name string, id auth.Identity, class, practice, reason string) {
+		t.Helper()
+		d := r.practice(t, id, "tc-"+name, 1000, class, practice)
+		if got := slices.Contains(d.Reasons, "plan_not_started") || slices.Contains(d.Reasons, "waits_for_start"); got != (reason != "") || reason != "" && !slices.Contains(d.Reasons, reason) {
+			t.Errorf("%s: %+v, want %q", name, d, reason)
+		}
+	}
+	try("a taf at work says practice", taf, "read", "matched", "plan_not_started")
+	if err := store.Wait(t.Context(), r.tnt, "refund-agent", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	try("a waiting taf looks", taf, "read", "matched", "")
+	try("a waiting taf sends", taf, "write", "matched", "waits_for_start")
+	try("Coach looks", coach, "read", "", "")
+	try("Coach sends", coach, "write", "", "plan_not_started")
+	if _, err := store.Start(t.Context(), r.tnt, "refund-agent", "alice", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	try("started, and still says practice", taf, "read", "matched", "plan_not_started")
+}

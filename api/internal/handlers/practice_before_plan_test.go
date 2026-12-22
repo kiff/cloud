@@ -1,0 +1,74 @@
+package handlers
+
+import (
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/starts"
+)
+
+// Invariant: with no plan, a taf's run starts only while KIFF's own record says it waits for its person's Start, inside the one
+// free sum with Coach's, and what it costs comes out of that sum
+// Category: money and sends
+// Attack: a taf that was started, or never waited, says its run is practice to work with no plan; a wait that can't be read lets
+// one through; practising is free however much of it there is
+// Refused: no_plan for the first two and an error for the third; past the sum, no_plan for the waiting taf and Coach alike
+func TestWithNoPlanOnlyAWaitingTafPractises(t *testing.T) {
+	store := starts.NewMemoryStore()
+	r := newCreditsRigOn(t, map[string]any{})
+	r.h.WithStarts(store)
+	taf := r.taf("agt-refunds")
+	refused := func(when string) {
+		t.Helper()
+		if code, out := r.allowance(taf); code != http.StatusOK || out["allowed"] != false || out["why"] != meter.WhyNoPlan || out["left_micro_usd"] != nil {
+			t.Errorf("%s: %d %v", when, code, out)
+		}
+	}
+	refused("a taf that never waited")
+	if err := store.Wait(t.Context(), r.id, "agt-refunds", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	r.ledger.noPlanSpent = meter.NoPlanMicroUSD - 40_000
+	if code, out := r.allowance(taf); code != http.StatusOK || out["allowed"] != true || out["left_micro_usd"] != float64(40_000) {
+		t.Errorf("a taf that waits, 0.04 dollars left: %d %v", code, out)
+	}
+	if _, out := r.allowance(r.setup()); out["allowed"] != true || out["left_micro_usd"] != float64(40_000) {
+		t.Errorf("Coach, out of the same sum: %v", out)
+	}
+	if rr := serve(r.mux, taf, http.MethodPut, "/v1/me/runs/p1/usage", aRun, nil); rr.Code != http.StatusNoContent {
+		t.Fatalf("its run: %d %s", rr.Code, rr.Body)
+	}
+	if e := r.ledger.kept["p1"]; !e.NoPlan || !e.Waits || e.Counted || e.Free != meter.FreeTrial {
+		t.Errorf("its run is kept as %+v, want practice, free, in the no-plan sum", e)
+	}
+	r.ledger.noPlanSpent = meter.NoPlanMicroUSD
+	refused("past the sum")
+
+	r.ledger.noPlanSpent = 0
+	if _, err := store.Start(t.Context(), r.id, "agt-refunds", "alice", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	refused("started")
+
+	r.h.WithStarts(downStarts{})
+	if code, out := r.allowance(taf); code != http.StatusInternalServerError {
+		t.Errorf("unreadable: %d %v", code, out)
+	}
+	if rr := serve(r.mux, taf, http.MethodPut, "/v1/me/runs/p2/usage", aRun, nil); rr.Code != http.StatusInternalServerError {
+		t.Errorf("its run, unreadable: %d, want it sent again", rr.Code)
+	}
+
+	// On a plan nothing changes: a taf nobody starts can't work for nothing.
+	solo := newCreditsRig(t)
+	paid := starts.NewMemoryStore()
+	_ = paid.Wait(t.Context(), solo.id, "agt-refunds", time.Now())
+	solo.h.WithStarts(paid)
+	if _, out := solo.allowance(solo.taf("agt-refunds")); out["allowed"] != true || out["left_micro_usd"] != nil {
+		t.Errorf("on Solo: %v", out)
+	}
+	if rr := serve(solo.mux, solo.taf("agt-refunds"), http.MethodPut, "/v1/me/runs/s1/usage", aRun, nil); rr.Code != http.StatusNoContent || !solo.ledger.kept["s1"].Counted {
+		t.Errorf("its run on Solo: %d, kept %+v", rr.Code, solo.ledger.kept["s1"])
+	}
+}
