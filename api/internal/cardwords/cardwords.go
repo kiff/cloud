@@ -369,18 +369,22 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, line)
 		}
 	}
+	guarded := false
 	for _, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
 		if a.Origin == string(mandate.OriginGuard) {
 			// KIFF's safety ceiling, validated as its own (a count a calendar
-			// day, for no item): enforced as any count, but never a line of
-			// the Card. The Card says its protections in plain words, with no
-			// call counts shown, and only a limit the owner set is drawn
-			// (d-2026-12-09-owner-protect-job, d-2026-12-03-card-counts-all).
-			// A call past it is held with KIFF's own reason
-			// (OverSafetyCeiling), which says it's KIFF's.
+			// day, for no item): enforced as any count, but never drawn as a
+			// count. The Card says it once, in words with no figure, after
+			// its limits (KiffStop*, below; d-2026-12-09-owner-protect-job,
+			// d-2026-12-05-send-words-shown). A call past it is held with
+			// KIFF's own reason (OverSafetyCeiling), which says it's KIFF's.
+			// "A very large number of times" is true of KIFF's figure
+			// (mandate.GuardLimit), never of a guard of 0, which Validate
+			// refuses and which would read as one.
+			guarded = guarded || a.Limit > 0
 			continue
 		}
 		each := ""
@@ -417,6 +421,14 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		out = append(out, of(w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then))
 		if most, unit, scale, ok := moneyMost(c, a); ok {
 			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
+		}
+	}
+	// KIFF's own stop, once, with what happens past it on this Card.
+	if guarded {
+		if asks {
+			out = append(out, w.KiffStopAsks)
+		} else {
+			out = append(out, w.KiffStopRefused)
 		}
 	}
 	// A wait the Card names is said as before; KIFF's default only where a
