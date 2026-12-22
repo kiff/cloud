@@ -291,6 +291,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 			c["lines"] = lines
 		}
 		withGateWhen(c, w)
+		closeStop(c)
 		if cur, ok := c["current"].(map[string]any); ok {
 			withOwnLines(cur, unproved, w)
 		}
@@ -374,6 +375,29 @@ func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
 		shown["lines"] = lines
 	}
 	withGateWhen(shown, w)
+	closeStop(shown)
+}
+
+// closeStop serves a shown stop on money (mandate.StopsOnly) as closed on each
+// grant whose every call it refuses: KIFF asks on them, and no Card read beside
+// it comes home for the ask (homeBesideKey). Its lines already say so ("Each call
+// is refused"), and they're written first, from the ask. The gate then says what
+// the call gets, so an app never draws "asks you" above a call no one is asked
+// about.
+func closeStop(shown map[string]any) {
+	m, ok := shownMandate(shown)
+	if !ok || !m.StopsOnly() {
+		return
+	}
+	for _, g := range jsonObjects(shown["grants"]) {
+		if jsonStr(g["gate"]) != gateAsks || g[homeBesideKey] == true {
+			continue
+		}
+		g["gate"] = gateClosed
+		for _, k := range []string{"gate_why", "gate_else", "gate_limit", "gate_within"} {
+			delete(g, k)
+		}
+	}
 }
 
 // cardTitle is "Refunds assistant's Card": the name a draft was submitted

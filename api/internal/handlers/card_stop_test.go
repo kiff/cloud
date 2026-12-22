@@ -56,7 +56,8 @@ func TestACardWithNoTotalIsCappedOnTheMoneyItsToolMoves(t *testing.T) {
 // refused alone, and nothing about asking where a signed total beside it lets the call run
 // Category: honesty
 // Attack: "up to €5 each; more is refused" read alone, so the person believes €4 runs
-// Refused: the opening's line under it says each call asks, or is refused, and the gate served says the same
+// Refused: the opening's line under it says each call asks, or is refused, and the gate served says the same, on a Card
+// in force and on a draft of the pair
 func TestAStopsLinesSayWhatACallUnderItGets(t *testing.T) {
 	now := time.Date(2026, 12, 22, 9, 0, 0, 0, time.UTC)
 	en := wordsIn("en")
@@ -78,7 +79,7 @@ func TestAStopsLinesSayWhatACallUnderItGets(t *testing.T) {
 		line   string
 		gate   string
 	}{
-		"alone":                   {[]mandate.Mandate{never}, refused, gateAsks},
+		"alone":                   {[]mandate.Mandate{never}, refused, gateClosed},
 		"beside a Card that asks": {[]mandate.Mandate{never, ask}, asks, gateAsks},
 		"beside a day's total":    {[]mandate.Mandate{never, day}, en.OpensMoney, gateLimits},
 	} {
@@ -92,8 +93,33 @@ func TestAStopsLinesSayWhatACallUnderItGets(t *testing.T) {
 		if !slices.Contains(got, row.line) || len(got) == 0 || !strings.HasSuffix(got[0], en.MoreRefused) {
 			t.Errorf("%s: %q, want the cap with %q, then %q", name, got, en.MoreRefused, row.line)
 		}
-		if v := gateOfBeside(never, never.Grants[0], classes["refund"], row.beside, now); v.gate != row.gate {
-			t.Errorf("%s: gate %s, want %s", name, v.gate, row.gate)
+		if g := v["grants"].([]map[string]any)[0]; g["gate"] != row.gate {
+			t.Errorf("%s: gate %v, want %s", name, g["gate"], row.gate)
+		}
+	}
+
+	// Drafted together, the stop reads its partner of the same draft; drafted alone, none.
+	drafted := func(ms ...mandate.Mandate) map[string]any {
+		cards := make([]map[string]any, len(ms))
+		for i, m := range ms {
+			b, _ := json.Marshal(mandateView(m, now))
+			if err := json.Unmarshal(b, &cards[i]); err != nil {
+				t.Fatal(err)
+			}
+			withKindFloors(cards[i], classes)
+		}
+		withLines(cards, cardTools{amounts: map[string]string{"refund": "amount_cents"}}, en)
+		return cards[0]
+	}
+	for name, row := range map[string]struct {
+		card       map[string]any
+		line, gate string
+	}{
+		"drafted alone":                 {drafted(never), refused, gateClosed},
+		"drafted with a Card that asks": {drafted(never, ask), asks, gateAsks},
+	} {
+		if g := jsonObjects(row.card["grants"])[0]; g["gate"] != row.gate || !slices.Contains(jsonStrings(row.card["lines"]), row.line) {
+			t.Errorf("%s: gate %v, lines %v, want %s and %q", name, g["gate"], row.card["lines"], row.gate, row.line)
 		}
 	}
 }
