@@ -40,8 +40,10 @@ type fakeLedger struct {
 	scope       *meter.TaskScope
 	runtime     string
 	page        *meter.RunPage
-	// noPlanSpentSince and noPlanAsked: NoPlanSpent's, from a since.
+	// noPlanSpentSince, noPlanGoing, noPlanErr and noPlanAsked: HoldNoPlanRun's.
 	noPlanSpentSince int64
+	noPlanGoing      int64
+	noPlanErr        error
 	noPlanAsked      time.Time
 }
 
@@ -75,15 +77,17 @@ func (f *fakeLedger) SetupSpent(context.Context, string, time.Time, time.Time) (
 	return f.setupSpent, nil
 }
 
-// NoPlanSpent is noPlanSpent, every run's; from a since, noPlanSpentSince,
-// what the runs that ended since cost. noPlanAsked is the since it was asked
-// with.
-func (f *fakeLedger) NoPlanSpent(_ context.Context, _ string, since time.Time) (int64, error) {
+// HoldNoPlanRun holds from what noPlanSpent, every run's, leaves; from a since,
+// noPlanSpentSince, what the runs that ended since cost. noPlanAsked is the since
+// it was asked with, noPlanGoing what other runs hold, noPlanErr its failure.
+func (f *fakeLedger) HoldNoPlanRun(_ context.Context, _, _ string, since, _ time.Time) (int64, bool, error) {
 	f.noPlanAsked = since
+	spent := f.noPlanSpent
 	if !since.IsZero() {
-		return f.noPlanSpentSince, nil
+		spent = f.noPlanSpentSince
 	}
-	return f.noPlanSpent, nil
+	held := max(0, min(meter.NoPlanRunMicroUSD, meter.NoPlanMicroUSD-spent-f.noPlanGoing))
+	return held, held == 0 && spent < meter.NoPlanMicroUSD, f.noPlanErr
 }
 
 type creditsRig struct {

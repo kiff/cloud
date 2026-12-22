@@ -102,12 +102,12 @@ func TestAllow(t *testing.T) {
 	none := ComputeBalance(BalanceIn{Kind: BalanceNone})
 	unbounded := ComputeBalance(BalanceIn{Kind: BalanceUnbounded})
 	for _, c := range []struct {
-		name                    string
-		b                       Balance
-		setup, waits            bool
-		setupSpent, noPlanSpent int64
-		allowed                 bool
-		why                     string
+		name                   string
+		b                      Balance
+		setup, waits           bool
+		setupSpent, noPlanHeld int64
+		allowed                bool
+		why                    string
 	}{
 		{"a taf, balance left", ok, false, false, 0, 0, true, ""},
 		{"a taf, used up", usedUp, false, false, 0, 0, false, WhyUsedUp},
@@ -119,15 +119,15 @@ func TestAllow(t *testing.T) {
 		{"Coach past its fair use, used up", usedUp, true, false, SetupAllowanceMicroUSD, 0, false, WhyUsedUp},
 		{"Coach past its fair use, balance left", ok, true, false, SetupAllowanceMicroUSD, 0, true, ""},
 		// With no plan, Coach has its own small allowance, once.
-		{"Coach, no plan, in its allowance", none, true, false, 0, NoPlanMicroUSD - 1, true, ""},
-		{"Coach, no plan, past it", none, true, false, 0, NoPlanMicroUSD, false, WhyNoPlan},
+		{"Coach, no plan, in its allowance", none, true, false, 0, 1, true, ""},
+		{"Coach, no plan, past it", none, true, false, 0, 0, false, WhyNoPlan},
 		// So has a taf nobody started yet, out of the same sum: its every run is practice.
-		{"a taf that waits, no plan, in the allowance", none, false, true, 0, NoPlanMicroUSD - 1, true, ""},
-		{"a taf that waits, no plan, past it", none, false, true, 0, NoPlanMicroUSD, false, WhyNoPlan},
+		{"a taf that waits, no plan, in the allowance", none, false, true, 0, 1, true, ""},
+		{"a taf that waits, no plan, past it", none, false, true, 0, 0, false, WhyNoPlan},
 		{"a taf that waits, on a plan used up", usedUp, false, true, 0, 0, false, WhyUsedUp},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			allowed, why := Allow(c.b, c.setup, c.waits, c.setupSpent, c.noPlanSpent)
+			allowed, why := Allow(c.b, c.setup, c.waits, c.setupSpent, c.noPlanHeld)
 			if allowed != c.allowed || why != c.why {
 				t.Fatalf("got %v %q, want %v %q", allowed, why, c.allowed, c.why)
 			}

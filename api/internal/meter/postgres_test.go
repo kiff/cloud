@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -318,7 +320,7 @@ func TestUsageByPerson(t *testing.T) {
 	}
 }
 
-// The no-plan allowance is Setup's no-plan runs, every one, or from a since:
+// The no-plan allowance is what KIFF paid for with no plan, every run, or from a since:
 // what an operator's Reset store billing starts again (tenant.NoPlanAllowanceFrom).
 func TestNoPlanSpentSince(t *testing.T) {
 	ctx := context.Background()
@@ -348,11 +350,89 @@ func TestNoPlanSpentSince(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if all, err := m.NoPlanSpent(ctx, "t-no-plan", time.Time{}); err != nil || all != 530_000 {
-		t.Fatalf("every run: %d %v", all, err)
+	hold := func(since time.Time) int64 {
+		t.Helper()
+		held, _, err := m.HoldNoPlanRun(ctx, "t-no-plan", "setup", since, reset)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pool.Exec(ctx, `DELETE FROM cloud_meta.no_plan_holds`); err != nil {
+			t.Fatal(err)
+		}
+		return held
 	}
-	if since, err := m.NoPlanSpent(ctx, "t-no-plan", reset); err != nil || since != 20_000 {
-		t.Fatalf("since the reset: %d %v", since, err)
+	if left := hold(time.Time{}); left != meter.NoPlanMicroUSD-530_000 {
+		t.Fatalf("every run: %d left", left)
+	}
+	if left := hold(reset); left != meter.NoPlanRunMicroUSD {
+		t.Fatalf("since the reset: %d held, want a run's ceiling", left)
+	}
+}
+
+// Invariant: runs started with no plan can't together take more than the account's one allowance, and one KIFF let start so
+// stays free
+// Category: money and sends
+// Attack: twenty runs start at once, each reading the same sum; a report is sent twice to free another run's hold; a plan is
+// bought while a practice run goes
+// Refused: only as many start as the allowance holds ceilings for; the second report lets nothing go; the run stays free
+func TestRunsStartedTogetherShareTheAllowance(t *testing.T) {
+	ctx := context.Background()
+	pool := fixture(t)
+	const id = "t-together"
+	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants VALUES ('t-together') ON CONFLICT DO NOTHING`); err != nil {
+		t.Fatal(err)
+	}
+	m := meter.NewPostgres(pool)
+	now := time.Date(2026, 12, 22, 15, 0, 0, 0, time.UTC)
+	var held atomic.Int64
+	var wg sync.WaitGroup
+	for range 20 {
+		wg.Go(func() {
+			got, running, err := m.HoldNoPlanRun(ctx, id, "rae", time.Time{}, now)
+			if err != nil || (got == 0) != running {
+				t.Errorf("held %d, running %v: %v", got, running, err)
+			}
+			held.Add(got)
+		})
+	}
+	wg.Wait()
+	if held.Load() != meter.NoPlanMicroUSD {
+		t.Fatalf("twenty at once hold %d, want the allowance, %d", held.Load(), meter.NoPlanMicroUSD)
+	}
+
+	report := func(run string, start time.Time) meter.RunEntry {
+		t.Helper()
+		// As the account reads once it has a plan: only the hold says how the run began.
+		e, _, err := m.KeepRun(ctx, meter.RunReport{Tenant: id, Run: run, Agent: "rae", RuntimeAgent: "taf-1", Status: "COMPLETED",
+			Started: start, Ended: start.Add(time.Minute), CostMicroUSD: 50_000}, now.Add(-time.Hour), now.Add(time.Hour))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e
+	}
+	again := func(at time.Time) int64 {
+		t.Helper()
+		got, _, err := m.HoldNoPlanRun(ctx, id, "rae", time.Time{}, at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	if e := report("r1", now); e.Counted || e.Free != meter.FreeTrial {
+		t.Errorf("a run let start with no plan, ended on one: %+v, want free", e)
+	}
+	report("r1", now)
+	if got := again(now); got != meter.NoPlanRunMicroUSD-50_000 {
+		t.Errorf("one run ended at 0.05 dollars, reported twice: %d held, want what it left", got)
+	}
+	if got := again(now); got != 0 {
+		t.Errorf("full again, yet %d held", got)
+	}
+	if got := again(now.Add(meter.NoPlanHoldFor)); got != meter.NoPlanRunMicroUSD {
+		t.Errorf("after runs that never reported: %d held, want theirs lapsed", got)
+	}
+	if e := report("r2", now.Add(24*time.Hour)); !e.Counted {
+		t.Errorf("a run KIFF held nothing for is free: %+v", e)
 	}
 }
 

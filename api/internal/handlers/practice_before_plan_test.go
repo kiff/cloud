@@ -49,7 +49,19 @@ func TestWithNoPlanOnlyAWaitingTafPractises(t *testing.T) {
 	r.ledger.noPlanSpent = meter.NoPlanMicroUSD
 	refused("past the sum")
 
-	r.ledger.noPlanSpent = 0
+	r.ledger.noPlanSpent, r.ledger.noPlanGoing = 0, meter.NoPlanMicroUSD
+	refused("held by runs still going")
+	if _, out := r.allowance(taf); out["running"] != true {
+		t.Errorf("refused only for runs still going, it doesn't say so: %v", out)
+	}
+	r.ledger.noPlanGoing, r.ledger.noPlanErr = 0, context.DeadlineExceeded
+	if code, out := r.allowance(taf); code != http.StatusInternalServerError {
+		t.Errorf("the sum can't be read: %d %v", code, out)
+	}
+	r.ledger.noPlanErr = nil
+	if _, out := r.allowance(taf); out["left_micro_usd"] != float64(meter.NoPlanRunMicroUSD) || out["running"] != nil {
+		t.Errorf("nothing used yet, one run's ceiling: %v", out)
+	}
 	if _, err := store.Start(t.Context(), r.id, "agt-refunds", "alice", time.Now()); err != nil {
 		t.Fatal(err)
 	}

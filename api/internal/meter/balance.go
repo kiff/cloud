@@ -32,6 +32,12 @@ const (
 	// their person's Start. About 0.50 euro at the rate credits are read at.
 	// KIFF pays for them.
 	NoPlanMicroUSD = 540_000
+	// NoPlanRunMicroUSD is the most of it one run may take, held while the run
+	// goes: a third, so Coach, the practice run it starts and one more fit.
+	NoPlanRunMicroUSD = 180_000
+	// NoPlanHoldFor is how long that's held for a run that never reports: past
+	// the longest a run goes (15 minutes in kiff/agents).
+	NoPlanHoldFor = 20 * time.Minute
 	// WarnPct is the first warning, as a share of what the period has; the
 	// second is at 100.
 	WarnPct = 80
@@ -216,13 +222,13 @@ func percent(used, has int64) int {
 // Allow is whether a new run may start on b, and why not. A taf's run
 // waits with the balance. Setup's (Coach's) doesn't while a plan runs and
 // Setup is within its fair use (setupSpent, the period's). On an account with
-// no plan two may start, until what's run there has cost NoPlanMicroUSD
-// (noPlanSpent, all of it): Setup, and a taf that waits for its person's Start
+// no plan two may start, while some of NoPlanMicroUSD was held for the run
+// (noPlanHeld, HoldNoPlanRun): Setup, and a taf that waits for its person's Start
 // (waits), whose every run is practice, since KIFF sends nothing of it. waits is
 // KIFF's own record (package starts), never what the run says of itself.
-func Allow(b Balance, setup, waits bool, setupSpent, noPlanSpent int64) (bool, string) {
+func Allow(b Balance, setup, waits bool, setupSpent, noPlanHeld int64) (bool, string) {
 	if b.Kind == BalanceNone && (setup || waits) {
-		if noPlanSpent < NoPlanMicroUSD {
+		if noPlanHeld > 0 {
 			return true, ""
 		}
 		return false, WhyNoPlan

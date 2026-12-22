@@ -60,7 +60,7 @@ type RunReport struct {
 	Refused, Declined int
 	// KeptUntil is when the runtime may delete the run; nil, kept.
 	KeptUntil *time.Time
-	// NoPlan: it ended while the account had no plan. Setup's runs then, and
+	// NoPlan: it started, or ended, while the account had no plan. Setup's runs then, and
 	// those of a taf that waits for its Start (Waits), are free: KIFF pays for
 	// them, within NoPlanMicroUSD.
 	NoPlan bool

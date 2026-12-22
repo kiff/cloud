@@ -83,6 +83,17 @@ CREATE INDEX IF NOT EXISTS billable_runs_period
 -- balance (on Solo: the included credits, then the packs); over_credits,
 -- what of them was past Solo's balance, which nothing pays for.
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS no_plan BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- What each run started with no plan may still cost, held from the account's one
+-- allowance until the run reports, or for a short time if it never does.
+CREATE TABLE IF NOT EXISTS cloud_meta.no_plan_holds (
+    id        BIGINT      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tenant_id TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    agent_id  TEXT        NOT NULL,
+    made_at   TIMESTAMPTZ NOT NULL,
+    micro_usd BIGINT      NOT NULL
+);
+CREATE INDEX IF NOT EXISTS no_plan_holds_tenant ON cloud_meta.no_plan_holds (tenant_id, made_at);
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS settled_at TIMESTAMPTZ NULL;
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS over_credits BIGINT NOT NULL DEFAULT 0;
 

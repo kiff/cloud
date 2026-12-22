@@ -148,6 +148,9 @@ var cloudMetaPruned = []pruneStep{
 	// Runs' browser seconds, once their period ended: by then each run was
 	// charged, with its report or alone.
 	{"run_browser", `DELETE FROM cloud_meta.run_browser WHERE tenant_id = $1 AND period_end < $2`},
+	// What a run started with no plan held and never let go: it lapsed within
+	// the hour.
+	{"no_plan_holds", `DELETE FROM cloud_meta.no_plan_holds WHERE tenant_id = $1 AND made_at < $2`},
 	// Phone line claims' holds once settled; an open hold stays until it's
 	// settled (the sweep releases one past its bound).
 	{"phone_holds", `DELETE FROM cloud_meta.phone_holds WHERE tenant_id = $1 AND settled_at < $2`},

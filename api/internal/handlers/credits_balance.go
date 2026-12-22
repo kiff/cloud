@@ -266,8 +266,8 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	b, from, to, err := h.balanceOf(r.Context(), t, nil)
-	var setupSpent, noPlanSpent int64
-	waits := false
+	var setupSpent, noPlanHeld int64
+	var waits, running bool
 	if err == nil && !setup && b.Kind == meter.BalanceNone {
 		waits, err = h.waits(r.Context(), id)
 	}
@@ -277,7 +277,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		// Counted from when the allowance last started: an account's first day,
 		// or an operator's Reset store billing (tenant.NoPlanAllowanceFrom).
 		since, _ := tenant.NoPlanAllowanceFrom(t)
-		noPlanSpent, err = h.ledger.NoPlanSpent(r.Context(), t.ID, since)
+		noPlanHeld, running, err = h.ledger.HoldNoPlanRun(r.Context(), t.ID, id.AgentID, since, h.now())
 	case setup:
 		setupSpent, err = h.ledger.SetupSpent(r.Context(), t.ID, from, to)
 	}
@@ -286,7 +286,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	allowed, why := meter.Allow(b, setup, waits, setupSpent, noPlanSpent)
+	allowed, why := meter.Allow(b, setup, waits, setupSpent, noPlanHeld)
 	if !allowed && setup && b.Kind == meter.BalanceNone && h.reviewAccounts[t.ID] {
 		// App Review's or a store test account: Coach answers on no plan
 		// whatever the no-plan allowance says, so a reviewer can always try
@@ -307,10 +307,14 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	if why != "" {
 		out["why"] = why
 	}
-	if allowed && b.Kind == meter.BalanceNone && noPlanSpent < meter.NoPlanMicroUSD {
-		// What's left of the no-plan allowance, for the runtime to stop the run
-		// at: the check here is made before a run, and its cost is known after.
-		out["left_micro_usd"] = meter.NoPlanMicroUSD - noPlanSpent
+	if noPlanHeld > 0 {
+		// The most this run may cost, held for it: the runtime stops it there.
+		out["left_micro_usd"] = noPlanHeld
+	}
+	if !allowed && running {
+		// The allowance isn't used up: other runs hold the rest until they end. So
+		// nobody is told they need a plan when a minute's wait is enough.
+		out["running"] = true
 	}
 	writeJSON(w, http.StatusOK, out)
 }

@@ -38,6 +38,14 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 	if err := runBrowserLock(ctx, tx, r.Tenant, r.Run); err != nil {
 		return RunEntry{}, false, err
 	}
+	held, err := dropNoPlanHold(ctx, tx, r)
+	if err != nil {
+		return RunEntry{}, false, err
+	}
+	if held {
+		// KIFF holds for two only: Setup, and a taf that waits for its Start.
+		r.NoPlan, r.Waits = true, !r.Setup
+	}
 	e := ClassifyRun(r, spent)
 	tag, err := tx.Exec(ctx, `
 		INSERT INTO cloud_meta.billable_runs (tenant_id, run_id, agent_id, runtime_agent, setup, trigger, source,
@@ -62,6 +70,7 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 			 WHERE tenant_id = $1 AND run_id = $2`, r.Tenant, r.Run), r.Tenant); err != nil {
 			return RunEntry{}, false, fmt.Errorf("meter: run %s: %w", r.Run, err)
 		}
+		return e, false, nil // sent again: what's held is another run's, so nothing is kept
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return RunEntry{}, false, fmt.Errorf("meter: keep run %s: %w", r.Run, err)
