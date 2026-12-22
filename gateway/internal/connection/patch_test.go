@@ -111,6 +111,9 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 	}
 	// A re-record that fails leaves the record cleared, "not known yet",
 	// which a Card draft opens nothing for: never the old fields' class.
+	if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET amount_unit_said = true WHERE tenant_id = 'tenant-a' AND name = 'invoice'`); err != nil {
+		t.Fatal(err)
+	}
 	r.h.RecordClasses = func(context.Context, string) error { return errors.New("the catalog is down") }
 	if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": true, "vendor_pins": pins}); status != http.StatusNoContent {
 		t.Fatalf("a change whose re-record fails is still kept: %d %s", status, body)
@@ -127,12 +130,6 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 		t.Fatalf("class_hands_out after a failed re-record: %v %v", handsOut, err)
 	}
 	// So is whether every call says its currency: a relay can take away the argument that fixed it.
-	if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET amount_unit_said = true WHERE tenant_id = 'tenant-a' AND name = 'invoice'`); err != nil {
-		t.Fatal(err)
-	}
-	if status, body := patch("connector-a", "invoice", map[string]any{"app": "qonto", "destructive_hint": false, "vendor_pins": pins}); status != http.StatusNoContent {
-		t.Fatalf("another change: %d %s", status, body)
-	}
 	var said bool
 	if err := r.store.Pool.QueryRow(ctx, `SELECT amount_unit_said FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&said); err != nil || said {
 		t.Fatalf("amount_unit_said after a failed re-record: %v %v", said, err)
