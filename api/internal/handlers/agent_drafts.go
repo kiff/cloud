@@ -1344,12 +1344,12 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg
 	}
 	cards := plan.cards
-	if !saidMoneyRuns(cur.Lines) {
-		// They read that each payment asks: a draft from before a total was
-		// enough, or from before the tool named its currency. So it asks.
-		for i := range cards {
-			cards[i] = mandate.AsSignedNow(cards[i], func(string, string) string { return "" })
-		}
+	// A payment they read asks, asks: its tool named no currency yet, or a
+	// total wasn't enough when they read it. Tool by tool, since a line that
+	// says one goes ahead says nothing of another.
+	told := saidMoneyRuns(cur.Lines)
+	for i := range cards {
+		cards[i] = mandate.WithTotalsOf(cards[i], told)
 	}
 	if msg := picks.applyTo(cards); msg != "" {
 		return agentdrafts.D{}, http.StatusBadRequest, msg

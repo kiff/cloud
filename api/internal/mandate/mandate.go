@@ -433,6 +433,24 @@ func AsSignedNow(m Mandate, unitOf func(action, param string) string) Mandate {
 	return m
 }
 
+// WithTotalsOf is m with the mark that a total is enough (Opening.Total) only
+// on the actions told says its owner was told go ahead: each payment of any
+// other asks.
+func WithTotalsOf(m Mandate, told func(action string) bool) Mandate {
+	m.Grants = slices.Clone(m.Grants)
+	for i, g := range m.Grants {
+		if told(g.Action) {
+			continue
+		}
+		g.Opens = slices.Clone(g.Opens)
+		for j := range g.Opens {
+			g.Opens[j].Total = ""
+		}
+		m.Grants[i] = g
+	}
+	return m
+}
+
 // Classes K4 refuses until a grant opens them.
 const (
 	ClassIrreversible = contract.ClassIrreversible

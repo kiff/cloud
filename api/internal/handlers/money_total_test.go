@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
@@ -99,5 +101,67 @@ func TestACallsCurrencyIsTheGatewaysWord(t *testing.T) {
 	}
 	if own, _ := takeClass(t.Context(), spec, prop); own.amountUnit != "" {
 		t.Errorf("the agent's own call: %q", own.amountUnit)
+	}
+}
+
+// payoutYAML is refund's contract with a second payment tool like it.
+var payoutYAML = strings.Replace(strings.Replace(refundCentsYAML, "permissions:\n", strings.ReplaceAll(refundCentsYAML[strings.Index(refundCentsYAML, "  - name: refund\n"):strings.Index(refundCentsYAML, "permissions:\n")], "refund", "payout")+"permissions:\n", 1), "[tools.refund]\n", "[tools.refund, tools.payout]\n", 1)
+
+// Invariant: a payment runs on its own only if the line they read said so of that payment's own tool
+// Category: money
+// Attack: two payment tools on one draft; one is read as going ahead, the other as asking, or as one KIFF can't tell yet; the
+// other's connection names its currency between the reading and the tap, and its Card is signed so that it pays alone
+// Refused: each Card carries the mark only for the tool whose own line, or whose kind's one line, said it goes ahead
+func TestAPaymentReadAsAskingIsNeverSignedToRun(t *testing.T) {
+	money := tooloutcome.ToolClass{Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents"}
+	named := money
+	named.AmountUnit = "EUR"
+	for name, row := range map[string]struct {
+		payout tooloutcome.ToolClass // as KIFF knew it when they read it
+		says   string                // what they read of it
+		mark   string
+	}{
+		"both name their currency":           {named, "Money: goes ahead", "EUR"},
+		"its currency named after they read": {money, "payout: asks you first", ""},
+		"its class known after they read":    {tooloutcome.ToolClass{Class: "irreversible", Unknown: true, HandsOutRead: true}, "If it can't tell what a step would do, it asks you first.", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tools := classedTools{"refund": named, "payout": row.payout}
+			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+			card := func(action string) map[string]any {
+				c := saidCard(action, "money", map[string]any{"quantity": "sum(amount_cents)", "limit": 20000, "window": "rolling_7d"})
+				opens := []map[string]any{{"class": "money", "within": true}}
+				if tools[action].Unknown {
+					opens = append(opens, map[string]any{"class": "irreversible"})
+				}
+				c["grants"].([]map[string]any)[0]["opens"] = opens
+				return c
+			}
+			sent := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("refund"), card("payout")}})
+			var d map[string]any
+			if err := json.Unmarshal(sent.Body.Bytes(), &d); err != nil || sent.Code != http.StatusCreated {
+				t.Fatalf("draft: %d %s", sent.Code, sent.Body)
+			}
+			if _, said := groupsOf(t, d); !slices.Contains(said, row.says) {
+				t.Fatalf("they read %q, want %q among them", said, row.says)
+			}
+			tools["payout"] = named
+			if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusOK {
+				t.Fatalf("confirm: %d %s", rr.Code, rr.Body)
+			}
+			for action, want := range map[string]string{"refund": "EUR", "payout": row.mark} {
+				m := r.cardTerms("rae-" + action)
+				if got := m.Grants[0].Opens[0].Total; got != want {
+					t.Errorf("%s issued with %q, want %q", action, got, want)
+				}
+				gate := gateLimits
+				if want == "" {
+					gate = gateAsks
+				}
+				if v := gateOf(m, m.Grants[0], named); v.gate != gate {
+					t.Errorf("each %s gets %s, want %s", action, v.gate, gate)
+				}
+			}
+		})
 	}
 }
