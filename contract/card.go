@@ -97,10 +97,6 @@ type CardAggregate struct {
 	// other rules bind, exactly 10,000 calls a calendar day, for no item.
 	// A guard is enforced like any total and signed with the Card; only its
 	// words differ.
-	// "data" is a total KIFF fills from a tool's own data: exactly one call
-	// per object, for ever, on a Card of money tools that each act on one
-	// existing object (a refund on its charge). Every origin but "owner" is
-	// KIFF's (KIFFOrigins), never a figure the owner chose.
 	Origin string `json:"origin,omitempty"`
 }
 
@@ -182,7 +178,3 @@ type CardResources struct {
 	Parameter string   `json:"parameter"`
 	Values    []string `json:"values"`
 }
-
-// KIFFOrigins are the origins of totals KIFF sets itself, never the owner: a
-// reader takes a total with one of these as KIFF's, whatever its figure.
-var KIFFOrigins = []string{"guard", "data"}

@@ -110,16 +110,16 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	v := gateView{class: class, gate: baseGate(m, g, class, provedBy, tc.Amount)}
 	if class == mandate.ClassMoney && (v.gate == gateAsks || v.gate == gateLimits) {
 		switch {
-		case mandate.MoneyBoundedOn(m, g, tc.Amount, tc.Object, beside, now, false):
+		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, false):
 			v.gate = gateLimits
-		case mandate.MoneyBoundedOn(m, g, tc.Amount, tc.Object, beside, now, true):
+		case mandate.MoneyBounded(m, g, tc.Amount, beside, now, true):
 			v.gate, v.why = gateAsks, gateWhySignedBeforeWithin
 		default:
 			v.gate = gateAsks
 			// Asks because the owner set no figure that bounds it: which
 			// one is missing, from the same read, for a tool that carries an
 			// amount (a lookup has none to bound).
-			if b := mandate.MoneyBoundsOn(m, g, tc.Amount, tc.Object, beside, now, true); tc.Amount != "" && b.Opens {
+			if b := mandate.MoneyBoundsOf(m, g, tc.Amount, beside, now, true); tc.Amount != "" && b.Opens {
 				v.why, v.limit = gateWhyNoOwnerFigures, missingFigures(b)
 			}
 		}
@@ -128,7 +128,7 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 		// those openings' lines don't say each call asks.
 		if v.gate == gateAsks {
 			for i, o := range g.Opens {
-				if o.Class == mandate.ClassMoney && mandate.MoneyOpeningBoundedOn(m, g, o, tc.Amount, tc.Object, beside, now) {
+				if o.Class == mandate.ClassMoney && mandate.MoneyOpeningBounded(m, g, o, tc.Amount, beside, now) {
 					v.within = append(v.within, i)
 				}
 			}

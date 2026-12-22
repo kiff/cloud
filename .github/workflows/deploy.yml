@@ -84,7 +84,6 @@ jobs:
           # KIFF's safety ceiling on accept reaches api.env the same way: unset, written empty (off); "on", as given.
           grep -q '^KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_GUARD_ON_ACCEPT_TENANTS=\${KIFF_GUARD_ON_ACCEPT_TENANTS}$' "$RUNNER_TEMP/command.txt"
-          grep -q '^KIFF_ONCE_PER_OBJECT_TENANTS=\${KIFF_ONCE_PER_OBJECT_TENANTS}$' "$RUNNER_TEMP/command.txt"
           # The money operators reach api.env: unset, written empty (every money write refused); set, as given.
           grep -q '^KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_OPS_MONEY_SUBJECTS=""$' "$RUNNER_TEMP/command.txt"
@@ -310,7 +309,6 @@ jobs:
       # The accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated: ids, so a secret, never
       # a variable a job's log prints. Unset: none.
       KIFF_GUARD_ON_ACCEPT_TENANTS: ${{ secrets.KIFF_GUARD_ON_ACCEPT_TENANTS }}
-      KIFF_ONCE_PER_OBJECT_TENANTS: ${{ secrets.KIFF_ONCE_PER_OBJECT_TENANTS }}
       # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
       # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
       KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}

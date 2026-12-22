@@ -177,17 +177,8 @@ func validateGuard(agg Aggregate) error {
 	case OriginOwner:
 		return nil
 	case OriginGuard:
-	case OriginData:
-		// KIFF's fill from a tool's data is exactly one call per object, for
-		// ever: no other figure, window or item may be marked as KIFF's.
-		if agg.Quantity.Kind != KindCount || agg.Quantity.Per == "" || agg.Limit != 1 || agg.Window != WindowLifetime ||
-			agg.EffectiveMeasure() != MeasureAttempts || len(agg.ExtraRoom) > 0 {
-			return fmt.Errorf("%w: KIFF's total from a tool's data is exactly 1 call per object, for ever: got %s %d %s",
-				ErrInvalidMandate, agg.Quantity, agg.Limit, agg.Window)
-		}
-		return nil
 	default:
-		return fmt.Errorf("%w: origin must be \"owner\", \"guard\" or \"data\", got %q", ErrInvalidMandate, agg.Origin)
+		return fmt.Errorf("%w: origin must be \"owner\" or \"guard\", got %q", ErrInvalidMandate, agg.Origin)
 	}
 	if agg.Quantity.Kind != KindCount || agg.Quantity.Per != "" || agg.Limit != GuardLimit ||
 		agg.Window != WindowCalendarDay || agg.EffectiveMeasure() != MeasureAttempts || len(agg.ExtraRoom) > 0 {

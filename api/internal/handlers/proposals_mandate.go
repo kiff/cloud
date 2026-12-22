@@ -305,7 +305,6 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		Resources:      resources,
 		Unreadable:     unreadable,
 		Declares:       declaredStrings(spec, prop.ActionName),
-		ObjectArg:      h.objectArg(ctx, id.Tenant, cardDomain, prop.ActionName),
 		Observe:        observing(ctx),
 		TafAbout:       words.about,
 		TafReason:      words.reason,
@@ -757,20 +756,4 @@ func (h *ProposalsHandler) heldWhy(ctx context.Context, tenantID string, spec do
 		}
 	}
 	return out
-}
-
-// objectArg is the argument action's tool acts on one existing object by
-// (objectOf), on an account where one call per object bounds money; "" on
-// any other, or when the tools' classes can't be read (no bound is read).
-// A gateway call's alone: the object is KIFF's record of the gateway's
-// tool, never anything the call itself sends.
-func (h *ProposalsHandler) objectArg(ctx context.Context, tenantID, cardDomain, action string) string {
-	if h.toolClasses == nil || !h.oncePerObjectTenants[tenantID] || cardDomain != gatewayDomain {
-		return ""
-	}
-	classes, err := h.toolClasses.ToolClasses(ctx, tenantID)
-	if err != nil {
-		return ""
-	}
-	return objectOf(classes[action])
 }

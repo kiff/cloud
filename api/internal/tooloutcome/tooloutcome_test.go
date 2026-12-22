@@ -356,44 +356,6 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 			t.Errorf("%s: HandsOut %v HandsOutEvery %v HandsOutRead %v, want %v", name, tc.HandsOut, tc.HandsOutEvery, tc.HandsOutRead, want)
 		}
 	}
-	// The object a tool acts on, and the one its lookup reads: none until the
-	// gateway has the columns, then as stored, a unit lookup's argument first.
-	if tc := got["reviewed"]; tc.Resource != "" || tc.LookupArg != "" {
-		t.Fatalf("before resource_arg and the lookups: %+v", tc)
-	}
-	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN resource_arg text NOT NULL DEFAULT '', ADD COLUMN unit_lookup jsonb, ADD COLUMN amount_lookup jsonb;
-		INSERT INTO gateway.tools (tenant_id, name, class, resource_arg, unit_lookup, amount_lookup) VALUES
-		('t1', 'refund', 'money', 'charge', '{"tool":"read_charge","argument":"charge","path":"currency"}', NULL),
-		('t1', 'dispute', 'money', 'dispute', NULL, '{"tool":"read_dispute","argument":"dispute","path":"amount"}')`); err != nil {
-		t.Fatal(err)
-	}
-	got, err = r.ToolClasses(ctx, "t1")
-	if err != nil || got["refund"].Resource != "charge" || got["refund"].LookupArg != "charge" || got["dispute"].LookupArg != "dispute" || got["reviewed"].Resource != "" {
-		t.Fatalf("after resource_arg and the lookups: %+v %+v %v", got["refund"], got["dispute"], err)
-	}
-	// The vendor's own names, where a tool's schema says them (x-vendor-param): the lookup tool's for its argument,
-	// the tool's own for its resource; none said reads "", so the names themselves are the vendor's.
-	if got["refund"].ResourceVendor != "" || got["refund"].LookupVendor != "" {
-		t.Fatalf("before any x-vendor-param: %+v", got["refund"])
-	}
-	// Read only on a relay's tool (vendor_tool set, planque's narrowing). A vendor's own server's x-vendor-param reads
-	// "", so its schema can't make a lookup read the object a money tool acts on.
-	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS input_schema jsonb;
-		ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_tool text NOT NULL DEFAULT '';
-		INSERT INTO gateway.tools (tenant_id, name, class, resource_arg, unit_lookup, input_schema, vendor_tool) VALUES
-		('t1', 'refund_v', 'money', 'charge', '{"tool":"read_v","argument":"id","path":"currency"}', '{"properties":{"charge":{"type":"string"}}}', 'create_refund'),
-		('t1', 'read_v', 'money', '', NULL, '{"properties":{"id":{"type":"string","x-vendor-param":"charge"}}}', 'stripe_api_read'),
-		('t1', 'payout_o', 'money', 'account', '{"tool":"read_o","argument":"payment","path":"currency"}', '{"properties":{"account":{"type":"string","x-vendor-param":"account"}}}', ''),
-		('t1', 'read_o', 'money', '', NULL, '{"properties":{"payment":{"type":"string","x-vendor-param":"account"}}}', '')`); err != nil {
-		t.Fatal(err)
-	}
-	got, err = r.ToolClasses(ctx, "t1")
-	if tc := got["refund_v"]; err != nil || tc.Resource != "charge" || tc.LookupArg != "id" || tc.LookupVendor != "charge" || tc.ResourceVendor != "" {
-		t.Fatalf("the vendor's names: %+v %v", tc, err)
-	}
-	if tc := got["payout_o"]; tc.ResourceVendor != "" || tc.LookupVendor != "" {
-		t.Fatalf("a vendor's own server's x-vendor-param, off a relay, was read: %+v", tc)
-	}
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call
