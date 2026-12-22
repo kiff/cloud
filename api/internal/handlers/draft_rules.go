@@ -71,12 +71,8 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		b, _ := json.Marshal(c)
 		cards = append(cards, b)
 	}
-	if len(cards) == 0 {
-		why := "these rules are the ones already in force"
-		if len(written.Ends) > 0 {
-			why = "these rules only take something away; end that Card itself"
-		}
-		return nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", why)
+	if len(cards) == 0 && len(written.Ends) == 0 {
+		return nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", "these rules are the ones already in force")
 	}
 	return cards, written.Ends, nil
 }

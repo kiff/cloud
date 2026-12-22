@@ -194,12 +194,13 @@ type draftPlan struct {
 // its agent must be new. With retireRest, the agent's other Cards, held
 // alone and in force, are retired on confirmation: a restore of the Cards
 // a version ran under brings back exactly those (kiff/tafs#107). A Card
-// named in retire.ids is retired the same way: a rule its owner took away.
+// named in retire.ids is retired the same way: a rule its owner took away,
+// and a draft that only takes some away has no Cards of its own.
 func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, raw []json.RawMessage, noTools bool, retire retiring) (draftPlan, int, string) {
 	switch {
 	case noTools && len(raw) > 0:
 		return draftPlan{}, http.StatusBadRequest, "a draft with no_tools has no Cards"
-	case !noTools && (len(raw) == 0 || len(raw) > maxDraftCards):
+	case !noTools && len(raw) == 0 && len(retire.ids) == 0, len(raw) > maxDraftCards:
 		return draftPlan{}, http.StatusBadRequest, "a draft has between 1 and 20 Cards, or none with no_tools"
 	}
 	existing, err := h.store.List(r.Context(), tenantID)
@@ -216,7 +217,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 	}
 	var plan draftPlan
 	plan.revision = len(held) > 0
-	if noTools && plan.revision {
+	if noTools && plan.revision && len(retire.ids) == 0 {
 		return draftPlan{}, http.StatusConflict, "this agent already holds Cards; a draft with no_tools starts a new agent"
 	}
 	now := h.now()
@@ -465,7 +466,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	var retire retiring
-	if len(body.Rules) > 0 {
+	if body.Rules != nil {
 		cards, ends, refusal := h.cardsFromRules(r, tenantID, agentID, body)
 		if refusal != nil {
 			writeJSON(w, refusal.status, refusal.body)
@@ -566,7 +567,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var retire retiring
-	if len(body.Rules) > 0 {
+	if body.Rules != nil {
 		agentID, err := agents.NormalizeID(body.AgentID)
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "agent_id: " + err.Error()})
@@ -873,7 +874,7 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 	v := map[string]any{"id": d.ID, "agent_id": d.AgentID, "label": d.Label, "status": d.Status, "version": d.Version,
 		"cards": cards, "created_by": d.CreatedBy, "created_at": d.CreatedAt, "expires_at": d.ExpiresAt, "review_url": "/agent-drafts/" + d.ID,
 		"card_title": cardTitle(d.Label, w)}
-	if len(cards) == 0 {
+	if len(cards) == 0 && len(d.Retires) == 0 {
 		v["no_tools"] = true // an agent that holds no Card (kiff/agents#91)
 	}
 	if d.Replaces != nil {
@@ -1388,7 +1389,8 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	}
 	var raw []json.RawMessage
 	_ = json.Unmarshal(cur.Cards, &raw)
-	// A draft is stored with no Cards only when it asked for no tools.
+	// A draft is stored with no Cards when it asked for no tools, or only
+	// takes some away.
 	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, retiringOf(cur))
 	if status != 0 {
 		return agentdrafts.D{}, status, "the draft could not be confirmed: " + msg
@@ -1462,6 +1464,11 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	for i := range cards {
 		cards[i].FromHold = cur.FromHold // the revision says where it came from
 		cards[i].DraftID = cur.ID        // and the Card which draft issued it
+	}
+	if len(cards) == 0 && len(retire) > 0 {
+		issue = func(ctx context.Context, _ []mandate.Mandate, _ string, expect map[string]int64, retire []string, at time.Time) error {
+			return h.store.EndAll(ctx, tenantID, retire, expect, at)
+		}
 	}
 	if err := issue(ctx, cards, issuerOf(id), expect, retire, h.now()); err != nil {
 		if errors.Is(err, mandate.ErrCardRevised) {

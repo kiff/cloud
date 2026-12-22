@@ -79,7 +79,7 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		}
 		body["openings_digest"] = shown["openings_digest"]
 		code, out := post("/v1/me/agent-drafts", body)
-		if code == http.StatusCreated && len(shown["cards"].([]any)) != len(out["cards"].([]any)) {
+		if code == http.StatusCreated && count(shown["cards"]) != count(out["cards"]) {
 			t.Fatalf("shown %v, stored %v", shown["cards"], out["cards"])
 		}
 		return code, out
@@ -133,6 +133,31 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		}
 	}
 
+	// Only taken away: posting goes, nothing is written again, and the Card that held it ends on the yes.
+	all := []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{limit(20000, "calendar_day", "refused")}},
+		map[string]any{"tool": "read_charge", "each_call": "runs"}, map[string]any{"tool": "post_message", "each_call": "runs"}}
+	stands = inForce()
+	code, out = sign(all[:1])
+	if code != http.StatusCreated || out["status"] != "confirmed" || out["cards"] != nil && len(out["cards"].([]any)) != 0 || len(out["retires"].([]any)) != 1 || out["no_tools"] == true {
+		t.Fatalf("only taken away: %d %v", code, out)
+	}
+	left := inForce()
+	if len(left) != len(stands)-1 {
+		t.Fatalf("taken away: in force %v, were %v", left, stands)
+	}
+	for id, n := range left {
+		if stands[id] != n {
+			t.Errorf("Card %s was written again: revision %d, was %d", id, n, stands[id])
+		}
+	}
+	// Everything taken away: nothing is left in force.
+	if code, out = sign([]any{}); code != http.StatusCreated || len(inForce()) != 0 {
+		t.Fatalf("all of it taken away: %d %v, in force %v", code, out, inForce())
+	}
+	if code, out = sign(all); code != http.StatusCreated {
+		t.Fatalf("agreed again: %d %v", code, out)
+	}
+
 	for name, c := range map[string]struct {
 		body map[string]any
 		code int
@@ -165,6 +190,12 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")
 	}
+}
+
+// count is how many a list read from JSON holds, none for null.
+func count(v any) int {
+	l, _ := v.([]any)
+	return len(l)
 }
 
 func mapKeys(m map[string]int64) []string {
