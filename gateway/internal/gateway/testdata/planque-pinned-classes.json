@@ -230,7 +230,7 @@
   {
    "file": "hubspot.json",
    "sha256":
-    "9164af450d54c35b975f0867b8646787dfb9aae70c654a70d0c53d46f65554e5"
+    "d6aaa3fe495b818b1f321ec6581d9ff1e5ef78002b96fb5e93ec5d0478fc82b8"
   },
   {
    "file": "intercom.json",
@@ -320,7 +320,7 @@
   {
    "file": "pipedrive.json",
    "sha256":
-    "d0f3275ab326da185a94e96b5e3b6422e7c01d7122585233b2caa449591883d2"
+    "eb135fef66603b8cda7e41fbf8c77b7bc36f897764bc94da2a598b6a7c791ac9"
   },
   {
    "file": "qonto.json",
@@ -375,7 +375,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "73a81796faaf580feeb9d53976410ea69f044b71644a57892d92bdb4032c77e7"
+    "8d10ca2882dc7b08696921f53648dfe1d7a89054a92680ba96869574b42baeab"
   },
   {
    "file": "supabase.json",
@@ -410,7 +410,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "e4ebd1f0c09b790a089035b57a02bd47154782c2c5fa2cbfdd2f49955fcb7249"
+    "26984782cb70f2f238cd7a794e7ca2d50c57b2009d6a0e8bf94f2eb024e0363b"
   },
   {
    "file": "zoho-books.json",

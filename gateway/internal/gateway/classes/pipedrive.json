@@ -65,7 +65,11 @@
     "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPerson",
     "known": "matched",
     "published": "version 2.0.0, read 2026-12-22",
-    "inputs": "1a18a64cecfc107f"
+    "inputs": [
+     "custom_fields",
+     "id",
+     "include_fields"
+    ]
    }
   },
   {
@@ -79,7 +83,23 @@
     "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPersons",
     "known": "matched",
     "published": "version 2.0.0, read 2026-12-22",
-    "inputs": "6a1f25afda09cd94"
+    "inputs": [
+     "cursor",
+     "custom_fields",
+     "deal_id",
+     "filter_id",
+     "ids",
+     "include_fields",
+     "include_labels",
+     "include_option_labels",
+     "limit",
+     "org_id",
+     "owner_id",
+     "sort_by",
+     "sort_direction",
+     "updated_since",
+     "updated_until"
+    ]
    }
   },
   {
@@ -93,7 +113,26 @@
     "page": "https://developers.pipedrive.com/docs/api/v1/Deals#getDeals",
     "known": "matched",
     "published": "version 2.0.0, read 2026-12-22",
-    "inputs": "6125bca701ada036"
+    "inputs": [
+     "cursor",
+     "custom_fields",
+     "filter_id",
+     "ids",
+     "include_fields",
+     "include_labels",
+     "include_option_labels",
+     "limit",
+     "org_id",
+     "owner_id",
+     "person_id",
+     "pipeline_id",
+     "sort_by",
+     "sort_direction",
+     "stage_id",
+     "status",
+     "updated_since",
+     "updated_until"
+    ]
    }
   },
   {
@@ -107,7 +146,11 @@
     "page": "https://developers.pipedrive.com/docs/api/v1/Organizations#getOrganization",
     "known": "matched",
     "published": "version 2.0.0, read 2026-12-22",
-    "inputs": "1a18a64cecfc107f"
+    "inputs": [
+     "custom_fields",
+     "id",
+     "include_fields"
+    ]
    }
   }
  ]

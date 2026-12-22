@@ -1161,6 +1161,8 @@ type tableTool struct {
 	// looks is how we know which vendor call the tool makes (looks, practice.go),
 	// or "" when nobody read what it does.
 	looks string
+	// looksInputs are the inputs its row was read with, nil when it doesn't say.
+	looksInputs []string
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -1305,7 +1307,7 @@ func loadTables() {
 					tablesErr = fmt.Errorf("classes/%s: %s's look %s", e.Name(), tool.Name, msg)
 					return
 				}
-				tt.looks = tool.Looks.Known
+				tt.looks, tt.looksInputs = tool.Looks.Known, tool.Looks.Inputs
 			}
 			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
 				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {

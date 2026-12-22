@@ -276,7 +276,13 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/get-contact",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "4da06fe5b9d64313"
+    "inputs": [
+     "archived",
+     "associations",
+     "contactId",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -290,7 +296,14 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/get-contacts",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "f2b0f74cdcb51d02"
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -304,7 +317,15 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/search/search-contacts",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "5e18dd099259eaf1"
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
    }
   },
   {
@@ -318,7 +339,13 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/get-company",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "d58ea18fca6119ce"
+    "inputs": [
+     "archived",
+     "associations",
+     "companyId",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -332,7 +359,14 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/get-companies",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "f2b0f74cdcb51d02"
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -346,7 +380,16 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/search/search-companies",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "21b58155bc2f7b30"
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "filter_groups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
    }
   },
   {
@@ -360,7 +403,13 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/get-deal",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "d34a397470e9767b"
+    "inputs": [
+     "archived",
+     "associations",
+     "dealId",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -374,7 +423,14 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/get-deals",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "f2b0f74cdcb51d02"
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -388,7 +444,15 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/search/search-deals",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "5e18dd099259eaf1"
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
    }
   },
   {
@@ -402,7 +466,13 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/get-ticket",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "ba2c5d5269cbd53d"
+    "inputs": [
+     "archived",
+     "associations",
+     "properties",
+     "propertiesWithHistory",
+     "ticketId"
+    ]
    }
   },
   {
@@ -416,7 +486,14 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/get-tickets",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "f2b0f74cdcb51d02"
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
    }
   },
   {
@@ -430,7 +507,15 @@
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/search/search-tickets",
     "known": "matched",
     "published": "version 3, read 2026-12-22",
-    "inputs": "5e18dd099259eaf1"
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
    }
   }
  ]

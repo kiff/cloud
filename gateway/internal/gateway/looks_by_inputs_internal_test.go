@@ -1,8 +1,6 @@
 package gateway
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -68,10 +66,9 @@ type toolInputs struct {
 	Adds  []string `json:"adds"`
 }
 
-func (i toolInputs) hash() string {
-	list := func(in []string) string { return strings.Join(slices.Sorted(slices.Values(in)), ",") }
-	sum := sha256.Sum256([]byte("needs:" + list(i.Needs) + "|takes:" + list(i.Takes) + "|adds:" + list(i.Adds)))
-	return hex.EncodeToString(sum[:8])
+// all are the tool's inputs in one list, as its row says them.
+func (i toolInputs) all() []string {
+	return slices.Sorted(slices.Values(slices.Concat(i.Needs, i.Takes, i.Adds)))
 }
 
 func looksByInputs(t *testing.T, app, file string) {
@@ -122,8 +119,8 @@ func looksByInputs(t *testing.T, app, file string) {
 		if row.Looks.Published == "" {
 			t.Errorf("%s: names no version of the vendor's description", row.Name)
 		}
-		if got := tool.hash(); row.Looks.Inputs != got {
-			t.Errorf("%s: its inputs are %s and its row was read at %q: read the tool and its call again", row.Name, got, row.Looks.Inputs)
+		if got := tool.all(); !slices.Equal(row.Looks.Inputs, got) {
+			t.Errorf("%s: its inputs are %v and its row was read with %v: read the tool and its call again", row.Name, got, row.Looks.Inputs)
 		}
 		if !slices.ContainsFunc(data.Calls, func(c vendorCall) bool {
 			return c.Call == row.Looks.Call && c.fits(tool.Needs, tool.Takes)
@@ -146,5 +143,33 @@ func looksByInputs(t *testing.T, app, file string) {
 	// the one that deletes it.
 	if fit := writes([]string{"one_id"}, nil); !slices.ContainsFunc(fit, func(c string) bool { return strings.HasPrefix(c, "DELETE ") }) {
 		t.Errorf("one id fits no delete: %v", fit)
+	}
+}
+
+// Invariant: a look is made only by the tool somebody read
+// Category: authority
+// Attack: a tool that takes an input its row was never read with (expand, which answers another record), says it takes others, hides
+// one behind anyOf, or whose inputs can't be read
+// Refused: it's decided and never sent; the tool as read, or narrowed to fewer inputs, is looked at
+func TestALookIsOnlyTheToolThatWasRead(t *testing.T) {
+	for name, c := range map[string]struct {
+		schema string
+		sure   bool
+	}{
+		"as read":                      {`{"type":"object","properties":{"limit":{},"ending_before":{},"starting_after":{}}}`, true},
+		"narrowed to fewer":            {`{"type":"object","properties":{"limit":{}},"additionalProperties":false}`, true},
+		"with the call's id":           {`{"type":"object","properties":{"limit":{},"planque_operation":{}}}`, true},
+		"renamed by its connection":    {`{"type":"object","properties":{"how_many":{"type":"integer","x-vendor-param":"limit"}}}`, true},
+		"one more":                     {`{"type":"object","properties":{"limit":{},"expand":{}}}`, false},
+		"one more, under a known name": {`{"type":"object","properties":{"limit":{"x-vendor-param":"expand"}}}`, false},
+		"any other":                    {`{"type":"object","properties":{"limit":{}},"additionalProperties":true}`, false},
+		"one behind anyOf":             {`{"type":"object","properties":{"limit":{}},"anyOf":[{"properties":{"expand":{}}}]}`, false},
+		"unreadable":                   {`[`, false},
+		"none said":                    {``, false},
+	} {
+		x := Tool{App: "stripe", VendorTool: "STRIPE_LIST_COUPONS", UpstreamTool: "STRIPE_LIST_COUPONS", ReadOnly: true, IdempotencyArg: "planque_operation", InputSchema: json.RawMessage(c.schema)}
+		if got := x.howLookIsKnown() != ""; got != c.sure {
+			t.Errorf("%s: looked at %v, want %v", name, got, c.sure)
+		}
 	}
 }

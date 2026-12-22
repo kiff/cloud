@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/contract"
@@ -40,10 +42,50 @@ func (t Tool) surelyReads(params map[string]any) bool {
 // none.
 func (t Tool) howLookIsKnown() string {
 	row, ok := tableEntry(t.App, t.classedName())
-	if !ok || row.class != ClassRead {
+	if !ok || row.class != ClassRead || row.looksInputs != nil && !t.takesOnly(row.looksInputs) {
 		return ""
 	}
 	return row.looks
+}
+
+// takesOnly says whether the tool as it runs takes no input but these, the ones
+// somebody read. A tool may take fewer: a connection narrowed to one folder does.
+// One it takes that nobody read may do anything (Stripe's expand answers another
+// record), so the tool isn't the one its row was read for. An input a connection
+// renames counts by the vendor's own name (planque's x-vendor-param), and the
+// call's id is planque's. A schema that can't be read, or that may name inputs
+// anywhere but in its properties, isn't one that takes only these.
+func (t Tool) takesOnly(inputs []string) bool {
+	var schema map[string]any
+	if json.Unmarshal(t.InputSchema, &schema) != nil || schema == nil {
+		return false
+	}
+	for k := range schema {
+		if !schemaWalked[k] || k == "anyOf" || k == "oneOf" || k == "allOf" || k == "patternProperties" {
+			return false
+		}
+	}
+	if more := schema["additionalProperties"]; more != nil && more != false {
+		return false
+	}
+	props, ok := schema["properties"].(map[string]any)
+	if !ok && schema["properties"] != nil {
+		return false
+	}
+	for name, p := range props {
+		if name == t.IdempotencyArg && name != "" {
+			continue
+		}
+		if prop, _ := p.(map[string]any); prop != nil {
+			if vendor, renamed := prop["x-vendor-param"].(string); renamed {
+				name, _, _ = strings.Cut(vendor, ".")
+			}
+		}
+		if !slices.Contains(inputs, name) {
+			return false
+		}
+	}
+	return true
 }
 
 // looks is what a person read about a tool the table says only reads: the call
@@ -58,11 +100,11 @@ type looks struct {
 	// Known is one of contract.PracticeKnown.
 	Known string `json:"known"`
 	// Published is the version of the vendor's own description of its API the row
-	// was held to, and Inputs a hash of the tool's inputs as they were read, for an
-	// app whose vendor publishes one (looks_by_inputs_internal_test.go): inputs
-	// read again and found different fail the build until somebody reads the row.
-	Published string `json:"published,omitempty"`
-	Inputs    string `json:"inputs,omitempty"`
+	// was held to, for an app whose vendor publishes one, and Inputs the tool's
+	// inputs as they were read. A tool that takes another as it runs is no look
+	// (takesOnly) until somebody reads its row again.
+	Published string   `json:"published,omitempty"`
+	Inputs    []string `json:"inputs,omitempty"`
 }
 
 // postsThatOnlyRead are the vendors' calls that only read though they're a POST,

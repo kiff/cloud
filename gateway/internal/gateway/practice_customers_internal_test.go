@@ -38,8 +38,8 @@ func TestAPracticeRunLooksAtCustomersAndTickets(t *testing.T) {
 	} {
 		for name, want := range names {
 			x := Tool{Name: "x", App: app, VendorTool: name, UpstreamTool: name, ReadOnly: true, UpstreamURL: grant, Audience: grant, Mode: ModeRelay,
-				InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}}}`)}
-			params, err := x.params(map[string]any{"id": "1"})
+				InputSchema: json.RawMessage(`{"type":"object","properties":{},"additionalProperties":false}`)}
+			params, err := x.params(map[string]any{})
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
