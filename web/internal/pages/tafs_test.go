@@ -172,7 +172,7 @@ func TestTafsEnglishAsDesigned(t *testing.T) {
 	for _, s := range []string{
 		"The assistant that runs <em>your company's routine work.</em>",
 		"Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords.",
-		"Acknowledge every support ticket", "Save a customer who cancels",
+		"Acknowledge every support ticket", "File your receipts",
 		// The real app screens beside the words (crops of Android captures), each with what it shows.
 		`/static/img/tafs/shots/card-light.png?v=`, `/static/img/tafs/shots/card-dark.webp?v=`,
 		"A taf's Card in the tafs app: refunds up to €50 each, more asks you first, at most €5,000 a day; anything outside it is refused.",
