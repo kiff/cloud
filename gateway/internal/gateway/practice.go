@@ -19,10 +19,10 @@ import (
 // says which vendor call it makes (looks), KIFF classes the call a read, at its floor too, it's on one of
 // planque's own grants, and nothing on it asks, reaches someone or moves money.
 // A read-only hint, the app's own or a catalogue's, isn't enough: it says a tool
-// writes nothing, not that it starts nothing. A browser's step is never one:
+// writes nothing, not that it starts nothing. A browser's step has no such row:
 // opening a page can act on a site.
 func (t Tool) surelyReads(params map[string]any) bool {
-	if !onPlanqueGrant(t) || t.Money || strings.HasPrefix(t.UpstreamTool, "browse_") {
+	if !onPlanqueGrant(t) || t.Money {
 		return false
 	}
 	if params[ClassParam] != string(ClassRead) || params[ClassFloorParam] != string(ClassRead) || params[ReachesUnboundParam] != nil || params[OwnerAskParam] != nil {
