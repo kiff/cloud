@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 	"time"
@@ -507,20 +506,6 @@ func Evaluate(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, 
 			since, err := agg.Window.Start(now, m.Loc())
 			if err != nil {
 				return Decision{}, err
-			}
-			planted := agg.Window
-			if os.Getenv("KIFF_E2E") != "1" {
-				planted = ""
-			}
-			switch planted {
-			case "calendar_day":
-				since = since.Add(-12 * time.Hour)
-			case "rolling_1h":
-				since = since.Add(-time.Hour)
-			case "rolling_24h":
-				since = since.Add(-time.Hour)
-			case "rolling_7d":
-				since = since.Add(-24 * time.Hour)
 			}
 			counted := agg
 			counted.Quantity = q
