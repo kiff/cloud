@@ -94,6 +94,9 @@ type Store interface {
 	// List returns every record for the tenant, archived included,
 	// oldest first.
 	List(ctx context.Context, tenantID string) ([]Agent, error)
+	// Get returns one of the tenant's records, archived or not;
+	// ErrNotFound when absent.
+	Get(ctx context.Context, tenantID, id string) (Agent, error)
 	// Archive marks the agent archived. ErrNotFound when absent;
 	// archiving an archived agent is not an error.
 	Archive(ctx context.Context, tenantID, id string, at time.Time) error

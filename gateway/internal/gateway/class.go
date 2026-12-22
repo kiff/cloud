@@ -606,6 +606,18 @@ var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate"
 var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_resume", "taf_door_api", "taf_dial", "version_try", "taf_labels",
 	"mission_create", "mission", "business_context", "app_act", "create_item", "update_item"}
 
+// ownListTools keep and read a taf's own items (create_item and update_item above, and their reads).
+var ownListTools = []string{"create_item", "update_item", "list_items", "read_item"}
+
+// OwnListParam tells KIFF a call is on the taf's own list (ownList).
+const OwnListParam = contract.ParamOwnList
+
+// ownList says whether t keeps or reads the calling taf's own list: one of those tools, control-marked, on one of the
+// platform's own control servers. A person's own server marked control is none, whatever it names its tools.
+func (t Tool) ownList() bool {
+	return t.Control && OnControlHost(t.UpstreamURL) && slices.Contains(ownListTools, strings.ToLower(t.classedName()))
+}
+
 // controlHosts are the platform's own control servers (KIFF_CONTROL_HOSTS, URLs), set once at start. The control mark
 // alone isn't the platform's: a person can mark any verify-mode server of theirs as control, so the platform's own tools
 // are named only on a control-marked tool on one of these hosts. None set: none is named.
