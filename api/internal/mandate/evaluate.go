@@ -183,6 +183,10 @@ type Request struct {
 	// sum bounds a money call only on it: a cap or a total on any other
 	// number the call carries is not a bound. Empty: no sum bounds it.
 	AmountArg string
+	// AmountUnit is the currency that amount is in, as the gateway knows it for
+	// the tool; "" when it doesn't, and no total alone bounds the call then
+	// (sumBounds). Set only from a call the gateway signed.
+	AmountUnit string `json:",omitempty"`
 	// Uncountable names present proposal parameters that could not be
 	// represented exactly as int64. Only a covering sum card consults it.
 	Uncountable map[string]bool
@@ -765,12 +769,16 @@ func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
 
 func (o Opening) within() bool { return o.Within }
 
-func (o Opening) total() bool { return o.Within && o.Total }
+// totalIn says o was signed with its Card's total in unit as enough. No unit
+// known is never one.
+func totalIn(unit string) func(Opening) bool {
+	return func(o Opening) bool { return o.Within && unit != "" && strings.EqualFold(o.Total, unit) }
+}
 
 // openedAs says whether m opened req's money for it under the words as says:
 // with Within, the owner signed it reading that a money call runs within the
-// Card's bounds; with Total, that its total alone is enough. Matched as Opened
-// matches.
+// Card's bounds; with Total, that its total alone is enough, in its currency.
+// Matched as Opened matches.
 func openedAs(m Mandate, req Request, as func(Opening) bool) bool {
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
@@ -816,10 +824,10 @@ func totalBounds(m Mandate, req Request) bool {
 }
 
 // sumBounds says whether m holds a total of the owner's in the amount req
-// carries (totalBounds, a sum), signed as enough (Opening.Total): then each
-// payment is bounded by it too.
+// carries (totalBounds, a sum), signed as enough in the currency the call is in
+// (Opening.Total): then each payment is bounded by it too.
 func sumBounds(m Mandate, req Request) bool {
-	return openedAs(m, req, Opening.total) && slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
+	return openedAs(m, req, totalIn(req.AmountUnit)) && slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
 		return a.OwnerSumOn(req.Action, req.AmountArg) && carriesAmount(req, a.Quantity.Parameter)
 	})
 }

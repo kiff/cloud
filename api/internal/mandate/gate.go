@@ -41,7 +41,7 @@ func (a Aggregate) CountsCallsOf(action string) bool {
 func (a Aggregate) OwnerCountOf(action string) bool { return a.CountsCallsOf(action) && !a.Guard() }
 
 // OwnerTotalOn says whether a is a total of the owner's above 0, over every
-// call of action, that bounds money carried under arg: an owner's count of
+// call of action, that bounds money carried under pay's argument: an owner's count of
 // those calls (count × the per-call cap bounds it), or a sum of arg. A total
 // for some actions stands only for a call of one it lists. Never KIFF's own
 // ceiling, a total per item or one of 0.
@@ -127,9 +127,9 @@ func (g Grant) OpensWithin() bool {
 	return false
 }
 
-// OpensTotal says whether one of g's money openings was signed as bounded by
-// the Card's total alone (Opening.Total).
-func (g Grant) OpensTotal() bool { return slices.ContainsFunc(g.Opens, Opening.total) }
+// Amount is the argument a money call carries its amount under, and the
+// currency it's in; "" for each KIFF doesn't know.
+type Amount struct{ Arg, Unit string }
 
 // CapsAmount says whether g caps, on each call, the amount carried under
 // arg (a per-action sum on it).
@@ -302,7 +302,7 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 // action on every Card of beside read with card on a call (held by card's
 // subject, in the same tenant, domain and environment, in force), opens money
 // under within, and together they bound it: an owner's total in the amount
-// carried under arg, or an owner's count of the action's calls with a per-call
+// carried under pay's argument, or an owner's count of the action's calls with a per-call
 // cap on that amount.
 // The cap and the total may sit on different Cards, as a rule written as two
 // Cards is read as one. On card itself, every grant of g's action that
@@ -312,8 +312,8 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 // assumeWithin reads every money opening as though it said within: whether
 // the call would run within its figures once signed again under those words
 // (the served reason signed_before_within).
-func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) bool {
-	b := MoneyBoundsOf(card, g, arg, beside, now, assumeWithin)
+func MoneyBounded(card Mandate, g Grant, pay Amount, beside []Mandate, now time.Time, assumeWithin bool) bool {
+	b := MoneyBoundsOf(card, g, pay, beside, now, assumeWithin)
 	return b.Opens && b.PerCall && b.Total
 }
 
@@ -328,24 +328,24 @@ type MoneyBounds struct {
 // MoneyBoundsOf is MoneyBounded's one read, kept whole: it says which bound
 // is missing (the served reason no_owner_figures), from the same Cards and
 // the same predicates, with no second read.
-func MoneyBoundsOf(card Mandate, g Grant, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
-	return moneyBoundsFor(card, g, moneyCallsOf(g), arg, beside, now, assumeWithin)
+func MoneyBoundsOf(card Mandate, g Grant, pay Amount, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+	return moneyBoundsFor(card, g, moneyCallsOf(g), pay, beside, now, assumeWithin)
 }
 
 // MoneyOpeningBounded is MoneyBounded for the calls one of g's money openings
 // names alone (o, with its argument and value): whether those run within the
 // Cards' figures on their own while another of g's openings asks.
-func MoneyOpeningBounded(card Mandate, g Grant, o Opening, arg string, beside []Mandate, now time.Time) bool {
+func MoneyOpeningBounded(card Mandate, g Grant, o Opening, pay Amount, beside []Mandate, now time.Time) bool {
 	call := Request{Action: g.Action, Class: ClassMoney}
 	if o.Argument != "" {
 		call.ClassArgs = map[string]string{o.Argument: o.Value}
 	}
-	b := moneyBoundsFor(card, g, []Request{call}, arg, beside, now, false)
+	b := moneyBoundsFor(card, g, []Request{call}, pay, beside, now, false)
 	return b.Opens && b.PerCall && b.Total
 }
 
 // moneyBoundsFor is MoneyBoundsOf for the given calls of g's action.
-func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
+func moneyBoundsFor(card Mandate, g Grant, calls []Request, pay Amount, beside []Mandate, now time.Time, assumeWithin bool) MoneyBounds {
 	// A Card opens the call's money as the decision reads it (BoundedMoney):
 	// any grant of the action opened money, and any opened it within, for a
 	// gateway call, which carries no state. Never one grant's opening alone:
@@ -361,10 +361,11 @@ func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside [
 		}
 		return true
 	}
+	arg := pay.Arg
 	// The owner's total in the amount bounds each call where m was signed as
-	// saying so (sumBounds).
+	// saying so in the call's currency (sumBounds).
 	sums := func(m Mandate) bool {
-		return m.OwnerSumFor(g.Action, arg) && (assumeWithin || !slices.ContainsFunc(calls, func(call Request) bool { return !openedAs(m, call, Opening.total) }))
+		return m.OwnerSumFor(g.Action, arg) && pay.Unit != "" && (assumeWithin || !slices.ContainsFunc(calls, func(call Request) bool { return !openedAs(m, call, totalIn(pay.Unit)) }))
 	}
 	if !opens(card) {
 		return MoneyBounds{}

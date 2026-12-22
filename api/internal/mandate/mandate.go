@@ -399,28 +399,34 @@ type Opening struct {
 	// until they sign it again. Only money carries it (validateOpens).
 	Within bool `json:",omitempty"`
 	// Total marks such an opening on a Card signed under the words that its
-	// total in the amount is enough, with no cap on each call (sumBounds).
-	// KIFF sets it from the Card's own terms (AsSignedNow), never a client. A
-	// Card signed before those words said each call asks, so it carries none
-	// and asks until it's signed again.
-	Total bool `json:",omitempty"`
+	// total in the amount is enough, with no cap on each call (sumBounds): the
+	// currency that total was signed in, KIFF's own read of the tool's
+	// (AsSignedNow), never a client's. "" asks each call: a Card signed before
+	// those words, which said so, or one whose tool names no currency.
+	Total string `json:",omitempty"`
 }
 
 // AsSignedNow is m as a Card signed under today's words: each money opening
 // that runs within the Card's bounds, on a grant the Card has a total of the
-// owner's for in an amount the grant doesn't cap, is marked Total. Only a Card read from what
-// its owner is about to sign goes through it, never one in force.
-func AsSignedNow(m Mandate) Mandate {
+// owner's for in an amount the grant doesn't cap, is marked with the currency
+// of that amount (Total). unitOf says the currency action's calls carry param
+// in, "" when KIFF doesn't know it. Only a Card read from what its owner is
+// about to sign goes through it, never one in force.
+func AsSignedNow(m Mandate, unitOf func(action, param string) string) Mandate {
 	m.Grants = slices.Clone(m.Grants)
 	for i, g := range m.Grants {
-		if !slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
-			return a.OwnerSumOn(g.Action, a.Quantity.Parameter) && !g.CapsAmount(a.Quantity.Parameter)
-		}) {
-			continue
+		unit := ""
+		for _, a := range m.Aggregates {
+			if a.OwnerSumOn(g.Action, a.Quantity.Parameter) && !g.CapsAmount(a.Quantity.Parameter) && unit == "" {
+				unit = strings.ToUpper(strings.TrimSpace(unitOf(g.Action, a.Quantity.Parameter)))
+			}
 		}
 		g.Opens = slices.Clone(g.Opens)
-		for j := range g.Opens {
-			g.Opens[j].Total = g.Opens[j].Class == ClassMoney && g.Opens[j].Within
+		for j, o := range g.Opens {
+			g.Opens[j].Total = ""
+			if o.Class == ClassMoney && o.Within {
+				g.Opens[j].Total = unit
+			}
 		}
 		m.Grants[i] = g
 	}

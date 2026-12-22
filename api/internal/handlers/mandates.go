@@ -939,7 +939,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if m.Domain != "" {
 		m.DomainID = domainID
 	}
-	return m, 0, ""
+	return h.signedNow(r, tenantID, m), 0, ""
 }
 
 // issuerOf names the management identity behind a change, for the
@@ -2208,7 +2208,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 	// RevokedAt is never accepted from a request body: revocation is an
 	// act with its own endpoint and its own timestamp, and allowing a
 	// caller to set it would let them un-revoke by re-issuing.
-	return mandate.AsSignedNow(m), nil
+	return m, nil
 }
 
 // policyInto sets what happens past m's limits and how long a hold waits,

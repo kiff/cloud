@@ -426,30 +426,28 @@ type actionOpening struct {
 	opening Opening
 }
 
-// newOpenings are next's openings that cur doesn't have, by action.
+// newOpenings are next's openings that cur doesn't have, by action. An opening
+// for every value covers one for a single value. One that runs money within
+// the bounds is never covered by one that asks each money call, nor one the
+// Card's total alone bounds (Total) by one with none, or in another currency.
 func newOpenings(cur, next []Grant) []actionOpening {
-	had := map[actionOpening]bool{}
+	var had, out []actionOpening
 	for _, g := range cur {
 		for _, o := range g.Opens {
-			had[actionOpening{g.Action, o}] = true
+			had = append(had, actionOpening{g.Action, o})
 		}
 	}
-	var out []actionOpening
 	for _, g := range next {
 		for _, o := range g.Opens {
-			k := actionOpening{g.Action, o}
-			// An opening for every value covers one for a single value.
-			// One that runs money within the bounds is never covered by one
-			// that asks each money call, nor one the Card's total alone bounds
-			// (Total) by one that asked with no cap; the other way it is.
-			every, alone := Opening{Class: o.Class, Within: o.Within, Total: o.Total}, o
-			alone.Total = true
-			if had[k] || had[actionOpening{g.Action, every}] ||
-				o.Within && (had[actionOpening{g.Action, alone}] || had[actionOpening{g.Action, Opening{Class: o.Class, Within: true, Total: true}}]) {
+			if slices.ContainsFunc(had, func(h actionOpening) bool {
+				p := h.opening
+				return h.action == g.Action && p.Class == o.Class && p.Within == o.Within && (o.Total == "" || p.Total == o.Total) &&
+					(p.Argument == "" || p.Argument == o.Argument && p.Value == o.Value)
+			}) {
 				continue
 			}
-			had[k] = true
-			out = append(out, k)
+			k := actionOpening{g.Action, o}
+			had, out = append(had, k), append(out, k)
 		}
 	}
 	return out

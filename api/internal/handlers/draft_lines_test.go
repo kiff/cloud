@@ -275,7 +275,7 @@ permissions:
 // Refused: money is drawn goes_ahead when the Cards together bound the call: a total in the amount, on any of them
 func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 	t.Parallel()
-	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", HandsOutRead: true}})
+	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}})
 	within := []mandate.Opening{{Class: mandate.ClassMoney, Within: true}}
 	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}
 	// The draft: the day's total, no cap on each refund.
@@ -325,7 +325,7 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 // Refused: calls an opening runs within draw goes_ahead; the draft's other Card's cap bounds the call; a refusing Card beside one that comes home draws asks_first
 func TestADraftsMoneyCallsAreMergedAcrossTheirCards(t *testing.T) {
 	t.Parallel()
-	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", HandsOutRead: true}})
+	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}})
 	card := func(id, onExceed string, opens []map[string]any, capped bool, aggs ...map[string]any) map[string]any {
 		g := map[string]any{"action": "refund", "opens": opens}
 		if capped {

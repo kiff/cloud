@@ -7,6 +7,9 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
+// inEuros says every amount is in euros, as a connection that names its currency does.
+func inEuros(string, string) string { return "EUR" }
+
 // weekly is a Card that opens money within its bounds, with a total of cents in any 7 days and no cap on each payment,
 // signed now.
 func weekly(id, onExceed string, cents int64, change ...func(*mandate.Mandate)) mandate.Mandate {
@@ -16,7 +19,7 @@ func weekly(id, onExceed string, cents int64, change ...func(*mandate.Mandate)) 
 	for _, f := range change {
 		f(&m)
 	}
-	return mandate.AsSignedNow(m)
+	return mandate.AsSignedNow(m, inEuros)
 }
 
 // Invariant: "€200 a week" is enough by itself: each payment inside it runs, and one past it asks or stops, as the
@@ -41,6 +44,8 @@ func TestAWeeksTotalLetsPaymentsRunInsideIt(t *testing.T) {
 	unread.Uncountable = map[string]bool{"amount_cents": true}
 	none := moneyAsk(2000)
 	none.Parameters = nil
+	unnamed := func(string, string) string { return "" }
+	in := func(unit string) mandate.Request { r := moneyAsk(2000); r.AmountUnit = unit; return r }
 	one := func(m mandate.Mandate) []mandate.Mandate { return []mandate.Mandate{m} }
 	for name, row := range map[string]struct {
 		cards []mandate.Mandate
@@ -57,13 +62,17 @@ func TestAWeeksTotalLetsPaymentsRunInsideIt(t *testing.T) {
 		"beside a Card with no total": {[]mandate.Mandate{weekly("c", home, 20000), weekly("d", home, 0, total(mandate.KIFFGuard()))}, moneyAsk(2000), 0, runs},
 		"two totals, past one":        {[]mandate.Mandate{weekly("c", home, 20000), weekly("d", stop, 1000)}, moneyAsk(2000), 0, stops},
 
-		"signed when it said each asks": {one(before), moneyAsk(2000), 0, asks},
-		"three an hour alone":           {one(weekly("c", home, 0, total(mandate.Aggregate{Quantity: count, Limit: 3, Window: mandate.WindowRollingHour}))), moneyAsk(2000), 0, asks},
-		"KIFF's ceiling alone":          {one(weekly("c", home, 0, total(mandate.KIFFGuard()))), moneyAsk(2000), 0, asks},
-		"a total for each invoice":      {one(weekly("c", home, 0, total(mandate.Aggregate{Quantity: perInvoice, Limit: 20000, Window: mandate.WindowRollingWeek}))), moneyAsk(2000), 0, asks},
-		"a total in another amount":     {one(weekly("c", home, 0, total(mandate.Aggregate{Quantity: fee, Limit: 20000, Window: mandate.WindowRollingWeek}))), moneyAsk(2000), 0, asks},
-		"an amount that can't be read":  {one(weekly("c", home, 20000)), unread, 0, asks},
-		"no amount on the payment":      {one(weekly("c", home, 20000)), none, 0, asks},
+		"signed when it said each asks":                  {one(before), moneyAsk(2000), 0, asks},
+		"three an hour alone":                            {one(weekly("c", home, 0, total(mandate.Aggregate{Quantity: count, Limit: 3, Window: mandate.WindowRollingHour}))), moneyAsk(2000), 0, asks},
+		"KIFF's ceiling alone":                           {one(weekly("c", home, 0, total(mandate.KIFFGuard()))), moneyAsk(2000), 0, asks},
+		"a total for each invoice":                       {one(weekly("c", home, 0, total(mandate.Aggregate{Quantity: perInvoice, Limit: 20000, Window: mandate.WindowRollingWeek}))), moneyAsk(2000), 0, asks},
+		"a total in another amount":                      {one(weekly("c", home, 0, total(mandate.Aggregate{Quantity: fee, Limit: 20000, Window: mandate.WindowRollingWeek}))), moneyAsk(2000), 0, asks},
+		"an amount that can't be read":                   {one(weekly("c", home, 20000)), unread, 0, asks},
+		"signed with no currency known, still none":      {one(mandate.AsSignedNow(weekly("c", home, 20000), unnamed)), in(""), 0, asks},
+		"signed with no currency known, then one named":  {one(mandate.AsSignedNow(weekly("c", home, 20000), unnamed)), in("EUR"), 0, asks},
+		"signed in euros, the connection names none now": {one(weekly("c", home, 20000)), in(""), 0, asks},
+		"signed in euros, the connection counts dollars": {one(weekly("c", home, 20000)), in("USD"), 0, asks},
+		"no amount on the payment":                       {one(weekly("c", home, 20000)), none, 0, asks},
 	} {
 		d, err := mandate.Trial(row.cards, row.req, used(row.used), base)
 		if err != nil {
@@ -136,6 +145,10 @@ func TestSigningAWeeksTotalAgainIsAWidening(t *testing.T) {
 	if ws := mandate.Widens(&now, now); len(ws) != 0 {
 		t.Errorf("unchanged: %+v", ws)
 	}
+	dollars := mandate.AsSignedNow(now, func(string, string) string { return "USD" })
+	if ws := mandate.Widens(&now, dollars); len(ws) != 1 {
+		t.Errorf("signed again in another currency: %+v, want it reads as opening money", ws)
+	}
 	tighter := now
 	tighter.Grants = []mandate.Grant{now.Grants[0]}
 	tighter.Grants[0].PerAction = bounded("c", 5000, 20000).Grants[0].PerAction
@@ -144,7 +157,7 @@ func TestSigningAWeeksTotalAgainIsAWidening(t *testing.T) {
 		t.Errorf("a cap added on each payment: %+v, want no widening", ws)
 	}
 	capped := bounded("c", 500, 5000)
-	if ws := mandate.Widens(&capped, mandate.AsSignedNow(capped)); len(ws) != 0 || mandate.AsSignedNow(capped).Grants[0].OpensTotal() {
+	if ws := mandate.Widens(&capped, mandate.AsSignedNow(capped, inEuros)); len(ws) != 0 || mandate.AsSignedNow(capped, inEuros).Grants[0].Opens[0].Total != "" {
 		t.Errorf("with a cap on each payment: %+v", ws)
 	}
 }

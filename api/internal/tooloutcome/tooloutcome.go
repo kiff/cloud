@@ -462,6 +462,9 @@ type ToolClass struct {
 	// (gateway.tools.amount_arg), or "". A sum on any other parameter isn't
 	// a bound the gate can say the call runs within.
 	Amount string
+	// AmountUnit is the currency that amount is in (gateway.tools.amount_unit),
+	// or "" where the connection names none: no total alone bounds a call then.
+	AmountUnit string
 	// HandsOut: some call of the tool hands out access
 	// (gateway.tools.class_hands_out 'some' or 'every'), so that call asks
 	// its owner whatever a Card counts; HandsOutEvery: every call does
@@ -516,7 +519,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
 		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
 		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
-		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', '')
+		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), COALESCE(to_jsonb(t) ->> 'amount_unit', '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -528,7 +531,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is

@@ -195,6 +195,28 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 	withKindFloorsBeside(card, nil, classes, nil, time.Time{})
 }
 
+// currencyOf is the currency each tool's amount is in, as its connection names
+// it (mandate.AsSignedNow): "" for another argument, or a tool that names none.
+func currencyOf(classes map[string]tooloutcome.ToolClass) func(action, param string) string {
+	return func(action, param string) string {
+		if tc, ok := toolClassOf(classes, action); ok && strings.EqualFold(tc.Amount, param) {
+			return tc.AmountUnit
+		}
+		return ""
+	}
+}
+
+// signedNow is m, a Card read from what its owner is about to sign, with KIFF's
+// marks for the words they read (mandate.AsSignedNow). With the tools unread it
+// carries none, so it asks.
+func (h *MandatesHandler) signedNow(r *http.Request, tenantID string, m mandate.Mandate) mandate.Mandate {
+	if !gatewayCard(m) {
+		return m
+	}
+	classes, _ := h.toolClassesRead(r, tenantID)
+	return mandate.AsSignedNow(m, currencyOf(classes))
+}
+
 // withKindFloorsBeside is withKindFloors with the Cards read beside the Card
 // on a call (gateOfBeside): a Card in force's money gate is read with the
 // account's other Cards in force, as the decision reads it.
@@ -210,6 +232,11 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 	// decision's beside read (sameReader, appliesBeside) takes the account's
 	// other Cards and skips this one, as it does for a call. Only the terms
 	// come from the shown JSON, which is this Card's own view.
+	if self == nil {
+		// A Card its owner would sign now; one in force keeps its own marks,
+		// below.
+		m = mandate.AsSignedNow(m, currencyOf(classes))
+	}
 	if decoded && self != nil {
 		grants, aggs := m.Grants, m.Aggregates
 		m = *self

@@ -30,7 +30,7 @@ func TestAMoneyCallsBoundsAreReadAcrossTheCardsBesideIt(t *testing.T) {
 			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}
 	}
 	bounded := func(c mandate.Mandate, beside []mandate.Mandate, assume bool) bool {
-		return mandate.MoneyBounded(c, c.Grants[0], "amount_cents", beside, now, assume)
+		return mandate.MoneyBounded(c, c.Grants[0], mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, beside, now, assume)
 	}
 
 	whole := card("c", grant(true, true), daySum)
@@ -91,7 +91,7 @@ func TestAStateScopedCardMakesEveryCallAskOnlyWhereItCoversEveryState(t *testing
 			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Grants: []mandate.Grant{g}, Aggregates: aggs}
 	}
 	bounded := func(c mandate.Mandate, beside ...mandate.Mandate) bool {
-		return mandate.MoneyBounded(c, c.Grants[0], "amount_cents", beside, now, false)
+		return mandate.MoneyBounded(c, c.Grants[0], mandate.Amount{Arg: "amount_cents", Unit: "EUR"}, beside, now, false)
 	}
 	for _, c := range []struct {
 		why     string

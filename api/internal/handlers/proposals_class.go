@@ -64,6 +64,8 @@ const (
 	// amount under (gateway.AmountArgParam): a money call's sums bound it
 	// only on that argument (mandate.Request.AmountArg).
 	GatewayAmountArgParam = contract.ParamAmountArg
+	// GatewayAmountCurrencyParam is the currency that amount is in.
+	GatewayAmountCurrencyParam = contract.ParamAmountCurrency
 	// GatewayRecipientCheckedParam and GatewayRecipientWroteAtParam are the
 	// gateway's read of who a send reaches (mandate.Request.RecipientChecked),
 	// taken only from a call whose body KIFF verified as the gateway's own.
@@ -104,6 +106,9 @@ type callClass struct {
 	recipientWroteAt time.Time
 	reachesUnbound   bool
 	reachesBy        string
+	// amountUnit is the currency the call's amount is in
+	// (GatewayAmountCurrencyParam), or "".
+	amountUnit string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -122,17 +127,18 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	words, okWords := prop.Parameters[GatewayClassWordsParam]
 	why, okWhy := prop.Parameters[GatewayEachCallWhyParam]
 	amountArg, okAmount := prop.Parameters[GatewayAmountArgParam]
+	amountUnit, okUnit := prop.Parameters[GatewayAmountCurrencyParam]
 	recipientChecked, okRecipient := prop.Parameters[GatewayRecipientCheckedParam]
 	wroteAt, okWrote := prop.Parameters[GatewayRecipientWroteAtParam]
 	reaches, okReaches := prop.Parameters[GatewayReachesUnboundParam]
 	reachesBy, okBy2 := prop.Parameters[GatewayReachesByParam]
-	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 {
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor && !okCaseRead && !okWords && !okWhy && !okAmount && !okRecipient && !okWrote && !okReaches && !okBy2 && !okUnit {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
 		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam && k != GatewayCaseReadParam && k != GatewayClassWordsParam &&
-			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam {
+			k != GatewayEachCallWhyParam && k != GatewayAmountArgParam && k != GatewayRecipientCheckedParam && k != GatewayRecipientWroteAtParam && k != GatewayReachesUnboundParam && k != GatewayReachesByParam && k != GatewayAmountCurrencyParam {
 			params[k] = p
 		}
 	}
@@ -151,6 +157,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.recipientChecked, _ = recipientChecked.(bool)
 	out.reachesUnbound, _ = reaches.(bool)
 	out.reachesBy, _ = reachesBy.(string)
+	out.amountUnit, _ = amountUnit.(string)
 	if w, _ := wroteAt.(string); out.recipientChecked && w != "" {
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
@@ -218,7 +225,7 @@ func classFrom(ctx context.Context) callClass {
 // class for is a write: never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
-	req.K4, req.Class, req.ClassArgs, req.AmountArg = true, c.class, c.args, c.amountArg
+	req.K4, req.Class, req.ClassArgs, req.AmountArg, req.AmountUnit = true, c.class, c.args, c.amountArg, c.amountUnit
 	req.RecipientChecked, req.RecipientWroteAt = c.recipientChecked, c.recipientWroteAt
 	req.ReachesUnbound, req.ReachesBy = c.reachesUnbound, c.reachesBy
 	if req.Class == "" {

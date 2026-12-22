@@ -345,6 +345,11 @@ const EachCallWhyParam = contract.ParamEachCallWhy
 // (GatewayAmountArgParam). Sent only when the amount is under that name.
 const AmountArgParam = contract.ParamAmountArg
 
+// AmountCurrencyParam is the currency that amount is in (AmountUnit), as
+// apps/api reads it (GatewayAmountCurrencyParam). checkUnit has refused a call
+// that says another.
+const AmountCurrencyParam = contract.ParamAmountCurrency
+
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
@@ -1134,6 +1139,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		delete(params, t.ResourceArg)
 	} else if t.AmountArg != "" {
 		params[AmountArgParam] = t.AmountArg
+		if t.AmountUnit != "" {
+			params[AmountCurrencyParam] = t.AmountUnit
+		}
 	}
 	// A sealed fill asks whatever the tool's own code would say: it is
 	// allowed only once, with the phone's release.

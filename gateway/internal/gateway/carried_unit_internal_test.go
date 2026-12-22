@@ -52,3 +52,16 @@ func TestAPaymentInAnotherCurrencyIsNeverCountedInTheCards(t *testing.T) {
 		t.Errorf("a currency that isn't text: %v, want refused", reasons)
 	}
 }
+
+// Invariant: KIFF is told the currency a call's amount is in only as its connection names it
+// Category: money
+// Attack: an amount decided as euros on a tool whose connection never said its currency
+// Refused: no currency goes with such a call
+func TestTheCurrencyGoesWithTheCallOnlyWhenKnown(t *testing.T) {
+	for unit, want := range map[string]any{"EUR": "EUR", "": nil} {
+		p, err := Tool{Name: "pay", AmountArg: "amount", AmountUnit: unit, InputSchema: json.RawMessage(`{"type":"object"}`)}.params(map[string]any{"amount": json.Number("2000")})
+		if err != nil || p[AmountCurrencyParam] != want {
+			t.Errorf("a connection that names %q: %v %v, want %v", unit, p[AmountCurrencyParam], err, want)
+		}
+	}
+}
