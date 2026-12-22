@@ -108,6 +108,13 @@ type fakeAPI struct {
 	trying         map[string]bool
 	trialOpenFails bool
 	trialDrafts    map[string]string
+	// practices are the proposals said to be a practice run's read, and
+	// practiceAsks refuses each as one that would ask its person. onDraft is
+	// what a trial of a draft answers, when set, and onLive one on the Cards in
+	// force.
+	practices       map[string]string
+	practiceAsks    bool
+	onDraft, onLive string
 	// runGrants are the run_grant each proposal carried, by proposal id.
 	// A proposal with "krg_bad" is refused, as KIFF refuses a grant that
 	// isn't for the agent or whose person may no longer use it.
@@ -122,7 +129,7 @@ func newFakeAPI() *fakeAPI {
 	return &fakeAPI{ingested: map[string]int{}, approved: map[string]bool{}, drawn: map[string]int64{},
 		refuse: map[int64]kiffapi.Decision{}, why: map[int64][]string{}, card: refundCard, permits: map[string]kiffapi.PermitRequest{},
 		issued: map[string]time.Time{}, now: time.Now, params: map[string]map[string]any{},
-		trying: map[string]bool{}, trialDrafts: map[string]string{}, runGrants: map[string]string{}, agentRuns: map[string]string{},
+		trying: map[string]bool{}, practices: map[string]string{}, trialDrafts: map[string]string{}, runGrants: map[string]string{}, agentRuns: map[string]string{},
 		words: map[string]gateway.TafWords{}, sealedReleases: map[string]json.RawMessage{}, blocks: map[string]json.RawMessage{}}
 }
 
@@ -247,6 +254,10 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	}
 	f.params[p.ID] = p.Parameters
 	f.trialDrafts[p.ID] = p.TrialDraft
+	f.practices[p.ID] = p.Practice
+	if p.Practice != "" && f.practiceAsks {
+		return kiffapi.Decision{Outcome: "refused", Reasons: []string{"trial_would_ask"}, Message: "this would ask its person"}, nil
+	}
 	f.runGrants[p.ID] = p.RunGrant
 	f.agentRuns[p.ID] = p.AgentRun
 	f.words[p.ID] = gateway.TafWords{About: p.TafAbout, Reason: p.TafReason}
@@ -345,6 +356,9 @@ func (f *fakeAPI) Trial(_ context.Context, _ string, c kiffapi.TrialCall) (kiffa
 	f.trials = append(f.trials, c)
 	if f.trialFails {
 		return kiffapi.TrialDecision{}, errors.New("api unreachable")
+	}
+	if on := map[bool]string{true: f.onLive, false: f.onDraft}[c.Draft == "live"]; on != "" {
+		return kiffapi.TrialDecision{Decision: on, Message: "said by the test"}, nil
 	}
 	amount, _ := c.Parameters["amount_eur"].(int64)
 	if amount > 1000 {

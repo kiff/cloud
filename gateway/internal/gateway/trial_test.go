@@ -125,7 +125,7 @@ func TestTrialReadIsNotSentEither(t *testing.T) {
 	read.Name, read.UpstreamTool, read.ReadOnly = "list_orders", "orders", true
 	r.gw.Catalog = catalog{refundTool, read}
 	got := r.trialCall(t, "agent-key", "live", "list_orders", amount(1, ""))
-	if tr := trialOf(t, got); tr["decision"] != "allowed" || !strings.Contains(got.text, "reads included") {
+	if tr := trialOf(t, got); tr["decision"] != "allowed" || !strings.Contains(got.text, "wasn't looked at") || strings.Contains(got.text, "as if it had answered") {
 		t.Fatalf("a read in a trial: %+v", got)
 	}
 	if r.tool.count() != 0 || r.invocations(t) != 0 || len(r.api.trials) != 1 {

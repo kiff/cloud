@@ -185,7 +185,7 @@ func (h *ProposalsHandler) mandateRefusal(
 	// Outside a Card set to come home: held for its owner (the mandates design
 	// amendment). Nothing is authorized; the caller re-decides the same
 	// proposal id, and sees the owner's answer then.
-	if d.Outcome == mandate.OutcomeOwnerRequired && trialDraftFrom(ctx) != "" {
+	if d.Outcome == mandate.OutcomeOwnerRequired && asksNoOne(ctx) {
 		return h.trialWouldAsk(ctx, id, prop, d.Reason), true
 	}
 	if d.Outcome == mandate.OutcomeOwnerRequired {
@@ -299,6 +299,7 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 		OwnerAskValues: ownerAskValuesFrom(ctx),
 		Subject:        subject,
 		TrialDraft:     trial,
+		AsksNoOne:      asksNoOne(ctx),
 		AskedBy:        runGrantSubjectOf(ctx),
 		Domain:         cardDomain,
 		DomainID:       decidingDomainFrom(ctx),

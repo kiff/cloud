@@ -217,6 +217,10 @@ type Proposal struct {
 	// TrialDraft is the draft whose trial makes the call (kiff/tafs#173):
 	// sent, and decided on the trial's own Cards.
 	TrialDraft string `json:"trial_draft,omitempty"`
+	// Practice says the call is a practice run's read, made for real, and how
+	// KIFF knows it reads (contract.PracticeKnown): it is decided on the Cards in
+	// force and never asks anyone.
+	Practice string `json:"practice,omitempty"`
 	// RunGrant is the run's grant, as its KIFF-Run-Grant header carried
 	// it: KIFF checks it is for this agent and that the person it names
 	// may still use it, refuses the call otherwise, and records the call,

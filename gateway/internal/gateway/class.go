@@ -979,6 +979,9 @@ type ClassTable struct {
 		// known (known) or named (TableNames), and it carries no condition,
 		// operation, fixed argument, invoice read or category opening.
 		Draft bool `json:"draft"`
+		// Looks says which vendor call a read makes, where that's written, and
+		// how we know: only a read that says it is made in a practice run.
+		Looks *looks `json:"looks"`
 	} `json:"tools"`
 	// HandsOutWhen are the app's calls that hand out access only by what
 	// they ask for: a read whose select names a field that is a bearer link
@@ -1155,6 +1158,9 @@ type tableTool struct {
 	// handsOut is the table's hands_out for the tool: "credential", "link"
 	// or "".
 	handsOut string
+	// looks is how we know which vendor call the tool makes (looks, practice.go),
+	// or "" when nobody read what it does.
+	looks string
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -1282,7 +1288,7 @@ func loadTables() {
 			if tool.Draft {
 				// A draft only raises: it carries its class, kind and
 				// hands_out, and nothing that answers or lowers a call.
-				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil {
 					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
 					return
 				}
@@ -1293,6 +1299,13 @@ func loadTables() {
 			if !handsOutHolds(tool.HandsOut, tool.Class) {
 				tablesErr = fmt.Errorf("classes/%s: %s hands out %q as %s", e.Name(), tool.Name, tool.HandsOut, tool.Class)
 				return
+			}
+			if tool.Looks != nil {
+				if msg := tool.Looks.fault(tool.Class); msg != "" {
+					tablesErr = fmt.Errorf("classes/%s: %s's look %s", e.Name(), tool.Name, msg)
+					return
+				}
+				tt.looks = tool.Looks.Known
 			}
 			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
 				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {

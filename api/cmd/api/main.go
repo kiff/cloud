@@ -626,14 +626,13 @@ func run() error {
 		haltStore = halts.NewPostgresStore(pool)
 	}
 	// The new tafs that wait for their person's Start.
-	var startStore starts.Store = starts.NewMemoryStore()
+	startStore := starts.Checked(starts.NewMemoryStore(), agentDrafts)
 	if pool != nil {
 		if err := starts.ApplySchema(ctx, pool); err != nil {
 			return fmt.Errorf("apply agent_starts: %w", err)
 		}
-		startStore = starts.NewPostgresStore(pool)
+		startStore = starts.NewPostgresStore(pool, agentDrafts)
 	}
-	startStore = starts.Checked(startStore, agentDrafts)
 	// The computers' asks to their phones (design/add-this-mac.md).
 	var askStore asks.Store = asks.NewMemoryStore()
 	if pool != nil {

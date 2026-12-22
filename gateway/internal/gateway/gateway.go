@@ -178,6 +178,9 @@ type Tool struct {
 	// answer carries, and here no one gets that link. Its class is the twin's
 	// as on any call. Set only by callTool, from the context caseReader marks.
 	caseRead bool
+	// practice: how KIFF knows what a practice run's read does (howLookIsKnown),
+	// on one made for real; "" on any other call. Set only by callTool.
+	practice string
 	// asked: the tool is one the connection service asked KIFF to class
 	// before it connects it (classify_route.go), so it is on one of its
 	// grants, as onPlanqueGrant reads a connected tool. Set only by that
@@ -1321,12 +1324,16 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		}
 		if !sends {
 			// A trial's call is decided and never sent: no invocation, no
-			// proposal, nothing forwarded. Reads included: a tool's read-only
-			// flag can be a model's claim no vendor confirmed (kiff/agents#139),
-			// so it can't decide what a trial sends.
-			return a.trialResult(ctx, t, params), "", nil
+			// proposal, nothing forwarded. But for a read KIFF is sure of, which
+			// goes on below as any call, once the Cards allow it (practice.go).
+			out, read := a.trialResult(ctx, t, params)
+			if !read {
+				return out, "", nil
+			}
+			t.practice = t.howLookIsKnown()
+		} else {
+			a.trialDraft = a.trial
 		}
-		a.trialDraft = a.trial
 	}
 	argsJSON, _ := json.Marshal(args)
 
@@ -1368,7 +1375,7 @@ func operationReused(op string) json.RawMessage {
 func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, body json.RawMessage) kiffapi.Proposal {
 	words := tafWordsFrom(ctx)
 	p := kiffapi.Proposal{ID: in.Key, Domain: Domain, EntityID: in.Key, EntityType: "ToolCall",
-		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
+		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, Practice: t.practice, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}
@@ -1648,6 +1655,11 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// this answer's images once, below.
 		stored, media := keptWithoutMedia(answered)
 		te := toolError(stored)
+		if t.practice != "" {
+			// What a practice run looked at goes to the agent once, below, and
+			// is kept nowhere: its person hasn't started the taf.
+			stored, media = mcp.TextResult(practiceNotKept, te != ""), true
+		}
 		// Read from the answer itself, so what the kept copy leaves out
 		// never decides them.
 		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, a.g.Relays, a.me.TenantID, answered)

@@ -89,11 +89,14 @@ func ApplySchema(ctx context.Context, pool *pgxpool.Pool) error {
 	return nil
 }
 
-// PostgresStore is the production Store.
+// PostgresStore keeps the waits; NewPostgresStore gives it checked.
 type PostgresStore struct{ pool *pgxpool.Pool }
 
-// NewPostgresStore wraps pool; the caller applies the schema.
-func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
+// NewPostgresStore is the production Store, always read beside the drafts
+// (Checked), so nobody can wire it without them. The caller applies the schema.
+func NewPostgresStore(pool *pgxpool.Pool, drafts Signed) Store {
+	return Checked(&PostgresStore{pool: pool}, drafts)
+}
 
 func (s *PostgresStore) Wait(ctx context.Context, tenant, agent string, at time.Time) error {
 	tag, err := s.pool.Exec(ctx, `

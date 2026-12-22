@@ -208,6 +208,9 @@ type Request struct {
 	// whose Cards Subject (its TrialSubject) holds. Kept on a held call
 	// for its owner's record; it takes no part in the decision.
 	TrialDraft string `json:",omitempty"`
+	// AsksNoOne: a practice run's read, made for real, or a trial's call: one
+	// that would ask its owner is told so, and nothing is held for them.
+	AsksNoOne bool `json:"-"`
 	// AskedBy is the person whose run made the call, as their run grant
 	// says: the hold is theirs ("asked by"), and they may never answer it.
 	// It takes no part in the decision or the fingerprint.

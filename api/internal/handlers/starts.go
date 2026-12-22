@@ -67,7 +67,9 @@ func (h *ProposalsHandler) startRefusal(ctx context.Context, id auth.Identity, p
 		h.logger.ErrorContext(ctx, "proposals: whether an agent waits for its Start is unreadable; refusing", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonStartUnavailable, "KIFF couldn't read whether this taf was started, so nothing was sent")
 	}
-	if waits {
+	// A practice run's read is made for real (practicing), on the word of the
+	// gateway alone: nothing else of a taf that waits goes through.
+	if waits && !(practicing(ctx) && gatewaySignedFrom(ctx) && prop.Parameters[GatewayClassParam] == mandate.ClassRead) {
 		return refuse(reasonWaitsForStart, "this taf waits for its person to start it, so nothing it does is sent yet")
 	}
 	return proposalResponse{}, false

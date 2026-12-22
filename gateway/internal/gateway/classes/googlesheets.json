@@ -204,7 +204,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESHEETS_GET_SPREADSHEET_BY_DATA_FILTER",
@@ -218,7 +223,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESHEETS_INSERT_DIMENSION",
@@ -246,7 +256,12 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read: planque marks it read-only and the name is a read verb.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}/values/{range}",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESHEETS_MOVE_CHART",

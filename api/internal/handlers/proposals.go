@@ -566,6 +566,10 @@ type proposalRequest struct {
 	// Cards alone (mandate.TrialSubject), and refused once the trial ends.
 	// Only a key bound to the draft's agent may name it.
 	TrialDraft string `json:"trial_draft,omitempty"`
+	// Practice says a practice run's read made this call, and how the gateway
+	// knows it reads (contract.PracticeKnown): decided on the Cards in force as
+	// any call, but it asks no one (asksNoOne).
+	Practice string `json:"practice,omitempty"`
 
 	// RunGrant is the run grant of the person whose run makes the call,
 	// sent by the gateway from the run's KIFF-Run-Grant. KIFF checks it is
@@ -1023,6 +1027,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		ctx = withTrialDraft(ctx, draft)
+	}
+
+	if known := req.Practice; known != "" {
+		if !contract.ValidPractice(known) {
+			known = "unknown" // still practice, so still the stricter of the two
+		}
+		ctx = withPractice(ctx, known)
 	}
 
 	ctx = withTafWords(ctx, string(req.TafAbout), string(req.TafReason))
@@ -1793,7 +1804,7 @@ func (h *ProposalsHandler) resolveApproval(ctx context.Context, id auth.Identity
 		return append(append([]string{}, gateReasons...), rs...)
 	}
 
-	if trialDraftFrom(ctx) != "" {
+	if asksNoOne(ctx) {
 		// A trial's call never waits for a person (the owner's (A)): no
 		// approval is opened for it.
 		return h.trialWouldAsk(ctx, id, prop, "the account's contract asks for a person's approval for this tool")
@@ -2050,6 +2061,10 @@ func proposalFingerprint(ctx context.Context, p kiffproposal.ActionProposal) str
 		h.Write([]byte("trial_draft"))
 		h.Write([]byte{0})
 		h.Write([]byte(draft))
+	}
+	if practicing(ctx) {
+		h.Write([]byte{0})
+		h.Write([]byte("practice"))
 	}
 	if rc, ok := runcontext.FromContext(ctx); ok {
 		h.Write([]byte{0})
@@ -2809,6 +2824,9 @@ func attributionData(ctx context.Context, id auth.Identity, prop kiffproposal.Ac
 	// and the trial's counts.
 	if draft := trialDraftFrom(ctx); draft != "" {
 		data["trial_draft"] = draft
+	}
+	if known := practiceFrom(ctx); known != "" {
+		data["practice"] = known
 	}
 	// Run context, stamped only when the harness actually
 	// asserted one. The three states a reader must be able to tell
