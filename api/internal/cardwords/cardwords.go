@@ -190,9 +190,10 @@ type Aggregate struct {
 	// (mandate.Quantity.Actions): its line starts with their names
 	// ("Refund: 3 calls a day"). Empty counts every call of the Card.
 	Actions []string
-	// Origin "guard" is KIFF's safety ceiling: enforced, but never a line
-	// of the Card, since no call count is shown and it isn't the owner's
-	// limit. Anything else is the owner's.
+	// Origin "guard" is KIFF's safety ceiling: enforced, and said once in
+	// words with no figure (KiffStopAsks, KiffStopRefused), never drawn as a
+	// count, since no call count is shown and it isn't the owner's limit.
+	// Anything else is the owner's.
 	Origin string
 	// Room: extra room was granted on this total (mandate.RoomGrant), so
 	// its ceiling may be above Limit. Any grant counts, expired or not:
@@ -369,18 +370,22 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, line)
 		}
 	}
+	guarded := false
 	for _, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
 		if a.Origin == string(mandate.OriginGuard) {
 			// KIFF's safety ceiling, validated as its own (a count a calendar
-			// day, for no item): enforced as any count, but never a line of
-			// the Card. The Card says its protections in plain words, with no
-			// call counts shown, and only a limit the owner set is drawn
-			// (d-2026-12-09-owner-protect-job, d-2026-12-03-card-counts-all).
-			// A call past it is held with KIFF's own reason
-			// (OverSafetyCeiling), which says it's KIFF's.
+			// day, for no item): enforced as any count, but never drawn as a
+			// count. The Card says it once, in words with no figure, after
+			// its limits (KiffStop*, below; d-2026-12-09-owner-protect-job,
+			// d-2026-12-05-send-words-shown). A call past it is held with
+			// KIFF's own reason (OverSafetyCeiling), which says it's KIFF's.
+			// "A very large number of times" is true of KIFF's figure
+			// (mandate.GuardLimit), never of a guard of 0, which Validate
+			// refuses and which would read as one.
+			guarded = guarded || a.Limit > 0
 			continue
 		}
 		each := ""
@@ -419,6 +424,14 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
 		}
 	}
+	// KIFF's own stop, once, with what happens past it on this Card.
+	if guarded {
+		if asks {
+			out = append(out, w.KiffStopAsks)
+		} else {
+			out = append(out, w.KiffStopRefused)
+		}
+	}
 	// A wait the Card names is said as before; KIFF's default only where a
 	// call can ask (mayAsk), so a Card with nothing to pass says no wait.
 	if asks && (c.HoldFor > 0 || mayAsk(c)) {
@@ -430,8 +443,10 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 }
 
 // mayAsk says whether some call on c can reach its owner for an answer: a
-// cap or a total of the owner's it can pass, or a gate KIFF serves as
-// asking. A Card with none of these never asks, so its lines say no wait.
+// cap or a total it can pass, KIFF's own stop among them (said as
+// KiffStopAsks, so its wait is said too), or a gate KIFF serves as asking.
+// A Card with none of these never asks, so its lines say no wait. A guard
+// of 0 isn't one: Validate refuses it, and its line isn't drawn.
 func mayAsk(c Card) bool {
 	for _, g := range c.Grants {
 		if len(g.PerAction) > 0 || g.EveryCallAsks {
@@ -443,7 +458,7 @@ func mayAsk(c Card) bool {
 			}
 		}
 	}
-	return slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) })
+	return slices.ContainsFunc(c.Aggregates, func(a Aggregate) bool { return a.Origin != string(mandate.OriginGuard) || a.Limit > 0 })
 }
 
 // noAnswer is the line that says how long a call that asks the owner waits

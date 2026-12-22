@@ -81,9 +81,8 @@ func init() {
 			}
 			return "Ponad limit " + pl.Count(limit) + " " + of + ": to byłoby " + ordinal + " wywołanie"
 		},
-		SafetyCeiling: func(n int64) string {
-			return "Pułap bezpieczeństwa KIFF: " + pl.Count(n) + " " + plCalls(n) + " dziennie."
-		},
+		KiffStopAsks:    "KIFF ma też własny limit bezpieczeństwa: jeśli to zadziała bardzo wiele razy w ciągu jednego dnia, każde kolejne wywołanie wymaga najpierw Twojej zgody.",
+		KiffStopRefused: "KIFF ma też własny limit bezpieczeństwa: jeśli to zadziała bardzo wiele razy w ciągu jednego dnia, każde kolejne wywołanie jest odrzucane.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			of := "wywołań"
 			if limit == 1 {

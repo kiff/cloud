@@ -81,7 +81,8 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Por encima de su límite de " + es.Count(limit) + " llamadas: esta sería la " + ordinal
 		},
-		SafetyCeiling: func(n int64) string { return "Tope de seguridad de KIFF: " + es.Count(n) + " llamadas al día." },
+		KiffStopAsks:    "KIFF también tiene su propio límite de seguridad: si esto se ejecuta muchísimas veces en un día, cada llamada a partir de ahí te pregunta antes.",
+		KiffStopRefused: "KIFF también tiene su propio límite de seguridad: si esto se ejecuta muchísimas veces en un día, cada llamada a partir de ahí se rechaza.",
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
 			return "Por encima del tope de seguridad de KIFF (" + es.Count(limit) + " llamadas al día): esta sería la " + ordinal
 		},

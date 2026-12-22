@@ -81,8 +81,8 @@ func TestACountsMoneyMaximumIsSaid(t *testing.T) {
 			return c
 		}(),
 	}
-	// KIFF's own ceiling is never a line of the Card (Lines skips it), and
-	// moneyMost never says a maximum for it either.
+	// KIFF's own ceiling is never drawn as a count (Lines says it in words
+	// with no figure), and moneyMost never says a maximum for it either.
 	if _, _, _, ok := moneyMost(mostCard(500), none["KIFF's own ceiling"].Aggregates[0]); ok {
 		t.Error("a maximum for KIFF's own ceiling")
 	}

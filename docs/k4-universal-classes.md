@@ -571,7 +571,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
       and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
       shows `gate_limit: "guard"`. The ceiling refuses past its figure as any count does, but it never answers an
-      owner's ask (`mandate.counted`) and it's never a line of the Card (`cardwords`), so the row says the limit is
+      owner's ask (`mandate.counted`) and the Card says it only in words, with no figure (`cardwords`, `KiffStopAsks` and `KiffStopRefused`), so the row says the limit is
       KIFF's ceiling, naming no count, instead of pointing at a limit the Card doesn't draw. Beside a count the owner
       set it isn't served. So it's served on a delete's row, never on an irreversible one: with only the ceiling
       counting, an irreversible call asks, and its row says `asks` (`ownerCountsCallsJSON`); a person's signed read
@@ -601,7 +601,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       (each opening's read against the decision) and `TestTheServedGatesOfCardsInForceArePinned` (the `payout`
       grant on every Card).
   - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
-    structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
+    structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines never show its figure.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
   - **A money lookup that a Card refuses with no ask says so on `kiff_card`.** A tool that only reads but is classed
     money (a charge or payment read) asks its owner on every call, as every money call its Card doesn't bound does:

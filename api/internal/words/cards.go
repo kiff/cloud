@@ -102,11 +102,17 @@ type Cards struct {
 	WindowAmount map[string]string
 	WindowCount  map[string]string
 	ForEach      func(item string) string
-	// SafetyCeiling is the line of KIFF's own total on a Card whose other
-	// rules bind (a guard: n calls a calendar day), in place of a count's
-	// line: "KIFF's safety ceiling: 10,000 calls a day." It's KIFF's
-	// figure, never said as the owner's limit.
-	SafetyCeiling func(n int64) string
+	// KiffStopAsks and KiffStopRefused say KIFF's own safety stop on a Card
+	// that holds it (a guard), in words and with no figure: a stop the person
+	// never set is still said on the Card they sign
+	// (d-2026-12-05-send-words-shown), and no call count is shown
+	// (d-2026-12-09-owner-protect-job). It's a fixed number of calls a
+	// calendar day, not a measure of the taf's habits, so it says "a very
+	// large number of times in one day". Past it the Card's own answer
+	// applies: KiffStopAsks on a Card that comes home, KiffStopRefused on one
+	// that refuses.
+	KiffStopAsks    string
+	KiffStopRefused string
 	// AtMost says, on its own line after a count of all the Card's calls,
 	// the most money that count lets the Card move in its window, where a
 	// money grant caps each call: "so at most €50 in total a day". It takes

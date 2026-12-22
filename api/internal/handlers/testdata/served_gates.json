@@ -1375,6 +1375,7 @@
     "May move money · only when currency is USD · Each call asks you first",
     "5 calls a day, then it asks you",
     "so at most 2,500 (no currency) in total a day",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
@@ -1571,6 +1572,7 @@
     "payout: up to 500 (no currency) each; more asks you first",
     "May move money · only when currency is EUR · Each call asks you first",
     "May move money · only when currency is USD · Each call asks you first",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
     "A call that asks you is refused if you don't answer within 10 minutes"
    ]
   }
