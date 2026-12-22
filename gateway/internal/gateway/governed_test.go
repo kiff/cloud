@@ -85,6 +85,27 @@ func TestACallsOwnCurrencyReachesKIFF(t *testing.T) {
 	}
 }
 
+// Invariant: a payment that leaves off a currency its tool requires goes back to the agent
+// Category: money
+// Attack: an app whose schema requires a currency but whose server doesn't hold to it: the taf leaves it off, KIFF takes the
+// schema's word, and the app charges in its own
+// Refused: nothing is decided or sent, and the agent reads which argument is missing
+func TestAPaymentMissingItsRequiredCurrencyGoesBack(t *testing.T) {
+	pay := refundTool
+	pay.AmountUnit = "EUR"
+	pay.InputSchema = json.RawMessage(`{"type":"object","properties":{"amount_eur":{"type":"integer"},"order":{"type":"string"},"currency":{"type":"string"}},"required":["amount_eur","currency"]}`)
+	r := newRig(t)
+	r.gw.Catalog = catalog{pay}
+	_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "issue_refund", "arguments": amount(500, "op-no-currency")})
+	e, _ := out["error"].(map[string]any)
+	if e == nil || e["code"] != float64(-32602) || !strings.Contains(e["message"].(string), "currency is required") {
+		t.Fatalf("got %v", out)
+	}
+	if r.tool.count() != 0 || len(r.api.params) != 0 {
+		t.Fatalf("decided %d, sent %d", len(r.api.params), r.tool.count())
+	}
+}
+
 // The agent never sees the fixed argument, and the tool says KIFF sends it.
 func TestFixedArgumentIsHiddenFromTheAgent(t *testing.T) {
 	r := newRig(t)
