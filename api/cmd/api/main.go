@@ -2443,6 +2443,9 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
 		}
+		if deps.agentStore != nil {
+			propOpts = append(propOpts, handlers.WithProposalsAgents(deps.agentStore))
+		}
 		proposalsHandler = handlers.NewProposalsHandler(deps.tenantRuntime, propOpts...)
 		proposalsHandler.Register(authed)
 

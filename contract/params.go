@@ -59,4 +59,9 @@ const (
 	// whose grant scopes that argument to the addresses it lists binds who
 	// (a door's listed recipient), so its count may answer the call.
 	ParamReachesBy = "kiff_reaches_by"
+	// ParamOwnList is true for a call on the platform's own control server
+	// that keeps or reads the calling agent's own list of items. Nothing leaves
+	// the platform by it, it reaches and charges no one, and it deletes
+	// nothing, so a taf makes it with no Card.
+	ParamOwnList = "kiff_own_list"
 )

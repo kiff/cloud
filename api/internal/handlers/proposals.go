@@ -31,6 +31,7 @@ import (
 	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
@@ -151,6 +152,7 @@ type ProposalsHandler struct {
 	metrics     MetricsRecorderFactory
 	limiter     Limiter
 	meterLimits MeterLimits
+	agents      agents.Store // optional; which agents are tafs (ownListCall)
 	// mandates is the cumulative-authority check. Nil means
 	// this deployment issues no mandates and behaves as before.
 	mandates MandateAuthorizer

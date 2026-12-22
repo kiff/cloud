@@ -120,6 +120,12 @@ func (h *ProposalsHandler) mandateRefusal(
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
+	if h.ownListCall(ctx, id.Tenant, subject, d) {
+		// Its permit names no Card. The operation still gets one permit only
+		// (permit.Issuer.Mint).
+		recordCovering(ctx, nil, true, "")
+		return proposalResponse{}, false
+	}
 	// the issued-authority design. `not_covered` means no mandate names this (subject,
 	// action) at all, and Decision.Allowed() reports it as allowed
 	// because the mandates design made absence a no-op. For an action that declares
