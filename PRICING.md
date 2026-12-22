@@ -13,6 +13,6 @@ Never counted:
 
 Counted: a run whose calls KIFF refused, or that you declined, still used its AI, so it uses credits.
 
-With no plan, or once a plan ends, no taf you've started runs, and KIFF refuses its calls, a connected app's reads included. Before you start a taf, you can practise with it: it looks at your own things and sends nothing. Coach can look at an app you've connected, too. Both come out of one small free amount per account, with Coach's own runs, once. Your tafs can still be read, and Coach can still stop a run or pause a schedule, since that only lessens what runs. You approve each one, as before.
+With no plan, or once a plan ends, no taf you've started runs, and KIFF refuses its calls, a connected app's reads included. Before you start a taf, you can practise with it: it looks at your own things and sends nothing. Coach can look at an app you've connected, too. Both come out of one small allowance per account, with Coach's own runs, once. It costs you nothing, and it isn't a trial. Your tafs can still be read, and Coach can still stop a run or pause a schedule, since that only lessens what runs. You approve each one, as before.
 
 Prices, what's included and VAT are on kiff.dev/tafs/pricing; the Terms (§8) are the contract.
