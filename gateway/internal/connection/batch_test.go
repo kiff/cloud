@@ -412,36 +412,43 @@ func controlServers(t *testing.T, urls ...string) {
 // A read's second form (hand_over) is a relay's read beside the look: stored with its mark and its class, and never the same
 // connection as the look.
 // Category: authority
-// Attack: one that's read-only too, so the setup reader holds it, or on a server that's no relay's, is connected; a batch sent again without the mark is
-// answered "already", so a person who took the look holds the form that hands links over
+// Attack: one that's read-only too, so the setup reader holds it, or on a server that's no relay's, is connected; the look's name asked for with the
+// mark turns the look into the form that hands links over
 // Refused: 400 for the first two; the other form under the same name is a conflict
 func TestAReadsSecondFormIsConnectedOnARelayAlone(t *testing.T) {
 	r := newRig(t, dev)
-	tool := func(name string, readOnly, over bool) map[string]any {
-		return map[string]any{"name": name, "url": r.tool.URL, "tool": "refund", "mode": "relay", "read_only": readOnly,
-			"audience": r.tool.URL, "hand_over": over, "idempotency_argument": "idem"}
-	}
-	connect := func(tools ...any) (int, string) {
+	relay, direct := openToolServer(t), openToolServer(t)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	connect := func(name, url string, readOnly, over bool) (int, string) {
 		t.Helper()
-		return r.do(t, "owner-a", http.MethodPost, "/v1/connections/batch", map[string]any{"connections": tools})
+		return r.do(t, "connector-a", http.MethodPost, "/v1/connections", map[string]any{"name": name, "url": url, "tool": "refund",
+			"app": "gmail", "vendor_tool": "GMAIL_FETCH_EMAILS", "mode": "verify", "audience": "https://planque.example/v1/relay",
+			"idempotency_argument": "idem", "read_only": readOnly, "hand_over": over})
 	}
-	if status, body := connect(tool("events_whole", false, true)); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
-		t.Fatalf("on a server that's no relay's: %d %s", status, body)
+	for why, c := range map[string]struct {
+		url      string
+		readOnly bool
+	}{"on a server that's no relay's": {direct.URL, false}, "read-only too": {relay.URL, true}} {
+		if status, body := connect("mail_whole", c.url, c.readOnly, true); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
+			t.Fatalf("%s: %d %s", why, status, body)
+		}
 	}
-	r.h.RelayURLs = []string{r.tool.URL}
-	if status, body := connect(tool("events_whole", true, true)); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
-		t.Fatalf("marked read-only too: %d %s", status, body)
-	}
-	if status, body := connect(tool("events", true, false), tool("events_whole", false, true)); status != http.StatusCreated {
-		t.Fatalf("both forms: %d %s", status, body)
-	}
-	for name, over := range map[string]bool{"events": false, "events_whole": true} {
-		c, err := r.store.Get(t.Context(), "tenant-a", name)
-		if err != nil || c.HandOver != over || over && (c.Class != "irreversible" || c.ClassFloor != "irreversible") {
+	for name, over := range map[string]bool{"mail": false, "mail_whole": true} {
+		if status, body := connect(name, relay.URL, !over, over); status != http.StatusCreated {
+			t.Fatalf("%s: %d %s", name, status, body)
+		}
+		want := "read"
+		if over {
+			want = "irreversible"
+		}
+		if c, err := r.store.Get(t.Context(), "tenant-a", name); err != nil || c.HandOver != over || c.Class != want || c.ClassFloor != want {
 			t.Fatalf("%s stored %+v %v", name, c, err)
 		}
 	}
-	if status, body := connect(tool("events", false, true)); status != http.StatusConflict {
+	if y := r.api.applied["connector-a"]; !strings.Contains(y, "    setup_reader: [tools.mail]\n") {
+		t.Fatalf("the setup reader's tools:\n%s", y)
+	}
+	if status, body := connect("mail", relay.URL, false, true); status != http.StatusConflict {
 		t.Fatalf("the look's name asked for as the other form: %d %s", status, body)
 	}
 }
