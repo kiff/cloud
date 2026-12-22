@@ -143,6 +143,14 @@ func (m Mandate) OwnerCountsFor(action string) bool {
 	return false
 }
 
+// NumberedFor says whether m holds a total of the person's own above 0 that
+// counts action, in calls, in an amount or for each item: never one of KIFF's.
+func (m Mandate) NumberedFor(action string) bool {
+	return slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
+		return a.Origin == "" && a.Limit > 0 && a.Quantity.countsAction(action)
+	})
+}
+
 // CountsCallsOf says whether m counts every call of action above 0, its
 // owner's count or KIFF's own ceiling (Aggregate.CountsCallsOf).
 func (m Mandate) CountsCallsOf(action string) bool {

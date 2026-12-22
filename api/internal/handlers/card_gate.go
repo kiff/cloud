@@ -134,6 +134,12 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 			}
 		}
 	}
+	// A write only because the person said so asks until they give it a number,
+	// on this Card or one beside it (mandate.Request.ReachUnsaid).
+	if v.gate == gateNone && class == mandate.ClassWrite && mandate.ClassRank(class) < mandate.ClassRank(tc.Class) && !m.NumberedFor(g.Action) &&
+		!slices.ContainsFunc(mandate.CoveringBeside(m, g, beside, now), func(b mandate.Mandate) bool { return b.NumberedFor(g.Action) }) {
+		v.gate = gateAsks
+	}
 	// A Card whose count of 0 holds every call of the action (StopsCallsOf,
 	// in any window, or per an item the tool declares; "Each call asks you
 	// first" for no item on a calendar day) stops each

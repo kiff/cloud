@@ -133,6 +133,10 @@ type Request struct {
 	// owner whatever its class or a Card's kind or count says (reachBound). Set
 	// only from a call the gateway signed.
 	ReachesUnbound bool `json:",omitempty"`
+	// ReachUnsaid: a write only because a Card's signed kind lowered its class.
+	// The person said what the tool does, and no one said who sees what it
+	// writes. It asks its owner until they give it a number (reachBound).
+	ReachUnsaid bool `json:",omitempty"`
 	// ReachesBy, with ReachesUnbound, is the call's one address argument when
 	// it's also its resource: a Card whose grant scopes it to listed addresses
 	// binds who (scopedRecipient), so its count may answer the call.
@@ -670,8 +674,11 @@ func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
 // gateway said it can, or every Card of ms that covers it and is in force binds
 // who, by the addresses it lists (scopedRecipient) or by who wrote in
 // (recipientBound). It rests on that fact and never on req's class: a person who
-// signs a tool as a write says what it does, not who it may write to.
+// signs a tool as a write says what it does, not who it may write to: where
+// that kind alone makes it a write (ReachUnsaid), a number of theirs that counts
+// it bounds it, and KIFF's own ceiling doesn't.
 func reachBound(ms []Mandate, req Request, now time.Time) bool {
+	numbered := false
 	for _, m := range ms {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
@@ -679,8 +686,9 @@ func reachBound(ms []Mandate, req Request, now time.Time) bool {
 		if (req.ReachesUnbound && !scopedRecipient(m, req)) || (req.RecipientChecked && !recipientBound(m, req, now)) {
 			return false
 		}
+		numbered = numbered || m.NumberedFor(req.Action)
 	}
-	return true
+	return !req.ReachUnsaid || numbered
 }
 
 // scopedRecipient says whether m binds who req reaches by its own terms: every
