@@ -231,9 +231,9 @@ Guidance:
   `sum(<parameter>)` to effects. Propose overrides explicitly. A trusted,
   final no-effect outcome may release effect quantities once; generic
   errors and timeouts do not, and attempt quantities are never returned.
-- Approval waives only a reviewed per-action threshold and still charges
-  full quantities. A cumulative ceiling needs an explicit management
-  revision. Extra room defaults to **this window only**, with a fixed end
+- Approval lets one exact call past the limits its owner was shown, a
+  total included, and still charges full quantities, so the next one asks
+  again. It never passes a Card set to refuse. Extra room defaults to **this window only**, with a fixed end
   confirmed by the owner; never suggest approval as a way past a budget.
 
 ## Handle a KIFF result

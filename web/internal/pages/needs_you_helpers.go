@@ -260,8 +260,8 @@ func totalName(window string) string {
 	return ""
 }
 
-// pastTotalHint says why a held call has no Approve once: it is past one
-// of the Card's totals, which only more room can cover. Only for a
+// pastTotalHint says why a held call has no Approve once: it is past a total
+// no single yes passes (KIFF's own ceiling, a guard). Only for a
 // confirmed cumulative breach: a missing button for another reason (a
 // role, unreadable room) is not explained as this.
 func pastTotalHint(e apiclient.CardException) string {
@@ -289,7 +289,7 @@ func pastTotalHint(e apiclient.CardException) string {
 	case len(names) > 0:
 		past, that = "more than one of the Card's totals", "those totals"
 	}
-	return "This call is past " + past + ". Approve once covers only a per-call limit or a resource the Card doesn't list, so it needs more room on " + that + " first."
+	return "This call is past " + past + ", and one approval can't pass " + that + ". The Card needs changing first."
 }
 
 // answerByLabel is when a held action stops waiting for an answer, in

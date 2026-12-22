@@ -101,17 +101,17 @@ func TestPastTotalHint(t *testing.T) {
 		return e
 	}
 	daily := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "count", Limit: 2})
-	if got := pastTotalHint(daily); !strings.HasPrefix(got, "This call is past the Card's daily total. Approve once covers only a per-call limit or a resource") {
+	if got := pastTotalHint(daily); !strings.HasPrefix(got, "This call is past the Card's daily total, and one approval can't pass that total.") {
 		t.Errorf("daily: %q", got)
 	}
 	life := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "sum(amount_cents)", Limit: 100000})
-	if got := pastTotalHint(life); !strings.HasPrefix(got, "This call is past the Card's whole-life total.") {
+	if got := pastTotalHint(life); !strings.HasPrefix(got, "This call is past the Card's whole-life total, ") {
 		t.Errorf("matched by limit: %q", got)
 	}
 	// Two totals on one quantity, and the limit matches neither (extra
 	// room changed it): the window isn't guessed.
 	unknown := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "sum(amount_cents)", Limit: 31000})
-	if got := pastTotalHint(unknown); !strings.HasPrefix(got, "This call is past one of the Card's totals.") {
+	if got := pastTotalHint(unknown); !strings.HasPrefix(got, "This call is past one of the Card's totals, ") {
 		t.Errorf("unknown window: %q", got)
 	}
 	both := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "count", Limit: 2},

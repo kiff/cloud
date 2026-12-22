@@ -2,6 +2,7 @@ package mandate
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -81,38 +82,44 @@ func reviewedThresholds(current, reviewed []Breach) bool {
 	return true
 }
 
-// askEachCall reports whether b is a count total of 0: the Card's owner
-// asked to be asked about every call ("Each call asks you first"). It is the
-// one total an approve-once waives, for the call the owner approved: no room
-// is ever given for it, so nothing accumulates, and the call still counts as
-// used. Every other total, and every money total, stays unwaivable.
+// askEachCall reports whether b is a count total of 0: the Card's owner asked to
+// be asked about every call ("Each call asks you first").
 func askEachCall(b Breach) bool {
 	return b.Outcome == OutcomeLimitReached && b.Quantity.Kind == KindCount && b.Limit == 0
 }
 
-// unwaivedCumulative reports whether bs breaches a total that the approval
-// in reviewed doesn't waive: any total but a count of 0, or a count of 0 on
-// a Card the owner didn't review it on.
+// takesOneYes reports whether an owner's yes to one call passes b, a total it
+// breached: "ask me past 135 euros a day" is an ask, and the yes is to that
+// payment. It gives no room: the call counts whole, so the next one past the total
+// asks again. KIFF's own ceiling (OriginGuard) isn't the owner's limit, and no yes
+// passes it. A total whose Card refuses never gets here: the decision refuses it
+// before any yes is read (Card set with OnExceed refuse), so another Card's yes
+// can't move it.
+func takesOneYes(b Breach) bool {
+	return b.Outcome == OutcomeLimitReached && b.Origin != OriginGuard
+}
+
+// unwaivedCumulative reports whether bs breaches a total that the approval in
+// reviewed doesn't pass: one no yes passes, or one its owner didn't see on the
+// held call: another Card's, another quantity or window of the same Card, or the
+// same total lowered since.
 func unwaivedCumulative(bs, reviewed []Breach) bool {
 	for _, b := range bs {
 		if b.Outcome != OutcomeLimitReached {
 			continue
 		}
-		if !askEachCall(b) {
-			return true
-		}
-		seen := false
-		for _, r := range reviewed {
-			if askEachCall(r) && r.MandateID == b.MandateID && r.Quantity.Key() == b.Quantity.Key() {
-				seen = true
-				break
-			}
-		}
-		if !seen {
+		if !takesOneYes(b) || !slices.ContainsFunc(reviewed, func(r Breach) bool { return takesOneYes(r) && sameTotal(b, r) && b.Limit >= r.Limit }) {
 			return true
 		}
 	}
 	return false
+}
+
+// sameTotal reports whether a and b breach one total of one Card, for one item
+// where it's per item.
+func sameTotal(a, b Breach) bool {
+	return a.MandateID == b.MandateID && a.Quantity.Key() == b.Quantity.Key() && a.Window == b.Window &&
+		a.Measure == b.Measure && a.Resource == b.Resource && a.Value == b.Value
 }
 
 func cumulativeBreaches(bs []Breach) bool {
@@ -125,13 +132,14 @@ func cumulativeBreaches(bs []Breach) bool {
 }
 
 // CanApproveOnce is also checked by the store, so an older client cannot
-// approve past a cumulative ceiling. Redemption still rechecks current usage.
+// approve what no yes passes. Redemption still rechecks current usage. A Card with
+// no limit in the call's unit (KindCardUnit) needs one before any call runs.
 func (e Exception) CanApproveOnce() bool {
-	if len(e.Breaches) == 0 {
+	if len(e.Breaches) == 0 || e.Kind == KindCardUnit {
 		return false
 	}
 	for _, b := range e.Breaches {
-		if b.Outcome != OutcomePerActionExceeded && b.Outcome != OutcomeResourceOutside && !askEachCall(b) {
+		if b.Outcome != OutcomePerActionExceeded && b.Outcome != OutcomeResourceOutside && !takesOneYes(b) {
 			return false
 		}
 	}
