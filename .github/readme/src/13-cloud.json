@@ -112,7 +112,7 @@
    "id": "tafs",
    "type": "frontend",
    "label": "tafs",
-   "sublabel": "KIFF's own app",
+   "sublabel": "what KIFF is built for",
    "pos": [
     300,
     40
@@ -121,7 +121,7 @@
     170,
     62
    ],
-   "tag": "iPhone \u00b7 iPad"
+   "tag": "phone \u00b7 computer \u00b7 watch"
   },
   {
    "id": "agentsrt",
@@ -181,7 +181,7 @@
   {
    "from": "tafs",
    "to": "cloud",
-   "label": "every task decided",
+   "label": "every action decided",
    "variant": "emphasis"
   },
   {
@@ -234,7 +234,7 @@
    "title": "One enforcement core",
    "items": [
     "kiff/cloud decides, permits, halts and records",
-    "tafs, KIFF's own app, runs every task through it",
+    "tafs, what it's built for, runs every action through it",
     "planque keeps the sign-ins and sends what KIFF allows"
    ]
   },

@@ -45,7 +45,7 @@
    "from": "agent",
    "to": "gw",
    "y": 170,
-   "label": "tools/call refund_order \u20ac900",
+   "label": "tools/call pay_invoice \u20ac900",
    "variant": "emphasis"
   },
   {
