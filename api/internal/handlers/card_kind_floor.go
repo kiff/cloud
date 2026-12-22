@@ -214,6 +214,13 @@ func withKindFloorsBeside(card map[string]any, self *mandate.Mandate, classes ma
 		grants, aggs := m.Grants, m.Aggregates
 		m = *self
 		m.Grants, m.Aggregates = grants, aggs
+		// The words each opening was signed under are its own too
+		// (mandate.Opening.Total), which its view doesn't carry.
+		for i := range m.Grants {
+			if i < len(self.Grants) && strings.EqualFold(self.Grants[i].Action, m.Grants[i].Action) && len(self.Grants[i].Opens) == len(m.Grants[i].Opens) {
+				m.Grants[i].Opens = self.Grants[i].Opens
+			}
+		}
 	}
 	for i, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)

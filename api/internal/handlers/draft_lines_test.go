@@ -272,7 +272,7 @@ permissions:
 // Invariant: a draft's money line reads the call as KIFF bounds it: beside the draft's other Cards and the account's Cards in force
 // Category: authority
 // Attack: the account's Card in force caps each refund and the draft adds the day's total; read alone, the draft draws "Money: asks you first" while every call within both runs unasked
-// Refused: money is drawn goes_ahead when the Cards together bound the call, and asks_first when no Card holds the cap
+// Refused: money is drawn goes_ahead when the Cards together bound the call: a total in the amount, on any of them
 func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 	t.Parallel()
 	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", HandsOutRead: true}})
@@ -292,11 +292,11 @@ func TestADraftsMoneyLineReadsTheCallBesideTheOtherCards(t *testing.T) {
 		cards      []any
 		want       string
 	}{
-		"no Card caps each refund":         {false, []any{total}, "asks_first"},
+		"a day's total and no cap":         {false, []any{total}, "goes_ahead"},
 		"a Card in force caps each refund": {true, []any{total}, "goes_ahead"},
 		// The draft's other Card is read beside the revision, never beside
 		// the old version it replaces.
-		"a revision drops the cap of the Card it revises": {true, []any{total, revision}, "asks_first"},
+		"a revision drops the cap of the Card it revises": {true, []any{total, revision}, "goes_ahead"},
 	} {
 		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, tools)
 		if c.capInForce {
@@ -344,7 +344,9 @@ func TestADraftsMoneyCallsAreMergedAcrossTheirCards(t *testing.T) {
 	}{
 		"USD runs within its figures, EUR asks": {[]any{card("rae-split", "owner", split, true, day)}, "goes_ahead"},
 		"the cap on the draft's other Card":     {[]any{card("rae-total", "owner", within, false, day), card("rae-cap", "owner", within, true, day)}, "goes_ahead"},
-		"no cap on any Card":                    {[]any{card("rae-total", "owner", within, false, day)}, "asks_first"},
+		"a day's total and no cap":              {[]any{card("rae-total", "owner", within, false, day)}, "goes_ahead"},
+		"the same, on a Card that refuses":      {[]any{card("rae-total", "refuse", within, false, day)}, "goes_ahead"},
+		"ten a day and no cap":                  {[]any{card("rae-total", "owner", within, false, map[string]any{"quantity": "count", "limit": 10, "window": "calendar_day"}), card("rae-cap2", "owner", within, false, day)}, "goes_ahead"},
 		"a refusing Card alone":                 {[]any{card("rae-refuse", "refuse", asks, true, day)}, "cant"},
 		"refused beside held: KIFF holds":       {[]any{card("rae-refuse", "refuse", asks, true, day), card("rae-held", "owner", asks, true, day)}, "asks_first"},
 	} {

@@ -30,6 +30,9 @@ type UnitLookup = contract.UnitLookup
 // RecipientLookup is where a send's recipient is checked (recipient.go).
 type RecipientLookup = contract.RecipientLookup
 
+// A call that names its own currency beside its amount needs no read: it is
+// compared as it stands, whether or not the tool has a lookup (carriedUnit).
+
 // UnitParam is the parameter KIFF is told a refused call's unit in: as the
 // read said it, or UnitUnverified (apps/api's GatewayUnitParam).
 const (
@@ -54,6 +57,9 @@ func (t Tool) Lookup() contract.LookupTool {
 // payment's currency doesn't change. callArgs are the call's own arguments,
 // which the read shares where it takes them (lookupArgs).
 func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, callArgs json.RawMessage) (reasons []string, message, observed string) {
+	if unit, ok := t.carriedUnit(callArgs); ok && t.AmountUnit != "" && !strings.EqualFold(unit, t.AmountUnit) {
+		return []string{ReasonUnitMismatch}, unitMismatch(unit, t.AmountUnit), strings.ToUpper(unit)
+	}
 	l := t.UnitLookup
 	if l == nil {
 		return nil, "", ""
@@ -100,10 +106,43 @@ func (a *agent) checkUnit(ctx context.Context, t Tool, params map[string]any, ca
 			// the mismatch after ReasonCaseRefused, which is all the agent is answered (callOf).
 			return []string{ReasonCaseRefused, ReasonUnitMismatch}, unitRefusalUnasked, strings.ToUpper(unit)
 		}
-		return []string{ReasonUnitMismatch}, fmt.Sprintf("This call is in %s and the Card's limits are in %s, so KIFF didn't send it. "+
-			"Do not retry it; tell the account owner.", strings.ToUpper(unit), strings.ToUpper(t.AmountUnit)), strings.ToUpper(unit)
+		return []string{ReasonUnitMismatch}, unitMismatch(unit, t.AmountUnit), strings.ToUpper(unit)
 	}
 	return nil, "", ""
+}
+
+func unitMismatch(unit, card string) string {
+	return fmt.Sprintf("This call is in %s and the Card's limits are in %s, so KIFF didn't send it. "+
+		"Do not retry it; tell the account owner.", strings.ToUpper(unit), strings.ToUpper(card))
+}
+
+// carriedUnit is the currency a call that carries an amount names itself, and
+// whether it names one: an argument called currency, or currency code, beside
+// the amount, else on the call. The connection's fixed arguments count too,
+// since they are what's sent. One that isn't text is in no unit KIFF knows.
+func (t Tool) carriedUnit(callArgs json.RawMessage) (string, bool) {
+	if t.AmountArg == "" {
+		return "", false
+	}
+	var args map[string]any
+	_ = json.Unmarshal(callArgs, &args)
+	fixed, _ := t.fixedArgs()
+	for _, doc := range []map[string]any{fixed, args} {
+		beside := doc
+		if i := strings.LastIndex(t.amountPath(), "."); i > 0 {
+			v, _ := lookupPath(doc, t.amountPath()[:i])
+			beside, _ = v.(map[string]any)
+		}
+		for _, in := range []map[string]any{beside, doc} {
+			for name, v := range in {
+				if n := strings.ToLower(strings.NewReplacer("_", "", "-", "").Replace(name)); n == "currency" || n == "currencycode" {
+					s, _ := v.(string)
+					return strings.TrimSpace(s), true
+				}
+			}
+		}
+	}
+	return "", false
 }
 
 // unitRefusalUnasked is the agent's words for a call refused on a currency KIFF read without asking the owner, though

@@ -13,7 +13,7 @@ import (
 // Category: authority
 // Attack: a served gate that says "asks" where the decision runs the call within its figures, or "limits" where it doesn't
 // Refused: MoneyBounded holds only with a cap and a total counting the action, from Cards of the same reader in force, each
-// grant opening money under within; assumeWithin answers the re-sign question alone
+// grant opening money under within, or with a total in the amount signed as enough; assumeWithin answers the re-sign question alone
 func TestAMoneyCallsBoundsAreReadAcrossTheCardsBesideIt(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
 	cap500 := []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: 500}}
@@ -41,8 +41,8 @@ func TestAMoneyCallsBoundsAreReadAcrossTheCardsBesideIt(t *testing.T) {
 	if bounded(before, nil, false) || !bounded(before, nil, true) {
 		t.Fatal("a Card signed before within: bounded only once signed again")
 	}
-	if bounded(card("c", grant(true, false), daySum), nil, true) || bounded(card("c", grant(true, true)), nil, true) {
-		t.Fatal("a cap alone, or a total alone, bounds the call")
+	if !bounded(card("c", grant(true, false), daySum), nil, true) || bounded(card("c", grant(true, false), daySum), nil, false) || bounded(card("c", grant(true, true)), nil, true) {
+		t.Fatal("a cap alone bounds the call, or a total alone never does once signed again")
 	}
 
 	// The cap on one Card, the total on another read beside it.

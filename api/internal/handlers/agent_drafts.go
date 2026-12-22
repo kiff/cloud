@@ -929,7 +929,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
 				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
-				withKindFloors(now, classes)
+				withKindFloorsBeside(now, &cur, classes, nil, h.now())
 				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
 				rt["current"] = now
 			}
@@ -1076,7 +1076,8 @@ func sameTerms(m, cur mandate.Mandate) bool {
 		m.ValidUntil.Equal(cur.ValidUntil) && m.ValidFrom.Equal(cur.ValidFrom) &&
 		m.Location == cur.Location && m.RevokedAt == nil && cur.RevokedAt == nil &&
 		slices.Equal(totals(m.Aggregates), totals(cur.Aggregates)) &&
-		grants(m.Grants) == grants(cur.Grants)
+		grants(m.Grants) == grants(cur.Grants) &&
+		slices.EqualFunc(m.Grants, cur.Grants, func(a, b mandate.Grant) bool { return a.OpensTotal() == b.OpensTotal() })
 }
 
 // hold0 is a Card's hold expiry, its default when unset.

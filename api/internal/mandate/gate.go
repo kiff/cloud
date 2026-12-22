@@ -52,6 +52,12 @@ func (a Aggregate) OwnerTotalOn(action, arg string) bool {
 	return a.Quantity.Kind == KindCount || a.Quantity.OnAmount(arg)
 }
 
+// OwnerSumOn says whether a is such a total in arg itself: no payment inside
+// it passes it, so it bounds each one with no per-call cap.
+func (a Aggregate) OwnerSumOn(action, arg string) bool {
+	return a.OwnerTotalOn(action, arg) && a.Quantity.Kind != KindCount
+}
+
 // HoldsCallsOf says whether a stops every call of action before it runs: a
 // count of 0 calls a calendar day, for no item, of every call or of the
 // actions it lists (action among them). With action "" only a count of every
@@ -121,6 +127,10 @@ func (g Grant) OpensWithin() bool {
 	return false
 }
 
+// OpensTotal says whether one of g's money openings was signed as bounded by
+// the Card's total alone (Opening.Total).
+func (g Grant) OpensTotal() bool { return slices.ContainsFunc(g.Opens, Opening.total) }
+
 // CapsAmount says whether g caps, on each call, the amount carried under
 // arg (a per-action sum on it).
 func (g Grant) CapsAmount(arg string) bool {
@@ -177,6 +187,12 @@ func (m Mandate) OwnerTotalFor(action, arg string) bool {
 		}
 	}
 	return false
+}
+
+// OwnerSumFor says whether m holds a total of the owner's in arg itself that
+// counts action (Aggregate.OwnerSumOn).
+func (m Mandate) OwnerSumFor(action, arg string) bool {
+	return slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool { return a.OwnerSumOn(action, arg) })
 }
 
 // StopsCallsOf says whether m stops every call of action before it runs, in
@@ -285,8 +301,9 @@ func (m Mandate) HoldsCallsOf(action string) bool {
 // Cards' bounds, as BoundedMoney reads a call: g, and each grant of g's
 // action on every Card of beside read with card on a call (held by card's
 // subject, in the same tenant, domain and environment, in force), opens money
-// under within, and together they bound it twice: a per-call cap on the
-// amount carried under arg, and an owner's total counting the action's calls.
+// under within, and together they bound it: an owner's total in the amount
+// carried under arg, or an owner's count of the action's calls with a per-call
+// cap on that amount.
 // The cap and the total may sit on different Cards, as a rule written as two
 // Cards is read as one. On card itself, every grant of g's action that
 // applies to g's calls is read, as the decision reads the Card. A Card of beside with card's id is card itself, read as
@@ -302,7 +319,8 @@ func MoneyBounded(card Mandate, g Grant, arg string, beside []Mandate, now time.
 
 // MoneyBounds is what MoneyBoundsOf read: whether every Card covering the
 // action opens money (under within, or as though it did), and which of the
-// two bounds they hold between them.
+// two bounds they hold between them: PerCall, by a cap or by an owner's total
+// in the amount, which no one payment passes; and Total.
 type MoneyBounds struct {
 	Opens, PerCall, Total bool
 }
@@ -337,16 +355,21 @@ func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside [
 	// the gate to say so.
 	opens := func(m Mandate) bool {
 		for _, call := range calls {
-			if !Opened(m, call) || !(assumeWithin || openedWithin(m, call)) {
+			if !Opened(m, call) || !(assumeWithin || openedAs(m, call, Opening.within)) {
 				return false
 			}
 		}
 		return true
 	}
+	// The owner's total in the amount bounds each call where m was signed as
+	// saying so (sumBounds).
+	sums := func(m Mandate) bool {
+		return m.OwnerSumFor(g.Action, arg) && (assumeWithin || !slices.ContainsFunc(calls, func(call Request) bool { return !openedAs(m, call, Opening.total) }))
+	}
 	if !opens(card) {
 		return MoneyBounds{}
 	}
-	b := MoneyBounds{Opens: true, Total: card.OwnerTotalFor(g.Action, arg)}
+	b := MoneyBounds{Opens: true, PerCall: sums(card), Total: card.OwnerTotalFor(g.Action, arg)}
 	// The served Card's cap, over its grants of the action that apply to the
 	// call (perActionBounds reads every one), never g's alone.
 	for _, x := range card.Grants {
@@ -372,6 +395,7 @@ func moneyBoundsFor(card Mandate, g Grant, calls []Request, arg string, beside [
 		}
 		if covers {
 			b.Opens = b.Opens && opens(m)
+			b.PerCall = b.PerCall || sums(m)
 			b.Total = b.Total || m.OwnerTotalFor(g.Action, arg)
 		}
 	}

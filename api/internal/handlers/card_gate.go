@@ -435,5 +435,7 @@ func shownMandate(card map[string]any) (mandate.Mandate, bool) {
 	if p := jsonStr(card["on_exceed"]); p != "" && p != mandate.OnExceedKeep {
 		m.OnExceed = policyView(p)
 	}
-	return m, true
+	// As what its owner would sign now; one in force keeps its own openings
+	// (withKindFloorsBeside's self).
+	return mandate.AsSignedNow(m), true
 }

@@ -736,15 +736,16 @@ func recipientBound(m Mandate, req Request, now time.Time) bool {
 // force opened money for it (Opened) under
 // the words that it runs within the Card's bounds (Opening.Within: a money
 // Card signed before them asks each call until it's signed again), and
-// whether those Cards together bound it as the owner signed, twice: a
-// per-action limit on an amount the call carries, and a total of the owner's
-// over a window that counts the call (a count, or a sum of an amount the call
-// carries; never KIFF's own guard, a total per item, or one of 0). Every
+// whether those Cards together bound it as the owner signed: a total of the
+// owner's over a window, in the amount the call carries, which no payment can
+// pass either; or a count of its calls, with a per-action limit on that amount
+// (never KIFF's own guard, a total per item, or one of 0). Every
 // covering Card's limits apply to the call (Evaluate), so a rule written as
 // two Cards, one that holds over a per-action amount and one that stops at a
 // day's total, bounds it as one Card holding both would. Then a money call
 // runs within those bounds on its own, as the Cards say, and over either it
-// is outside them. A call count alone never bounds money. No covering Card is
+// is outside them. A call count alone never bounds money: it says nothing of
+// how much. No covering Card is
 // false.
 func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
 	n, perAction, total := 0, false, false
@@ -752,26 +753,31 @@ func BoundedMoney(ms []Mandate, req Request, now time.Time) bool {
 		if !appliesTo(m, req) || !m.Active(now) {
 			continue
 		}
-		if !Opened(m, req) || !openedWithin(m, req) {
+		if !Opened(m, req) || !openedAs(m, req, Opening.within) {
 			return false
 		}
-		perAction = perAction || perActionBounds(m, req)
+		perAction = perAction || perActionBounds(m, req) || sumBounds(m, req)
 		total = total || totalBounds(m, req)
 		n++
 	}
 	return n > 0 && perAction && total
 }
 
-// openedWithin says whether m opened req's money for it with Within: the
-// owner signed it reading that a money call runs within the Card's bounds.
-// Matched as Opened matches.
-func openedWithin(m Mandate, req Request) bool {
+func (o Opening) within() bool { return o.Within }
+
+func (o Opening) total() bool { return o.Within && o.Total }
+
+// openedAs says whether m opened req's money for it under the words as says:
+// with Within, the owner signed it reading that a money call runs within the
+// Card's bounds; with Total, that its total alone is enough. Matched as Opened
+// matches.
+func openedAs(m Mandate, req Request, as func(Opening) bool) bool {
 	for _, g := range m.Grants {
 		if g.Action != req.Action {
 			continue
 		}
 		for _, o := range g.Opens {
-			if o.Class != req.Class || !o.Within {
+			if o.Class != req.Class || !as(o) {
 				continue
 			}
 			if o.Argument == "" {
@@ -807,6 +813,15 @@ func totalBounds(m Mandate, req Request) bool {
 		}
 	}
 	return false
+}
+
+// sumBounds says whether m holds a total of the owner's in the amount req
+// carries (totalBounds, a sum), signed as enough (Opening.Total): then each
+// payment is bounded by it too.
+func sumBounds(m Mandate, req Request) bool {
+	return openedAs(m, req, Opening.total) && slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
+		return a.OwnerSumOn(req.Action, req.AmountArg) && carriesAmount(req, a.Quantity.Parameter)
+	})
 }
 
 // carriesAmount says whether req carries param once, as a whole number of 0

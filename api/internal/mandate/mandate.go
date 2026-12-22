@@ -398,6 +398,33 @@ type Opening struct {
 	// signed before them carries none, and each of its calls asks its owner
 	// until they sign it again. Only money carries it (validateOpens).
 	Within bool `json:",omitempty"`
+	// Total marks such an opening on a Card signed under the words that its
+	// total in the amount is enough, with no cap on each call (sumBounds).
+	// KIFF sets it from the Card's own terms (AsSignedNow), never a client. A
+	// Card signed before those words said each call asks, so it carries none
+	// and asks until it's signed again.
+	Total bool `json:",omitempty"`
+}
+
+// AsSignedNow is m as a Card signed under today's words: each money opening
+// that runs within the Card's bounds, on a grant the Card has a total of the
+// owner's for in an amount the grant doesn't cap, is marked Total. Only a Card read from what
+// its owner is about to sign goes through it, never one in force.
+func AsSignedNow(m Mandate) Mandate {
+	m.Grants = slices.Clone(m.Grants)
+	for i, g := range m.Grants {
+		if !slices.ContainsFunc(m.Aggregates, func(a Aggregate) bool {
+			return a.OwnerSumOn(g.Action, a.Quantity.Parameter) && !g.CapsAmount(a.Quantity.Parameter)
+		}) {
+			continue
+		}
+		g.Opens = slices.Clone(g.Opens)
+		for j := range g.Opens {
+			g.Opens[j].Total = g.Opens[j].Class == ClassMoney && g.Opens[j].Within
+		}
+		m.Grants[i] = g
+	}
+	return m
 }
 
 // Classes K4 refuses until a grant opens them.

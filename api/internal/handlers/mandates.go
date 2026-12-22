@@ -1929,7 +1929,7 @@ func (h *MandatesHandler) statement(w http.ResponseWriter, r *http.Request) {
 			asOf.OnExceed = rev.OnExceed
 		}
 		sv := mandateView(asOf, now)
-		withInForceLines(sv, nil, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
+		withInForceLines(sv, &asOf, toolsOf(revClasses, revClassesRead), revClasses, wordsIn(replyLanguage(r)), nil, time.Time{})
 		if l, ok := sv["lines"]; ok {
 			v["lines"] = l
 		}
@@ -2208,7 +2208,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 	// RevokedAt is never accepted from a request body: revocation is an
 	// act with its own endpoint and its own timestamp, and allowing a
 	// caller to set it would let them un-revoke by re-issuing.
-	return m, nil
+	return mandate.AsSignedNow(m), nil
 }
 
 // policyInto sets what happens past m's limits and how long a hold waits,

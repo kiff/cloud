@@ -440,8 +440,12 @@ func newOpenings(cur, next []Grant) []actionOpening {
 			k := actionOpening{g.Action, o}
 			// An opening for every value covers one for a single value.
 			// One that runs money within the bounds is never covered by one
-			// that asks each money call.
-			if had[k] || had[actionOpening{g.Action, Opening{Class: o.Class, Within: o.Within}}] {
+			// that asks each money call, nor one the Card's total alone bounds
+			// (Total) by one that asked with no cap; the other way it is.
+			every, alone := Opening{Class: o.Class, Within: o.Within, Total: o.Total}, o
+			alone.Total = true
+			if had[k] || had[actionOpening{g.Action, every}] ||
+				o.Within && (had[actionOpening{g.Action, alone}] || had[actionOpening{g.Action, Opening{Class: o.Class, Within: true, Total: true}}]) {
 				continue
 			}
 			had[k] = true
