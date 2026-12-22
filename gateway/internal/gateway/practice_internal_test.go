@@ -34,11 +34,9 @@ func TestAPracticeRunReadsOnlyWhatKIFFIsSureOf(t *testing.T) {
 		"read-only by a hint, no row":                                {tool("acme", "ACME_LIST_CONTACTS"), false},
 		"the row's name on another app":                              {tool("acme", "GMAIL_FETCH_EMAILS"), false},
 		"not one of planque's grants":                                {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" }), false},
-		"a pinned read reviewed another way": {tool("stripe", "stripe_api_read", func(x *Tool) {
-			x.FixedArgs, x.InputSchema = json.RawMessage(`{"stripe_api_operation_id":"GetRefunds"}`), json.RawMessage(`{"type":"object","properties":{"limit":{"type":"integer"}}}`)
-		}), false},
-		"a browser's step":                    {tool("browser", "browse_read"), false},
-		"the relay doesn't mark it read-only": {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), false},
+		"a pinned read reviewed another way":                         {pinnedCharge("GetChargesCharge"), false},
+		"a browser's step":                                           {tool("browser", "browse_read"), false},
+		"the relay doesn't mark it read-only":                        {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), false},
 	} {
 		params, err := c.tool.params(map[string]any{"id": "1"})
 		if err != nil {
