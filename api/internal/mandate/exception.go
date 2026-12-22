@@ -405,7 +405,7 @@ var (
 	// ErrExceptionExpired is returned when the owner answers a hold that
 	// passed its expiry unanswered.
 	ErrExceptionExpired   = errors.New("mandate: the hold expired before it was answered")
-	ErrCumulativeApproval = errors.New("mandate: approve once cannot waive a cumulative ceiling; change the Card or reject")
+	ErrCumulativeApproval = errors.New("mandate: approve once can't pass this limit; change the Card or reject")
 )
 
 // ExceptionID is deterministic per tenant and proposal, so every retry

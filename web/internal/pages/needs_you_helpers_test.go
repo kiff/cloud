@@ -2,12 +2,16 @@ package pages
 
 import (
 	"context"
+	"html"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/a-h/templ"
+
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/components"
+	"github.com/kiff/cloud/web/internal/words"
 )
 
 func TestSplitExceptionsOrdersWaitingOldestFirst(t *testing.T) {
@@ -87,53 +91,56 @@ func TestExpiredHoldWording(t *testing.T) {
 	}
 }
 
-// A held call past a Card's total says why there is no Approve once,
-// naming the total; other missing buttons are not explained so.
-func TestPastTotalHint(t *testing.T) {
-	cards := []apiclient.Mandate{{ID: "card-a", Aggregates: []apiclient.MandateAggregate{
-		{Quantity: "count", Limit: 2, Window: "calendar_day"},
-		{Quantity: "sum(amount_cents)", Limit: 30000, Window: "calendar_day"},
-		{Quantity: "sum(amount_cents)", Limit: 100000, Window: "lifetime"},
-	}}}
-	held := func(bs ...apiclient.CardBreach) apiclient.CardException {
-		e := apiclient.CardException{Status: "held", Breaches: bs}
-		FillBreachWindows(&e, cards)
-		return e
+// Past KIFF's own ceiling on calls a day, no yes helps and neither does the
+// Card: both screens say it's KIFF's limit and offer only a refusal. A total
+// of the owner's takes a yes, and offers extra room, on both.
+func TestPastKIFFsOwnLimitOnlyARefusalIsOffered(t *testing.T) {
+	yes, no := true, false
+	held := func(can *bool, b apiclient.CardBreach) apiclient.CardException {
+		b.MandateID = "card-a"
+		return apiclient.CardException{ID: "exc_1", Status: "held", CanApproveOnce: can, Breaches: []apiclient.CardBreach{b}}
 	}
-	daily := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "count", Limit: 2})
-	if got := pastTotalHint(daily); !strings.HasPrefix(got, "This call is past the Card's daily total. Approve once covers only a per-call limit or a resource") {
-		t.Errorf("daily: %q", got)
-	}
-	life := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "sum(amount_cents)", Limit: 100000})
-	if got := pastTotalHint(life); !strings.HasPrefix(got, "This call is past the Card's whole-life total.") {
-		t.Errorf("matched by limit: %q", got)
-	}
-	// Two totals on one quantity, and the limit matches neither (extra
-	// room changed it): the window isn't guessed.
-	unknown := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "sum(amount_cents)", Limit: 31000})
-	if got := pastTotalHint(unknown); !strings.HasPrefix(got, "This call is past one of the Card's totals.") {
-		t.Errorf("unknown window: %q", got)
-	}
-	both := held(apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "count", Limit: 2},
-		apiclient.CardBreach{MandateID: "card-a", Outcome: "limit_reached", Quantity: "sum(amount_cents)", Limit: 100000})
-	if got := pastTotalHint(both); !strings.Contains(got, "the Card's daily total and its whole-life total") || !strings.Contains(got, "those totals") {
-		t.Errorf("both: %q", got)
-	}
-	for name, e := range map[string]apiclient.CardException{
-		"per-call only":    held(apiclient.CardBreach{MandateID: "card-a", Outcome: "per_action_exceeded"}),
-		"room unreadable":  func() apiclient.CardException { e := daily; e.RoomUnavailable = true; return e }(),
-		"approved no room": func() apiclient.CardException { e := daily; e.Status = "approved_no_room"; return e }(),
+	total := apiclient.CardBreach{Outcome: "limit_reached", Quantity: "count", Limit: 10000}
+	ceiling := total
+	ceiling.Origin = "guard"
+	line := words.HeldIn("en").PastKIFFsLimit
+	for name, c := range map[string]struct {
+		e     apiclient.CardException
+		kiffs bool
+	}{
+		"KIFF's ceiling":     {held(&no, ceiling), true},
+		"the owner's total":  {held(&yes, total), false},
+		"a total, no yes":    {held(&no, total), false},
+		"no limit in a unit": {held(&no, apiclient.CardBreach{Outcome: "unit_mismatch"}), false},
 	} {
-		if got := pastTotalHint(e); got != "" {
-			t.Errorf("%s: %q", name, got)
+		screens := map[string]templ.Component{"the list": needsYouItem(c.e, true, nil),
+			"the call's screen": heldScreenCall(HeldScreenView{Lang: "en", W: words.HeldIn("en"), E: &c.e}, c.e)}
+		for where, screen := range screens {
+			var b strings.Builder
+			if err := screen.Render(context.Background(), &b); err != nil {
+				t.Fatal(err)
+			}
+			out := html.UnescapeString(b.String())
+			if strings.Contains(out, line) != c.kiffs {
+				t.Errorf("%s, %s: says it's KIFF's limit %v, want %v", name, where, !c.kiffs, c.kiffs)
+			}
+			if c.kiffs && (strings.Contains(out, "extra-room") || strings.Contains(out, "change-card") || strings.Contains(out, "approve-once")) {
+				t.Errorf("%s, %s: offers what can't let it through", name, where)
+			}
+			if !strings.Contains(out, "/reject") {
+				t.Errorf("%s, %s: no way to refuse", name, where)
+			}
 		}
 	}
-	var b strings.Builder
-	if err := needsYouItem(daily, true, nil).Render(context.Background(), &b); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(b.String(), "past the Card&#39;s daily total") && !strings.Contains(b.String(), "past the Card's daily total") {
-		t.Fatalf("hint not shown: %s", b.String())
+	for name, change := range map[string]func(*apiclient.CardException){
+		"room unreadable":  func(e *apiclient.CardException) { e.RoomUnavailable = true },
+		"approved no room": func(e *apiclient.CardException) { e.Status = "approved_no_room" },
+	} {
+		e := held(&no, ceiling)
+		change(&e)
+		if pastKIFFsLimit(e) {
+			t.Errorf("%s: said to be KIFF's limit", name)
+		}
 	}
 }
 
