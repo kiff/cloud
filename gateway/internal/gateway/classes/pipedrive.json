@@ -63,7 +63,9 @@
    "looks": {
     "call": "GET /api/v2/persons/{id}",
     "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPerson",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": "1a18a64cecfc107f"
    }
   },
   {
@@ -75,7 +77,9 @@
    "looks": {
     "call": "GET /api/v2/persons",
     "page": "https://developers.pipedrive.com/docs/api/v1/Persons#getPersons",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": "6a1f25afda09cd94"
    }
   },
   {
@@ -87,7 +91,9 @@
    "looks": {
     "call": "GET /api/v2/deals",
     "page": "https://developers.pipedrive.com/docs/api/v1/Deals#getDeals",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": "6125bca701ada036"
    }
   },
   {
@@ -99,7 +105,9 @@
    "looks": {
     "call": "GET /api/v2/organizations/{id}",
     "page": "https://developers.pipedrive.com/docs/api/v1/Organizations#getOrganization",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": "1a18a64cecfc107f"
    }
   }
  ]

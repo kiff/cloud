@@ -260,7 +260,9 @@
    "looks": {
     "call": "GET /api/v2/organizations/search",
     "page": "https://developer.zendesk.com/api-reference/ticketing/organizations/organizations/#search-organizations",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 2.0.0, read 2026-12-22",
+    "inputs": "39e03a72661ece2d"
    }
   }
  ]

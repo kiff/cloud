@@ -1,6 +1,6 @@
 {
  "source": "HubSpot's published descriptions of its CRM contacts, companies, deals and tickets, version 3 (https://api.hubspot.com/public/api/spec/v1/specs), read 2026-12-22: every call that isn't a GET, and the GETs our rows name",
- "inputs_source": "https://docs.composio.dev/toolkits/hubspot.md, read 2026-12-22",
+ "inputs_source": "https://docs.composio.dev/toolkits/hubspot.md, version 20261211_00, read 2026-12-22",
  "calls": [
   {"call": "DELETE /crm/v3/objects/0-3/{dealId}", "takes": []},
   {"call": "DELETE /crm/v3/objects/companies/{companyId}", "takes": []},

@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -56,22 +58,30 @@ func TestNoLookTakesWhatAWriteTakes(t *testing.T) {
 	}
 }
 
+// toolInputs are a tool's inputs as the connector publishes them. Adds are the
+// ones it gives the tool that the vendor's call doesn't have, each read in the
+// tool's own description.
+type toolInputs struct {
+	Name  string   `json:"name"`
+	Needs []string `json:"needs"`
+	Takes []string `json:"takes"`
+	Adds  []string `json:"adds"`
+}
+
+func (i toolInputs) hash() string {
+	list := func(in []string) string { return strings.Join(slices.Sorted(slices.Values(in)), ",") }
+	sum := sha256.Sum256([]byte("needs:" + list(i.Needs) + "|takes:" + list(i.Takes) + "|adds:" + list(i.Adds)))
+	return hex.EncodeToString(sum[:8])
+}
+
 func looksByInputs(t *testing.T, app, file string) {
 	raw, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Adds are inputs the connector gives the tool that the vendor's call
-	// doesn't have, each read in the tool's own description.
-	type inputs struct {
-		Name  string   `json:"name"`
-		Needs []string `json:"needs"`
-		Takes []string `json:"takes"`
-		Adds  []string `json:"adds"`
-	}
 	var data struct {
 		Calls []vendorCall `json:"calls"`
-		Tools []inputs     `json:"tools"`
+		Tools []toolInputs `json:"tools"`
 	}
 	if err := json.Unmarshal(raw, &data); err != nil {
 		t.Fatal(err)
@@ -102,13 +112,19 @@ func looksByInputs(t *testing.T, app, file string) {
 		if row.Looks == nil {
 			continue
 		}
-		i := slices.IndexFunc(data.Tools, func(d inputs) bool { return d.Name == row.Name })
+		i := slices.IndexFunc(data.Tools, func(d toolInputs) bool { return d.Name == row.Name })
 		if i < 0 {
 			t.Errorf("%s: a look with no inputs to check it by", row.Name)
 			continue
 		}
 		seen++
 		tool := data.Tools[i]
+		if row.Looks.Published == "" {
+			t.Errorf("%s: names no version of the vendor's description", row.Name)
+		}
+		if got := tool.hash(); row.Looks.Inputs != got {
+			t.Errorf("%s: its inputs are %s and its row was read at %q: read the tool and its call again", row.Name, got, row.Looks.Inputs)
+		}
 		if !slices.ContainsFunc(data.Calls, func(c vendorCall) bool {
 			return c.Call == row.Looks.Call && c.fits(tool.Needs, tool.Takes)
 		}) {

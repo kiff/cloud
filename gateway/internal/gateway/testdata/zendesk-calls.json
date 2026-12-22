@@ -1,6 +1,6 @@
 {
  "source": "https://developer.zendesk.com/zendesk/oas.yaml, read 2026-12-22: every call that isn't a GET, and the GET our row names",
- "inputs_source": "https://docs.composio.dev/toolkits/zendesk.md, read 2026-12-22",
+ "inputs_source": "https://docs.composio.dev/toolkits/zendesk.md, version 20261208_00, read 2026-12-22",
  "calls": [
   {"call": "DELETE /api/v2/api_tokens/{id}", "takes": []},
   {"call": "DELETE /api/v2/approval_requests/{approval_request_id}/attachments/{id}", "takes": []},

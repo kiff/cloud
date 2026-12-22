@@ -57,6 +57,12 @@ type looks struct {
 	Page string `json:"page"`
 	// Known is one of contract.PracticeKnown.
 	Known string `json:"known"`
+	// Published is the version of the vendor's own description of its API the row
+	// was held to, and Inputs a hash of the tool's inputs as they were read, for an
+	// app whose vendor publishes one (looks_by_inputs_internal_test.go): inputs
+	// read again and found different fail the build until somebody reads the row.
+	Published string `json:"published,omitempty"`
+	Inputs    string `json:"inputs,omitempty"`
 }
 
 // postsThatOnlyRead are the vendors' calls that only read though they're a POST,

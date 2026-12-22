@@ -1261,7 +1261,9 @@
    "looks": {
     "call": "GET /v1/invoices/{invoice}/lines",
     "page": "https://docs.stripe.com/api/invoice-line-item/retrieve",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "284b0240e8a5e3c4"
    }
   },
   {
@@ -1737,7 +1739,9 @@
    "looks": {
     "call": "GET /v1/coupons",
     "page": "https://docs.stripe.com/api/coupons/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "40fe0d667ea6138b"
    }
   },
   {
@@ -1767,7 +1771,9 @@
    "looks": {
     "call": "GET /v1/disputes",
     "page": "https://docs.stripe.com/api/disputes/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "1f4864b22105ef56"
    }
   },
   {
@@ -1816,7 +1822,9 @@
    "looks": {
     "call": "GET /v1/invoiceitems",
     "page": "https://docs.stripe.com/api/invoiceitems/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "33eb30d0327aae9e"
    }
   },
   {
@@ -1876,7 +1884,9 @@
    "looks": {
     "call": "GET /v1/plans",
     "page": "https://docs.stripe.com/api/plans/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "acee85122f13d223"
    }
   },
   {
@@ -1893,7 +1903,9 @@
    "looks": {
     "call": "GET /v1/products",
     "page": "https://docs.stripe.com/api/products/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "b5111168dda2a211"
    }
   },
   {
@@ -1916,7 +1928,9 @@
    "looks": {
     "call": "GET /v1/quotes",
     "page": "https://docs.stripe.com/api/quotes/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "b7ab05fbaae8d92e"
    }
   },
   {
@@ -1976,7 +1990,9 @@
    "looks": {
     "call": "GET /v1/subscriptions",
     "page": "https://docs.stripe.com/api/subscriptions/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "a10e9636ca9e56e6"
    }
   },
   {
@@ -1987,7 +2003,9 @@
    "looks": {
     "call": "GET /v1/subscription_items",
     "page": "https://docs.stripe.com/api/subscription_items/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "d5f0554666de02c9"
    }
   },
   {
@@ -2004,7 +2022,9 @@
    "looks": {
     "call": "GET /v1/tax_rates",
     "page": "https://docs.stripe.com/api/tax_rates/list",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "58b4c002db7fa042"
    }
   },
   {
@@ -2446,7 +2466,9 @@
    "looks": {
     "call": "GET /v1/prices/search",
     "page": "https://docs.stripe.com/api/prices/search",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "05bce5b73514842c"
    }
   },
   {
@@ -2457,7 +2479,9 @@
    "looks": {
     "call": "GET /v1/products/search",
     "page": "https://docs.stripe.com/api/products/search",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "05bce5b73514842c"
    }
   },
   {
@@ -2468,7 +2492,9 @@
    "looks": {
     "call": "GET /v1/subscriptions/search",
     "page": "https://docs.stripe.com/api/subscriptions/search",
-    "known": "matched"
+    "known": "matched",
+    "published": "2026-09-30.endive",
+    "inputs": "05bce5b73514842c"
    }
   },
   {

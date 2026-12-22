@@ -1,6 +1,6 @@
 {
  "source": "https://github.com/stripe/openapi, openapi/spec3.json, version 2026-09-30.endive: every call that isn't a GET, and the GETs our rows name",
- "inputs_source": "https://docs.composio.dev/toolkits/stripe.md, read 2026-12-22",
+ "inputs_source": "https://docs.composio.dev/toolkits/stripe.md, version 20261210_00, read 2026-12-22",
  "calls": [
   {"call": "DELETE /v1/accounts/{account}", "takes": []},
   {"call": "DELETE /v1/accounts/{account}/bank_accounts/{id}", "takes": []},

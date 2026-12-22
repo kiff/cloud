@@ -274,7 +274,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/contacts/{contactId}",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/get-contact",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "4da06fe5b9d64313"
    }
   },
   {
@@ -286,7 +288,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/contacts",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/get-contacts",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "f2b0f74cdcb51d02"
    }
   },
   {
@@ -298,7 +302,9 @@
    "looks": {
     "call": "POST /crm/v3/objects/contacts/search",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/search/search-contacts",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "5e18dd099259eaf1"
    }
   },
   {
@@ -310,7 +316,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/companies/{companyId}",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/get-company",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "d58ea18fca6119ce"
    }
   },
   {
@@ -322,7 +330,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/companies",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/get-companies",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "f2b0f74cdcb51d02"
    }
   },
   {
@@ -334,7 +344,9 @@
    "looks": {
     "call": "POST /crm/v3/objects/companies/search",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/search/search-companies",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "21b58155bc2f7b30"
    }
   },
   {
@@ -346,7 +358,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/0-3/{dealId}",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/get-deal",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "d34a397470e9767b"
    }
   },
   {
@@ -358,7 +372,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/0-3",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/get-deals",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "f2b0f74cdcb51d02"
    }
   },
   {
@@ -370,7 +386,9 @@
    "looks": {
     "call": "POST /crm/v3/objects/0-3/search",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/search/search-deals",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "5e18dd099259eaf1"
    }
   },
   {
@@ -382,7 +400,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/tickets/{ticketId}",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/get-ticket",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "ba2c5d5269cbd53d"
    }
   },
   {
@@ -394,7 +414,9 @@
    "looks": {
     "call": "GET /crm/v3/objects/tickets",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/get-tickets",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "f2b0f74cdcb51d02"
    }
   },
   {
@@ -406,7 +428,9 @@
    "looks": {
     "call": "POST /crm/v3/objects/tickets/search",
     "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/search/search-tickets",
-    "known": "matched"
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": "5e18dd099259eaf1"
    }
   }
  ]

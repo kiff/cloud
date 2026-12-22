@@ -1,6 +1,6 @@
 {
  "source": "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml and openapi.yaml, read 2026-12-22: every call that isn't a GET, and the GETs our rows name",
- "inputs_source": "https://docs.composio.dev/toolkits/pipedrive.md, read 2026-12-22",
+ "inputs_source": "https://docs.composio.dev/toolkits/pipedrive.md, version 20261129_00, read 2026-12-22",
  "calls": [
   {"call": "DELETE /api/v2/activities/{id}", "takes": []},
   {"call": "DELETE /api/v2/boards/{id}", "takes": []},
