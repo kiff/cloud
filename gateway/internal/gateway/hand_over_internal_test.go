@@ -1,11 +1,14 @@
 package gateway
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Invariant: a read connected to hand its links over (hand_over) asks on every call and is never taken for the look beside it
 // Category: authority
 // Attack: the same reviewed read, connected a second time to answer with its links, runs free as the look does; it's run in a
-// practice; a Card signs it as a lower class than it is; a call's own argument takes the mark away
+// practice; Coach's setup reads get it; a Card signs it as a lower class than it is; a call's own argument takes the mark away
 // Refused: it's irreversible at its floor too, each call asks as one that hands out a link, and a practice never runs it
 func TestAReadThatHandsItsLinksOverIsNeverTheLook(t *testing.T) {
 	SetPlanqueURLs([]string{testPlanque})
@@ -18,7 +21,7 @@ func TestAReadThatHandsItsLinksOverIsNeverTheLook(t *testing.T) {
 			t.Fatalf("%s: the look itself: %v %v", c.vendor, p, err)
 		}
 		over := look
-		over.HandOver = true
+		over.HandOver, over.ReadOnly = true, false
 		for _, args := range []map[string]any{{"id": "1"}, {"id": "1", "hand_over": false}} {
 			p, err := over.params(args)
 			if err != nil {
@@ -34,8 +37,16 @@ func TestAReadThatHandsItsLinksOverIsNeverTheLook(t *testing.T) {
 				t.Errorf("%s: a practice runs it", c.vendor)
 			}
 		}
+		if c, err := Contract([]Tool{look, over}); err != nil || strings.Count(c, "risk: low") != 1 {
+			t.Errorf("%s: the setup reader's contract: %v\n%s", c, err, c)
+		}
 		if r := over.ClassRecord(); r.Class != string(ClassIrreversible) || r.Floor != string(ClassIrreversible) || r.HandsOut != HandsOutEvery || r.Known {
 			t.Errorf("%s: its record is %+v", c.vendor, r)
 		}
+	}
+	// A send marked so is never said to be a read.
+	send := Tool{Name: "x", App: "gmail", VendorTool: "GMAIL_SEND_EMAIL", UpstreamTool: "GMAIL_SEND_EMAIL", HandOver: true, UpstreamURL: grant, Audience: grant, Mode: ModeRelay}
+	if p, err := send.params(nil); err != nil || p[OwnerAskParam] != OwnerAskEachCall || p[EachCallWhyParam] != EachCallWhyHandsOut || p[ClassParam] != string(ClassIrreversible) {
+		t.Errorf("a send marked as one: %v %v", p, err)
 	}
 }

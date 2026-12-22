@@ -741,13 +741,15 @@ func (t Tool) WorstClass() Class {
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
 	c, by := ClassifyBy(t.classedTool())
+	if t.HandOver && c.rank() < ClassIrreversible.rank() {
+		return ClassIrreversible, ""
+	}
 	if c == ClassWrite && t.unproved() && !t.draftFixed() {
 		return ClassIrreversible, ClassByUnproved
 	}
 	if c == ClassRead && t.answerHandsOut() {
-		// A read whose output schema hands out access is no read, nor is one
-		// connected to hand it over: it's irreversible and asks every call
-		// (handsOut), whatever its name.
+		// A read whose output schema hands out access is no read: it's
+		// irreversible and asks every call (handsOut), whatever its name.
 		return ClassIrreversible, ""
 	}
 	return c, by

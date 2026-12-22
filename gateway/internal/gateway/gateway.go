@@ -379,10 +379,20 @@ func (t Tool) eachCallWhy(args, params map[string]any) string {
 		return EachCallWhyRecords
 	case !t.handsOut() && !t.handsOutOnCall(args):
 		return ""
-	case t.ReadOnly:
+	case t.ReadOnly || t.HandOver && t.looksWithoutTheMark():
 		return EachCallWhyHandsOutRead
 	}
 	return EachCallWhyHandsOut
+}
+
+// looksWithoutTheMark says whether a tool connected to hand its links over is
+// the form of a read: KIFF classes it a read once it's marked as one alone.
+// Its registration never marks it read-only itself, since a read-only tool is
+// the setup reader's too (Contract).
+func (t Tool) looksWithoutTheMark() bool {
+	t.HandOver, t.ReadOnly = false, true
+	c, _ := t.ClassBy()
+	return c == ClassRead
 }
 
 // OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the

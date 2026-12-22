@@ -85,8 +85,9 @@ in, such as a meeting's. Where a job needs them, connect the same read a
 second time, under a name of its own, with `"hand_over": true`: KIFF asks
 its person about each call, whatever a Card counts, and the permit of one
 they approved says `"does": "hand_over"`. The relay passes an answer on
-whole for that word alone. It's for a relay's read: any other tool is
-refused.
+whole for that word alone. Leave `read_only` out: a read-only
+tool is also the setup agent's, and this one isn't. It's for a relay's tool:
+any other is refused.
 
 ### Who a send reaches
 

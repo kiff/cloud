@@ -370,8 +370,9 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
 	}
-	if req.HandOver && (!req.ReadOnly || !h.onRelay(u.String())) {
-		return Connection{}, http.StatusBadRequest, "hand_over is for a relay's read: the same read, whose answer comes with its links"
+	// Never read_only as well: a read-only tool is the setup reader's too.
+	if req.HandOver && (req.ReadOnly || req.AmountArg != "" || !h.onRelay(u.String())) {
+		return Connection{}, http.StatusBadRequest, "hand_over is for the form of a relay's read whose answer comes with its links: leave read_only and amount_argument out"
 	}
 	if l := req.RecipientLookup; l != nil {
 		if msg := contract.CheckRecipientArgs(remote.InputSchema, *l); msg != "" {

@@ -45,7 +45,8 @@ type Registration struct {
 	RecipientLookup *RecipientLookup `json:"recipient_lookup"`
 	// HandOver connects a read's second form: the same read, whose answer comes
 	// with the links and codes that let somebody in, where the read beside it
-	// leaves them out. KIFF asks about each of its calls. A relay's read only.
+	// leaves them out. KIFF asks about each of its calls. A relay's tool only, and
+	// never read_only too: a read-only tool is the setup reader's as well.
 	HandOver    bool   `json:"hand_over"`
 	Credential  string `json:"credential"`
 	Description string `json:"description"`

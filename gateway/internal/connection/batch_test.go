@@ -412,27 +412,27 @@ func controlServers(t *testing.T, urls ...string) {
 // A read's second form (hand_over) is a relay's read beside the look: stored with its mark and its class, and never the same
 // connection as the look.
 // Category: authority
-// Attack: a tool that changes something, or a server that's no relay's, connects as one; a batch sent again without the mark is
+// Attack: one that's read-only too, so the setup reader holds it, or on a server that's no relay's, is connected; a batch sent again without the mark is
 // answered "already", so a person who took the look holds the form that hands links over
 // Refused: 400 for the first two; the other form under the same name is a conflict
 func TestAReadsSecondFormIsConnectedOnARelayAlone(t *testing.T) {
 	r := newRig(t, dev)
 	tool := func(name string, readOnly, over bool) map[string]any {
 		return map[string]any{"name": name, "url": r.tool.URL, "tool": "refund", "mode": "relay", "read_only": readOnly,
-			"audience": r.tool.URL, "hand_over": over}
+			"audience": r.tool.URL, "hand_over": over, "idempotency_argument": "idem"}
 	}
 	connect := func(tools ...any) (int, string) {
 		t.Helper()
 		return r.do(t, "owner-a", http.MethodPost, "/v1/connections/batch", map[string]any{"connections": tools})
 	}
-	if status, body := connect(tool("events_whole", true, true)); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
+	if status, body := connect(tool("events_whole", false, true)); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
 		t.Fatalf("on a server that's no relay's: %d %s", status, body)
 	}
 	r.h.RelayURLs = []string{r.tool.URL}
-	if status, body := connect(tool("events_whole", false, true)); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
-		t.Fatalf("on a tool that changes something: %d %s", status, body)
+	if status, body := connect(tool("events_whole", true, true)); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
+		t.Fatalf("marked read-only too: %d %s", status, body)
 	}
-	if status, body := connect(tool("events", true, false), tool("events_whole", true, true)); status != http.StatusCreated {
+	if status, body := connect(tool("events", true, false), tool("events_whole", false, true)); status != http.StatusCreated {
 		t.Fatalf("both forms: %d %s", status, body)
 	}
 	for name, over := range map[string]bool{"events": false, "events_whole": true} {
@@ -441,7 +441,7 @@ func TestAReadsSecondFormIsConnectedOnARelayAlone(t *testing.T) {
 			t.Fatalf("%s stored %+v %v", name, c, err)
 		}
 	}
-	if status, body := connect(tool("events", true, true)); status != http.StatusConflict {
+	if status, body := connect(tool("events", false, true)); status != http.StatusConflict {
 		t.Fatalf("the look's name asked for as the other form: %d %s", status, body)
 	}
 }
