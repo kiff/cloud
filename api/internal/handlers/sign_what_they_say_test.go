@@ -61,7 +61,9 @@ func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 		"every payment, not saying what happens past a limit": {unsaid(saidCard("refund", "money")), write, money, "", gateAsks, true},
 		"each one, not saying what happens past a limit":      {unsaid(saidCard("post_reply", "")), write, money, "", gateNone, true},
 
-		"an amount on a tool not classed money":  {saidCard("refund", "", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"}), write, write, amount, "", false},
+		"an amount on a tool not classed money": {saidCard("refund", "", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"}), write, write, amount, "", false},
+		"an amount on a tool only some of whose calls ask": {saidCard("refund", "irreversible", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"}), write,
+			of(func(tc *tooloutcome.ToolClass) { tc.HandsOut = true }), amount, "", false},
 		"an amount on a tool with no class":      {saidCard("refund", "money"), write, tooloutcome.ToolClass{}, amount, "", false},
 		"a payment on a Card that refuses":       {refusing(saidCard("refund", "money")), write, money, none, "", false},
 		"a delete":                               {saidCard("post_reply", "delete"), of(func(tc *tooloutcome.ToolClass) { tc.Class = "delete" }), money, none, "", false},
@@ -76,6 +78,7 @@ func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 			rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{row.card}})
 			var out struct {
 				ID, Error string
+				Lines     []struct{ Group, Category string } `json:"category_lines"`
 			}
 			_ = json.Unmarshal(rr.Body.Bytes(), &out)
 			if row.says != "" {
@@ -105,6 +108,11 @@ func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 			tc, _ := toolClassOf(tools, m.Grants[0].Action)
 			if v := gateOf(m, m.Grants[0], tc); v.gate != row.gate {
 				t.Errorf("a call gets %s, want %s", v.gate, row.gate)
+			}
+			// What they read of it, in one line for its category, is what a call gets.
+			group := map[string]string{gateAsks: "asks_first", gateNone: "goes_ahead"}[row.gate]
+			if len(out.Lines) == 0 || out.Lines[0].Group != group {
+				t.Errorf("they read %+v, want %s first", out.Lines, group)
 			}
 		})
 	}

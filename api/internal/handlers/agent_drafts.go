@@ -338,7 +338,9 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 
 // withoutAsked is m with only the grants some call of which can run without
 // asking: those KIFF's gate on the Card alone (gateOf) doesn't say ask, on a
-// Card that comes home. A tool with no class stored is never one that asks.
+// Card that comes home. A tool with no class stored is never one that asks. A
+// money opening that runs within the Card's figures (gate_within) needs no
+// look: it runs only on a Card that caps the amount.
 func (h *MandatesHandler) withoutAsked(r *http.Request, tenantID string, m mandate.Mandate) mandate.Mandate {
 	if !m.ComesHome() || !gatewayCard(m) {
 		return m
@@ -350,7 +352,7 @@ func (h *MandatesHandler) withoutAsked(r *http.Request, tenantID string, m manda
 			return false
 		}
 		v := gateOf(m, g, tc)
-		return v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks) && len(v.within) == 0
+		return v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)
 	})
 	return m
 }
@@ -1000,9 +1002,38 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	}
 	v["cards"] = out
 	if picks != nil {
+		h.pickedLines(r, tenantID, d, v, shownCards, picks)
 		return v, picks.missing(picked)
 	}
 	return v, ""
+}
+
+// pickedLines draws v's lines by category again, from d's Cards with the
+// person's picks in them, as a confirm issues them: the lines stored with the
+// draft say what its Cards do without the picks. With none that can be drawn,
+// v says none, never the stored ones. Where the draft holds digests of what
+// its owner reads, v carries those of what it now shows (kiffDigestsHeldTo).
+func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, shown []map[string]any, picks *kindPicks) {
+	delete(v, "category_lines")
+	var raw []json.RawMessage
+	_ = json.Unmarshal(d.Cards, &raw)
+	if plan, status, _ := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest); status == 0 && picks.applyTo(plan.cards) == "" {
+		if drawn, err := h.drawLines(r, tenantID, plan.cards); err == nil && len(drawn) > 0 {
+			b, _ := json.Marshal(drawn)
+			if lines := categoryLinesView(b, wordsIn(replyLanguage(r))); lines != nil {
+				v["category_lines"] = lines
+			}
+		}
+	}
+	if d.KiffRowsDigest == "" {
+		return
+	}
+	cards := make([]any, len(shown))
+	for i, c := range shown {
+		cards[i] = c
+	}
+	dg := kiffDigestsOf(replyLanguage(r), d.Cards, cards, v["category_lines"])
+	v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = dg.Rows, dg.Lines, dg.Lang
 }
 
 // sameTerms reports whether m, a draft's Card as it would be issued
@@ -1278,7 +1309,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
 	}
 	// The rows the owner saw are the ones this draft holds, read in this one read, or nothing is issued.
-	if why := kiffDigestsHeldTo(r, cur); why != "" {
+	if why := h.kiffDigestsHeldTo(r, tenantID, cur, picks); why != "" {
 		return agentdrafts.D{}, http.StatusConflict, why
 	}
 	var raw []json.RawMessage

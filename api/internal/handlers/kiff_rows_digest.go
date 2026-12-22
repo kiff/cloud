@@ -206,7 +206,17 @@ func kiffDigestsRefusal(held, signed kiffDigests) string {
 }
 
 // kiffDigestsHeldTo is why the approval r carries doesn't bind d, the draft it confirms as read in the confirm's own
-// read, or "". It's checked there, never in a read of its own, so no failed read can skip it.
-func kiffDigestsHeldTo(r *http.Request, d agentdrafts.D) string {
-	return kiffDigestsRefusal(kiffDigests{Rows: d.KiffRowsDigest, Lines: d.KiffLinesDigest, Lang: d.KiffLinesLang}, kiffDigestsFrom(r))
+// read, or "". It's checked there, never in a read of its own, so no failed read can skip it. With the person's picks,
+// the rows they read are the draft's with those picks, in the language the approval names (pickedLines).
+func (h *MandatesHandler) kiffDigestsHeldTo(r *http.Request, tenantID string, d agentdrafts.D, picks *kindPicks) string {
+	signed := kiffDigestsFrom(r)
+	held := kiffDigests{Rows: d.KiffRowsDigest, Lines: d.KiffLinesDigest, Lang: d.KiffLinesLang}
+	if picks != nil && !held.empty() && signed.whole() {
+		again := r.Clone(r.Context())
+		again.Header = r.Header.Clone()
+		again.Header.Set("Accept-Language", signed.Lang)
+		v, _ := h.draftViewPicked(again, tenantID, d, nil, h.toolTitles(r, tenantID), picks)
+		held = kiffDigests{Rows: jsonStr(v["kiff_rows_digest"]), Lines: jsonStr(v["kiff_lines_digest"]), Lang: jsonStr(v["kiff_lines_lang"])}
+	}
+	return kiffDigestsRefusal(held, signed)
 }

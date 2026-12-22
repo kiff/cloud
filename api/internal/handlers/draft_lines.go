@@ -132,6 +132,10 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			c := cardlines.CategoryOf(g.Action, "", false, false)
 			if ok {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
+				if g.Kind != "" && g.KindFrom == "person" {
+					// What the person said it does is what its line is about.
+					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
+				}
 			}
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
 			// On a Card that doesn't come home, KIFF's ask is a breach it
@@ -191,7 +195,10 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 		return nil, err
 	}
 	now := h.now()
-	beside := slices.Clone(cards)
+	beside := make([]mandate.Mandate, len(cards))
+	for i, c := range cards {
+		beside[i] = asStored(c, existing) // what happens past its limits, as issued
+	}
 	for _, o := range existing {
 		if o.Active(now) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == o.ID }) {
 			beside = append(beside, o)

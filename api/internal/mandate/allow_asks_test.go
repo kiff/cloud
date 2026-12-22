@@ -47,3 +47,30 @@ func TestAllowIsOfferedOnlyWhereItLetsThePaymentGo(t *testing.T) {
 		t.Errorf("after it: %s %v, want it runs", d.Outcome, err)
 	}
 }
+
+// Invariant: KIFF puts its ceiling on a Card with no total only where each call is plain work or asks its person first,
+// read from the tool's own class
+// Category: authority
+// Attack: a kind signed in place of a tool's class, or a Card that refuses, bound by KIFF's ceiling alone
+// Refused: no ceiling, so the Card needs a total of its owner's; the same write on a Card that comes home gets it
+func TestTheCeilingGoesOnlyOnPlainWorkOrCallsThatAsk(t *testing.T) {
+	classOf := func(string) string { return mandate.ClassWrite }
+	card := func(change func(*mandate.Mandate)) mandate.Mandate {
+		m := mandate.Mandate{ID: "c", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "add_lead"}}}
+		change(&m)
+		return m
+	}
+	for name, row := range map[string]struct {
+		m    mandate.Mandate
+		want bool
+	}{
+		"a write that comes home":             {card(func(*mandate.Mandate) {}), true},
+		"the same kind, signed":               {card(func(m *mandate.Mandate) { m.Grants[0].Kind = mandate.ClassWrite }), true},
+		"a write on a Card that refuses":      {card(func(m *mandate.Mandate) { m.OnExceed = mandate.OnExceedRefuse }), false},
+		"a kind signed in place of its class": {card(func(m *mandate.Mandate) { m.Grants[0].Kind = mandate.ClassIrreversible }), false},
+	} {
+		if got := mandate.NeedsGuard(row.m, nil, classOf, base); got != row.want {
+			t.Errorf("%s: ceiling %v, want %v", name, got, row.want)
+		}
+	}
+}
