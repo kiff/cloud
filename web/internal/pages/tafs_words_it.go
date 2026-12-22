@@ -34,7 +34,7 @@ var tafsIT = tafsWords{
 
 	H1: "L'assistente che gestisce", H1Em: "il lavoro di routine della tua azienda.",
 	Lede:     "Nelle app che usi già. Sei tu a fissarne i limiti, le azioni che contano aspettano il tuo sì e l'IA non vede mai le tue password.",
-	Jobs:     [4]string{"Confermare ogni ticket", "Ricontattare i nuovi contatti", "Seguire i pacchi in ritardo", "Trattenere un cliente che disdice"},
+	Jobs:     [4]string{"Confermare ogni ticket", "Ricontattare i nuovi contatti", "Seguire i pacchi in ritardo", "Archiviare le ricevute"},
 	HeroRing: "nessun accesso alla cieca · firmato sul tuo telefono ·", YesNo: "sì/no",
 
 	Taf: tafsScreen{Big: "Un taf è un compito che affidi a un agente.", Small: "tafs li gestisce per la tua attività.", Giant: "taf", Idx: "Che cos'è",
@@ -43,7 +43,7 @@ var tafsIT = tafsWords{
 		Small: "Così i compiti che contano non vengono mai affidati. Per noi è tutto al contrario.", Giant: "Alla cieca?", Idx: "Il problema",
 		Ring: "i tuoi clienti · i tuoi dati · le tue scadenze ·", Stickers: []string{"accesso totale", "✕ no, grazie"}},
 	Stop:      "stop",
-	Does:      tafsScreen{Idx: "Che cosa fa", Ring: "ticket · contatti · pacchi · disdette · solleciti ·"},
+	Does:      tafsScreen{Idx: "Che cosa fa", Ring: "ticket · contatti · pacchi · ricevute · solleciti ·"},
 	DoesLines: [3][2]string{{"Ti toglie la routine", "di dosso."}, {"Ogni cliente", "riceve risposta."}, {"Ti tiene fuori dai", "guai."}},
 	Different: tafsScreen{Big: "Nessuna risposta vuol dire no.",
 		Small: "Ogni taf lavora sotto una Card che firmi tu. I limiti stanno fuori dall'IA, quindi non può aggirarli a parole.",

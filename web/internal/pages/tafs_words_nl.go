@@ -34,7 +34,7 @@ var tafsNL = tafsWords{
 
 	H1: "De assistent die het routinewerk", H1Em: "van je bedrijf doet.",
 	Lede:     "In de apps die je al gebruikt. Jij stelt de grenzen in, wat ertoe doet wacht op jouw ja, en de AI ziet nooit je wachtwoorden.",
-	Jobs:     [4]string{"Elk ticket bevestigen", "Nieuwe leads opvolgen", "Vertraagde pakketten nagaan", "Een klant behouden die opzegt"},
+	Jobs:     [4]string{"Elk ticket bevestigen", "Nieuwe leads opvolgen", "Vertraagde pakketten nagaan", "Bonnetjes archiveren"},
 	HeroRing: "geen blinde toegang · getekend op je telefoon ·", YesNo: "ja/nee",
 
 	Taf: tafsScreen{Big: "Een taf is een taak die je aan een agent geeft.", Small: "tafs voert ze uit voor je bedrijf.", Giant: "taf", Idx: "Wat het is",
@@ -43,7 +43,7 @@ var tafsNL = tafsWords{
 		Small: "Dus het werk dat ertoe doet, wordt nooit uit handen gegeven. Wij vinden dat de omgekeerde wereld.", Giant: "Blindelings?", Idx: "Het probleem",
 		Ring: "je klanten · je gegevens · je deadlines ·", Stickers: []string{"volledige toegang", "✕ nee, bedankt"}},
 	Stop:      "stop",
-	Does:      tafsScreen{Idx: "Wat het doet", Ring: "tickets · leads · pakketten · opzeggingen · opvolging ·"},
+	Does:      tafsScreen{Idx: "Wat het doet", Ring: "tickets · leads · pakketten · bonnetjes · opvolging ·"},
 	DoesLines: [3][2]string{{"Haalt de routine", "van je bord."}, {"Elke klant krijgt", "antwoord."}, {"Houdt je uit de", "problemen."}},
 	Different: tafsScreen{Big: "Geen antwoord betekent nee.",
 		Small: "Elk taf werkt onder een Card die jij tekent. De limieten liggen buiten de AI, dus die kan zich er niet langs praten.",
