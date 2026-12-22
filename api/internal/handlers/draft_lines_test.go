@@ -417,3 +417,21 @@ func TestADraftNamesTheToolThatAsksBesideOneThatDoesnt(t *testing.T) {
 		t.Errorf("the lines on reading: %q, want %q", said, want)
 	}
 }
+
+// Invariant: a draft whose lines told its owner that money goes ahead is known by them, on the kind's line or on one tool's
+// Category: authority
+// Attack: a Card's refund runs within its total and its payment asks, so each has its own line; read as saying nothing of
+// money, its approval would make the refund ask, against what was signed. Or a line that asks is taken for one that runs
+// Refused: any money line that goes ahead counts, and none that asks does
+func TestALineOnOneMoneyToolSaysMoneyRuns(t *testing.T) {
+	for raw, want := range map[string]bool{
+		`[{"group":"goes_ahead","category":"money"}]`: true,
+		`[{"group":"asks_first","category":"money","tool":"Pay"},{"group":"goes_ahead","category":"money","tool":"Refund"}]`: true,
+		`[{"group":"asks_first","category":"money","tool":"Pay"},{"group":"goes_ahead","category":"read"}]`:                  false,
+		`[{"group":"cant","category":"money"}]`: false, `[]`: false, ``: false,
+	} {
+		if got := saidMoneyRuns(json.RawMessage(raw)); got != want {
+			t.Errorf("%s: %v, want %v", raw, got, want)
+		}
+	}
+}
