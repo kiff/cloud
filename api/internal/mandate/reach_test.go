@@ -79,3 +79,44 @@ func TestWhoACallReachesDecidesWhateverItsClass(t *testing.T) {
 		t.Errorf("bound by one of two Cards: %s %v, want asked", d.Outcome, err)
 	}
 }
+
+// Invariant: a tool that's a write only because the person said so asks each call until they give it a number
+// Category: authority
+// Attack: a tool that posts where others read, marked harmless with no number, runs all day under KIFF's ceiling; or a
+// total of KIFF's, of 0, or of another action is taken as their number
+// Refused: each call asks on each of those; within a number of theirs, on this Card or one beside it, it runs
+func TestAToolThePersonCalledHarmlessAsksWithNoNumber(t *testing.T) {
+	now := time.Date(2026, 12, 22, 9, 0, 0, 0, time.UTC)
+	card := func(id string, totals ...mandate.Aggregate) mandate.Mandate {
+		return mandate.Mandate{ID: id, TenantID: "t1", Subject: "agent://a", Domain: "gateway", OnExceed: mandate.OnExceedOwner,
+			ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour), Aggregates: totals,
+			Grants: []mandate.Grant{{Action: "post_reply", Kind: "write", KindFrom: "person"}, {Action: "add_note"}}}
+	}
+	count := func(limit int64, change ...func(*mandate.Aggregate)) mandate.Aggregate {
+		a := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: limit, Window: mandate.WindowCalendarDay}
+		for _, f := range change {
+			f(&a)
+		}
+		return a
+	}
+	forNotes := func(a *mandate.Aggregate) { a.Quantity.Actions = []string{"add_note"} }
+	const runs, asks = mandate.OutcomeWithinLimit, mandate.OutcomeOwnerRequired
+	for name, row := range map[string]struct {
+		cards  []mandate.Mandate
+		unsaid bool
+		want   mandate.Outcome
+	}{
+		"KIFF's ceiling alone":                 {[]mandate.Mandate{card("c1", mandate.KIFFGuard())}, true, asks},
+		"a number for another action":          {[]mandate.Mandate{card("c1", mandate.KIFFGuard(), count(5, forNotes))}, true, asks},
+		"their own five a day":                 {[]mandate.Mandate{card("c1", count(5))}, true, runs},
+		"their five a day on a Card beside it": {[]mandate.Mandate{card("c1", mandate.KIFFGuard()), card("c2", count(5))}, true, runs},
+		"a write by its own class, no number":  {[]mandate.Mandate{card("c1", mandate.KIFFGuard())}, false, runs},
+		"each call asks, said as a count of 0": {[]mandate.Mandate{card("c1", count(0))}, true, asks},
+	} {
+		req := mandate.Request{Subject: "agent://a", Domain: "gateway", Action: "post_reply", K4: true, Class: "write", ReachUnsaid: row.unsaid}
+		d, err := mandate.Trial(row.cards, req, used(0), now)
+		if err != nil || d.Outcome != row.want {
+			t.Errorf("%s: %s (%s) %v, want %s", name, d.Outcome, d.Reason, err, row.want)
+		}
+	}
+}

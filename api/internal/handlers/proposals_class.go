@@ -253,6 +253,9 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			// it asks each call: never a read that runs free and unlimited.
 			byKind = true
 		case k != req.Class:
+			// Lowered to a write by the person alone: what it does is said, and
+			// who sees it isn't (mandate.Request.ReachUnsaid).
+			req.ReachUnsaid = k == mandate.ClassWrite && mandate.ClassRank(k) < mandate.ClassRank(req.Class)
 			req.Class, byKind = k, true
 		}
 	}
