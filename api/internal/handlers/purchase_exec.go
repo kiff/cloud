@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/contract"
 )
 
 // A decided case's execution (Thune, planque-pay), as the gateway drives it
@@ -237,7 +238,7 @@ func (h *PurchaseExec) mint(r *http.Request, tenant string, row purchase.Row, op
 	if !got.Same(b) {
 		return "", "this operation is bound to another call"
 	}
-	tok, minted, err := h.Permits.Mint(r.Context(), tenant, row.Case.Agent, op, row.Case.Card.ID, "", "", approval, b)
+	tok, minted, err := h.Permits.Mint(permit.WithDoes(r.Context(), contract.DoesChange), tenant, row.Case.Agent, op, row.Case.Card.ID, "", "", approval, b)
 	if err != nil {
 		return "", "the permit couldn't be minted"
 	}

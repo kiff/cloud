@@ -1,0 +1,6 @@
+[
+ {"id": "a look, whether or not its person was asked", "does": "look", "looks": true},
+ {"id": "a change, whether or not its person was asked", "does": "change", "looks": false},
+ {"id": "a permit that doesn't say", "does": "", "looks": true},
+ {"id": "a word nobody named", "does": "peek", "looks": true}
+]
