@@ -94,13 +94,13 @@ func TestAKindOfToolNeverSpeaksForOneThatDoesOtherwise(t *testing.T) {
 	open, read, find := Tool{Category: "read", Action: "Open", Name: "Open a page", Held: true}, Tool{Category: "read", Action: "read", Name: "Read a page"}, Tool{Category: "read", Action: "find", Name: "Find in a page"}
 	unclear, closed := Line{Group: Cant, Category: "unclear"}, Line{Group: Cant, Category: "closed"}
 	got, err := Draw([]Tool{open, read, find, {Category: "search", Action: "act", Name: "Search a site"}})
-	want := []Line{{GoesAhead, "read", "Find in a page", []string{"find"}}, {GoesAhead, "read", "Read a page", []string{"read"}}, {AsksFirst, "read", "Open a page", []string{"open"}},
-		{GoesAhead, "search", "", []string{"act"}}, unclear, closed}
+	want := []Line{{GoesAhead, "read", "Find in a page", []string{"find"}, nil}, {GoesAhead, "read", "Read a page", []string{"read"}, nil}, {AsksFirst, "read", "Open a page", []string{"open"}, nil},
+		{GoesAhead, "search", "", []string{"act"}, nil}, unclear, closed}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("mixed: %+v %v\nwant %+v", got, err, want)
 	}
 	read.Held, find.Held = true, true
-	if got, _ := Draw([]Tool{open, read, find}); !reflect.DeepEqual(got, []Line{{AsksFirst, "read", "", []string{"open", "read", "find"}}, unclear, closed}) {
+	if got, _ := Draw([]Tool{open, read, find}); !reflect.DeepEqual(got, []Line{{AsksFirst, "read", "", []string{"open", "read", "find"}, nil}, unclear, closed}) {
 		t.Errorf("all held: %+v; want one line for the kind", got)
 	}
 }
@@ -110,8 +110,9 @@ func TestAKindOfToolNeverSpeaksForOneThatDoesOtherwise(t *testing.T) {
 // Attack: one payment tool was read as going ahead; another, read as asking, or one KIFF couldn't class then, is taken as told too
 // Refused: only the line's own tools are told; a kind's line stored before lines named their tools speaks for all, as it was read
 func TestALineSaysNothingOfAnotherTool(t *testing.T) {
-	own := []Line{{GoesAhead, "money", "Refund", []string{"refund"}}, {AsksFirst, "money", "Pay out", []string{"payout"}}}
-	kind := []Line{{GoesAhead, "money", "", []string{"refund"}}}
+	euros := map[string]string{"refund": "EUR", "payout": "EUR"}
+	own := []Line{{GoesAhead, "money", "Refund", []string{"refund"}, euros}, {AsksFirst, "money", "Pay out", []string{"payout"}, euros}}
+	kind := []Line{{GoesAhead, "money", "", []string{"refund"}, euros}}
 	for name, c := range map[string]struct {
 		lines  []Line
 		action string
@@ -125,9 +126,11 @@ func TestALineSaysNothingOfAnotherTool(t *testing.T) {
 		"a tool's line that names no tool": {[]Line{{Group: GoesAhead, Category: "money", Tool: "Refund"}}, "refund", false},
 		"a kind's line that asks, before":  {[]Line{{Group: AsksFirst, Category: "money"}}, "payout", false},
 		"another kind's line":              {[]Line{{Group: GoesAhead, Category: "read"}}, "payout", false},
+		"read in another currency":         {[]Line{{GoesAhead, "money", "", []string{"refund"}, map[string]string{"refund": "KWD"}}}, "refund", false},
+		"read with no currency known":      {[]Line{{GoesAhead, "money", "", []string{"refund"}, nil}}, "refund", false},
 		"no lines":                         {nil, "payout", false},
 	} {
-		if got := Says(c.lines, GoesAhead, "money", c.action); got != c.want {
+		if got := Says(c.lines, GoesAhead, "money", c.action, "eur"); got != c.want {
 			t.Errorf("%s: %v, want %v", name, got, c.want)
 		}
 	}

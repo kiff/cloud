@@ -1346,7 +1346,8 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	cards := plan.cards
 	// A payment they read asks, asks: its tool named no currency yet, or a
 	// total wasn't enough when they read it. Tool by tool, since a line that
-	// says one goes ahead says nothing of another.
+	// says one goes ahead says nothing of another; and in the currency they
+	// read it in, since 200 of another isn't the 200 they signed.
 	told := saidMoneyRuns(cur.Lines)
 	for i := range cards {
 		cards[i] = mandate.WithTotalsOf(cards[i], told)

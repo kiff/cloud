@@ -21,7 +21,7 @@ import (
 // Attack: a connection that names no currency, whose approval says payments go ahead and whose Card then counts dollars as
 // euros; or a draft read as "asks you first" and confirmed once a total became enough, or once the currency was known
 // Refused: with no currency the approval says it asks, on both lines, and the Card carries no mark, whatever the connection
-// names later; a draft that said it asks issues a Card that asks
+// names later; a draft that said it asks issues a Card that asks; a total read in one currency is never signed in another
 func TestAWeeksTotalIsSignedInItsCurrency(t *testing.T) {
 	for name, row := range map[string]struct {
 		unit   string // what the connection names when they read it
@@ -33,6 +33,8 @@ func TestAWeeksTotalIsSignedInItsCurrency(t *testing.T) {
 		"in euros":                               {"EUR", "EUR", false, "goes_ahead", "EUR"},
 		"no currency known":                      {"", "", false, "asks_first", ""},
 		"named only after they read it":          {"", "EUR", false, "asks_first", ""},
+		"another currency once they read it":     {"EUR", "KWD", false, "goes_ahead", ""},
+		"its currency gone once they read it":    {"EUR", "", false, "goes_ahead", ""},
 		"a draft from before, that said it asks": {"EUR", "EUR", true, "", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
