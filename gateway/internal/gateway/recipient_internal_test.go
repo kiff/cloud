@@ -159,6 +159,11 @@ func TestAnUnmarkedWriteThatTakesAnAddressIsReviewed(t *testing.T) {
 			}
 		}
 	}
+	// The same behind a field that may be null.
+	nullable := Tool{Name: "plan_meeting", UpstreamTool: "plan_meeting", InputSchema: json.RawMessage(`{"type":"object","properties":{"who":{"anyOf":[{"type":"null"},{"type":"array","items":{"type":"object","properties":{"email":{"type":"string"}}}}]}}}`)}
+	if !nullable.reachesUnbound() {
+		t.Error("a list of people that may be null: not read as reaching someone")
+	}
 	// The guests as objects, as a calendar lists them.
 	nested := Tool{Name: "plan_meeting", UpstreamTool: "plan_meeting", InputSchema: json.RawMessage(`{"type":"object","properties":{"title":{"type":"string"},"who":{"type":"array","items":{"type":"object","properties":{"email":{"type":"string"}}}}}}`)}
 	if !nested.reachesUnbound() {

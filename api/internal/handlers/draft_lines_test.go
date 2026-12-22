@@ -78,8 +78,8 @@ func TestADraftsLinesAreNotGuessedWhenTheClassesCantBeRead(t *testing.T) {
 // Attack: a draft's lines draw a write its Cards let run as one the taf asks about first, and the owner confirms an ask that never comes
 func TestADraftsLinesAreInTheGroupKIFFsDecisionMakesTrue(t *testing.T) {
 	t.Parallel()
-	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"refund": {Class: "money"}, "update_note": {Class: "write", Known: true, HandsOutRead: true},
-		"browse_act_ab12": {Class: "write", Known: true, HandsOutRead: true}}))
+	tools := classedTools{"refund": {Class: "money"}, "update_note": {Class: "write", Known: true, HandsOutRead: true},
+		"browse_act_ab12": {Class: "write", Known: true, HandsOutRead: true}}
 	tenADay := map[string]any{"quantity": "count", "limit": 10, "window": "calendar_day"}
 	note := func(id string, aggregates ...map[string]any) map[string]any {
 		if len(aggregates) == 0 {
@@ -95,25 +95,38 @@ func TestADraftsLinesAreInTheGroupKIFFsDecisionMakesTrue(t *testing.T) {
 	refund["on_exceed"] = "owner"
 	refundRefusing := card("rae-refund", "rae")
 	refundRefusing["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
+	refundRefusing["on_exceed"] = "refuse"
+	refundUnsaid := card("rae-refund", "rae") // issued as one that asks its owner
+	refundUnsaid["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money"}}
 	act := map[string]any{"id": "rae-act", "subject": "rae", "domain": "gateway", "grants": []map[string]any{{"action": "browse_act_ab12"}}, "aggregates": []map[string]any{tenADay}}
 	for name, c := range map[string]struct {
 		cards    []any
+		inForce  map[string]any // a Card signed before it, under the same id
 		category string
 		want     string
 	}{
-		"a write that runs":          {[]any{note("rae-note")}, "change", "goes_ahead"},
-		"a write held every call":    {[]any{held}, "change", "asks_first"},
-		"a write refused every call": {[]any{refusing}, "change", "cant"},
+		"a write that runs":          {[]any{note("rae-note")}, nil, "change", "goes_ahead"},
+		"a write held every call":    {[]any{held}, nil, "change", "asks_first"},
+		"a write refused every call": {[]any{refusing}, nil, "change", "cant"},
 		// KIFF decides a call against every Card covering it: one that holds
 		// every call holds it, whatever the other lets run.
-		"one held and one running": {[]any{held, note("rae-note2")}, "change", "asks_first"},
-		"money KIFF asks for":      {[]any{refund}, "money", "asks_first"},
+		"one held and one running": {[]any{held, note("rae-note2")}, nil, "change", "asks_first"},
+		"money KIFF asks for":      {[]any{refund}, nil, "money", "asks_first"},
 		// KIFF's ask is a breach a Card that doesn't come home refuses
 		// (mandate's refuses): the call never reaches the owner.
-		"money KIFF asks for on a Card that refuses": {[]any{refundRefusing}, "money", "cant"},
-		"a search that runs":                         {[]any{act}, "search", "goes_ahead"},
-		"no Card opens it: no line":                  {[]any{act}, "change", ""},
+		"money on a Card that doesn't say what happens past its limits":      {[]any{refundUnsaid}, nil, "money", "asks_first"},
+		"money KIFF asks for on a Card that refuses":                         {[]any{refundRefusing}, nil, "money", "cant"},
+		"a change of a refusing Card that doesn't say, so it keeps refusing": {[]any{refundUnsaid}, refundRefusing, "money", "cant"},
+		"a search that runs":        {[]any{act}, nil, "search", "goes_ahead"},
+		"no Card opens it: no line": {[]any{act}, nil, "change", ""},
 	} {
+		// Each on an account of its own: what an admin submits here is signed, so it's in force for the next.
+		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(tools))
+		if c.inForce != nil {
+			if code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c.inForce}}); code != http.StatusCreated || !r.cardActive(c.inForce["id"].(string)) {
+				t.Fatalf("%s: the Card before it: %d %v", name, code, out)
+			}
+		}
 		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
 		if code != http.StatusCreated {
 			t.Fatalf("%s: %d %v", name, code, out)

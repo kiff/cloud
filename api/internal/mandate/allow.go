@@ -93,10 +93,28 @@ func Allow(ms []Mandate, e Exception, round bool, now time.Time) (cards []Mandat
 			exact, rounded = own, RoundUp(own, b.Unit)
 		}
 	}
+	// An ask the Cards may answer is offered a change only if they would then
+	// answer it. A payment that asks each time has no total that bounds it, so
+	// raising the count that held it would leave it asking: it takes a total the
+	// person gives.
+	if e.Request.K4 && e.Request.OwnerAsk != "" && !cardsAnswer(withChanged(ms, cards), e.Request, now) {
+		return nil, nil, 0, AllowNoneNoChange
+	}
 	if !round && rounded != exact {
 		roundAfter = rounded
 	}
 	return cards, changes, roundAfter, ""
+}
+
+// withChanged is ms with each of changed in place of the Card it changes.
+func withChanged(ms, changed []Mandate) []Mandate {
+	out := slices.Clone(ms)
+	for _, c := range changed {
+		if i := slices.IndexFunc(out, func(m Mandate) bool { return m.ID == c.ID }); i >= 0 {
+			out[i] = c
+		}
+	}
+	return out
 }
 
 // allowOne applies breach b's change to m, and says what it was.
