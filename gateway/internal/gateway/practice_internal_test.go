@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"io/fs"
 	"testing"
 )
 
@@ -86,5 +87,38 @@ func TestALookSaysItsCallItsPageAndHowWeKnow(t *testing.T) {
 		if good.fault(c) == "" {
 			t.Errorf("on a tool classed %s: taken", c)
 		}
+	}
+}
+
+// Over every reviewed tool: where a practice run looks, the tool said so before it.
+func TestNoToolSaysNoWhereAPracticeRunLooks(t *testing.T) {
+	besidePlanque(t)
+	entries, err := fs.ReadDir(classFiles, "classes")
+	if err != nil {
+		t.Fatal(err)
+	}
+	looked := 0
+	for _, e := range entries {
+		var tb ClassTable
+		if raw, err := fs.ReadFile(classFiles, "classes/"+e.Name()); err != nil || json.Unmarshal(raw, &tb) != nil {
+			t.Fatal(e.Name(), err)
+		}
+		for _, row := range tb.Tools {
+			for _, resource := range []string{"", "id"} {
+				tool := asPlanqueGrant(Tool{Name: "x", App: tb.App, VendorTool: row.Name, UpstreamTool: row.Name, ReadOnly: true, ResourceArg: resource,
+					InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"}}}`)})
+				params, err := tool.params(map[string]any{"id": "1"})
+				if err != nil || !tool.surelyReads(params) {
+					continue
+				}
+				looked++
+				if !tool.LooksInPractice() {
+					t.Errorf("%s %s, resource %q: the run looks and the tool said no", tb.App, row.Name, resource)
+				}
+			}
+		}
+	}
+	if looked == 0 {
+		t.Fatal("no reviewed tool is looked with")
 	}
 }
