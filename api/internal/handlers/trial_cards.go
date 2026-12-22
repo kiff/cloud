@@ -187,7 +187,7 @@ func (h *MandatesHandler) startTrial(r *http.Request, id auth.Identity, draftID,
 	}
 	var raw []json.RawMessage
 	_ = json.Unmarshal(cur.Cards, &raw)
-	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, cur.RetireRest)
+	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, retiringOf(cur))
 	if status != 0 {
 		return agentdrafts.D{}, status, "the version could not be tried: " + msg
 	}

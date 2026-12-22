@@ -20,6 +20,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -118,6 +119,9 @@ type agentDraftBody struct {
 	AgentID string            `json:"agent_id"`
 	Label   string            `json:"label"`
 	Cards   []json.RawMessage `json:"cards"`
+	// Rules are what the owner agreed, one for each tool, in place of Cards:
+	// KIFF writes the Cards from them (draft_rules.go).
+	Rules []cardrules.Rule `json:"rules,omitempty"`
 	// NoTools asks for an agent that holds no Card (kiff/agents#91): the
 	// setup agent, which acts through planque and drafts, never through an
 	// account's tools. Confirming it mints its key and issues nothing. A
@@ -151,6 +155,27 @@ type agentDraftBody struct {
 	Lines json.RawMessage `json:"lines,omitempty"`
 }
 
+// retiring is what a draft ends as it's confirmed: every Card of its agent it
+// doesn't name (rest, a restore), or these ids alone (a rule taken away).
+type retiring struct {
+	rest bool
+	ids  []string
+}
+
+func (t retiring) takes(id string) bool { return t.rest || slices.Contains(t.ids, id) }
+
+// retiringOf is what a stored draft ends.
+func retiringOf(d agentdrafts.D) retiring {
+	if d.RetireRest {
+		return retiring{rest: true}
+	}
+	var t retiring
+	for _, rv := range d.Retires {
+		t.ids = append(t.ids, rv.ID)
+	}
+	return t
+}
+
 // draftPlan is what a draft would issue: its Cards, and for an agent that
 // already holds Cards (a revision, kiff/tafs#107) which of them it revises.
 type draftPlan struct {
@@ -168,8 +193,9 @@ type draftPlan struct {
 // refused. A draft for an agent with no tools (noTools) has no Cards, and
 // its agent must be new. With retireRest, the agent's other Cards, held
 // alone and in force, are retired on confirmation: a restore of the Cards
-// a version ran under brings back exactly those (kiff/tafs#107).
-func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, raw []json.RawMessage, noTools, retireRest bool) (draftPlan, int, string) {
+// a version ran under brings back exactly those (kiff/tafs#107). A Card
+// named in retire.ids is retired the same way: a rule its owner took away.
+func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, raw []json.RawMessage, noTools bool, retire retiring) (draftPlan, int, string) {
 	switch {
 	case noTools && len(raw) > 0:
 		return draftPlan{}, http.StatusBadRequest, "a draft with no_tools has no Cards"
@@ -315,7 +341,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 	}
 	for _, id := range slices.Sorted(maps.Keys(held)) {
 		cur := held[id]
-		if seen[id] || !cur.Active(now) || !buys(cur) || (retireRest && len(cur.HolderList()) == 1) {
+		if seen[id] || !cur.Active(now) || !buys(cur) || (retire.takes(id) && len(cur.HolderList()) == 1) {
 			continue
 		}
 		buying = append(buying, id)
@@ -324,9 +350,14 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		return draftPlan{}, http.StatusConflict, "this agent would hold " + strconv.Itoa(len(buying)) + " Cards that buy (" + strings.Join(buying, ", ") +
 			"): one Card buys for an agent, so change the one in force under its own id, never add a second"
 	}
-	if retireRest {
+	for _, id := range retire.ids {
+		if m, ours := held[id]; !ours || seen[id] || len(m.HolderList()) != 1 || !m.Active(now) {
+			return draftPlan{}, http.StatusConflict, "the Card " + id + " isn't this agent's alone and in force, so this draft can't end it"
+		}
+	}
+	if retire.rest || len(retire.ids) > 0 {
 		for _, id := range slices.Sorted(maps.Keys(held)) {
-			if m := held[id]; seen[id] || len(m.HolderList()) != 1 || !m.Active(now) {
+			if m := held[id]; !retire.takes(id) || seen[id] || len(m.HolderList()) != 1 || !m.Active(now) {
 				continue
 			}
 			revs, err := h.store.Revisions(r.Context(), tenantID, id)
@@ -433,6 +464,15 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	var retire retiring
+	if len(body.Rules) > 0 {
+		cards, ends, refusal := h.cardsFromRules(r, tenantID, agentID, body)
+		if refusal != nil {
+			writeJSON(w, refusal.status, refusal.body)
+			return
+		}
+		body.Cards, retire.ids = cards, ends
+	}
 	if body.ContractDigest != "" && body.ContractDigest != h.contractDigest(r, tenantID) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "contract_changed",
 			"message": "the account's tools changed since these Cards were worded; read them again"})
@@ -450,7 +490,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		again.Header.Set("Accept-Language", body.Lang)
 		plain := body
 		plain.kiffDigests = kiffDigests{}
-		v, status, msg := h.previewView(again, tenantID, plain)
+		v, status, msg := h.previewView(again, tenantID, plain, retire)
 		if status != 0 {
 			writeJSON(w, status, map[string]string{"error": msg})
 			return
@@ -480,7 +520,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	if body.WaitsForStart {
 		r = r.WithContext(context.WithValue(r.Context(), waitsKey{}, true))
 	}
-	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
+	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), retire)
 }
 
 // previewDraft serves POST /v1/me/agent-drafts/preview:
@@ -525,7 +565,21 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "titles and classes go with contract"})
 		return
 	}
-	v, status, msg := h.previewView(r, tenantID, body)
+	var retire retiring
+	if len(body.Rules) > 0 {
+		agentID, err := agents.NormalizeID(body.AgentID)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "agent_id: " + err.Error()})
+			return
+		}
+		cards, ends, refusal := h.cardsFromRules(r, tenantID, agentID, body)
+		if refusal != nil {
+			writeJSON(w, refusal.status, refusal.body)
+			return
+		}
+		body.Cards, retire.ids = cards, ends
+	}
+	v, status, msg := h.previewView(r, tenantID, body, retire)
 	if status != 0 {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
@@ -536,7 +590,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 // previewView is what a preview of body answers, or why it can't: the body a submit would take, checked as a submit
 // checks it, worded in r's language, with the digests a sheet that draws it signs back. A submit carrying those
 // digests is checked against this same view (createDraft).
-func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body agentDraftBody) (map[string]any, int, string) {
+func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body agentDraftBody, retire retiring) (map[string]any, int, string) {
 	agentID, err := agents.NormalizeID(body.AgentID)
 	if err != nil {
 		return nil, http.StatusBadRequest, "agent_id: " + err.Error()
@@ -569,7 +623,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 		}
 		body.Cards, guarded = cards, ch.added
 	}
-	plan, status, msg := h.draftCards(r, tenantID, agentID, body.Cards, body.NoTools, false)
+	plan, status, msg := h.draftCards(r, tenantID, agentID, body.Cards, body.NoTools, retire)
 	if status != 0 {
 		return nil, status, msg
 	}
@@ -619,9 +673,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 // never confirmed by submitting it, whoever submits it: the owner confirms
 // it where they see its terms, with the phone's signature. retireRest
 // retires the agent's Cards raw doesn't name (draftCards).
-func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, confirm, retireRest bool) {
+func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, confirm bool, retire retiring) {
 	r = withRewriteMark(r)
-	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retireRest, "")
+	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retire, "")
 	if status != 0 {
 		if msg == errReadAgain {
 			writeJSON(w, status, map[string]string{"error": errReadAgain,
@@ -680,7 +734,7 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 // newDraft checks and saves a draft of raw's Cards for agentID, and
 // returns it with its claim secret, or why it can't be made. It confirms
 // nothing. fromHold is the held call it's made for, or "".
-func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, retireRest bool, fromHold string) (agentdrafts.D, string, int, string) {
+func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools bool, retire retiring, fromHold string) (agentdrafts.D, string, int, string) {
 	filled, status, msg := h.fillOpenings(r, tenantID, raw, fromHold)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
@@ -705,7 +759,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 			draftRewrote(r)
 		}
 	}
-	plan, status, msg := h.draftCards(r, tenantID, agentID, raw, noTools, retireRest)
+	plan, status, msg := h.draftCards(r, tenantID, agentID, raw, noTools, retire)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
 	}
@@ -757,7 +811,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	d := agentdrafts.D{ID: "drf_" + ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(), TenantID: tenantID,
 		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
 		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
-		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retireRest, FromHold: fromHold}
+		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retire.rest, FromHold: fromHold}
 	if dg := kiffDigestsFrom(r); dg.whole() {
 		d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang = dg.Rows, dg.Lines, dg.Lang
 	}
@@ -1036,7 +1090,7 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	delete(v, "category_lines")
 	var raw []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &raw)
-	if plan, status, _ := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest); status == 0 && picks.applyTo(plan.cards) == "" {
+	if plan, status, _ := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, retiringOf(d)); status == 0 && picks.applyTo(plan.cards) == "" {
 		if drawn, err := h.drawLines(r, tenantID, plan.cards); err == nil && len(drawn) > 0 {
 			b, _ := json.Marshal(drawn)
 			if lines := categoryLinesView(b, wordsIn(replyLanguage(r))); lines != nil {
@@ -1335,7 +1389,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	var raw []json.RawMessage
 	_ = json.Unmarshal(cur.Cards, &raw)
 	// A draft is stored with no Cards only when it asked for no tools.
-	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, cur.RetireRest)
+	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, retiringOf(cur))
 	if status != 0 {
 		return agentdrafts.D{}, status, "the draft could not be confirmed: " + msg
 	}
@@ -1641,7 +1695,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID string,
 	}
 	var raw []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &raw)
-	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest)
+	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, retiringOf(d))
 	if status != 0 {
 		return nil, false, status, "the draft could not be confirmed: " + msg
 	}
@@ -1761,7 +1815,7 @@ func (h *MandatesHandler) restoreDraft(w http.ResponseWriter, r *http.Request) {
 		b, _ := json.Marshal(revisionBody(revs[j], current[i]))
 		cards = append(cards, b)
 	}
-	h.submitDraft(w, r, id, tenantID, agentID, label, cards, false, false, true)
+	h.submitDraft(w, r, id, tenantID, agentID, label, cards, false, false, retiring{rest: true})
 }
 
 // redraftDraft submits a revision draft's Cards again, as a new draft that
@@ -1788,7 +1842,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A restore drafted again still retires what the version didn't hold.
-	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, d.RetireRest)
+	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, retiringOf(d))
 }
 
 // revisionBody is a Card's terms at one of its revisions, as a draft's Card
