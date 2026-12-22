@@ -68,14 +68,14 @@ var postsThatOnlyRead = map[string]string{
 	"POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter",
 }
 
-// LooksInPractice says whether a practice run makes this tool's call for real,
-// as far as the tool alone says: the same rule, on a call that sends no
-// argument. A Card may still refuse a call, or hold it, and so may what a call
-// asks for. It's said before the run, so a person hears what their taf won't be
-// able to look at before they wait for it.
+// LooksInPractice says whether a practice run makes this tool's calls for real,
+// as far as the tool alone says. It's said before the run, so a person hears what
+// their taf won't look at before they wait for it. So it never says no where the
+// run would look: what a call's arguments add, or its Card, only makes the run
+// stricter, and may still stop a look this said yes to.
 func (t Tool) LooksInPractice() bool {
-	params, err := t.params(map[string]any{})
-	return err == nil && t.surelyReads(params)
+	c, _ := t.ClassBy()
+	return onPlanqueGrant(t) && !t.Money && c == ClassRead && t.howLookIsKnown() != ""
 }
 
 // lookedUp says whether t's reviewed row says which vendor call it makes, on one
