@@ -215,6 +215,9 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 	}
 	// The pay's permit signs the case's own amount as planque's pins: its
 	// total in minor units and its currency, nothing else.
+	if d["does"] != "change" {
+		t.Errorf("the pay does %v, want a change: planque would cut what it answers as a look", d["does"])
+	}
 	if pins, _ := json.Marshal(d["pins"]); string(pins) != `{"checkout_currency":"EUR","checkout_total_minor":"250"}` {
 		t.Errorf("the pay's pins: %s", pins)
 	}

@@ -357,12 +357,16 @@ const AmountCurrencyParam = contract.ParamAmountCurrency
 // The values of EachCallWhyParam.
 const (
 	EachCallWhyHandsOutRead = "hands_out_read"
-	EachCallWhyRecords      = "records"
+	// EachCallWhyHandsOut: its answer hands out access, and nothing marks the tool
+	// a read, so whether it only looks isn't known: a reviewed row says what a tool
+	// hands out, never whether it made it. It words nothing.
+	EachCallWhyHandsOut = "hands_out"
+	EachCallWhyRecords  = "records"
 )
 
 // eachCallWhy is EachCallWhyParam for a call sent with params: "" unless it
-// asks each_call for a records value, or as a read (the owner declared the
-// tool only reads) whose answer hands out access.
+// asks each_call for a records value, or as a call whose answer hands out
+// access: a read, where the owner declared the tool only reads.
 func (t Tool) eachCallWhy(args, params map[string]any) string {
 	if params[OwnerAskParam] != OwnerAskEachCall {
 		return ""
@@ -370,10 +374,12 @@ func (t Tool) eachCallWhy(args, params map[string]any) string {
 	switch {
 	case t.carriesARecord(t.marks):
 		return EachCallWhyRecords
-	case t.ReadOnly && (t.handsOut() || t.handsOutOnCall(args)):
+	case !t.handsOut() && !t.handsOutOnCall(args):
+		return ""
+	case t.ReadOnly:
 		return EachCallWhyHandsOutRead
 	}
-	return ""
+	return EachCallWhyHandsOut
 }
 
 // OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the
