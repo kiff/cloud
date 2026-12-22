@@ -75,6 +75,25 @@ func (h *ProposalsHandler) startRefusal(ctx context.Context, id auth.Identity, p
 	return proposalResponse{}, false
 }
 
+// freeLook says whether prop is a look a person may have before they pay: a
+// read, on the gateway's own word, that a practice run of a taf that waits makes,
+// or that Coach makes at an app they connected. What practice is, KIFF says and
+// never the run: a taf that was started has none here. A wait that can't be read
+// is no look.
+func (h *ProposalsHandler) freeLook(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal) bool {
+	if !gatewaySignedFrom(ctx) || prop.Parameters[GatewayClassParam] != mandate.ClassRead {
+		return false
+	}
+	if auth.IsSetup(id) {
+		return true
+	}
+	if h.starts == nil || !practicing(ctx) {
+		return false
+	}
+	waits, _, err := h.starts.Waits(ctx, id.Tenant, prop.ActorID)
+	return err == nil && waits
+}
+
 // waitFor makes a draft's agent wait before anything of the draft is issued, so
 // a confirmation that fails partway leaves a taf that sends nothing, never one
 // that runs unasked. An agent that ever held a key has worked already, or was

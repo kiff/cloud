@@ -182,11 +182,11 @@ func TestTheAllowance(t *testing.T) {
 	if _, out := none.allowance(none.taf("agt-refunds")); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
 		t.Fatalf("a taf, no plan: %v", out)
 	}
-	none.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD - 1
+	none.ledger.noPlanSpent = meter.NoPlanMicroUSD - 1
 	if _, out := none.allowance(none.setup()); out["allowed"] != true {
 		t.Fatalf("Coach, no plan, in its allowance: %v", out)
 	}
-	none.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD
+	none.ledger.noPlanSpent = meter.NoPlanMicroUSD
 	if _, out := none.allowance(none.setup()); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
 		t.Fatalf("Coach, no plan, past it: %v", out)
 	}

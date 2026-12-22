@@ -40,7 +40,7 @@ type fakeLedger struct {
 	scope       *meter.TaskScope
 	runtime     string
 	page        *meter.RunPage
-	// noPlanSpentSince and noPlanAsked: NoPlanSetupSpent's, from a since.
+	// noPlanSpentSince and noPlanAsked: NoPlanSpent's, from a since.
 	noPlanSpentSince int64
 	noPlanAsked      time.Time
 }
@@ -75,10 +75,10 @@ func (f *fakeLedger) SetupSpent(context.Context, string, time.Time, time.Time) (
 	return f.setupSpent, nil
 }
 
-// NoPlanSetupSpent is noPlanSpent, every run's; from a since, noPlanSpentSince,
+// NoPlanSpent is noPlanSpent, every run's; from a since, noPlanSpentSince,
 // what the runs that ended since cost. noPlanAsked is the since it was asked
 // with.
-func (f *fakeLedger) NoPlanSetupSpent(_ context.Context, _ string, since time.Time) (int64, error) {
+func (f *fakeLedger) NoPlanSpent(_ context.Context, _ string, since time.Time) (int64, error) {
 	f.noPlanAsked = since
 	if !since.IsZero() {
 		return f.noPlanSpentSince, nil

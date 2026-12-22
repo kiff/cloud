@@ -27,10 +27,11 @@ const (
 	// MaxSpendLimitSteps is how many steps above the default a raise from
 	// the phone may take the limit.
 	MaxSpendLimitSteps = 10
-	// NoPlanSetupMicroUSD is what Setup's (Coach's) runs may cost an account
-	// with no plan, once: about 0.50 euro at the rate credits are read at.
+	// NoPlanMicroUSD is what an account with no plan may use, once, in all:
+	// Setup's (Coach's) runs, and the practice runs of the tafs that wait for
+	// their person's Start. About 0.50 euro at the rate credits are read at.
 	// KIFF pays for them.
-	NoPlanSetupMicroUSD = 540_000
+	NoPlanMicroUSD = 540_000
 	// WarnPct is the first warning, as a share of what the period has; the
 	// second is at 100.
 	WarnPct = 80
@@ -214,17 +215,19 @@ func percent(used, has int64) int {
 
 // Allow is whether a new run may start on b, and why not. A taf's run
 // waits with the balance. Setup's (Coach's) doesn't while a plan runs and
-// Setup is within its fair use (setupSpent, the period's), and on an account
-// with no plan it may start until Setup's runs there have cost
-// NoPlanSetupMicroUSD (noPlanSpent, all of them).
-func Allow(b Balance, setup bool, setupSpent, noPlanSpent int64) (bool, string) {
-	if setup {
-		if b.Kind == BalanceNone {
-			if noPlanSpent < NoPlanSetupMicroUSD {
-				return true, ""
-			}
-			return false, WhyNoPlan
+// Setup is within its fair use (setupSpent, the period's). On an account with
+// no plan two may start, until what's run there has cost NoPlanMicroUSD
+// (noPlanSpent, all of it): Setup, and a taf that waits for its person's Start
+// (waits), whose every run is practice, since KIFF sends nothing of it. waits is
+// KIFF's own record (package starts), never what the run says of itself.
+func Allow(b Balance, setup, waits bool, setupSpent, noPlanSpent int64) (bool, string) {
+	if b.Kind == BalanceNone && (setup || waits) {
+		if noPlanSpent < NoPlanMicroUSD {
+			return true, ""
 		}
+		return false, WhyNoPlan
+	}
+	if setup {
 		if setupSpent < SetupAllowanceMicroUSD {
 			return true, ""
 		}

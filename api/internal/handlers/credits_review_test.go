@@ -33,7 +33,7 @@ func TestCoachStartsForAReviewAccountOnNoPlan(t *testing.T) {
 	NewCreditsHandler(review.tenants, review.ledger, slog.Default()).WithClock(func() time.Time { return review.now }).
 		WithReviewAccounts(" ", review.id).Register(mux)
 	// Coach past the $0.54 no-plan allowance, long spent: allowed for a review account.
-	review.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD * 10
+	review.ledger.noPlanSpent = meter.NoPlanMicroUSD * 10
 	if out := allowance(mux, review, "setup"); out["allowed"] != true || out["why"] != nil {
 		t.Fatalf("Coach, a review account on no plan past the allowance: %v", out)
 	}
@@ -43,7 +43,7 @@ func TestCoachStartsForAReviewAccountOnNoPlan(t *testing.T) {
 	}
 	// Any other account on no plan: refused at the allowance, as before.
 	other := newCreditsRigOn(t, map[string]any{})
-	other.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD
+	other.ledger.noPlanSpent = meter.NoPlanMicroUSD
 	otherMux := http.NewServeMux()
 	NewCreditsHandler(other.tenants, other.ledger, slog.Default()).WithClock(func() time.Time { return other.now }).
 		WithReviewAccounts(review.id).Register(otherMux)

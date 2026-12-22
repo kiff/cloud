@@ -119,8 +119,8 @@ func TestAllow(t *testing.T) {
 		{"Coach past its fair use, used up", usedUp, true, SetupAllowanceMicroUSD, 0, false, WhyUsedUp},
 		{"Coach past its fair use, balance left", ok, true, SetupAllowanceMicroUSD, 0, true, ""},
 		// With no plan, Coach has its own small allowance, once.
-		{"Coach, no plan, in its allowance", none, true, 0, NoPlanSetupMicroUSD - 1, true, ""},
-		{"Coach, no plan, past it", none, true, 0, NoPlanSetupMicroUSD, false, WhyNoPlan},
+		{"Coach, no plan, in its allowance", none, true, 0, NoPlanMicroUSD - 1, true, ""},
+		{"Coach, no plan, past it", none, true, 0, NoPlanMicroUSD, false, WhyNoPlan},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			allowed, why := Allow(c.b, c.setup, c.setupSpent, c.noPlanSpent)

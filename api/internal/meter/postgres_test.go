@@ -320,7 +320,7 @@ func TestUsageByPerson(t *testing.T) {
 
 // The no-plan allowance is Setup's no-plan runs, every one, or from a since:
 // what an operator's Reset store billing starts again (tenant.NoPlanAllowanceFrom).
-func TestNoPlanSetupSpentSince(t *testing.T) {
+func TestNoPlanSpentSince(t *testing.T) {
 	ctx := context.Background()
 	pool := fixture(t)
 	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants VALUES ('t-no-plan') ON CONFLICT DO NOTHING`); err != nil {
@@ -339,10 +339,10 @@ func TestNoPlanSetupSpentSince(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if all, err := m.NoPlanSetupSpent(ctx, "t-no-plan", time.Time{}); err != nil || all != 520_000 {
+	if all, err := m.NoPlanSpent(ctx, "t-no-plan", time.Time{}); err != nil || all != 520_000 {
 		t.Fatalf("every run: %d %v", all, err)
 	}
-	if since, err := m.NoPlanSetupSpent(ctx, "t-no-plan", reset); err != nil || since != 20_000 {
+	if since, err := m.NoPlanSpent(ctx, "t-no-plan", reset); err != nil || since != 20_000 {
 		t.Fatalf("since the reset: %d %v", since, err)
 	}
 }

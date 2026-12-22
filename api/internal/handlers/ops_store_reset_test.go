@@ -191,7 +191,7 @@ func TestCoachAnswersAfterAStoreBillingReset(t *testing.T) {
 	}
 	r := newCreditsRigOn(t, meta)
 	// Before the reset, Coach spent the whole no-plan allowance; since, nothing.
-	r.ledger.noPlanSpent, r.ledger.noPlanSpentSince = meter.NoPlanSetupMicroUSD*3, 0
+	r.ledger.noPlanSpent, r.ledger.noPlanSpentSince = meter.NoPlanMicroUSD*3, 0
 	if code, out := r.allowance(r.setup()); code != http.StatusOK || out["allowed"] != true {
 		t.Fatalf("Coach after the reset: %d %v", code, out)
 	}
@@ -199,7 +199,7 @@ func TestCoachAnswersAfterAStoreBillingReset(t *testing.T) {
 		t.Fatalf("the allowance was counted from %v, want the reset's %v", r.ledger.noPlanAsked, resetAt)
 	}
 	// Spent again since the reset: refused, as a new sign-up's would be.
-	r.ledger.noPlanSpentSince = meter.NoPlanSetupMicroUSD
+	r.ledger.noPlanSpentSince = meter.NoPlanMicroUSD
 	if _, out := r.allowance(r.setup()); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
 		t.Fatalf("Coach past the allowance since the reset: %v", out)
 	}

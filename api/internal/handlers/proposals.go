@@ -138,7 +138,7 @@ type Limiter interface {
 // meter.Limits. reason is "" when the call may go on; an error allows it,
 // and is logged.
 type MeterLimits interface {
-	Refusal(ctx context.Context, tenantID, agentID, tool string) (reason, message string, err error)
+	Refusal(ctx context.Context, tenantID, agentID, tool string, look bool) (reason, message string, err error)
 }
 
 type ProposalsHandler struct {
@@ -1290,7 +1290,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// plan as any call does. A trial that sends nothing never comes here
 	// (POST /v1/gateway/trial).
 	if h.meterLimits != nil {
-		reason, msg, merr := h.meterLimits.Refusal(ctx, id.Tenant, prop.ActorID, prop.ActionName)
+		reason, msg, merr := h.meterLimits.Refusal(ctx, id.Tenant, prop.ActorID, prop.ActionName, h.freeLook(ctx, id, prop))
 		if merr != nil {
 			h.logger.WarnContext(r.Context(), "proposals: meter limit check failed",
 				slog.String("tenant", id.Tenant), slog.Bool("refused", reason != ""), slog.String("err", merr.Error()))

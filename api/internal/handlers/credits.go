@@ -19,6 +19,7 @@ import (
 	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/runcontext"
+	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -30,7 +31,7 @@ type RunLedger interface {
 	Runs(ctx context.Context, tenantID, runtimeAgent string, scope *meter.TaskScope, from, to time.Time, page *meter.RunPage, limit int) ([]meter.RunEntry, *meter.RunPage, error)
 	Tafs(ctx context.Context, tenantID string) ([]string, error)
 	SetupSpent(ctx context.Context, tenantID string, from, to time.Time) (int64, error)
-	NoPlanSetupSpent(ctx context.Context, tenantID string, since time.Time) (int64, error)
+	NoPlanSpent(ctx context.Context, tenantID string, since time.Time) (int64, error)
 }
 
 // CreditDays reads the period's counted runs a day at a time, in the
@@ -64,6 +65,9 @@ type CreditsHandler struct {
 	// (WithReviewAccounts): Coach starts for them on no plan past its
 	// no-plan allowance.
 	reviewAccounts map[string]bool
+	// starts says which tafs wait for their person's Start (WithStarts); nil:
+	// none does, so no taf runs with no plan.
+	starts starts.Store
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
 	// webSolo and webPacks are the prices kiff.dev's checkout sells Solo and
@@ -116,6 +120,19 @@ func (h *CreditsHandler) WithReviewAccounts(ids ...string) *CreditsHandler {
 		}
 	}
 	return h
+}
+
+// WithStarts says which tafs wait for their person's Start: with no plan, those
+// may practise within the no-plan allowance.
+func (h *CreditsHandler) WithStarts(s starts.Store) *CreditsHandler { h.starts = s; return h }
+
+// waits says whether the key's own taf waits for its person's Start.
+func (h *CreditsHandler) waits(ctx context.Context, id auth.Identity) (bool, error) {
+	if h.starts == nil {
+		return false, nil
+	}
+	waits, _, err := h.starts.Waits(ctx, id.Tenant, id.AgentID)
+	return waits, err
 }
 
 // WithClock sets the clock, for tests.
@@ -213,6 +230,13 @@ func (h *CreditsHandler) report(w http.ResponseWriter, r *http.Request) {
 		Refused: u.Refused, Declined: u.Declined, KeptUntil: u.KeptUntil}
 	if kind, _ := meter.KindOf(t); kind == meter.BalanceNone {
 		rep.NoPlan = true
+	}
+	if !setup && rep.NoPlan {
+		if rep.Waits, err = h.waits(r.Context(), id); err != nil {
+			h.logger.ErrorContext(r.Context(), "credits: whether a taf waits for its Start is unreadable", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
+			return
+		}
 	}
 	if u.Requester != nil {
 		rep.RequesterKind = u.Requester.Kind

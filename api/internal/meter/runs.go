@@ -60,9 +60,14 @@ type RunReport struct {
 	Refused, Declined int
 	// KeptUntil is when the runtime may delete the run; nil, kept.
 	KeptUntil *time.Time
-	// NoPlan: it ended while the account had no plan. Setup's runs then
-	// are free: KIFF pays for them, within NoPlanSetupMicroUSD.
+	// NoPlan: it ended while the account had no plan. Setup's runs then, and
+	// those of a taf that waits for its Start (Waits), are free: KIFF pays for
+	// them, within NoPlanMicroUSD.
 	NoPlan bool
+	// Waits: its taf waits for its person's Start, by KIFF's own record, so
+	// the run was practice. It makes a run free only with no plan: on one, a
+	// taf nobody starts would otherwise work for nothing.
+	Waits bool
 }
 
 // RunEntry is a kept run: its report, how it counts, and its credits.
@@ -78,7 +83,8 @@ type RunEntry struct {
 
 // ClassifyRun is how r counts. setupSpent is what Setup's runs already
 // cost in the period, for a run of Setup's. Free, in order: a trial of a
-// new version, which sends nothing; a run that failed on the runtime's
+// new version, or with no plan any run of a taf that waits for its Start, which
+// send nothing; a run that failed on the runtime's
 // side; a run of Setup's on an account with no plan, or while its
 // period's runs, this one included, stay within its fair use. Everything
 // else counts, a run with calls KIFF refused or the owner declined
@@ -86,7 +92,7 @@ type RunEntry struct {
 func ClassifyRun(r RunReport, setupSpent int64) RunEntry {
 	e := RunEntry{RunReport: r}
 	switch {
-	case r.Trigger == "trial":
+	case r.Trigger == "trial" || r.Waits && r.NoPlan:
 		e.Free = FreeTrial
 	case r.Failed:
 		e.Free = FreeFailed

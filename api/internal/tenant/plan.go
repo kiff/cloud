@@ -90,7 +90,7 @@ const MetadataKeyTrialEndsAt = "trial_ends_at"
 
 // MetadataKeyNoPlanAllowanceFrom is when the account's no-plan allowance for
 // Setup's (Coach's) runs starts (RFC 3339): only runs that ended since count
-// against it (meter.NoPlanSetupMicroUSD). Absent, every run does, as for a new
+// against it (meter.NoPlanMicroUSD). Absent, every run does, as for a new
 // account. An operator's Reset store billing sets it, so a review account
 // starts again as a new sign-up does.
 const MetadataKeyNoPlanAllowanceFrom = "no_plan_allowance_from"

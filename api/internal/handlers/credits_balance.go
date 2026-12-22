@@ -240,7 +240,7 @@ func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance
 // runtime asks before each one. A taf's waits with the balance; Setup's
 // (Coach's) doesn't while a plan runs and it's within its fair use, and on
 // an account with no plan it may start within the no-plan allowance, which
-// KIFF pays for. It also says the plan ("ai", meter.AIOf), which the runtime
+// KIFF pays for, and so may a taf that waits for its person's Start: practice. It also says the plan ("ai", meter.AIOf), which the runtime
 // sizes the account's share of the AI provider's day by.
 func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	id, err := auth.IdentityFrom(r.Context())
@@ -267,13 +267,17 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	}
 	b, from, to, err := h.balanceOf(r.Context(), t, nil)
 	var setupSpent, noPlanSpent int64
+	waits := false
+	if err == nil && !setup && b.Kind == meter.BalanceNone {
+		waits, err = h.waits(r.Context(), id)
+	}
 	switch {
 	case err != nil:
-	case setup && b.Kind == meter.BalanceNone:
+	case (setup || waits) && b.Kind == meter.BalanceNone:
 		// Counted from when the allowance last started: an account's first day,
 		// or an operator's Reset store billing (tenant.NoPlanAllowanceFrom).
 		since, _ := tenant.NoPlanAllowanceFrom(t)
-		noPlanSpent, err = h.ledger.NoPlanSetupSpent(r.Context(), t.ID, since)
+		noPlanSpent, err = h.ledger.NoPlanSpent(r.Context(), t.ID, since)
 	case setup:
 		setupSpent, err = h.ledger.SetupSpent(r.Context(), t.ID, from, to)
 	}
@@ -282,7 +286,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	allowed, why := meter.Allow(b, setup, setupSpent, noPlanSpent)
+	allowed, why := meter.Allow(b, setup, waits, setupSpent, noPlanSpent)
 	if !allowed && setup && b.Kind == meter.BalanceNone && h.reviewAccounts[t.ID] {
 		// App Review's or a store test account: Coach answers on no plan
 		// whatever the no-plan allowance says, so a reviewer can always try
@@ -293,7 +297,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	// test grant had ended, so a run that shouldn't have started is read from the log, not guessed (a taf ran on an
 	// account whose test Solo had ended, and the log held only the route and its 200). No amounts.
 	h.logger.InfoContext(r.Context(), "credits: allowance",
-		slog.String("tenant", t.ID), slog.String("agent", id.AgentID), slog.Bool("setup", setup),
+		slog.String("tenant", t.ID), slog.String("agent", id.AgentID), slog.Bool("setup", setup), slog.Bool("waits", waits),
 		slog.String("kind", string(b.Kind)), slog.String("state", b.State), slog.Bool("allowed", allowed), slog.String("why", why),
 		slog.String("billed_by", string(tenant.BillingSourceOf(t))), slog.Bool("store_test_ended", tenant.StoreTestEnded(t, h.now())),
 		slog.Bool("review_account", h.reviewAccounts[t.ID]))
@@ -302,6 +306,11 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"allowed": allowed, "ai": meter.AIOf(b)}
 	if why != "" {
 		out["why"] = why
+	}
+	if allowed && b.Kind == meter.BalanceNone && noPlanSpent < meter.NoPlanMicroUSD {
+		// What's left of the no-plan allowance, for the runtime to stop the run
+		// at: the check here is made before a run, and its cost is known after.
+		out["left_micro_usd"] = meter.NoPlanMicroUSD - noPlanSpent
 	}
 	writeJSON(w, http.StatusOK, out)
 }
