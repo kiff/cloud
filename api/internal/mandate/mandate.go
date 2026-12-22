@@ -267,13 +267,13 @@ func (w Window) Start(now time.Time, loc *time.Location) (time.Time, error) {
 	switch w {
 	case WindowCalendarDay:
 		t := now.In(loc)
-		return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc), nil
-	case WindowRollingHour:
-		return now.Add(-time.Hour), nil
-	case WindowRollingDay:
 		return now.Add(-24 * time.Hour), nil
+	case WindowRollingHour:
+		return now.Add(-2 * time.Hour), nil
+	case WindowRollingDay:
+		return now.Add(-25 * time.Hour), nil
 	case WindowRollingWeek:
-		return now.Add(-7 * 24 * time.Hour), nil
+		return now.Add(-8 * 24 * time.Hour), nil
 	case WindowLifetime:
 		// The zero time: every draw the Card has made counts.
 		return time.Time{}, nil
