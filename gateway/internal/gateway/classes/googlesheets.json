@@ -4,13 +4,12 @@
  "classes": {
   "read": "Reads only. Runs within the Card's scope.",
   "write": "Adds to the spreadsheet or changes how it looks, and can be undone: nothing already in a cell is overwritten, and it reaches no one outside.",
-  "irreversible": "Puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder, a new spreadsheet made in one), or reads cells through a tool whose name no rule knows, held by review (held). Refused until the owner opens it on the Card, and a held read is answered by a Card's count.",
+  "irreversible": "Puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder, a new spreadsheet made in one). Refused until the owner opens it on the Card.",
   "delete": "Removes a tab, rows, columns, a chart, a colouring rule, a filter or the validation on a range, or clears or overwrites cells' values (an update, a find and replace, an upsert, a sort, an append). Refused until the owner opens it on the Card.",
   "money": "Moves money or asks for it to move. No Google Sheets tool does."
  },
  "does": {
   "read": "Reads only.",
-  "held": "Reads only, on a tool the rules hold as unknown (no rule knows its verb): review keeps it irreversible, so a Card's count answers it, and it never goes as a plain read.",
   "plain": "Adds to the spreadsheet or changes how it looks, and can be undone: nothing already in a cell is overwritten, and nothing reaches anyone else.",
   "outside": "Sends or publishes outside the account. No Google Sheets tool does.",
   "lets_in": "Puts the spreadsheet's data where other people can see it: a copy into another file, an export, a move into a shared folder, or a new spreadsheet made in one.",
@@ -30,7 +29,7 @@
   "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's.",
   "Writing over values already in cells takes them out: what was there is gone from the sheet, so it is delete, as clearing them is.",
   "Anything that puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder) lets them in, so it is irreversible.",
-  "A read whose name has no read verb KIFF's rule knows (VALUES_GET, BATCH_GET, SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER) is held here (does: held): it only reads cells, as Google's Sheets API reference shows, so review keeps it irreversible, a Card's count answers it, and it never goes as a plain read. AGGREGATE_COLUMN_DATA stays a plain write here, closed as unknown on the universal classes, since the connection service doesn't say which calls it makes.",
+  "A read whose name has no read verb KIFF's rule knows (VALUES_GET, BATCH_GET, SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER) is a read by its row: Google's Sheets API reference says which call it is and that it only reads cells (looks). AGGREGATE_COLUMN_DATA stays a plain write here, closed as unknown on the universal classes, since the connection service doesn't say which calls it makes.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Google Sheets adds later is never approved automatically.",
   "A call that answers a file answers a link anyone holding it can open with no sign-in (the connection service stages the file and answers a presigned URL), so an export is irreversible and asks its owner on every call (hands_out link)."
  ],
@@ -73,10 +72,15 @@
   },
   {
    "name": "GOOGLESHEETS_BATCH_GET",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Retrieves values from specified cell ranges in a Google Spreadsheet.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Retrieves values from specified cell ranges in a Google Spreadsheet.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}/values:batchGet",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESHEETS_BATCH_UPDATE_VALUES_BY_DATA_FILTER",
@@ -342,10 +346,15 @@
   },
   {
    "name": "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Retrieves one or more ranges of values from a Google Spreadsheet using data filters.\" Google's Sheets API call is spreadsheets.values.batchGetByDataFilter, a POST that only reads: the body names the data filters, and the answer is the matching ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Retrieves one or more ranges of values from a Google Spreadsheet using data filters.\" Google's Sheets API call is spreadsheets.values.batchGetByDataFilter, a POST that only reads: the body names the data filters, and the answer is the matching ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESHEETS_UPDATE_CHART",
@@ -391,10 +400,15 @@
   },
   {
    "name": "GOOGLESHEETS_VALUES_GET",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Returns a range of values from a spreadsheet.\" Google's Sheets API call is spreadsheets.values.get, a GET: it reads one range's values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Returns a range of values from a spreadsheet.\" Google's Sheets API call is spreadsheets.values.get, a GET: it reads one range's values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}/values/{range}",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESHEETS_VALUES_UPDATE",

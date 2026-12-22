@@ -53,6 +53,14 @@ type looks struct {
 // there changed.
 var howKnown = []string{"stated", "matched", "seen"}
 
+// lookedUp says whether t's reviewed row says which vendor call it makes, on one
+// of planque's own grants that marks it read-only, with no destructive mark. A
+// server that borrows an app's name isn't one, and a row never undoes a mark.
+func lookedUp(t ClassedTool) bool {
+	row, ok := tableEntry(t.App, t.Name)
+	return ok && row.looks && t.Planque && t.ReadOnly && !t.Destructive && !t.Money
+}
+
 func (l looks) fault(class Class) string {
 	method, path, _ := strings.Cut(l.Call, " ")
 	switch {
