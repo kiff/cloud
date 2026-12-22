@@ -212,7 +212,17 @@
    "looks": {
     "call": "GET /api/v2/contacts",
     "page": "https://developers.freshdesk.com/api/#list_all_contacts",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "company_id",
+     "email",
+     "mobile",
+     "page",
+     "per_page",
+     "phone",
+     "state",
+     "updated_since"
+    ]
    }
   },
   {
@@ -224,7 +234,11 @@
    "looks": {
     "call": "GET /api/v2/companies",
     "page": "https://developers.freshdesk.com/api/#list_all_companies",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "page",
+     "per_page"
+    ]
    }
   },
   {
@@ -236,7 +250,10 @@
    "looks": {
     "call": "GET /api/v2/companies/autocomplete",
     "page": "https://developers.freshdesk.com/api/#search_companies",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "name"
+    ]
    }
   },
   {
@@ -248,7 +265,11 @@
    "looks": {
     "call": "GET /api/v2/search/tickets",
     "page": "https://developers.freshdesk.com/api/#filter_tickets",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "page",
+     "query"
+    ]
    }
   },
   {
@@ -260,7 +281,11 @@
    "looks": {
     "call": "GET /api/v2/search/contacts",
     "page": "https://developers.freshdesk.com/api/#filter_contacts",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "page",
+     "query"
+    ]
    }
   },
   {
@@ -272,7 +297,11 @@
    "looks": {
     "call": "GET /api/v2/search/companies",
     "page": "https://developers.freshdesk.com/api/#filter_companies",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "page",
+     "query"
+    ]
    }
   }
  ]

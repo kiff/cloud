@@ -226,7 +226,11 @@
    "looks": {
     "call": "GET /services/data/vXX.X/sobjects/Contact/{id}",
     "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "contact_id",
+     "fields"
+    ]
    }
   },
   {
@@ -238,7 +242,11 @@
    "looks": {
     "call": "GET /services/data/vXX.X/sobjects/Contact/{id}",
     "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "fields",
+     "id"
+    ]
    }
   },
   {
@@ -250,7 +258,12 @@
    "looks": {
     "call": "GET /services/data/vXX.X/sobjects/Lead/{id}",
     "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "fields",
+     "filtered_fields_message",
+     "id"
+    ]
    }
   },
   {
@@ -262,7 +275,11 @@
    "looks": {
     "call": "GET /services/data/vXX.X/sobjects/Opportunity/{id}",
     "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "fields",
+     "opportunity_id"
+    ]
    }
   }
  ]
