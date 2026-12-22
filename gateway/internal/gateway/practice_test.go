@@ -13,7 +13,7 @@ import (
 // Attack: in a practice run, or in a taf's that waits, the agent calls a read only the app says is one, a write, a read its Card
 // in force refuses or holds, a new version's wider read before its signature, or a read that would ask its person after all
 // Refused: each is decided and none reaches the app; the taf is told it wasn't looked at. The read KIFF is sure of reaches it
-// once, marked as practice, with or without a header while the taf waits
+// once, saying how KIFF knows it reads, with or without a header while the taf waits; the taf gets its answer, and KIFF keeps none
 func TestAPracticeRunReadsForReal(t *testing.T) {
 	const planque = "https://planque.example"
 	gateway.SetPlanqueURLs([]string{planque})
@@ -51,6 +51,7 @@ func TestAPracticeRunReadsForReal(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			r := newRig(t)
 			r.gw.Catalog, r.trialRun = tools, "run-1"
+			r.tool.answer = json.RawMessage(`{"content":[{"type":"text","text":"secret-of-marie"}]}`)
 			if c.set != nil {
 				c.set(r.api)
 			}
@@ -63,9 +64,16 @@ func TestAPracticeRunReadsForReal(t *testing.T) {
 					t.Fatalf("read: %+v", got)
 				}
 				for id, practice := range r.api.practices {
-					if !practice {
-						t.Errorf("%s was decided as a call at work", id)
+					if practice != "matched" {
+						t.Errorf("%s was decided as practice %q, want how its row is known", id, practice)
 					}
+				}
+				var kept string
+				if err := r.pool.QueryRow(t.Context(), `SELECT result::text FROM gateway.invocations`).Scan(&kept); err != nil || strings.Contains(kept, "secret-of-marie") {
+					t.Errorf("what it looked at was kept: %s %v", kept, err)
+				}
+				if !strings.Contains(got.text, "secret-of-marie") {
+					t.Errorf("the taf wasn't given what it looked at: %+v", got)
 				}
 				return
 			}
@@ -84,7 +92,7 @@ func TestAPracticeRunReadsForReal(t *testing.T) {
 		t.Fatalf("at work: %+v", got)
 	}
 	for id, practice := range r.api.practices {
-		if practice {
+		if practice != "" {
 			t.Errorf("%s, made at work, was decided as practice", id)
 		}
 	}
