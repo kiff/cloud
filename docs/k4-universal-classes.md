@@ -500,6 +500,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - `GET /v1/connections` serves each tool's stored record as `class`, `class_floor` and `class_unknown` ("" for a row
     stored before the record was kept), so a builder of the account's Cards reads KIFF's class, never one guessed from a
     tool's name. They're read only: no request sets them.
+  - It also serves `practice_looks`: whether a practice run makes the tool's calls for real, so a person hears before
+    the run what their taf can't look at yet. Their Card still decides each call.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
   - Each such grant also shows `kind_choices`: the kinds the person may sign it as, in order, so every app offers the

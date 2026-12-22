@@ -116,6 +116,10 @@ type Connection struct {
 	Class        string `json:"class"`
 	ClassFloor   string `json:"class_floor"`
 	ClassUnknown bool   `json:"class_unknown"`
+	// PracticeLooks: a practice run makes this tool's calls for real, where the
+	// Cards allow them (gateway LooksInPractice). Read only: worked out as it's
+	// served, never stored or set by a request.
+	PracticeLooks bool `json:"practice_looks"`
 }
 
 // Store keeps connections in gateway.tools.
@@ -183,6 +187,7 @@ func scanConn(row pgx.Row) (Connection, error) {
 			c.RecipientLookup = &l
 		}
 	}
+	c.PracticeLooks = err == nil && practiceLooks(c)
 	return c, err
 }
 
@@ -580,6 +585,13 @@ func (s *Store) ProfileAt(ctx context.Context, tenantID string, revision int64) 
 // again (RecordTenantClasses).
 func classOf(c Connection) gateway.ClassRecord {
 	return classedToolOf(c).ClassRecord()
+}
+
+// practiceLooks says whether a practice run makes c's calls for real: only while
+// the class KIFF stored for it is a read too, since a profile's money mark isn't
+// on c.
+func practiceLooks(c Connection) bool {
+	return c.Class == string(gateway.ClassRead) && classedToolOf(c).LooksInPractice()
 }
 
 // classedToolOf is c as a call's class reads it (the catalog's tool): its

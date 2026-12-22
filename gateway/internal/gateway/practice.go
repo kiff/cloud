@@ -53,6 +53,16 @@ type looks struct {
 // there changed.
 var howKnown = []string{"stated", "matched", "seen"}
 
+// LooksInPractice says whether a practice run makes this tool's call for real,
+// as far as the tool alone says: the same rule, on a call that sends no
+// argument. A Card may still refuse a call, or hold it, and so may what a call
+// asks for. It's said before the run, so a person hears what their taf won't be
+// able to look at before they wait for it.
+func (t Tool) LooksInPractice() bool {
+	params, err := t.params(map[string]any{})
+	return err == nil && t.surelyReads(params)
+}
+
 // lookedUp says whether t's reviewed row says which vendor call it makes, on one
 // of planque's own grants that marks it read-only. A server that borrows an
 // app's name isn't one. Money and a destructive mark are settled before this.
