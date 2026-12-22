@@ -269,7 +269,7 @@ var emailCardLinesMore = map[string]EmailLines{
 		"Reasons.mandate_owner_expired":            "אף אחד לא ענה עליו בזמן.",
 		"Reasons.mandate_withdrawn":                "הוא בוטל לפני שמישהו ענה.",
 		"Reasons.mandate_per_action_exceeded":      "הוא חרג מהמגבלה של ה-Card לקריאה אחת.",
-		"Reasons.mandate_limit_reached":            "הוא חרג מאחד הסכומים הכוללים של ה-Card.",
+		"Reasons.mandate_limit_reached":            "הוא חרג מאחת המגבלות הכוללות של ה-Card.",
 		"Reasons.purchases_paused":                 "הרכישות מושהות כרגע, ולכן שום דבר לא נקנה.",
 		"Reasons.mandate_resource_not_on_card":     "הוא פעל על משהו שה-Card לא מכסה.",
 		"Reasons.mandate_unreadable_resource":      "KIFF לא הצליח לקרוא על מה הוא פעל.",
