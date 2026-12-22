@@ -33,14 +33,6 @@ func tenantSet(tenants []string) map[string]bool {
 	return out
 }
 
-// WithOncePerObjectFor serves, on these accounts alone
-// (KIFF_ONCE_PER_OBJECT_TENANTS), a money tool acting on one existing object
-// as bounded by its per-call cap and a count of one call per object, for
-// ever (mandate.OnceOn), where it would otherwise need an owner's total.
-func WithOncePerObjectFor(tenants []string) MandatesOption {
-	return func(h *MandatesHandler) { h.oncePerObjectTenants = tenantSet(tenants) }
-}
-
 // WithGuardOnAcceptFor turns KIFF's own ceiling on for these accounts alone
 // (KIFF_GUARD_ON_ACCEPT_TENANTS): a test account tries it before every account
 // takes it. Blank ids are passed over.

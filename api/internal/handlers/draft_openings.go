@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"bytes"
-	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -71,48 +70,16 @@ func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map
 			}
 		}
 	}
-	return h.servedObjects(tenantID, m), true
+	return m, true
 }
 
-// servedObjects sets each money tool's Object (objectOf) where one call per
-// object bounds money: on the accounts named alone, and only where the
-// tool's contract declares the object's argument, so a count per it counts
-// the call as the decision does.
-func (h *MandatesHandler) servedObjects(tenantID string, m map[string]tooloutcome.ToolClass) map[string]tooloutcome.ToolClass {
-	if !h.oncePerObjectTenants[tenantID] || len(m) == 0 {
-		return m
-	}
-	m = maps.Clone(m)
-	for name, tc := range m {
-		if o := objectOf(tc); o != "" && tc.Declares[o] {
-			tc.Object = o
-		}
-		m[name] = tc
-	}
-	return m
-}
-
-// objectOf is the argument tc's tool acts on one existing object by, from
-// KIFF's tool data: its declared resource, when it moves money and its
-// lookup reads that same argument (a refund of a charge). "" otherwise.
-// The decision then counts the call by it only where the call's contract
-// declares it (mandate.onceBounds reads Request.Declares).
-func objectOf(tc tooloutcome.ToolClass) string {
-	if tc.Class != mandate.ClassMoney || !looksUpItsObject(tc) {
-		return ""
-	}
-	return strings.ToLower(tc.Resource)
-}
-
-// looksUpItsObject says whether tc's lookup reads the object tc names, compared in the vendor's own names: a narrowed
-// read may rename its argument (planque's "id" for Stripe's "charge"), and its schema then says the vendor's name
-// (x-vendor-param). The gateway always calls the lookup with the call's resource, so the names are what tells a refund
-// of a charge (the lookup reads that charge) from a payout to an account whose lookup reads something else.
+// looksUpItsObject says whether tc's lookup reads the object tc names: tc declares the resource it acts on, and a
+// unit or amount lookup. The gateway always calls the lookup with the call's own resource value, under whatever the
+// lookup names its argument (gateway unit.go, lookupArgs; the connect check's sameAs pins it), so the lookup reads that
+// object by construction. No name is compared: the lookup's argument is the read tool's own word, and a vendor's
+// schema may call the charge "id" there.
 func looksUpItsObject(tc tooloutcome.ToolClass) bool {
-	if tc.Resource == "" || tc.LookupArg == "" {
-		return false
-	}
-	return cmp.Or(tc.ResourceVendor, tc.Resource) == cmp.Or(tc.LookupVendor, tc.LookupArg)
+	return tc.Resource != "" && tc.LookupArg != ""
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools
@@ -455,8 +422,6 @@ func onePerObjectSkip(body *mandateBody, classes map[string]tooloutcome.ToolClas
 			return "no_object"
 		case tc.LookupArg == "":
 			return "no_lookup"
-		case !looksUpItsObject(tc):
-			return "lookup_reads_another"
 		case per != "" && per != tc.Resource:
 			return "two_objects"
 		}

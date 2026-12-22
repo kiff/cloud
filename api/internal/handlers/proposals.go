@@ -201,11 +201,6 @@ type ProposalsHandler struct {
 	// held call's alert says whether it moves money and whether it may wait
 	// (alert.Hold.MoneyOut, alert.Hold.CanWait); nil leaves both out.
 	toolProfiles GatewayToolProfiles
-	// toolClasses reads each gateway tool's recorded class, for the object a
-	// money call's tool acts on (Request.ObjectArg), on the accounts of
-	// oncePerObjectTenants alone; nil reads none.
-	toolClasses          GatewayToolClasses
-	oncePerObjectTenants map[string]bool
 	// purchases reads purchase cases, so issue_card's permit is signed
 	// only for the exact case KIFF approved and is executing. Nil: no
 	// purchase card is ever allowed.
@@ -415,18 +410,6 @@ func WithProposalsToolProfiles(p GatewayToolProfiles) ProposalsOption {
 	return func(h *ProposalsHandler) {
 		if p != nil {
 			h.toolProfiles = p
-		}
-	}
-}
-
-// WithProposalsOncePerObject decides, on these accounts alone
-// (KIFF_ONCE_PER_OBJECT_TENANTS), a money call of a tool acting on one
-// existing object as bounded by its per-call cap and a count of one call per
-// object (mandate.Request.ObjectArg), its object read from classes.
-func WithProposalsOncePerObject(classes GatewayToolClasses, tenants []string) ProposalsOption {
-	return func(h *ProposalsHandler) {
-		if classes != nil {
-			h.toolClasses, h.oncePerObjectTenants = classes, tenantSet(tenants)
 		}
 	}
 }

@@ -46,9 +46,6 @@ type MandatesHandler struct {
 	// guardOnAcceptTenants: the accounts KIFF's ceiling is on for when it
 	// isn't on for every one (guardsOn).
 	guardOnAcceptTenants map[string]bool
-	// oncePerObjectTenants: the accounts where one call per object bounds a
-	// money tool acting on one object (WithOncePerObjectFor).
-	oncePerObjectTenants map[string]bool
 	// totalsForActions: a Card's total may count some actions' calls
 	// (WithTotalsForActions). Off by default.
 	totalsForActions bool

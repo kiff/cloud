@@ -1,6 +1,9 @@
 package mandate_test
 
 import (
+	"context"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -79,5 +82,56 @@ func TestARefundCappedAndOncePerChargeRunsWithinItsCards(t *testing.T) {
 		if d := trial([]mandate.Mandate{capped, m}, r, 0); d.Allowed() {
 			t.Errorf("%s: the refund ran on its own, want it held", name)
 		}
+	}
+}
+
+// Invariant: a count of one call per object is taken with the decision, under the Card's lock: of refunds on one charge
+// decided at the same moment, one runs and the rest are refused at the count; another charge still runs
+// Category: authority
+// Attack: two refunds of one charge sent together, each read before the other is drawn, so both pass "once per charge"
+// Refused: the Card's lock holds from the read of its usage to the draw (Authorize, lockCards), so the second reads the first
+func TestRefundsOfOneChargeAtOnceRunOnce(t *testing.T) {
+	m := bounded("card-1", 500, 50000)
+	m.OnExceed = mandate.OnExceedRefuse
+	m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "charge"}, Limit: 1,
+		Window: mandate.WindowLifetime, Origin: mandate.OriginData})
+	s := seeded(t, m)
+	a := mandate.NewAuthorizer(s, &mutexLocker{}, at(base))
+	refund := func(charge string) mandate.Request {
+		r := moneyAsk(400)
+		r.Resources = map[string]string{"charge": charge}
+		r.Declares = map[string]bool{"charge": true}
+		return r
+	}
+	ctx := context.Background()
+	const n = 8
+	var wg sync.WaitGroup
+	outcomes := make([]mandate.Decision, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			d, err := a.Authorize(ctx, "t1", fmt.Sprintf("refund-%d", i), refund("ch_1"))
+			if err != nil {
+				t.Errorf("refund %d: %v", i, err)
+			}
+			outcomes[i] = d
+		}(i)
+	}
+	wg.Wait()
+	ran := 0
+	for i, d := range outcomes {
+		switch {
+		case d.Allowed():
+			ran++
+		case d.Outcome != mandate.OutcomeLimitReached:
+			t.Errorf("refund %d: %s (%s), want refused at the count", i, d.Outcome, d.Reason)
+		}
+	}
+	if ran != 1 {
+		t.Fatalf("%d of %d refunds of one charge sent together ran, want 1", ran, n)
+	}
+	if d, err := a.Authorize(ctx, "t1", "refund-other", refund("ch_2")); err != nil || !d.Allowed() {
+		t.Fatalf("another charge: %v %s (%s), want it runs", err, d.Outcome, d.Reason)
 	}
 }

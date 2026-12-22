@@ -499,8 +499,9 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 		return got
 	}
 	got := perCharge(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})))
-	// sam-already keeps the owner's own count, unmarked, and gets no second.
-	if want := map[string]int{"sam-refund": 1}; !maps.Equal(got, want) {
+	// sam-already keeps the owner's own count, unmarked, and gets no second. A payout is counted once per account as a
+	// refund is per charge: the count only refuses, and the person replaces it with their own figure before signing.
+	if want := map[string]int{"sam-refund": 1, "sam-payout": 1}; !maps.Equal(got, want) {
 		t.Fatalf("one per charge on the named account: %v, want %v", got, want)
 	}
 	got = perCharge(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true)))
@@ -520,23 +521,19 @@ func TestARefundCardCountsOnePerChargeFromTheToolsData(t *testing.T) {
 	}
 }
 
-// One per object compares the vendor's own names: a narrowed read that renames its argument (planque's "id" for the
-// vendor's "charge", said in its schema's x-vendor-param) still reads the refund's charge, so the Card is counted; a
-// payout whose lookup reads another object isn't, and nor is a Card with a second object or a read beside it. A tool
-// registered before the vendor's name was said behaves as it did.
+// One per object needs no name match: the gateway calls a tool's lookup with the call's own resource, under whatever
+// the lookup names its argument, so a refund whose lookup calls the charge "id" (Stripe's own read, 07's recorded call)
+// is counted per charge, as one whose lookup says "charge" is. A tool with no resource or no lookup, a Card with a
+// second object, and a Card with a read beside it aren't. Counted per the refund's own argument.
 func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
 	t.Parallel()
 	classes := map[string]tooloutcome.ToolClass{
-		"refund_renamed": {Class: "money", Resource: "charge", LookupArg: "id", LookupVendor: "charge"},
-		"refund_unsaid":  {Class: "money", Resource: "charge", LookupArg: "id"},
+		"refund_renamed": {Class: "money", Resource: "charge", LookupArg: "id"},
 		"refund_same":    {Class: "money", Resource: "charge", LookupArg: "charge"},
-		"payout":         {Class: "money", Resource: "account", LookupArg: "payment"},
-		"payout_renamed": {Class: "money", Resource: "account", LookupArg: "id", LookupVendor: "payment"},
+		"refund_unread":  {Class: "money", Resource: "charge"},
+		"refund_unnamed": {Class: "money", LookupArg: "charge"},
 		"refund_invoice": {Class: "money", Resource: "invoice", LookupArg: "invoice"},
 		"list_charges":   {Class: "read"},
-		// The tool renames its own resource: its vendor's name is what's compared, its own is what's counted.
-		"refund_rv":     {Class: "money", Resource: "charge_id", ResourceVendor: "charge", LookupArg: "charge"},
-		"refund_rv_off": {Class: "money", Resource: "charge", ResourceVendor: "account", LookupArg: "charge"},
 	}
 	card := func(actions ...string) *mandateBody {
 		b := &mandateBody{Domain: gatewayDomain}
@@ -552,13 +549,10 @@ func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
 	}{
 		{[]string{"refund_renamed"}, true, ""},
 		{[]string{"refund_same"}, true, ""},
-		{[]string{"refund_unsaid"}, false, "lookup_reads_another"},
-		{[]string{"payout"}, false, "lookup_reads_another"},
-		{[]string{"payout_renamed"}, false, "lookup_reads_another"},
+		{[]string{"refund_unread"}, false, "no_lookup"},
+		{[]string{"refund_unnamed"}, false, "no_object"},
 		{[]string{"refund_renamed", "refund_invoice"}, false, "two_objects"},
 		{[]string{"refund_renamed", "list_charges"}, false, "another_grant_beside"},
-		{[]string{"refund_rv"}, true, ""},
-		{[]string{"refund_rv_off"}, false, "lookup_reads_another"},
 	} {
 		b := card(c.actions...)
 		why := onePerObjectSkip(b, classes, true, false, false)
@@ -568,9 +562,6 @@ func TestOnePerObjectComparesTheVendorsNames(t *testing.T) {
 		if c.filled && (len(b.Aggregates) != 1 || b.Aggregates[0].Per != classes[c.actions[0]].Resource) {
 			t.Errorf("%v: counted per %+v, want the refund's own argument", c.actions, b.Aggregates)
 		}
-	}
-	if got := objectOf(classes["refund_renamed"]); got != "charge" {
-		t.Errorf("the served gate's object: %q, want charge", got)
 	}
 	// The Card's own state names the skip first.
 	for want, args := range map[string][3]bool{"cards_unread": {false, false, false}, "signed": {true, true, false}, "in_force": {true, false, true}} {
@@ -589,8 +580,9 @@ func TestADraftsAnswerSaysWhichFillsItSkipped(t *testing.T) {
 	t.Parallel()
 	tools := classedTools{
 		"create_refund": {Class: "money", Resource: "charge", LookupArg: "charge"},
-		"payout":        {Class: "money", Resource: "account", LookupArg: "payment"},
-		"list_charges":  {Class: "read"},
+		// A payout whose record names no lookup: nothing reads its account, so no count.
+		"payout":       {Class: "money", Resource: "account"},
+		"list_charges": {Class: "read"},
 	}
 	card := func(id string, actions ...string) map[string]any {
 		var grants []map[string]any
@@ -620,7 +612,7 @@ func TestADraftsAnswerSaysWhichFillsItSkipped(t *testing.T) {
 		return got
 	}
 	got := skipped(newDraftRigOn(t, stubDomainSource{yaml: refundsYAML}, WithMandatesToolTitles(tools), WithGuardOnAcceptFor([]string{"t1"})))
-	want := map[string]string{"sam-beside": "another_grant_beside", "sam-payout": "lookup_reads_another"}
+	want := map[string]string{"sam-beside": "another_grant_beside", "sam-payout": "no_lookup"}
 	if !maps.Equal(got, want) {
 		t.Fatalf("named account: %v, want %v (sam-refund is filled, so never skipped)", got, want)
 	}
