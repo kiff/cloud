@@ -7,6 +7,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // WithProposalsAgents reads which agents are tafs, so a taf keeps its own list
@@ -30,20 +31,39 @@ func WithProposalsAgents(s agents.Store) ProposalsOption {
 // It is decided from the call, not the contract, so it holds for every taf at
 // once. An agent of the account's own keeps needing a Card, and so does any
 // agent whose record can't be read.
-func (h *ProposalsHandler) ownListCall(ctx context.Context, tenant, agent string, req mandate.Request, d mandate.Decision) bool {
+//
+// Where it needs one for a reason its person can act on, why is that reason's
+// code (words.Reasons): "No Card covers this tool" alone would send them to
+// sign one for a list that needs none.
+func (h *ProposalsHandler) ownListCall(ctx context.Context, tenant, agent string, req mandate.Request, d mandate.Decision) (runs bool, why string) {
 	if !classFrom(ctx).ownList || d.Outcome != mandate.OutcomeNotCovered {
-		return false
-	}
-	if !plainClass(req.Class) || req.ClassFloor != "" && !plainClass(req.ClassFloor) || req.ReachesUnbound || req.OwnerAsk != "" {
-		return false
+		return false, ""
 	}
 	taf, err := isTaf(ctx, h.agents, tenant, agent)
-	if err != nil {
+	switch {
+	case err != nil:
 		h.logger.WarnContext(ctx, "proposals: whether an agent is a taf couldn't be read; its list needs a Card",
 			slog.String("tenant", tenant), slog.String("err", err.Error()))
+		return false, reasonOwnListNotATaf
+	case !taf:
+		return false, ""
+	case req.OwnerAsk == words.OwnerAskSealedFill:
+		return false, reasonOwnListSavedSignIn
+	case req.OwnerAsk == words.OwnerAskEachCall && classFrom(ctx).eachCallWhy == "" && plainClass(req.Class):
+		return false, reasonOwnListAsksFirst
 	}
-	return taf
+	return req.OwnerAsk == "" && plainClass(req.Class) && (req.ClassFloor == "" || plainClass(req.ClassFloor)) && !req.ReachesUnbound, ""
 }
+
+// Why a call on a taf's own list needs a Card after all, beside
+// reasonNoMandateIssued: the person asked to be asked first, and KIFF asks only
+// through a Card; the call uses a sign-in they saved; KIFF couldn't read that
+// the caller is one of their tafs.
+const (
+	reasonOwnListAsksFirst   = "own_list_asks_first"
+	reasonOwnListSavedSignIn = "own_list_saved_sign_in"
+	reasonOwnListNotATaf     = "own_list_not_a_taf"
+)
 
 func plainClass(class string) bool { return class == mandate.ClassRead || class == mandate.ClassWrite }
 

@@ -120,7 +120,8 @@ func (h *ProposalsHandler) mandateRefusal(
 	if err != nil {
 		return h.mandateUnavailable(ctx, id, prop, err), true
 	}
-	if h.ownListCall(ctx, id.Tenant, subject, req, d) {
+	ownList, ownListWhy := h.ownListCall(ctx, id.Tenant, subject, req, d)
+	if ownList {
 		// Its permit names no Card. The operation still gets one permit only
 		// (permit.Issuer.Mint).
 		recordCovering(ctx, nil, true, "")
@@ -139,7 +140,7 @@ func (h *ProposalsHandler) mandateRefusal(
 	if d.Outcome == mandate.OutcomeNotCovered && requiresAuthority {
 		return h.noAuthorityRefusal(ctx, id, prop,
 			"no authority has been issued to "+subject+" for "+prop.ActionName+
-				"; issue an agent card for this action before it can run"), true
+				"; issue an agent card for this action before it can run", ownListWhy), true
 	}
 	if d.Outcome == mandate.OutcomeUncountableDraw || d.Outcome == mandate.OutcomeUnreadableResource {
 		reasons := []string{"invalid_parameter"}
@@ -548,14 +549,16 @@ func numericParameters(params map[string]any) (map[string]int64, map[string]bool
 // Separate from the ceiling refusals because it is a different kind of
 // answer. `mandate_limit_reached` says the agent spent what it had;
 // this says nobody ever gave it any. Collapsing them would tell an
-// operator to raise a limit that does not exist.
+// operator to raise a limit that does not exist. why, when there is one, is
+// read first by the person (callReasonIn): what they can do about it.
 func (h *ProposalsHandler) noAuthorityRefusal(
 	ctx context.Context,
 	id auth.Identity,
 	prop kiffproposal.ActionProposal,
 	message string,
+	why ...string,
 ) proposalResponse {
-	reasons := []string{reasonNoMandateIssued}
+	reasons := append(slices.DeleteFunc(why, func(w string) bool { return w == "" }), reasonNoMandateIssued)
 	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
 	return proposalResponse{
 		ProposalID: prop.ID,

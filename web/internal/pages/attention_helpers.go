@@ -35,6 +35,12 @@ func reasonSentence(code string) string {
 		return "The action is on something the Card does not name."
 	case "mandate_not_covered", "no_mandate_issued":
 		return "No Card covers this action for this agent."
+	case "own_list_asks_first":
+		return "You asked to be asked before this taf does this, and KIFF asks only through a Card."
+	case "own_list_saved_sign_in":
+		return "It uses a sign-in you saved, and that needs a Card."
+	case "own_list_not_a_taf":
+		return "KIFF couldn't confirm it's one of your tafs, so it needs a Card."
 	case "mandate_expired":
 		return "The Card that covered this action has expired."
 	case "mandate_proposal_reused":

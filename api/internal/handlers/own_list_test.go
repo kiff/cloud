@@ -119,7 +119,7 @@ func TestATafsOwnListIsOnlyPlainWork(t *testing.T) {
 			t.Errorf("%s: refused %v, want runs %v", name, refused, row.runs)
 		}
 		req := h.mandateRequest(ctx, keyBoundTo("rae"), taken, gatewaySpec, gatewayTrialState)
-		if tried := h.ownListCall(ctx, "tenant-a", "rae", req, mandate.Decision{Outcome: mandate.OutcomeNotCovered}); tried != row.runs {
+		if tried, _ := h.ownListCall(ctx, "tenant-a", "rae", req, mandate.Decision{Outcome: mandate.OutcomeNotCovered}); tried != row.runs {
 			t.Errorf("%s: tried %v, want %v", name, tried, row.runs)
 		}
 	}

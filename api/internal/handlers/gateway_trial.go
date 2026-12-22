@@ -232,8 +232,9 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 	if err != nil {
 		return map[string]string{"error": "the agent's Cards could not be read"}, http.StatusServiceUnavailable
 	}
+	ownList, _ := h.ownListCall(ctx, id.Tenant, id.AgentID, call, d)
 	switch {
-	case h.ownListCall(ctx, id.Tenant, id.AgentID, call, d):
+	case ownList:
 		return gatewayTrialResponse{Decision: "allowed", Message: "KIFF would allow this call"}, http.StatusOK
 	case d.Outcome == mandate.OutcomeNotCovered && requiresAuthority:
 		return trialRefused(reasonNoMandateIssued, "no Card covers this tool for this agent"), http.StatusOK
