@@ -108,7 +108,7 @@ func TestAKindOfToolNeverSpeaksForOneThatDoesOtherwise(t *testing.T) {
 // Invariant: a line says something only of the tools it was drawn for
 // Category: authority
 // Attack: one payment tool was read as going ahead; another, read as asking, or one KIFF couldn't class then, is taken as told too
-// Refused: only the line's own tools are told; a kind's line stored before lines named their tools speaks for all, as it was read
+// Refused: only the line's own tools are told, and none by a line stored before lines named their tools
 func TestALineSaysNothingOfAnotherTool(t *testing.T) {
 	euros := map[string]string{"refund": "EUR", "payout": "EUR"}
 	own := []Line{{GoesAhead, "money", "Refund", []string{"refund"}, euros}, {AsksFirst, "money", "Pay out", []string{"payout"}, euros}}
@@ -122,7 +122,7 @@ func TestALineSaysNothingOfAnotherTool(t *testing.T) {
 		"one that asks":                    {own, "payout", false},
 		"its kind's line":                  {kind, "refund", true},
 		"another beside its kind's line":   {kind, "payout", false},
-		"a kind's line from before":        {[]Line{{Group: GoesAhead, Category: "money"}}, "payout", true},
+		"a kind's line from before":        {[]Line{{Group: GoesAhead, Category: "money"}}, "payout", false},
 		"a tool's line that names no tool": {[]Line{{Group: GoesAhead, Category: "money", Tool: "Refund"}}, "refund", false},
 		"a kind's line that asks, before":  {[]Line{{Group: AsksFirst, Category: "money"}}, "payout", false},
 		"another kind's line":              {[]Line{{Group: GoesAhead, Category: "read"}}, "payout", false},

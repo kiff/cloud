@@ -32,13 +32,13 @@ type Line struct {
 
 // Says is whether lines told their owner that action's calls of category are
 // in group, their amounts in unit: on a line that speaks for that tool, never
-// on another tool's, and in the currency it was read in, never another. A
-// kind's line from before lines named their tools speaks for every one.
+// on another tool's, and in the currency it was read in, never another. A line
+// stored before lines named their tools says neither, so it tells of none.
 func Says(lines []Line, group, category, action, unit string) bool {
 	action = strings.ToLower(action)
 	return slices.ContainsFunc(lines, func(l Line) bool {
 		return l.Group == group && l.Category == category &&
-			(slices.Contains(l.Actions, action) && l.Units[action] == Unit(unit) || len(l.Actions) == 0 && l.Tool == "")
+			slices.Contains(l.Actions, action) && l.Units[action] == Unit(unit)
 	})
 }
 

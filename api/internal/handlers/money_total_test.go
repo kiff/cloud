@@ -27,15 +27,18 @@ func TestAWeeksTotalIsSignedInItsCurrency(t *testing.T) {
 		unit   string // what the connection names when they read it
 		later  string // and when they confirm
 		reread bool   // the draft holds the lines it had before a total was enough
+		old    bool   // or those from before a line named its tools and their currency
 		group  string
 		mark   string
 	}{
-		"in euros":                               {"EUR", "EUR", false, "goes_ahead", "EUR"},
-		"no currency known":                      {"", "", false, "asks_first", ""},
-		"named only after they read it":          {"", "EUR", false, "asks_first", ""},
-		"another currency once they read it":     {"EUR", "KWD", false, "goes_ahead", ""},
-		"its currency gone once they read it":    {"EUR", "", false, "goes_ahead", ""},
-		"a draft from before, that said it asks": {"EUR", "EUR", true, "", ""},
+		"in euros":                                 {"EUR", "EUR", false, false, "goes_ahead", "EUR"},
+		"no currency known":                        {"", "", false, false, "asks_first", ""},
+		"named only after they read it":            {"", "EUR", false, false, "asks_first", ""},
+		"another currency once they read it":       {"EUR", "KWD", false, false, "goes_ahead", ""},
+		"its currency gone once they read it":      {"EUR", "", false, false, "goes_ahead", ""},
+		"a draft from before, that said it asks":   {"EUR", "EUR", true, false, "", ""},
+		"a waiting draft's line, another currency": {"EUR", "KWD", false, true, "goes_ahead", ""},
+		"a waiting draft's line, the same one":     {"EUR", "EUR", false, true, "goes_ahead", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			tool := classedTools{"refund": {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: row.unit}}
@@ -56,6 +59,27 @@ func TestAWeeksTotalIsSignedInItsCurrency(t *testing.T) {
 				if asks := strings.Contains(lines, "Each call asks you first"); asks != (row.group == "asks_first") {
 					t.Errorf("the Card's own lines: %s", lines)
 				}
+			}
+			if row.old {
+				stored, err := r.drafts.Get(t.Context(), "t1", id)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var lines []map[string]any
+				if err := json.Unmarshal(stored.Lines, &lines); err != nil {
+					t.Fatal(err)
+				}
+				for _, l := range lines {
+					delete(l, "actions")
+					delete(l, "units")
+				}
+				stored.ID = "drf_waiting"
+				stored.Lines, _ = json.Marshal(lines)
+				stored.Version = agentdrafts.VersionWithLines(stored.AgentID, stored.Label, stored.Cards, stored.Lines)
+				if err := r.drafts.Create(t.Context(), stored); err != nil {
+					t.Fatal(err)
+				}
+				id, version = stored.ID, stored.Version
 			}
 			if row.reread {
 				stored, err := r.drafts.Get(t.Context(), "t1", id)
