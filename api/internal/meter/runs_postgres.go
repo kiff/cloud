@@ -70,7 +70,6 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 			 WHERE tenant_id = $1 AND run_id = $2`, r.Tenant, r.Run), r.Tenant); err != nil {
 			return RunEntry{}, false, fmt.Errorf("meter: run %s: %w", r.Run, err)
 		}
-		return e, false, nil // sent again: what's held is another run's, so nothing is kept
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return RunEntry{}, false, fmt.Errorf("meter: keep run %s: %w", r.Run, err)

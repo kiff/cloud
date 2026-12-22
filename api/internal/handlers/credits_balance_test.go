@@ -141,7 +141,13 @@ func TestTheBalanceInTheCreditsRead(t *testing.T) {
 
 func (r *creditsRig) allowance(who auth.Identity) (int, map[string]any) {
 	r.t.Helper()
-	rr := serve(r.mux, who, http.MethodGet, "/v1/me/credits/allowance", "", nil)
+	return r.allowanceFor(who, "?run=run-1")
+}
+
+// allowanceFor is allowance with the query as sent.
+func (r *creditsRig) allowanceFor(who auth.Identity, query string) (int, map[string]any) {
+	r.t.Helper()
+	rr := serve(r.mux, who, http.MethodGet, "/v1/me/credits/allowance"+query, "", nil)
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	return rr.Code, out

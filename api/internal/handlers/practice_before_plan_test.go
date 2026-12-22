@@ -34,11 +34,21 @@ func TestWithNoPlanOnlyAWaitingTafPractises(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.ledger.noPlanSpent = meter.NoPlanMicroUSD - 40_000
-	if code, out := r.allowance(taf); code != http.StatusOK || out["allowed"] != true || out["left_micro_usd"] != float64(40_000) {
+	if code, out := r.allowance(taf); code != http.StatusOK || out["allowed"] != true || out["left_micro_usd"] != float64(40_000) || out["last"] != true {
 		t.Errorf("a taf that waits, 0.04 dollars left: %d %v", code, out)
 	}
 	if _, out := r.allowance(r.setup()); out["allowed"] != true || out["left_micro_usd"] != float64(40_000) {
 		t.Errorf("Coach, out of the same sum: %v", out)
+	}
+	// A run with no name can't be held for: Coach's goes as it did, a taf's doesn't start.
+	if _, out := r.allowanceFor(taf, ""); out["allowed"] != false {
+		t.Errorf("a taf that waits, its run not named: %v", out)
+	}
+	if _, out := r.allowanceFor(r.setup(), ""); out["allowed"] != true || out["left_micro_usd"] != nil {
+		t.Errorf("Coach, its run not named: %v", out)
+	}
+	if code, _ := r.allowanceFor(taf, "?run=a%20b"); code != http.StatusBadRequest {
+		t.Errorf("a run that is no run's id: %d", code)
 	}
 	if rr := serve(r.mux, taf, http.MethodPut, "/v1/me/runs/p1/usage", aRun, nil); rr.Code != http.StatusNoContent {
 		t.Fatalf("its run: %d %s", rr.Code, rr.Body)
@@ -59,8 +69,11 @@ func TestWithNoPlanOnlyAWaitingTafPractises(t *testing.T) {
 		t.Errorf("the sum can't be read: %d %v", code, out)
 	}
 	r.ledger.noPlanErr = nil
-	if _, out := r.allowance(taf); out["left_micro_usd"] != float64(meter.NoPlanRunMicroUSD) || out["running"] != nil {
+	if _, out := r.allowance(taf); out["left_micro_usd"] != float64(meter.NoPlanRunMicroUSD) || out["last"] != false || out["running"] != nil {
 		t.Errorf("nothing used yet, one run's ceiling: %v", out)
+	}
+	if _, out := r.allowance(r.setup()); out["left_micro_usd"] != float64(meter.NoPlanMicroUSD-meter.NoPlanRunMicroUSD) {
+		t.Errorf("Coach, making a first taf: %v, want all but one practice run", out)
 	}
 	if _, err := store.Start(t.Context(), r.id, "agt-refunds", "alice", time.Now()); err != nil {
 		t.Fatal(err)

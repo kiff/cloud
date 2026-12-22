@@ -32,12 +32,16 @@ const (
 	// their person's Start. About 0.50 euro at the rate credits are read at.
 	// KIFF pays for them.
 	NoPlanMicroUSD = 540_000
-	// NoPlanRunMicroUSD is the most of it one run may take, held while the run
-	// goes: a third, so Coach, the practice run it starts and one more fit.
+	// NoPlanRunMicroUSD is the most of it one practice run may take, held while it
+	// goes: three times a taf's first look as measured (0.058 dollars).
 	NoPlanRunMicroUSD = 180_000
-	// NoPlanHoldFor is how long that's held for a run that never reports: past
-	// the longest a run goes (15 minutes in kiff/agents).
-	NoPlanHoldFor = 20 * time.Minute
+	// NoPlanSetupMicroUSD is the most one run of Setup's may: all of it but one
+	// practice run. Making a taf is one such run, its questions and approvals
+	// included, measured at 0.23 dollars, so nobody is stopped in the middle of it.
+	NoPlanSetupMicroUSD = NoPlanMicroUSD - NoPlanRunMicroUSD
+	// NoPlanHoldFor is how long that's held for a run that never reports: past the
+	// longest a run waits for its person (a week, for a card, in kiff/agents).
+	NoPlanHoldFor = 8 * 24 * time.Hour
 	// WarnPct is the first warning, as a share of what the period has; the
 	// second is at 100.
 	WarnPct = 80

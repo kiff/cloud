@@ -350,9 +350,9 @@ func TestNoPlanSpentSince(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	hold := func(since time.Time) int64 {
+	hold := func(since time.Time) meter.NoPlanHold {
 		t.Helper()
-		held, _, err := m.HoldNoPlanRun(ctx, "t-no-plan", "setup", since, reset)
+		held, err := m.HoldNoPlanRun(ctx, "t-no-plan", "next", meter.NoPlanRunMicroUSD, since, reset)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -361,20 +361,21 @@ func TestNoPlanSpentSince(t *testing.T) {
 		}
 		return held
 	}
-	if left := hold(time.Time{}); left != meter.NoPlanMicroUSD-530_000 {
-		t.Fatalf("every run: %d left", left)
+	if left := hold(time.Time{}); left != (meter.NoPlanHold{MicroUSD: meter.NoPlanMicroUSD - 530_000, Last: true}) {
+		t.Fatalf("every run: %+v left", left)
 	}
-	if left := hold(reset); left != meter.NoPlanRunMicroUSD {
-		t.Fatalf("since the reset: %d held, want a run's ceiling", left)
+	if left := hold(reset); left != (meter.NoPlanHold{MicroUSD: meter.NoPlanRunMicroUSD}) {
+		t.Fatalf("since the reset: %+v held, want a run's ceiling", left)
 	}
 }
 
 // Invariant: runs started with no plan can't together take more than the account's one allowance, and one KIFF let start so
 // stays free
 // Category: money and sends
-// Attack: twenty runs start at once, each reading the same sum; a report is sent twice to free another run's hold; a plan is
-// bought while a practice run goes
-// Refused: only as many start as the allowance holds ceilings for; the second report lets nothing go; the run stays free
+// Attack: twenty runs start at once, each reading the same sum; a run waits days for its person, and its money is given to
+// another; a report frees another run's hold; a plan is bought while a practice run goes
+// Refused: only as many start as the allowance holds ceilings for; a waiting run keeps its hold; a report lets go its own alone;
+// the run stays free
 func TestRunsStartedTogetherShareTheAllowance(t *testing.T) {
 	ctx := context.Background()
 	pool := fixture(t)
@@ -384,55 +385,69 @@ func TestRunsStartedTogetherShareTheAllowance(t *testing.T) {
 	}
 	m := meter.NewPostgres(pool)
 	now := time.Date(2026, 12, 22, 15, 0, 0, 0, time.UTC)
-	var held atomic.Int64
+	hold := func(run string, at time.Time) meter.NoPlanHold {
+		t.Helper()
+		got, err := m.HoldNoPlanRun(ctx, id, run, meter.NoPlanRunMicroUSD, time.Time{}, at)
+		if err != nil {
+			t.Error(err)
+		}
+		return got
+	}
+	var sum atomic.Int64
+	var mu sync.Mutex
+	var started []string
 	var wg sync.WaitGroup
-	for range 20 {
+	for i := range 20 {
 		wg.Go(func() {
-			got, running, err := m.HoldNoPlanRun(ctx, id, "rae", time.Time{}, now)
-			if err != nil || (got == 0) != running {
-				t.Errorf("held %d, running %v: %v", got, running, err)
+			run := fmt.Sprintf("r%d", i)
+			got := hold(run, now)
+			// The third takes the last of it, and others still run: they may cost less.
+			if got.Last || (got.MicroUSD == 0) != got.Running {
+				t.Errorf("%s: %+v", run, got)
 			}
-			held.Add(got)
+			if sum.Add(got.MicroUSD); got.MicroUSD > 0 {
+				mu.Lock()
+				defer mu.Unlock()
+				started = append(started, run)
+			}
 		})
 	}
 	wg.Wait()
-	if held.Load() != meter.NoPlanMicroUSD {
-		t.Fatalf("twenty at once hold %d, want the allowance, %d", held.Load(), meter.NoPlanMicroUSD)
+	if sum.Load() != meter.NoPlanMicroUSD || len(started) != 3 {
+		t.Fatalf("twenty at once hold %d in %d runs, want the allowance, %d, in three", sum.Load(), len(started), meter.NoPlanMicroUSD)
+	}
+	if got := hold(started[0], now); got.MicroUSD != meter.NoPlanRunMicroUSD {
+		t.Errorf("the same run, asked again: %+v, want its one hold", got)
+	}
+	if got := hold("late", now.Add(7*24*time.Hour)); !got.Running {
+		t.Errorf("a week on, with three waiting for their person: %+v, want theirs still held", got)
 	}
 
-	report := func(run string, start time.Time) meter.RunEntry {
+	report := func(run string) meter.RunEntry {
 		t.Helper()
 		// As the account reads once it has a plan: only the hold says how the run began.
 		e, _, err := m.KeepRun(ctx, meter.RunReport{Tenant: id, Run: run, Agent: "rae", RuntimeAgent: "taf-1", Status: "COMPLETED",
-			Started: start, Ended: start.Add(time.Minute), CostMicroUSD: 50_000}, now.Add(-time.Hour), now.Add(time.Hour))
+			Started: now, Ended: now.Add(time.Minute), CostMicroUSD: 50_000}, now.Add(-time.Hour), now.Add(time.Hour))
 		if err != nil {
 			t.Fatal(err)
 		}
 		return e
 	}
-	again := func(at time.Time) int64 {
-		t.Helper()
-		got, _, err := m.HoldNoPlanRun(ctx, id, "rae", time.Time{}, at)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return got
+	if e := report("never-held"); !e.Counted {
+		t.Errorf("a run KIFF held nothing for is free: %+v", e)
 	}
-	if e := report("r1", now); e.Counted || e.Free != meter.FreeTrial {
+	if got := hold("late", now); !got.Running {
+		t.Errorf("another run's report let a hold go: %+v", got)
+	}
+	if e := report(started[0]); e.Counted || e.Free != meter.FreeTrial {
 		t.Errorf("a run let start with no plan, ended on one: %+v, want free", e)
 	}
-	report("r1", now)
-	if got := again(now); got != meter.NoPlanRunMicroUSD-50_000 {
-		t.Errorf("one run ended at 0.05 dollars, reported twice: %d held, want what it left", got)
+	report(started[0])
+	if got := hold("late", now); got.MicroUSD != meter.NoPlanRunMicroUSD-50_000 {
+		t.Errorf("one run ended at 0.05 dollars, reported twice: %+v, want what it left", got)
 	}
-	if got := again(now); got != 0 {
-		t.Errorf("full again, yet %d held", got)
-	}
-	if got := again(now.Add(meter.NoPlanHoldFor)); got != meter.NoPlanRunMicroUSD {
-		t.Errorf("after runs that never reported: %d held, want theirs lapsed", got)
-	}
-	if e := report("r2", now.Add(24*time.Hour)); !e.Counted {
-		t.Errorf("a run KIFF held nothing for is free: %+v", e)
+	if got := hold("later", now.Add(meter.NoPlanHoldFor)); got.MicroUSD != meter.NoPlanRunMicroUSD {
+		t.Errorf("past the longest wait, with nothing reported: %+v, want theirs lapsed", got)
 	}
 }
 

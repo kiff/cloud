@@ -80,14 +80,14 @@ func (f *fakeLedger) SetupSpent(context.Context, string, time.Time, time.Time) (
 // HoldNoPlanRun holds from what noPlanSpent, every run's, leaves; from a since,
 // noPlanSpentSince, what the runs that ended since cost. noPlanAsked is the since
 // it was asked with, noPlanGoing what other runs hold, noPlanErr its failure.
-func (f *fakeLedger) HoldNoPlanRun(_ context.Context, _, _ string, since, _ time.Time) (int64, bool, error) {
+func (f *fakeLedger) HoldNoPlanRun(_ context.Context, _, _ string, most int64, since, _ time.Time) (meter.NoPlanHold, error) {
 	f.noPlanAsked = since
 	spent := f.noPlanSpent
 	if !since.IsZero() {
 		spent = f.noPlanSpentSince
 	}
-	held := max(0, min(meter.NoPlanRunMicroUSD, meter.NoPlanMicroUSD-spent-f.noPlanGoing))
-	return held, held == 0 && spent < meter.NoPlanMicroUSD, f.noPlanErr
+	held := max(0, min(most, meter.NoPlanMicroUSD-spent-f.noPlanGoing))
+	return meter.NoPlanHold{MicroUSD: held, Last: held > 0 && held == meter.NoPlanMicroUSD-spent, Running: held == 0 && spent < meter.NoPlanMicroUSD}, f.noPlanErr
 }
 
 type creditsRig struct {

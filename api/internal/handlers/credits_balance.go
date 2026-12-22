@@ -16,6 +16,7 @@ import (
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
+	"github.com/kiff/cloud/api/internal/runcontext"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -252,6 +253,12 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// The run that's about to start, as its report will name it.
+	run := r.URL.Query().Get("run")
+	if run != "" && (runcontext.RunContext{RunID: run}).Validate() != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "run is the run's id: 1 to 128 letters, digits, '.', '_', ':' or '-'"})
+		return
+	}
 	setup := auth.IsSetup(id)
 	if !setup {
 		tafs, err := h.ledger.Tafs(r.Context(), t.ID)
@@ -266,10 +273,13 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	b, from, to, err := h.balanceOf(r.Context(), t, nil)
-	var setupSpent, noPlanHeld int64
-	var waits, running bool
+	var setupSpent int64
+	var hold meter.NoPlanHold
+	waits := false
 	if err == nil && !setup && b.Kind == meter.BalanceNone {
 		waits, err = h.waits(r.Context(), id)
+		// Practice starts only as a run KIFF can hold for: one its runtime names.
+		waits = waits && run != ""
 	}
 	switch {
 	case err != nil:
@@ -277,7 +287,11 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		// Counted from when the allowance last started: an account's first day,
 		// or an operator's Reset store billing (tenant.NoPlanAllowanceFrom).
 		since, _ := tenant.NoPlanAllowanceFrom(t)
-		noPlanHeld, running, err = h.ledger.HoldNoPlanRun(r.Context(), t.ID, id.AgentID, since, h.now())
+		most := int64(meter.NoPlanRunMicroUSD)
+		if setup {
+			most = meter.NoPlanSetupMicroUSD
+		}
+		hold, err = h.ledger.HoldNoPlanRun(r.Context(), t.ID, run, most, since, h.now())
 	case setup:
 		setupSpent, err = h.ledger.SetupSpent(r.Context(), t.ID, from, to)
 	}
@@ -286,7 +300,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	allowed, why := meter.Allow(b, setup, waits, setupSpent, noPlanHeld)
+	allowed, why := meter.Allow(b, setup, waits, setupSpent, hold.MicroUSD)
 	if !allowed && setup && b.Kind == meter.BalanceNone && h.reviewAccounts[t.ID] {
 		// App Review's or a store test account: Coach answers on no plan
 		// whatever the no-plan allowance says, so a reviewer can always try
@@ -307,11 +321,13 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	if why != "" {
 		out["why"] = why
 	}
-	if noPlanHeld > 0 {
-		// The most this run may cost, held for it: the runtime stops it there.
-		out["left_micro_usd"] = noPlanHeld
+	if hold.MicroUSD > 0 && run != "" {
+		// The most this run may cost, held for it: the runtime stops it there. last
+		// says whether stopping there uses the allowance up, so nobody is told so
+		// while some is left.
+		out["left_micro_usd"], out["last"] = hold.MicroUSD, hold.Last
 	}
-	if !allowed && running {
+	if !allowed && hold.Running {
 		// The allowance isn't used up: other runs hold the rest until they end. So
 		// nobody is told they need a plan when a minute's wait is enough.
 		out["running"] = true
