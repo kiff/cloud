@@ -84,6 +84,12 @@ func exerciseStore(t *testing.T, s agents.Store, tid string) {
 	if len(list) != 2 || list[0].ID != "refund-agent" || list[0].CreatedBy != "owner" || list[1].ID != "credit-agent" {
 		t.Fatalf("list = %+v", list)
 	}
+	if got, err := s.Get(ctx, tid, list[0].ID); err != nil || got.ID != list[0].ID || got.TenantID != tid || got.Kind != list[0].Kind || got.ArchivedAt != nil {
+		t.Fatalf("Get %s: %+v %v", list[0].ID, got, err)
+	}
+	if _, err := s.Get(ctx, tid+"-other", list[0].ID); !errors.Is(err, agents.ErrNotFound) {
+		t.Fatalf("another account's agent: %v, want not found", err)
+	}
 	if other, _ := s.List(ctx, tid+"-other"); len(other) != 0 {
 		t.Errorf("another tenant sees %d agents", len(other))
 	}

@@ -57,7 +57,8 @@ func TestAPaymentInAnotherCurrencyIsNeverCountedInTheCards(t *testing.T) {
 // every call does
 // Category: money
 // Attack: a connection somebody set to euros, on an app that charges dollars: the tool takes no currency, the taf leaves it
-// off, or it names euros in an argument the app never reads, and dollars are counted against "€200 a week"
+// off, though the app's schema requires it, or it names euros in an argument the app never reads, and dollars are counted
+// against "€200 a week"
 // Refused: no currency goes with such a call, so a total alone lets none run; and before it's signed, the tool isn't one
 // whose calls always say it
 func TestACurrencyIsKnownOnlyFromTheCall(t *testing.T) {
@@ -73,20 +74,24 @@ func TestACurrencyIsKnownOnlyFromTheCall(t *testing.T) {
 		t.AmountPath = "total.value"
 		t.InputSchema = schema(`"properties":{"total":{"type":"object","properties":{"value":{},"currency_code":{}},"required":["value","currency_code"]}}`)
 	})
+	fixedTo := func(t Tool, args string) Tool { t.FixedArgs = json.RawMessage(args); return t }
 	for name, c := range map[string]struct {
 		tool        Tool
 		args        string
 		call, every bool
 	}{
-		"the tool takes no currency":            {none, `{"amount":2000}`, false, false},
-		"it takes none, and the call names one": {none, `{"amount":2000,"currency":"EUR"}`, false, false},
-		"it can, and the call doesn't":          {optional, `{"amount":2000}`, false, false},
-		"it can, and the call does":             {optional, `{"amount":2000,"currency":"eur"}`, true, false},
-		"it must, and the call does":            {required, `{"amount":2000,"currency":"eur"}`, true, true},
-		"beside a nested amount":                {nested, `{"total":{"value":2000,"currency_code":"EUR"}}`, true, true},
-		"the connection sends one itself":       {with(func(t *Tool) { t.FixedArgs = json.RawMessage(`{"currency":"eur"}`) }), `{"amount":2000}`, true, true},
-		"a lookup reads it":                     {with(func(t *Tool) { t.UnitLookup = &UnitLookup{Tool: "get", Argument: "id", Path: "currency"} }), `{"amount":2000}`, true, true},
-		"the connection names no currency":      {with(func(t *Tool) { t.InputSchema, t.AmountUnit = required.InputSchema, "" }), `{"amount":2000,"currency":"eur"}`, false, false},
+		"the tool takes no currency":                     {none, `{"amount":2000}`, false, false},
+		"it takes none, and the call names one":          {none, `{"amount":2000,"currency":"EUR"}`, false, false},
+		"it can, and the call doesn't":                   {optional, `{"amount":2000}`, false, false},
+		"it can, and the call does":                      {optional, `{"amount":2000,"currency":"eur"}`, true, false},
+		"it must, and the call does":                     {required, `{"amount":2000,"currency":"eur"}`, true, true},
+		"beside a nested amount":                         {nested, `{"total":{"value":2000,"currency_code":"EUR"}}`, true, true},
+		"it must, and the call leaves it off":            {required, `{"amount":2000}`, false, true},
+		"beside a nested amount, left off":               {nested, `{"total":{"value":2000}}`, false, true},
+		"the connection sends one the tool takes":        {fixedTo(optional, `{"currency":"eur"}`), `{"amount":2000}`, true, true},
+		"the connection sends one the tool doesn't take": {fixedTo(none, `{"currency":"eur"}`), `{"amount":2000}`, false, false},
+		"a lookup reads it":                              {with(func(t *Tool) { t.UnitLookup = &UnitLookup{Tool: "get", Argument: "id", Path: "currency"} }), `{"amount":2000}`, true, true},
+		"the connection names no currency":               {with(func(t *Tool) { t.InputSchema, t.AmountUnit = required.InputSchema, "" }), `{"amount":2000,"currency":"eur"}`, false, false},
 	} {
 		if got := c.tool.saysCurrency(json.RawMessage(c.args)); got != c.call {
 			t.Errorf("%s: this call's known %v, want %v", name, got, c.call)
@@ -94,6 +99,13 @@ func TestACurrencyIsKnownOnlyFromTheCall(t *testing.T) {
 		if got := c.tool.EveryCallSaysCurrency(); got != c.every || c.tool.ClassRecord().UnitSaid != c.every {
 			t.Errorf("%s: every call's known %v, want %v", name, got, c.every)
 		}
+		// Said by every call only because KIFF sends back one that doesn't.
+		if missing := c.tool.missingCurrency(json.RawMessage(c.args)); (missing != "") != (c.every && !c.call) {
+			t.Errorf("%s: sent back for %q", name, missing)
+		}
+	}
+	if reasons, _, unit := (&agent{}).checkUnit(t.Context(), fixedTo(optional, `{"currency":"eur"}`), nil, json.RawMessage(`{"amount":2000,"currency_code":"USD"}`)); !slices.Equal(reasons, []string{ReasonUnitMismatch}) || unit != "USD" {
+		t.Errorf("the connection's euros beside the call's dollars: %v in %q, want refused in USD", reasons, unit)
 	}
 	// Two names for it that disagree: refused, whichever is read first.
 	for range 20 {

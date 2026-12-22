@@ -1673,7 +1673,16 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		}
 		cards = append(cards, card)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards})
+	out := map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards}
+	// A taf keeps its own list with no Card (ownListCall), so the gateway
+	// lists those tools for it. Unread, it's told of none.
+	if taf, err := isTaf(r.Context(), h.agents, tenantID, holderOf(id.AgentID, other)); err != nil {
+		h.logger.WarnContext(r.Context(), "mandates: whether an agent is a taf couldn't be read",
+			slog.String("tenant", tenantID), slog.String("err", err.Error()))
+	} else if taf {
+		out["own_list"] = true
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // holderOf is the agent a Card read is for: the one named, else the caller's.

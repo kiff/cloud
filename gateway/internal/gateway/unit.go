@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -161,20 +160,27 @@ func (t Tool) besideAmount(doc map[string]any) []map[string]any {
 }
 
 // saysCurrency says whether a call checkUnit let through is known to be in its
-// Card's currency: a lookup read it, the connection fixes it, or the call names
-// it in an argument the tool declares. One the tool doesn't declare may be
-// ignored by its vendor, which then charges in a currency nobody named.
+// Card's currency: a lookup read it, or the call carries it, the connection's
+// fixed arguments with it, in an argument the tool declares. One the tool
+// doesn't declare may be ignored by its vendor, which then charges in a
+// currency nobody named.
 func (t Tool) saysCurrency(callArgs json.RawMessage) bool {
-	if every, onCall := t.currencyArgs(); every || !onCall {
-		return every
+	if t.AmountUnit == "" || t.AmountArg == "" {
+		return false
+	}
+	if t.UnitLookup != nil {
+		return true
 	}
 	var args map[string]any
 	_ = json.Unmarshal(callArgs, &args)
-	docs := t.besideAmount(args)
-	for i, schema := range t.schemaBesideAmount() {
-		for name := range schema.Properties {
-			if _, ok := docs[i][name]; ok && currencyName(name) {
-				return true
+	fixed, _ := t.fixedArgs()
+	for _, doc := range []map[string]any{fixed, args} {
+		beside := t.besideAmount(doc)
+		for i, schema := range t.schemaBesideAmount() {
+			for name := range schema.Properties {
+				if _, ok := beside[i][name]; ok && currencyName(name) {
+					return true
+				}
 			}
 		}
 	}
@@ -182,36 +188,38 @@ func (t Tool) saysCurrency(callArgs json.RawMessage) bool {
 }
 
 // EveryCallSaysCurrency says whether each of the tool's calls is known to be in
-// the Card's currency (gateway.tools.amount_unit_said): only then does a total
-// in money read, before it's signed, as enough by itself.
+// the Card's currency (gateway.tools.amount_unit_said): a lookup reads it, the
+// connection fixes it, or the tool requires it, which KIFF holds each call to
+// (missingCurrency). Only then does a total in money read, before it's signed,
+// as enough by itself.
 func (t Tool) EveryCallSaysCurrency() bool {
-	every, _ := t.currencyArgs()
-	return every
+	return t.saysCurrency(nil) || t.requiredCurrency() != ""
 }
 
-// currencyArgs says whether every call is known to be in the Card's currency (a
-// lookup, a fixed argument, or one the tool requires), else whether a call can
-// name it in an argument the tool declares.
-func (t Tool) currencyArgs() (every, onCall bool) {
+// missingCurrency is the currency argument t requires and a call leaves out, or
+// "". Such a call goes back to the agent, as one with no amount does: a vendor
+// that doesn't hold to its own schema would charge in a currency nobody named.
+func (t Tool) missingCurrency(callArgs json.RawMessage) string {
+	if t.saysCurrency(callArgs) {
+		return ""
+	}
+	return t.requiredCurrency()
+}
+
+// requiredCurrency is the currency argument t's schema requires beside its
+// amount or on the call, or "".
+func (t Tool) requiredCurrency() string {
 	if t.AmountUnit == "" || t.AmountArg == "" {
-		return false, false
-	}
-	if t.UnitLookup != nil {
-		return true, true
-	}
-	if _, fixed := t.carriedUnit(nil); fixed {
-		return true, true
+		return ""
 	}
 	for _, schema := range t.schemaBesideAmount() {
-		for name := range schema.Properties {
-			if !currencyName(name) {
-				continue
+		for _, name := range schema.Required {
+			if _, declared := schema.Properties[name]; declared && currencyName(name) {
+				return name
 			}
-			onCall = true
-			every = every || slices.Contains(schema.Required, name)
 		}
 	}
-	return every, onCall
+	return ""
 }
 
 // objectSchema is an object's own properties, and which it requires.
