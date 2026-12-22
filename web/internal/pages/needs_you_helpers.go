@@ -243,53 +243,12 @@ func FillBreachWindows(e *apiclient.CardException, cards []apiclient.Mandate) {
 	}
 }
 
-// totalName is a Card total by its window: "daily total".
-func totalName(window string) string {
-	switch window {
-	case "calendar_day":
-		return "daily total"
-	case "rolling_24h":
-		return "total for any 24 hours"
-	case "rolling_1h":
-		return "total for any hour"
-	case "rolling_7d":
-		return "total for any 7 days"
-	case "lifetime":
-		return "whole-life total"
-	}
-	return ""
-}
-
-// pastTotalHint says why a held call has no Approve once: it is past one
-// of the Card's totals, which only more room can cover. Only for a
-// confirmed cumulative breach: a missing button for another reason (a
-// role, unreadable room) is not explained as this.
-func pastTotalHint(e apiclient.CardException) string {
-	if e.Status != "held" || e.RoomUnavailable || e.MayApproveOnce() || !e.HasCumulativeBreach() {
-		return ""
-	}
-	var names []string
-	unnamed := false
-	for _, b := range e.Breaches {
-		if b.Outcome != "limit_reached" {
-			continue
-		}
-		if n := totalName(b.Window); n == "" {
-			unnamed = true
-		} else if !slices.Contains(names, n) {
-			names = append(names, n)
-		}
-	}
-	past, that := "one of the Card's totals", "that total"
-	switch {
-	case len(names) == 1 && !unnamed:
-		past = "the Card's " + names[0]
-	case len(names) > 1 && !unnamed:
-		past, that = "the Card's "+strings.Join(names, " and its "), "those totals"
-	case len(names) > 0:
-		past, that = "more than one of the Card's totals", "those totals"
-	}
-	return "This call is past " + past + ". Approve once covers only a per-call limit or a resource the Card doesn't list, so it needs more room on " + that + " first."
+// pastKIFFsLimit says a held call is past KIFF's own ceiling on calls a day,
+// which no yes passes and no change to the Card lifts.
+func pastKIFFsLimit(e apiclient.CardException) bool {
+	return e.Status == "held" && !e.RoomUnavailable && slices.ContainsFunc(e.Breaches, func(b apiclient.CardBreach) bool {
+		return b.Outcome == "limit_reached" && b.Origin == "guard"
+	})
 }
 
 // answerByLabel is when a held action stops waiting for an answer, in
@@ -829,11 +788,6 @@ func refusalLine(e apiclient.CardException) string {
 	}
 	return line + "."
 }
-
-// approveOnceConsequence is what one approval changes, and what it doesn't.
-// Needs you shows it before the answer wherever Approve once is offered, and
-// under "How approving works" where it isn't.
-const approveOnceConsequence = "Approve once waives only what was reviewed: a per-call limit, or a resource the Card doesn't name. The whole call still counts toward every total on the Card. Raising a total needs a Card revision; extra room covers this window by default."
 
 // offersApproveOnce reports whether this held call offers Approve once to the
 // signed-in person: their role answers holds, and the API's gate allows it.

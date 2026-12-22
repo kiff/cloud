@@ -17,7 +17,7 @@ held call:
 |---|---|
 | `not_held` | is answered already (or isn't the account's) |
 | `expired` | is past its time |
-| `not_approvable_once` | can't be approved once (`can_approve_once` false): only a change to the Card lets it through |
+| `not_approvable_once` | can't be approved once (`can_approve_once` false: it's at KIFF's own ceiling, or its Card has no limit in the call's unit): only a change to the Card lets it through |
 | `install` | is Coach's install, which the phone reads and answers itself |
 | `phone_only` | is a purchase or a sealed fill, answered on the phone over what it drew |
 | `unchecked` | couldn't be checked, so KIFF doesn't say it can be asked |

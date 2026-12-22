@@ -814,6 +814,9 @@ func (h *Handler) probe(ctx context.Context, url, credential, tool string) (*mcp
 			return &tools[i], ""
 		}
 	}
+	if len(tools) == 0 {
+		return nil, "the server has no tool named " + tool + ": it answered, and lists no tools"
+	}
 	names := make([]string, 0, len(tools))
 	for _, t := range tools {
 		names = append(names, t.Name)

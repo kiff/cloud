@@ -35,6 +35,8 @@ func TestAHeldCallSaysWhetherItCanBeAskedOfAPhoneAndWhyNot(t *testing.T) {
 	answered.Status = mandate.ExceptionApproved
 	past.ExpiresAt = &before
 	day.Breaches = []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 5, Used: 5, Draw: 1}}
+	guard := held("guard")
+	guard.Breaches = []mandate.Breach{{MandateID: "mnd_1", Outcome: mandate.OutcomeLimitReached, Limit: 10_000, Used: 10_000, Draw: 1, Origin: mandate.OriginGuard}}
 	install.Action = installAction
 	for _, c := range []struct {
 		name string
@@ -44,7 +46,8 @@ func TestAHeldCallSaysWhetherItCanBeAskedOfAPhoneAndWhyNot(t *testing.T) {
 		{"a held call", held("ok"), ""},
 		{"a hold already answered", answered, askableNotHeld},
 		{"a hold past its time", past, askableExpired},
-		{"a hold past a day's total", day, askableNotOnce},
+		{"a hold past a day's total", day, ""},
+		{"a hold at KIFF's own ceiling", guard, askableNotOnce},
 		{"a purchase", held("purchase"), askablePhoneOnly},
 		{"a sealed fill", held("sealed"), askablePhoneOnly},
 		{"Coach's install", install, askableInstall},
