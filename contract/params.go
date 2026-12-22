@@ -51,8 +51,8 @@ const (
 	ParamRecipientWroteAt = "kiff_recipient_wrote_at"
 	// ParamReachesUnbound is true for an irreversible call on a tool that can
 	// reach someone (an address argument, or a send verb) with nothing that
-	// binds who: no recipient lookup and no recipients on file. A count never
-	// answers it in its owner's place.
+	// binds who: no recipient lookup and no recipients on file. It asks its
+	// owner whatever kind a Card signs for the tool, and no count answers it.
 	ParamReachesUnbound = "kiff_reaches_unbound"
 	// ParamReachesBy names, beside ParamReachesUnbound, the call's one
 	// address argument when it's also the tool's resource argument: a Card

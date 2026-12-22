@@ -69,7 +69,7 @@ const (
 	// taken only from a call whose body KIFF verified as the gateway's own.
 	GatewayRecipientCheckedParam = contract.ParamRecipientChecked
 	GatewayRecipientWroteAtParam = contract.ParamRecipientWroteAt
-	// GatewayReachesUnboundParam marks an irreversible call that can reach
+	// GatewayReachesUnboundParam marks a call that can reach
 	// someone with nothing binding who (mandate.Request.ReachesUnbound).
 	GatewayReachesUnboundParam = contract.ParamReachesUnbound
 	GatewayReachesByParam      = contract.ParamReachesBy
@@ -257,7 +257,11 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		}
 	}
 	// A purchase's card was decided with its case (the owner's fingerprint,
-	// or KIFF within the Card's limits): never asked a second time.
+	// or KIFF within the Card's limits), who it pays included: never asked a
+	// second time.
+	if purchaseDecided(ctx) {
+		req.ReachesUnbound, req.ReachesBy = false, ""
+	}
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		code := words.OwnerAskEachCall
 		if req.Class == mandate.ClassIrreversible && !c.reviewed && !byKind {
