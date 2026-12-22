@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/contract"
@@ -40,10 +42,50 @@ func (t Tool) surelyReads(params map[string]any) bool {
 // none.
 func (t Tool) howLookIsKnown() string {
 	row, ok := tableEntry(t.App, t.classedName())
-	if !ok || row.class != ClassRead {
+	if !ok || row.class != ClassRead || row.looksInputs != nil && !t.takesOnly(row.looksInputs) {
 		return ""
 	}
 	return row.looks
+}
+
+// takesOnly says whether the tool as it runs takes no input but these, the ones
+// somebody read. A tool may take fewer: a connection narrowed to one folder does.
+// One it takes that nobody read may do anything (Stripe's expand answers another
+// record), so the tool isn't the one its row was read for. An input a connection
+// renames counts by the vendor's own name (planque's x-vendor-param), and the
+// call's id is planque's. A schema that can't be read, or that may name inputs
+// anywhere but in its properties, isn't one that takes only these.
+func (t Tool) takesOnly(inputs []string) bool {
+	var schema map[string]any
+	if json.Unmarshal(t.InputSchema, &schema) != nil || schema == nil {
+		return false
+	}
+	for k := range schema {
+		if !schemaWalked[k] || k == "anyOf" || k == "oneOf" || k == "allOf" || k == "patternProperties" {
+			return false
+		}
+	}
+	if more := schema["additionalProperties"]; more != nil && more != false {
+		return false
+	}
+	props, ok := schema["properties"].(map[string]any)
+	if !ok && schema["properties"] != nil {
+		return false
+	}
+	for name, p := range props {
+		if name == t.IdempotencyArg && name != "" {
+			continue
+		}
+		if prop, _ := p.(map[string]any); prop != nil {
+			if vendor, renamed := prop["x-vendor-param"].(string); renamed {
+				name, _, _ = strings.Cut(vendor, ".")
+			}
+		}
+		if !slices.Contains(inputs, name) {
+			return false
+		}
+	}
+	return true
 }
 
 // looks is what a person read about a tool the table says only reads: the call
@@ -57,6 +99,12 @@ type looks struct {
 	Page string `json:"page"`
 	// Known is one of contract.PracticeKnown.
 	Known string `json:"known"`
+	// Published is the version of the vendor's own description of its API the row
+	// was held to, for an app whose vendor publishes one, and Inputs the tool's
+	// inputs as they were read. A tool that takes another as it runs is no look
+	// (takesOnly) until somebody reads its row again.
+	Published string   `json:"published,omitempty"`
+	Inputs    []string `json:"inputs,omitempty"`
 }
 
 // postsThatOnlyRead are the vendors' calls that only read though they're a POST,
@@ -66,6 +114,14 @@ type looks struct {
 var postsThatOnlyRead = map[string]string{
 	// "Returns one or more ranges of values that match the specified data filters."
 	"POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter",
+	// "Search for contacts by filtering on properties, searching through associations, and sorting results."
+	"POST /crm/v3/objects/contacts/search": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/search/search-contacts",
+	// "Search for companies by filtering on properties, searching through associations, and sorting results."
+	"POST /crm/v3/objects/companies/search": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/search/search-companies",
+	// "Search for deals using specified criteria and filters."
+	"POST /crm/v3/objects/0-3/search": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/search/search-deals",
+	// "Search for tickets by filtering on properties, searching through associations, and sorting results."
+	"POST /crm/v3/objects/tickets/search": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/search/search-tickets",
 }
 
 func (l looks) fault(class Class) string {

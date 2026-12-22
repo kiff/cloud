@@ -264,6 +264,259 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers a timeline event's header or detail as HTML (GET /crm/v3/timeline/events/{eventTemplateId}/{eventId}/render): text the template and the event's own tokens make. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "HUBSPOT_READ_CONTACT",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one contact by its id, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/contacts/{contactId}",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/get-contact",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "archived",
+     "associations",
+     "contactId",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_LIST_CONTACTS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of contacts, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/contacts",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/get-contacts",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_SEARCH_CONTACTS_BY_CRITERIA",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the contacts that fit the filters. It is a POST because the filters go in its body: it creates and changes nothing.",
+   "looks": {
+    "call": "POST /crm/v3/objects/contacts/search",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/search/search-contacts",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_GET_COMPANY",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one company by its id, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/companies/{companyId}",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/get-company",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "archived",
+     "associations",
+     "companyId",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_LIST_COMPANIES",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of companies, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/companies",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/get-companies",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_SEARCH_COMPANIES",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the companies that fit the filters. It is a POST because the filters go in its body: it creates and changes nothing.",
+   "looks": {
+    "call": "POST /crm/v3/objects/companies/search",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/companies/search/search-companies",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "filter_groups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_GET_DEAL",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one deal by its id, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/0-3/{dealId}",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/get-deal",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "archived",
+     "associations",
+     "dealId",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_LIST_DEALS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of deals, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/0-3",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/get-deals",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_SEARCH_DEALS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the deals that fit the filters. It is a POST because the filters go in its body: it creates and changes nothing.",
+   "looks": {
+    "call": "POST /crm/v3/objects/0-3/search",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/deals/search/search-deals",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_GET_TICKET",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers one ticket by its id, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/tickets/{ticketId}",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/get-ticket",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "archived",
+     "associations",
+     "properties",
+     "propertiesWithHistory",
+     "ticketId"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_LIST_TICKETS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers a page of tickets, with the properties asked for.",
+   "looks": {
+    "call": "GET /crm/v3/objects/tickets",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/get-tickets",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "archived",
+     "associations",
+     "limit",
+     "properties",
+     "propertiesWithHistory"
+    ]
+   }
+  },
+  {
+   "name": "HUBSPOT_SEARCH_TICKETS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the tickets that fit the filters. It is a POST because the filters go in its body: it creates and changes nothing.",
+   "looks": {
+    "call": "POST /crm/v3/objects/tickets/search",
+    "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/tickets/search/search-tickets",
+    "known": "matched",
+    "published": "version 3, read 2026-12-22",
+    "inputs": [
+     "after",
+     "custom_properties",
+     "filterGroups",
+     "limit",
+     "properties",
+     "query",
+     "sorts"
+    ]
+   }
   }
  ]
 }

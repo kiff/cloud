@@ -216,6 +216,54 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers the headers of a quick action's default values for a record (HEAD /services/data/vXX.X/sobjects/{type}/quickActions/{action}/defaultValues/{id}). An HTTP HEAD answers the resource's headers alone (ETag, Last-Modified and the like) with no body, so it carries no credential and no file link. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "SALESFORCE_GET_CONTACT",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the fields of one Contact by its id. It takes no query.",
+   "looks": {
+    "call": "GET /services/data/vXX.X/sobjects/Contact/{id}",
+    "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "SALESFORCE_GET_CONTACT_BY_ID",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the fields of one Contact by its id. It takes no query.",
+   "looks": {
+    "call": "GET /services/data/vXX.X/sobjects/Contact/{id}",
+    "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "SALESFORCE_RETRIEVE_LEAD_BY_ID",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the fields of one Lead by its id. It takes no query.",
+   "looks": {
+    "call": "GET /services/data/vXX.X/sobjects/Lead/{id}",
+    "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "SALESFORCE_GET_OPPORTUNITY",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "A read: answers the fields of one Opportunity by its id. It takes no query.",
+   "looks": {
+    "call": "GET /services/data/vXX.X/sobjects/Opportunity/{id}",
+    "page": "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-retrieve-get.html",
+    "known": "matched"
+   }
   }
  ]
 }
