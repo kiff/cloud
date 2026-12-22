@@ -1158,8 +1158,9 @@ type tableTool struct {
 	// handsOut is the table's hands_out for the tool: "credential", "link"
 	// or "".
 	handsOut string
-	// looks says somebody read what the tool's call does (looks, practice.go).
-	looks bool
+	// looks is how we know which vendor call the tool makes (looks, practice.go),
+	// or "" when nobody read what it does.
+	looks string
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -1304,7 +1305,7 @@ func loadTables() {
 					tablesErr = fmt.Errorf("classes/%s: %s's look %s", e.Name(), tool.Name, msg)
 					return
 				}
-				tt.looks = true
+				tt.looks = tool.Looks.Known
 			}
 			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
 				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {

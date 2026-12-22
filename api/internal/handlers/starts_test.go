@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/starts"
 	"github.com/kiff/cloud/api/internal/tenant"
+	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
 // Invariant: a new taf waits from the draft its person signs, before anything is issued, and only for them to start
@@ -143,5 +145,25 @@ func TestMeSaysATafWaitsOrFails(t *testing.T) {
 	}
 	if code, _ := me(downStarts{}, agentKey("rae", "")); code != http.StatusInternalServerError {
 		t.Errorf("unreadable: %d", code)
+	}
+}
+
+// Invariant: a taf that waits can't vouch for its own practice read: only the gateway's signature does
+// Category: authority
+// Attack: the taf's key sends a call that says practice and class read itself, on any domain
+// Refused: waits_for_start; the same call as the gateway signed it goes on to its Cards
+func TestAWaitingTafCantVouchForItsOwnPracticeRead(t *testing.T) {
+	store := starts.NewMemoryStore()
+	if err := store.Wait(t.Context(), "t1", "rae", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	h := &ProposalsHandler{starts: store, tenants: noRuntimes{}, logger: testLogger()}
+	prop := kiffproposal.ActionProposal{ID: "p1", ActionName: "read_mail", ActorID: "rae", Parameters: map[string]any{GatewayClassParam: "read"}}
+	said := withPractice(t.Context(), "matched")
+	if resp, refused := h.startRefusal(said, agentKey("rae", ""), prop); !refused || !slices.Contains(resp.Reasons, reasonWaitsForStart) {
+		t.Errorf("its own word: refused %v, %+v", refused, resp)
+	}
+	if resp, refused := h.startRefusal(withGatewaySigned(said), agentKey("rae", ""), prop); refused {
+		t.Errorf("as the gateway signed it: %+v", resp)
 	}
 }
