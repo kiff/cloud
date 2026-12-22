@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
@@ -117,5 +118,82 @@ func TestTheLinesNameAToolAsThePersonSaidIt(t *testing.T) {
 	code, v := pickedView(t, r, d["id"].(string), "post_reply:write")
 	if groups, said := groupsOf(t, v); code != http.StatusOK || groups["change"] != "goes_ahead" || groups["unclear"] != "cant" {
 		t.Errorf("with the pick they read %d %v", code, said)
+	}
+}
+
+// Invariant: a line is about what the person said a tool does only when every Card KIFF reads for that call says so too
+// Category: honesty
+// Attack: beside a Card in force where KIFF can't tell what the tool does, a person marks it harmless on a new Card, and
+// the approval says it changes something and goes ahead, while KIFF decides each call by what it can't tell
+// Refused: the line stays about a tool KIFF can't tell, and it asks; with no such Card beside it, it's about what they said
+func TestALineIsAboutWhatEveryCardSays(t *testing.T) {
+	five := map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"}
+	for name, beside := range map[string]bool{"on its own": false, "beside a Card with no word of theirs": true} {
+		t.Run(name, func(t *testing.T) {
+			tools := classedTools{"post_reply": {Class: "irreversible", Floor: "write", Unknown: true, HandsOutRead: true}}
+			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+			if beside {
+				c := saidCard("post_reply", "irreversible", five)
+				c["id"] = "rae-before"
+				if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}}); code != http.StatusCreated || !r.cardActive("rae-before") {
+					t.Fatalf("the Card in force: %d %v", code, d)
+				}
+			}
+			code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{saidCard("post_reply", "irreversible", five)}})
+			if code != http.StatusCreated {
+				t.Fatalf("submit: %d %v", code, d)
+			}
+			code, v := pickedView(t, r, d["id"].(string), "post_reply:write")
+			groups, said := groupsOf(t, v)
+			want := map[bool][2]string{false: {"goes_ahead", "cant"}, true: {"", "asks_first"}}[beside]
+			if code != http.StatusOK || groups["change"] != want[0] || beside && groups["closed"] != "cant" || groups["unclear"] != want[1] {
+				t.Errorf("they read %d %v %v, want change %q and unclear %s", code, said, groups, want[0], want[1])
+			}
+		})
+	}
+	card := func(kind, from string) mandate.Mandate {
+		return mandate.Mandate{Grants: []mandate.Grant{{Action: "post_reply", Kind: kind, KindFrom: from}}}
+	}
+	for name, c := range map[string]struct {
+		cards []mandate.Mandate
+		want  string
+	}{
+		"the strictest of two":   {[]mandate.Mandate{card("write", "person"), card("delete", "person")}, "delete"},
+		"in the other order":     {[]mandate.Mandate{card("delete", "person"), card("write", "person")}, "delete"},
+		"one signs none":         {[]mandate.Mandate{card("write", "person"), card("", "")}, ""},
+		"one isn't the person's": {[]mandate.Mandate{card("write", "person"), card("write", "")}, ""},
+	} {
+		if got := personsKind(c.cards, "post_reply"); got != c.want {
+			t.Errorf("%s: %q, want %q", name, got, c.want)
+		}
+	}
+}
+
+// Invariant: a tool the person's own word closes reads as refused, with none of the Card's figures
+// Category: honesty
+// Attack: they say a tool deletes, on a Card that opens it as something else with five a day: every call is refused, and
+// the Card reads "5 calls a day, then it asks you"
+// Refused: it reads that each call is refused, and no figure; without the pick its figure is there
+func TestAToolTheirWordClosesReadsRefused(t *testing.T) {
+	tc := tooloutcome.ToolClass{Class: "irreversible", Floor: "write", Unproved: true, HandsOutRead: true}
+	r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(classedTools{"post_reply": tc}), WithGuardOnAccept(true))
+	five := map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"}
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{saidCard("post_reply", "irreversible", five)}})
+	if code != http.StatusCreated {
+		t.Fatalf("submit: %d %v", code, d)
+	}
+	lines := func(picks ...string) string {
+		code, v := pickedView(t, r, d["id"].(string), picks...)
+		if code != http.StatusOK {
+			t.Fatalf("%v: %d %v", picks, code, v)
+		}
+		return fmt.Sprint(v["cards"].([]any)[0].(map[string]any)["lines"])
+	}
+	const refused = "Each call is refused"
+	if got := lines(); !strings.Contains(got, "5 calls") || strings.Contains(got, refused) {
+		t.Errorf("without the pick: %s", got)
+	}
+	if got := lines("post_reply:delete"); !strings.Contains(got, refused) || strings.Contains(got, "5 calls") {
+		t.Errorf("said to delete: %s", got)
 	}
 }

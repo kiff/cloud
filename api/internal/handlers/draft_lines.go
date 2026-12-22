@@ -60,8 +60,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	if !gateway {
 		return nil, nil
 	}
-	classes, read := h.toolClassesRead(r, tenantID)
-	if !read {
+	classes, classesRead := h.toolClassesRead(r, tenantID)
+	if !classesRead {
 		return nil, errLinesUnread
 	}
 	var readOnly map[string]bool
@@ -106,14 +106,14 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			return strings.EqualFold(m.Domain, gatewayDomain) && slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return strings.EqualFold(g.Action, action) })
 		})
 	}
-	for _, m := range beside {
-		if !strings.EqualFold(m.Domain, gatewayDomain) || !m.Active(now) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == m.ID }) {
-			continue
-		}
-		// A Card in force counts only for the drafted Cards' agent.
-		if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == m.ID || mandate.SameReader(c, m) }) {
-			continue
-		}
+	// The Cards read for the drafted Cards' agent: the drafted ones, and those
+	// in force beside them.
+	read := slices.DeleteFunc(slices.Clone(beside), func(m mandate.Mandate) bool {
+		return !strings.EqualFold(m.Domain, gatewayDomain) || !slices.ContainsFunc(cards, func(c mandate.Mandate) bool {
+			return c.ID == m.ID || m.Active(now) && mandate.SameReader(c, m)
+		})
+	})
+	for _, m := range read {
 		owner := m.ComesHome()
 		for _, g := range m.Grants {
 			if !drafted(g.Action) {
@@ -132,9 +132,9 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			c := cardlines.CategoryOf(g.Action, "", false, false)
 			if ok {
 				c = cardlines.CategoryOf(g.Action, tc.Class, tc.Unknown, readOnly[g.Action])
-				if g.Kind != "" && g.KindFrom == "person" {
+				if k := personsKind(read, g.Action); k != "" {
 					// What the person said it does is what its line is about.
-					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
+					c = cardlines.CategoryOf(g.Action, k, false, false)
 				}
 			}
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
@@ -185,6 +185,28 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		tools = append(tools, cardlines.Tool{Category: k.category, Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay})
 	}
 	return cardlines.Draw(tools)
+}
+
+// personsKind is what the person said action does, on every one of cards that
+// grants it: the strictest, as KIFF decides by it (mandate.KindClass). "" where
+// one of them signs no kind of theirs, since KIFF reads the tool's own class on
+// that one, and each line has to be about the same calls.
+func personsKind(cards []mandate.Mandate, action string) string {
+	out := ""
+	for _, m := range cards {
+		for _, g := range m.Grants {
+			if !strings.EqualFold(g.Action, action) {
+				continue
+			}
+			if g.Kind == "" || g.KindFrom != "person" {
+				return ""
+			}
+			if out == "" || mandate.ClassRank(g.Kind) > mandate.ClassRank(out) {
+				out = g.Kind
+			}
+		}
+	}
+	return out
 }
 
 // besideDraft is the Cards a drafted call is read beside: the draft's own,

@@ -30,7 +30,7 @@ func saidCard(tool, class string, totals ...map[string]any) map[string]any {
 // plain work or asks them first
 // Category: authority
 // Attack: a Card with no figure on a tool that can run without asking and isn't plain work: money KIFF isn't told of, a
-// delete, a tool with no class, a write on a Card that would refuse past the ceiling, a closed tool beside an open one
+// delete it left closed, a tool with no class, a write on a Card that would refuse past the ceiling, a closed tool beside an open one
 // Refused: each as before; "ask me before every payment", "do this for each one" and "these 40, then stop" sign, the
 // first two under KIFF's ceiling marked as KIFF's, and every payment asks
 func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
@@ -56,6 +56,7 @@ func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 		"ask me before every payment, no total":       {saidCard("refund", "money"), write, money, "", gateAsks, true},
 		"do this for each one":                        {saidCard("post_reply", ""), write, money, "", gateNone, true},
 		"a write nobody reviewed":                     {saidCard("post_reply", "irreversible"), of(func(tc *tooloutcome.ToolClass) { tc.Class, tc.Known, tc.Unproved = "irreversible", false, true }), money, "", gateAsks, true},
+		"ask me before each delete":                   {saidCard("post_reply", "delete"), of(func(tc *tooloutcome.ToolClass) { tc.Class = "delete" }), money, "", gateAsks, true},
 		"these 40, then stop":                         {refusing(saidCard("post_reply", "", forty)), write, money, "", gateNone, false},
 
 		"every payment, not saying what happens past a limit": {unsaid(saidCard("refund", "money")), write, money, "", gateAsks, true},
@@ -66,7 +67,8 @@ func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 			of(func(tc *tooloutcome.ToolClass) { tc.HandsOut = true }), amount, "", false},
 		"an amount on a tool with no class":      {saidCard("refund", "money"), write, tooloutcome.ToolClass{}, amount, "", false},
 		"a payment on a Card that refuses":       {refusing(saidCard("refund", "money")), write, money, none, "", false},
-		"a delete":                               {saidCard("post_reply", "delete"), of(func(tc *tooloutcome.ToolClass) { tc.Class = "delete" }), money, none, "", false},
+		"a delete on a Card that refuses":        {refusing(saidCard("post_reply", "delete")), of(func(tc *tooloutcome.ToolClass) { tc.Class = "delete" }), money, none, "", false},
+		"a delete left closed":                   {saidCard("post_reply", ""), of(func(tc *tooloutcome.ToolClass) { tc.Class = "delete" }), money, none, "", false},
 		"a tool with no class":                   {saidCard("post_reply", ""), tooloutcome.ToolClass{}, money, errToolsUnclassed, "", false},
 		"a write on a Card that refuses":         {refusing(saidCard("post_reply", "")), write, money, none, "", false},
 		"a write beside a payment left closed":   {both, write, money, none, "", false},

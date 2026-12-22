@@ -63,7 +63,7 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	// proves asks with it too, and a Card's count may answer it. A money call
 	// asks with each_call, as KIFF knows it moves money, until Cards that
 	// bound its amount answer it (mandate.BoundedMoney). A delete is refused
-	// until opened, and decided by the Card once it is.
+	// until opened, and asks once it is, until the person gives it a number.
 	var fin, unreviewed, unknown, unproved, money, del mandate.Request
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible", reviewed: true}), "t_k4", &fin)
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &unreviewed)
@@ -71,7 +71,7 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: mandate.ClassByUnproved}), "t_k4", &unproved)
 	h.classInto(withClass(context.Background(), callClass{class: "money"}), "t_k4", &money)
 	h.classInto(withClass(context.Background(), callClass{class: "delete", reviewed: true}), "t_k4", &del)
-	if fin.OwnerAsk != words.OwnerAskEachCall || !fin.OwnerAskUnlessCounted || del.OwnerAsk != "" || del.OwnerAskUnlessCounted {
+	if fin.OwnerAsk != words.OwnerAskEachCall || !fin.OwnerAskUnlessCounted || del.OwnerAsk != words.OwnerAskEachCall || !del.OwnerAskUnlessCounted {
 		t.Errorf("irreversible: %+v, delete: %+v", fin, del)
 	}
 	for name, r := range map[string]mandate.Request{"unreviewed": unreviewed, "unknown": unknown} {

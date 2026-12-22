@@ -49,6 +49,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// The kind the Card signs, and the tool's class as withKindFloors
 		// put it: a kind below it reads that the owner lowered it.
 		gr.Kind, gr.Class = jsonStr(g["kind"]), jsonStr(g["tool_class"])
+		gr.Shut = jsonStr(g["gate"]) == gateClosed && len(gr.Opens) > 0 && gr.Class != "" && mandate.ClassRank(gr.Kind) > mandate.ClassRank(gr.Class)
 		gr.Purchase = shownPurchase(g["purchase"])
 		if r, ok := g["resources"].(map[string]any); ok {
 			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}

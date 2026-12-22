@@ -60,6 +60,9 @@ type Grant struct {
 	// time, never that it runs on its own. It isn't one of the Card's terms:
 	// KIFF sets it from the gate when it writes the lines.
 	EveryCallAsks bool
+	// Shut: the person's own kind is stricter than what the grant opens, so
+	// KIFF refuses each of its calls. No cap, opening or total is said of it.
+	Shut bool
 	// HomeBeside: on a Card that refuses past its limits, another Card read
 	// beside it comes home for this grant's calls (mandate.HomeBeside), so
 	// KIFF's ask on them is held for the owner, never refused: its openings
@@ -249,8 +252,12 @@ func Alike(grants []Grant) map[string]bool {
 // past its limits (it doesn't hold for the owner) and one of the owner's
 // counts of every call is 0 with no extra room granted on it. KIFF's own
 // ceiling (a guard) is never it, and neither is a count for some actions,
-// which refuses only theirs (its line says so).
+// which refuses only theirs (its line says so). So does one whose every grant is
+// Shut, whatever its limits.
 func RefusesEveryCall(c Card) bool {
+	if len(c.Grants) > 0 && !slices.ContainsFunc(c.Grants, func(g Grant) bool { return !g.Shut }) {
+		return true
+	}
 	if c.OnExceed == mandate.OnExceedOwner {
 		return false
 	}
@@ -297,6 +304,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	}
 	for _, g := range c.Grants {
 		name := Name(g.Action, g.Title)
+		if g.Shut {
+			if alike[strings.ToLower(name)] {
+				name += " · " + ToolWords(g.Action)
+			}
+			out = append(out, name+" · "+w.EachCallRefused)
+			continue
+		}
 		// On a grant that opens money, a cap on a number that isn't the
 		// call's amount (Grant.Amount) bounds that number, not the money: it
 		// names what it caps and never says "more asks first", since KIFF

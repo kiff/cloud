@@ -272,7 +272,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if purchaseDecided(ctx) {
 		req.ReachesUnbound, req.ReachesBy = false, ""
 	}
-	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
+	if asksUnlessAnswered(req.Class) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		code := words.OwnerAskEachCall
 		if req.Class == mandate.ClassIrreversible && !c.reviewed && !byKind {
 			code = words.OwnerAskUnknownMoney
@@ -296,15 +296,21 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.OwnerAsk == words.OwnerAskRunRecord {
 		if toolOwnerAskFrom(ctx) != "" {
 			*req = mandate.WithOwnAsk(*req, false)
-		} else if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && !purchaseDecided(ctx) {
+		} else if asksUnlessAnswered(req.Class) && !purchaseDecided(ctx) {
 			*req = mandate.WithOwnAsk(*req, cardsMayAnswer(req.Class, c, byKind, unread))
 		}
 	}
 }
 
+// asksUnlessAnswered says whether a call of class asks its owner unless its
+// Cards answer it: money, a call that can't be undone, and a delete.
+func asksUnlessAnswered(class string) bool {
+	return class == mandate.ClassMoney || class == mandate.ClassIrreversible || class == mandate.ClassDelete
+}
+
 // cardsMayAnswer says whether a call of class asks its owner only until its
 // Cards answer it (mandate.Request.OwnerAskUnlessCounted): money, whose
-// Cards bound its amount; or an irreversible call whose class rests on
+// Cards bound its amount; a delete, until they give it a number; or an irreversible call whose class rests on
 // review, on a write no review proves, or on the owner's signed kind. Never
 // when the kind couldn't be read.
 func cardsMayAnswer(class string, c callClass, byKind, unread bool) bool {
@@ -312,7 +318,7 @@ func cardsMayAnswer(class string, c callClass, byKind, unread bool) bool {
 		return false
 	}
 	switch class {
-	case mandate.ClassMoney:
+	case mandate.ClassMoney, mandate.ClassDelete:
 		return true
 	case mandate.ClassIrreversible:
 		return c.reviewed || c.by == mandate.ClassByUnproved || byKind

@@ -854,8 +854,9 @@ func carriesAmount(req Request, param string) bool {
 
 // cardsAnswer says whether req's Cards answer its class in place of its
 // owner: an irreversible K4 call every covering Card opened and counts
-// (CountedOpening), or a money K4 call every covering Card opened and bounds
-// (BoundedMoney).
+// (CountedOpening), a money K4 call every covering Card opened and bounds
+// (BoundedMoney), or a delete every one opened and one gives a number
+// (numberedDelete).
 func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 	if !req.K4 {
 		return false
@@ -865,8 +866,19 @@ func cardsAnswer(ms []Mandate, req Request, now time.Time) bool {
 		return CountedOpening(ms, req, now)
 	case ClassMoney:
 		return BoundedMoney(ms, req, now)
+	case ClassDelete:
+		return numberedDelete(ms, req, now)
 	}
 	return false
+}
+
+// numberedDelete says whether a Card of ms that covers req, a delete each of
+// them opened, holds a total of the person's own that counts it (NumberedFor):
+// then its deletes run within that total. With none, each asks.
+func numberedDelete(ms []Mandate, req Request, now time.Time) bool {
+	return slices.ContainsFunc(ms, func(m Mandate) bool {
+		return appliesTo(m, req) && m.Active(now) && m.NumberedFor(req.Action)
+	})
 }
 
 // CardsAnswer is req without its owner ask when the Cards answer it

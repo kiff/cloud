@@ -97,7 +97,7 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		row("send_invoice", "irreversible", "", gateAsks),
 		row("update_note", "irreversible", "", gateAsks),
 		row("execute_order", "irreversible", "write", gateAsks),
-		row("delete_draft", "delete", "", gateLimits),
+		row("delete_draft", "delete", "", gateAsks),
 	}
 	guard := map[string]any{"quantity": "count", "limit": float64(mandate.GuardLimit), "window": "calendar_day", "origin": string(mandate.OriginGuard)}
 	dayGuard := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}
@@ -203,9 +203,9 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 					req.Class, byKind = r.g.Kind, true
 				}
 			}
-			if req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible {
+			if asksUnlessAnswered(req.Class) {
 				req.OwnerAsk, req.OwnerAskWhy = "each_call", "every call waits for approval"
-				req.OwnerAskUnlessCounted = req.Class == mandate.ClassMoney || (req.Class == mandate.ClassIrreversible && (tc.Known || tc.Unproved || byKind))
+				req.OwnerAskUnlessCounted = req.Class == mandate.ClassMoney || req.Class == mandate.ClassDelete || (req.Class == mandate.ClassIrreversible && (tc.Known || tc.Unproved || byKind))
 			}
 			d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
 			if err != nil {
@@ -451,7 +451,7 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 		g    map[string]any
 		want any
 	}{
-		{"delete, guard only", []any{guard}, grant("delete_note", open("delete")), gateLimitGuard},
+		{"delete, guard only: each asks", []any{guard}, grant("delete_note", open("delete")), nil},
 		{"access else, guard only: its other irreversible calls ask too", []any{guard}, grant("share_link", open("irreversible")), nil},
 		{"delete, owner count and guard", []any{count, guard}, grant("delete_note", open("delete")), nil},
 		{"delete, owner count", []any{count}, grant("delete_note", open("delete")), nil},

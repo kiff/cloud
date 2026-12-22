@@ -1460,8 +1460,7 @@
   },
   {
    "action": "delete_draft",
-   "gate": "limits",
-   "gate_limit": "guard",
+   "gate": "asks",
    "kind_choices": [
     "delete"
    ],
@@ -1558,7 +1557,7 @@
     "You said “read mail” only reads. It asks you each time.",
     "May do what can't be undone",
     "delete draft",
-    "May delete",
+    "May delete · Each call asks you first",
     "share file",
     "May do what can't be undone · Each call asks you first",
     "share every",
@@ -1656,7 +1655,7 @@
   },
   {
    "action": "delete_draft",
-   "gate": "open",
+   "gate": "asks",
    "kind_choices": [
     "delete"
    ],
@@ -1753,7 +1752,7 @@
     "You said “read mail” only reads. It asks you each time.",
     "May do what can't be undone",
     "delete draft",
-    "May delete",
+    "May delete · Each call asks you first",
     "share file",
     "May do what can't be undone · Each call asks you first",
     "share every",
@@ -2047,7 +2046,7 @@
   },
   {
    "action": "delete_draft",
-   "gate": "open",
+   "gate": "asks",
    "kind_choices": [
     "delete"
    ],
@@ -2144,7 +2143,7 @@
     "You said “read mail” only reads. It asks you each time.",
     "May do what can't be undone",
     "delete draft",
-    "May delete",
+    "May delete · Each call asks you first",
     "share file",
     "May do what can't be undone · Each call asks you first",
     "share every",
