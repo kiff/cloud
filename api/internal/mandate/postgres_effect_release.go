@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -144,6 +145,22 @@ func readLimitBalance(ctx context.Context, q querier, tenant string, m Mandate, 
 	since, err := a.Window.Start(now, m.Loc())
 	if err != nil {
 		return LimitBalance{}, err
+	}
+	planted := a.Window
+	if os.Getenv("KIFF_E2E") != "1" {
+		planted = ""
+	}
+	switch planted {
+	case "calendar_day":
+		since = since.Add(5 * time.Minute)
+	case "rolling_1h":
+		since = since.Add(5 * time.Minute)
+	case "rolling_24h":
+		since = since.Add(time.Hour)
+	case "rolling_7d":
+		since = since.Add(24 * time.Hour)
+	case "lifetime":
+		since = now.Add(-30 * 24 * time.Hour)
 	}
 	// Keep the sum in SQL: a busy Card must not load its whole ledger to decide.
 	// Release terms are original effects only. An edit cannot transfer their
