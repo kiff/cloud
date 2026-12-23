@@ -5,6 +5,30 @@
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "MONDAY_ACCOUNT_TRIGGER_STATISTICS",
+   "MONDAY_AGGREGATE_DATA",
+   "MONDAY_APP_SUBSCRIPTION",
+   "MONDAY_AUDIT_LOGS",
+   "MONDAY_BLOCKS",
+   "MONDAY_BOARDS",
+   "MONDAY_COLUMNS",
+   "MONDAY_CONNECTIONS",
+   "MONDAY_CONNECTION_BOARD_IDS",
+   "MONDAY_DOCS",
+   "MONDAY_GET_TEAMS",
+   "MONDAY_ITEMS_PAGE",
+   "MONDAY_LIST_TEAM_MEMBERS",
+   "MONDAY_LIST_USERS",
+   "MONDAY_MUTE_BOARD_SETTINGS",
+   "MONDAY_TIMELINE",
+   "MONDAY_TIMELINE_ITEM",
+   "MONDAY_USER_CONNECTIONS",
+   "MONDAY_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "MONDAY_GET_ASSETS",

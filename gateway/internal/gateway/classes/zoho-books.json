@@ -28,6 +28,17 @@
    "why": "Zoho Books's single-document reads take print, \"Print the exported pdf\": the answer is then the PDF, handed out as a presigned link with no sign-in. A call that doesn't send print stays as its row or the rules class it; one that sends it false asks too, since a flag is read as naming it."
   }
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "ZOHO_BOOKS_GET_CREDIT_NOTE",
+   "ZOHO_BOOKS_GET_PROJECT_USER",
+   "ZOHO_BOOKS_GET_USER",
+   "ZOHO_BOOKS_LIST_CREDIT_NOTES",
+   "ZOHO_BOOKS_LIST_PROJECT_USERS",
+   "ZOHO_BOOKS_LIST_USERS"
+  ]
+ },
  "tools": [
   {
    "name": "ZOHO_BOOKS_BULK_PRINT_INVOICES",

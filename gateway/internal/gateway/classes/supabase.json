@@ -9,6 +9,25 @@
   "A query or function call whose tables the caller picks is classed by the worst it can reach: the read-only query runs with pg_read_all_data, and a SECURITY DEFINER function can read the auth schema, so each can answer its refresh tokens and MFA secrets: it hands out a credential and asks every call.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "SUPABASE_BETA_CHECK_VANITY_SUBDOMAIN_AVAILABILITY",
+   "SUPABASE_BETA_GET_PROJECT_NETWORK_BANS",
+   "SUPABASE_BETA_GET_PROJECT_NETWORK_RESTRICTIONS",
+   "SUPABASE_BETA_GET_PROJECT_SSL_ENFORCEMENT_CONFIG",
+   "SUPABASE_BETA_GET_VANITY_SUBDOMAIN_CONFIG",
+   "SUPABASE_GETS_PROJECT_S_SERVICE_HEALTH_STATUS",
+   "SUPABASE_GET_PROJECT_READONLY_MODE_STATUS",
+   "SUPABASE_GET_PROJECT_UPGRADE_STATUS",
+   "SUPABASE_GET_RESUMABLE_UPLOAD_STATUS",
+   "SUPABASE_GET_RESUMABLE_UPLOAD_STATUS_SIGNED",
+   "SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS",
+   "SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS_WITH_ID",
+   "SUPABASE_LIST_ORGANIZATION_MEMBERS",
+   "SUPABASE_SELECT_FROM_TABLE"
+  ]
+ },
  "tools": [
   {
    "name": "SUPABASE_GET_PROJECT_POSTGREST_CONFIG",

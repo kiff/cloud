@@ -1,0 +1,1513 @@
+tool	verdict
+AGENT_MAIL_BATCH_GET_MESSAGES	opens by name at setup: KIFF can't tell
+AGENT_MAIL_GET_API_KEY	stays: keys and sign-ins
+AGENT_MAIL_GET_INBOX_POLLING_WEBHOOK	opens later: once its link or key is withheld
+AGENT_MAIL_GET_INBOX_WEBHOOK	opens later: once its link or key is withheld
+AGENT_MAIL_GET_INBOX_WEBHOOK_HEADERS	stays: keys and sign-ins
+AGENT_MAIL_GET_POLLING_WEBHOOK	opens later: once its link or key is withheld
+AGENT_MAIL_GET_WEBHOOK	opens later: once its link or key is withheld
+AGENT_MAIL_GET_WEBHOOK_HEADERS	stays: keys and sign-ins
+AGENT_MAIL_LIST_INBOX_API_KEYS	opens later: once its link or key is withheld
+AGENT_MAIL_LIST_INBOX_POLLING_WEBHOOKS	opens later: once its link or key is withheld
+AGENT_MAIL_LIST_INBOX_WEBHOOKS	opens later: once its link or key is withheld
+AGENT_MAIL_LIST_POLLING_WEBHOOKS	opens later: once its link or key is withheld
+AGENT_MAIL_LIST_WEBHOOKS	opens later: once its link or key is withheld
+AIRTABLE_GET_ATTACHMENT_INFO	opens later: once its link or key is withheld
+AIRTABLE_GET_USER_INFO	only looks
+AIRTABLE_WHO_AM_I	only looks, as its row says
+ASANA_GET_ACCESS_REQUESTS	stays: people, or who may get in
+ASANA_GET_ATTACHMENT	opens later: once its link or key is withheld
+ASANA_GET_A_USER_TASK_LIST	only looks
+ASANA_GET_CURRENT_USER	only looks
+ASANA_GET_FAVORITES_FOR_USER	only looks
+ASANA_GET_MEMBERSHIP	only looks
+ASANA_GET_MEMBERSHIPS	only looks
+ASANA_GET_MULTIPLE_USERS	only looks
+ASANA_GET_PORTFOLIO_MEMBERSHIP	only looks
+ASANA_GET_PORTFOLIO_MEMBERSHIPS	only looks
+ASANA_GET_PORTFOLIO_MEMBERSHIPS_FOR_PORTFOLIO	only looks
+ASANA_GET_PROJECTS_FOR_TEAM	only looks
+ASANA_GET_PROJECT_MEMBERSHIP	only looks
+ASANA_GET_PROJECT_MEMBERSHIPS	only looks
+ASANA_GET_PROJECT_STATUS	only looks
+ASANA_GET_PROJECT_STATUS_UPDATES	only looks
+ASANA_GET_PROJECT_TEMPLATES_FOR_TEAM	only looks
+ASANA_GET_ROLE	only looks, at who may get in
+ASANA_GET_ROLES	only looks, at who may get in
+ASANA_GET_STATUS	only looks
+ASANA_GET_STATUS_UPDATES	only looks
+ASANA_GET_TASKS_FOR_USER_TASK_LIST	only looks
+ASANA_GET_TASK_ATTACHMENTS	opens later: once its link or key is withheld
+ASANA_GET_TEAM	only looks
+ASANA_GET_TEAMS_FOR_USER	only looks
+ASANA_GET_TEAMS_IN_WORKSPACE	only looks
+ASANA_GET_TEAM_MEMBERSHIP	only looks
+ASANA_GET_TEAM_MEMBERSHIPS	only looks
+ASANA_GET_TEAM_MEMBERSHIPS_FOR_TEAM	only looks
+ASANA_GET_TEAM_MEMBERSHIPS_FOR_USER	only looks
+ASANA_GET_TIMESHEET_APPROVAL_STATUS	only looks
+ASANA_GET_TIMESHEET_APPROVAL_STATUSES	only looks
+ASANA_GET_USER	only looks
+ASANA_GET_USERS_FOR_TEAM	only looks
+ASANA_GET_USERS_FOR_WORKSPACE	only looks
+ASANA_GET_USER_FOR_WORKSPACE	only looks
+ASANA_GET_USER_TASK_LIST	only looks
+ASANA_GET_WEBHOOK	opens later: once its link or key is withheld
+ASANA_GET_WEBHOOKS	opens later: once its link or key is withheld
+ASANA_GET_WORKSPACE_MEMBERSHIP	only looks
+ASANA_GET_WORKSPACE_MEMBERSHIPS	only looks
+ASANA_GET_WORKSPACE_MEMBERSHIPS_FOR_USER	only looks
+ASHBY_GENERATE_REPORT	opens by name at setup: it starts something
+ASHBY_GET_API_KEY_INFO	opens later: once its link or key is withheld
+ASHBY_GET_FILE_INFO	opens later: once its link or key is withheld
+ASHBY_GET_INTERVIEWER_USER_SETTINGS	only looks
+ASHBY_GET_REFERRAL_FORM	stays: another reason in its row
+ASHBY_GET_USER_INFO	only looks
+ASHBY_INFO_INTERVIEW_BRIEFING	only looks, as its row says
+ASHBY_INFO_NOTETAKER_TRANSCRIPT	opens later: once its link or key is withheld
+ASHBY_INFO_PROJECT	only looks, as its row says
+ASHBY_INFO_SEQUENCE	only looks, as its row says
+ASHBY_INFO_SEQUENCE_TEMPLATE	only looks, as its row says
+ASHBY_INFO_TAKE_HOME_ASSIGNMENT	only looks, as its row says
+ASHBY_LIST_APPLICATION_HIRING_TEAM_ROLE	only looks, at who may get in
+ASHBY_LIST_EMAIL_SENDER	only looks
+ASHBY_LIST_HIRING_TEAM_ROLE	only looks, at who may get in
+ASHBY_LIST_INTERVIEWER_PAUSES_USER	only looks
+ASHBY_LIST_USERS	only looks
+ASHBY_SEARCH_USERS	only looks
+ASHBY_SYNCHRONOUS_REPORT	opens later: once its link or key is withheld
+ATTIO_GET_CALL_RECORDING	opens later: once its link or key is withheld
+ATTIO_GET_WEBHOOK	opens later: once its link or key is withheld
+ATTIO_GET_WORKSPACE_MEMBER	only looks
+ATTIO_LIST_ATTRIBUTE_STATUSES	only looks
+ATTIO_LIST_USER_RECORDS	only looks
+ATTIO_LIST_USER_RECORD_ENTRIES	only looks
+ATTIO_LIST_WEBHOOKS	opens later: once its link or key is withheld
+ATTIO_LIST_WORKSPACE_MEMBERS	only looks
+ATTIO_PEOPLE_GET_PERSON	only looks, as its row says
+ATTIO_PEOPLE_LIST_PERSONS	only looks, as its row says
+ATTIO_POST_V2_LISTS_LIST_ENTRIES_QUERY	only looks, as its row says
+ATTIO_POST_V2_OBJECTS_OBJECT_RECORDS_QUERY	only looks, as its row says
+BEXIO_CHECK_BILL_DOCUMENT_NUMBER	only looks, as its row says
+BEXIO_CHECK_EXPENSE_DOCUMENT_NUMBER	only looks, as its row says
+BEXIO_DOWNLOAD_FILE	opens later: once its link or key is withheld
+BEXIO_DOWNLOAD_PAYSTUB_PDF	opens later: once its link or key is withheld
+BEXIO_GET_BANK_ACCOUNT	opens later: once its link or key is withheld
+BEXIO_GET_CURRENT_USER	only looks
+BEXIO_GET_FICTIONAL_USER	only looks
+BEXIO_GET_INVOICE	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE_PAYMENT	stays: money
+BEXIO_GET_INVOICE_PDF	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE_REMINDER	only looks
+BEXIO_GET_INVOICE_REMINDER_PDF	opens later: once its link or key is withheld
+BEXIO_GET_ORDER	opens later: once its link or key is withheld
+BEXIO_GET_OUTGOING_PAYMENT	stays: money
+BEXIO_GET_PAYMENT	stays: money
+BEXIO_GET_PERMISSIONS	only looks, at who may get in
+BEXIO_GET_QUOTE	opens later: once its link or key is withheld
+BEXIO_GET_USER	only looks
+BEXIO_LIST_BANK_ACCOUNTS	opens later: once its link or key is withheld
+BEXIO_LIST_FICTIONAL_USERS	only looks
+BEXIO_LIST_INVOICES	opens later: once its link or key is withheld
+BEXIO_LIST_INVOICE_PAYMENTS	stays: money
+BEXIO_LIST_INVOICE_REMINDERS	only looks
+BEXIO_LIST_ORDERS	opens later: once its link or key is withheld
+BEXIO_LIST_OUTGOING_PAYMENTS	stays: money
+BEXIO_LIST_PAYMENTS	stays: money
+BEXIO_LIST_PAYMENT_TYPES	stays: money
+BEXIO_LIST_PROJECT_STATUS	only looks
+BEXIO_LIST_QUOTES	opens later: once its link or key is withheld
+BEXIO_LIST_TASK_STATUS	only looks
+BEXIO_LIST_TIME_SHEET_STATUS	only looks
+BEXIO_LIST_USERS	only looks
+BEXIO_PREVIEW_FILE	opens later: once its link or key is withheld
+BEXIO_SEARCH_INVOICES	opens later: once its link or key is withheld
+BEXIO_SEARCH_ORDERS	opens later: once its link or key is withheld
+BEXIO_SEARCH_PAYMENT_TYPES	stays: money
+BEXIO_SEARCH_QUOTES	opens later: once its link or key is withheld
+BEXIO_SEARCH_REMINDERS	only looks
+BITBUCKET_BROWSE_REPOSITORY_PATH	only looks, as its row says
+BITBUCKET_CREATE_REPOSITORIES_COMMITS2	opens by name at setup: KIFF can't tell
+BITBUCKET_DOWNLOAD_REPOSITORY_ARCHIVE	opens later: once its link or key is withheld
+BITBUCKET_GET_COMMIT_BUILD_STATUS	only looks
+BITBUCKET_GET_CURRENT_USER2	only looks
+BITBUCKET_GET_REPOSITORIES_COMMIT_STATUSES	only looks
+BITBUCKET_GET_REPOSITORIES_PULLREQUESTS_STATUSES	only looks
+BITBUCKET_GET_USER	only looks
+BITBUCKET_GET_USER_EMAILS	only looks
+BITBUCKET_GET_USER_EMAILS2	only looks
+BITBUCKET_GET_USER_PERMISSIONS_REPOSITORIES	only looks, at who may get in
+BITBUCKET_GET_USER_PERMISSIONS_WORKSPACES	only looks, at who may get in
+BITBUCKET_GET_USER_WORKSPACES	only looks
+BITBUCKET_LIST_WORKSPACE_MEMBERS	only looks
+BITBUCKET_SEARCH_USER_REPOSITORIES_CODE	only looks
+CALENDLY_GET_EVENT_INVITEE	opens later: once its link or key is withheld
+CALENDLY_GET_GROUP_RELATIONSHIP	stays: people, or who may get in
+CALENDLY_GET_INVITEE_NO_SHOW	only looks, at who may get in
+CALENDLY_GET_ORGANIZATION_INVITATION	stays: people, or who may get in
+CALENDLY_GET_ORGANIZATION_MEMBERSHIP	only looks
+CALENDLY_GET_SAMPLE_WEBHOOK_DATA	opens later: once its link or key is withheld
+CALENDLY_GET_USER	only looks
+CALENDLY_GET_USER_AVAILABILITY_SCHEDULE	only looks
+CALENDLY_GET_WEBHOOK_SUBSCRIPTION	opens later: once its link or key is withheld
+CALENDLY_LIST_EVENT_INVITEES	opens later: once its link or key is withheld
+CALENDLY_LIST_EVENT_TYPE_MEMBERSHIPS	only looks
+CALENDLY_LIST_GROUP_RELATIONSHIPS	stays: people, or who may get in
+CALENDLY_LIST_ORGANIZATION_INVITATIONS	stays: people, or who may get in
+CALENDLY_LIST_ORGANIZATION_MEMBERSHIPS	only looks
+CALENDLY_LIST_USER_AVAILABILITY_SCHEDULES	only looks
+CALENDLY_LIST_USER_BUSY_TIMES	only looks
+CALENDLY_LIST_USER_LOCATIONS	only looks
+CALENDLY_LIST_WEBHOOK_SUBSCRIPTIONS	opens later: once its link or key is withheld
+CALENDLY_WHO_AM_I	only looks, as its row says
+CAL_CHECK_CALENDAR_VERSION2	only looks, as its row says
+CAL_CHECK_GCAL_SYNCHRONIZATION_STATUS	only looks
+CAL_CHECK_ICS_FEED_CALENDAR_ENDPOINT	only looks, as its row says
+CAL_CHECK_STRIPE_STATUS	only looks
+CAL_CHECK_TEAM_STRIPE_INTEGRATION_STATUS	only looks
+CAL_CONNECT_TO_CALENDAR	opens later: once its link or key is withheld
+CAL_FETCH_ALL_BOOKINGS	stays shut: the link or key is the whole answer
+CAL_FETCH_USER_SCHEDULE_BY_ORG_ID	only looks
+CAL_FETCH_WEBHOOK_BY_EVENT_TYPE_ID	opens later: once its link or key is withheld
+CAL_GET_BOOKING_REFERENCE_BY_ID	stays shut: the link or key is the whole answer
+CAL_GET_EVENT_TYPE_BY_TEAM_ID	only looks
+CAL_GET_EVENT_TYPE_PRIVATE_LINKS	stays shut: the link or key is the whole answer
+CAL_GET_OAUTH_CLIENTS_USER	opens later: once its link or key is withheld
+CAL_GET_ORGANIZATION_TEAMS_EVENT_TYPES	only looks
+CAL_GET_ORGANIZATION_TEAM_WORKFLOWS	only looks
+CAL_GET_ORGANIZATION_USER_SCHEDULES	only looks
+CAL_GET_PRIVATE_LINKS	stays shut: the link or key is the whole answer
+CAL_GET_SCHEDULE_FOR_USER_IN_TEAM	only looks
+CAL_GET_STRIPE_CONNECT_INFO	stays shut: the link or key is the whole answer
+CAL_GET_STRIPE_CONNECT_URL	stays shut: the link or key is the whole answer
+CAL_GET_TEAMS_LIST	only looks
+CAL_GET_TEAM_BOOKINGS	stays shut: the link or key is the whole answer
+CAL_GET_TEAM_DEFAULT_CONFERENCING_APP	only looks
+CAL_GET_TEAM_DETAILS_BY_ORG_ID_AND_TEAM_ID	only looks
+CAL_GET_TEAM_EVENT_TYPE_WEBHOOK	opens later: once its link or key is withheld
+CAL_GET_TEAM_EVENT_TYPE_WEBHOOKS	opens later: once its link or key is withheld
+CAL_GET_TEAM_INFORMATION_BY_TEAM_ID	only looks
+CAL_GET_TEAM_ROUTING_FORMS	only looks
+CAL_GET_TEAM_SCHEDULES	only looks
+CAL_GET_WEBHOOK_BY_ID	opens later: once its link or key is withheld
+CAL_LIST_BOOKING_REFERENCES	stays shut: the link or key is the whole answer
+CAL_LIST_ORGANIZATION_MEMBERSHIPS	only looks
+CAL_LIST_TEAM_EVENT_TYPES_BY_ORG_AND_TEAM_ID	only looks
+CAL_RETRIEVE_BOOKING_DETAILS_BY_UID	stays shut: the link or key is the whole answer
+CAL_RETRIEVE_CURRENT_TEAM_FOR_ORGANIZATION	only looks
+CAL_RETRIEVE_MEMBERSHIP_FROM_ORGANIZATION	only looks
+CAL_RETRIEVE_OAUTH_CLIENT_USER_BY_ID	opens later: once its link or key is withheld
+CAL_RETRIEVE_ORGANIZATION_WEBHOOKS_BY_ORG_ID	opens later: once its link or key is withheld
+CAL_RETRIEVE_ORGANIZATION_WEBHOOK_BY_ID	opens later: once its link or key is withheld
+CAL_RETRIEVE_TEAM_DETAILS_IN_ORGANIZATION	only looks
+CAL_RETRIEVE_TEAM_EVENT_TYPES	only looks
+CAL_RETRIEVE_TEAM_MEMBERSHIPS	only looks
+CAL_RETRIEVE_TEAM_MEMBERSHIPS_FOR_ORGANIZATION	only looks
+CAL_RETRIEVE_TEAM_MEMBERSHIP_BY_ID	only looks
+CAL_RETRIEVE_TEAM_MEMBERSHIP_DETAILS	only looks
+CAL_RETRIEVE_USERS_IN_ORGANIZATION	only looks
+CAL_RETRIEVE_WEBHOOKS_FOR_EVENT_TYPE	opens later: once its link or key is withheld
+CAL_RETRIEVE_WEBHOOKS_LIST	opens later: once its link or key is withheld
+CAL_RETRIEVE_WEBHOOK_DETAILS_FOR_OAUTH_CLIENT	opens later: once its link or key is withheld
+CLAY_CONTINUE_SEARCH	opens by name at setup: it costs money each time
+CLAY_GET_CURRENT_USER	only looks
+CLAY_GET_PRIVACY_DELETE_STATUS	only looks
+CLICKUP_GET_AUTHORIZED_TEAMS_WORKSPACES	only looks
+CLICKUP_GET_AUTHORIZED_USER	only looks
+CLICKUP_GET_BULK_TASKS_TIME_IN_STATUS	only looks
+CLICKUP_GET_CHAT_CHANNEL_MEMBERS	only looks
+CLICKUP_GET_CHAT_MESSAGE_TAGGED_USERS	only looks
+CLICKUP_GET_FILTERED_TEAM_TASKS	only looks
+CLICKUP_GET_GUEST	stays: people, or who may get in
+CLICKUP_GET_LIST_MEMBERS	only looks
+CLICKUP_GET_SHARED_HIERARCHY	only looks
+CLICKUP_GET_TASK	opens later: once its link or key is withheld
+CLICKUP_GET_TASK_MEMBERS	only looks
+CLICKUP_GET_TASK_TIME_IN_STATUS	only looks
+CLICKUP_GET_TEAMS	only looks
+CLICKUP_GET_TEAM_AVAILABLE_FIELDS	only looks
+CLICKUP_GET_USER	only looks
+CLICKUP_GET_WEBHOOKS	opens later: once its link or key is withheld
+CONFLUENCE_CQL_SEARCH	only looks, as its row says
+CONFLUENCE_DOWNLOAD_ATTACHMENT	opens later: once its link or key is withheld
+CONFLUENCE_GET_CURRENT_USER	only looks
+CONFLUENCE_GET_USER_ANONYMOUS	only looks
+CONFLUENCE_SEARCH_USERS	only looks
+CONFLUENCE_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
+CONFLUENCE_WHO_AM_I	only looks, as its row says
+DISCORDBOT_GET_APPLICATION_ROLE_CONNECTIONS_METADATA	only looks, at who may get in
+DISCORDBOT_GET_APPLICATION_USER_ROLE_CONNECTION	only looks, at who may get in
+DISCORDBOT_GET_GUILD_APPLICATION_COMMAND_PERMISSIONS	only looks, at who may get in
+DISCORDBOT_GET_GUILD_MEMBER	only looks
+DISCORDBOT_GET_GUILD_WEBHOOKS	opens later: once its link or key is withheld
+DISCORDBOT_GET_MY_OAUTH2_APPLICATION	opens later: once its link or key is withheld
+DISCORDBOT_GET_ORIGINAL_WEBHOOK_MESSAGE	opens later: once its link or key is withheld
+DISCORDBOT_GET_THREAD_MEMBER	only looks
+DISCORDBOT_GET_USER	only looks
+DISCORDBOT_GET_WEBHOOK	opens later: once its link or key is withheld
+DISCORDBOT_GET_WEBHOOK_BY_TOKEN	opens later: once its link or key is withheld
+DISCORDBOT_GET_WEBHOOK_MESSAGE	opens later: once its link or key is withheld
+DISCORDBOT_INVITE_RESOLVE	to be read again
+DISCORDBOT_LIST_CHANNEL_INVITES	stays shut: the link or key is the whole answer
+DISCORDBOT_LIST_CHANNEL_WEBHOOKS	opens later: once its link or key is withheld
+DISCORDBOT_LIST_GUILD_APPLICATION_COMMAND_PERMISSIONS	only looks, at who may get in
+DISCORDBOT_LIST_GUILD_INVITES	stays shut: the link or key is the whole answer
+DISCORDBOT_LIST_GUILD_MEMBERS	only looks
+DISCORDBOT_LIST_GUILD_ROLES	only looks, at who may get in
+DISCORDBOT_LIST_GUILD_SCHEDULED_EVENT_USERS	only looks
+DISCORDBOT_LIST_THREAD_MEMBERS	only looks
+DISCORDBOT_PREVIEW_PRUNE_GUILD	only looks, as its row says
+DISCORDBOT_SEARCH_GUILD_MEMBERS	only looks
+DISCORDBOT_TEST_AUTH	only looks, as its row says
+DISCORD_GET_APPLICATION_COMMAND_PERMISSIONS	only looks, at who may get in
+DISCORD_GET_BATCH_APPLICATION_COMMAND_PERMISSIONS	only looks, at who may get in
+DISCORD_GET_CURRENT_USER_APPLICATION_ENTITLEMENTS	only looks
+DISCORD_GET_MY_GUILD_MEMBER	only looks
+DISCORD_GET_MY_OAUTH2_AUTHORIZATION	opens later: once its link or key is withheld
+DISCORD_GET_MY_USER	only looks
+DISCORD_GET_OPENID_CONNECT_USERINFO	only looks
+DISCORD_GET_USER	only looks
+DISCORD_GET_USER_APPLICATION_ROLE_CONNECTION	only looks, at who may get in
+DROPBOX_CHECK_COPY_BATCH	only looks, as its row says
+DROPBOX_CHECK_DELETE_BATCH	only looks, as its row says
+DROPBOX_CHECK_FOLDER_BATCH	only looks, as its row says
+DROPBOX_CHECK_JOB_STATUS	only looks
+DROPBOX_CHECK_MOVE_BATCH	only looks, as its row says
+DROPBOX_CHECK_MOVE_FORMER_MEMBER_FILES_JOB_STATUS	only looks
+DROPBOX_CHECK_REMOVE_MEMBER	only looks
+DROPBOX_CHECK_SAVE_URL_STATUS	only looks
+DROPBOX_CHECK_SHARE_JOB_STATUS	only looks
+DROPBOX_CHECK_TEAM_FOLDER_ARCHIVE	only looks
+DROPBOX_CHECK_UPLOAD_BATCH	only looks, as its row says
+DROPBOX_CHECK_USER	only looks
+DROPBOX_DOWNLOAD_ZIP	opens later: once its link or key is withheld
+DROPBOX_EXPORT_FILE	opens later: once its link or key is withheld
+DROPBOX_FILES_SEARCH	only looks, as its row says
+DROPBOX_GET_AVAILABLE_TEAM_MEMBER_ROLES	only looks, at who may get in
+DROPBOX_GET_COPY_REFERENCE	stays shut: the link or key is the whole answer
+DROPBOX_GET_FILE_PREVIEW	opens later: once its link or key is withheld
+DROPBOX_GET_FILE_REQUEST	opens later: once its link or key is withheld
+DROPBOX_GET_SHARED_FILE_METADATA	only looks
+DROPBOX_GET_SHARED_FOLDER_METADATA	only looks
+DROPBOX_GET_SHARED_LINK_FILE	opens later: once its link or key is withheld
+DROPBOX_GET_SHARED_LINK_METADATA	to be read again
+DROPBOX_GET_TEAM_FEATURE_VALUES	only looks
+DROPBOX_GET_TEAM_FOLDER_INFO	only looks
+DROPBOX_GET_TEAM_GROUPS_INFO	only looks
+DROPBOX_GET_TEAM_GROUPS_JOB_STATUS	only looks
+DROPBOX_GET_TEAM_INFO	only looks
+DROPBOX_GET_TEAM_LOG_EVENTS	only looks
+DROPBOX_GET_TEAM_LOG_EVENTS_CONTINUE	only looks
+DROPBOX_GET_TEAM_MEMBERS_ADD_JOB_STATUS	only looks
+DROPBOX_GET_TEAM_MEMBERS_INFO	only looks
+DROPBOX_GET_TEAM_PROPERTIES_TEMPLATE	only looks
+DROPBOX_GET_THUMBNAIL	opens later: once its link or key is withheld
+DROPBOX_GET_THUMBNAIL_V2	opens later: once its link or key is withheld
+DROPBOX_GET_USER_FEATURES	only looks
+DROPBOX_LIST_EXCLUDED_USERS_CONTINUE	only looks
+DROPBOX_LIST_FILE_MEMBERS	only looks
+DROPBOX_LIST_FILE_MEMBERS_BATCH	only looks
+DROPBOX_LIST_FILE_REQUESTS	stays shut: the link or key is the whole answer
+DROPBOX_LIST_FILE_REQUESTS_CONTINUE	stays shut: the link or key is the whole answer
+DROPBOX_LIST_FOLDER_MEMBERS	only looks
+DROPBOX_LIST_FOLDER_MEMBERS_CONTINUE	only looks
+DROPBOX_LIST_MEMBER_LINKED_APPS	only looks
+DROPBOX_LIST_MEMBER_SPACE_LIMITS_EXCLUDED_USERS	only looks
+DROPBOX_LIST_SHARED_FOLDERS	only looks
+DROPBOX_LIST_SHARING_ALLOWLIST	stays: people, or who may get in
+DROPBOX_LIST_TEAM_DEVICES	only looks
+DROPBOX_LIST_TEAM_FOLDERS	only looks
+DROPBOX_LIST_TEAM_FOLDERS_CONTINUE	only looks
+DROPBOX_LIST_TEAM_GROUPS	only looks
+DROPBOX_LIST_TEAM_GROUPS_CONTINUE	only looks
+DROPBOX_LIST_TEAM_GROUPS_MEMBERS_CONTINUE	only looks
+DROPBOX_LIST_TEAM_GROUP_MEMBERS	only looks
+DROPBOX_LIST_TEAM_LINKED_APPS	only looks
+DROPBOX_LIST_TEAM_MEMBERS	only looks
+DROPBOX_LIST_TEAM_MEMBERS_CONTINUE	only looks
+DROPBOX_LIST_TEAM_MEMBER_DEVICES	only looks
+DROPBOX_LIST_TEAM_NAMESPACES	only looks
+DROPBOX_LIST_TEAM_NAMESPACES_CONTINUE	only looks
+DROPBOX_LIST_TEAM_SHARING_ALLOWLIST_CONTINUE	only looks
+DROPBOX_LIST_TEMPLATES_FOR_TEAM	only looks
+DROPBOX_LIST_USER_TEMPLATES	only looks
+DROPBOX_READ_FILE	opens later: once its link or key is withheld
+DROPBOX_WHO_AM_I	only looks, as its row says
+DYNAMICS365_DYNAMICSCRM_GET_ALL_LEADS	only looks, as its row says
+DYNAMICS365_DYNAMICSCRM_GET_A_INVOICE	only looks, as its row says
+DYNAMICS365_DYNAMICSCRM_GET_A_LEAD	only looks, as its row says
+DYNAMICS365_GET_SYSTEM_USER	only looks
+DYNAMICS365_LIST_SYSTEM_USERS	only looks
+DYNAMICS365_WHO_AM_I	only looks, as its row says
+EXCEL_CALCULATE_FUNCTION	only looks, as its row says
+EXCEL_DOWNLOAD_WORKBOOK	opens later: once its link or key is withheld
+EXCEL_EXPORT_WORKBOOK_TO_PDF	opens later: once its link or key is withheld
+EXCEL_GET_OPERATION_STATUS	only looks
+EXCEL_GET_SHAREPOINT_RANGE	only looks
+EXCEL_GET_SHAREPOINT_WORKSHEET	only looks
+EXCEL_LIST_DRIVE_ITEM_CHILDREN	opens later: once its link or key is withheld
+EXCEL_LIST_DRIVE_ITEM_VERSIONS	opens later: once its link or key is withheld
+EXCEL_LIST_FILES	opens later: once its link or key is withheld
+EXCEL_LIST_SHAREPOINT_TABLES	only looks
+EXCEL_LIST_SHAREPOINT_WORKSHEETS	only looks
+EXCEL_LIST_WORKBOOK_PERMISSIONS	stays: who may get in, its answer carries a link
+EXCEL_RESOLVE_SHARED_WORKBOOK	to be read again
+EXCEL_SEARCH_FILES	opens later: once its link or key is withheld
+EXCEL_WHO_AM_I	only looks, as its row says
+FIGMA_DETECT_BACKGROUND	only looks, as its row says
+FIGMA_DISCOVER_FIGMA_RESOURCES	opens later: once its link or key is withheld
+FIGMA_DOWNLOAD_FIGMA_IMAGES	opens later: once its link or key is withheld
+FIGMA_EXTRACT_DESIGN_TOKENS	only looks, as its row says
+FIGMA_EXTRACT_PROTOTYPE_INTERACTIONS	only looks, as its row says
+FIGMA_GET_A_WEBHOOK	opens later: once its link or key is withheld
+FIGMA_GET_COMPONENT2	opens later: once its link or key is withheld
+FIGMA_GET_COMPONENT_SET	opens later: once its link or key is withheld
+FIGMA_GET_CURRENT_USER	only looks
+FIGMA_GET_FILES_IN_A_PROJECT	opens later: once its link or key is withheld
+FIGMA_GET_FILE_COMPONENTS	opens later: once its link or key is withheld
+FIGMA_GET_FILE_COMPONENT_SETS	opens later: once its link or key is withheld
+FIGMA_GET_FILE_JSON	opens later: once its link or key is withheld
+FIGMA_GET_FILE_METADATA	opens later: once its link or key is withheld
+FIGMA_GET_FILE_NODES	opens later: once its link or key is withheld
+FIGMA_GET_FILE_STYLES	opens later: once its link or key is withheld
+FIGMA_GET_IMAGE_FILLS	opens later: once its link or key is withheld
+FIGMA_GET_PAYMENTS	stays: money
+FIGMA_GET_PROJECTS_IN_A_TEAM	only looks
+FIGMA_GET_STYLE	opens later: once its link or key is withheld
+FIGMA_GET_TEAM_COMPONENTS	opens later: once its link or key is withheld
+FIGMA_GET_TEAM_COMPONENT_SETS	opens later: once its link or key is withheld
+FIGMA_GET_TEAM_STYLES	opens later: once its link or key is withheld
+FIGMA_GET_TEAM_WEBHOOKS	opens later: once its link or key is withheld
+FIGMA_GET_VERSIONS_OF_A_FILE	opens later: once its link or key is withheld
+FIGMA_GET_WEBHOOK_REQUESTS	opens later: once its link or key is withheld
+FIGMA_RENDER_IMAGES_OF_FILE_NODES	opens later: once its link or key is withheld
+FRESHDESK_CURRENTLY_AUTHENTICATED_AGENT	only looks, as its row says
+FRESHDESK_EXPORT_CONTACTS	opens by name at setup: it starts something
+FRESHDESK_GET_FOLDER_RESPONSES	opens later: once its link or key is withheld
+FRESHDESK_GET_TICKET_USER_ACCESS	only looks, at who may get in
+FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS	opens later: once links in free text are left out, and tested
+FRESHDESK_LIST_AUTOMATION_RULES	opens later: once its link or key is withheld
+FRESHDESK_LIST_ROLES	only looks, at who may get in
+FRESHDESK_VIEW_AUTOMATIONS	opens later: once its link or key is withheld
+FRESHDESK_VIEW_A_CANNED_RESPONSE	opens later: once its link or key is withheld
+FRESHDESK_VIEW_BUSINESS_HOUR	only looks, as its row says
+FRESHDESK_VIEW_COMPANY_FIELD	only looks, as its row says
+FRESHDESK_VIEW_CONTACT_FIELD	only looks, as its row says
+FRESHDESK_VIEW_EMAIL	only looks, as its row says
+FRESHDESK_VIEW_EMAIL_CONFIGS	only looks, as its row says
+FRESHDESK_VIEW_GROUP	only looks, as its row says
+FRESHDESK_VIEW_NOTIFICATIONS	only looks, as its row says
+FRESHDESK_VIEW_PRODUCTS	only looks, as its row says
+FRESHDESK_VIEW_ROLES	only looks, at who may get in
+FRESHDESK_VIEW_SETTINGS	only looks, as its row says
+FRESHDESK_VIEW_SKILL	only looks, as its row says
+FRESHDESK_VIEW_SOLUTIONS	only looks, as its row says
+FRESHDESK_VIEW_SOLUTION_CATEGORY	only looks, as its row says
+FRESHDESK_VIEW_SOLUTION_FOLDER	only looks, as its row says
+FRESHDESK_VIEW_TICKET	opens later: once its link or key is withheld
+FRESHDESK_VIEW_TICKET_FIELD	only looks, as its row says
+FRESHDESK_VIEW_TICKET_FORM_FIELD	only looks, as its row says
+GITHUB_API_ROOT	only looks, as its row says
+GITHUB_CHECK_FOLLOWING	only looks, as its row says
+GITHUB_CHECK_IF_GIST_IS_STARRED	only looks, as its row says
+GITHUB_CHECK_IF_PULL_REQUEST_HAS_BEEN_MERGED	only looks, as its row says
+GITHUB_CHECK_IF_PULL_REQUEST_MERGED	only looks, as its row says
+GITHUB_CHECK_IF_USER_CAN_BE_ASSIGNED	only looks
+GITHUB_CHECK_IF_USER_CAN_BE_ASSIGNED_TO_ISSUE	only looks
+GITHUB_CHECK_IF_USER_FOLLOWS_ANOTHER_USER	only looks
+GITHUB_CHECK_IF_USER_IS_BLOCKED_BY_AUTHENTICATED_USER	only looks
+GITHUB_CHECK_IF_USER_IS_BLOCKED_BY_ORGANIZATION	only looks
+GITHUB_CHECK_IF_USER_IS_REPOSITORY_COLLABORATOR	only looks
+GITHUB_CHECK_ORGANIZATION_MEMBERSHIP_FOR_USER	only looks
+GITHUB_CHECK_PERSON_FOLLOWED_BY_AUTH_USER	only looks
+GITHUB_CHECK_PRIVATE_VULNERABILITY_REPORTING_STATUS	only looks
+GITHUB_CHECK_PUBLIC_ORGANIZATION_MEMBERSHIP_FOR_USER	only looks
+GITHUB_CHECK_REPOSITORY_STARRED	only looks, as its row says
+GITHUB_CHECK_TEAM_PERMISSIONS_FOR_A_PROJECT	only looks, at who may get in
+GITHUB_CHECK_TEAM_PERMISSIONS_FOR_A_REPOSITORY	only looks, at who may get in
+GITHUB_CHECK_TOKEN	opens later: once its link or key is withheld
+GITHUB_COMPARE_TWO_COMMITS	only looks, as its row says
+GITHUB_CREATE_INFERENCE_CHAT_COMPLETIONS	opens by name at setup: KIFF can't tell
+GITHUB_CREATE_INFERENCE_EMBEDDINGS	opens by name at setup: KIFF can't tell
+GITHUB_DOWNLOAD_AN_ARTIFACT	opens later: once its link or key is withheld
+GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR	opens later: once its link or key is withheld
+GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP	opens later: once its link or key is withheld
+GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN	opens later: once its link or key is withheld
+GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS	opens later: once its link or key is withheld
+GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS	opens later: once its link or key is withheld
+GITHUB_EXPORT_SBOM_FOR_REPO	only looks
+GITHUB_GENERATE_RELEASE_NOTES	opens by name at setup: KIFF can't tell
+GITHUB_GET_ACCESS_RESTRICTIONS	stays: people, or who may get in
+GITHUB_GET_ALL_CONTRIBUTOR_COMMIT_ACTIVITY	stays: people, or who may get in
+GITHUB_GET_AN_ORGANIZATION_ROLE	only looks, at who may get in
+GITHUB_GET_AN_ORGANIZATION_WEBHOOK	opens later: once its link or key is withheld
+GITHUB_GET_AUTHENTICATED_USER_ORGANIZATION_MEMBERSHIP	only looks
+GITHUB_GET_A_REPOSITORY_README	opens later: once its link or key is withheld
+GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY	opens later: once its link or key is withheld
+GITHUB_GET_A_REPOSITORY_WEBHOOK	opens later: once its link or key is withheld
+GITHUB_GET_A_SECRET_FOR_THE_AUTHENTICATED_USER	opens later: once its link or key is withheld
+GITHUB_GET_A_TEAM_BY_NAME	only looks
+GITHUB_GET_A_USER	stays: people, or who may get in
+GITHUB_GET_A_WEBHOOK_CONFIGURATION_FOR_AN_ORGANIZATION	opens later: once its link or key is withheld
+GITHUB_GET_A_WEBHOOK_CONFIGURATION_FOR_A_REPOSITORY	opens later: once its link or key is withheld
+GITHUB_GET_A_WEBHOOK_DELIVERY_FOR_AN_ORGANIZATION_WEBHOOK	opens later: once its link or key is withheld
+GITHUB_GET_COMMIT_STATUSES	only looks
+GITHUB_GET_CONTEXTUAL_INFORMATION_FOR_A_USER	stays: people, or who may get in
+GITHUB_GET_DEFAULT_WORKFLOW_PERMISSIONS_FOR_AN_ORGANIZATION	only looks, at who may get in
+GITHUB_GET_DEFAULT_WORKFLOW_PERMISSIONS_FOR_A_REPOSITORY	only looks, at who may get in
+GITHUB_GET_DEPLOYMENT_STATUS	only looks
+GITHUB_GET_DETAILS_ABOUT_A_CODESPACE_EXPORT	to be read again
+GITHUB_GET_ENTERPRISE_MEMBER_INVITATION	only looks, at who may get in
+GITHUB_GET_GIST	opens later: once its link or key is withheld
+GITHUB_GET_GIST_REVISION	opens later: once its link or key is withheld
+GITHUB_GET_GITHUB_ACTIONS_PERMISSIONS_FOR_AN_ORGANIZATION	only looks, at who may get in
+GITHUB_GET_GITHUB_ACTIONS_PERMISSIONS_FOR_A_REPOSITORY	only looks, at who may get in
+GITHUB_GET_ORGANIZATION_MEMBERSHIP_FOR_USER	only looks
+GITHUB_GET_ORGANIZATION_TEAMS	only looks
+GITHUB_GET_PROJECT_PERMISSION_FOR_A_USER	only looks, at who may get in
+GITHUB_GET_PUBLIC_KEY_FOR_THE_AUTHENTICATED_USER	opens later: once its link or key is withheld
+GITHUB_GET_RATE_LIMIT_STATUS_FOR_THE_AUTHENTICATED_USER	only looks
+GITHUB_GET_REPOSITORY_CONTENT	opens later: once its link or key is withheld
+GITHUB_GET_REPOSITORY_PERMISSIONS_FOR_A_USER	only looks, at who may get in
+GITHUB_GET_REPOSITORY_WEBHOOK_DELIVERY	opens later: once its link or key is withheld
+GITHUB_GET_STATUS_CHECKS_PROTECTION	only looks
+GITHUB_GET_TEAMS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH	only looks, at who may get in
+GITHUB_GET_TEAM_MEMBERS	only looks
+GITHUB_GET_TEAM_MEMBERSHIP_FOR_A_USER	only looks
+GITHUB_GET_THE_AUTHENTICATED_USER	stays: people, or who may get in
+GITHUB_GET_THE_COMBINED_STATUS_FOR_A_SPECIFIC_REFERENCE	only looks
+GITHUB_GET_THE_STATUS_OF_A_GITHUB_PAGES_DEPLOYMENT	only looks
+GITHUB_GET_USERS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH	stays: people, or who may get in
+GITHUB_GET_USER_BY_ID	stays: people, or who may get in
+GITHUB_IS_REPOSITORY_STARRED_BY_THE_USER	only looks
+GITHUB_LIST_APPS_WITH_ACCESS_TO_THE_PROTECTED_BRANCH	stays: people, or who may get in
+GITHUB_LIST_ASSIGNEES	stays: people, or who may get in
+GITHUB_LIST_AUTHENTICATED_USER_SSH_KEYS	opens later: once its link or key is withheld
+GITHUB_LIST_CHILD_TEAMS	only looks
+GITHUB_LIST_DELIVERIES_FOR_AN_ORGANIZATION_WEBHOOK	opens later: once its link or key is withheld
+GITHUB_LIST_DELIVERIES_FOR_A_REPOSITORY_WEBHOOK	opens later: once its link or key is withheld
+GITHUB_LIST_DEPLOYMENT_STATUSES	only looks
+GITHUB_LIST_EMAIL_ADDRESSES_FOR_THE_AUTHENTICATED_USER	stays: people, or who may get in
+GITHUB_LIST_FOLLOWERS_OF_A_USER	stays: people, or who may get in
+GITHUB_LIST_FOLLOWERS_OF_THE_AUTHENTICATED_USER	stays: people, or who may get in
+GITHUB_LIST_FOLLOWING_FOR_USER	stays: people, or who may get in
+GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER	opens later: once its link or key is withheld
+GITHUB_LIST_GIST_FORKS	opens later: once its link or key is withheld
+GITHUB_LIST_GPG_KEYS_FOR_A_USER	opens later: once its link or key is withheld
+GITHUB_LIST_ORGANIZATION_MEMBERS	only looks
+GITHUB_LIST_ORGANIZATION_MEMBERSHIPS_FOR_THE_AUTHENTICATED_U	only looks
+GITHUB_LIST_ORGANIZATION_ROLES_FOR_AN_ORGANIZATION	only looks, at who may get in
+GITHUB_LIST_ORGANIZATION_WEBHOOKS	opens later: once its link or key is withheld
+GITHUB_LIST_ORG_FINE_GRAINED_PERMISSIONS	only looks, at who may get in
+GITHUB_LIST_OUTSIDE_COLLABORATORS_FOR_AN_ORGANIZATION	stays: people, or who may get in
+GITHUB_LIST_PENDING_TEAM_INVITATIONS	only looks, at who may get in
+GITHUB_LIST_PROJECT_COLLABORATORS	stays: people, or who may get in
+GITHUB_LIST_PUBLIC_EMAILS_FOR_AUTH_USER	stays: people, or who may get in
+GITHUB_LIST_PUBLIC_KEYS_FOR_A_USER	opens later: once its link or key is withheld
+GITHUB_LIST_PUBLIC_ORGANIZATION_MEMBERS	only looks
+GITHUB_LIST_REACTIONS_FOR_A_TEAM_DISCUSSION	only looks
+GITHUB_LIST_REACTIONS_FOR_A_TEAM_DISCUSSION_COMMENT	only looks
+GITHUB_LIST_REPOSITORY_COLLABORATORS	stays: people, or who may get in
+GITHUB_LIST_REPOSITORY_CONTRIBUTORS	stays: people, or who may get in
+GITHUB_LIST_REPOSITORY_INVITATIONS	stays: people, or who may get in
+GITHUB_LIST_REPOSITORY_TEAMS	only looks
+GITHUB_LIST_REPOSITORY_WEBHOOKS	opens later: once its link or key is withheld
+GITHUB_LIST_REPO_INVITATIONS_FOR_AUTH_USER	only looks, at who may get in
+GITHUB_LIST_REQUESTED_REVIEWERS_FOR_A_PULL_REQUEST	stays: people, or who may get in
+GITHUB_LIST_SECRETS_FOR_THE_AUTHENTICATED_USER	opens later: once its link or key is withheld
+GITHUB_LIST_SECRET_SCANNING_ALERTS_FOR_A_REPOSITORY	stays shut: the link or key is the whole answer
+GITHUB_LIST_SELECTED_REPOSITORIES_FOR_A_USER_SECRET	opens later: once its link or key is withheld
+GITHUB_LIST_SOCIAL_ACCOUNTS_FOR_A_USER	stays: people, or who may get in
+GITHUB_LIST_SOCIAL_ACCOUNTS_FOR_THE_AUTHENTICATED_USER	stays: people, or who may get in
+GITHUB_LIST_SPONSORABLES	stays: people, or who may get in
+GITHUB_LIST_SSH_SIGNING_KEYS_FOR_A_USER	opens later: once its link or key is withheld
+GITHUB_LIST_STARGAZERS	stays: people, or who may get in
+GITHUB_LIST_STARRED_GISTS	opens later: once its link or key is withheld
+GITHUB_LIST_STATUS_CHECK_CONTEXTS	only looks
+GITHUB_LIST_TEAMS	only looks
+GITHUB_LIST_TEAMS_FOR_THE_AUTHENTICATED_USER	only looks
+GITHUB_LIST_TEAMS_THAT_ARE_ASSIGNED_TO_AN_ORGANIZATION_ROLE	only looks, at who may get in
+GITHUB_LIST_TEAM_MEMBERS	only looks
+GITHUB_LIST_TEAM_PROJECTS	only looks
+GITHUB_LIST_TEAM_REPOSITORIES	only looks
+GITHUB_LIST_THE_PEOPLE_A_USER_FOLLOWS	stays: people, or who may get in
+GITHUB_LIST_THE_PEOPLE_THE_AUTHENTICATED_USER_FOLLOWS	stays: people, or who may get in
+GITHUB_LIST_USERS	stays: people, or who may get in
+GITHUB_LIST_USERS_BLOCKED_BY_AN_ORGANIZATION	stays: people, or who may get in
+GITHUB_LIST_USERS_BLOCKED_BY_THE_AUTHENTICATED_USER	stays: people, or who may get in
+GITHUB_LIST_USERS_THAT_ARE_ASSIGNED_TO_AN_ORGANIZATION_ROLE	only looks, at who may get in
+GITHUB_LIST_WATCHERS	stays: people, or who may get in
+GITHUB_LOOKUP_ENTERPRISE_ADMINISTRATOR_INVITATION	stays: people, or who may get in
+GITHUB_MANAGE_SECRETS_IN_SELECTED_REPOSITORIES	to be read again
+GITHUB_RENDER_A_MARKDOWN_DOCUMENT	only looks, as its row says
+GITHUB_SEARCH_USERS	stays: people, or who may get in
+GITHUB_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
+GITHUB_VERIFY_DEV_CONTAINER_PERMISSIONS_ACCEPTED	only looks, at who may get in
+GITHUB_WHO_AM_I	only looks, as its row says
+GMAIL_GET_ATTACHMENT	opens later: once its link or key is withheld
+GMAIL_GET_AUTO_FORWARDING	stays: another reason in its row
+GMAIL_GET_CONTACTS	stays: people, or who may get in
+GMAIL_GET_PEOPLE	stays: people, or who may get in
+GMAIL_LIST_FORWARDING_ADDRESSES	stays: another reason in its row
+GMAIL_LIST_SEND_AS	stays: another reason in its row
+GMAIL_SEARCH_PEOPLE	stays: people, or who may get in
+GMAIL_SETTINGS_GET_IMAP	stays: another reason in its row
+GMAIL_SETTINGS_GET_POP	stays: another reason in its row
+GMAIL_SETTINGS_SEND_AS_GET	stays: another reason in its row
+GMAIL_WHO_AM_I	stays: another reason in its row
+GOOGLEBIGQUERY_LIST_ROW_ACCESS_POLICIES	stays: people, or who may get in
+GOOGLEBIGQUERY_TEST_ROUTINE_IAM_PERMISSIONS	only looks, at who may get in
+GOOGLECALENDAR_ACL_GET	only looks, as its row says
+GOOGLECALENDAR_ACL_LIST	only looks, as its row says
+GOOGLECALENDAR_CALENDAR_LIST_GET	only looks, as its row says
+GOOGLECALENDAR_COLORS_GET	only looks, as its row says
+GOOGLECALENDAR_EVENTS_GET	opens later: once its link or key is withheld
+GOOGLECALENDAR_EVENTS_INSTANCES	opens later: once its link or key is withheld
+GOOGLECALENDAR_EVENTS_LIST	opens later: once its link or key is withheld
+GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS	opens later: once its link or key is withheld
+GOOGLECALENDAR_FREE_BUSY_QUERY	only looks, as its row says
+GOOGLECALENDAR_GET_CURRENT_USER	only looks
+GOOGLECALENDAR_SETTINGS_GET	only looks, as its row says
+GOOGLECALENDAR_SETTINGS_LIST	only looks, as its row says
+GOOGLEDOCS_EXPORT_DOCUMENT_AS_PDF	opens later: once its link or key is withheld
+GOOGLEDOCS_LIST_DRIVE_ITEM_PERMISSIONS	only looks, at who may get in
+GOOGLEDRIVE_BATCH_GET_SPREADSHEET_VALUES	only looks, as its row says
+GOOGLEDRIVE_DOWNLOAD_FILE	opens later: once its link or key is withheld
+GOOGLEDRIVE_DOWNLOAD_FILE_OPERATION	opens later: once its link or key is withheld
+GOOGLEDRIVE_DOWNLOAD_FILE_REVISION	opens later: once its link or key is withheld
+GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE	opens later: once its link or key is withheld
+GOOGLEDRIVE_GENERATE_IDS	opens by name at setup: KIFF can't tell
+GOOGLEDRIVE_GET_PERMISSION	only looks, at who may get in
+GOOGLEDRIVE_GET_PERMISSION_ID_FOR_EMAIL	only looks, at who may get in
+GOOGLEDRIVE_GET_PRESENTATION_PAGE_THUMBNAIL	opens later: once its link or key is withheld
+GOOGLEDRIVE_LIST_ACCESS_PROPOSALS	stays: people, or who may get in
+GOOGLEDRIVE_LIST_PERMISSIONS	only looks, at who may get in
+GOOGLEDRIVE_LIST_SHARED_DRIVES	only looks
+GOOGLEMEET_GET_MEMBER	only looks
+GOOGLEMEET_LIST_MEMBERS	only looks
+GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS	opens later: once its link or key is withheld
+GOOGLEPHOTOS_GET_ALBUM	opens later: once its link or key is withheld
+GOOGLEPHOTOS_GET_MEDIA_ITEM_DOWNLOAD	opens later: once its link or key is withheld
+GOOGLEPHOTOS_LIST_ALBUMS	opens later: once its link or key is withheld
+GOOGLEPHOTOS_LIST_MEDIA_ITEMS	opens later: once its link or key is withheld
+GOOGLEPHOTOS_SEARCH_MEDIA_ITEMS	opens later: once its link or key is withheld
+GOOGLESHEETS_AGGREGATE_COLUMN_DATA	stays: another reason in its row
+GOOGLESHEETS_BATCH_GET	only looks, as its row says
+GOOGLESHEETS_EXPORT_DRIVE_FILE	opens later: once its link or key is withheld
+GOOGLESHEETS_EXPORT_SHEET_AS_PDF	opens later: once its link or key is withheld
+GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER	only looks, as its row says
+GOOGLESHEETS_VALUES_GET	only looks, as its row says
+GOOGLESUPER_ACL_GET	only looks, as its row says
+GOOGLESUPER_ACL_LIST	only looks, as its row says
+GOOGLESUPER_AGGREGATE_COLUMN_DATA	only looks, as its row says
+GOOGLESUPER_AUTOCOMPLETE	billed each time
+GOOGLESUPER_BATCH_GET	only looks, as its row says
+GOOGLESUPER_BATCH_GET_MEDIA_ITEMS	opens later: once its link or key is withheld
+GOOGLESUPER_BATCH_GET_SPREADSHEET_VALUES	only looks, as its row says
+GOOGLESUPER_BATCH_RUN_PIVOT_REPORTS	only looks, as its row says
+GOOGLESUPER_BATCH_RUN_REPORTS	only looks, as its row says
+GOOGLESUPER_CALENDAR_LIST_GET	only looks, as its row says
+GOOGLESUPER_CHECK_COMPATIBILITY	only looks, as its row says
+GOOGLESUPER_COLORS_GET	only looks, as its row says
+GOOGLESUPER_COMPUTE_ROUTE_MATRIX	billed each time
+GOOGLESUPER_DOWNLOAD_FILE	opens later: once its link or key is withheld
+GOOGLESUPER_DOWNLOAD_FILE_OPERATION	opens later: once its link or key is withheld
+GOOGLESUPER_DOWNLOAD_FILE_REVISION	opens later: once its link or key is withheld
+GOOGLESUPER_EVENTS_GET	opens later: once links in free text are left out, and tested
+GOOGLESUPER_EVENTS_INSTANCES	opens later: once links in free text are left out, and tested
+GOOGLESUPER_EVENTS_LIST	opens later: once links in free text are left out, and tested
+GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS	opens later: once links in free text are left out, and tested
+GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF	opens later: once its link or key is withheld
+GOOGLESUPER_EXPORT_DRIVE_FILE	opens later: once its link or key is withheld
+GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE	opens later: once its link or key is withheld
+GOOGLESUPER_EXPORT_SHEET_AS_PDF	opens later: once its link or key is withheld
+GOOGLESUPER_FREE_BUSY_QUERY	only looks, as its row says
+GOOGLESUPER_GENERATE_IDS	opens by name at setup: KIFF can't tell
+GOOGLESUPER_GENERATE_KEYWORD_FORECAST_METRICS	opens by name at setup: KIFF can't tell
+GOOGLESUPER_GENERATE_KEYWORD_HISTORICAL_METRICS	opens by name at setup: KIFF can't tell
+GOOGLESUPER_GENERATE_KEYWORD_IDEAS	opens by name at setup: KIFF can't tell
+GOOGLESUPER_GEOCODE_ADDRESS_WITH_QUERY	billed each time
+GOOGLESUPER_GEOCODE_DESTINATIONS	billed each time
+GOOGLESUPER_GEOCODE_LOCATION	billed each time
+GOOGLESUPER_GEOCODE_PLACE	billed each time
+GOOGLESUPER_GEOCODING_API	billed each time
+GOOGLESUPER_GEOLOCATE	only looks, as its row says
+GOOGLESUPER_GET2D_TILE	opens by name at setup: KIFF can't tell
+GOOGLESUPER_GET3D_TILES_ROOT	opens by name at setup: it costs money each time
+GOOGLESUPER_GET_ALBUM	opens later: once its link or key is withheld
+GOOGLESUPER_GET_ATTACHMENT	opens later: once its link or key is withheld
+GOOGLESUPER_GET_AUDIENCE_EXPORT	only looks
+GOOGLESUPER_GET_AUTO_FORWARDING	only looks
+GOOGLESUPER_GET_CONTACTS	stays: people, or who may get in
+GOOGLESUPER_GET_CONVERSION_INGESTION_STATUS	only looks
+GOOGLESUPER_GET_CURRENT_USER	only looks
+GOOGLESUPER_GET_DATA_MANAGER_USER_LIST	only looks
+GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD	opens later: once its link or key is withheld
+GOOGLESUPER_GET_MEMBER	only looks
+GOOGLESUPER_GET_PAGE_THUMBNAIL2	opens later: once its link or key is withheld
+GOOGLESUPER_GET_PEOPLE	stays: people, or who may get in
+GOOGLESUPER_GET_PERMISSION	only looks, at who may get in
+GOOGLESUPER_GET_PERMISSION_ID_FOR_EMAIL	only looks, at who may get in
+GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL	opens later: once its link or key is withheld
+GOOGLESUPER_LIST_ACCESS_BINDINGS	stays: people, or who may get in
+GOOGLESUPER_LIST_ACCESS_PROPOSALS	stays: people, or who may get in
+GOOGLESUPER_LIST_ALBUMS	opens later: once its link or key is withheld
+GOOGLESUPER_LIST_AUDIENCE_EXPORTS	only looks
+GOOGLESUPER_LIST_DATA_MANAGER_USER_LISTS	only looks
+GOOGLESUPER_LIST_DRIVE_ITEM_PERMISSIONS	only looks, at who may get in
+GOOGLESUPER_LIST_FORWARDING_ADDRESSES	only looks
+GOOGLESUPER_LIST_MEASUREMENT_PROTOCOL_SECRETS	stays shut: the link or key is the whole answer
+GOOGLESUPER_LIST_MEDIA_ITEMS	opens later: once its link or key is withheld
+GOOGLESUPER_LIST_MEMBERS	only looks
+GOOGLESUPER_LIST_PERMISSIONS	only looks, at who may get in
+GOOGLESUPER_LIST_SEND_AS	only looks
+GOOGLESUPER_LIST_SHARED_DRIVES	only looks
+GOOGLESUPER_MAPS_EMBED_API	stays shut: the link or key is the whole answer
+GOOGLESUPER_NEARBY_SEARCH	billed each time
+GOOGLESUPER_PLACE_PHOTO	opens by name at setup: KIFF can't tell
+GOOGLESUPER_PRESENTATIONS_GET	only looks, as its row says
+GOOGLESUPER_PRESENTATIONS_PAGES_GET	only looks, as its row says
+GOOGLESUPER_QUERY_AUDIENCE_EXPORT	only looks
+GOOGLESUPER_QUERY_AUDIENCE_LIST	only looks, as its row says
+GOOGLESUPER_RUN_FUNNEL_REPORT	only looks, as its row says
+GOOGLESUPER_RUN_PIVOT_REPORT	only looks, as its row says
+GOOGLESUPER_RUN_REALTIME_REPORT	only looks, as its row says
+GOOGLESUPER_RUN_REPORT	only looks, as its row says
+GOOGLESUPER_SEARCH_MEDIA_ITEMS	opens later: once its link or key is withheld
+GOOGLESUPER_SEARCH_PEOPLE	stays: people, or who may get in
+GOOGLESUPER_SETTINGS_GET	only looks, as its row says
+GOOGLESUPER_SETTINGS_GET_IMAP	only looks, as its row says
+GOOGLESUPER_SETTINGS_GET_POP	only looks, as its row says
+GOOGLESUPER_SETTINGS_LIST	only looks, as its row says
+GOOGLESUPER_SETTINGS_SEND_AS_GET	only looks
+GOOGLESUPER_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER	only looks, as its row says
+GOOGLESUPER_TEXT_SEARCH	billed each time
+GOOGLESUPER_VALIDATE_EVENTS	only looks, as its row says
+GOOGLESUPER_VALUES_GET	only looks, as its row says
+GOOGLESUPER_WHO_AM_I	only looks, as its row says
+GOOGLE_MAPS_AUTOCOMPLETE	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_COMPUTE_ROUTE_MATRIX	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GEOCODE_ADDRESS_WITH_QUERY	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GEOCODE_DESTINATIONS	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GEOCODE_LOCATION	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GEOCODE_PLACE	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GEOCODING_API	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GEOLOCATE	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GET2D_TILE	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_GET3D_TILES_ROOT	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_MAPS_EMBED_API	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_NEARBY_SEARCH	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_PLACE_PHOTO	opens by name at setup: KIFF can't tell
+GOOGLE_MAPS_TEXT_SEARCH	opens by name at setup: KIFF can't tell
+GORGIAS_GET_TEAM	only looks
+GORGIAS_LIST_TEAMS	only looks
+GORGIAS_LIST_USERS	only looks
+HUBSPOT_AUDIT_PIPELINE_CHANGES	only looks, as its row says
+HUBSPOT_BATCH_READ_COMPANIES_BY_PROPERTIES	only looks, as its row says
+HUBSPOT_BATCH_READ_LIST_MEMBERSHIPS	only looks
+HUBSPOT_BATCH_READ_WORKFLOWS	opens later: once links in free text are left out, and tested
+HUBSPOT_BATCH_READ_WORKFLOW_ID_MAPPINGS	only looks, as its row says
+HUBSPOT_DOWNLOAD_CMS_SOURCE_FILE	opens later: once its link or key is withheld
+HUBSPOT_GET_COMMUNICATION_STATUS	only looks
+HUBSPOT_GET_CRM_EXPORT_STATUS	to be read again
+HUBSPOT_GET_EMAIL_SUBSCRIPTION_STATUS	only looks
+HUBSPOT_GET_FILE_IMPORT_STATUS	only looks
+HUBSPOT_GET_RECORD_LIST_MEMBERSHIPS	only looks
+HUBSPOT_GET_SEGMENT_MEMBERS	only looks
+HUBSPOT_GET_SETTINGS_USER	only looks
+HUBSPOT_LIST_GRANTED_SCOPES	opens later: once its link or key is withheld
+HUBSPOT_LIST_SETTINGS_USERS	only looks
+HUBSPOT_LIST_TEAMS	only looks
+HUBSPOT_LIST_USER_ROLES	only looks, at who may get in
+HUBSPOT_MAP_LEGACY_LIST_ID	only looks, as its row says
+HUBSPOT_RENDER_EVENT_DETAIL_TEMPLATE	only looks, as its row says
+HUBSPOT_RENDER_EVENT_HEADER_OR_DETAIL_AS_HTML	only looks, as its row says
+HUBSPOT_RETRIEVE_OWNER_BY_ID_OR_USER_ID	only looks
+HUBSPOT_WHO_AM_I	only looks, as its row says
+INTERCOM_CREATE_DATA_EXPORT	opens by name at setup: it starts something
+INTERCOM_DOWNLOAD_DATA_EXPORT	to be read again
+INTERCOM_EXPORT_WORKFLOW	to be read again
+INTERCOM_GET_CONVERSATION	opens later: once its link or key is withheld
+INTERCOM_GET_TICKET	opens later: once its link or key is withheld
+INTERCOM_IDENTIFY_AN_ADMIN	only looks, as its row says
+INTERCOM_JOBS_STATUS	only looks
+INTERCOM_LIST_AWAY_STATUS_REASONS	only looks
+INTERCOM_LIST_CONVERSATIONS	opens later: once links in free text are left out, and tested
+INTERCOM_LIST_TEAMS	only looks
+INTERCOM_RETRIEVE_A_JOB_STATUS	only looks
+INTERCOM_RETRIEVE_TEAM	only looks
+INTERCOM_RETRIEVE_VISITOR_WITH_USER_ID	only looks
+INTERCOM_SCROLL_OVER_ALL_COMPANIES	only looks, as its row says
+INTERCOM_SEARCH_CONVERSATIONS	opens later: once links in free text are left out, and tested
+INTERCOM_SEARCH_TICKETS	opens later: once links in free text are left out, and tested
+JIRA_ANALYSE_EXPRESSION	only looks, as its row says
+JIRA_BULK_FETCH_ISSUE_CHANGELOGS	only looks, as its row says
+JIRA_CHECK_PERMISSIONS	only looks, at who may get in
+JIRA_CREATE_JQL_AUTOCOMPLETEDATA	opens by name at setup: KIFF can't tell
+JIRA_EVALUATE_JIRA_EXPRESSION	only looks, as its row says
+JIRA_FIND_USERS2	only looks
+JIRA_FIND_USERS_FOR_PICKER	only looks
+JIRA_FIND_USERS_WITH_PERMISSIONS	only looks, at who may get in
+JIRA_GET_ALL_STATUSES	only looks
+JIRA_GET_ALL_USERS	only looks
+JIRA_GET_ATTACHMENT	opens later: once its link or key is withheld
+JIRA_GET_BULK_OPERATION_STATUS	only looks
+JIRA_GET_CURRENT_USER	only looks
+JIRA_GET_MY_PERMISSIONS	only looks, at who may get in
+JIRA_GET_PERMISSIONS	only looks, at who may get in
+JIRA_GET_PERMISSION_SCHEME	only looks, at who may get in
+JIRA_GET_PROJECT_PERMISSION_SCHEME	only looks, at who may get in
+JIRA_GET_PROJECT_ROLES	only looks, at who may get in
+JIRA_GET_USER	only looks
+JIRA_GET_USER_GROUPS	only looks
+JIRA_LIST_ASSIGNABLE_USERS	only looks
+JIRA_LIST_GROUP_MEMBERS	only looks
+JIRA_PARSE_JQL_QUERIES	only looks, as its row says
+JIRA_WHO_AM_I	only looks, as its row says
+LEXOFFICE_DOWNLOAD_FILE	opens later: once its link or key is withheld
+LEXOFFICE_GET_CREDIT_NOTE	only looks
+LEXOFFICE_GET_CREDIT_NOTE_DOCUMENT	only looks
+LEXOFFICE_GET_PAYMENT	stays: money
+LEXOFFICE_LIST_PAYMENT_CONDITIONS	stays: money
+LINEAR_GET_CURRENT_USER	only looks
+LINEAR_GET_CYCLES_BY_TEAM_ID	only looks
+LINEAR_LIST_ISSUES_BY_TEAM_ID	only looks
+LINEAR_LIST_LINEAR_TEAMS	only looks
+LINEAR_LIST_LINEAR_USERS	only looks
+LINEAR_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
+LINEAR_WHO_AM_I	only looks, as its row says
+LINKEDIN_GET_IMAGE	opens later: once its link or key is withheld
+LINKEDIN_GET_IMAGES	opens later: once its link or key is withheld
+LINKEDIN_GET_SHARE_STATS	only looks
+LINKEDIN_GET_VIDEOS	opens later: once its link or key is withheld
+LINKEDIN_WHO_AM_I	only looks, as its row says
+MAILCHIMP_ADD_EXPORT	opens by name at setup: it starts something
+MAILCHIMP_CAMPAIGN_ABUSE_REPORT_DETAILS	only looks, as its row says
+MAILCHIMP_CAMPAIGN_STATISTICS_FEEDBACK	only looks, as its row says
+MAILCHIMP_GET_ACCOUNT_EXPORT_INFO	opens later: once its link or key is withheld
+MAILCHIMP_GET_BATCH_OPERATION_STATUS	opens later: once its link or key is withheld
+MAILCHIMP_GET_BATCH_WEBHOOK_INFO	opens later: once its link or key is withheld
+MAILCHIMP_GET_CAMPAIGN_SEND_CHECKLIST	only looks
+MAILCHIMP_GET_FILE	opens later: once its link or key is withheld
+MAILCHIMP_GET_MEMBER_INFO	only looks
+MAILCHIMP_GET_MEMBER_NOTE	only looks
+MAILCHIMP_GET_UNSUBSCRIBED_MEMBER	only looks
+MAILCHIMP_GET_WEBHOOK_INFO	opens later: once its link or key is withheld
+MAILCHIMP_LIST_ACCOUNT_EXPORTS	opens later: once its link or key is withheld
+MAILCHIMP_LIST_BATCH_REQUESTS	opens later: once its link or key is withheld
+MAILCHIMP_LIST_BATCH_WEBHOOKS	opens later: once its link or key is withheld
+MAILCHIMP_LIST_MEMBERS_INFO	only looks
+MAILCHIMP_LIST_MEMBERS_IN_SEGMENT	only looks
+MAILCHIMP_LIST_MEMBER_EVENTS	only looks
+MAILCHIMP_LIST_MEMBER_GOAL_EVENTS	only looks
+MAILCHIMP_LIST_MEMBER_TAGS	only looks
+MAILCHIMP_LIST_RECENT_MEMBER_NOTES	only looks
+MAILCHIMP_LIST_SENDING_DOMAINS	only looks
+MAILCHIMP_LIST_STORED_FILES	opens later: once its link or key is withheld
+MAILCHIMP_LIST_UNSUBSCRIBED_MEMBERS	only looks
+MAILCHIMP_LIST_WEBHOOKS	opens later: once its link or key is withheld
+MAILCHIMP_PING	only looks, as its row says
+MAILCHIMP_SEARCH_MEMBERS	only looks
+MAILCHIMP_VERIFY_CONNECTED_SITE_SCRIPT	only looks, as its row says
+MAILCHIMP_VIEW_DEFAULT_CONTENT	only looks, as its row says
+MAILCHIMP_VIEW_RECENT_ACTIVITY	only looks, as its row says
+MAILCHIMP_VIEW_RECENT_ACTIVITY50	only looks, as its row says
+MAILERLITE_GET_IMPORT_STATUS	only looks
+MAILERLITE_GET_WEBHOOK	opens later: once its link or key is withheld
+MAILERLITE_GET_WEBHOOKS	opens later: once its link or key is withheld
+MICROSOFT_TEAMS_CHATS_GET_ALL_CHATS	only looks
+MICROSOFT_TEAMS_DOWNLOAD_CHANNEL_MESSAGE_HOSTED_CONTENT	opens later: once links in free text are left out, and tested
+MICROSOFT_TEAMS_DOWNLOAD_CHAT_MESSAGE_HOSTED_CONTENT	opens later: once links in free text are left out, and tested
+MICROSOFT_TEAMS_DOWNLOAD_DRIVE_ITEM	its row says it hands out a link
+MICROSOFT_TEAMS_DOWNLOAD_SHARED_DRIVE_ITEM	its row says it hands out a link
+MICROSOFT_TEAMS_GET_CHAT_MEMBER	only looks
+MICROSOFT_TEAMS_GET_SHARED_DRIVE_ITEM	its row says it hands out a link
+MICROSOFT_TEAMS_GET_TEAMS_APP_DEFINITION	only looks
+MICROSOFT_TEAMS_GET_TEAM_BY_ID	only looks
+MICROSOFT_TEAMS_GET_TEAM_FROM_GROUP	only looks
+MICROSOFT_TEAMS_GET_TEAM_MEMBER	only looks
+MICROSOFT_TEAMS_GET_TEAM_OPERATION	only looks
+MICROSOFT_TEAMS_GET_USER_CHAT	only looks
+MICROSOFT_TEAMS_GET_USER_TEAMWORK	only looks
+MICROSOFT_TEAMS_INSPECT_WORKBOOK	only looks
+MICROSOFT_TEAMS_LIST_ASSOCIATED_TEAMS	only looks
+MICROSOFT_TEAMS_LIST_CHANNEL_MEMBERS	only looks
+MICROSOFT_TEAMS_LIST_DELETED_TEAMS	only looks
+MICROSOFT_TEAMS_LIST_DIRECTORY_ROLE_MEMBERS	only looks, at who may get in
+MICROSOFT_TEAMS_LIST_DRIVE_ITEM_PERMISSIONS	stays: who may get in, its answer carries a link
+MICROSOFT_TEAMS_LIST_GROUP_APP_ROLE_ASSIGNMENTS	only looks, at who may get in
+MICROSOFT_TEAMS_LIST_GROUP_MEMBERS	only looks
+MICROSOFT_TEAMS_LIST_GROUP_TEAM_OPERATIONS	only looks
+MICROSOFT_TEAMS_LIST_TEAM_MEMBERS	only looks
+MICROSOFT_TEAMS_LIST_TEAM_OPERATIONS	only looks
+MICROSOFT_TEAMS_LIST_TEAM_PERMISSION_GRANTS	stays: who may get in, its answer carries a link
+MICROSOFT_TEAMS_LIST_TEAM_TAGS	only looks
+MICROSOFT_TEAMS_LIST_TEAM_TAG_MEMBERS	only looks
+MICROSOFT_TEAMS_LIST_USERS	only looks
+MICROSOFT_TEAMS_LIST_USER_CHAT_MEMBERS	only looks
+MICROSOFT_TEAMS_LIST_USER_CHAT_MESSAGES	opens later: once links in free text are left out, and tested
+MICROSOFT_TEAMS_LIST_USER_DIRECT_REPORTS	only looks
+MICROSOFT_TEAMS_LIST_USER_JOINED_TEAMS	only looks
+MICROSOFT_TEAMS_LIST_USER_LICENSE_DETAILS	only looks
+MICROSOFT_TEAMS_LIST_USER_MEMBERSHIPS	only looks
+MICROSOFT_TEAMS_TEAMS_LIST	only looks
+MICROSOFT_TEAMS_TEAMS_LIST_CHANNELS	only looks
+MICROSOFT_TEAMS_TEAMS_LIST_CHANNEL_MESSAGES	opens later: once links in free text are left out, and tested
+MICROSOFT_TEAMS_WHO_AM_I	only looks
+MONDAY_ACCOUNT_TRIGGER_STATISTICS	only looks, as its row says
+MONDAY_AGGREGATE_DATA	only looks, as its row says
+MONDAY_APP_SUBSCRIPTION	only looks, as its row says
+MONDAY_AUDIT_LOGS	only looks, as its row says
+MONDAY_BLOCKS	only looks, as its row says
+MONDAY_BOARDS	only looks, as its row says
+MONDAY_COLUMNS	only looks, as its row says
+MONDAY_CONNECTIONS	only looks, as its row says
+MONDAY_CONNECTION_BOARD_IDS	only looks, as its row says
+MONDAY_DOCS	only looks, as its row says
+MONDAY_GET_ASSETS	opens later: once its link or key is withheld
+MONDAY_GET_TEAMS	only looks
+MONDAY_GET_WEBHOOKS	opens later: once its link or key is withheld
+MONDAY_ITEMS_PAGE	only looks, as its row says
+MONDAY_LIST_TEAM_MEMBERS	only looks
+MONDAY_LIST_USERS	only looks
+MONDAY_MUTE_BOARD_SETTINGS	only looks, as its row says
+MONDAY_TIMELINE	only looks, as its row says
+MONDAY_TIMELINE_ITEM	only looks, as its row says
+MONDAY_USER_CONNECTIONS	only looks
+MONDAY_WHO_AM_I	only looks, as its row says
+MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT	opens later: once its link or key is withheld
+MONEYBIRD_FILTER_CONTACTS	opens later: once its link or key is withheld
+MONEYBIRD_GET_ADDITIONAL_CHARGES	stays: money
+MONEYBIRD_GET_CONTACT	opens later: once its link or key is withheld
+MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID	opens later: once its link or key is withheld
+MONEYBIRD_GET_DOCUMENT	opens later: once its link or key is withheld
+MONEYBIRD_GET_EXTERNAL_SALES_INVOICE	opens later: once its link or key is withheld
+MONEYBIRD_GET_SALES_INVOICE	opens later: once its link or key is withheld
+MONEYBIRD_LIST_PURCHASE_INVOICES	opens later: once its link or key is withheld
+MONEYBIRD_LIST_SALES_INVOICES	opens later: once its link or key is withheld
+NOTION_CREATE_VIEW_QUERY	opens by name at setup: KIFF can't tell
+NOTION_GET_ABOUT_USER	only looks
+NOTION_GET_PAGE_MARKDOWN	opens later: once links in free text are left out, and tested
+NOTION_GET_PLUGIN	opens later: once its link or key is withheld
+NOTION_LIST_USERS	only looks
+NOTION_WHO_AM_I	only looks, as its row says
+ONE_DRIVE_DOWNLOAD_FILE	opens by name at setup: KIFF can't tell
+ONE_DRIVE_DOWNLOAD_FILE_BY_PATH	opens by name at setup: KIFF can't tell
+ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT	opens by name at setup: KIFF can't tell
+ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL	opens by name at setup: KIFF can't tell
+ONE_DRIVE_DOWNLOAD_ITEM_VERSION	opens by name at setup: KIFF can't tell
+ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH	opens by name at setup: KIFF can't tell
+ONE_DRIVE_GET_ITEM_PERMISSIONS	stays: who may get in, its answer carries a link
+ONE_DRIVE_GET_SHARE	its row says it hands out a link
+ONE_DRIVE_GET_SHAREPOINT_LIST_ITEMS	only looks
+ONE_DRIVE_GET_USER	only looks
+ONE_DRIVE_INSPECT_WORKBOOK_TABLE	opens by name at setup: KIFF can't tell
+ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS	only looks
+ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN	only looks
+ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS	stays: who may get in, its answer carries a link
+ONE_DRIVE_LIST_SHAREPOINT_LIST_ITEMS_DELTA	only looks
+ONE_DRIVE_LIST_SHARE_PERMISSIONS	stays: who may get in, its answer carries a link
+ONE_DRIVE_ONEDRIVE_FIND_FILE	opens by name at setup: KIFF can't tell
+ONE_DRIVE_ONEDRIVE_FIND_FOLDER	opens by name at setup: KIFF can't tell
+ONE_DRIVE_ONEDRIVE_LIST_ITEMS	opens by name at setup: KIFF can't tell
+ONE_DRIVE_PREVIEW_DRIVE_ITEM	opens by name at setup: KIFF can't tell
+ONE_DRIVE_SEARCH_SHAREPOINT_SITES	only looks
+ONE_DRIVE_TRACK_FOLDER_CHANGES	opens by name at setup: KIFF can't tell
+OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT	opens later: once its link or key is withheld
+OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT	opens later: once its link or key is withheld
+OUTLOOK_DOWNLOAD_PROFILE_PHOTO	opens later: once its link or key is withheld
+OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_PERMISSION	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_PERMISSION_FROM_CALENDAR	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_CONTACT_EXTENSION	stays: people, or who may get in
+OUTLOOK_GET_CONTACT_FOLDER	stays: people, or who may get in
+OUTLOOK_GET_CONTACT_FOLDERS	stays: people, or who may get in
+OUTLOOK_GET_CONTACT_FROM_FOLDER	stays: people, or who may get in
+OUTLOOK_GET_CONTACT_PHOTO_METADATA	stays: people, or who may get in
+OUTLOOK_GET_ME_CONTACTS	stays: people, or who may get in
+OUTLOOK_GET_ME_CONTACTS_EXTENSIONS	stays: people, or who may get in
+OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER	stays: people, or who may get in
+OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER	stays: people, or who may get in
+OUTLOOK_GET_ME_CONTACT_PHOTO	opens later: once its link or key is withheld
+OUTLOOK_GET_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_USER_BY_EMAIL	stays: people, or who may get in
+OUTLOOK_GET_USER_CALENDAR_ALLOWED_SHARING_ROLES	stays: people, or who may get in
+OUTLOOK_GET_USER_CALENDAR_GROUP_CALENDAR_PERMISSION	stays: people, or who may get in
+OUTLOOK_LIST_CALENDAR_PERMISSIONS	stays: people, or who may get in
+OUTLOOK_LIST_CHILD_FOLDER_CONTACTS	stays: people, or who may get in
+OUTLOOK_LIST_CONTACTS_DELTA	stays: people, or who may get in
+OUTLOOK_LIST_CONTACT_FOLDERS_DELTA	stays: people, or who may get in
+OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS	stays: people, or who may get in
+OUTLOOK_LIST_DIRECT_GROUP_MEMBERSHIPS	stays: another reason in its row
+OUTLOOK_LIST_EVENT_CALENDAR_CALENDAR_PERMISSIONS	stays: people, or who may get in
+OUTLOOK_LIST_ME_CALENDAR_PERMISSIONS	stays: people, or who may get in
+OUTLOOK_LIST_PRIMARY_CALENDAR_PERMISSIONS	stays: people, or who may get in
+OUTLOOK_LIST_REMINDERS	stays: another reason in its row
+OUTLOOK_LIST_USERS	stays: people, or who may get in
+OUTLOOK_LIST_USER_CALENDARS_CALENDAR_PERMISSIONS	stays: people, or who may get in
+OUTLOOK_LIST_USER_CONTACTS	stays: people, or who may get in
+OUTLOOK_SEARCH_PEOPLE	stays: people, or who may get in
+OUTLOOK_TRANSLATE_EXCHANGE_IDS	stays: another reason in its row
+OUTLOOK_WHO_AM_I	stays: another reason in its row
+PIPEDRIVE_CTIVITYIELDS_GET_ALL_ACTIVITYFIELDS	only looks, as its row says
+PIPEDRIVE_DOWNLOAD_FILE	opens later: once its link or key is withheld
+PIPEDRIVE_ENUMERATE_ACCESSIBLE_USERS_FOR_LEAD	only looks, at who may get in
+PIPEDRIVE_FIND_USERS_BY_NAME	only looks
+PIPEDRIVE_GET_ALL_ACTIVITIES_ASSIGNED_TO_A_PARTICULAR_USER	only looks
+PIPEDRIVE_GET_ALL_PERMISSION_SETS	only looks, at who may get in
+PIPEDRIVE_GET_ALL_ROLES	only looks, at who may get in
+PIPEDRIVE_GET_ALL_TEAMS	only looks
+PIPEDRIVE_GET_ALL_TEAMS_OF_A_USER	only looks
+PIPEDRIVE_GET_ALL_USERS	only looks
+PIPEDRIVE_GET_ALL_USERS_IN_A_TEAM	only looks
+PIPEDRIVE_GET_ALL_USER_CONNECTIONS	only looks
+PIPEDRIVE_GET_ALL_WEBHOOKS	opens later: once its link or key is withheld
+PIPEDRIVE_GET_CURRENT_USER_DATA	only looks
+PIPEDRIVE_GET_DEALS_CONVERT_STATUS	only looks
+PIPEDRIVE_GET_DEAL_USERS	only looks
+PIPEDRIVE_GET_LEAD_CONVERSION_STATUS	only looks
+PIPEDRIVE_GET_LEAD_USERS	only looks
+PIPEDRIVE_GET_ORGANIZATION_USERS	only looks
+PIPEDRIVE_GET_PERMISSION_SET	only looks, at who may get in
+PIPEDRIVE_GET_PERMISSION_SET_ASSIGNMENTS	only looks, at who may get in
+PIPEDRIVE_GET_PERSON_USERS	only looks
+PIPEDRIVE_GET_PRODUCT_IMAGES	opens later: once its link or key is withheld
+PIPEDRIVE_GET_PRODUCT_USERS	only looks
+PIPEDRIVE_GET_ROLE	only looks, at who may get in
+PIPEDRIVE_GET_ROLE_ASSIGNMENTS	only looks, at who may get in
+PIPEDRIVE_GET_ROLE_PIPELINES	only looks, at who may get in
+PIPEDRIVE_GET_ROLE_SETTINGS	only looks, at who may get in
+PIPEDRIVE_GET_SUBSCRIPTION_PAYMENTS	stays: money
+PIPEDRIVE_GET_TEAM	only looks
+PIPEDRIVE_GET_USER	only looks
+PIPEDRIVE_GET_USER_CALL_LOGS	only looks
+PIPEDRIVE_GET_USER_FOLLOWERS	only looks
+PIPEDRIVE_GET_USER_PERMISSIONS	only looks, at who may get in
+PIPEDRIVE_GET_USER_ROLE_ASSIGNMENTS	only looks, at who may get in
+PIPEDRIVE_GET_USER_ROLE_SETTINGS	only looks, at who may get in
+PIPEDRIVE_LIST_DEAL_USERS	only looks
+PIPEDRIVE_LIST_PERMISSION_SET_ASSIGNMENTS	only looks, at who may get in
+PIPEDRIVE_LIST_PERSON_USERS	only looks
+PIPEDRIVE_LIST_PRODUCT_USERS	only looks
+PIPEDRIVE_LIST_ROLE_ASSIGNMENTS	only looks, at who may get in
+PIPEDRIVE_LIST_ROLE_PIPELINE_VISIBILITY	only looks, at who may get in
+PIPEDRIVE_LIST_ROLE_SETTINGS	only looks, at who may get in
+PIPEDRIVE_LIST_USER_FOLLOWERS	only looks
+PIPEDRIVE_LIST_USER_PERMISSIONS	only looks, at who may get in
+PIPEDRIVE_LIST_USER_ROLE_ASSIGNMENTS	only looks, at who may get in
+PIPEDRIVE_LIST_USER_ROLE_SETTINGS	only looks, at who may get in
+PIPEDRIVE_LIST_USER_SETTINGS	only looks
+PIPEDRIVE_ORGANIZATION_ACCESSIBLE_USER_LIST	only looks, at who may get in
+PIPEDRIVE_REQUEST_AUTHORIZATION	stays: who may get in
+PIPEDRIVE_WHO_AM_I	only looks, as its row says
+QUICKBOOKS_CUSTOMER_BALANCE_DETAIL	stays: another reason in its row
+QUICKBOOKS_CUSTOMER_BALANCE_REPORT	stays: another reason in its row
+QUICKBOOKS_GET_BANK_ACCOUNT	stays: another reason in its row
+QUICKBOOKS_GET_BILL_PAYMENT	stays: money
+QUICKBOOKS_GET_CHANGED_ENTITIES	opens later: once its link or key is withheld
+QUICKBOOKS_GET_CREDIT_MEMO_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_DEPOSIT	stays: money
+QUICKBOOKS_GET_ESTIMATE_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_INVOICE_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_PAYMENT	stays: money
+QUICKBOOKS_GET_PAYMENT_METHOD	stays: money
+QUICKBOOKS_GET_PAYMENT_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_PURCHASE_ORDER_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_REFUND_RECEIPT	stays: money
+QUICKBOOKS_GET_REFUND_RECEIPT_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_REPORT_AGED_PAYABLES	stays: money
+QUICKBOOKS_GET_REPORT_AGED_PAYABLE_DETAIL	stays: money
+QUICKBOOKS_GET_SALESRECEIPT_PDF	opens later: once its link or key is withheld
+QUICKBOOKS_GET_TRANSFER	stays: money
+QUICKBOOKS_LIST_CARDS	stays: money
+QUICKBOOKS_LIST_DEPARTMENTS	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_ACCOUNT	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_ACCOUNTS	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_BILLS	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_CUSTOMERS	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_ENTITIES	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_ESTIMATES	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_INVOICES	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_ITEMS	opens later: once its link or key is withheld
+QUICKBOOKS_QUERY_PAYMENTS	stays: money
+QUICKBOOKS_QUERY_VENDORS	opens later: once its link or key is withheld
+QUICKBOOKS_VENDOR_BALANCE_DETAIL	stays: another reason in its row
+QUICKBOOKS_VENDOR_BALANCE_REPORT	stays: another reason in its row
+REDDIT_EXPAND_MORE_COMMENTS	only looks, as its row says
+REDDIT_GET	only looks, as its row says
+REDDIT_GET_REDDIT_USER_ABOUT	only looks
+REDDIT_GET_USERNAME_AVAILABLE	only looks
+REDDIT_GET_USER_COMMENTS_RSS	only looks
+REDDIT_GET_USER_FLAIR	only looks
+REDDIT_LIST_USER_ACTIVITY	only looks
+SALESFORCE_CREATE_BULK_QUERY_JOB	opens by name at setup: KIFF can't tell
+SALESFORCE_DISCOVER_UNIT_TESTS	only looks, as its row says
+SALESFORCE_DOWNLOAD_ATTACHMENT_BODY	opens later: once its link or key is withheld
+SALESFORCE_GET_DASHBOARD_STATUS	only looks
+SALESFORCE_GET_ENHANCED_NOTE_CONTENT	opens later: once its link or key is withheld
+SALESFORCE_GET_FILE_CONTENT	opens later: once its link or key is withheld
+SALESFORCE_GET_FILE_SHARES	only looks
+SALESFORCE_GET_FOLDER_SHARE	only looks
+SALESFORCE_GET_FOLDER_SHARES	only looks
+SALESFORCE_GET_METADATA_DEPLOYMENT_STATUS	only looks
+SALESFORCE_GET_RICH_TEXT_IMAGE	opens later: once its link or key is withheld
+SALESFORCE_GET_SELF_SERVICE_USER_PASSWORD_STATUS	opens later: once its link or key is withheld
+SALESFORCE_GET_UI_API_APPS_USER_NAV_ITEMS	only looks
+SALESFORCE_GET_USER_INFO	only looks
+SALESFORCE_HEAD_ACTIONS_STANDARD	only looks, as its row says
+SALESFORCE_HEAD_APPMENU_SALESFORCE1	only looks, as its row says
+SALESFORCE_HEAD_PROCESS_RULES_S_OBJECT	only looks, as its row says
+SALESFORCE_HEAD_QUICK_ACTIONS	only looks, as its row says
+SALESFORCE_HEAD_SOBJECTS_GLOBAL_DESCRIBE_LAYOUTS	only looks, as its row says
+SALESFORCE_HEAD_SOBJECTS_QUICK_ACTION	only looks, as its row says
+SALESFORCE_HEAD_SOBJECTS_USER_PASSWORD	opens later: once its link or key is withheld
+SALESFORCE_HEAD_SOBJECT_QUICK_ACTION_DEFAULT_VALUES	only looks, as its row says
+SALESFORCE_LIST_FOLDER_SHARE_RECIPIENTS	only looks
+SALESFORCE_PARAMETERIZED_SEARCH	only looks, as its row says
+SALESFORCE_POST_PARAMETERIZED_SEARCH	only looks, as its row says
+SALESFORCE_RUN_REPORT	opens by name at setup: with its query fixed on the Card
+SALESFORCE_RUN_REPORT_ASYNC	opens by name at setup: it starts something
+SALESFORCE_RUN_REPORT_WITH_OVERRIDES	opens by name at setup: with its query fixed on the Card
+SALESFORCE_RUN_SOQL_QUERY	opens by name at setup: with its query fixed on the Card
+SALESFORCE_SOBJECT_USER_PASSWORD	stays: keys and sign-ins
+SALESFORCE_TOOLING_QUERY	opens by name at setup: with its query fixed on the Card
+SALESFORCE_WHO_AM_I	only looks, as its row says
+SENTRY_ACCESS_PROJECT_INFORMATION	opens later: once its link or key is withheld
+SENTRY_FETCH_ORGANIZATION_RELEASE_THRESHOLD_STATUSES	only looks
+SENTRY_GET_SCIM_GROUP_BY_TEAM_ID	only looks
+SENTRY_GET_TEAM_MEMBERS_BY_ID_OR_SLUG	only looks
+SENTRY_LIST_AN_ORGANIZATION_S_CLIENT_KEYS	stays shut: the link or key is the whole answer
+SENTRY_LIST_A_PROJECTS_USER_FEEDBACK	only looks
+SENTRY_LIST_ORGANIZATION_MEMBERS	only looks
+SENTRY_LIST_ORGANIZATION_USER_TEAMS	only looks
+SENTRY_LIST_PROJECT_USERS	only looks
+SENTRY_LIST_SCIM_V2_ORGANIZATION_USERS	only looks
+SENTRY_LIST_TEAMS_IN_ORGANIZATION	only looks
+SENTRY_RETRIEVE_DATA_FORWARDERS_FOR_AN_ORGANIZATION	only looks
+SENTRY_RETRIEVE_ORGANIZATION_MEMBER	only looks
+SENTRY_RETRIEVE_PAGINATED_REPOSITORY_TOKENS	opens later: once its link or key is withheld
+SENTRY_RETRIEVE_PROJECT_KEYS_BY_ORG_AND_PROJECT	stays shut: the link or key is the whole answer
+SENTRY_RETRIEVE_PROJECT_KEY_DETAILS	stays shut: the link or key is the whole answer
+SENTRY_RETRIEVE_PROJECT_MEMBERS_LIST	only looks
+SENTRY_RETRIEVE_PROJECT_TEAMS	only looks
+SENTRY_RETRIEVE_TEAM_INFO_VIA_ORGANIZATION_ID_OR_SLUG	only looks
+SENTRY_RETRIEVE_TEAM_PROJECTS	only looks
+SENTRY_RETRIEVE_USER_EMAIL_INFORMATION	only looks
+SENTRY_RETRIEVE_USER_VIA_SCIM_API	only looks
+SENTRY_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
+SENTRY_VIEW_ORGANIZATION_NOTIFICATION_ACTIONS	only looks, as its row says
+SEVDESK_CHECK_CUSTOMER_NUMBER_AVAILABILITY	only looks, as its row says
+SEVDESK_DOWNLOAD_DOCUMENT	opens later: once its link or key is withheld
+SEVDESK_EXPORT_CREDIT_NOTE_CSV	only looks
+SEVDESK_GET_CREDIT_NOTES	only looks
+SEVDESK_GET_CREDIT_NOTE_POSITIONS	only looks
+SEVDESK_GET_EXPORT_INVOICECSV	only looks
+SEVDESK_GET_EXPORT_TRANSACTIONS_CSV	only looks
+SEVDESK_GET_PAYMENT_METHODS	stays: money
+SEVDESK_RENDER_INVOICE	opens later: once its link or key is withheld
+SHOPIFY_CALCULATE_REFUND	stays: money
+SHOPIFY_GET_ABANDONMENT	opens later: once its link or key is withheld
+SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID	opens later: once its link or key is withheld
+SHOPIFY_GET_APPLICATION_CHARGES	stays: money
+SHOPIFY_GET_APPLICATION_CHARGE_BY_ID	stays: money
+SHOPIFY_GET_BULK_OPERATION	opens later: once its link or key is withheld
+SHOPIFY_GET_CHECKOUT_PAYMENT	stays: money
+SHOPIFY_GET_CURRENT_USER	stays: another reason in its row
+SHOPIFY_GET_CUSTOMER_ORDERS	opens later: once its link or key is withheld
+SHOPIFY_GET_DRAFT_ORDER	opens later: once its link or key is withheld
+SHOPIFY_GET_GIFT_CARDS	stays: money
+SHOPIFY_GET_GIFT_CARDS_COUNT	stays: money
+SHOPIFY_GET_GIFT_CARD_BY_ID	stays: money
+SHOPIFY_GET_ORDER	opens later: once its link or key is withheld
+SHOPIFY_GET_ORDERS_WITH_FILTERS	opens later: once its link or key is withheld
+SHOPIFY_GET_ORDER_REFUNDS	stays: money
+SHOPIFY_GET_ORDER_REFUND_BY_ID	stays: money
+SHOPIFY_GET_PAYMENTS_BALANCE	stays: money
+SHOPIFY_GET_PAYMENTS_PAYOUT	stays: money
+SHOPIFY_GET_PAYMENT_DISPUTE	stays: money
+SHOPIFY_GET_RECURRING_APPLICATION_CHARGE	stays: money
+SHOPIFY_GET_RECURRING_APPLICATION_CHARGES	stays: money
+SHOPIFY_GET_USAGE_CHARGE	stays: money
+SHOPIFY_GET_USER	stays: another reason in its row
+SHOPIFY_GET_WEBHOOK	stays: another reason in its row
+SHOPIFY_GET_WEBHOOK_SUBSCRIPTIONS_COUNT	stays: another reason in its row
+SHOPIFY_LIST_BULK_OPERATIONS	opens later: once its link or key is withheld
+SHOPIFY_LIST_DRAFT_ORDERS	opens later: once its link or key is withheld
+SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS	stays: money
+SHOPIFY_LIST_PAYMENTS_PAYOUTS	stays: money
+SHOPIFY_LIST_PAYMENT_DISPUTES	stays: money
+SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES	stays: money
+SHOPIFY_LIST_USAGE_CHARGES	stays: money
+SHOPIFY_LIST_USERS	stays: another reason in its row
+SHOPIFY_QUERY_CURRENT_BULK_OPERATION	opens later: once its link or key is withheld
+SHOPIFY_QUERY_EVENTS_COUNT	stays: another reason in its row
+SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB	stays: another reason in its row
+SHOPIFY_QUERY_SHOP_PAY_PAYMENT_REQUEST_RECEIPTS	stays: money
+SHOPIFY_QUERY_WEBHOOK_SUBSCRIPTION	stays: another reason in its row
+SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT	stays: another reason in its row
+SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES	stays: another reason in its row
+SHOPIFY_RUN_ANALYTICS_QUERY	stays: another reason in its row
+SHOPIFY_SEARCHES_FOR_GIFT_CARDS	stays: money
+SLACKBOT_DOWNLOAD_FILE	opens later: once its link or key is withheld
+SLACKBOT_FETCH_TEAM_INFO	stays: another reason in its row
+SLACKBOT_FIND_USERS	stays: another reason in its row
+SLACKBOT_FIND_USER_BY_EMAIL_ADDRESS	stays: another reason in its row
+SLACKBOT_GET_BOT_USER	stays: another reason in its row
+SLACKBOT_GET_REMINDER	stays: another reason in its row
+SLACKBOT_GET_TEAM_PROFILE	stays: another reason in its row
+SLACKBOT_GET_UNREAD_MESSAGES_FROM_USER	stays: another reason in its row
+SLACKBOT_GET_USER_DND_STATUS	stays: another reason in its row
+SLACKBOT_GET_USER_PRESENCE	stays: another reason in its row
+SLACKBOT_LIST_ALL_USERS	stays: another reason in its row
+SLACKBOT_LIST_REMINDERS	stays: another reason in its row
+SLACKBOT_LIST_USER_GROUPS	stays: another reason in its row
+SLACKBOT_LIST_USER_GROUP_MEMBERS	stays: another reason in its row
+SLACKBOT_LIST_USER_REACTIONS	stays: another reason in its row
+SLACKBOT_RETRIEVE_CONVERSATION_MEMBERS_LIST	stays: another reason in its row
+SLACKBOT_RETRIEVE_CURRENT_USER_DND_STATUS	stays: another reason in its row
+SLACKBOT_RETRIEVE_DETAILED_USER_INFORMATION	stays: another reason in its row
+SLACKBOT_RETRIEVE_USER_PROFILE_INFORMATION	stays: another reason in its row
+SLACKBOT_TEST_AUTH	stays: another reason in its row
+SLACK_ADMIN_CONVERSATIONS_SEARCH	stays: another reason in its row
+SLACK_API_TEST	stays: another reason in its row
+SLACK_ASSISTANT_SEARCH_CONTEXT	stays: another reason in its row
+SLACK_ASSISTANT_SEARCH_INFO	stays: another reason in its row
+SLACK_DOWNLOAD_SLACK_FILE	opens later: once its link or key is withheld
+SLACK_FETCH_TEAM_INFO	stays: another reason in its row
+SLACK_FIND_USERS	stays: another reason in its row
+SLACK_FIND_USER_BY_EMAIL_ADDRESS	stays: another reason in its row
+SLACK_GET_BOT_USER	stays: another reason in its row
+SLACK_GET_REMINDER	stays: another reason in its row
+SLACK_GET_TEAM_PROFILE	stays: another reason in its row
+SLACK_GET_UNREAD_MESSAGES_FROM_USER	stays: another reason in its row
+SLACK_GET_USER_DND_STATUS	stays: another reason in its row
+SLACK_GET_USER_PRESENCE	stays: another reason in its row
+SLACK_LIST_ADMIN_APPS_APPROVED	stays: people, or who may get in
+SLACK_LIST_ADMIN_APPS_REQUESTS	stays: people, or who may get in
+SLACK_LIST_ALL_USERS	stays: another reason in its row
+SLACK_LIST_APPROVED_WORKSPACE_INVITE_REQUESTS	stays: another reason in its row
+SLACK_LIST_AUTH_TEAMS	stays: another reason in its row
+SLACK_LIST_DENIED_WORKSPACE_INVITE_REQUESTS	stays: another reason in its row
+SLACK_LIST_ENTERPRISE_TEAMS	stays: another reason in its row
+SLACK_LIST_IDP_GROUPS_LINKED_TO_CHANNEL	stays: people, or who may get in
+SLACK_LIST_PENDING_WORKSPACE_INVITE_REQUESTS	stays: another reason in its row
+SLACK_LIST_REMINDERS	stays: another reason in its row
+SLACK_LIST_USER_GROUPS	stays: another reason in its row
+SLACK_LIST_USER_GROUP_MEMBERS	stays: another reason in its row
+SLACK_LIST_USER_REACTIONS	stays: another reason in its row
+SLACK_LIST_WORKSPACE_USERS	stays: another reason in its row
+SLACK_RETRIEVE_A_USER_S_IDENTITY_DETAILS	stays: another reason in its row
+SLACK_RETRIEVE_CONVERSATION_MEMBERS_LIST	stays: another reason in its row
+SLACK_RETRIEVE_CURRENT_USER_DND_STATUS	stays: another reason in its row
+SLACK_RETRIEVE_DETAILED_USER_INFORMATION	stays: another reason in its row
+SLACK_RETRIEVE_USER_PROFILE_INFORMATION	stays: another reason in its row
+SLACK_SCIM_GET_CONFIG	stays: another reason in its row
+SLACK_TEST_AUTH	stays: another reason in its row
+SLACK_WHO_AM_I	stays: another reason in its row
+STRIPE_CREATE_PREVIEW_INVOICE	stays: another reason in its row
+STRIPE_DOWNLOAD_FILE_CONTENTS	opens later: once its link or key is withheld
+STRIPE_DOWNLOAD_QUOTE_PDF	opens later: once its link or key is withheld
+STRIPE_GET_APPLE_PAY_DOMAIN	stays: money
+STRIPE_GET_CHARGES_CHARGE_DISPUTE	stays: money
+STRIPE_GET_CHARGES_CHARGE_REFUNDS_REFUND	stays: money
+STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES	stays: another reason in its row
+STRIPE_GET_CREDIT_NOTES_ID	opens later: once its link or key is withheld
+STRIPE_GET_CREDIT_NOTES_PREVIEW	stays: another reason in its row
+STRIPE_GET_CREDIT_NOTES_PREVIEW_LINES	stays: another reason in its row
+STRIPE_GET_CUSTOMERS_CUSTOMER_BANK_ACCOUNTS	stays: another reason in its row
+STRIPE_GET_CUSTOMERS_CUSTOMER_BANK_ACCOUNTS_ID	stays: another reason in its row
+STRIPE_GET_CUSTOMERS_CUSTOMER_CARDS	stays: money
+STRIPE_GET_CUSTOMERS_CUSTOMER_CARDS_ID	stays: money
+STRIPE_GET_CUSTOMERS_CUSTOMER_PAYMENT_METHODS	stays: money
+STRIPE_GET_CUSTOMERS_CUSTOMER_PAYMENT_METHODS_PAYMENT_METHOD	stays: money
+STRIPE_GET_FILES_FILE	opens later: once its link or key is withheld
+STRIPE_GET_FILE_LINKS_LINK	stays shut: the link or key is the whole answer
+STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION	opens later: once its link or key is withheld
+STRIPE_GET_INVOICES_INVOICE	opens later: once its link or key is withheld
+STRIPE_GET_INVOICE_PAYMENTS_ID	stays: money
+STRIPE_GET_PAYMENT_ATTEMPT_RECORDS_ID	stays: money
+STRIPE_GET_PAYMENT_INTENT_AMOUNT_DETAILS_LINE_ITEMS	stays: money
+STRIPE_GET_PAYMENT_LINK	stays: money
+STRIPE_GET_PAYMENT_LINKS_PAYMENT_LINK_LINE_ITEMS	stays: money
+STRIPE_GET_PAYMENT_METHOD	stays: money
+STRIPE_GET_PAYMENT_METHOD_CONFIGURATION	stays: money
+STRIPE_GET_PAYMENT_METHOD_DOMAIN	stays: money
+STRIPE_GET_PAYMENT_RECORD	stays: money
+STRIPE_GET_PAYOUT	stays: money
+STRIPE_GET_REFUNDS_REFUND	stays: money
+STRIPE_GET_SETUP_INTENT	opens later: once its link or key is withheld
+STRIPE_GET_TRANSFER_REVERSAL	stays: money
+STRIPE_GET_V1_INVOICE_PAYMENTS_OVERVIEW2	stays: money
+STRIPE_GET_V1_PAYMENT_METHODS_PAYMENT_METHODS2	stays: money
+STRIPE_GET_V1_PAYMENT_METHOD_CONFIGS_LIST_PAYMENT_METHOD2	stays: money
+STRIPE_GET_V1_PAYMENT_METHOD_DOMAINS	stays: money
+STRIPE_LIST_APPLE_PAY_DOMAINS	stays: money
+STRIPE_LIST_CHARGES	opens later: once its link or key is withheld
+STRIPE_LIST_CHARGE_REFUNDS	stays: money
+STRIPE_LIST_CHECKOUT_SESSIONS	opens later: once its link or key is withheld
+STRIPE_LIST_CREDIT_NOTES	opens later: once its link or key is withheld
+STRIPE_LIST_FILES	opens later: once its link or key is withheld
+STRIPE_LIST_FILE_LINKS	stays shut: the link or key is the whole answer
+STRIPE_LIST_FORWARDING_REQUESTS	stays: another reason in its row
+STRIPE_LIST_INVOICES	opens later: once its link or key is withheld
+STRIPE_LIST_INVOICE_PAYMENTS	stays: money
+STRIPE_LIST_PAYMENT_ATTEMPT_RECORDS	stays: money
+STRIPE_LIST_PAYMENT_INTENTS	stays: money
+STRIPE_LIST_PAYMENT_LINKS	stays: money
+STRIPE_LIST_PAYOUTS	stays: money
+STRIPE_LIST_REFUNDS	stays: money
+STRIPE_LIST_SETUP_INTENTS	opens later: once its link or key is withheld
+STRIPE_LIST_TRANSFERS	stays: money
+STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS	stays: another reason in its row
+STRIPE_RETRIEVE_CHARGE	opens later: once its link or key is withheld
+STRIPE_RETRIEVE_CHECKOUT_SESSION	opens later: once its link or key is withheld
+STRIPE_RETRIEVE_PAYMENT_INTENT	stays: money
+STRIPE_SEARCH_CHARGES	opens later: once its link or key is withheld
+STRIPE_SEARCH_INVOICES	opens later: once its link or key is withheld
+STRIPE_SEARCH_PAYMENT_INTENTS	stays: money
+STRIPE_WHO_AM_I	stays: another reason in its row
+SUPABASE_ALPHA_GET_THIRD_PARTY_INTEGRATION	opens later: once its link or key is withheld
+SUPABASE_ALPHA_LIST_THIRD_PARTY_AUTH_INTEGRATIONS	opens later: once its link or key is withheld
+SUPABASE_BETA_AUTHORIZE_USER_THROUGH_OAUTH	stays: keys and sign-ins
+SUPABASE_BETA_CHECK_VANITY_SUBDOMAIN_AVAILABILITY	only looks, as its row says
+SUPABASE_BETA_GET_PROJECT_NETWORK_BANS	only looks, as its row says
+SUPABASE_BETA_GET_PROJECT_NETWORK_RESTRICTIONS	only looks, as its row says
+SUPABASE_BETA_GET_PROJECT_PGSODIUM_CONFIG	opens later: once its link or key is withheld
+SUPABASE_BETA_GET_PROJECT_SSL_ENFORCEMENT_CONFIG	only looks, as its row says
+SUPABASE_BETA_GET_VANITY_SUBDOMAIN_CONFIG	only looks, as its row says
+SUPABASE_DOWNLOAD_PRIVATE_OBJECT	opens later: once its link or key is withheld
+SUPABASE_DOWNLOAD_PUBLIC_OBJECT	opens later: once its link or key is withheld
+SUPABASE_DOWNLOAD_SIGNED_OBJECT	opens later: once its link or key is withheld
+SUPABASE_DOWNLOAD_STORAGE_OBJECT	opens later: once its link or key is withheld
+SUPABASE_GENERATE_TYPESCRIPT_TYPES	opens by name at setup: KIFF can't tell
+SUPABASE_GETS_PROJECT_S_AUTH_CONFIG	opens later: once its link or key is withheld
+SUPABASE_GETS_PROJECT_S_SERVICE_HEALTH_STATUS	only looks
+SUPABASE_GET_AUTH_CONFIG	opens later: once its link or key is withheld
+SUPABASE_GET_JIT_ACCESS	stays: people, or who may get in
+SUPABASE_GET_JIT_ACCESS_CONFIG	stays: people, or who may get in
+SUPABASE_GET_PROJECT_API_KEY	opens later: once its link or key is withheld
+SUPABASE_GET_PROJECT_API_KEYS	stays shut: the link or key is the whole answer
+SUPABASE_GET_PROJECT_POSTGREST_CONFIG	opens later: once its link or key is withheld
+SUPABASE_GET_PROJECT_READONLY_MODE_STATUS	only looks
+SUPABASE_GET_PROJECT_SIGNING_KEYS	opens later: once its link or key is withheld
+SUPABASE_GET_PROJECT_UPGRADE_STATUS	only looks
+SUPABASE_GET_RESUMABLE_UPLOAD_STATUS	only looks
+SUPABASE_GET_RESUMABLE_UPLOAD_STATUS_SIGNED	only looks
+SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS	only looks, as its row says
+SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS_WITH_ID	only looks, as its row says
+SUPABASE_INVOKE_READ_ONLY_FUNCTION	opens by name at setup: with its query fixed on the Card
+SUPABASE_LIST_JIT_ACCESS	stays: people, or who may get in
+SUPABASE_LIST_ORGANIZATION_MEMBERS	only looks
+SUPABASE_RENDER_AUTHENTICATED_IMAGE	opens later: once its link or key is withheld
+SUPABASE_RENDER_PUBLIC_IMAGE	opens by name at setup: KIFF can't tell
+SUPABASE_RENDER_SIGNED_IMAGE	opens later: once its link or key is withheld
+SUPABASE_RUN_READ_ONLY_QUERY	opens by name at setup: with its query fixed on the Card
+SUPABASE_SELECT_FROM_TABLE	only looks, as its row says
+TELEGRAM_GET_CHAT_MEMBER	only looks
+TELEGRAM_GET_CHAT_MEMBERS_COUNT	only looks
+TRELLO_GET_ACTIONS_MEMBER_BY_ID_ACTION	stays: people, or who may get in
+TRELLO_GET_ACTIONS_MEMBER_BY_ID_ACTION_BY_FIELD	stays: people, or who may get in
+TRELLO_GET_ACTIONS_MEMBER_CREATOR_BY_ID_ACTION	stays: people, or who may get in
+TRELLO_GET_ACTIONS_MEMBER_CREATOR_BY_ID_ACTION_BY_FIELD	stays: people, or who may get in
+TRELLO_GET_BOARDS_MEMBERSHIPS_BY_ID_BOARD	only looks
+TRELLO_GET_BOARDS_MEMBERSHIPS_BY_ID_BOARD_BY_ID_MEMBERSHIP	only looks
+TRELLO_GET_BOARDS_MEMBERS_BY_ID_BOARD	stays: people, or who may get in
+TRELLO_GET_BOARDS_MEMBERS_INVITED_BY_ID_BOARD	only looks, at who may get in
+TRELLO_GET_BOARDS_MEMBERS_INVITED_BY_ID_BOARD_BY_FIELD	only looks, at who may get in
+TRELLO_GET_CARDS_MEMBERS_BY_ID_CARD	stays: people, or who may get in
+TRELLO_GET_CARDS_MEMBERS_VOTED_BY_ID_CARD	stays: people, or who may get in
+TRELLO_GET_MEMBERS_BOARDS_INVITED_BY_ID_MEMBER	only looks, at who may get in
+TRELLO_GET_MEMBERS_BOARDS_INVITED_BY_ID_MEMBER_BY_FIELD	only looks, at who may get in
+TRELLO_GET_MEMBERS_BY_ID_MEMBER	stays: people, or who may get in
+TRELLO_GET_MEMBERS_BY_ID_MEMBER_BY_FIELD	stays: people, or who may get in
+TRELLO_GET_MEMBERS_ME	stays: people, or who may get in
+TRELLO_GET_MEMBERS_ORGANIZATIONS_INVITED_BY_ID_MEMBER	only looks, at who may get in
+TRELLO_GET_MEMBERS_TOKENS_BY_ID_MEMBER	opens later: once its link or key is withheld
+TRELLO_GET_MEMBER_INVITED_ORG	only looks, at who may get in
+TRELLO_GET_NOTIFICATIONS_MEMBER_BY_ID_NOTIFICATION	stays: people, or who may get in
+TRELLO_GET_NOTIFICATIONS_MEMBER_BY_ID_NOTIFICATION_BY_FIELD	stays: people, or who may get in
+TRELLO_GET_NOTIFICATIONS_MEMBER_CREATOR_BY_ID_NOTIFICATION	stays: people, or who may get in
+TRELLO_GET_NOTIFICATIONS_MEMBER_CREATOR_BY_ID_NOTIFICATION_B	stays: people, or who may get in
+TRELLO_GET_ORGANIZATIONS_MEMBERSHIPS_BY_ID_ORG	only looks
+TRELLO_GET_ORGANIZATIONS_MEMBERS_BY_ID_ORG	stays: people, or who may get in
+TRELLO_GET_ORGANIZATIONS_MEMBERS_INVITED_BY_ID_ORG	only looks, at who may get in
+TRELLO_GET_ORGANIZATIONS_MEMBERS_INVITED_BY_ID_ORG_BY_FIELD	only looks, at who may get in
+TRELLO_GET_ORG_MEMBERSHIP	only looks
+TRELLO_GET_ORG_NEW_BILLABLE_GUESTS_BY_BOARD	stays: people, or who may get in
+TRELLO_GET_SEARCH_MEMBERS	stays: people, or who may get in
+TRELLO_GET_TOKENS_BY_TOKEN	stays: another reason in its row
+TRELLO_GET_TOKENS_BY_TOKEN_BY_FIELD	stays: another reason in its row
+TRELLO_GET_TOKENS_MEMBER_BY_TOKEN	opens later: once its link or key is withheld
+TRELLO_GET_TOKENS_MEMBER_BY_TOKEN_BY_FIELD	opens later: once its link or key is withheld
+TRELLO_GET_TOKENS_WEBHOOKS_BY_TOKEN	opens later: once its link or key is withheld
+TRELLO_GET_TOKENS_WEBHOOKS_BY_TOKEN_BY_ID_WEBHOOK	opens later: once its link or key is withheld
+TRELLO_GET_WEBHOOKS_BY_ID_WEBHOOK	opens later: once its link or key is withheld
+TRELLO_GET_WEBHOOKS_BY_ID_WEBHOOK_BY_FIELD	opens later: once its link or key is withheld
+TRELLO_WHO_AM_I	only looks, as its row says
+TYPEFORM_GET_ALL_RESPONSE_FILES	opens later: once its link or key is withheld
+TYPEFORM_GET_WEBHOOK	opens later: once its link or key is withheld
+TYPEFORM_LIST_WEBHOOKS	opens later: once its link or key is withheld
+WHATSAPP_DOWNLOAD_MEDIA	opens later: once its link or key is withheld
+WHATSAPP_GET_ASSIGNED_USERS	only looks
+WHATSAPP_GET_CALL_PERMISSIONS	only looks, at who may get in
+WHATSAPP_GET_FLOW_ASSETS	opens later: once its link or key is withheld
+WHATSAPP_GET_OFFICIAL_BUSINESS_ACCOUNT_STATUS	only looks
+WHATSAPP_GET_TEMPLATE_STATUS	only looks
+WHATSAPP_LIST_BLOCKED_USERS	only looks
+WHATSAPP_WHO_AM_I	only looks, as its row says
+WISE_LIST_TRANSFERS	stays: money
+WRIKE_GET_ALL_WEBHOOKS	opens later: once its link or key is withheld
+WRIKE_GET_ATTACHMENTS_DOWNLOAD	opens later: once its link or key is withheld
+WRIKE_GET_ATTACHMENTS_URL	opens later: once its link or key is withheld
+WRIKE_GET_JOB_ROLES	only looks, at who may get in
+WRIKE_GET_SPECIFIC_USER	only looks
+WRIKE_GET_WEBHOOK_BY_ID	opens later: once its link or key is withheld
+WRIKE_QUERY_INVITATIONS	stays: people, or who may get in
+WRIKE_QUERY_JOB_ROLES	only looks, at who may get in
+YOUTUBE_LIST_USER_PLAYLISTS	only looks
+YOUTUBE_LIST_USER_SUBSCRIPTIONS	only looks
+YOUTUBE_LOAD_CAPTIONS	opens later: once its link or key is withheld
+ZENDESK_APPLY_ZENDESK_MACRO	only looks, as its row says
+ZENDESK_AUTOCOMPLETE_PROBLEMS	only looks, as its row says
+ZENDESK_AUTOCOMPLETE_USERS	only looks
+ZENDESK_CHECK_HOST_MAPPING_VALIDITY_FOR_EXISTING_BRAND	only looks, as its row says
+ZENDESK_COUNT_DELETED_USERS	only looks
+ZENDESK_COUNT_USER_CCD_TICKETS	only looks
+ZENDESK_CREATE_AUTOCOMPLETE_TAGS	opens by name at setup: KIFF can't tell
+ZENDESK_CREATE_SUSPENDED_TICKETS_EXPORT	opens by name at setup: it starts something
+ZENDESK_CREATE_VIEWS_PREVIEW	opens by name at setup: KIFF can't tell
+ZENDESK_CREATE_VIEWS_PREVIEW_COUNT	opens by name at setup: KIFF can't tell
+ZENDESK_DETECT_BEST_LOCALE	only looks, as its row says
+ZENDESK_DOWNLOAD_ATTACHMENT	opens later: once its link or key is withheld
+ZENDESK_GET_ATTACHMENT	opens later: once its link or key is withheld
+ZENDESK_GET_CURRENT_OAUTH_TOKEN	opens later: once its link or key is withheld
+ZENDESK_GET_DELETED_USER	only looks
+ZENDESK_GET_END_USER_IDENTITIES	only looks
+ZENDESK_GET_END_USER_IDENTITY	only looks
+ZENDESK_GET_GROUPS_USERS_COUNT	only looks
+ZENDESK_GET_GROUP_MEMBERSHIP	only looks
+ZENDESK_GET_GROUP_MEMBERSHIPS	only looks
+ZENDESK_GET_GROUP_MEMBERSHIPS_BY_GROUP	only looks
+ZENDESK_GET_GROUP_USERS	only looks
+ZENDESK_GET_INCREMENTAL_USERS	only looks
+ZENDESK_GET_INCREMENTAL_USERS_CURSOR	only looks
+ZENDESK_GET_JOB_STATUSES	only looks
+ZENDESK_GET_JOB_STATUSES2	only looks
+ZENDESK_GET_ORGANIZATION_MEMBERSHIP2	only looks
+ZENDESK_GET_ORGANIZATION_USERS	only looks
+ZENDESK_GET_ORGANIZATION_USERS_COUNT	only looks
+ZENDESK_GET_REQUESTS_COMMENT	opens later: once its link or key is withheld
+ZENDESK_GET_REQUEST_COMMENTS	opens later: once links in free text are left out, and tested
+ZENDESK_GET_SEARCH_EXPORT	only looks
+ZENDESK_GET_TICKET_COLLABORATORS	stays: people, or who may get in
+ZENDESK_GET_TICKET_COMMENTS	opens later: once links in free text are left out, and tested
+ZENDESK_GET_USER	only looks
+ZENDESK_GET_USERS_ASSIGNED_TICKETS	only looks
+ZENDESK_GET_USERS_AUTOCOMPLETE	only looks
+ZENDESK_GET_USERS_BRAND_AGENTS	only looks
+ZENDESK_GET_USERS_CCD_TICKETS	only looks
+ZENDESK_GET_USERS_COMPLIANCE_DELETION_STATUSES	only looks
+ZENDESK_GET_USERS_COUNT	only looks
+ZENDESK_GET_USERS_FOLLOWED_TICKETS	only looks
+ZENDESK_GET_USERS_GROUPS	only looks
+ZENDESK_GET_USERS_GROUPS_COUNT	only looks
+ZENDESK_GET_USERS_GROUP_MEMBERSHIPS	only looks
+ZENDESK_GET_USERS_GROUP_MEMBERSHIPS_BY_ID	only looks
+ZENDESK_GET_USERS_IDENTITIES2	only looks
+ZENDESK_GET_USERS_ME_SESSION	opens later: once its link or key is withheld
+ZENDESK_GET_USERS_ME_SETTINGS	only looks
+ZENDESK_GET_USERS_ORGANIZATIONS	only looks
+ZENDESK_GET_USERS_ORGANIZATIONS_COUNT	only looks
+ZENDESK_GET_USERS_ORGANIZATION_MEMBERSHIPS	only looks
+ZENDESK_GET_USERS_ORGANIZATION_MEMBERSHIPS2	only looks
+ZENDESK_GET_USERS_ORGANIZATION_SUBSCRIPTIONS	only looks
+ZENDESK_GET_USERS_PASSWORD_REQUIREMENTS	opens later: once its link or key is withheld
+ZENDESK_GET_USERS_PROFILES	only looks
+ZENDESK_GET_USERS_RELATED	only looks
+ZENDESK_GET_USERS_REQUESTED_TICKETS	only looks
+ZENDESK_GET_USERS_REQUESTS	only looks
+ZENDESK_GET_USERS_SKIPS	only looks
+ZENDESK_GET_USERS_TAGS	only looks
+ZENDESK_GET_USER_ENTITLEMENTS_FULL	only looks
+ZENDESK_GET_USER_EVENTS	only looks
+ZENDESK_GET_USER_FIELDS	only looks
+ZENDESK_GET_USER_FIELDS_SHOW_MANY	only looks
+ZENDESK_GET_USER_FIELD_BY_ID	only looks
+ZENDESK_GET_USER_FIELD_OPTIONS	only looks
+ZENDESK_GET_USER_PROFILES2	only looks
+ZENDESK_GET_USER_PROFILES_EVENTS2	only looks
+ZENDESK_GET_USER_SESSIONS	opens later: once its link or key is withheld
+ZENDESK_GET_USER_TICKETS_ASSIGNED_COUNT	only looks
+ZENDESK_GET_VIEWS_EXPORT	opens by name at setup: it starts something
+ZENDESK_GET_ZENDESK_SHARING_AGREEMENTS	stays: people, or who may get in
+ZENDESK_LIST_ASSIGNABLE_GROUP_MEMBERSHIPS	only looks
+ZENDESK_LIST_ASSIGNABLE_GROUP_MEMBERSHIPS_BY_GROUP	only looks
+ZENDESK_LIST_DELETED_USERS	only looks
+ZENDESK_LIST_ORGANIZATION_MEMBERSHIPS	only looks
+ZENDESK_LIST_ORGANIZATION_MEMBERSHIPS_BY_ORGANIZATION	only looks
+ZENDESK_LIST_USER_IDENTITIES	only looks
+ZENDESK_LIST_WEBHOOK_INVOCATIONS	opens later: once its link or key is withheld
+ZENDESK_LIST_ZENDESK_ACCESS_RULES	stays: people, or who may get in
+ZENDESK_LIST_ZENDESK_PERMISSION_POLICIES	only looks, at who may get in
+ZENDESK_LIST_ZENDESK_USERS	only looks
+ZENDESK_SEARCH_ZENDESK_USERS	only looks
+ZENDESK_SHOW_ACCESS_RULE	stays: people, or who may get in
+ZENDESK_SHOW_MANY_JOB_STATUSES	only looks
+ZENDESK_SHOW_MANY_USERS	only looks
+ZENDESK_SHOW_PERMISSION_POLICY	only looks, at who may get in
+ZENDESK_VERIFY_SUBDOMAIN_AVAILABILITY	only looks, as its row says
+ZOHO_BOOKS_BULK_EXPORT_INVOICES_PDF	its row says it hands out a link
+ZOHO_BOOKS_BULK_PRINT_INVOICES	opens by name at setup: KIFF can't tell
+ZOHO_BOOKS_CONVERT_PURCHASE_ORDER_TO_BILL	opens by name at setup: KIFF can't tell
+ZOHO_BOOKS_EXPORT_BULK_ESTIMATES_PDF	its row says it hands out a link
+ZOHO_BOOKS_EXPORT_SALES_ORDERS_PDF	its row says it hands out a link
+ZOHO_BOOKS_GET_BANK_ACCOUNT	opens later: once its link or key is withheld
+ZOHO_BOOKS_GET_CREDIT_NOTE	only looks
+ZOHO_BOOKS_GET_PAYMENT_REMINDER_MAIL_CONTENT_FOR_INVOICE	stays: money
+ZOHO_BOOKS_GET_PROJECT_USER	only looks
+ZOHO_BOOKS_GET_USER	only looks
+ZOHO_BOOKS_GET_VENDOR_CREDIT_REFUND	stays: money
+ZOHO_BOOKS_LIST_BANK_ACCOUNTS	opens later: once its link or key is withheld
+ZOHO_BOOKS_LIST_BANK_ACCOUNT_STATEMENTS	opens later: once its link or key is withheld
+ZOHO_BOOKS_LIST_BILL_PAYMENTS	stays: money
+ZOHO_BOOKS_LIST_CONTACT_REFUNDS	stays: money
+ZOHO_BOOKS_LIST_CREDIT_NOTES	only looks
+ZOHO_BOOKS_LIST_CREDIT_NOTE_REFUNDS	stays: money
+ZOHO_BOOKS_LIST_CUSTOMER_PAYMENTS	stays: money
+ZOHO_BOOKS_LIST_CUSTOMER_PAYMENT_REFUNDS	stays: money
+ZOHO_BOOKS_LIST_INVOICE_PAYMENTS	stays: money
+ZOHO_BOOKS_LIST_PROJECT_USERS	only looks
+ZOHO_BOOKS_LIST_USERS	only looks
+ZOHO_BOOKS_LIST_VENDOR_CREDIT_REFUNDS	stays: money
+ZOHO_BOOKS_LIST_VENDOR_CREDIT_REFUNDS2	stays: money
+ZOHO_BOOKS_LIST_VENDOR_PAYMENTS	stays: money
+ZOHO_BOOKS_LIST_VENDOR_PAYMENT_REFUNDS	stays: money
+ZOHO_BOOKS_PRINT_BULK_ESTIMATES	opens by name at setup: KIFF can't tell
+ZOHO_BOOKS_PRINT_BULK_SALES_ORDERS	opens by name at setup: KIFF can't tell
+ZOHO_DOWNLOAD_RECORD_ATTACHMENT	opens later: once its link or key is withheld
+ZOHO_DOWNLOAD_RECORD_EMAIL_ATTACHMENT	opens later: once its link or key is withheld
+ZOHO_DOWNLOAD_RECORD_PHOTO	opens later: once its link or key is withheld
+ZOHO_EXPORT_AUDIT_LOGS	opens by name at setup: it starts something
+ZOHO_GET_AUDIT_LOG_EXPORT	to be read again
+ZOHO_GET_USER	only looks
+ZOHO_GET_ZOHO_USERS	only looks
+ZOHO_INVOICE_EXPORT_INVOICES_BULK	its row says it hands out a link
+ZOHO_INVOICE_GET_CREDIT_NOTE	only looks
+ZOHO_INVOICE_GET_CREDIT_NOTE_EMAIL_HISTORY	only looks
+ZOHO_INVOICE_GET_CREDIT_NOTE_REFUND	stays: money
+ZOHO_INVOICE_GET_PAYMENT_REMINDER_MAIL_CONTENT	stays: money
+ZOHO_INVOICE_GET_PROJECT_USER	only looks
+ZOHO_INVOICE_LIST_CONTACT_REFUNDS	stays: money
+ZOHO_INVOICE_LIST_CREDIT_NOTES	only looks
+ZOHO_INVOICE_LIST_CUSTOMER_PAYMENT_REFUNDS	stays: money
+ZOHO_INVOICE_LIST_INVOICE_PAYMENTS	stays: money
+ZOHO_INVOICE_LIST_PAYMENTS	stays: money
+ZOHO_INVOICE_LIST_PROJECT_USERS	only looks
+ZOHO_INVOICE_LIST_USERS	only looks
+ZOHO_INVOICE_PRINT_ESTIMATES	opens by name at setup: KIFF can't tell
+ZOHO_INVOICE_PRINT_INVOICES	opens by name at setup: KIFF can't tell
+ZOHO_LIST_ACCESS_SETTINGS	stays: people, or who may get in
+ZOHO_LIST_VARIABLES	opens later: once its link or key is withheld
+ZOHO_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
+qonto_organization	opens by name at setup: KIFF can't tell
