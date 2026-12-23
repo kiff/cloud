@@ -671,8 +671,10 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read what this Card's tools do, so the kinds it shows can't be checked; try again"})
 		return
 	}
-	// A change to a Card is issued keeping its extra room (keepRoom), so the
-	// lines read the totals as issued.
+	// The Card as issuing it would leave it: a change keeps what it doesn't
+	// name, its wait and policy among them, and its extra room (keepRoom); a
+	// new Card takes KIFF's defaults. So the lines say what will be in force.
+	var cur *mandate.Mandate
 	if m.ID != "" {
 		ms, err := h.store.List(r.Context(), tenantID)
 		if err != nil {
@@ -681,11 +683,12 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, old := range ms {
 			if old.ID == m.ID {
-				m = mandate.WithRoomKept(m, old.Aggregates)
+				m, cur = mandate.WithRoomKept(m, old.Aggregates), &old
 				break
 			}
 		}
 	}
+	m = mandate.AsIssuedOver(m, cur)
 	v := mandateView(m, h.now())
 	// A preview reads its Card alone: it's not in force beside the others yet.
 	withInForceLines(v, nil, toolsOf(classes, read), classes, wordsIn(replyLanguage(r)), nil, time.Time{})

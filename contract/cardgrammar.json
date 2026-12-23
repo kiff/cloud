@@ -26,7 +26,7 @@
   "zero_count_asks_every_call_on": "owner",
   "hold_expiry_min_seconds": 60,
   "hold_expiry_max_seconds": 604800,
-  "hold_expiry_default_seconds": 600,
+  "hold_expiry_default_seconds": 86400,
   "title_max_characters": 60,
   "holders_max": 20,
   "resource_values_max": 100,
