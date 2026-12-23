@@ -9,6 +9,7 @@ func init() {
 
 		UpToEach:          func(amount string) string { return "bis zu " + amount + " pro Aufruf" },
 		AtMost:            func(total string) string { return "also höchstens " + total },
+		PhoneNotice:       "Anrufer müssen erfahren, dass eine KI diese Nummer beantwortet, wer du bist und wie man dich erreicht, warum ihre Anrufe angenommen werden, wie sie aufbewahrt werden und welche Rechte sie haben. Mit deiner Genehmigung bestätigst du, dass du diesen Hinweis veröffentlichst, bevor du die Nummer weitergibst.",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; bei mehr wirst du zuerst gefragt",

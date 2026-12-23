@@ -9,6 +9,7 @@ func init() {
 
 		UpToEach:          func(amount string) string { return "tot " + amount + " per aanroep" },
 		AtMost:            func(total string) string { return "dus hooguit " + total },
+		PhoneNotice:       "Bellers moeten horen dat een AI deze lijn beantwoordt, wie je bent en hoe ze je bereiken, waarom hun gesprekken worden aangenomen, hoe ze worden bewaard en welke rechten ze hebben. Met je goedkeuring bevestig je dat je die melding publiceert voordat je het nummer bekendmaakt.",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; voor meer vraagt het je eerst",

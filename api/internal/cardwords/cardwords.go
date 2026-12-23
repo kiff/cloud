@@ -363,10 +363,17 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			}
 			action += " · " + line
 		}
-		if len(caps) > 0 || len(side) > 0 || g.Resources != nil {
+		phone, notice, isPhone := phoneLines(c, g, w)
+		switch {
+		case isPhone:
+			term(phone, g.Action)
+		case len(caps) > 0 || len(side) > 0 || g.Resources != nil:
 			term(action, g.Action)
-		} else {
+		default:
 			byKind(action)
+		}
+		if notice != "" {
+			term(notice, g.Action)
 		}
 		line, err := youSaid(g, name, c, w)
 		if err != nil {

@@ -10,6 +10,7 @@ func init() {
 
 		UpToEach:          func(amount string) string { return "até " + amount + " por chamada" },
 		AtMost:            func(total string) string { return "ou seja, no máximo " + total },
+		PhoneNotice:       "Quem liga tem de saber que uma IA atende esta linha, quem é o responsável e como contactá-lo, para que são atendidas as chamadas, como são guardadas e que direitos tem. Ao aprovar, confirma que publica esse aviso antes de divulgar o número.",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; acima disso, pergunta-lhe primeiro",

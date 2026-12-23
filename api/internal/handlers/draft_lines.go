@@ -219,7 +219,13 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		had := &tools[i]
 		had.Held, had.Shut = (had.Held || had.Shut) && (t.Held || t.Shut) && !(had.Shut && t.Shut), had.Shut && t.Shut
 	}
-	return cardlines.Draw(tools)
+	lines, err := cardlines.Draw(tools)
+	for i, l := range lines {
+		if slices.Contains(l.Actions, cardwords.PhoneClaim) {
+			lines[i].Notice = cardwords.PhoneNoticeVersion
+		}
+	}
+	return lines, err
 }
 
 // besideDraft is the Cards a drafted call is read beside: the draft's own,
@@ -284,6 +290,13 @@ func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {
 func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
 	var lines []cardlines.Line
 	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil || len(lines) == 0 {
+		return nil
+	}
+	// Kept under other words of the callers' notice than KIFF says now: drafted
+	// again, never shown over the ones it holds.
+	if slices.ContainsFunc(lines, func(l cardlines.Line) bool {
+		return slices.Contains(l.Actions, cardwords.PhoneClaim) && l.Notice != cardwords.PhoneNoticeVersion
+	}) {
 		return nil
 	}
 	said, err := cardwords.CategoryWords(lines, w)

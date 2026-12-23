@@ -92,6 +92,7 @@ func init() {
 		"NoAnswerMinutes":        "one=Uma chamada que pergunta a você é recusada se você não responder em {0} minuto|other=Uma chamada que pergunta a você é recusada se você não responder em {0} minutos",
 		"NoAnswerHours":          "one=Uma chamada que pergunta a você é recusada se você não responder em {0} hora|other=Uma chamada que pergunta a você é recusada se você não responder em {0} horas",
 		"NoAnswerDays":           "one=Uma chamada que pergunta a você é recusada se você não responder em {0} dia|other=Uma chamada que pergunta a você é recusada se você não responder em {0} dias",
+		"PhoneNotice":            "Quem ligar precisa saber que uma IA atende esta linha, quem é o responsável e como entrar em contato, por que as ligações são atendidas, como são guardadas e quais direitos tem. Ao aprovar, você confirma que vai publicar esse aviso antes de divulgar o número.",
 		"AccessCallAsks":         "Uma chamada que daria acesso a alguém pergunta a você primeiro",
 		"KindYouSaidUndoable":    "Você disse que “{0}” pode ser desfeito.",
 		"KindYouSaidNoDelete":    "Você disse que “{0}” só altera, não apaga.",

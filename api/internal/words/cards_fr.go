@@ -10,6 +10,7 @@ func init() {
 
 		UpToEach:          func(amount string) string { return "jusqu'à " + amount + " par appel" },
 		AtMost:            func(total string) string { return "soit au plus " + total },
+		PhoneNotice:       "Les appelants doivent savoir qu'une IA répond sur cette ligne, qui vous êtes et comment vous joindre, pourquoi leurs appels sont reçus, comment ils sont conservés et quels sont leurs droits. Votre approbation confirme que vous publierez cet avis avant de communiquer le numéro.",
 		LabelSep:          " : ",
 		ListSep:           ", ",
 		MoreAsksFirst:     " ; au-delà, votre accord est demandé d'abord",
