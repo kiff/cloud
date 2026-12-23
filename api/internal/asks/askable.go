@@ -11,18 +11,15 @@ import (
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/profile"
+	"github.com/kiff/cloud/api/internal/signedroutes"
 )
 
 // The services an ask's request goes to.
 const (
-	ServiceKIFF = "kiff"
-	ServiceTafs = "tafs"
-	// ServiceGateway is KIFF's gateway, where the account's tools connect.
-	ServiceGateway = "gateway"
-	// ServicePlanque is planque, where a Coach connection is approved. It
-	// checks the phone through KIFF's device verify, never the
-	// device-signature route, so its asks close there.
-	ServicePlanque = "planque"
+	ServiceKIFF    = signedroutes.ServiceKIFF
+	ServiceTafs    = signedroutes.ServiceTafs
+	ServiceGateway = signedroutes.ServiceGateway
+	ServicePlanque = signedroutes.ServicePlanque
 )
 
 // Route is one act's route, as http.ServeMux reads a pattern.
@@ -34,36 +31,19 @@ type Route struct {
 
 func (r Route) pattern() string { return r.Method + " " + r.Path }
 
-// Askable are the acts a computer may ask its phone for: the act routes the
-// computer would send itself, if it approved. KIFF's: confirming a draft,
-// issuing or widening a Card, and approving one held call once. tafs cloud's: switching to a version,
-// going live, and installing a trial (each checks the
-// signature through KIFF's device-signature, which closes the ask).
-// Coach's tools step: the batch that connects the account's control
-// server's tools at the gateway (checked through device-signature too). The
-// phone sends Coach's draft with it, under the same signature, as its own
-// act. A draft alone is never asked: the computer submits it, and asks only
-// for its confirm, of a draft KIFF already holds.
-//
-// Nothing that adds or removes a device, a key, a passkey or a member,
-// changes sign-in or recovery, releases the account's data, deletes the
-// account, pairs a computer or lifts an ask pause is ever here
-// (NeverAskable, pinned by a test).
-var Askable = []Route{
-	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts/{id}/confirm"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/mandates"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/mandates/{id}/extra-room"},
-	// One held call of the account, approved once; nothing else about the
-	// hold (NeverAskable names its other answers and its read).
-	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/approve-once"},
-	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/switch"},
-	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/live"},
-	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
-	// Coach's tools step: only the control server's tools (BatchAskable).
-	{ServiceGateway, http.MethodPost, "/v1/connections/batch"},
-	// A Coach connection's approval: planque's grant approve alone, its body
-	// the grant's and the profile's digests (GrantApproveAskable).
-	{ServicePlanque, http.MethodPost, "/v1/accounts/{tenant}/grants/{id}/approve"},
+// Askable are the acts a computer may ask its phone for: the routes whose own line says so (signedroutes.All).
+var Askable = routesWith(signedroutes.AskYes)
+
+// routesWith are the signed routes with word, of every service.
+func routesWith(word signedroutes.AskWord) []Route {
+	var out []Route
+	for _, r := range signedroutes.All {
+		if r.Ask == word {
+			method, path := r.MethodAndPath()
+			out = append(out, Route{Service: r.Service, Method: method, Path: path})
+		}
+	}
+	return out
 }
 
 // GrantApprove is the askable route that approves a Coach connection at
@@ -305,46 +285,8 @@ func CheckedService(method, uri string) string {
 // carries no body and names a hold the phone reads for itself.
 var ApproveOnce = []Route{{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/approve-once"}}
 
-// NeverAskable are routes no ask may name, whatever Askable says: a
-// compromised computer must not get its phone to add a computer, a key or a
-// person, change how anyone signs in, release the account's data, delete the
-// account, or lift its own pause.
-var NeverAskable = []Route{
-	// Devices, keys and passkeys.
-	{ServiceKIFF, http.MethodPost, "/v1/me/pairings"},
-	{ServiceKIFF, http.MethodDelete, "/v1/me/devices/{id}"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/devices/{id}/lift-ask-pause"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/device/approval-key"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/device/relink"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/passkeys"},
-	{ServiceKIFF, http.MethodDelete, "/v1/me/passkeys/{id}"},
-	{ServiceKIFF, http.MethodPost, "/v1/keys"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/window"},
-	// Members, groups and sharing.
-	{ServiceKIFF, http.MethodPut, "/v1/groups/{id}/members/{subject}"},
-	{ServiceKIFF, http.MethodPost, "/v1/agents/{id}/grants"},
-	// Sign-in and recovery.
-	{ServiceKIFF, http.MethodPut, "/v1/me/sign-in"},
-	// The account's data and the account itself ("Download my data", where
-	// the phone signs the exports at the tap).
-	{ServiceTafs, http.MethodPost, "/v1/me/data-export"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/delete"},
-	{ServiceKIFF, http.MethodPost, "/v1/account-deletions"},
-	{ServiceTafs, http.MethodPost, "/v1/account/delete"},
-	// A hold's other answers and its read: changing the Card or allowing a
-	// draft widens a Card, which a draft's confirm already asks for with its
-	// own frame, and the read is what the phone shows, never the computer.
-	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/change-card"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/card-exceptions/{id}/allow-draft"},
-	{ServiceKIFF, http.MethodGet, "/v1/me/card-exceptions/{id}"},
-	// A draft's submit: with Cards in it, the phone's submit issues them, so
-	// a computer would be composing Cards the phone issues in one signature.
-	// The computer submits the draft itself and asks for its confirm.
-	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts"},
-	// The asks themselves.
-	{ServiceKIFF, http.MethodPost, "/v1/me/asks"},
-	{ServiceKIFF, http.MethodPost, "/v1/me/asks/{id}/decline"},
-}
+// NeverAskable are the routes no ask may name, by their own line (signedroutes.All).
+var NeverAskable = routesWith(signedroutes.AskNever)
 
 // Hosts are the hosts of the services an ask may name, from KIFF's config:
 // an ask's url must be https on one of them. A service with no host takes no
