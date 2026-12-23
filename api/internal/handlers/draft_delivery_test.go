@@ -129,8 +129,13 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 			t.Errorf("%s reads the draft: %d %s", who, code, raw)
 		}
 	}
-	if code, _, raw := send(admin(), http.MethodGet, path, nil); code != http.StatusOK || !strings.Contains(raw, street) {
-		t.Errorf("its owner reads the draft: %d %s", code, raw)
+	for _, at := range []string{path, "/v1/me/agent-drafts"} {
+		if code, _, raw := send(admin(), http.MethodGet, at, nil); code != http.StatusOK || !strings.Contains(raw, street) {
+			t.Errorf("its owner reads %s: %d %s", at, code, raw)
+		}
+	}
+	if code, _, raw := send(call, http.MethodGet, "/v1/me/agent-drafts", nil); code != http.StatusOK || !strings.Contains(raw, savedAddress) || strings.Contains(raw, street) {
+		t.Errorf("a voice call lists the drafts that wait: %d %s", code, raw)
 	}
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusConflict {
 		t.Errorf("the version with no address: %d", rr.Code)

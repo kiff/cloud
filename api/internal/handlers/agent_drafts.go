@@ -1408,7 +1408,7 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.draftViewFor(r, tenantID, d, domains, titles))
+		out = append(out, h.asReadBy(r, tenantID, h.draftViewFor(r, tenantID, d, domains, titles)))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
