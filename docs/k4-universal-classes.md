@@ -262,7 +262,7 @@ the alias, unknown and closed. Nothing stored changes.
    design/class-by-kind.md in the work repository), and the loader refuses a row whose kind disagrees with its class and
    `hands_out`: `hands_out` only on a row that hands out a credential or a link, classed `irreversible` or `delete`;
    `money` on a money row, which may hand out too; otherwise the class's own name, on a row that hands out nothing. A
-   wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises: a reviewed
+   wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises (only the list of point 4 lowers): a reviewed
    `kind: read` on a tool a name raises (a read of users, a gift card) stays raised, and one on a tool held only as
    unknown stays held as unknown and asks as before. Those last are listed in `heldAsUnknownReads`, so each is seen and
    decided on its own: it keeps asking, or it gets a reviewed `irreversible` row, which clears unknown, so a Card's
@@ -377,6 +377,13 @@ the alias, unknown and closed. Nothing stored changes.
      raise-only row.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
+   **Somebody's reading is the other way to two.** A word in a name says nothing of what a call does (`LIST_ISSUES_BY_TEAM_ID`
+   lists issues), so an app's table may list its tools that were read, one by one, and only look (`only_looks`, with what was
+   read). On planque's grants, where the vendor marks it read-only, such a tool is `read` whatever its name says
+   (`onlyLooksAt`). Its row, if it has one, stands everywhere else. The list never names a tool whose row hands out a link or a
+   key, moves money, deletes, or changes class by what a call sends: the tables don't load. What an answer's shape says, and a
+   rule on what a call sends, still hold it. Held by `TestALookSomebodyReadRunsWhateverItsNameSays`,
+   `TestAListOfLooksCantContradictARow` and `TestWhatStaysShutIsOnNoListOfLooks`.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.

@@ -5,6 +5,20 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Attio's sign-in, is held by its own row, so a Card's count answers it.",
   "A read whose answer carries a call recording's video_url hands out access: Attio's reference says it is a short-lived URL for downloading the call recording's video, valid for one hour, and it opens the video of a real call with no Attio sign-in. It asks every call, as Zoom's recording links do."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "ATTIO_GET_WORKSPACE_MEMBER",
+   "ATTIO_LIST_ATTRIBUTE_STATUSES",
+   "ATTIO_LIST_USER_RECORDS",
+   "ATTIO_LIST_USER_RECORD_ENTRIES",
+   "ATTIO_LIST_WORKSPACE_MEMBERS",
+   "ATTIO_PEOPLE_GET_PERSON",
+   "ATTIO_PEOPLE_LIST_PERSONS",
+   "ATTIO_POST_V2_LISTS_LIST_ENTRIES_QUERY",
+   "ATTIO_POST_V2_OBJECTS_OBJECT_RECORDS_QUERY"
+  ]
+ },
  "tools": [
   {
    "name": "ATTIO_GET_CALL_RECORDING",

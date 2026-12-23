@@ -6,6 +6,16 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Confluence's sign-in, is held by its own row, so a Card's count answers it.",
   "A credential check whose answer isn't shown to leave the credential out hands out a credential and asks every call, as GitHub's does."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "CONFLUENCE_CQL_SEARCH",
+   "CONFLUENCE_GET_CURRENT_USER",
+   "CONFLUENCE_GET_USER_ANONYMOUS",
+   "CONFLUENCE_SEARCH_USERS",
+   "CONFLUENCE_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "CONFLUENCE_DOWNLOAD_ATTACHMENT",

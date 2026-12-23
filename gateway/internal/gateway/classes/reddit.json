@@ -4,6 +4,18 @@
  "rule": [
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Reddit's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "REDDIT_EXPAND_MORE_COMMENTS",
+   "REDDIT_GET",
+   "REDDIT_GET_REDDIT_USER_ABOUT",
+   "REDDIT_GET_USERNAME_AVAILABLE",
+   "REDDIT_GET_USER_COMMENTS_RSS",
+   "REDDIT_GET_USER_FLAIR",
+   "REDDIT_LIST_USER_ACTIVITY"
+  ]
+ },
  "tools": [
   {
    "name": "REDDIT_EXPAND_MORE_COMMENTS",

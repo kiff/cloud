@@ -7,6 +7,31 @@
   "A read or a call whose answer carries an account export's download_url hands out access: Mailchimp's reference says the link is the export's download URL, valid for 90 days after the export completes, and it opens a file of the account's audiences, campaigns and reports with no Mailchimp sign-in. It asks every call, as the batch results link does.",
   "A read whose answer carries a File Manager file's full_size_url hands out access: Mailchimp makes that link so contacts with no account open the file, so it opens with no Mailchimp sign-in. It asks every call, as the export's download_url does."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "MAILCHIMP_CAMPAIGN_ABUSE_REPORT_DETAILS",
+   "MAILCHIMP_CAMPAIGN_STATISTICS_FEEDBACK",
+   "MAILCHIMP_GET_CAMPAIGN_SEND_CHECKLIST",
+   "MAILCHIMP_GET_MEMBER_INFO",
+   "MAILCHIMP_GET_MEMBER_NOTE",
+   "MAILCHIMP_GET_UNSUBSCRIBED_MEMBER",
+   "MAILCHIMP_LIST_MEMBERS_INFO",
+   "MAILCHIMP_LIST_MEMBERS_IN_SEGMENT",
+   "MAILCHIMP_LIST_MEMBER_EVENTS",
+   "MAILCHIMP_LIST_MEMBER_GOAL_EVENTS",
+   "MAILCHIMP_LIST_MEMBER_TAGS",
+   "MAILCHIMP_LIST_RECENT_MEMBER_NOTES",
+   "MAILCHIMP_LIST_SENDING_DOMAINS",
+   "MAILCHIMP_LIST_UNSUBSCRIBED_MEMBERS",
+   "MAILCHIMP_PING",
+   "MAILCHIMP_SEARCH_MEMBERS",
+   "MAILCHIMP_VERIFY_CONNECTED_SITE_SCRIPT",
+   "MAILCHIMP_VIEW_DEFAULT_CONTENT",
+   "MAILCHIMP_VIEW_RECENT_ACTIVITY",
+   "MAILCHIMP_VIEW_RECENT_ACTIVITY50"
+  ]
+ },
  "tools": [
   {
    "name": "MAILCHIMP_ADD_WEBHOOK",

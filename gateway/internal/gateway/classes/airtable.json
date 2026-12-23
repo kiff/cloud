@@ -5,6 +5,13 @@
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
   "A record read whose answer would carry an attachment's two-hour link stays a read only because planque takes the link out first (hosted file links stripped by planque)."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "AIRTABLE_GET_USER_INFO",
+   "AIRTABLE_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "AIRTABLE_GET_ATTACHMENT_INFO",
