@@ -242,6 +242,29 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 	return beside, nil
 }
 
+// readTogether is a shown draft's Cards as a call is decided against them, in
+// raw's order, then the Cards read beside them (besideDraft): what each Card's
+// row says is worked out from the same Cards as the draft's lines
+// (drawLines). A cap on one Card and a total on another bound a payment
+// together, so a row read from its Card alone would say that it asks while the
+// lines, and KIFF, let it go. nil when they can't be read: each row then says
+// what its Card alone does.
+func (h *MandatesHandler) readTogether(r *http.Request, tenantID string, d agentdrafts.D, raw []json.RawMessage, picks *kindPicks, domains domainReads) []mandate.Mandate {
+	cards, ok := h.asDrafted(r, tenantID, raw, domains)
+	if !ok {
+		return nil
+	}
+	for i, m := range cards {
+		cards[i] = asRead(d, h.signedNow(r, tenantID, m))
+	}
+	picks.applyTo(cards)
+	beside, err := h.besideDraft(r, tenantID, cards)
+	if err != nil {
+		return nil
+	}
+	return beside
+}
+
 // saidMoneyRuns says of a tool whether a draft's stored lines told its owner
 // that its payments go ahead, in the currency unit.
 func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {

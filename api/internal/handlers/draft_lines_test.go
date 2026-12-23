@@ -12,6 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // groupsOf is a draft's or preview's category lines as category → group
@@ -471,5 +472,56 @@ func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 	want := []string{"Read or navigate, results pages included: goes ahead", event + " · Data leaving: asks you first", mail + " · Data leaving: can't"}
 	if len(said) < 3 || !slices.Equal(said[:3], want) {
 		t.Errorf("said %q, want %q first", said, want)
+	}
+}
+
+// Invariant: each Card's row on a draft is read with the draft's other Cards, as its lines and the decision are
+// Category: words
+// Attack: "up to €150 each, never more than €2,000 a day" is drafted on two Cards, and the capping Card's row, read alone, says each payment asks first while KIFF lets it go; or a Card in force stops every call and the draft's row says it runs
+// Refused: neither Card's row or line asks where the payment runs, and a call that a Card in force holds asks
+func TestADraftsRowIsReadWithItsOtherCards(t *testing.T) {
+	t.Parallel()
+	tools := WithMandatesToolTitles(classedTools{"refund": {Class: "money", Known: true, Amount: "amount_cents", AmountUnit: "EUR", HandsOutRead: true}})
+	pay := func(id string, max int64, aggs ...map[string]any) map[string]any {
+		g := map[string]any{"action": "refund", "opens": []map[string]any{{"class": "money", "within": true}}}
+		if max > 0 {
+			g["per_action_max"] = []map[string]any{{"quantity": "sum(amount_cents)", "max": max}}
+		}
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{g}, "aggregates": aggs}
+	}
+	each := pay("rae-each", 15000, map[string]any{"quantity": "count", "limit": mandate.GuardLimit, "window": "calendar_day", "origin": "guard"})
+	day := pay("rae-day", 0, map[string]any{"quantity": "sum(amount_cents)", "limit": 200000, "window": "calendar_day"})
+	for name, c := range map[string]struct {
+		cards   []any
+		stopped bool // a Card in force holds every call
+		gate    string
+	}{
+		"€150 each, €2,000 a day, on two Cards": {[]any{each, day}, false, gateLimits},
+		"the same, in the other order":          {[]any{day, each}, false, gateLimits},
+		"a Card in force holds every call":      {[]any{each, day}, true, gateAsks},
+	} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, tools)
+		if c.stopped {
+			zero := mandate.Mandate{ID: "rae-zero", TenantID: "t1", Subject: "rae", Domain: "gateway", DomainID: "gateway", OnExceed: mandate.OnExceedOwner,
+				ValidFrom: r.now.Add(-time.Hour), ValidUntil: r.now.Add(24 * time.Hour), Grants: []mandate.Grant{{Action: "refund"}},
+				Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay}}}
+			if err := r.store.Issue(context.Background(), zero, "alice"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": c.cards})
+		if code != http.StatusCreated {
+			t.Fatalf("%s: %d %v", name, code, out)
+		}
+		for _, card := range jsonObjects(out["cards"]) {
+			g := jsonObjects(card["grants"])[0]
+			if g["gate"] != c.gate {
+				t.Errorf("%s, %s: the row says %v (%v), want %s", name, card["id"], g["gate"], g["gate_why"], c.gate)
+			}
+			lines := mustJSON(t, card["lines"])
+			if asks := strings.Contains(lines, words.Of(words.EN).EachCallAsks); asks != (c.gate == gateAsks) {
+				t.Errorf("%s, %s: its lines: %s", name, card["id"], lines)
+			}
+		}
 	}
 }
