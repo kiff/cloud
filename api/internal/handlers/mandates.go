@@ -44,12 +44,6 @@ type MandatesHandler struct {
 	starts starts.Store // the tafs that wait for their Start; nil: none can be made
 	// runGrants says whose run asks for a held call again (askHoldAgain).
 	runGrants *RunGrants
-	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
-	// strips a draft's own (WithGuardOnAccept). Off by default.
-	guardOnAccept bool
-	// guardOnAcceptTenants: the accounts KIFF's ceiling is on for when it
-	// isn't on for every one (guardsOn).
-	guardOnAcceptTenants map[string]bool
 	// totalsForActions: a Card's total may count some actions' calls
 	// (WithTotalsForActions). Off by default.
 	totalsForActions bool
@@ -747,7 +741,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	if status == 0 {
 		status, msg = h.unmarkedCeilingRefusal(r, tenantID, []mandate.Mandate{m})
 	}
-	if status == 0 && h.guardsOn(tenantID) {
+	if status == 0 {
 		status, msg = h.guardRefusal(r, tenantID, m)
 	}
 	if status != 0 {

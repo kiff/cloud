@@ -95,9 +95,6 @@ jobs:
             set -e
             [ "$code" = 2 ] || { echo "a claim key of the wrong shape answered $code, want 2"; exit 1; }
           done
-          # KIFF's safety ceiling on accept reaches api.env the same way: unset, written empty (off); "on", as given.
-          grep -q '^KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}$' "$RUNNER_TEMP/command.txt"
-          grep -q '^KIFF_GUARD_ON_ACCEPT_TENANTS=\${KIFF_GUARD_ON_ACCEPT_TENANTS}$' "$RUNNER_TEMP/command.txt"
           # The money operators reach api.env: unset, written empty (every money write refused); set, as given.
           grep -q '^KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_OPS_MONEY_SUBJECTS=""$' "$RUNNER_TEMP/command.txt"
@@ -111,8 +108,6 @@ jobs:
             set -e
             [ "$code" = 2 ] || { echo "a money operator list of the wrong shape answered $code, want 2"; exit 1; }
           done
-          KIFF_GUARD_ON_ACCEPT=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/guard-on-accept.txt"
-          grep -q '^KIFF_GUARD_ON_ACCEPT="on"$' "$RUNNER_TEMP/guard-on-accept.txt"
           # The ask hosts reach api.env: unset, written empty (every ask refused); set, as given.
           grep -q '^KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}$' "$RUNNER_TEMP/command.txt"
@@ -321,11 +316,6 @@ jobs:
       # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
       # their class; unset, none is, and each is irreversible as unknown.
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}
-      # "on": KIFF adds its own safety ceiling to a Card on accept. Unset: off, as before.
-      KIFF_GUARD_ON_ACCEPT: ${{ vars.KIFF_GUARD_ON_ACCEPT }}
-      # The accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated: ids, so a secret, never
-      # a variable a job's log prints. Unset: none.
-      KIFF_GUARD_ON_ACCEPT_TENANTS: ${{ secrets.KIFF_GUARD_ON_ACCEPT_TENANTS }}
       # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
       # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
       KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}

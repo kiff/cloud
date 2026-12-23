@@ -28,7 +28,7 @@ func TestATriedVersionPaysAloneOnlyAsItWasRead(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			tools := classedTools{"refund": money("EUR"), "payout": money(row.read)}
-			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(tools))
 			submit := func(actions ...string) map[string]any {
 				var cards []any
 				for _, a := range actions {

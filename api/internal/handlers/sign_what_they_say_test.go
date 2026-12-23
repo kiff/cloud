@@ -74,7 +74,7 @@ func TestAPersonSignsWhatTheySayWithNoFigureOfOurs(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			tools := classedTools{"post_reply": row.reply, "refund": row.refund}
-			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools))
 			rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{row.card}})
 			var out struct {
 				ID, Error string
