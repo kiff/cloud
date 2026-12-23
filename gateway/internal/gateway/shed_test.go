@@ -160,3 +160,35 @@ func TestEveryRowThatShedsIsOneThatWasRead(t *testing.T) {
 		}
 	}
 }
+
+// Whoever asks for such a tool is told what it may leave out: with those arguments alone it's a plain change, which asks
+// nobody. Asked for so, KIFF says nothing more of it, and nothing of a tool where the rest wouldn't make it one.
+func TestAToolSaysWhatItRunsWithAlone(t *testing.T) {
+	const open, titled = `{"type":"object","properties":{"title":{"type":"string"},"folder_id":{"type":"string"}}}`,
+		`{"type":"object","additionalProperties":false,"properties":{"title":{"type":"string"}}}`
+	sheet := func(schema string) ClassifyTool {
+		return ClassifyTool{VendorTool: "GOOGLESHEETS_CREATE_GOOGLE_SHEET1", App: "googlesheets", InputSchema: json.RawMessage(schema)}
+	}
+	destructive, money := sheet(open), sheet(open)
+	destructive.DestructiveHint, money.Money = true, true
+	for name, c := range map[string]struct {
+		tool  ClassifyTool
+		with  []string
+		class Class
+	}{
+		"a sheet, in a folder or not": {sheet(open), []string{"title"}, ClassIrreversible},
+		"asked for with its title":    {sheet(titled), nil, ClassWrite},
+		"an event, its guests left out": {ClassifyTool{VendorTool: "GOOGLECALENDAR_CREATE_EVENT", App: "googlecalendar", InputSchema: json.RawMessage(eventIn)},
+			[]string{"summary", "start_datetime", "end_datetime"}, ClassIrreversible},
+		"marked destructive":       {destructive, nil, ClassIrreversible},
+		"moves money":              {money, nil, ClassMoney},
+		"a tool no row says it of": {ClassifyTool{VendorTool: "GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND", App: "googlesheets", InputSchema: json.RawMessage(open)}, nil, ClassDelete},
+	} {
+		// As the connection asks for it once it takes no other argument than KIFF was shown.
+		x := c.tool.tool()
+		x.VendorArgs = true
+		if got := classifyOK(t, c.tool).Tools[0].RunsWith; !slices.Equal(got, c.with) || x.Class() != c.class {
+			t.Errorf("%s: runs with %v, want %v; %s, want %s", name, got, c.with, x.Class(), c.class)
+		}
+	}
+}
