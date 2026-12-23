@@ -6,7 +6,7 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "MONDAY_ACCOUNT_TRIGGER_STATISTICS",
    "MONDAY_AGGREGATE_DATA",
@@ -18,6 +18,7 @@
    "MONDAY_CONNECTIONS",
    "MONDAY_CONNECTION_BOARD_IDS",
    "MONDAY_DOCS",
+   "MONDAY_GET_ASSETS",
    "MONDAY_GET_TEAMS",
    "MONDAY_ITEMS_PAGE",
    "MONDAY_LIST_TEAM_MEMBERS",
@@ -33,6 +34,8 @@
   {
    "name": "MONDAY_GET_ASSETS",
    "hands_out": "link",
+   "link_in": ["public_url", "url_thumbnail"],
+   "links_kept": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each asset's public_url, which monday.com's assets reference says is valid for an hour and \"will allow users without a monday.com user profile to see the file directly\": anyone holding it opens the file with no sign-in, so the read hands out access."

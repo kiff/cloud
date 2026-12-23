@@ -6,7 +6,7 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "CLICKUP_GET_AUTHORIZED_TEAMS_WORKSPACES",
    "CLICKUP_GET_AUTHORIZED_USER",
@@ -16,6 +16,7 @@
    "CLICKUP_GET_FILTERED_TEAM_TASKS",
    "CLICKUP_GET_LIST_MEMBERS",
    "CLICKUP_GET_SHARED_HIERARCHY",
+   "CLICKUP_GET_TASK",
    "CLICKUP_GET_TASK_MEMBERS",
    "CLICKUP_GET_TASK_TIME_IN_STATUS",
    "CLICKUP_GET_TEAMS",
@@ -76,6 +77,8 @@
   {
    "name": "CLICKUP_GET_TASK",
    "hands_out": "link",
+   "link_in": ["attachments.url", "url_w_query", "url_w_host", "thumbnail_small", "thumbnail_medium", "thumbnail_large"],
+   "links_kept": ["url", "subtasks.url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the task with its attachments, each with url, url_w_query and url_w_host: ClickUp's attachment links are random-key URLs that open the file with no sign-in for whoever holds them, unless the workspace turned on Private Attachment Links, which is off by default. So the read hands out access to every file on the task, as Asana's and Wrike's attachment links do."
