@@ -98,6 +98,12 @@ func OAuthRouteAllowed(r *http.Request) bool {
 	if r.Method == http.MethodPost && postOnOne(path, "/v1/me/holds/", "/withdraw") {
 		return true
 	}
+	// The gateway asks whether an agent's identical call joins its question
+	// that waits. The handler checks the question is the agent's and the same
+	// person's; it counts the ask and grants nothing.
+	if r.Method == http.MethodPost && postOnOne(path, "/v1/me/holds/", "/again") {
+		return true
+	}
 	// A taf's key reads its own agent's drafts, so tafs cloud can finish a
 	// version switch once the owner confirmed its Cards (kiff/tafs#107).
 	// The handler serves only drafts for the key's agent.

@@ -479,6 +479,8 @@ type API interface {
 	RequestToolCall(ctx context.Context, key, domain, entityID, agentID string, at time.Time) error
 	Decide(ctx context.Context, key string, p kiffapi.Proposal) (kiffapi.Decision, error)
 	Holds(ctx context.Context, key string, ids []string) ([]kiffapi.Hold, error)
+	// AskAgain asks whether another run's identical call joins a held one.
+	AskAgain(ctx context.Context, key, exception, runGrant string) (kiffapi.Hold, bool, error)
 	Trial(ctx context.Context, key string, t kiffapi.TrialCall) (kiffapi.TrialDecision, error)
 	// TrialOpen reports whether a draft is being tried (kiff/tafs#173).
 	TrialOpen(ctx context.Context, key, draft string) (bool, error)
@@ -499,6 +501,8 @@ type Forwarder interface {
 type Store interface {
 	Begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error)
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
+	Waiting(ctx context.Context, c invocation.Call) ([]invocation.Invocation, error)
+	Join(ctx context.Context, c invocation.Call, in invocation.Invocation) error
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
 	KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error
@@ -1376,11 +1380,16 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	}
 	argsJSON, _ := json.Marshal(args)
 
-	in, created, err := a.g.Store.Begin(ctx, invocation.Call{
+	c := invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
 		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
 		Measure: measureOf(t), KiffClass: classSent(params),
-	})
+	}
+	joined, key, err := a.joinWaiting(ctx, t, c, params)
+	if joined != nil || err != nil {
+		return withResource(joined, t), key, err
+	}
+	in, created, err := a.g.Store.Begin(ctx, c)
 	if errors.Is(err, invocation.ErrOperationReused) {
 		return operationReused(op), "", nil
 	}

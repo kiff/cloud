@@ -298,6 +298,18 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 
 	var key string
 	if c.OperationID != "" {
+		// An operation id that joined a waiting question names that call for
+		// good, sent or not: its retry never becomes a call of its own.
+		in, err := scan(tx.QueryRow(ctx, `SELECT `+cols+` FROM gateway.invocations
+			WHERE key = (SELECT invocation_key FROM gateway.joined_operations WHERE key = $1)`, operationKey(c)))
+		switch {
+		case err == nil && in.ArgsHash != argsHash:
+			return Invocation{}, false, ErrOperationReused
+		case err == nil:
+			return in, false, tx.Commit(ctx)
+		case !errors.Is(err, ErrNotFound):
+			return Invocation{}, false, err
+		}
 		// An operation id that is the key of this credential's own
 		// call made without one names that call, so a hold kiff_pending
 		// lists can be collected after the identical-call window has
@@ -379,6 +391,53 @@ func (s *Store) Begin(ctx context.Context, c Call) (Invocation, bool, error) {
 		return Invocation{}, false, ErrOperationReused
 	}
 	return in, false, tx.Commit(ctx)
+}
+
+// maxWaiting is the most waiting calls Waiting answers: one person's, or
+// one that is over and not collected yet, can stand before another's.
+const maxWaiting = 5
+
+// Waiting is the credential's held calls c is the very same call as (its
+// tool and its arguments), newest first, when c is new: one with an
+// operation id already begun or joined is its own call's retry, and has none.
+// Whether c joins one is KIFF's to say (Join).
+func (s *Store) Waiting(ctx context.Context, c Call) ([]Invocation, error) {
+	if c.OperationID == "" {
+		return nil, nil
+	}
+	canon, err := CanonicalJSON(c.Arguments)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.pool.Query(ctx, `SELECT `+cols+` FROM gateway.invocations
+		WHERE credential_id = $1 AND tool = $2 AND args_hash = $3 AND tenant_id = $4 AND state = 'held' AND exception_id <> ''
+		  AND key <> $5
+		  AND NOT EXISTS (SELECT 1 FROM gateway.invocations WHERE key = $6)
+		  AND NOT EXISTS (SELECT 1 FROM gateway.joined_operations WHERE key = $6)
+		ORDER BY created_at DESC, key DESC LIMIT $7`,
+		c.CredentialID, c.Tool, hash(string(canon)), c.TenantID, c.OperationID, operationKey(c), maxWaiting)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Invocation
+	for rows.Next() {
+		in, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, in)
+	}
+	return out, rows.Err()
+}
+
+// Join keeps that c, by its operation id, is the call in: every later try of
+// it answers with that call's, so what runs asked for twice is done once.
+func (s *Store) Join(ctx context.Context, c Call, in Invocation) error {
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO gateway.joined_operations (key, invocation_key, tenant_id, joined_at)
+		VALUES ($1, $2, $3, $4) ON CONFLICT (key) DO NOTHING`, operationKey(c), in.Key, in.TenantID, s.now().UTC())
+	return err
 }
 
 // readOnlySlot resolves the dedup slot for a read-only call without an
