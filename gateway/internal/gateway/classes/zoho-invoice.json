@@ -29,11 +29,12 @@
   }
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (zoho.com/invoice/api/v3): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
   "tools": [
    "ZOHO_INVOICE_EXPORT_INVOICES_BULK",
    "ZOHO_INVOICE_GET_CREDIT_NOTE",
    "ZOHO_INVOICE_GET_CREDIT_NOTE_EMAIL_HISTORY",
+   "ZOHO_INVOICE_GET_CUSTOMER_PAYMENT",
    "ZOHO_INVOICE_GET_INVOICE_ATTACHMENT",
    "ZOHO_INVOICE_GET_PROJECT_USER",
    "ZOHO_INVOICE_LIST_CREDIT_NOTES",

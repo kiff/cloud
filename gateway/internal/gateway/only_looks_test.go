@@ -189,7 +189,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 		}
 		found[tool] = verdict
 	}
-	want := map[string]int{"only looks": 458, "only looks, as its row says": 143, "only looks, at who may get in": 84, "only looks, its link left out": 214}
+	want := map[string]int{"only looks": 458, "only looks, as its row says": 143, "only looks, at who may get in": 84, "only looks, its link left out": 214, "only looks, at its vendor's page": 58}
 	got := map[string]int{}
 	for app, names := range looksOnly {
 		for _, n := range names {
@@ -218,7 +218,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 			t.Errorf("%s stays shut, and no row says what it hands out", tool)
 		}
 	}
-	if shut != 23 {
-		t.Errorf("%d stay shut, want 23", shut)
+	if shut != 24 {
+		t.Errorf("%d stay shut, want 24", shut)
 	}
 }

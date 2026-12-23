@@ -1,0 +1,28 @@
+{
+ "app": "highlevel-location",
+ "what": "highlevel-location: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (marketplace.gohighlevel.com/docs): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS",
+   "HIGHLEVEL_LOCATION_MARKETPLACE_GET_WALLET_CHARGE",
+   "HIGHLEVEL_LOCATION_MARKETPLACE_LIST_WALLET_CHARGES",
+   "HIGHLEVEL_LOCATION_PAYMENTS_GET_COUPON",
+   "HIGHLEVEL_LOCATION_PAYMENTS_GET_ORDER_BY_ID",
+   "HIGHLEVEL_LOCATION_PAYMENTS_LIST_COUPONS",
+   "HIGHLEVEL_LOCATION_PAYMENTS_LIST_INTEGRATION_PROVIDERS",
+   "HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDERS",
+   "HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_FULFILLMENT",
+   "HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_NOTES"
+  ]
+ },
+ "tools": [
+  {
+   "name": "HIGHLEVEL_LOCATION_PAYMENTS_FETCH_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Gives the payment provider's API key: the vendor's reference shows its apiKey in the answer (GET /payments/custom-provider/connect)."
+  }
+ ]
+}

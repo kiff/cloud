@@ -29,7 +29,7 @@
   }
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (zoho.com/books/api/v3): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
   "tools": [
    "ZOHO_BOOKS_BULK_EXPORT_INVOICES_PDF",
    "ZOHO_BOOKS_BULK_PRINT_INVOICES",
@@ -37,12 +37,14 @@
    "ZOHO_BOOKS_EXPORT_SALES_ORDERS_PDF",
    "ZOHO_BOOKS_GET_BILL_ATTACHMENT",
    "ZOHO_BOOKS_GET_CREDIT_NOTE",
+   "ZOHO_BOOKS_GET_CUSTOMER_PAYMENT",
    "ZOHO_BOOKS_GET_DOCUMENT",
    "ZOHO_BOOKS_GET_EXPENSE_RECEIPT",
    "ZOHO_BOOKS_GET_INVOICE_ATTACHMENT",
    "ZOHO_BOOKS_GET_PROJECT_USER",
    "ZOHO_BOOKS_GET_SALES_ORDER_ATTACHMENT",
    "ZOHO_BOOKS_GET_USER",
+   "ZOHO_BOOKS_GET_VENDOR_PAYMENT",
    "ZOHO_BOOKS_LIST_CREDIT_NOTES",
    "ZOHO_BOOKS_LIST_PROJECT_USERS",
    "ZOHO_BOOKS_LIST_USERS",
