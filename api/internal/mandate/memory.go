@@ -127,12 +127,20 @@ func (s *MemoryStore) IssueAll(ctx context.Context, ms []Mandate, by string, exp
 // IssueAllCovering is IssueAll, and closes the held KindCardUnit exceptions
 // covers answers, as changed, at at, with the Cards.
 func (s *MemoryStore) IssueAllCovering(_ context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover) error {
+	if len(ms) == 0 {
+		return nothingIssued(retire)
+	}
+	return s.issueAll(ms[0].TenantID, ms, by, expect, retire, at, covers)
+}
+
+// EndAll revokes ids from at, all or none.
+func (s *MemoryStore) EndAll(_ context.Context, tenantID string, ids []string, expect map[string]int64, at time.Time) error {
+	return s.issueAll(tenantID, nil, "", expect, ids, at, nil)
+}
+
+func (s *MemoryStore) issueAll(tenant string, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time, covers []UnitCover) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if len(ms) == 0 {
-		return nil
-	}
-	tenant := ms[0].TenantID
 	for id, want := range expect {
 		if int64(len(s.revisions[key(tenant, id)])) != want {
 			return ErrCardRevised

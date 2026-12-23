@@ -48,6 +48,54 @@ approval key ([Device signatures](/docs/reference-device-signatures)).
 The answer's `hold.status` is `approved` when the call was approved;
 any other status means answer the hold the usual way.
 
+## From rules, in place of Cards
+
+A draft, or a preview, can take `rules`: what the person agreed, one rule
+for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
+`cards`:
+
+```json
+{"agent_id": "refunds", "label": "Refunds",
+ "rules": [
+   {"tool": "refund_charge", "each_call": "runs", "limits": [
+     {"of": "sum(amount)", "most": 5000,  "currency": "EUR", "window": "each",         "past": "asks"},
+     {"of": "sum(amount)", "most": 20000, "currency": "EUR", "window": "calendar_day", "past": "refused"}]},
+   {"tool": "read_charge", "each_call": "runs"}],
+ "actions": [
+   {"tool": "refund_charge", "action": "refund_charge_k3f9"},
+   {"tool": "read_charge",   "action": "read_charge_k3f9"}]}
+```
+
+- **A rule:** `each_call` is `runs` or `asks`. A limit counts `count` or
+  `sum(<argument>)`, over `each` call or one of the Card's windows, and past
+  it a call `asks` or is `refused`. `per` counts apart for each value of an
+  argument. `wait` is how long a question waits (`2h`). Leave out what the
+  person didn't say.
+- **`actions`** says which of the account's tools each rule is for. With
+  the same tool on two connections, `on` names one. A limit over a time
+  that would cover both is refused, since it would count on each apart.
+- **The rules are the whole of what the agent may do.** A Card whose terms
+  stand isn't written or signed again, a changed figure keeps what it has
+  counted, and a Card no rule needs ends with the yes (`retires`).
+- **A rule KIFF can't hold** answers `422 rules_not_held`, with every one in
+  `problems`: its `tool`, its `field`, `why`, and what KIFF `can` hold.
+  `409 nothing_to_sign` means these rules are in force already, and
+  `409 card_not_a_rule` that one of the agent's Cards says something no rule
+  does, so it isn't written over.
+
+The answer has the `rules`, their `rules_digest`, and `holds`: for each tool
+of the agent, what its Cards do once the draft is confirmed, those that stand
+included. `each_call` is `runs`, `asks`, `some` (KIFF asks about some of its
+calls) or `refused`. `limits` are the figures, `wait_seconds` how long a
+question waits, and `opens` and `ceiling` what KIFF added. `holds` is read
+from the Cards, never from the rules, so compare the two before you take a
+yes. When it isn't there, KIFF couldn't say it: don't take one.
+
+`rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
+as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
+limits by `of`, `per`, `window`, `past`, `most`; a currency in capitals; a
+field with no answer left out. It's in the version the person confirms.
+
 ## What the owner reads
 
 Each Card in a draft has `lines` in the owner's words, such as "Refund a

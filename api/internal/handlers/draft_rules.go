@@ -1,0 +1,222 @@
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/cardrules"
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/contract"
+)
+
+// rulesRefusal is why a draft's rules make no Cards, as it's answered.
+type rulesRefusal struct {
+	status int
+	body   any
+}
+
+func refuseRules(status int, code, message string) *rulesRefusal {
+	return &rulesRefusal{status: status, body: map[string]string{"error": code, "message": message}}
+}
+
+// rulesKept is the rules a draft is made from, as it keeps them.
+type rulesKept struct {
+	raw    json.RawMessage
+	digest string
+}
+
+type rulesKey struct{}
+
+// withRules carries a draft's rules from the route that read them to the draft it makes.
+func withRules(r *http.Request, kept rulesKept) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), rulesKey{}, kept))
+}
+
+func rulesFrom(r *http.Request) rulesKept {
+	kept, _ := r.Context().Value(rulesKey{}).(rulesKept)
+	return kept
+}
+
+type endingKey struct{}
+
+// withEnding says which Cards the draft in hand ends, so that what it's shown to do is what's left once they're gone.
+func withEnding(r *http.Request, ends []agentdrafts.Revised) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), endingKey{}, ends))
+}
+
+func ending(r *http.Request, id string) bool { return endingIn(r.Context(), id) }
+
+func endingIn(ctx context.Context, id string) bool {
+	ends, _ := ctx.Value(endingKey{}).([]agentdrafts.Revised)
+	return slices.ContainsFunc(ends, func(e agentdrafts.Revised) bool { return e.ID == id })
+}
+
+// heldTool is what the agent's Cards hold of one tool once the draft is confirmed, those that stand included: read from the
+// Cards by the code that decides a call, never from the rules, so a Card that says something else than was agreed shows here.
+type heldTool struct {
+	Action string `json:"action"`
+	// EachCall is what a call does within every figure: runs, asks, some (KIFF asks about some of its calls) or refused.
+	EachCall string            `json:"each_call"`
+	Limits   []cardrules.Limit `json:"limits"`
+	// WaitSeconds is how long its questions wait, where one of its Cards asks.
+	WaitSeconds int64 `json:"wait_seconds,omitempty"`
+	// Opens and Ceiling are what KIFF put on the Cards beyond the rules.
+	Opens   []contract.CardOpening `json:"opens"`
+	Ceiling bool                   `json:"ceiling"`
+}
+
+// heldByRules is what each of agentID's tools does, and is held to, with cards in force beside those that stand. Nil where
+// KIFF can't say it of every one: whoever compares it with the rules then has nothing to take a yes on.
+func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string, cards []mandate.Mandate) []heldTool {
+	beside, err := h.besideDraft(r, tenantID, cards)
+	classes, read := h.toolClassesRead(r, tenantID)
+	if err != nil || !read {
+		return nil
+	}
+	now := h.now()
+	drafted := func(id string) bool {
+		return slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == id })
+	}
+	all := slices.DeleteFunc(beside, func(m mandate.Mandate) bool {
+		return !m.HeldBy(agentID) || !m.Active(now) && !drafted(m.ID)
+	})
+	lines, err := h.drawLines(r, tenantID, all)
+	if err != nil {
+		return nil
+	}
+	out := []heldTool{}
+	at := func(action string) *heldTool {
+		i := slices.IndexFunc(out, func(t heldTool) bool { return strings.EqualFold(t.Action, action) })
+		if i < 0 {
+			i, out = len(out), append(out, heldTool{Action: action, Limits: []cardrules.Limit{}, Opens: []contract.CardOpening{}})
+		}
+		return &out[i]
+	}
+	for _, m := range all {
+		held, ok := cardrules.HeldBy(m)
+		if !ok || !gatewayCard(m) {
+			return nil
+		}
+		for _, g := range m.Grants {
+			t := at(g.Action)
+			if held.Limit != nil {
+				l := *held.Limit
+				if tc := classes[g.Action]; tc.Amount != "" && strings.EqualFold(l.Of, "sum("+tc.Amount+")") {
+					l.Currency = tc.AmountUnit
+				}
+				t.Limits = append(t.Limits, l)
+			}
+			if wait := int64(m.HoldFor() / time.Second); m.ComesHome() && (t.WaitSeconds == 0 || wait < t.WaitSeconds) {
+				t.WaitSeconds = wait
+			}
+			for _, o := range g.Opens {
+				if one := (contract.CardOpening{Class: o.Class, Argument: o.Argument, Value: o.Value, Within: o.Within}); !slices.Contains(t.Opens, one) {
+					t.Opens = append(t.Opens, one)
+				}
+			}
+			t.Ceiling = t.Ceiling || slices.ContainsFunc(m.Aggregates, mandate.Aggregate.Guard)
+		}
+	}
+	for i := range out {
+		cardrules.InOrder(out[i].Limits)
+		in := map[string]bool{}
+		for _, l := range lines {
+			if slices.Contains(l.Actions, strings.ToLower(out[i].Action)) {
+				in[l.Group] = true
+			}
+		}
+		switch {
+		case len(in) == 0:
+			return nil // no line speaks for it
+		case len(in) > 1:
+			out[i].EachCall = "some"
+		case in[cardlines.GoesAhead]:
+			out[i].EachCall = cardrules.Runs
+		case in[cardlines.AsksFirst]:
+			out[i].EachCall = cardrules.Asks
+		default:
+			out[i].EachCall = cardrules.PastRefused
+		}
+	}
+	slices.SortFunc(out, func(a, b heldTool) int { return strings.Compare(a.Action, b.Action) })
+	return out
+}
+
+// cardsFromRules writes the Cards body's rules ask for (cardrules.Write), and names the agent's Cards no rule needs now.
+// The rules are the whole of what the agent may do. The request it answers carries them to the draft. Only a Card whose terms change is written: one that stands keeps its
+// signature and is never signed again. A preview and a submit of the same rules write the same Cards.
+func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID string, body agentDraftBody) (*http.Request, []json.RawMessage, []string, *rulesRefusal) {
+	if len(body.Cards) > 0 || body.NoTools {
+		return r, nil, nil, refuseRules(http.StatusBadRequest, "rules_alone", "a draft is made from rules, from cards, or with no_tools: one of them")
+	}
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "tools_unread", "KIFF couldn't read what these tools do; try again")
+	}
+	existing, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "cards_unread", "the account's Cards could not be read; try again")
+	}
+	now := h.now()
+	ever, inForce := map[string]bool{}, map[string]mandate.Mandate{}
+	from := cardrules.From{Agent: agentID, Domain: gatewayDomain, Classes: classes, Taken: func(id string) bool { return ever[id] }}
+	for _, m := range existing {
+		ever[m.ID] = true
+		if !slices.Contains(m.HolderList(), agentID) || !m.Active(now) {
+			continue
+		}
+		held, ok := cardrules.HeldBy(m)
+		if !ok || len(m.HolderList()) != 1 || !gatewayCard(m) {
+			// Written over from rules, what this Card says would be lost.
+			return r, nil, nil, refuseRules(http.StatusConflict, "card_not_a_rule", "the Card "+m.ID+" says something no rule does, or is shared, so these rules can't take its place")
+		}
+		inForce[m.ID] = m
+		from.Before = append(from.Before, held)
+	}
+	written, problems := cardrules.Write(from, body.Rules, body.Actions)
+	if len(problems) > 0 {
+		return r, nil, nil, &rulesRefusal{status: http.StatusUnprocessableEntity, body: map[string]any{"error": "rules_not_held", "problems": problems,
+			"message": "KIFF can't hold every rule as it was agreed; each is named with what KIFF can hold"}}
+	}
+	digest, err := cardrules.Digest(body.Rules)
+	if err != nil {
+		return r, nil, nil, refuseRules(http.StatusBadRequest, "rules_unread", err.Error())
+	}
+	raw, _ := json.Marshal(body.Rules)
+	kept := rulesKept{raw: raw, digest: digest}
+	var cards []json.RawMessage
+	for _, c := range written.Cards {
+		if cur, ok := inForce[c.ID]; ok {
+			c.Location = cur.Location
+			next, err := draftMandate(c, tenantID)
+			if err != nil {
+				return r, nil, nil, refuseRules(http.StatusBadRequest, "card_unread", err.Error())
+			}
+			if c.HoldExpiry == "" {
+				next.HoldExpiry = cur.HoldExpiry // left out, it's kept
+			}
+			cur.HoldExpiry = cur.HoldFor()
+			if next.HoldExpiry = next.HoldFor(); sameTerms(withoutCeiling(h.signedNow(r, tenantID, next)), withoutCeiling(cur)) {
+				continue
+			}
+		}
+		b, _ := json.Marshal(c)
+		cards = append(cards, b)
+	}
+	if len(cards) == 0 && len(written.Ends) == 0 {
+		return r, nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", "these rules are the ones already in force")
+	}
+	return withRules(r, kept), cards, written.Ends, nil
+}
+
+// withoutCeiling is m without KIFF's own ceiling, which KIFF adds and its owner never chose.
+func withoutCeiling(m mandate.Mandate) mandate.Mandate {
+	m.Aggregates = slices.DeleteFunc(slices.Clone(m.Aggregates), mandate.Aggregate.Guard)
+	return m
+}

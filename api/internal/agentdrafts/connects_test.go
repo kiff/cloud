@@ -108,8 +108,13 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 		CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL)}
 	inner := d.Version
 	d.Connect(twoApps())
+	// The rules its Cards were written from are kept with it.
+	d.Rules, d.RulesDigest = json.RawMessage(`[{"tool":"refund","each_call":"asks"}]`), "digest"
 	if err := s.Create(ctx, d); err != nil {
 		t.Fatal(err)
+	}
+	if got, err := s.Get(ctx, tenantID, d.ID); err != nil || got.RulesDigest != "digest" || !strings.Contains(string(got.Rules), "refund") {
+		t.Fatalf("its rules: %s %q %v", got.Rules, got.RulesDigest, err)
 	}
 	a := agentdrafts.Approval{DeviceID: "dev_phone", Method: "POST", URI: "/v1/me/agent-drafts/" + d.ID + "/confirm",
 		Body: `{"version":"` + d.Version + `"}`, SignedAt: now.Format(time.RFC3339), Signature: "c2ln"}

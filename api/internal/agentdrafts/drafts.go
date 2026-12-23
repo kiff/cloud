@@ -145,6 +145,10 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
+	// Rules are the rules its owner agreed, as its Cards were written from them (cardrules), and RulesDigest theirs, in its
+	// version (VersionRuled); nil for a draft made from Cards.
+	Rules       json.RawMessage
+	RulesDigest string
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.
@@ -249,6 +253,12 @@ func VersionWithLines(agentID, label string, cards, lines json.RawMessage, retir
 // owner signs that too.
 func VersionWaiting(version string) string {
 	sum := sha256.Sum256([]byte(version + "\x00waits_for_start"))
+	return hex.EncodeToString(sum[:])
+}
+
+// VersionRuled is version for a draft made from the rules its owner agreed, so what they sign names those too.
+func VersionRuled(version, rulesDigest string) string {
+	sum := sha256.Sum256([]byte(version + "\x00rules.v1\x00" + rulesDigest))
 	return hex.EncodeToString(sum[:])
 }
 

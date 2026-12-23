@@ -106,7 +106,7 @@ func (h *MandatesHandler) allowDraft(w http.ResponseWriter, r *http.Request) {
 	for i, m := range cards {
 		raw[i], _ = json.Marshal(cardBodyOf(m))
 	}
-	d, _, status, msg := h.newDraft(r, id, tenantID, e.Subject, "", raw, false, false, e.ID)
+	d, _, status, msg := h.newDraft(r, id, tenantID, e.Subject, "", raw, false, retiring{}, e.ID)
 	if status != 0 {
 		if status == http.StatusInternalServerError {
 			h.logger.ErrorContext(r.Context(), "allow draft not made", slog.String("exception", e.ID), slog.String("err", msg))

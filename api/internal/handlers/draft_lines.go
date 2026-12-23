@@ -229,7 +229,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 }
 
 // besideDraft is the Cards a drafted call is read beside: the draft's own,
-// and the account's Cards in force but those the draft revises (same id).
+// and the account's Cards in force but those the draft revises (same id) and
+// those it ends (withEnding): past the yes, no call is read against them.
 func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []mandate.Mandate) ([]mandate.Mandate, error) {
 	existing, err := h.store.List(r.Context(), tenantID)
 	if err != nil {
@@ -241,7 +242,7 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 		beside[i] = asStored(c, existing) // what happens past its limits, as issued
 	}
 	for _, o := range existing {
-		if o.Active(now) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == o.ID }) {
+		if o.Active(now) && !ending(r, o.ID) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == o.ID }) {
 			beside = append(beside, o)
 		}
 	}
