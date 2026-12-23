@@ -140,7 +140,7 @@
   {
    "file": "clickup.json",
    "sha256":
-    "0e8ca20704a95207890724206d28d134ee63bc667e76b2832bd77d2eb1576df7"
+    "e3fac756bd11a3459b81115b14ec0b77880e3d6ac24401a3fcc20dc57069fcdf"
   },
   {
    "file": "confluence.json",
@@ -320,7 +320,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "c66a032e3910fb8c7d59f121ce187d9a447ca9ad14ca1f1174d876ffda8faef1"
+    "cdac73e61afb369efdb42b20e2f91e630a2aa7599b1ddb351f5a3615053a9ab3"
   },
   {
    "file": "outlook.json",

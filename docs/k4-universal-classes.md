@@ -388,7 +388,7 @@ the alias, unknown and closed. Nothing stored changes.
    in (`link_in`), or a link signed the way a published format says (`link_signed`). There planque leaves it out by what the
    row names, whatever the link looks like, and the look runs; everywhere else the row holds (`rowHolds`). The row also names
    the fields whose link stays (`links_kept`: a record's own page, a list's next one), at the outermost place each stands: a
-   file's `url`, and not the `preview.url` inside it. In a field that's in neither, a link that holds an id of the answer, or a
+   file's `url`, and not the `preview.url` inside it, unless the row names the way there (`subtasks.url`). In a field that's in neither, a link that holds an id of the answer, or a
    pass, goes too, and planque's log names the tool: an app that renames its cancel link hands nobody's booking out. An ordinary
    link there stays, since people write links in fields no row can list: an event's place, a customer's site. A row that doesn't
    say where is refused on the list, and what isn't a link stays off it: a code, a passcode, an id that is the way in. What an answer's shape says, and a

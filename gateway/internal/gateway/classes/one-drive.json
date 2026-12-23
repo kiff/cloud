@@ -210,7 +210,7 @@
    "name": "ONE_DRIVE_GET_SHARE",
    "hands_out": "link",
    "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
-   "links_kept": ["webUrl", "@odata.nextLink"],
+   "links_kept": ["webUrl", "@odata.nextLink", "driveItem.webUrl", "items.webUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the shared driveItem a sharing link points to, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
