@@ -145,9 +145,6 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
-	// KiffRowsDigest, KiffLinesDigest and KiffLinesLang are what a sheet that drew its rows signed back
-	// (kiff/cloud handlers, kiff_rows_digest.go): its approval must carry the same. "" for every other draft.
-	KiffRowsDigest, KiffLinesDigest, KiffLinesLang string
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.

@@ -268,7 +268,33 @@ func RefusesEveryCall(c Card) bool {
 // window KIFF doesn't have is an error, never a guessed line: the owner
 // signs these words. They are in w's language.
 func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
-	out := make([]string, 0, len(c.Grants)+len(c.Aggregates))
+	said, err := Say(c, alike, w)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, len(said))
+	for i, l := range said {
+		out[i] = l.Words
+	}
+	return out, nil
+}
+
+// Said is one of a Card's lines.
+type Said struct {
+	Words string
+	// Term is whether it says something the Card holds that a line by kind
+	// (cardlines) can't: a figure, what a tool may be used on, a purchase's
+	// rule with where it delivers, or a wait the Card names.
+	Term bool
+	// Action is the tool a term is one of, "" for one of the whole Card.
+	Action string
+}
+
+// Say is Lines, each with what it's about.
+func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
+	out := make([]Said, 0, len(c.Grants)+len(c.Aggregates))
+	add := func(line string) { out = append(out, Said{Words: line}) }
+	term := func(line, action string) { out = append(out, Said{Words: line, Term: true, Action: action}) }
 	// A Card that refuses every call names its grants and says so once: a
 	// figure, a total or "May move money" would read as a call it lets
 	// through (b-tc-money-closed-card-line).
@@ -283,9 +309,10 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if alike[strings.ToLower(name)] {
 				name += " · " + ToolWords(g.Action)
 			}
-			out = append(out, name)
+			add(name)
 		}
-		return append(out, w.EachCallRefused), nil
+		add(w.EachCallRefused)
+		return out, nil
 	}
 	// Past a limit, a Card that holds for the owner asks them, and any other
 	// Card refuses: each figure says which, since a bare limit leaves the
@@ -335,13 +362,17 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			}
 			action += " · " + line
 		}
-		out = append(out, action)
+		if len(caps) > 0 || len(side) > 0 || g.Resources != nil {
+			term(action, g.Action)
+		} else {
+			add(action)
+		}
 		line, err := youSaid(g, name, c, w)
 		if err != nil {
 			return nil, err
 		}
 		if line != "" {
-			out = append(out, line)
+			add(line)
 		}
 		for _, o := range g.Opens {
 			// Where the Card already says each call asks (a count of 0) or
@@ -360,14 +391,14 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, line)
+			add(line)
 		}
 		if g.Purchase != nil {
 			line, err := PurchaseLine(*g.Purchase, w)
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, line)
+			term(line, g.Action)
 		}
 	}
 	guarded := false
@@ -404,7 +435,7 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, of(line))
+			term(of(line), "")
 			continue
 		}
 		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
@@ -416,27 +447,29 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			if !asks {
 				said = w.EachCallRefused
 			}
-			out = append(out, of(said))
+			add(of(said))
 			continue
 		}
-		out = append(out, of(w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then))
+		term(of(w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then), "")
 		if most, unit, scale, ok := moneyMost(c, a); ok {
-			out = append(out, of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])))
+			term(of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])), "")
 		}
 	}
 	// KIFF's own stop, once, with what happens past it on this Card.
 	if guarded {
 		if asks {
-			out = append(out, w.KiffStopAsks)
+			add(w.KiffStopAsks)
 		} else {
-			out = append(out, w.KiffStopRefused)
+			add(w.KiffStopRefused)
 		}
 	}
 	// A wait the Card names is said as before; KIFF's default only where a
 	// call can ask (mayAsk), so a Card with nothing to pass says no wait.
 	if asks && (c.HoldFor > 0 || mayAsk(c)) {
-		if line := noAnswer(c.HoldFor, w); line != "" {
-			out = append(out, line)
+		if line := noAnswer(c.HoldFor, w); line != "" && c.HoldFor > 0 {
+			term(line, "")
+		} else if line != "" {
+			add(line)
 		}
 	}
 	return out, nil

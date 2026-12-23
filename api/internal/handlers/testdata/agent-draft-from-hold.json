@@ -102,6 +102,21 @@
     ],
     "category_lines": [
       {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "refund: up to €320 each; more asks you first"
+      },
+      {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "€2,000 in total a day, then it asks you"
+      },
+      {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "A call that asks you is refused if you don't answer within 10 minutes"
+      },
+      {
         "category": "unclear",
         "group": "cant",
         "words": "If it can't tell what a step would do, it doesn't do it."
