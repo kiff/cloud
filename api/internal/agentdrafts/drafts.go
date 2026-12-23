@@ -566,7 +566,10 @@ func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, sugg
 	return d, nil
 }
 
-// markable is why d can't be marked at version, or nil.
+// Markable is why d can't be marked at version, or nil.
+func Markable(d D, version string, at time.Time) error { return markable(d, true, version, at) }
+
+// markable is Markable, for a draft that may not have been found.
 func markable(d D, found bool, version string, at time.Time) error {
 	switch {
 	case !found:
