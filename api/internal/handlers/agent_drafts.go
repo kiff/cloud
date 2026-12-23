@@ -869,11 +869,11 @@ func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[st
 // the unit and scale a Card's own view gives, from its domain, so
 // a phone approving the draft can say €100.00, not 10000. Best effort, as
 // for a Card: one whose domain can't be read keeps bare numbers.
-// actionsByDomain caches each domain's actions across drafts (nil: one
+// domains caches each domain's actions across drafts (nil: one
 // draft, its own cache), so a list reads each domain once. titles are the
 // account's tool titles (toolTitles), which each grant gets as a Card's do.
-func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) map[string]any {
-	v, _ := h.draftViewPicked(r, tenantID, d, actionsByDomain, titles, nil)
+func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string) map[string]any {
+	v, _ := h.draftViewPicked(r, tenantID, d, domains, titles, nil)
 	return v
 }
 
@@ -881,7 +881,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 // written into its Cards as shown, so their "You said…" lines and each
 // Card's kinds_said are the ones a confirm with them is held to; or why the
 // picks can't be shown: one names a tool the draft doesn't grant.
-func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string, picks *kindPicks) (map[string]any, string) {
+func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string, picks *kindPicks) (map[string]any, string) {
 	v := draftView(d, titles, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
@@ -923,8 +923,8 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		return v, ""
 	}
 	picked := map[string]bool{}
-	if actionsByDomain == nil {
-		actionsByDomain = map[string][]domain.ActionSpec{}
+	if domains == nil {
+		domains = domainReads{}
 	}
 	// A revision draft's Cards say which Card each revises and how it
 	// reads now, so the owner sees now → after before confirming, and
@@ -951,7 +951,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				draftCurrentKeys(now)
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
-				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
+				h.shapeCard(r, tenantID, body, now, domains, titles)
 				withKindFloorsBeside(now, &cur, classes, nil, h.now())
 				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
 				rt["current"] = now
@@ -959,14 +959,15 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	out := make([]any, 0, len(cards))
-	for _, raw := range cards {
+	together := h.readTogether(r, tenantID, d, cards, picks, domains)
+	for i, raw := range cards {
 		var body mandateBody
 		var shown map[string]any
 		if json.Unmarshal(raw, &body) != nil || json.Unmarshal(raw, &shown) != nil {
 			out = append(out, raw)
 			continue
 		}
-		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
+		h.shapeCard(r, tenantID, body, shown, domains, titles)
 		picks.applyToJSON(shown, picked)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
@@ -990,7 +991,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			b, _ := json.Marshal(mandateView(cur, h.now()))
 			if json.Unmarshal(b, &now) == nil {
 				draftCurrentKeys(now)
-				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
+				h.shapeCard(r, tenantID, body, now, domains, titles)
 				shown["revises"], shown["current"] = cur.ID, now
 			}
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
@@ -1008,7 +1009,11 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 		// Each grant's class, floor and gate, read once the Card's policy is
 		// settled above: a count of 0 asks or refuses by it (gateOfBeside).
-		withKindFloors(shown, classes)
+		var self *mandate.Mandate
+		if together != nil {
+			self = &together[i]
+		}
+		withKindFloorsBeside(shown, self, classes, together, h.now())
 		out = append(out, shown)
 	}
 	// The lines the owner reads before confirming, KIFF's own.
@@ -1108,9 +1113,28 @@ func hold0(d time.Duration) time.Duration {
 	return d
 }
 
+// domainReads are the domains a view has read, by the name a Card gives.
+type domainReads map[string]domainRead
+
+type domainRead struct {
+	actions []domain.ActionSpec
+	id      string
+	err     error
+}
+
+// readDomain is the domain named name, read once however many Cards name it.
+func (h *MandatesHandler) readDomain(r *http.Request, tenantID, name string, domains domainReads) domainRead {
+	d, seen := domains[name]
+	if !seen {
+		d.actions, d.id, d.err = h.actionsFor(r, tenantID, name)
+		domains[name] = d
+	}
+	return d
+}
+
 // shapeCard puts each amount's unit and each tool's title on a Card as
 // shown, read from the domain the Card body names.
-func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) {
+func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, domains domainReads, titles map[string]string) {
 	m, err := toMandate(body, tenantID)
 	sel := ""
 	if err == nil {
@@ -1124,12 +1148,7 @@ func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body manda
 		withTitles(jsonObjects(shown["grants"]), titles)
 		return
 	}
-	actions, seen := actionsByDomain[sel]
-	if !seen {
-		actions, _, _ = h.actionsFor(r, tenantID, sel)
-		actionsByDomain[sel] = actions
-	}
-	units := cardUnits(actions, m)
+	units := cardUnits(h.readDomain(r, tenantID, sel, domains).actions, m)
 	withUnits(jsonObjects(shown["aggregates"]), units, wordsIn(replyLanguage(r)))
 	for _, g := range jsonObjects(shown["grants"]) {
 		withUnits(jsonObjects(g["per_action_max"]), units, wordsIn(replyLanguage(r)))
@@ -1205,14 +1224,14 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	out := make([]map[string]any, 0, len(ds))
-	actionsByDomain := map[string][]domain.ActionSpec{} // one read per domain for the whole list
+	domains := domainReads{} // one read per domain for the whole list
 	titles := h.toolTitles(r, tenantID)
 	for _, d := range ds {
 		// A voice call's session lists only its own taf's agent's drafts.
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.draftViewFor(r, tenantID, d, actionsByDomain, titles))
+		out = append(out, h.draftViewFor(r, tenantID, d, domains, titles))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }

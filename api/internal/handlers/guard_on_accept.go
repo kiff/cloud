@@ -180,30 +180,37 @@ func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw [
 // reads it beside the Cards in force (sameReader matches on the id whenever
 // either Card has one, and a Card in force always does).
 func (h *MandatesHandler) ceilingFirst(r *http.Request, tenantID string, raw []json.RawMessage, signed bool) ([]json.RawMessage, guardChange, int, string) {
+	cards, ok := h.asDrafted(r, tenantID, raw, domainReads{})
+	if !ok {
+		return raw, guardChange{}, 0, ""
+	}
+	return h.guardsForDraft(r, tenantID, raw, cards, signed)
+}
+
+// asDrafted is raw, a draft's Cards, as Cards, each with the id of its domain
+// (a Card in force is read beside it by that id), or false when one of them or
+// its domain can't be read.
+func (h *MandatesHandler) asDrafted(r *http.Request, tenantID string, raw []json.RawMessage, domains domainReads) ([]mandate.Mandate, bool) {
 	cards := make([]mandate.Mandate, len(raw))
-	ids := map[string]string{}
 	for i, c := range raw {
 		var body mandateBody
 		if json.Unmarshal(c, &body) != nil {
-			return raw, guardChange{}, 0, ""
+			return nil, false
 		}
 		m, err := draftMandate(body, tenantID)
 		if err != nil {
-			return raw, guardChange{}, 0, ""
+			return nil, false
 		}
 		if m.Domain != "" {
-			id, ok := ids[m.Domain]
-			if !ok {
-				if _, id, err = h.actionsFor(r, tenantID, m.Domain); err != nil {
-					return raw, guardChange{}, 0, ""
-				}
-				ids[m.Domain] = id
+			read := h.readDomain(r, tenantID, m.Domain, domains)
+			if read.err != nil {
+				return nil, false
 			}
-			m.DomainID = id
+			m.DomainID = read.id
 		}
 		cards[i] = m
 	}
-	return h.guardsForDraft(r, tenantID, raw, cards, signed)
+	return cards, true
 }
 
 type rewriteMarkKey struct{}
