@@ -23,21 +23,11 @@ permissions:
 
 jobs:
   boot:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: this one has Postgres 16 on it (scripts/ci-postgres.sh).
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
-    services:
-      postgres:
-        # Docker's official image from its public ECR mirror: the same image, pulled with no Docker Hub login (on 16 Dec,
-        # from 20:31Z, GitHub's runners were refused Docker Hub's token, so every test and boot run stopped before a test).
-        image: public.ecr.aws/docker/library/postgres:16
-        env:
-          POSTGRES_PASSWORD: test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: api
@@ -49,6 +39,8 @@ jobs:
         with:
           go-version-file: api/go.mod
           cache-dependency-path: api/go.sum
+      - name: Start Postgres 16, the machine's own
+        run: "$GITHUB_WORKSPACE/scripts/ci-postgres.sh"
       - name: Build the server
         run: go build -o "$RUNNER_TEMP/api" ./cmd/api
       - name: Start it in development, with the stub sign-in
