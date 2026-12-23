@@ -4,7 +4,6 @@
  "only_looks": {
   "read": "Read one by one on 23 December 2026, in its vendor's reference (marketplace.gohighlevel.com/docs): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in. An order's reads (GET_ORDER_BY_ID, LIST_ORDERS) carry open objects too (meta, sourceMeta, coupon, contactSnapshot): the reference's examples are a page's id and path, a coupon's code and a contact's details.",
   "tools": [
-   "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS",
    "HIGHLEVEL_LOCATION_MARKETPLACE_GET_WALLET_CHARGE",
    "HIGHLEVEL_LOCATION_MARKETPLACE_LIST_WALLET_CHARGES",
    "HIGHLEVEL_LOCATION_PAYMENTS_GET_COUPON",
@@ -16,6 +15,33 @@
   ]
  },
  "tools": [
+  {
+   "name": "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_GET_AFFILIATE",
+   "hands_out": "link",
+   "link_in": ["w8Form", "w9Form"],
+   "links_kept": ["websiteUrl", "facebookUrl", "instagramUrl", "linkedInUrl", "twitterUrl", "youtubeUrl", "avatar"],
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the address of an affiliate's W-8 and W-9 tax forms (w8Form and w9Form in the vendor's reference, GET /affiliate-manager/affiliates/{affiliateId}). The reference doesn't say that opening one asks who you are, and a tax form holds a person's name, address and tax number, so it's taken for a file anyone holding the address can open."
+  },
+  {
+   "name": "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_AFFILIATES",
+   "hands_out": "link",
+   "link_in": ["w8Form", "w9Form"],
+   "links_kept": ["websiteUrl", "facebookUrl", "instagramUrl", "linkedInUrl", "twitterUrl", "youtubeUrl", "avatar"],
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the address of an affiliate's W-8 and W-9 tax forms (w8Form and w9Form in the vendor's reference, GET /affiliate-manager/affiliates). The reference doesn't say that opening one asks who you are, and a tax form holds a person's name, address and tax number, so it's taken for a file anyone holding the address can open."
+  },
+  {
+   "name": "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS",
+   "hands_out": "link",
+   "link_in": ["w8Form", "w9Form"],
+   "links_kept": ["websiteUrl", "facebookUrl", "instagramUrl", "linkedInUrl", "twitterUrl", "youtubeUrl", "avatar"],
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the address of an affiliate's W-8 and W-9 tax forms (w8Form and w9Form in the vendor's reference, GET /affiliate-manager/payouts, on each payout's affiliate). The reference doesn't say that opening one asks who you are, and a tax form holds a person's name, address and tax number, so it's taken for a file anyone holding the address can open."
+  },
   {
    "name": "HIGHLEVEL_LOCATION_PAYMENTS_FETCH_CONFIG",
    "hands_out": "credential",
