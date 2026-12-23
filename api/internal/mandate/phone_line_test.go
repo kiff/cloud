@@ -11,7 +11,7 @@ import (
 // Attack: the claim runs again, for another number, for more credits, or on a Card whose one call is counted per number; a Card is drafted so that giving a number back runs by itself; or a Card opens the claim and the release is tried under it
 // Refused: each is held for the owner or outside the Card; one claim of that number, at that price, runs
 func TestANumberIsClaimedOnceAndNeverGivenBackUnasked(t *testing.T) {
-	const number = "+576011234567"
+	const number = "+5760155500"
 	count := mandate.Quantity{Kind: mandate.KindCount}
 	card := func(action string, n int64, q mandate.Quantity) mandate.Mandate {
 		m := homeCard("card-"+action, 2000, 0)
@@ -41,7 +41,7 @@ func TestANumberIsClaimedOnceAndNeverGivenBackUnasked(t *testing.T) {
 	}{
 		"the number, once":               {claim, call("phone_number_claim", number, 2000), 0, true},
 		"again":                          {claim, call("phone_number_claim", number, 2000), 1, false},
-		"another number":                 {claim, call("phone_number_claim", "+593211234567", 2000), 0, false},
+		"another number":                 {claim, call("phone_number_claim", "+5932155501", 2000), 0, false},
 		"for more credits":               {claim, call("phone_number_claim", number, 4000), 0, false},
 		"with its credits left out":      {claim, call("phone_number_claim", number, 0), 0, false},
 		"once for each number":           {perNumber, call("phone_number_claim", number, 2000), 0, false},

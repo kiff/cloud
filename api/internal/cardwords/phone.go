@@ -25,7 +25,8 @@ const PhoneNoticeVersion = 2
 // claim or a release of its one number is, in place of the tool's name and its
 // figures, and under every grant that can claim one, whatever else it says,
 // what callers must be told. ok is false where the Card isn't the one those
-// words are true of, and the grant is then said as any other is.
+// words are true of, a claim that would ask again after its yes among them, and
+// the grant is then said as any other is.
 func phoneLines(c Card, g Grant, w *words.Words) (line, notice string, ok bool) {
 	number := ""
 	if r := g.Resources; r != nil && r.Parameter == "number" && len(r.Values) == 1 {
@@ -34,7 +35,7 @@ func phoneLines(c Card, g Grant, w *words.Words) (line, notice string, ok bool) 
 	switch strings.ToLower(g.Action) {
 	case PhoneClaim:
 		notice = w.PhoneNotice
-		if len(g.PerAction) != 1 || !strings.EqualFold(sumParameter(g.PerAction[0].Quantity), "credits") || !claimsOnce(c) {
+		if len(g.PerAction) != 1 || !strings.EqualFold(sumParameter(g.PerAction[0].Quantity), "credits") || !g.Runs || !claimsOnce(c) {
 			return "", notice, false
 		}
 		line = w.PhoneClaim(number, w.Count(g.PerAction[0].Max))

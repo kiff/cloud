@@ -2,7 +2,7 @@ package contract
 
 import "strings"
 
-// The two tools of a taf's phone line (docs/phone-holds.md), which KIFF
+// The two tools of a taf's phone line, which KIFF
 // connects with no new signature once the account's first consent gave Coach
 // its tools. They're apart from Coach's list (coach.json), where nothing moves
 // money: a claim does, and a release ends what was paid for. Connecting them

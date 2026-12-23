@@ -17,12 +17,13 @@ back, and the draft's one signature for both.
 - **The claim's line** (`cardwords`, `PhoneClaim`) says the number, its month in credits, that
   it goes on until it's given back, and that the yes claims it once, its first month held and
   charged only when it's theirs. It's said only of a Card it's true of: one number, its credits
-  capped, one call in the Card's whole life (a count `per` number doesn't bound the money, so
-  that Card asks again).
+  capped, one call in the Card's whole life, and a claim that goes ahead: where it would ask
+  again (a count `per` number, a money opening without `within`, a count of 0 beside it), the
+  Card says that it asks.
 - **What callers must be told** (`PhoneNotice`) is under every grant that can claim a number,
   whatever else its Card says. Its version (`cardwords.PhoneNoticeVersion`) is kept with the
   draft's lines, so it's in what is signed. A draft kept under another version shows no lines,
-  and the apps sign nothing without them: it's drafted again. New words are a new version.
+  and KIFF refuses its confirm (409): it's drafted again. New words are a new version.
 - **Giving it back** asks each time, whatever its Card holds: no figure bounds it
   (`TestANumberIsClaimedOnceAndNeverGivenBackUnasked`).
 

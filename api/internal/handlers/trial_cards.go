@@ -184,6 +184,9 @@ func (h *MandatesHandler) startTrial(r *http.Request, id auth.Identity, draftID,
 	if status != 0 {
 		return agentdrafts.D{}, status, "the version could not be tried: " + msg
 	}
+	if noticeChanged(keptLines(cur.Lines)) {
+		return agentdrafts.D{}, http.StatusConflict, noticeChangedMsg
+	}
 	if !slices.Equal(plan.revises, cur.Revises) || !slices.Equal(plan.retires, cur.Retires) {
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg
 	}

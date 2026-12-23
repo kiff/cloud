@@ -283,20 +283,33 @@ func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {
 	}
 }
 
+// keptLines are a draft's lines as stored; none where it has none that read.
+func keptLines(raw json.RawMessage) []cardlines.Line {
+	var lines []cardlines.Line
+	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil {
+		return nil
+	}
+	return lines
+}
+
+// noticeChanged says whether lines, a draft's, were kept under other words of
+// what a phone line's callers must be told than KIFF says now. Such a draft
+// shows no lines and is never confirmed: it's drafted again.
+func noticeChanged(lines []cardlines.Line) bool {
+	return slices.ContainsFunc(lines, func(l cardlines.Line) bool {
+		return slices.Contains(l.Actions, cardwords.PhoneClaim) && l.Notice != cardwords.PhoneNoticeVersion
+	})
+}
+
+const noticeChangedMsg = "what callers must be told changed since this draft was made; draft it again"
+
 // categoryLinesView is a draft's stored lines in w's words, each with its
 // group and category, for the apps to head by group, with a line first for
 // each connection its approval makes (cs); nil when the draft has none or
 // KIFF has no words for one of them.
 func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
-	var lines []cardlines.Line
-	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil || len(lines) == 0 {
-		return nil
-	}
-	// Kept under other words of the callers' notice than KIFF says now: drafted
-	// again, never shown over the ones it holds.
-	if slices.ContainsFunc(lines, func(l cardlines.Line) bool {
-		return slices.Contains(l.Actions, cardwords.PhoneClaim) && l.Notice != cardwords.PhoneNoticeVersion
-	}) {
+	lines := keptLines(raw)
+	if len(lines) == 0 || noticeChanged(lines) {
 		return nil
 	}
 	said, err := cardwords.CategoryWords(lines, w)

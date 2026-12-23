@@ -62,7 +62,7 @@ func TestAPhoneToolIsMoneyThoughItsRequestNamesNoApp(t *testing.T) {
 	const at = "https://cloud.example/v1/doors/phone/mcp"
 	for _, name := range []string{"phone_number_claim", "phone_number_release"} {
 		tool := classedToolOf(Connection{Name: name, UpstreamTool: name, URL: at, Control: true, App: phoneApp(true, at, name)})
-		if class, _ := tool.CallClass(map[string]any{"number": "+576011234567"}); class != gateway.ClassMoney {
+		if class, _ := tool.CallClass(map[string]any{"number": "+5760155500"}); class != gateway.ClassMoney {
 			t.Errorf("%s: %s, want money", name, class)
 		}
 		if app := phoneApp(true, "https://other.example/mcp", name) + phoneApp(false, at, name); app != "" {
