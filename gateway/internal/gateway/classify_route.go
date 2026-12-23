@@ -69,6 +69,9 @@ type ClassifyAnswer struct {
 	Floor       string `json:"floor"`
 	Known       bool   `json:"known"`
 	HandsOut    string `json:"hands_out"`
+	// Sheds: a call that sends only harmless arguments is a plain change
+	// (ClassRecord.Sheds). Class is what the others take.
+	Sheds bool `json:"sheds,omitempty"`
 }
 
 // ClassifyResponse is the route's answer: each tool asked for, in order,
@@ -158,7 +161,7 @@ func (g *Gateway) classify(w http.ResponseWriter, r *http.Request, signers []str
 			opens = json.RawMessage("[]")
 		}
 		out.Tools = append(out.Tools, ClassifyAnswer{VendorTool: a.VendorTool, Class: rec.Class, Opens: opens, Conditioned: rec.Conditioned || rec.HandsOut == HandsOutSome,
-			Unknown: rec.Unknown, Unproved: rec.Unproved, Floor: rec.Floor, Known: rec.Known, HandsOut: rec.HandsOut})
+			Unknown: rec.Unknown, Unproved: rec.Unproved, Floor: rec.Floor, Known: rec.Known, HandsOut: rec.HandsOut, Sheds: rec.Sheds})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")

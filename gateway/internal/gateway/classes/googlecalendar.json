@@ -20,6 +20,14 @@
  },
  "tools": [
   {
+   "name": "GOOGLECALENDAR_CREATE_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "unless_only": ["summary", "description", "location", "start_date", "end_date", "start_datetime", "end_datetime", "timezone"],
+   "why": "Adds an event. With attendees, Google mails each of them an invitation, and in another calendar than the person's own, whoever that calendar is shared with sees it. With its title, notes, place and times alone, it goes in the person's own calendar, mails nobody, and can be deleted; only somebody they gave that calendar to sees it, as anything they add."
+  },
+  {
    "name": "GOOGLECALENDAR_EVENTS_LIST",
    "hands_out": "link",
    "class": "irreversible",

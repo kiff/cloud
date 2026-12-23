@@ -75,6 +75,13 @@ type Registration struct {
 	// irreversible, on KIFF's own terms (gateway Tool.draftFixed), and
 	// nothing else. Kept only for a relay's tool, as App is.
 	DraftFixed *DraftFixed `json:"draft_fixed"`
+	// VendorArgs says the arguments the tool takes are its vendor's own, each
+	// under the vendor's own name, and that nothing else is sent: its relay
+	// renames none, nests none, and sets none but the FixedArgs. Only then does a
+	// call's own list of arguments say what the vendor gets, and a reviewed row
+	// that reads it lower that call (gateway Tool.sheds). Kept only for a relay's
+	// tool, as App is.
+	VendorArgs bool `json:"vendor_args,omitempty"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
 	// behaviour (identical calls within the window are one).
 	ReadOnly bool `json:"read_only"`
@@ -103,6 +110,9 @@ type RelayUpdate struct {
 	DestructiveHint *bool           `json:"destructive_hint"`
 	VendorPins      *[]Pin          `json:"vendor_pins"`
 	FixedArgs       json.RawMessage `json:"fixed_arguments,omitempty"`
+	// VendorArgs is the tool's as registering it says it (Connection.VendorArgs).
+	// Left out, it's false: the tool's arguments then say nothing of what's sent.
+	VendorArgs bool `json:"vendor_args,omitempty"`
 }
 
 // Custody modes.

@@ -27,6 +27,8 @@ func TestWhatACallDoesIsNotHowStrictlyItsDecided(t *testing.T) {
 		"an invoice made there":                               {callClass{class: "irreversible", floor: "write"}, contract.DoesChange},
 		"a reviewed send, whatever floor arrived":             {callClass{class: "irreversible", reviewed: true, floor: "read"}, contract.DoesChange},
 		"money, whatever floor arrived":                       {callClass{class: "money", floor: "read"}, contract.DoesChange},
+		"a change that reaches nobody by what it sends":       {callClass{class: "write", floor: "write", eachCallWhy: eachCallWhyPlain}, contract.DoesPlain},
+		"plain, on a class that isn't a write":                {callClass{class: "irreversible", floor: "write", eachCallWhy: eachCallWhyPlain}, contract.DoesChange},
 		"a write":                                             {callClass{class: "write", floor: "write"}, contract.DoesChange},
 		"a call the gateway didn't class":                     {callClass{}, ""},
 	} {
