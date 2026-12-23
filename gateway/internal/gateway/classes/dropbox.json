@@ -22,7 +22,6 @@
    "DROPBOX_CHECK_UPLOAD_BATCH",
    "DROPBOX_CHECK_USER",
    "DROPBOX_DOWNLOAD_ZIP",
-   "DROPBOX_EXPORT_FILE",
    "DROPBOX_FILES_SEARCH",
    "DROPBOX_GET_AVAILABLE_TEAM_MEMBER_ROLES",
    "DROPBOX_GET_FILE_PREVIEW",
@@ -81,6 +80,7 @@
   {
    "name": "DROPBOX_DOWNLOAD_ZIP",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -95,6 +95,7 @@
   {
    "name": "DROPBOX_READ_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (Dropbox's files/download, a content-download route: \"return downloadable content\" in the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The same file DROPBOX_DOWNLOAD_ZIP answers for a folder."
@@ -102,6 +103,7 @@
   {
    "name": "DROPBOX_GET_THUMBNAIL",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -109,6 +111,7 @@
   {
    "name": "DROPBOX_GET_THUMBNAIL_V2",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the image's thumbnail as a file (Dropbox's files/get_thumbnail_v2, a content-download route, by path or by a shared link), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -116,6 +119,7 @@
   {
    "name": "DROPBOX_GET_FILE_PREVIEW",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a PDF or HTML rendering of the file's content as a file (Dropbox's files/get_preview, a content-download route), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -123,6 +127,7 @@
   {
    "name": "DROPBOX_GET_SHARED_LINK_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file behind a shared link (Dropbox's sharing/get_shared_link_file, a content-download route), even one the link keeps to the team or behind a password, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

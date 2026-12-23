@@ -21,6 +21,7 @@
   {
    "name": "CANVA_GET_DESIGN_EXPORT_JOB_RESULT",
    "hands_out": "link",
+   "link_in": ["urls"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a finished export job's urls. Canva's Connect reference (Get design export job): \"Download URL(s) for the completed export job. These URLs expire after 24 hours.\" Anyone holding one downloads the design's pages, with no sign-in, for a day: it hands out access, so it asks every call."

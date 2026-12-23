@@ -155,6 +155,7 @@
   {
    "name": "GMAIL_GET_ATTACHMENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",

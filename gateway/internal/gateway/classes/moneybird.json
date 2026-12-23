@@ -21,6 +21,7 @@
   {
    "name": "MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download document attachment), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -42,6 +43,7 @@
   {
    "name": "MONEYBIRD_GET_CONTACT",
    "hands_out": "link",
+   "link_in": ["sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a contact by its id (get contact), and Moneybird's contact carries sales_invoices_url: a moneybird.com address with a 64-character code in its path that shows the customer's invoices. Moneybird's reference doesn't say it needs a sign-in, and the invoice reads' public view code works the same way. Where the reference doesn't settle it the class that asks wins: whoever holds the address may open every invoice of that customer, so it hands out a link and asks every call."
@@ -49,6 +51,7 @@
   {
    "name": "MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID",
    "hands_out": "link",
+   "link_in": ["sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a contact by its customer number (get contact by customer id), and Moneybird's contact carries sales_invoices_url: a moneybird.com address with a 64-character code in its path that shows the customer's invoices. Moneybird's reference doesn't say it needs a sign-in, and the invoice reads' public view code works the same way. Where the reference doesn't settle it the class that asks wins: whoever holds the address may open every invoice of that customer, so it hands out a link and asks every call."
@@ -56,6 +59,7 @@
   {
    "name": "MONEYBIRD_FILTER_CONTACTS",
    "hands_out": "link",
+   "link_in": ["sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the contacts a filter picks (filter contacts), and Moneybird's contact carries sales_invoices_url: a moneybird.com address with a 64-character code in its path that shows the customer's invoices. Moneybird's reference doesn't say it needs a sign-in, and the invoice reads' public view code works the same way. Where the reference doesn't settle it the class that asks wins: whoever holds the address may open every invoice of that customer, so it hands out a link and asks every call."
@@ -63,6 +67,7 @@
   {
    "name": "MONEYBIRD_GET_EXTERNAL_SALES_INVOICE",
    "hands_out": "link",
+   "link_in": ["sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an external sales invoice by its id, and Moneybird's reference shows the invoice's contact inside it, with that contact's sales_invoices_url: a moneybird.com address with a 64-character code in its path that shows the customer's invoices, as the contact reads answer it. Where the reference doesn't settle it the class that asks wins: whoever holds the address may open every invoice of that customer, so it hands out a link and asks every call."
@@ -70,6 +75,7 @@
   {
    "name": "MONEYBIRD_LIST_PURCHASE_INVOICES",
    "hands_out": "link",
+   "link_in": ["sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Lists purchase invoices, and Moneybird's reference shows each invoice's contact inside it, with that contact's sales_invoices_url: a moneybird.com address with a 64-character code in its path that shows the customer's invoices, as the contact reads answer it. Where the reference doesn't settle it the class that asks wins: whoever holds the address may open every invoice of that customer, so it hands out a link and asks every call."
@@ -77,6 +83,7 @@
   {
    "name": "MONEYBIRD_GET_DOCUMENT",
    "hands_out": "link",
+   "link_in": ["sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a document by its type and id, the same document objects as the invoice reads, and Moneybird's reference doesn't show the contact left out of them: where it's in, so is the contact's sales_invoices_url, a moneybird.com address with a 64-character code in its path that shows the customer's invoices. Where the reference doesn't settle it the class that asks wins: whoever holds the address may open every invoice of that customer, so it hands out a link and asks every call."

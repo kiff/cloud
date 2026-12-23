@@ -87,6 +87,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_PRIVATE_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download private object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -94,6 +95,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_PUBLIC_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download public object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -101,6 +103,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_SIGNED_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download signed object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The object is reached by a signed URL, which itself opens with no sign-in."
@@ -108,6 +111,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_STORAGE_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download storage object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -115,6 +119,7 @@
   {
    "name": "SUPABASE_RENDER_AUTHENTICATED_IMAGE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (render authenticated image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -122,6 +127,7 @@
   {
    "name": "SUPABASE_RENDER_SIGNED_IMAGE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (render signed image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The image is reached by a signed URL, which itself opens with no sign-in."

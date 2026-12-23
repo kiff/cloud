@@ -135,6 +135,7 @@
   {
    "name": "GITHUB_GET_REPOSITORY_CONTENT",
    "hands_out": "link",
+   "link_in": ["download_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -142,6 +143,7 @@
   {
    "name": "GITHUB_GET_A_REPOSITORY_README",
    "hands_out": "link",
+   "link_in": ["download_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -149,6 +151,7 @@
   {
    "name": "GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY",
    "hands_out": "link",
+   "link_in": ["download_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -212,6 +215,7 @@
   {
    "name": "GITHUB_DOWNLOAD_AN_ARTIFACT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download an artifact), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -219,6 +223,7 @@
   {
    "name": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download a repository archive tar), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -226,6 +231,7 @@
   {
    "name": "GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download a repository archive zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -233,6 +239,7 @@
   {
    "name": "GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download job logs for a workflow run), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -240,6 +247,7 @@
   {
    "name": "GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -247,6 +255,7 @@
   {
    "name": "GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -310,6 +319,7 @@
   {
    "name": "GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (a workflow job step's logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -317,6 +327,7 @@
   {
    "name": "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
@@ -324,6 +335,7 @@
   {
    "name": "GITHUB_GET_RAW_REPOSITORY_CONTENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a repository file's raw content as a downloadable file (the tool's own words), the file its held twin's contents read answers a download_url to, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

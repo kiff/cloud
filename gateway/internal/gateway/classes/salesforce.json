@@ -39,6 +39,7 @@
   {
    "name": "SALESFORCE_DOWNLOAD_ATTACHMENT_BODY",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download attachment body), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -46,6 +47,7 @@
   {
    "name": "SALESFORCE_DOWNLOAD_FILE_RENDITION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers \"a binary rendition of a Salesforce file, such as a PDF or thumbnail\" (the tool's own description), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -53,6 +55,7 @@
   {
    "name": "SALESFORCE_GET_FILE_CONTENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (a ContentVersion's binary content), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -123,6 +126,7 @@
   {
    "name": "SALESFORCE_GET_RICH_TEXT_IMAGE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the image it downloads from a rich text field, the same blob read as SALESFORCE_DOWNLOAD_ATTACHMENT_BODY, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -130,6 +134,7 @@
   {
    "name": "SALESFORCE_GET_ENHANCED_NOTE_CONTENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an Enhanced Note's Content blob as a downloaded file, the same blob read as SALESFORCE_DOWNLOAD_ATTACHMENT_BODY, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

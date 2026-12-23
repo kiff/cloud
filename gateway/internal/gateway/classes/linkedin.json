@@ -18,6 +18,7 @@
   {
    "name": "LINKEDIN_GET_IMAGE",
    "hands_out": "link",
+   "link_in": ["downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers downloadUrl, the public URL to download or view the image, signed and with an expiry beside it (LinkedIn's Images API, which adds that it might never expire when none is given): an unpublished or sponsored post's image opens for whoever holds it, so it hands out access."
@@ -25,6 +26,7 @@
   {
    "name": "LINKEDIN_GET_IMAGES",
    "hands_out": "link",
+   "link_in": ["downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each image's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Images API): an unpublished or sponsored post's images open for whoever holds the links, so it hands out access."
@@ -32,6 +34,7 @@
   {
    "name": "LINKEDIN_GET_VIDEOS",
    "hands_out": "link",
+   "link_in": ["downloadUrl", "thumbnail"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each video's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Videos API): an unpublished or sponsored post's videos open for whoever holds the links, so it hands out access."

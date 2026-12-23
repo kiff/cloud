@@ -106,6 +106,7 @@
   {
    "name": "GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL",
    "hands_out": "link",
+   "link_in": ["contentUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
@@ -113,6 +114,7 @@
   {
    "name": "GOOGLESUPER_GET_PAGE_THUMBNAIL2",
    "hands_out": "link",
+   "link_in": ["contentUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
@@ -120,6 +122,7 @@
   {
    "name": "GOOGLESUPER_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -127,6 +130,7 @@
   {
    "name": "GOOGLESUPER_DOWNLOAD_FILE_OPERATION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file operation), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -134,6 +138,7 @@
   {
    "name": "GOOGLESUPER_DOWNLOAD_FILE_REVISION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file revision), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -141,6 +146,7 @@
   {
    "name": "GOOGLESUPER_BATCH_GET_MEDIA_ITEMS",
    "hands_out": "link",
+   "link_in": ["baseUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each media item's baseUrl, which Google says stays active for 60 minutes and points at the photo's or video's bytes: until a read shows the URL needs a sign-in, whoever holds it opens the item, so it hands out a link and asks every call."
@@ -197,6 +203,7 @@
   {
    "name": "GOOGLESUPER_LIST_MEDIA_ITEMS",
    "hands_out": "link",
+   "link_in": ["baseUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each media item's baseUrl, the same kind of link to the bytes as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
@@ -204,6 +211,7 @@
   {
    "name": "GOOGLESUPER_SEARCH_MEDIA_ITEMS",
    "hands_out": "link",
+   "link_in": ["baseUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each media item found with its baseUrl, the same kind of link to the bytes as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
@@ -211,6 +219,7 @@
   {
    "name": "GOOGLESUPER_GET_ALBUM",
    "hands_out": "link",
+   "link_in": ["coverPhotoBaseUrl", "shareInfo"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
@@ -218,6 +227,7 @@
   {
    "name": "GOOGLESUPER_LIST_ALBUMS",
    "hands_out": "link",
+   "link_in": ["coverPhotoBaseUrl", "shareInfo"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
@@ -246,6 +256,7 @@
   {
    "name": "GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the exported file (the tool's own words: \"returns exported file content\"), the file GOOGLESUPER_DOWNLOAD_FILE answers for a Workspace file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -253,6 +264,7 @@
   {
    "name": "GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the document as a PDF file (the tool's own words: \"for download or distribution\"), the file GOOGLESUPER_DOWNLOAD_FILE answers for a Doc, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -260,6 +272,7 @@
   {
    "name": "GOOGLESUPER_EXPORT_DRIVE_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the whole spreadsheet exported as a file (XLSX, ODS, PDF, ZIP, CSV or TSV, in the tool's own words), the file GOOGLESUPER_DOWNLOAD_FILE answers for it, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -267,6 +280,7 @@
   {
    "name": "GOOGLESUPER_EXPORT_SHEET_AS_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers one sheet tab or range rendered as a PDF file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -274,6 +288,7 @@
   {
    "name": "GOOGLESUPER_GET_ATTACHMENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the Gmail attachment as a downloadable file (the tool's own words; it takes a file_name for it), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -281,6 +296,7 @@
   {
    "name": "GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the Google Photos media item as a file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -407,6 +423,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_LIST",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers a calendar's events, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -414,6 +431,7 @@
   {
    "name": "GOOGLESUPER_FIND_EVENT",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the events a search finds, by the same events.list call as GOOGLESUPER_EVENTS_LIST, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -421,6 +439,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_GET",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers one event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -428,6 +447,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_INSTANCES",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the occurrences of a recurring event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -435,6 +455,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the events of every selected calendar (the connection service lists and deduplicates them across calendars), and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."

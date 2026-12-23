@@ -33,6 +33,7 @@
   {
    "name": "EXCEL_DOWNLOAD_WORKBOOK",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workbook), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -40,6 +41,7 @@
   {
    "name": "EXCEL_LIST_DRIVE_ITEM_VERSIONS",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers driveItemVersions, and Microsoft Graph documents @microsoft.graph.downloadUrl on each (a version's content, no sign-in, about an hour); the tool takes no select to leave it out, so it hands out access."
@@ -47,6 +49,7 @@
   {
    "name": "EXCEL_LIST_FILES",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems in a folder, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -54,6 +57,7 @@
   {
    "name": "EXCEL_LIST_DRIVE_ITEM_CHILDREN",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a folder's child driveItems, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -61,6 +65,7 @@
   {
    "name": "EXCEL_SEARCH_FILES",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."

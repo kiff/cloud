@@ -35,6 +35,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_LIST",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers a calendar's events, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -42,6 +43,7 @@
   {
    "name": "GOOGLECALENDAR_FIND_EVENT",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the events a search finds, by the same events.list call as GOOGLECALENDAR_EVENTS_LIST, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -49,6 +51,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_GET",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers one event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -56,6 +59,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_INSTANCES",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the occurrences of a recurring event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -63,6 +67,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the events of every selected calendar (the connection service lists and deduplicates them across calendars), and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."

@@ -285,7 +285,7 @@ DROPBOX_CHECK_TEAM_FOLDER_ARCHIVE	only looks
 DROPBOX_CHECK_UPLOAD_BATCH	only looks, as its row says
 DROPBOX_CHECK_USER	only looks
 DROPBOX_DOWNLOAD_ZIP	only looks, its link left out
-DROPBOX_EXPORT_FILE	only looks, its link left out
+DROPBOX_EXPORT_FILE	to be read again
 DROPBOX_FILES_SEARCH	only looks, as its row says
 DROPBOX_GET_AVAILABLE_TEAM_MEMBER_ROLES	only looks, at who may get in
 DROPBOX_GET_COPY_REFERENCE	stays shut: the link or key is the whole answer

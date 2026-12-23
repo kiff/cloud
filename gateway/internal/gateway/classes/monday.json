@@ -34,6 +34,7 @@
   {
    "name": "MONDAY_GET_ASSETS",
    "hands_out": "link",
+   "link_in": ["public_url", "url_thumbnail"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each asset's public_url, which monday.com's assets reference says is valid for an hour and \"will allow users without a monday.com user profile to see the file directly\": anyone holding it opens the file with no sign-in, so the read hands out access."

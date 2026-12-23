@@ -384,8 +384,10 @@ the alias, unknown and closed. Nothing stored changes.
    read). On planque's grants, where the vendor marks it read-only, such a tool is `read` whatever its name says
    (`onlyLooksAt`). Its row, if it has one, stands everywhere else. The list never names a tool whose row hands out a
    key, changes something, moves money, deletes, or changes class by what a call sends: the tables don't load. One whose row
-   hands out a link may be on it: there planque leaves the link out and the look runs, and everywhere else the row holds
-   (`rowHolds`). What planque can't see as a link stays off the list: a code, a passcode, an id that is the way in. What an answer's shape says, and a
+   hands out a link may be on it, if the row says where in its answer that link is: the fields the vendor's reference puts it
+   in (`link_in`), or a link signed the way a published format says (`link_signed`). There planque leaves it out by what the
+   row names, whatever the link looks like, and the look runs; everywhere else the row holds (`rowHolds`). A row that doesn't
+   say where is refused on the list, and what isn't a link stays off it: a code, a passcode, an id that is the way in. What an answer's shape says, and a
    rule on what a call sends, still hold it. Held by `TestALookSomebodyReadRunsWhateverItsNameSays`,
    `TestAListOfLooksCantContradictARow` and `TestWhatStaysShutIsOnNoListOfLooks`.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.

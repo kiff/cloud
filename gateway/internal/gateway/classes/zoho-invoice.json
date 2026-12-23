@@ -47,6 +47,7 @@
   {
    "name": "ZOHO_INVOICE_PRINT_INVOICES",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's bulk print (GET /invoices/print), which exports the invoices it names as one PDF (\"Export invoices as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
@@ -54,6 +55,7 @@
   {
    "name": "ZOHO_INVOICE_PRINT_ESTIMATES",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's bulk print (GET /estimates/print), which exports the estimates it names as one PDF (\"Export estimates as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
@@ -61,6 +63,7 @@
   {
    "name": "ZOHO_INVOICE_EXPORT_INVOICES_BULK",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's bulk export (GET /invoices/pdf), which exports the invoices it names as one PDF (\"Maximum of 25 invoices can be exported in a single pdf\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
@@ -68,6 +71,7 @@
   {
    "name": "ZOHO_INVOICE_GET_INVOICE_ATTACHMENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's invoice attachment read, which \"Returns the file attached to the invoice\". It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."

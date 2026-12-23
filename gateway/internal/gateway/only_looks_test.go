@@ -20,7 +20,7 @@ func TestALookSomebodyReadRunsWhateverItsNameSays(t *testing.T) {
 	t.Cleanup(func() { SetPlanqueURLs(nil) })
 	if err := withTables(t, map[string]string{"acme.json": `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": ["ACME_LIST_ISSUES_BY_TEAM_ID", "ACME_CHECK_MOVE_BATCH", "ACME_LIST_PAYMENTS", "ACME_GET_FILE"]},
 		"tools": [{"name": "ACME_CHECK_MOVE_BATCH", "class": "irreversible", "kind": "irreversible", "why": "Held."},
-			{"name": "ACME_GET_FILE", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "why": "Its answer carries a link that opens the file."}],
+			{"name": "ACME_GET_FILE", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["download_url"], "why": "Its answer carries a link that opens the file."}],
 		"hands_out_when": [{"arguments": ["expand"], "names": ["payload"], "hands_out": "credential", "why": "Its answer then holds the key."}]}`}); err != nil {
 		t.Fatal(err)
 	}
@@ -96,15 +96,16 @@ func TestAListOfLooksCantContradictARow(t *testing.T) {
 		return `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": ["ACME_GET_X"]}, "tools": [` + r + `]}`
 	}
 	for why, table := range map[string]string{
-		"hands out a key": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "hands_out", "hands_out": "credential"}`),
-		"a write":         row(`{"name": "ACME_GET_X", "class": "write", "kind": "write"}`),
-		"money":           row(`{"name": "ACME_GET_X", "class": "money", "kind": "money"}`),
-		"a delete":        row(`{"name": "ACME_GET_X", "class": "delete", "kind": "delete"}`),
-		"a draft":         row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "irreversible", "draft": true}`),
-		"a condition":     row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "irreversible", "condition": {"argument": "mode", "equals": "x", "then": "write"}}`),
-		"twice":           `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": ["ACME_GET_X", "ACME_GET_X"]}, "tools": []}`,
-		"no reading said": `{"app": "acme", "only_looks": {"read": " ", "tools": ["ACME_GET_X"]}, "tools": []}`,
-		"no tool":         `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": []}, "tools": []}`,
+		"hands out a key":       row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "hands_out", "hands_out": "credential"}`),
+		"a link, and not where": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "hands_out", "hands_out": "link"}`),
+		"a write":               row(`{"name": "ACME_GET_X", "class": "write", "kind": "write"}`),
+		"money":                 row(`{"name": "ACME_GET_X", "class": "money", "kind": "money"}`),
+		"a delete":              row(`{"name": "ACME_GET_X", "class": "delete", "kind": "delete"}`),
+		"a draft":               row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "irreversible", "draft": true}`),
+		"a condition":           row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "irreversible", "condition": {"argument": "mode", "equals": "x", "then": "write"}}`),
+		"twice":                 `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": ["ACME_GET_X", "ACME_GET_X"]}, "tools": []}`,
+		"no reading said":       `{"app": "acme", "only_looks": {"read": " ", "tools": ["ACME_GET_X"]}, "tools": []}`,
+		"no tool":               `{"app": "acme", "only_looks": {"read": "Read on a day.", "tools": []}, "tools": []}`,
 	} {
 		if err := withTables(t, map[string]string{"acme.json": table}); err == nil || !strings.Contains(err.Error(), "only_looks") {
 			t.Errorf("%s: %v, want the tables refused", why, err)
@@ -113,8 +114,21 @@ func TestAListOfLooksCantContradictARow(t *testing.T) {
 	if err := withTables(t, map[string]string{"acme.json": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "irreversible"}`)}); err != nil {
 		t.Errorf("a row that only held it: %v", err)
 	}
-	if err := withTables(t, map[string]string{"acme.json": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "hands_out", "hands_out": "link"}`)}); err != nil {
-		t.Errorf("a row that held it for its link: %v", err)
+	for _, where := range []string{`"link_in": ["download_url", "@microsoft.graph.downloadUrl", "attachments.url"]`, `"link_signed": true`} {
+		if err := withTables(t, map[string]string{"acme.json": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "hands_out", "hands_out": "link", ` + where + `}`)}); err != nil {
+			t.Errorf("a row that held it for its link, and says %s: %v", where, err)
+		}
+	}
+	// A place that can't be one is refused on any row, listed or not.
+	for why, r := range map[string]string{
+		"no link":      `"class": "irreversible", "kind": "irreversible", "link_in": ["url"]`,
+		"a key":        `"class": "irreversible", "kind": "hands_out", "hands_out": "credential", "link_signed": true`,
+		"no name":      `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": [""]`,
+		"a name twice": `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["url", "url"]`,
+	} {
+		if err := withTables(t, map[string]string{"acme.json": `{"app": "acme", "tools": [{"name": "ACME_GET_X", ` + r + `}]}`}); err == nil || !strings.Contains(err.Error(), "says where a link is") {
+			t.Errorf("%s: %v, want the tables refused", why, err)
+		}
 	}
 }
 
@@ -140,7 +154,7 @@ func TestWhatStaysShutIsOnNoListOfLooks(t *testing.T) {
 		"its answer is the way in":                         {"SUPABASE_GET_PROJECT_API_KEYS", "STRIPE_LIST_FILE_LINKS", "DROPBOX_GET_COPY_REFERENCE", "AGENT_MAIL_GET_API_KEY", "PIPEDRIVE_REQUEST_AUTHORIZATION", "SALESFORCE_SOBJECT_USER_PASSWORD"},
 		"its text can carry a way in":                      {"HUBSPOT_BATCH_READ_WORKFLOWS"},
 		"a way in that isn't a link, or an id that is one": {"GITHUB_GET_GIST", "STRIPE_LIST_CHECKOUT_SESSIONS", "MONEYBIRD_GET_SALES_INVOICE", "ZOOM_GET_A_MEETING", "ZOOM_LIST_ALL_RECORDINGS", "CAL_FETCH_ALL_BOOKINGS", "DISCORDBOT_LIST_GUILD_INVITES", "DROPBOX_GET_FILE_REQUEST"},
-		"to be read again":                                 {"HUBSPOT_GET_CRM_EXPORT_STATUS", "INTERCOM_DOWNLOAD_DATA_EXPORT", "INTERCOM_EXPORT_WORKFLOW", "ZOHO_GET_AUDIT_LOG_EXPORT", "GITHUB_GET_DETAILS_ABOUT_A_CODESPACE_EXPORT", "DISCORDBOT_INVITE_RESOLVE", "EXCEL_RESOLVE_SHARED_WORKBOOK", "DROPBOX_GET_SHARED_LINK_METADATA"},
+		"to be read again":                                 {"HUBSPOT_GET_CRM_EXPORT_STATUS", "INTERCOM_DOWNLOAD_DATA_EXPORT", "INTERCOM_EXPORT_WORKFLOW", "ZOHO_GET_AUDIT_LOG_EXPORT", "GITHUB_GET_DETAILS_ABOUT_A_CODESPACE_EXPORT", "DISCORDBOT_INVITE_RESOLVE", "EXCEL_RESOLVE_SHARED_WORKBOOK", "DROPBOX_GET_SHARED_LINK_METADATA", "DROPBOX_EXPORT_FILE"},
 	} {
 		for app, list := range looksOnly {
 			for _, n := range names {
@@ -173,7 +187,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 		}
 		found[tool] = verdict
 	}
-	want := map[string]int{"only looks": 458, "only looks, as its row says": 143, "only looks, at who may get in": 84, "only looks, its link left out": 215}
+	want := map[string]int{"only looks": 458, "only looks, as its row says": 143, "only looks, at who may get in": 84, "only looks, its link left out": 214}
 	got := map[string]int{}
 	for app, names := range looksOnly {
 		for _, n := range names {

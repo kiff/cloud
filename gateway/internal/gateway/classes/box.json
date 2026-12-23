@@ -79,6 +79,7 @@
   {
    "name": "BOX_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a file, and the connection service stages every file a tool returns behind a presigned URL that opens with no sign-in, valid an hour by default and up to a day. Whoever holds the answer opens the file, so a person can never say it only reads: it hands out a link and asks every call."
@@ -86,6 +87,7 @@
   {
    "name": "BOX_DOWNLOAD_ZIP_ARCHIVE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a zip archive's contents, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns. Whoever holds the answer takes the zipped files, so it hands out a link and asks every call."
@@ -114,6 +116,7 @@
   {
    "name": "BOX_GET_FILE_THUMBNAIL",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a file's thumbnail image, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns: whoever holds the answer sees the file's image. It hands out a link and asks every call, as the file's download does."

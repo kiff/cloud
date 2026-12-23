@@ -36,6 +36,7 @@
   {
    "name": "TYPEFORM_GET_ALL_RESPONSE_FILES",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a zip of every file the form's respondents uploaded, and the connection service stages every file a tool returns behind a presigned URL that opens it with no sign-in: whoever holds the URL opens every respondent's files, so it hands out a link and asks every call."

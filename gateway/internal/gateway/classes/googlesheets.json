@@ -162,6 +162,7 @@
   {
    "name": "GOOGLESHEETS_EXPORT_DRIVE_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -170,6 +171,7 @@
   {
    "name": "GOOGLESHEETS_EXPORT_SHEET_AS_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
