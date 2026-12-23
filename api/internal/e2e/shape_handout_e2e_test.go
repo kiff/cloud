@@ -69,7 +69,7 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	start(t, toolBin, nil, "http://"+verified+"/calls", "-addr", verified, "-tools", tools)
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_acme"
 	verifiedURL := "http://" + verified + "/mcp/" + tenantID + "/grt_acme"
-	planques := "KIFF_PLANQUE_URLS=" + relayURL + "," + verifiedURL
+	planques := "KIFF_PLANQUE_URLS=http://" + relay + ",http://" + verified // their addresses, as each service is started with
 
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
