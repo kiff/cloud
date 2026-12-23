@@ -65,6 +65,12 @@ func TestAQuestionWaitsAsLongAsTheOwnerRead(t *testing.T) {
 		t.Fatalf("a revision that says no wait: %s", lineOf(p))
 	}
 
+	// Signed by one who may not confirm it, and saying no digest: the same, nothing is written after a signature.
+	r = newDraftRig(t)
+	if code, out = r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "sam", "cards": []any{newCard(nil)}}); code != http.StatusCreated || !strings.Contains(lineOf(out), ten) {
+		t.Fatalf("signed, for another to confirm: %d %s", code, lineOf(out))
+	}
+
 	coach := func(r *draftRig, c map[string]any) (int, map[string]any) { // by its key, with no signature
 		rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "cards": []any{c}})
 		var out map[string]any
