@@ -8,9 +8,17 @@ func init() {
 	fr.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sans devise)",
 
-		UpToEach:          func(amount string) string { return "jusqu'à " + amount + " par appel" },
-		AtMost:            func(total string) string { return "soit au plus " + total },
-		PhoneNotice:       "Les appelants doivent savoir qu'une IA répond sur cette ligne, qui vous êtes et comment vous joindre, pourquoi leurs appels sont reçus, comment ils sont conservés et quels sont leurs droits. Votre approbation confirme que vous publierez cet avis avant de communiquer le numéro.",
+		UpToEach:    func(amount string) string { return "jusqu'à " + amount + " par appel" },
+		AtMost:      func(total string) string { return "soit au plus " + total },
+		PhoneNotice: "Les appelants doivent savoir qu'une IA répond sur cette ligne, qui vous êtes et comment vous joindre, pourquoi leurs appels sont reçus, comment ils sont conservés et quels sont leurs droits. Votre approbation confirme que vous publierez cet avis avant de communiquer le numéro.",
+		PhoneClaim: func(number, credits string) string {
+			return number + " : " + credits + " crédits par mois, jusqu’à ce que vous le rendiez. Votre accord réserve ce numéro, une fois : les crédits du premier mois sont retenus, et débités seulement une fois qu’il est à vous."
+		},
+		PhoneRelease: func(number string) string {
+			return "Rendre " + number + " vous demande votre accord à chaque fois, et ne peut pas être annulé."
+		},
+		PhoneClaimName:    "Obtenir un numéro de téléphone",
+		PhoneReleaseName:  "Rendre un numéro de téléphone",
 		LabelSep:          " : ",
 		ListSep:           ", ",
 		MoreAsksFirst:     " ; au-delà, votre accord est demandé d'abord",

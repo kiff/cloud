@@ -69,7 +69,7 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 	for i := range req.Connections {
 		one := &req.Connections[i]
 		if phone, ok := contract.PhoneListed(one.Name); ok {
-			if at, ok := contract.PhoneAddress(home); !ok || !reflect.DeepEqual(one.createRequest, phoneRequest(phone, at)) {
+			if !phoneAsWritten(one.createRequest, phone, home) {
 				writeErr(w, http.StatusForbidden, one.Name+" is connected only as KIFF writes it, at tafs cloud's own phone address")
 				return
 			}
@@ -152,6 +152,13 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 	}
 	out := map[string]any{"connected": made, "already": kept, "replaced": replaced}
 	writeJSON(w, status, out)
+}
+
+// phoneAsWritten says whether req is phone's tool exactly as KIFF writes it, on
+// an account whose Coach tools are at home.
+func phoneAsWritten(req createRequest, phone contract.PhoneTool, home string) bool {
+	at, ok := contract.PhoneAddress(home)
+	return ok && reflect.DeepEqual(req, phoneRequest(phone, at))
 }
 
 // phoneRequest is the one request that connects t, at tafs cloud's phone
