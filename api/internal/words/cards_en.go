@@ -18,6 +18,7 @@ func init() {
 		},
 		PhoneNotice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
 		PhoneRelease: func(number string) string {
+		PhoneClaimName: "Get a phone number", PhoneReleaseName: "Give a phone number back",
 			return "Giving " + number + " back asks you each time, and can't be undone."
 		},
 		LabelSep:          ": ",

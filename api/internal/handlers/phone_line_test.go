@@ -68,11 +68,11 @@ func TestAPhoneLineIsReadWholeOnItsCard(t *testing.T) {
 	}{
 		"one number, once, and its release": {[]any{card("claim", claim, true, numbers(number), 2000, once), card("release", release, false, numbers(number), 0, none)},
 			[]string{claimed, notice, back}, "phone number", map[string]string{"claim": gateLimits, "release": gateAsks}},
-		"once for each number":              {[]any{card("claim", claim, true, numbers(number), 2000, perNumber)}, []string{notice}, claimed, map[string]string{"claim": gateAsks}},
-		"two a day":                         {[]any{card("claim", claim, true, numbers(number), 2000, two)}, []string{notice}, claimed, map[string]string{"claim": gateLimits}},
-		"any number":                        {[]any{card("claim", claim, true, nil, 2000, once)}, []string{notice}, " credits a month", map[string]string{"claim": gateLimits}},
-		"either of two":                     {[]any{card("claim", claim, true, numbers(number, "+593211234567"), 2000, once)}, []string{notice}, " credits a month", map[string]string{"claim": gateLimits}},
-		"a release drafted to go ahead":     {[]any{card("release", release, true, numbers(number), 0, once)}, nil, back, map[string]string{"release": gateAsks}},
+		"once for each number":          {[]any{card("claim", claim, true, numbers(number), 2000, perNumber)}, []string{notice}, claimed, map[string]string{"claim": gateAsks}},
+		"two a day":                     {[]any{card("claim", claim, true, numbers(number), 2000, two)}, []string{notice}, claimed, map[string]string{"claim": gateLimits}},
+		"any number":                    {[]any{card("claim", claim, true, nil, 2000, once)}, []string{notice}, " credits a month", map[string]string{"claim": gateLimits}},
+		"either of two":                 {[]any{card("claim", claim, true, numbers(number, "+593211234567"), 2000, once)}, []string{notice}, " credits a month", map[string]string{"claim": gateLimits}},
+		"a release drafted to go ahead": {[]any{card("release", release, true, numbers(number), 0, once)}, []string{back}, " credits a month", map[string]string{"release": gateAsks}},
 	} {
 		r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, tools)
 		rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "cards": c.cards})
@@ -80,11 +80,17 @@ func TestAPhoneLineIsReadWholeOnItsCard(t *testing.T) {
 		if rr.Code != http.StatusCreated || json.Unmarshal(rr.Body.Bytes(), &out) != nil {
 			t.Fatalf("%s: %d %s", name, rr.Code, rr.Body.String())
 		}
-		var said []string
+		var said, kinds []string
 		for _, l := range jsonObjects(out["category_lines"]) {
+			if l["category"] == "money" {
+				kinds = append(kinds, l["words"].(string))
+			}
 			if l["category"] == "limit" {
 				said = append(said, l["words"].(string))
 			}
+		}
+		if name == "one number, once, and its release" && !slices.Equal(kinds, []string{"Get a phone number: goes ahead", "Give a phone number back: asks you first"}) {
+			t.Errorf("%s: by kind %q", name, kinds)
 		}
 		for _, want := range c.says {
 			if !slices.Contains(said, want) {

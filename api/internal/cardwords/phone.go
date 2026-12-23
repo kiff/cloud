@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -44,6 +45,20 @@ func phoneLines(c Card, g Grant, w *words.Words) (line, notice string, ok bool) 
 		line = w.PhoneRelease(number)
 	}
 	return line, notice, line != "" && number != ""
+}
+
+// phoneName is the name of the one tool a line is about, a phone line's in the
+// reader's own words: KIFF knows the two, and nobody else names them.
+func phoneName(l cardlines.Line, w *words.Words) string {
+	if l.Tool != "" && len(l.Actions) == 1 {
+		switch l.Actions[0] {
+		case PhoneClaim:
+			return w.PhoneClaimName
+		case PhoneRelease:
+			return w.PhoneReleaseName
+		}
+	}
+	return l.Tool
 }
 
 // claimsOnce is whether c allows one call in its whole life, and asks past it.

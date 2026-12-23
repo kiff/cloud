@@ -128,6 +128,10 @@ type Cards struct {
 	PhoneClaim   func(number, credits string) string
 	PhoneNotice  string
 	PhoneRelease func(number string) string
+	// PhoneClaimName and PhoneReleaseName are those two calls as a line names
+	// them ("Get a phone number: goes ahead").
+	PhoneClaimName   string
+	PhoneReleaseName string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),
 	// against a count ("20 calls a day: this would be the 21st"), or an
