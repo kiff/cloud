@@ -63,7 +63,7 @@ func TestWhatHoldsALook(t *testing.T) {
 
 // whatHolds is what makes a look ask: a reviewed row, a draft row, its name, or several of them; "runs" when nothing does.
 func whatHolds(app, name string) string {
-	x := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay}
+	x := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay, asked: true} // as one of planque's grants
 	if c, _ := x.ClassBy(); c == ClassRead && !x.handsOut() {
 		return "runs"
 	}
