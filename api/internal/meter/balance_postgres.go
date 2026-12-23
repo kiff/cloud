@@ -20,20 +20,6 @@ func (p *Postgres) SetupSpent(ctx context.Context, tenantID string, from, to tim
 	return spent, nil
 }
 
-// NoPlanSpent is what the runs that ended on day (UTC) with no plan cost:
-// tenantID's own, and every account's. It stops nobody. It's what KIFF is told
-// by when a day is out of the ordinary (handlers' "no-plan spend" line).
-func (p *Postgres) NoPlanSpent(ctx context.Context, tenantID string, day time.Time) (account, all int64, err error) {
-	from := day.UTC().Truncate(24 * time.Hour)
-	if err := p.pool.QueryRow(ctx, `
-		SELECT COALESCE(SUM(cost_micro_usd) FILTER (WHERE tenant_id = $1), 0)::bigint, COALESCE(SUM(cost_micro_usd), 0)::bigint
-		  FROM cloud_meta.billable_runs
-		 WHERE no_plan AND ended_at >= $2 AND ended_at < $3`, tenantID, from, from.Add(24*time.Hour)).Scan(&account, &all); err != nil {
-		return 0, 0, fmt.Errorf("meter: the day's spend with no plan: %w", err)
-	}
-	return account, all, nil
-}
-
 // PendingRunTenants lists the accounts with counted runs whose credits
 // aren't yet taken from their balance.
 func (p *Postgres) PendingRunTenants(ctx context.Context) ([]string, error) {

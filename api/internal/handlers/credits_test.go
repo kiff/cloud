@@ -39,11 +39,15 @@ type fakeLedger struct {
 	scope       *meter.TaskScope
 	runtime     string
 	page        *meter.RunPage
-	// noPlanAccount, noPlanAll and noPlanErr are NoPlanSpent's; noPlanDays the
+	// makingAccount, makingAll and makingErr are MakingSpent's; makingDays the
 	// days it was asked for, in turn.
-	noPlanAccount, noPlanAll int64
-	noPlanErr                error
-	noPlanDays               []time.Time
+	makingAccount, makingAll int64
+	makingErr                error
+	makingDays               []time.Time
+	// hold is what HoldMaking answers, and held the runs it was asked for.
+	hold    meter.MakingHold
+	holdErr error
+	held    []string
 }
 
 func (f *fakeLedger) KeepRun(_ context.Context, r meter.RunReport, from, to time.Time) (meter.RunEntry, bool, error) {
@@ -54,6 +58,7 @@ func (f *fakeLedger) KeepRun(_ context.Context, r meter.RunReport, from, to time
 	if k, ok := f.kept[r.Run]; ok {
 		return k, false, nil
 	}
+	r.OnKIFF = r.Setup && r.NoPlan
 	e := meter.ClassifyRun(r, f.spent)
 	f.kept[r.Run] = e
 	return e, true, nil
@@ -76,9 +81,14 @@ func (f *fakeLedger) SetupSpent(context.Context, string, time.Time, time.Time) (
 	return f.setupSpent, nil
 }
 
-func (f *fakeLedger) NoPlanSpent(_ context.Context, _ string, day time.Time) (int64, int64, error) {
-	f.noPlanDays = append(f.noPlanDays, day)
-	return f.noPlanAccount, f.noPlanAll, f.noPlanErr
+func (f *fakeLedger) MakingSpent(_ context.Context, _ string, day time.Time) (int64, int64, error) {
+	f.makingDays = append(f.makingDays, day)
+	return f.makingAccount, f.makingAll, f.makingErr
+}
+
+func (f *fakeLedger) HoldMaking(_ context.Context, _, run string, _ meter.Making, _ time.Time) (meter.MakingHold, error) {
+	f.held = append(f.held, run)
+	return f.hold, f.holdErr
 }
 
 type creditsRig struct {

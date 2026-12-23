@@ -38,25 +38,25 @@ func TestARunWithNoPlanSaysTheDaysSpend(t *testing.T) {
 		return said
 	}
 	r := newCreditsRigOn(t, map[string]any{})
-	r.ledger.noPlanAccount, r.ledger.noPlanAll = 900_000, 4_000_000
+	r.ledger.makingAccount, r.ledger.makingAll = 900_000, 4_000_000
 	said := report(r, "c-1")
 	ended := r.ledger.kept["c-1"].Ended
 	if len(said) != 1 || said[0]["event"] != "no_plan_spend" || said[0]["level"] != "INFO" || said[0]["tenant"] != r.id ||
 		said[0]["account_micro_usd"] != float64(900_000) || said[0]["all_micro_usd"] != float64(4_000_000) || said[0]["day"] != ended.UTC().Format(time.DateOnly) {
 		t.Fatalf("the line the alarm reads: %v", said)
 	}
-	if len(r.ledger.noPlanDays) != 1 || !r.ledger.noPlanDays[0].Equal(ended) {
-		t.Fatalf("asked for %v, want the day the run ended, %v", r.ledger.noPlanDays, ended)
+	if len(r.ledger.makingDays) != 1 || !r.ledger.makingDays[0].Equal(ended) {
+		t.Fatalf("asked for %v, want the day the run ended, %v", r.ledger.makingDays, ended)
 	}
 	if said := report(r, "c-1"); len(said) != 0 {
 		t.Fatalf("the same run sent again: %v", said)
 	}
-	r.ledger.noPlanErr = errors.New("down")
+	r.ledger.makingErr = errors.New("down")
 	if said := report(r, "c-2"); len(said) != 1 || said[0]["event"] != "no_plan_spend_unread" || said[0]["level"] != "ERROR" {
 		t.Fatalf("a sum that can't be read: %v", said)
 	}
 	solo := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanSolo)})
-	if said := report(solo, "c-3"); len(said) != 0 || len(solo.ledger.noPlanDays) != 0 {
+	if said := report(solo, "c-3"); len(said) != 0 || len(solo.ledger.makingDays) != 0 {
 		t.Fatalf("a run on a plan: %v", said)
 	}
 }

@@ -61,8 +61,12 @@ type RunReport struct {
 	// KeptUntil is when the runtime may delete the run; nil, kept.
 	KeptUntil *time.Time
 	// NoPlan: it ended while the account had no plan. Setup's runs then
-	// are free: KIFF pays for them, and counts them (NoPlanSpent).
+	// are free: KIFF pays for them.
 	NoPlan bool
+	// OnKIFF: KIFF pays for it, as it started under the day's ceiling
+	// (HoldMaking), or with no plan. It's free whatever the account has by the
+	// time it ends, a plan bought meanwhile included.
+	OnKIFF bool
 }
 
 // RunEntry is a kept run: its report, how it counts, and its credits.
@@ -90,7 +94,7 @@ func ClassifyRun(r RunReport, setupSpent int64) RunEntry {
 		e.Free = FreeTrial
 	case r.Failed:
 		e.Free = FreeFailed
-	case r.Setup && (r.NoPlan || setupSpent+r.CostMicroUSD <= SetupAllowanceMicroUSD):
+	case r.Setup && (r.OnKIFF || r.NoPlan || setupSpent+r.CostMicroUSD <= SetupAllowanceMicroUSD):
 		e.Free = FreeSetup
 	default:
 		e.Counted, e.Credits = true, Credits(r.CostMicroUSD)

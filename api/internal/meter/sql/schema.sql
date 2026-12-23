@@ -86,9 +86,21 @@ ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS no_plan BOOLEAN NO
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS settled_at TIMESTAMPTZ NULL;
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS over_credits BIGINT NOT NULL DEFAULT 0;
 
--- A day's runs with no plan, of every account (NoPlanSpent).
-CREATE INDEX IF NOT EXISTS billable_runs_no_plan
-    ON cloud_meta.billable_runs (ended_at) WHERE no_plan;
+-- on_kiff: a run of Setup's that KIFF paid for, with no plan or past one's
+-- credits; a day of them is held to a ceiling (making.go).
+ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS on_kiff BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE INDEX IF NOT EXISTS billable_runs_on_kiff
+    ON cloud_meta.billable_runs (ended_at) WHERE on_kiff;
+
+-- What each such run may still cost, set aside until it reports.
+CREATE TABLE IF NOT EXISTS cloud_meta.making_holds (
+    tenant_id TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    run_id    TEXT        NOT NULL,
+    made_at   TIMESTAMPTZ NOT NULL,
+    micro_usd BIGINT      NOT NULL,
+    PRIMARY KEY (tenant_id, run_id)
+);
+CREATE INDEX IF NOT EXISTS making_holds_made ON cloud_meta.making_holds (made_at);
 
 CREATE INDEX IF NOT EXISTS billable_runs_unsettled
     ON cloud_meta.billable_runs (tenant_id, ended_at) WHERE counted AND settled_at IS NULL;

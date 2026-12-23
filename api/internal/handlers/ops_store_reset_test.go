@@ -190,6 +190,7 @@ func TestCoachAnswersAfterAStoreBillingReset(t *testing.T) {
 		t.Fatalf("after the reset: kind %s, plan %s, trial %v, source %q", k, tenant.PlanFor(got).Plan, tenant.TrialStatusAt(got, resetAt), tenant.BillingSourceOf(got))
 	}
 	r := newCreditsRigOn(t, meta)
+	r.ledger.hold = meter.MakingHold{MicroUSD: 400}
 	if code, out := r.allowance(r.setup()); code != http.StatusOK || out["allowed"] != true {
 		t.Fatalf("Coach after the reset: %d %v", code, out)
 	}

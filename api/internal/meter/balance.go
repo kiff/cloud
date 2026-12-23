@@ -208,16 +208,28 @@ func percent(used, has int64) int {
 	return int(used * 100 / has)
 }
 
-// Allow is whether a new run may start on b, and why not. A taf's run
-// waits with the balance. Setup's (Coach's) doesn't while a plan runs and
-// Setup is within its fair use (setupSpent, the period's), and never for want
-// of a plan: a person makes their tafs with no limit, and a plan is what runs
-// them. What that costs is counted, and tells KIFF alone (NoPlanSpent).
-func Allow(b Balance, setup bool, setupSpent int64) (bool, string) {
-	if setup && (b.Kind == BalanceNone || setupSpent < SetupAllowanceMicroUSD) {
+// KIFFPays says a new run is one KIFF pays for: Setup's (Coach's), with no plan
+// or once a plan's credits and Setup's fair use (setupSpent, the period's) are
+// both used. A person who pays never makes less than one who doesn't. Such a
+// run starts under the day's ceiling (HoldMaking).
+func KIFFPays(b Balance, setup bool, setupSpent int64) bool {
+	return setup && b.Waiting() && (b.Kind == BalanceNone || setupSpent >= SetupAllowanceMicroUSD)
+}
+
+// Allow is whether a new run may start on b, and why not. A taf's run waits
+// with the balance: a plan is what runs a taf. Setup's (Coach's) doesn't, while
+// it's within its fair use; past it, or with no plan, it starts when some of the
+// day's ceiling was set aside for it (held, HoldMaking).
+func Allow(b Balance, setup bool, setupSpent, held int64) (bool, string) {
+	switch {
+	case KIFFPays(b, setup, setupSpent):
+		if held <= 0 {
+			return false, WhyMaking
+		}
 		return true, ""
-	}
-	if b.Waiting() {
+	case setup && setupSpent < SetupAllowanceMicroUSD:
+		return true, ""
+	case b.Waiting():
 		return false, b.Why
 	}
 	return true, ""

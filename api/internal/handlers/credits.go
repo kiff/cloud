@@ -30,7 +30,8 @@ type RunLedger interface {
 	Runs(ctx context.Context, tenantID, runtimeAgent string, scope *meter.TaskScope, from, to time.Time, page *meter.RunPage, limit int) ([]meter.RunEntry, *meter.RunPage, error)
 	Tafs(ctx context.Context, tenantID string) ([]string, error)
 	SetupSpent(ctx context.Context, tenantID string, from, to time.Time) (int64, error)
-	NoPlanSpent(ctx context.Context, tenantID string, day time.Time) (account, all int64, err error)
+	HoldMaking(ctx context.Context, tenantID, run string, c meter.Making, now time.Time) (meter.MakingHold, error)
+	MakingSpent(ctx context.Context, tenantID string, day time.Time) (account, all int64, err error)
 }
 
 // CreditDays reads the period's counted runs a day at a time, in the
@@ -206,26 +207,26 @@ func (h *CreditsHandler) report(w http.ResponseWriter, r *http.Request) {
 	// filed under, never the one its report arrived in: a run that ended
 	// just before the period rolled over, reported after, is the old one's.
 	from, to := tenant.PeriodAt(t, rep.Ended, h.now())
-	_, fresh, err := h.ledger.KeepRun(r.Context(), rep, from, to)
+	kept, fresh, err := h.ledger.KeepRun(r.Context(), rep, from, to)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "credits: keep run failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	if fresh && rep.NoPlan {
-		h.sayNoPlanSpend(r.Context(), t.ID, rep.Ended)
+	if fresh && kept.OnKIFF {
+		h.sayMakingSpend(r.Context(), t.ID, rep.Ended)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// sayNoPlanSpend logs what the day's runs with no plan have cost so far, this
-// account's and everyone's, in millionths of a US dollar. Nobody is stopped by
-// it: an alarm on this line calls KIFF when a day is out of the ordinary, and
+// sayMakingSpend logs what the day's runs at KIFF's cost have come to so far,
+// this account's and everyone's, in millionths of a US dollar. An alarm on this
+// line calls KIFF well below the ceiling that stops a run (meter.MakingDay), and
 // the figure that calls stands in the alarm. So its event and its two sums'
 // names are the alarm's filter, and change only with it. A sum that can't be
 // read is an error with a line of its own: a count nobody sees protects nobody.
-func (h *CreditsHandler) sayNoPlanSpend(ctx context.Context, tenantID string, day time.Time) {
-	account, all, err := h.ledger.NoPlanSpent(ctx, tenantID, day)
+func (h *CreditsHandler) sayMakingSpend(ctx context.Context, tenantID string, day time.Time) {
+	account, all, err := h.ledger.MakingSpent(ctx, tenantID, day)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "credits: no-plan spend unread", slog.String("event", "no_plan_spend_unread"), slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return

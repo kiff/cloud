@@ -318,48 +318,6 @@ func TestUsageByPerson(t *testing.T) {
 	}
 }
 
-// A day's spend with no plan is every run's that ended that day (UTC) on an
-// account with none, its own and everyone's: never a run on a plan, nor
-// another day's.
-func TestNoPlanSpentIsTheDays(t *testing.T) {
-	ctx := context.Background()
-	pool := fixture(t)
-	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants VALUES ('t-np-a'), ('t-np-b') ON CONFLICT DO NOTHING`); err != nil {
-		t.Fatal(err)
-	}
-	m := meter.NewPostgres(pool)
-	// A day of its own, so no other test's runs are in it.
-	day := time.Date(2026, 11, 26, 0, 0, 0, 0, time.UTC)
-	for _, r := range []struct {
-		tenant, run string
-		noPlan      bool
-		ended       time.Time
-		cost        int64
-	}{
-		{"t-np-a", "the day's first instant", true, day, 500_000},
-		{"t-np-a", "its last", true, day.Add(24*time.Hour - time.Second), 20_000},
-		{"t-np-a", "the day before", true, day.Add(-time.Second), 7_000},
-		{"t-np-a", "the day after", true, day.Add(24 * time.Hour), 9_000},
-		{"t-np-a", "on a plan", false, day.Add(time.Hour), 11_000},
-		{"t-np-b", "another account's", true, day.Add(time.Hour), 3_000},
-	} {
-		rep := meter.RunReport{Tenant: r.tenant, Run: r.run, Agent: "setup", RuntimeAgent: "setup", Setup: true, NoPlan: r.noPlan,
-			Started: r.ended.Add(-time.Minute), Ended: r.ended, CostMicroUSD: r.cost, Status: "COMPLETED"}
-		if _, _, err := m.KeepRun(ctx, rep, day.Add(-48*time.Hour), day.Add(48*time.Hour)); err != nil {
-			t.Fatal(err)
-		}
-	}
-	// Whatever the hour it's asked with, and in whatever zone: the UTC day.
-	for _, at := range []time.Time{day, day.Add(13 * time.Hour), day.Add(23 * time.Hour).In(time.FixedZone("Paris", 3600))} {
-		if account, all, err := m.NoPlanSpent(ctx, "t-np-a", at); err != nil || account != 520_000 || all != 523_000 {
-			t.Fatalf("at %v: the account's %d, everyone's %d, %v", at, account, all, err)
-		}
-	}
-	if account, all, err := m.NoPlanSpent(ctx, "t-np-none", day); err != nil || account != 0 || all != 523_000 {
-		t.Fatalf("an account with none: %d %d %v", account, all, err)
-	}
-}
-
 // A taf's key that carries Setup's role anyway (a taf with no app, minted with it before 2 Dec) isn't Setup's: its
 // call that writes is counted on the taf, never free as Setup's. Setup's own key on Setup's agent stays free.
 func TestASetupRoleOnATafsKeyIsCounted(t *testing.T) {
