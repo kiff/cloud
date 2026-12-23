@@ -10,9 +10,11 @@ import (
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
-// purchase asked of the owner, or, in "Buy within these limits", decided by
-// KIFF when it's inside each limit. In either mode a purchase over one of the
-// rule's figures is refused without asking.
+// purchase asked of the owner; or, in "Buy within these limits", decided by
+// KIFF when it's inside each limit; or, in "Ask above", decided by KIFF up to
+// AloneUpTo inside the rule's total, and asked of the owner past either. In
+// the first two a purchase over one of the rule's figures is refused without
+// asking; in "Ask above" only one over PerPurchase is.
 // Buying moves money, so the grant must open money (K4). Amounts are in
 // Currency's minor units.
 type PurchaseRule struct {
@@ -25,6 +27,14 @@ type PurchaseRule struct {
 	PerDay      int64 `json:",omitempty"`
 	PerHour     int   `json:",omitempty"`
 	PerDayCount int   `json:",omitempty"`
+	// PerWeek and PerMonth bound the purchases of the last 7 and the last 30
+	// days, as PerDay bounds today's: the total is over the time its person says.
+	PerWeek  int64 `json:",omitempty"`
+	PerMonth int64 `json:",omitempty"`
+	// AloneUpTo is the most a purchase may charge for KIFF to decide it without
+	// its owner, in "Ask above" alone. It's held against the case's most
+	// (Price.Max), what a price rule allows on top included.
+	AloneUpTo int64 `json:",omitempty"`
 	// Categories are the issuer's merchant categories purchases may be in.
 	Categories []string `json:",omitempty"`
 	// PriceRule is how much more than the shown total a purchase may be
@@ -171,7 +181,31 @@ type PurchasePriceRule struct {
 const (
 	PurchaseAskEachTime  = "ask_each_time"
 	PurchaseWithinLimits = "within_limits"
+	PurchaseAsksAbove    = "asks_above"
 )
+
+// DecidesAlone says whether KIFF decides any of the rule's purchases without
+// its owner. A Card whose rule does isn't signed until KIFF pays what a Card
+// decides: its line would say something that nothing does.
+func (p *PurchaseRule) DecidesAlone() bool { return p != nil && p.Mode != PurchaseAskEachTime }
+
+// PurchaseTotal is the most a rule's purchases may charge over its last Days
+// days, today the first of them.
+type PurchaseTotal struct {
+	Limit int64
+	Days  int
+}
+
+// Totals are the rule's totals, the shortest time first.
+func (p *PurchaseRule) Totals() []PurchaseTotal {
+	var out []PurchaseTotal
+	for _, t := range []PurchaseTotal{{p.PerDay, 1}, {p.PerWeek, 7}, {p.PerMonth, 30}} {
+		if t.Limit > 0 {
+			out = append(out, t)
+		}
+	}
+	return out
+}
 
 // Bounds on a purchase rule.
 const (
@@ -230,17 +264,43 @@ func validatePurchase(action string, g Grant) error {
 	if len(p.Currency) != 3 || p.Currency != strings.ToUpper(p.Currency) {
 		return bad("its currency isn't a currency code")
 	}
-	if p.PerPurchase < 0 || p.PerDay < 0 || p.PerHour < 0 || p.PerDayCount < 0 {
+	if p.PerPurchase < 0 || p.PerDay < 0 || p.PerHour < 0 || p.PerDayCount < 0 || p.PerWeek < 0 || p.PerMonth < 0 || p.AloneUpTo < 0 {
 		return bad("a limit below zero")
 	}
 	if len(p.Categories) == 0 || len(p.Categories) > MaxPurchaseCategories {
 		return bad(fmt.Sprintf("it names 1 to %d categories", MaxPurchaseCategories))
 	}
+	totals := p.Totals()
+	for i, t := range totals {
+		if i > 0 && t.Limit < totals[i-1].Limit {
+			return bad("a total over a longer time is at least the one over a shorter")
+		}
+	}
+	if p.AloneUpTo > 0 && p.Mode != PurchaseAsksAbove {
+		return bad(fmt.Sprintf("a figure it buys alone up to goes with mode %q", PurchaseAsksAbove))
+	}
 	switch p.Mode {
 	case PurchaseAskEachTime:
 	case PurchaseWithinLimits:
-		if p.PerPurchase == 0 || p.PerDay == 0 || (p.PerHour == 0 && p.PerDayCount == 0) || p.PerPurchase > p.PerDay {
-			return bad("buying within limits needs a per-purchase limit, a day's limit at least that, and a count")
+		// A total its owner signed is enough by itself; a count is enough beside a figure for each purchase.
+		if len(totals) == 0 && (p.PerPurchase == 0 || (p.PerHour == 0 && p.PerDayCount == 0)) {
+			return bad("buying within limits needs a total over a day, a week or a month, or a per-purchase limit and a count")
+		}
+		if len(totals) > 0 && p.PerPurchase > totals[0].Limit {
+			return bad("a per-purchase limit over its total")
+		}
+	case PurchaseAsksAbove:
+		if p.AloneUpTo == 0 {
+			return bad("asking above a figure names the figure it buys alone up to")
+		}
+		if len(totals) == 0 && p.PerHour == 0 && p.PerDayCount == 0 {
+			return bad("buying alone needs a total over a day, a week or a month, or a count")
+		}
+		if len(totals) > 0 && p.AloneUpTo > totals[0].Limit {
+			return bad("the figure it buys alone up to is over its total")
+		}
+		if p.PerPurchase > 0 && p.PerPurchase <= p.AloneUpTo {
+			return bad("a per-purchase limit is above the figure it buys alone up to")
 		}
 	default:
 		return bad(fmt.Sprintf("mode %q", p.Mode))

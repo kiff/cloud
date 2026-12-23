@@ -19,8 +19,8 @@ var within = mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: 
 	Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
 
 // A purchase rule opens money, names its currency and categories, and, to
-// buy within limits, a per-purchase limit, a day's limit and a count, so a
-// loop of small buys can't drain the day.
+// buy within limits, a total, or a per-purchase limit and a count, so a loop
+// of small buys can't run on.
 func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 	if err := mandate.ValidatePurchaseForTest("buy", buying(within)); err != nil {
 		t.Fatal(err)
@@ -33,8 +33,8 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 	noMoney.Opens = nil
 	for name, g := range map[string]mandate.Grant{
 		"money not opened":        noMoney,
-		"no count":                buying(func() mandate.PurchaseRule { r := within; r.PerHour, r.PerDayCount = 0, 0; return r }()),
-		"no day":                  buying(func() mandate.PurchaseRule { r := within; r.PerDay = 0; return r }()),
+		"no total and no count":   buying(func() mandate.PurchaseRule { r := within; r.PerDay, r.PerHour, r.PerDayCount = 0, 0, 0; return r }()),
+		"a count and no figure":   buying(func() mandate.PurchaseRule { r := within; r.PerDay, r.PerPurchase, r.PerDayCount = 0, 0, 3; return r }()),
 		"a purchase over the day": buying(func() mandate.PurchaseRule { r := within; r.PerPurchase = 30000; return r }()),
 		"no category":             buying(func() mandate.PurchaseRule { r := within; r.Categories = nil; return r }()),
 		"another mode":            buying(func() mandate.PurchaseRule { r := within; r.Mode = "always"; return r }()),
@@ -466,5 +466,46 @@ func TestAPurchaseRuleSaysWhetherItBuysAsAPersonOrABusiness(t *testing.T) {
 	}
 	if ws := mandate.Widens(&cur, card(person)); len(ws) != 0 {
 		t.Errorf("the same answer: %+v", ws)
+	}
+}
+
+// Invariant: a purchase runs alone only inside a total its owner signed, or under a count with a figure for each
+// Category: money
+// Attack: a Card says it buys alone up to a figure with no total and no count, or with a figure no total or ceiling can hold
+// Refused: the Card, naming what's missing; never written to ask for everything under another name
+func TestARuleThatBuysAloneHasATotalOrACount(t *testing.T) {
+	above := func(change func(*mandate.PurchaseRule)) error {
+		r := mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, Categories: within.Categories}
+		change(&r)
+		return mandate.ValidatePurchaseForTest("buy", buying(r))
+	}
+	for name, change := range map[string]func(*mandate.PurchaseRule){
+		"a week's total":    func(r *mandate.PurchaseRule) { r.PerWeek = 20000 },
+		"a month's total":   func(r *mandate.PurchaseRule) { r.PerMonth = 20000 },
+		"a day's total":     func(r *mandate.PurchaseRule) { r.PerDay = 3000 },
+		"a count":           func(r *mandate.PurchaseRule) { r.PerDayCount = 2 },
+		"a ceiling above":   func(r *mandate.PurchaseRule) { r.PerWeek, r.PerPurchase = 20000, 3500 },
+		"a week in a month": func(r *mandate.PurchaseRule) { r.PerWeek, r.PerMonth = 10000, 30000 },
+		"a week's total, and past it refused": func(r *mandate.PurchaseRule) {
+			r.Mode, r.AloneUpTo, r.PerWeek = mandate.PurchaseWithinLimits, 0, 20000
+		},
+	} {
+		if err := above(change); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	for name, change := range map[string]func(*mandate.PurchaseRule){
+		"no total and no count":            func(*mandate.PurchaseRule) {},
+		"no figure":                        func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerWeek = 0, 20000 },
+		"a figure over its total":          func(r *mandate.PurchaseRule) { r.PerWeek = 2999 },
+		"a ceiling at the figure":          func(r *mandate.PurchaseRule) { r.PerWeek, r.PerPurchase = 20000, 3000 },
+		"a month under its week":           func(r *mandate.PurchaseRule) { r.PerWeek, r.PerMonth = 20000, 10000 },
+		"a total below zero":               func(r *mandate.PurchaseRule) { r.PerWeek, r.PerMonth = 20000, -1 },
+		"a figure where every one asks":    func(r *mandate.PurchaseRule) { r.Mode, r.PerWeek = mandate.PurchaseAskEachTime, 20000 },
+		"a figure where past it's refused": func(r *mandate.PurchaseRule) { r.Mode, r.PerWeek = mandate.PurchaseWithinLimits, 20000 },
+	} {
+		if err := above(change); !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }
