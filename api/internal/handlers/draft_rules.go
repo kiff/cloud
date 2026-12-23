@@ -69,6 +69,8 @@ func endingIn(ctx context.Context, id string) bool {
 type heldLimit struct {
 	cardrules.Limit
 	Suggested bool `json:"suggested,omitempty"`
+	// WaitSeconds is how long a question past it waits, where past it a call asks: its own Card's.
+	WaitSeconds int64 `json:"wait_seconds,omitempty"`
 }
 
 // heldTool is what the agent's Cards hold of one tool once the draft is confirmed, those that stand included: read from the
@@ -127,7 +129,11 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 				if tc := classes[g.Action]; tc.Amount != "" && strings.EqualFold(l.Of, "sum("+tc.Amount+")") {
 					l.Currency = tc.AmountUnit
 				}
-				t.Limits = append(t.Limits, heldLimit{Limit: l})
+				one := heldLimit{Limit: l}
+				if m.ComesHome() {
+					one.WaitSeconds = int64(m.HoldFor() / time.Second)
+				}
+				t.Limits = append(t.Limits, one)
 			}
 			if wait := int64(m.HoldFor() / time.Second); m.ComesHome() && (t.WaitSeconds == 0 || wait < t.WaitSeconds) {
 				t.WaitSeconds = wait

@@ -131,7 +131,7 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		read    = `{"action":"read_charge","ceiling":true,"each_call":"runs","limits":[],"opens":[],"wait_seconds":86400}`
 		money   = `"opens":[{"class":"money","within":true}]`
 		inADay  = `{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"}`
-		upTo80  = `{"currency":"EUR","most":8000,"of":"sum(amount)","past":"asks","window":"each"}`
+		upTo80  = `{"currency":"EUR","most":8000,"of":"sum(amount)","past":"asks","wait_seconds":86400,"window":"each"}`
 		refunds = `{"action":"refund_charge","ceiling":true,"each_call":"runs","limits":[`
 	)
 
@@ -409,10 +409,11 @@ func TestWhatTheCardsHoldIsSaidAsKIFFDecides(t *testing.T) {
 		"up to 50 alone, and no total":    {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"}]}`, `asks []`},
 		"200 a week, by yourself":         {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"rolling_7d","past":"refused"}]}`, `runs [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"rolling_7d"}]`},
 		"each asks, never past 200 a day": {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`, `asks [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"}]`},
-		"three posts a day, then ask":     {`{"tool":"post_message","each_call":"runs","limits":[{"of":"count","most":3,"window":"calendar_day","past":"asks"}]}`, `runs [{"most":3,"of":"count","past":"asks","window":"calendar_day"}]`},
+		"three posts a day, then ask":     {`{"tool":"post_message","each_call":"runs","limits":[{"of":"count","most":3,"window":"calendar_day","past":"asks"}]}`, `runs [{"most":3,"of":"count","past":"asks","wait_seconds":86400,"window":"calendar_day"}]`},
 		"up to 50 alone, 200 a day, one a week for each": {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"},{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"},{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`,
-			`runs [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"},{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"},{"currency":"EUR","most":5000,"of":"sum(amount)","past":"asks","window":"each"}]`},
-		"one a week for each customer": {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"}]}`, `asks [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"}]`},
+			`runs [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"},{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"},{"currency":"EUR","most":5000,"of":"sum(amount)","past":"asks","wait_seconds":86400,"window":"each"}]`},
+		"one a week for each customer":         {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"}]}`, `asks [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"}]`},
+		"three a day, and two hours to answer": {`{"tool":"post_message","each_call":"runs","wait":"2h","limits":[{"of":"count","most":3,"window":"calendar_day","past":"asks"}]}`, `runs [{"most":3,"of":"count","past":"asks","wait_seconds":7200,"window":"calendar_day"}]`},
 	} {
 		var rule map[string]any
 		_ = json.Unmarshal([]byte(c.rule), &rule)
