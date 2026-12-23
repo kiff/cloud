@@ -18,6 +18,7 @@ func init() {
 			return "Rendre " + number + " vous demande votre accord à chaque fois, et ne peut pas être annulé."
 		},
 		PhoneClaimName:    "Obtenir un numéro de téléphone",
+		Suggested:         func(term string) string { return "Suggestion de Coach : " + term },
 		PhoneReleaseName:  "Rendre un numéro de téléphone",
 		LabelSep:          " : ",
 		ListSep:           ", ",

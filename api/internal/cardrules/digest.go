@@ -16,9 +16,12 @@ const digestDomain = "kiff.rules.v1\n"
 
 // InOrder puts a tool's limits in the one order a digest has them in, and what KIFF says its Cards hold.
 func InOrder(limits []Limit) {
-	slices.SortFunc(limits, func(a, b Limit) int {
-		return cmp.Or(strings.Compare(a.Of, b.Of), strings.Compare(a.Per, b.Per), strings.Compare(a.Window, b.Window), strings.Compare(a.Past, b.Past), cmp.Compare(a.Most, b.Most))
-	})
+	slices.SortFunc(limits, Order)
+}
+
+// Order is that order.
+func Order(a, b Limit) int {
+	return cmp.Or(strings.Compare(a.Of, b.Of), strings.Compare(a.Per, b.Per), strings.Compare(a.Window, b.Window), strings.Compare(a.Past, b.Past), cmp.Compare(a.Most, b.Most))
 }
 
 // Digest is the rules a person agreed as one line anybody can make for themselves: the SHA-256 of digestDomain and the rules

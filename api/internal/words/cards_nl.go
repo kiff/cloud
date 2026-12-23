@@ -17,6 +17,7 @@ func init() {
 			return "Voor het teruggeven van " + number + " wordt het je elke keer gevraagd, en het kan niet ongedaan worden gemaakt."
 		},
 		PhoneClaimName:    "Een telefoonnummer krijgen",
+		Suggested:         func(term string) string { return "Voorstel van Coach: " + term },
 		PhoneReleaseName:  "Een telefoonnummer teruggeven",
 		LabelSep:          ": ",
 		ListSep:           ", ",

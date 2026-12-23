@@ -130,7 +130,11 @@ type Cards struct {
 	PhoneRelease func(number string) string
 	// PhoneClaimName and PhoneReleaseName are those two calls as a line names
 	// them ("Get a phone number: goes ahead").
-	PhoneClaimName   string
+	PhoneClaimName string
+	// Suggested is a term, or a tool, that was the assistant's idea and not
+	// its owner's, on the line they read before they sign. The assistant is
+	// Coach, a name never translated.
+	Suggested        func(term string) string
 	PhoneReleaseName string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),

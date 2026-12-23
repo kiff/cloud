@@ -21,6 +21,7 @@ func init() {
 			return "Giving " + number + " back asks you each time, and can't be undone."
 		},
 		PhoneClaimName:    "Get a phone number",
+		Suggested:         func(term string) string { return "Coach's suggestion: " + term },
 		PhoneReleaseName:  "Give a phone number back",
 		LabelSep:          ": ",
 		ListSep:           ", ",

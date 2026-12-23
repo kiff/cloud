@@ -116,6 +116,26 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 	if got, err := s.Get(ctx, tenantID, d.ID); err != nil || got.RulesDigest != "digest" || !strings.Contains(string(got.Rules), "refund") {
 		t.Fatalf("its rules: %s %q %v", got.Rules, got.RulesDigest, err)
 	}
+	// What was the assistant's idea is said once, at the version read, and moves it: its connections stay the outermost.
+	for name, c := range map[string]struct {
+		id, version string
+		at          time.Time
+		want        error
+	}{
+		"another version": {d.ID, inner, now, agentdrafts.ErrVersion}, "too late": {d.ID, d.Version, d.ExpiresAt, agentdrafts.ErrExpired}, "no such draft": {"gone", d.Version, now, agentdrafts.ErrNotFound},
+	} {
+		if _, err := s.Mark(ctx, tenantID, c.id, c.version, json.RawMessage(`[]`), c.at); !errors.Is(err, c.want) {
+			t.Errorf("mark, %s: %v, want %v", name, err, c.want)
+		}
+	}
+	marked, err := s.Mark(ctx, tenantID, d.ID, d.Version, json.RawMessage(`[]`), now)
+	if inner = agentdrafts.VersionMarked(inner, json.RawMessage(`[]`)); err != nil || marked.Unmarked() || marked.Inner != inner || marked.Version != agentdrafts.VersionConnecting(inner, d.Connects) {
+		t.Fatalf("marked: %+v %v", marked, err)
+	}
+	if _, err := s.Mark(ctx, tenantID, d.ID, marked.Version, json.RawMessage(`[]`), now); !errors.Is(err, agentdrafts.ErrState) {
+		t.Errorf("marked twice: %v", err)
+	}
+	d.Version, d.Inner, d.Suggested = marked.Version, marked.Inner, marked.Suggested
 	a := agentdrafts.Approval{DeviceID: "dev_phone", Method: "POST", URI: "/v1/me/agent-drafts/" + d.ID + "/confirm",
 		Body: `{"version":"` + d.Version + `"}`, SignedAt: now.Format(time.RFC3339), Signature: "c2ln"}
 	for name, c := range map[string]struct {

@@ -296,7 +296,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []car
 			for i, l := range said {
 				lines[i] = l.Words
 				if !l.ByKind {
-					terms = append(terms, cardTerm{l, jsonStr(c["id"]), card.OnExceed == mandate.OnExceedOwner})
+					terms = append(terms, cardTerm{Said: l, card: jsonStr(c["id"]), asks: card.OnExceed == mandate.OnExceedOwner})
 				}
 			}
 			c["lines"] = lines

@@ -85,7 +85,7 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 func TestTheTermsOfADraftAreSaidByCard(t *testing.T) {
 	cards := []map[string]any{{"id": "a", "lines": []string{"Read", "3 calls a day"}}, {"id": "b", "lines": []string{"Add", "3 calls a day"}},
 		{"id": "bare", "lines": []string{"Look"}}, {"id": "unworded"}}
-	terms := []cardTerm{{cardwords.Said{Words: "3 calls a day"}, "a", true}, {cardwords.Said{Words: "3 calls a day"}, "b", true}}
+	terms := []cardTerm{{Said: cardwords.Said{Words: "3 calls a day"}, card: "a", asks: true}, {Said: cardwords.Said{Words: "3 calls a day"}, card: "b", asks: true}}
 	v := map[string]any{"category_lines": []map[string]any{{"category": "read"}}}
 	withTermsByCard(v, cards, terms)
 	if by, _ := json.Marshal(v["terms"]); string(by) != `{"a":["3 calls a day"],"b":["3 calls a day"],"bare":[]}` {
