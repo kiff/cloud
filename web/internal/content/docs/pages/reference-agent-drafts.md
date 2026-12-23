@@ -120,7 +120,8 @@ others again without it.
 address (`name`, `line1`, `line2`, `postal_code`, `city`, `region`,
 `country`), in full on the line the person signs. Once signed, it stays on
 the Card until another is said. An agent's key can't send it, and reads
-"the address you saved" in its place, in a draft and in another agent's Card.
+"the address you saved" in its place, in a draft and in another agent's Card. A
+Card's `buyer` and `invoice` read "the details you saved" there.
 
 `rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
 as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's

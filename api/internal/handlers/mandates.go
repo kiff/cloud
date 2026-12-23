@@ -1275,7 +1275,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 	}
 	answer := map[string]any{"mandates": out}
 	if id.IsVoice() {
-		answer = withoutAddress(answer, ms...) // as in a draft (asReadBy)
+		answer = withoutTheirs(answer, ms...) // as in a draft (asReadBy)
 	}
 	writeJSON(w, http.StatusOK, answer)
 }
@@ -1691,7 +1691,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards}
 	if other != "" {
 		// Its own agent fills it in at the shop; the assistant that reads its Card to change it has no need of it.
-		out = withoutAddress(out, ms...)
+		out = withoutTheirs(out, ms...)
 	}
 	// A taf keeps its own list with no Card (ownListCall), so the gateway
 	// lists those tools for it. Unread, it's told of none.
