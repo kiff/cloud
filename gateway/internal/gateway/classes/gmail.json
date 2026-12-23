@@ -33,9 +33,15 @@
  ],
  "to_check": "Checked against the managed catalog's Gmail list (61 tools: 28 marked read-only, 33 writes). 59 are here. CREATE_EMAIL_DRAFT and UPDATE_DRAFT (each GMAIL_) have no row yet, so they stay unproved and ask on every call: the list cuts their inputs short, so nothing yet shows that none of the hidden ones sends.",
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, with its row: each answers the mailbox's own settings or address, and no password or token. And, on 23 December 2026, the person's own address book: the contacts they keep, and the people they deal with. Reading it changes nothing and lets nobody in, and writing to somebody new asks where it's written.",
   "tools": [
-   "GMAIL_GET_ATTACHMENT"
+   "GMAIL_GET_ATTACHMENT",
+   "GMAIL_GET_CONTACTS",
+   "GMAIL_GET_PEOPLE",
+   "GMAIL_SEARCH_PEOPLE",
+   "GMAIL_SETTINGS_GET_IMAP",
+   "GMAIL_SETTINGS_GET_POP",
+   "GMAIL_WHO_AM_I"
   ]
  },
  "tools": [
@@ -172,7 +178,7 @@
    "name": "GMAIL_GET_CONTACTS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -217,7 +223,7 @@
    "name": "GMAIL_GET_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -384,7 +390,7 @@
    "name": "GMAIL_SEARCH_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {

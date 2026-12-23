@@ -222,7 +222,7 @@
   {
    "file": "gmail.json",
    "sha256":
-    "e1bd5fa6d108a6419ea0ee4870cb1c6cce5e2a9bae097483abbb2772bfb5614d"
+    "f4b1c912d9cb27d5cb8535a660f975df1404c82a111860ad26f5448561077937"
   },
   {
    "file": "google-adsense.json",
@@ -277,7 +277,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "c45c49998c596afb199c8b83258f3386d3066ea57b9da88047b156012db4712d"
+    "46e980c4bd5a6c6908788368f247c3d67991567ee0f9ce388b4dee65a5674ddc"
   },
   {
    "file": "gorgias.json",
@@ -387,7 +387,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "2e012c1edc64dbcab0e4cfc1b9f7545f3fdf8e7e6b8019e57314a2cf62ac1585"
+    "ddd97353bf24fb95cc11002d4e6d259ad19312ffc4baf0dc3ad911b13a25c282"
   },
   {
    "file": "phone.json",
@@ -407,7 +407,7 @@
   {
    "file": "quickbooks.json",
    "sha256":
-    "b45c24a257fa5a046395e1eafc7d1e1c105f8260acc2874e9d3558f7f27a214b"
+    "769bbbe3a8aad667757708434eee267a9cb48efb766d51cb95a0b120d9f9a2f5"
   },
   {
    "file": "reddit.json",
@@ -462,7 +462,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "11ff510582c6974e6a44c52f31a372f2a82905a67776238ec4a77b39516c8633"
+    "eea8c004102e2edbfd852b92be4fbfacc7368833db2cfde2ffbd1117a454cef5"
   },
   {
    "file": "supabase.json",

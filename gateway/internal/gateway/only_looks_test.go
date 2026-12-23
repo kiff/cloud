@@ -189,7 +189,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 		}
 		found[tool] = verdict
 	}
-	want := map[string]int{"only looks": 487, "only looks, as its row says": 166, "only looks, at who may get in": 90, "only looks, its link left out": 217, "only looks, at its vendor's page": 56}
+	want := map[string]int{"only looks": 487, "only looks, as its row says": 188, "only looks, at who may get in": 90, "only looks, its link left out": 217, "only looks, at its vendor's page": 80}
 	got := map[string]int{}
 	for app, names := range looksOnly {
 		for _, n := range names {
@@ -292,5 +292,79 @@ func TestAWordInItsNameHoldsNoLookThatWasRead(t *testing.T) {
 		if r := a.tool().ClassRecord(); r.Class == string(ClassRead) {
 			t.Errorf("%s: %+v, want it held", why, r)
 		}
+	}
+}
+
+// Invariant: what our own row calls a read runs on planque's connections, whatever word its name holds, and nowhere else
+// Category: authority
+// Attack: "what did we get paid this week" asks, for the word payment; or, once it runs, a look beside it runs too whose
+// answer can carry a link for whoever holds it
+// Refused: these run there and still ask on any other connection; the ones with an expand, a card or a page to pay at still ask
+func TestWhatOurRowCallsAReadRunsWhateverItsName(t *testing.T) {
+	look := func(app, name string, planque bool) Class {
+		c, _ := ClassifyBy(ClassedTool{App: app, Name: name, ReadOnly: true, Planque: planque})
+		return c
+	}
+	for _, l := range [][2]string{
+		{"quickbooks", "QUICKBOOKS_QUERY_PAYMENTS"}, {"quickbooks", "QUICKBOOKS_GET_PAYMENT"},
+		{"quickbooks", "QUICKBOOKS_CUSTOMER_BALANCE_REPORT"}, {"quickbooks", "QUICKBOOKS_GET_REPORT_AGED_PAYABLES"},
+		{"stripe", "STRIPE_LIST_PAYOUTS"}, {"stripe", "STRIPE_LIST_REFUNDS"}, {"stripe", "STRIPE_LIST_TRANSFERS"},
+		{"stripe", "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS"},
+		{"outlook", "OUTLOOK_LIST_REMINDERS"}, {"outlook", "OUTLOOK_WHO_AM_I"}, {"gmail", "GMAIL_WHO_AM_I"},
+	} {
+		if c := look(l[0], l[1], true); c != ClassRead {
+			t.Errorf("%s on planque's connections: %s, want a read", l[1], c)
+		}
+		if c := look(l[0], l[1], false); !c.Gated() {
+			t.Errorf("%s on another connection: %s, want what its name says", l[1], c)
+		}
+	}
+	for _, l := range [][2]string{
+		{"stripe", "STRIPE_LIST_CHARGE_REFUNDS"}, {"stripe", "STRIPE_GET_TRANSFER_REVERSAL"}, // each takes an expand
+		{"stripe", "STRIPE_LIST_PAYMENT_INTENTS"}, {"stripe", "STRIPE_LIST_PAYMENT_LINKS"},
+		{"quickbooks", "QUICKBOOKS_LIST_CARDS"}, {"quickbooks", "QUICKBOOKS_GET_PAYMENT_PDF"},
+	} {
+		if c := look(l[0], l[1], true); !c.Gated() {
+			t.Errorf("%s: %s, want it to ask still", l[1], c)
+		}
+	}
+}
+
+// Invariant: a person's own address book is looked at with no question, and who may get in, a directory and hidden data ask
+// Category: authority
+// Attack: "what's the plumber's number" asks; or, once it runs, the same look is sent an expand for what another app stored on
+// the contact, or the organization's whole directory opens with it
+// Refused: contacts and the people somebody deals with run on planque's connections; the others ask, and so does that expand
+func TestAnAddressBookIsLookedAtWithNoQuestion(t *testing.T) {
+	look := func(app, name string) Tool {
+		return Tool{Name: strings.ToLower(name), VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay, asked: true}
+	}
+	for _, l := range [][2]string{
+		{"outlook", "OUTLOOK_LIST_USER_CONTACTS"}, {"outlook", "OUTLOOK_SEARCH_PEOPLE"}, {"outlook", "OUTLOOK_GET_CONTACT_FOLDERS"},
+		{"gmail", "GMAIL_GET_CONTACTS"}, {"gmail", "GMAIL_SEARCH_PEOPLE"}, {"googlesuper", "GOOGLESUPER_GET_PEOPLE"},
+	} {
+		if c := look(l[0], l[1]).Class(); c != ClassRead {
+			t.Errorf("%s on planque's connections: %s, want a read", l[1], c)
+		}
+		if c, _ := ClassifyBy(ClassedTool{App: l[0], Name: l[1], ReadOnly: true}); c != ClassIrreversible {
+			t.Errorf("%s on another connection: %s, want irreversible", l[1], c)
+		}
+	}
+	for _, l := range [][2]string{
+		{"outlook", "OUTLOOK_LIST_USERS"}, {"outlook", "OUTLOOK_GET_USER_BY_EMAIL"}, {"outlook", "OUTLOOK_GET_CONTACT_EXTENSION"},
+		{"outlook", "OUTLOOK_LIST_CALENDAR_PERMISSIONS"}, {"outlook", "OUTLOOK_GET_SCHEDULE"},
+	} {
+		if c := look(l[0], l[1]).Class(); !c.Gated() {
+			t.Errorf("%s: %s, want it to ask still", l[1], c)
+		}
+	}
+	contacts := look("outlook", "OUTLOOK_LIST_USER_CONTACTS")
+	for _, asks := range []any{[]any{"singleValueExtendedProperties"}, "Extensions($filter=id eq 'x')", []any{"multiValueExtendedProperties"}} {
+		if !contacts.handsOutOnCall(map[string]any{"user_id": "me", "expand": asks}) {
+			t.Errorf("contacts with %v: runs, and it answers what another app stored on them", asks)
+		}
+	}
+	if contacts.handsOutOnCall(map[string]any{"user_id": "me", "select": []any{"displayName", "businessPhones"}}) {
+		t.Error("contacts with a name and a phone number asked for: asks")
 	}
 }
