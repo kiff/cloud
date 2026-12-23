@@ -74,7 +74,7 @@ A draft's read carries `category_lines`: what its owner reads, by
 category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
 `hands_to_you` or `cant`), a `category` (`read`, `search`, `change`,
-`send`, `identity`, `data_out`, `money`, `closed` or `unclear`), its
+`send`, `identity`, `data_out`, `money`, `limit`, `closed` or `unclear`), its
 `words`, and for a replying door's line, the `door` it's for. Its `words`
 name the apps it's about, listed in `apps`, where KIFF knows the name of
 each. A change that takes something away is a line of its own, with `act`
@@ -83,7 +83,11 @@ where one app's own tools differ, each tool has its line. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less
-than the Cards. A door's line comes from the submit's `doors`: each of
+than the Cards. Each limit a Card holds is a line too, `limit`, in the
+Card's own words: a cap on a call, a total, a count, what a tool is kept
+to, an opening for one value alone, a purchase's rule with where it
+delivers, how long a question waits, KIFF's own stop. A tool's limit stands in the group of the tool's calls, and a Card's own in
+the one its calls go to past it. A door's line comes from the submit's `doors`: each of
 the taf's doors that replies, with its `id` and `replies` (`auto`
 or `ask`). The lines are part of the draft's version, so what the person
 confirms is what they read. A `lines` field in a submit is accepted and
