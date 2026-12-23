@@ -222,7 +222,7 @@ type Card struct {
 	OnExceed string
 	// HoldFor is how long a call held for the owner waits for their answer
 	// before it is refused (mandate.Mandate.HoldExpiry). Zero is KIFF's
-	// default (mandate.DefaultHoldExpiry), which no line says; any other
+	// default (mandate.UnsaidHoldExpiry), which no line says; any other
 	// wait is a term the owner chose, so a Card that asks says it.
 	HoldFor time.Duration
 }
@@ -499,14 +499,14 @@ func mayAsk(c Card) bool {
 
 // noAnswer is the line that says how long a call that asks the owner waits
 // for their answer before it is refused: the Card's own wait, or KIFF's
-// default where it names none (mandate.DefaultHoldExpiry), so the owner is
+// default where it names none (mandate.UnsaidHoldExpiry), so the owner is
 // told the wait on every Card that asks. The wait is said in days, else
 // hours, else minutes, whichever is whole, and never longer than it is: a
 // wait of 90 seconds reads as one minute, so the owner is never told they
 // have time they don't.
 func noAnswer(d time.Duration, w *words.Words) string {
 	if d <= 0 {
-		d = mandate.DefaultHoldExpiry
+		d = mandate.UnsaidHoldExpiry
 	}
 	switch {
 	case d%(24*time.Hour) == 0:

@@ -393,7 +393,7 @@ func holdExpiry(breaches []Breach, cards map[string]Mandate, from time.Time) tim
 		}
 	}
 	if d == 0 {
-		d = DefaultHoldExpiry
+		d = UnsaidHoldExpiry
 	}
 	return from.Add(d).UTC()
 }

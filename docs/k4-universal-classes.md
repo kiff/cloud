@@ -696,11 +696,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     `TestARefusedCardInFrench`. Where Cards are read together, only different actions that read as one name add
     their action in words (`cardwords.Alike`): one action on two Cards reads as itself.
   - **A Card that asks says how long the owner has to answer.** On a Card that asks past its limits (`on_exceed`
-    `owner`) whose held calls wait other than KIFF's default of 10 minutes (`hold_expiry`, `mandate.DefaultHoldExpiry`),
-    the last of its lines (`cardwords.Lines`) says the wait: "A call that asks you is refused if you don't answer
+    `owner`), KIFF's own default included (`hold_expiry`; a day for a new Card, `mandate.DefaultHoldExpiry`; 10 minutes
+    for one signed before a new Card always said it, `mandate.UnsaidHoldExpiry`), the last of its lines (`cardwords.Lines`) says the wait: "A call that asks you is refused if you don't answer
     within 1 hour" (`NoAnswerMinutes`, `NoAnswerHours`, `NoAnswerDays`, in the cardlines group in every code that has
     it whole, each in its language's plural). The wait reads in days, else hours, else minutes, whichever is whole, and
-    never as longer than it is (90 seconds reads as 1 minute). The default and a Card that refuses say nothing of it.
+    never as longer than it is (90 seconds reads as 1 minute). A Card that refuses says nothing of it.
     A draft's Card reads its `hold_expiry`, a Card in force its `hold_expiry_seconds`, and a revision that leaves
     `hold_expiry` out reads the wait it keeps from the Card in force (`HoldExpiryKeep`; a mark for its lines alone,
     never served). Held by `TestACardThatAsksSaysAWaitTheOwnerChose`, `TestTheWaitInEveryLanguage` and

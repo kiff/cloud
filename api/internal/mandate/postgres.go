@@ -428,14 +428,14 @@ func (s *PostgresStore) issueTx(ctx context.Context, tx pgx.Tx, m Mandate, by st
 		}
 	}
 	// An unnamed hold expiry is the Card's current one, read under its
-	// lock; a new Card gets the default (stored as 0).
+	// lock; a new Card gets the default, written on it.
 	if m.HoldExpiry == HoldExpiryKeep {
 		var secs int64
 		err := tx.QueryRow(ctx, `SELECT hold_expiry_seconds FROM cloud_meta.mandates WHERE tenant_id = $1 AND id = $2`,
 			m.TenantID, m.ID).Scan(&secs)
 		switch {
 		case errors.Is(err, pgx.ErrNoRows):
-			m.HoldExpiry = 0
+			m.HoldExpiry = DefaultHoldExpiry
 		case err != nil:
 			return fmt.Errorf("issue mandate: read hold expiry: %w", err)
 		default:

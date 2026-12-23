@@ -184,7 +184,7 @@ func (s *MemoryStore) issueLocked(m Mandate, by string) {
 	}
 	m.OnExceed = policyOf(m)
 	if m.HoldExpiry == HoldExpiryKeep {
-		m.HoldExpiry = 0
+		m.HoldExpiry = DefaultHoldExpiry
 		if cur, ok := s.mandates[key(m.TenantID, m.ID)]; ok {
 			m.HoldExpiry = cur.HoldExpiry
 		}
