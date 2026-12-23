@@ -235,6 +235,13 @@
    "why": "Makes a file request and answers it, its url included. In Dropbox's API (file_requests.stone) a FileRequest's url is \"the URL of the file request\", for receiving files into the user's Dropbox account: anyone holding it uploads into the account with no sign-in. A Card's count can't say who ends up holding the link, so it asks every call, as the temporary upload link does."
   },
   {
+   "name": "DROPBOX_GET_COPY_REFERENCE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a copy reference: a code that whoever holds it saves the file or folder with, into a Dropbox of their own (Dropbox's API, files/copy_reference/get and save). It's no link, so planque can't leave it out."
+  },
+  {
    "name": "DROPBOX_GET_FILE_REQUEST",
    "hands_out": "link",
    "class": "irreversible",

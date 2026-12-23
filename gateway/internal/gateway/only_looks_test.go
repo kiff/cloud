@@ -40,6 +40,11 @@ func TestALookSomebodyReadRunsWhateverItsNameSays(t *testing.T) {
 			t.Errorf("%s: a call that asks for a key is a read", name)
 		}
 	}
+	// The list passes over a link's row alone. The tables refuse a list that names a key (TestAListOfLooksCantContradictARow);
+	// were one to load, the key would hold it still.
+	if tl := on("ACME_GET_FILE"); !tl.rowHolds(HandsOutCredential) || tl.rowHolds(HandsOutLink) {
+		t.Error("a look on the list: a key's row must hold it, and a link's must not")
+	}
 	// A row that says it hands out a link holds wherever the answer comes whole: off planque's grants, on a tool its vendor
 	// doesn't mark read-only, and on one connected to hand its links over.
 	for why, f := range map[string]func(*Tool){
@@ -180,5 +185,24 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 	}
 	if !maps.Equal(got, want) {
 		t.Errorf("listed by what was found: %v, want %v", got, want)
+	}
+	// What stays shut is held by a row that says what it hands out, never by a word in its name: a name is no reason, and
+	// somebody who clears it would open the tool.
+	shut := 0
+	for tool, verdict := range found {
+		if !strings.HasPrefix(verdict, "stays shut") {
+			continue
+		}
+		shut++
+		held := false
+		for _, rows := range tables {
+			held = held || rows[tool].handsOut != ""
+		}
+		if !held {
+			t.Errorf("%s stays shut, and no row says what it hands out", tool)
+		}
+	}
+	if shut != 23 {
+		t.Errorf("%d stay shut, want 23", shut)
 	}
 }
