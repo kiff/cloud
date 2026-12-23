@@ -379,9 +379,9 @@ func TestAShopsOwnLooksRunAndTheirWaysInAreNamed(t *testing.T) {
 		app, name string
 		out       []string
 	}{
-		{"shopify", "SHOPIFY_GET_ORDER", []string{"order_status_url", "token", "receipt"}},
+		{"shopify", "SHOPIFY_GET_ORDER", []string{"order_status_url", "token", "receipt", "landing_site", "referring_site"}},
 		{"shopify", "SHOPIFY_GET_CUSTOMER_ORDERS", []string{"order_status_url", "token", "receipt"}},
-		{"shopify", "SHOPIFY_LIST_DRAFT_ORDERS", []string{"invoice_url"}},
+		{"shopify", "SHOPIFY_LIST_DRAFT_ORDERS", []string{"invoice_url", "landing_site", "referring_site"}},
 		{"shopify", "SHOPIFY_LIST_PAYMENTS_PAYOUTS", nil},
 		{"moneybird", "MONEYBIRD_LIST_SALES_INVOICES", []string{"url", "public_view_code", "payment_url"}},
 		{"bexio", "BEXIO_SEARCH_INVOICES", []string{"network_link"}},

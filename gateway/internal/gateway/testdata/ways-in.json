@@ -708,6 +708,84 @@
     "149308"
    ],
    "runs": true
+  },
+  {
+   "name": "the page a buyer came by, a path with a checkout's recovery key",
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ORDER",
+   "format": {
+    "type": "object",
+    "properties": {
+     "order": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "total_price": {
+        "type": "string"
+       },
+       "landing_site": {
+        "type": "string"
+       },
+       "referring_site": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "order": {
+     "name": "#1001",
+     "total_price": "199.00",
+     "landing_site": "/690933842/checkouts/ac/Z2NwLXVzLWVhc3Q/recover?key=8f1d0c6b2a&utm_source=mail"
+    }
+   },
+   "gone": [
+    "Z2NwLXVzLWVhc3Q",
+    "8f1d0c6b2a"
+   ],
+   "runs": true
+  },
+  {
+   "name": "the address a buyer came from, with a recovery key",
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ORDER",
+   "format": {
+    "type": "object",
+    "properties": {
+     "order": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "total_price": {
+        "type": "string"
+       },
+       "landing_site": {
+        "type": "string"
+       },
+       "referring_site": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "order": {
+     "name": "#1001",
+     "total_price": "199.00",
+     "referring_site": "https://shop.example.com/690933842/checkouts/ac/Z2NwLWV1LXdlc3Q/recover?key=77aa0c6b2b"
+    }
+   },
+   "gone": [
+    "Z2NwLWV1LXdlc3Q",
+    "77aa0c6b2b"
+   ],
+   "runs": true
   }
  ]
 }

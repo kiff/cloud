@@ -32,7 +32,7 @@
  ],
  "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 383 are here. Three writes have no row yet, so they stay unproved: refused until the owner opens them on the Card, then answered by its count: CREATE_MARKETING_EVENT, UPDATE_CUSTOMER_ADDRESS and UPDATE_MARKETING_EVENT (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. The draft order's create and update have rows though their inputs are cut short too: they're money, the worst class, so no hidden input can raise them. Anything that changes what a customer pays is money: discounts, price rules and variant prices, as Stripe's coupons and subscriptions are.",
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference (Shopify's Admin API), on 23 December 2026: each changes nothing. An order's status link, its tokens and a payment provider's raw receipt, and a draft order's checkout link, are left out by planque before the taf reads it.",
+  "read": "Read one by one, its row and its vendor's reference (Shopify's Admin API), on 23 December 2026: each changes nothing. An order's status link, its tokens, the pages its buyer came by (one can be a checkout's recovery link) and a payment provider's raw receipt, and a draft order's checkout link, are left out by planque before the taf reads it.",
   "tools": [
    "SHOPIFY_GET_CUSTOMER_ORDERS",
    "SHOPIFY_GET_DRAFT_ORDER",
@@ -1164,7 +1164,7 @@
   {
    "name": "SHOPIFY_GET_CUSTOMER_ORDERS",
    "hands_out": "link",
-   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt"],
+   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -1229,7 +1229,7 @@
   {
    "name": "SHOPIFY_GET_DRAFT_ORDER",
    "hands_out": "link",
-   "link_in": ["invoice_url", "order_status_url", "token", "checkout_token", "cart_token"],
+   "link_in": ["invoice_url", "order_status_url", "token", "checkout_token", "cart_token", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -1392,7 +1392,7 @@
   {
    "name": "SHOPIFY_GET_ORDER",
    "hands_out": "link",
-   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt"],
+   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -1401,7 +1401,7 @@
   {
    "name": "SHOPIFY_GET_ORDERS_WITH_FILTERS",
    "hands_out": "link",
-   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt"],
+   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -1916,7 +1916,7 @@
   {
    "name": "SHOPIFY_LIST_DRAFT_ORDERS",
    "hands_out": "link",
-   "link_in": ["invoice_url", "order_status_url", "token", "checkout_token", "cart_token"],
+   "link_in": ["invoice_url", "order_status_url", "token", "checkout_token", "cart_token", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
