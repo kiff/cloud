@@ -35,7 +35,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_LIST",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -44,7 +44,7 @@
   {
    "name": "GOOGLECALENDAR_FIND_EVENT",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -53,7 +53,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_GET",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -62,7 +62,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_INSTANCES",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -71,7 +71,7 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",

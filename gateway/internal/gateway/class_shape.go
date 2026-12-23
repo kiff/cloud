@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -61,8 +62,7 @@ const (
 // access, by its shape alone, at any depth (properties, an array's items,
 // anyOf, oneOf, allOf, and references within the schema):
 //   - a property that is a credential (accessCredentialProps), or one the
-//     schema marks as one (format password, or writeOnly); a call's own
-//     password, in one of its entry points, is a link (meetingEntryPoint);
+//     schema marks as one (format password, or writeOnly);
 //   - a property that is a holder link (accessHolders);
 //   - a map whose every value is a link-holding string, named images
 //     (Figma's rendered images: node id → image URL);
@@ -80,7 +80,7 @@ const (
 // (not an object, past the walk's bounds, or a reference it doesn't hold) is
 // held: what wasn't read can't be said to let no one in.
 func shapeHandsOutAccess(output json.RawMessage) bool {
-	link, key := shapeOpens(output)
+	link, key := shapeOpens(output, nil)
 	return link || key
 }
 
@@ -88,7 +88,11 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 // field that says so holds a link, which the relay that brings the answer can
 // leave out (linksLeftOut), and key for a credential, a token that lasts or
 // opens something, or a schema KIFF couldn't read whole.
-func shapeOpens(output json.RawMessage) (link, key bool) {
+//
+// out are the fields the relay leaves out of this tool's answer because its reviewed row names them (link_in): a credential
+// in one is a link here, since it goes as the link beside it does. Each is a path of names, as the relay reads it: its last
+// field anywhere inside the ones before it. The row is the one list of them, and the relay cuts by it.
+func shapeOpens(output json.RawMessage, out [][]string) (link, key bool) {
 	if t := bytes.TrimSpace(output); len(t) == 0 || bytes.Equal(t, []byte("null")) {
 		return false, false
 	}
@@ -139,8 +143,11 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 	}
 	// walk says whether n holds a key, and notes a link: the whole schema is
 	// read for a key, whatever links it names.
-	var walk func(n map[string]any) bool
-	walk = func(n map[string]any) bool {
+	//
+	// in is how far into each path of out the walk stands. A schema shared by two places is read once for each place's in: a
+	// password the row names in one of them is still a key in the other.
+	var walk func(n map[string]any, in []int) bool
+	walk = func(n map[string]any, in []int) bool {
 		if n == nil {
 			return false
 		}
@@ -149,11 +156,11 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 			return false
 		}
 		visits++
-		if ref, ok := n["$ref"].(string); ok && !seen[ref] {
-			seen[ref] = true
+		if ref, ok := n["$ref"].(string); ok && !seen[ref+fmt.Sprint(in)] {
+			seen[ref+fmt.Sprint(in)] = true
 			if d, found := defs[ref]; !found {
 				unread = true
-			} else if walk(d) {
+			} else if walk(d, in) {
 				return true
 			}
 		}
@@ -164,12 +171,21 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 			names = append(names, prop)
 		}
 		slices.Sort(names)
-		meeting := slices.ContainsFunc(names, func(prop string) bool { return shapeName(prop) == meetingEntryPoint })
 		for _, prop := range names {
 			pm, _ := props[prop].(map[string]any)
 			k := shapeName(prop)
-			if meeting && k == "password" && !slices.ContainsFunc(facets(pm), shapeMarkedCredential) {
-				link = true // the call's, left out with the link beside it (meetingEntryPoint)
+			inside, leaves := slices.Clone(in), false
+			for i, path := range out {
+				switch {
+				case path[in[i]] != k:
+				case in[i] == len(path)-1:
+					leaves = true
+				default:
+					inside[i]++
+				}
+			}
+			if leaves {
+				link = true // the relay takes the whole field out, whatever it holds
 				continue
 			}
 			if accessCredentialProps[k] {
@@ -187,7 +203,7 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 				link = link || k == "images" && shapeMapOfStrings(f)
 			}
 			lasts = lasts || shapeIsExpiry(k) || accessScopeProps[k]
-			if walk(pm) {
+			if walk(pm, inside) {
 				return true
 			}
 		}
@@ -202,14 +218,14 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		// walked that never applies can only hold more.
 		for _, key := range []string{"items", "additionalProperties", "unevaluatedProperties", "additionalItems", "unevaluatedItems",
 			"contains", "propertyNames", "if", "then", "else"} {
-			if m, ok := n[key].(map[string]any); ok && walk(m) {
+			if m, ok := n[key].(map[string]any); ok && walk(m, in) {
 				return true
 			}
 		}
 		for _, key := range []string{"items", "prefixItems"} {
 			list, _ := n[key].([]any)
 			for _, a := range list {
-				if am, ok := a.(map[string]any); ok && walk(am) {
+				if am, ok := a.(map[string]any); ok && walk(am, in) {
 					return true
 				}
 			}
@@ -217,7 +233,7 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		for _, key := range []string{"patternProperties", "dependentSchemas", "dependencies"} {
 			byName, _ := n[key].(map[string]any)
 			for _, name := range slices.Sorted(maps.Keys(byName)) {
-				if am, ok := byName[name].(map[string]any); ok && walk(am) {
+				if am, ok := byName[name].(map[string]any); ok && walk(am, in) {
 					return true
 				}
 			}
@@ -225,22 +241,16 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		for _, key := range []string{"anyOf", "oneOf", "allOf"} {
 			alts, _ := n[key].([]any)
 			for _, a := range alts {
-				if am, ok := a.(map[string]any); ok && walk(am) {
+				if am, ok := a.(map[string]any); ok && walk(am, in) {
 					return true
 				}
 			}
 		}
 		return false
 	}
-	key = walk(root) || unread
+	key = walk(root, make([]int, len(out))) || unread
 	return link, key
 }
-
-// meetingEntryPoint is the field that makes an object one way into a call, by the format Google publishes for a calendar's
-// event (conferenceData.entryPoints[].entryPointType). The password beside it opens that call and nothing else, as the uri
-// and the pin beside it do, and the relay leaves all of them out of a look's answer by that same field (planque's
-// meetingFields): so it's a link to KIFF, held wherever the answer comes whole (linksLeftOut), and never a key.
-const meetingEntryPoint = "entrypointtype"
 
 // shapeName is a property's name without its case or its separators.
 func shapeName(prop string) string {
@@ -322,8 +332,26 @@ func shapeBookmark(k string) bool {
 // (shapeOpens): a key always, a link unless it's left out before the answer
 // reaches the taf (linksLeftOut). A tool with neither says nothing.
 func (t Tool) answerHandsOut() bool {
-	link, key := shapeOpens(t.OutputSchema)
+	link, key := shapeOpens(t.OutputSchema, t.rowLeavesOut())
 	return t.HandOver || key || link && !t.linksLeftOut()
+}
+
+// rowLeavesOut are the fields the relay leaves out of t's answer because t's reviewed row names them (link_in), each a path
+// of names; none for a tool whose answer comes whole: any but a look somebody read, on one of planque's grants (onlyLooksAt).
+func (t Tool) rowLeavesOut() [][]string {
+	if !onlyLooksAt(t.classedTool()) {
+		return nil
+	}
+	row, _ := tableEntry(t.App, t.rowName())
+	var out [][]string
+	for _, field := range row.linkIn {
+		path := strings.Split(field, ".")
+		for i := range path {
+			path[i] = shapeName(path[i])
+		}
+		out = append(out, path)
+	}
+	return out
 }
 
 // linksLeftOut says every link that lets its holder in is taken out of t's
