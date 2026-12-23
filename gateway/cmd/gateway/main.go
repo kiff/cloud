@@ -35,7 +35,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -213,36 +212,6 @@ func run(args []string) error {
 		slog.Info("gateway: recorded tool classes", "tools", n)
 	}
 	conns := &connection.Store{Pool: pool, Keys: keys}
-
-	if len(args) > 0 && args[0] == "backfill-output-schemas" {
-		// Run once by hand, first with -dry-run: each relay tool stored with no
-		// output schema gets the one its relay lists now, read with its own
-		// key by a client that can only list (connection.Backfill). It prints
-		// one run record: when, and the counts; never a key, URL or schema.
-		fs := flag.NewFlagSet("backfill-output-schemas", flag.ContinueOnError)
-		dry := fs.Bool("dry-run", false, "list and count, write nothing")
-		if err := fs.Parse(args[1:]); err != nil {
-			return err
-		}
-		var relays []string
-		for _, u := range strings.Split(os.Getenv("KIFF_PLANQUE_URLS"), ",") {
-			if u = strings.TrimSpace(u); u != "" {
-				relays = append(relays, u)
-			}
-		}
-		if len(relays) == 0 {
-			return errors.New("backfill-output-schemas needs KIFF_PLANQUE_URLS")
-		}
-		hc := toolClient(egress.Policy{}, os.Getenv("KIFF_PLANQUE_URLS"))
-		hc.Transport = mcp.OnlyMethods{Base: hc.Transport, Methods: mcp.ListOnly}
-		b := &connection.Backfill{Store: conns, Remote: &mcp.Client{HTTP: hc, Version: version}, RelayURLs: relays,
-			Catalog: catalog, Logger: logger, DryRun: *dry}
-		started := time.Now().UTC()
-		counts, err := b.Run(ctx)
-		record, _ := json.Marshal(map[string]any{"dry_run": *dry, "started": started, "ended": time.Now().UTC(), "counts": counts})
-		fmt.Println(string(record))
-		return err
-	}
 
 	if len(args) > 0 && args[0] == "rotate-credentials" {
 		n, err := conns.Reseal(ctx)

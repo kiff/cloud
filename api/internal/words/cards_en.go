@@ -11,8 +11,18 @@ func init() {
 	en.Cards = Cards{
 		Money: MoneyStyle{Thousands: ",", CurrencyGap: ""}, NoCurrency: "(no currency)",
 
-		UpToEach:          func(amount string) string { return "up to " + amount + " each" },
-		AtMost:            func(total string) string { return "so at most " + total },
+		UpToEach: func(amount string) string { return "up to " + amount + " each" },
+		AtMost:   func(total string) string { return "so at most " + total },
+		PhoneClaim: func(number, credits string) string {
+			return number + ": " + credits + " credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours."
+		},
+		PhoneNotice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+		PhoneRelease: func(number string) string {
+			return "Giving " + number + " back asks you each time, and can't be undone."
+		},
+		PhoneClaimName:    "Get a phone number",
+		Suggested:         func(term string) string { return "Coach's suggestion: " + term },
+		PhoneReleaseName:  "Give a phone number back",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; more asks you first",

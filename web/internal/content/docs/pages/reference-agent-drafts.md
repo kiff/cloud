@@ -48,6 +48,69 @@ approval key ([Device signatures](/docs/reference-device-signatures)).
 The answer's `hold.status` is `approved` when the call was approved;
 any other status means answer the hold the usual way.
 
+## From rules, in place of Cards
+
+A draft, or a preview, can take `rules`: what the person agreed, one rule
+for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
+`cards`:
+
+```json
+{"agent_id": "refunds", "label": "Refunds",
+ "rules": [
+   {"tool": "refund_charge", "each_call": "runs", "limits": [
+     {"of": "sum(amount)", "most": 5000,  "currency": "EUR", "window": "each",         "past": "asks"},
+     {"of": "sum(amount)", "most": 20000, "currency": "EUR", "window": "calendar_day", "past": "refused"}]},
+   {"tool": "read_charge", "each_call": "runs"}],
+ "actions": [
+   {"tool": "refund_charge", "action": "refund_charge_k3f9"},
+   {"tool": "read_charge",   "action": "read_charge_k3f9"}]}
+```
+
+- **A rule:** `each_call` is `runs` or `asks`. A limit counts `count` or
+  `sum(<argument>)`, over `each` call or one of the Card's windows, and past
+  it a call `asks` or is `refused`. `per` counts apart for each value of an
+  argument. `wait` is how long a question waits (`2h`). Leave out what the
+  person didn't say.
+- **`actions`** says which of the account's tools each rule is for. With
+  the same tool on two connections, `on` names one. A limit over a time
+  that would cover both is refused, since it would count on each apart.
+- **The rules are the whole of what the agent may do.** A Card whose terms
+  stand isn't written or signed again, a changed figure keeps what it has
+  counted, and a Card no rule needs ends with the yes (`retires`).
+- **A rule KIFF can't hold** answers `422 rules_not_held`, with every one in
+  `problems`: its `tool`, its `field`, `why`, and what KIFF `can` hold.
+  `409 nothing_to_sign` means these rules are in force already, and
+  `409 card_not_a_rule` that one of the agent's Cards says something no rule
+  does, so it isn't written over.
+
+The answer has the `rules`, their `rules_digest`, and `holds`: for each tool
+of the agent, what its Cards do once the draft is confirmed, those that stand
+included. `each_call` is `runs`, `asks`, `some` (KIFF asks about some of its
+calls) or `refused`. `limits` are the figures, each with the
+`wait_seconds` of its own questions where past it a call asks; the tool's
+`wait_seconds` is the shortest, and `opens` and `ceiling` what KIFF added. `holds` is read
+from the Cards, never from the rules, so compare the two before you take a
+yes. When it isn't there, KIFF couldn't say it: don't take one.
+
+**What was the assistant's idea is said by the person's side.** A draft an
+agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried
+before that's said. On the person's own session,
+`POST /v1/me/agent-drafts/{id}/complete` takes `{version, suggested}`:
+`suggested` lists each `tool` (with its `on`), or one `limit` of its rule by
+its place, that they didn't ask for themselves. An empty list says nothing
+was. It's said once, and answers the draft at a new version, whose lines and
+`holds` are marked `suggested`. An agent's key can't call it, and a
+`suggested` it sends in a draft is dropped. Someone who may confirm sends
+`suggested` with the draft itself. A mark that none of the draft's Cards
+holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
+that asks, on a tool whose every call asks already, is on no Card. Say the
+others again without it.
+
+`rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
+as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
+limits by `of`, `per`, `window`, `past`, `most`; a currency in capitals; a
+field with no answer left out. It's in the version the person confirms.
+
 ## What the owner reads
 
 Each Card in a draft has `lines` in the owner's words, such as "Refund a
@@ -74,12 +137,24 @@ A draft's read carries `category_lines`: what its owner reads, by
 category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
 `hands_to_you` or `cant`), a `category` (`read`, `search`, `change`,
-`send`, `identity`, `data_out`, `money`, `closed` or `unclear`), its
-`words`, and for a replying door's line, the `door` it's for. KIFF draws
+`send`, `identity`, `data_out`, `money`, `limit`, `closed` or `unclear`), its
+`words`, and for a replying door's line, the `door` it's for. Its `words`
+name the apps it's about, listed in `apps`, where KIFF knows the name of
+each. A change that takes something away is a line of its own, with `act`
+`delete`. Apps whose tools the Cards treat differently are told apart, and
+where one app's own tools differ, each tool has its line. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less
-than the Cards. A door's line comes from the submit's `doors`: each of
+than the Cards. Each limit a Card holds is a line too, `limit`, in the
+Card's own words: a cap on a call, a total, a count, what a tool is kept
+to, an opening for one value alone, a purchase's rule with where it
+delivers, how long a question waits, KIFF's own stop. A tool's limit stands in the group of the tool's calls, and a Card's own in
+the one its calls go to past it. `terms` says which of them each Card's
+person must have read: by the Card's `id`, the `words` of each of its
+terms, as drawn (two Cards that say the same share one line, and each
+lists it). Hold every one of them as drawn before you take a yes. A Card
+that isn't listed couldn't be put into words: don't sign it. A door's line comes from the submit's `doors`: each of
 the taf's doors that replies, with its `id` and `replies` (`auto`
 or `ask`). The lines are part of the draft's version, so what the person
 confirms is what they read. A `lines` field in a submit is accepted and
@@ -88,6 +163,15 @@ KIFF can't class run with no Card holding it is refused with `422`
 `unclear_unheld`: no line could say what it does, so it goes on a Card
 that holds it, or off. When the account's tools can't be read, the draft
 carries no `category_lines` rather than guessed ones, and isn't refused.
+
+A draft with `connections` has a line for each, first, under
+`goes_ahead` with the `category` `connection`: the app, the account it's
+signed in as (or that the app doesn't say which), and what the agent gets
+to use there. An app that doesn't know that category still shows the
+line. The draft's version holds each connection, so what the person reads
+is what they sign. A preview takes `connections` too and shows the same
+lines. A draft with `connections` that KIFF has no lines for is refused
+with `409`: nobody could read what they'd approve.
 
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one

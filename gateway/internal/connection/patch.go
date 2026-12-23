@@ -2,6 +2,7 @@ package connection
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -29,6 +30,8 @@ type relayState struct {
 	// FixedArgs are the tool's fixed arguments, kept beside the change only
 	// when the relay sent them.
 	FixedArgs json.RawMessage `json:"fixed_arguments,omitempty"`
+	// AppName is the app's name for people (contract.Connection.AppName).
+	AppName string `json:"app_name,omitempty"`
 	// VendorArgs is the relay's word that what a call sends is what the vendor
 	// gets (contract.Connection.VendorArgs).
 	VendorArgs bool `json:"vendor_args,omitempty"`
@@ -71,7 +74,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, fixed_arguments or not, vendor_args or not, and nothing else")
+		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, fixed_arguments or not, app_name or not, vendor_args or not, and nothing else")
 		return
 	}
 	if status, msg := contract.CheckRelayUpdate(req); status != 0 {
@@ -105,8 +108,8 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if !h.onRelay(conn.URL) {
 				return errNotRelayTool
 			}
-			old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins, VendorArgs: conn.VendorArgs}
-			next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins, VendorArgs: req.VendorArgs}
+			old = relayState{App: conn.App, AppName: conn.AppName, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins, VendorArgs: conn.VendorArgs}
+			next = relayState{App: appSlug(*req.App), AppName: cmp.Or(h.relayAppName(conn.URL, req.AppName), conn.AppName), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins, VendorArgs: req.VendorArgs}
 			fixedChanged := false
 			if req.FixedArgs != nil {
 				have := canonicalFixed(conn.FixedArgs)
@@ -161,11 +164,11 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				why = "destructive_hint true to false"
 				return errLowers
 			}
-			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && !fixedChanged {
+			if old.App == next.App && old.AppName == next.AppName && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && !fixedChanged {
 				return nil
 			}
 			after := conn
-			after.App, after.DestructiveHint, after.VendorPins, after.VendorArgs = next.App, next.DestructiveHint, next.VendorPins, next.VendorArgs
+			after.App, after.AppName, after.DestructiveHint, after.VendorPins, after.VendorArgs = next.App, next.AppName, next.DestructiveHint, next.VendorPins, next.VendorArgs
 			if fixedChanged {
 				after.FixedArgs = next.FixedArgs
 			}
@@ -363,9 +366,9 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// conditioned, which gets no opening).
 	// Fixed arguments are written only when the relay sent them; COALESCE
 	// keeps the tool's own otherwise (the handler never sends a removal).
-	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, updated_at = now(),
+	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, app_name = $8, updated_at = now(),
 			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false, class_floor = '', class_known = false, class_hands_out = NULL, amount_unit_said = false, class_sheds = false
-		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.VendorArgs)
+		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.VendorArgs, next.AppName)
 	if err != nil {
 		return err
 	}

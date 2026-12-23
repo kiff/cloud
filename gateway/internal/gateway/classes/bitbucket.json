@@ -6,9 +6,10 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Bitbucket's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "BITBUCKET_BROWSE_REPOSITORY_PATH",
+   "BITBUCKET_DOWNLOAD_REPOSITORY_ARCHIVE",
    "BITBUCKET_GET_COMMIT_BUILD_STATUS",
    "BITBUCKET_GET_CURRENT_USER2",
    "BITBUCKET_GET_REPOSITORIES_COMMIT_STATUSES",
@@ -27,6 +28,7 @@
   {
    "name": "BITBUCKET_DOWNLOAD_REPOSITORY_ARCHIVE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download repository archive), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

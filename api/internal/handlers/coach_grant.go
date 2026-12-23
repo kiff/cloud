@@ -145,6 +145,19 @@ func coachAction(name string, a map[string]any, read bool) bool {
 	return reflect.DeepEqual(a, want)
 }
 
+// phoneAction is coachAction for a tool of a taf's phone line: a control tool
+// with the arguments KIFF reads of it, the number and the month's credits.
+func phoneAction(t contract.PhoneTool, a map[string]any) bool {
+	number := map[string]any{"name": t.ResourceArg, "type": "string", "min_length": 1, "max_length": 256}
+	required, params := []any{t.ResourceArg}, []any{number}
+	if t.AmountArg != "" {
+		required = []any{t.AmountArg, t.ResourceArg}
+		params = []any{map[string]any{"name": t.AmountArg, "type": "int", "min": 0, "unit": t.AmountUnit, "scale": 0}, number}
+	}
+	return reflect.DeepEqual(a, map[string]any{"name": t.Name, "allowed_states": []any{"requested"}, "required_permissions": []any{"tools." + t.Name},
+		"required_parameters": required, "parameters": params, "risk": "medium", "approval": "never", "executor": "cloud.proxy", "requires_authority": true})
+}
+
 // coachOnlyChange checks that after differs from before only by Coach's listed
 // tools added or replaced, each as the gateway writes a control tool, with
 // nothing removed, and says which it adds or replaces. before must already
@@ -181,16 +194,20 @@ func coachOnlyChange(before, after []byte) ([]string, error) {
 	listedPerms := map[string]bool{}
 	for n, act := range aActs {
 		tool, listed := contract.CoachListed(n)
-		if listed {
+		phone, ofPhone := contract.PhoneListed(n)
+		if listed || ofPhone {
 			listedPerms["tools."+n] = true
 		}
 		if old, ok := bActs[n]; ok && reflect.DeepEqual(old, act) {
 			continue
 		}
-		if !listed {
+		if !listed && !ofPhone {
 			return nil, fmt.Errorf("it changes %s, which isn't one of Coach's listed tools", n)
 		}
-		if !coachAction(n, act, tool.Kind == contract.CoachRead) {
+		if ofPhone && !phoneAction(phone, act) {
+			return nil, fmt.Errorf("%s isn't written as the phone line's tool", n)
+		}
+		if listed && !coachAction(n, act, tool.Kind == contract.CoachRead) {
 			return nil, fmt.Errorf("%s isn't written as one of Coach's tools", n)
 		}
 		changed = append(changed, n)
@@ -304,6 +321,13 @@ func coachOnlyTargets(now, proposed []permit.Target) error {
 		}
 		after[key(t)] = t
 		if old, ok := before[key(t)]; ok && old == t {
+			continue
+		}
+		if phone, ok := contract.PhoneListed(t.Action); ok {
+			at, ok := contract.PhoneAddress(home)
+			if want := (permit.Target{Domain: "gateway", Action: phone.Name, Tool: phone.Name, Audience: at, AmountArg: phone.AmountArg, ResourceArg: phone.ResourceArg}); !ok || t != want {
+				return fmt.Errorf("%s's permits go only to tafs cloud's own phone address", t.Action)
+			}
 			continue
 		}
 		if _, listed := contract.CoachListed(t.Action); !listed || t.Domain != "gateway" {

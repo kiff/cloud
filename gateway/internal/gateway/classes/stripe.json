@@ -91,6 +91,18 @@
    "why": "Stripe's describing tool: it answers an operation's parameters (their names, where they go, which are required) from Stripe's own API reference, and never the operation's data. Whatever operation it names, a charge read or a refund, it reads nothing of the account's, moves no money, sends nothing and hands out no link, so the operation's words never raise it. Its name holds no verb, so the rules alone class it irreversible (unknown), and pinned to a charge, money. It takes only the operation it describes and the account and mode it reads that in: a grant or call that sets any other argument isn't this read."
   }
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "STRIPE_DOWNLOAD_FILE_CONTENTS",
+   "STRIPE_DOWNLOAD_QUOTE_PDF",
+   "STRIPE_GET_FILES_FILE",
+   "STRIPE_GET_INVOICES_INVOICE",
+   "STRIPE_LIST_FILES",
+   "STRIPE_LIST_INVOICES",
+   "STRIPE_SEARCH_INVOICES"
+  ]
+ },
  "tools": [
   {
    "name": "STRIPE_ACCEPT_QUOTE",
@@ -841,6 +853,7 @@
   {
    "name": "STRIPE_DOWNLOAD_FILE_CONTENTS",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (an uploaded file's contents, such as a dispute's evidence or an identity document), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -848,6 +861,7 @@
   {
    "name": "STRIPE_DOWNLOAD_QUOTE_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (the quote's PDF), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -1216,6 +1230,8 @@
   {
    "name": "STRIPE_GET_FILES_FILE",
    "hands_out": "link",
+   "link_in": ["links.url"],
+   "links_kept": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
@@ -1249,9 +1265,10 @@
   {
    "name": "STRIPE_GET_INVOICES_INVOICE",
    "hands_out": "link",
+   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action", "client_secret"],
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
+   "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access. An invoice Stripe couldn't finalize carries the failed payment whole (last_finalization_error), and its next_action is a page to pay or confirm at."
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE_LINES",
@@ -1801,6 +1818,8 @@
   {
    "name": "STRIPE_LIST_FILES",
    "hands_out": "link",
+   "link_in": ["links.url"],
+   "links_kept": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
@@ -1855,9 +1874,10 @@
   {
    "name": "STRIPE_LIST_INVOICES",
    "hands_out": "link",
+   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action", "client_secret"],
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access. An invoice Stripe couldn't finalize carries the failed payment whole (last_finalization_error), and its next_action is a page to pay or confirm at."
   },
   {
    "name": "STRIPE_LIST_INVOICE_PAYMENTS",
@@ -2522,9 +2542,10 @@
   {
    "name": "STRIPE_SEARCH_INVOICES",
    "hands_out": "link",
+   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action", "client_secret"],
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access. An invoice Stripe couldn't finalize carries the failed payment whole (last_finalization_error), and its next_action is a page to pay or confirm at."
   },
   {
    "name": "STRIPE_SEARCH_PAYMENT_INTENTS",

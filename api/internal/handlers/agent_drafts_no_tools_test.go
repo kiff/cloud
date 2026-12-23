@@ -487,7 +487,7 @@ func TestOnlyCoachsFirstDraftIsSealedForAViewOnlySession(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts", nil)
 		req = req.WithContext(auth.WithIdentity(req.Context(), view))
 		rec := httptest.NewRecorder()
-		r.h.submitDraft(rec, req, view, "t1", agentID, agentID, nil, true, false, false)
+		r.h.submitDraft(rec, req, view, "t1", agentID, agentID, nil, true, false, retiring{})
 		var d map[string]any
 		_ = json.Unmarshal(rec.Body.Bytes(), &d)
 		if rec.Code != http.StatusCreated {

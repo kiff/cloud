@@ -25,6 +25,12 @@ func WithMandatesStarts(s starts.Store) MandatesOption {
 	return func(h *MandatesHandler) { h.starts = s }
 }
 
+// WithMandatesRunGrants checks the run grant an agent asks again with
+// (askHoldAgain). Without it, a call that carries one joins no question.
+func WithMandatesRunGrants(g *RunGrants) MandatesOption {
+	return func(h *MandatesHandler) { h.runGrants = g }
+}
+
 // WithProposalsStarts refuses the calls of a taf that waits.
 func WithProposalsStarts(s starts.Store) ProposalsOption {
 	return func(h *ProposalsHandler) { h.starts = s }

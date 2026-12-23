@@ -1,0 +1,15 @@
+{
+ "app": "zoho-billing",
+ "what": "zoho-billing: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (zoho.com/billing/api/v1): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "ZOHO_BILLING_GET_CUSTOMER_CARD",
+   "ZOHO_BILLING_GET_PAYMENT",
+   "ZOHO_BILLING_GET_REFUND",
+   "ZOHO_BILLING_LIST_CUSTOMER_CARDS",
+   "ZOHO_BILLING_LIST_PAYMENTS"
+  ]
+ },
+ "tools": []
+}

@@ -7,8 +7,18 @@ func init() {
 	nl.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyGap: "\u00a0"}, NoCurrency: "(geen valuta)",
 
-		UpToEach:          func(amount string) string { return "tot " + amount + " per aanroep" },
-		AtMost:            func(total string) string { return "dus hooguit " + total },
+		UpToEach:    func(amount string) string { return "tot " + amount + " per aanroep" },
+		AtMost:      func(total string) string { return "dus hooguit " + total },
+		PhoneNotice: "Bellers moeten horen dat een AI deze lijn beantwoordt, wie je bent en hoe ze je bereiken, waarom hun gesprekken worden aangenomen, hoe ze worden bewaard en welke rechten ze hebben. Met je goedkeuring bevestig je dat je die melding publiceert voordat je het nummer bekendmaakt.",
+		PhoneClaim: func(number, credits string) string {
+			return number + ": " + credits + " credits per maand, tot je het teruggeeft. Met je ja claim je dit nummer, één keer: de credits van de eerste maand worden vastgehouden en pas afgeschreven als het van jou is."
+		},
+		PhoneRelease: func(number string) string {
+			return "Voor het teruggeven van " + number + " wordt het je elke keer gevraagd, en het kan niet ongedaan worden gemaakt."
+		},
+		PhoneClaimName:    "Een telefoonnummer krijgen",
+		Suggested:         func(term string) string { return "Voorstel van Coach: " + term },
+		PhoneReleaseName:  "Een telefoonnummer teruggeven",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; voor meer vraagt het je eerst",

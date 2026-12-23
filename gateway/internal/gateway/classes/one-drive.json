@@ -100,13 +100,23 @@
   }
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "ONE_DRIVE_DOWNLOAD_FILE",
+   "ONE_DRIVE_DOWNLOAD_FILE_BY_PATH",
+   "ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT",
+   "ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL",
+   "ONE_DRIVE_DOWNLOAD_ITEM_VERSION",
+   "ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH",
+   "ONE_DRIVE_GET_FOLLOWED_ITEM",
+   "ONE_DRIVE_GET_ITEM_VERSIONS",
+   "ONE_DRIVE_GET_SHARE",
    "ONE_DRIVE_GET_SHAREPOINT_LIST_ITEMS",
    "ONE_DRIVE_GET_USER",
    "ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS",
    "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN",
    "ONE_DRIVE_LIST_SHAREPOINT_LIST_ITEMS_DELTA",
+   "ONE_DRIVE_ONEDRIVE_FIND_FILE",
    "ONE_DRIVE_SEARCH_SHAREPOINT_SITES"
   ]
  },
@@ -135,6 +145,8 @@
   {
    "name": "ONE_DRIVE_GET_ITEM_VERSIONS",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers driveItemVersions, and Microsoft Graph documents @microsoft.graph.downloadUrl on each (a version's content, no sign-in, about an hour); the tool takes no select to leave it out, so it hands out access."
@@ -142,6 +154,7 @@
   {
    "name": "ONE_DRIVE_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (drive download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -149,6 +162,7 @@
   {
    "name": "ONE_DRIVE_DOWNLOAD_FILE_BY_PATH",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (drive download file by path), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. OneDrive's own answer is a 302 redirect to a pre-authenticated download URL."
@@ -156,6 +170,7 @@
   {
    "name": "ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (drive download item as format), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -163,6 +178,7 @@
   {
    "name": "ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (drive download item thumbnail), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -170,6 +186,7 @@
   {
    "name": "ONE_DRIVE_DOWNLOAD_ITEM_VERSION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (drive download item version), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -177,6 +194,7 @@
   {
    "name": "ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (drive download thumbnail by path), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -191,6 +209,8 @@
   {
    "name": "ONE_DRIVE_GET_SHARE",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink", "driveItem.webUrl", "items.webUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the shared driveItem a sharing link points to, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -219,6 +239,8 @@
   {
    "name": "ONE_DRIVE_GET_FOLLOWED_ITEM",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a followed driveItem, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -226,6 +248,8 @@
   {
    "name": "ONE_DRIVE_ONEDRIVE_FIND_FILE",
    "hands_out": "link",
+   "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."

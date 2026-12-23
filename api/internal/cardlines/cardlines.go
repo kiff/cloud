@@ -9,6 +9,7 @@ package cardlines
 import (
 	"cmp"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -21,6 +22,11 @@ type Line struct {
 	// the category's tools don't all do the same (Draw); "" for a line that
 	// speaks for its whole category.
 	Tool string `json:"tool,omitempty"`
+	// Apps are the apps whose tools the line speaks for, as their people know
+	// them, sorted; none where KIFF doesn't know one's name.
+	Apps []string `json:"apps,omitempty"`
+	// Act is "delete" for the change that takes something away, "" for any other.
+	Act string `json:"act,omitempty"`
 	// Actions are the tools the line speaks for, by the actions their Cards
 	// grant, lowercase. Never drawn: what a confirmation reads to know which
 	// tool its owner was told of (Says).
@@ -28,6 +34,11 @@ type Line struct {
 	// Units are the currencies those tools' amounts were read in, by action,
 	// where KIFF knew one. Never drawn, like Actions.
 	Units map[string]string `json:"units,omitempty"`
+	// Notice is the version of the callers' notice (cardwords.PhoneNotice) read
+	// with the draft, on the line of a tool that claims a phone number. Never
+	// drawn, like Actions: it's in the draft's version, so what callers must be
+	// told is what was read.
+	Notice int `json:"notice,omitempty"`
 }
 
 // Says is whether lines told their owner that action's calls of category are
@@ -60,6 +71,66 @@ const Identity = "identity"
 
 // DataOut is the category of a call that hands out access or lets data leave.
 const DataOut = "data_out"
+
+// drawKind is the lines of one kind of call.
+func drawKind(tools []Tool) []Line {
+	alike := func(ts []Tool) bool {
+		return !slices.ContainsFunc(ts, func(t Tool) bool { return groupOf(t) != groupOf(ts[0]) })
+	}
+	switch {
+	case len(tools) == 0:
+		return nil
+	case alike(tools):
+		return []Line{lineOf(tools)}
+	}
+	byApp := map[string][]Tool{}
+	for _, t := range tools {
+		byApp[t.App] = append(byApp[t.App], t)
+	}
+	together := map[string][]Tool{} // the tools of the apps told by name, by group
+	var out []Line
+	for _, app := range slices.Sorted(maps.Keys(byApp)) { // in one order, so the same Cards always read the same
+		ts := byApp[app]
+		if app != "" && alike(ts) {
+			together[groupOf(ts[0])] = append(together[groupOf(ts[0])], ts...)
+			continue
+		}
+		for _, t := range ts {
+			l := lineOf([]Tool{t})
+			l.Tool = t.Name
+			out = append(out, l)
+		}
+	}
+	for _, ts := range together {
+		out = append(out, lineOf(ts))
+	}
+	slices.SortFunc(out, func(a, b Line) int {
+		return cmp.Or(cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)), cmp.Compare(a.Tool, b.Tool), cmp.Compare(a.Actions[0], b.Actions[0]))
+	})
+	return out
+}
+
+// lineOf is the one line of tools whose calls the Cards treat alike. It names
+// their apps only where it can name every one.
+func lineOf(tools []Tool) Line {
+	l := Line{Group: groupOf(tools[0])}
+	for _, t := range tools {
+		action := strings.ToLower(t.Action)
+		l.Actions = append(l.Actions, action)
+		if u := Unit(t.Unit); u != "" {
+			if l.Units == nil {
+				l.Units = map[string]string{}
+			}
+			l.Units[action] = u
+		}
+		l.Apps = append(l.Apps, t.App)
+	}
+	slices.Sort(l.Apps)
+	if l.Apps = slices.Compact(l.Apps); l.Apps[0] == "" {
+		l.Apps = nil
+	}
+	return l
+}
 
 // CategoryOf is the category a grant opens, from structure: a browser
 // tool's own (its name without its grant's suffix), else KIFF's class for
@@ -127,9 +198,14 @@ type Tool struct {
 	Action     string // as its Cards grant it
 	Name       string // for people, on a line of its own
 	Unit       string // the currency of its amounts, where KIFF knows it
+	App        string // its app, as its people know it
+	Deletes    bool   // a change that takes something away
 	Held, Shut bool
 	Pay        bool
 }
+
+// Delete is the Act of a change that takes something away.
+const Delete = "delete"
 
 // ErrUnclearUnheld: a tool KIFF can't class runs with no Card holding it, so
 // no line can say what it does. It goes on a Card that holds it, or off.
@@ -153,46 +229,29 @@ func groupOf(t Tool) string {
 }
 
 // Draw is the lines for the tools every Card covering a taf opens, read
-// together. A category whose tools all do the same has one line, in the group
-// the Cards make true (groupOf). Where they don't, no one line is true of them
-// all, so each tool has its own, by its name, and the category has none: a
-// person told that reading goes ahead is never asked before a page opens. Then
-// the unclear line (asks_first where a Card holds such calls, else cant), then
-// the closed line, last under cant.
+// together. What takes something away is told apart from any other change. A
+// category whose tools all do the same has one line, in the group the Cards
+// make true (groupOf). Where they don't, no one line is true of them all: an
+// app whose own tools do the same is told by its name, with the others in that
+// group, and in one whose tools differ each tool has its own line. So a person
+// told that reading goes ahead is never asked before a page opens. Then the
+// unclear line (asks_first where a Card holds such calls, else cant), then the
+// closed line, last under cant.
 func Draw(tools []Tool) ([]Line, error) {
 	var out []Line
 	for _, c := range order {
-		var each []Line
-		for _, t := range tools {
-			if t.Category == c {
-				l := Line{Group: groupOf(t), Category: c, Tool: t.Name, Actions: []string{strings.ToLower(t.Action)}}
-				if u := Unit(t.Unit); u != "" {
-					l.Units = map[string]string{l.Actions[0]: u}
-				}
-				each = append(each, l)
-			}
-		}
-		if len(each) == 0 {
-			continue
-		}
-		if !slices.ContainsFunc(each, func(l Line) bool { return l.Group != each[0].Group }) {
-			kind := Line{Group: each[0].Group, Category: c}
-			for _, l := range each {
-				kind.Actions = append(kind.Actions, l.Actions...)
-				for action, unit := range l.Units {
-					if kind.Units == nil {
-						kind.Units = map[string]string{}
-					}
-					kind.Units[action] = unit
+		for _, act := range []string{"", Delete} {
+			var of []Tool
+			for _, t := range tools {
+				if t.Category == c && t.Deletes == (act == Delete) {
+					of = append(of, t)
 				}
 			}
-			out = append(out, kind)
-			continue
+			for _, l := range drawKind(of) {
+				l.Category, l.Act = c, act
+				out = append(out, l)
+			}
 		}
-		slices.SortStableFunc(each, func(a, b Line) int {
-			return cmp.Or(cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)), cmp.Compare(a.Tool, b.Tool), cmp.Compare(a.Actions[0], b.Actions[0]))
-		})
-		out = append(out, each...)
 	}
 	unclear := Cant
 	for _, t := range tools {

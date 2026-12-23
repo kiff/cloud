@@ -1452,16 +1452,20 @@ func run() error {
 	// subscribers. In-process (single-binary deploy); see internal/stream.
 	broker := stream.NewBroker()
 
+	askHosts := asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
+		Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))}
+	if missing := missingAskHosts(askHosts); len(missing) > 0 {
+		logger.Warn("settings missing: a computer can't ask its phone for what they serve", slog.Any("settings", missing))
+	}
 	handler := newRouter(routerDeps{
-		deletionKicks: kicks,
-		provider:      provider,
-		apiKeyStore:   apiKeyStore,
-		agentDrafts:   agentDrafts,
-		halts:         haltStore,
-		starts:        startStore,
-		asks:          askStore,
-		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
-			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
+		deletionKicks:            kicks,
+		provider:                 provider,
+		apiKeyStore:              apiKeyStore,
+		agentDrafts:              agentDrafts,
+		halts:                    haltStore,
+		starts:                   startStore,
+		asks:                     askStore,
+		askHosts:                 askHosts,
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -2011,7 +2015,11 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
 			// A computer's asks to its phone, and the phone's answers.
-			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool))
+			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool)).WithDrafts(deps.agentDrafts, deps.agentStore)
+			if deviceAuth != nil {
+				asksHandler.WithSignOut(deviceAuth.SignOutDevice)
+				deviceAuth.WithUnpairedAsks(asksHandler.AsksAsUnpaired)
+			}
 			asksHandler.Register(authed)
 		}
 		sigs.Register(authed)
@@ -2627,13 +2635,6 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
-			// drafted Card and strips a draft's own (2.4). Off by default,
-			// until every live guard is matched by KIFF's rules or kept.
-			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
-			// KIFF_GUARD_ON_ACCEPT_TENANTS: the same, for these accounts alone
-			// (comma-separated ids), so a test account tries it first.
-			handlers.WithGuardOnAcceptFor(strings.Split(os.Getenv("KIFF_GUARD_ON_ACCEPT_TENANTS"), ",")),
 			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
 			// actions' calls. Off until every reader of Cards reads them.
 			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),
@@ -2642,6 +2643,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAlerts(deps.alertNotifier),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
 			handlers.WithMandatesStarts(deps.starts),
+			handlers.WithMandatesRunGrants(runGrants),
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
@@ -2659,6 +2661,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// A purchase or a sealed fill is answered on the phone, never asked for.
 		if asksHandler != nil {
 			asksHandler.WithPhoneOnly(mandatesHandler)
+			mandatesHandler.AskingForVersions(asksHandler.AsksForVersions)
 		}
 		if builtMandates != nil {
 			builtMandates(mandatesHandler, asksHandler)

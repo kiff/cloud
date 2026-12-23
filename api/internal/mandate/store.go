@@ -110,6 +110,19 @@ type Revision struct {
 // see.
 var ErrProposalSpent = errors.New("mandate: proposal id already authorized a draw")
 
+// ErrNothingIssued refuses an IssueAll that has Cards to retire and none to issue.
+var ErrNothingIssued = errors.New("mandate: Cards are retired beside Cards issued; to end some alone, use EndAll")
+
+// nothingIssued is IssueAll's answer with no Card to issue: refused when some
+// were to be retired, so a change that takes Cards away is never told done
+// while they stand.
+func nothingIssued(retire []string) error {
+	if len(retire) > 0 {
+		return ErrNothingIssued
+	}
+	return nil
+}
+
 // ErrCardRevised: a Card was revised since the terms being issued were
 // shown, so they would overwrite a revision nobody reviewed with them.
 var ErrCardRevised = errors.New("mandate: the Card was revised since this change was made")
@@ -155,6 +168,13 @@ type Store interface {
 	// (expect can name them too): a version going back drops the Cards it
 	// didn't hold. ErrNotFound for one that doesn't exist.
 	IssueAll(ctx context.Context, ms []Mandate, by string, expect map[string]int64, retire []string, at time.Time) error
+
+	// EndAll revokes ids from at, all or none, in one transaction holding
+	// their locks, over the revisions expect names, as IssueAll does its
+	// retire: for a change that only takes Cards away. IssueAll with no Card
+	// to issue and some to retire is refused (ErrNothingIssued), never
+	// answered as done.
+	EndAll(ctx context.Context, tenantID string, ids []string, expect map[string]int64, at time.Time) error
 
 	// IssueAllCovering is IssueAll, and in the same transaction closes, as
 	// changed at at, each held KindCardUnit exception a cover answers: its
@@ -331,6 +351,10 @@ type ExceptionStore interface {
 	// Exceptions lists a tenant's exceptions, newest first; an empty
 	// status lists all of them.
 	Exceptions(ctx context.Context, tenantID string, status ExceptionStatus) ([]Exception, error)
+	// RanOut lists a tenant's exceptions whose wait ended unanswered from
+	// since to now, newest first, whether or not anything has written their
+	// expiry down (Expired). One that never expires isn't among them.
+	RanOut(ctx context.Context, tenantID string, since, now time.Time) ([]Exception, error)
 	// Exception returns one exception by id, or ErrExceptionNotFound.
 	Exception(ctx context.Context, tenantID, id string) (Exception, error)
 	// ApproveOnce, Reject and ChangeCard answer a held exception under
@@ -351,6 +375,13 @@ type ExceptionStore interface {
 	// was sent, refused or re-decided, ErrExceptionExpired once expired.
 	// Withdrawing it again returns it unchanged.
 	Withdraw(ctx context.Context, tenantID, id, agent string, now time.Time) (Exception, error)
+	// AskAgain is an agent's identical call from another run while one of its
+	// held calls waits: it joins that question, and counts on it. askedBy is
+	// the person whose run asks now, or "": another person's question, or
+	// nobody's, is never joined (ErrExceptionAskedBy). Only a question still
+	// open is: held, or approved and not collected (ErrExceptionExpired,
+	// ErrExceptionState). It decides nothing and moves no expiry.
+	AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error)
 	// ExceptionEntries returns authority used outside a Card since an
 	// instant, for the statement's separate total.
 	ExceptionEntries(ctx context.Context, tenantID, mandateID string, since time.Time) ([]ExceptionEntry, error)

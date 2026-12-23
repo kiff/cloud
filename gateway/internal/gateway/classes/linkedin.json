@@ -5,9 +5,12 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "LINKEDIN_GET_IMAGE",
+   "LINKEDIN_GET_IMAGES",
    "LINKEDIN_GET_SHARE_STATS",
+   "LINKEDIN_GET_VIDEOS",
    "LINKEDIN_WHO_AM_I"
   ]
  },
@@ -15,6 +18,7 @@
   {
    "name": "LINKEDIN_GET_IMAGE",
    "hands_out": "link",
+   "link_in": ["downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers downloadUrl, the public URL to download or view the image, signed and with an expiry beside it (LinkedIn's Images API, which adds that it might never expire when none is given): an unpublished or sponsored post's image opens for whoever holds it, so it hands out access."
@@ -22,6 +26,7 @@
   {
    "name": "LINKEDIN_GET_IMAGES",
    "hands_out": "link",
+   "link_in": ["downloadUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each image's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Images API): an unpublished or sponsored post's images open for whoever holds the links, so it hands out access."
@@ -29,6 +34,7 @@
   {
    "name": "LINKEDIN_GET_VIDEOS",
    "hands_out": "link",
+   "link_in": ["downloadUrl", "thumbnail"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each video's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Videos API): an unpublished or sponsored post's videos open for whoever holds the links, so it hands out access."

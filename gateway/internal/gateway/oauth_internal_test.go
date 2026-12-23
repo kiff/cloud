@@ -85,6 +85,9 @@ func (meAPI) OtherAgentCard(context.Context, string, string) (kiffapi.AgentCard,
 func (meAPI) RequestToolCall(context.Context, string, string, string, string, time.Time) error {
 	return nil
 }
+func (meAPI) AskAgain(context.Context, string, string, string) (kiffapi.Hold, bool, error) {
+	return kiffapi.Hold{}, false, nil
+}
 func (meAPI) Decide(context.Context, string, kiffapi.Proposal) (kiffapi.Decision, error) {
 	return kiffapi.Decision{}, nil
 }

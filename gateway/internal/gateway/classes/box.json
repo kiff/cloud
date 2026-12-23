@@ -4,6 +4,15 @@
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (developer.box.com/reference): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "BOX_DOWNLOAD_FILE",
+   "BOX_DOWNLOAD_ZIP_ARCHIVE",
+   "BOX_GET_FILE_THUMBNAIL",
+   "BOX_LIST_BOX_SKILL_CARDS_ON_FILE"
+  ]
+ },
  "tools": [
   {
    "name": "BOX_ADD_SHARED_LINK_TO_FILE",
@@ -71,6 +80,7 @@
   {
    "name": "BOX_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a file, and the connection service stages every file a tool returns behind a presigned URL that opens with no sign-in, valid an hour by default and up to a day. Whoever holds the answer opens the file, so a person can never say it only reads: it hands out a link and asks every call."
@@ -78,6 +88,7 @@
   {
    "name": "BOX_DOWNLOAD_ZIP_ARCHIVE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a zip archive's contents, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns. Whoever holds the answer takes the zipped files, so it hands out a link and asks every call."
@@ -106,6 +117,7 @@
   {
    "name": "BOX_GET_FILE_THUMBNAIL",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a file's thumbnail image, which the connection service stages behind a presigned URL that opens with no sign-in, as for every file a tool returns: whoever holds the answer sees the file's image. It hands out a link and asks every call, as the file's download does."

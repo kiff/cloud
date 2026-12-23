@@ -33,6 +33,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// every call asks, the opening in the class it was decided in says so.
 		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
+		gr.Runs = jsonStr(g["gate"]) == gateLimits && jsonStr(g["gate_why"]) == "" && jsonStr(g["gate_else"]) == ""
 		gr.HomeBeside = g[homeBesideKey] == true
 		// An opening whose calls run within the Cards' figures, while the
 		// grant's other calls ask (gate_within), says nothing of asking.
@@ -271,8 +272,10 @@ func jsonStrings(v any) []string {
 // ("current"): two grants that read alike, on one Card or two of the cards
 // the owner reads together, each add their action. A Card's terms now read
 // alike among themselves only, as the owner reads them on their own. The
-// lines are in w's language.
-func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
+// lines are in w's language. It answers the Cards' terms among them, for the
+// lines by kind, which hold none (withTerms).
+func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []cardTerm {
+	var terms []cardTerm
 	var all []cardwords.Grant
 	for _, c := range cards {
 		all = append(all, shownCard(c, unproved).Grants...)
@@ -287,7 +290,15 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 	for _, c := range cards {
 		// A window without words was refused at submit (draftCards); a Card
 		// that has one anyway shows no lines rather than a guessed one.
-		if lines, err := cardwords.Lines(shownCard(c, unproved), alike, w); err == nil {
+		card := shownCard(c, unproved)
+		if said, err := cardwords.Say(card, alike, w); err == nil {
+			lines := make([]string, len(said))
+			for i, l := range said {
+				lines[i] = l.Words
+				if !l.ByKind {
+					terms = append(terms, cardTerm{Said: l, card: jsonStr(c["id"]), asks: card.OnExceed == mandate.OnExceedOwner})
+				}
+			}
 			c["lines"] = lines
 		}
 		withGateWhen(c, w)
@@ -296,6 +307,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) {
 			withOwnLines(cur, unproved, w)
 		}
 	}
+	return terms
 }
 
 // withInForceLines puts "lines" on a Card in force (mandateView), read as

@@ -1,6 +1,7 @@
 package agentdrafts
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -34,17 +35,17 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
-confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines, kiff_rows_digest, kiff_lines_digest, kiff_lines_lang,
-replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval`
+confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
+replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial, lines, connects, approval []byte
+	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested []byte
 	var replacesDraft, replacesVersion string
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
-		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines, &d.KiffRowsDigest, &d.KiffLinesDigest, &d.KiffLinesLang,
-		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval)
+		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
+		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -57,6 +58,15 @@ func scan(row pgx.Row) (D, error) {
 	}
 	if len(lines) > 0 {
 		d.Lines = json.RawMessage(lines)
+	}
+	if len(rules) > 0 {
+		d.Rules = json.RawMessage(rules)
+	}
+	if len(ruleActions) > 0 {
+		d.RuleActions = json.RawMessage(ruleActions)
+	}
+	if len(suggested) > 0 {
+		d.Suggested = json.RawMessage(suggested)
 	}
 	if len(cardIDs) > 0 {
 		if err := json.Unmarshal(cardIDs, &d.CardIDs); err != nil {
@@ -131,11 +141,11 @@ WHERE tenant_id = $1 AND id = $2`, d.TenantID, old.ID, d.ID); err != nil {
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     kiff_rows_digest, kiff_lines_digest, kiff_lines_lang, replaces_draft, replaces_version, waits_for_start, connects, inner_version)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)`,
+     replaces_draft, replaces_version, waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
-		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines), d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang,
-		replacesDraft, replacesVersion, d.WaitsForStart, connectsColumn(d.Connects), d.Inner)
+		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines),
+		replacesDraft, replacesVersion, d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested))
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if d.Replaces != nil && errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique_violation: replaced already
@@ -201,7 +211,22 @@ RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstal
 	return d, err
 }
 
-// Sign implements Store.
+// Mark implements Store.
+func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested json.RawMessage, at time.Time) (D, error) {
+	d, err := p.Get(ctx, tenantID, id)
+	if err := cmp.Or(err, markable(d, true, version, at)); err != nil {
+		return D{}, err
+	}
+	d = d.Marked(suggested)
+	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7
+WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
+RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner))
+	if errors.Is(err, ErrNotFound) {
+		return D{}, p.why(ctx, tenantID, id, version, at)
+	}
+	return got, err
+}
+
 func (p *PostgresStore) Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error {
 	raw, err := json.Marshal(a)
 	if err != nil {

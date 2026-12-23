@@ -8,8 +8,18 @@ func init() {
 	pt.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sem moeda)",
 
-		UpToEach:          func(amount string) string { return "até " + amount + " por chamada" },
-		AtMost:            func(total string) string { return "ou seja, no máximo " + total },
+		UpToEach:    func(amount string) string { return "até " + amount + " por chamada" },
+		AtMost:      func(total string) string { return "ou seja, no máximo " + total },
+		PhoneNotice: "Quem liga tem de saber que uma IA atende esta linha, quem é o responsável e como contactá-lo, para que são atendidas as chamadas, como são guardadas e que direitos tem. Ao aprovar, confirma que publica esse aviso antes de divulgar o número.",
+		PhoneClaim: func(number, credits string) string {
+			return number + ": " + credits + " créditos por mês, até o devolver. O seu sim reserva este número, uma vez: a quantia do primeiro mês fica retida e só é cobrada quando ele for seu."
+		},
+		PhoneRelease: func(number string) string {
+			return "Devolver " + number + " pergunta-lhe sempre e não pode ser anulado."
+		},
+		PhoneClaimName:    "Obter um número de telefone",
+		Suggested:         func(term string) string { return "Sugestão do Coach: " + term },
+		PhoneReleaseName:  "Devolver um número de telefone",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; acima disso, pergunta-lhe primeiro",

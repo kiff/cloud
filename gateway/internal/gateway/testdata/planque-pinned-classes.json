@@ -15,33 +15,43 @@
   "clay.json",
   "clickup.json",
   "confluence.json",
+  "dialpad.json",
   "discord.json",
   "discordbot.json",
   "dropbox.json",
+  "dub.json",
   "dynamics365.json",
   "excel.json",
   "figma.json",
   "freshdesk.json",
   "github.json",
+  "gitlab.json",
   "gmail.json",
+  "google-adsense.json",
   "google-maps.json",
   "googlebigquery.json",
   "googlecalendar.json",
   "googledocs.json",
   "googledrive.json",
   "googlemeet.json",
+  "googlephotos.json",
   "googlesheets.json",
   "googlesuper.json",
   "gorgias.json",
+  "greenhouse.json",
+  "harvest.json",
+  "highlevel-location.json",
   "hubspot.json",
   "intercom.json",
   "jira.json",
-  "kiff-eval-payments.json",
+  "lexoffice.json",
   "linear.json",
   "linkedin.json",
   "mailchimp.json",
   "mailerlite.json",
+  "microsoft-365.json",
   "microsoft-teams.json",
+  "miro.json",
   "monday.json",
   "moneybird.json",
   "notion.json",
@@ -54,19 +64,26 @@
   "reddit.json",
   "salesforce.json",
   "sentry.json",
+  "servicem8.json",
   "sevdesk.json",
   "shippo.json",
   "shopify.json",
   "slack.json",
+  "square.json",
   "stripe.json",
   "supabase.json",
+  "telegram.json",
   "trello.json",
   "typeform.json",
   "whatsapp.json",
   "wrike.json",
+  "ynab.json",
   "youtube.json",
   "zendesk.json",
+  "zoho-billing.json",
   "zoho-books.json",
+  "zoho-expense.json",
+  "zoho-inventory.json",
   "zoho-invoice.json",
   "zoho.json",
   "zoom.json"
@@ -80,37 +97,37 @@
   {
    "file": "airtable.json",
    "sha256":
-    "ace8e2cf1e569bffd804414b73e9f860b1e4542ebbea05aace9b6876650e86e4"
+    "cbd95ef1c8b79f5f338b5d42d9b50d7d440beff3537adef1d49d3e0469ba9ff5"
   },
   {
    "file": "asana.json",
    "sha256":
-    "fb820256159b5982653521ac0d1d4c51e52ea251416780e31605080746acb521"
+    "d2a506c47ea8312c669a501f09d71f41813e951dcb8350b3a3e335e84af6f924"
   },
   {
    "file": "ashby.json",
    "sha256":
-    "d3e1622bdbd5ec6cfb5672ec207e70c91c12be7dca485eae969eb9806c6dd6f0"
+    "cedea26a9a2dcdc3deb68d7b98128c0dfd51ae3c9a82a92aabff0c8b642913e6"
   },
   {
    "file": "attio.json",
    "sha256":
-    "e85d67f0016304f2274bbf84d843f0acd6b5068a10eeb0f8edc80e8d93382ea3"
-  },
-  {
-   "file": "box.json",
-   "sha256":
-    "7355abb32a2b11b497cee16cfa0005b76fd35ccbf54145e9c5418de72df269b4"
+    "a56f5016fc3dec6bead3e21d32900f36f204a50bc6cfbbf21e82877dffb3e701"
   },
   {
    "file": "bexio.json",
    "sha256":
-    "16b51f288fd99932572391159ddec93cd266a839223f72b5e3a038db121b61d4"
+    "941c5dfe87a09ca119dc4be6e8d42a22ed63db830d35b231740f061216a752fe"
   },
   {
    "file": "bitbucket.json",
    "sha256":
-    "de49e49e55cc7001d6725bf51dff6b13c050fe5a9655c38744cacfa86d35dead"
+    "7f12cfab7cd5149a493d51089f013d37854bbe7c19a68f21c03367ec8bf6788b"
+  },
+  {
+   "file": "box.json",
+   "sha256":
+    "66577fcc3202d91bf0e47a39609f99264359b6087ab265cee03aec6ede879098"
   },
   {
    "file": "browser.json",
@@ -125,27 +142,32 @@
   {
    "file": "calendly.json",
    "sha256":
-    "61e122a7f11092784307b7e5f69b0877433f14e46eafd25ea5e01831d7df4ddd"
+    "ff999d2f5beadd102de485c6559820165664f09d3785f35146ac5a1a42c10e3c"
   },
   {
    "file": "canva.json",
    "sha256":
-    "cbe175cd0d6e86638d8e6bc4844f4ae26ddc3403661dc551054f92c62dc9fd45"
+    "5c4bb0cfd135117c1df3596b74ca8a6257e0dc85a0633239995b5e4ea5e9affd"
   },
   {
    "file": "clay.json",
    "sha256":
-    "d7cb301f6b5d2c88e3bb1fddb8686ed773ece120bedab3f8f3e00b194e3b6356"
+    "324c1d758c1e5a32f64ec7c86e6c9f9111be2bd387f20180ee0d4ee56023067b"
   },
   {
    "file": "clickup.json",
    "sha256":
-    "df4f861179dd135a38bc4e83691b5fc48aad7e6e47660a2230f8f4c94546cd54"
+    "e3fac756bd11a3459b81115b14ec0b77880e3d6ac24401a3fcc20dc57069fcdf"
   },
   {
    "file": "confluence.json",
    "sha256":
-    "571d828d5ba38bb22f8d1f5ae633a787347c9a349360395bf06b8c08860cc218"
+    "3ebc233ada86d36b988886c0e3b96283a397665f9d5f7da9e77973d399037818"
+  },
+  {
+   "file": "dialpad.json",
+   "sha256":
+    "2cca02bd7af185b1d987ea9593b72488ff0648bc5c98cc93f6523a5becbd1377"
   },
   {
    "file": "discord.json",
@@ -160,7 +182,12 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "9f09c13c337ee3850e5f0bf124d34665197518152fc7bb5975ed65b4545b4dd1"
+    "d8a3687f96dc804f2e6e6c4626a4ed332ea42b2117880f9e621228933a25839b"
+  },
+  {
+   "file": "dub.json",
+   "sha256":
+    "320b33839804283e4ae38da4e76fd57f0571d3c8e31fab9a43ac089f68e5b990"
   },
   {
    "file": "dynamics365.json",
@@ -170,27 +197,37 @@
   {
    "file": "excel.json",
    "sha256":
-    "67ffd23b08d727cb4f8c1dc656ae21d0aac3bce8a0e9ceb678b07f99dee477f5"
+    "e51504f8ca8b102a2e51a97227f179628484929b5f1a5318f2cb78b1510582fd"
   },
   {
    "file": "figma.json",
    "sha256":
-    "c1076c796959f28e85f64dc99f5895781e90b3acbd2c3be561bb8aa82520c69b"
+    "7c2cb751217c59df910ebc7b0bdcd3bb40f539d5ed83e6e5c6bb12ec7aa21ad5"
   },
   {
    "file": "freshdesk.json",
    "sha256":
-    "d4461bfb3d997953d12c8ca347df5fa7883743b594939038dfc1e83ade0d31e2"
+    "99ebd024fe685bf34e727f28ec557ec28fbcd5d750f7c2b470b209004143d556"
   },
   {
    "file": "github.json",
    "sha256":
-    "bb7647b39ea8a55dde967485b9a65056c6d3f52b0328c5e546824ab5366bd58d"
+    "105c7c87e639549532554abe704a2a899601c6c77779d1a32fdada6fa10880ff"
+  },
+  {
+   "file": "gitlab.json",
+   "sha256":
+    "d6e880fc19aa98daeabc52ae9df444beb4c0dae269cc24dcbdd93f2ac7269ad4"
   },
   {
    "file": "gmail.json",
    "sha256":
-    "c0e8a75e011e1079c6d9841421daf0dd03181827789885b9bad203d3b533ce5a"
+    "e1bd5fa6d108a6419ea0ee4870cb1c6cce5e2a9bae097483abbb2772bfb5614d"
+  },
+  {
+   "file": "google-adsense.json",
+   "sha256":
+    "33758a5c324c23acf0a3d3dd1624906a4e75f9db66e03a0c6266c32d943441c8"
   },
   {
    "file": "google-analytics.json",
@@ -205,22 +242,22 @@
   {
    "file": "googlebigquery.json",
    "sha256":
-    "448d14f64d2e43324f936cdc5a6c12f3f2e60a007a3b369d8777fad076b391d0"
-  },
-  {
-   "file": "googledocs.json",
-   "sha256":
-    "9203fd2187808329b8deb29e7b47ed2f1e95631175e10a75f890a4a7d2d3f209"
+    "bcba53734659c375bdb78259cb3df1016eae4d79138efa8b0f5b5a996efa4fb6"
   },
   {
    "file": "googlecalendar.json",
    "sha256":
-    "5491d556dd29281edd3ab56f0eab464eef2cf6027fe4306afab1dfdda30f1bb9"
+    "09bad902361c85b531fb33a5af98dfdf1dd40e60e99ea236e2ef1398cd4b5a13"
+  },
+  {
+   "file": "googledocs.json",
+   "sha256":
+    "fbf63837b15d7326f631f83934618d93b0f5c17905193f308c54b4c4d866c922"
   },
   {
    "file": "googledrive.json",
    "sha256":
-    "06493c3a29bd83645688dcb78b213f4fe793bb960eb1569ea11d22f4cee93550"
+    "72c1066131324a20896d8c0aad8dfc168c5fc404c966378a17a67bda1332132a"
   },
   {
    "file": "googlemeet.json",
@@ -230,17 +267,17 @@
   {
    "file": "googlephotos.json",
    "sha256":
-    "aa01879311bd6c6cc0df5d91cfd26f56ab013d3010a0c0da46bb3b68b56083e4"
+    "ed33d83882beb4e88e4db62a7ea8a385032a662593d0632fd47050f34ba0e665"
   },
   {
    "file": "googlesheets.json",
    "sha256":
-    "7cb69f66ba9c64d375f9a424452fad7ea1e7e1ab3d3afbfff8a476f36597527f"
+    "f373261b16fb8a53444bdc432c589e687e7947c8abb016cfd8e4d1f1b137d82a"
   },
   {
    "file": "googlesuper.json",
    "sha256":
-    "f6bea4f4ec7cc1e732766d402d9dfc3b1d624d9902b75cba03a914eb79f75a8d"
+    "c45c49998c596afb199c8b83258f3386d3066ea57b9da88047b156012db4712d"
   },
   {
    "file": "gorgias.json",
@@ -248,19 +285,34 @@
     "7983b424340a58b422f9cc410ba73ca83d7fc48d7b32c840d6032c1973d32c8a"
   },
   {
+   "file": "greenhouse.json",
+   "sha256":
+    "35696b8443ac6ea25b968d4a7b17afca5f1c4bab58abb0e16b16d2476b329e7d"
+  },
+  {
+   "file": "harvest.json",
+   "sha256":
+    "ed0b0f6f66c7cff81c0d4b2a9b982784ff8aef23dd9fa642a5d976fadcaa4c25"
+  },
+  {
+   "file": "highlevel-location.json",
+   "sha256":
+    "e4d39567ae7915e787424051137b08940e4ecb5d38a59767f11dd94844ae2565"
+  },
+  {
    "file": "hubspot.json",
    "sha256":
-    "7890c2c27f5f958778fcd89f33bd5380bcedeec01d3983c800ecfd46db1fc59b"
+    "9e12e57687ca02cb7bc6cc1bae09f2f36fb3f3e3a3fccf560b8bb037df4217c0"
   },
   {
    "file": "intercom.json",
    "sha256":
-    "4b758f7d71167b889c46160b80dac3c912ab61b48df864c1f37fc40656a06fcf"
+    "b53b6ad75c1c1719de16d92f85cae1465cbd85500d543c66198b4975fba53f83"
   },
   {
    "file": "jira.json",
    "sha256":
-    "c13df8a583e20fffd2104516506f4e2a49765ed5583bef76f50f13ab749ccbfc"
+    "00e06411faf577a4d921f354052b2c2c92167c4d9f462f9161510df5d608155b"
   },
   {
    "file": "kiff-eval-connect-desk.json",
@@ -273,14 +325,9 @@
     "72993c8ef9d3dcd7920b56274ce33a7dda3e8ee1ac66031f8a25e2bc4b5b547a"
   },
   {
-   "file": "kiff-eval-payments.json",
-   "sha256":
-    "a506f96677023dc8d8b1b0623d8739331067a132d5f33560898d05292369a226"
-  },
-  {
    "file": "lexoffice.json",
    "sha256":
-    "16d74bbed1253258b55278f7137f909ea8223b87e4f303fa690f670a0a0ff06f"
+    "4656487e50feec6f54ef2e059a01b109ee7bbc9786471a38fc9932c7900218aa"
   },
   {
    "file": "linear.json",
@@ -290,47 +337,57 @@
   {
    "file": "linkedin.json",
    "sha256":
-    "40584ced70782cb12ebccc3ae4d012d427c53d0b1e0419383f062f2ba9490ce4"
+    "24f6032e0a338156daf73df93d529a02be3aa1f2ec55fda465c0582b3dfd8305"
   },
   {
    "file": "mailchimp.json",
    "sha256":
-    "72040ebbf7fe8a33a7589db6a75c5ff880127284ee53c258073c5cffd8a80eb3"
+    "bd516a0b781cd0a5068398bd402ef8bb11105b730df2b1a37c09261484dbf9e0"
   },
   {
    "file": "mailerlite.json",
    "sha256":
-    "4e2cbc69cd1d51bbc62c77f4017e52636ae09c314dcab33559e954e016b2c057"
+    "cffbc69078a729a2a133dbfc909cb98a3d8a93f025bfeb919c453f9c374ebef5"
+  },
+  {
+   "file": "microsoft-365.json",
+   "sha256":
+    "886482f4159f83b5fb23cf17fbfd88e47127034f5d4b39aeb5912456e61617fd"
   },
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "945cd7d2ead46afdc00fd323b23a9f790eba5da8f986b54443c4b15c4e094425"
+    "e6a9cbd7d6fe7c507dcdd1824bcb64f56b9b6b4dcae3b424e67ff7523a0bdab9"
+  },
+  {
+   "file": "miro.json",
+   "sha256":
+    "d0baac8cdfbff957c49298dd35f72f056968e7512be4639bfeb1e683871dae41"
   },
   {
    "file": "monday.json",
    "sha256":
-    "00791baad1dc322bfd254537d2cbfc72205d3d999ae49b890329471d0bee930c"
+    "3c492d6ea887ad2f86d397a2aafc5cd51b70a07adda201af5a8bc77acdac7c65"
   },
   {
    "file": "moneybird.json",
    "sha256":
-    "814d571aac19093e1fed6e0fd23e96e69fcd3e76706c1e7a763bfe1a5944d79d"
+    "904134b675c9943106d68a389dec13626653f77c8c2923d162d451845467ebb4"
   },
   {
    "file": "notion.json",
    "sha256":
-    "813450cabcc161586be9074c77c464efacefac59b0b6db65ae4af35d5abc2101"
+    "d68f764fc7791f221a1f3847eb0fb19dec9194c43c7a6ce15818ad5eae119c37"
   },
   {
    "file": "one-drive.json",
    "sha256":
-    "195b0b30b14d12c1ef87205c8445ca8b6b5a1d4dd07096ca300cf316315695b8"
+    "cdac73e61afb369efdb42b20e2f91e630a2aa7599b1ddb351f5a3615053a9ab3"
   },
   {
    "file": "outlook.json",
    "sha256":
-    "fc6e8dc98d906db71aaaf0db2e6f80d1ef6f43afc7a52e1b82eadadd2981bd31"
+    "2e012c1edc64dbcab0e4cfc1b9f7545f3fdf8e7e6b8019e57314a2cf62ac1585"
   },
   {
    "file": "phone.json",
@@ -340,7 +397,7 @@
   {
    "file": "pipedrive.json",
    "sha256":
-    "226b538a398aed534451a4a81721746cc073f7a58330cffa339b5658cf9657f7"
+    "a3463979775323b39f82ea3b1b1ca9071e3ebe25a4de0357c3b47cdd1fb8a55c"
   },
   {
    "file": "qonto.json",
@@ -350,7 +407,7 @@
   {
    "file": "quickbooks.json",
    "sha256":
-    "17db01739028381773b873bc810f68aaf0bfb2bceaf05c06a28ba1660f73cbb9"
+    "b45c24a257fa5a046395e1eafc7d1e1c105f8260acc2874e9d3558f7f27a214b"
   },
   {
    "file": "reddit.json",
@@ -360,7 +417,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "8561bc01a03708be8bee5dcb3cb7459a55340ed1a080a9c7581438d33a79bf9c"
+    "4407e4b6505e1707e30ea3a77c0f564664bcbce37475e7bcbf28095d4a8cb3c7"
   },
   {
    "file": "sentry.json",
@@ -368,9 +425,14 @@
     "f889973e7f5a5d3ca72e3c87329851f7109d1ad62dd91d29651f946f04f692e9"
   },
   {
+   "file": "servicem8.json",
+   "sha256":
+    "566831c4089ba1808acd33714ff91ed504e4f51458228f8918f0af605752e104"
+  },
+  {
    "file": "sevdesk.json",
    "sha256":
-    "c49e8ad923a16e56ddc3f9777c5d085b26a76c1e0fdd54de07f25dc1e750dc96"
+    "ee7eed4bbd86195a21d040aacf213da9845dfd935fd1f8b7f1165f843cf20183"
   },
   {
    "file": "shippo.json",
@@ -393,14 +455,24 @@
     "2b3cdcddc813e681d372e3431121faab935b794962a56377e18917d5de6df996"
   },
   {
+   "file": "square.json",
+   "sha256":
+    "5cc9363be3adb74b8d48b2ef8489faffd6d8946e675d82bbf2677b755b1a3dfc"
+  },
+  {
    "file": "stripe.json",
    "sha256":
-    "8d10ca2882dc7b08696921f53648dfe1d7a89054a92680ba96869574b42baeab"
+    "11ff510582c6974e6a44c52f31a372f2a82905a67776238ec4a77b39516c8633"
   },
   {
    "file": "supabase.json",
    "sha256":
-    "44a48f710815ef2635d6a96d7c819b17ce99d8abe1007bcb23213f167f49f1d3"
+    "28a8390d6ac4acb39fcee57aeaf9c3be74c0b40f55055b4ff1aa074d96d1323d"
+  },
+  {
+   "file": "telegram.json",
+   "sha256":
+    "c052fc63ab96c5df726eb17106b02c08a3008815b73e2b53a4b1839ff3426ff5"
   },
   {
    "file": "trello.json",
@@ -410,47 +482,67 @@
   {
    "file": "typeform.json",
    "sha256":
-    "8352ee07eff5a715d7fb5b7083de2dca51c1dc56e9d675f5da090fd17fd29507"
+    "9b799266cda66f234ed6e4e6628990f8606c109208a44fd586154f8600fa73cc"
   },
   {
    "file": "whatsapp.json",
    "sha256":
-    "7a93a88cde770b25e4aa78b25a482317d6698d7bda4d981dc46c3d3d0ef76454"
+    "a184d0ad6bb146d35c8d0c768a9c4383b3b9ad2e63869d2c4fdf2187143c055d"
   },
   {
    "file": "wrike.json",
    "sha256":
-    "2e7906493537813e9e7b531b38e91dbdecae30d71e85751ea71988487b14296c"
+    "ebf6161a7b572bab89e7ee796548418223ea8c9c7aa6585baab57e481410b3d7"
+  },
+  {
+   "file": "ynab.json",
+   "sha256":
+    "d066c0c58a15ed67c74418a9b0df8dc135492f831945a35b85880dd088465fe1"
   },
   {
    "file": "youtube.json",
    "sha256":
-    "dcb6280e4d698108ac06c37e5be0b99e61a9aefd049e52df4895bb90a23114e5"
+    "bd06e4d588df00f7874fadadbcb4e257af8891eedb5862968b9549fa6b560256"
   },
   {
    "file": "zendesk.json",
    "sha256":
-    "d194a200fb02bda6b977cb9e6a952ca442f046ca336caab206d9bc0085249255"
+    "7ff794c36af2f5c579fd3bdae228d59482caae1adf7c5ef364881dba6d166fd2"
+  },
+  {
+   "file": "zoho-billing.json",
+   "sha256":
+    "060b9e167a2ddef1279ac8b7c2f3b51f3ab642d6292165407a20bd0e8c0acd35"
   },
   {
    "file": "zoho-books.json",
    "sha256":
-    "eeb371536584181523df50e8e4a22882fa96485bbf3e01a9d49714482a40c105"
+    "713556bb2c832e756bb26aaba66626a32690e26dc2ddfbd2953b90ac5f7349c9"
+  },
+  {
+   "file": "zoho-expense.json",
+   "sha256":
+    "88870513ed74dbbdd0f052fa56201d33a3e129b370ad96d2f973ec9e761ad23f"
+  },
+  {
+   "file": "zoho-inventory.json",
+   "sha256":
+    "4a29f370f223ebfadf84949883675abe3cd34d683a5b89b91a806a9bdc1e5991"
   },
   {
    "file": "zoho-invoice.json",
    "sha256":
-    "9b119e006616eca634f509070abd455dd8c340fe7776c44b0744db2d1820b55f"
+    "0e54d44954bdd0deaef66d918879acd18fb267e9a515c459e615ed1cb06d5753"
   },
   {
    "file": "zoho.json",
    "sha256":
-    "63aa90e970393e3b468a3270258ced39639ba8a5ee8d57ca023b4fddf2c58155"
+    "30a13e454b4403b00bb34004bba628a69cce6a33a4ba0256350a020ff28cc91b"
   },
   {
    "file": "zoom.json",
    "sha256":
-    "02d38342d8decbc207eb9786686e338800d410bc22d61c7eead6fab5151c416e"
+    "bc743a362c084e9e0fd516af5729f0a005169182627212eefae037780f0b8312"
   }
  ]
 }

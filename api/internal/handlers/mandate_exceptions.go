@@ -392,12 +392,24 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	if status != mandate.ExceptionConsumed && status != mandate.ExceptionRejected {
 		stored = ""
 	}
-	es, err := h.store.Exceptions(r.Context(), tenantID, stored)
+	now := h.now()
+	var es []mandate.Exception
+	if s := r.URL.Query().Get("since"); s == "" {
+		es, err = h.store.Exceptions(r.Context(), tenantID, stored)
+	} else {
+		// Only the questions that ran out from then on: the store finds them,
+		// so an account's whole past isn't read for its last week.
+		since, bad := time.Parse(time.RFC3339, s)
+		if bad != nil || status != mandate.ExceptionExpired {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "since is an RFC 3339 time, and goes with status=expired alone"})
+			return
+		}
+		es, err = h.store.RanOut(r.Context(), tenantID, since, now)
+	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list exceptions failed"})
 		return
 	}
-	now := h.now()
 	projections := make([]mandate.ExceptionProjection, 0, len(es))
 	fresh := make([]mandate.Exception, 0, len(es))
 	for _, e := range es {
@@ -433,7 +445,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		a, ok := answers[e.ID]
 		ok = matchingAttribution(e, a, ok)
 		v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, ok), outcomes, e), args, argsOK, e), e), steps, e)
-		v = h.withAskable(r.Context(), tenantID, v, e, now)
+		v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 		v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 		// The held call's tool, as the owner reads it.
 		if t := titles[e.Action]; t != "" {
@@ -487,7 +499,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Vary", "Accept-Language")
 	v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, found),
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
-	v = h.withAskable(r.Context(), tenantID, v, e, now)
+	v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
 		v["title"] = t // as the list says it
@@ -842,7 +854,9 @@ func exceptionView(e mandate.Exception, now time.Time) map[string]any {
 		"covering_cards": e.Covering, "prior_approvals": e.PriorApprovals,
 		"external_answer": e.ExternalAnswer, "kind": e.KindOf(),
 	}
-	if e.KindOf() == mandate.KindCardUnit {
+	if e.KindOf() == mandate.KindCardUnit || e.Count > 1 {
+		// For a held call, how often it was asked for in all, and when last:
+		// other runs' identical calls joined this question (askHoldAgain).
 		v["count"], v["last_at"] = e.Count, e.LastAt
 	}
 	withTrialOf(v, e)

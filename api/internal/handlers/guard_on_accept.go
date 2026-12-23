@@ -6,54 +6,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
-
-// WithGuardOnAccept turns on KIFF adding its own safety ceiling to a drafted
-// Card (mandate.NeedsGuard) and stripping a draft's own. Off, a draft's
-// guard is accepted as validateGuard allows, as before.
-func WithGuardOnAccept(on bool) MandatesOption {
-	return func(h *MandatesHandler) { h.guardOnAccept = on }
-}
-
-// tenantSet is ids as a set; blank ids are passed over.
-func tenantSet(tenants []string) map[string]bool {
-	var out map[string]bool
-	for _, t := range tenants {
-		if t = strings.TrimSpace(t); t != "" {
-			if out == nil {
-				out = map[string]bool{}
-			}
-			out[t] = true
-		}
-	}
-	return out
-}
-
-// WithGuardOnAcceptFor turns KIFF's own ceiling on for these accounts alone
-// (KIFF_GUARD_ON_ACCEPT_TENANTS): a test account tries it before every account
-// takes it. Blank ids are passed over.
-func WithGuardOnAcceptFor(tenants []string) MandatesOption {
-	return func(h *MandatesHandler) {
-		for _, t := range tenants {
-			if t = strings.TrimSpace(t); t != "" {
-				if h.guardOnAcceptTenants == nil {
-					h.guardOnAcceptTenants = map[string]bool{}
-				}
-				h.guardOnAcceptTenants[t] = true
-			}
-		}
-	}
-}
-
-// guardsOn says whether KIFF's own ceiling is on for tenantID: on every
-// account (WithGuardOnAccept), or on that one (WithGuardOnAcceptFor).
-func (h *MandatesHandler) guardsOn(tenantID string) bool {
-	return h.guardOnAccept || h.guardOnAcceptTenants[tenantID]
-}
 
 // guardsOnAccept is raw with KIFF's ceiling as KIFF's rules give it: each
 // Card's own guard stripped, then KIFF's added where NeedsGuard says, so it
@@ -186,8 +142,7 @@ func asStored(c mandate.Mandate, inForce []mandate.Mandate) mandate.Mandate {
 	return c
 }
 
-// ceilingNotKIFFs is why a signed draft, or a preview, is refused with the
-// switch on: KIFF's rules would remove or reshape its ceiling, and a signed
+// ceilingNotKIFFs is why a signed draft, or a preview, is refused: KIFF's rules would remove or reshape its ceiling, and a signed
 // draft's Cards are never wider than the bytes signed.
 const ceilingNotKIFFs = "these Cards' safety ceiling isn't the one KIFF's rules give (count, 10000, calendar_day, origin guard, only where they put it): draft them again as KIFF words them, then sign"
 
@@ -225,30 +180,37 @@ func (h *MandatesHandler) guardsForDraft(r *http.Request, tenantID string, raw [
 // reads it beside the Cards in force (sameReader matches on the id whenever
 // either Card has one, and a Card in force always does).
 func (h *MandatesHandler) ceilingFirst(r *http.Request, tenantID string, raw []json.RawMessage, signed bool) ([]json.RawMessage, guardChange, int, string) {
+	cards, ok := h.asDrafted(r, tenantID, raw, domainReads{})
+	if !ok {
+		return raw, guardChange{}, 0, ""
+	}
+	return h.guardsForDraft(r, tenantID, raw, cards, signed)
+}
+
+// asDrafted is raw, a draft's Cards, as Cards, each with the id of its domain
+// (a Card in force is read beside it by that id), or false when one of them or
+// its domain can't be read.
+func (h *MandatesHandler) asDrafted(r *http.Request, tenantID string, raw []json.RawMessage, domains domainReads) ([]mandate.Mandate, bool) {
 	cards := make([]mandate.Mandate, len(raw))
-	ids := map[string]string{}
 	for i, c := range raw {
 		var body mandateBody
 		if json.Unmarshal(c, &body) != nil {
-			return raw, guardChange{}, 0, ""
+			return nil, false
 		}
 		m, err := draftMandate(body, tenantID)
 		if err != nil {
-			return raw, guardChange{}, 0, ""
+			return nil, false
 		}
 		if m.Domain != "" {
-			id, ok := ids[m.Domain]
-			if !ok {
-				if _, id, err = h.actionsFor(r, tenantID, m.Domain); err != nil {
-					return raw, guardChange{}, 0, ""
-				}
-				ids[m.Domain] = id
+			read := h.readDomain(r, tenantID, m.Domain, domains)
+			if read.err != nil {
+				return nil, false
 			}
-			m.DomainID = id
+			m.DomainID = read.id
 		}
 		cards[i] = m
 	}
-	return h.guardsForDraft(r, tenantID, raw, cards, signed)
+	return cards, true
 }
 
 type rewriteMarkKey struct{}
@@ -270,8 +232,7 @@ func rewroteDraft(r *http.Request) bool {
 	return ok && *p
 }
 
-// guardMismatch is why a Card issued directly is refused with the switch on:
-// it carries KIFF's ceiling where KIFF's rules wouldn't put it, or lacks it
+// guardMismatch is why a Card issued directly is refused: it carries KIFF's ceiling where KIFF's rules wouldn't put it, or lacks it
 // where they would. The Card stored is the body signed, byte for byte, so
 // KIFF never writes the ceiling in after the signature; it refuses instead.
 func guardMismatch(c mandate.Mandate, inForce []mandate.Mandate, classOf func(string) string, now time.Time) string {
@@ -352,12 +313,9 @@ func unmarkedCeilingWhy(cards, inForce []mandate.Mandate) string {
 }
 
 // unmarkedCeilingRefusal is unmarkedCeilingWhy against the account's Cards
-// in force, for a Card issued directly or drafted. It refuses only with KIFF's
-// ceiling on (KIFF_GUARD_ON_ACCEPT): until then a client may still send the
-// shape unmarked, as some did until the ceiling's mark was written, and its
-// Card is issued as before.
+// in force, for a Card issued directly or drafted.
 func (h *MandatesHandler) unmarkedCeilingRefusal(r *http.Request, tenantID string, cards []mandate.Mandate) (int, string) {
-	if !h.guardsOn(tenantID) || !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
+	if !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return slices.ContainsFunc(c.Aggregates, unmarkedCeiling) }) {
 		return 0, ""
 	}
 	existing, err := h.store.List(r.Context(), tenantID)

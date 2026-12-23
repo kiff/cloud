@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -55,7 +56,8 @@ type DeviceAuthHandler struct {
 	sessions auth.DeveloperSessionStore
 	// asks keeps the computers' asks to their phones (WithAsks): a removed
 	// phone or computer ends its open ones. Nil: none are kept.
-	asks asks.Store
+	asks           asks.Store
+	asksAsUnpaired func(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) bool
 	// voiceHolds makes a voice session's call hold (WithVoiceHolds); nil,
 	// a call holds nothing.
 	voiceHolds *VoiceMeter
@@ -1782,10 +1784,17 @@ func (h *DeviceAuthHandler) withAskPaused(ctx context.Context, v map[string]any,
 		return s.Tenant == caller.Tenant && s.DeviceID == computer && s.ApprovalMode == auth.ApprovalModePhone &&
 			s.ApprovesThrough != "" && s.ApprovesThrough == caller.DeviceID && !s.IsRevoked()
 	})
+	pause := computer
 	if !asksThrough {
-		return
+		// One nobody paired shares its person's pause, lifted by the phone
+		// such a computer asks.
+		d, err := h.devices.Get(ctx, computer)
+		if err != nil || h.asksAsUnpaired == nil || !h.asksAsUnpaired(ctx, caller, d) {
+			return
+		}
+		pause = asks.UnpairedPause(caller.Subject)
 	}
-	paused, err := h.asks.Paused(ctx, caller.Tenant, computer, now)
+	paused, err := h.asks.Paused(ctx, caller.Tenant, pause, now)
 	if err != nil {
 		h.logger.WarnContext(ctx, "devices: an ask pause could not be read", slog.String("err", err.Error()))
 		return
@@ -1914,6 +1923,34 @@ func (h *DeviceAuthHandler) revokeDevice(r *http.Request, deviceID string, now t
 	if id, err := auth.IdentityFrom(r.Context()); err == nil {
 		h.endAsks(r, id.Tenant, deviceID, now)
 	}
+}
+
+// SignOutDevice removes a device and ends its sessions, as deleteDevice does,
+// for a person who said on their phone that it wasn't them. An error means
+// that it may still be signed in.
+func (h *DeviceAuthHandler) SignOutDevice(ctx context.Context, deviceID string, now time.Time) error {
+	if deviceID == "" || h.devices == nil {
+		return errors.New("no device to sign out")
+	}
+	if err := h.devices.Revoke(ctx, deviceID, now); err != nil {
+		return fmt.Errorf("remove the device: %w", err)
+	}
+	if err := h.sessions.RevokeForDevice(ctx, deviceID, now); err != nil {
+		return fmt.Errorf("end its sessions: %w", err)
+	}
+	if h.passkeys != nil {
+		if err := h.passkeys.RevokeForDevice(ctx, deviceID, now); err != nil {
+			return fmt.Errorf("remove its passkeys: %w", err)
+		}
+	}
+	return nil
+}
+
+// WithUnpairedAsks tells the devices read which computers nobody paired ask
+// the caller's phone (AsksHandler.AsksAsUnpaired).
+func (h *DeviceAuthHandler) WithUnpairedAsks(asks func(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) bool) *DeviceAuthHandler {
+	h.asksAsUnpaired = asks
+	return h
 }
 
 // WithAsks keeps the computers' asks to their phones in store, so removing a

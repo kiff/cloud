@@ -22,7 +22,7 @@ import (
 // Attack: a signed submit takes a ceiling it wasn't shown (no digest, or the digest of nothing), or KIFF strips a ceiling the owner signed, so the Card stored is wider than the bytes signed
 // Refused: 409 read_again for no digest or another one, 409 for a ceiling removed, nothing stored; the digest the preview answered is taken, with the ceiling in the Card issued
 func TestASignedDraftTakesKIFFsCeilingOnlyByTheDigestItSigned(t *testing.T) {
-	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML})
 	// Money lookups held for the owner, with no total of their own: KIFF's rule 2 bounds them by its ceiling alone.
 	bare := func(id string) map[string]any {
 		return map[string]any{"id": id, "subject": "rae", "domain": "shop", "on_exceed": "owner",
@@ -62,7 +62,7 @@ func TestASignedDraftTakesKIFFsCeilingOnlyByTheDigestItSigned(t *testing.T) {
 	}
 	// The Cards previewed are the Cards stored, ceiling in; their lines say it in words, never its figure.
 	lines := mustJSON(t, out["cards"].([]any)[0].(map[string]any)["lines"])
-	if shown := mustJSON(t, out["cards"]); !strings.Contains(shown, `"origin":"guard"`) || !strings.Contains(lines, words.Of(words.EN).KiffStopAsks) || strings.ContainsAny(strings.ReplaceAll(lines, "10 minutes", ""), "0123456789") {
+	if shown := mustJSON(t, out["cards"]); !strings.Contains(shown, `"origin":"guard"`) || !strings.Contains(lines, words.Of(words.EN).KiffStopAsks) || strings.ContainsAny(strings.ReplaceAll(lines, "1 day", ""), "0123456789") {
 		t.Fatalf("the preview's Cards: %s", shown)
 	}
 
@@ -140,7 +140,7 @@ func TestACeilingKIFFAddsNeedsTheDigestEvenWhereOpeningsDont(t *testing.T) {
 // Attack: none widens here; a drafted Card read with no domain id never matches a Card in force, so a Card KIFF's rules bound by its ceiling alone is refused (409, or 400 "bounds nothing") where it is a Card
 // Refused: nothing; the preview answers 200 with the ceiling in, and the signed submit with its digest is stored with it
 func TestRule1ReadsADraftBesideTheCardsInForce(t *testing.T) {
-	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML})
 	ctx := context.Background()
 	// rae's refunds Card in force, with an owner's money total over every refund: its domain id is set, as issuing sets it.
 	inForce := mandate.Mandate{ID: "rae-refund", TenantID: "t1", Subject: "rae", Domain: "shop", DomainID: "shop",
@@ -194,7 +194,7 @@ func TestKIFFsCeilingKeepsEverySignedNumber(t *testing.T) {
 // Attack: none widens here; a count total read as no bound leaves the held money Card with no aggregate, refused 400 "a mandate with no aggregate bounds nothing" where KIFF's rules give it a ceiling, so the switch turns a Card the owner may sign into a refusal
 // Refused: nothing; the preview answers 200 with KIFF's ceiling in, and the signed submit with its digest answers 201
 func TestARefusedCountTotalBoundsAHeldMoneyCard(t *testing.T) {
-	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML})
 	// rae's refunds Card in force: up to 100 a refund, refused past 5 a day, a count and no money total.
 	refused := mandate.Mandate{ID: "rae-refund", TenantID: "t1", Subject: "rae", Domain: "shop", DomainID: "shop", OnExceed: mandate.OnExceedRefuse,
 		Grants:     []mandate.Grant{{Action: "refund_order", PerAction: []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Max: 100}}}},
@@ -223,7 +223,7 @@ func TestARefusedCountTotalBoundsAHeldMoneyCard(t *testing.T) {
 // Attack: an editor's signed bytes take KIFF's ceiling unshown, since its digest isn't required for openings
 // Refused: 409 read_again, no draft and no Card; the preview's digest is taken, as a draft that waits for an owner
 func TestAMemberWhoCantConfirmNeedsTheDigestForKIFFsCeiling(t *testing.T) {
-	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML}, WithGuardOnAccept(true))
+	r := newDraftRigOn(t, stubDomainSource{yaml: shopYAML})
 	editor := auth.Identity{Subject: "erin", Tenant: "t1", Method: auth.MethodSession, MemberRole: membership.RoleEditor,
 		Roles: membership.IdentityRoles(membership.RoleEditor)}
 	if mayConfirm(editor) {

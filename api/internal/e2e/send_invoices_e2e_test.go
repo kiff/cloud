@@ -188,9 +188,11 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 	en := held("en")
 	finAsk := "Finalise invoice F-2026-001 to Acme SARL? 120.00 EUR. After this, it can't be changed or deleted."
 	sendAsk := `Send invoice F-2026-001 to Acme SARL? 120.00 EUR, by email to billing@acme.example.\nSubject: Invoice F-2026-001\nMessage: Hello,\nHere is your invoice.\nThanks`
-	// One finalise and two sends, each its own hold.
+	// One finalise and one send, each its own hold: the send asked for twice
+	// while it waits is one question, and says so after the ask.
 	// The line the apps draw, reason_text, is the ask itself.
-	if countIn(en, `"reason_text":"`+finAsk) != 1 || countIn(en, `"reason_text":"`+sendAsk) != 2 {
+	if countIn(en, `"reason_text":"`+finAsk+`"`) != 1 || countIn(en, `"reason_text":"`+sendAsk) != 1 ||
+		countIn(en, `"reason_text":"`+sendAsk+` · Asked for again while it waited: a yes does it once"`) != 1 {
 		t.Fatalf("the asks: %d finalise, %d send, in %s", countIn(en, `"reason_text":"`+finAsk), countIn(en, `"reason_text":"`+sendAsk), en)
 	}
 	if fr := held("fr"); !strings.Contains(fr, "Envoyer la facture F-2026-001 à Acme SARL ? 120.00 EUR, par e-mail à billing@acme.example.") {

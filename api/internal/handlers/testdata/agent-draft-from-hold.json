@@ -102,6 +102,21 @@
     ],
     "category_lines": [
       {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "refund: up to €320 each; more asks you first"
+      },
+      {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "€2,000 in total a day, then it asks you"
+      },
+      {
+        "category": "limit",
+        "group": "asks_first",
+        "words": "A call that asks you is refused if you don't answer within 10 minutes"
+      },
+      {
         "category": "unclear",
         "group": "cant",
         "words": "If it can't tell what a step would do, it doesn't do it."
@@ -122,6 +137,13 @@
     "review_url": "/agent-drafts/drf_fixed",
     "revision": true,
     "status": "draft",
+    "terms": {
+      "rae-refund": [
+        "refund: up to €320 each; more asks you first",
+        "€2,000 in total a day, then it asks you",
+        "A call that asks you is refused if you don't answer within 10 minutes"
+      ]
+    },
     "version": "61b69034aad25f8e5d33eae3512a3a8d45db87429e5397fb2c9a6c66b451c29a",
     "widens": [
       {

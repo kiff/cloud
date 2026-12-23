@@ -10,13 +10,17 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "SUPABASE_BETA_CHECK_VANITY_SUBDOMAIN_AVAILABILITY",
    "SUPABASE_BETA_GET_PROJECT_NETWORK_BANS",
    "SUPABASE_BETA_GET_PROJECT_NETWORK_RESTRICTIONS",
    "SUPABASE_BETA_GET_PROJECT_SSL_ENFORCEMENT_CONFIG",
    "SUPABASE_BETA_GET_VANITY_SUBDOMAIN_CONFIG",
+   "SUPABASE_DOWNLOAD_PRIVATE_OBJECT",
+   "SUPABASE_DOWNLOAD_PUBLIC_OBJECT",
+   "SUPABASE_DOWNLOAD_SIGNED_OBJECT",
+   "SUPABASE_DOWNLOAD_STORAGE_OBJECT",
    "SUPABASE_GETS_PROJECT_S_SERVICE_HEALTH_STATUS",
    "SUPABASE_GET_PROJECT_READONLY_MODE_STATUS",
    "SUPABASE_GET_PROJECT_UPGRADE_STATUS",
@@ -25,6 +29,8 @@
    "SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS",
    "SUPABASE_HANDLE_RESUMABLE_UPLOAD_SIGN_OPTIONS_WITH_ID",
    "SUPABASE_LIST_ORGANIZATION_MEMBERS",
+   "SUPABASE_RENDER_AUTHENTICATED_IMAGE",
+   "SUPABASE_RENDER_SIGNED_IMAGE",
    "SUPABASE_SELECT_FROM_TABLE"
   ]
  },
@@ -81,6 +87,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_PRIVATE_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download private object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -88,6 +95,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_PUBLIC_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download public object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -95,6 +103,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_SIGNED_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download signed object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The object is reached by a signed URL, which itself opens with no sign-in."
@@ -102,6 +111,7 @@
   {
    "name": "SUPABASE_DOWNLOAD_STORAGE_OBJECT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download storage object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -109,6 +119,7 @@
   {
    "name": "SUPABASE_RENDER_AUTHENTICATED_IMAGE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (render authenticated image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -116,6 +127,7 @@
   {
    "name": "SUPABASE_RENDER_SIGNED_IMAGE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (render signed image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The image is reached by a signed URL, which itself opens with no sign-in."

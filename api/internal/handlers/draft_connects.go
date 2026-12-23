@@ -9,8 +9,11 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardlines"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // One job, one yes: a draft names the sign-ins its approval also connects, and its version holds them, so the one
@@ -21,6 +24,52 @@ import (
 // errConnectsNewTaf refuses connections on a draft that revises the Cards of a taf at work: it can be tried before it's
 // confirmed, and a trial connects nothing.
 const errConnectsNewTaf = "connections_new_taf_only"
+
+// errConnectsUnworded refuses connections on a draft KIFF has no lines for: its person would sign what they can't read.
+const errConnectsUnworded = "KIFF can't say yet what these connections and Cards do, so nobody could read what they'd approve: " +
+	"the account's tools can't be read, or one of them isn't known to KIFF. Submit it again once each connection's tools are declared"
+
+// connectsRefusal is why a draft of plan can't name cs, or 0. worded: KIFF has lines for its Cards.
+func connectsRefusal(cs []agentdrafts.Connect, plan draftPlan, worded bool) (int, string) {
+	if len(cs) == 0 {
+		return 0, ""
+	}
+	if plan.revision {
+		return http.StatusConflict, errConnectsNewTaf
+	}
+	if err := agentdrafts.CheckConnects(cs, actionsOf(plan.cards)); err != nil {
+		return http.StatusBadRequest, err.Error()
+	}
+	if !worded {
+		return http.StatusConflict, errConnectsUnworded
+	}
+	return 0, ""
+}
+
+// connectionLines are the lines for the connections a draft's approval makes, one for each, by the names its tools go by;
+// nil when KIFF can't word one of them. They're drawn from cs, which the draft's version holds, so what's read is what's
+// signed.
+func connectionLines(cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
+	out := make([]map[string]any, 0, len(cs))
+	for _, c := range cs {
+		names, alike := make([]string, len(c.Tools)), map[string]int{}
+		for i, tool := range c.Tools {
+			names[i] = cardwords.Name(tool, titles[strings.ToLower(tool)])
+			alike[strings.ToLower(names[i])]++
+		}
+		for i, tool := range c.Tools {
+			if alike[strings.ToLower(names[i])] > 1 {
+				names[i] += " · " + cardwords.ToolWords(tool) // as the Card's own lines tell two apart
+			}
+		}
+		line := w.Connects(strings.TrimSpace(c.App), strings.TrimSpace(c.Account), strings.Join(names, w.ListSep))
+		if line == "" {
+			return nil
+		}
+		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": "connection", "words": line})
+	}
+	return out
+}
 
 // connectsKey carries a submit's connections to newDraft.
 type connectsKey struct{}
@@ -71,8 +120,13 @@ func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftI
 		return http.StatusForbidden, map[string]string{"error": "critical_key_required",
 			"message": "this connects " + appsOf(d.Connects) + " as well: approve it on your phone, with its fingerprint or face"}
 	}
-	err = h.drafts.Sign(r.Context(), id.Tenant, draftID, version, agentdrafts.Approval{DeviceID: id.DeviceID, Method: r.Method, URI: r.URL.RequestURI(),
-		Body: string(body), SignedAt: at, Signature: sig}, h.now())
+	yes := agentdrafts.Approval{DeviceID: id.DeviceID, Method: r.Method, URI: r.URL.RequestURI(), Body: string(body), SignedAt: at, Signature: sig}
+	// Kept only if it's the message planque may have checked (DeviceVerifyHandler.verify): a query on the address would issue the Cards
+	// and connect nothing.
+	if !draftConfirmMessage(string(auth.RequestMessage(id.Tenant, yes.Method, yes.URI, body, yes.SignedAt)), id.Tenant) {
+		return http.StatusBadRequest, draftError("a draft that connects an app is confirmed at its own address, with nothing after it")
+	}
+	err = h.drafts.Sign(r.Context(), id.Tenant, draftID, version, yes, h.now())
 	if err != nil {
 		return draftStatus(err), draftError(draftMessage(err))
 	}

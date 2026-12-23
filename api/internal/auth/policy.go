@@ -527,6 +527,7 @@ var PhoneSessionRules = []string{
 	// shows the phone KIFF's lines for the draft the phone then signs.
 	"POST /v1/me/agent-drafts/preview",
 	"POST /v1/me/agent-drafts/{id}/redraft",
+	"POST /v1/me/agent-drafts/{id}/complete",
 	"GET /v1/me/alert-targets",
 	// The owner's halt: halting is one tap; resuming
 	// is signed (PhoneSignedRules); reading shows halting or halted.
@@ -609,6 +610,8 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// An agent withdraws one of its own held calls when its run is
 	// cancelled; the handler checks the call is the agent's.
 	"POST /v1/me/holds/{id}/withdraw": AgentKeyOnly,
+	// Another run's identical call joins one that waits; it grants nothing.
+	"POST /v1/me/holds/{id}/again": AgentKeyOnly,
 	// A taf hands a step it may never take to its owner ("Your step"),
 	// reads how it stands, and names its read of the vendor after "Done".
 	// The handler keeps each to the key's own agent; only a person answers.
@@ -1136,13 +1139,15 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/agent-drafts/{id}/redraft": membership.CapRead,
 	// Agent keys only (RuntimeKeyRules); a person's session is refused by
 	// the handler, which needs a key bound to an agent.
-	"POST /v1/me/holds/{id}/withdraw":       membership.CapRead,
-	"POST /v1/me/handoffs":                  membership.CapRead,
-	"POST /v1/me/handoffs/{id}/check":       membership.CapRead,
-	"PUT /v1/me/runs/{run}/usage":           membership.CapRead,
-	"GET /v1/me/credits/allowance":          membership.CapRead,
-	"POST /v1/agents/self/archive":          membership.CapRead,
-	"POST /v1/me/agent-drafts/{id}/confirm": membership.CapCardsManage,
+	"POST /v1/me/holds/{id}/withdraw":        membership.CapRead,
+	"POST /v1/me/holds/{id}/again":           membership.CapRead,
+	"POST /v1/me/handoffs":                   membership.CapRead,
+	"POST /v1/me/handoffs/{id}/check":        membership.CapRead,
+	"PUT /v1/me/runs/{run}/usage":            membership.CapRead,
+	"GET /v1/me/credits/allowance":           membership.CapRead,
+	"POST /v1/agents/self/archive":           membership.CapRead,
+	"POST /v1/me/agent-drafts/{id}/confirm":  membership.CapCardsManage,
+	"POST /v1/me/agent-drafts/{id}/complete": membership.CapCardsManage,
 	// The owner's halt and resume.
 	"POST /v1/agents/{id}/halt":   membership.CapCardsManage,
 	"POST /v1/halt":               membership.CapCardsManage,

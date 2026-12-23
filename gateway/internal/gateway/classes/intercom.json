@@ -6,16 +6,21 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Intercom's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "INTERCOM_GET_CONVERSATION",
+   "INTERCOM_GET_TICKET",
    "INTERCOM_IDENTIFY_AN_ADMIN",
    "INTERCOM_JOBS_STATUS",
    "INTERCOM_LIST_AWAY_STATUS_REASONS",
+   "INTERCOM_LIST_CONVERSATIONS",
    "INTERCOM_LIST_TEAMS",
    "INTERCOM_RETRIEVE_A_JOB_STATUS",
    "INTERCOM_RETRIEVE_TEAM",
    "INTERCOM_RETRIEVE_VISITOR_WITH_USER_ID",
-   "INTERCOM_SCROLL_OVER_ALL_COMPANIES"
+   "INTERCOM_SCROLL_OVER_ALL_COMPANIES",
+   "INTERCOM_SEARCH_CONVERSATIONS",
+   "INTERCOM_SEARCH_TICKETS"
   ]
  },
  "tools": [
@@ -29,6 +34,8 @@
   {
    "name": "INTERCOM_GET_CONVERSATION",
    "hands_out": "link",
+   "link_in": ["attachments.url"],
+   "links_kept": ["pages"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a conversation with its parts, each with its attachments' url (GET /conversations/{id}). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
@@ -36,6 +43,8 @@
   {
    "name": "INTERCOM_LIST_CONVERSATIONS",
    "hands_out": "link",
+   "link_in": ["attachments.url"],
+   "links_kept": ["pages"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each conversation with its source, whose attachments carry their url (GET /conversations). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
@@ -43,6 +52,8 @@
   {
    "name": "INTERCOM_SEARCH_CONVERSATIONS",
    "hands_out": "link",
+   "link_in": ["attachments.url"],
+   "links_kept": ["pages"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each conversation it finds with its source, whose attachments carry their url (POST /conversations/search). Intercom's help centre says these are signed URLs that stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments, and asks not to share them: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
@@ -50,6 +61,8 @@
   {
    "name": "INTERCOM_GET_TICKET",
    "hands_out": "link",
+   "link_in": ["attachments.url", "ticket_attributes.url"],
+   "links_kept": ["pages"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a ticket (GET /tickets/{id}) with its ticket_attributes, whose file values are file attributes with a url, and its ticket_parts, each with attachments carrying their url as a conversation's parts do. Intercom's reference calls a file attribute's url \"a temporary URL and will expire after 30 minutes\", and its help centre says attachment urls are signed and stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."
@@ -57,6 +70,8 @@
   {
    "name": "INTERCOM_SEARCH_TICKETS",
    "hands_out": "link",
+   "link_in": ["attachments.url", "ticket_attributes.url"],
+   "links_kept": ["pages"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each ticket it finds (POST /tickets/search) as a ticket_list of the same ticket objects INTERCOM_GET_TICKET answers, with their ticket_attributes' file values and their parts' attachments, each with its url. Intercom's reference calls a file attribute's url \"a temporary URL and will expire after 30 minutes\", and its help centre says attachment urls are signed and stay valid 30 minutes for Messenger and chat uploads and about six months for email attachments: whoever holds the link opens the file with no Intercom sign-in. The tool takes nothing that leaves the links out, so it hands out access."

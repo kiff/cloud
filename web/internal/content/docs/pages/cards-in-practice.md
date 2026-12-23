@@ -9,7 +9,7 @@ Find the case closest to yours and copy its shape.
 ```text
 refund-agent may call refund_order
 up to 100 EUR a day, at most 20 EUR a call
-past that: Ask (hold it for an approver, 10 minutes)
+past that: Ask (hold it for an approver, a day)
 ```
 
 A 15 EUR refund is sent. A 25 EUR refund waits on **Needs you** until

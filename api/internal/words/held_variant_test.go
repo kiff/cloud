@@ -13,6 +13,7 @@ func TestBrazilsHeldLinesAreItsOwn(t *testing.T) {
 		"HeldHandsOutRead":      (*Words).HeldHandsOutRead,
 		"HeldHandOver":          (*Words).HeldHandOver,
 		"HeldRecordsOut":        (*Words).HeldRecordsOut,
+		"HeldAskedAgain":        (*Words).HeldAskedAgain,
 	} {
 		got := line(br)
 		if got == "" || got == line(pt) || got == line(Of(EN)) {
@@ -24,19 +25,24 @@ func TestBrazilsHeldLinesAreItsOwn(t *testing.T) {
 	}
 }
 
-// What a yes hands over is said in every language KIFF writes to people in, in that language: an ask that only says
-// "each call asks" doesn't say who gets the links.
-func TestEveryLanguageSaysWhatAHandOverGives(t *testing.T) {
+// What a yes hands over, and that a question asked twice is done once, are said in every language KIFF writes to people
+// in, in that language: an ask that only says "each call asks" doesn't say who gets the links, and somebody who can't read
+// that it's one question may wait for a second.
+func TestEveryLanguageSaysWhatAYesDoes(t *testing.T) {
 	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
 	for l := range EmailMore {
 		langs = append(langs, Lang(l))
 	}
-	seen := map[string]Lang{}
-	for _, l := range langs {
-		line := Of(l).HeldHandOver()
-		if had, twice := seen[line]; line == "" || twice {
-			t.Errorf("%s: %q, the same as %q", l, line, had)
+	for name, of := range map[string]func(*Words) string{"HeldHandOver": (*Words).HeldHandOver, "HeldAskedAgain": (*Words).HeldAskedAgain,
+		"Connects":         func(w *Words) string { return w.Connects("Shop", "ana@example.com", "Refund") },
+		"Connects, unsaid": func(w *Words) string { return w.Connects("Shop", "", "Refund") }} {
+		seen := map[string]Lang{}
+		for _, l := range langs {
+			line := of(Of(l))
+			if had, twice := seen[line]; line == "" || twice {
+				t.Errorf("%s in %s: %q, the same as %q", name, l, line, had)
+			}
+			seen[line] = l
 		}
-		seen[line] = l
 	}
 }

@@ -183,7 +183,7 @@ func TestTheClassBeforeConnectIsTheOneKIFFStoresAtConnect(t *testing.T) {
 		out := classifyOK(t, batch...)
 		for i, a := range batch {
 			connected := Tool{Name: a.VendorTool, VendorTool: a.VendorTool, App: a.App, Description: a.Description, InputSchema: a.InputSchema,
-				ReadOnly: a.ReadOnlyHint && !MayChange(a.VendorTool, a.Description, a.InputSchema), Mode: ModeRelay,
+				ReadOnly: a.ReadOnlyHint && (listedLook(a.App, a.VendorTool) || !MayChange(a.VendorTool, a.Description, a.InputSchema)), Mode: ModeRelay,
 				UpstreamURL: testPlanque + "/mcp/acct/grant", Audience: testPlanque + "/mcp/acct/grant"}
 			if a.Operation != "" {
 				connected.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":` + strconv.Quote(a.Operation) + `}`)
@@ -218,11 +218,8 @@ func TestAGuideWriteWithAReadVerbIsNeverARead(t *testing.T) {
 	for _, c := range []struct{ app, name string }{
 		{"agent-mail", "AGENT_MAIL_GET_MESSAGE_ATTACHMENT"},
 		{"ashby", "ASHBY_GET_REFERRAL_FORM"},
-		{"calendly", "CALENDLY_LIST_EVENT_INVITEES"},
-		{"calendly", "CALENDLY_GET_EVENT_INVITEE"},
 		{"dropbox", "DROPBOX_GET_TEMPORARY_LINK"},
 		{"hubspot", "HUBSPOT_GET_FILE_SIGNED_URL"},
-		{"quickbooks", "QUICKBOOKS_QUERY_INVOICES"},
 		{"cal", "CAL_FETCH_ALL_BOOKINGS"},
 		{"cal", "CAL_GET_BOOKING_REFERENCE_BY_ID"},
 		{"cal", "CAL_GET_TEAM_BOOKINGS"},

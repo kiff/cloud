@@ -25,7 +25,7 @@ type Does struct {
 
 // does are the facts t's reviewed row says, or nil.
 func (t Tool) does() []Does {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok || tt.does == "" {
 		return nil
 	}
@@ -69,7 +69,7 @@ func shedHolds(does string, class Class, only []string) bool {
 // money, or one that pins an operation of a broader tool: its row says nothing
 // of those.
 func (t Tool) sheds() bool {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	return ok && tt.unlessOnly != nil && t.VendorArgs && !t.Money && !t.DestructiveHint && !t.ReadOnly && !t.HandOver && t.pinnedOperation() == "" && len(t.VendorPins) == 0
 }
 
@@ -81,7 +81,7 @@ func (t Tool) onlySends(callArgs map[string]any) bool {
 	if !t.sheds() {
 		return false
 	}
-	tt, _ := tableEntry(t.App, t.classedName())
+	tt, _ := tableEntry(t.App, t.rowName())
 	fixed, err := t.fixedArgs()
 	if err != nil {
 		return false
@@ -115,8 +115,28 @@ func (t Tool) neverCarriesItsFact() bool {
 		return false
 	}
 	names, closed := topArguments(t.InputSchema)
-	tt, _ := tableEntry(t.App, t.classedName())
+	tt, _ := tableEntry(t.App, t.rowName())
 	return closed && !slices.ContainsFunc(names, func(k string) bool { return !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k) })
+}
+
+// runsWith are the arguments t takes that don't carry its row's fact, in the
+// row's order, for a connection that would send the vendor just what the taf
+// sends (VendorArgs): nil where its row says nothing of it, where t takes none
+// of them, or where it takes no other and so never asks for one.
+func (t Tool) runsWith() []string {
+	t.VendorArgs = true
+	if !t.onlySends(nil) || t.neverCarriesItsFact() {
+		return nil
+	}
+	tt, _ := tableEntry(t.App, t.rowName())
+	names, _ := topArguments(t.InputSchema)
+	var out []string
+	for _, k := range tt.unlessOnly {
+		if slices.Contains(names, k) {
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // kiffsOwn says whether an argument is KIFF's: the call's operation id, and the
