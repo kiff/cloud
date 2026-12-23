@@ -3,7 +3,8 @@ package words
 import "strings"
 
 // connects is the line for a connection a draft's one approval also makes: the app, the account it's signed in as, and
-// what the taf gets to use there. It's read beside the Card's own lines, which say what runs and what asks first.
+// what the taf gets to use there. No ending hangs on the app's name, which may end in any sound. It's read beside the
+// Card's own lines, which say what runs and what asks first.
 var connects = map[*Words]string{
 	&en: "Connects {app} ({account}), to use: {tools}",
 	&de: "Verbindet {app} ({account}), zur Nutzung von: {tools}",
@@ -20,7 +21,7 @@ var connectsVariant = map[Lang]string{
 	"ar":    "يربط {app} ({account})، لاستخدام: {tools}",
 	"az":    "{app} ({account}) qoşulur, istifadə üçün: {tools}",
 	"bg":    "Свързва {app} ({account}), за да използва: {tools}",
-	"bn":    "{app} ({account}) সংযুক্ত করে, যা ব্যবহার করতে: {tools}",
+	"bn":    "{app} ({account}) সংযুক্ত করে, ব্যবহারের জন্য: {tools}",
 	"ca":    "Connecta {app} ({account}), per fer servir: {tools}",
 	"cs":    "Připojí {app} ({account}), aby používal: {tools}",
 	"dv":    "{app} ({account}) ގުޅުވައެވެ، ބޭނުންކުރަން: {tools}",
@@ -40,7 +41,7 @@ var connectsVariant = map[Lang]string{
 	"lt":    "Prijungia {app} ({account}), kad naudotų: {tools}",
 	"lv":    "Savieno {app} ({account}), lai lietotu: {tools}",
 	"mk":    "Поврзува {app} ({account}), за да користи: {tools}",
-	"mn":    "{app} ({account})-г холбож, дараахыг ашиглана: {tools}",
+	"mn":    "{app} ({account}) холбогдоно, ашиглах нь: {tools}",
 	"ne":    "{app} ({account}) जोड्छ, यी प्रयोग गर्न: {tools}",
 	"ro":    "Conectează {app} ({account}), pentru a folosi: {tools}",
 	"si":    "{app} ({account}) සම්බන්ධ කරයි, භාවිත කිරීමට: {tools}",
@@ -48,10 +49,10 @@ var connectsVariant = map[Lang]string{
 	"sl":    "Poveže {app} ({account}), za uporabo: {tools}",
 	"sq":    "Lidh {app} ({account}), për të përdorur: {tools}",
 	"sr":    "Povezuje {app} ({account}), da bi koristio: {tools}",
-	"ta":    "{app} ({account}) இணைக்கிறது, பயன்படுத்த: {tools}",
+	"ta":    "{app} ({account}) இணைக்கப்படுகிறது, பயன்படுத்த: {tools}",
 	"tg":    "{app} ({account})-ро пайваст мекунад, барои истифодаи: {tools}",
 	"th":    "เชื่อมต่อ {app} ({account}) เพื่อใช้: {tools}",
-	"tk":    "{app} ({account}) birikdirýär, ulanmak üçin: {tools}",
+	"tk":    "{app} ({account}) birikdirilýär, ulanmak üçin: {tools}",
 	"tr":    "{app} ({account}) bağlanır, kullanmak için: {tools}",
 	"ur":    "{app} ({account}) کو جوڑتا ہے، استعمال کے لیے: {tools}",
 	"vi":    "Kết nối {app} ({account}), để dùng: {tools}",
