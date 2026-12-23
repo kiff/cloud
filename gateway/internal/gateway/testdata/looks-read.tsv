@@ -975,10 +975,10 @@ ONE_DRIVE_TRACK_FOLDER_CHANGES	opens by name at setup: KIFF can't tell
 OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT	only looks, its link left out
 OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT	only looks, its link left out
 OUTLOOK_DOWNLOAD_PROFILE_PHOTO	only looks, its link left out
-OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE	only looks, as its row says
 OUTLOOK_GET_CALENDAR_PERMISSION	stays: people, or who may get in
 OUTLOOK_GET_CALENDAR_PERMISSION_FROM_CALENDAR	stays: people, or who may get in
-OUTLOOK_GET_CALENDAR_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_SCHEDULE	only looks, as its row says
 OUTLOOK_GET_CONTACT_EXTENSION	stays: people, or who may get in
 OUTLOOK_GET_CONTACT_FOLDER	only looks, as its row says
 OUTLOOK_GET_CONTACT_FOLDERS	only looks, as its row says
@@ -989,7 +989,7 @@ OUTLOOK_GET_ME_CONTACTS_EXTENSIONS	stays: people, or who may get in
 OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER	only looks, as its row says
 OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER	only looks, as its row says
 OUTLOOK_GET_ME_CONTACT_PHOTO	only looks, its link left out
-OUTLOOK_GET_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_SCHEDULE	only looks, as its row says
 OUTLOOK_GET_USER_BY_EMAIL	stays: people, or who may get in
 OUTLOOK_GET_USER_CALENDAR_ALLOWED_SHARING_ROLES	stays: people, or who may get in
 OUTLOOK_GET_USER_CALENDAR_GROUP_CALENDAR_PERMISSION	stays: people, or who may get in

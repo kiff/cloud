@@ -189,7 +189,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 		}
 		found[tool] = verdict
 	}
-	want := map[string]int{"only looks": 487, "only looks, as its row says": 194, "only looks, at who may get in": 90, "only looks, its link left out": 239, "only looks, at its vendor's page": 87}
+	want := map[string]int{"only looks": 487, "only looks, as its row says": 197, "only looks, at who may get in": 90, "only looks, its link left out": 239, "only looks, at its vendor's page": 87}
 	got := map[string]int{}
 	for app, names := range looksOnly {
 		for _, n := range names {
@@ -340,7 +340,7 @@ func TestAnAddressBookIsLookedAtWithNoQuestion(t *testing.T) {
 		return Tool{Name: strings.ToLower(name), VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay, asked: true}
 	}
 	for _, l := range [][2]string{
-		{"outlook", "OUTLOOK_LIST_USER_CONTACTS"}, {"outlook", "OUTLOOK_SEARCH_PEOPLE"}, {"outlook", "OUTLOOK_GET_CONTACT_FOLDERS"},
+		{"outlook", "OUTLOOK_LIST_USER_CONTACTS"}, {"outlook", "OUTLOOK_SEARCH_PEOPLE"}, {"outlook", "OUTLOOK_GET_CONTACT_FOLDERS"}, {"outlook", "OUTLOOK_GET_SCHEDULE"},
 		{"gmail", "GMAIL_GET_CONTACTS"}, {"gmail", "GMAIL_SEARCH_PEOPLE"}, {"googlesuper", "GOOGLESUPER_GET_PEOPLE"},
 	} {
 		if c := look(l[0], l[1]).Class(); c != ClassRead {
@@ -352,7 +352,7 @@ func TestAnAddressBookIsLookedAtWithNoQuestion(t *testing.T) {
 	}
 	for _, l := range [][2]string{
 		{"outlook", "OUTLOOK_LIST_USERS"}, {"outlook", "OUTLOOK_GET_USER_BY_EMAIL"}, {"outlook", "OUTLOOK_GET_CONTACT_EXTENSION"},
-		{"outlook", "OUTLOOK_LIST_CALENDAR_PERMISSIONS"}, {"outlook", "OUTLOOK_GET_SCHEDULE"},
+		{"outlook", "OUTLOOK_LIST_CALENDAR_PERMISSIONS"},
 	} {
 		if c := look(l[0], l[1]).Class(); !c.Gated() {
 			t.Errorf("%s: %s, want it to ask still", l[1], c)

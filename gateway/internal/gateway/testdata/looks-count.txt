@@ -1,8 +1,8 @@
 12006 looks
-9491 runs
+9494 runs
 1299 a word that says irreversible
 781 a verb no rule knows
-104 a reviewed row
+101 a reviewed row
 98 a word that says money
 88 a reviewed row and a word that says irreversible
 71 a reviewed row and a verb no rule knows

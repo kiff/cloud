@@ -26,11 +26,13 @@
  ],
  "to_check": "Checked against planque's generated Outlook catalog (deploy/guides/generated/outlook.md on main, 12 Dec 2026): 317 tools, 137 marked read and 180 write, and every one is here. Each write was classed from what Microsoft Graph's reference says the operation does. Tools that take user_id act on the mailbox the sign-in reaches, which is the person's own unless they were given another's.",
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (Microsoft Graph): each answers the person's own reminders or address, or the same ids in another form, and changes nothing. And, on 23 December 2026, the person's own address book: the contacts they keep, and the people they deal with. Reading it changes nothing and lets nobody in, and writing to somebody new asks where it's written.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (Microsoft Graph): each answers the person's own reminders or address, or the same ids in another form, and changes nothing. And, on 23 December 2026, the person's own address book: the contacts they keep, the people they deal with, and when those are free. Reading it changes nothing and lets nobody in, and writing to somebody new asks where it's written.",
   "tools": [
    "OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT",
    "OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT",
    "OUTLOOK_DOWNLOAD_PROFILE_PHOTO",
+   "OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
+   "OUTLOOK_GET_CALENDAR_SCHEDULE",
    "OUTLOOK_GET_CONTACT_FOLDER",
    "OUTLOOK_GET_CONTACT_FOLDERS",
    "OUTLOOK_GET_CONTACT_FROM_FOLDER",
@@ -39,6 +41,7 @@
    "OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER",
    "OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER",
    "OUTLOOK_GET_ME_CONTACT_PHOTO",
+   "OUTLOOK_GET_SCHEDULE",
    "OUTLOOK_LIST_CHILD_FOLDER_CONTACTS",
    "OUTLOOK_LIST_CONTACTS_DELTA",
    "OUTLOOK_LIST_CONTACT_FOLDERS_DELTA",
@@ -892,7 +895,7 @@
    "name": "OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers other people's free/busy for a time span (POST .../calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "why": "Held: answers other people's free/busy for a time span (POST .../calendar/getSchedule): when each named person is busy, out of office or working elsewhere. Where that person shows it, a busy hour has its subject and its place (Microsoft Graph's scheduleItem). On planque's connections it runs, as a calendar shared with the person does (only_looks), and a call's link in either is left out.",
    "does": "held"
   },
   {
@@ -913,7 +916,7 @@
    "name": "OUTLOOK_GET_CALENDAR_SCHEDULE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. Where that person shows it, a busy hour has its subject and its place (Microsoft Graph's scheduleItem). On planque's connections it runs, as a calendar shared with the person does (only_looks), and a call's link in either is left out.",
    "does": "held"
   },
   {
@@ -1194,7 +1197,7 @@
    "name": "OUTLOOK_GET_SCHEDULE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. Where that person shows it, a busy hour has its subject and its place (Microsoft Graph's scheduleItem). On planque's connections it runs, as a calendar shared with the person does (only_looks), and a call's link in either is left out.",
    "does": "held"
   },
   {
