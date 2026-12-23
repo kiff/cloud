@@ -221,7 +221,7 @@ Guidance:
   a payout nobody should approve past the limit is Stop.
 - An approval is not the tool's result: after an approved call runs, read
   what the tool reported.
-- Hold expiry is 10 minutes by default, from 1 minute to 7 days. An
+- Hold expiry is a day by default, from 1 minute to 7 days. An
   unanswered hold is refused, never approved by silence.
 - Several agents doing one job can **share** a Card (up to 20); they draw on
   one balance. An agent holding several Cards is bound by the tightest.
