@@ -1725,6 +1725,10 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 				return a.found(ctx, in.Key, forwarding, ev, te)
 			}
 		}
+		// The app's own definite no, which nothing found at the vendor speaks against.
+		if len(noEffect) == 0 && refusal == "" && held == "" {
+			noEffect = appRefusedEvidence(t, a.g.Relays, a.me.TenantID, in, answered)
+		}
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
