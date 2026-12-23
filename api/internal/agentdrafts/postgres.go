@@ -211,7 +211,7 @@ RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstal
 	return d, err
 }
 
-// Sign implements Store.
+// Mark implements Store.
 func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested json.RawMessage, at time.Time) (D, error) {
 	d, err := p.Get(ctx, tenantID, id)
 	if err := cmp.Or(err, markable(d, true, version, at)); err != nil {

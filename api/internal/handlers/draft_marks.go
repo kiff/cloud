@@ -82,11 +82,70 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	raw, _ := json.Marshal(*body.Suggested)
+	if refusal := h.marksUnheld(r, tenantID, d.Marked(raw)); refusal != nil {
+		writeJSON(w, refusal.status, refusal.body)
+		return
+	}
 	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, h.now()); err != nil {
 		writeDraftError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID)))
+}
+
+// marksUnheld refuses marks of d that none of its Cards holds, each named: taken, they'd be shown nowhere, and the figure
+// read as its owner's own. One is a limit that asks on a tool whose every call asks already, which no Card needs; said
+// again without it, the rest are taken. Nil where each is held.
+func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentdrafts.D) *rulesRefusal {
+	var marks []ruleMark
+	if err := json.Unmarshal(d.Suggested, &marks); err != nil {
+		return refuseRules(http.StatusBadRequest, "suggested_unread", err.Error())
+	}
+	if len(marks) == 0 {
+		return nil
+	}
+	held, ok := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))["holds"].([]heldTool)
+	if !ok {
+		return refuseRules(http.StatusServiceUnavailable, "holds_unread", "KIFF couldn't read what these Cards hold; try again")
+	}
+	var unheld []ruleMark
+	var names []string
+	for _, m := range marks {
+		one := d
+		one.Suggested, _ = json.Marshal([]ruleMark{m})
+		of := marksOf(one)
+		shown := func(action string, limits []cardrules.Limit) bool {
+			i := slices.IndexFunc(held, func(t heldTool) bool { return strings.EqualFold(t.Action, action) })
+			return i >= 0 && !slices.ContainsFunc(limits, func(l cardrules.Limit) bool {
+				return !slices.ContainsFunc(held[i].Limits, func(x heldLimit) bool { return sameFigure(x.Limit, l) })
+			})
+		}
+		ok := len(of.tools)+len(of.limits) > 0
+		for action := range of.tools {
+			ok = ok && shown(action, nil)
+		}
+		for action, limits := range of.limits {
+			ok = ok && shown(action, limits)
+		}
+		if !ok {
+			name := m.Tool
+			if m.Limit != nil {
+				name += "'s limit " + strconv.Itoa(*m.Limit)
+			}
+			unheld, names = append(unheld, m), append(names, name)
+		}
+	}
+	if len(unheld) == 0 {
+		return nil
+	}
+	return &rulesRefusal{status: http.StatusUnprocessableEntity, body: map[string]any{"error": "suggested_not_held", "unheld": unheld,
+		"message": "no Card of this draft holds " + strings.Join(names, ", ") + ", so nothing its owner reads could say whose idea it was; say the others again without it"}}
+}
+
+// sameFigure says whether a, a rule's limit, and b, one read from a Card, are the same: a Card holds the tool's own currency.
+func sameFigure(a, b cardrules.Limit) bool {
+	a.Currency, b.Currency = "", ""
+	return a == b
 }
 
 // markedRules is what a draft's marks say of the account's own tools: the tools, and the limits, that were the assistant's idea.
@@ -127,8 +186,7 @@ func marksOf(d agentdrafts.D) markedRules {
 // has says whether l, a figure of action read from a Card, is one of the marked ones.
 func (m markedRules) has(action string, l cardrules.Limit) bool {
 	return slices.ContainsFunc(m.limits[strings.ToLower(action)], func(x cardrules.Limit) bool {
-		x.Currency, l.Currency = "", "" // a Card holds the tool's own
-		return x == l
+		return sameFigure(x, l)
 	})
 }
 

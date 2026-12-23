@@ -22,6 +22,13 @@ type rulesRefusal struct {
 	body   any
 }
 
+// message is the refusal in words, for an answer that is words alone.
+func (f *rulesRefusal) message() string {
+	b, _ := f.body.(map[string]any)
+	m, _ := b["message"].(string)
+	return m
+}
+
 func refuseRules(status int, code, message string) *rulesRefusal {
 	return &rulesRefusal{status: status, body: map[string]string{"error": code, "message": message}}
 }

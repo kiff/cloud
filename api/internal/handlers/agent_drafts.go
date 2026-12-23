@@ -919,6 +919,11 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		}
 		d.Connect(cs)
 	}
+	if ruled.suggested != nil {
+		if refusal := h.marksUnheld(r, tenantID, d); refusal != nil {
+			return agentdrafts.D{}, "", refusal.status, refusal.message()
+		}
+	}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		if replaces != nil {
 			if status, msg := replaceRefusal(err); status != 0 {

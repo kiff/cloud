@@ -337,7 +337,13 @@ func check(f From, rules []Rule) []Problem {
 		for i, l := range r.Limits {
 			at := func(field string) string { return "limits[" + strconv.Itoa(i) + "]." + field }
 			arg, sum := sumOf(l.Of)
+			q, err := mandate.ParseQuantity(l.Of)
+			spelled := err == nil && q.String() == l.Of
 			switch {
+			case err == nil && !spelled:
+				// One spelling, the Card's: two of one limit would be two limits here, two digests, and a figure whose Card
+				// nobody finds again from its rule.
+				say(at("of"), "a limit is spelled as its Card spells it", q.String())
 			case l.Of != Count && !sum:
 				say(at("of"), "a limit is of count, or of sum(<an argument of the tool>)", Count)
 			case sum && tc.Amount != "" && !strings.EqualFold(arg, tc.Amount):
@@ -354,6 +360,9 @@ func check(f From, rules []Rule) []Problem {
 			}
 			if l.Past != PastAsks && l.Past != PastRefused {
 				say(at("past"), "past a limit a call asks or is refused", PastAsks, PastRefused)
+			}
+			if l.Per != strings.TrimSpace(l.Per) {
+				say(at("per"), "a limit is spelled as its Card spells it", strings.TrimSpace(l.Per))
 			}
 			switch {
 			case l.Window == Each && l.Of == Count:

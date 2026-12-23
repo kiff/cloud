@@ -400,6 +400,58 @@ func TestWhoseIdeaARuleWasIsSaidBeforeItsSigned(t *testing.T) {
 	}
 }
 
+// Invariant: a mark is shown, or refused by name
+// Category: truth, and the yes
+// Attack: a figure spelled with a space is marked, its Card spells it without, and the line reads as its owner's own
+// Refused: one spelling, the Card's; a mark no Card holds is named, and the draft stays unsaid
+func TestAMarkIsNeverTakenAndShownNowhere(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
+		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
+		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+	}))
+	send := func(id auth.Identity, path, raw string) (int, map[string]any) {
+		var body, out map[string]any
+		if err := json.Unmarshal([]byte(raw), &body); err != nil {
+			t.Fatal(err)
+		}
+		rr := do(t, r.mux, id, http.MethodPost, path, body)
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	draft := func(tool, action, each, limits, more string) string {
+		return `{"agent_id":"new","label":"New","actions":[{"tool":"` + tool + `","action":"` + action + `"}],"rules":[{"tool":"` + tool + `","each_call":"` + each + `","limits":[` + limits + `]}]` + more + `}`
+	}
+	const drafts = "/v1/me/agent-drafts"
+	for of, right := range map[string]string{"sum( quantity )": "sum(quantity)", " count": "count", "sum(quantity) ": "sum(quantity)"} {
+		code, out := send(agentKey("setup-agent", ""), drafts, draft("post", "post_message", "runs", `{"of":"`+of+`","most":5,"window":"calendar_day","past":"asks"}`, ""))
+		if problems := jsonObjects(out["problems"]); code != http.StatusUnprocessableEntity || len(problems) != 1 || mustJSON(t, problems[0]["can"]) != `["`+right+`"]` {
+			t.Errorf("a limit of %q: %d %v", of, code, out)
+		}
+	}
+	// Every refund asks, so a figure past which one asks is on no Card: the mark on it is refused, by name.
+	limits := `{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"},{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}`
+	code, d := send(agentKey("setup-agent", ""), drafts, draft("refund", "refund_charge", "asks", limits, ""))
+	if code != http.StatusCreated {
+		t.Fatalf("drafted: %d %v", code, d)
+	}
+	path, version := drafts+"/"+fmtAny(d["id"])+"/complete", mustJSON(t, d["version"])
+	code, out := send(admin(), path, `{"version":`+version+`,"suggested":[{"tool":"refund","limit":0},{"tool":"refund","limit":1}]}`)
+	if code != http.StatusUnprocessableEntity || out["error"] != "suggested_not_held" || mustJSON(t, out["unheld"]) != `[{"limit":0,"tool":"refund"}]` {
+		t.Errorf("a mark on a limit no Card holds: %d %v", code, out)
+	}
+	if code, out = send(admin(), path, `{"version":`+version+`,"suggested":[{"tool":"refund","limit":1}]}`); code != http.StatusOK || !strings.Contains(mustJSON(t, out["category_lines"]), "Coach's suggestion: €200") {
+		t.Errorf("the other, said again without it: %d %v", code, out["category_lines"])
+	}
+	// The same where someone who may confirm sends them with the draft, and nothing is stored.
+	preview := draft("refund", "refund_charge", "asks", limits, "")
+	_, shown := send(admin(), drafts+"/preview", preview)
+	waiting, _ := r.drafts.Waiting(t.Context(), "t1", r.now)
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, drafts, json.RawMessage(draft("refund", "refund_charge", "asks", limits, `,"openings_digest":`+mustJSON(t, shown["openings_digest"])+`,"suggested":[{"tool":"refund","limit":0}]`)))
+	if after, _ := r.drafts.Waiting(t.Context(), "t1", r.now); rr.Code != http.StatusUnprocessableEntity || !strings.Contains(rr.Body.String(), "holds refund's limit 0,") || len(after) != len(waiting) {
+		t.Errorf("sent with the draft: %d %s, %d waiting and %d before", rr.Code, rr.Body.String(), len(after), len(waiting))
+	}
+}
+
 // Invariant: what a draft from rules says its Cards hold is what they do, read from the Cards
 // Category: truth
 // Attack: money with no total is said to run as the rule asked, while each payment asks; a Card's figure, or what happens past

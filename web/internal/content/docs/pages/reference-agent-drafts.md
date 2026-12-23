@@ -101,7 +101,10 @@ its place, that they didn't ask for themselves. An empty list says nothing
 was. It's said once, and answers the draft at a new version, whose lines and
 `holds` are marked `suggested`. An agent's key can't call it, and a
 `suggested` it sends in a draft is dropped. Someone who may confirm sends
-`suggested` with the draft itself.
+`suggested` with the draft itself. A mark that none of the draft's Cards
+holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
+that asks, on a tool whose every call asks already, is on no Card. Say the
+others again without it.
 
 `rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
 as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
