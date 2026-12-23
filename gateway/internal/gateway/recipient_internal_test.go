@@ -261,7 +261,7 @@ func TestAnAddressReadInAContactIsStillSomebodyNew(t *testing.T) {
 	for name, contact := range map[string]map[string]any{
 		"as Outlook answers it": {"displayName": "Ana", "emailAddresses": []any{map[string]any{"name": "Ana", "address": "ana@example.com"}}},
 		"as Google answers it":  {"names": []any{map[string]any{"displayName": "Ana"}}, "emailAddresses": []any{map[string]any{"value": "ana@example.com"}}},
-		"with the address in the very field a sender's stands in": {"from": "ana@example.com"},
+		"with its address and a day in the very fields a sender's stand in": {"from": "ana@example.com", "received_at": "2026-12-21T09:00:00Z"},
 	} {
 		b, err := json.Marshal(map[string]any{"data": []any{contact}})
 		if err != nil {
