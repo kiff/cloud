@@ -18,6 +18,10 @@ import (
 // the confirm as signed, and planque reads it (draftApproval) and checks the signature, the version and each connection
 // itself.
 
+// errConnectsNewTaf refuses connections on a draft that revises the Cards of a taf at work: it can be tried before it's
+// confirmed, and a trial connects nothing.
+const errConnectsNewTaf = "connections_new_taf_only"
+
 // connectsKey carries a submit's connections to newDraft.
 type connectsKey struct{}
 

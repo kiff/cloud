@@ -353,3 +353,17 @@ func TestAPasskeyDoesntConfirmADraftThatConnects(t *testing.T) {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 }
+
+// A change to a taf at work can be tried before its person confirms it, so its new app isn't on its draft.
+func TestAChangeToATafAtWorkNamesNoConnection(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	r.startRae()
+	code, out := r.draft(nil)
+	if code != http.StatusConflict || out["error"] != errConnectsNewTaf {
+		t.Fatalf("%d %v", code, out)
+	}
+	if code, out := r.draft(map[string]any{"connections": nil}); code != http.StatusCreated || out["revision"] != true {
+		t.Fatalf("without them: %d %v", code, out)
+	}
+}

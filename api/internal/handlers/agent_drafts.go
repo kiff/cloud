@@ -628,6 +628,11 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	r = withRewriteMark(r)
 	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retireRest, "")
 	if status != 0 {
+		if msg == errConnectsNewTaf {
+			writeJSON(w, status, map[string]string{"error": errConnectsNewTaf,
+				"message": "connections go on a new taf's draft: a change to a taf at work may be tried first, and a trial connects nothing, so its new app is approved on its own"})
+			return
+		}
 		if msg == errReadAgain {
 			writeJSON(w, status, map[string]string{"error": errReadAgain,
 				"message": "what KIFF adds to these Cards (their openings, their safety ceiling) changed since they were read, or wasn't read; read them again"})
@@ -775,6 +780,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
+		if plan.revision {
+			return agentdrafts.D{}, "", http.StatusConflict, errConnectsNewTaf
+		}
 		if err := agentdrafts.CheckConnects(cs, actionsOf(plan.cards)); err != nil {
 			return agentdrafts.D{}, "", http.StatusBadRequest, err.Error()
 		}
@@ -1812,7 +1820,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A restore drafted again still retires what the version didn't hold.
-	h.submitDraft(w, withConnects(r, d.Connects), id, tenantID, d.AgentID, d.Label, raw, false, false, d.RetireRest)
+	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, d.RetireRest)
 }
 
 // revisionBody is a Card's terms at one of its revisions, as a draft's Card
