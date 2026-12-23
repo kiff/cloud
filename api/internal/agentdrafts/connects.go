@@ -22,7 +22,8 @@ type Connect struct {
 	// Digest is planque's, of the connection as asked: its account, its tools, what each may touch.
 	Digest string `json:"digest"`
 	App    string `json:"app"`
-	// Account is who it's signed in as, as the app names them; "" when the app names nobody.
+	// Account is who it's signed in as, as the app names them. "" when the app names nobody: whoever draws the
+	// draft says so ("this app doesn't say which account"), and never leaves it blank.
 	Account string `json:"account"`
 	// Profile is the SHA-256 of the profile its tools come with (what each is, and what KIFF counts of it); "" for none.
 	Profile string `json:"profile"`

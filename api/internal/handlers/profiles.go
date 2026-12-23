@@ -154,6 +154,9 @@ func (h *ProfilesHandler) approval(w http.ResponseWriter, r *http.Request) {
 			// Request is base64 of the approve request's own message when
 			// message is a kiff.requests.v1 one, signed over it and the Card.
 			Request string `json:"request"`
+			// Grant is the connection whose tools the profile comes with, when
+			// message is a draft's confirm: the draft names it.
+			Grant string `json:"grant"`
 		} `json:"approval"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, profile.MaxBytes+64<<10)).Decode(&req); err != nil {
@@ -176,14 +179,14 @@ func (h *ProfilesHandler) approval(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if draftConfirmMessage(string(message), id.Tenant) {
-		d, why, err := h.draftApproves(r.Context(), id.Tenant, req.Approval.Device, string(message), string(body), req.Approval.Signature, a.ProfileSHA256)
+		d, why, err := h.draftApproves(r.Context(), id.Tenant, req.Approval.Device, string(message), string(body), req.Approval.Signature, req.Approval.Grant, a.ProfileSHA256)
 		switch {
 		case err != nil:
 			writeServerError(w, r, http.StatusServiceUnavailable, err)
 		case why != "":
 			no(why)
 		default:
-			writeJSON(w, http.StatusOK, map[string]any{"valid": true, "profile_sha256": a.ProfileSHA256, "words_sha256": a.WordsSHA256,
+			writeJSON(w, http.StatusOK, map[string]any{"valid": true, "profile_sha256": a.ProfileSHA256,
 				"device_id": d.Approval.DeviceID, "signed_at": d.Approval.SignedAt})
 		}
 		return

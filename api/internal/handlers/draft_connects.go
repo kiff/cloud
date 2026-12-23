@@ -10,6 +10,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/membership"
 )
 
 // One job, one yes: a draft names the sign-ins its approval also connects, and its version holds them, so the one
@@ -125,9 +126,10 @@ func draftConfirmMessage(message, tenantID string) bool {
 	return ok && confirm && draft != "" && !strings.ContainsAny(draft, "/?#%")
 }
 
-// draftApproves reads the draft whose confirm message is, and says why it isn't the approval of the profile named, or "".
-// KIFF took that confirm itself, from the person's own device, and kept it: it's compared with that, whole.
-func (h *ProfilesHandler) draftApproves(ctx context.Context, tenantID, device, message, body, sig, profileSHA256 string) (agentdrafts.D, string, error) {
+// draftApproves reads the draft whose confirm message is, and says why it isn't the approval of that profile for the
+// connection grant, or "". KIFF took that confirm itself and kept it: it's compared with that, whole, and the device
+// that signed and its person are checked as they are now, as for any other approval of a profile.
+func (h *ProfilesHandler) draftApproves(ctx context.Context, tenantID, device, message, body, sig, grant, profileSHA256 string) (agentdrafts.D, string, error) {
 	lines := strings.Split(message, "\n")
 	if h.drafts == nil {
 		return agentdrafts.D{}, "not_an_approval", nil
@@ -144,8 +146,11 @@ func (h *ProfilesHandler) draftApproves(ctx context.Context, tenantID, device, m
 	if !d.Approved(given, h.clock()) || message != string(auth.RequestMessage(tenantID, given.Method, given.URI, []byte(body), given.SignedAt)) {
 		return agentdrafts.D{}, "not_an_approval", nil
 	}
-	if !slices.ContainsFunc(d.Connects, func(c agentdrafts.Connect) bool { return c.Profile != "" && c.Profile == profileSHA256 }) {
+	if !slices.ContainsFunc(d.Connects, func(c agentdrafts.Connect) bool {
+		return c.Grant == grant && c.Profile != "" && c.Profile == profileSHA256
+	}) {
 		return agentdrafts.D{}, "profile_not_approved", nil
 	}
-	return d, "", nil
+	_, _, why, err := h.approvals.checkApprovalKey(ctx, tenantID, device, []byte(message), sig, membership.CapToolsConnect, h.clock())
+	return d, why, err
 }

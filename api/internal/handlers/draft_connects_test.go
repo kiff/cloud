@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/rand"
 	"crypto/sha256"
@@ -219,6 +220,20 @@ func TestOnlyADraftsConfirmIsVerifiedForPlanque(t *testing.T) {
 	}
 }
 
+// roleNow is the account's members, with a role in place of the one they have.
+type roleNow struct {
+	auth.Memberships
+	role membership.Role
+}
+
+func (m *roleNow) Latest(ctx context.Context, tenantID, subject string) (membership.Member, error) {
+	got, err := m.Memberships.Latest(ctx, tenantID, subject)
+	if m.role != "" {
+		got.Role = m.role
+	}
+	return got, err
+}
+
 // Invariant: a job's one approval is the approval of the profiles its connections name, and of no other
 // Category: authority
 // Attack: planque brings a draft's approval for a profile the person's draft doesn't name, a changed request or signature, one not confirmed, or one given days ago
@@ -240,7 +255,17 @@ func TestAJobsYesApprovesTheProfilesItNames(t *testing.T) {
 	}
 	other = []byte(strings.Replace(string(other), `"Stripe"`, `"Other shop"`, 1))
 	mux := http.NewServeMux()
-	h := NewProfilesHandler(auth.NewMemoryDeviceStore(), nil).WithDrafts(r.drafts)
+	// The phone as KIFF keeps it: its device, and the session that holds its approval key.
+	devices, sessions := auth.NewMemoryDeviceStore(), auth.NewMemoryDeveloperSessionStore()
+	if err := devices.Insert(t.Context(), auth.ApprovalDevice{ID: "dev_phone", Tenant: "t1", Subject: "alice", Name: "phone", Platform: "ios", PublicKey: r.phone.DeviceKey, CreatedAt: r.now}); err != nil {
+		t.Fatal(err)
+	}
+	if err := sessions.Insert(t.Context(), auth.DeveloperSession{ID: "sess-phone", Subject: "alice", Tenant: "t1", TokenHash: sha256.Sum256([]byte("tok")), CreatedAt: r.now,
+		ExpiresAt: r.now.Add(72 * time.Hour), DevicePublicKey: r.phone.DeviceKey, DeviceID: "dev_phone", ApprovalPublicKey: r.phone.ApprovalKey}); err != nil {
+		t.Fatal(err)
+	}
+	members := &roleNow{Memberships: membership.NewService(r.members)}
+	h := NewProfilesHandler(devices, members).WithWindows(sessions, auth.NewMemoryWindowStore()).WithDrafts(r.drafts)
 	now := r.now
 	h.clock = func() time.Time { return now }
 	h.Register(mux)
@@ -250,8 +275,9 @@ func TestAJobsYesApprovesTheProfilesItNames(t *testing.T) {
 	path, body := "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", `{"version":"`+d["version"].(string)+`"}`
 	header := r.signed(r.approvalKey, path, body, "")
 	at, sig, _ := auth.SignatureAlone(header)
+	grant := "grt_shop"
 	check := func(profile []byte, device, uri, body, sig string) (int, map[string]any) {
-		b, _ := json.Marshal(map[string]any{"profile": json.RawMessage(profile), "approval": map[string]string{
+		b, _ := json.Marshal(map[string]any{"profile": json.RawMessage(profile), "approval": map[string]string{"grant": grant,
 			"message": base64.StdEncoding.EncodeToString(auth.RequestMessage("t1", http.MethodPost, uri, []byte(body), at)),
 			"body":    base64.StdEncoding.EncodeToString([]byte(body)), "signature": sig, "device_id": device}})
 		req := httptest.NewRequest(http.MethodPost, "/v1/me/profile-approvals", strings.NewReader(string(b)))
@@ -267,7 +293,7 @@ func TestAJobsYesApprovesTheProfilesItNames(t *testing.T) {
 	if code, out := r.call(r.phone, http.MethodPost, path, body, header); code != http.StatusOK {
 		t.Fatalf("%d %v", code, out)
 	}
-	if code, out := check(prof, "dev_phone", path, body, sig); code != http.StatusOK || out["valid"] != true || out["profile_sha256"] != named.ProfileSHA256 {
+	if code, out := check(prof, "dev_phone", path, body, sig); code != http.StatusOK || out["valid"] != true || out["profile_sha256"] != named.ProfileSHA256 || out["words_sha256"] != nil {
 		t.Fatalf("the job's yes: %d %v", code, out)
 	}
 	for name, c := range map[string]struct {
@@ -284,8 +310,46 @@ func TestAJobsYesApprovesTheProfilesItNames(t *testing.T) {
 			t.Errorf("%s: %d %v", name, code, out)
 		}
 	}
+	for _, g := range []string{"grt_bank", ""} {
+		grant = g
+		if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != false {
+			t.Errorf("another connection with the same profile, %q: %v", g, out)
+		}
+	}
+	grant = "grt_shop"
+	// The person can't connect tools any more, then their phone is removed.
+	members.role = membership.RoleViewer
+	if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != false {
+		t.Errorf("a person who may not connect tools: %v", out)
+	}
+	members.role = ""
+	if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != true {
+		t.Fatalf("their role back: %v", out)
+	}
+	if err := devices.Revoke(t.Context(), "dev_phone", now); err != nil {
+		t.Fatal(err)
+	}
+	if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != false {
+		t.Errorf("a phone that was removed: %v", out)
+	}
 	now = now.Add(agentdrafts.ApprovalLasts)
 	if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != false {
 		t.Errorf("a yes given a day ago: %v", out)
+	}
+}
+
+// A computer's own passkey approves many things, and not this: planque has no way to check its assertion.
+func TestAPasskeyDoesntConfirmADraftThatConnects(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	_, d := r.draft(nil)
+	path, body := "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", `{"version":"`+d["version"].(string)+`"}`
+	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+	req.Header.Set(auth.DeviceSignatureHeader, r.signed(r.deviceKey, path, body, "")) // beside it, one nobody checked
+	ctx := auth.WithSignedWith(auth.WithIdentity(req.Context(), r.phone), auth.SignedWith{Key: auth.KeyCritical, Passkey: []byte("key"), Assertion: "a"})
+	rec := httptest.NewRecorder()
+	r.mux.ServeHTTP(rec, req.WithContext(ctx))
+	if got, _ := r.drafts.Get(t.Context(), "t1", d["id"].(string)); rec.Code != http.StatusForbidden || got.Approval != nil || r.cardActive("rae-refund") {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 }
