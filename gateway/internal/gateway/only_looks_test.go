@@ -2,6 +2,8 @@ package gateway
 
 import (
 	"encoding/json"
+	"maps"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -121,5 +123,41 @@ func TestWhatStaysShutIsOnNoListOfLooks(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// Invariant: each tool on a list of looks is one whose reading says that it only looks
+// Category: authority
+// Attack: a read that was held, for its key, its price or what it starts, is added to a list, with the record's hash beside it
+// Refused: testdata/looks-read.tsv holds what was found for each tool read, and a list names only those found to look. The
+// count, by what was found, is pinned: a list that grows says by how many, and of which kind
+func TestEveryListedLookWasReadAsOne(t *testing.T) {
+	if err := ClassTablesErr(); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile("testdata/looks-read.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+		tool, verdict, ok := strings.Cut(line, "\t")
+		if _, twice := found[tool]; !ok || twice {
+			t.Fatalf("looks-read.tsv: %q isn't one tool and its verdict, once", line)
+		}
+		found[tool] = verdict
+	}
+	want := map[string]int{"only looks": 458, "only looks, as its row says": 143, "only looks, at who may get in": 84}
+	got := map[string]int{}
+	for app, names := range looksOnly {
+		for _, n := range names {
+			got[found[n]]++
+			if _, ok := want[found[n]]; !ok {
+				t.Errorf("%s lists %s, whose reading says %q", app, n, found[n])
+			}
+		}
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("listed by what was found: %v, want %v", got, want)
 	}
 }
