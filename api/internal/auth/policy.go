@@ -1044,6 +1044,9 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key checks a person's device signature.
 	// The handler serves only a connector key; a person is refused there.
 	"POST /v1/devices/verify": membership.CapToolsConnect,
+	// Planque's connector key reads a confirmed draft's approval as its person signed it, to check it itself before it
+	// connects what the draft names; the handler serves only a connector key.
+	"GET /v1/me/agent-drafts/{id}/approval": membership.CapToolsConnect,
 	// planque's connector key registers the hosts a page of the account's
 	// run loaded its pictures from; the handler serves only a connector key.
 	"POST /v1/commerce/picture-hosts": membership.CapToolsConnect,

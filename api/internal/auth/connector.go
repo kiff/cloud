@@ -89,6 +89,13 @@ func ConnectorRouteAllowed(r *http.Request) bool {
 				return true
 			}
 		}
+		// planque reads a confirmed draft's approval as its person signed it, to check it itself before it connects what
+		// the draft names.
+		if rest, ok := strings.CutPrefix(path, "/v1/me/agent-drafts/"); ok {
+			if draft, ok := strings.CutSuffix(rest, "/approval"); ok && draft != "" && !strings.Contains(draft, "/") {
+				return true
+			}
+		}
 	}
 	return slices.Contains(connectorRoutes, r.Method+" "+path)
 }

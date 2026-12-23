@@ -229,7 +229,9 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 	// One signature over two requests (kiff.requests.v1) names both requests'
 	// hashes, so the other service checks it for its own request: the one
 	// kiff.* message a service may bring.
-	if strings.HasPrefix(string(message), "kiff.") && !strings.HasPrefix(string(message), "kiff.requests.v1\n") {
+	// And a draft's confirm, which planque reads from KIFF (draftApproval) and
+	// checks before it connects what that draft names.
+	if strings.HasPrefix(string(message), "kiff.") && !strings.HasPrefix(string(message), "kiff.requests.v1\n") && !draftConfirmMessage(string(message), id.Tenant) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "a kiff.* message is verified only by KIFF, where it's used"})
 		return
 	}
