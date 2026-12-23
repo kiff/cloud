@@ -259,12 +259,6 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 		if pinnedRead(t, decisive) {
 			return ClassRead, false
 		}
-		// And so is a tool whose reviewed row says which vendor call it makes,
-		// a read by the vendor's own page (looks): VALUES_GET has no verb a rule
-		// knows, and reads a sheet's cells.
-		if op == ClassRead && lookedUp(t) {
-			return ClassRead, false
-		}
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
