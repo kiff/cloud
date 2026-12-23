@@ -911,6 +911,11 @@ func TestAPersonsUnpairedAsksAreCountedTogether(t *testing.T) {
 			if _, err := open("dev_d", "u"); !errors.Is(err, ErrPaused) {
 				t.Fatalf("a month after three: %v", err)
 			}
+			for key, want := range map[string]bool{UnpairedPause("u"): true, UnpairedPause("u_bo"): false} {
+				if p, err := s.Paused(ctx, "t1", key, now); err != nil || p != want {
+					t.Fatalf("%s paused: %v %v", key, p, err)
+				}
+			}
 			if err := s.Open(ctx, ask("paired", "dev_mac", now), now); err != nil {
 				t.Fatalf("a paired computer: %v", err)
 			}

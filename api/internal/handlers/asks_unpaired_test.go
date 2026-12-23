@@ -239,6 +239,18 @@ func TestAPersonsUnpairedComputersShareOnePause(t *testing.T) {
 	if st, out := r.do(&three, auth.KeyDevice, "POST", "/v1/me/devices/dev_web3/lift-ask-pause", nil); st == http.StatusNoContent {
 		t.Fatalf("the computer lifted its own pause: %v", out)
 	}
+	// Devices, on that phone, offers the lift: on that computer's row, and on no other phone.
+	list := NewDeviceAuthHandler(r.sess, WithDeviceStore(r.devices)).WithAsks(r.store).
+		WithUnpairedAsks(NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithPairings(r.pairings).AsksAsUnpaired)
+	row := map[string]any{}
+	list.withAskPaused(context.Background(), row, p, "dev_web3", nil, r.now)
+	other := p
+	other.DeviceID = "dev_ipad"
+	none := map[string]any{}
+	list.withAskPaused(context.Background(), none, other, "dev_web3", nil, r.now)
+	if row["ask_paused"] != true || len(none) != 0 {
+		t.Fatalf("Devices says %v, and to another device %v", row, none)
+	}
 	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/devices/dev_web3/lift-ask-pause", nil); st != http.StatusNoContent {
 		t.Fatalf("the phone lifts it: %d %v", st, out)
 	}

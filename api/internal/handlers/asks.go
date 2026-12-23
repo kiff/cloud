@@ -518,11 +518,8 @@ func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
 	// such a computer asks.
 	pause := d.ID
 	its, err := h.approvesThrough(r.Context(), id, d.ID)
-	if err == nil && !its && h.pairings != nil {
-		if _, perr := h.pairings.ApproverOf(r.Context(), id.Tenant, d.PublicKey); errors.Is(perr, auth.ErrPairingNotFound) && askingPlatforms[d.Platform] {
-			p, ok := h.ownPhone(r.Context(), id)
-			its, pause = ok && p.ID == id.DeviceID, asks.UnpairedPause(id.Subject)
-		}
+	if err == nil && !its && h.AsksAsUnpaired(r.Context(), id, d) {
+		its, pause = true, asks.UnpairedPause(id.Subject)
 	}
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
@@ -538,6 +535,20 @@ func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// AsksAsUnpaired reports whether computer, one nobody paired, asks the
+// caller's phone: the one that lifts its person's pause, and that Devices
+// offers the lift to.
+func (h *AsksHandler) AsksAsUnpaired(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) bool {
+	if h.pairings == nil || !askingPlatforms[computer.Platform] || computer.Tenant != caller.Tenant || computer.Subject != caller.Subject || computer.IsRevoked() {
+		return false
+	}
+	if _, err := h.pairings.ApproverOf(ctx, caller.Tenant, computer.PublicKey); !errors.Is(err, auth.ErrPairingNotFound) {
+		return false
+	}
+	p, ok := h.ownPhone(ctx, caller)
+	return ok && p.ID == caller.DeviceID
 }
 
 // approvesThrough reports whether one of computer's live sessions is in phone

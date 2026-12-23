@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -162,7 +163,8 @@ type Store interface {
 	// EndFor ends every open ask from or to device: a removed phone or
 	// computer.
 	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)
-	// Paused reports whether computer's asks are paused.
+	// Paused reports whether computer's asks are paused, or, by
+	// UnpairedPause, a person's unpaired computers'.
 	Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error)
 	// LiftPause lifts computer's pause, from now. Only the misses after it
 	// count toward the next.
@@ -202,6 +204,9 @@ func unpairedHeld(misses []time.Time, now time.Time) error {
 	}
 	return nil
 }
+
+// unpairedSubject is the person an UnpairedPause key names.
+func unpairedSubject(key string) (string, bool) { return strings.CutPrefix(key, UnpairedPause("")) }
 
 // NewID returns a fresh ask id.
 func NewID() string {

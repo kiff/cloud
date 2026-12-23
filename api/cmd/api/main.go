@@ -2014,6 +2014,7 @@ func newRouter(deps routerDeps) http.Handler {
 			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool)).WithDrafts(deps.agentDrafts, deps.agentStore)
 			if deviceAuth != nil {
 				asksHandler.WithSignOut(deviceAuth.SignOutDevice)
+				deviceAuth.WithUnpairedAsks(asksHandler.AsksAsUnpaired)
 			}
 			asksHandler.Register(authed)
 		}

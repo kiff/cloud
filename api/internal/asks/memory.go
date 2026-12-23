@@ -193,6 +193,9 @@ func (s *MemoryStore) Paused(_ context.Context, tenant, computer string, now tim
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.expire(now)
+	if subject, ok := unpairedSubject(computer); ok {
+		return s.unpaired(tenant, subject, now) == ErrPaused, nil
+	}
 	return s.paused(tenant, computer), nil
 }
 

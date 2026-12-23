@@ -284,6 +284,15 @@ func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now
 		if err := expire(ctx, tx, now, tenant); err != nil {
 			return err
 		}
+		if subject, ok := unpairedSubject(computer); ok {
+			err := unpaired(ctx, tx, tenant, subject, now)
+			var wait *WaitError
+			out = errors.Is(err, ErrPaused)
+			if out || errors.Is(err, ErrOpen) || errors.As(err, &wait) {
+				return nil
+			}
+			return err
+		}
 		var err error
 		out, err = paused(ctx, tx, tenant, computer)
 		return err
