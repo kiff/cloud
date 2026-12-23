@@ -6,7 +6,7 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (learn.microsoft.com/graph/api/schedule-list-timecards): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
   "tools": [
    "MICROSOFT_TEAMS_CHATS_GET_ALL_CHATS",
    "MICROSOFT_TEAMS_DOWNLOAD_CHANNEL_MESSAGE_HOSTED_CONTENT",
@@ -36,6 +36,7 @@
    "MICROSOFT_TEAMS_LIST_TEAM_OPERATIONS",
    "MICROSOFT_TEAMS_LIST_TEAM_TAGS",
    "MICROSOFT_TEAMS_LIST_TEAM_TAG_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_TIME_CARDS",
    "MICROSOFT_TEAMS_LIST_USERS",
    "MICROSOFT_TEAMS_LIST_USER_CHAT_MEMBERS",
    "MICROSOFT_TEAMS_LIST_USER_DIRECT_REPORTS",
