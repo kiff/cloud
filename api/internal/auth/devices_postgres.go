@@ -44,8 +44,8 @@ func (s *PostgresDeviceStore) Insert(ctx context.Context, d ApprovalDevice) erro
 		return err
 	}
 	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.approval_devices (`+sqlDeviceColumns+`)
-VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULL, NULL, $9, $10, $11)`,
-		d.ID, d.Tenant, d.Subject, d.Name, d.Platform, d.PublicKey, d.Attestation, d.CreatedAt.UTC(), d.Kind, d.HasApprovalKey, d.KeyStore)
+VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULL, NULL, $9, $10, $11, $12)`,
+		d.ID, d.Tenant, d.Subject, d.Name, d.Platform, d.PublicKey, d.Attestation, d.CreatedAt.UTC(), d.Kind, d.HasApprovalKey, d.KeyStore, d.SaysWhoAsks)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 		return fmt.Errorf("%w: %q", ErrDeviceDuplicate, d.ID)
@@ -273,7 +273,7 @@ WHERE tenant_id = $1 AND subject = $2 AND public_key = $3 AND revoked_at IS NULL
 				// Another instance starting may insert the same key's device at
 				// once: then that one is the device (one per key, by the index).
 				tag, err := tx.Exec(ctx, `INSERT INTO cloud_meta.approval_devices (`+sqlDeviceColumns+`)
-VALUES ($1, $2, $3, $4, $5, $6, NULL, $7, NULL, NULL, '', false, '')
+VALUES ($1, $2, $3, $4, $5, $6, NULL, $7, NULL, NULL, '', false, '', false)
 ON CONFLICT (tenant_id, subject, public_key) WHERE revoked_at IS NULL DO NOTHING`, d.ID, d.Tenant, d.Subject, d.Name, d.Platform, d.PublicKey, d.CreatedAt.UTC())
 				if err != nil {
 					return err

@@ -9,6 +9,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/agents"
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 )
@@ -299,5 +300,49 @@ func TestADraftIsAskedOnlyWhileItWaitsAndIsTheirsToConfirm(t *testing.T) {
 	r.now = r.now.Add(agentdrafts.DefaultTTL)
 	if st, out := r.do(&web, auth.KeyDevice, "POST", "/v1/me/asks", at("drf_1", `{"version":"v1"}`)); st != http.StatusBadRequest {
 		t.Errorf("a draft past its time: %d %v", st, out)
+	}
+}
+
+// readFails is a store whose reads of one ask fail while the rest goes on.
+type readFails struct{ *asks.MemoryStore }
+
+func (readFails) Get(context.Context, string, time.Time) (asks.Ask, error) {
+	return asks.Ask{}, errors.New("the store is away")
+}
+
+// readLies is one whose read says a paired computer's ask isn't.
+type readLies struct{ *asks.MemoryStore }
+
+func (s readLies) Get(ctx context.Context, id string, now time.Time) (asks.Ask, error) {
+	a, err := s.MemoryStore.Get(ctx, id, now)
+	a.UnpairedSince = &now
+	return a, err
+}
+
+// Attack: "This wasn't me" on a paired computer's ask while the read of the
+// ask fails, or answers wrongly. Its person paired that computer: nothing
+// signs it out, and it stays in Devices.
+func TestThisWasntMeNeverSignsAPairedComputerOut(t *testing.T) {
+	for name, wrap := range map[string]func(*asks.MemoryStore) (asks.Store, int){
+		"the read fails": func(s *asks.MemoryStore) (asks.Store, int) { return readFails{s}, http.StatusServiceUnavailable },
+		"the read lies":  func(s *asks.MemoryStore) (asks.Store, int) { return readLies{s}, http.StatusOK },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newAskRig(t)
+			m, p := mac(), phone()
+			_, ask := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+			store, want := wrap(r.store)
+			h := NewAsksHandler(store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings).WithDrafts(r.drafts, nil).WithClock(func() time.Time { return r.now }).
+				WithSignOut(NewDeviceAuthHandler(r.sess, WithDeviceStore(r.devices)).SignOutDevice)
+			r.mux = http.NewServeMux()
+			h.Register(r.mux)
+			st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+ask["id"].(string)+"/decline", map[string]any{"reason": "not_me"})
+			if st != want || out["signed_out"] != nil {
+				t.Errorf("%d %v; want %d and nobody signed out", st, out, want)
+			}
+			if d, err := r.devices.Get(context.Background(), askMac); err != nil || d.IsRevoked() {
+				t.Errorf("the paired Mac is gone from Devices: %+v %v", d, err)
+			}
+		})
 	}
 }

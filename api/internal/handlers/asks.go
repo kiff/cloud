@@ -421,8 +421,14 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Reason == reasonNotMe {
 		// Only of a computer no phone paired: one this phone let in is removed
-		// in Devices.
+		// in Devices. An ask that can't be read is answered later, never as if
+		// it weren't paired.
 		asked, err := h.store.Get(r.Context(), r.PathValue("id"), h.now())
+		if err != nil && !errors.Is(err, asks.ErrNotFound) {
+			h.logger.WarnContext(r.Context(), "asks: reading an ask failed", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+			return
+		}
 		if err == nil && asked.Tenant == id.Tenant && asked.Phone == id.DeviceID && asked.UnpairedSince == nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "\"not_me\" is for a computer that isn't paired: remove a paired one in Devices"})
 			return
@@ -442,9 +448,10 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 	default:
 		v := statusOf(a)
-		if req.Reason == reasonNotMe {
+		if req.Reason == reasonNotMe && a.UnpairedSince != nil {
 			// Declined first, so nothing of it can be approved while its
-			// computer is signed out; and said only once it is.
+			// computer is signed out; and said only once it is. By the ask as
+			// the decline ended it: never a paired computer.
 			if h.signOut == nil {
 				h.logger.ErrorContext(r.Context(), "asks: no way to sign a computer out")
 			} else if err := h.signOut(r.Context(), a.Computer, h.now()); err != nil {
