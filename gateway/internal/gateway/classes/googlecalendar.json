@@ -6,12 +6,17 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "GOOGLECALENDAR_ACL_GET",
    "GOOGLECALENDAR_ACL_LIST",
    "GOOGLECALENDAR_CALENDAR_LIST_GET",
    "GOOGLECALENDAR_COLORS_GET",
+   "GOOGLECALENDAR_EVENTS_GET",
+   "GOOGLECALENDAR_EVENTS_INSTANCES",
+   "GOOGLECALENDAR_EVENTS_LIST",
+   "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS",
+   "GOOGLECALENDAR_FIND_EVENT",
    "GOOGLECALENDAR_FREE_BUSY_QUERY",
    "GOOGLECALENDAR_GET_CURRENT_USER",
    "GOOGLECALENDAR_SETTINGS_GET",
@@ -30,13 +35,26 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_LIST",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
+   "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers a calendar's events, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
   },
   {
+   "name": "GOOGLECALENDAR_FIND_EVENT",
+   "hands_out": "link",
+   "link_in": ["hangoutLink"],
+   "links_kept": ["htmlLink", "fileUrl"],
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Marked read-only, but it answers the events a search finds, by the same events.list call as GOOGLECALENDAR_EVENTS_LIST, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
+  },
+  {
    "name": "GOOGLECALENDAR_EVENTS_GET",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
+   "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers one event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -44,6 +62,8 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_INSTANCES",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
+   "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the occurrences of a recurring event, and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."
@@ -51,6 +71,8 @@
   {
    "name": "GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS",
    "hands_out": "link",
+   "link_in": ["hangoutLink"],
+   "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers the events of every selected calendar (the connection service lists and deduplicates them across calendars), and each event as Google's Calendar API returns it: Google Calendar's Event resource carries hangoutLink (the event's Meet link), conferenceData.entryPoints[] (each with a uri to join by video, phone or SIP, and with it a meetingCode, pin, passcode or password where the conference has one) and attachments[].fileUrl (a Drive file's link); a Meet link lets anyone with the link ask to join, and a call's link with its pin or passcode joins it. htmlLink opens the event in Calendar, behind Google's sign-in. It hands out a way into each call: asked on every call."

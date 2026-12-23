@@ -6,11 +6,16 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "GOOGLEDRIVE_BATCH_GET_SPREADSHEET_VALUES",
+   "GOOGLEDRIVE_DOWNLOAD_FILE",
+   "GOOGLEDRIVE_DOWNLOAD_FILE_OPERATION",
+   "GOOGLEDRIVE_DOWNLOAD_FILE_REVISION",
+   "GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE",
    "GOOGLEDRIVE_GET_PERMISSION",
    "GOOGLEDRIVE_GET_PERMISSION_ID_FOR_EMAIL",
+   "GOOGLEDRIVE_GET_PRESENTATION_PAGE_THUMBNAIL",
    "GOOGLEDRIVE_LIST_PERMISSIONS",
    "GOOGLEDRIVE_LIST_SHARED_DRIVES"
   ]
@@ -19,6 +24,7 @@
   {
    "name": "GOOGLEDRIVE_GET_PRESENTATION_PAGE_THUMBNAIL",
    "hands_out": "link",
+   "link_in": ["contentUrl"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
@@ -26,6 +32,7 @@
   {
    "name": "GOOGLEDRIVE_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -33,6 +40,7 @@
   {
    "name": "GOOGLEDRIVE_DOWNLOAD_FILE_OPERATION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file operation), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -40,6 +48,7 @@
   {
    "name": "GOOGLEDRIVE_DOWNLOAD_FILE_REVISION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file revision), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -83,6 +92,7 @@
   {
    "name": "GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the exported file (the tool's own words: \"returns exported file content\"), the file GOOGLEDRIVE_DOWNLOAD_FILE answers for a Workspace file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

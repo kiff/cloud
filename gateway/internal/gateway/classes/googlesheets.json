@@ -36,9 +36,11 @@
  ],
  "to_check": "Checked against planque's generated Google Sheets catalog (deploy/guides/generated/googlesheets.md on main, 12 Dec 2026): 50 tools, 17 marked read and 33 write, and every one is here. Each write was classed from what the Google Sheets API reference says the operation does.",
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "GOOGLESHEETS_BATCH_GET",
+   "GOOGLESHEETS_EXPORT_DRIVE_FILE",
+   "GOOGLESHEETS_EXPORT_SHEET_AS_PDF",
    "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
    "GOOGLESHEETS_VALUES_GET"
   ]
@@ -160,6 +162,7 @@
   {
    "name": "GOOGLESHEETS_EXPORT_DRIVE_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -168,6 +171,7 @@
   {
    "name": "GOOGLESHEETS_EXPORT_SHEET_AS_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",

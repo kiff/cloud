@@ -7,14 +7,19 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "SALESFORCE_DISCOVER_UNIT_TESTS",
+   "SALESFORCE_DOWNLOAD_ATTACHMENT_BODY",
+   "SALESFORCE_DOWNLOAD_FILE_RENDITION",
    "SALESFORCE_GET_DASHBOARD_STATUS",
+   "SALESFORCE_GET_ENHANCED_NOTE_CONTENT",
+   "SALESFORCE_GET_FILE_CONTENT",
    "SALESFORCE_GET_FILE_SHARES",
    "SALESFORCE_GET_FOLDER_SHARE",
    "SALESFORCE_GET_FOLDER_SHARES",
    "SALESFORCE_GET_METADATA_DEPLOYMENT_STATUS",
+   "SALESFORCE_GET_RICH_TEXT_IMAGE",
    "SALESFORCE_GET_UI_API_APPS_USER_NAV_ITEMS",
    "SALESFORCE_GET_USER_INFO",
    "SALESFORCE_HEAD_ACTIONS_STANDARD",
@@ -34,6 +39,7 @@
   {
    "name": "SALESFORCE_DOWNLOAD_ATTACHMENT_BODY",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download attachment body), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -41,6 +47,7 @@
   {
    "name": "SALESFORCE_DOWNLOAD_FILE_RENDITION",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers \"a binary rendition of a Salesforce file, such as a PDF or thumbnail\" (the tool's own description), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -48,6 +55,7 @@
   {
    "name": "SALESFORCE_GET_FILE_CONTENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (a ContentVersion's binary content), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -118,6 +126,7 @@
   {
    "name": "SALESFORCE_GET_RICH_TEXT_IMAGE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the image it downloads from a rich text field, the same blob read as SALESFORCE_DOWNLOAD_ATTACHMENT_BODY, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -125,6 +134,7 @@
   {
    "name": "SALESFORCE_GET_ENHANCED_NOTE_CONTENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an Enhanced Note's Content blob as a downloaded file, the same blob read as SALESFORCE_DOWNLOAD_ATTACHMENT_BODY, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
