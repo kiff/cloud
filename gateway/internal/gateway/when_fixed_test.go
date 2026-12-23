@@ -20,14 +20,16 @@ func TestARowAddedIsntADeleteWhereNothingIsOverwritten(t *testing.T) {
 		tool Tool
 		want Class
 	}{
-		"KIFF holds it to inserting":         {add(func(*Tool) {}), ClassWrite},
-		"its relay doesn't say what's sent":  {add(func(t *Tool) { t.VendorArgs = false }), ClassDelete},
-		"its schema doesn't list the choice": {add(func(t *Tool) { t.InputSchema = json.RawMessage(`{"type":"object","properties":{"insertDataOption":{"type":"string"}}}`) }), ClassDelete},
-		"its schema can't be read":           {add(func(t *Tool) { t.InputSchema = json.RawMessage(`{`) }), ClassDelete},
-		"the vendor marks it destructive":    {add(func(t *Tool) { t.DestructiveHint = true }), ClassDelete},
-		"the relay sets something itself":    {add(func(t *Tool) { t.VendorPins = []VendorPin{{}} }), ClassDelete},
-		"its connection overwrites":          {add(func(t *Tool) { t.FixedArgs = json.RawMessage(`{"insertDataOption":"OVERWRITE"}`) }), ClassDelete},
-		"another tool that writes over":      {add(func(t *Tool) { t.VendorTool = "GOOGLESHEETS_UPDATE_VALUES_BATCH" }), ClassDelete},
+		"KIFF holds it to inserting":        {add(func(*Tool) {}), ClassWrite},
+		"its relay doesn't say what's sent": {add(func(t *Tool) { t.VendorArgs = false }), ClassDelete},
+		"its schema doesn't list the choice": {add(func(t *Tool) {
+			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"insertDataOption":{"type":"string"}}}`)
+		}), ClassDelete},
+		"its schema can't be read":        {add(func(t *Tool) { t.InputSchema = json.RawMessage(`{`) }), ClassDelete},
+		"the vendor marks it destructive": {add(func(t *Tool) { t.DestructiveHint = true }), ClassDelete},
+		"the relay sets something itself": {add(func(t *Tool) { t.VendorPins = []VendorPin{{}} }), ClassDelete},
+		"its connection overwrites":       {add(func(t *Tool) { t.FixedArgs = json.RawMessage(`{"insertDataOption":"OVERWRITE"}`) }), ClassDelete},
+		"another tool that writes over":   {add(func(t *Tool) { t.VendorTool = "GOOGLESHEETS_UPDATE_VALUES_BATCH" }), ClassDelete},
 	} {
 		if got, _ := c.tool.ClassBy(); got != c.want {
 			t.Errorf("%s: %s, want %s", name, got, c.want)
