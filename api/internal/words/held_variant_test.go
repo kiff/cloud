@@ -33,7 +33,9 @@ func TestEveryLanguageSaysWhatAYesDoes(t *testing.T) {
 	for l := range EmailMore {
 		langs = append(langs, Lang(l))
 	}
-	for name, of := range map[string]func(*Words) string{"HeldHandOver": (*Words).HeldHandOver, "HeldAskedAgain": (*Words).HeldAskedAgain} {
+	for name, of := range map[string]func(*Words) string{"HeldHandOver": (*Words).HeldHandOver, "HeldAskedAgain": (*Words).HeldAskedAgain,
+		"Connects":         func(w *Words) string { return w.Connects("Shop", "ana@example.com", "Refund") },
+		"Connects, unsaid": func(w *Words) string { return w.Connects("Shop", "", "Refund") }} {
 		seen := map[string]Lang{}
 		for _, l := range langs {
 			line := of(Of(l))

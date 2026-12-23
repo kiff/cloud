@@ -367,3 +367,92 @@ func TestAChangeToATafAtWorkNamesNoConnection(t *testing.T) {
 		t.Fatalf("without them: %d %v", code, out)
 	}
 }
+
+// jobTools is an account whose tools KIFF knows, each by its app's title.
+type jobTools struct {
+	classedTools
+	titles fakeTitles
+}
+
+func (j jobTools) ToolTitles(context.Context, string) (map[string]string, error) {
+	return j.titles, nil
+}
+
+func connectionWords(v map[string]any) (out []string) {
+	lines, _ := v["category_lines"].([]any)
+	for _, l := range lines {
+		if m := l.(map[string]any); m["category"] == "connection" {
+			out = append(out, m["group"].(string)+": "+m["words"].(string))
+		}
+	}
+	return out
+}
+
+// Invariant: what one approval connects is read before it's given: each app, its account and what the taf gets there
+// Category: authority
+// Attack: a draft connects an app its person is never shown, a name in it rewrites the line, or a draft nobody could read is stored to be signed
+// Refused: each connection the version holds has its line, in the reader's language, on the preview and the draft; a draft KIFF has no lines for isn't stored
+func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
+	t.Parallel()
+	tools := jobTools{classedTools{"refund": {Class: "irreversible"}, "refund_mail": {Class: "send", HandsOutRead: true}, "refund_note": {Class: "send", HandsOutRead: true}},
+		fakeTitles{"refund": "Refund a payment", "refund_mail": "Send", "refund_note": "Send"}}
+	mail := ""
+	for _, name := range []string{"refund_mail", "refund_note"} {
+		mail += "  - name: " + name + "\n    allowed_states: [requested]\n    required_permissions: [tools.refund]\n    risk: medium\n    approval: never\n    executor: cloud.proxy\n"
+	}
+	yaml := strings.Replace(refundCentsYAML, "\npermissions:", "\n"+mail+"permissions:", 1)
+	r := &connectRig{draftRig: newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(tools)), t: t}
+	cards := []any{card("rae-refund", "rae"), map[string]any{"id": "rae-mail", "subject": "rae", "domain": "gateway",
+		"grants":     []map[string]any{{"action": "refund_mail"}, {"action": "refund_note"}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}}
+	cs := append(theApps(), agentdrafts.Connect{Grant: "grt_mail", Digest: strings.Repeat("b", 64), App: "Mail {tools}", Tools: []string{"refund_mail", "refund_note"}})
+	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": cs}
+	agent := agentKey(auth.SetupAgentID, "")
+	want := []string{"goes_ahead: Connects Shop (ana@example.com), to use: Refund a payment",
+		"goes_ahead: Connects Mail {tools} (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
+	same := func(where string, v map[string]any, want []string) {
+		t.Helper()
+		if got := connectionWords(v); strings.Join(got, "\n") != strings.Join(want, "\n") {
+			t.Fatalf("%s: %q, want %q", where, got, want)
+		}
+		if all := v["category_lines"].([]any); len(all) <= len(want) {
+			t.Fatalf("%s: the Card's own lines are gone: %v", where, all)
+		}
+	}
+	read := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", body)
+	same("the preview", read, want)
+	code, d := r.submit(agent, withDigests(body, digestsOf(read)))
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, d)
+	}
+	path := "/v1/me/agent-drafts/" + d["id"].(string)
+	same("the draft", doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil), want)
+	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com), zur Nutzung von: Refund a payment",
+		"goes_ahead: Verbindet Mail {tools} (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
+
+	// The sheet's digest is over each connection's line, so another account under it is refused.
+	other := append([]agentdrafts.Connect{}, cs...)
+	other[0].Account = "eve@example.com"
+	swapped := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": other}
+	if code, out := r.submit(agent, withDigests(swapped, digestsOf(read))); code != http.StatusConflict || out["error"] != "rows_changed" {
+		t.Fatalf("another account than the one read: %d %v", code, out)
+	}
+	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
+		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))
+	}
+}
+
+// A draft KIFF can't word is never stored with a connection on it: nobody could read what they'd approve.
+func TestAConnectionNobodyCouldReadIsNotDrafted(t *testing.T) {
+	t.Parallel()
+	r := &connectRig{draftRig: newDraftRig(t, WithMandatesToolTitles(unreadableClasses{})), t: t}
+	if code, out := r.draft(nil); code != http.StatusConflict || out["error"] != errConnectsUnworded {
+		t.Fatalf("%d %v", code, out)
+	}
+	if ds, _ := r.drafts.Waiting(t.Context(), "t1", r.now); len(ds) != 0 {
+		t.Fatalf("stored: %v", ds)
+	}
+	if code, out := r.draft(map[string]any{"connections": nil}); code != http.StatusCreated {
+		t.Fatalf("with none, as before: %d %v", code, out)
+	}
+}

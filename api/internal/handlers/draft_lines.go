@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -254,9 +255,10 @@ func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its
-// group and category, for the apps to head by group; nil when the
-// draft has none or KIFF has no words for one of them.
-func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
+// group and category, for the apps to head by group, with a line first for
+// each connection its approval makes (cs); nil when the draft has none or
+// KIFF has no words for one of them.
+func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
 	var lines []cardlines.Line
 	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil || len(lines) == 0 {
 		return nil
@@ -265,15 +267,19 @@ func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
 	if err != nil {
 		return nil
 	}
-	out := make([]map[string]any, len(lines))
+	out := connectionLines(cs, titles, w)
+	if len(out) != len(cs) {
+		return nil
+	}
 	for i, l := range lines {
-		out[i] = map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		line := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
 		if len(l.Apps) > 0 {
-			out[i]["apps"] = l.Apps
+			line["apps"] = l.Apps
 		}
 		if l.Act != "" {
-			out[i]["act"] = l.Act
+			line["act"] = l.Act
 		}
+		out = append(out, line)
 	}
 	return out
 }
