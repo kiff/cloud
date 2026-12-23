@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
@@ -59,8 +60,11 @@ func worse(a, b Class) Class {
 // (planque's name, before KIFF's suffix), its app when the connection names
 // one, planque's read_only, and the profile's money mark.
 type ClassedTool struct {
-	App      string
-	Name     string
+	App  string
+	Name string
+	// Row is the name its reviewed row is under, where that isn't Name
+	// (Tool.rowName).
+	Row      string
 	ReadOnly bool
 	Money    bool
 	// Destructive is the vendor's destructiveHint: it only raises.
@@ -137,11 +141,17 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 		return ClassRead, ""
 	}
 	c, unknown := ruleClassBy(t)
-	if tc, ok := tableClass(t.App, t.Name); ok {
+	if tc, ok := tableClass(t.App, cmp.Or(t.Row, t.Name)); ok {
 		if tc.rank() > ClassWrite.rank() {
 			// A reviewed table that says irreversible or worse is a signal
 			// of its own: the class no longer rests on "unknown" alone.
 			unknown = false
+		}
+		if unknown && t.Row != "" && t.Row != t.Name {
+			// The review read what the vendor does with the arguments KIFF holds
+			// (rowName): a verb no rule knows says nothing more. A word a rule
+			// does know still raises it.
+			c, unknown = tc, false
 		}
 		c = worse(c, tc)
 	}
@@ -698,7 +708,7 @@ func containsAny(s string, ws []string) bool {
 // NarrowOpenings are the one-value openings the tool's app table gives it,
 // or none: then a Card opens its class whole.
 func (t Tool) NarrowOpenings() []NarrowOpening {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return nil
 	}
@@ -731,7 +741,7 @@ func (t Tool) Class() Class {
 // stands as the worst unless the condition raises it.
 func (t Tool) WorstClass() Class {
 	c := t.Class()
-	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.condition != nil {
+	if tt, ok := tableEntry(t.App, t.rowName()); ok && tt.condition != nil {
 		c = worse(c, worse(tt.condition.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money})))
 	}
 	if t.sheds() && !t.neverCarriesItsFact() {
@@ -786,7 +796,7 @@ func (t Tool) draftFixed() bool {
 	if !strings.HasPrefix(ruleName(t.classedName()), "create_") {
 		return false
 	}
-	if _, ok := tableEntry(t.App, t.classedName()); ok {
+	if _, ok := tableEntry(t.App, t.rowName()); ok {
 		return false
 	}
 	if _, ok := draftEntry(t.App, t.Name); ok {
@@ -802,7 +812,7 @@ func (t Tool) draftFixed() bool {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
+	return ClassedTool{App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -818,7 +828,7 @@ func (t Tool) classReviewed(c Class) bool {
 	if t.Control && OnControlHost(t.UpstreamURL) {
 		return true
 	}
-	tc, ok := tableClass(t.App, t.classedName())
+	tc, ok := tableClass(t.App, t.rowName())
 	return ok && tc == ClassIrreversible
 }
 
@@ -835,7 +845,7 @@ func (t Tool) unproved() bool {
 	if t.Control && OnControlHost(t.UpstreamURL) && controlNamed(ClassedTool{Name: t.classedName(), Control: true}) {
 		return false
 	}
-	_, ok := tableEntry(t.App, t.classedName())
+	_, ok := tableEntry(t.App, t.rowName())
 	return !ok
 }
 
@@ -843,7 +853,7 @@ func (t Tool) unproved() bool {
 // lower this tool's class on a call (create_client_invoice with status:
 // draft).
 func (t Tool) Conditioned() bool {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	return ok && tt.condition != nil
 }
 
@@ -973,6 +983,9 @@ type ClassTable struct {
 		// connection says, and the agent can't set (send_client_invoice:
 		// by_einvoice false, the email channel only).
 		Fixed map[string]any `json:"fixed"`
+		// WhenFixed is the tool with arguments KIFF fixes on every call of it,
+		// where they make each call do less than its worst (rowName).
+		WhenFixed *whenFixed `json:"when_fixed"`
 		// InvoiceAsk is the read that says what an invoice call's owner ask
 		// shows, and a send's recipients on file (invoice_ask.go).
 		InvoiceAsk *invoiceAsk `json:"invoice_ask"`
@@ -1323,7 +1336,7 @@ func loadTables() {
 			if tool.Draft {
 				// A draft only raises: it carries its class, kind and
 				// hands_out, and nothing that answers or lowers a call.
-				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil || tool.WhenFixed != nil {
 					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
 					return
 				}
@@ -1359,6 +1372,14 @@ func loadTables() {
 				tt.args = append(tt.args, c.Argument)
 			}
 			m[tool.Name] = tt
+			if f := tool.WhenFixed; f != nil {
+				if msg := f.fault(tool.Class); msg != "" || tt.fixed != nil || tt.unlessOnly != nil || tt.condition != nil || tt.operation != nil || tt.handsOut != "" {
+					tablesErr = fmt.Errorf("classes/%s: %s has a when_fixed that isn't one %s", e.Name(), tool.Name, msg)
+					return
+				}
+				fixing[t.App+" "+tool.Name] = f.Fixed
+				m[tool.Name+rowWhenFixed] = tableTool{class: f.Class, fixed: f.Fixed, does: f.Does}
+			}
 		}
 		// In the categories' name order, so a tool's recorded openings read
 		// the same at every start.
@@ -1799,7 +1820,7 @@ func moneyArgName(name string) bool {
 
 func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Class, map[string]string, string) {
 	c, by := t.ClassBy()
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok {
 		return c, nil, by
 	}

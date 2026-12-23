@@ -41,7 +41,7 @@ func (t Tool) surelyReads(params map[string]any) bool {
 // makes (contract.PracticeKnown), "" for a tool whose row doesn't say, or that has
 // none.
 func (t Tool) howLookIsKnown() string {
-	row, ok := tableEntry(t.App, t.classedName())
+	row, ok := tableEntry(t.App, t.rowName())
 	if !ok || row.class != ClassRead || row.looksInputs != nil && !t.takesOnly(row.looksInputs) {
 		return ""
 	}
