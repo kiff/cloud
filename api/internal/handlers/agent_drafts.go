@@ -1321,8 +1321,18 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 	if body.As == asTrial {
 		confirm = h.startTrial
 	}
+	// A computer's ask for the held install is taken before the first thing this
+	// yes does, its Card: a cancel that landed first confirms nothing.
+	taken := false
+	if body.Hold != nil {
+		var stop bool
+		if taken, stop = h.takeApproveOnceAsk(w, r, id, tenantID, body.Hold.ID, holdProof(r, id, raw), h.now()); stop {
+			return
+		}
+	}
 	d, status, msg := confirm(r, id, r.PathValue("id"), body.Version)
 	if status != 0 {
+		h.releaseApproveOnceAsk(r, id, tenantID, taken, h.now())
 		writeJSON(w, status, draftError(msg))
 		return
 	}
@@ -1331,7 +1341,11 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 	// The draft is confirmed whatever comes of the hold: the app answers a
 	// hold this didn't take the usual way.
 	if body.Hold != nil {
-		v["hold"] = h.answerDraftHold(w, r, id, *body.Hold, raw)
+		hold := h.answerDraftHold(w, r, id, *body.Hold, raw)
+		if hold["status"] != holdApproved {
+			h.releaseApproveOnceAsk(r, id, tenantID, taken, h.now())
+		}
+		v["hold"] = hold
 	}
 	writeJSON(w, http.StatusOK, v)
 }

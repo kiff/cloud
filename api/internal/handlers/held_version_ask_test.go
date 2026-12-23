@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -15,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -30,7 +32,13 @@ func TestAHeldVersionsAskIsAnsweredByItsCardsOneYes(t *testing.T) {
 	store := asks.NewMemoryStore()
 	r := newDraftRigOn(t, stubDomainSource{yaml: refundCentsYAML}, WithMandatesAsks(asks.Closer{Store: store}))
 	r.startRae()
-	policed := auth.DefaultRoutePolicy().WithAsks(asks.Closer{Store: store}).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
+	// late runs once the policy has looked at the ask, before the confirm is handled.
+	var late func()
+	policed := auth.DefaultRoutePolicy().WithAsks(lookedAt{asks.Closer{Store: store}, func() {
+		if late != nil {
+			late()
+		}
+	}}).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
 	phone := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodSession, MemberRole: membership.RoleAdmin,
@@ -59,17 +67,20 @@ func TestAHeldVersionsAskIsAnsweredByItsCardsOneYes(t *testing.T) {
 	for name, c := range map[string]struct {
 		as        auth.Identity
 		names     func(asked, another mandate.Exception) any // the hold the confirm names
-		cancelled bool
+		cancelled string                                     // when the computer cancels: "before" the request, "between" the policy's look and the confirm
+		version   string                                     // the draft's version the confirm names; "" for its own
 		code      int
 		says      string
 		ask       string
 		approved  bool
 	}{
-		"its own hold":        {phone, func(a, _ mandate.Exception) any { return a }, false, http.StatusOK, asks.ClosedDone, asks.StatusDone, true},
-		"another version":     {phone, func(_, b mandate.Exception) any { return b }, false, http.StatusOK, asks.ClosedChanged, asks.StatusOpen, false},
-		"no hold":             {phone, func(_, _ mandate.Exception) any { return nil }, false, http.StatusOK, asks.ClosedChanged, asks.StatusOpen, false},
-		"another phone":       {other, func(a, _ mandate.Exception) any { return a }, false, http.StatusOK, asks.ClosedNone, asks.StatusOpen, true},
-		"the computer's gone": {phone, func(a, _ mandate.Exception) any { return a }, true, http.StatusConflict, asks.ClosedCancelled, asks.StatusCancelled, false},
+		"its own hold":        {phone, func(a, _ mandate.Exception) any { return a }, "", "", http.StatusOK, asks.ClosedDone, asks.StatusDone, true},
+		"another version":     {phone, func(_, b mandate.Exception) any { return b }, "", "", http.StatusOK, asks.ClosedChanged, asks.StatusOpen, false},
+		"no hold":             {phone, func(_, _ mandate.Exception) any { return nil }, "", "", http.StatusOK, asks.ClosedChanged, asks.StatusOpen, false},
+		"another phone":       {other, func(a, _ mandate.Exception) any { return a }, "", "", http.StatusOK, asks.ClosedNone, asks.StatusOpen, true},
+		"cancelled between":   {phone, func(a, _ mandate.Exception) any { return a }, "between", "", http.StatusConflict, asks.ClosedCancelled, asks.StatusCancelled, false},
+		"a stale draft":       {phone, func(a, _ mandate.Exception) any { return a }, "", "sha256:00", http.StatusConflict, asks.ClosedChanged, asks.StatusOpen, false},
+		"the computer's gone": {phone, func(a, _ mandate.Exception) any { return a }, "before", "", http.StatusConflict, asks.ClosedCancelled, asks.StatusCancelled, false},
 	} {
 		asked, another := held("p-"+name), held("p-other-"+name)
 		a := asks.Ask{ID: asks.NewID(), Tenant: "t1", Subject: "alice", Computer: "dev_pc " + name, Phone: "dev_phone", Service: asks.ServiceKIFF, Method: http.MethodPost,
@@ -77,17 +88,22 @@ func TestAHeldVersionsAskIsAnsweredByItsCardsOneYes(t *testing.T) {
 		if err := store.Open(t.Context(), a, r.now); err != nil {
 			t.Fatal(err)
 		}
-		if c.cancelled {
+		cancel := func() {
 			if _, err := store.Cancel(t.Context(), a.ID, "t1", a.Computer, r.now); err != nil {
-				t.Fatal(err)
+				t.Error(err)
 			}
+		}
+		if late = nil; c.cancelled == "between" {
+			late = cancel
+		} else if c.cancelled == "before" {
+			cancel()
 		}
 		max += 1000
 		code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", max)}})
 		if code != http.StatusCreated {
 			t.Fatalf("drafting: %d %v", code, d)
 		}
-		sent := map[string]any{"version": d["version"]}
+		sent := map[string]any{"version": cmp.Or(c.version, d["version"].(string))}
 		if h, ok := c.names(asked, another).(mandate.Exception); ok {
 			sent["hold"] = map[string]any{"id": h.ID, "accounting_version": h.AccountingVersion}
 		}
@@ -106,8 +122,23 @@ func TestAHeldVersionsAskIsAnsweredByItsCardsOneYes(t *testing.T) {
 		if got, err := store.Get(context.Background(), a.ID, r.now); err != nil || got.Status != c.ask {
 			t.Errorf("%s: the ask is %q (%v), want %q", name, got.Status, err, c.ask)
 		}
+		if now, _ := r.drafts.Get(t.Context(), "t1", d["id"].(string)); (now.Status == agentdrafts.Confirmed) != (c.code == http.StatusOK) {
+			t.Errorf("%s: the draft is %s", name, now.Status)
+		}
 		if e, _ := r.store.Exception(t.Context(), "t1", asked.ID); (e.Status == mandate.ExceptionApproved) != c.approved {
 			t.Errorf("%s: the hold the ask names is %s", name, e.Status)
 		}
 	}
+}
+
+// lookedAt is a closer that says when it has looked at an ask.
+type lookedAt struct {
+	asks.Closer
+	then func()
+}
+
+func (l lookedAt) CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
+	status, err := l.Closer.CloseAsk(ctx, id, tenant, phone, service, method, path, bodySHA256, now)
+	l.then()
+	return status, err
 }
