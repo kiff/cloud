@@ -82,3 +82,7 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS approval JSONB NULL
 -- NULL and '' for a draft made from Cards.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rules JSONB NULL;
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rules_digest TEXT NOT NULL DEFAULT '';
+-- Which of the account's tools each rule is for, and what of the rules was the assistant's idea ('[]': nothing was). NULL
+-- until it's said, on its owner's own session.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rule_actions JSONB NULL;
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS suggested JSONB NULL;

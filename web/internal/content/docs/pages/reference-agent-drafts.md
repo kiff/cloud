@@ -86,10 +86,25 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
 The answer has the `rules`, their `rules_digest`, and `holds`: for each tool
 of the agent, what its Cards do once the draft is confirmed, those that stand
 included. `each_call` is `runs`, `asks`, `some` (KIFF asks about some of its
-calls) or `refused`. `limits` are the figures, `wait_seconds` how long a
-question waits, and `opens` and `ceiling` what KIFF added. `holds` is read
+calls) or `refused`. `limits` are the figures, each with the
+`wait_seconds` of its own questions where past it a call asks; the tool's
+`wait_seconds` is the shortest, and `opens` and `ceiling` what KIFF added. `holds` is read
 from the Cards, never from the rules, so compare the two before you take a
 yes. When it isn't there, KIFF couldn't say it: don't take one.
+
+**What was the assistant's idea is said by the person's side.** A draft an
+agent submits answers `missing: ["suggested"]`, and isn't confirmed or tried
+before that's said. On the person's own session,
+`POST /v1/me/agent-drafts/{id}/complete` takes `{version, suggested}`:
+`suggested` lists each `tool` (with its `on`), or one `limit` of its rule by
+its place, that they didn't ask for themselves. An empty list says nothing
+was. It's said once, and answers the draft at a new version, whose lines and
+`holds` are marked `suggested`. An agent's key can't call it, and a
+`suggested` it sends in a draft is dropped. Someone who may confirm sends
+`suggested` with the draft itself. A mark that none of the draft's Cards
+holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
+that asks, on a tool whose every call asks already, is on no Card. Say the
+others again without it.
 
 `rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
 as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's

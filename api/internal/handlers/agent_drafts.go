@@ -96,6 +96,7 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/agent-drafts/restore", h.restoreDraft)
 	mux.HandleFunc("POST /v1/me/agent-drafts/preview", h.previewDraft)
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.redraftDraft)
+	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/complete", h.completeDraft)
 	mux.HandleFunc("GET /v1/me/agent-drafts", h.waitingDrafts)
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}", h.getDraft)
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}/approval", h.draftApproval)
@@ -126,6 +127,9 @@ type agentDraftBody struct {
 	// Actions are which of the account's tools each rule is for, beside the
 	// rules since nobody agreed to those names.
 	Actions []cardrules.Action `json:"actions,omitempty"`
+	// Suggested is what of the rules was the assistant's idea, an empty list
+	// where nothing was: taken from one who may confirm alone (draft_marks.go).
+	Suggested *[]ruleMark `json:"suggested,omitempty"`
 	// NoTools asks for an agent that holds no Card (kiff/agents#91): the
 	// setup agent, which acts through planque and drafts, never through an
 	// account's tools. Confirming it mints its key and issues nothing. A
@@ -192,7 +196,7 @@ type draftPlan struct {
 // owner read them (asRead). Every door that signs one takes it from here:
 // confirming it and trying it.
 func (h *MandatesHandler) storedDraft(r *http.Request, tenantID string, d agentdrafts.D) (draftPlan, int, string) {
-	r = withRules(r, rulesKept{raw: d.Rules, digest: d.RulesDigest})
+	r = withRules(r, keptOf(d))
 	var raw []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &raw)
 	// A draft is stored with no Cards when it asked for no tools, or only takes some away.
@@ -719,13 +723,13 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 		d.Lines, _ = json.Marshal(drawn)
 	}
 	ruled := rulesFrom(r)
-	d.Rules, d.RulesDigest = ruled.raw, ruled.digest
+	d.Rules, d.RulesDigest, d.RuleActions, d.Suggested = ruled.raw, ruled.digest, ruled.actions, ruled.suggested
 	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
 	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "holds"} {
+	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "holds"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
@@ -766,6 +770,10 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	}
 	// One that connects an app is confirmed on its own, by a signature over the version that names it.
 	if len(connectsFrom(r)) > 0 {
+		confirm = false
+	}
+	// Nor one that doesn't say yet what was the assistant's idea.
+	if d.Unmarked() {
 		confirm = false
 	}
 	if confirm && !criticallySigned(r) {
@@ -899,13 +907,22 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
 	if ruled.digest != "" {
-		d.Rules, d.RulesDigest, d.Version = ruled.raw, ruled.digest, agentdrafts.VersionRuled(d.Version, ruled.digest)
+		d.Rules, d.RulesDigest, d.RuleActions = ruled.raw, ruled.digest, ruled.actions
+		d.Version = agentdrafts.VersionRuled(d.Version, ruled.digest, ruled.actions)
+		if ruled.suggested != nil {
+			d = d.Marked(ruled.suggested)
+		}
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
 		if status, msg := connectsRefusal(cs, plan, len(lines) > 0); status != 0 {
 			return agentdrafts.D{}, "", status, msg
 		}
 		d.Connect(cs)
+	}
+	if ruled.suggested != nil {
+		if refusal := h.marksUnheld(r, tenantID, d); refusal != nil {
+			return agentdrafts.D{}, "", refusal.status, refusal.message()
+		}
 	}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		if replaces != nil {
@@ -1042,10 +1059,16 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	if d.RulesDigest != "" {
-		v["rules"], v["rules_digest"] = d.Rules, d.RulesDigest
+		v["rules"], v["rules_digest"], v["actions"] = d.Rules, d.RulesDigest, d.RuleActions
+		if d.Unmarked() {
+			v["missing"] = []string{"suggested"}
+		} else {
+			v["suggested"] = d.Suggested
+		}
 		// What its Cards hold, until they're answered; after that the agent's own Cards say it.
 		if waits := d.Status == "" || d.Status == agentdrafts.Draft || d.Status == agentdrafts.Trying; waits && len(drafted) == len(cards) {
 			if held := h.heldByRules(r, tenantID, d.AgentID, drafted); held != nil {
+				markHeld(held, marksOf(d))
 				v["holds"] = held
 			}
 		}
@@ -1173,6 +1196,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	terms := withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
+	terms = markTerms(terms, shownCards, drafted, d, wordsIn(replyLanguage(r)))
 	for _, c := range shownCards {
 		dropRoomKept(c)
 		delete(c, holdKeptKey)
@@ -1511,6 +1535,9 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	}
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
+	}
+	if cur.Unmarked() {
+		return agentdrafts.D{}, http.StatusConflict, errUnmarked
 	}
 	plan, status, msg := h.storedDraft(r, tenantID, cur)
 	if status != 0 {
@@ -1964,7 +1991,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Drafted again, it's still the draft of the rules its owner agreed.
-	r = withRules(r, rulesKept{raw: d.Rules, digest: d.RulesDigest})
+	r = withRules(r, keptOf(d))
 	// A restore drafted again still retires what the version didn't hold.
 	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, retiringOf(d))
 }
