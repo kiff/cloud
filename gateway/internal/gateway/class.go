@@ -955,7 +955,7 @@ type ClassTable struct {
 	// and what they read (onlyLooks): on planque's grants each is a read,
 	// whatever its name says.
 	OnlyLooks *onlyLooks `json:"only_looks"`
-	Tools []struct {
+	Tools     []struct {
 		Name      string          `json:"name"`
 		Class     Class           `json:"class"`
 		Condition *classCondition `json:"condition"`
