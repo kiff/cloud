@@ -604,7 +604,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"no_tools", "revision", "retires", "category_lines"} {
+	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
@@ -1047,6 +1047,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		drawn = h.pickedLines(r, tenantID, d, v, picks)
 	}
 	withTerms(v, drawn, terms)
+	withTermsByCard(v, shownCards, terms)
 	if picks != nil {
 		return v, picks.missing(picked)
 	}

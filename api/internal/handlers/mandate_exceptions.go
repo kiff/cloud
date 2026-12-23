@@ -392,12 +392,24 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	if status != mandate.ExceptionConsumed && status != mandate.ExceptionRejected {
 		stored = ""
 	}
-	es, err := h.store.Exceptions(r.Context(), tenantID, stored)
+	now := h.now()
+	var es []mandate.Exception
+	if s := r.URL.Query().Get("since"); s == "" {
+		es, err = h.store.Exceptions(r.Context(), tenantID, stored)
+	} else {
+		// Only the questions that ran out from then on: the store finds them,
+		// so an account's whole past isn't read for its last week.
+		since, bad := time.Parse(time.RFC3339, s)
+		if bad != nil || status != mandate.ExceptionExpired {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "since is an RFC 3339 time, and goes with status=expired alone"})
+			return
+		}
+		es, err = h.store.RanOut(r.Context(), tenantID, since, now)
+	}
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list exceptions failed"})
 		return
 	}
-	now := h.now()
 	projections := make([]mandate.ExceptionProjection, 0, len(es))
 	fresh := make([]mandate.Exception, 0, len(es))
 	for _, e := range es {

@@ -59,7 +59,11 @@ refuses a Card outside it whatever a client draws.
 
 ## Held calls
 
-`GET /v1/me/card-exceptions` and `/{id}` describe a held call:
+`GET /v1/me/card-exceptions` lists an account's held calls, or with
+`status` those of one state. `status=expired&since=<RFC 3339 time>` lists
+only the ones whose wait ended, unanswered, from that time on.
+
+It and `/{id}` describe a held call:
 
 - `summary`: the tool's title ("Refund a payment");
 - `amount` (`{minor, unit, scale}`) and `amount_text` ("$45");
