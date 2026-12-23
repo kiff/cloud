@@ -1,6 +1,9 @@
 package handlers
 
 import (
+	"encoding/json"
+	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -45,5 +48,44 @@ func TestAToolHeldForAnArgumentSaysWhichCallsAsk(t *testing.T) {
 		if groups, _ := groupsOf(t, out); groups["data_out"] != c.out || groups["change"] != c.changes {
 			t.Errorf("%s: %d %v, want data out %q, changes %q: %v", name, code, groups, c.out, c.changes, out["error"])
 		}
+	}
+}
+
+// Invariant: a person's lines name the app each is about, as its relay calls it, and call a delete a delete
+// Category: words
+// Attack: a parent signs "change something: goes ahead", and can't tell that it's their calendar, or that something else is deleted
+// Refused: an app nobody named is named by nobody: the line then speaks of its kind alone
+func TestADraftsLinesNameTheApp(t *testing.T) {
+	t.Parallel()
+	draw := func(event tooloutcome.ToolClass) []string {
+		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"update_note": event,
+			"mystery_tool": {Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}}))
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
+			map[string]any{"id": "rae-dates", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": "update_note", "opens": []map[string]any{{"class": event.Class}}}},
+				"aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}},
+			map[string]any{"id": "rae-mail", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": "mystery_tool"}},
+				"aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}}}})
+		var out map[string]any
+		if _ = json.Unmarshal(rr.Body.Bytes(), &out); rr.Code != http.StatusOK || out["category_lines"] == nil {
+			t.Fatalf("%d %v", rr.Code, out)
+		}
+		var said []string
+		for _, l := range out["category_lines"].([]any) {
+			said = append(said, l.(map[string]any)["words"].(string))
+		}
+		return said
+	}
+	date := tooloutcome.ToolClass{Class: "irreversible", Known: true, Sheds: true, HandsOut: true, HandsOutRead: true, AppName: "Google Calendar"}
+	if got := draw(date); !slices.Equal(got[:3], []string{"Read in Outlook: goes ahead", "Add or change something in Google Calendar: goes ahead",
+		"Share something, or invite someone or let them in, with Google Calendar: asks you first"}) {
+		t.Errorf("a date: %q", got)
+	}
+	bin := tooloutcome.ToolClass{Class: "delete", Known: true, HandsOutRead: true, AppName: "Google Calendar"}
+	if got := draw(bin); got[1] != "Delete something in Google Calendar: goes ahead" {
+		t.Errorf("a delete the person opened and counted: %q", got)
+	}
+	date.AppName = ""
+	if got := draw(date); got[1] != "Change something: goes ahead" {
+		t.Errorf("an app nobody named: %q", got)
 	}
 }

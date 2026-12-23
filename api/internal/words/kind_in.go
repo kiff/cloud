@@ -52,25 +52,25 @@ type kindIn struct {
 
 var kindsIn = map[*Words]kindIn{
 	&en: {read: "Read in %s", change: "Add or change something in %s", delete: "Delete something in %s", deleteAny: "Delete something",
-		send: "Send with %s", dataOut: "Share something, or let someone in, with %s", money: "Move money with %s"},
+		send: "Send with %s", dataOut: "Share something, or invite someone or let them in, with %s", money: "Move money with %s"},
 	&de: {read: "In %s lesen", change: "In %s etwas hinzufügen oder ändern", delete: "In %s etwas löschen", deleteAny: "Etwas löschen",
-		send: "Mit %s senden", dataOut: "Mit %s etwas teilen oder jemandem Zugang geben", money: "Mit %s Geld bewegen"},
+		send: "Mit %s senden", dataOut: "Mit %s etwas teilen, jemanden einladen oder Zugang geben", money: "Mit %s Geld bewegen"},
 	&es: {read: "Leer en %s", change: "Añadir o cambiar algo en %s", delete: "Borrar algo en %s", deleteAny: "Borrar algo",
-		send: "Enviar con %s", dataOut: "Compartir algo o dar acceso a alguien con %s", money: "Mover dinero con %s"},
+		send: "Enviar con %s", dataOut: "Compartir algo, o invitar o dar acceso a alguien, con %s", money: "Mover dinero con %s"},
 	&fr: {read: "Lire dans %s", change: "Ajouter ou modifier quelque chose dans %s", delete: "Supprimer quelque chose dans %s", deleteAny: "Supprimer quelque chose",
-		send: "Envoyer avec %s", dataOut: "Partager quelque chose ou donner accès à quelqu'un avec %s", money: "Déplacer de l'argent avec %s"},
+		send: "Envoyer avec %s", dataOut: "Partager quelque chose, ou inviter quelqu'un ou lui donner accès, avec %s", money: "Déplacer de l'argent avec %s"},
 	&it: {read: "Leggere in %s", change: "Aggiungere o modificare qualcosa in %s", delete: "Eliminare qualcosa in %s", deleteAny: "Eliminare qualcosa",
-		send: "Inviare con %s", dataOut: "Condividere qualcosa o dare accesso a qualcuno con %s", money: "Spostare denaro con %s"},
+		send: "Inviare con %s", dataOut: "Condividere qualcosa, o invitare o dare accesso a qualcuno, con %s", money: "Spostare denaro con %s"},
 	&nl: {read: "Lezen in %s", change: "Iets toevoegen of wijzigen in %s", delete: "Iets verwijderen in %s", deleteAny: "Iets verwijderen",
-		send: "Versturen met %s", dataOut: "Iets delen of iemand toegang geven met %s", money: "Geld verplaatsen met %s"},
+		send: "Versturen met %s", dataOut: "Iets delen, of iemand uitnodigen of toegang geven, met %s", money: "Geld verplaatsen met %s"},
 	&pl: {read: "Odczyt: %s", change: "Dodawanie lub zmiana: %s", delete: "Usuwanie: %s", deleteAny: "Usuwanie czegoś",
-		send: "Wysyłanie: %s", dataOut: "Udostępnianie lub dawanie dostępu: %s", money: "Przesyłanie pieniędzy: %s"},
+		send: "Wysyłanie: %s", dataOut: "Udostępnianie, zapraszanie lub dawanie dostępu: %s", money: "Przesyłanie pieniędzy: %s"},
 	&pt: {read: "Ler em %s", change: "Acrescentar ou alterar algo em %s", delete: "Eliminar algo em %s", deleteAny: "Eliminar algo",
-		send: "Enviar com %s", dataOut: "Partilhar algo ou dar acesso a alguém com %s", money: "Movimentar dinheiro com %s"},
+		send: "Enviar com %s", dataOut: "Partilhar algo, ou convidar ou dar acesso a alguém, com %s", money: "Movimentar dinheiro com %s"},
 }
 
 // kindsInLang are the languages beyond the eight.
 var kindsInLang = map[Lang]kindIn{
 	"pt-BR": {read: "Ler no %s", change: "Adicionar ou alterar algo no %s", delete: "Excluir algo no %s", deleteAny: "Excluir algo",
-		send: "Enviar com %s", dataOut: "Compartilhar algo ou dar acesso a alguém com %s", money: "Movimentar dinheiro com %s"},
+		send: "Enviar com %s", dataOut: "Compartilhar algo, ou convidar ou dar acesso a alguém, com %s", money: "Movimentar dinheiro com %s"},
 }
