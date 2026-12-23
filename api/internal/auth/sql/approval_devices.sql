@@ -57,6 +57,10 @@ ALTER TABLE cloud_meta.approval_devices ADD COLUMN IF NOT EXISTS key_store TEXT 
 -- by such a computer.
 ALTER TABLE cloud_meta.approval_devices ADD COLUMN IF NOT EXISTS says_who_asks BOOLEAN NOT NULL DEFAULT false;
 
+-- Whether the phone's app draws a held version of a taf that a computer asks
+-- for, said the same way. A phone that didn't isn't asked for one.
+ALTER TABLE cloud_meta.approval_devices ADD COLUMN IF NOT EXISTS draws_versions BOOLEAN NOT NULL DEFAULT false;
+
 -- A person's devices on an account, for the list and for the verify API.
 CREATE INDEX IF NOT EXISTS approval_devices_person_idx
     ON cloud_meta.approval_devices (tenant_id, subject) WHERE revoked_at IS NULL;
