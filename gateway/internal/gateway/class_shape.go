@@ -336,12 +336,9 @@ func (t Tool) answerHandsOut() bool {
 	return t.HandOver || key || link && !t.linksLeftOut()
 }
 
-// rowLeavesOut are the fields the relay leaves out of t's answer because t's reviewed row names them (link_in), each a path
-// of names; none for a tool whose answer comes whole: any but a look somebody read, on one of planque's grants (onlyLooksAt).
+// rowLeavesOut are the fields t's reviewed row says a way in is in (link_in), each a path of names. The relay leaves them
+// out of a look's answer; whether this answer is one is linksLeftOut's to say, and where it isn't, they hold as links do.
 func (t Tool) rowLeavesOut() [][]string {
-	if !onlyLooksAt(t.classedTool()) {
-		return nil
-	}
 	row, _ := tableEntry(t.App, t.rowName())
 	var out [][]string
 	for _, field := range row.linkIn {
