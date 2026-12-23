@@ -3,7 +3,9 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -221,5 +223,79 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	}
 	if code, out, _ := send(admin(), http.MethodPost, "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete", complete(home)); code != http.StatusBadRequest || out["error"] != errNothingDelivered {
 		t.Errorf("an address said of a draft that buys nothing: %d %v", code, out)
+	}
+}
+
+// Invariant: who a person's orders are in the name of, and what their invoices say, are read by them and by the agent that fills in the shop's form
+// Category: a person's data
+// Attack: the assistant that set the Card up, or a model on a voice call, reads a name, an email, a phone or a company's address
+// from the Card in force; or from a draft, when the Cards beside it can't be read
+// Refused: each reads "the details you saved", on the lines and in the data; and a draft is answered with no line then
+func TestABuyersDetailsAreReadByTheirAgentAlone(t *testing.T) {
+	r := newDraftRigOn(t, gatewayDomainSource{stubDomainSource{yaml: browserPayYAML}}, WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+		return purchase.Availability{Available: true, Country: "FR"}, nil
+	}))
+	var card map[string]any
+	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"shop","domain":"gateway","grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],
+		"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"categories":["stationery_stores_office_and_school_supply_stores"],
+		"deliver_to":{"name":"Ana Roy","line1":"14 Rue des Lilas","postal_code":"69003","city":"Lyon","country":"FR"},
+		"deliver_also":[{"line1":"9 Quai Nord","postal_code":"75001","city":"Paris","country":"FR"}],
+		"buyer":{"name":"Ana Roy","email":"ana@example.test","phone":"+33612345678"},
+		"invoice":{"name":"Roy SARL","address":{"line1":"3 Place Carnot","postal_code":"69002","city":"Lyon","country":"FR"},"vat_number":"FR12345678901"}}}],
+		"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`), &card); err != nil {
+		t.Fatal(err)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusCreated {
+		t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
+	}
+	theirs := []string{"Ana Roy", "14 Rue des Lilas", "9 Quai Nord", "ana@example.test", "33612345678", "Roy SARL", "3 Place Carnot", "FR12345678901"}
+	coach, call := agentKey(auth.SetupAgentID, ""), admin()
+	coach.Roles = append(coach.Roles, auth.RoleSetupReader)
+	call.SessionPurpose, call.SessionAgent = auth.SessionPurposeVoice, "shop"
+	for who, c := range map[string]struct {
+		id    auth.Identity
+		path  string
+		whole bool
+	}{
+		"the assistant":       {coach, "/v1/me/card?agent=shop", false},
+		"a voice call":        {call, "/v1/me/mandates", false},
+		"its owner":           {admin(), "/v1/me/mandates", true},
+		"the agent that buys": {agentKey("shop", ""), "/v1/me/card", true},
+	} {
+		rr := do(t, r.mux, c.id, http.MethodGet, c.path, nil)
+		raw := rr.Body.String()
+		if rr.Code != http.StatusOK || !strings.Contains(raw, "up to €5 a purchase") {
+			t.Fatalf("%s reads the Card: %d %s", who, rr.Code, raw)
+		}
+		for _, x := range theirs {
+			if strings.Contains(raw, x) != c.whole {
+				t.Errorf("%s: %q read is %v, want %v: %s", who, x, !c.whole, c.whole, raw)
+			}
+		}
+		if !c.whole && (strings.Count(raw, savedDetails) < 2 || !strings.Contains(raw, savedAddress)) {
+			t.Errorf("%s isn't told that they're saved: %s", who, raw)
+		}
+	}
+}
+
+// unreadStore answers no Card: its database is away.
+type unreadStore struct{ mandate.Store }
+
+func (unreadStore) List(context.Context, string) ([]mandate.Mandate, error) {
+	return nil, errors.New("away")
+}
+
+func TestADraftIsAnsweredWithNoLineWhenTheCardsBesideItArentRead(t *testing.T) {
+	h := &MandatesHandler{store: unreadStore{}}
+	v := map[string]any{"id": "drf_1", "status": "draft", "version": "v", "category_lines": []any{map[string]any{"words": "delivers only to: 14 Rue des Lilas"}}}
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	as := func(id auth.Identity) string {
+		return mustJSON(t, h.asReadBy(r.WithContext(auth.WithIdentity(r.Context(), id)), "t1", v))
+	}
+	if got := as(agentKey("shop", "")); strings.Contains(got, "Lilas") || !strings.Contains(got, "drf_1") {
+		t.Errorf("an agent's key, with the Cards unread: %s", got)
+	}
+	if got := as(admin()); !strings.Contains(got, "Lilas") {
+		t.Errorf("its owner: %s", got)
 	}
 }

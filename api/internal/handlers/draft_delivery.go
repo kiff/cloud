@@ -18,11 +18,13 @@ import (
 )
 
 // Where a purchase is delivered is its owner's own: said on their session and never by an agent's key, in full on the line
-// they sign, and never shown to another agent, the assistant that set the Card up included.
+// they sign, and never shown to another agent, the assistant that set the Card up included. So are the name, the email and
+// the phone their orders are in, and what their invoices say.
 
 const (
 	errNothingDelivered = "no Card of this draft buys, so nothing of it is delivered anywhere; leave deliver_to out"
 	savedAddress        = "the address you saved"
+	savedDetails        = "the details you saved"
 )
 
 // buysIn says whether one of cards buys, and whether where that's delivered isn't said.
@@ -95,71 +97,74 @@ func (h *MandatesHandler) asReadBy(r *http.Request, tenantID string, v map[strin
 	if err == nil && id.AgentID == "" && !id.IsVoice() {
 		return v
 	}
-	// A line may name an address in force beside the one drafted.
-	inForce, _ := h.store.List(r.Context(), tenantID)
-	return withoutAddress(v, inForce...)
+	// A line may name what's in force beside what's drafted. Unread, nothing says which of the lines do, so none is answered.
+	inForce, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		return map[string]any{"id": v["id"], "agent_id": v["agent_id"], "status": v["status"], "version": v["version"]}
+	}
+	return withoutTheirs(v, inForce...)
 }
 
-// withoutAddress is v, as it's answered, with every delivery address in it, and each line that holds one, said as savedAddress.
-func withoutAddress(v map[string]any, also ...mandate.Mandate) map[string]any {
+// withoutTheirs is v, as it's answered, with what its owner saved of themselves left out: each delivery address, who orders
+// are in the name of, and what invoices say, and each line that holds one, said as savedAddress or savedDetails.
+func withoutTheirs(v map[string]any, also ...mandate.Mandate) map[string]any {
 	b, err := json.Marshal(v)
 	var out map[string]any
 	if err != nil || json.Unmarshal(b, &out) != nil {
 		return map[string]any{}
 	}
-	lines := map[string]bool{}
-	line := func(a map[string]any) string {
-		return cardwords.AddressLine(jsonStr(a["name"]), jsonStr(a["line1"]), jsonStr(a["line2"]), jsonStr(a["postal_code"]), jsonStr(a["city"]), jsonStr(a["region"]), jsonStr(a["country"]))
+	said := map[string]string{} // a line as it's drawn, and what's said in its place
+	read := func(rule any) {
+		p := shownPurchase(rule)
+		if p == nil {
+			return
+		}
+		for _, l := range strings.Split(p.DeliverTo, cardwords.AddressesLine([]string{"", ""})) {
+			said[l] = savedAddress
+		}
+		said[p.Buyer], said[p.Invoice] = savedDetails, savedDetails
 	}
 	for _, m := range also {
 		for _, g := range m.Grants {
-			if g.Purchase == nil {
-				continue
-			}
-			for _, a := range g.Purchase.Addresses() {
-				lines[cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country)] = true
+			if g.Purchase != nil {
+				read(purchaseBody(g.Purchase))
 			}
 		}
 	}
-	var hide func(x any) any
-	hide = func(x any) any {
+	var hide func(x any)
+	hide = func(x any) {
 		switch x := x.(type) {
 		case map[string]any:
+			read(x)
 			for k, e := range x {
-				switch k {
-				case "deliver_to":
-					if a, ok := e.(map[string]any); ok {
-						lines[line(a)] = true
-						x[k] = map[string]any{"line1": savedAddress}
-						continue
-					}
-				case "deliver_also":
-					as := jsonObjects(e)
-					for _, a := range as {
-						lines[line(a)] = true
-					}
-					x[k] = slices.Repeat([]any{map[string]any{"line1": savedAddress}}, len(as))
-					continue
+				one, _ := e.(map[string]any)
+				switch {
+				case k == "deliver_to" && one != nil:
+					x[k] = map[string]any{"line1": savedAddress}
+				case k == "deliver_also":
+					x[k] = slices.Repeat([]any{map[string]any{"line1": savedAddress}}, len(jsonObjects(e)))
+				case (k == "buyer" || k == "invoice") && one != nil:
+					x[k] = map[string]any{"name": savedDetails}
+				default:
+					hide(e)
 				}
-				x[k] = hide(e)
 			}
 		case []any:
 			for i := range x {
-				x[i] = hide(x[i])
+				hide(x[i])
 			}
 		}
-		return x
 	}
 	hide(out)
-	delete(lines, "")
+	delete(said, "")
 	// The longest first, so none is left with a part of another beside it.
-	all := slices.SortedFunc(maps.Keys(lines), func(a, b string) int { return len(b) - len(a) })
+	all := slices.SortedFunc(maps.Keys(said), func(a, b string) int { return len(b) - len(a) })
 	var say func(x any) any
 	say = func(x any) any {
 		switch x := x.(type) {
 		case string:
 			for _, l := range all {
-				x = strings.ReplaceAll(x, l, savedAddress)
+				x = strings.ReplaceAll(x, l, said[l])
 			}
 			return x
 		case map[string]any:
