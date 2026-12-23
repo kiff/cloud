@@ -3,6 +3,7 @@ package asks
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -850,6 +851,86 @@ func TestStaleAsksFromOneComputerAreCapped(t *testing.T) {
 			later := time.Date(2026, 12, 18, 15, 0, 30, 0, time.UTC)
 			if err := s.Open(ctx, planque("later", later), later); err != nil {
 				t.Fatalf("after the window: %v", err)
+			}
+		})
+	}
+}
+
+// A person's computers nobody paired share one count, in each store: one ask
+// open among them, a wait that grows, and a pause only the phone ends, by its
+// lift or its signed yes. Another person's, and a paired computer, have
+// nothing to do with it.
+func TestAPersonsUnpairedAsksAreCountedTogether(t *testing.T) {
+	ctx := context.Background()
+	t0 := time.Date(2026, 12, 23, 13, 0, 0, 0, time.UTC)
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			now := t0
+			n := 0
+			open := func(computer, subject string) (string, error) {
+				n++
+				a := ask(fmt.Sprintf("u%d", n), computer, now)
+				a.Subject, a.UnpairedSince = subject, &t0
+				return a.ID, s.Open(ctx, a, now)
+			}
+			miss := func(computer string) {
+				t.Helper()
+				id, err := open(computer, "u")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := open("dev_other", "u"); !errors.Is(err, ErrOpen) {
+					t.Fatalf("a second at once: %v", err)
+				}
+				if got, err := s.Get(ctx, id, now); err != nil || got.UnpairedSince == nil || !got.UnpairedSince.Equal(t0) {
+					t.Fatalf("read back: %+v %v", got, err)
+				}
+				if _, err := s.Decline(ctx, id, "t1", "dev_phone", now); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var wait *WaitError
+			miss("dev_a")
+			if _, err := open("dev_b", "u"); !errors.As(err, &wait) || !wait.Until.Equal(now.Add(time.Minute)) {
+				t.Fatalf("a new computer after one miss: %v", err)
+			}
+			if id, err := open("dev_c", "u_bo"); err != nil {
+				t.Fatalf("another person: %v", err)
+			} else if _, err := s.Decline(ctx, id, "t1", "dev_phone", now); err != nil {
+				t.Fatal(err)
+			}
+			now = now.Add(time.Minute)
+			miss("dev_b")
+			if _, err := open("dev_b", "u"); !errors.As(err, &wait) || !wait.Until.Equal(now.Add(10*time.Minute)) {
+				t.Fatalf("after two: %v", err)
+			}
+			now = now.Add(10 * time.Minute)
+			miss("dev_c")
+			now = now.Add(30 * 24 * time.Hour)
+			if _, err := open("dev_d", "u"); !errors.Is(err, ErrPaused) {
+				t.Fatalf("a month after three: %v", err)
+			}
+			if err := s.Open(ctx, ask("paired", "dev_mac", now), now); err != nil {
+				t.Fatalf("a paired computer: %v", err)
+			}
+			if err := s.LiftPause(ctx, "t1", UnpairedPause("u"), now); err != nil {
+				t.Fatal(err)
+			}
+			now = now.Add(time.Second)
+			miss("dev_d")
+			now = now.Add(time.Minute)
+			id, err := open("dev_d", "u")
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, _ := s.Get(ctx, id, now)
+			if _, closed, err := s.Close(ctx, id, "dev_phone", got.Method, got.Path, got.BodySHA256, now); err != nil || !closed {
+				t.Fatalf("the phone's yes: %v %v", closed, err)
+			}
+			now = now.Add(time.Second)
+			if _, err := open("dev_d", "u"); err != nil {
+				t.Fatalf("after its yes: %v", err)
 			}
 		})
 	}

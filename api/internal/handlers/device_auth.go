@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -1914,6 +1915,27 @@ func (h *DeviceAuthHandler) revokeDevice(r *http.Request, deviceID string, now t
 	if id, err := auth.IdentityFrom(r.Context()); err == nil {
 		h.endAsks(r, id.Tenant, deviceID, now)
 	}
+}
+
+// SignOutDevice removes a device and ends its sessions, as deleteDevice does,
+// for a person who said on their phone that it wasn't them. An error means
+// that it may still be signed in.
+func (h *DeviceAuthHandler) SignOutDevice(ctx context.Context, deviceID string, now time.Time) error {
+	if deviceID == "" || h.devices == nil {
+		return errors.New("no device to sign out")
+	}
+	if err := h.devices.Revoke(ctx, deviceID, now); err != nil {
+		return fmt.Errorf("remove the device: %w", err)
+	}
+	if err := h.sessions.RevokeForDevice(ctx, deviceID, now); err != nil {
+		return fmt.Errorf("end its sessions: %w", err)
+	}
+	if h.passkeys != nil {
+		if err := h.passkeys.RevokeForDevice(ctx, deviceID, now); err != nil {
+			return fmt.Errorf("remove its passkeys: %w", err)
+		}
+	}
+	return nil
 }
 
 // WithAsks keeps the computers' asks to their phones in store, so removing a

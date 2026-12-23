@@ -32,17 +32,17 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 // NewPostgresStore wraps pool; the caller applies the schema.
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
-const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at`
+const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since`
 
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince)
 	return a, err
 }
 
@@ -96,14 +96,46 @@ func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, erro
 	return pausedBy(misses), nil
 }
 
+// sqlUnpaired are a person's asks from computers nobody paired: whether one is
+// open, and the ends of the misses since the phone last signed one or lifted
+// the pause.
+const sqlUnpaired = `
+WITH theirs AS (
+	SELECT status, ended_at FROM cloud_meta.device_asks
+	WHERE tenant_id = $1 AND subject = $2 AND unpaired_since IS NOT NULL
+), since AS (
+	SELECT GREATEST(
+		(SELECT max(ended_at) FROM theirs WHERE status = 'done'),
+		(SELECT lifted_at FROM cloud_meta.device_ask_pauses WHERE tenant_id = $1 AND computer_id = $3)) AS at
+)
+SELECT EXISTS (SELECT 1 FROM theirs WHERE status = 'open'),
+	ARRAY(SELECT t.ended_at FROM theirs t, since s
+		WHERE t.status IN ('declined', 'expired', 'cancelled') AND (s.at IS NULL OR t.ended_at > s.at))`
+
+func unpaired(ctx context.Context, db pgx.Tx, tenant, subject string, now time.Time) error {
+	var open bool
+	var misses []time.Time
+	if err := db.QueryRow(ctx, sqlUnpaired, tenant, subject, UnpairedPause(subject)).Scan(&open, &misses); err != nil {
+		return fmt.Errorf("read a person's unpaired asks: %w", err)
+	}
+	if open {
+		return ErrOpen
+	}
+	return unpairedHeld(misses, now)
+}
+
 func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := expire(ctx, tx, now, a.Tenant); err != nil {
 			return err
 		}
 		// One computer's asks, one at a time: the pause check and the insert
-		// under one lock.
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks/' || $1 || '/' || $2))`, a.Tenant, a.Computer); err != nil {
+		// under one lock. A person's unpaired computers share one.
+		lock := a.Computer
+		if a.UnpairedSince != nil {
+			lock = UnpairedPause(a.Subject)
+		}
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks/' || $1 || '/' || $2))`, a.Tenant, lock); err != nil {
 			return fmt.Errorf("lock asks: %w", err)
 		}
 		var open bool
@@ -114,11 +146,13 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if open {
 			return ErrOpen
 		}
-		p, err := paused(ctx, tx, a.Tenant, a.Computer)
-		if err != nil {
+		if a.UnpairedSince != nil {
+			if err := unpaired(ctx, tx, a.Tenant, a.Subject, now); err != nil {
+				return err
+			}
+		} else if p, err := paused(ctx, tx, a.Tenant, a.Computer); err != nil {
 			return err
-		}
-		if p {
+		} else if p {
 			return ErrPaused
 		}
 		var stale int
@@ -129,10 +163,10 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if stale >= StaleCap {
 			return ErrStaleCapped
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL)`,
+		_, err := tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
-			a.CreatedAt.UTC(), a.ExpiresAt.UTC())
+			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince)
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return ErrOpen
