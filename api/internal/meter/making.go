@@ -24,9 +24,12 @@ type Making struct {
 	Run int64
 }
 
-// MakingDay is the ceiling in force. Its two sums are the owner's to give, and
-// this isn't merged without them (TestTheCeilingHasItsFigures).
-var MakingDay = Making{Account: 0, All: 0, Run: 6_000_000}
+// MakingDay is the ceiling in force: a safety stop of 25 dollars a day for an
+// account and 100 for every account together, which nobody who makes a taf is
+// meant to meet. Both are the company's own decision, taken before anybody uses
+// it: with a run's 6 set aside, 100 holds sixteen runs at once, so they're
+// decided again before many do.
+var MakingDay = Making{Account: 25_000_000, All: 100_000_000, Run: 6_000_000}
 
 // WhyMaking is a run refused at the ceiling. It isn't about a plan, nor
 // credits: it goes on the next day.

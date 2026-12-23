@@ -148,6 +148,19 @@ func TestARunAtKIFFsCostIsFree(t *testing.T) {
 	}
 }
 
+// An evening of making never meets the ceiling: with two chats open, each with
+// its run's most set aside, a third run still has all of its own. And one
+// account can't take everyone's day.
+func TestAnEveningOfMakingNeverMeetsTheCeiling(t *testing.T) {
+	c := MakingDay
+	if c.Account < 3*c.Run {
+		t.Errorf("two chats open leave no room for a third run: %+v", c)
+	}
+	if c.All < 2*c.Account {
+		t.Errorf("one account takes more than half of everyone's day: %+v", c)
+	}
+}
+
 // Open voice calls' held credits aren't left to use, on Solo or Company,
 // and a run waits once they take the rest; Company's bill counts only what
 // was used.
