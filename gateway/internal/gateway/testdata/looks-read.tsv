@@ -97,9 +97,9 @@ BEXIO_GET_CURRENT_USER	only looks
 BEXIO_GET_FICTIONAL_USER	only looks
 BEXIO_GET_INVOICE	only looks, its link left out
 BEXIO_GET_INVOICE_PAYMENT	stays: money
-BEXIO_GET_INVOICE_PDF	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE_PDF	only looks, its link left out
 BEXIO_GET_INVOICE_REMINDER	only looks
-BEXIO_GET_INVOICE_REMINDER_PDF	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE_REMINDER_PDF	only looks, its link left out
 BEXIO_GET_ORDER	only looks, its link left out
 BEXIO_GET_OUTGOING_PAYMENT	stays: money
 BEXIO_GET_PAYMENT	stays: money
@@ -960,7 +960,7 @@ ONE_DRIVE_GET_ITEM_VERSIONS	only looks, its link left out
 ONE_DRIVE_GET_SHARE	only looks, its link left out
 ONE_DRIVE_GET_SHAREPOINT_LIST_ITEMS	only looks
 ONE_DRIVE_GET_USER	only looks
-ONE_DRIVE_INSPECT_WORKBOOK_TABLE	opens by name at setup: KIFF can't tell
+ONE_DRIVE_INSPECT_WORKBOOK_TABLE	only looks, as its row says
 ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS	only looks
 ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN	only looks
 ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS	stays: who may get in, its answer carries a link

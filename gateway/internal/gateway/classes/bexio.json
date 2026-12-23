@@ -14,7 +14,9 @@
    "BEXIO_GET_CURRENT_USER",
    "BEXIO_GET_FICTIONAL_USER",
    "BEXIO_GET_INVOICE",
+   "BEXIO_GET_INVOICE_PDF",
    "BEXIO_GET_INVOICE_REMINDER",
+   "BEXIO_GET_INVOICE_REMINDER_PDF",
    "BEXIO_GET_ORDER",
    "BEXIO_GET_PERMISSIONS",
    "BEXIO_GET_QUOTE",
@@ -131,6 +133,7 @@
   {
    "name": "BEXIO_GET_INVOICE_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an invoice as a PDF (get invoice PDF), and the connection service's reference says only that it returns the PDF, not that the file's content comes back in the answer. The connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the invoice. Where the reference doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -138,6 +141,7 @@
   {
    "name": "BEXIO_GET_INVOICE_REMINDER_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an invoice's payment reminder as a PDF (get invoice reminder PDF), and the connection service's reference says only that it returns the PDF, not that the file's content comes back in the answer. The connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the reminder. Where the reference doesn't settle it the class that asks wins, so it hands out a link and asks every call."
