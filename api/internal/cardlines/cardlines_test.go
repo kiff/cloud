@@ -94,13 +94,13 @@ func TestAKindOfToolNeverSpeaksForOneThatDoesOtherwise(t *testing.T) {
 	open, read, find := Tool{Category: "read", Action: "Open", Name: "Open a page", Held: true}, Tool{Category: "read", Action: "read", Name: "Read a page"}, Tool{Category: "read", Action: "find", Name: "Find in a page"}
 	unclear, closed := Line{Group: Cant, Category: "unclear"}, Line{Group: Cant, Category: "closed"}
 	got, err := Draw([]Tool{open, read, find, {Category: "search", Action: "act", Name: "Search a site"}})
-	want := []Line{{GoesAhead, "read", "Find in a page", []string{"find"}, nil}, {GoesAhead, "read", "Read a page", []string{"read"}, nil}, {AsksFirst, "read", "Open a page", []string{"open"}, nil},
-		{GoesAhead, "search", "", []string{"act"}, nil}, unclear, closed}
+	want := []Line{{Group: GoesAhead, Category: "read", Tool: "Find in a page", Actions: []string{"find"}, Units: nil}, {Group: GoesAhead, Category: "read", Tool: "Read a page", Actions: []string{"read"}, Units: nil}, {Group: AsksFirst, Category: "read", Tool: "Open a page", Actions: []string{"open"}, Units: nil},
+		{Group: GoesAhead, Category: "search", Tool: "", Actions: []string{"act"}, Units: nil}, unclear, closed}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("mixed: %+v %v\nwant %+v", got, err, want)
 	}
 	read.Held, find.Held = true, true
-	if got, _ := Draw([]Tool{open, read, find}); !reflect.DeepEqual(got, []Line{{AsksFirst, "read", "", []string{"open", "read", "find"}, nil}, unclear, closed}) {
+	if got, _ := Draw([]Tool{open, read, find}); !reflect.DeepEqual(got, []Line{{Group: AsksFirst, Category: "read", Tool: "", Actions: []string{"open", "read", "find"}, Units: nil}, unclear, closed}) {
 		t.Errorf("all held: %+v; want one line for the kind", got)
 	}
 }
@@ -111,8 +111,8 @@ func TestAKindOfToolNeverSpeaksForOneThatDoesOtherwise(t *testing.T) {
 // Refused: only the line's own tools are told, and none by a line stored before lines named their tools
 func TestALineSaysNothingOfAnotherTool(t *testing.T) {
 	euros := map[string]string{"refund": "EUR", "payout": "EUR"}
-	own := []Line{{GoesAhead, "money", "Refund", []string{"refund"}, euros}, {AsksFirst, "money", "Pay out", []string{"payout"}, euros}}
-	kind := []Line{{GoesAhead, "money", "", []string{"refund"}, euros}}
+	own := []Line{{Group: GoesAhead, Category: "money", Tool: "Refund", Actions: []string{"refund"}, Units: euros}, {Group: AsksFirst, Category: "money", Tool: "Pay out", Actions: []string{"payout"}, Units: euros}}
+	kind := []Line{{Group: GoesAhead, Category: "money", Tool: "", Actions: []string{"refund"}, Units: euros}}
 	for name, c := range map[string]struct {
 		lines  []Line
 		action string
@@ -126,12 +126,45 @@ func TestALineSaysNothingOfAnotherTool(t *testing.T) {
 		"a tool's line that names no tool": {[]Line{{Group: GoesAhead, Category: "money", Tool: "Refund"}}, "refund", false},
 		"a kind's line that asks, before":  {[]Line{{Group: AsksFirst, Category: "money"}}, "payout", false},
 		"another kind's line":              {[]Line{{Group: GoesAhead, Category: "read"}}, "payout", false},
-		"read in another currency":         {[]Line{{GoesAhead, "money", "", []string{"refund"}, map[string]string{"refund": "KWD"}}}, "refund", false},
-		"read with no currency known":      {[]Line{{GoesAhead, "money", "", []string{"refund"}, nil}}, "refund", false},
+		"read in another currency":         {[]Line{{Group: GoesAhead, Category: "money", Tool: "", Actions: []string{"refund"}, Units: map[string]string{"refund": "KWD"}}}, "refund", false},
+		"read with no currency known":      {[]Line{{Group: GoesAhead, Category: "money", Tool: "", Actions: []string{"refund"}, Units: nil}}, "refund", false},
 		"no lines":                         {nil, "payout", false},
 	} {
 		if got := Says(c.lines, GoesAhead, "money", c.action, "eur"); got != c.want {
 			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+	}
+}
+
+// Invariant: a line names the apps it speaks for, and a delete is called one, each only where it's true of every call it speaks for
+// Category: words
+// Attack: a parent reads "change something: goes ahead" and can't tell that it's their calendar; or a delete that asks is told as a change that runs, or a line names one app and speaks for another
+// Refused: a line over a tool whose app KIFF can't name, names none; apps whose tools differ are told apart
+func TestALineNamesTheAppsItSpeaksFor(t *testing.T) {
+	mail, date := Tool{Category: "read", Action: "read_mail", Name: "Read mail", App: "Outlook"}, Tool{Category: "change", Action: "add_event", Name: "Add an event", App: "Google Calendar"}
+	row := Tool{Category: "change", Action: "add_row", Name: "Add a row", App: "Google Sheets"}
+	held := func(t Tool) Tool { t.Held = true; return t }
+	bin := Tool{Category: "change", Action: "bin", Name: "Delete an event", App: "Google Calendar", Deletes: true, Held: true}
+	unnamed := Tool{Category: "change", Action: "own", Name: "Update a job"}
+	rest := []Line{{Group: Cant, Category: "unclear"}, {Group: Cant, Category: "closed"}}
+	for name, c := range map[string]struct {
+		tools []Tool
+		want  []Line
+	}{
+		"a parent's calendar": {[]Tool{mail, date}, []Line{{Group: GoesAhead, Category: "read", Apps: []string{"Outlook"}, Actions: []string{"read_mail"}},
+			{Group: GoesAhead, Category: "change", Apps: []string{"Google Calendar"}, Actions: []string{"add_event"}}}},
+		"two apps alike": {[]Tool{row, date}, []Line{{Group: GoesAhead, Category: "change", Apps: []string{"Google Calendar", "Google Sheets"}, Actions: []string{"add_row", "add_event"}}}},
+		"two apps that differ": {[]Tool{held(row), date}, []Line{{Group: GoesAhead, Category: "change", Apps: []string{"Google Calendar"}, Actions: []string{"add_event"}},
+			{Group: AsksFirst, Category: "change", Apps: []string{"Google Sheets"}, Actions: []string{"add_row"}}}},
+		"a delete that asks": {[]Tool{date, bin}, []Line{{Group: GoesAhead, Category: "change", Apps: []string{"Google Calendar"}, Actions: []string{"add_event"}},
+			{Group: AsksFirst, Category: "change", Act: Delete, Apps: []string{"Google Calendar"}, Actions: []string{"bin"}}}},
+		"one it can't name": {[]Tool{date, unnamed}, []Line{{Group: GoesAhead, Category: "change", Actions: []string{"add_event", "own"}}}},
+		"one app, two answers": {[]Tool{date, held(Tool{Category: "change", Action: "move", Name: "Move an event", App: "Google Calendar"})}, []Line{
+			{Group: GoesAhead, Category: "change", Tool: "Add an event", Apps: []string{"Google Calendar"}, Actions: []string{"add_event"}},
+			{Group: AsksFirst, Category: "change", Tool: "Move an event", Apps: []string{"Google Calendar"}, Actions: []string{"move"}}}},
+	} {
+		if got, err := Draw(c.tools); err != nil || !reflect.DeepEqual(got, append(c.want, rest...)) {
+			t.Errorf("%s:\n%+v %v\nwant\n%+v", name, got, err, append(c.want, rest...))
 		}
 	}
 }

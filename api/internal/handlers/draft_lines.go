@@ -94,6 +94,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	merged := map[key]*calls{}
 	names := map[string]string{} // each action as its Card writes it
 	units := map[string]string{} // and the currency of its amounts
+	apps := map[string]string{}  // and its app, as its people know it
+	deletes := map[string]bool{} // and whether what it does is a delete
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -129,7 +131,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
-			units[strings.ToLower(g.Action)] = tc.AmountUnit
+			units[strings.ToLower(g.Action)], apps[strings.ToLower(g.Action)] = tc.AmountUnit, tc.AppName
+			deletes[strings.ToLower(g.Action)] = tc.Class == mandate.ClassDelete && !tc.Unknown
 			gv := gateOfBeside(m, g, tc, beside, now)
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
@@ -140,6 +143,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				if g.Kind != "" && g.KindFrom == "person" {
 					// What the person said it does is what its line is about.
 					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
+					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
 			}
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
@@ -201,7 +205,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Unit: units[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
 		if alike[strings.ToLower(t.Name)] > 1 {
 			t.Name += " · " + cardwords.ToolWords(k.action) // as a Card's own lines tell two apart
 		}
@@ -268,7 +272,14 @@ func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map
 		return nil
 	}
 	for i, l := range lines {
-		out = append(out, map[string]any{"group": l.Group, "category": l.Category, "words": said[i]})
+		line := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		if len(l.Apps) > 0 {
+			line["apps"] = l.Apps
+		}
+		if l.Act != "" {
+			line["act"] = l.Act
+		}
+		out = append(out, line)
 	}
 	return out
 }
