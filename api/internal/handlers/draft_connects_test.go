@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -215,5 +216,76 @@ func TestOnlyADraftsConfirmIsVerifiedForPlanque(t *testing.T) {
 		if draftConfirmMessage(m, "t1") {
 			t.Errorf("%s is taken", name)
 		}
+	}
+}
+
+// Invariant: a job's one approval is the approval of the profiles its connections name, and of no other
+// Category: authority
+// Attack: planque brings a draft's approval for a profile the person's draft doesn't name, a changed request or signature, one not confirmed, or one given days ago
+// Refused: KIFF compares it whole with the confirm it took itself, and answers valid: false
+func TestAJobsYesApprovesTheProfilesItNames(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	prof, err := os.ReadFile("../profile/testdata/valid/stripe-refunds.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	named, err := render(prof)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := os.ReadFile("../profile/testdata/valid/stripe-refunds.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other = []byte(strings.Replace(string(other), `"Stripe"`, `"Other shop"`, 1))
+	mux := http.NewServeMux()
+	h := NewProfilesHandler(auth.NewMemoryDeviceStore(), nil).WithDrafts(r.drafts)
+	now := r.now
+	h.clock = func() time.Time { return now }
+	h.Register(mux)
+	cs := theApps()
+	cs[0].Profile = named.ProfileSHA256
+	_, d := r.draft(map[string]any{"connections": cs})
+	path, body := "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", `{"version":"`+d["version"].(string)+`"}`
+	header := r.signed(r.approvalKey, path, body, "")
+	at, sig, _ := auth.SignatureAlone(header)
+	check := func(profile []byte, device, uri, body, sig string) (int, map[string]any) {
+		b, _ := json.Marshal(map[string]any{"profile": json.RawMessage(profile), "approval": map[string]string{
+			"message": base64.StdEncoding.EncodeToString(auth.RequestMessage("t1", http.MethodPost, uri, []byte(body), at)),
+			"body":    base64.StdEncoding.EncodeToString([]byte(body)), "signature": sig, "device_id": device}})
+		req := httptest.NewRequest(http.MethodPost, "/v1/me/profile-approvals", strings.NewReader(string(b)))
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req.WithContext(auth.WithIdentity(req.Context(), r.planque)))
+		var out map[string]any
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
+	}
+	if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != false {
+		t.Fatalf("before anybody approved: %v", out)
+	}
+	if code, out := r.call(r.phone, http.MethodPost, path, body, header); code != http.StatusOK {
+		t.Fatalf("%d %v", code, out)
+	}
+	if code, out := check(prof, "dev_phone", path, body, sig); code != http.StatusOK || out["valid"] != true || out["profile_sha256"] != named.ProfileSHA256 {
+		t.Fatalf("the job's yes: %d %v", code, out)
+	}
+	for name, c := range map[string]struct {
+		profile                []byte
+		device, uri, body, sig string
+	}{
+		"a profile it doesn't name": {other, "dev_phone", path, body, sig},
+		"another device":            {prof, "dev_other", path, body, sig},
+		"another body":              {prof, "dev_phone", path, body + " ", sig},
+		"another signature":         {prof, "dev_phone", path, body, "AAAA"},
+		"another draft":             {prof, "dev_phone", "/v1/me/agent-drafts/drf_x/confirm", body, sig},
+	} {
+		if code, out := check(c.profile, c.device, c.uri, c.body, c.sig); code == http.StatusOK && out["valid"] != false {
+			t.Errorf("%s: %d %v", name, code, out)
+		}
+	}
+	now = now.Add(agentdrafts.ApprovalLasts)
+	if _, out := check(prof, "dev_phone", path, body, sig); out["valid"] != false {
+		t.Errorf("a yes given a day ago: %v", out)
 	}
 }

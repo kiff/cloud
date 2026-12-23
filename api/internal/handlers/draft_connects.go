@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
@@ -121,4 +123,29 @@ func draftConfirmMessage(message, tenantID string) bool {
 	draft, ok := strings.CutPrefix(lines[3], "/v1/me/agent-drafts/")
 	draft, confirm := strings.CutSuffix(draft, "/confirm")
 	return ok && confirm && draft != "" && !strings.ContainsAny(draft, "/?#%")
+}
+
+// draftApproves reads the draft whose confirm message is, and says why it isn't the approval of the profile named, or "".
+// KIFF took that confirm itself, from the person's own device, and kept it: it's compared with that, whole.
+func (h *ProfilesHandler) draftApproves(ctx context.Context, tenantID, device, message, body, sig, profileSHA256 string) (agentdrafts.D, string, error) {
+	lines := strings.Split(message, "\n")
+	if h.drafts == nil {
+		return agentdrafts.D{}, "not_an_approval", nil
+	}
+	draftID := strings.TrimSuffix(strings.TrimPrefix(lines[3], "/v1/me/agent-drafts/"), "/confirm")
+	d, err := h.drafts.Get(ctx, tenantID, draftID)
+	if errors.Is(err, agentdrafts.ErrNotFound) {
+		return agentdrafts.D{}, "not_an_approval", nil
+	}
+	if err != nil {
+		return agentdrafts.D{}, "", err
+	}
+	given := agentdrafts.Approval{DeviceID: device, Method: lines[2], URI: lines[3], Body: body, SignedAt: lines[5], Signature: sig}
+	if !d.Approved(given, h.clock()) || message != string(auth.RequestMessage(tenantID, given.Method, given.URI, []byte(body), given.SignedAt)) {
+		return agentdrafts.D{}, "not_an_approval", nil
+	}
+	if !slices.ContainsFunc(d.Connects, func(c agentdrafts.Connect) bool { return c.Profile != "" && c.Profile == profileSHA256 }) {
+		return agentdrafts.D{}, "profile_not_approved", nil
+	}
+	return d, "", nil
 }

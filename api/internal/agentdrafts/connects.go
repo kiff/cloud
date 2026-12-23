@@ -24,6 +24,8 @@ type Connect struct {
 	App    string `json:"app"`
 	// Account is who it's signed in as, as the app names them; "" when the app names nobody.
 	Account string `json:"account"`
+	// Profile is the SHA-256 of the profile its tools come with (what each is, and what KIFF counts of it); "" for none.
+	Profile string `json:"profile"`
 	// Tools are the actions it gives, each on the draft's own Cards.
 	Tools []string `json:"tools"`
 }
@@ -55,8 +57,8 @@ func CheckConnects(cs []Connect, actions []string) error {
 	seen := map[string]bool{}
 	for _, c := range cs {
 		switch {
-		case !grantShape.MatchString(c.Grant) || !digestShape.MatchString(c.Digest):
-			return errors.New("each connection is {grant, digest, app, account, tools}, as planque gives it")
+		case !grantShape.MatchString(c.Grant) || !digestShape.MatchString(c.Digest) || (c.Profile != "" && !digestShape.MatchString(c.Profile)):
+			return errors.New("each connection is {grant, digest, app, account, profile, tools}, as planque gives it")
 		case seen[c.Grant]:
 			return errors.New("connections names " + c.Grant + " twice")
 		case !plain(c.App, 100) || strings.TrimSpace(c.App) == "" || !plain(c.Account, 320):
@@ -101,6 +103,7 @@ func VersionConnecting(version string, cs []Connect) string {
 		put(c.Digest)
 		put(c.App)
 		put(c.Account)
+		put(c.Profile)
 		put(strconv.Itoa(len(c.Tools)))
 		for _, t := range c.Tools {
 			put(t)
@@ -118,7 +121,7 @@ func (d *D) Connect(cs []Connect) {
 // SameConnects reports whether a and b name the same connections, in the same words.
 func SameConnects(a, b []Connect) bool {
 	return slices.EqualFunc(a, b, func(x, y Connect) bool {
-		return x.Grant == y.Grant && x.Digest == y.Digest && x.App == y.App && x.Account == y.Account && slices.Equal(x.Tools, y.Tools)
+		return x.Grant == y.Grant && x.Digest == y.Digest && x.App == y.App && x.Account == y.Account && x.Profile == y.Profile && slices.Equal(x.Tools, y.Tools)
 	})
 }
 
@@ -138,6 +141,14 @@ func approvable(d D, version string, at time.Time) error {
 		return ErrVersion
 	}
 	return nil
+}
+
+// ApprovalLasts is how long after it was given an approval may still connect what it names.
+const ApprovalLasts = DefaultTTL
+
+// Approved is whether d's own approval is the request given, as signed, and still connects at `at`.
+func (d D) Approved(a Approval, at time.Time) bool {
+	return d.Connecting() && *d.Approval == a && d.ConfirmedAt != nil && at.Before(d.ConfirmedAt.Add(ApprovalLasts))
 }
 
 func connectsColumn(cs []Connect) []byte {

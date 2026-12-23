@@ -19,7 +19,7 @@ import (
 
 func twoApps() []agentdrafts.Connect {
 	return []agentdrafts.Connect{
-		{Grant: "grt_mail", Digest: strings.Repeat("a", 64), App: "Outlook", Account: "ana@example.com", Tools: []string{"read_mail"}},
+		{Grant: "grt_mail", Digest: strings.Repeat("a", 64), App: "Outlook", Account: "ana@example.com", Profile: strings.Repeat("e", 64), Tools: []string{"read_mail"}},
 		{Grant: "grt_sheet", Digest: strings.Repeat("b", 64), App: "Google Sheets", Account: "", Tools: []string{"add_rows", "read_rows"}},
 	}
 }
@@ -50,6 +50,7 @@ func TestTheVersionOverConnectionsIsBothServices(t *testing.T) {
 		"its digest":     func(c []agentdrafts.Connect) []agentdrafts.Connect { c[0].Digest = strings.Repeat("c", 64); return c },
 		"the app":        func(c []agentdrafts.Connect) []agentdrafts.Connect { c[0].App = "Gmail"; return c },
 		"the account":    func(c []agentdrafts.Connect) []agentdrafts.Connect { c[0].Account = "bob@example.com"; return c },
+		"its profile":    func(c []agentdrafts.Connect) []agentdrafts.Connect { c[0].Profile = ""; return c },
 		"a tool more": func(c []agentdrafts.Connect) []agentdrafts.Connect {
 			c[0].Tools = []string{"read_mail", "send_mail"}
 			return c
@@ -78,6 +79,7 @@ func TestAConnectionADraftCantName(t *testing.T) {
 		"a tool twice":           func(c *agentdrafts.Connect) { c.Tools = []string{"read_mail", "read_mail"} },
 		"another's connection":   func(c *agentdrafts.Connect) { c.Grant = "../grants/x" },
 		"no digest":              func(c *agentdrafts.Connect) { c.Digest = "" },
+		"no such profile":        func(c *agentdrafts.Connect) { c.Profile = "none" },
 		"no app":                 func(c *agentdrafts.Connect) { c.App = " " },
 		"an account that hides":  func(c *agentdrafts.Connect) { c.Account = "ana@example.com\u202e" },
 		"an app over two lines":  func(c *agentdrafts.Connect) { c.App = "Outlook\nnothing else" },

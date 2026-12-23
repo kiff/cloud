@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/profile"
@@ -23,7 +24,9 @@ import (
 // before it applies one.
 type ProfilesHandler struct {
 	approvals planqueApproval
-	clock     func() time.Time
+	// drafts holds the approvals of drafts that name connections: one is the approval of each connection's profile.
+	drafts agentdrafts.Store
+	clock  func() time.Time
 }
 
 // NewProfilesHandler checks approvals against devices and members.
@@ -43,6 +46,12 @@ func (h *ProfilesHandler) WithWindows(sessions auth.DeveloperSessionStore, windo
 // a passkey session, while that passkey is still registered to the device.
 func (h *ProfilesHandler) WithPasskeys(passkeys auth.PasskeyStore) *ProfilesHandler {
 	h.approvals.passkeys = passkeys
+	return h
+}
+
+// WithDrafts takes a draft's own approval as that of the profiles of the connections it names.
+func (h *ProfilesHandler) WithDrafts(drafts agentdrafts.Store) *ProfilesHandler {
+	h.drafts = drafts
 	return h
 }
 
@@ -164,6 +173,19 @@ func (h *ProfilesHandler) approval(w http.ResponseWriter, r *http.Request) {
 	request, err3 := base64.StdEncoding.DecodeString(req.Approval.Request)
 	if err1 != nil || err2 != nil || err3 != nil || len(message) == 0 || len(body) == 0 {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "approval.message, approval.body and approval.request are base64 of the bytes signed, sent and paired"})
+		return
+	}
+	if draftConfirmMessage(string(message), id.Tenant) {
+		d, why, err := h.draftApproves(r.Context(), id.Tenant, req.Approval.Device, string(message), string(body), req.Approval.Signature, a.ProfileSHA256)
+		switch {
+		case err != nil:
+			writeServerError(w, r, http.StatusServiceUnavailable, err)
+		case why != "":
+			no(why)
+		default:
+			writeJSON(w, http.StatusOK, map[string]any{"valid": true, "profile_sha256": a.ProfileSHA256, "words_sha256": a.WordsSHA256,
+				"device_id": d.Approval.DeviceID, "signed_at": d.Approval.SignedAt})
+		}
 		return
 	}
 	// The request the approval stands for: the message signed alone, or the

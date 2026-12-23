@@ -6,6 +6,7 @@
       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "app": "Outlook",
       "account": "ana@example.com",
+      "profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "tools": [
         "read_mail"
       ]
@@ -15,11 +16,12 @@
       "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "app": "Google Sheets",
       "account": "",
+      "profile": "",
       "tools": [
         "add_rows",
         "read_rows"
       ]
     }
   ],
-  "version": "37aab329966ca92e75adaee89d70232b9449de693dc83bf38152d29e058c2d62"
+  "version": "b6b7c4619d3308761ad53e3a6663e6f7effc6ea21d6ec5873898e3cce17e595d"
 }
