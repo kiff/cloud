@@ -347,7 +347,7 @@ func TestWhoseIdeaARuleWasIsSaidBeforeItsSigned(t *testing.T) {
 		}
 	}
 	slices.Sort(lines)
-	if want := []string{"Coach's suggestion: post_message", "Coach's suggestion: €200 in total a day, then calls are refused"}; !slices.Equal(lines, want) {
+	if want := []string{"Coach's suggestion: post message", "Coach's suggestion: €200 in total a day, then calls are refused"}; !slices.Equal(lines, want) {
 		t.Errorf("the lines marked: %q, want %q", lines, want)
 	}
 	// Every term said by Card is among the lines drawn still, a marked one in its marked words.
