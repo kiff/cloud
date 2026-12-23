@@ -33,6 +33,7 @@ func shownCard(shown map[string]any, unproved cardTools) cardwords.Card {
 		// every call asks, the opening in the class it was decided in says so.
 		asksIn, accessIn := everyCallAsksIn(g), accessAsksIn(g)
 		gr.EveryCallAsks = asksIn != ""
+		gr.Runs = jsonStr(g["gate"]) == gateLimits && jsonStr(g["gate_why"]) == "" && jsonStr(g["gate_else"]) == ""
 		gr.HomeBeside = g[homeBesideKey] == true
 		// An opening whose calls run within the Cards' figures, while the
 		// grant's other calls ask (gate_within), says nothing of asking.
@@ -295,7 +296,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []car
 			for i, l := range said {
 				lines[i] = l.Words
 				if !l.ByKind {
-					terms = append(terms, cardTerm{l, card.OnExceed == mandate.OnExceedOwner})
+					terms = append(terms, cardTerm{l, jsonStr(c["id"]), card.OnExceed == mandate.OnExceedOwner})
 				}
 			}
 			c["lines"] = lines

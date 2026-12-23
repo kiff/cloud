@@ -144,6 +144,7 @@ BITBUCKET_SEARCH_USER_REPOSITORIES_CODE	only looks
 BOX_DOWNLOAD_FILE	only looks, its link left out
 BOX_DOWNLOAD_ZIP_ARCHIVE	only looks, its link left out
 BOX_GET_FILE_THUMBNAIL	only looks, its link left out
+BOX_LIST_BOX_SKILL_CARDS_ON_FILE	only looks, at its vendor's page
 CALENDLY_GET_EVENT_INVITEE	only looks, its link left out
 CALENDLY_GET_GROUP_RELATIONSHIP	stays: people, or who may get in
 CALENDLY_GET_INVITEE_NO_SHOW	only looks, at who may get in
@@ -239,6 +240,10 @@ CONFLUENCE_GET_USER_ANONYMOUS	only looks
 CONFLUENCE_SEARCH_USERS	only looks
 CONFLUENCE_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
 CONFLUENCE_WHO_AM_I	only looks, as its row says
+DIALPAD_CREATE_SCORECARDS_EXPORT	to be read again: it starts an export, or answers its file
+DIALPAD_GET_SCORECARDS	only looks, at its vendor's page
+DIALPAD_GET_SCORECARDS_EXPORT	to be read again: it starts an export, or answers its file
+DIALPAD_LIST_SCORECARDS	only looks, at its vendor's page
 DISCORDBOT_GET_APPLICATION_ROLE_CONNECTIONS_METADATA	only looks, at who may get in
 DISCORDBOT_GET_APPLICATION_USER_ROLE_CONNECTION	only looks, at who may get in
 DISCORDBOT_GET_GUILD_APPLICATION_COMMAND_PERMISSIONS	only looks, at who may get in
@@ -337,6 +342,7 @@ DROPBOX_LIST_TEMPLATES_FOR_TEAM	only looks
 DROPBOX_LIST_USER_TEMPLATES	only looks
 DROPBOX_READ_FILE	only looks, its link left out
 DROPBOX_WHO_AM_I	only looks, as its row says
+DUB_LIST_PAYOUTS	only looks, at its vendor's page
 DYNAMICS365_DYNAMICSCRM_GET_ALL_LEADS	only looks, as its row says
 DYNAMICS365_DYNAMICSCRM_GET_A_INVOICE	only looks, as its row says
 DYNAMICS365_DYNAMICSCRM_GET_A_LEAD	only looks, as its row says
@@ -551,6 +557,7 @@ GITHUB_SEARCH_USERS	stays: people, or who may get in
 GITHUB_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
 GITHUB_VERIFY_DEV_CONTAINER_PERMISSIONS_ACCEPTED	only looks, at who may get in
 GITHUB_WHO_AM_I	only looks, as its row says
+GITLAB_LIST_PROJECT_TRANSFER_LOCATIONS	only looks, at its vendor's page
 GMAIL_GET_ATTACHMENT	only looks, its link left out
 GMAIL_GET_AUTO_FORWARDING	stays: another reason in its row
 GMAIL_GET_CONTACTS	stays: people, or who may get in
@@ -562,7 +569,22 @@ GMAIL_SETTINGS_GET_IMAP	stays: another reason in its row
 GMAIL_SETTINGS_GET_POP	stays: another reason in its row
 GMAIL_SETTINGS_SEND_AS_GET	stays: another reason in its row
 GMAIL_WHO_AM_I	stays: another reason in its row
+GOOGLEBIGQUERY_GET_TRANSFER_CONFIG_NONREGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
+GOOGLEBIGQUERY_GET_TRANSFER_CONFIG_REGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
+GOOGLEBIGQUERY_GET_TRANSFER_LOCATION_REGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_GET_TRANSFER_RESOURCE_NONREGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_GET_TRANSFER_RESOURCE_REGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_GET_TRANSFER_RUN_NONREGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
+GOOGLEBIGQUERY_GET_TRANSFER_RUN_REGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
 GOOGLEBIGQUERY_LIST_ROW_ACCESS_POLICIES	stays: people, or who may get in
+GOOGLEBIGQUERY_LIST_TRANSFER_CONFIGS_NONREGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
+GOOGLEBIGQUERY_LIST_TRANSFER_CONFIGS_REGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
+GOOGLEBIGQUERY_LIST_TRANSFER_LOGS_NONREGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_LIST_TRANSFER_LOGS_REGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_LIST_TRANSFER_RESOURCES_NONREGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_LIST_TRANSFER_RESOURCES_REGIONAL	only looks, at its vendor's page
+GOOGLEBIGQUERY_LIST_TRANSFER_RUNS_NONREGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
+GOOGLEBIGQUERY_LIST_TRANSFER_RUNS_REGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
 GOOGLEBIGQUERY_TEST_ROUTINE_IAM_PERMISSIONS	only looks, at who may get in
 GOOGLECALENDAR_ACL_GET	only looks, as its row says
 GOOGLECALENDAR_ACL_LIST	only looks, as its row says
@@ -625,11 +647,11 @@ GOOGLESUPER_EVENTS_GET	only looks, its link left out
 GOOGLESUPER_EVENTS_INSTANCES	only looks, its link left out
 GOOGLESUPER_EVENTS_LIST	only looks, its link left out
 GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS	only looks, its link left out
-GOOGLESUPER_FIND_EVENT	only looks, its link left out
 GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF	only looks, its link left out
 GOOGLESUPER_EXPORT_DRIVE_FILE	only looks, its link left out
 GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE	only looks, its link left out
 GOOGLESUPER_EXPORT_SHEET_AS_PDF	only looks, its link left out
+GOOGLESUPER_FIND_EVENT	only looks, its link left out
 GOOGLESUPER_FREE_BUSY_QUERY	only looks, as its row says
 GOOGLESUPER_GENERATE_IDS	opens by name at setup: KIFF can't tell
 GOOGLESUPER_GENERATE_KEYWORD_FORECAST_METRICS	opens by name at setup: KIFF can't tell
@@ -694,6 +716,7 @@ GOOGLESUPER_TEXT_SEARCH	billed each time
 GOOGLESUPER_VALIDATE_EVENTS	only looks, as its row says
 GOOGLESUPER_VALUES_GET	only looks, as its row says
 GOOGLESUPER_WHO_AM_I	only looks, as its row says
+GOOGLE_ADSENSE_LIST_PAYMENTS	only looks, at its vendor's page
 GOOGLE_MAPS_AUTOCOMPLETE	opens by name at setup: KIFF can't tell
 GOOGLE_MAPS_COMPUTE_ROUTE_MATRIX	opens by name at setup: KIFF can't tell
 GOOGLE_MAPS_GEOCODE_ADDRESS_WITH_QUERY	opens by name at setup: KIFF can't tell
@@ -711,6 +734,25 @@ GOOGLE_MAPS_TEXT_SEARCH	opens by name at setup: KIFF can't tell
 GORGIAS_GET_TEAM	only looks
 GORGIAS_LIST_TEAMS	only looks
 GORGIAS_LIST_USERS	only looks
+GREENHOUSE_LIST_SCORECARDS	only looks, at its vendor's page
+HARVEST_LIST_INVOICE_PAYMENTS	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_GET_AFFILIATE	only looks, its link left out
+HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_AFFILIATES	only looks, its link left out
+HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS	only looks, its link left out
+HIGHLEVEL_LOCATION_MARKETPLACE_GET_WALLET_CHARGE	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_MARKETPLACE_LIST_WALLET_CHARGES	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_FETCH_CONFIG	stays shut: its answer holds the payment provider's key
+HIGHLEVEL_LOCATION_PAYMENTS_GET_COUPON	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_GET_ORDER_BY_ID	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_GET_SUBSCRIPTION_BY_ID	to be read again: its answer carries the payment company's own record, whole, and nothing lists what's in it
+HIGHLEVEL_LOCATION_PAYMENTS_GET_TRANSACTION_BY_ID	to be read again: its answer carries the payment company's own record, whole, and nothing lists what's in it
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_COUPONS	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_INTEGRATION_PROVIDERS	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDERS	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_FULFILLMENT	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_NOTES	to be read again: its vendor doesn't say what it answers
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_SUBSCRIPTIONS	to be read again: its answer carries the payment company's own record, whole, and nothing lists what's in it
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_TRANSACTIONS	to be read again: its answer carries the payment company's own record, whole, and nothing lists what's in it
 HUBSPOT_AUDIT_PIPELINE_CHANGES	only looks, as its row says
 HUBSPOT_BATCH_READ_COMPANIES_BY_PROPERTIES	only looks, as its row says
 HUBSPOT_BATCH_READ_LIST_MEMBERSHIPS	only looks
@@ -824,6 +866,7 @@ MAILCHIMP_VIEW_RECENT_ACTIVITY50	only looks, as its row says
 MAILERLITE_GET_IMPORT_STATUS	only looks
 MAILERLITE_GET_WEBHOOK	opens later: once its link or key is withheld
 MAILERLITE_GET_WEBHOOKS	opens later: once its link or key is withheld
+MICROSOFT_365_LIST_TIME_CARDS	only looks, at its vendor's page
 MICROSOFT_TEAMS_CHATS_GET_ALL_CHATS	only looks
 MICROSOFT_TEAMS_DOWNLOAD_CHANNEL_MESSAGE_HOSTED_CONTENT	only looks, its link left out
 MICROSOFT_TEAMS_DOWNLOAD_CHAT_MESSAGE_HOSTED_CONTENT	only looks, its link left out
@@ -854,6 +897,7 @@ MICROSOFT_TEAMS_LIST_TEAM_OPERATIONS	only looks
 MICROSOFT_TEAMS_LIST_TEAM_PERMISSION_GRANTS	stays: who may get in, its answer carries a link
 MICROSOFT_TEAMS_LIST_TEAM_TAGS	only looks
 MICROSOFT_TEAMS_LIST_TEAM_TAG_MEMBERS	only looks
+MICROSOFT_TEAMS_LIST_TIME_CARDS	only looks, at its vendor's page
 MICROSOFT_TEAMS_LIST_USERS	only looks
 MICROSOFT_TEAMS_LIST_USER_CHAT_MEMBERS	only looks
 MICROSOFT_TEAMS_LIST_USER_CHAT_MESSAGES	opens later: once links in free text are left out, and tested
@@ -865,6 +909,8 @@ MICROSOFT_TEAMS_TEAMS_LIST	only looks
 MICROSOFT_TEAMS_TEAMS_LIST_CHANNELS	only looks
 MICROSOFT_TEAMS_TEAMS_LIST_CHANNEL_MESSAGES	opens later: once links in free text are left out, and tested
 MICROSOFT_TEAMS_WHO_AM_I	only looks
+MIRO_GET_APP_CARD_ITEM2	only looks, at its vendor's page
+MIRO_GET_CARD_ITEM	only looks, at its vendor's page
 MONDAY_ACCOUNT_TRIGGER_STATISTICS	only looks, as its row says
 MONDAY_AGGREGATE_DATA	only looks, as its row says
 MONDAY_APP_SUBSCRIPTION	only looks, as its row says
@@ -1113,6 +1159,8 @@ SENTRY_RETRIEVE_USER_EMAIL_INFORMATION	only looks
 SENTRY_RETRIEVE_USER_VIA_SCIM_API	only looks
 SENTRY_VALIDATE_CREDENTIAL	opens later: once its link or key is withheld
 SENTRY_VIEW_ORGANIZATION_NOTIFICATION_ACTIONS	only looks, as its row says
+SERVICEM8_LIST_JOB_PAYMENTS	only looks, at its vendor's page
+SERVICEM8_RETRIEVE_JOB_PAYMENT	only looks, at its vendor's page
 SEVDESK_CHECK_CUSTOMER_NUMBER_AVAILABILITY	only looks, as its row says
 SEVDESK_DOWNLOAD_DOCUMENT	opens later: once its link or key is withheld
 SEVDESK_EXPORT_CREDIT_NOTE_CSV	only looks
@@ -1221,6 +1269,11 @@ SLACK_RETRIEVE_USER_PROFILE_INFORMATION	stays: another reason in its row
 SLACK_SCIM_GET_CONFIG	stays: another reason in its row
 SLACK_TEST_AUTH	stays: another reason in its row
 SLACK_WHO_AM_I	stays: another reason in its row
+SQUARE_GET_GIFT_CARD_FROM_GAN	only looks, at its vendor's page
+SQUARE_GET_REFUND	only looks, at its vendor's page
+SQUARE_LIST_CARDS	only looks, at its vendor's page
+SQUARE_LIST_PAYMENTS	to be read again: its answer carries a link for whoever holds it, a receipt or a page to pay at, and no row names it yet
+SQUARE_RETRIEVE_PAYMENT_LINK	to be read again: its answer carries a link for whoever holds it, a receipt or a page to pay at, and no row names it yet
 STRIPE_CREATE_PREVIEW_INVOICE	stays: another reason in its row
 STRIPE_DOWNLOAD_FILE_CONTENTS	only looks, its link left out
 STRIPE_DOWNLOAD_QUOTE_PDF	only looks, its link left out
@@ -1381,6 +1434,11 @@ WRIKE_GET_SPECIFIC_USER	only looks
 WRIKE_GET_WEBHOOK_BY_ID	opens later: once its link or key is withheld
 WRIKE_QUERY_INVITATIONS	stays: people, or who may get in
 WRIKE_QUERY_JOB_ROLES	only looks, at who may get in
+YNAB_GET_PAYEE_BY_ID	only looks, at its vendor's page
+YNAB_LIST_PAYEES	only looks, at its vendor's page
+YNAB_LIST_PAYEE_LOCATIONS	only looks, at its vendor's page
+YNAB_LIST_PAYEE_LOCATIONS_BY_PAYEE	only looks, at its vendor's page
+YNAB_LIST_TRANSACTIONS_BY_PAYEE	only looks, at its vendor's page
 YOUTUBE_LIST_USER_PLAYLISTS	only looks
 YOUTUBE_LIST_USER_SUBSCRIPTIONS	only looks
 YOUTUBE_LOAD_CAPTIONS	only looks, its link left out
@@ -1474,6 +1532,14 @@ ZENDESK_SHOW_MANY_JOB_STATUSES	only looks
 ZENDESK_SHOW_MANY_USERS	only looks
 ZENDESK_SHOW_PERMISSION_POLICY	only looks, at who may get in
 ZENDESK_VERIFY_SUBDOMAIN_AVAILABILITY	only looks, as its row says
+ZOHO_BILLING_GET_CUSTOMER_CARD	only looks, at its vendor's page
+ZOHO_BILLING_GET_PAYMENT	only looks, at its vendor's page
+ZOHO_BILLING_GET_PAYMENT_LINK	to be read again: its answer carries a link for whoever holds it, a receipt or a page to pay at, and no row names it yet
+ZOHO_BILLING_GET_REFUND	only looks, at its vendor's page
+ZOHO_BILLING_GET_UNBILLED_CHARGE	to be read again: its answer carries a link for whoever holds it, a receipt or a page to pay at, and no row names it yet
+ZOHO_BILLING_LIST_CUSTOMER_CARDS	only looks, at its vendor's page
+ZOHO_BILLING_LIST_PAYMENTS	only looks, at its vendor's page
+ZOHO_BILLING_LIST_PAYMENT_LINKS	to be read again: its answer carries a link for whoever holds it, a receipt or a page to pay at, and no row names it yet
 ZOHO_BOOKS_BULK_EXPORT_INVOICES_PDF	only looks, its link left out
 ZOHO_BOOKS_BULK_PRINT_INVOICES	only looks, its link left out
 ZOHO_BOOKS_CONVERT_PURCHASE_ORDER_TO_BILL	opens by name at setup: KIFF can't tell
@@ -1482,6 +1548,7 @@ ZOHO_BOOKS_EXPORT_SALES_ORDERS_PDF	only looks, its link left out
 ZOHO_BOOKS_GET_BANK_ACCOUNT	opens later: once its link or key is withheld
 ZOHO_BOOKS_GET_BILL_ATTACHMENT	only looks, its link left out
 ZOHO_BOOKS_GET_CREDIT_NOTE	only looks
+ZOHO_BOOKS_GET_CUSTOMER_PAYMENT	only looks, at its vendor's page
 ZOHO_BOOKS_GET_DOCUMENT	only looks, its link left out
 ZOHO_BOOKS_GET_EXPENSE_RECEIPT	only looks, its link left out
 ZOHO_BOOKS_GET_INVOICE_ATTACHMENT	only looks, its link left out
@@ -1490,6 +1557,7 @@ ZOHO_BOOKS_GET_PROJECT_USER	only looks
 ZOHO_BOOKS_GET_SALES_ORDER_ATTACHMENT	only looks, its link left out
 ZOHO_BOOKS_GET_USER	only looks
 ZOHO_BOOKS_GET_VENDOR_CREDIT_REFUND	stays: money
+ZOHO_BOOKS_GET_VENDOR_PAYMENT	only looks, at its vendor's page
 ZOHO_BOOKS_LIST_BANK_ACCOUNTS	opens later: once its link or key is withheld
 ZOHO_BOOKS_LIST_BANK_ACCOUNT_STATEMENTS	opens later: once its link or key is withheld
 ZOHO_BOOKS_LIST_BILL_PAYMENTS	stays: money
@@ -1510,14 +1578,27 @@ ZOHO_BOOKS_PRINT_BULK_SALES_ORDERS	only looks, its link left out
 ZOHO_DOWNLOAD_RECORD_ATTACHMENT	only looks, its link left out
 ZOHO_DOWNLOAD_RECORD_EMAIL_ATTACHMENT	only looks, its link left out
 ZOHO_DOWNLOAD_RECORD_PHOTO	only looks, its link left out
+ZOHO_EXPENSE_GET_ADVANCE_PAYMENT	only looks, at its vendor's page
+ZOHO_EXPENSE_GET_ADVANCE_PAYMENT_ATTACHMENT	to be read again: its answer is a file
+ZOHO_EXPENSE_LIST_ADVANCE_PAYMENTS	only looks, at its vendor's page
 ZOHO_EXPORT_AUDIT_LOGS	opens by name at setup: it starts something
 ZOHO_GET_AUDIT_LOG_EXPORT	to be read again
 ZOHO_GET_USER	only looks
 ZOHO_GET_ZOHO_USERS	only looks
+ZOHO_INVENTORY_GET_CREDIT_NOTE_REFUND	only looks, at its vendor's page
+ZOHO_INVENTORY_GET_CUSTOMER_PAYMENT	only looks, at its vendor's page
+ZOHO_INVENTORY_GET_INVOICE_PAYMENT_REMINDER_CONTENT	to be read again: its answer carries a link for whoever holds it, a receipt or a page to pay at, and no row names it yet
+ZOHO_INVENTORY_GET_TRANSFER_ORDER	only looks, at its vendor's page
+ZOHO_INVENTORY_LIST_ALL_CREDIT_NOTE_REFUNDS	only looks, at its vendor's page
+ZOHO_INVENTORY_LIST_CUSTOMER_PAYMENTS	only looks, at its vendor's page
+ZOHO_INVENTORY_LIST_INVOICE_PAYMENTS	only looks, at its vendor's page
+ZOHO_INVENTORY_LIST_REFUNDS_FOR_CREDIT_NOTE	only looks, at its vendor's page
+ZOHO_INVENTORY_LIST_TRANSFER_ORDERS	only looks, at its vendor's page
 ZOHO_INVOICE_EXPORT_INVOICES_BULK	only looks, its link left out
 ZOHO_INVOICE_GET_CREDIT_NOTE	only looks
 ZOHO_INVOICE_GET_CREDIT_NOTE_EMAIL_HISTORY	only looks
 ZOHO_INVOICE_GET_CREDIT_NOTE_REFUND	stays: money
+ZOHO_INVOICE_GET_CUSTOMER_PAYMENT	only looks, at its vendor's page
 ZOHO_INVOICE_GET_INVOICE_ATTACHMENT	only looks, its link left out
 ZOHO_INVOICE_GET_PAYMENT_REMINDER_MAIL_CONTENT	stays: money
 ZOHO_INVOICE_GET_PROJECT_USER	only looks
@@ -1538,4 +1619,5 @@ ZOOM_DOWNLOAD_RECORDING_FILE	only looks, its link left out
 ZOOM_DOWNLOAD_WHITEBOARD_EXPORT	only looks, its link left out
 ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY	only looks, its link left out
 ZOOM_GET_MEETING_TRANSCRIPT	only looks, its link left out
+ZOOM_GET_ZRA_CONVERSATION_SCORECARDS	only looks, at its vendor's page
 qonto_organization	opens by name at setup: KIFF can't tell

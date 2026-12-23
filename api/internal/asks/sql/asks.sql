@@ -53,3 +53,8 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_ask_pauses (
 -- computer's Cancel and the answer never both win: a taken ask is still open,
 -- and only an untaken one is cancelled or declined.
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS taken_at TIMESTAMPTZ NULL;
+
+-- When a computer no phone paired signed in (a browser sign-in): its phone
+-- says so on the ask. NULL for a paired one.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS unpaired_since TIMESTAMPTZ NULL;
+CREATE INDEX IF NOT EXISTS device_asks_unpaired ON cloud_meta.device_asks (tenant_id, subject) WHERE unpaired_since IS NOT NULL;

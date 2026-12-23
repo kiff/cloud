@@ -37,6 +37,12 @@ func gatewayContract(tools ...string) string {
 		switch t {
 		case "issue_refund":
 			b.WriteString("    required_parameters: [amount]\n    parameters:\n      - name: amount\n        type: int\n        min: 0\n")
+		case "phone_number_claim":
+			b.WriteString("    required_parameters: [credits, number]\n    parameters:\n      - name: credits\n        type: int\n        min: 0\n        unit: credits\n        scale: 0\n      - name: number\n        type: string\n        min_length: 1\n        max_length: 256\n")
+			setup = append(setup, perm)
+		case "phone_number_release":
+			b.WriteString("    required_parameters: [number]\n    parameters:\n      - name: number\n        type: string\n        min_length: 1\n        max_length: 256\n")
+			setup = append(setup, perm)
 		case "tafs_state", "taf_run":
 			risk = "low"
 			setup = append(setup, perm)
@@ -263,5 +269,51 @@ func TestACoachGrantNeedsTheFirstConsent(t *testing.T) {
 	}
 	if c := ask(); c == http.StatusOK {
 		t.Fatal("granted with no Coach tool given")
+	}
+}
+
+// Invariant: a phone line's two tools join an account's contract without a signature only as the gateway writes them for tafs cloud's phone address
+// Category: authority
+// Attack: a grant is asked for a claim whose credits or number KIFF wouldn't read, or whose permits go to Coach's own path or another host, or for a third tool named like them
+// Refused: only both as written, beside what's there, get the grant
+func TestACoachGrantAdmitsAPhoneLinesToolsAsWritten(t *testing.T) {
+	t.Parallel()
+	const host = "https://cloud.tafs.example"
+	source, targets := domain.NewMemorySource(), permit.NewMemoryTargets()
+	if err := source.Create(t.Context(), "tenant-1", []byte(gatewayContract("tafs_state"))); err != nil {
+		t.Fatal(err)
+	}
+	coach := coachTarget("tafs_state", host+"/v1/mcp")
+	if err := targets.Replace(t.Context(), "tenant-1", []permit.Target{coach}, "u", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	handlers.NewCoachGrantHandler(auth.NewMemorySignedRequests(), source, targets).Register(mux)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin, DeviceKey: []byte("k"), DeviceSessionID: "sess-phone"}
+	at := func(audience, amount string) permit.Target {
+		return permit.Target{Domain: "gateway", Action: "phone_number_claim", Tool: "phone_number_claim", Audience: audience, AmountArg: amount, ResourceArg: "number"}
+	}
+	release := permit.Target{Domain: "gateway", Action: "phone_number_release", Tool: "phone_number_release", Audience: host + "/v1/doors/phone/mcp", ResourceArg: "number"}
+	written, claim := gatewayContract("tafs_state", "phone_number_claim", "phone_number_release"), at(host+"/v1/doors/phone/mcp", "credits")
+	for name, c := range map[string]struct {
+		contract string
+		targets  []permit.Target
+		granted  bool
+	}{
+		"as the gateway writes them": {written, []permit.Target{coach, claim, release}, true},
+		"credits it needn't send":    {strings.Replace(written, "[credits, number]", "[number]", 1), []permit.Target{coach, claim, release}, false},
+		"in another unit":            {strings.Replace(written, "unit: credits", "unit: EUR", 1), []permit.Target{coach, claim, release}, false},
+		"needing no Card":            {strings.Replace(written, "requires_authority: true", "requires_authority: false", 2), []permit.Target{coach, claim, release}, false},
+		"permits to Coach's path":    {written, []permit.Target{coach, at(host+"/v1/mcp", "credits"), release}, false},
+		"permits to another host":    {written, []permit.Target{coach, at("https://evil.example/v1/doors/phone/mcp", "credits"), release}, false},
+		"permits with no amount":     {written, []permit.Target{coach, at(host+"/v1/doors/phone/mcp", ""), release}, false},
+		"a third tool like them":     {gatewayContract("tafs_state", "phone_number_transfer"), []permit.Target{coach, coachTarget("phone_number_transfer", host+"/v1/doors/phone/mcp")}, false},
+	} {
+		b, _ := json.Marshal(map[string]any{"contract": c.contract, "targets": c.targets})
+		rec := httptest.NewRecorder()
+		withFakeIdentity(mux, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/coach-grant", bytes.NewReader(b)))
+		if (rec.Code == http.StatusOK) != c.granted {
+			t.Errorf("%s: %d %s", name, rec.Code, rec.Body.String())
+		}
 	}
 }

@@ -34,6 +34,11 @@ type Line struct {
 	// Units are the currencies those tools' amounts were read in, by action,
 	// where KIFF knew one. Never drawn, like Actions.
 	Units map[string]string `json:"units,omitempty"`
+	// Notice is the version of the callers' notice (cardwords.PhoneNotice) read
+	// with the draft, on the line of a tool that claims a phone number. Never
+	// drawn, like Actions: it's in the draft's version, so what callers must be
+	// told is what was read.
+	Notice int `json:"notice,omitempty"`
 }
 
 // Says is whether lines told their owner that action's calls of category are

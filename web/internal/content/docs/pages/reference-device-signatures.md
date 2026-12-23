@@ -304,9 +304,11 @@ no_phone_to_ask`.
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only
   when the held call is the account's, still held, and can be approved once.
-  A purchase, a sealed fill and Coach's install are answered on the phone
-  itself, over what it shows, so they are never askable, and neither is a
-  held call KIFF can't check. Changing the Card, allowing a draft and
+  A purchase and a sealed fill are answered on the phone itself, over what
+  it shows, so they are never askable, and neither is a held call KIFF can't
+  check. A held version of an agent is asked only of a phone that says it
+  shows one (`says=held_version` on its read of its asks), and the phone's
+  confirm of the version's draft, naming the held call, answers the ask too. Changing the Card, allowing a draft and
   reading the held call are never askable.
 - **Coach's tools batch** is asked only as the account's control server's
   tools: every connection `control: true`, and no key named twice anywhere
@@ -314,6 +316,27 @@ no_phone_to_ask`.
   shown one that connects another server. The phone sends the batch to the
   gateway with `Kiff-Ask`, and Coach's draft after it under the same
   signature, as its own act, drawn from its own read of the step.
+- **A computer signed in through the browser,** which no phone paired, asks
+  its person's own phone: the same person's, on the same account, not
+  removed, holding an approval key, the one used last. Only a phone whose app
+  says who asks: it reads its asks with
+  `GET /v1/me/asks?for=me&says=who_asks`, and one that reads them without it
+  isn't asked by such a computer. With no such phone the ask is
+  `403 no_phone_to_ask`. The phone reads `unpaired: {since}` on that ask, with
+  `computer_name`: KIFF's own record of the sign-in, never the ask's words.
+  "This wasn't me" is the decline with `{"reason": "not_me"}`: the ask is
+  declined, that computer is removed and its sessions end, and the answer
+  carries `signed_out: true` only when they did. A paired computer's ask has
+  neither: remove that computer in Devices.
+- The misses of a person's unpaired computers on an account count together, a
+  new computer's with the others. After one they wait a minute, after two in
+  a row ten (`429 asks_wait`, with `retry_at`), and the third pauses them
+  (`403 asks_paused`) until the phone they ask lifts it. One of their asks the
+  phone signs starts the count again, and time never does. One such ask is
+  open at a time.
+- **Confirming a draft** is asked only while the draft waits, at the version
+  the body names, and by somebody who may confirm it: they manage Cards, and
+  an editor only a taf they made. Any other is `400 not_askable`.
 - An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`,
   with the ask's id and its `expires_at`, never its request), and hears
   again only if the computer cancels it (`ask_ended`). It reads it with `GET /v1/me/asks?for=me`: the request, its

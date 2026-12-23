@@ -5,13 +5,14 @@
   "A call that answers a link anyone holding it can use is never a plain read or write: it's irreversible and asks its owner on every call (hands_out)."
  ],
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (developers.zoom.us/docs/api/iq): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
   "tools": [
    "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE",
    "ZOOM_DOWNLOAD_RECORDING_FILE",
    "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT",
    "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY",
-   "ZOOM_GET_MEETING_TRANSCRIPT"
+   "ZOOM_GET_MEETING_TRANSCRIPT",
+   "ZOOM_GET_ZRA_CONVERSATION_SCORECARDS"
   ]
  },
  "tools": [

@@ -1,0 +1,12 @@
+{
+ "app": "zoho-expense",
+ "what": "zoho-expense: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (zoho.com/expense/api/v1/employee-advances): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "ZOHO_EXPENSE_GET_ADVANCE_PAYMENT",
+   "ZOHO_EXPENSE_LIST_ADVANCE_PAYMENTS"
+  ]
+ },
+ "tools": []
+}
