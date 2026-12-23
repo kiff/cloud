@@ -292,7 +292,7 @@ func AsIssuedOver(c Mandate, cur *Mandate) Mandate {
 		}
 	}
 	if c.HoldExpiry == HoldExpiryKeep {
-		c.HoldExpiry = 0
+		c.HoldExpiry = DefaultHoldExpiry
 		if cur != nil {
 			c.HoldExpiry = cur.HoldExpiry
 		}

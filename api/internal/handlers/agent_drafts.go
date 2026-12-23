@@ -165,6 +165,10 @@ func (h *MandatesHandler) storedDraft(r *http.Request, tenantID string, d agentd
 	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, d.RetireRest)
 	for i := range plan.cards {
 		plan.cards[i] = asRead(d, plan.cards[i])
+		// A draft made before a new Card said its wait was read as "10 minutes".
+		if plan.newUnsaid(i) {
+			plan.cards[i].HoldExpiry = mandate.UnsaidHoldExpiry
+		}
 	}
 	return plan, status, msg
 }
@@ -553,8 +557,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if status, msg := h.unmarkedCeilingRefusal(r, tenantID, plan.cards); status != 0 {
 		return nil, status, msg
 	}
-	openings := openingsDigest(sent, filled, guarded)
-	raw := body.Cards
+	waited := plan.unsaidWaits()
+	openings := openingsDigest(sent, filled, guarded, waited...)
+	raw := plan.withWaits(body.Cards, waited)
 	if raw == nil {
 		raw = []json.RawMessage{}
 	}
@@ -693,9 +698,17 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	// Checked once, after both fills: the openings and the ceilings KIFF
 	// added are the ones the submit read.
-	if !openingsRead(r, openingsDigest(sent, filled, guarded), signed && len(guarded) > 0) {
+	waited := plan.unsaidWaits()
+	if fromHold != "" || !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), signed) {
+		// An offer from a held call is that call's terms, compared key by key.
+		// And a wait that isn't in what the person read is never written on
+		// what they signed: it means what it always did (UnsaidHoldExpiry).
+		waited = nil
+	}
+	if !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), signed && len(guarded) > 0) {
 		return agentdrafts.D{}, "", http.StatusConflict, errReadAgain
 	}
+	raw = plan.withWaits(raw, waited)
 	lines, status, msg := h.draftLines(r, tenantID, plan.cards)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
@@ -1033,7 +1046,7 @@ func sameTerms(m, cur mandate.Mandate) bool {
 // hold0 is a Card's hold expiry, its default when unset.
 func hold0(d time.Duration) time.Duration {
 	if d == 0 {
-		return mandate.DefaultHoldExpiry
+		return mandate.UnsaidHoldExpiry
 	}
 	return d
 }
