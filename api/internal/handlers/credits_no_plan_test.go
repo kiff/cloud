@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -30,7 +31,7 @@ func TestARunWithNoPlanSaysTheDaysSpend(t *testing.T) {
 		var said []map[string]any
 		for _, l := range strings.Split(strings.TrimSpace(log.String()), "\n") {
 			var line map[string]any
-			if json.Unmarshal([]byte(l), &line) == nil && strings.HasPrefix(line["msg"].(string), "credits: no-plan spend") {
+			if json.Unmarshal([]byte(l), &line) == nil && strings.HasPrefix(fmt.Sprint(line["event"]), "no_plan_spend") {
 				said = append(said, line)
 			}
 		}
@@ -40,7 +41,7 @@ func TestARunWithNoPlanSaysTheDaysSpend(t *testing.T) {
 	r.ledger.noPlanAccount, r.ledger.noPlanAll = 900_000, 4_000_000
 	said := report(r, "c-1")
 	ended := r.ledger.kept["c-1"].Ended
-	if len(said) != 1 || said[0]["msg"] != "credits: no-plan spend" || said[0]["level"] != "INFO" || said[0]["tenant"] != r.id ||
+	if len(said) != 1 || said[0]["event"] != "no_plan_spend" || said[0]["level"] != "INFO" || said[0]["tenant"] != r.id ||
 		said[0]["account_micro_usd"] != float64(900_000) || said[0]["all_micro_usd"] != float64(4_000_000) || said[0]["day"] != ended.UTC().Format(time.DateOnly) {
 		t.Fatalf("the line the alarm reads: %v", said)
 	}
@@ -51,7 +52,7 @@ func TestARunWithNoPlanSaysTheDaysSpend(t *testing.T) {
 		t.Fatalf("the same run sent again: %v", said)
 	}
 	r.ledger.noPlanErr = errors.New("down")
-	if said := report(r, "c-2"); len(said) != 1 || said[0]["msg"] != "credits: no-plan spend unread" || said[0]["level"] != "ERROR" {
+	if said := report(r, "c-2"); len(said) != 1 || said[0]["event"] != "no_plan_spend_unread" || said[0]["level"] != "ERROR" {
 		t.Fatalf("a sum that can't be read: %v", said)
 	}
 	solo := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanSolo)})

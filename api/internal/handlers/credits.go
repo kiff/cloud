@@ -221,16 +221,16 @@ func (h *CreditsHandler) report(w http.ResponseWriter, r *http.Request) {
 // sayNoPlanSpend logs what the day's runs with no plan have cost so far, this
 // account's and everyone's, in millionths of a US dollar. Nobody is stopped by
 // it: an alarm on this line calls KIFF when a day is out of the ordinary, and
-// the figure that calls stands in the alarm. So its message and its fields'
+// the figure that calls stands in the alarm. So its event and its two sums'
 // names are the alarm's filter, and change only with it. A sum that can't be
 // read is an error with a line of its own: a count nobody sees protects nobody.
 func (h *CreditsHandler) sayNoPlanSpend(ctx context.Context, tenantID string, day time.Time) {
 	account, all, err := h.ledger.NoPlanSpent(ctx, tenantID, day)
 	if err != nil {
-		h.logger.ErrorContext(ctx, "credits: no-plan spend unread", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		h.logger.ErrorContext(ctx, "credits: no-plan spend unread", slog.String("event", "no_plan_spend_unread"), slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return
 	}
-	h.logger.InfoContext(ctx, "credits: no-plan spend", slog.String("tenant", tenantID), slog.String("day", day.UTC().Format(time.DateOnly)),
+	h.logger.InfoContext(ctx, "credits: no-plan spend", slog.String("event", "no_plan_spend"), slog.String("tenant", tenantID), slog.String("day", day.UTC().Format(time.DateOnly)),
 		slog.Int64("account_micro_usd", account), slog.Int64("all_micro_usd", all))
 }
 
