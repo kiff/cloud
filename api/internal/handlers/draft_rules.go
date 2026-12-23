@@ -19,18 +19,17 @@ import (
 // rulesRefusal is why a draft's rules make no Cards, as it's answered.
 type rulesRefusal struct {
 	status int
-	body   any
+	body   map[string]any
 }
 
 // message is the refusal in words, for an answer that is words alone.
 func (f *rulesRefusal) message() string {
-	b, _ := f.body.(map[string]any)
-	m, _ := b["message"].(string)
+	m, _ := f.body["message"].(string)
 	return m
 }
 
 func refuseRules(status int, code, message string) *rulesRefusal {
-	return &rulesRefusal{status: status, body: map[string]string{"error": code, "message": message}}
+	return &rulesRefusal{status: status, body: map[string]any{"error": code, "message": message}}
 }
 
 // rulesKept is the rules a draft is made from, as it keeps them.

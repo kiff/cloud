@@ -452,6 +452,13 @@ func TestAMarkIsNeverTakenAndShownNowhere(t *testing.T) {
 	}
 }
 
+// A refusal says why, whichever way it's answered.
+func TestARefusalOfRulesSaysWhy(t *testing.T) {
+	if got := refuseRules(http.StatusServiceUnavailable, "holds_unread", "try again").message(); got != "try again" {
+		t.Errorf("in words: %q", got)
+	}
+}
+
 // Invariant: what a draft from rules says its Cards hold is what they do, read from the Cards
 // Category: truth
 // Attack: money with no total is said to run as the rule asked, while each payment asks; a Card's figure, or what happens past
