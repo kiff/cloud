@@ -22,7 +22,8 @@ permissions:
 jobs:
   test:
     name: test (${{ matrix.app }})
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: this one has Postgres 16 on it (scripts/ci-postgres.sh).
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -44,17 +45,6 @@ jobs:
     defaults:
       run:
         working-directory: ${{ matrix.app }}
-    services:
-      postgres:
-        # Docker's official image from its public ECR mirror: the same image, pulled with no Docker Hub login (on 16 Dec,
-        # from 20:31Z, GitHub's runners were refused Docker Hub's token, so every test and boot run stopped before a test).
-        image: public.ecr.aws/docker/library/postgres:16
-        env:
-          POSTGRES_PASSWORD: test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,6 +53,8 @@ jobs:
         with:
           go-version-file: ${{ matrix.app }}/go.mod
           cache-dependency-path: ${{ matrix.app }}/go.sum
+      - name: Start Postgres 16, the machine's own
+        run: "$GITHUB_WORKSPACE/scripts/ci-postgres.sh"
       - run: go vet ./...
       # Every page's _templ.go is what templ generates from its .templ now, at
       # the version web/go.mod pins: a .templ edited without regenerating passes
