@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -105,6 +106,97 @@ func TestACardNoRuleMakesIsNotReadAsOne(t *testing.T) {
 	} {
 		if h, ok := HeldBy(card(change)); ok {
 			t.Errorf("%s: read as %+v", name, h)
+		}
+	}
+}
+
+// Invariant: each rule is for the account's tools it was agreed for, and what it says adds up once
+// Category: authority
+// Attack: "200 a day" over two shops becomes 200 for each, so 400 goes; a tool nobody agreed to a rule for gets a Card; a
+// rule for one mailbox is written for the other
+// Refused: two connections under one limit over a time are both named; a tool with no rule is refused, and a rule with no tool
+func TestARuleIsForTheConnectionAgreed(t *testing.T) {
+	f := From{Agent: "rae", Domain: "gateway", Classes: map[string]tooloutcome.ToolClass{
+		"pay_a": {Class: mandate.ClassMoney, Amount: "amount", AmountUnit: "EUR"}, "pay_b": {Class: mandate.ClassMoney, Amount: "amount", AmountUnit: "EUR"}}}
+	both := []Action{{Tool: "pay", On: "Paris", Action: "pay_a"}, {Tool: "pay", On: "Lyon", Action: "pay_b"}}
+	upTo := func(window string) []Limit {
+		return []Limit{{Of: "sum(amount)", Most: 20000, Currency: "EUR", Window: window, Past: PastRefused}}
+	}
+	actionsOf := func(w Written) []string {
+		var out []string
+		for _, c := range w.Cards {
+			for _, g := range c.Grants {
+				if !slices.Contains(out, g.Action) {
+					out = append(out, g.Action)
+				}
+			}
+		}
+		slices.Sort(out)
+		return out
+	}
+	for name, c := range map[string]struct {
+		rules   []Rule
+		actions []Action
+		field   string   // of the one problem, "" for none
+		want    []string // the tools on a Card, or what the problem offers
+	}{
+		"a day over both":              {[]Rule{{Tool: "pay", EachCall: Runs, Limits: upTo("calendar_day")}}, both, "on", []string{"Paris", "Lyon"}},
+		"a day over one":               {[]Rule{{Tool: "pay", On: "Lyon", EachCall: Runs, Limits: upTo("calendar_day")}}, both[1:], "", []string{"pay_b"}},
+		"a day over each":              {[]Rule{{Tool: "pay", On: "Lyon", EachCall: Runs, Limits: upTo("calendar_day")}, {Tool: "pay", On: "Paris", EachCall: Asks}}, both, "", []string{"pay_a", "pay_b"}},
+		"a figure for each, over both": {[]Rule{{Tool: "pay", EachCall: Asks, Limits: upTo(Each)}}, both, "", []string{"pay_a", "pay_b"}},
+		"one nobody spoke of":          {[]Rule{{Tool: "pay", On: "Lyon", EachCall: Asks}}, both, "tool", nil},
+		"one that isn't connected":     {[]Rule{{Tool: "pay", On: "Nice", EachCall: Asks}}, nil, "tool", nil},
+		"two rules for one tool":       {[]Rule{{Tool: "pay", EachCall: Asks}, {Tool: "pay", On: "Lyon", EachCall: Runs}}, both, "tool", nil},
+	} {
+		w, problems := Write(f, c.rules, c.actions)
+		if c.field == "" {
+			if len(problems) != 0 || !slices.Equal(actionsOf(w), c.want) {
+				t.Errorf("%s: %v and %+v, want Cards for %v", name, actionsOf(w), problems, c.want)
+			}
+			continue
+		}
+		if len(problems) != 1 || problems[0].Field != c.field || !slices.Equal(problems[0].Can, c.want) || len(w.Cards) != 0 {
+			t.Errorf("%s: %d Cards and %+v, want one about %s", name, len(w.Cards), problems, c.field)
+		}
+	}
+}
+
+// A question waits as long as was agreed, or a day; a Card that never asks says no wait; and one signed already keeps its
+// own when nobody says another.
+func TestAQuestionWaitsAsAgreed(t *testing.T) {
+	f := From{Agent: "rae", Domain: "gateway", Classes: map[string]tooloutcome.ToolClass{
+		"post": {Class: mandate.ClassWrite}, "mail": {Class: mandate.ClassIrreversible}, "note": {Class: mandate.ClassWrite}}}
+	three := func(past string) []Limit { return []Limit{{Of: Count, Most: 3, Window: "calendar_day", Past: past}} }
+	waits := func(rules ...Rule) map[string]string {
+		t.Helper()
+		w, problems := write(f, rules...)
+		if len(problems) != 0 {
+			t.Fatalf("%+v", problems)
+		}
+		out := map[string]string{}
+		for _, c := range w.Cards {
+			for _, g := range c.Grants {
+				out[g.Action] = c.HoldExpiry
+			}
+		}
+		return out
+	}
+	got := waits(Rule{Tool: "post", EachCall: Asks, Wait: "2h"}, Rule{Tool: "note", EachCall: Asks}, Rule{Tool: "mail", EachCall: Runs, Limits: three(PastRefused)})
+	if got["post"] != "2h" || got["note"] != "24h" || got["mail"] != "" {
+		t.Errorf("waits: %v", got)
+	}
+	f.Before = []Held{{CardID: "c1", Shared: Asks, Wait: 10 * time.Minute}, {CardID: "c2", Tool: "post", Limit: &three(PastAsks)[0], Wait: time.Hour}}
+	if got = waits(Rule{Tool: "note", EachCall: Asks}, Rule{Tool: "post", EachCall: Runs, Limits: three(PastAsks)}); got["note"] != "10m" || got["post"] != "1h" {
+		t.Errorf("signed already: %v", got)
+	}
+	if got = waits(Rule{Tool: "note", EachCall: Asks, Wait: "8h"}); got["note"] != "8h" {
+		t.Errorf("agreed anew: %v", got)
+	}
+	f.Before = nil
+	for name, r := range map[string]Rule{"no time": {Tool: "note", EachCall: Asks, Wait: "soon"}, "a month": {Tool: "note", EachCall: Asks, Wait: "720h"},
+		"nothing that asks": {Tool: "note", EachCall: Runs, Limits: three(PastRefused), Wait: "2h"}} {
+		if _, problems := write(f, r); len(problems) != 1 || problems[0].Field != "wait" {
+			t.Errorf("%s: %+v", name, problems)
 		}
 	}
 }

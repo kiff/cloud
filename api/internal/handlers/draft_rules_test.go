@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -26,6 +28,15 @@ actions:
     required_parameters: [amount]
     parameters:
       - {name: amount, type: int, min: 1, unit: EUR, scale: 2}
+      - {name: customer, type: string}
+    required_permissions: [tools.call]
+    risk: low
+    approval: never
+    executor: cloud.proxy
+  - name: move_stock
+    allowed_states: [requested]
+    parameters:
+      - {name: quantity, type: int, min: 1}
     required_permissions: [tools.call]
     risk: low
     approval: never
@@ -207,6 +218,44 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		}
 	}
 
+	// Drafted by the agent, it waits: the rules are kept as agreed, their digest is in the version signed, and drafted again it's
+	// the same draft. Taking a limit away takes the fingerprint, though nothing new is written.
+	looser := []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{limit(20000, "calendar_day", "refused"), limit(90000, "rolling_7d", "refused")}},
+		map[string]any{"tool": "read_charge", "each_call": "runs"}, map[string]any{"tool": "post_message", "each_call": "runs"}}
+	if code, out := sign(looser); code != http.StatusCreated {
+		t.Fatalf("a week's figure beside the day's: %d %v", code, out)
+	}
+	asked := map[string]any{"agent_id": "rae", "label": "Rae", "rules": all, "actions": []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"},
+		map[string]any{"tool": "read_charge", "action": "read_charge"}, map[string]any{"tool": "post_message", "action": "post_message"}}}
+	rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", asked)
+	var waiting map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &waiting)
+	var agreed []cardrules.Rule
+	_ = json.Unmarshal([]byte(mustJSON(t, all)), &agreed)
+	digest, _ := cardrules.Digest(agreed)
+	stored, err := r.drafts.Get(t.Context(), "t1", fmtAny(waiting["id"]))
+	if err != nil || waiting["status"] != "draft" || waiting["rules_digest"] != digest || count(waiting["rules"]) != 3 || waiting["confirm_key"] != "critical" ||
+		!strings.Contains(mustJSON(t, waiting["widens"]), "€900") {
+		t.Fatalf("waiting: %d %v %v", rr.Code, err, waiting)
+	}
+	retired := []string{}
+	for _, x := range stored.Retires {
+		retired = append(retired, x.ID)
+	}
+	if plain := agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines, retired...); stored.Version != agentdrafts.VersionRuled(plain, digest) {
+		t.Error("the version signed doesn't name the rules")
+	}
+	path := "/v1/me/agent-drafts/" + stored.ID
+	if rr := do(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": stored.Version}); rr.Code != http.StatusForbidden {
+		t.Errorf("a limit taken away with no fingerprint: %d %s", rr.Code, rr.Body.String())
+	}
+	if code, again := post(path+"/redraft", map[string]any{}); code != http.StatusCreated || again["rules_digest"] != digest || again["version"] != stored.Version {
+		t.Errorf("drafted again: %d %v", code, again)
+	}
+	if code, out := post(path+"/confirm", map[string]any{"version": stored.Version}); code != http.StatusOK || out["holds"] != nil {
+		t.Errorf("confirmed: %d %v", code, out)
+	}
+
 	// A Card that says more than a rule does is never written over.
 	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "refund_charge"}},
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay},
@@ -219,6 +268,57 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	}
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")
+	}
+}
+
+// Invariant: what a draft from rules says its Cards hold is what they do, read from the Cards
+// Category: truth
+// Attack: money with no total is said to run as the rule asked, while each payment asks; a Card's figure, or what happens past
+// it, is left out, or said as the rule had it and not as the Card has it
+// Refused: each call and each figure is said as KIFF decides it, so one that differs from the rule shows
+func TestWhatTheCardsHoldIsSaidAsKIFFDecides(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
+		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
+		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+		"move_stock":    tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+	}))
+	// A tool that moves an amount no Card of the agent limits is refused still, though its calls are counted.
+	for _, limits := range []string{`[]`, `[{"of":"count","most":3,"window":"calendar_day","past":"refused"}]`} {
+		var body map[string]any
+		_ = json.Unmarshal([]byte(`{"agent_id":"new","label":"New","actions":[{"tool":"move_stock","action":"move_stock"}],"rules":[{"tool":"move_stock","each_call":"runs","limits":`+limits+`}]}`), &body)
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "limit the amount of move_stock(quantity)") {
+			t.Errorf("an amount with no limit, %s: %d %s", limits, rr.Code, rr.Body.String())
+		}
+	}
+	for name, c := range map[string]struct{ rule, want string }{
+		"money, and no figure":            {`{"tool":"refund_charge","each_call":"runs"}`, `asks []`},
+		"ask me before every payment":     {`{"tool":"refund_charge","each_call":"asks"}`, `asks []`},
+		"up to 50 alone, and no total":    {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"}]}`, `asks []`},
+		"200 a week, by yourself":         {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"rolling_7d","past":"refused"}]}`, `runs [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"rolling_7d"}]`},
+		"each asks, never past 200 a day": {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`, `asks [{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"}]`},
+		"three posts a day, then ask":     {`{"tool":"post_message","each_call":"runs","limits":[{"of":"count","most":3,"window":"calendar_day","past":"asks"}]}`, `runs [{"most":3,"of":"count","past":"asks","window":"calendar_day"}]`},
+		"up to 50 alone, 200 a day, one a week for each": {`{"tool":"refund_charge","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"},{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"},{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]}`,
+			`runs [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"},{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"},{"currency":"EUR","most":5000,"of":"sum(amount)","past":"asks","window":"each"}]`},
+		"one a week for each customer": {`{"tool":"refund_charge","each_call":"asks","limits":[{"of":"count","most":1,"window":"rolling_7d","past":"refused","per":"customer"}]}`, `asks [{"most":1,"of":"count","past":"refused","per":"customer","window":"rolling_7d"}]`},
+	} {
+		var rule map[string]any
+		_ = json.Unmarshal([]byte(c.rule), &rule)
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "new", "label": "New", "rules": []any{rule},
+			"actions": []any{map[string]any{"tool": rule["tool"], "action": rule["tool"]}}})
+		var out struct {
+			Holds []struct {
+				EachCall string `json:"each_call"`
+				Limits   []any  `json:"limits"`
+			} `json:"holds"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		if rr.Code != http.StatusOK || len(out.Holds) != 1 {
+			t.Errorf("%s: %d %s", name, rr.Code, rr.Body.String())
+			continue
+		}
+		if got := out.Holds[0].EachCall + " " + mustJSON(t, out.Holds[0].Limits); got != c.want {
+			t.Errorf("%s: %s, want %s", name, got, c.want)
+		}
 	}
 }
 

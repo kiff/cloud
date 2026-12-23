@@ -192,6 +192,7 @@ type draftPlan struct {
 // owner read them (asRead). Every door that signs one takes it from here:
 // confirming it and trying it.
 func (h *MandatesHandler) storedDraft(r *http.Request, tenantID string, d agentdrafts.D) (draftPlan, int, string) {
+	r = withRules(r, rulesKept{raw: d.Rules, digest: d.RulesDigest})
 	var raw []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &raw)
 	// A draft is stored with no Cards when it asked for no tools, or only takes some away.
@@ -332,14 +333,15 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		// calls alone (kiff/tafs#138), wherever a call of it can run without
 		// asking. Where KIFF asks before every one ("ask me before every
 		// payment"), nothing runs that a limit would stop.
-		if m.Domain != "" {
-			actions, _, err := h.actionsFor(r, tenantID, m.Domain)
+		// Written from rules, each limit is a Card of its own: those are looked
+		// at together, once they're all read (uncappedTogether).
+		if m.Domain != "" && rulesFrom(r).digest == "" {
+			open, err := h.uncapped(r, tenantID, asStored(m, existing))
 			if err != nil {
 				return draftPlan{}, http.StatusServiceUnavailable, "card " + strconv.Itoa(i) + ": the domain's action contracts could not be read"
 			}
-			if open := mandate.UncappedAmounts(h.withoutAsked(r, tenantID, asStored(m, existing)), actions, h.amountOf(r, tenantID, m.Domain)); len(open) > 0 {
-				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": limit the amount of " + strings.Join(open, ", ") +
-					" with per_action_max or an aggregate on sum(<amount>); a call count alone lets each call move any amount"
+			if len(open) > 0 {
+				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + errUncapped(open)
 			}
 		}
 		if seen[m.ID] {
@@ -358,6 +360,24 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			plan.revises = append(plan.revises, agentdrafts.Revised{ID: m.ID, Revision: latestRevision(revs)})
 		}
 		plan.cards = append(plan.cards, m)
+	}
+	if rulesFrom(r).digest != "" {
+		after := slices.Clone(plan.cards)
+		for i, m := range after {
+			after[i] = asStored(m, existing)
+		}
+		for _, id := range slices.Sorted(maps.Keys(held)) {
+			if m := held[id]; !seen[id] && m.Active(now) && !retire.takes(id) {
+				after = append(after, m)
+			}
+		}
+		open, err := h.uncappedTogether(r, tenantID, after)
+		if err != nil {
+			return draftPlan{}, http.StatusServiceUnavailable, "the domain's action contracts could not be read"
+		}
+		if len(open) > 0 {
+			return draftPlan{}, http.StatusBadRequest, errUncapped(open)
+		}
 	}
 	// One Card that buys per agent, counted as the agent would hold them after
 	// this draft: the draft's Cards that buy, plus its Cards in force that buy
@@ -399,6 +419,48 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 	}
 	return plan, 0, ""
+}
+
+// errUncapped refuses tools whose amount nothing limits.
+func errUncapped(open []string) string {
+	return "limit the amount of " + strings.Join(open, ", ") +
+		" with per_action_max or an aggregate on sum(<amount>); a call count alone lets each call move any amount"
+}
+
+// uncapped names each tool of m, read alone, some call of which runs with its
+// amount limited by nothing.
+func (h *MandatesHandler) uncapped(r *http.Request, tenantID string, m mandate.Mandate) ([]string, error) {
+	actions, _, err := h.actionsFor(r, tenantID, m.Domain)
+	if err != nil {
+		return nil, err
+	}
+	return mandate.UncappedAmounts(h.withoutAsked(r, tenantID, m), actions, h.amountOf(r, tenantID, m.Domain)), nil
+}
+
+// uncappedTogether is uncapped for all of one agent's Cards, as KIFF decides a
+// call against every one of them: an amount one Card leaves open is limited
+// where another that covers the tool limits it, or asks before every call.
+func (h *MandatesHandler) uncappedTogether(r *http.Request, tenantID string, cards []mandate.Mandate) ([]string, error) {
+	opens := make([][]string, len(cards))
+	for i, m := range cards {
+		var err error
+		if opens[i], err = h.uncapped(r, tenantID, m); err != nil {
+			return nil, err
+		}
+	}
+	var out []string
+	for i := range cards {
+		for _, open := range opens[i] {
+			limited := false
+			for j, o := range cards {
+				limited = limited || !slices.Contains(opens[j], open) && slices.ContainsFunc(o.Grants, func(g mandate.Grant) bool { return strings.HasPrefix(open, g.Action+"(") })
+			}
+			if !limited && !slices.Contains(out, open) {
+				out = append(out, open)
+			}
+		}
+	}
+	return out, nil
 }
 
 // withoutAsked is m with only the grants some call of which can run without
