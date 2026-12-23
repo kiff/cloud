@@ -74,8 +74,13 @@ func onlyLooksAt(t ClassedTool) bool {
 	if !t.Planque || !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Operation != "" {
 		return false
 	}
+	return listedLook(t.App, t.Name)
+}
+
+// listedLook says somebody read app's tool name, by its name at the vendor, and found that it only looks (onlyLooks).
+func listedLook(app, name string) bool {
 	tablesOnce.Do(loadTables)
-	return tablesErr == nil && slices.Contains(looksOnly[strings.ToLower(t.App)], t.Name)
+	return tablesErr == nil && slices.Contains(looksOnly[strings.ToLower(app)], name)
 }
 
 // rowHolds says whether what t's row hands out holds t's calls. A key always does. A link does, but not on a tool somebody

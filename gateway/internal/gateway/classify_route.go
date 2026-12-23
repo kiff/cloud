@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -175,13 +176,19 @@ func (g *Gateway) classify(w http.ResponseWriter, r *http.Request, signers []str
 
 // tool is a as the gateway would hold it once connected through one of the
 // connection's grants. The vendor's read-only mark counts only when nothing
-// about the tool says it can change things (MayChange), by either name.
+// about the tool says it can change things (MayChange), by either name: a
+// word in its name holds no tool somebody read (onlyLooks), as anywhere else,
+// and its description and arguments still do.
 func (a ClassifyTool) tool() Tool {
 	name := a.Name
 	if name == "" {
 		name = a.VendorTool
 	}
-	readOnly := a.ReadOnlyHint && !MayChange(a.VendorTool, a.Description, a.InputSchema) && !MayChange(name, a.Description, a.InputSchema)
+	names := []string{a.VendorTool, name}
+	if listedLook(a.App, a.VendorTool) {
+		names = []string{""}
+	}
+	readOnly := a.ReadOnlyHint && !slices.ContainsFunc(names, func(n string) bool { return MayChange(n, a.Description, a.InputSchema) })
 	t := Tool{Name: name, VendorTool: a.VendorTool, App: a.App, Description: a.Description, InputSchema: a.InputSchema,
 		OutputSchema: a.OutputSchema, ReadOnly: readOnly, DestructiveHint: a.DestructiveHint, Money: a.Money,
 		Mode: ModeRelay, asked: true}
