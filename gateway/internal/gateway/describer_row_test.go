@@ -5,51 +5,49 @@ import (
 	"testing"
 )
 
-// setupDetails is Setup's own read of an operation's fields, as planque's grant serves it: stripe_api_details on
-// app, taking the operation it describes, the account and the mode, with op fixed when op isn't "".
-func setupDetails(app, op string) Tool {
+// setupDetails is Setup's own read of an operation's fields, as planque's grant serves it: Stripe's
+// stripe_api_details, taking the operation it describes, the account and the mode, with op fixed when op isn't "".
+func setupDetails(op string) Tool {
 	fixed := `{"livemode":false}`
 	if op != "" {
 		fixed = `{"stripe_api_operation_id":"` + op + `","livemode":false}`
 	}
-	return asPlanqueGrant(Tool{Name: "stripe_api_details", App: app, UpstreamTool: "stripe_api_details", ReadOnly: true,
+	return asPlanqueGrant(Tool{Name: "stripe_api_details", App: "stripe", UpstreamTool: "stripe_api_details", ReadOnly: true,
 		FixedArgs: json.RawMessage(fixed),
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},` +
 			`"stripe_context":{"type":"string"},"livemode":{"type":"boolean"}},"required":["stripe_api_operation_id"],"additionalProperties":false}`)})
 }
 
-// Invariant: a vendor's describing tool a reviewed row names (stripe_api_details, on Stripe's server and on the
-// Eval's payments server) is a read whatever operation it names, pinned or asked on the call: it answers the
-// operation's parameters, never its data, so the operation's words (a charge, a refund) never raise it, and it
-// asks nothing. Only that exact tool on those apps, read-only, with nothing settable outside the row's arguments
+// Invariant: a vendor's describing tool a reviewed row names (stripe_api_details, on Stripe's server) is a read
+// whatever operation it names, pinned or asked on the call: it answers the operation's parameters, never its data, so
+// the operation's words (a charge, a refund) never raise it, and it asks nothing. Only that exact tool on that app,
+// read-only, with nothing settable outside the row's arguments
 // Category: money and sends
 // Attack: Setup's own read of a charge's fields is refused as closed (irreversible unpinned, money pinned to a
 // charge), so Coach asks for the app's connection again and the owner approves the app twice (Setup Eval run 13);
 // or the row lowers a renamed tool, another app's, or a grant that can send more than the operation, account and mode
 func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 	besidePlanque(t)
-	for _, app := range []string{"stripe", "kiff-eval-payments"} {
-		for _, op := range []string{"", "GetChargesCharge", "PostRefunds", "GetRefunds"} {
-			tool := setupDetails(app, op)
-			if c, by := tool.ClassBy(); c != ClassRead || by != "" {
-				t.Errorf("%s, details of %q: %s (%q), want read", app, op, c, by)
-			}
-			if tool.handsOut() || tool.ownerAsk() != "" {
-				t.Errorf("%s, details of %q: hands out %v, asks %q; want neither", app, op, tool.handsOut(), tool.ownerAsk())
-			}
-			// A call that names the operation, the account and the mode stays the read.
-			if c, _, _ := tool.callClassMarkedBy(map[string]any{"stripe_api_operation_id": "GetChargesCharge", "stripe_context": "acct_1", "livemode": false}, nil); c != ClassRead {
-				t.Errorf("%s, details of %q, a call with its own arguments: %s, want read", app, op, c)
-			}
-			// A call that sends anything else is classed as if there were no row.
-			if c, _, _ := tool.callClassMarkedBy(map[string]any{"stripe_api_operation_id": "GetChargesCharge", "expand": []any{"balance_transaction"}}, nil); c == ClassRead {
-				t.Errorf("%s, details of %q, a call that sends expand: read, want it classed as without the row", app, op)
-			}
+	for _, op := range []string{"", "GetChargesCharge", "PostRefunds", "GetRefunds"} {
+		tool := setupDetails(op)
+		if c, by := tool.ClassBy(); c != ClassRead || by != "" {
+			t.Errorf("details of %q: %s (%q), want read", op, c, by)
+		}
+		if tool.handsOut() || tool.ownerAsk() != "" {
+			t.Errorf("details of %q: hands out %v, asks %q; want neither", op, tool.handsOut(), tool.ownerAsk())
+		}
+		// A call that names the operation, the account and the mode stays the read.
+		if c, _, _ := tool.callClassMarkedBy(map[string]any{"stripe_api_operation_id": "GetChargesCharge", "stripe_context": "acct_1", "livemode": false}, nil); c != ClassRead {
+			t.Errorf("details of %q, a call with its own arguments: %s, want read", op, c)
+		}
+		// A call that sends anything else is classed as if there were no row.
+		if c, _, _ := tool.callClassMarkedBy(map[string]any{"stripe_api_operation_id": "GetChargesCharge", "expand": []any{"balance_transaction"}}, nil); c == ClassRead {
+			t.Errorf("details of %q, a call that sends expand: read, want it classed as without the row", op)
 		}
 	}
 
 	off := func(change func(*Tool)) Tool {
-		tool := setupDetails("kiff-eval-payments", "GetChargesCharge")
+		tool := setupDetails("GetChargesCharge")
 		change(&tool)
 		return tool
 	}
@@ -76,7 +74,7 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 
 	// The control server's tool of the same name is never the vendor's describer, read-only or not: the row is
 	// checked on the classed tool, where Control means on the account's own control server.
-	described := setupDetails("kiff-eval-payments", "GetChargesCharge").classedTool()
+	described := setupDetails("GetChargesCharge").classedTool()
 	if !reviewedDescriber(described) {
 		t.Fatal("the details read isn't its app's describer")
 	}
