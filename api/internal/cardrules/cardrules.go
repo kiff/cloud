@@ -211,10 +211,20 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 }
 
 // HeldBy reads what m holds, or says it's no Card a rule makes: one with several limits, a purchase, or a term no rule
-// has (a scope, a state, a kind its owner signed). KIFF's own ceiling is no limit of its owner's.
+// has (a scope, a state, a kind its owner signed, an end date, room given beside a total). KIFF's own ceiling is no limit
+// of its owner's. A field of a Card is read here, refused here, or named with why neither is needed
+// (TestEveryFieldOfACardIsReadOrRefused).
 func HeldBy(m mandate.Mandate) (Held, bool) {
+	if !m.ValidUntil.IsZero() || m.Environment != "" {
+		return Held{}, false
+	}
 	var totals []mandate.Aggregate
 	for _, a := range m.Aggregates {
+		usual := a
+		usual.Measure = ""
+		if len(a.ExtraRoom) > 0 || len(a.Quantity.Actions) > 0 || a.EffectiveMeasure() != usual.EffectiveMeasure() {
+			return Held{}, false
+		}
 		if !a.Guard() {
 			totals = append(totals, a)
 		}
@@ -225,11 +235,21 @@ func HeldBy(m mandate.Mandate) (Held, bool) {
 			return Held{}, false
 		}
 		caps += len(g.PerAction)
+		for _, p := range g.PerAction {
+			if p.Quantity.Per != "" || len(p.Quantity.Actions) > 0 {
+				return Held{}, false
+			}
+		}
 	}
 	h := Held{CardID: m.ID, Wait: m.HoldFor()}
-	past := PastAsks
-	if m.OnExceed == mandate.OnExceedRefuse {
+	var past string
+	switch m.OnExceed {
+	case mandate.OnExceedOwner, "":
+		past = PastAsks
+	case mandate.OnExceedRefuse:
 		past = PastRefused
+	default:
+		return Held{}, false
 	}
 	switch {
 	case caps == 0 && len(totals) == 0 && past == PastAsks:
@@ -387,9 +407,9 @@ func bounded(r Rule, tc tooloutcome.ToolClass) bool {
 }
 
 // counted says whether r numbers its calls on every Card it makes, which is what lets one that can't be undone run
-// without asking (mandate.CountedOpening).
+// without asking (mandate.CountedOpening). A count for each item says nothing of how many run in all, so it isn't one.
 func counted(r Rule) bool {
-	return len(r.Limits) > 0 && !slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Of != Count })
+	return len(r.Limits) > 0 && !slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Of != Count || l.Per != "" })
 }
 
 // opensFor is what a grant opens so its tool's calls aren't refused as closed. Where every call asks, the whole class:

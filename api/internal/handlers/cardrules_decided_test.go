@@ -123,12 +123,18 @@ const (
 )
 
 // call is what KIFF does with one call of tool, for amount where it carries one.
-func (r *ruled) call(id, tool string, amount int64) string {
+func (r *ruled) call(id, tool string, amount int64) string { return r.callFor(id, tool, amount, "") }
+
+// callFor is call for one customer, "" for none named.
+func (r *ruled) callFor(id, tool string, amount int64, customer string) string {
 	r.t.Helper()
 	tc := r.classes[tool]
 	req := mandate.Request{Subject: "rae", Action: tool, Domain: gatewayDomain}
 	if tc.Amount != "" {
 		req.Parameters = map[string]int64{tc.Amount: amount}
+	}
+	if customer != "" {
+		req.Resources, req.Declares = map[string]string{"customer": customer}, map[string]bool{"customer": true}
 	}
 	// As the gateway's class for the call sets it.
 	(&ProposalsHandler{}).classInto(context.WithValue(context.Background(), classKey{},
@@ -152,6 +158,26 @@ func (r *ruled) want(id, tool string, amount int64, want, why string) {
 	if got := r.call(id, tool, amount); got != want {
 		r.t.Errorf("%s: %s of %d %s, want it to: %s", why, tool, amount, got, want)
 	}
+}
+
+func (r *ruled) wantFor(id, tool, customer, want, why string) {
+	r.t.Helper()
+	if got := r.callFor(id, tool, 0, customer); got != want {
+		r.t.Errorf("%s: %s for %s %s, want it to: %s", why, tool, customer, got, want)
+	}
+}
+
+// approve is the owner's yes to the call id, which then runs.
+func (r *ruled) approve(id, tool, customer string) {
+	r.t.Helper()
+	held, ok, err := r.store.GetException(context.Background(), "t1", id)
+	if err != nil || !ok {
+		r.t.Fatalf("%s isn't held: %v", id, err)
+	}
+	if _, err := r.store.ApproveOnce(context.Background(), "t1", held.ID, "owner", r.now); err != nil {
+		r.t.Fatal(err)
+	}
+	r.wantFor(id, tool, customer, itRuns, "after her yes")
 }
 
 func upTo(most int64, window, past string) cardrules.Limit {
@@ -228,6 +254,14 @@ func TestTheCardsKIFFWritesDoWhatTheRulesSay(t *testing.T) {
 	r.now = r.now.Add(24 * time.Hour)
 	r.want("g4", "send_email", 0, itRuns, "the week's third")
 	r.want("g5", "send_email", 0, itRefuses, "the week's fourth")
+
+	// "One a week for each customer, then stop." How many mails in all isn't said, so each asks, and a customer's second is refused.
+	r = newRuled(t)
+	r.sign(cardrules.Rule{Tool: "send_email", EachCall: cardrules.Runs, Limits: []cardrules.Limit{{Of: cardrules.Count, Most: 1, Window: "rolling_7d", Past: cardrules.PastRefused, Per: "customer"}}})
+	r.wantFor("h1", "send_email", "ana", itAsks, "one a week for each customer: her first")
+	r.wantFor("h2", "send_email", "bo", itAsks, "his first")
+	r.approve("h1", "send_email", "ana")
+	r.wantFor("h3", "send_email", "ana", itRefuses, "her second, once the first was sent")
 
 	r = newRuled(t)
 	week := upTo(20000, "rolling_7d", cardrules.PastRefused)

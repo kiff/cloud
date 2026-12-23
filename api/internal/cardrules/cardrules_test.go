@@ -1,6 +1,7 @@
 package cardrules
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -197,6 +198,99 @@ func TestAQuestionWaitsAsAgreed(t *testing.T) {
 		"nothing that asks": {Tool: "note", EachCall: Runs, Limits: three(PastRefused), Wait: "2h"}} {
 		if _, problems := write(f, r); len(problems) != 1 || problems[0].Field != "wait" {
 			t.Errorf("%s: %+v", name, problems)
+		}
+	}
+}
+
+// Invariant: no term of a Card is passed over when it's read as a rule
+// Category: authority
+// Attack: a Card its owner gave an end date, or an item more room, is read as one with none, and written again without it when
+// another tool is added
+// Refused: every field of a Card, set, either changes what's read or makes it no rule's; one that needs neither is here with why
+func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
+	passes := map[string]string{
+		"Mandate.ID":              "read: the Card's own id",
+		"Mandate.TenantID":        "the account it was read in",
+		"Mandate.Subject":         "its agent, checked before (cardsFromRules)",
+		"Mandate.Holders":         "more than one is refused before (cardsFromRules)",
+		"Mandate.Domain":          "another domain's is refused before (cardsFromRules)",
+		"Mandate.DomainID":        "the domain's own id, KIFF's",
+		"Mandate.ValidFrom":       "only a Card in force is read, and a revision keeps its start",
+		"Mandate.RevokedAt":       "only a Card in force is read",
+		"Mandate.ArchivedAt":      "only a Card in force is read",
+		"Mandate.Location":        "kept as it's written again (cardsFromRules)",
+		"Mandate.DefaultLocation": "never stored",
+		"Mandate.Revision":        "KIFF's count of its revisions",
+		"Mandate.Title":           "its owner's name for it, kept by the store",
+		"Mandate.FromHold":        "a record of where a revision came from",
+		"Mandate.Reask":           "a record of why it's asked again",
+		"Mandate.DraftID":         "a record of its draft",
+		"Grant.Opens":             "KIFF's: written again from the tool's class, and a wider one takes the fingerprint",
+		"Grant.KindFrom":          "goes with Kind, which is refused",
+		"Total.Quantity.item":     "one item's own key, worked out as a call is counted and never stored",
+		"Cap.Quantity.item":       "one item's own key, worked out as a call is counted and never stored",
+		"Aggregate.Origin":        "read: KIFF's own ceiling is no limit of its owner's",
+	}
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
+	total := func() mandate.Mandate {
+		return mandate.Mandate{ID: "c", OnExceed: mandate.OnExceedOwner, HoldExpiry: time.Hour, Grants: []mandate.Grant{{Action: "pay"}},
+			Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 200, Window: mandate.WindowCalendarDay}}}
+	}
+	capped := func() mandate.Mandate {
+		m := total()
+		m.Aggregates, m.Grants[0].PerAction = nil, []mandate.PerActionLimit{{Quantity: sum, Max: 50}}
+		return m
+	}
+	set := func(v reflect.Value) {
+		switch v.Kind() {
+		case reflect.String:
+			v.SetString("other")
+		case reflect.Int64:
+			v.SetInt(v.Int() + 7)
+		case reflect.Slice:
+			v.Set(reflect.MakeSlice(v.Type(), 1, 1))
+		case reflect.Pointer:
+			v.Set(reflect.New(v.Type().Elem()))
+		case reflect.Struct:
+			v.Set(reflect.ValueOf(time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)))
+		default:
+			t.Fatalf("a field of a kind this test can't set: %s", v.Kind())
+		}
+	}
+	for name, part := range map[string]struct {
+		card func() mandate.Mandate
+		of   func(*mandate.Mandate) reflect.Value
+	}{
+		"Mandate":        {total, func(m *mandate.Mandate) reflect.Value { return reflect.ValueOf(m).Elem() }},
+		"Grant":          {total, func(m *mandate.Mandate) reflect.Value { return reflect.ValueOf(&m.Grants[0]).Elem() }},
+		"Aggregate":      {total, func(m *mandate.Mandate) reflect.Value { return reflect.ValueOf(&m.Aggregates[0]).Elem() }},
+		"Total.Quantity": {total, func(m *mandate.Mandate) reflect.Value { return reflect.ValueOf(&m.Aggregates[0].Quantity).Elem() }},
+		"PerActionLimit": {capped, func(m *mandate.Mandate) reflect.Value { return reflect.ValueOf(&m.Grants[0].PerAction[0]).Elem() }},
+		"Cap.Quantity": {capped, func(m *mandate.Mandate) reflect.Value {
+			return reflect.ValueOf(&m.Grants[0].PerAction[0].Quantity).Elem()
+		}},
+	} {
+		plain, ok := HeldBy(part.card())
+		if !ok {
+			t.Fatalf("%s: the plain Card is no rule's", name)
+		}
+		m := part.card()
+		for i := range part.of(&m).NumField() {
+			m := part.card()
+			field := name + "." + part.of(&m).Type().Field(i).Name
+			if part.of(&m).Field(i).Type() == reflect.TypeOf(mandate.Quantity{}) {
+				continue // each of its own fields is a row
+			}
+			if !part.of(&m).Field(i).CanSet() {
+				if passes[field] == "" {
+					t.Errorf("%s: can't be set here, so say why it isn't read", field)
+				}
+				continue
+			}
+			set(part.of(&m).Field(i))
+			if h, ok := HeldBy(m); ok && reflect.DeepEqual(h, plain) && passes[field] == "" {
+				t.Errorf("%s: set, the Card is read as if it weren't", field)
+			}
 		}
 	}
 }
