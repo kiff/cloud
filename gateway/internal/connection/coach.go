@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"reflect"
 
 	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -25,6 +26,11 @@ import (
 //   - it is at the address where the account's Coach tools already are, on
 //     one of the platform's control hosts: the address the first consent
 //     signed. An account with none has given nothing yet, and gets nothing.
+//
+// The two tools of a taf's phone line (contract.PhoneListed) are connected the
+// same way, each whole as KIFF writes it and only at tafs cloud's phone
+// address. It allows nothing: KIFF refuses both until the taf's person signs a
+// Card that names the number.
 //
 // The contract and permit targets it would write go to apps/api first, which
 // grants that exact write only when it adds or replaces listed Coach tools
@@ -62,6 +68,13 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 	}
 	for i := range req.Connections {
 		one := &req.Connections[i]
+		if phone, ok := contract.PhoneListed(one.Name); ok {
+			if at, ok := contract.PhoneAddress(home); !ok || !reflect.DeepEqual(one.createRequest, phoneRequest(phone, at)) {
+				writeErr(w, http.StatusForbidden, one.Name+" is connected only as KIFF writes it, at tafs cloud's own phone address")
+				return
+			}
+			continue
+		}
 		listed, ok := contract.CoachListed(one.Name)
 		switch {
 		case !ok:
@@ -139,6 +152,13 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 	}
 	out := map[string]any{"connected": made, "already": kept, "replaced": replaced}
 	writeJSON(w, status, out)
+}
+
+// phoneRequest is the one request that connects t, at tafs cloud's phone
+// address.
+func phoneRequest(t contract.PhoneTool, at string) createRequest {
+	return createRequest{Name: t.Name, URL: at, Tool: t.Name, Mode: string(gateway.ModeVerify), Audience: at, Control: true,
+		IdempotencyArg: t.OperationArg, ResourceArg: t.ResourceArg, AmountArg: t.AmountArg, AmountUnit: t.AmountUnit}
 }
 
 // coachHome is the one address the account's listed Coach tools are at, on a

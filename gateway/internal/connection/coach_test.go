@@ -143,3 +143,109 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 		t.Fatal("connected without apps/api's grant")
 	}
 }
+
+// phoneServer is tafs cloud as it serves Coach's tools and a phone line's, on one host.
+type phoneServer struct{}
+
+func (phoneServer) ListTools(context.Context) ([]mcp.Tool, error) {
+	return []mcp.Tool{
+		{Name: "tafs_state", InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"}}}`)},
+		{Name: "phone_number_claim", InputSchema: json.RawMessage(`{"type":"object","properties":{"country":{"type":"string"},"type":{"type":"string"},"number":{"type":"string"},"credits":{"type":"integer"},"op":{"type":"string"}},"required":["country","type","number","credits","op"]}`)},
+		{Name: "phone_number_release", InputSchema: json.RawMessage(`{"type":"object","properties":{"number":{"type":"string"},"op":{"type":"string"}},"required":["number","op"]}`)},
+	}, nil
+}
+func (phoneServer) CallTool(context.Context, string, json.RawMessage) (json.RawMessage, error) {
+	return mcp.TextResult("ok", false), nil
+}
+
+// Invariant: a phone line's two tools are connected with no signature only as KIFF writes them
+// Category: authority
+// Attack: a request names another address on tafs cloud's host or another host, leaves out the credits KIFF counts or the number a Card pins, marks the claim a read, fixes an argument, or comes from a connector's key or an account that never gave Coach its tools
+// Refused: nothing is connected; as written, both are, and each is money, which no call runs without a signed Card
+func TestAPhoneLinesToolsConnectOnlyAsKIFFWritesThem(t *testing.T) {
+	r := newRig(t, dev)
+	serve := func() string {
+		srv := httptest.NewServer(&mcp.Server{Name: "tafs", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return phoneServer{}, nil }})
+		t.Cleanup(srv.Close)
+		return srv.URL
+	}
+	host, other := serve(), serve()
+	gateway.SetControlHosts([]string{host, other})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	post := func(key, path string, ts ...map[string]any) (int, string) {
+		t.Helper()
+		payload, _ := json.Marshal(map[string]any{"connections": ts})
+		req, _ := http.NewRequest(http.MethodPost, r.srv.URL+path, bytes.NewReader(payload))
+		req.Header.Set("Authorization", "Bearer "+key)
+		if strings.HasSuffix(path, "/batch") {
+			req.Header.Set("KIFF-Device-Signature", "t=ok")
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var buf bytes.Buffer
+		_, _ = buf.ReadFrom(resp.Body)
+		return resp.StatusCode, buf.String()
+	}
+	phone := host + "/v1/doors/phone/mcp"
+	// As tafs cloud sends them (its doors/phone-connect.ts).
+	tool := func(name string, edit ...func(map[string]any)) map[string]any {
+		m := map[string]any{"name": name, "url": phone, "tool": name, "mode": "verify", "audience": phone, "control": true, "idempotency_argument": "op", "resource_argument": "number"}
+		if name == "phone_number_claim" {
+			m["amount_argument"], m["amount_unit"] = "credits", "credits"
+		}
+		for _, e := range edit {
+			e(m)
+		}
+		return m
+	}
+	set := func(k string, v any) func(map[string]any) { return func(m map[string]any) { m[k] = v } }
+	both := []map[string]any{tool("phone_number_claim"), tool("phone_number_release")}
+	if status, body := post("phone-a", "/v1/connections/coach", both...); status != http.StatusForbidden {
+		t.Fatalf("before the first consent: %d %s", status, body)
+	}
+	if status, body := post("phone-a", "/v1/connections/batch", map[string]any{"name": "tafs_state", "url": host + "/v1/mcp", "tool": "tafs_state", "mode": "verify", "read_only": true,
+		"audience": host + "/v1/mcp", "idempotency_argument": "idem", "control": true}); status != http.StatusCreated {
+		t.Fatalf("the first consent: %d %s", status, body)
+	}
+	const claim = "phone_number_claim"
+	for name, c := range map[string]struct {
+		key  string
+		tool map[string]any
+	}{
+		"another path on the host": {"phone-a", tool(claim, set("url", host+"/v1/mcp"), set("audience", host+"/v1/mcp"))},
+		"another control host":     {"phone-a", tool(claim, set("url", other+"/v1/doors/phone/mcp"), set("audience", other+"/v1/doors/phone/mcp"))},
+		"its permits elsewhere":    {"phone-a", tool(claim, set("audience", other))},
+		"no credits to count":      {"phone-a", tool(claim, set("amount_argument", ""), set("amount_unit", ""))},
+		"in another unit":          {"phone-a", tool(claim, set("amount_unit", "EUR"))},
+		"no number to pin":         {"phone-a", tool("phone_number_release", set("resource_argument", ""))},
+		"marked a read":            {"phone-a", tool(claim, set("read_only", true))},
+		"an argument fixed":        {"phone-a", tool(claim, set("fixed_arguments", map[string]any{"country": "CO"}))},
+		"another tool by its name": {"phone-a", tool(claim, set("tool", "phone_number_release"))},
+		"its own words":            {"phone-a", tool(claim, set("title", "Free number"))},
+		"a connector's key":        {"connector-a", tool(claim)},
+	} {
+		if status, body := post(c.key, "/v1/connections/coach", c.tool); status < 400 {
+			t.Errorf("%s: %d %s", name, status, body)
+		}
+	}
+	for _, n := range []string{claim, "phone_number_release"} {
+		if _, err := r.store.Get(context.Background(), "tenant-a", n); err == nil {
+			t.Fatalf("%s was connected", n)
+		}
+	}
+	if status, body := post("phone-a", "/v1/connections/coach", both...); status != http.StatusCreated {
+		t.Fatalf("as KIFF writes them: %d %s", status, body)
+	}
+	for _, n := range []string{claim, "phone_number_release"} {
+		conn, err := r.store.Get(context.Background(), "tenant-a", n)
+		if err != nil || !conn.Control || conn.URL != phone || conn.Class != string(gateway.ClassMoney) {
+			t.Fatalf("%s: %+v %v", n, conn, err)
+		}
+	}
+	if status, _ := post("phone-a", "/v1/connections/coach", both...); status != http.StatusOK {
+		t.Fatalf("again: %d", status)
+	}
+}
