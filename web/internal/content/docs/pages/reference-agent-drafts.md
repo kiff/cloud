@@ -89,6 +89,15 @@ KIFF can't class run with no Card holding it is refused with `422`
 that holds it, or off. When the account's tools can't be read, the draft
 carries no `category_lines` rather than guessed ones, and isn't refused.
 
+A draft with `connections` has a line for each, first, under
+`goes_ahead` with the `category` `connection`: the app, the account it's
+signed in as (or that the app doesn't say which), and what the agent gets
+to use there. An app that doesn't know that category still shows the
+line. The draft's version holds each connection, so what the person reads
+is what they sign. A preview takes `connections` too and shows the same
+lines. A draft with `connections` that KIFF has no lines for is refused
+with `409`: nobody could read what they'd approve.
+
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one
 reply per ticket, ever" would stop the agent after its first ticket. It's
