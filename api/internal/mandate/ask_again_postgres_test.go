@@ -50,8 +50,17 @@ func TestPostgres_AskAgain(t *testing.T) {
 	if _, err := store.ApproveOnce(ctx, "t-again", id, "owner@x", base.Add(3*time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	if e, err := store.AskAgain(ctx, "t-again", id, "agent://a", "", base.Add(time.Hour)); err != nil || e.Status != mandate.ExceptionApproved {
+	// A yes nobody collected answers the same ask only while its question would still have waited: last month's never lets
+	// this month's identical payment go unasked. The run it was given to still collects it.
+	waited, err := store.Exception(ctx, "t-again", id)
+	if err != nil || waited.ExpiresAt == nil {
+		t.Fatalf("the question's own wait: %+v %v", waited, err)
+	}
+	if e, err := store.AskAgain(ctx, "t-again", id, "agent://a", "", waited.ExpiresAt.Add(-time.Second)); err != nil || e.Status != mandate.ExceptionApproved {
 		t.Fatalf("approved, not collected: %+v %v", e, err)
+	}
+	if _, err := store.AskAgain(ctx, "t-again", id, "agent://a", "", *waited.ExpiresAt); !errors.Is(err, mandate.ErrExceptionExpired) {
+		t.Fatalf("approved, past its question's wait: %v", err)
 	}
 	if d, err := a.Authorize(ctx, "t-again", "p-1", pgRefund(150000)); err != nil || !d.Allowed() {
 		t.Fatalf("collect: %+v %v", d, err)

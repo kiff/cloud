@@ -193,6 +193,10 @@ func askAgain(e *Exception, agent, askedBy string, now time.Time) error {
 		return ErrExceptionExpired
 	case e.Status != ExceptionHeld && e.Status != ExceptionApproved:
 		return ErrExceptionState
+	case e.ExpiresAt == nil || !now.Before(*e.ExpiresAt):
+		// A yes doesn't expire, so one nobody collected could be a month old: it answers the question it was given to,
+		// and the same payment asked for past that question's own wait is asked anew.
+		return ErrExceptionExpired
 	}
 	t := now.UTC()
 	e.Count, e.LastAt = max(e.Count, 1)+1, &t
