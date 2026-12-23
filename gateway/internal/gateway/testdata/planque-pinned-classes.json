@@ -36,7 +36,6 @@
   "hubspot.json",
   "intercom.json",
   "jira.json",
-  "kiff-eval-payments.json",
   "linear.json",
   "linkedin.json",
   "mailchimp.json",
@@ -271,11 +270,6 @@
    "file": "kiff-eval-desk.json",
    "sha256":
     "72993c8ef9d3dcd7920b56274ce33a7dda3e8ee1ac66031f8a25e2bc4b5b547a"
-  },
-  {
-   "file": "kiff-eval-payments.json",
-   "sha256":
-    "a506f96677023dc8d8b1b0623d8739331067a132d5f33560898d05292369a226"
   },
   {
    "file": "lexoffice.json",

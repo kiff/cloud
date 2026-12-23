@@ -42,7 +42,7 @@ func TestAWeeksTotalIsSignedInItsCurrency(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			tool := classedTools{"refund": {Class: "money", Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: row.unit}}
-			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tool), WithGuardOnAccept(true))
+			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tool))
 			c := saidCard("refund", "money", map[string]any{"quantity": "sum(amount_cents)", "limit": 20000, "window": "rolling_7d"})
 			c["grants"].([]map[string]any)[0]["opens"] = []map[string]any{{"class": "money", "within": true}}
 			sent := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})
@@ -153,7 +153,7 @@ func TestAPaymentReadAsAskingIsNeverSignedToRun(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			tools := classedTools{"refund": named, "payout": row.payout}
-			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+			r := newDraftRigOn(t, stubDomainSource{yaml: payoutYAML}, WithMandatesToolTitles(tools))
 			card := func(action string) map[string]any {
 				c := saidCard(action, "money", map[string]any{"quantity": "sum(amount_cents)", "limit": 20000, "window": "rolling_7d"})
 				opens := []map[string]any{{"class": "money", "within": true}}

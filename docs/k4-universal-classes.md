@@ -178,8 +178,8 @@ the alias, unknown and closed. Nothing stored changes.
    reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
    A vendor's describing tool (`reviewed_describers` in an app's table, `describerRow` in `operation_rows.go`: Stripe's
-   `stripe_api_details`, on Stripe's server and on the Eval's payments server) is the other: it answers an operation's
-   parameters from the vendor's own reference, never the operation's data, so it's `read` whatever operation it names,
+   `stripe_api_details`, on Stripe's server) is the other: it answers an operation's parameters from the vendor's own
+   reference, never the operation's data, so it's `read` whatever operation it names,
    pinned or asked on the call, and the operation's words (a charge, a refund) never raise it. A row names the tool and
    every argument it takes (the operation, the account and the mode). It lowers the tool only when planque marks it
    read-only, its vendor marks it neither destructive nor money, it isn't on the control server, and every argument its
