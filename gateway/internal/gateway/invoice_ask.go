@@ -160,7 +160,7 @@ func textAt(docs []any, path string) string {
 // refusal's reason and the agent's message. No ask for a tool the table gives
 // none, or for a finalise call of another operation (closed anyway).
 func (a *agent) invoiceAskOf(ctx context.Context, t Tool, args map[string]any) (code string, values map[string]string, reason, msg string) {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok || tt.invoiceAsk == nil {
 		return "", nil, "", ""
 	}

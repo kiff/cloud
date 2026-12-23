@@ -1,6 +1,7 @@
 [
  {"id": "a look, whether or not its person was asked", "does": "look", "looks": true, "hands_over": false},
  {"id": "a change, whether or not its person was asked", "does": "change", "looks": false, "hands_over": false},
+ {"id": "a change that reaches nobody: its answer is held as a look's is", "does": "plain", "looks": true, "hands_over": false},
  {"id": "a call that hands over a link, and its person said yes", "does": "hand_over", "looks": true, "hands_over": true},
  {"id": "a permit that doesn't say", "does": "", "looks": true, "hands_over": false},
  {"id": "a word nobody named", "does": "peek", "looks": true, "hands_over": false},

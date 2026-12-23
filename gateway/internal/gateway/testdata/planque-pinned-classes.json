@@ -37,7 +37,6 @@
   "hubspot.json",
   "intercom.json",
   "jira.json",
-  "kiff-eval-payments.json",
   "linear.json",
   "linkedin.json",
   "mailchimp.json",
@@ -216,7 +215,7 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "5a50b17f9482f312d14b458119320bbd2e623807823895f044eb01f3d4faa568"
+    "ed10d720384ca17fb30eacbd411e9d9d444d2dea9aeddd9d11135f07e07c5168"
   },
   {
    "file": "googledrive.json",
@@ -236,12 +235,12 @@
   {
    "file": "googlesheets.json",
    "sha256":
-    "88a2ab81d61f385676d74817bf3d04c71428e5c732f0f9ab88f9d8083ecf2236"
+    "ea1794c75c94501d5dec367db3d1ce39c81b338317caadf5f76bced2b588ebb5"
   },
   {
    "file": "googlesuper.json",
    "sha256":
-    "a579438f8cdedad5b698ffb05727c78417c7490d452a638a2bb963efffda2901"
+    "249ed0c33ef8232cd4b8936b57de390a802e19527a53579c312dec128da3a55a"
   },
   {
    "file": "gorgias.json",
@@ -272,11 +271,6 @@
    "file": "kiff-eval-desk.json",
    "sha256":
     "72993c8ef9d3dcd7920b56274ce33a7dda3e8ee1ac66031f8a25e2bc4b5b547a"
-  },
-  {
-   "file": "kiff-eval-payments.json",
-   "sha256":
-    "a506f96677023dc8d8b1b0623d8739331067a132d5f33560898d05292369a226"
   },
   {
    "file": "lexoffice.json",
@@ -331,7 +325,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "d9418ffddcd8c407d41b6643750618d54c4da1fd1d0e45877272e484dadffe43"
+    "3f3e21a9163078ef118b1720c24102d41505411b178e4fc6ea6817a580939ffe"
   },
   {
    "file": "phone.json",

@@ -101,7 +101,7 @@ func TestE1DraftAcceptDraftsOwnRefusals(t *testing.T) {
 // serves carries it with its mark, and no line of the Card draws it as a
 // count: the owner never set it.
 func TestE1DraftAcceptServesTheCeilingMarkedAndUndrawn(t *testing.T) {
-	r := newDraftRig(t, WithGuardOnAccept(true), WithMandatesToolTitles(classedTools{"refund": tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true}}))
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true}}))
 	c := card("e1-e8", "rae")
 	c["aggregates"] = []map[string]any{}
 	rr := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}})
@@ -134,26 +134,5 @@ func TestE1DraftAcceptServesTheCeilingMarkedAndUndrawn(t *testing.T) {
 		if strings.Contains(l, "10000") || strings.Contains(l, "10,000") || strings.Contains(l, "10 000") {
 			t.Fatalf("a line draws KIFF's ceiling as a count: %q", l)
 		}
-	}
-}
-
-// KIFF's ceiling can be on for a test account alone (KIFF_GUARD_ON_ACCEPT_TENANTS) before every account takes it: a
-// Card drafted with no total is served with KIFF's ceiling on that account, and refused as bounding nothing on
-// another, as before.
-func TestKIFFsCeilingIsOnForTheAccountsNamedAlone(t *testing.T) {
-	tools := WithMandatesToolTitles(classedTools{"refund": tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true}})
-	draft := func(r *draftRig) int {
-		c := card("e1-tenant", "rae")
-		c["aggregates"] = []map[string]any{}
-		return do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}}).Code
-	}
-	if code := draft(newDraftRig(t, WithGuardOnAcceptFor([]string{" t1 ", ""}), tools)); code != http.StatusCreated {
-		t.Fatalf("the account named: %d", code)
-	}
-	if code := draft(newDraftRig(t, WithGuardOnAcceptFor([]string{"t_other"}), tools)); code == http.StatusCreated {
-		t.Fatalf("another account: %d", code)
-	}
-	if code := draft(newDraftRig(t, WithGuardOnAccept(true), tools)); code != http.StatusCreated {
-		t.Fatalf("every account: %d", code)
 	}
 }

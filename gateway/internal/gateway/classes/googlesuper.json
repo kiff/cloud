@@ -81,6 +81,22 @@
  },
  "tools": [
   {
+   "name": "GOOGLESUPER_CREATE_GOOGLE_SHEET1",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "unless_only": ["title"],
+   "why": "Creates a new spreadsheet, and its folder_id or folder_name can put it inside a Drive folder: a folder's sharing applies to what is made in it, so the new file can be shown to everyone the folder is shared with."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "unless_only": ["summary", "description", "location", "start_date", "end_date", "start_datetime", "end_datetime", "timezone"],
+   "why": "Adds an event. With attendees, Google mails each of them an invitation, and in another calendar than the person's own, whoever that calendar is shared with sees it. With its title, notes, place and times alone, it goes in the person's own calendar, mails nobody, and can be deleted; only somebody they gave that calendar to sees it, as anything they add."
+  },
+  {
    "name": "GOOGLESUPER_LIST_MEASUREMENT_PROTOCOL_SECRETS",
    "hands_out": "credential",
    "class": "irreversible",

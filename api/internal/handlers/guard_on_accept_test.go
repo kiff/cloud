@@ -172,14 +172,7 @@ func (listFails) List(context.Context, string) ([]mandate.Mandate, error) {
 // Attack: the unmarked ceiling sent straight to issue or through an agent's draft, where the helper alone was checked; or a store read that fails and lets it through
 // Refused: 422 with the reason on issue and on a draft; 503 when the Cards in force can't be read; origin guard, and a revision keeping a signed one, are taken
 func TestEveryWayACardIsMadeRefusesAnUnmarkedCeiling(t *testing.T) {
-	// With KIFF's ceiling off, the shape unmarked is issued as before.
-	off := newDraftRig(t)
-	offCard := card("before", "refund-agent")
-	offCard["aggregates"] = []map[string]any{{"quantity": "count", "limit": mandate.GuardLimit, "window": "calendar_day"}}
-	if rr := doApproved(t, off.mux, admin(), http.MethodPost, "/v1/me/mandates", offCard); rr.Code != http.StatusCreated {
-		t.Errorf("with the switch off: %d %s", rr.Code, rr.Body.String())
-	}
-	r := newDraftRig(t, WithGuardOnAccept(true))
+	r := newDraftRig(t)
 	const why = "a count of 10000 calls a calendar_day is KIFF's own safety ceiling: send it with origin guard, or set a count of your own"
 	withCount := func(id, origin string) map[string]any {
 		c := card(id, "refund-agent")
@@ -256,7 +249,7 @@ func TestADraftMadeFromACardKeepsEachTotalWhole(t *testing.T) {
 // signature (wider when it strips one), with the preview the app checked showing neither
 // Refused: 409 for the signed submit and for the preview, nothing stored; an unsigned submit is rewritten and not confirmed
 func TestASignedDraftIsNeverRewrittenAfterItsSignature(t *testing.T) {
-	r := newDraftRig(t, WithGuardOnAccept(true))
+	r := newDraftRig(t)
 	withGuard := func(id string) map[string]any {
 		c := card(id, "rae")
 		c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})

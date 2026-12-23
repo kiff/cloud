@@ -121,6 +121,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "lets_in",
+   "unless_only": ["title"],
    "why": "Creates a new spreadsheet, and its folder_id or folder_name can put it inside a Drive folder: a folder's sharing applies to what is made in it, as to what is moved into it, so the new file can be shown to everyone the folder is shared with."
   },
   {
@@ -341,7 +342,16 @@
    "class": "delete",
    "kind": "delete",
    "does": "takes_out",
-   "why": "Writes rows after the table, and by default overwrites what is already in the cells it writes to."
+   "why": "Writes rows after the table, and by default overwrites what is already in the cells it writes to.",
+   "when_fixed": {
+    "fixed": {
+     "insertDataOption": "INSERT_ROWS",
+     "valueInputOption": "RAW"
+    },
+    "class": "write",
+    "does": "plain",
+    "why": "Google Sheets API reference, spreadsheets.values.append, InsertDataOption: with INSERT_ROWS, rows are inserted for the new data. What was there moves down and stays, and the rows can be removed. ValueInputOption: with RAW, what's written is stored as it is, so text copied from somewhere else never becomes a formula, which could send the sheet's other cells away."
+   }
   },
   {
    "name": "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_CLEAR",

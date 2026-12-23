@@ -176,6 +176,33 @@ func withdraw(e *Exception, agent string, now time.Time) error {
 	return nil
 }
 
+// askAgain is AskAgain's rule, shared by the stores: whether another run's
+// identical call joins e, the question already waiting, and, when it does,
+// that it was asked again.
+func askAgain(e *Exception, agent, askedBy string, now time.Time) error {
+	switch {
+	case e.Subject != agent:
+		return ErrExceptionNotFound
+	case e.KindOf() != KindHold:
+		return ErrExceptionState
+	case e.Request.AskedBy != askedBy:
+		// Whose run asked decides who may answer: a question is never one
+		// person's and another's.
+		return ErrExceptionAskedBy
+	case e.Expired(now):
+		return ErrExceptionExpired
+	case e.Status != ExceptionHeld && e.Status != ExceptionApproved:
+		return ErrExceptionState
+	case e.ExpiresAt == nil || !now.Before(*e.ExpiresAt):
+		// A yes doesn't expire, so one nobody collected could be a month old: it answers the question it was given to,
+		// and the same payment asked for past that question's own wait is asked anew.
+		return ErrExceptionExpired
+	}
+	t := now.UTC()
+	e.Count, e.LastAt = max(e.Count, 1)+1, &t
+	return nil
+}
+
 // Breach is one Card an action falls outside, and how.
 type Breach struct {
 	MandateID string
@@ -261,7 +288,9 @@ type Exception struct {
 	// Kind is KindHold or KindCardUnit; "" reads as KindHold.
 	Kind string
 	// Count and LastAt are, for a KindCardUnit exception, how many calls
-	// were refused for it and when the latest was.
+	// were refused for it and when the latest was. For a KindHold one, how
+	// often the same call was asked for in all, and when the latest was, once
+	// another run asked for it while it waited (AskAgain); 0 and nil until then.
 	Count  int
 	LastAt *time.Time
 }
@@ -404,7 +433,10 @@ var (
 	ErrExceptionState = errors.New("mandate: the exception is not in a state that allows this")
 	// ErrExceptionExpired is returned when the owner answers a hold that
 	// passed its expiry unanswered.
-	ErrExceptionExpired   = errors.New("mandate: the hold expired before it was answered")
+	ErrExceptionExpired = errors.New("mandate: the hold expired before it was answered")
+	// ErrExceptionAskedBy is returned when another person's run asks for a
+	// call that waits: each keeps their own question.
+	ErrExceptionAskedBy   = errors.New("mandate: this question is another person's")
 	ErrCumulativeApproval = errors.New("mandate: approve once can't pass this limit; change the Card or reject")
 )
 

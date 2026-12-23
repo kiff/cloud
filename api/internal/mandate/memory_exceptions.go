@@ -190,6 +190,10 @@ func (s *MemoryStore) Withdraw(ctx context.Context, tenantID, id, agent string, 
 	return s.answer(ctx, tenantID, id, now, func(e *Exception) error { return withdraw(e, agent, now) })
 }
 
+func (s *MemoryStore) AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error) {
+	return s.answer(ctx, tenantID, id, now, func(e *Exception) error { return askAgain(e, agent, askedBy, now) })
+}
+
 func (s *MemoryStore) ChangeCard(ctx context.Context, tenantID, id, by string, now time.Time) (Exception, error) {
 	return s.ChangeCardRoom(ctx, tenantID, id, by, now, RoomThisWindow, time.Time{})
 }

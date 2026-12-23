@@ -153,7 +153,10 @@ func saveException(ctx context.Context, q querier, e Exception) error {
 			expires_at = EXCLUDED.expires_at, accounting_version = EXCLUDED.accounting_version,
 			legacy_approval = EXCLUDED.legacy_approval, covering_cards = EXCLUDED.covering_cards,
 			prior_approvals = EXCLUDED.prior_approvals, external_answer = EXCLUDED.external_answer,
-			refusal = EXCLUDED.refusal, kind = EXCLUDED.kind, ask_count = EXCLUDED.ask_count, last_at = EXCLUDED.last_at`
+			refusal = EXCLUDED.refusal, kind = EXCLUDED.kind,
+			-- A decision saves what it read before it: an ask counted meanwhile stays.
+			ask_count = greatest(cloud_meta.mandate_exceptions.ask_count, EXCLUDED.ask_count),
+			last_at = greatest(cloud_meta.mandate_exceptions.last_at, EXCLUDED.last_at)`
 	if _, err := q.Exec(ctx, stmt, e.TenantID, e.ID, e.ProposalID, e.Subject, e.Action, e.EntityID, e.Fingerprint,
 		req, breaches, string(e.Status), e.Reason, e.CreatedAt.UTC(), e.ResolvedBy, e.ResolvedAt, e.ConsumedAt, e.ExpiresAt,
 		e.AccountingVersion, legacy, nonNilStrings(e.Covering), prior, external, refusal,
@@ -490,6 +493,10 @@ func (s *PostgresStore) ExpireHeld(ctx context.Context, before time.Time, limit 
 
 func (s *PostgresStore) Withdraw(ctx context.Context, tenantID, id, agent string, now time.Time) (Exception, error) {
 	return s.answer(ctx, tenantID, id, now, func(_ pgx.Tx, e *Exception) error { return withdraw(e, agent, now) })
+}
+
+func (s *PostgresStore) AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error) {
+	return s.answer(ctx, tenantID, id, now, func(_ pgx.Tx, e *Exception) error { return askAgain(e, agent, askedBy, now) })
 }
 
 func (s *PostgresStore) ChangeCard(ctx context.Context, tenantID, id, by string, now time.Time) (Exception, error) {

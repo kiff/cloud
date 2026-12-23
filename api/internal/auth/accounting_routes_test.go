@@ -23,6 +23,8 @@ func TestGatewayReconciliationRouteIsNarrow(t *testing.T) {
 		{http.MethodPost, "/v1/me/mandates/card/extra-room", false},
 		{http.MethodPost, "/v1/me/holds/ex-1/withdraw", true},
 		{http.MethodPost, "/v1/me/holds/ex-1/withdraw/", true},
+		{http.MethodPost, "/v1/me/holds/ex-1/again", true},
+		{http.MethodGet, "/v1/me/holds/ex-1/again", false},
 		{http.MethodGet, "/v1/me/holds/ex-1/withdraw", false},
 		{http.MethodPost, "/v1/me/holds//withdraw", false},
 		{http.MethodPost, "/v1/me/holds/../withdraw", false},

@@ -2627,13 +2627,6 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
-			// drafted Card and strips a draft's own (2.4). Off by default,
-			// until every live guard is matched by KIFF's rules or kept.
-			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
-			// KIFF_GUARD_ON_ACCEPT_TENANTS: the same, for these accounts alone
-			// (comma-separated ids), so a test account tries it first.
-			handlers.WithGuardOnAcceptFor(strings.Split(os.Getenv("KIFF_GUARD_ON_ACCEPT_TENANTS"), ",")),
 			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
 			// actions' calls. Off until every reader of Cards reads them.
 			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),
@@ -2642,6 +2635,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAlerts(deps.alertNotifier),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
 			handlers.WithMandatesStarts(deps.starts),
+			handlers.WithMandatesRunGrants(runGrants),
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),

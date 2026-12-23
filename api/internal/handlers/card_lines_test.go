@@ -56,9 +56,9 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 // stays on the Card's terms the owner signs, so it's still enforced and
 // still KIFF's.
 func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
-	r := newDraftRig(t, WithMandatesToolTitles(fakeTitles{"refund": "Refund a payment"}))
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: "read", Known: true, HandsOutRead: true}}))
 	c := card("rae-refund", "rae")
-	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
+	c["aggregates"] = []map[string]any{{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"}}
 	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Stripe refunds", "cards": []any{c}})
 	if code != http.StatusCreated {
 		t.Fatalf("submit: %d %v", code, d)
@@ -68,7 +68,7 @@ func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
 	for _, l := range shown["lines"].([]any) {
 		got = append(got, l.(string))
 	}
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", words.Of(words.EN).KiffStopAsks, "A call that asks you is refused if you don't answer within 10 minutes"}
+	want := []string{"refund: up to €150 each; more asks you first", words.Of(words.EN).KiffStopAsks, "A call that asks you is refused if you don't answer within 10 minutes"}
 	if !slices.Equal(got, want) {
 		t.Errorf("lines = %q, want %q", got, want)
 	}
@@ -78,7 +78,7 @@ func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
 	}
 	// A guard that isn't KIFF's figure is refused: a draft can't mark its own count as KIFF's.
 	c = card("rae-refund", "rae")
-	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 200, "window": "calendar_day", "origin": "guard"})
+	c["aggregates"] = []map[string]any{{"quantity": "count", "limit": 200, "window": "calendar_day", "origin": "guard"}}
 	if code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Stripe refunds", "cards": []any{c}}); code != http.StatusBadRequest {
 		t.Fatalf("a guard of 200: %d %v", code, d)
 	}

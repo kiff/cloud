@@ -50,6 +50,8 @@ type overlayClass struct {
 	// Floor is the lowest kind a Card may sign for the tool; the class
 	// itself when not sent.
 	Floor string `json:"floor,omitempty"`
+	// Sheds: a call that sends only harmless arguments is a plain change.
+	Sheds bool `json:"sheds,omitempty"`
 }
 
 type overlayKey struct{}
@@ -110,7 +112,7 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string, cla
 		if tcs == nil {
 			tcs = map[string]tooloutcome.ToolClass{}
 		}
-		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor}
+		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor, Sheds: c.Sheds && c.Class == mandate.ClassIrreversible}
 	}
 	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles, classes: tcs}, 0, ""
 }
