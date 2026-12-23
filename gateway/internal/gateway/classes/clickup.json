@@ -5,6 +5,24 @@
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "CLICKUP_GET_AUTHORIZED_TEAMS_WORKSPACES",
+   "CLICKUP_GET_AUTHORIZED_USER",
+   "CLICKUP_GET_BULK_TASKS_TIME_IN_STATUS",
+   "CLICKUP_GET_CHAT_CHANNEL_MEMBERS",
+   "CLICKUP_GET_CHAT_MESSAGE_TAGGED_USERS",
+   "CLICKUP_GET_FILTERED_TEAM_TASKS",
+   "CLICKUP_GET_LIST_MEMBERS",
+   "CLICKUP_GET_SHARED_HIERARCHY",
+   "CLICKUP_GET_TASK_MEMBERS",
+   "CLICKUP_GET_TASK_TIME_IN_STATUS",
+   "CLICKUP_GET_TEAMS",
+   "CLICKUP_GET_TEAM_AVAILABLE_FIELDS",
+   "CLICKUP_GET_USER"
+  ]
+ },
  "tools": [
   {
    "name": "CLICKUP_INVITE_GUEST_TO_WORKSPACE",

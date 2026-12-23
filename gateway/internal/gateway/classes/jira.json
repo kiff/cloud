@@ -5,6 +5,31 @@
   "A call that adds users or groups to a project role lets them in: they get every permission the project's scheme gives that role, Browse included.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Jira's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "JIRA_BULK_FETCH_ISSUE_CHANGELOGS",
+   "JIRA_CHECK_PERMISSIONS",
+   "JIRA_EVALUATE_JIRA_EXPRESSION",
+   "JIRA_FIND_USERS2",
+   "JIRA_FIND_USERS_FOR_PICKER",
+   "JIRA_FIND_USERS_WITH_PERMISSIONS",
+   "JIRA_GET_ALL_STATUSES",
+   "JIRA_GET_ALL_USERS",
+   "JIRA_GET_BULK_OPERATION_STATUS",
+   "JIRA_GET_CURRENT_USER",
+   "JIRA_GET_MY_PERMISSIONS",
+   "JIRA_GET_PERMISSIONS",
+   "JIRA_GET_PERMISSION_SCHEME",
+   "JIRA_GET_PROJECT_PERMISSION_SCHEME",
+   "JIRA_GET_PROJECT_ROLES",
+   "JIRA_GET_USER",
+   "JIRA_GET_USER_GROUPS",
+   "JIRA_LIST_ASSIGNABLE_USERS",
+   "JIRA_LIST_GROUP_MEMBERS",
+   "JIRA_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "JIRA_ADD_USERS_TO_PROJECT_ROLE",

@@ -6,6 +6,16 @@
   "A read whose answer carries a thumbnail URL Figma's reference doesn't say needs a sign-in is classed as the image fills read is: it hands out a link and asks every call, until a read shows the URL needs Figma's sign-in.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Figma's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "FIGMA_DETECT_BACKGROUND",
+   "FIGMA_EXTRACT_DESIGN_TOKENS",
+   "FIGMA_EXTRACT_PROTOTYPE_INTERACTIONS",
+   "FIGMA_GET_CURRENT_USER",
+   "FIGMA_GET_PROJECTS_IN_A_TEAM"
+  ]
+ },
  "tools": [
   {
    "name": "FIGMA_RENDER_IMAGES_OF_FILE_NODES",

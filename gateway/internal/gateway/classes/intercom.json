@@ -5,6 +5,19 @@
   "A merge folds one contact into another, which is gone as a contact of its own: it's irreversible, as a delete is.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Intercom's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "INTERCOM_IDENTIFY_AN_ADMIN",
+   "INTERCOM_JOBS_STATUS",
+   "INTERCOM_LIST_AWAY_STATUS_REASONS",
+   "INTERCOM_LIST_TEAMS",
+   "INTERCOM_RETRIEVE_A_JOB_STATUS",
+   "INTERCOM_RETRIEVE_TEAM",
+   "INTERCOM_RETRIEVE_VISITOR_WITH_USER_ID",
+   "INTERCOM_SCROLL_OVER_ALL_COMPANIES"
+  ]
+ },
  "tools": [
   {
    "name": "INTERCOM_MERGE_A_LEAD_AND_A_USER",

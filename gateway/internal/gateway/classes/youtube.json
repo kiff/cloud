@@ -4,6 +4,13 @@
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "YOUTUBE_LIST_USER_PLAYLISTS",
+   "YOUTUBE_LIST_USER_SUBSCRIPTIONS"
+  ]
+ },
  "tools": [
   {
    "name": "YOUTUBE_LOAD_CAPTIONS",

@@ -5,6 +5,41 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "MICROSOFT_TEAMS_CHATS_GET_ALL_CHATS",
+   "MICROSOFT_TEAMS_GET_CHAT_MEMBER",
+   "MICROSOFT_TEAMS_GET_TEAMS_APP_DEFINITION",
+   "MICROSOFT_TEAMS_GET_TEAM_BY_ID",
+   "MICROSOFT_TEAMS_GET_TEAM_FROM_GROUP",
+   "MICROSOFT_TEAMS_GET_TEAM_MEMBER",
+   "MICROSOFT_TEAMS_GET_TEAM_OPERATION",
+   "MICROSOFT_TEAMS_GET_USER_CHAT",
+   "MICROSOFT_TEAMS_GET_USER_TEAMWORK",
+   "MICROSOFT_TEAMS_INSPECT_WORKBOOK",
+   "MICROSOFT_TEAMS_LIST_ASSOCIATED_TEAMS",
+   "MICROSOFT_TEAMS_LIST_CHANNEL_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_DELETED_TEAMS",
+   "MICROSOFT_TEAMS_LIST_DIRECTORY_ROLE_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_GROUP_APP_ROLE_ASSIGNMENTS",
+   "MICROSOFT_TEAMS_LIST_GROUP_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_GROUP_TEAM_OPERATIONS",
+   "MICROSOFT_TEAMS_LIST_TEAM_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_TEAM_OPERATIONS",
+   "MICROSOFT_TEAMS_LIST_TEAM_TAGS",
+   "MICROSOFT_TEAMS_LIST_TEAM_TAG_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_USERS",
+   "MICROSOFT_TEAMS_LIST_USER_CHAT_MEMBERS",
+   "MICROSOFT_TEAMS_LIST_USER_DIRECT_REPORTS",
+   "MICROSOFT_TEAMS_LIST_USER_JOINED_TEAMS",
+   "MICROSOFT_TEAMS_LIST_USER_LICENSE_DETAILS",
+   "MICROSOFT_TEAMS_LIST_USER_MEMBERSHIPS",
+   "MICROSOFT_TEAMS_TEAMS_LIST",
+   "MICROSOFT_TEAMS_TEAMS_LIST_CHANNELS",
+   "MICROSOFT_TEAMS_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "MICROSOFT_TEAMS_CREATE_DRIVE_UPLOAD_SESSION",

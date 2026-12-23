@@ -5,6 +5,14 @@
   "A read whose answer would carry a Notion-hosted file's one-hour public link stays a read only because planque takes the link out first (hosted file links stripped by planque).",
   "A read that writes a hosted file's link into text (the page's markdown) hands it out: planque takes out file objects, not links inside text."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "NOTION_GET_ABOUT_USER",
+   "NOTION_LIST_USERS",
+   "NOTION_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "NOTION_FETCH_BLOCK_CONTENTS",
