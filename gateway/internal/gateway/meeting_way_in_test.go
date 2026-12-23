@@ -86,3 +86,39 @@ func TestALookRunsWhereItsRowNamesEveryWayIn(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: KIFF opens a look only for what the relay leaves out of its answer
+// Category: authority, and one contract read on both sides
+// Attack: KIFF reads the format, the relay each answer, and a password goes through in the shape only one of them knew
+// Refused: one file of cases (testdata/ways-in.json) that the relay's tests read too
+func TestALookRunsByTheCasesTheRelayCuts(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	raw, err := os.ReadFile("testdata/ways-in.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		Cases []struct {
+			Name, App, Tool string
+			Format, Answer  json.RawMessage
+			Gone            []string
+			Runs            bool
+		}
+	}
+	if err := json.Unmarshal(raw, &f); err != nil || len(f.Cases) == 0 {
+		t.Fatalf("the cases: %v", err)
+	}
+	for _, c := range f.Cases {
+		for _, way := range c.Gone {
+			if !strings.Contains(string(c.Answer), way) {
+				t.Errorf("%s: the answer doesn't hold %q, so the case proves nothing", c.Name, way)
+			}
+		}
+		u := testPlanque + "/mcp/t1/grt_1"
+		tl := Tool{Name: "look", VendorTool: c.Tool, VendorArgs: true, App: c.App, ReadOnly: true, Mode: ModeRelay, UpstreamURL: u, Audience: u, OutputSchema: c.Format}
+		if got := tl.ClassRecord().Class == string(ClassRead); got != c.Runs {
+			t.Errorf("%s: runs %v, want %v", c.Name, got, c.Runs)
+		}
+	}
+}

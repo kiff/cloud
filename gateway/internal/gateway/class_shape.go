@@ -184,11 +184,10 @@ func shapeOpens(output json.RawMessage, out [][]string) (link, key bool) {
 					inside[i]++
 				}
 			}
-			if leaves {
-				link = true // the relay takes the whole field out, whatever it holds
-				continue
-			}
-			if accessCredentialProps[k] {
+			// Only as plain text, which the relay is known to take out. Anything else there is read as it is anywhere.
+			if leaves && !slices.ContainsFunc(facets(pm), func(f map[string]any) bool { return !shapePlainText(f) || shapeMarkedCredential(f) }) {
+				link = true
+			} else if accessCredentialProps[k] {
 				return true
 			}
 			for _, f := range facets(pm) {
@@ -283,6 +282,24 @@ func shapeStringTyped(p map[string]any) bool {
 		return t == "string"
 	case []any:
 		return slices.Contains(t, any("string"))
+	}
+	return false
+}
+
+// shapePlainText: a string that may be null, or untyped with nothing said to be inside.
+func shapePlainText(p map[string]any) bool {
+	for _, inside := range []string{"properties", "additionalProperties", "patternProperties", "items", "prefixItems"} {
+		if p[inside] != nil {
+			return false
+		}
+	}
+	switch t := p["type"].(type) {
+	case nil:
+		return true
+	case string:
+		return t == "string" || t == "null"
+	case []any:
+		return !slices.ContainsFunc(t, func(one any) bool { return one != "string" && one != "null" })
 	}
 	return false
 }
