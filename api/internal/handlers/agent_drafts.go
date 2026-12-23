@@ -584,14 +584,12 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	// reshape is refused, so the words an app checks are the Cards stored. A
 	// ceiling KIFF adds is named in the digest the owner signs, as an opening
 	// it fills is, and never drawn.
-	var guarded []int
-	if h.guardsOn(tenantID) {
-		cards, ch, status, msg := h.ceilingFirst(r, tenantID, body.Cards, true)
-		if status != 0 {
-			return nil, status, msg
-		}
-		body.Cards, guarded = cards, ch.added
+	ceiled, ch, status, msg := h.ceilingFirst(r, tenantID, body.Cards, true)
+	if status != 0 {
+		return nil, status, msg
 	}
+	body.Cards = ceiled
+	guarded := ch.added
 	plan, status, msg := h.draftCards(r, tenantID, agentID, body.Cards, body.NoTools, false)
 	if status != 0 {
 		return nil, status, msg
@@ -710,23 +708,21 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	sent := raw
 	raw = filled
-	var guarded []int
 	_, signed := auth.SignedWithFrom(r.Context())
-	if h.guardsOn(tenantID) {
-		// KIFF's ceiling goes into the Cards before they're read, worded and
-		// versioned: a Card it bounds by its ceiling alone has no total of its
-		// own. A signed draft is never made wider: a ceiling KIFF would remove
-		// or reshape is refused. One KIFF only adds is taken when the digest
-		// the owner signed names it (below).
-		cards, ch, status, msg := h.ceilingFirst(r, tenantID, raw, signed)
-		if status != 0 {
-			return agentdrafts.D{}, "", status, msg
-		}
-		raw, guarded = cards, ch.added
-		if ch.changed() && !signed {
-			// Rewritten, it waits for its owner to confirm it as KIFF now words it.
-			draftRewrote(r)
-		}
+	// KIFF's ceiling goes into the Cards before they're read, worded and
+	// versioned: a Card it bounds by its ceiling alone has no total of its
+	// own. A signed draft is never made wider: a ceiling KIFF would remove
+	// or reshape is refused. One KIFF only adds is taken when the digest
+	// the owner signed names it (below).
+	ceiled, ch, status, msg := h.ceilingFirst(r, tenantID, raw, signed)
+	if status != 0 {
+		return agentdrafts.D{}, "", status, msg
+	}
+	raw = ceiled
+	guarded := ch.added
+	if ch.changed() && !signed {
+		// Rewritten, it waits for its owner to confirm it as KIFF now words it.
+		draftRewrote(r)
 	}
 	plan, status, msg := h.draftCards(r, tenantID, agentID, raw, noTools, retireRest)
 	if status != 0 {
@@ -1872,11 +1868,10 @@ const errToolsUnclassed = "tools_unclassed: KIFF doesn't know yet what this Card
 
 // toolsUnclassed says whether body is a gateway Card one of whose tools KIFF
 // has no class for yet (gateway.tools records a tool once its connection is
-// connected), on an account where KIFF adds its own count (guardsOn): only
-// there is "draft it again once connected" true. A record that can't be read
-// says nothing of a tool, so the refusal stays as it was.
+// connected). A record that can't be read says nothing of a tool, so the
+// refusal stays as it was.
 func (h *MandatesHandler) toolsUnclassed(r *http.Request, tenantID string, body mandateBody) bool {
-	if body.Domain != gatewayDomain || len(body.Grants) == 0 || !h.guardsOn(tenantID) {
+	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
 		return false
 	}
 	classes, read := h.toolClassesRead(r, tenantID)

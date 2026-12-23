@@ -271,10 +271,6 @@ KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
 # Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
 # tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
-# Optional: "on" makes KIFF add its own safety ceiling to a Card on accept (KIFF_GUARD_ON_ACCEPT). Unset or anything else: off.
-KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT:-}"
-# Optional: the accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated ids.
-KIFF_GUARD_ON_ACCEPT_TENANTS="${KIFF_GUARD_ON_ACCEPT_TENANTS:-}"
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -641,8 +637,6 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
-KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT}"
-KIFF_GUARD_ON_ACCEPT_TENANTS="${KIFF_GUARD_ON_ACCEPT_TENANTS}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -1013,8 +1007,6 @@ KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
 KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
-KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}
-KIFF_GUARD_ON_ACCEPT_TENANTS=\${KIFF_GUARD_ON_ACCEPT_TENANTS}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}

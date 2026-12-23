@@ -10,7 +10,7 @@ import (
 )
 
 // E1, the link "KIFF accepting a draft", table B: KIFF's guard on accept
-// (KIFF_GUARD_ON_ACCEPT, guard_on_accept.go). Each row is a draft in, signed
+// (guard_on_accept.go). Each row is a draft in, signed
 // (the owner's approval on the submit) or not, beside the Cards in force,
 // and out: the exact status and refusal, and the totals KIFF stored or
 // serves. The ceiling is KIFF's own: count, 10000, calendar_day, origin
@@ -37,7 +37,6 @@ type e1GuardRow struct {
 	inForce []mandate.Mandate
 	card    map[string]any
 	signed  bool
-	off     bool   // the switch off: the rollback path
 	class   string // refund's tool class: read where "", none recorded where "unclassed", the record unread where "unread"
 	code    int
 	error   string
@@ -82,15 +81,10 @@ func TestE1DraftAcceptGuard(t *testing.T) {
 			class: "unclassed", card: e1Reads("e1-b6"), code: http.StatusBadRequest, error: "card 0: " + errToolsUnclassed},
 		{id: "B6 the same with the tools' record unread", why: "an unread record says nothing of a tool's connection",
 			class: "unread", card: e1Reads("e1-b6u"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
-		{id: "B6 the same with the switch off", why: "KIFF adds no count there, so it never says it will",
-			class: "unclassed", off: true, card: e1Reads("e1-b6o"), code: http.StatusBadRequest, error: "card 0: mandate: invalid: a mandate with no aggregate bounds nothing"},
 		{id: "B5 a change's revision with no total of the owner's", why: "a signed ceiling is never taken away",
 			class: "write", inForce: []mandate.Mandate{inForceGuarded}, card: e1Reads("e1-kept"), code: http.StatusCreated, status: "draft", guards: 1, totals: 1},
 		{id: "B5 a revision that adds the owner's total", why: "the owner's own total binds it now: the ceiling goes",
 			inForce: []mandate.Mandate{inForceGuarded}, card: e1Reads("e1-kept", owner), code: http.StatusCreated, status: "draft", guards: 0, totals: 1},
-		// B6: the switch off, the rollback path: the shape unmarked is taken as before.
-		{id: "B6 the switch off", why: "KIFF_GUARD_ON_ACCEPT off: as before cloud#837",
-			card: e1Reads("e1-b6", plainCount), off: true, code: http.StatusCreated, status: "draft", guards: 0, totals: 1},
 	}
 	for _, row := range rows {
 		t.Run(row.id, func(t *testing.T) {
@@ -106,11 +100,7 @@ func TestE1DraftAcceptGuard(t *testing.T) {
 			if class == "unread" {
 				titles = unreadableClasses{}
 			}
-			opts := []MandatesOption{WithMandatesToolTitles(titles)}
-			if !row.off {
-				opts = append(opts, WithGuardOnAccept(true))
-			}
-			r := newDraftRig(t, opts...)
+			r := newDraftRig(t, WithMandatesToolTitles(titles))
 			for _, m := range row.inForce {
 				m.ValidFrom, m.ValidUntil = r.now.Add(-24*60*60*1e9), r.now.Add(24*60*60*1e9)
 				if err := r.store.Issue(context.Background(), m, "alice"); err != nil {

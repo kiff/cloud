@@ -34,7 +34,7 @@ func TestACardWithNoTotalIsCappedOnTheMoneyItsToolMoves(t *testing.T) {
 		"a plain write":          {with(func(tc *tooloutcome.ToolClass) { tc.Class = "write" }), http.StatusBadRequest, errNoAggregate},
 		"another field":          {with(func(tc *tooloutcome.ToolClass) { tc.Amount = "total_cents" }), http.StatusBadRequest, errNoAggregate},
 		"no amount known":        {with(func(tc *tooloutcome.ToolClass) { tc.Amount = "" }), http.StatusBadRequest, errNoAggregate},
-		"no class yet":           {classedTools{}, http.StatusBadRequest, errNoAggregate},
+		"no class yet":           {classedTools{}, http.StatusBadRequest, errToolsUnclassed},
 		"unread":                 {unreadableClasses{}, http.StatusServiceUnavailable, "try again"},
 	} {
 		r := newDraftRig(t, WithMandatesToolTitles(row.tools))
