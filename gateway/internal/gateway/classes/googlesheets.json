@@ -340,7 +340,15 @@
    "class": "delete",
    "kind": "delete",
    "does": "takes_out",
-   "why": "Writes rows after the table, and by default overwrites what is already in the cells it writes to."
+   "why": "Writes rows after the table, and by default overwrites what is already in the cells it writes to.",
+   "when_fixed": {
+    "fixed": {
+     "insertDataOption": "INSERT_ROWS"
+    },
+    "class": "write",
+    "does": "plain",
+    "why": "Google Sheets API reference, spreadsheets.values.append, InsertDataOption: with INSERT_ROWS, rows are inserted for the new data. What was there moves down and stays, and the rows can be removed."
+   }
   },
   {
    "name": "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_CLEAR",
