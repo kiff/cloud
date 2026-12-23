@@ -5,6 +5,18 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Microsoft's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "EXCEL_CALCULATE_FUNCTION",
+   "EXCEL_GET_OPERATION_STATUS",
+   "EXCEL_GET_SHAREPOINT_RANGE",
+   "EXCEL_GET_SHAREPOINT_WORKSHEET",
+   "EXCEL_LIST_SHAREPOINT_TABLES",
+   "EXCEL_LIST_SHAREPOINT_WORKSHEETS",
+   "EXCEL_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "EXCEL_CREATE_UPLOAD_SESSION",

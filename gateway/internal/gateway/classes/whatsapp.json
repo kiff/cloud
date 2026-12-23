@@ -4,6 +4,17 @@
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "WHATSAPP_GET_ASSIGNED_USERS",
+   "WHATSAPP_GET_CALL_PERMISSIONS",
+   "WHATSAPP_GET_OFFICIAL_BUSINESS_ACCOUNT_STATUS",
+   "WHATSAPP_GET_TEMPLATE_STATUS",
+   "WHATSAPP_LIST_BLOCKED_USERS",
+   "WHATSAPP_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "WHATSAPP_DOWNLOAD_MEDIA",

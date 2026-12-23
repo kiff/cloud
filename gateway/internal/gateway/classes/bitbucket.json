@@ -5,6 +5,24 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Bitbucket's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "BITBUCKET_BROWSE_REPOSITORY_PATH",
+   "BITBUCKET_GET_COMMIT_BUILD_STATUS",
+   "BITBUCKET_GET_CURRENT_USER2",
+   "BITBUCKET_GET_REPOSITORIES_COMMIT_STATUSES",
+   "BITBUCKET_GET_REPOSITORIES_PULLREQUESTS_STATUSES",
+   "BITBUCKET_GET_USER",
+   "BITBUCKET_GET_USER_EMAILS",
+   "BITBUCKET_GET_USER_EMAILS2",
+   "BITBUCKET_GET_USER_PERMISSIONS_REPOSITORIES",
+   "BITBUCKET_GET_USER_PERMISSIONS_WORKSPACES",
+   "BITBUCKET_GET_USER_WORKSPACES",
+   "BITBUCKET_LIST_WORKSPACE_MEMBERS",
+   "BITBUCKET_SEARCH_USER_REPOSITORIES_CODE"
+  ]
+ },
  "tools": [
   {
    "name": "BITBUCKET_DOWNLOAD_REPOSITORY_ARCHIVE",

@@ -123,7 +123,8 @@ const ClassReviewedParam = contract.ParamClassReviewed
 // Classify is the tool's class: the worse of what the rules give and what a
 // reviewed table for its app says (classes/<app>.json). Neither can lower the
 // other, so a table only ever adds strictness, and a read always needs
-// planque's read_only and a read verb.
+// planque's read_only and a read verb, or, on planque's grants, planque's
+// read_only and somebody who read what the call does (onlyLooksAt).
 func Classify(t ClassedTool) Class {
 	c, _ := ClassifyBy(t)
 	return c
@@ -132,6 +133,9 @@ func Classify(t ClassedTool) Class {
 // ClassifyBy is Classify and why: ClassByUnknown when the universal rule's
 // "unknown is closed" alone made it irreversible, else "".
 func ClassifyBy(t ClassedTool) (Class, string) {
+	if onlyLooksAt(t) {
+		return ClassRead, ""
+	}
 	c, unknown := ruleClassBy(t)
 	if tc, ok := tableClass(t.App, t.Name); ok {
 		if tc.rank() > ClassWrite.rank() {
@@ -949,8 +953,12 @@ var classFS fs.FS = classFiles
 // with status draft is a write), plus the categories' openings, whose
 // arguments a call's class carries to KIFF.
 type ClassTable struct {
-	App   string `json:"app"`
-	Tools []struct {
+	App string `json:"app"`
+	// OnlyLooks are the app's looks somebody read against the vendor's API,
+	// and what they read (onlyLooks): on planque's grants each is a read,
+	// whatever its name says.
+	OnlyLooks *onlyLooks `json:"only_looks"`
+	Tools     []struct {
 		Name      string          `json:"name"`
 		Class     Class           `json:"class"`
 		Condition *classCondition `json:"condition"`
@@ -1198,7 +1206,9 @@ var (
 	appNouns map[string][]nounRow
 	// twins are each app's pinned twins, by tool and operation
 	// (operationKey): the named tool each one answers as.
-	twins     map[string]map[string]string
+	twins map[string]map[string]string
+	// looksOnly are each app's looks somebody read (onlyLooks), by app.
+	looksOnly map[string][]string
 	tablesErr error
 )
 
@@ -1211,6 +1221,7 @@ func loadTables() {
 	describers = map[string]map[string]describerRow{}
 	appNouns = map[string][]nounRow{}
 	twins = map[string]map[string]string{}
+	looksOnly = map[string][]string{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
@@ -1346,6 +1357,13 @@ func loadTables() {
 		}
 		tables[app] = m
 		drafts[app] = dm
+		if t.OnlyLooks != nil {
+			if msg := t.OnlyLooks.fault(m, dm); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: only_looks %s", e.Name(), msg)
+				return
+			}
+			looksOnly[app] = t.OnlyLooks.Tools
+		}
 		for _, o := range t.Operations {
 			if msg := o.fault(); msg != "" {
 				tablesErr = fmt.Errorf("classes/%s: operation %s %s %s", e.Name(), o.Tool, o.Operation, msg)

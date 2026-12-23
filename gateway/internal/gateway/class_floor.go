@@ -65,7 +65,7 @@ func (t Tool) PersonMaySayRead(c Class, by string) bool {
 // for it, a reviewed catalog profile declares its effect, it's one of the
 // platform's own tools on its control host, or the app marks it destructive.
 func (t Tool) known() bool {
-	if _, ok := tableEntry(t.App, t.classedName()); ok {
+	if _, ok := tableEntry(t.App, t.classedName()); ok || onlyLooksAt(t.classedTool()) {
 		return true
 	}
 	return t.ReviewedEffect || t.DestructiveHint || (t.Control && OnControlHost(t.UpstreamURL))

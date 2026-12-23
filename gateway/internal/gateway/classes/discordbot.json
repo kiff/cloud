@@ -6,6 +6,25 @@
   "A read that answers an invite code is never a plain read: the code adds whoever uses it to the server.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Discord's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "DISCORDBOT_GET_APPLICATION_ROLE_CONNECTIONS_METADATA",
+   "DISCORDBOT_GET_APPLICATION_USER_ROLE_CONNECTION",
+   "DISCORDBOT_GET_GUILD_APPLICATION_COMMAND_PERMISSIONS",
+   "DISCORDBOT_GET_GUILD_MEMBER",
+   "DISCORDBOT_GET_THREAD_MEMBER",
+   "DISCORDBOT_GET_USER",
+   "DISCORDBOT_LIST_GUILD_APPLICATION_COMMAND_PERMISSIONS",
+   "DISCORDBOT_LIST_GUILD_MEMBERS",
+   "DISCORDBOT_LIST_GUILD_ROLES",
+   "DISCORDBOT_LIST_GUILD_SCHEDULED_EVENT_USERS",
+   "DISCORDBOT_LIST_THREAD_MEMBERS",
+   "DISCORDBOT_PREVIEW_PRUNE_GUILD",
+   "DISCORDBOT_SEARCH_GUILD_MEMBERS",
+   "DISCORDBOT_TEST_AUTH"
+  ]
+ },
  "tools": [
   {
    "name": "DISCORDBOT_LIST_CHANNEL_WEBHOOKS",
