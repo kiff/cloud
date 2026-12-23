@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
@@ -273,6 +274,21 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	}
 	if code, out := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "kim", "label": "Kim", "rules": all}); code != http.StatusConflict || out["error"] != "card_not_a_rule" {
 		t.Errorf("rules over a Card with an end date: %d %v", code, out)
+	}
+	// Nor one that hasn't started: passed over, it would come into force beside them, named nowhere. One revoked since is gone.
+	starts := ends
+	starts.ID, starts.Subject, starts.ValidFrom, starts.ValidUntil = "starts", "noa", r.now.AddDate(0, 0, 2), time.Time{}
+	if err := r.store.Issue(t.Context(), starts, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "noa", "label": "Noa", "rules": all}); code != http.StatusConflict || out["error"] != "card_not_a_rule" {
+		t.Errorf("rules beside a Card that starts later: %d %v", code, out)
+	}
+	if err := r.store.Revoke(t.Context(), "t1", "starts", r.now); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "noa", "label": "Noa", "rules": all}); code != http.StatusOK {
+		t.Errorf("rules after that Card was revoked: %d %v", code, out)
 	}
 
 	// A Card that says more than a rule does is never written over.

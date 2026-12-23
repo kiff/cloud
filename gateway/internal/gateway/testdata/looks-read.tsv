@@ -736,7 +736,9 @@ GORGIAS_LIST_TEAMS	only looks
 GORGIAS_LIST_USERS	only looks
 GREENHOUSE_LIST_SCORECARDS	only looks, at its vendor's page
 HARVEST_LIST_INVOICE_PAYMENTS	only looks, at its vendor's page
-HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS	opens later: once its link or key is withheld
+HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_GET_AFFILIATE	only looks, its link left out
+HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_AFFILIATES	only looks, its link left out
+HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS	only looks, its link left out
 HIGHLEVEL_LOCATION_MARKETPLACE_GET_WALLET_CHARGE	only looks, at its vendor's page
 HIGHLEVEL_LOCATION_MARKETPLACE_LIST_WALLET_CHARGES	only looks, at its vendor's page
 HIGHLEVEL_LOCATION_PAYMENTS_FETCH_CONFIG	stays shut: its answer holds the payment provider's key

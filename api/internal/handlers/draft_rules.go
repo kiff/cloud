@@ -191,11 +191,14 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	from := cardrules.From{Agent: agentID, Domain: gatewayDomain, Classes: classes, Taken: func(id string) bool { return ever[id] }}
 	for _, m := range existing {
 		ever[m.ID] = true
-		if !slices.Contains(m.HolderList(), agentID) || !m.Active(now) {
+		// One its owner signed to start later is read too: no rule says when it starts, and passed over it would come into force
+		// beside these.
+		later := m.ValidFrom.After(now) && m.Active(m.ValidFrom)
+		if !slices.Contains(m.HolderList(), agentID) || !later && !m.Active(now) {
 			continue
 		}
 		held, ok := cardrules.HeldBy(m)
-		if !ok || len(m.HolderList()) != 1 || !gatewayCard(m) {
+		if later || !ok || len(m.HolderList()) != 1 || !gatewayCard(m) {
 			// Written over from rules, what this Card says would be lost.
 			return r, nil, nil, refuseRules(http.StatusConflict, "card_not_a_rule", "the Card "+m.ID+" says something no rule does, or is shared, so these rules can't take its place")
 		}

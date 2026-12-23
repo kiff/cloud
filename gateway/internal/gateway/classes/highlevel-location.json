@@ -2,8 +2,11 @@
  "app": "highlevel-location",
  "what": "highlevel-location: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
  "only_looks": {
-  "read": "Read one by one on 23 December 2026, in its vendor's reference (marketplace.gohighlevel.com/docs): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in. An order's reads (GET_ORDER_BY_ID, LIST_ORDERS) carry open objects too (meta, sourceMeta, coupon, contactSnapshot): the reference's examples are a page's id and path, a coupon's code and a contact's details.",
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (marketplace.gohighlevel.com/docs): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in. The three affiliate reads (GET_AFFILIATE, LIST_AFFILIATES, LIST_PAYOUTS) answer the addresses of a person's tax forms too: their rows name them, and planque leaves them out before the taf reads the answer. An order's reads (GET_ORDER_BY_ID, LIST_ORDERS) carry open objects too (meta, sourceMeta, coupon, contactSnapshot): the reference's examples are a page's id and path, a coupon's code and a contact's details.",
   "tools": [
+   "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_GET_AFFILIATE",
+   "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_AFFILIATES",
+   "HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS",
    "HIGHLEVEL_LOCATION_MARKETPLACE_GET_WALLET_CHARGE",
    "HIGHLEVEL_LOCATION_MARKETPLACE_LIST_WALLET_CHARGES",
    "HIGHLEVEL_LOCATION_PAYMENTS_GET_COUPON",
