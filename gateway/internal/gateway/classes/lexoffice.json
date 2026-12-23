@@ -4,6 +4,13 @@
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/lexoffice, read on 23 December 2026).",
+  "tools": [
+   "LEXOFFICE_GET_CREDIT_NOTE",
+   "LEXOFFICE_GET_CREDIT_NOTE_DOCUMENT"
+  ]
+ },
  "tools": [
   {
    "name": "LEXOFFICE_DOWNLOAD_FILE",
