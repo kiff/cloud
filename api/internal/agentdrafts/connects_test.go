@@ -134,7 +134,7 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 		}
 		return got
 	}
-	if got := read(); got.Approval != nil || got.Connecting() || got.Inner != inner || !agentdrafts.SameConnects(got.Connects, d.Connects) {
+	if got := read(); got.Approval != nil || got.Connecting() || got.Inner != inner || !reflect.DeepEqual(got.Connects, d.Connects) {
 		t.Fatalf("as made: %+v", got)
 	}
 	if err := s.Sign(ctx, tenantID, d.ID, d.Version, a, now); err != nil {
@@ -157,17 +157,6 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 	}
 	if got := read(); !got.Connecting() || !reflect.DeepEqual(*got.Approval, a) {
 		t.Fatalf("confirmed: %+v", got.Approval)
-	}
-	// Another draft in its place can't drop what it connects.
-	w := d
-	w.ID, w.Status, w.Approval = prefix+"waits", agentdrafts.Draft, nil
-	if err := s.Create(ctx, w); err != nil {
-		t.Fatal(err)
-	}
-	r := w
-	r.ID, r.Connects, r.Inner, r.Replaces = prefix+"without", nil, "", &agentdrafts.Replacement{Draft: w.ID, Version: w.Version}
-	if err := s.Create(ctx, r); !errors.Is(err, agentdrafts.ErrState) {
-		t.Fatalf("replaced without its connections: %v", err)
 	}
 }
 

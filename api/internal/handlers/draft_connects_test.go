@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -134,7 +135,7 @@ func TestOneYesIsOverTheConnectionsAndIsReadAsSigned(t *testing.T) {
 	if a.URI != path || a.Body != body || a.DeviceID != "dev_phone" || !ecdsa.VerifyASN1(&r.approvalKey.PublicKey, msg[:], sig) {
 		t.Fatalf("the approval isn't as signed: %+v", a)
 	}
-	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !agentdrafts.SameConnects(got.Connections, theApps()) {
+	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !reflect.DeepEqual(got.Connections, theApps()) {
 		t.Fatalf("what was signed isn't what's named: %+v", got)
 	}
 	for name, who := range map[string]auth.Identity{"the phone": r.phone, "a person on the web": admin(), "the taf's key": agentKey("rae", ""), "Setup's key": agentKey(auth.SetupAgentID, ""),

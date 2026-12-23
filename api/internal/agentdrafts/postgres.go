@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/pgschema"
@@ -35,16 +34,15 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval`
+waits_for_start, connects, inner_version, approval`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
 	var cardIDs, revises, retires, trial, lines, connects, approval []byte
-	var replacesDraft, replacesVersion string
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval)
+		&d.WaitsForStart, &connects, &d.Inner, &approval)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -52,9 +50,6 @@ func scan(row pgx.Row) (D, error) {
 		return D{}, err
 	}
 	d.Status = Status(status)
-	if replacesDraft != "" {
-		d.Replaces = &Replacement{Draft: replacesDraft, Version: replacesVersion}
-	}
 	if len(lines) > 0 {
 		d.Lines = json.RawMessage(lines)
 	}
@@ -111,36 +106,14 @@ func (p *PostgresStore) Create(ctx context.Context, d D) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
-	var replacesDraft, replacesVersion string
-	if d.Replaces != nil {
-		// The draft it replaces, locked: checked, its claim moved here, and marked replaced in this one step, so two
-		// replaces of one draft can't both take it (and the unique index holds it besides).
-		old, err := scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts WHERE id = $1 FOR UPDATE`, d.Replaces.Draft))
-		if err != nil {
-			return err
-		}
-		if err := Replaceable(old, d, d.CreatedAt); err != nil {
-			return err
-		}
-		d.ClaimHash = old.ClaimHash
-		if _, err := tx.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET status = 'replaced', replaced_by = $3, claim_hash = ''
-WHERE tenant_id = $1 AND id = $2`, d.TenantID, old.ID, d.ID); err != nil {
-			return err
-		}
-		replacesDraft, replacesVersion = d.Replaces.Draft, d.Replaces.Version
-	}
 	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     replaces_draft, replaces_version, waits_for_start, connects, inner_version)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+     waits_for_start, connects, inner_version)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
 		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines),
-		replacesDraft, replacesVersion, d.WaitsForStart, connectsColumn(d.Connects), d.Inner)
+		d.WaitsForStart, connectsColumn(d.Connects), d.Inner)
 	if err != nil {
-		var pgErr *pgconn.PgError
-		if d.Replaces != nil && errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique_violation: replaced already
-			return ErrState
-		}
 		return fmt.Errorf("create agent draft: %w", err)
 	}
 	return tx.Commit(ctx)
@@ -334,13 +307,6 @@ ORDER BY created_at LIMIT 100`, before.UTC())
 }
 
 func (p *PostgresStore) Claim(ctx context.Context, id, claimHash string, at time.Time) (D, error) {
-	// A replaced draft's claim is its replacement's: one hop, never more.
-	var by string
-	if err := p.pool.QueryRow(ctx, `SELECT replaced_by FROM cloud_meta.agent_drafts WHERE id = $1 AND status = 'replaced'`, id).Scan(&by); err == nil && by != "" {
-		id = by
-	} else if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return D{}, err
-	}
 	d, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET status = 'claimed', claimed_at = $3
 WHERE id = $1 AND claim_hash = $2 AND status = 'confirmed' AND NOT revision AND expires_at > $3
 RETURNING `+columns, id, claimHash, at.UTC()))

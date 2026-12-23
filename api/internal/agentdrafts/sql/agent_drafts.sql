@@ -57,8 +57,8 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS from_hold TEXT NOT 
 -- NULL for a draft with none, drawn from its Cards as before.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS lines JSONB NULL;
 
--- A draft that takes a waiting draft's place (Replaces): the draft and the version it was read at, '' for every
--- other draft; and on the replaced one, the draft that took its place. A draft is replaced at most once.
+-- Unused: no draft takes another's place any more. Nothing reads or writes these three, and they stay until the table's
+-- next clean-up, so the KIFF before this one still runs on it.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_draft TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaces_version TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS replaced_by TEXT NOT NULL DEFAULT '';
