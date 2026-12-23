@@ -305,6 +305,13 @@ the alias, unknown and closed. Nothing stored changes.
    - **Where the schema comes from.** planque relays each managed tool's output schema in its `tools/list`
      (`outputSchema`, the part of the provider's answer a call carries, or `"unread"` when it couldn't be kept), and the
      gateway stores it at connect. Before this, the relay listed no output schema, so no shape rule ever read one.
+   - **Where the link never reaches the taf, the look runs.** planque takes every link that lets its holder in out of
+     the answer to a call whose permit says it only looks, for every app, read from the link itself. So a read raised by
+     its shape alone, with links alone in that shape, isn't raised on one of planque's own grants (`linksLeftOut`):
+     asking first would protect nobody. It stays raised for a key, a token that lasts or a schema KIFF couldn't read
+     whole; for a tool a reviewed row says hands out a link, whose answer planque passes on whole; for one with a
+     reviewed condition or a pinned vendor operation, whose call can be more than a look; and on any other relay or
+     server.
    - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. A
      managed read that lists no output schema is not held until the schemas are in, in this order:
      1. planque's relay lists each managed tool's output schema, from the provider's listing it already keeps, so a
