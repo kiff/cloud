@@ -294,7 +294,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []car
 			lines := make([]string, len(said))
 			for i, l := range said {
 				lines[i] = l.Words
-				if l.Term {
+				if !l.ByKind {
 					terms = append(terms, cardTerm{l, card.OnExceed == mandate.OnExceedOwner})
 				}
 			}
