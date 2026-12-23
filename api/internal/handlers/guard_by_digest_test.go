@@ -62,7 +62,7 @@ func TestASignedDraftTakesKIFFsCeilingOnlyByTheDigestItSigned(t *testing.T) {
 	}
 	// The Cards previewed are the Cards stored, ceiling in; their lines say it in words, never its figure.
 	lines := mustJSON(t, out["cards"].([]any)[0].(map[string]any)["lines"])
-	if shown := mustJSON(t, out["cards"]); !strings.Contains(shown, `"origin":"guard"`) || !strings.Contains(lines, words.Of(words.EN).KiffStopAsks) || strings.ContainsAny(strings.ReplaceAll(lines, "10 minutes", ""), "0123456789") {
+	if shown := mustJSON(t, out["cards"]); !strings.Contains(shown, `"origin":"guard"`) || !strings.Contains(lines, words.Of(words.EN).KiffStopAsks) || strings.ContainsAny(strings.ReplaceAll(lines, "1 day", ""), "0123456789") {
 		t.Fatalf("the preview's Cards: %s", shown)
 	}
 

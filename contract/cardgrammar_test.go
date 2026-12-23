@@ -18,7 +18,7 @@ func TestCardGrammarPinsEveryBound(t *testing.T) {
 		"per_action_max_min":          {*b.PerActionMaxMin, 1},
 		"hold_expiry_min_seconds":     {*b.HoldExpiryMinSeconds, 60},
 		"hold_expiry_max_seconds":     {*b.HoldExpiryMaxSeconds, 7 * 24 * 3600},
-		"hold_expiry_default_seconds": {*b.HoldExpiryDefaultSeconds, 600},
+		"hold_expiry_default_seconds": {*b.HoldExpiryDefaultSeconds, 86400},
 		"title_max_characters":        {int64(*b.TitleMaxCharacters), 60},
 		"holders_max":                 {int64(*b.HoldersMax), 20},
 		"resource_values_max":         {int64(*b.ResourceValuesMax), 100},
@@ -86,8 +86,8 @@ func TestCardGrammarLoaderFailsClosed(t *testing.T) {
 		"no guard":                            strings.Replace(good, `"guard":`, `"guard_off":`, 1),
 		"trailing data":                       good + "{}",
 		"min above max":                       strings.Replace(good, `"hold_expiry_min_seconds": 60`, `"hold_expiry_min_seconds": 700000`, 1),
-		"default above max":                   strings.Replace(good, `"hold_expiry_default_seconds": 600`, `"hold_expiry_default_seconds": 700000`, 1),
-		"default below min":                   strings.Replace(good, `"hold_expiry_default_seconds": 600`, `"hold_expiry_default_seconds": 30`, 1),
+		"default above max":                   strings.Replace(good, `"hold_expiry_default_seconds": 86400`, `"hold_expiry_default_seconds": 700000`, 1),
+		"default below min":                   strings.Replace(good, `"hold_expiry_default_seconds": 86400`, `"hold_expiry_default_seconds": 30`, 1),
 		"a quantity, no shape":                strings.Replace(good, `{"id": "count", "parameter": false, "per_action": false}`, `{"id": "count"}`, 1),
 	}
 	for name, broken := range cases {

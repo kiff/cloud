@@ -283,7 +283,7 @@ func TestLinesInALanguage(t *testing.T) {
 		words.PL: {"Refund a payment: do 40\u00a0€ na wywołanie; powyżej tego najpierw Cię zapyta", "300\u00a0€ łącznie dziennie, potem Cię zapyta", "5 wywołań w dowolnych 7 dniach dla każdej wartości invoice, potem Cię zapyta"},
 	} {
 		got, err := Lines(c, Alike(c.Grants), words.Of(l))
-		want = append(want, noAnswer(mandate.DefaultHoldExpiry, words.Of(l)))
+		want = append(want, noAnswer(mandate.UnsaidHoldExpiry, words.Of(l)))
 		if err != nil || !slices.Equal(got, want) {
 			t.Errorf("%s:\n got %q\nwant %q", l, got, want)
 		}

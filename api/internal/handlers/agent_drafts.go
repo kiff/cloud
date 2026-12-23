@@ -720,12 +720,10 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	// Checked once, after both fills: the openings and the ceilings KIFF
 	// added are the ones the submit read.
 	waited := plan.unsaidWaits()
-	switch {
-	case fromHold != "": // that offer is the held call's terms, compared key by key
-		waited = nil
-	case signed && !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), true):
-		// Signed without KIFF's wait in what was read: nothing is written on it
-		// after the signature, and it means what it always did (UnsaidHoldExpiry).
+	if fromHold != "" || !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), signed) {
+		// An offer from a held call is that call's terms, compared key by key.
+		// And a wait that isn't in what the person read is never written on
+		// what they signed: it means what it always did (UnsaidHoldExpiry).
 		waited = nil
 	}
 	if !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), signed && len(guarded) > 0) {
