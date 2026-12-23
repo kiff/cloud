@@ -11,6 +11,7 @@ func TestBrazilsHeldLinesAreItsOwn(t *testing.T) {
 		"HeldInstall":           (*Words).HeldInstall,
 		"HeldMoneyAmountUnread": (*Words).HeldMoneyAmountUnread,
 		"HeldHandsOutRead":      (*Words).HeldHandsOutRead,
+		"HeldHandOver":          (*Words).HeldHandOver,
 		"HeldRecordsOut":        (*Words).HeldRecordsOut,
 	} {
 		got := line(br)
@@ -20,5 +21,22 @@ func TestBrazilsHeldLinesAreItsOwn(t *testing.T) {
 		if line(pt) == "" {
 			t.Errorf("pt %s is empty", name)
 		}
+	}
+}
+
+// What a yes hands over is said in every language KIFF writes to people in, in that language: an ask that only says
+// "each call asks" doesn't say who gets the links.
+func TestEveryLanguageSaysWhatAHandOverGives(t *testing.T) {
+	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
+	for l := range EmailMore {
+		langs = append(langs, Lang(l))
+	}
+	seen := map[string]Lang{}
+	for _, l := range langs {
+		line := Of(l).HeldHandOver()
+		if had, twice := seen[line]; line == "" || twice {
+			t.Errorf("%s: %q, the same as %q", l, line, had)
+		}
+		seen[line] = l
 	}
 }

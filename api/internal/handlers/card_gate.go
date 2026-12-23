@@ -56,7 +56,8 @@ type gateView struct {
 	// the signed kind that replaces it (gateClassOf). Not served.
 	class string
 	// why is "access" when the calls of the grant's tool that may hand out
-	// access (tooloutcome.ToolClass.HandsOut) get another gate than its
+	// access (tooloutcome.ToolClass.HandsOut), or reach or let in somebody by
+	// an argument they send (ToolClass.Sheds), get another gate than its
 	// other calls: gate is then theirs (asks, or closed where the Card
 	// doesn't open their class); else "".
 	why string
@@ -217,6 +218,15 @@ func gateOfBeside(m mandate.Mandate, g mandate.Grant, tc tooloutcome.ToolClass, 
 	allHome := !slices.ContainsFunc(unsure, func(b mandate.Mandate) bool { return !b.ComesHome() })
 	if len(unsure) > 0 && v.gate != gateClosed && !(allHome && v.gate == gateAsks && (v.otherwise == "" || v.otherwise == gateAsks)) {
 		v = gateView{class: v.class, gate: gateUnknown}
+	}
+	// Only some calls of the tool do what its class is for: an event with a
+	// guest reaches them, a file made in a shared folder is seen by everyone on
+	// it. The others are a plain change, which K4 doesn't gate: they run where
+	// no count of 0 stops every call. So the gate is what the first get, said
+	// as the calls that would give someone access, and gate_else the others'.
+	stops := zero || stoppedBeside || len(perItem) > 0 || len(unsure) > 0
+	if tc.Sheds && class == tc.Class && class == mandate.ClassIrreversible && v.why == "" && !stops && (v.gate == gateAsks || v.gate == gateClosed) {
+		v.why, v.otherwise = gateWhyAccess, gateNone
 	}
 	return v
 }

@@ -856,6 +856,9 @@ type ToolClass struct {
 	// Floor is the lowest kind a Card may sign for the tool
 	// (ClassRecord.Floor).
 	Floor string `json:"floor,omitempty"`
+	// Sheds: a call that sends only harmless arguments is a plain change
+	// (ClassRecord.Sheds).
+	Sheds bool `json:"sheds,omitempty"`
 }
 
 type rawResp struct {

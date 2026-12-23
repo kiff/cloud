@@ -48,5 +48,10 @@ func heldLine(lines map[*Words]string, variants map[Lang]string, w *Words) strin
 			return lines[catalogs[base]]
 		}
 	}
+	for v, line := range variants { // a language beyond the eight, with its own line
+		if Of(v) == w {
+			return line
+		}
+	}
 	return ""
 }

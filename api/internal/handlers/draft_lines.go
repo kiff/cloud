@@ -174,6 +174,11 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				if gv.why == gateWhyAccess {
 					gv.gate = gv.otherwise
 				}
+			} else if tc.Sheds && gv.why == gateWhyAccess {
+				// Calls that reach somebody, or let somebody in, by an argument
+				// they send are data leaving; the tool's others are its own kind.
+				put(cardlines.DataOut, "access", gv.gate)
+				gv.gate = gv.otherwise
 			}
 			put(c, "", gv.gate)
 			// A money opening whose calls run within the Cards' figures while

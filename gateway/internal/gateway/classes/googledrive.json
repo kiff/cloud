@@ -48,7 +48,17 @@
    "name": "GOOGLEDRIVE_GET_DOCUMENT",
    "class": "read",
    "kind": "read",
-   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque).",
+   "looks": {
+    "call": "GET /v1/documents/{documentId}",
+    "page": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get",
+    "known": "matched",
+    "inputs": [
+     "document_id",
+     "include_tabs_content",
+     "suggestions_view_mode"
+    ]
+   }
   },
   {
    "name": "GOOGLEDRIVE_GET_PRESENTATION",
@@ -125,6 +135,30 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: the connection service describes it as \"Read multiple explicit ranges from one Google Spreadsheet in one request.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+  },
+  {
+   "name": "GOOGLEDRIVE_FIND_FOLDER",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Drive's files.list, folders alone.",
+   "looks": {
+    "call": "GET /drive/v3/files",
+    "page": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+    "known": "matched",
+    "inputs": [
+     "full_text_contains",
+     "full_text_not_contains",
+     "modified_after",
+     "name_contains",
+     "name_exact",
+     "name_not_contains",
+     "page_size",
+     "page_token",
+     "parent_folder_id",
+     "starred"
+    ]
+   }
   }
  ]
 }

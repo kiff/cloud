@@ -23,20 +23,30 @@ func TestAPracticeRunReadsOnlyWhatKIFFIsSureOf(t *testing.T) {
 		}
 		return x
 	}
+	takes := func(x Tool, input string) Tool {
+		x.InputSchema = json.RawMessage(`{"type":"object","properties":{"` + input + `":{"type":"string"}}}`)
+		return x
+	}
 	for name, c := range map[string]struct {
 		tool Tool
 		sure bool
 	}{
 		"a reviewed row":                    {tool("gmail", "GMAIL_FETCH_EMAILS"), true},
 		"a row whose only reason is a name": {tool("gmail", "GMAIL_LIST_FILTERS"), false},
-		"a calendar's events, whose answer may carry a meeting link": {tool("outlook", "OUTLOOK_LIST_EVENTS"), false},
-		"a reviewed row that writes":                                 {tool("gmail", "GMAIL_SEND_EMAIL"), false},
-		"read-only by a hint, no row":                                {tool("acme", "ACME_LIST_CONTACTS"), false},
-		"the row's name on another app":                              {tool("acme", "GMAIL_FETCH_EMAILS"), false},
-		"not one of planque's grants":                                {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" }), false},
-		"a pinned read reviewed another way":                         {pinnedCharge("GetChargesCharge"), false},
-		"a browser's step":                                           {tool("browser", "browse_read"), false},
-		"the relay doesn't mark it read-only":                        {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), false},
+		"a calendar's events, whose answer may carry a meeting link":            {tool("outlook", "OUTLOOK_LIST_EVENTS"), false},
+		"a calendar's name and time zone":                                       {takes(tool("googlecalendar", "GOOGLECALENDAR_GET_CALENDAR"), "calendar_id"), true},
+		"a folder found in Drive":                                               {takes(tool("googledrive", "GOOGLEDRIVE_FIND_FOLDER"), "name_contains"), true},
+		"the same, in Google's one connection":                                  {takes(tool("googlesuper", "GOOGLESUPER_FIND_FOLDER"), "name_contains"), true},
+		"a folder's search that has come to take which fields it answers":       {takes(tool("googledrive", "GOOGLEDRIVE_FIND_FOLDER"), "fields"), false},
+		"a calendar's events, by a search, whose answer holds a meeting's code": {tool("googlecalendar", "GOOGLECALENDAR_FIND_EVENT"), false},
+		"a calendar's events, which its row says are handed out whole":          {tool("googlecalendar", "GOOGLECALENDAR_EVENTS_LIST"), false},
+		"a reviewed row that writes":                                            {tool("gmail", "GMAIL_SEND_EMAIL"), false},
+		"read-only by a hint, no row":                                           {tool("acme", "ACME_LIST_CONTACTS"), false},
+		"the row's name on another app":                                         {tool("acme", "GMAIL_FETCH_EMAILS"), false},
+		"not one of planque's grants":                                           {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" }), false},
+		"a pinned read reviewed another way":                                    {pinnedCharge("GetChargesCharge"), false},
+		"a browser's step":                                                      {tool("browser", "browse_read"), false},
+		"the relay doesn't mark it read-only":                                   {tool("gmail", "GMAIL_FETCH_EMAILS", func(x *Tool) { x.ReadOnly = false }), false},
 	} {
 		params, err := c.tool.params(map[string]any{"id": "1"})
 		if err != nil {
