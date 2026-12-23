@@ -189,7 +189,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 		}
 		found[tool] = verdict
 	}
-	want := map[string]int{"only looks": 458, "only looks, as its row says": 143, "only looks, at who may get in": 84, "only looks, its link left out": 217, "only looks, at its vendor's page": 56}
+	want := map[string]int{"only looks": 487, "only looks, as its row says": 166, "only looks, at who may get in": 90, "only looks, its link left out": 217, "only looks, at its vendor's page": 56}
 	got := map[string]int{}
 	for app, names := range looksOnly {
 		for _, n := range names {
@@ -220,5 +220,77 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 	}
 	if shut != 24 {
 		t.Errorf("%d stay shut, want 24", shut)
+	}
+}
+
+// Invariant: a tool somebody read and found to only look is on its app's list, or is one its vendor doesn't mark read-only
+// Category: correctness
+// Attack: a whole app is missing from the copy of the vendors' marks, so what was read of it is never listed and asks for good
+// Refused: every such reading is listed, and is in that copy; the ones left are named, with why
+func TestEveryLookThatWasReadIsListed(t *testing.T) {
+	if err := ClassTablesErr(); err != nil {
+		t.Fatal(err)
+	}
+	lines := func(name string) []string {
+		raw, err := os.ReadFile("testdata/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Split(strings.TrimSpace(string(raw)), "\n")
+	}
+	marked, listed := map[string]bool{}, map[string]bool{}
+	for _, l := range lines("looks.txt") {
+		_, tool, _ := strings.Cut(l, " ")
+		marked[tool] = true
+	}
+	for _, names := range looksOnly {
+		for _, n := range names {
+			listed[n] = true
+		}
+	}
+	unmarked := map[string]string{
+		"JIRA_ANALYSE_EXPRESSION":           "a POST its vendor marks as creating",
+		"JIRA_PARSE_JQL_QUERIES":            "a POST its vendor marks as creating",
+		"GITHUB_RENDER_A_MARKDOWN_DOCUMENT": "a POST its vendor marks as creating",
+		"ASHBY_INFO_TAKE_HOME_ASSIGNMENT":   "not in its vendor's published list",
+	}
+	for _, l := range lines("looks-read.tsv") {
+		tool, verdict, _ := strings.Cut(l, "\t")
+		if !strings.HasPrefix(verdict, "only looks") {
+			continue
+		}
+		_, left := unmarked[tool]
+		if listed[tool] == left || !left && !marked[tool] {
+			t.Errorf("%s, %q: listed %v, marked by its vendor in our copy %v, left out here %v", tool, verdict, listed[tool], marked[tool], left)
+		}
+	}
+}
+
+// Invariant: a word in its name holds no tool somebody read, and its description and arguments still do
+// Category: correctness
+// Attack: a look says "raw" in its name, so its vendor's read-only mark is dropped and it asks each time; or, opened by name, a
+// tool nobody read, or one that runs whatever it's given, runs unasked
+// Refused: only a listed look, marked by its vendor, whose words and arguments say nothing of a change
+func TestAWordInItsNameHoldsNoLookThatWasRead(t *testing.T) {
+	raw := ClassifyTool{VendorTool: "GITHUB_GET_RAW_REPOSITORY_CONTENT", App: "github", ReadOnlyHint: true, Description: "Gets a file as it is."}
+	if r := raw.tool().ClassRecord(); r.Class != string(ClassRead) || r.Floor != string(ClassRead) {
+		t.Errorf("a file's own content, marked read-only and read: %+v, want a read", r)
+	}
+	for why, change := range map[string]func(*ClassifyTool){
+		"nobody read it":        func(a *ClassifyTool) { a.VendorTool = "GITHUB_GET_RAW_THING" },
+		"its vendor marks none": func(a *ClassifyTool) { a.ReadOnlyHint = false },
+		"it runs a document": func(a *ClassifyTool) {
+			a.InputSchema = json.RawMessage(`{"type":"object","properties":{"graphql":{"type":"string"}}}`)
+		},
+		"its words say it writes": func(a *ClassifyTool) { a.Description = "May perform mutations." },
+		"its answer's format has a key": func(a *ClassifyTool) {
+			a.OutputSchema = json.RawMessage(`{"type":"object","properties":{"api_key":{"type":"string"}}}`)
+		},
+	} {
+		a := raw
+		change(&a)
+		if r := a.tool().ClassRecord(); r.Class == string(ClassRead) {
+			t.Errorf("%s: %+v, want it held", why, r)
+		}
 	}
 }
