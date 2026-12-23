@@ -53,7 +53,7 @@ const (
 // account's, still held at the version the phone signed, and an install;
 // the same gate as any approve-once applies (the role, separation of
 // duties). The receipt's proof is the confirm's signature.
-func (h *MandatesHandler) answerDraftHold(r *http.Request, ident auth.Identity, hold draftHold, body []byte) map[string]any {
+func (h *MandatesHandler) answerDraftHold(w http.ResponseWriter, r *http.Request, ident auth.Identity, hold draftHold, body []byte) map[string]any {
 	ctx, tenantID, now := r.Context(), ident.Tenant, h.now()
 	out := func(status, detail string) map[string]any {
 		v := map[string]any{"id": hold.ID, "status": status}
@@ -62,8 +62,8 @@ func (h *MandatesHandler) answerDraftHold(r *http.Request, ident auth.Identity, 
 		}
 		return v
 	}
-	signed, ok := auth.SignedWithFrom(ctx)
-	if !ok || !signed.Critical() || len(ident.ApprovalKey) == 0 && signed.Passkey == nil {
+	proof := holdProof(r, ident, body)
+	if proof == nil {
 		return out(holdApprovalKeyRequired, "only a confirm the phone's approval key signed, behind its fingerprint, answers a hold: answer it on its own")
 	}
 	allowed := ident.ManagesAccount()
@@ -111,12 +111,25 @@ func (h *MandatesHandler) answerDraftHold(r *http.Request, ident auth.Identity, 
 	if e.ResolvedAt != nil {
 		answeredAt = *e.ResolvedAt
 	}
-	if rerr := h.holds.RecordSigned(ctx, ident, tenantID, e.ID, "approve-once", gov, answeredAt, confirmProof(r, ident, body)); rerr != nil {
+	if rerr := h.holds.RecordSigned(ctx, ident, tenantID, e.ID, "approve-once", gov, answeredAt, proof); rerr != nil {
 		h.logger.ErrorContext(ctx, "draft confirm: hold attribution not recorded",
 			slog.String("tenant", tenantID), slog.String("exception", e.ID), slog.String("err", rerr.Error()))
 	}
 	h.alertAnswered(e, now)
+	// A computer's ask for this hold is answered by the same yes.
+	h.closeApproveOnceAsk(w, r, ident, tenantID, e.ID, proof, now)
 	return out(holdApproved, "")
+}
+
+// holdProof is confirmProof for a confirm that may answer a hold: signed by the
+// approval key, behind its fingerprint, or by a computer's own passkey. Nil for
+// any other, a window's tap among them.
+func holdProof(r *http.Request, ident auth.Identity, body []byte) *membership.DeviceProof {
+	signed, ok := auth.SignedWithFrom(r.Context())
+	if !ok || !signed.Critical() || len(ident.ApprovalKey) == 0 && signed.Passkey == nil {
+		return nil
+	}
+	return confirmProof(r, ident, body)
 }
 
 // confirmProof is the receipt's proof for a hold a confirm answered: the

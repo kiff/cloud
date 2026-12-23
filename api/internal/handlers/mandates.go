@@ -109,6 +109,9 @@ type MandatesHandler struct {
 	proofKeys    proofs.TestKeys
 	proofTenants map[string]bool
 	asks         auth.AskCloser
+	// asksForVersions says whether the caller, a computer, asks a phone that
+	// draws a held version (AsksHandler.AsksForVersions). Nil: none does.
+	asksForVersions func(ctx context.Context, id auth.Identity) bool
 }
 
 // WithMandatesProofTestKeys refuses, with 403 and nothing approved, every
@@ -404,6 +407,12 @@ func WithMandatesAppBaseURL(u string) MandatesOption {
 // approves the hold it names (design: a computer asks the phone).
 func WithMandatesAsks(c auth.AskCloser) MandatesOption {
 	return func(h *MandatesHandler) { h.asks = c }
+}
+
+// AskingForVersions serves a held version of a taf as askable to a computer
+// whose phone draws one, as asks says. Set once at start.
+func (h *MandatesHandler) AskingForVersions(asks func(ctx context.Context, id auth.Identity) bool) {
+	h.asksForVersions = asks
 }
 
 func WithMandatesClock(now func() time.Time) MandatesOption {

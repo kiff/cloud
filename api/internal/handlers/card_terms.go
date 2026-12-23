@@ -12,6 +12,7 @@ import (
 // cardTerm is one of a Card's terms in words, and whether past it the Card asks its owner.
 type cardTerm struct {
 	cardwords.Said
+	card string // its Card's id
 	asks bool
 }
 
@@ -51,4 +52,27 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 		at = len(lines)
 	}
 	v["category_lines"] = slices.Insert(slices.Clone(lines), at, said...)
+}
+
+// withTermsByCard puts "terms" on a draft's view: for each of its Cards, by id,
+// the words of each of its terms, just as they stand among the lines by
+// category. So whoever takes the person's yes holds each Card's terms as
+// drawn, and keeps no rule of its own for which of a Card's lines is one. A
+// Card KIFF drew no lines for isn't in it, and one with no term beyond what the
+// lines by kind say has an empty list. It's on the draft and never on a Card:
+// the apps refuse a Card with a key they don't know.
+func withTermsByCard(v map[string]any, cards []map[string]any, terms []cardTerm) {
+	if lines, _ := v["category_lines"].([]map[string]any); len(lines) == 0 {
+		return
+	}
+	by := map[string][]string{}
+	for _, c := range cards {
+		if _, ok := c["lines"].([]string); ok {
+			by[jsonStr(c["id"])] = []string{}
+		}
+	}
+	for _, t := range terms {
+		by[t.card] = append(by[t.card], t.Words)
+	}
+	v["terms"] = by
 }
