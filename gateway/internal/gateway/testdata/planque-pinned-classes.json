@@ -295,7 +295,7 @@
   {
    "file": "highlevel-location.json",
    "sha256":
-    "20d9a35b6b9327a247b112cc3acafe85e705afb19143da8deb06ecc05a9ad418"
+    "e4d39567ae7915e787424051137b08940e4ecb5d38a59767f11dd94844ae2565"
   },
   {
    "file": "hubspot.json",
@@ -460,7 +460,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "6e41159f96f26d49029c0953740f4d0a820796d58550acfbe352bd2f42ba46ee"
+    "af3c668542feaf94a42a1a08e759f4f5324164837f68f340d0e0385fec0acde9"
   },
   {
    "file": "supabase.json",
