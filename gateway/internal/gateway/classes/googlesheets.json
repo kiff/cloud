@@ -35,6 +35,14 @@
   "A call that answers a file answers a link anyone holding it can open with no sign-in (the connection service stages the file and answers a presigned URL), so an export is irreversible and asks its owner on every call (hands_out link)."
  ],
  "to_check": "Checked against planque's generated Google Sheets catalog (deploy/guides/generated/googlesheets.md on main, 12 Dec 2026): 50 tools, 17 marked read and 33 write, and every one is here. Each write was classed from what the Google Sheets API reference says the operation does.",
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "GOOGLESHEETS_BATCH_GET",
+   "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
+   "GOOGLESHEETS_VALUES_GET"
+  ]
+ },
  "tools": [
   {
    "name": "GOOGLESHEETS_ADD_SHEET",

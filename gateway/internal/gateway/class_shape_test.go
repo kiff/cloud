@@ -300,3 +300,149 @@ func TestAReadRowOnAToolHeldAsUnknownIsNotKnown(t *testing.T) {
 		t.Error("a read row on a tool held as unknown made it known")
 	}
 }
+
+// Invariant: a look held only because its answer's shape names a link runs where that link is left out of every look's
+// answer, and nowhere else
+// Category: authority
+// Attack: a taf asks before each look at a calendar, a file or an order, for a link its answer no longer holds; or, opened too
+// wide, a look runs whose answer comes whole, or holds a key
+// Refused: opened only for a tool the rules class a read, on one of planque's own grants, with links alone in its shape; a key, a
+// token that lasts, a schema not read whole, a reviewed row that hands out a link, another relay, a server KIFF verifies, a
+// tool that acts and one its vendor doesn't mark read-only all stay held
+func TestALookWhoseLinksAreLeftOutRuns(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	on := func(tl Tool) Tool {
+		tl.Mode, tl.UpstreamURL = ModeRelay, testPlanque+"/mcp/t1/grt_1"
+		tl.Audience = tl.UpstreamURL
+		return tl
+	}
+	links := []string{
+		`{"type":"object","properties":{"download_url":{"type":"string"},"expires_at":{"type":"string"}}}`,
+		`{"type":"object","properties":{"start_url":{"type":"string"}}}`,
+		`{"type":"object","properties":{"images":{"type":"object","additionalProperties":{"type":"string"}}}}`,
+		// A file's own permissions: a person's photo beside the day their access ends.
+		`{"type":"object","properties":{"files":{"type":"array","items":{"$ref":"#/$defs/File"}}},"$defs":{"File":{"type":"object","properties":{"name":{"type":"string"},"permissions":{"type":"array","items":{"type":"object","properties":{"photoLink":{"type":"string"},"expirationTime":{"type":"string"}}}}}}}}`,
+	}
+	for _, s := range links {
+		tl := on(shapedRead(s))
+		c, by := tl.ClassBy()
+		r := tl.ClassRecord()
+		if c != ClassRead || tl.handsOut() || r.Class != string(ClassRead) || r.HandsOut != HandsOutNone {
+			t.Errorf("%s: %s by %q, asks %v, recorded %+v; want a read that runs", s, c, by, tl.handsOut(), r)
+		}
+		if p, err := tl.params(map[string]any{}); err != nil || p[OwnerAskParam] != nil || p[EachCallWhyParam] != nil {
+			t.Errorf("%s: params %v %v, want no ask", s, p, err)
+		}
+		// Asked before it's connected, it reads the same.
+		ask := shapedRead(s)
+		ask.asked = true
+		if c, _ := ask.ClassBy(); c != ClassRead {
+			t.Errorf("%s: asked before it's connected: %s", s, c)
+		}
+	}
+	link := links[0]
+	other := on(shapedRead(link))
+	other.UpstreamURL = "https://relay.example/mcp/t1/grt_1"
+	other.Audience = other.UpstreamURL
+	verified := on(shapedRead(link))
+	verified.Mode = ModeVerify
+	unmarked := on(shapedRead(link))
+	unmarked.ReadOnly = false
+	acts := on(Tool{Name: "ACME_SHARE_FILE", VendorTool: "ACME_SHARE_FILE", App: "acme", ReadOnly: true, OutputSchema: json.RawMessage(link)})
+	row := on(Tool{Name: "SLACK_DOWNLOAD_SLACK_FILE", VendorTool: "SLACK_DOWNLOAD_SLACK_FILE", App: "slack", ReadOnly: true, OutputSchema: json.RawMessage(link)})
+	for name, tl := range map[string]Tool{
+		"not planque's":                       shapedRead(link),
+		"another relay":                       other,
+		"a server KIFF verifies":              verified,
+		"not marked read-only":                unmarked,
+		"a tool that acts":                    acts,
+		"a row that hands out a link":         row,
+		"a key":                               on(shapedRead(`{"type":"object","properties":{"api_key":{"type":"string"}}}`)),
+		"a secret the schema marks":           on(shapedRead(`{"type":"object","properties":{"code":{"type":"string","format":"password"}}}`)),
+		"a token that lasts":                  on(shapedRead(`{"type":"object","properties":{"token":{"type":"string"},"expires_at":{"type":"string"}}}`)),
+		"a key after a link":                  on(shapedRead(`{"type":"object","properties":{"download_url":{"type":"string"},"owner":{"type":"object","properties":{"password":{"type":"string"}}}}}`)),
+		"a link beside a token, both lasting": on(shapedRead(`{"type":"object","properties":{"url":{"type":"string"},"token":{"type":"string"},"expires_at":{"type":"string"}}}`)),
+		"a schema not kept":                   on(shapedRead(`"unread"`)),
+		"a part the schema doesn't hold":      on(shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"},"file":{"$ref":"#/$defs/File"}}}`)),
+	} {
+		if c, _ := tl.ClassBy(); c == ClassRead || !tl.handsOut() {
+			t.Errorf("%s: %s, asks %v; want it held, each call asked", name, c, tl.handsOut())
+		}
+	}
+}
+
+// Invariant: a look whose call can be raised above a read keeps the ask for its links: planque reads as a look only what KIFF
+// signed as one
+// Category: authority
+// Attack: a reviewed condition raises one call of a read, or a tool pins a vendor's own operation; its permit then says it
+// changes something, and a link alone in a field stays in the answer
+// Refused: neither has its links counted as left out
+func TestALookOneCallCanRaiseKeepsItsAsk(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	if err := withTables(t, map[string]string{"acme.json": table("acme", `{"name": "ACME_GET_FILE", "class": "read", "kind": "read", "condition": {"argument": "mode", "equals": "open", "then": "write", "else": "read"}}`)}); err != nil {
+		t.Fatal(err)
+	}
+	tl := shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"}}}`)
+	tl.Mode, tl.UpstreamURL = ModeRelay, testPlanque+"/mcp/t1/grt_1"
+	tl.Audience = tl.UpstreamURL
+	if !tl.Conditioned() || !tl.handsOut() {
+		t.Errorf("conditioned %v, asks %v; want both", tl.Conditioned(), tl.handsOut())
+	}
+	pinned := shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"}}}`)
+	pinned.Name, pinned.VendorTool, pinned.Mode, pinned.UpstreamURL, pinned.Audience = "ACME_LIST_THINGS", "ACME_LIST_THINGS", tl.Mode, tl.UpstreamURL, tl.Audience
+	pinned.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"GetThings"}`)
+	if pinned.pinnedOperation() == "" || !pinned.handsOut() {
+		t.Errorf("pins %q, asks %v; want an operation pinned, and asked", pinned.pinnedOperation(), pinned.handsOut())
+	}
+}
+
+// Invariant: a rule about a link holds no look whose links are left out of its answer, and holds everything else as before
+// Category: authority
+// Attack: an app's one rule about a file's download link marks each of its reads, a mail read too, as one that may hand out: its
+// person reads that the taf can't read their mail, and a look that asks for the link is refused; or, opened too wide, a rule
+// about a key stops holding, or a call that makes a link runs
+// Refused: only a rule that says link, only on a look on planque's own grants
+func TestARuleAboutALinkHoldsNoLookWhoseLinksAreLeftOut(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	rules := func(what string) string {
+		return `{"app": "acme", "tools": [{"name": "ACME_GET_FILE", "class": "read", "kind": "read"}, {"name": "ACME_LIST_MAIL", "class": "read", "kind": "read"}, {"name": "ACME_ADD_FILE", "class": "write", "kind": "write"}],
+			"hands_out_when": [{"arguments": ["select"], "names": ["secretField"], "hands_out": "` + what + `", "why": "Its answer then carries it."}],
+			"hands_out_unless": [{"tools": ["ACME_GET_FILE"], "select": ["select"], "expand": ["expand"], "names": ["secretField"], "hands_out": "` + what + `", "why": "Its answer may carry it."}]}`
+	}
+	asks := map[string]any{"select": "id,secretField"}
+	for _, c := range []struct {
+		what, name string
+		planque    bool
+		want       string
+	}{
+		{HandsOutLink, "ACME_LIST_MAIL", true, HandsOutNone},
+		{HandsOutLink, "ACME_GET_FILE", true, HandsOutNone},
+		{HandsOutLink, "ACME_LIST_MAIL", false, HandsOutSome},
+		{HandsOutLink, "ACME_GET_FILE", false, HandsOutSome},
+		{HandsOutLink, "ACME_ADD_FILE", true, HandsOutSome},
+		{HandsOutCredential, "ACME_LIST_MAIL", true, HandsOutSome},
+		{HandsOutCredential, "ACME_GET_FILE", true, HandsOutSome},
+	} {
+		if err := withTables(t, map[string]string{"acme.json": rules(c.what)}); err != nil {
+			t.Fatal(err)
+		}
+		tl := Tool{Name: c.name, VendorTool: c.name, App: "acme", ReadOnly: c.name != "ACME_ADD_FILE", Mode: ModeRelay, UpstreamURL: "https://relay.example/mcp/t1/grt_1"}
+		if c.planque {
+			tl.UpstreamURL = testPlanque + "/mcp/t1/grt_1"
+		}
+		tl.Audience = tl.UpstreamURL
+		p, err := tl.params(asks)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := tl.HandsOutCalls(); got != c.want || (p[OwnerAskParam] != nil) != (c.want != HandsOutNone) || tl.handsOutOnCall(asks) != (c.want != HandsOutNone) {
+			t.Errorf("a %s, %s, planque's %v: %s, asks %v; want %s", c.what, c.name, c.planque, got, p[OwnerAskParam], c.want)
+		}
+		if class, _ := tl.CallClass(asks); c.want == HandsOutNone && class != ClassRead {
+			t.Errorf("%s: a call that asks for the link is %s; planque leaves it out of a look alone", c.name, class)
+		}
+	}
+}

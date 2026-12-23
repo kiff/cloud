@@ -6,6 +6,30 @@
   "A query or report whose fields the caller picks is classed by the worst field it can reach: a file delivery's public link and its password make it hand out a credential, and it asks its owner on every call (hands_out credential). Where Salesforce's reference doesn't settle what it can reach, the class that asks wins.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "SALESFORCE_DISCOVER_UNIT_TESTS",
+   "SALESFORCE_GET_DASHBOARD_STATUS",
+   "SALESFORCE_GET_FILE_SHARES",
+   "SALESFORCE_GET_FOLDER_SHARE",
+   "SALESFORCE_GET_FOLDER_SHARES",
+   "SALESFORCE_GET_METADATA_DEPLOYMENT_STATUS",
+   "SALESFORCE_GET_UI_API_APPS_USER_NAV_ITEMS",
+   "SALESFORCE_GET_USER_INFO",
+   "SALESFORCE_HEAD_ACTIONS_STANDARD",
+   "SALESFORCE_HEAD_APPMENU_SALESFORCE1",
+   "SALESFORCE_HEAD_PROCESS_RULES_S_OBJECT",
+   "SALESFORCE_HEAD_QUICK_ACTIONS",
+   "SALESFORCE_HEAD_SOBJECTS_GLOBAL_DESCRIBE_LAYOUTS",
+   "SALESFORCE_HEAD_SOBJECTS_QUICK_ACTION",
+   "SALESFORCE_HEAD_SOBJECT_QUICK_ACTION_DEFAULT_VALUES",
+   "SALESFORCE_LIST_FOLDER_SHARE_RECIPIENTS",
+   "SALESFORCE_PARAMETERIZED_SEARCH",
+   "SALESFORCE_POST_PARAMETERIZED_SEARCH",
+   "SALESFORCE_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "SALESFORCE_DOWNLOAD_ATTACHMENT_BODY",

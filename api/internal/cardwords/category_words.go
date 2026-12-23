@@ -10,7 +10,8 @@ import (
 // CategoryWords are the lines in w's language: a category's name labelled
 // with its group's words ("Money: asks you first"), and the unclear line as
 // its own sentence for its group, and a line for one tool by its name ("Open a
-// page: asks you first"). A group or category KIFF has no words for
+// page: asks you first"), with what the line is about where that's data leaving
+// ("Read a file · Data leaving: can't"). A group or category KIFF has no words for
 // is an error, never a guessed line.
 func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 	groups := map[string]string{cardlines.GoesAhead: w.GroupGoesAhead, cardlines.AsksFirst: w.GroupAsksFirst, cardlines.HandsToYou: w.GroupHandsToYou, cardlines.Cant: w.GroupCant}
@@ -23,6 +24,13 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 			return nil, fmt.Errorf("a group %q, which KIFF has no words for", l.Group)
 		}
 		switch {
+		case l.Tool != "" && l.Category == cardlines.DataOut:
+			// Only what lets data leave, of a tool whose other calls have a line of their own: named alone, "Read an
+			// email: can't" says that the taf can't read it.
+			if w.CatDataOut == "" {
+				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
+			}
+			out = append(out, labelled(l.Tool+" · "+w.CatDataOut, group, w))
 		case l.Tool != "":
 			out = append(out, labelled(l.Tool, group, w))
 		case l.Category == "unclear" && l.Group == cardlines.AsksFirst:

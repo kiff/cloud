@@ -1,0 +1,12 @@
+{
+ "app": "googlemeet",
+ "what": "Googlemeet (googlemeet): the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "GOOGLEMEET_GET_MEMBER",
+   "GOOGLEMEET_LIST_MEMBERS"
+  ]
+ },
+ "tools": []
+}
