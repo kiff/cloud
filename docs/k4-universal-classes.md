@@ -916,4 +916,6 @@ below the table, unless the vendor is told to insert them.
 - **Only where KIFF can know that the vendor gets it:** the tool's schema lists that value, and its relay says
   `vendor_args`. Anything else keeps the row's own class: a tool the vendor marks destructive, one whose relay or
   connection sets something itself, a schema that can't be read.
-- **Today:** `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, with `insertDataOption` held at `INSERT_ROWS`.
+- **Today:** `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, with `insertDataOption` held at `INSERT_ROWS`, and
+  `valueInputOption` at `RAW`: text a taf copies from a mail is stored as text, never as a formula that could send the
+  sheet's other cells away.

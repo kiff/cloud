@@ -828,7 +828,7 @@ func (t Tool) classReviewed(c Class) bool {
 	if t.Control && OnControlHost(t.UpstreamURL) {
 		return true
 	}
-	tc, ok := tableClass(t.App, t.classedName())
+	tc, ok := tableClass(t.App, t.rowName())
 	return ok && tc == ClassIrreversible
 }
 
