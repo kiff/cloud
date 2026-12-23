@@ -536,7 +536,13 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		t.Errorf("a phone that says both: %+v", d)
 	}
 	// Only a computer asks, though this phone would do for its person's own session.
-	if h.AsksForVersions(context.Background(), p) {
+	own := p
+	own.DeviceSessionID = "ds_own"
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_own", Subject: askSubject, Tenant: askTenant, TokenHash: [32]byte{9}, CreatedAt: r.now,
+		ExpiresAt: r.now.Add(time.Hour), DeviceID: askPhone, ApprovalMode: auth.ApprovalModeKey}); err != nil {
+		t.Fatal(err)
+	}
+	if h.AsksForVersions(context.Background(), own) {
 		t.Error("a phone is served a phone to ask")
 	}
 	if st, out := ask("exc_install", ""); st != http.StatusCreated {
