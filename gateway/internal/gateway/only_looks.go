@@ -42,25 +42,27 @@ func (o onlyLooks) fault(rows, drafts map[string]tableTool) string {
 	return ""
 }
 
-// linkPlace reads what a row says of where the link it hands out is: fields by name, or signed the way a published format
-// says. said is whether it says so, and ok whether what it says can be: a row that hands out no link has no place for one, and
-// a field is letters, digits and the marks a vendor writes names with.
-func linkPlace(handsOut string, in []string, signed bool) (said, ok bool) {
+// linkPlace reads what a row says of where the link it hands out is: in fields by name, or signed the way a published format
+// says; and kept, the fields beside them whose link stays. said is whether it says where, and ok whether what it says can be:
+// a row that hands out no link has no place for one, one that keeps some says where the other is, no field is named twice, and
+// each is letters, digits and the marks a vendor writes names with.
+func linkPlace(handsOut string, in, kept []string, signed bool) (said, ok bool) {
 	if len(in) == 0 && !signed {
-		return false, true
+		return false, len(kept) == 0
 	}
 	if handsOut != HandsOutLink {
 		return false, false
 	}
-	for i, field := range in {
-		if slices.Contains(in[:i], field) || !linkField.MatchString(field) {
+	named := slices.Concat(in, kept)
+	for i, field := range named {
+		if slices.Contains(named[:i], field) || !linkField.MatchString(field) {
 			return false, false
 		}
 	}
 	return true, true
 }
 
-var linkField = regexp.MustCompile(`^[@A-Za-z0-9][A-Za-z0-9_.]*[A-Za-z0-9]$`)
+var linkField = regexp.MustCompile(`^[@_A-Za-z0-9][A-Za-z0-9_.]*[A-Za-z0-9]$`)
 
 // onlyLooksAt says t is a read by two signals and no word: its vendor marks it read-only, and somebody read what it does
 // (onlyLooks). Only on one of planque's grants, which leaves out of a look's answer any link that lets its holder in, and

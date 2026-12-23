@@ -114,17 +114,19 @@ func TestAListOfLooksCantContradictARow(t *testing.T) {
 	if err := withTables(t, map[string]string{"acme.json": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "irreversible"}`)}); err != nil {
 		t.Errorf("a row that only held it: %v", err)
 	}
-	for _, where := range []string{`"link_in": ["download_url", "@microsoft.graph.downloadUrl", "attachments.url"]`, `"link_signed": true`} {
+	for _, where := range []string{`"link_in": ["download_url", "@microsoft.graph.downloadUrl", "attachments.url"]`, `"link_signed": true`, `"link_in": ["cancel_url"], "links_kept": ["_links", "uri"]`} {
 		if err := withTables(t, map[string]string{"acme.json": row(`{"name": "ACME_GET_X", "class": "irreversible", "kind": "hands_out", "hands_out": "link", ` + where + `}`)}); err != nil {
 			t.Errorf("a row that held it for its link, and says %s: %v", where, err)
 		}
 	}
 	// A place that can't be one is refused on any row, listed or not.
 	for why, r := range map[string]string{
-		"no link":      `"class": "irreversible", "kind": "irreversible", "link_in": ["url"]`,
-		"a key":        `"class": "irreversible", "kind": "hands_out", "hands_out": "credential", "link_signed": true`,
-		"no name":      `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": [""]`,
-		"a name twice": `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["url", "url"]`,
+		"no link":             `"class": "irreversible", "kind": "irreversible", "link_in": ["url"]`,
+		"a key":               `"class": "irreversible", "kind": "hands_out", "hands_out": "credential", "link_signed": true`,
+		"no name":             `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": [""]`,
+		"a name twice":        `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["url", "url"]`,
+		"gone and kept":       `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "link_in": ["url"], "links_kept": ["url"]`,
+		"kept, and none gone": `"class": "irreversible", "kind": "hands_out", "hands_out": "link", "links_kept": ["url"]`,
 	} {
 		if err := withTables(t, map[string]string{"acme.json": `{"app": "acme", "tools": [{"name": "ACME_GET_X", ` + r + `}]}`}); err == nil || !strings.Contains(err.Error(), "says where a link is") {
 			t.Errorf("%s: %v, want the tables refused", why, err)

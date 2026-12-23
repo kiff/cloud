@@ -41,6 +41,7 @@
    "name": "CALENDLY_GET_EVENT_INVITEE",
    "hands_out": "link",
    "link_in": ["cancel_url", "reschedule_url"],
+   "links_kept": ["uri", "event", "old_invitee", "new_invitee", "pagination"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees/{uuid}, whose answer carries the invitee's cancel_url and reschedule_url: public links with which whoever opens them can cancel or move the booking, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
@@ -49,6 +50,7 @@
    "name": "CALENDLY_LIST_EVENT_INVITEES",
    "hands_out": "link",
    "link_in": ["cancel_url", "reschedule_url"],
+   "links_kept": ["uri", "event", "old_invitee", "new_invitee", "pagination"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees, whose answer carries each invitee's cancel_url and reschedule_url: public links with which whoever opens them can cancel or move a booking, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."

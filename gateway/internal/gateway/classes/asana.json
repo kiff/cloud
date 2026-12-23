@@ -61,6 +61,7 @@
    "name": "ASANA_GET_ATTACHMENT",
    "hands_out": "link",
    "link_in": ["download_url", "view_url"],
+   "links_kept": ["permanent_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the attachment with its download_url, a signed storage link Asana's attachments reference says is \"only valid for two minutes from the time of retrieval\": anyone holding it downloads the file with no sign-in while it lasts (the permanent_url beside it needs one). So the read hands out access, as Wrike's attachment URL does."
@@ -69,6 +70,7 @@
    "name": "ASANA_GET_TASK_ATTACHMENTS",
    "hands_out": "link",
    "link_in": ["download_url", "view_url"],
+   "links_kept": ["permanent_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a task's attachments, each with the same signed download_url that opens the file with no sign-in for two minutes from the read: the read hands out access to every file on the task, as Wrike's attachment URL does."

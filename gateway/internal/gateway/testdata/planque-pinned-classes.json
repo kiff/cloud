@@ -85,7 +85,7 @@
   {
    "file": "asana.json",
    "sha256":
-    "baec67ec95ec346e577df0a3b73400c0708575c5be5c3e8edf228984e747f369"
+    "d2a506c47ea8312c669a501f09d71f41813e951dcb8350b3a3e335e84af6f924"
   },
   {
    "file": "ashby.json",
@@ -95,7 +95,7 @@
   {
    "file": "attio.json",
    "sha256":
-    "3ebfba2984f3895f26341400f65ca2d6b98cce4e8ca1496d9471213d98c50464"
+    "a56f5016fc3dec6bead3e21d32900f36f204a50bc6cfbbf21e82877dffb3e701"
   },
   {
    "file": "box.json",
@@ -125,7 +125,7 @@
   {
    "file": "calendly.json",
    "sha256":
-    "38920573634b304b53f0d998b4d989c111bd1ad0c2268a70387b0b7ca72c244e"
+    "ff999d2f5beadd102de485c6559820165664f09d3785f35146ac5a1a42c10e3c"
   },
   {
    "file": "canva.json",
@@ -140,7 +140,7 @@
   {
    "file": "clickup.json",
    "sha256":
-    "7a578ad7533bd911fdaa1f9533b879bdbf76000ae5d0e3d0b6c4bd5beef18db6"
+    "0e8ca20704a95207890724206d28d134ee63bc667e76b2832bd77d2eb1576df7"
   },
   {
    "file": "confluence.json",
@@ -170,7 +170,7 @@
   {
    "file": "excel.json",
    "sha256":
-    "3e820e3ef43ce9db5126598b7d0e313394fbf2392899f75b8725d3af733fc29a"
+    "e51504f8ca8b102a2e51a97227f179628484929b5f1a5318f2cb78b1510582fd"
   },
   {
    "file": "figma.json",
@@ -185,7 +185,7 @@
   {
    "file": "github.json",
    "sha256":
-    "af5e72a9d7cbb2bcde5a3c719c04fc6723b10c0c5d341bcc0132a4be929b01ed"
+    "105c7c87e639549532554abe704a2a899601c6c77779d1a32fdada6fa10880ff"
   },
   {
    "file": "gmail.json",
@@ -215,7 +215,7 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "aed22fcbc2755daff2db092cdc07438c8e8a42a4fd52e432eb2bbbf67c50af8f"
+    "016b38c6f93a0bf4b9bf3a3670d63822eb9c3c37b69d1d6431836fa731f8b674"
   },
   {
    "file": "googledrive.json",
@@ -230,7 +230,7 @@
   {
    "file": "googlephotos.json",
    "sha256":
-    "e105217fff33fe823c9bbf1ccf268a7950d74bfe51131467ef5f8a15224ecd6c"
+    "ed33d83882beb4e88e4db62a7ea8a385032a662593d0632fd47050f34ba0e665"
   },
   {
    "file": "googlesheets.json",
@@ -240,7 +240,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "0fe9b8e8b0b766c18ed9c1c5752662dfeaee58f917d91d2313393321b9ce524d"
+    "8e01c4557223ab1cd3e097b1b43bd00dc4142d82928c8ed8957aedc888e5d238"
   },
   {
    "file": "gorgias.json",
@@ -255,7 +255,7 @@
   {
    "file": "intercom.json",
    "sha256":
-    "2bd90873959098a40c17f75e82ec5a118a1bf48c8cd3a5ac6f29f0017e998704"
+    "b53b6ad75c1c1719de16d92f85cae1465cbd85500d543c66198b4975fba53f83"
   },
   {
    "file": "jira.json",
@@ -290,7 +290,7 @@
   {
    "file": "mailchimp.json",
    "sha256":
-    "a869ef7d763919862b77b16fe8c08e9e7e1fea3d2d3ea76f6178e590d831c0d3"
+    "bd516a0b781cd0a5068398bd402ef8bb11105b730df2b1a37c09261484dbf9e0"
   },
   {
    "file": "mailerlite.json",
@@ -300,12 +300,12 @@
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "ccf87ecb6fe04347b51c4eaff5c692a789927b6895f8cb1e7eea276a913272c7"
+    "0d61b748b86a16076b1ea790cdb6bde97be5eab49f1f512a02297b992c50e3e0"
   },
   {
    "file": "monday.json",
    "sha256":
-    "edef33da4c441e9886072d15156162e46ed603621952dc6e2b46bfcf9eca4f2e"
+    "3c492d6ea887ad2f86d397a2aafc5cd51b70a07adda201af5a8bc77acdac7c65"
   },
   {
    "file": "moneybird.json",
@@ -320,7 +320,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "094c1b637c443f8d70e4388f66b13f605149289bbc20ec340454ed84e2b4c945"
+    "c66a032e3910fb8c7d59f121ce187d9a447ca9ad14ca1f1174d876ffda8faef1"
   },
   {
    "file": "outlook.json",
@@ -390,7 +390,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "af64f9b58695e11c5225074f087bb2811e4c8f509caf0e1b1527a90aaf8f098c"
+    "6e41159f96f26d49029c0953740f4d0a820796d58550acfbe352bd2f42ba46ee"
   },
   {
    "file": "supabase.json",
@@ -425,7 +425,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "6ea1f626134a7cd96eb252c38d352b6abe660f79e147d140fb35eee171cab5c5"
+    "7ff794c36af2f5c579fd3bdae228d59482caae1adf7c5ef364881dba6d166fd2"
   },
   {
    "file": "zoho-books.json",

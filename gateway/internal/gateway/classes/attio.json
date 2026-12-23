@@ -25,6 +25,7 @@
    "name": "ATTIO_GET_CALL_RECORDING",
    "hands_out": "link",
    "link_in": ["video_url"],
+   "links_kept": ["web_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Attio's GET /v2/meetings/{meeting_id}/call_recordings/{call_recording_id}, whose answer carries video_url, in Attio's reference \"A short-lived URL for downloading the call recording's video\" that \"expires one hour after this response was generated\", filled for recordings made by Attio's call recorder: the video of a real call, with the people on it. So whoever holds the answer downloads the recording without Attio's sign-in, and it asks every call. List call recordings answers no video_url (only web_url, which opens in Attio's app behind its sign-in), so it has no row."

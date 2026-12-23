@@ -146,6 +146,7 @@
    "name": "ONE_DRIVE_GET_ITEM_VERSIONS",
    "hands_out": "link",
    "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers driveItemVersions, and Microsoft Graph documents @microsoft.graph.downloadUrl on each (a version's content, no sign-in, about an hour); the tool takes no select to leave it out, so it hands out access."
@@ -209,6 +210,7 @@
    "name": "ONE_DRIVE_GET_SHARE",
    "hands_out": "link",
    "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the shared driveItem a sharing link points to, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -238,6 +240,7 @@
    "name": "ONE_DRIVE_GET_FOLLOWED_ITEM",
    "hands_out": "link",
    "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a followed driveItem, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
@@ -246,6 +249,7 @@
    "name": "ONE_DRIVE_ONEDRIVE_FIND_FILE",
    "hands_out": "link",
    "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."

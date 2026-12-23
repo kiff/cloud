@@ -85,6 +85,7 @@
    "name": "MAILCHIMP_LIST_BATCH_REQUESTS",
    "hands_out": "link",
    "link_in": ["response_body_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but each batch it lists carries a response_body_url: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access to every batch of the last seven days."
@@ -93,6 +94,7 @@
    "name": "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
    "hands_out": "link",
    "link_in": ["response_body_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Its answer carries the batch's response_body_url once it's done: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access."
@@ -101,6 +103,7 @@
    "name": "MAILCHIMP_LIST_ACCOUNT_EXPORTS",
    "hands_out": "link",
    "link_in": ["download_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Lists the account's exports (GET /account-exports), each finished one with its download_url. Mailchimp's reference says of download_url: \"If the export is finished, the download URL for an export. URLs are only valid for 90 days after the export completes.\" Anyone holding the link downloads the file with no Mailchimp sign-in. An account export holds the account's audiences (contacts and their data), campaigns, reports and the rest it was asked for. It hands out access to every finished export at once."
@@ -109,6 +112,7 @@
    "name": "MAILCHIMP_GET_ACCOUNT_EXPORT_INFO",
    "hands_out": "link",
    "link_in": ["download_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers one export (GET /account-exports/{export_id}) with its download_url once it's finished. Mailchimp's reference says of download_url: \"If the export is finished, the download URL for an export. URLs are only valid for 90 days after the export completes.\" Anyone holding the link downloads the file with no Mailchimp sign-in. An account export holds the account's audiences (contacts and their data), campaigns, reports and the rest it was asked for. It hands out access."
@@ -124,6 +128,7 @@
    "name": "MAILCHIMP_LIST_STORED_FILES",
    "hands_out": "link",
    "link_in": ["full_size_url", "thumbnail_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it lists the File Manager's files (GET /file-manager/files), each with its link. Mailchimp's reference answers the file with full_size_url, \"The url of the full-size file.\", and thumbnail_url. Mailchimp's help on sharing files says \"We'll create a unique URL for your file\" and \"contacts who click the link you created will be able to access your file\": whoever holds the link opens the account's stored file with no Mailchimp sign-in. It hands out access, so it asks every call."
@@ -132,6 +137,7 @@
    "name": "MAILCHIMP_GET_FILE",
    "hands_out": "link",
    "link_in": ["full_size_url", "thumbnail_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers one File Manager file (GET /file-manager/files/{file_id}) with its link. Mailchimp's reference answers the file with full_size_url, \"The url of the full-size file.\", and thumbnail_url. Mailchimp's help on sharing files says \"We'll create a unique URL for your file\" and \"contacts who click the link you created will be able to access your file\": whoever holds the link opens the account's stored file with no Mailchimp sign-in. It hands out access, so it asks every call."

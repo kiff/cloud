@@ -107,6 +107,7 @@
    "name": "MICROSOFT_TEAMS_GET_SHARED_DRIVE_ITEM",
    "hands_out": "link",
    "link_in": ["@microsoft.graph.downloadUrl", "@content.downloadUrl", "downloadUrl"],
+   "links_kept": ["webUrl", "@odata.nextLink"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the shared driveItem a sharing URL resolves to, like OneDrive's held share read, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, even behind a link only the organization may open. The tool takes no select to leave the link out, so whoever holds its answer can read the file: it hands out a link and asks every call."

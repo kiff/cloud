@@ -78,6 +78,7 @@
    "name": "CLICKUP_GET_TASK",
    "hands_out": "link",
    "link_in": ["attachments.url", "url_w_query", "url_w_host", "thumbnail_small", "thumbnail_medium", "thumbnail_large"],
+   "links_kept": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the task with its attachments, each with url, url_w_query and url_w_host: ClickUp's attachment links are random-key URLs that open the file with no sign-in for whoever holds them, unless the workspace turned on Private Attachment Links, which is off by default. So the read hands out access to every file on the task, as Asana's and Wrike's attachment links do."

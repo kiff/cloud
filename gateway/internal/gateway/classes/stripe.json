@@ -1231,6 +1231,7 @@
    "name": "STRIPE_GET_FILES_FILE",
    "hands_out": "link",
    "link_in": ["links.url"],
+   "links_kept": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
@@ -1818,6 +1819,7 @@
    "name": "STRIPE_LIST_FILES",
    "hands_out": "link",
    "link_in": ["links.url"],
+   "links_kept": ["url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."

@@ -1020,8 +1020,11 @@ type ClassTable struct {
 		UnlessOnly []string `json:"unless_only"`
 		// LinkIn and LinkSigned say where the link the tool hands out is in its answer: the fields the vendor's reference
 		// puts it in (a dot for one inside another: attachments.url), or a link signed the way a published format says.
-		// planque takes it out by this, and never by how a link looks (linkPlace).
+		// planque takes it out by this, and never by how a link looks (linkPlace). LinksKept are the fields of the same answer
+		// whose link stays: an address that asks who opens it, or a list's next page. A link alone in a field that's in
+		// neither goes, so an app that renames a field hands out nothing nobody read.
 		LinkIn     []string `json:"link_in"`
+		LinksKept  []string `json:"links_kept"`
 		LinkSigned bool     `json:"link_signed"`
 		// Looks says which vendor call a read makes, where that's written, and
 		// how we know: only a read that says it is made in a practice run.
@@ -1350,9 +1353,9 @@ func loadTables() {
 				dm[tool.Name] = tableTool{class: tool.Class, handsOut: tool.HandsOut}
 				continue
 			}
-			said, ok := linkPlace(tool.HandsOut, tool.LinkIn, tool.LinkSigned)
+			said, ok := linkPlace(tool.HandsOut, tool.LinkIn, tool.LinksKept, tool.LinkSigned)
 			if !ok {
-				tablesErr = fmt.Errorf("classes/%s: %s says where a link is, and hands none out or names no field", e.Name(), tool.Name)
+				tablesErr = fmt.Errorf("classes/%s: %s says where a link is, and hands none out, names no field or names one twice", e.Name(), tool.Name)
 				return
 			}
 			tt := tableTool{linkSaid: said, class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly}

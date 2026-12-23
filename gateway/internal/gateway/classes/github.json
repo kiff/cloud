@@ -136,6 +136,7 @@
    "name": "GITHUB_GET_REPOSITORY_CONTENT",
    "hands_out": "link",
    "link_in": ["download_url"],
+   "links_kept": ["url", "html_url", "git_url", "_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -144,6 +145,7 @@
    "name": "GITHUB_GET_A_REPOSITORY_README",
    "hands_out": "link",
    "link_in": ["download_url"],
+   "links_kept": ["url", "html_url", "git_url", "_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
@@ -152,6 +154,7 @@
    "name": "GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY",
    "hands_out": "link",
    "link_in": ["download_url"],
+   "links_kept": ["url", "html_url", "git_url", "_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
