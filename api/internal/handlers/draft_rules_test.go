@@ -398,6 +398,10 @@ func TestWhoseIdeaARuleWasIsSaidBeforeItsSigned(t *testing.T) {
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": marked["version"]}); rr.Code != http.StatusOK {
 		t.Fatalf("confirmed as marked: %d %s", rr.Code, rr.Body.String())
 	}
+	// Confirmed, it says so to a mark, and never that KIFF couldn't read it.
+	if code, out := send(admin(), http.MethodPost, path+"/complete", map[string]any{"version": marked["version"], "suggested": marks}); code != http.StatusConflict {
+		t.Errorf("marked once it's confirmed: %d %v", code, out)
+	}
 }
 
 // Invariant: a mark is shown, or refused by name

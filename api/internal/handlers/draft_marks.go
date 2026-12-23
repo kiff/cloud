@@ -75,6 +75,11 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeDraftError(w, err)
 		return
 	}
+	// Its state first: one that's answered, or another version, is said so, and never "try again".
+	if err := agentdrafts.Markable(d, body.Version, h.now()); err != nil {
+		writeDraftError(w, err)
+		return
+	}
 	var rules []cardrules.Rule
 	_ = json.Unmarshal(d.Rules, &rules)
 	if why := marksRefusal(*body.Suggested, rules); why != "" {
