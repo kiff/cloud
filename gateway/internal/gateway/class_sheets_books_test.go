@@ -45,11 +45,8 @@ var sheetsAndBooks = []tableCase{
 			"GOOGLESHEETS_AGGREGATE_COLUMN_DATA", "GOOGLESHEETS_AUTO_RESIZE_DIMENSIONS",
 			"GOOGLESHEETS_FORMAT_CELL",
 		},
-		counts: map[Class]int{ClassRead: 11, ClassWrite: 13, ClassIrreversible: 8, ClassDelete: 18, ClassMoney: 0},
+		counts: map[Class]int{ClassRead: 14, ClassWrite: 13, ClassIrreversible: 5, ClassDelete: 18, ClassMoney: 0},
 		reviewed: []reviewedRow{
-			{"GOOGLESHEETS_BATCH_GET", ClassIrreversible, "only reads cells; held by review"},
-			{"GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER", ClassIrreversible, "only reads cells; held by review"},
-			{"GOOGLESHEETS_VALUES_GET", ClassIrreversible, "only reads cells; held by review"},
 			{"GOOGLESHEETS_BATCH_CLEAR_VALUES_BY_DATA_FILTER", ClassDelete, "clears every range its filters match"},
 			{"GOOGLESHEETS_BATCH_UPDATE_VALUES_BY_DATA_FILTER", ClassDelete, "writes over every range its filters match"},
 			{"GOOGLESHEETS_CLEAR_BASIC_FILTER", ClassDelete, "takes off the filter the owner set"},
