@@ -270,6 +270,12 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			// so (Request.EachCallWhy), and never that it moves money: it's
 			// set only on a read, so no money line below can apply. In a
 			// language without its line, each call asks.
+			if e.Request.EachCallWhy == eachCallWhyHandOver {
+				if line := w.HeldHandOver(); line != "" {
+					return line
+				}
+				return w.EachCallAsks
+			}
 			if e.Request.EachCallWhy == eachCallWhyHandsOutRead {
 				if line := w.HeldHandsOutRead(); line != "" {
 					return line

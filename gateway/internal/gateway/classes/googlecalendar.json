@@ -20,6 +20,14 @@
  },
  "tools": [
   {
+   "name": "GOOGLECALENDAR_CREATE_EVENT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "unless_only": ["summary", "description", "location", "start_date", "end_date", "start_datetime", "end_datetime", "timezone"],
+   "why": "Adds an event. With attendees, Google mails each of them an invitation, and in another calendar than the person's own, whoever that calendar is shared with sees it. With its title, notes, place and times alone, it goes in the person's own calendar, mails nobody, and can be deleted; only somebody they gave that calendar to sees it, as anything they add."
+  },
+  {
    "name": "GOOGLECALENDAR_EVENTS_LIST",
    "hands_out": "link",
    "class": "irreversible",
@@ -95,6 +103,30 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers every rule of a calendar's access control list, as Google's Calendar API returns it (Acl.list): each rule's id, role (none, freeBusyReader, reader, writer or owner) and scope (a user's or group's email, a domain, or default for everyone). Who can see or change a calendar is a read of who can get in, held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLECALENDAR_LIST_CALENDARS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's calendarList.list: the calendars the person sees.",
+   "looks": {
+    "call": "GET /calendar/v3/users/me/calendarList",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "GOOGLECALENDAR_GET_CALENDAR",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's calendars.get: one calendar's name, place and time zone.",
+   "looks": {
+    "call": "GET /calendar/v3/calendars/{calendarId}",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get",
+    "known": "matched"
+   }
   }
  ]
 }

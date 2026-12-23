@@ -34,7 +34,7 @@ func TestTheLinesSayWhatAPickedToolDoes(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			tools := classedTools{"post_reply": row.tc}
-			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+			r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools))
 			sent := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts",
 				map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{saidCard("post_reply", "irreversible", row.totals...)}})
 			var d map[string]any
@@ -73,7 +73,7 @@ func TestTheLinesSayWhatAPickedToolDoes(t *testing.T) {
 // Refused: 409, nothing issued; the digests the picked view serves confirm it
 func TestAnApprovalWithAPickSignsTheRowsDrawnWithIt(t *testing.T) {
 	tools := classedTools{"post_reply": {Class: "irreversible", Floor: "write", Unproved: true, HandsOutRead: true}}
-	r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+	r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools))
 	agent := agentKey("setup-agent", "")
 	c := saidCard("post_reply", "irreversible", map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"})
 	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{c}}
@@ -108,7 +108,7 @@ func TestAnApprovalWithAPickSignsTheRowsDrawnWithIt(t *testing.T) {
 // Refused: "change something" goes ahead, and nothing on it is unclear
 func TestTheLinesNameAToolAsThePersonSaidIt(t *testing.T) {
 	tools := classedTools{"post_reply": {Class: "irreversible", Floor: "write", Unknown: true, HandsOutRead: true}}
-	r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools), WithGuardOnAccept(true))
+	r := newDraftRigOn(t, stubDomainSource{yaml: replyYAML}, WithMandatesToolTitles(tools))
 	five := map[string]any{"quantity": "count", "limit": 5, "window": "calendar_day"}
 	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{saidCard("post_reply", "irreversible", five)}})
 	if code != http.StatusCreated {

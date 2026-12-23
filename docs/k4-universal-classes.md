@@ -106,7 +106,9 @@ the alias, unknown and closed. Nothing stored changes.
    URL) also carries `hands_out` (`credential` or `link`), and the gateway reads it: every such call asks its owner
    (`each_call`), whatever a Card counts and whatever planque's read-only mark says, since a count can't say who ends up
    holding what it hands out. A free query counts as one (QuickBooks' queries and its change feed can answer an
-   attachment's no-sign-in link, and nothing holds a query to its own entity). A row that only lets a person in (a
+   attachment's no-sign-in link, and nothing holds a query to its own entity). A read connected as the form that hands its links
+   over (`hand_over`, beside a look whose relay leaves them out) is one by that mark alone, and asks the same way. A row
+   that only lets a person in (a
    calendar share, a channel invite) stays counted as the owner opens it. The loader refuses a `hands_out` other than
    those two, or on a row below `irreversible`. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
    whose why or name says it hands one out to the mark, and `TestAReviewedToolThatHandsOutALinkIsHeldOnEveryCall`
@@ -176,8 +178,8 @@ the alias, unknown and closed. Nothing stored changes.
    reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
    A vendor's describing tool (`reviewed_describers` in an app's table, `describerRow` in `operation_rows.go`: Stripe's
-   `stripe_api_details`, on Stripe's server and on the Eval's payments server) is the other: it answers an operation's
-   parameters from the vendor's own reference, never the operation's data, so it's `read` whatever operation it names,
+   `stripe_api_details`, on Stripe's server) is the other: it answers an operation's parameters from the vendor's own
+   reference, never the operation's data, so it's `read` whatever operation it names,
    pinned or asked on the call, and the operation's words (a charge, a refund) never raise it. A row names the tool and
    every argument it takes (the operation, the account and the mode). It lowers the tool only when planque marks it
    read-only, its vendor marks it neither destructive nor money, it isn't on the control server, and every argument its
@@ -584,6 +586,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       `class_hands_out` is NULL and the two would differ, the gate is `unknown`, a read's too. Held by
       `TestTheServedGateSaysWhenAndWhy`, which checks each access gate and `gate_else` against `mandate.Trial` on the
       call as the gateway sends it.
+      A tool held for what one of its arguments does (an event's guests, a new file's folder) is served the same way:
+      the calls that send it get `gate`, `gate_why` is `access`, and `gate_else` is `none`, since the others are a plain
+      change (`class_sheds`, below). A count of 0 stops both, so neither field is then served.
     - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
       and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
       shows `gate_limit: "guard"`. The ceiling refuses past its figure as any count does, but it never answers an
@@ -874,3 +879,28 @@ At each OAuth callback, planque reads whose account the sign-in is, by one rule:
 
 After the sign-in fix and the rest of browser batch 2. The code follows this contract once its security review is done:
 cloud (Part 1), then planque (Part 2).
+
+## A call is held for what it sends
+
+A tool can be held for a fact that sits in one of its arguments. Making a sheet lets others in only when it names a folder
+they share; an event reaches somebody only when it has guests. A call that doesn't send that argument isn't held for it.
+
+- **The reviewed row says so:** beside its `does`, `unless_only` names the arguments that don't carry the fact
+  (`gateway/internal/gateway/shed.go`). A call that sends only those is a `write`; every other call keeps the row's class.
+  The harmless arguments are named, never the dangerous ones, so an argument the vendor adds later is held until it's
+  read. An argument is sent when its key is there, whatever its value, spelled as the vendor spells it. KIFF's own (the
+  operation id, the taf's words) aren't counted.
+- **Only where the call's arguments are the vendor's:** the relay says so with `vendor_args` when it registers or updates
+  the tool: it renames none, nests none and sets none but the `fixed_arguments` it sends KIFF, which are read as sent.
+  Without that word, every call has the fact. Nor is a tool lowered that its vendor marks destructive, that moves money,
+  that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`).
+- **Its answer:** such a call doesn't ask for a link or a password that its answer's schema declares, because none reaches
+  the taf: its permit says `plain` (`contract.DoesPlain`), and the relay leaves any way in out of the answer, as out of a
+  look's. A relay that says `vendor_args` does. The calls that send another argument ask, as before.
+- **A connection that takes only harmless arguments** can never carry the fact, so the tool itself is a `write`.
+- **What KIFF lists:** each tool carries `_meta["dev.kiff/does"]`, beside `dev.kiff/class`: what a call of it does, from the
+  reviewed row, as `[{"fact": "lets_in", "by": ["folder_id"]}]`: `by` is every argument the tool lists but the harmless ones. A
+  call has the fact when it sends one of them; with no `by`, every call has it. No row, no key: the class then decides.
+
+Held by `TestACallIsHeldForWhatItSends`, `TestAToolSaysWhichOfItsCallsAreHeld`, `TestEveryRowThatShedsIsOneThatWasRead` and
+`TestAToolHeldForAnArgumentSaysWhichCallsAsk`.
