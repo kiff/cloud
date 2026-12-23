@@ -119,6 +119,26 @@ func (t Tool) neverCarriesItsFact() bool {
 	return closed && !slices.ContainsFunc(names, func(k string) bool { return !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k) })
 }
 
+// runsWith are the arguments t takes that don't carry its row's fact, in the
+// row's order, for a connection that would send the vendor just what the taf
+// sends (VendorArgs): nil where its row says nothing of it, where t takes none
+// of them, or where it takes no other and so never asks for one.
+func (t Tool) runsWith() []string {
+	t.VendorArgs = true
+	if !t.onlySends(nil) || t.neverCarriesItsFact() {
+		return nil
+	}
+	tt, _ := tableEntry(t.App, t.rowName())
+	names, _ := topArguments(t.InputSchema)
+	var out []string
+	for _, k := range tt.unlessOnly {
+		if slices.Contains(names, k) {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
 // kiffsOwn says whether an argument is KIFF's: the call's operation id, and the
 // taf's own words about it, which never reach the vendor.
 func (t Tool) kiffsOwn(k string) bool {
