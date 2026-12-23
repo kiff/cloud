@@ -842,7 +842,9 @@ func exceptionView(e mandate.Exception, now time.Time) map[string]any {
 		"covering_cards": e.Covering, "prior_approvals": e.PriorApprovals,
 		"external_answer": e.ExternalAnswer, "kind": e.KindOf(),
 	}
-	if e.KindOf() == mandate.KindCardUnit {
+	if e.KindOf() == mandate.KindCardUnit || e.Count > 1 {
+		// For a held call, how often it was asked for in all, and when last:
+		// other runs' identical calls joined this question (askHoldAgain).
 		v["count"], v["last_at"] = e.Count, e.LastAt
 	}
 	withTrialOf(v, e)

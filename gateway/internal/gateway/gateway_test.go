@@ -121,6 +121,12 @@ type fakeAPI struct {
 	runGrants map[string]string
 	// agentRuns are the agent_run each proposal carried, by proposal id.
 	agentRuns map[string]string
+	// again are the holds asked again, each with the run grant it came with;
+	// answered the ones KIFF joins nothing to (answered, over); againFails
+	// makes asking fail.
+	again      [][2]string
+	answered   map[string]bool
+	againFails bool
 	// words are the taf's words each proposal carried, by proposal id.
 	words map[string]gateway.TafWords
 }
@@ -192,6 +198,31 @@ func (f *fakeAPI) Holds(_ context.Context, _ string, ids []string) ([]kiffapi.Ho
 		}
 	}
 	return out, nil
+}
+
+// AskAgain joins as apps/api does: a question still open, of the same
+// person's run (here, the same grant).
+func (f *fakeAPI) AskAgain(_ context.Context, _, exception, runGrant string) (kiffapi.Hold, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.againFails {
+		return kiffapi.Hold{}, false, errors.New("api unreachable")
+	}
+	for id, grant := range f.runGrants {
+		if "exc-"+id[:8] != exception {
+			continue
+		}
+		if grant != runGrant || f.answered[exception] || f.holdExpiry != nil && !f.now().Before(*f.holdExpiry) {
+			return kiffapi.Hold{}, false, nil
+		}
+		f.again = append(f.again, [2]string{exception, runGrant})
+		h := kiffapi.Hold{ExceptionID: exception, Status: "held"}
+		if f.approved[id] {
+			h.Status = "approved"
+		}
+		return h, true, nil
+	}
+	return kiffapi.Hold{}, false, nil
 }
 
 func (f *fakeAPI) Me(_ context.Context, key string) (kiffapi.Me, error) {
@@ -573,7 +604,7 @@ func newRig(t *testing.T) *rig {
 	if err := invocation.ApplySchema(context.Background(), pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(context.Background(), `TRUNCATE gateway.invocations, gateway.dedup_slots, gateway.agent_clients, gateway.object_claims`); err != nil {
+	if _, err := pool.Exec(context.Background(), `TRUNCATE gateway.invocations, gateway.joined_operations, gateway.dedup_slots, gateway.agent_clients, gateway.object_claims`); err != nil {
 		t.Fatal(err)
 	}
 	r := &rig{pool: pool, api: newFakeAPI(), tool: &fakeTool{}, store: invocation.NewStore(pool)}
@@ -645,6 +676,14 @@ func amount(n int, op string) map[string]any {
 	if op != "" {
 		a[gateway.OperationArg] = op
 	}
+	return a
+}
+
+// apart is amount for an order of op's own: calls held side by side are
+// different work, since the same call asked again is one question.
+func apart(n int, op string) map[string]any {
+	a := amount(n, op)
+	a["order"] = op
 	return a
 }
 
