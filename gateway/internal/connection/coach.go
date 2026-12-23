@@ -73,6 +73,8 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 				writeErr(w, http.StatusForbidden, one.Name+" is connected only as KIFF writes it, at tafs cloud's own phone address")
 				return
 			}
+			// One connected before KIFF named its app is connected again.
+			one.Replace = true
 			continue
 		}
 		listed, ok := contract.CoachListed(one.Name)
@@ -152,6 +154,17 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 	}
 	out := map[string]any{"connected": made, "already": kept, "replaced": replaced}
 	writeJSON(w, status, out)
+}
+
+// phoneApp is the app of a phone line's tool on tafs cloud's own host, for
+// every way of connecting one: tafs cloud names none, and with none KIFF's
+// reviewed table wouldn't be read, so a claim or a release would run on a
+// Card's count of calls, not as money. "" for any other tool.
+func phoneApp(control bool, url, tool string) string {
+	if _, ok := contract.PhoneListed(tool); ok && control && gateway.OnControlHost(url) {
+		return contract.PhoneApp
+	}
+	return ""
 }
 
 // phoneAsWritten says whether req is phone's tool exactly as KIFF writes it, on

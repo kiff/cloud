@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/contract"
+	"github.com/kiff/cloud/gateway/internal/gateway"
 )
 
 // Invariant: a phone line's tool is the one KIFF writes, whole: no field of the request is the caller's to choose
@@ -48,5 +49,27 @@ func TestAPhoneToolIsTakenOnlyAsKIFFWritesIt(t *testing.T) {
 	}
 	if phoneAsWritten(read(back, nil), claim, home) || phoneAsWritten(read(sent, nil), claim, "https://other.example/v1/mcp") || phoneAsWritten(read(sent, nil), claim, "") {
 		t.Error("another tool, another host, or no host is taken")
+	}
+}
+
+// Invariant: a phone line's claim and its release are money however they were connected, though tafs cloud names no app
+// Category: money
+// Attack: either is connected with no app name, so a Card that opens what can't be undone, with a count of calls and no credits, runs it unasked
+// Refused: both are read as money on the platform's own host; the same names on another server get no app, and no lower class by it
+func TestAPhoneToolIsMoneyThoughItsRequestNamesNoApp(t *testing.T) {
+	gateway.SetControlHosts([]string{"https://cloud.example"})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	const at = "https://cloud.example/v1/doors/phone/mcp"
+	for _, name := range []string{"phone_number_claim", "phone_number_release"} {
+		tool := classedToolOf(Connection{Name: name, UpstreamTool: name, URL: at, Control: true, App: phoneApp(true, at, name)})
+		if class, _ := tool.CallClass(map[string]any{"number": "+576011234567"}); class != gateway.ClassMoney {
+			t.Errorf("%s: %s, want money", name, class)
+		}
+		if app := phoneApp(true, "https://other.example/mcp", name) + phoneApp(false, at, name); app != "" {
+			t.Errorf("%s elsewhere: app %q", name, app)
+		}
+	}
+	if app := phoneApp(true, at, "tafs_state"); app != "" {
+		t.Errorf("another tool: app %q", app)
 	}
 }

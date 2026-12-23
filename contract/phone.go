@@ -26,6 +26,10 @@ var phoneTools = []PhoneTool{
 	{Name: "phone_number_release", OperationArg: "op", ResourceArg: "number"},
 }
 
+// PhoneApp is the app KIFF's reviewed table holds the two tools under
+// (classes/phone.json), where both are money.
+const PhoneApp = "phone"
+
 // PhoneListed is the phone line's tool named name, if it's one of the two.
 func PhoneListed(name string) (PhoneTool, bool) {
 	for _, t := range phoneTools {

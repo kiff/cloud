@@ -241,7 +241,7 @@ func TestAPhoneLinesToolsConnectOnlyAsKIFFWritesThem(t *testing.T) {
 	}
 	for _, n := range []string{claim, "phone_number_release"} {
 		conn, err := r.store.Get(context.Background(), "tenant-a", n)
-		if err != nil || !conn.Control || conn.URL != phone || conn.Class != string(gateway.ClassMoney) {
+		if err != nil || !conn.Control || conn.URL != phone || conn.App != "phone" || conn.Class != string(gateway.ClassMoney) {
 			t.Fatalf("%s: %+v %v", n, conn, err)
 		}
 	}
