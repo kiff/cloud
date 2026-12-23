@@ -215,12 +215,12 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "74db4021dcd4867b157ad179553741c203aa09f4e2a94af9cb37182e28ca1494"
+    "99a5c5906d2745aef5a28decde6dccdcc516e22cebec901d9c5313a9991ec817"
   },
   {
    "file": "googledrive.json",
    "sha256":
-    "31304c9d900e4301ccb717328f57b5798ae73b9e4ab6d2d483d8caed9c9f32d1"
+    "06493c3a29bd83645688dcb78b213f4fe793bb960eb1569ea11d22f4cee93550"
   },
   {
    "file": "googlemeet.json",
@@ -240,7 +240,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "9a52b702a6ad7e78091648e50b139baccbb1914bbf52f1e195e861bce1d2351d"
+    "35a1df8abbb5bfdf6142995d59853021249713fafddfc9d9c68cf4b44df55145"
   },
   {
    "file": "gorgias.json",
@@ -330,7 +330,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "4c631a60847d48f5929d6769905d5514830a5ecf5c9d54c3b80dcaa51ef5fc5d"
+    "cae4fb9d948a38cd818f7f47b860f1ac091dd6f7eda408da85393f9004f2ae60"
   },
   {
    "file": "phone.json",

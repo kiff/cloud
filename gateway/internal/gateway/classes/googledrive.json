@@ -52,7 +52,12 @@
    "looks": {
     "call": "GET /v1/documents/{documentId}",
     "page": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "document_id",
+     "include_tabs_content",
+     "suggestions_view_mode"
+    ]
    }
   },
   {
@@ -132,18 +137,6 @@
    "why": "Held: the connection service describes it as \"Read multiple explicit ranges from one Google Spreadsheet in one request.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
   },
   {
-   "name": "GOOGLEDRIVE_FIND_FILE",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Google Drive's files.list, with what to look for: files' names and details, never what's in them.",
-   "looks": {
-    "call": "GET /drive/v3/files",
-    "page": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
-    "known": "matched"
-   }
-  },
-  {
    "name": "GOOGLEDRIVE_FIND_FOLDER",
    "class": "read",
    "kind": "read",
@@ -152,19 +145,19 @@
    "looks": {
     "call": "GET /drive/v3/files",
     "page": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
-    "known": "matched"
-   }
-  },
-  {
-   "name": "GOOGLEDRIVE_GET_FILE_METADATA",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Google Drive's files.get without the file: its name and details.",
-   "looks": {
-    "call": "GET /drive/v3/files/{fileId}",
-    "page": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/get",
-    "known": "matched"
+    "known": "matched",
+    "inputs": [
+     "full_text_contains",
+     "full_text_not_contains",
+     "modified_after",
+     "name_contains",
+     "name_exact",
+     "name_not_contains",
+     "page_size",
+     "page_token",
+     "parent_folder_id",
+     "starred"
+    ]
    }
   }
  ]
