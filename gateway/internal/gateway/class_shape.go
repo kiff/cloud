@@ -61,7 +61,8 @@ const (
 // access, by its shape alone, at any depth (properties, an array's items,
 // anyOf, oneOf, allOf, and references within the schema):
 //   - a property that is a credential (accessCredentialProps), or one the
-//     schema marks as one (format password, or writeOnly);
+//     schema marks as one (format password, or writeOnly); a call's own
+//     password, in one of its entry points, is a link (meetingEntryPoint);
 //   - a property that is a holder link (accessHolders);
 //   - a map whose every value is a link-holding string, named images
 //     (Figma's rendered images: node id → image URL);
@@ -163,9 +164,14 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 			names = append(names, prop)
 		}
 		slices.Sort(names)
+		meeting := slices.ContainsFunc(names, func(prop string) bool { return shapeName(prop) == meetingEntryPoint })
 		for _, prop := range names {
 			pm, _ := props[prop].(map[string]any)
-			k := strings.NewReplacer("_", "", "-", "", " ", "").Replace(strings.ToLower(prop))
+			k := shapeName(prop)
+			if meeting && k == "password" && !slices.ContainsFunc(facets(pm), shapeMarkedCredential) {
+				link = true // the call's, left out with the link beside it (meetingEntryPoint)
+				continue
+			}
 			if accessCredentialProps[k] {
 				return true
 			}
@@ -228,6 +234,17 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 	}
 	key = walk(root) || unread
 	return link, key
+}
+
+// meetingEntryPoint is the field that makes an object one way into a call, by the format Google publishes for a calendar's
+// event (conferenceData.entryPoints[].entryPointType). The password beside it opens that call and nothing else, as the uri
+// and the pin beside it do, and the relay leaves all of them out of a look's answer by that same field (planque's
+// meetingFields): so it's a link to KIFF, held wherever the answer comes whole (linksLeftOut), and never a key.
+const meetingEntryPoint = "entrypointtype"
+
+// shapeName is a property's name without its case or its separators.
+func shapeName(prop string) string {
+	return strings.NewReplacer("_", "", "-", "", " ", "").Replace(strings.ToLower(prop))
 }
 
 func shapeIsExpiry(k string) bool {
