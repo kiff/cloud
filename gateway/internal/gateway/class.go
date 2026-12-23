@@ -1470,20 +1470,30 @@ func tableEntry(app, name string) (tableTool, bool) {
 	return t, ok
 }
 
+// ruleHolds says a hands_out rule about what (a credential or a link, as the
+// rule itself says) holds t's calls: not one about a link, on a look whose
+// links are left out of its answer (linksLeftOut), since the link such a call
+// asks for never reaches the taf. A credential always holds.
+func (t Tool) ruleHolds(what string) bool { return what != HandsOutLink || !t.linksLeftOut() }
+
 // handsOutOnCall says this call of t hands out access by what it asks for:
 // one of its app's hands_out_when rules names an argument the call sends,
 // and that argument's value names one of the rule's fields, or isn't text
-// or a list of text KIFF can read.
+// or a list of text KIFF can read. A rule about a link counts for nothing on a
+// look whose links are left out of its answer (ruleHolds).
 func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
 	tablesOnce.Do(loadTables)
 	app := strings.ToLower(t.raiseApp())
 	if tablesErr != nil || app == "" {
 		return false
 	}
-	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && !u.leftOut(callArgs) {
+	if u, ok := handsOutUnlessRules[app][t.classedName()]; ok && t.ruleHolds(u.HandsOut) && !u.leftOut(callArgs) {
 		return true
 	}
 	for _, r := range handsOutRules[app] {
+		if !t.ruleHolds(r.HandsOut) {
+			continue
+		}
 		for k, v := range callArgs {
 			if v == nil || !slices.Contains(r.Arguments, strings.ToLower(k)) {
 				continue

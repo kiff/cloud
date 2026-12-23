@@ -445,3 +445,31 @@ type titledTools struct {
 func (t titledTools) ToolTitles(context.Context, string) (map[string]string, error) {
 	return t.titles, nil
 }
+
+// Invariant: a line about data leaving says so, by the tool's name too
+// Category: words
+// Attack: a taf reads the mail and adds an event; only the mail read's rarer calls would hand out a link, and none of them is
+// open: "Read the mail: can't", beside "Read or navigate: goes ahead", and its person thinks that it can't read their mail
+// Refused: the line names the tool and what's about it, in every language KIFF has
+func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
+	t.Parallel()
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{
+		"update_note":  {Class: "read", Known: true, HandsOut: true, HandsOutRead: true},
+		"mystery_tool": {Class: "irreversible", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true}}))
+	card := func(id string, limit int, grant map[string]any) map[string]any {
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{grant},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
+	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
+		card("rae-read", 500, map[string]any{"action": "update_note"}),
+		card("rae-add", 0, map[string]any{"action": "mystery_tool", "opens": []map[string]any{{"class": "irreversible"}}})}})
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, out)
+	}
+	_, said := groupsOf(t, out)
+	mail, event := cardwords.Name("update_note", ""), cardwords.Name("mystery_tool", "")
+	want := []string{"Read or navigate, results pages included: goes ahead", event + " · Data leaving: asks you first", mail + " · Data leaving: can't"}
+	if len(said) < 3 || !slices.Equal(said[:3], want) {
+		t.Errorf("said %q, want %q first", said, want)
+	}
+}
