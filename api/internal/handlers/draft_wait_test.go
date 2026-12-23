@@ -94,3 +94,41 @@ func TestAQuestionWaitsAsLongAsTheOwnerRead(t *testing.T) {
 		t.Fatalf("a Card that refuses: %v", p["cards"])
 	}
 }
+
+// Invariant: on the direct route too, the wait a person reads before they sign is the wait in force
+// Category: authority
+// Attack: a Card with no wait is previewed as ten minutes and issued with a day, or a change that names none is previewed as ten minutes over a Card that keeps its three hours
+// Refused: the preview's line says the wait that issuing the same body leaves, for a new Card and for a change
+func TestAPreviewSaysTheWaitThatIssuingLeaves(t *testing.T) {
+	t.Parallel()
+	r := newDraftRig(t)
+	send := func(path string, c map[string]any) string {
+		t.Helper()
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, path, c)
+		if rr.Code/100 != 2 {
+			t.Fatalf("%s: %d %s", path, rr.Code, rr.Body.String())
+		}
+		return rr.Body.String()
+	}
+	for _, step := range []struct {
+		name, wait, says string
+		seconds          int64
+	}{
+		{"a new Card that names none", "", "within 1 day", 86400},
+		{"a change that names one", "3h", "within 3 hours", 10800},
+		{"a change that names none", "", "within 3 hours", 10800},
+	} {
+		c := cardMax("sam-refund", "sam", 10000)
+		c["on_exceed"] = "owner"
+		if step.wait != "" {
+			c["hold_expiry"] = step.wait
+		}
+		if said := send("/v1/me/mandates/preview", c); !strings.Contains(said, step.says) {
+			t.Errorf("%s: the preview says %s", step.name, said)
+		}
+		var issued map[string]any
+		if err := json.Unmarshal([]byte(send("/v1/me/mandates", c)), &issued); err != nil || jsonInt(issued["hold_expiry_seconds"]) != step.seconds {
+			t.Errorf("%s: issued with %v s, %v", step.name, issued["hold_expiry_seconds"], err)
+		}
+	}
+}

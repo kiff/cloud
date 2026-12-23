@@ -221,9 +221,9 @@ type Card struct {
 	// refuses it, and its lines read as bare limits.
 	OnExceed string
 	// HoldFor is how long a call held for the owner waits for their answer
-	// before it is refused (mandate.Mandate.HoldExpiry). Zero is KIFF's
-	// default (mandate.UnsaidHoldExpiry), which no line says; any other
-	// wait is a term the owner chose, so a Card that asks says it.
+	// before it is refused (mandate.Mandate.HoldExpiry), which a Card that
+	// asks says. Zero is a Card with none written on it
+	// (mandate.UnsaidHoldExpiry).
 	HoldFor time.Duration
 }
 
