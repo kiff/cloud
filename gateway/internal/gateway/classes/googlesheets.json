@@ -111,6 +111,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "lets_in",
+   "unless_only": ["title"],
    "why": "Creates a new spreadsheet, and its folder_id or folder_name can put it inside a Drive folder: a folder's sharing applies to what is made in it, as to what is moved into it, so the new file can be shown to everyone the folder is shared with."
   },
   {

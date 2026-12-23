@@ -39,6 +39,10 @@ type ClassRecord struct {
 	// whatever a Card counts. KIFF's served gate reads an opened tool that
 	// may hand out as asking, never as running within the Card's limits.
 	HandsOut string
+	// Sheds: a call of the tool that sends only harmless arguments is a plain
+	// change, never of Class (sheds): its row's fact sits in the others. KIFF's
+	// served gate then says what each kind of call gets.
+	Sheds bool
 	// UnitSaid: each of the tool's calls is known to be in its amount's
 	// currency (EveryCallSaysCurrency).
 	UnitSaid bool
@@ -57,7 +61,7 @@ func (t Tool) ClassRecord() ClassRecord {
 	// irreversible row says so itself (classReviewed).
 	shaped := t.answerHandsOut() && !t.classReviewed(c)
 	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
-		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls(),
+		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls(), Sheds: t.sheds() && !t.neverCarriesItsFact(),
 		UnitSaid: t.EveryCallSaysCurrency()}
 }
 
@@ -105,12 +109,12 @@ func (c PostgresCatalog) RecordTenantClasses(ctx context.Context, tenantID strin
 	n := 0
 	for _, t := range tools {
 		r := t.ClassRecord()
-		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10, amount_unit_said = $11
+		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9, class_hands_out = $10, amount_unit_said = $11, class_sheds = $12
 			WHERE tenant_id = $1 AND name = $2
 			  AND (class IS DISTINCT FROM $3 OR class_opens::text IS DISTINCT FROM $4::jsonb::text OR class_conditioned IS DISTINCT FROM $5 OR class_unknown IS DISTINCT FROM $6
 			       OR class_unproved IS DISTINCT FROM $7 OR class_floor IS DISTINCT FROM $8 OR class_known IS DISTINCT FROM $9
-			       OR class_hands_out IS DISTINCT FROM $10 OR amount_unit_said IS DISTINCT FROM $11)`,
-			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known, r.HandsOut, r.UnitSaid)
+			       OR class_hands_out IS DISTINCT FROM $10 OR amount_unit_said IS DISTINCT FROM $11 OR class_sheds IS DISTINCT FROM $12)`,
+			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known, r.HandsOut, r.UnitSaid, r.Sheds)
 		if err != nil {
 			return n, err
 		}

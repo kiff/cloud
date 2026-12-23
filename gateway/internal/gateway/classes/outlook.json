@@ -60,7 +60,9 @@
    "name": "OUTLOOK_CALENDAR_CREATE_EVENT",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "An event with attendees mails them an invitation; classed by the worst its arguments can do."
+   "does": "outside",
+   "unless_only": ["subject", "body", "is_html", "start_datetime", "end_datetime", "time_zone", "is_all_day", "location", "categories", "importance"],
+   "why": "An event with attendees mails them an invitation. With its title, notes, place and times alone, it goes in the person's own calendar and reaches nobody; it can be deleted."
   },
   {
    "name": "OUTLOOK_CANCEL_CALENDAR_EVENT",

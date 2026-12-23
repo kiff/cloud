@@ -730,6 +730,9 @@ func (t Tool) WorstClass() Class {
 	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.condition != nil {
 		c = worse(c, worse(tt.condition.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money})))
 	}
+	if t.sheds() && !t.neverCarriesItsFact() {
+		c = worse(c, ClassIrreversible)
+	}
 	return c
 }
 
@@ -741,6 +744,9 @@ func (t Tool) WorstClass() Class {
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
 	c, by := ClassifyBy(t.classedTool())
+	if t.neverCarriesItsFact() {
+		return ClassWrite, ""
+	}
 	if t.HandOver && c.rank() < ClassIrreversible.rank() {
 		return ClassIrreversible, ""
 	}
@@ -982,6 +988,15 @@ type ClassTable struct {
 		// known (known) or named (TableNames), and it carries no condition,
 		// operation, fixed argument, invoice read or category opening.
 		Draft bool `json:"draft"`
+		// Does is the fact its review found (takes_out, outside, lets_in,
+		// money, held, plain, read), as a listed tool carries it (MetaDoes).
+		Does string `json:"does"`
+		// UnlessOnly are the arguments that don't carry that fact, on a tool
+		// whose fact sits in one of its arguments: an event's guests, a new
+		// file's folder. A call that sends only these isn't held for it
+		// (shed.go). The harmless ones are named, never the ones that carry it:
+		// an argument the vendor adds later keeps the fact until it's read.
+		UnlessOnly []string `json:"unless_only"`
 		// Looks says which vendor call a read makes, where that's written, and
 		// how we know: only a read that says it is made in a practice run.
 		Looks *looks `json:"looks"`
@@ -1161,6 +1176,10 @@ type tableTool struct {
 	// handsOut is the table's hands_out for the tool: "credential", "link"
 	// or "".
 	handsOut string
+	// does is the fact the row's review found, and unlessOnly the arguments
+	// that don't carry it (shed.go).
+	does       string
+	unlessOnly []string
 	// looks is how we know which vendor call the tool makes (looks, practice.go),
 	// or "" when nobody read what it does.
 	looks string
@@ -1293,14 +1312,18 @@ func loadTables() {
 			if tool.Draft {
 				// A draft only raises: it carries its class, kind and
 				// hands_out, and nothing that answers or lowers a call.
-				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil {
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil || tool.Looks != nil || tool.UnlessOnly != nil {
 					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
 					return
 				}
 				dm[tool.Name] = tableTool{class: tool.Class, handsOut: tool.HandsOut}
 				continue
 			}
-			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut}
+			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly}
+			if tt.unlessOnly != nil && (!shedHolds(tool.Does, tool.Class, tt.unlessOnly) || tool.HandsOut != "" || tool.Condition != nil || tool.Operation != nil) {
+				tablesErr = fmt.Errorf("classes/%s: %s has an unless_only that isn't one", e.Name(), tool.Name)
+				return
+			}
 			if !handsOutHolds(tool.HandsOut, tool.Class) {
 				tablesErr = fmt.Errorf("classes/%s: %s hands out %q as %s", e.Name(), tool.Name, tool.HandsOut, tool.Class)
 				return
@@ -1751,6 +1774,12 @@ func (t Tool) callClassBy(callArgs map[string]any, marks map[string]string) (Cla
 	tt, ok := tableEntry(t.App, t.classedName())
 	if !ok {
 		return c, nil, by
+	}
+	if t.sheds() {
+		if t.onlySends(callArgs) {
+			return ClassWrite, nil, ""
+		}
+		return worse(c, ClassIrreversible), nil, ""
 	}
 	// The call's own value for each argument the table names, but the
 	// operation: that one is derived from its flags, never taken as sent.

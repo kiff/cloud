@@ -41,6 +41,10 @@ const (
 // hands out has no other calls, so KIFF serves no gate for them.
 func (t Tool) HandsOutCalls() string {
 	switch {
+	case t.neverCarriesItsFact():
+		return HandsOutNone
+	case t.handsOut() && t.sheds():
+		return HandsOutSome
 	case t.handsOut():
 		return HandsOutEvery
 	case t.MayHandOut():

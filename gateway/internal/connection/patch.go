@@ -29,6 +29,9 @@ type relayState struct {
 	// FixedArgs are the tool's fixed arguments, kept beside the change only
 	// when the relay sent them.
 	FixedArgs json.RawMessage `json:"fixed_arguments,omitempty"`
+	// VendorArgs is the relay's word that what a call sends is what the vendor
+	// gets (contract.Connection.VendorArgs).
+	VendorArgs bool `json:"vendor_args,omitempty"`
 	// SchemaChecked is the SHA-256 of the input schema KIFF's own probe of
 	// the relay listed when it gave the tool fixed arguments, kept on the
 	// change's new side only. The stored schema isn't replaced by it.
@@ -55,7 +58,9 @@ var (
 // tool may, and only for a tool whose stored URL is on a relay's host. It
 // never lowers a tool's class: an app may be given to a tool kept with none,
 // only one whose reviewed table names the tool, and never changed after;
-// the destructive_hint may only be set. A pin may be added, changed or
+// the destructive_hint may only be set. vendor_args moves no class by itself:
+// it says that a call's own arguments are what the vendor gets, so a row KIFF
+// reviewed for one of them can be read on it. A pin may be added, changed or
 // removed (a removal is logged), and every PATCH is recorded beside the
 // tool, old and new values and the class each gives, with no call's
 // contents. Fixed arguments, which narrow the tool, are add-only: given to a
@@ -65,7 +70,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, and fixed_arguments or nothing else")
+		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, fixed_arguments or not, vendor_args or not, and nothing else")
 		return
 	}
 	if status, msg := contract.CheckRelayUpdate(req); status != 0 {
@@ -99,8 +104,8 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if !h.onRelay(conn.URL) {
 				return errNotRelayTool
 			}
-			old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins}
-			next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins}
+			old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins, VendorArgs: conn.VendorArgs}
+			next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins, VendorArgs: req.VendorArgs}
 			fixedChanged := false
 			if req.FixedArgs != nil {
 				have := canonicalFixed(conn.FixedArgs)
@@ -155,11 +160,11 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				why = "destructive_hint true to false"
 				return errLowers
 			}
-			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && !fixedChanged {
+			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && old.VendorArgs == next.VendorArgs && !fixedChanged {
 				return nil
 			}
 			after := conn
-			after.App, after.DestructiveHint, after.VendorPins = next.App, next.DestructiveHint, next.VendorPins
+			after.App, after.DestructiveHint, after.VendorPins, after.VendorArgs = next.App, next.DestructiveHint, next.VendorPins, next.VendorArgs
 			if fixedChanged {
 				after.FixedArgs = next.FixedArgs
 			}
@@ -357,9 +362,9 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// conditioned, which gets no opening).
 	// Fixed arguments are written only when the relay sent them; COALESCE
 	// keeps the tool's own otherwise (the handler never sends a removal).
-	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), updated_at = now(),
-			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false, class_floor = '', class_known = false, class_hands_out = NULL, amount_unit_said = false
-		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs))
+	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), vendor_args = $7, updated_at = now(),
+			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false, class_floor = '', class_known = false, class_hands_out = NULL, amount_unit_said = false, class_sheds = false
+		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs), next.VendorArgs)
 	if err != nil {
 		return err
 	}
