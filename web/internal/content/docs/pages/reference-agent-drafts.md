@@ -87,7 +87,11 @@ than the Cards. Each limit a Card holds is a line too, `limit`, in the
 Card's own words: a cap on a call, a total, a count, what a tool is kept
 to, an opening for one value alone, a purchase's rule with where it
 delivers, how long a question waits, KIFF's own stop. A tool's limit stands in the group of the tool's calls, and a Card's own in
-the one its calls go to past it. A door's line comes from the submit's `doors`: each of
+the one its calls go to past it. `terms` says which of them each Card's
+person must have read: by the Card's `id`, the `words` of each of its
+terms, as drawn (two Cards that say the same share one line, and each
+lists it). Hold every one of them as drawn before you take a yes. A Card
+that isn't listed couldn't be put into words: don't sign it. A door's line comes from the submit's `doors`: each of
 the taf's doors that replies, with its `id` and `replies` (`auto`
 or `ask`). The lines are part of the draft's version, so what the person
 confirms is what they read. A `lines` field in a submit is accepted and
