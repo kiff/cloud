@@ -611,7 +611,8 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	cards, _ := json.Marshal(raw)
 	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
-	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
+	titles := h.toolTitles(r, tenantID)
+	full := h.draftViewFor(r, tenantID, d, nil, titles)
 	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
@@ -627,8 +628,11 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if errors.Is(err, cardlines.ErrUnclearUnheld) {
 		return nil, http.StatusUnprocessableEntity, err.Error()
 	}
+	if status, msg := connectsRefusal(body.Connections, plan, len(drawn) > 0); status != 0 {
+		return nil, status, msg
+	}
 	if raw, _ := json.Marshal(drawn); len(drawn) > 0 {
-		if lines := categoryLinesView(raw, wordsIn(replyLanguage(r))); lines != nil {
+		if lines := categoryLinesView(raw, body.Connections, titles, wordsIn(replyLanguage(r))); lines != nil {
 			v["category_lines"] = lines
 		}
 	}
@@ -799,11 +803,8 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
-		if plan.revision {
-			return agentdrafts.D{}, "", http.StatusConflict, errConnectsNewTaf
-		}
-		if err := agentdrafts.CheckConnects(cs, actionsOf(plan.cards)); err != nil {
-			return agentdrafts.D{}, "", http.StatusBadRequest, err.Error()
+		if status, msg := connectsRefusal(cs, plan, len(lines) > 0); status != 0 {
+			return agentdrafts.D{}, "", status, msg
 		}
 		d.Connect(cs)
 	}
@@ -855,7 +856,7 @@ func replaceRefusal(err error) (int, string) {
 	return http.StatusServiceUnavailable, "the draft it replaces could not be read; try again"
 }
 
-func draftView(d agentdrafts.D, w *words.Words) map[string]any {
+func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[string]any {
 	var cards []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &cards)
 	v := map[string]any{"id": d.ID, "agent_id": d.AgentID, "label": d.Label, "status": d.Status, "version": d.Version,
@@ -880,8 +881,8 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 		// What its sheet drew and its approval must sign (kiff_rows_digest.go).
 		v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang
 	}
-	if lines := categoryLinesView(d.Lines, w); lines != nil {
-		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines)
+	if lines := categoryLinesView(d.Lines, d.Connects, titles, w); lines != nil {
+		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines), each connection first
 	}
 	if len(d.Retires) > 0 {
 		retires := make([]map[string]any, len(d.Retires))
@@ -925,7 +926,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 // Card's kinds_said are the ones a confirm with them is held to; or why the
 // picks can't be shown: one names a tool the draft doesn't grant.
 func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string, picks *kindPicks) (map[string]any, string) {
-	v := draftView(d, wordsIn(replyLanguage(r)))
+	v := draftView(d, titles, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
 	classes, classesRead := h.toolClassesRead(r, tenantID)
@@ -1084,7 +1085,7 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	if plan, status, _ := h.storedDraft(r, tenantID, d); status == 0 && picks.applyTo(plan.cards) == "" {
 		if drawn, err := h.drawLines(r, tenantID, plan.cards); err == nil && len(drawn) > 0 {
 			b, _ := json.Marshal(drawn)
-			if lines := categoryLinesView(b, wordsIn(replyLanguage(r))); lines != nil {
+			if lines := categoryLinesView(b, d.Connects, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r))); lines != nil {
 				v["category_lines"] = lines
 			}
 		}
