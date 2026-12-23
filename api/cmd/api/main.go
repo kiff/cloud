@@ -1452,16 +1452,20 @@ func run() error {
 	// subscribers. In-process (single-binary deploy); see internal/stream.
 	broker := stream.NewBroker()
 
+	askHosts := asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
+		Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))}
+	if missing := missingAskHosts(askHosts); len(missing) > 0 {
+		logger.Warn("settings missing: a computer can't ask its phone for what they serve", slog.Any("settings", missing))
+	}
 	handler := newRouter(routerDeps{
-		deletionKicks: kicks,
-		provider:      provider,
-		apiKeyStore:   apiKeyStore,
-		agentDrafts:   agentDrafts,
-		halts:         haltStore,
-		starts:        startStore,
-		asks:          askStore,
-		askHosts: asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs)),
-			Gateway: strings.TrimSpace(os.Getenv(envAskHostGateway)), Planque: strings.TrimSpace(os.Getenv(envAskHostPlanque))},
+		deletionKicks:            kicks,
+		provider:                 provider,
+		apiKeyStore:              apiKeyStore,
+		agentDrafts:              agentDrafts,
+		halts:                    haltStore,
+		starts:                   startStore,
+		asks:                     askStore,
+		askHosts:                 askHosts,
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -2657,6 +2661,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// A purchase or a sealed fill is answered on the phone, never asked for.
 		if asksHandler != nil {
 			asksHandler.WithPhoneOnly(mandatesHandler)
+			mandatesHandler.AskingForVersions(asksHandler.AsksForVersions)
 		}
 		if builtMandates != nil {
 			builtMandates(mandatesHandler, asksHandler)

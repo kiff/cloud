@@ -433,7 +433,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		a, ok := answers[e.ID]
 		ok = matchingAttribution(e, a, ok)
 		v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, ok), outcomes, e), args, argsOK, e), e), steps, e)
-		v = h.withAskable(r.Context(), tenantID, v, e, now)
+		v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 		v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 		// The held call's tool, as the owner reads it.
 		if t := titles[e.Action]; t != "" {
@@ -487,7 +487,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Vary", "Accept-Language")
 	v := withNextSteps(units.annotate(withArguments(withOutcome(withAttribution(projectedExceptionView(p, now), a, found),
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
-	v = h.withAskable(r.Context(), tenantID, v, e, now)
+	v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
 		v["title"] = t // as the list says it

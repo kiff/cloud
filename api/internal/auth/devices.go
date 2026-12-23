@@ -43,9 +43,14 @@ type ApprovalDevice struct {
 	HasApprovalKey bool
 	// SaysWhoAsks: its app can tell its person that a computer it never
 	// paired is asking, and take "This wasn't me". The app says so each time
-	// it reads its asks (SetSaysWhoAsks); a phone that didn't is asked only by
+	// it reads its asks (SetSays); a phone that didn't is asked only by
 	// the computers it paired.
 	SaysWhoAsks bool
+	// DrawsVersions: its app draws a held version of a taf that a computer asks
+	// for, with the version's Card, and signs the whole in one yes. Said as
+	// SaysWhoAsks is; a phone that didn't answers such a hold in its own Needs
+	// you, and no computer asks it.
+	DrawsVersions bool
 	// KeyStore is KeyStoreSoftware for a device whose key isn't in hardware,
 	// "" when it is or when the device didn't say.
 	KeyStore   string
@@ -133,9 +138,9 @@ type DeviceStore interface {
 	// MarkApprovalKey records that a session of the device holds an approval
 	// key (HasApprovalKey). Idempotent; ErrDeviceNotFound when unknown.
 	MarkApprovalKey(ctx context.Context, id string) error
-	// SetSaysWhoAsks records whether the device's app says who asks
-	// (SaysWhoAsks). ErrDeviceNotFound when unknown.
-	SetSaysWhoAsks(ctx context.Context, id string, says bool) error
+	// SetSays records what the device's app says it can do with a computer's
+	// ask (SaysWhoAsks, DrawsVersions). ErrDeviceNotFound when unknown.
+	SetSays(ctx context.Context, id string, whoAsks, drawsVersions bool) error
 	// HasApprovalDevice reports whether the person has, on the account, a
 	// device that holds an approval key: an active one, or one removed at or
 	// after since (now less ApprovalDeviceKept).
@@ -285,14 +290,14 @@ func (s *MemoryDeviceStore) MarkApprovalKey(_ context.Context, id string) error 
 	return nil
 }
 
-func (s *MemoryDeviceStore) SetSaysWhoAsks(_ context.Context, id string, says bool) error {
+func (s *MemoryDeviceStore) SetSays(_ context.Context, id string, whoAsks, drawsVersions bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	d, ok := s.byID[id]
 	if !ok {
 		return ErrDeviceNotFound
 	}
-	d.SaysWhoAsks = says
+	d.SaysWhoAsks, d.DrawsVersions = whoAsks, drawsVersions
 	s.byID[id] = d
 	return nil
 }

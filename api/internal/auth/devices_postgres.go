@@ -37,15 +37,15 @@ func NewPostgresDeviceStore(pool *pgxpool.Pool) *PostgresDeviceStore {
 	return &PostgresDeviceStore{pool: pool}
 }
 
-const sqlDeviceColumns = `id, tenant_id, subject, name, platform, public_key, attestation, created_at, last_used_at, revoked_at, kind, has_approval_key, key_store, says_who_asks`
+const sqlDeviceColumns = `id, tenant_id, subject, name, platform, public_key, attestation, created_at, last_used_at, revoked_at, kind, has_approval_key, key_store, says_who_asks, draws_versions`
 
 func (s *PostgresDeviceStore) Insert(ctx context.Context, d ApprovalDevice) error {
 	if err := d.check(); err != nil {
 		return err
 	}
 	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.approval_devices (`+sqlDeviceColumns+`)
-VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULL, NULL, $9, $10, $11, $12)`,
-		d.ID, d.Tenant, d.Subject, d.Name, d.Platform, d.PublicKey, d.Attestation, d.CreatedAt.UTC(), d.Kind, d.HasApprovalKey, d.KeyStore, d.SaysWhoAsks)
+VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULL, NULL, $9, $10, $11, $12, $13)`,
+		d.ID, d.Tenant, d.Subject, d.Name, d.Platform, d.PublicKey, d.Attestation, d.CreatedAt.UTC(), d.Kind, d.HasApprovalKey, d.KeyStore, d.SaysWhoAsks, d.DrawsVersions)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 		return fmt.Errorf("%w: %q", ErrDeviceDuplicate, d.ID)
@@ -166,10 +166,10 @@ func (s *PostgresDeviceStore) MarkApprovalKey(ctx context.Context, id string) er
 	return nil
 }
 
-func (s *PostgresDeviceStore) SetSaysWhoAsks(ctx context.Context, id string, says bool) error {
-	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.approval_devices SET says_who_asks = $2 WHERE id = $1`, id, says)
+func (s *PostgresDeviceStore) SetSays(ctx context.Context, id string, whoAsks, drawsVersions bool) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.approval_devices SET says_who_asks = $2, draws_versions = $3 WHERE id = $1`, id, whoAsks, drawsVersions)
 	if err != nil {
-		return fmt.Errorf("record whether the device says who asks: %w", err)
+		return fmt.Errorf("record what the device says it can do: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
 		return ErrDeviceNotFound
@@ -218,7 +218,7 @@ WHERE tenant_id = $1 AND public_key = $2 AND revoked_at IS NULL LIMIT 1`, tenant
 func scanDevice(row devSessionRowScanner) (ApprovalDevice, error) {
 	var d ApprovalDevice
 	var attestation *string
-	if err := row.Scan(&d.ID, &d.Tenant, &d.Subject, &d.Name, &d.Platform, &d.PublicKey, &attestation, &d.CreatedAt, &d.LastUsedAt, &d.RevokedAt, &d.Kind, &d.HasApprovalKey, &d.KeyStore, &d.SaysWhoAsks); err != nil {
+	if err := row.Scan(&d.ID, &d.Tenant, &d.Subject, &d.Name, &d.Platform, &d.PublicKey, &attestation, &d.CreatedAt, &d.LastUsedAt, &d.RevokedAt, &d.Kind, &d.HasApprovalKey, &d.KeyStore, &d.SaysWhoAsks, &d.DrawsVersions); err != nil {
 		return ApprovalDevice{}, err
 	}
 	if attestation != nil {

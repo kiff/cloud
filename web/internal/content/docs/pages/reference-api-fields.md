@@ -78,8 +78,10 @@ refuses a Card outside it whatever a client draws.
   the call once (`POST /v1/me/asks`), by the rule the ask is held to.
   Show "Ask your phone" from it alone. When it's `false`,
   `askable_reason` says why: `not_held`, `expired`,
-  `not_approvable_once`, `install`, `phone_only` (a purchase or a sealed
-  fill, answered on the phone) or `unchecked`.
+  `not_approvable_once`, `install` (a held version of an agent, and the
+  phone doesn't show one a computer asks for yet: it's answered there, in
+  Needs you), `phone_only` (a purchase or a sealed fill, answered on the
+  phone) or `unchecked`.
 - `allowable`: whether the call offers "Allow this from now on", a
   lasting change to its Card. It's `true` only when KIFF can draft that
   change: each breach is a per-call amount passed, a total reached or a

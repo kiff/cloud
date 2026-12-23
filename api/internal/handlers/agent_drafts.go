@@ -1331,7 +1331,7 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 	// The draft is confirmed whatever comes of the hold: the app answers a
 	// hold this didn't take the usual way.
 	if body.Hold != nil {
-		v["hold"] = h.answerDraftHold(r, id, *body.Hold, raw)
+		v["hold"] = h.answerDraftHold(w, r, id, *body.Hold, raw)
 	}
 	writeJSON(w, http.StatusOK, v)
 }

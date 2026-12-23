@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -255,7 +256,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "a batch ask names only the account's control server's tools, each with control: true"})
 		return
 	}
-	if asks.Matches(asks.ApproveOnce, got.Service, got.Method, got.Path) && !h.holdAskable(r.Context(), id.Tenant, got.Path, req.Body, now) {
+	if asks.Matches(asks.ApproveOnce, got.Service, got.Method, got.Path) && !h.holdAskable(r.Context(), id.Tenant, got.Path, req.Body, now, phone.DrawsVersions) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
 			"detail": "an approve-once ask names a held call of this account that can still be approved once, and carries no body"})
 		return
@@ -330,7 +331,8 @@ func (h *AsksHandler) list(w http.ResponseWriter, r *http.Request) {
 	// A device that approves nothing has no asks waiting on it.
 	out := []askView{}
 	if !id.ViewOnly() {
-		h.keepSaysWhoAsks(r, id.DeviceID, r.URL.Query().Get("says") == saysWhoAsks)
+		says := r.URL.Query()["says"]
+		h.keepSays(r, id.DeviceID, slices.Contains(says, saysWhoAsks), slices.Contains(says, saysHeldVersion))
 		open, err := h.store.OpenFor(r.Context(), id.Tenant, id.DeviceID, h.now())
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
@@ -347,15 +349,19 @@ func (h *AsksHandler) list(w http.ResponseWriter, r *http.Request) {
 // tells its person that a computer it never paired is asking.
 const saysWhoAsks = "who_asks"
 
-// keepSaysWhoAsks keeps on the phone whether its app says who asks, as this
+// saysHeldVersion is what it names (says=held_version, beside the other) when
+// its app draws a held version a computer asks for, with its Card.
+const saysHeldVersion = "held_version"
+
+// keepSays keeps on the phone what its app says it can do with an ask, as this
 // read says. Best effort: one not kept leaves the phone as it was.
-func (h *AsksHandler) keepSaysWhoAsks(r *http.Request, deviceID string, says bool) {
+func (h *AsksHandler) keepSays(r *http.Request, deviceID string, whoAsks, drawsVersions bool) {
 	d, err := h.devices.Get(r.Context(), deviceID)
-	if err != nil || d.SaysWhoAsks == says {
+	if err != nil || d.SaysWhoAsks == whoAsks && d.DrawsVersions == drawsVersions {
 		return
 	}
-	if err := h.devices.SetSaysWhoAsks(r.Context(), deviceID, says); err != nil {
-		h.logger.WarnContext(r.Context(), "asks: whether the phone says who asks not kept", slog.String("err", err.Error()))
+	if err := h.devices.SetSays(r.Context(), deviceID, whoAsks, drawsVersions); err != nil {
+		h.logger.WarnContext(r.Context(), "asks: what the phone says it can do not kept", slog.String("err", err.Error()))
 	}
 }
 
@@ -612,7 +618,7 @@ func (h *AsksHandler) draftAskable(ctx context.Context, id auth.Identity, path, 
 // a computer's words are never signed), and the hold its path names is this
 // account's, still held, and can be approved once. A hold that can't be read
 // isn't askable.
-func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string, now time.Time) bool {
+func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string, now time.Time, drawsVersions bool) bool {
 	if body != "" || h.holds == nil {
 		return false
 	}
@@ -628,7 +634,7 @@ func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string
 		return false
 	}
 	// The card exceptions serve the same answer as askable (heldAskable).
-	ok, _, err := heldAskable(ctx, tenant, e, now, h.phoneOnly)
+	ok, _, err := heldAskable(ctx, tenant, e, now, h.phoneOnly, func() bool { return drawsVersions })
 	if err != nil {
 		h.logger.WarnContext(ctx, "asks: checking a held call failed", slog.String("err", err.Error()))
 	}
@@ -701,6 +707,21 @@ func (h *AsksHandler) ownPhone(ctx context.Context, id auth.Identity) (auth.Appr
 		}
 	}
 	return last, last.ID != ""
+}
+
+// AsksForVersions says whether the phone the calling computer asks draws a held
+// version of a taf (ApprovalDevice.DrawsVersions): what the card exceptions
+// serve as askable to that computer. A caller that asks no phone has none.
+func (h *AsksHandler) AsksForVersions(ctx context.Context, id auth.Identity) bool {
+	if len(id.DeviceKey) == 0 || id.DeviceID == "" || id.IsVoice() {
+		return false
+	}
+	computer, err := h.devices.Get(ctx, id.DeviceID)
+	if err != nil || computer.Tenant != id.Tenant || computer.IsRevoked() || !askingPlatforms[computer.Platform] {
+		return false
+	}
+	phone, _, ok := h.phoneToAsk(ctx, id, computer)
+	return ok && phone.DrawsVersions
 }
 
 // signedInSince is when the calling computer's session began.
