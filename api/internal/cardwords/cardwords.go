@@ -13,6 +13,7 @@
 package cardwords
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"regexp"
@@ -128,6 +129,8 @@ type Purchase struct {
 	Currency             string
 	PerPurchase, PerDay  int64
 	PerHour, PerDayCount int64
+	PerWeek, PerMonth    int64
+	AloneUpTo            int64
 	Categories           []string
 	PriceUpTo            int64
 	PriceFor             []string
@@ -869,6 +872,9 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		parts = append(parts, w.BuysWithin)
 	default:
 		return "", fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
+	}
+	if p.PerWeek > 0 || p.PerMonth > 0 || p.AloneUpTo > 0 {
+		return "", errors.New("a purchase's total over a week or a month, or a figure it buys alone up to, which KIFF has no words for")
 	}
 	scale, ok := currency.Exponent(p.Currency)
 	if !ok {

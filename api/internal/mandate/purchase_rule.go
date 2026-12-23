@@ -401,8 +401,11 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 			out = append(out, phrase{"Lets %s buy", []any{g.Action}})
 			continue
 		}
-		if w.Mode == PurchaseAskEachTime && n.Mode == PurchaseWithinLimits {
+		if w.Mode == PurchaseAskEachTime && n.Mode != PurchaseAskEachTime {
 			out = append(out, phrase{"Lets %s buy within its limits without asking you", []any{g.Action}})
+		}
+		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo || n.Mode == PurchaseWithinLimits) {
+			out = append(out, phrase{"Raises what %s buys without asking you", []any{g.Action}})
 		}
 		if n.Currency != w.Currency {
 			out = append(out, phrase{"Lets %s buy in %s", []any{g.Action, n.Currency}})
@@ -413,6 +416,8 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		}{
 			{"per purchase", w.PerPurchase, n.PerPurchase},
 			{"a day", w.PerDay, n.PerDay},
+			{"in 7 days", w.PerWeek, n.PerWeek},
+			{"in 30 days", w.PerMonth, n.PerMonth},
 			{"purchases an hour", int64(w.PerHour), int64(n.PerHour)},
 			{"purchases a day", int64(w.PerDayCount), int64(n.PerDayCount)},
 		} {
@@ -486,7 +491,9 @@ func wayPhrase(action, way string) phrase {
 // grant's own calls over the Card's calendar day, and the counts totals of
 // its own calls (Quantity.Actions), never the Card's other calls. Counts are
 // of attempts, so an approval that lapsed unused still counts, as the
-// purchase ledger counts it. A figure the rule doesn't set maps to no term.
+// purchase ledger counts it. A figure the rule doesn't set maps to no term. A
+// week's and a month's total are kept by the purchases alone (purchase.Store),
+// under the Card's lock.
 // amount is the parameter the decision's request carries the checkout's
 // most it can charge in, set by KIFF, never by the agent. The terms are
 // read, never signed: WithPurchaseTerms adds them beside the Card's own.
@@ -500,6 +507,9 @@ func PurchaseTerms(g Grant, amount string) ([]PerActionLimit, []Aggregate) {
 	var totals []Aggregate
 	if p.PerPurchase > 0 {
 		per = append(per, PerActionLimit{Quantity: Quantity{Kind: KindSum, Parameter: amount}, Max: p.PerPurchase})
+	}
+	if p.Mode == PurchaseAsksAbove {
+		return per, nil // past the rest it asks, and a term read here is a refusal
 	}
 	if p.PerDay > 0 {
 		totals = append(totals, Aggregate{Quantity: Quantity{Kind: KindSum, Parameter: amount, Actions: own}, Limit: p.PerDay, Window: WindowCalendarDay, Measure: MeasureAttempts})

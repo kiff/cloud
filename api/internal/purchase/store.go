@@ -108,12 +108,18 @@ const (
 // one the time zone database doesn't know is UTC), as every other day on a
 // Card is.
 type Limits struct {
-	PerPurchase  int64    `json:"per_purchase,omitempty"`
-	PerDay       int64    `json:"per_day,omitempty"`
-	PerHourCount int      `json:"purchases_per_hour,omitempty"`
-	PerDayCount  int      `json:"purchases_per_day,omitempty"`
-	Categories   []string `json:"categories,omitempty"`
-	Location     string   `json:"location,omitempty"`
+	PerPurchase  int64 `json:"per_purchase,omitempty"`
+	PerDay       int64 `json:"per_day,omitempty"`
+	PerWeek      int64 `json:"per_week,omitempty"`
+	PerMonth     int64 `json:"per_month,omitempty"`
+	PerHourCount int   `json:"purchases_per_hour,omitempty"`
+	PerDayCount  int   `json:"purchases_per_day,omitempty"`
+	// AloneUpTo is the most a purchase may charge for the Card to decide it.
+	// With it, the totals and the counts bound what the Card decides, and past
+	// one its owner is asked; without it, past one a purchase is refused.
+	AloneUpTo  int64    `json:"alone_up_to,omitempty"`
+	Categories []string `json:"categories,omitempty"`
+	Location   string   `json:"location,omitempty"`
 }
 
 // In is l with its days in the time zone named loc.
@@ -257,14 +263,17 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 		return err
 	}
 	if d.By == ByCardLimits {
-		if err := s.withinLimits(ctx, tx, c, d.Limits); err != nil {
+		if err := s.withinLimits(ctx, tx, c, d.Limits, now); err != nil {
 			return err
 		}
 	}
-	if err := underCard(ctx, tx, c, d.Limits, now, day); err != nil {
+	if err := underCard(ctx, tx, c, d.Limits, now); err != nil {
 		return err
 	}
 	limit := d.Limits.PerDay
+	if d.Limits.AloneUpTo > 0 && d.By == ByOwner {
+		limit = 0 // its owner's yes goes past what the Card decides alone, and still counts
+	}
 	tag, err := tx.Exec(ctx, `UPDATE purchase.room SET used = used + $5
 		WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4 AND ($6 = 0 OR used + $5 <= $6)`,
 		tenant, c.Card.ID, day, c.Currency, c.Price.Max, limit)
@@ -282,9 +291,11 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 }
 
 // withinLimits is what KIFF holds for the owner when it decides within
-// limits: a paused Card's buying, and a category the Card doesn't open. The
-// Card's own limits are underCard's, for every decision.
-func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits) error {
+// limits: a paused Card's buying, a category the Card doesn't open, and, on a
+// Card that asks above a figure, a purchase over it or past its totals and
+// counts. The limits past which nothing buys are underCard's, for every
+// decision.
+func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits, now time.Time) error {
 	// A force capture or an over-capture on one of its purchases pauses the
 	// Card's buying until the owner resumes it, and a capture on a card no
 	// case issued pauses every Card of the account (AllCards).
@@ -302,6 +313,12 @@ func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits) e
 	if len(l.Categories) > 0 && c.Merchant.Category != "" && !oneOf(c.Merchant.Category, l.Categories) {
 		return fmt.Errorf("%w: a category the Card doesn't open", ErrOutsideLimits)
 	}
+	if l.AloneUpTo > 0 {
+		if c.Price.Max > l.AloneUpTo {
+			return fmt.Errorf("%w: above what the Card buys by itself", ErrOutsideLimits)
+		}
+		return inRoom(ctx, tx, c, l, now, ErrOutsideLimits)
+	}
 	return nil
 }
 
@@ -318,10 +335,19 @@ type Querier interface {
 // one is ErrOverCard, naming it. The day's amount is checked again by the
 // room's conditional update, which a purchase decided at the same moment can
 // still take first (ErrRoomTaken).
-func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.Time) error {
+func underCard(ctx context.Context, q Querier, c Case, l Limits, now time.Time) error {
 	if l.PerPurchase > 0 && c.Price.Max > l.PerPurchase {
 		return fmt.Errorf("%w: over the Card's per-purchase limit", ErrOverCard)
 	}
+	if l.AloneUpTo > 0 {
+		return nil // its totals and counts bound what it decides alone (withinLimits)
+	}
+	return inRoom(ctx, q, c, l, now, ErrOverCard)
+}
+
+// inRoom checks a case against the Card's counts and its totals: past one is
+// over, naming it. Each total sums the room of its days, this one the last.
+func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, over error) error {
 	count := func(since time.Time) (int, error) {
 		var n int
 		err := q.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1 AND card_id = $2 AND decided_at >= $3
@@ -334,7 +360,7 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.T
 			return err
 		}
 		if n >= l.PerHourCount {
-			return fmt.Errorf("%w: over the Card's purchases an hour", ErrOverCard)
+			return fmt.Errorf("%w: over the Card's purchases an hour", over)
 		}
 	}
 	if l.PerDayCount > 0 {
@@ -344,18 +370,26 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.T
 			return err
 		}
 		if n >= l.PerDayCount {
-			return fmt.Errorf("%w: over the Card's purchases a day", ErrOverCard)
+			return fmt.Errorf("%w: over the Card's purchases a day", over)
 		}
 	}
-	if l.PerDay > 0 {
+	today, _ := l.day(now)
+	for _, t := range []struct {
+		most int64
+		days int
+		name string
+	}{{l.PerDay, 1, "the day"}, {l.PerWeek, 7, "the last 7 days"}, {l.PerMonth, 30, "the last 30 days"}} {
+		if t.most == 0 {
+			continue
+		}
 		var used int64
-		err := q.QueryRow(ctx, `SELECT coalesce((SELECT used FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4), 0)`,
-			c.Tenant, c.Card.ID, day, c.Currency).Scan(&used)
+		err := q.QueryRow(ctx, `SELECT coalesce(sum(used), 0)::bigint FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day > $3 AND day <= $4 AND currency = $5`,
+			c.Tenant, c.Card.ID, today.AddDate(0, 0, -t.days), today, c.Currency).Scan(&used)
 		if err != nil {
 			return err
 		}
-		if used+c.Price.Max > l.PerDay {
-			return fmt.Errorf("%w: over the Card's limit for the day", ErrOverCard)
+		if used+c.Price.Max > t.most {
+			return fmt.Errorf("%w: over the Card's limit for %s", over, t.name)
 		}
 	}
 	return nil
@@ -366,8 +400,7 @@ func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.T
 // held for an approval that can't let it through. It reserves nothing: the
 // decision checks again in its own transaction.
 func (s *Store) OverCard(ctx context.Context, c Case, l Limits) error {
-	day, _ := l.day(s.now())
-	return underCard(ctx, s.Pool, c, l, s.now(), day)
+	return underCard(ctx, s.Pool, c, l, s.now())
 }
 
 // Refuse ends a held case the owner refused. No room was reserved.

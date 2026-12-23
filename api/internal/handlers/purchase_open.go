@@ -469,7 +469,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	// The Card is the ceiling in every mode: a purchase over one of its own
 	// limits is refused now and its case ended, never held for an approval
 	// that couldn't let it through.
-	limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
+	limits := purchase.LimitsFrom(rule).In(card.Location)
 	overCard := func(err error) (*openedCase, proposalResponse, bool) {
 		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
 			h.logger.ErrorContext(ctx, "proposals: purchase over its Card not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))

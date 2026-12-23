@@ -1252,11 +1252,14 @@ func (h *MandatesHandler) cardPurchaseLimits(ctx context.Context, tenantID strin
 				continue
 			}
 			if !found {
-				l, found = purchase.LimitsFrom(p.PerPurchase, p.PerDay, p.PerHour, p.PerDayCount, p.Categories), true
+				l, found = purchase.LimitsFrom(*p), true
 				continue
 			}
 			l.PerPurchase = narrowest(l.PerPurchase, p.PerPurchase)
 			l.PerDay = narrowest(l.PerDay, p.PerDay)
+			l.PerWeek = narrowest(l.PerWeek, p.PerWeek)
+			l.PerMonth = narrowest(l.PerMonth, p.PerMonth)
+			l.AloneUpTo = narrowest(l.AloneUpTo, p.AloneUpTo)
 			l.PerHourCount = int(narrowest(int64(l.PerHourCount), int64(p.PerHour)))
 			l.PerDayCount = int(narrowest(int64(l.PerDayCount), int64(p.PerDayCount)))
 			l.Categories = sharedCategories(l.Categories, p.Categories)

@@ -56,6 +56,9 @@ type MandatesHandler struct {
 	// purchaseAvailable refuses a Card with a purchase rule for an account
 	// Cards that buy aren't available to. Nil: not checked.
 	purchaseAvailable PurchaseAvailability
+	// cardPays says whether KIFF pays what an account's Cards decide by
+	// themselves (WithMandatesCardPays). Nil: for none.
+	cardPays func(tenant string) bool
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -153,6 +156,14 @@ func (h *MandatesHandler) ClosesAsks() bool { return h.asks != nil }
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }
+}
+
+// WithMandatesCardPays takes Cards whose purchase rule decides any purchase
+// without its owner (mandate.PurchaseRule.DecidesAlone) for the accounts pays
+// says yes to. Without it every such Card is refused, however it's made: its
+// line says it buys without asking, and nothing pays what a Card decides.
+func WithMandatesCardPays(pays func(tenant string) bool) MandatesOption {
+	return func(h *MandatesHandler) { h.cardPays = pays }
 }
 
 // WithMandatesPurchaseCountry refuses a Card with a purchase rule, at draft
@@ -565,7 +576,7 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 		return nil
 	}
 	out := &mandatePurchaseBody{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay, PerHour: p.PerHour,
-		PerDayCount: p.PerDayCount, Categories: p.Categories, Ways: p.Ways}
+		PerDayCount: p.PerDayCount, PerWeek: p.PerWeek, PerMonth: p.PerMonth, AloneUpTo: p.AloneUpTo, Categories: p.Categories, Ways: p.Ways}
 	if r := p.PriceRule; r != nil {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
 	}
@@ -603,7 +614,8 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 		return nil
 	}
 	out := &mandate.PurchaseRule{Mode: strings.TrimSpace(b.Mode), Currency: strings.TrimSpace(b.Currency), PerPurchase: b.PerPurchase, PerDay: b.PerDay,
-		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories, Ways: b.Ways}
+		PerHour: b.PerHour, PerDayCount: b.PerDayCount, PerWeek: b.PerWeek, PerMonth: b.PerMonth, AloneUpTo: b.AloneUpTo,
+		Categories: b.Categories, Ways: b.Ways}
 	if r := b.PriceRule; r != nil {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
 	}
@@ -882,6 +894,12 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	// take it for a total of every call.
 	if !h.totalsForActions && slices.ContainsFunc(m.Aggregates, func(a mandate.Aggregate) bool { return len(a.Quantity.Actions) > 0 }) {
 		return mandate.Mandate{}, http.StatusBadRequest, "a total for some actions (actions) isn't taken yet: send the total for every call"
+	}
+	for _, g := range m.Grants {
+		if g.Purchase.DecidesAlone() && (h.cardPays == nil || !h.cardPays(tenantID)) {
+			return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: mode " + g.Purchase.Mode +
+				" buys without asking, and KIFF doesn't pay such a purchase yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
+		}
 	}
 	// Only for a business in a country Cards that buy are offered in: never a
 	// Card that could buy for one outside them, however it's made (a draft,
