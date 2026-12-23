@@ -304,8 +304,16 @@ func (s *PostgresStore) Redeem(ctx context.Context, e Exception, draws []Draw, e
 }
 
 func (s *PostgresStore) Exceptions(ctx context.Context, tenantID string, status ExceptionStatus) ([]Exception, error) {
-	q := exceptionColumns + ` WHERE tenant_id = $1 AND ($2 = '' OR status = $2) ORDER BY created_at DESC, id`
-	rows, err := s.pool.Query(ctx, q, tenantID, string(status))
+	return s.exceptions(ctx, `tenant_id = $1 AND ($2 = '' OR status = $2)`, tenantID, string(status))
+}
+
+func (s *PostgresStore) RanOut(ctx context.Context, tenantID string, since, now time.Time) ([]Exception, error) {
+	return s.exceptions(ctx, `tenant_id = $1 AND status IN ('held', 'expired') AND expires_at >= $2 AND expires_at <= $3`, tenantID, since.UTC(), now.UTC())
+}
+
+// exceptions lists the exceptions where says, newest first.
+func (s *PostgresStore) exceptions(ctx context.Context, where string, args ...any) ([]Exception, error) {
+	rows, err := s.pool.Query(ctx, exceptionColumns+` WHERE `+where+` ORDER BY created_at DESC, id`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list exceptions: %w", err)
 	}

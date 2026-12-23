@@ -351,6 +351,10 @@ type ExceptionStore interface {
 	// Exceptions lists a tenant's exceptions, newest first; an empty
 	// status lists all of them.
 	Exceptions(ctx context.Context, tenantID string, status ExceptionStatus) ([]Exception, error)
+	// RanOut lists a tenant's exceptions whose wait ended unanswered from
+	// since to now, newest first, whether or not anything has written their
+	// expiry down (Expired). One that never expires isn't among them.
+	RanOut(ctx context.Context, tenantID string, since, now time.Time) ([]Exception, error)
 	// Exception returns one exception by id, or ErrExceptionNotFound.
 	Exception(ctx context.Context, tenantID, id string) (Exception, error)
 	// ApproveOnce, Reject and ChangeCard answer a held exception under

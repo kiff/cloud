@@ -508,12 +508,47 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 		{"a body of whitespace", "exc_ok", " \n"},
 		{"a purchase", "exc_purchase", ""},
 		{"a sealed fill", "exc_sealed", ""},
-		{"Coach's install", "exc_install", ""},
+		{"a held version, the phone not saying it draws one", "exc_install", ""},
 		{"a hold KIFF can't check", "exc_unread", ""},
 	} {
 		if st, out := ask(c.id, c.body); st != http.StatusBadRequest || out["error"] != "not_askable" {
 			t.Errorf("%s: %d %v; want not_askable", c.name, st, out)
 		}
+	}
+	// A held version is asked only of a phone whose app says it draws one, on its latest read of its asks.
+	p := phone()
+	served := func() bool { return h.AsksForVersions(context.Background(), m) }
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=held_version", nil)
+	if !served() {
+		t.Error("a phone that draws a held version isn't served as one to ask")
+	}
+	other := m
+	other.Tenant = "acct_other"
+	if h.AsksForVersions(context.Background(), other) || h.AsksForVersions(context.Background(), p) {
+		t.Error("another account's session, or a phone, is served a phone to ask")
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks", nil)
+	if st, out := ask("exc_install", ""); st != http.StatusBadRequest || served() {
+		t.Errorf("a phone put back to an older app: %d %v", st, out)
+	}
+	r.do(&p, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=held_version", nil)
+	if d, _ := r.devices.Get(context.Background(), askPhone); !d.SaysWhoAsks || !d.DrawsVersions {
+		t.Errorf("a phone that says both: %+v", d)
+	}
+	// Only a computer asks, though this phone would do for its person's own session.
+	own := p
+	own.DeviceSessionID = "ds_own"
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_own", Subject: askSubject, Tenant: askTenant, TokenHash: [32]byte{0x4f, 0x77, 0x6e}, CreatedAt: r.now,
+		ExpiresAt: r.now.Add(time.Hour), DeviceID: askPhone, ApprovalMode: auth.ApprovalModeKey}); err != nil {
+		t.Fatal(err)
+	}
+	if h.AsksForVersions(context.Background(), own) {
+		t.Error("a phone is served a phone to ask")
+	}
+	if st, out := ask("exc_install", ""); st != http.StatusCreated {
+		t.Fatalf("a held version: %d %v", st, out)
+	} else if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+out["id"].(string)+"/cancel", nil); st >= 300 {
+		t.Fatalf("its cancel: %d", st)
 	}
 	if st, out := ask("exc_ok", ""); st != http.StatusCreated {
 		t.Fatalf("a held call of the account, no body: %d %v", st, out)
