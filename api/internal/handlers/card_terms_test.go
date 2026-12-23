@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/api/internal/cardwords"
 )
 
 // Invariant: every figure, address and scope a Card holds is a line among those the apps draw in place of the Card's own
@@ -40,6 +43,11 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 	if got := limits(read); !slices.Equal(got, want) {
 		t.Fatalf("the preview:\n%q\nwant\n%q", got, want)
 	}
+	const byCard = `{"rae-note":["update note · only to: ana@example.com","3 calls a day, then calls are refused"],` +
+		`"rae-refund":["refund: up to €150 each; more asks you first","€2,000 in total a day, then it asks you","A call that asks you is refused if you don't answer within 2 hours"]}`
+	if by, _ := json.Marshal(read["terms"]); string(by) != byCard {
+		t.Fatalf("the preview's terms by Card: %s", by)
+	}
 	code, d := r.submit(agent, body)
 	if code != http.StatusCreated {
 		t.Fatalf("%d %v", code, d)
@@ -55,6 +63,11 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 		if lang == "en" && !slices.Equal(limits(v), want) {
 			t.Errorf("the draft: %q", said)
 		}
+		if lang == "en" {
+			if by, _ := json.Marshal(v["terms"]); string(by) != byCard {
+				t.Errorf("the draft's terms by Card: %s", by)
+			}
+		}
 		for _, c := range v["cards"].([]any) {
 			for _, l := range c.(map[string]any)["lines"].([]any) {
 				if l := l.(string); strings.ContainsAny(l, "0123456789@") && !strings.Contains(said, l) {
@@ -62,5 +75,24 @@ func TestEachTermOfACardIsReadBeforeItsSigned(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// Invariant: a draft says each Card's terms by its Card, in the words drawn, and says none for a Card KIFF drew no lines for
+// Category: authority
+// Attack: whoever takes the person's yes reads "all there" of a Card whose lines couldn't be written, or loses one of two Cards that say the same thing
+// Refused: that Card isn't named, a Card with no term of its own has an empty list, two alike each keep theirs, and with nothing drawn there is no list at all
+func TestTheTermsOfADraftAreSaidByCard(t *testing.T) {
+	cards := []map[string]any{{"id": "a", "lines": []string{"Read", "3 calls a day"}}, {"id": "b", "lines": []string{"Add", "3 calls a day"}},
+		{"id": "bare", "lines": []string{"Look"}}, {"id": "unworded"}}
+	terms := []cardTerm{{cardwords.Said{Words: "3 calls a day"}, "a", true}, {cardwords.Said{Words: "3 calls a day"}, "b", true}}
+	v := map[string]any{"category_lines": []map[string]any{{"category": "read"}}}
+	withTermsByCard(v, cards, terms)
+	if by, _ := json.Marshal(v["terms"]); string(by) != `{"a":["3 calls a day"],"b":["3 calls a day"],"bare":[]}` {
+		t.Errorf("by Card: %s", by)
+	}
+	none := map[string]any{}
+	if withTermsByCard(none, cards, terms); none["terms"] != nil {
+		t.Errorf("nothing drawn: %v", none["terms"])
 	}
 }

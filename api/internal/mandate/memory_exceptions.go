@@ -67,6 +67,13 @@ func (s *MemoryStore) Exceptions(_ context.Context, tenantID string, status Exce
 	return out, nil
 }
 
+func (s *MemoryStore) RanOut(ctx context.Context, tenantID string, since, now time.Time) ([]Exception, error) {
+	es, err := s.Exceptions(ctx, tenantID, "")
+	return slices.DeleteFunc(es, func(e Exception) bool {
+		return !e.Expired(now) || e.ExpiresAt == nil || e.ExpiresAt.Before(since) || e.ExpiresAt.After(now)
+	}), err
+}
+
 func (s *MemoryStore) Exception(_ context.Context, tenantID, id string) (Exception, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
