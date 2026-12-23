@@ -748,7 +748,7 @@ HIGHLEVEL_LOCATION_PAYMENTS_LIST_COUPONS	only looks, at its vendor's page
 HIGHLEVEL_LOCATION_PAYMENTS_LIST_INTEGRATION_PROVIDERS	only looks, at its vendor's page
 HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDERS	only looks, at its vendor's page
 HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_FULFILLMENT	only looks, at its vendor's page
-HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_NOTES	only looks, at its vendor's page
+HIGHLEVEL_LOCATION_PAYMENTS_LIST_ORDER_NOTES	to be read again: its vendor doesn't say what it answers
 HIGHLEVEL_LOCATION_PAYMENTS_LIST_SUBSCRIPTIONS	to be read again: its answer carries the payment company's own record, whole, and nothing lists what's in it
 HIGHLEVEL_LOCATION_PAYMENTS_LIST_TRANSACTIONS	to be read again: its answer carries the payment company's own record, whole, and nothing lists what's in it
 HUBSPOT_AUDIT_PIPELINE_CHANGES	only looks, as its row says

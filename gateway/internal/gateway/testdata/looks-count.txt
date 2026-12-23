@@ -1,11 +1,11 @@
 11334 looks
-8826 runs
+8825 runs
 1289 a word that says irreversible
 783 a verb no rule knows
 116 a reviewed row
 89 a reviewed row and a word that says irreversible
 73 a reviewed row and a verb no rule knows
-71 a word that says money
+72 a word that says money
 50 a reviewed row and a word that says money
 35 a verb that writes
 2 a reviewed row and a verb that writes
