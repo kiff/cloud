@@ -72,6 +72,11 @@ type ClassifyAnswer struct {
 	// Sheds: a call that sends only harmless arguments is a plain change
 	// (ClassRecord.Sheds). Class is what the others take.
 	Sheds bool `json:"sheds,omitempty"`
+	// RunsWith are the arguments a call of the tool may send and still be a
+	// plain change, which asks nobody: an event with none that invites, a sheet
+	// with its title alone. It is there only where the tool takes another too,
+	// so whoever asks for it can leave the rest out of what the taf may send.
+	RunsWith []string `json:"runs_with,omitempty"`
 }
 
 // ClassifyResponse is the route's answer: each tool asked for, in order,
@@ -161,7 +166,7 @@ func (g *Gateway) classify(w http.ResponseWriter, r *http.Request, signers []str
 			opens = json.RawMessage("[]")
 		}
 		out.Tools = append(out.Tools, ClassifyAnswer{VendorTool: a.VendorTool, Class: rec.Class, Opens: opens, Conditioned: rec.Conditioned || rec.HandsOut == HandsOutSome,
-			Unknown: rec.Unknown, Unproved: rec.Unproved, Floor: rec.Floor, Known: rec.Known, HandsOut: rec.HandsOut, Sheds: rec.Sheds})
+			Unknown: rec.Unknown, Unproved: rec.Unproved, Floor: rec.Floor, Known: rec.Known, HandsOut: rec.HandsOut, Sheds: rec.Sheds, RunsWith: a.tool().runsWith()})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
