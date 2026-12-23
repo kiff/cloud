@@ -538,7 +538,7 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 	// Only a computer asks, though this phone would do for its person's own session.
 	own := p
 	own.DeviceSessionID = "ds_own"
-	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_own", Subject: askSubject, Tenant: askTenant, TokenHash: [32]byte{9}, CreatedAt: r.now,
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_own", Subject: askSubject, Tenant: askTenant, TokenHash: [32]byte{0x4f, 0x77, 0x6e}, CreatedAt: r.now,
 		ExpiresAt: r.now.Add(time.Hour), DeviceID: askPhone, ApprovalMode: auth.ApprovalModeKey}); err != nil {
 		t.Fatal(err)
 	}
