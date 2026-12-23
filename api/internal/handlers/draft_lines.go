@@ -91,6 +91,8 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		pay        bool
 	}
 	merged := map[key]*calls{}
+	names := map[string]string{} // each action as its Card writes it
+	units := map[string]string{} // and the currency of its amounts
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -119,12 +121,14 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			if !drafted(g.Action) {
 				continue
 			}
+			names[strings.ToLower(g.Action)] = g.Action
 			zero := m.HoldsCallsOf(g.Action)
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
+			units[strings.ToLower(g.Action)] = tc.AmountUnit
 			gv := gateOfBeside(m, g, tc, beside, now)
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
@@ -179,10 +183,31 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			}
 		}
 	}
-	tools := make([]cardlines.Tool, 0, len(keys))
+	// One tool's calls of a category are one tool to its reader: where some run
+	// within their figures and others ask, it goes ahead, as its limits say.
+	titles := h.toolTitles(r, tenantID)
+	alike := map[string]int{} // how many tools read by each name
+	for action, name := range names {
+		names[action] = cardwords.Name(name, titles[name])
+		alike[strings.ToLower(names[action])]++
+	}
+	var tools []cardlines.Tool
+	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		tools = append(tools, cardlines.Tool{Category: k.category, Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay})
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Unit: units[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		if alike[strings.ToLower(t.Name)] > 1 {
+			t.Name += " · " + cardwords.ToolWords(k.action) // as a Card's own lines tell two apart
+		}
+		one := key{category: k.category, action: k.action}
+		i, ok := at[one]
+		if !ok {
+			at[one] = len(tools)
+			tools = append(tools, t)
+			continue
+		}
+		had := &tools[i]
+		had.Held, had.Shut = (had.Held || had.Shut) && (t.Held || t.Shut) && !(had.Shut && t.Shut), had.Shut && t.Shut
 	}
 	return cardlines.Draw(tools)
 }
@@ -207,11 +232,16 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 	return beside, nil
 }
 
-// saidMoneyRuns says whether a draft's stored lines told its owner that money
-// goes ahead.
-func saidMoneyRuns(raw json.RawMessage) bool {
+// saidMoneyRuns says of a tool whether a draft's stored lines told its owner
+// that its payments go ahead, in the currency unit.
+func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {
 	var lines []cardlines.Line
-	return json.Unmarshal(raw, &lines) == nil && slices.Contains(lines, cardlines.Line{Group: cardlines.GoesAhead, Category: "money"})
+	if json.Unmarshal(raw, &lines) != nil {
+		lines = nil
+	}
+	return func(action, unit string) bool {
+		return cardlines.Says(lines, cardlines.GoesAhead, "money", action, unit)
+	}
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its

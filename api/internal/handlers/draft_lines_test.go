@@ -3,13 +3,15 @@ package handlers
 import (
 	"context"
 	"encoding/json"
-	"github.com/kiff/cloud/api/internal/mandate"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // groupsOf is a draft's or preview's category lines as category → group
@@ -385,4 +387,61 @@ func TestADraftsLinesIgnoreAnotherAgentsCardInForce(t *testing.T) {
 	if groups, _ := groupsOf(t, out); groups["change"] != "goes_ahead" {
 		t.Errorf("another agent's refusing Card read on this draft: %v", groups)
 	}
+}
+
+// Invariant: a draft says of each tool what KIFF does with its calls, where a kind's tools don't all do the same
+// Category: words
+// Attack: a taf's Cards ask before each page it opens and let it read one, and its owner reads and signs "read or navigate,
+// results pages included: goes ahead"
+// Refused: the page opened asks, by its name, the page read goes ahead by its own, and the kind has no line
+func TestADraftNamesTheToolThatAsksBesideOneThatDoesnt(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"update_note": {Class: "read", Known: true, HandsOutRead: true}, "mystery_tool": {Class: "read", Known: true, HandsOutRead: true}}
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(tools))
+	one := func(id, action string, aggregates []map[string]any) map[string]any {
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": action}}, "aggregates": aggregates}
+	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{
+		one("rae-open", "update_note", []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}), one("rae-read", "mystery_tool", []map[string]any{{"quantity": "count", "limit": 500, "window": "calendar_day"}})}})
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, out)
+	}
+	var said []string
+	for _, l := range out["category_lines"].([]any) {
+		if l := l.(map[string]any); l["category"] == "read" {
+			said = append(said, l["group"].(string)+": "+l["words"].(string))
+		}
+	}
+	want := []string{"goes_ahead: " + cardwords.Name("mystery_tool", "") + ": goes ahead", "asks_first: " + cardwords.Name("update_note", "") + ": asks you first"}
+	if !slices.Equal(said, want) {
+		t.Errorf("the lines on reading: %q, want %q", said, want)
+	}
+}
+
+// Invariant: two tools that read by one name are told apart on their lines
+// Category: words
+// Attack: "Refund" from two shops, one running and one asking: "Refund: goes ahead" and "Refund: asks you first"
+// Refused: each adds its action in words, as a Card's own lines do
+func TestTwoToolsOfOneNameAreToldApart(t *testing.T) {
+	t.Parallel()
+	tools := classedTools{"update_note": {Class: "read", Known: true, HandsOutRead: true}, "mystery_tool": {Class: "read", Known: true, HandsOutRead: true}}
+	r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(titledTools{tools, map[string]string{"update_note": "Look it up", "mystery_tool": "look it up"}}))
+	one := func(id, action string, limit int) map[string]any {
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": []map[string]any{{"action": action}}, "aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
+	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{one("rae-a", "update_note", 0), one("rae-b", "mystery_tool", 500)}})
+	_, said := groupsOf(t, out)
+	if code != http.StatusCreated || !slices.Contains(said, "look it up · mystery tool: goes ahead") || !slices.Contains(said, "Look it up · update note: asks you first") {
+		t.Errorf("%d, they read %q", code, said)
+	}
+}
+
+// titledTools is classedTools with a title for some.
+type titledTools struct {
+	classedTools
+	titles map[string]string
+}
+
+func (t titledTools) ToolTitles(context.Context, string) (map[string]string, error) {
+	return t.titles, nil
 }

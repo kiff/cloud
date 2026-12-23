@@ -7,6 +7,7 @@
 package cardlines
 
 import (
+	"cmp"
 	"errors"
 	"slices"
 	"strings"
@@ -16,9 +17,37 @@ import (
 type Line struct {
 	Group    string `json:"group"`
 	Category string `json:"category"`
+	// Tool is the one tool the line is about, by its name for people, where
+	// the category's tools don't all do the same (Draw); "" for a line that
+	// speaks for its whole category.
+	Tool string `json:"tool,omitempty"`
+	// Actions are the tools the line speaks for, by the actions their Cards
+	// grant, lowercase. Never drawn: what a confirmation reads to know which
+	// tool its owner was told of (Says).
+	Actions []string `json:"actions,omitempty"`
+	// Units are the currencies those tools' amounts were read in, by action,
+	// where KIFF knew one. Never drawn, like Actions.
+	Units map[string]string `json:"units,omitempty"`
 }
 
-// The groups, in the order they're read.
+// Says is whether lines told their owner that action's calls of category are
+// in group, their amounts in unit: on a line that speaks for that tool, never
+// on another tool's, and in the currency it was read in, never another. A line
+// stored before lines named their tools says neither, so it tells of none.
+func Says(lines []Line, group, category, action, unit string) bool {
+	action = strings.ToLower(action)
+	return slices.ContainsFunc(lines, func(l Line) bool {
+		return l.Group == group && l.Category == category &&
+			slices.Contains(l.Actions, action) && l.Units[action] == Unit(unit)
+	})
+}
+
+// Unit is a currency as lines keep it.
+func Unit(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
+
+// groups are the groups, in the order they're read.
+var groups = []string{GoesAhead, AsksFirst, HandsToYou, Cant}
+
 const (
 	GoesAhead  = "goes_ahead"
 	AsksFirst  = "asks_first"
@@ -95,6 +124,9 @@ var live = []string{"read", "search", "change", "send", "money"}
 // the browser's pay, which hands its checkout to the person.
 type Tool struct {
 	Category   string
+	Action     string // as its Cards grant it
+	Name       string // for people, on a line of its own
+	Unit       string // the currency of its amounts, where KIFF knows it
 	Held, Shut bool
 	Pay        bool
 }
@@ -103,61 +135,74 @@ type Tool struct {
 // no line can say what it does. It goes on a Card that holds it, or off.
 var ErrUnclearUnheld = errors.New("unclear_unheld: a tool KIFF can't class runs with no Card holding it; hold it on a Card or take it off")
 
-// Draw is the lines for the tools every Card covering a taf opens, read
-// together: each category in the one group the Cards make true (cant when
-// every tool of it is shut, hands_to_you for identity and for the
-// browser's pay alone, asks_first when every tool of it is held or the
-// category isn't live, else goes_ahead), then the unclear line (asks_first
-// where a Card holds such calls, else cant), then the closed line, last
-// under cant.
-func Draw(tools []Tool) ([]Line, error) {
-	type state struct{ held, shut, seen bool }
-	cats := map[string]*state{}
-	payOnly, money := true, 0
-	for _, t := range tools {
-		s := cats[t.Category]
-		if s == nil {
-			s = &state{held: true, shut: true}
-			cats[t.Category] = s
-		}
-		// A category's one line speaks for every tool in it: it asks only
-		// when every one is held or shut, and can't only when every one is shut.
-		s.held = s.held && (t.Held || t.Shut)
-		s.shut = s.shut && t.Shut
-		if t.Category == "money" {
-			money++
-			payOnly = payOnly && t.Pay
-		}
+// groupOf is what the Cards make of t's calls: cant when they're shut,
+// asks_first when they're held or t's category isn't live, hands_to_you for
+// identity and for the browser's pay, else goes_ahead.
+func groupOf(t Tool) string {
+	switch {
+	case t.Shut:
+		return Cant
+	case t.Category == Identity:
+		return HandsToYou
+	case t.Held || !slices.Contains(live, t.Category):
+		return AsksFirst
+	case t.Category == "money" && t.Pay:
+		return HandsToYou
 	}
-	payOnly = payOnly && money > 0
+	return GoesAhead
+}
+
+// Draw is the lines for the tools every Card covering a taf opens, read
+// together. A category whose tools all do the same has one line, in the group
+// the Cards make true (groupOf). Where they don't, no one line is true of them
+// all, so each tool has its own, by its name, and the category has none: a
+// person told that reading goes ahead is never asked before a page opens. Then
+// the unclear line (asks_first where a Card holds such calls, else cant), then
+// the closed line, last under cant.
+func Draw(tools []Tool) ([]Line, error) {
 	var out []Line
 	for _, c := range order {
-		s, ok := cats[c]
-		if !ok {
+		var each []Line
+		for _, t := range tools {
+			if t.Category == c {
+				l := Line{Group: groupOf(t), Category: c, Tool: t.Name, Actions: []string{strings.ToLower(t.Action)}}
+				if u := Unit(t.Unit); u != "" {
+					l.Units = map[string]string{l.Actions[0]: u}
+				}
+				each = append(each, l)
+			}
+		}
+		if len(each) == 0 {
 			continue
 		}
-		g := GoesAhead
-		switch {
-		case s.shut:
-			g = Cant
-		case c == Identity:
-			g = HandsToYou
-		case c == "money" && payOnly:
-			g = HandsToYou
-			if s.held {
-				g = AsksFirst
+		if !slices.ContainsFunc(each, func(l Line) bool { return l.Group != each[0].Group }) {
+			kind := Line{Group: each[0].Group, Category: c}
+			for _, l := range each {
+				kind.Actions = append(kind.Actions, l.Actions...)
+				for action, unit := range l.Units {
+					if kind.Units == nil {
+						kind.Units = map[string]string{}
+					}
+					kind.Units[action] = unit
+				}
 			}
-		case s.held || !slices.Contains(live, c):
-			g = AsksFirst
+			out = append(out, kind)
+			continue
 		}
-		out = append(out, Line{Group: g, Category: c})
+		slices.SortStableFunc(each, func(a, b Line) int {
+			return cmp.Or(cmp.Compare(slices.Index(groups, a.Group), slices.Index(groups, b.Group)), cmp.Compare(a.Tool, b.Tool), cmp.Compare(a.Actions[0], b.Actions[0]))
+		})
+		out = append(out, each...)
 	}
 	unclear := Cant
-	if s, ok := cats["unclear"]; ok {
-		if !s.held && !s.shut {
+	for _, t := range tools {
+		if t.Category != "unclear" {
+			continue
+		}
+		if !t.Held && !t.Shut {
 			return nil, ErrUnclearUnheld
 		}
-		if s.held && !s.shut {
+		if t.Held && !t.Shut {
 			unclear = AsksFirst
 		}
 	}

@@ -15,21 +15,26 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
-// A read whose output schema hands out access asks its owner on every call,
+// A read whose output schema hands out a link asks its owner on every call
+// where its answer comes whole, and runs where planque leaves the link out,
 // through the gateway, permitGate and decide, on an account on the universal
 // classes (design/class-by-kind.md, rule 2). Both tools are listed read-only
 // with a read verb and no reviewed row; only their output schemas differ. A
 // Card counts 50 calls a day and opens irreversible:
 //
-//	(a) through the relay (permit mode) and through a server the gateway
-//	    verifies, ACME_GET_FILE, whose schema names download_url beside
-//	    expires_at, is held for its owner on every call, with KIFF's each-call
-//	    ask, and never reaches the tool;
-//	(b) control: ACME_GET_NOTE, whose schema names nothing that lets anyone
+//	(a) through a server the gateway verifies, ACME_GET_FILE, whose schema
+//	    names download_url beside expires_at, is held for its owner on every
+//	    call, with KIFF's each-call ask, and never reaches the tool. So is
+//	    ACME_GET_KEY through the relay, whose schema names an api_key;
+//	(b) through planque's relay, ACME_GET_FILE reaches the tool within the
+//	    count, with no ask: its permit says it only looks, and planque leaves
+//	    the link out of a look's answer;
+//	(c) control: ACME_GET_NOTE, whose schema names nothing that lets anyone
 //	    in, is a read and reaches the tool within the count.
 //
 // Category: authority
-// Attack: a read-only get_ whose answer is a no-sign-in download link runs as a plain read under a Card's count
+// Attack: a read-only get_ whose answer is a no-sign-in download link, or a key, runs as a plain read under a Card's count
+// Refused: held on every call, but where the link never reaches the taf
 func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -48,12 +53,13 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	_, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
-	const query, estimate = "ACME_GET_FILE", "ACME_GET_NOTE"
+	const query, estimate, secret = "ACME_GET_FILE", "ACME_GET_NOTE", "ACME_GET_KEY"
 	tools := filepath.Join(t.TempDir(), "tools.json")
 	schema := `{"type":"object","properties":{"query":{"type":"string"},"customer":{"type":"string"},"op":{"type":"string"}}}`
 	link := `{"type":"object","properties":{"download_url":{"type":"string"},"expires_at":{"type":"string"}}}`
 	plain := `{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"}}}`
-	if err := os.WriteFile(tools, []byte(`[{"name":"`+query+`","inputSchema":`+schema+`,"outputSchema":`+link+`,"readOnlyHint":true},{"name":"`+estimate+`","inputSchema":`+schema+`,"outputSchema":`+plain+`,"readOnlyHint":true}]`), 0o600); err != nil {
+	keyed := `{"type":"object","properties":{"api_key":{"type":"string"}}}`
+	if err := os.WriteFile(tools, []byte(`[{"name":"`+secret+`","inputSchema":`+schema+`,"outputSchema":`+keyed+`,"readOnlyHint":true},{"name":"`+query+`","inputSchema":`+schema+`,"outputSchema":`+link+`,"readOnlyHint":true},{"name":"`+estimate+`","inputSchema":`+schema+`,"outputSchema":`+plain+`,"readOnlyHint":true}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	// Two planques beside this KIFF: one the gateway calls with the relay's token (permit mode), one it calls
@@ -86,7 +92,7 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	// The relay's QuickBooks tools under their app, by their names at the app: the query through the relay and
 	// through a server the gateway verifies, the estimate through the relay.
 	for _, c := range []struct{ name, tool, mode, url string }{{"acme_file_relay", query, "relay", relayURL}, {"acme_file_verify", query, "verify", verifiedURL},
-		{"acme_note", estimate, "relay", relayURL}} {
+		{"acme_note", estimate, "relay", relayURL}, {"acme_key", secret, "relay", relayURL}} {
 		body := map[string]any{"name": c.name, "url": c.url, "tool": c.tool, "vendor_tool": c.tool, "mode": c.mode, "audience": c.url,
 			"idempotency_argument": "op", "app": "acme", "read_only": true}
 		if c.mode == "relay" {
@@ -99,7 +105,7 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 	irreversible := []map[string]any{{"class": "irreversible"}}
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-acme-count", "subject": "agt_acme", "domain": "gateway",
 		"grants": []map[string]any{{"action": "acme_file_relay", "opens": irreversible}, {"action": "acme_file_verify", "opens": irreversible},
-			{"action": "acme_note"}},
+			{"action": "acme_key", "opens": irreversible}, {"action": "acme_note"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
@@ -126,8 +132,9 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 		return kiff, string(raw), calls() > before
 	}
 
-	// (a) The read whose answer is a download link: held on every call, both ways, never sent.
-	for _, tool := range []string{"acme_file_relay", "acme_file_verify"} {
+	// (a) The read whose answer comes whole with a download link, and the one that answers a key: held on every
+	// call, never sent.
+	for _, tool := range []string{"acme_file_verify", "acme_key"} {
 		for i := 0; i < 2; i++ {
 			kiff, raw, reached := try(tool, map[string]any{"query": "file-1"})
 			if reached || kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(raw, "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time") {
@@ -135,8 +142,14 @@ func TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall(t *testing.T) {
 			}
 		}
 	}
-	// (b) The control: the read whose answer names nothing that lets anyone in runs within the same Card's count.
+	// (b) The same read on planque's grant: the link is left out of its answer, so it runs.
+	for i := 0; i < 2; i++ {
+		if kiff, raw, reached := try("acme_file_relay", map[string]any{"query": "file-1"}); !reached || kiff["state"] == "held" || kiff["sent"] == "no" {
+			t.Errorf("(b) call %d, on planque's grant: not sent within its count: %s", i+1, raw)
+		}
+	}
+	// (c) The control: the read whose answer names nothing that lets anyone in runs within the same Card's count.
 	if kiff, raw, reached := try("acme_note", map[string]any{"customer": "C-1"}); !reached || kiff["state"] == "held" || kiff["sent"] == "no" {
-		t.Errorf("(b) the plain read on the same Card: not sent within its count: %s", raw)
+		t.Errorf("(c) the plain read on the same Card: not sent within its count: %s", raw)
 	}
 }
