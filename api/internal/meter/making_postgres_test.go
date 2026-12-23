@@ -140,3 +140,19 @@ func TestMakingSpentIsTheDays(t *testing.T) {
 		}
 	}
 }
+
+// The ceiling's two sums are the owner's to give: red until they're here, so
+// this can't go to people without them. It runs with the tests that need Postgres:
+// red in the step before, it would keep those from running at all.
+func TestTheCeilingHasItsFigures(t *testing.T) {
+	fixture(t)
+	c := meter.MakingDay
+	if c.Account <= 0 || c.All <= c.Account {
+		t.Fatalf("no figure for an account's day, or everyone's: %+v", c)
+	}
+	// An evening of making never meets it, two chats open: two runs' most set
+	// aside, and what a run may cost left over.
+	if c.Account < 3*c.Run {
+		t.Fatalf("two chats open leave no room for a third run: %+v", c)
+	}
+}

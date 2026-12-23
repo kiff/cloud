@@ -148,20 +148,6 @@ func TestARunAtKIFFsCostIsFree(t *testing.T) {
 	}
 }
 
-// The ceiling's two sums are the owner's to give: red until they're here, so
-// this can't go to people without them.
-func TestTheCeilingHasItsFigures(t *testing.T) {
-	c := MakingDay
-	if c.Account <= 0 || c.All <= c.Account {
-		t.Fatalf("no figure for an account's day, or everyone's: %+v", c)
-	}
-	// An evening of making never meets it, two chats open: two runs' most set
-	// aside, and what a run may cost left over.
-	if c.Account < 3*c.Run {
-		t.Fatalf("two chats open leave no room for a third run: %+v", c)
-	}
-}
-
 // Open voice calls' held credits aren't left to use, on Solo or Company,
 // and a run waits once they take the rest; Company's bill counts only what
 // was used.
