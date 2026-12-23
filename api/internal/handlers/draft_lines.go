@@ -92,6 +92,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	}
 	merged := map[key]*calls{}
 	names := map[string]string{} // each action as its Card writes it
+	units := map[string]string{} // and the currency of its amounts
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -127,6 +128,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
+			units[strings.ToLower(g.Action)] = tc.AmountUnit
 			gv := gateOfBeside(m, g, tc, beside, now)
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
@@ -193,7 +195,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Unit: units[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
 		if alike[strings.ToLower(t.Name)] > 1 {
 			t.Name += " · " + cardwords.ToolWords(k.action) // as a Card's own lines tell two apart
 		}
@@ -231,13 +233,15 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 }
 
 // saidMoneyRuns says of a tool whether a draft's stored lines told its owner
-// that its payments go ahead.
-func saidMoneyRuns(raw json.RawMessage) func(action string) bool {
+// that its payments go ahead, in the currency unit.
+func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {
 	var lines []cardlines.Line
 	if json.Unmarshal(raw, &lines) != nil {
 		lines = nil
 	}
-	return func(action string) bool { return cardlines.Says(lines, cardlines.GoesAhead, "money", action) }
+	return func(action, unit string) bool {
+		return cardlines.Says(lines, cardlines.GoesAhead, "money", action, unit)
+	}
 }
 
 // categoryLinesView is a draft's stored lines in w's words, each with its
