@@ -263,7 +263,7 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 		return err
 	}
 	if d.By == ByCardLimits {
-		if err := s.withinLimits(ctx, tx, c, d.Limits, now); err != nil {
+		if err := withinLimits(ctx, tx, c, d.Limits, now); err != nil {
 			return err
 		}
 	}
@@ -295,7 +295,7 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 // Card that asks above a figure, a purchase over it or past its totals and
 // counts. The limits past which nothing buys are underCard's, for every
 // decision.
-func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits, now time.Time) error {
+func withinLimits(ctx context.Context, tx Querier, c Case, l Limits, now time.Time) error {
 	// A force capture or an over-capture on one of its purchases pauses the
 	// Card's buying until the owner resumes it, and a capture on a card no
 	// case issued pauses every Card of the account (AllCards).
@@ -401,6 +401,13 @@ func inRoom(ctx context.Context, q Querier, c Case, l Limits, now time.Time, ove
 // decision checks again in its own transaction.
 func (s *Store) OverCard(ctx context.Context, c Case, l Limits) error {
 	return underCard(ctx, s.Pool, c, l, s.now())
+}
+
+// Alone says whether the Card would decide a held case by itself as its limits
+// stand: ErrOutsideLimits is one that waits for its owner. It reserves nothing,
+// as OverCard doesn't.
+func (s *Store) Alone(ctx context.Context, c Case, l Limits) error {
+	return withinLimits(ctx, s.Pool, c, l, s.now())
 }
 
 // Refuse ends a held case the owner refused. No room was reserved.
