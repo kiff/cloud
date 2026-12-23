@@ -200,6 +200,18 @@ func TestAReadRowOnAToolHeldAsUnknownIsListed(t *testing.T) {
 			if _, unknown := ruleClassBy(ct); !unknown {
 				continue
 			}
+			if tool.Looks != nil {
+				// Its row says which vendor call it makes: a read on one of
+				// planque's grants (onlyLooksAt), and held as unknown anywhere else.
+				if c, by := ClassifyBy(ct); c != ClassIrreversible || by != ClassByUnknown {
+					t.Errorf("%s %s, not on one of planque's grants: %s by %q", tb.App, tool.Name, c, by)
+				}
+				ct.Planque = true
+				if c, by := ClassifyBy(ct); c != ClassRead || by != "" {
+					t.Errorf("%s %s: %s by %q, want the read its row says", tb.App, tool.Name, c, by)
+				}
+				continue
+			}
 			found = append(found, tb.App+" "+tool.Name)
 			if c, by := ClassifyBy(ct); c != ClassIrreversible || by != ClassByUnknown {
 				t.Errorf("%s %s: its read row made it %s by %q; a row only raises, so it stays irreversible by unknown", tb.App, tool.Name, c, by)
