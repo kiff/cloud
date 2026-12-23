@@ -135,7 +135,17 @@
    "name": "GOOGLESUPER_GET_DOCUMENT",
    "class": "read",
    "kind": "read",
-   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque).",
+   "looks": {
+    "call": "GET /v1/documents/{documentId}",
+    "page": "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get",
+    "known": "matched",
+    "inputs": [
+     "document_id",
+     "include_tabs_content",
+     "suggestions_view_mode"
+    ]
+   }
   },
   {
    "name": "GOOGLESUPER_GET_DOCUMENT_BY_ID",
@@ -638,6 +648,54 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers a sum, average, count, minimum, maximum or percentage over a Sheets column, across all rows or the rows a filter picks: one figure computed from cells the connection can read. It carries no token and no file. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLESUPER_LIST_CALENDARS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's calendarList.list: the calendars the person sees.",
+   "looks": {
+    "call": "GET /calendar/v3/users/me/calendarList",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "GOOGLESUPER_GET_CALENDAR",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's calendars.get: one calendar's name, place and time zone.",
+   "looks": {
+    "call": "GET /calendar/v3/calendars/{calendarId}",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "GOOGLESUPER_FIND_FOLDER",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Drive's files.list, folders alone.",
+   "looks": {
+    "call": "GET /drive/v3/files",
+    "page": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+    "known": "matched",
+    "inputs": [
+     "full_text_contains",
+     "full_text_not_contains",
+     "modified_after",
+     "name_contains",
+     "name_exact",
+     "name_not_contains",
+     "page_size",
+     "page_token",
+     "parent_folder_id",
+     "starred"
+    ]
+   }
   }
  ]
 }

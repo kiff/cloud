@@ -81,6 +81,20 @@ jobs:
           grep -q '^KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}$' "$RUNNER_TEMP/command.txt"
           KIFF_PICTURE_HOSTS=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/picture-hosts.txt"
           grep -q '^KIFF_PICTURE_HOSTS="on"$' "$RUNNER_TEMP/picture-hosts.txt"
+          # tafs cloud's public key reaches api.env: unset, written empty (no sealed claim); set, as given; another shape
+          # stops the deploy (exit 2), a second line included.
+          grep -q '^KIFF_TAFS_CLOUD_CLAIM_KEY=\${KIFF_TAFS_CLOUD_CLAIM_KEY}$' "$RUNNER_TEMP/command.txt"
+          grep -q '^KIFF_TAFS_CLOUD_CLAIM_KEY=""$' "$RUNNER_TEMP/command.txt"
+          key="k1:$(printf 'A%.0s' {1..43})"
+          KIFF_TAFS_CLOUD_CLAIM_KEY="$key" bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/claim-key.txt"
+          grep -q "^KIFF_TAFS_CLOUD_CLAIM_KEY=\"$key\"$" "$RUNNER_TEMP/claim-key.txt"
+          for bad in "${key#k1:}" "${key}A" "$(printf '%s\nKIFF_ENV=x' "$key")"; do
+            set +e
+            KIFF_TAFS_CLOUD_CLAIM_KEY="$bad" bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1
+            code=$?
+            set -e
+            [ "$code" = 2 ] || { echo "a claim key of the wrong shape answered $code, want 2"; exit 1; }
+          done
           # KIFF's safety ceiling on accept reaches api.env the same way: unset, written empty (off); "on", as given.
           grep -q '^KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}$' "$RUNNER_TEMP/command.txt"
           grep -q '^KIFF_GUARD_ON_ACCEPT_TENANTS=\${KIFF_GUARD_ON_ACCEPT_TENANTS}$' "$RUNNER_TEMP/command.txt"
@@ -270,6 +284,9 @@ jobs:
       KIFF_STORE_STATE: ${{ vars.KIFF_STORE_STATE }}
       # Product pictures from any site: KIFF_PICTURE_HOSTS=on serves the API's picture-host and thumb routes. Off, neither is.
       KIFF_PICTURE_HOSTS: ${{ vars.KIFF_PICTURE_HOSTS }}
+      # tafs cloud's public key, which seals the claim of Coach's first draft from a session that can't approve. Its private
+      # half is tafs cloud's alone. Unset: no such claim is given.
+      KIFF_TAFS_CLOUD_CLAIM_KEY: ${{ secrets.KIFF_TAFS_CLOUD_CLAIM_KEY }}
       # The hosts a computer's ask to its phone may name: KIFF's API host and tafs cloud's, each a bare host. Unset: none,
       # and every ask is refused.
       KIFF_ASK_HOST_KIFF: ${{ vars.KIFF_ASK_HOST_KIFF }}
