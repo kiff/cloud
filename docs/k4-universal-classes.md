@@ -904,3 +904,18 @@ they share; an event reaches somebody only when it has guests. A call that doesn
 
 Held by `TestACallIsHeldForWhatItSends`, `TestAToolSaysWhichOfItsCallsAreHeld`, `TestEveryRowThatShedsIsOneThatWasRead` and
 `TestAToolHeldForAnArgumentSaysWhichCallsAsk`.
+
+## A tool with an argument held
+
+Some tools are classed by a worst case that one argument switches off. Adding rows to a sheet can write over the cells
+below the table, unless the vendor is told to insert them.
+
+- **The reviewed row says so** in `when_fixed`: the value, the class it leaves (a plain write, never less), and where
+  that's written in the vendor's reference.
+- **KIFF sends that value on every call,** and a call that sets the argument, in any spelling, to another is refused.
+- **Only where KIFF can know that the vendor gets it:** the tool's schema lists that value, and its relay says
+  `vendor_args`. Anything else keeps the row's own class: a tool the vendor marks destructive, one whose relay or
+  connection sets something itself, a schema that can't be read.
+- **Today:** `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, with `insertDataOption` held at `INSERT_ROWS`, and
+  `valueInputOption` at `RAW`: text a taf copies from a mail is stored as text, never as a formula that could send the
+  sheet's other cells away.

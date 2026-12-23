@@ -110,7 +110,7 @@ func (t Tool) reachesUnbound() bool {
 	if t.RecipientLookup != nil || t.ReadOnly {
 		return false
 	}
-	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.invoiceAsk != nil {
+	if tt, ok := tableEntry(t.App, t.rowName()); ok && tt.invoiceAsk != nil {
 		return false
 	}
 	// Its words as the rules read them (ruleName: sendEmail is send_email),
