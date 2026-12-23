@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -57,6 +58,7 @@ func TestAToolHeldForAnArgumentSaysWhichCallsAsk(t *testing.T) {
 // Refused: an app nobody named is named by nobody: the line then speaks of its kind alone
 func TestADraftsLinesNameTheApp(t *testing.T) {
 	t.Parallel()
+	var served []map[string]any
 	draw := func(event tooloutcome.ToolClass) []string {
 		r := newDraftRigOn(t, stubDomainSource{yaml: linesYAML}, WithMandatesToolTitles(classedTools{"update_note": event,
 			"mystery_tool": {Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}}))
@@ -70,7 +72,9 @@ func TestADraftsLinesNameTheApp(t *testing.T) {
 			t.Fatalf("%d %v", rr.Code, out)
 		}
 		var said []string
+		served = nil
 		for _, l := range out["category_lines"].([]any) {
+			served = append(served, l.(map[string]any))
 			said = append(said, l.(map[string]any)["words"].(string))
 		}
 		return said
@@ -83,6 +87,9 @@ func TestADraftsLinesNameTheApp(t *testing.T) {
 	bin := tooloutcome.ToolClass{Class: "delete", Known: true, HandsOutRead: true, AppName: "Google Calendar"}
 	if got := draw(bin); got[1] != "Delete something in Google Calendar: goes ahead" {
 		t.Errorf("a delete the person opened and counted: %q", got)
+	}
+	if l := served[1]; l["act"] != "delete" || l["category"] != "change" || !reflect.DeepEqual(l["apps"], []any{"Google Calendar"}) {
+		t.Errorf("a delete as an app reads it: %v", l)
 	}
 	date.AppName = ""
 	if got := draw(date); got[1] != "Change something: goes ahead" {

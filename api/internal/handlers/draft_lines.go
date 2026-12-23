@@ -268,6 +268,12 @@ func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
 	out := make([]map[string]any, len(lines))
 	for i, l := range lines {
 		out[i] = map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		if len(l.Apps) > 0 {
+			out[i]["apps"] = l.Apps
+		}
+		if l.Act != "" {
+			out[i]["act"] = l.Act
+		}
 	}
 	return out
 }
