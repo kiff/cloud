@@ -24,6 +24,7 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 		if !ok || group == "" {
 			return nil, fmt.Errorf("a group %q, which KIFF has no words for", l.Group)
 		}
+		l.Tool = phoneName(l, w)
 		switch {
 		case l.Tool != "" && l.Category == cardlines.DataOut:
 			// Only what lets data leave, of a tool whose other calls have a line of their own: named alone, "Read an

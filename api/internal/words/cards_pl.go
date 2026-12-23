@@ -8,8 +8,17 @@ func init() {
 	pl.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(bez waluty)",
 
-		UpToEach:          func(amount string) string { return "do " + amount + " na wywołanie" },
-		AtMost:            func(total string) string { return "czyli najwyżej " + total },
+		UpToEach:    func(amount string) string { return "do " + amount + " na wywołanie" },
+		AtMost:      func(total string) string { return "czyli najwyżej " + total },
+		PhoneNotice: "Dzwoniący muszą wiedzieć, że na tej linii odpowiada AI, kim jesteś i jak się z tobą skontaktować, po co przyjmowane są ich połączenia, jak są przechowywane i jakie mają prawa. Zatwierdzając, potwierdzasz, że opublikujesz tę informację, zanim podasz numer.",
+		PhoneClaim: func(number, credits string) string {
+			return number + ": kredyty miesięcznie: " + credits + ", dopóki go nie oddasz. Twoje „tak” zajmuje ten numer jeden raz: kredyty za pierwszy miesiąc pozostają oczekujące i są pobierane dopiero, gdy numer będzie Twój."
+		},
+		PhoneRelease: func(number string) string {
+			return "Oddanie numeru " + number + " za każdym razem wymaga Twojej zgody i nie da się go cofnąć."
+		},
+		PhoneClaimName:    "Uzyskanie numeru telefonu",
+		PhoneReleaseName:  "Oddanie numeru telefonu",
 		LabelSep:          ": ",
 		ListSep:           ", ",
 		MoreAsksFirst:     "; powyżej tego najpierw Cię zapyta",

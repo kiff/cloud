@@ -60,6 +60,10 @@ type Grant struct {
 	// time, never that it runs on its own. It isn't one of the Card's terms:
 	// KIFF sets it from the gate when it writes the lines.
 	EveryCallAsks bool
+	// Runs: KIFF's served gate says that every one of the grant's calls goes
+	// ahead within the Card's limits, and none asks. False where it doesn't, or
+	// where KIFF served none. Set as EveryCallAsks is.
+	Runs bool
 	// HomeBeside: on a Card that refuses past its limits, another Card read
 	// beside it comes home for this grant's calls (mandate.HomeBeside), so
 	// KIFF's ask on them is held for the owner, never refused: its openings
@@ -363,10 +367,17 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			}
 			action += " · " + line
 		}
-		if len(caps) > 0 || len(side) > 0 || g.Resources != nil {
+		phone, notice, isPhone := phoneLines(c, g, w)
+		switch {
+		case isPhone:
+			term(phone, g.Action)
+		case len(caps) > 0 || len(side) > 0 || g.Resources != nil:
 			term(action, g.Action)
-		} else {
+		default:
 			byKind(action)
+		}
+		if notice != "" {
+			term(notice, g.Action)
 		}
 		line, err := youSaid(g, name, c, w)
 		if err != nil {
