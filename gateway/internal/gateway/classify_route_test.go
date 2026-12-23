@@ -241,18 +241,24 @@ func TestAGuideWriteWithAReadVerbIsNeverARead(t *testing.T) {
 	}
 }
 
-// A read whose app hands out access by what a call sends is answered as a
+// A read whose app hands out a key by what a call sends is answered as a
 // read only for the call that doesn't send it: conditioned, and each call
-// classed again, pinned arguments included.
+// classed again, pinned arguments included. Where it's a link that the call
+// asks for, planque leaves it out of the look, so each call stays a read.
 func TestAReadThatHandsOutByItsArgumentIsConditionedAndRaisedPerCall(t *testing.T) {
 	wrike := ClassifyTool{VendorTool: "WRIKE_GET_TASK_ATTACHMENTS", App: "wrike", ReadOnlyHint: true, Description: "Gets a task's attachments.",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"taskId":{"type":"string"},"withUrls":{"type":"boolean"}}}`)}
 	zoho := ClassifyTool{VendorTool: "ZOHO_BOOKS_GET_ESTIMATE", App: "zoho-books", ReadOnlyHint: true, Description: "Gets an estimate.",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"estimate_id":{"type":"string"},"accept":{"type":"string"}}}`)}
-	out := classifyOK(t, wrike, zoho)
-	for _, a := range out.Tools {
-		if a.Class != string(ClassRead) || !a.Conditioned || a.HandsOut != HandsOutSome {
-			t.Errorf("%s: %+v, want a conditioned read that hands out on some calls", a.VendorTool, a)
+	secrets := ClassifyTool{VendorTool: "STRIPE_LIST_APPS_SECRETS", App: "stripe", ReadOnlyHint: true, Description: "Lists the app's secrets.",
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"scope_type":{"type":"string"}}}`)}
+	for i, a := range classifyOK(t, wrike, zoho, secrets).Tools {
+		want, conditioned := HandsOutNone, false
+		if i == 2 {
+			want, conditioned = HandsOutSome, true
+		}
+		if a.Class != string(ClassRead) || a.Floor != string(ClassRead) || a.Conditioned != conditioned || a.HandsOut != want {
+			t.Errorf("%s: %+v, want a read that hands out on %s of its calls", a.VendorTool, a, want)
 		}
 	}
 	for _, c := range []struct {
@@ -262,12 +268,15 @@ func TestAReadThatHandsOutByItsArgumentIsConditionedAndRaisedPerCall(t *testing.
 		pinned string
 		raised bool
 	}{
-		{"Wrike withUrls true, a boolean", wrike, map[string]any{"taskId": "T1", "withUrls": true}, "", true},
+		{"Wrike withUrls true, a boolean", wrike, map[string]any{"taskId": "T1", "withUrls": true}, "", false},
 		{"Wrike with no withUrls", wrike, map[string]any{"taskId": "T1"}, "", false},
-		{"Wrike withUrls pinned", wrike, map[string]any{"taskId": "T1"}, `{"withUrls":true}`, true},
-		{"Zoho accept PDF", zoho, map[string]any{"estimate_id": "E1", "accept": "PDF"}, "", true},
+		{"Wrike withUrls pinned", wrike, map[string]any{"taskId": "T1"}, `{"withUrls":true}`, false},
+		{"Zoho accept PDF", zoho, map[string]any{"estimate_id": "E1", "accept": "PDF"}, "", false},
 		{"Zoho accept json", zoho, map[string]any{"estimate_id": "E1", "accept": "json"}, "", false},
-		{"Zoho accept pdf pinned", zoho, map[string]any{"estimate_id": "E1"}, `{"accept":"pdf"}`, true},
+		{"Stripe's secrets, their plaintext asked for", secrets, map[string]any{"scope_type": "account", "expand": []any{"data.payload"}}, "", true},
+		{"Stripe's secrets without it", secrets, map[string]any{"scope_type": "account"}, "", false},
+		{"Stripe's secrets, their plaintext pinned", secrets, map[string]any{"scope_type": "account"}, `{"expand":["data.payload"]}`, true},
+		{"Zoho accept pdf pinned", zoho, map[string]any{"estimate_id": "E1"}, `{"accept":"pdf"}`, false},
 	} {
 		tool := c.tool.tool()
 		if c.pinned != "" {
