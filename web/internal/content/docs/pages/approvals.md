@@ -10,7 +10,8 @@ it. Nothing is sent to the tool until someone answers.
 ## How long a call waits
 
 Each Card sets the wait: **a day** by default, from 1 minute to 7
-days. Silence never approves: if nobody answers in time, the call is
+days. Its lines say it. A Card signed when the default was 10 minutes
+keeps 10 minutes until you change it. Silence never approves: if nobody answers in time, the call is
 refused, a late answer is not accepted, and the agent must ask again.
 
 ## Where you hear about it
