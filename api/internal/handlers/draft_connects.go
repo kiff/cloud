@@ -120,8 +120,13 @@ func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftI
 		return http.StatusForbidden, map[string]string{"error": "critical_key_required",
 			"message": "this connects " + appsOf(d.Connects) + " as well: approve it on your phone, with its fingerprint or face"}
 	}
-	err = h.drafts.Sign(r.Context(), id.Tenant, draftID, version, agentdrafts.Approval{DeviceID: id.DeviceID, Method: r.Method, URI: r.URL.RequestURI(),
-		Body: string(body), SignedAt: at, Signature: sig}, h.now())
+	yes := agentdrafts.Approval{DeviceID: id.DeviceID, Method: r.Method, URI: r.URL.RequestURI(), Body: string(body), SignedAt: at, Signature: sig}
+	// Kept only if it's the message planque may have checked (DeviceVerifyHandler.verify): a query on the address would issue the Cards
+	// and connect nothing.
+	if !draftConfirmMessage(string(auth.RequestMessage(id.Tenant, yes.Method, yes.URI, body, yes.SignedAt)), id.Tenant) {
+		return http.StatusBadRequest, draftError("a draft that connects an app is confirmed at its own address, with nothing after it")
+	}
+	err = h.drafts.Sign(r.Context(), id.Tenant, draftID, version, yes, h.now())
 	if err != nil {
 		return draftStatus(err), draftError(draftMessage(err))
 	}

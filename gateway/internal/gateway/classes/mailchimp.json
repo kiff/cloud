@@ -8,14 +8,19 @@
   "A read whose answer carries a File Manager file's full_size_url hands out access: Mailchimp makes that link so contacts with no account open the file, so it opens with no Mailchimp sign-in. It asks every call, as the export's download_url does."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "MAILCHIMP_CAMPAIGN_ABUSE_REPORT_DETAILS",
    "MAILCHIMP_CAMPAIGN_STATISTICS_FEEDBACK",
+   "MAILCHIMP_GET_ACCOUNT_EXPORT_INFO",
+   "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
    "MAILCHIMP_GET_CAMPAIGN_SEND_CHECKLIST",
+   "MAILCHIMP_GET_FILE",
    "MAILCHIMP_GET_MEMBER_INFO",
    "MAILCHIMP_GET_MEMBER_NOTE",
    "MAILCHIMP_GET_UNSUBSCRIBED_MEMBER",
+   "MAILCHIMP_LIST_ACCOUNT_EXPORTS",
+   "MAILCHIMP_LIST_BATCH_REQUESTS",
    "MAILCHIMP_LIST_MEMBERS_INFO",
    "MAILCHIMP_LIST_MEMBERS_IN_SEGMENT",
    "MAILCHIMP_LIST_MEMBER_EVENTS",
@@ -23,6 +28,7 @@
    "MAILCHIMP_LIST_MEMBER_TAGS",
    "MAILCHIMP_LIST_RECENT_MEMBER_NOTES",
    "MAILCHIMP_LIST_SENDING_DOMAINS",
+   "MAILCHIMP_LIST_STORED_FILES",
    "MAILCHIMP_LIST_UNSUBSCRIBED_MEMBERS",
    "MAILCHIMP_PING",
    "MAILCHIMP_SEARCH_MEMBERS",
@@ -78,6 +84,8 @@
   {
    "name": "MAILCHIMP_LIST_BATCH_REQUESTS",
    "hands_out": "link",
+   "link_in": ["response_body_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but each batch it lists carries a response_body_url: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access to every batch of the last seven days."
@@ -85,6 +93,8 @@
   {
    "name": "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
    "hands_out": "link",
+   "link_in": ["response_body_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Its answer carries the batch's response_body_url once it's done: a signed link to the archive of every operation's results, subscriber records included, that opens with no sign-in for ten minutes. It hands out access."
@@ -92,6 +102,8 @@
   {
    "name": "MAILCHIMP_LIST_ACCOUNT_EXPORTS",
    "hands_out": "link",
+   "link_in": ["download_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Lists the account's exports (GET /account-exports), each finished one with its download_url. Mailchimp's reference says of download_url: \"If the export is finished, the download URL for an export. URLs are only valid for 90 days after the export completes.\" Anyone holding the link downloads the file with no Mailchimp sign-in. An account export holds the account's audiences (contacts and their data), campaigns, reports and the rest it was asked for. It hands out access to every finished export at once."
@@ -99,6 +111,8 @@
   {
    "name": "MAILCHIMP_GET_ACCOUNT_EXPORT_INFO",
    "hands_out": "link",
+   "link_in": ["download_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers one export (GET /account-exports/{export_id}) with its download_url once it's finished. Mailchimp's reference says of download_url: \"If the export is finished, the download URL for an export. URLs are only valid for 90 days after the export completes.\" Anyone holding the link downloads the file with no Mailchimp sign-in. An account export holds the account's audiences (contacts and their data), campaigns, reports and the rest it was asked for. It hands out access."
@@ -113,6 +127,8 @@
   {
    "name": "MAILCHIMP_LIST_STORED_FILES",
    "hands_out": "link",
+   "link_in": ["full_size_url", "thumbnail_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it lists the File Manager's files (GET /file-manager/files), each with its link. Mailchimp's reference answers the file with full_size_url, \"The url of the full-size file.\", and thumbnail_url. Mailchimp's help on sharing files says \"We'll create a unique URL for your file\" and \"contacts who click the link you created will be able to access your file\": whoever holds the link opens the account's stored file with no Mailchimp sign-in. It hands out access, so it asks every call."
@@ -120,6 +136,8 @@
   {
    "name": "MAILCHIMP_GET_FILE",
    "hands_out": "link",
+   "link_in": ["full_size_url", "thumbnail_url"],
+   "links_kept": ["_links"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Marked read-only, but it answers one File Manager file (GET /file-manager/files/{file_id}) with its link. Mailchimp's reference answers the file with full_size_url, \"The url of the full-size file.\", and thumbnail_url. Mailchimp's help on sharing files says \"We'll create a unique URL for your file\" and \"contacts who click the link you created will be able to access your file\": whoever holds the link opens the account's stored file with no Mailchimp sign-in. It hands out access, so it asks every call."

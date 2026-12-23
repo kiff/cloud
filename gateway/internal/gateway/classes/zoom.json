@@ -4,6 +4,16 @@
  "rule": [
   "A call that answers a link anyone holding it can use is never a plain read or write: it's irreversible and asks its owner on every call (hands_out)."
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE",
+   "ZOOM_DOWNLOAD_RECORDING_FILE",
+   "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT",
+   "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY",
+   "ZOOM_GET_MEETING_TRANSCRIPT"
+  ]
+ },
  "tools": [
   {
    "name": "ZOOM_GET_A_MEETING",
@@ -43,6 +53,7 @@
   {
    "name": "ZOOM_GET_MEETING_TRANSCRIPT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a meeting's transcript as a VTT file (\"Download a meeting transcript, falling back to its recording files\"), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -50,6 +61,7 @@
   {
    "name": "ZOOM_DOWNLOAD_RECORDING_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a cloud recording's file from Zoom's download URL (\"Download a cloud-recording artifact\"), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."
@@ -57,6 +69,7 @@
   {
    "name": "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a file imported into a Zoom whiteboard, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."
@@ -64,6 +77,7 @@
   {
    "name": "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a whiteboard export as a ZIP archive of the whiteboard's files, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -71,6 +85,7 @@
   {
    "name": "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Downloads a whiteboard session's activity archive, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. Saying it only reads would let it run without asking."

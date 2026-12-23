@@ -318,8 +318,9 @@ func (t Tool) answerHandsOut() bool {
 //     callClass.does), and nothing raises one call of it above that: no
 //     reviewed condition, and no vendor operation it pins.
 //
-// A tool whose reviewed row says it hands out a link is its row's (handsOut):
-// its job is the link, and planque passes its answer on whole.
+// A tool whose reviewed row says it hands out a link is its row's (handsOut),
+// and planque passes its answer on whole, unless somebody read it and found that
+// it only looks (onlyLooksAt, rowHolds).
 func (t Tool) linksLeftOut() bool {
 	if !t.asked && !onPlanqueGrant(t) || t.Conditioned() || t.pinnedOperation() != "" {
 		return false
