@@ -373,12 +373,19 @@ const (
 	// agent, and the permit says hand_over (contract.DoesHandOver). Never what
 	// KIFF read in a row or guessed from an answer's shape.
 	EachCallWhyHandOver = "hand_over"
+	// EachCallWhyPlain: a call that sheds its row's fact (onlySends), which doesn't
+	// ask. It words nothing: its permit says plain (contract.DoesPlain), so the
+	// relay leaves any way in out of its answer.
+	EachCallWhyPlain = "plain"
 )
 
 // eachCallWhy is EachCallWhyParam for a call sent with params: "" unless it
 // asks each_call for a records value, or as a call whose answer hands out
 // access: a read, where the owner declared the tool only reads.
 func (t Tool) eachCallWhy(args, params map[string]any) string {
+	if params[OwnerAskParam] == nil && t.onlySends(args) {
+		return EachCallWhyPlain
+	}
 	if params[OwnerAskParam] != OwnerAskEachCall {
 		return ""
 	}

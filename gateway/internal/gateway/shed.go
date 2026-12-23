@@ -76,9 +76,7 @@ func (t Tool) sheds() bool {
 // onlySends says whether t sheds its fact on a call: it sends no argument but
 // those its row says are harmless. An argument is sent when its key is there,
 // whatever its value; what the connection fixes is sent too. KIFF's own aren't
-// counted. Such a call is a plain change, and what comes back of it is what it
-// just made, which its row was read for too: no link or key in its answer's
-// schema makes it ask.
+// counted. Such a call is a plain change.
 func (t Tool) onlySends(callArgs map[string]any) bool {
 	if !t.sheds() {
 		return false
@@ -98,8 +96,10 @@ func (t Tool) onlySends(callArgs map[string]any) bool {
 	return true
 }
 
-// ownerAskOn is ownerAsk for one call: a call that sheds its row's fact doesn't
-// ask for what its answer's schema declares (onlySends).
+// ownerAskOn is ownerAsk for one call. A call that sheds its row's fact doesn't
+// ask for a link or a key its answer's schema declares, since none reaches the taf:
+// its permit says plain (EachCallWhyPlain), and the relay that says VendorArgs
+// leaves any way in out of such an answer, as out of a look's.
 func (t Tool) ownerAskOn(callArgs map[string]any) string {
 	if t.onlySends(callArgs) {
 		t.OutputSchema = nil

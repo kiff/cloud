@@ -62,7 +62,7 @@
    "kind": "irreversible",
    "does": "outside",
    "unless_only": ["subject", "body", "is_html", "start_datetime", "end_datetime", "time_zone", "is_all_day", "location", "categories", "importance"],
-   "why": "An event with attendees mails them an invitation. With its title, notes, place and times alone, it goes in the person's own calendar and reaches nobody; it can be deleted."
+   "why": "An event with attendees mails them an invitation. With its title, notes, place and times alone, it goes in the person's own calendar, mails nobody, and can be deleted; only somebody they gave that calendar to sees it, as anything they add."
   },
   {
    "name": "OUTLOOK_CANCEL_CALENDAR_EVENT",

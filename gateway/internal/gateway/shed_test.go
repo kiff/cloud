@@ -58,6 +58,10 @@ func TestACallIsHeldForWhatItSends(t *testing.T) {
 		if plain := class == ClassWrite && tool.ownerAskOn(c.args) == ""; plain != c.plain {
 			t.Errorf("%s: %s, asks %q, want a plain change: %v", name, class, tool.ownerAskOn(c.args), c.plain)
 		}
+		// A call that goes by what it sends says so, so nothing that lets somebody in comes back with it.
+		if p, err := tool.params(c.args); err != nil || (p[EachCallWhyParam] == EachCallWhyPlain) != c.plain {
+			t.Errorf("%s: sent to KIFF as %v (%v), want plain: %v", name, p[EachCallWhyParam], err, c.plain)
+		}
 		if w := tool.WorstClass(); w.rank() < ClassIrreversible.rank() {
 			t.Errorf("%s: the tool is listed %s", name, w)
 		}

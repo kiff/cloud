@@ -205,7 +205,7 @@
   {
    "file": "googlecalendar.json",
    "sha256":
-    "815b46d5ff7d893d4afb19b8029000a7f7c73ae44a2fa8b03fa9680266c92a1f"
+    "b4b1493d4180d8327168e5293f261a3c8bbbf5958f95e34911ee5a631833fdc7"
   },
   {
    "file": "googledrive.json",
@@ -225,7 +225,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "f5daa38bcd4b6728268ecc6d9b9e2ace163b3e9b643b16b582278748fd6c3a5e"
+    "52cb752b0eb3b23aa502e4c11b009ee226b0b908bb7c11be0b34e6408787aef1"
   },
   {
    "file": "hubspot.json",
@@ -310,7 +310,7 @@
   {
    "file": "outlook.json",
    "sha256":
-    "461cee05d51b372a4eeccc68b52752ffb42540fde89e8489f23fa52fa76df43f"
+    "fc6e8dc98d906db71aaaf0db2e6f80d1ef6f43afc7a52e1b82eadadd2981bd31"
   },
   {
    "file": "phone.json",

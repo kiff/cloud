@@ -58,9 +58,10 @@ var (
 // tool may, and only for a tool whose stored URL is on a relay's host. It
 // never lowers a tool's class: an app may be given to a tool kept with none,
 // only one whose reviewed table names the tool, and never changed after;
-// the destructive_hint may only be set. vendor_args moves no class by itself:
-// it says that a call's own arguments are what the vendor gets, so a row KIFF
-// reviewed for one of them can be read on it. A pin may be added, changed or
+// the destructive_hint may only be set. vendor_args can lower
+// some calls: it says that a call's own arguments are what the vendor gets, so
+// one that sends only what KIFF's reviewed row names harmless is a plain change
+// (gateway Tool.sheds). Only KIFF's own row decides which. A pin may be added, changed or
 // removed (a removal is logged), and every PATCH is recorded beside the
 // tool, old and new values and the class each gives, with no call's
 // contents. Fixed arguments, which narrow the tool, are add-only: given to a

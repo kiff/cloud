@@ -887,8 +887,9 @@ they share; an event reaches somebody only when it has guests. A call that doesn
   the tool: it renames none, nests none and sets none but the `fixed_arguments` it sends KIFF, which are read as sent.
   Without that word, every call has the fact. Nor is a tool lowered that its vendor marks destructive, that moves money,
   that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`).
-- **Its answer:** what comes back of such a call is what it just made, and the row is read for that too, so a link or a
-  password field in the answer's schema doesn't make it ask. The calls that send another argument ask for it, as before.
+- **Its answer:** such a call doesn't ask for a link or a password that its answer's schema declares, because none reaches
+  the taf: its permit says `plain` (`contract.DoesPlain`), and the relay leaves any way in out of the answer, as out of a
+  look's. A relay that says `vendor_args` does. The calls that send another argument ask, as before.
 - **A connection that takes only harmless arguments** can never carry the fact, so the tool itself is a `write`.
 - **What KIFF lists:** each tool carries `_meta["dev.kiff/does"]`, beside `dev.kiff/class`: what a call of it does, from the
   reviewed row, as `[{"fact": "lets_in", "by": ["folder_id"]}]`: `by` is every argument the tool lists but the harmless ones. A
