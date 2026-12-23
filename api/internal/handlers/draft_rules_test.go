@@ -265,6 +265,16 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		t.Errorf("confirmed: %d %v", code, out)
 	}
 
+	// Nor one with an end date: written again beside another tool, it would never end.
+	ends := mandate.Mandate{ID: "ends", TenantID: "t1", Subject: "kim", Domain: gatewayDomain, OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "refund_charge"}}, ValidUntil: r.now.AddDate(0, 0, 20),
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}, Limit: 20000, Window: mandate.WindowCalendarDay}}}
+	if err := r.store.Issue(t.Context(), ends, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "kim", "label": "Kim", "rules": all}); code != http.StatusConflict || out["error"] != "card_not_a_rule" {
+		t.Errorf("rules over a Card with an end date: %d %v", code, out)
+	}
+
 	// A Card that says more than a rule does is never written over.
 	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "refund_charge"}},
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay},
