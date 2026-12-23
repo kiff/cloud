@@ -95,6 +95,42 @@
    "kind": "irreversible",
    "does": "held",
    "why": "Held: answers every rule of a calendar's access control list, as Google's Calendar API returns it (Acl.list): each rule's id, role (none, freeBusyReader, reader, writer or owner) and scope (a user's or group's email, a domain, or default for everyone). Who can see or change a calendar is a read of who can get in, held on every app. It carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+  },
+  {
+   "name": "GOOGLECALENDAR_FIND_EVENT",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's events.list, with what to look for: it answers events, and changes none.",
+   "looks": {
+    "call": "GET /calendar/v3/calendars/{calendarId}/events",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "GOOGLECALENDAR_LIST_CALENDARS",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's calendarList.list: the calendars the person sees.",
+   "looks": {
+    "call": "GET /calendar/v3/users/me/calendarList",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list",
+    "known": "matched"
+   }
+  },
+  {
+   "name": "GOOGLECALENDAR_GET_CALENDAR",
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Google Calendar's calendars.get: one calendar's name, place and time zone.",
+   "looks": {
+    "call": "GET /calendar/v3/calendars/{calendarId}",
+    "page": "https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get",
+    "known": "matched"
+   }
   }
  ]
 }

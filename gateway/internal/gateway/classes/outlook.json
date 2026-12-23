@@ -890,7 +890,12 @@
    "name": "OUTLOOK_GET_CALENDAR_VIEW",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "why": "A read: planque marks it read-only.",
+   "looks": {
+    "call": "GET /me/calendar/calendarView",
+    "page": "https://learn.microsoft.com/en-us/graph/api/calendar-list-calendarview",
+    "known": "matched"
+   }
   },
   {
    "name": "OUTLOOK_GET_CHILD_FOLDER_MESSAGE",
@@ -961,7 +966,12 @@
    "name": "OUTLOOK_GET_EVENT",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only."
+   "why": "A read: planque marks it read-only.",
+   "looks": {
+    "call": "GET /me/events/{id}",
+    "page": "https://learn.microsoft.com/en-us/graph/api/event-get",
+    "known": "matched"
+   }
   },
   {
    "name": "OUTLOOK_GET_EVENT_ATTACHMENT",
