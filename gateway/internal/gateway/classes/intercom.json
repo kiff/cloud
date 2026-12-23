@@ -6,16 +6,21 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Intercom's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "INTERCOM_GET_CONVERSATION",
+   "INTERCOM_GET_TICKET",
    "INTERCOM_IDENTIFY_AN_ADMIN",
    "INTERCOM_JOBS_STATUS",
    "INTERCOM_LIST_AWAY_STATUS_REASONS",
+   "INTERCOM_LIST_CONVERSATIONS",
    "INTERCOM_LIST_TEAMS",
    "INTERCOM_RETRIEVE_A_JOB_STATUS",
    "INTERCOM_RETRIEVE_TEAM",
    "INTERCOM_RETRIEVE_VISITOR_WITH_USER_ID",
-   "INTERCOM_SCROLL_OVER_ALL_COMPANIES"
+   "INTERCOM_SCROLL_OVER_ALL_COMPANIES",
+   "INTERCOM_SEARCH_CONVERSATIONS",
+   "INTERCOM_SEARCH_TICKETS"
   ]
  },
  "tools": [

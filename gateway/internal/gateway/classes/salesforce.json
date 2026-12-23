@@ -7,14 +7,19 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no file link, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "SALESFORCE_DISCOVER_UNIT_TESTS",
+   "SALESFORCE_DOWNLOAD_ATTACHMENT_BODY",
+   "SALESFORCE_DOWNLOAD_FILE_RENDITION",
    "SALESFORCE_GET_DASHBOARD_STATUS",
+   "SALESFORCE_GET_ENHANCED_NOTE_CONTENT",
+   "SALESFORCE_GET_FILE_CONTENT",
    "SALESFORCE_GET_FILE_SHARES",
    "SALESFORCE_GET_FOLDER_SHARE",
    "SALESFORCE_GET_FOLDER_SHARES",
    "SALESFORCE_GET_METADATA_DEPLOYMENT_STATUS",
+   "SALESFORCE_GET_RICH_TEXT_IMAGE",
    "SALESFORCE_GET_UI_API_APPS_USER_NAV_ITEMS",
    "SALESFORCE_GET_USER_INFO",
    "SALESFORCE_HEAD_ACTIONS_STANDARD",

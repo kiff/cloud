@@ -6,8 +6,9 @@
   "A record read whose answer would carry an attachment's two-hour link stays a read only because planque takes the link out first (hosted file links stripped by planque)."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "AIRTABLE_GET_ATTACHMENT_INFO",
    "AIRTABLE_GET_USER_INFO",
    "AIRTABLE_WHO_AM_I"
   ]

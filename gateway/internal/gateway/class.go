@@ -1603,7 +1603,7 @@ const (
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
 	app := t.raiseApp()
-	if tt, ok := tableEntry(app, t.classedName()); ok && tt.handsOut != "" {
+	if tt, ok := tableEntry(app, t.classedName()); ok && t.rowHolds(tt.handsOut) {
 		return true
 	}
 	// A pinned operation hands out what its reviewed twin hands out

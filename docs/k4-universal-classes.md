@@ -313,7 +313,9 @@ the alias, unknown and closed. Nothing stored changes.
      the answer to a call whose permit says it only looks, for every app, read from the link itself. So a read raised by
      its shape alone, with links alone in that shape, isn't raised on one of planque's own grants (`linksLeftOut`):
      asking first would protect nobody. It stays raised for a key, a token that lasts or a schema KIFF couldn't read
-     whole; for a tool a reviewed row says hands out a link, whose answer planque passes on whole; for one with a
+     whole; for a tool a reviewed row says hands out a link, whose answer planque passes on whole, unless its app's
+     table lists it among the tools somebody read and found to only look (`only_looks`, point 4), whose link planque
+     leaves out too; for one with a
      reviewed condition or a pinned vendor operation, whose call can be more than a look; and on any other relay or
      server.
    - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. A
@@ -380,8 +382,10 @@ the alias, unknown and closed. Nothing stored changes.
    **Somebody's reading is the other way to two.** A word in a name says nothing of what a call does (`LIST_ISSUES_BY_TEAM_ID`
    lists issues), so an app's table may list its tools that were read, one by one, and only look (`only_looks`, with what was
    read). On planque's grants, where the vendor marks it read-only, such a tool is `read` whatever its name says
-   (`onlyLooksAt`). Its row, if it has one, stands everywhere else. The list never names a tool whose row hands out a link or a
-   key, moves money, deletes, or changes class by what a call sends: the tables don't load. What an answer's shape says, and a
+   (`onlyLooksAt`). Its row, if it has one, stands everywhere else. The list never names a tool whose row hands out a
+   key, changes something, moves money, deletes, or changes class by what a call sends: the tables don't load. One whose row
+   hands out a link may be on it: there planque leaves the link out and the look runs, and everywhere else the row holds
+   (`rowHolds`). What planque can't see as a link stays off the list: a code, a passcode, an id that is the way in. What an answer's shape says, and a
    rule on what a call sends, still hold it. Held by `TestALookSomebodyReadRunsWhateverItsNameSays`,
    `TestAListOfLooksCantContradictARow` and `TestWhatStaysShutIsOnNoListOfLooks`.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.

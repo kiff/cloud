@@ -91,6 +91,18 @@
    "why": "Stripe's describing tool: it answers an operation's parameters (their names, where they go, which are required) from Stripe's own API reference, and never the operation's data. Whatever operation it names, a charge read or a refund, it reads nothing of the account's, moves no money, sends nothing and hands out no link, so the operation's words never raise it. Its name holds no verb, so the rules alone class it irreversible (unknown), and pinned to a charge, money. It takes only the operation it describes and the account and mode it reads that in: a grant or call that sets any other argument isn't this read."
   }
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "STRIPE_DOWNLOAD_FILE_CONTENTS",
+   "STRIPE_DOWNLOAD_QUOTE_PDF",
+   "STRIPE_GET_FILES_FILE",
+   "STRIPE_GET_INVOICES_INVOICE",
+   "STRIPE_LIST_FILES",
+   "STRIPE_LIST_INVOICES",
+   "STRIPE_SEARCH_INVOICES"
+  ]
+ },
  "tools": [
   {
    "name": "STRIPE_ACCEPT_QUOTE",

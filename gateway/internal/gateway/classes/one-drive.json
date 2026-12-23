@@ -100,13 +100,23 @@
   }
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "ONE_DRIVE_DOWNLOAD_FILE",
+   "ONE_DRIVE_DOWNLOAD_FILE_BY_PATH",
+   "ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT",
+   "ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL",
+   "ONE_DRIVE_DOWNLOAD_ITEM_VERSION",
+   "ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH",
+   "ONE_DRIVE_GET_FOLLOWED_ITEM",
+   "ONE_DRIVE_GET_ITEM_VERSIONS",
+   "ONE_DRIVE_GET_SHARE",
    "ONE_DRIVE_GET_SHAREPOINT_LIST_ITEMS",
    "ONE_DRIVE_GET_USER",
    "ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS",
    "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN",
    "ONE_DRIVE_LIST_SHAREPOINT_LIST_ITEMS_DELTA",
+   "ONE_DRIVE_ONEDRIVE_FIND_FILE",
    "ONE_DRIVE_SEARCH_SHAREPOINT_SITES"
   ]
  },

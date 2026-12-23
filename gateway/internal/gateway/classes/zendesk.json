@@ -7,7 +7,7 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Zendesk's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "ZENDESK_APPLY_ZENDESK_MACRO",
    "ZENDESK_AUTOCOMPLETE_PROBLEMS",
@@ -16,6 +16,9 @@
    "ZENDESK_COUNT_DELETED_USERS",
    "ZENDESK_COUNT_USER_CCD_TICKETS",
    "ZENDESK_DETECT_BEST_LOCALE",
+   "ZENDESK_DOWNLOAD_ATTACHMENT",
+   "ZENDESK_DOWNLOAD_CUSTOM_OBJECT_RECORD_ATTACHMENT",
+   "ZENDESK_GET_ATTACHMENT",
    "ZENDESK_GET_DELETED_USER",
    "ZENDESK_GET_END_USER_IDENTITIES",
    "ZENDESK_GET_END_USER_IDENTITY",
@@ -31,7 +34,10 @@
    "ZENDESK_GET_ORGANIZATION_MEMBERSHIP2",
    "ZENDESK_GET_ORGANIZATION_USERS",
    "ZENDESK_GET_ORGANIZATION_USERS_COUNT",
+   "ZENDESK_GET_REQUESTS_COMMENT",
+   "ZENDESK_GET_REQUEST_COMMENTS",
    "ZENDESK_GET_SEARCH_EXPORT",
+   "ZENDESK_GET_TICKET_COMMENTS",
    "ZENDESK_GET_USER",
    "ZENDESK_GET_USERS_ASSIGNED_TICKETS",
    "ZENDESK_GET_USERS_AUTOCOMPLETE",

@@ -7,13 +7,31 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Figma's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "FIGMA_DETECT_BACKGROUND",
+   "FIGMA_DISCOVER_FIGMA_RESOURCES",
+   "FIGMA_DOWNLOAD_FIGMA_IMAGES",
    "FIGMA_EXTRACT_DESIGN_TOKENS",
    "FIGMA_EXTRACT_PROTOTYPE_INTERACTIONS",
+   "FIGMA_GET_COMPONENT2",
+   "FIGMA_GET_COMPONENT_SET",
    "FIGMA_GET_CURRENT_USER",
-   "FIGMA_GET_PROJECTS_IN_A_TEAM"
+   "FIGMA_GET_FILES_IN_A_PROJECT",
+   "FIGMA_GET_FILE_COMPONENTS",
+   "FIGMA_GET_FILE_COMPONENT_SETS",
+   "FIGMA_GET_FILE_JSON",
+   "FIGMA_GET_FILE_METADATA",
+   "FIGMA_GET_FILE_NODES",
+   "FIGMA_GET_FILE_STYLES",
+   "FIGMA_GET_IMAGE_FILLS",
+   "FIGMA_GET_PROJECTS_IN_A_TEAM",
+   "FIGMA_GET_STYLE",
+   "FIGMA_GET_TEAM_COMPONENTS",
+   "FIGMA_GET_TEAM_COMPONENT_SETS",
+   "FIGMA_GET_TEAM_STYLES",
+   "FIGMA_GET_VERSIONS_OF_A_FILE",
+   "FIGMA_RENDER_IMAGES_OF_FILE_NODES"
   ]
  },
  "tools": [

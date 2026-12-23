@@ -6,8 +6,9 @@
   "A read whose answer carries a call recording's video_url hands out access: Attio's reference says it is a short-lived URL for downloading the call recording's video, valid for one hour, and it opens the video of a real call with no Attio sign-in. It asks every call, as Zoom's recording links do."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "ATTIO_GET_CALL_RECORDING",
    "ATTIO_GET_WORKSPACE_MEMBER",
    "ATTIO_LIST_ATTRIBUTE_STATUSES",
    "ATTIO_LIST_USER_RECORDS",

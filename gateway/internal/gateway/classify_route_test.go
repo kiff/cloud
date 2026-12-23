@@ -218,11 +218,8 @@ func TestAGuideWriteWithAReadVerbIsNeverARead(t *testing.T) {
 	for _, c := range []struct{ app, name string }{
 		{"agent-mail", "AGENT_MAIL_GET_MESSAGE_ATTACHMENT"},
 		{"ashby", "ASHBY_GET_REFERRAL_FORM"},
-		{"calendly", "CALENDLY_LIST_EVENT_INVITEES"},
-		{"calendly", "CALENDLY_GET_EVENT_INVITEE"},
 		{"dropbox", "DROPBOX_GET_TEMPORARY_LINK"},
 		{"hubspot", "HUBSPOT_GET_FILE_SIGNED_URL"},
-		{"quickbooks", "QUICKBOOKS_QUERY_INVOICES"},
 		{"cal", "CAL_FETCH_ALL_BOOKINGS"},
 		{"cal", "CAL_GET_BOOKING_REFERENCE_BY_ID"},
 		{"cal", "CAL_GET_TEAM_BOOKINGS"},

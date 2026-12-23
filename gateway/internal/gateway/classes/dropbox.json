@@ -7,7 +7,7 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Dropbox's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "DROPBOX_CHECK_COPY_BATCH",
    "DROPBOX_CHECK_DELETE_BATCH",
@@ -21,10 +21,14 @@
    "DROPBOX_CHECK_TEAM_FOLDER_ARCHIVE",
    "DROPBOX_CHECK_UPLOAD_BATCH",
    "DROPBOX_CHECK_USER",
+   "DROPBOX_DOWNLOAD_ZIP",
+   "DROPBOX_EXPORT_FILE",
    "DROPBOX_FILES_SEARCH",
    "DROPBOX_GET_AVAILABLE_TEAM_MEMBER_ROLES",
+   "DROPBOX_GET_FILE_PREVIEW",
    "DROPBOX_GET_SHARED_FILE_METADATA",
    "DROPBOX_GET_SHARED_FOLDER_METADATA",
+   "DROPBOX_GET_SHARED_LINK_FILE",
    "DROPBOX_GET_TEAM_FEATURE_VALUES",
    "DROPBOX_GET_TEAM_FOLDER_INFO",
    "DROPBOX_GET_TEAM_GROUPS_INFO",
@@ -35,6 +39,8 @@
    "DROPBOX_GET_TEAM_MEMBERS_ADD_JOB_STATUS",
    "DROPBOX_GET_TEAM_MEMBERS_INFO",
    "DROPBOX_GET_TEAM_PROPERTIES_TEMPLATE",
+   "DROPBOX_GET_THUMBNAIL",
+   "DROPBOX_GET_THUMBNAIL_V2",
    "DROPBOX_GET_USER_FEATURES",
    "DROPBOX_LIST_EXCLUDED_USERS_CONTINUE",
    "DROPBOX_LIST_FILE_MEMBERS",
@@ -60,6 +66,7 @@
    "DROPBOX_LIST_TEAM_SHARING_ALLOWLIST_CONTINUE",
    "DROPBOX_LIST_TEMPLATES_FOR_TEAM",
    "DROPBOX_LIST_USER_TEMPLATES",
+   "DROPBOX_READ_FILE",
    "DROPBOX_WHO_AM_I"
   ]
  },

@@ -7,8 +7,11 @@
   "A credential check whose answer isn't shown to leave the credential out hands out a credential and asks every call, as GitHub's does."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
+   "ZOHO_DOWNLOAD_RECORD_ATTACHMENT",
+   "ZOHO_DOWNLOAD_RECORD_EMAIL_ATTACHMENT",
+   "ZOHO_DOWNLOAD_RECORD_PHOTO",
    "ZOHO_GET_USER",
    "ZOHO_GET_ZOHO_USERS"
   ]

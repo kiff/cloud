@@ -6,9 +6,10 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Pipedrive's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "PIPEDRIVE_CTIVITYIELDS_GET_ALL_ACTIVITYFIELDS",
+   "PIPEDRIVE_DOWNLOAD_FILE",
    "PIPEDRIVE_ENUMERATE_ACCESSIBLE_USERS_FOR_LEAD",
    "PIPEDRIVE_FIND_USERS_BY_NAME",
    "PIPEDRIVE_GET_ALL_ACTIVITIES_ASSIGNED_TO_A_PARTICULAR_USER",
@@ -28,6 +29,7 @@
    "PIPEDRIVE_GET_PERMISSION_SET",
    "PIPEDRIVE_GET_PERMISSION_SET_ASSIGNMENTS",
    "PIPEDRIVE_GET_PERSON_USERS",
+   "PIPEDRIVE_GET_PRODUCT_IMAGES",
    "PIPEDRIVE_GET_PRODUCT_USERS",
    "PIPEDRIVE_GET_ROLE",
    "PIPEDRIVE_GET_ROLE_ASSIGNMENTS",

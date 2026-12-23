@@ -4,6 +4,16 @@
  "rule": [
   "A call that answers a link anyone holding it can use is never a plain read or write: it's irreversible and asks its owner on every call (hands_out)."
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE",
+   "ZOOM_DOWNLOAD_RECORDING_FILE",
+   "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT",
+   "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY",
+   "ZOOM_GET_MEETING_TRANSCRIPT"
+  ]
+ },
  "tools": [
   {
    "name": "ZOOM_GET_A_MEETING",

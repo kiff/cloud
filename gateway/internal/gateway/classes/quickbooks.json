@@ -34,6 +34,29 @@
   "A tool not in this list gets its class from the rules and is never a read by default. A tool QuickBooks adds later is never approved automatically."
  ],
  "to_check": "Checked against planque's generated QuickBooks catalog (deploy/guides/generated/quickbooks.md on main, 12 Dec 2026): 114 tools, 76 marked read and 38 write, and every one is here. Each write was classed from what the QuickBooks API reference says the operation does.",
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "QUICKBOOKS_GET_ATTACHABLE",
+   "QUICKBOOKS_GET_CHANGED_ENTITIES",
+   "QUICKBOOKS_GET_CREDIT_MEMO_PDF",
+   "QUICKBOOKS_GET_ESTIMATE_PDF",
+   "QUICKBOOKS_GET_INVOICE_PDF",
+   "QUICKBOOKS_GET_PURCHASE_ORDER_PDF",
+   "QUICKBOOKS_GET_SALESRECEIPT_PDF",
+   "QUICKBOOKS_LIST_DEPARTMENTS",
+   "QUICKBOOKS_QUERY_ACCOUNT",
+   "QUICKBOOKS_QUERY_ACCOUNTS",
+   "QUICKBOOKS_QUERY_ATTACHABLE",
+   "QUICKBOOKS_QUERY_BILLS",
+   "QUICKBOOKS_QUERY_CUSTOMERS",
+   "QUICKBOOKS_QUERY_ENTITIES",
+   "QUICKBOOKS_QUERY_ESTIMATES",
+   "QUICKBOOKS_QUERY_INVOICES",
+   "QUICKBOOKS_QUERY_ITEMS",
+   "QUICKBOOKS_QUERY_VENDORS"
+  ]
+ },
  "tools": [
   {
    "name": "QUICKBOOKS_CAPTURE_CHARGE",

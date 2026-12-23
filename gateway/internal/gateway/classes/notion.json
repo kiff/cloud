@@ -6,9 +6,10 @@
   "A read that writes a hosted file's link into text (the page's markdown) hands it out: planque takes out file objects, not links inside text."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "NOTION_GET_ABOUT_USER",
+   "NOTION_GET_PAGE_MARKDOWN",
    "NOTION_LIST_USERS",
    "NOTION_WHO_AM_I"
   ]

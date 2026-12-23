@@ -25,6 +25,15 @@
   "A read of who can see or get in (members, guests, roles, access rules, access requests), of who was invited, or of a person's address book or a directory of people is held on every app: each has its own held row. The people a business's own record is about (a CRM's contacts, a booking's attendees, a deal's participants and followers) stay reads."
  ],
  "to_check": "Checked against planque's generated Outlook catalog (deploy/guides/generated/outlook.md on main, 12 Dec 2026): 317 tools, 137 marked read and 180 write, and every one is here. Each write was classed from what Microsoft Graph's reference says the operation does. Tools that take user_id act on the mailbox the sign-in reaches, which is the person's own unless they were given another's.",
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT",
+   "OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT",
+   "OUTLOOK_DOWNLOAD_PROFILE_PHOTO",
+   "OUTLOOK_GET_ME_CONTACT_PHOTO"
+  ]
+ },
  "tools": [
   {
    "name": "OUTLOOK_ACCEPT_EVENT",

@@ -6,12 +6,13 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without HubSpot's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "HUBSPOT_AUDIT_PIPELINE_CHANGES",
    "HUBSPOT_BATCH_READ_COMPANIES_BY_PROPERTIES",
    "HUBSPOT_BATCH_READ_LIST_MEMBERSHIPS",
    "HUBSPOT_BATCH_READ_WORKFLOW_ID_MAPPINGS",
+   "HUBSPOT_DOWNLOAD_CMS_SOURCE_FILE",
    "HUBSPOT_GET_COMMUNICATION_STATUS",
    "HUBSPOT_GET_EMAIL_SUBSCRIPTION_STATUS",
    "HUBSPOT_GET_FILE_IMPORT_STATUS",

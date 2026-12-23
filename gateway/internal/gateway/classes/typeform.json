@@ -5,6 +5,12 @@
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
   "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are."
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "TYPEFORM_GET_ALL_RESPONSE_FILES"
+  ]
+ },
  "tools": [
   {
    "name": "TYPEFORM_CREATE_OR_UPDATE_WEBHOOK",

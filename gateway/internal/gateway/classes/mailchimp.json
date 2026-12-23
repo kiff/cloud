@@ -8,14 +8,19 @@
   "A read whose answer carries a File Manager file's full_size_url hands out access: Mailchimp makes that link so contacts with no account open the file, so it opens with no Mailchimp sign-in. It asks every call, as the export's download_url does."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
   "tools": [
    "MAILCHIMP_CAMPAIGN_ABUSE_REPORT_DETAILS",
    "MAILCHIMP_CAMPAIGN_STATISTICS_FEEDBACK",
+   "MAILCHIMP_GET_ACCOUNT_EXPORT_INFO",
+   "MAILCHIMP_GET_BATCH_OPERATION_STATUS",
    "MAILCHIMP_GET_CAMPAIGN_SEND_CHECKLIST",
+   "MAILCHIMP_GET_FILE",
    "MAILCHIMP_GET_MEMBER_INFO",
    "MAILCHIMP_GET_MEMBER_NOTE",
    "MAILCHIMP_GET_UNSUBSCRIBED_MEMBER",
+   "MAILCHIMP_LIST_ACCOUNT_EXPORTS",
+   "MAILCHIMP_LIST_BATCH_REQUESTS",
    "MAILCHIMP_LIST_MEMBERS_INFO",
    "MAILCHIMP_LIST_MEMBERS_IN_SEGMENT",
    "MAILCHIMP_LIST_MEMBER_EVENTS",
@@ -23,6 +28,7 @@
    "MAILCHIMP_LIST_MEMBER_TAGS",
    "MAILCHIMP_LIST_RECENT_MEMBER_NOTES",
    "MAILCHIMP_LIST_SENDING_DOMAINS",
+   "MAILCHIMP_LIST_STORED_FILES",
    "MAILCHIMP_LIST_UNSUBSCRIBED_MEMBERS",
    "MAILCHIMP_PING",
    "MAILCHIMP_SEARCH_MEMBERS",

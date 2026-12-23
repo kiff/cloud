@@ -5,6 +5,18 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A contact read answers the contact's sales_invoices_url, which shows the customer's invoices by a code in its path, so it hands out a link, as the invoice reads do, and so does a read whose answer embeds the contact: an external sales invoice, the purchase invoices, a document."
  ],
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "tools": [
+   "MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT",
+   "MONEYBIRD_FILTER_CONTACTS",
+   "MONEYBIRD_GET_CONTACT",
+   "MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID",
+   "MONEYBIRD_GET_DOCUMENT",
+   "MONEYBIRD_GET_EXTERNAL_SALES_INVOICE",
+   "MONEYBIRD_LIST_PURCHASE_INVOICES"
+  ]
+ },
  "tools": [
   {
    "name": "MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT",
