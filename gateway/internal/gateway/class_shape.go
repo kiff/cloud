@@ -300,12 +300,13 @@ func shapeBookmark(k string) bool {
 	return false
 }
 
-// shapeHandsOut says t's answer hands out access, by its stored output schema
+// answerHandsOut says t's answer hands out access: it was connected as the form
+// of a read that does (HandOver), or its stored output schema says so
 // (shapeOpens): a key always, a link unless it's left out before the answer
-// reaches the taf (linksLeftOut). A tool with none stored says nothing.
-func (t Tool) shapeHandsOut() bool {
+// reaches the taf (linksLeftOut). A tool with neither says nothing.
+func (t Tool) answerHandsOut() bool {
 	link, key := shapeOpens(t.OutputSchema)
-	return key || link && !t.linksLeftOut()
+	return t.HandOver || key || link && !t.linksLeftOut()
 }
 
 // linksLeftOut says every link that lets its holder in is taken out of t's

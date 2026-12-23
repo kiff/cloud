@@ -83,6 +83,7 @@ const (
 // The values of GatewayEachCallWhyParam KIFF words; any other reads as none.
 const (
 	eachCallWhyHandsOutRead = "hands_out_read"
+	eachCallWhyHandOver     = "hand_over"
 	eachCallWhyRecords      = "records"
 	// eachCallWhyHandsOut: its answer hands out access, and whether the call only
 	// looks isn't known. It words nothing: only the permit's does reads it.
@@ -171,7 +172,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		// An answer KIFF can't read is "never wrote in".
 		out.recipientWroteAt, _ = time.Parse(time.RFC3339, w)
 	}
-	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords || w == eachCallWhyHandsOut {
+	if w, _ := why.(string); w == eachCallWhyHandsOutRead || w == eachCallWhyRecords || w == eachCallWhyHandsOut || w == eachCallWhyHandOver {
 		out.eachCallWhy = w
 	}
 	if m, ok := a.(map[string]any); ok {
@@ -206,17 +207,21 @@ func purchaseDecided(ctx context.Context) bool {
 	return v
 }
 
-// does is what the call does, for its permit. KIFF decides two kinds of look as
-// strictly as a change, and they still only look: a read whose answer hands out
-// access (eachCallWhyHandsOutRead), and a tool nobody reviewed that its vendor
-// marks read-only (gateway.Tool.PersonMaySayRead). "" where KIFF doesn't know: a
-// call the gateway didn't class, a tool nobody reviewed and nothing marks, whose
-// name proves nothing either way, or one that hands out access and isn't marked a
-// read.
+// does is what the call does, for its permit. A read connected to hand its links
+// over (eachCallWhyHandOver) says so: each of its calls asks, in words that say
+// the links go to the agent, so a permit for it is its person's yes to that. KIFF
+// decides two kinds of look as strictly as a change, and they still only look: a
+// read whose answer hands out access (eachCallWhyHandsOutRead), and a tool nobody
+// reviewed that its vendor marks read-only (gateway.Tool.PersonMaySayRead). ""
+// where KIFF doesn't know: a call the gateway didn't class, a tool nobody
+// reviewed and nothing marks, whose name proves nothing either way, or one that
+// hands out access and isn't marked a read.
 func (c callClass) does() string {
 	switch {
 	case c.class == "":
 		return ""
+	case c.eachCallWhy == eachCallWhyHandOver:
+		return contract.DoesHandOver
 	case c.class == mandate.ClassRead, c.eachCallWhy == eachCallWhyHandsOutRead,
 		c.by == mandate.ClassByUnknown && !c.reviewed && c.floor == mandate.ClassRead:
 		return contract.DoesLook
@@ -355,6 +360,7 @@ func cardsMayAnswer(class string, c callClass, byKind, unread bool) bool {
 // record, may not wait.
 const (
 	handsOutReadWhy = "this read's answer holds a link or a key that opens without signing in, so it waits for approval each time"
+	handOverWhy     = "this read gives you the links and codes in its answer, so it waits for approval each time"
 	recordsOutWhy   = "this call carries a value from the person's records to a site, so it waits for approval"
 )
 
@@ -369,6 +375,8 @@ func withEachCallWhy(req *mandate.Request, why string) {
 	switch why {
 	case eachCallWhyHandsOutRead:
 		req.OwnerAskWhy = handsOutReadWhy
+	case eachCallWhyHandOver:
+		req.OwnerAskWhy = handOverWhy
 	case eachCallWhyRecords:
 		req.OwnerAskWhy = recordsOutWhy
 	}

@@ -39,7 +39,7 @@ func (t Tool) ClassFloor(c Class, by string) Class {
 	if t.PersonMaySayRead(c, by) {
 		return ClassRead
 	}
-	if !c.known() || c.rank() <= ClassWrite.rank() || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() || t.shapeHandsOut() {
+	if !c.known() || c.rank() <= ClassWrite.rank() || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() || t.answerHandsOut() {
 		return c
 	}
 	if c == ClassDelete {
@@ -57,7 +57,7 @@ func (t Tool) ClassFloor(c Class, by string) Class {
 // floor, whatever the person signs.
 func (t Tool) PersonMaySayRead(c Class, by string) bool {
 	return c == ClassIrreversible && by == ClassByUnknown && t.ReadOnly && !t.DestructiveHint && !t.Money &&
-		!t.known() && !t.accessNamed() && !t.shapeHandsOut()
+		!t.known() && !t.accessNamed() && !t.answerHandsOut()
 }
 
 // known says whether something other than the tool's name says what it

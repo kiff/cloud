@@ -11,5 +11,8 @@ func TestAPermitSaysWhetherItsCallIsALook(t *testing.T) {
 		if got := PermitLooks(v.Does); got != v.Looks {
 			t.Errorf("%s: %v, want %v", v.ID, got, v.Looks)
 		}
+		if got := PermitHandsOver(v.Does); got != v.HandsOver {
+			t.Errorf("%s: hands over %v, want %v", v.ID, got, v.HandsOver)
+		}
 	}
 }
