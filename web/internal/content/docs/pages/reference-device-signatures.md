@@ -304,9 +304,11 @@ no_phone_to_ask`.
   is asked with an empty `body`, `""`: the phone reads the held call itself
   and signs its own answer over KIFF's record of it. The ask is taken only
   when the held call is the account's, still held, and can be approved once.
-  A purchase, a sealed fill and Coach's install are answered on the phone
-  itself, over what it shows, so they are never askable, and neither is a
-  held call KIFF can't check. Changing the Card, allowing a draft and
+  A purchase and a sealed fill are answered on the phone itself, over what
+  it shows, so they are never askable, and neither is a held call KIFF can't
+  check. A held version of an agent is asked only of a phone that says it
+  shows one (`says=held_version` on its read of its asks), and the phone's
+  confirm of the version's draft, naming the held call, answers the ask too. Changing the Card, allowing a draft and
   reading the held call are never askable.
 - **Coach's tools batch** is asked only as the account's control server's
   tools: every connection `control: true`, and no key named twice anywhere
