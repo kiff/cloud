@@ -535,6 +535,10 @@ func TestAnApproveOnceAskNamesAHeldCallOfTheAccountAndCarriesNoBody(t *testing.T
 	if d, _ := r.devices.Get(context.Background(), askPhone); !d.SaysWhoAsks || !d.DrawsVersions {
 		t.Errorf("a phone that says both: %+v", d)
 	}
+	// Only a computer asks, though this phone would do for its person's own session.
+	if h.AsksForVersions(context.Background(), p) {
+		t.Error("a phone is served a phone to ask")
+	}
 	if st, out := ask("exc_install", ""); st != http.StatusCreated {
 		t.Fatalf("a held version: %d %v", st, out)
 	} else if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks/"+out["id"].(string)+"/cancel", nil); st >= 300 {
