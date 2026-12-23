@@ -247,7 +247,9 @@ the alias, unknown and closed. Nothing stored changes.
    app's table says so with `hands_out_when` (the arguments, the field names, `hands_out` and the why), which holds for every
    tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
    a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
-   class and its count. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
+   class and its count. **A rule about a link counts for nothing on a look whose links planque leaves out** (`Tool.ruleHolds`,
+   `Tool.linksLeftOut`): the link the call asks for never reaches the taf, so the look runs, and no line on a Card says that
+   it can't. A rule about a credential always holds. Held by `TestARuleAboutALinkHoldsNoLookWhoseLinksAreLeftOut`. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
    Microsoft documents that link on every driveItem and never says a read without a select leaves it out, nor does the
    vendor say it strips it, so unknown is closed: `hands_out_unless` names the reads that answer driveItems, and each of
    them hands out the link (irreversible on review, `each_call`) unless the call's own select (`select`, `select_fields`,
@@ -354,8 +356,8 @@ the alias, unknown and closed. Nothing stored changes.
    - **Rows that hand out a link only by a call's arguments are outside this rule.** The 16 `hands_out_when` and
      `hands_out_unless` link entries (a select or expand naming `downloadUrl` in Excel, Microsoft Teams, OneDrive and
      Outlook, `accept=pdf` in Zoho Books and Zoho Invoice, Wrike's `withUrls`, Stripe's `file_link_data`) depend on what
-     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments as
-     today, and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
+     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments,
+     wherever the link isn't left out of a look (above), and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
      A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
      the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
      shrink.
@@ -636,7 +638,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
     tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
     schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
-    rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
+    rule naming the tool, or any `hands_out_when` rule of its app, but for a rule about a link on a look whose links are left
+    out, since a call may send an argument its input schema
     doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
     `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`; or planque's
     `browse_act` and `browse_open`, whose call can carry a value from the person's records out to a site,
@@ -646,7 +649,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
     `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
     as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
-    for those calls (above), and the card lines draw them as data leaving, asked first. The job's own words typed into
+    for those calls (above), and the card lines draw them as data leaving, asked first. A tool named on such a line is
+    named with what the line is about ("Read a file · Data leaving: can't"), since its other calls have a line of their own. The job's own words typed into
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
