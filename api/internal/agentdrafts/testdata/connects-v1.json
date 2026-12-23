@@ -1,0 +1,25 @@
+{
+  "inner_version": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "connections": [
+    {
+      "grant": "grt_mail",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "app": "Outlook",
+      "account": "ana@example.com",
+      "tools": [
+        "read_mail"
+      ]
+    },
+    {
+      "grant": "grt_sheet",
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "app": "Google Sheets",
+      "account": "",
+      "tools": [
+        "add_rows",
+        "read_rows"
+      ]
+    }
+  ],
+  "version": "37aab329966ca92e75adaee89d70232b9449de693dc83bf38152d29e058c2d62"
+}

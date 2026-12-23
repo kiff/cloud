@@ -296,6 +296,16 @@ func SignatureTime(header string) (time.Time, bool) {
 	return at, err == nil
 }
 
+// SignatureAlone is a DeviceSignatureHeader's signed_at and signature when the approval key signed this one request on
+// its own (v1): never one made in a window, or together with another request.
+func SignatureAlone(header string) (signedAt, signature string, ok bool) {
+	h, err := parseSignatureHeader(header)
+	if err != nil || h.Window != "" || h.With != "" {
+		return "", "", false
+	}
+	return h.At, h.Signature, true
+}
+
 // ErrRequestSignature is a setup request without a valid signature.
 var ErrRequestSignature = errors.New("auth: this request needs the phone's signature")
 

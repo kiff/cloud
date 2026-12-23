@@ -1,0 +1,219 @@
+package handlers
+
+import (
+	"crypto/ecdsa"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/membership"
+)
+
+// connectRig is a phone, planque's connector key and a draft that connects two apps.
+type connectRig struct {
+	*draftRig
+	t                      *testing.T
+	policed                http.Handler
+	deviceKey, approvalKey *ecdsa.PrivateKey
+	phone, planque         auth.Identity
+	window                 string
+}
+
+func newConnectRig(t *testing.T) *connectRig {
+	t.Helper()
+	r := &connectRig{draftRig: newDraftRig(t), t: t}
+	windows := auth.NewMemoryWindowStore()
+	r.policed = auth.DefaultRoutePolicy().WithWindows(windows).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
+	var deviceDER, approvalDER []byte
+	r.deviceKey, deviceDER = phoneKey(t)
+	r.approvalKey, approvalDER = phoneKey(t)
+	r.phone = auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodSession, MemberRole: membership.RoleAdmin,
+		Roles: membership.IdentityRoles(membership.RoleAdmin), DeviceKey: deviceDER, DeviceSessionID: "sess-phone", DeviceID: "dev_phone", ApprovalKey: approvalDER}
+	r.planque = auth.Identity{Tenant: "t1", Subject: "alice", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{auth.RoleConnector}}
+	win := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: "dev_phone", SessionID: "sess-phone",
+		OpenedAt: r.now, ExpiresAt: r.now.Add(auth.WindowIdle), OpenedBy: auth.DeviceKeyFingerprint(approvalDER), Agent: "rae"}
+	if err := windows.Open(t.Context(), win); err != nil {
+		t.Fatal(err)
+	}
+	r.window = win.ID
+	return r
+}
+
+func theApps() []agentdrafts.Connect {
+	return []agentdrafts.Connect{{Grant: "grt_shop", Digest: strings.Repeat("a", 64), App: "Shop", Account: "ana@example.com", Tools: []string{"refund"}}}
+}
+
+func (r *connectRig) draft(more map[string]any) (int, map[string]any) {
+	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")}, "connections": theApps()}
+	for k, v := range more {
+		body[k] = v
+	}
+	return r.submit(agentKey(auth.SetupAgentID, ""), body)
+}
+
+func (r *connectRig) call(id auth.Identity, method, path, body, header string) (int, map[string]any) {
+	r.t.Helper()
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	if header != "" {
+		req.Header.Set(auth.DeviceSignatureHeader, header)
+	}
+	rec := httptest.NewRecorder()
+	r.policed.ServeHTTP(rec, req.WithContext(auth.WithIdentity(req.Context(), id)))
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+func signature(t *testing.T, key *ecdsa.PrivateKey, msg []byte) string {
+	t.Helper()
+	digest := sha256.Sum256(msg)
+	sig, err := ecdsa.SignASN1(rand.Reader, key, digest[:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return base64.StdEncoding.EncodeToString(sig)
+}
+
+// signed is a KIFF-Device-Signature over r's confirm, by key, in a window if one is named.
+func (r *connectRig) signed(key *ecdsa.PrivateKey, path, body, window string) string {
+	at := r.now.UTC().Format(time.RFC3339)
+	sig := signature(r.t, key, auth.RequestMessageWindow("t1", http.MethodPost, path, []byte(body), at, window))
+	if window != "" {
+		return "t=" + at + ",v2=" + sig + ",w=" + window
+	}
+	return "t=" + at + ",v1=" + sig
+}
+
+// Invariant: the one signature that issues a taf's Cards is over the connections it makes, and planque can check it itself
+// Category: authority
+// Attack: planque is told a person approved a connection they never signed, or KIFF hands on an approval of something else
+// Refused: planque reads the request as signed; its message, its version and each connection are rebuilt from what was signed
+func TestOneYesIsOverTheConnectionsAndIsReadAsSigned(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	code, d := r.draft(nil)
+	if code != http.StatusCreated || d["status"] != "draft" || d["confirm_key"] != "critical" || d["connections"] == nil {
+		t.Fatalf("%d %v", code, d)
+	}
+	id, version := d["id"].(string), d["version"].(string)
+	approval, path := "/v1/me/agent-drafts/"+id+"/approval", "/v1/me/agent-drafts/"+id+"/confirm"
+	if code, _ := r.call(r.planque, http.MethodGet, approval, "", ""); code != http.StatusNotFound {
+		t.Fatalf("read before anybody approved: %d", code)
+	}
+	body := `{"version":"` + version + `"}`
+	if code, out := r.call(r.phone, http.MethodPost, path, body, r.signed(r.approvalKey, path, body, "")); code != http.StatusOK || !r.cardActive("rae-refund") {
+		t.Fatalf("%d %v", code, out)
+	}
+	req := httptest.NewRequest(http.MethodGet, approval, nil)
+	rec := httptest.NewRecorder()
+	r.policed.ServeHTTP(rec, req.WithContext(auth.WithIdentity(req.Context(), r.planque)))
+	var got struct {
+		Agent       string                `json:"agent_id"`
+		Version     string                `json:"version"`
+		Inner       string                `json:"inner_version"`
+		Connections []agentdrafts.Connect `json:"connections"`
+		Approval    agentdrafts.Approval  `json:"approval"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	a := got.Approval
+	msg := sha256.Sum256(auth.RequestMessage("t1", a.Method, a.URI, []byte(a.Body), a.SignedAt))
+	sig, _ := base64.StdEncoding.DecodeString(a.Signature)
+	if a.URI != path || a.Body != body || a.DeviceID != "dev_phone" || !ecdsa.VerifyASN1(&r.approvalKey.PublicKey, msg[:], sig) {
+		t.Fatalf("the approval isn't as signed: %+v", a)
+	}
+	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !agentdrafts.SameConnects(got.Connections, theApps()) {
+		t.Fatalf("what was signed isn't what's named: %+v", got)
+	}
+	for name, who := range map[string]auth.Identity{"the phone": r.phone, "the taf's key": agentKey("rae", ""), "Setup's key": agentKey(auth.SetupAgentID, ""),
+		"another account's connector": {Tenant: "t2", Subject: "bob", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{auth.RoleConnector}}} {
+		if code, out := r.call(who, http.MethodGet, approval, "", ""); code == http.StatusOK || out["approval"] != nil {
+			t.Errorf("%s read the approval: %d", name, code)
+		}
+	}
+}
+
+// Invariant: an app is connected only on the person's fingerprint over that one draft
+// Category: authority
+// Attack: a tap in an open window, a session with no device, a signature shared with another request, or a trial, confirms a draft that connects an app
+// Refused: nothing is issued, and no approval is kept
+func TestOnlyTheFingerprintConnects(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	_, d := r.draft(nil)
+	id, version := d["id"].(string), d["version"].(string)
+	path, body := "/v1/me/agent-drafts/"+id+"/confirm", `{"version":"`+d["version"].(string)+`"}`
+	trial := `{"version":"` + version + `","as":"trial"}`
+	other := strings.Repeat("0", 64)
+	at := r.now.Format(time.RFC3339)
+	own := sha256.Sum256(auth.RequestMessage("t1", http.MethodPost, path, []byte(body), at))
+	together := "t=" + at + ",v3=" + signature(t, r.approvalKey, auth.RequestsMessage("t1", at, hex.EncodeToString(own[:]), other)) + ",with=sha256:" + other
+	for name, c := range map[string]struct {
+		who          auth.Identity
+		body, header string
+	}{
+		"a tap in a window":                 {r.phone, body, r.signed(r.deviceKey, path, body, r.window)},
+		"the device key alone":              {r.phone, body, r.signed(r.deviceKey, path, body, "")},
+		"signed together with another":      {r.phone, body, together},
+		"a session with no device":          {admin(), body, ""},
+		"a trial":                           {r.phone, trial, r.signed(r.approvalKey, path, trial, "")},
+		"the version before its connection": {r.phone, `{"version":"x"}`, r.signed(r.approvalKey, path, `{"version":"x"}`, "")},
+	} {
+		if code, out := r.call(c.who, http.MethodPost, path, c.body, c.header); code/100 == 2 {
+			t.Errorf("%s: %d %v", name, code, out)
+		}
+		got, err := r.drafts.Get(t.Context(), "t1", id)
+		if err != nil || got.Approval != nil || got.Status != agentdrafts.Draft || r.cardActive("rae-refund") {
+			t.Fatalf("%s left something: %+v %v", name, got.Approval, err)
+		}
+	}
+}
+
+// A submit names what it connects or is refused, and never confirms it by itself, whoever sends it.
+func TestADraftSubmittedWithConnectionsWaits(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{card("rae-refund", "rae")}, "connections": theApps()})
+	if code != http.StatusCreated || d["status"] != "draft" || r.cardActive("rae-refund") {
+		t.Fatalf("submitted by one who may confirm: %d %v", code, d)
+	}
+	wrong := theApps()
+	wrong[0].Tools = []string{"refund", "read_mail"}
+	if code, out := r.draft(map[string]any{"agent_id": "sam", "cards": []any{card("sam-refund", "sam")}, "connections": wrong}); code != http.StatusBadRequest {
+		t.Fatalf("a tool no Card names: %d %v", code, out)
+	}
+}
+
+// Invariant: planque may have KIFF check one kiff.* message besides a pair: a draft's confirm, on its own account
+// Category: authority
+// Attack: planque's key asks KIFF to vouch for another request a person signed for KIFF
+// Refused: it isn't a draft's confirm, so KIFF verifies nothing
+func TestOnlyADraftsConfirmIsVerifiedForPlanque(t *testing.T) {
+	good := string(auth.RequestMessage("t1", http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", nil, "2026-12-23T00:00:00Z"))
+	if !draftConfirmMessage(good, "t1") {
+		t.Fatal("a draft's confirm is refused")
+	}
+	for name, m := range map[string]string{
+		"another account": string(auth.RequestMessage("t2", http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", nil, "x")),
+		"another request": string(auth.RequestMessage("t1", http.MethodPost, "/v1/me/mandates", nil, "x")),
+		"a deeper path":   string(auth.RequestMessage("t1", http.MethodPost, "/v1/me/agent-drafts/a/b/confirm", nil, "x")),
+		"with a query":    string(auth.RequestMessage("t1", http.MethodPost, "/v1/me/agent-drafts/a?x=/confirm", nil, "x")),
+		"another method":  string(auth.RequestMessage("t1", http.MethodDelete, "/v1/me/agent-drafts/drf_1/confirm", nil, "x")),
+		"a window's":      string(auth.RequestMessageWindow("t1", http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", nil, "x", "win_a")),
+		"no draft":        string(auth.RequestMessage("t1", http.MethodPost, "/v1/me/agent-drafts//confirm", nil, "x")),
+	} {
+		if draftConfirmMessage(m, "t1") {
+			t.Errorf("%s is taken", name)
+		}
+	}
+}

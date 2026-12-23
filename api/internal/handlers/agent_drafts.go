@@ -97,6 +97,7 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.redraftDraft)
 	mux.HandleFunc("GET /v1/me/agent-drafts", h.waitingDrafts)
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}", h.getDraft)
+	mux.HandleFunc("GET /v1/me/agent-drafts/{id}/approval", h.draftApproval)
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/confirm", h.confirmDraftRoute)
 	mux.HandleFunc("DELETE /v1/me/agent-drafts/{id}", h.discardDraft)
 }
@@ -145,6 +146,9 @@ type agentDraftBody struct {
 	// taken only while its preview in that language still answers both, and it holds them, so its approval is
 	// held to them.
 	kiffDigests
+	// Connections are the sign-ins this draft's one approval also connects, as planque names them
+	// (draft_connects.go). Part of the version the person signs.
+	Connections []agentdrafts.Connect `json:"connections,omitempty"`
 	// Lines were the lines Coach wrote for the owner. KIFF now draws them
 	// itself, so what's sent here is never read or shown; the field is
 	// accepted until tafs stops sending it, in the same batch.
@@ -480,6 +484,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	if body.WaitsForStart {
 		r = r.WithContext(context.WithValue(r.Context(), waitsKey{}, true))
 	}
+	r = withConnects(r, body.Connections)
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
 }
 
@@ -640,6 +645,10 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	if rewroteDraft(r) {
 		confirm = false
 	}
+	// One that connects an app is confirmed on its own, by a signature over the version that names it.
+	if len(connectsFrom(r)) > 0 {
+		confirm = false
+	}
 	if confirm && !criticallySigned(r) {
 		ws, _, status, msg := h.draftWidens(r, tenantID, d.ID, false, "")
 		if status != 0 {
@@ -765,6 +774,12 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if waits {
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
+	if cs := connectsFrom(r); len(cs) > 0 {
+		if err := agentdrafts.CheckConnects(cs, actionsOf(plan.cards)); err != nil {
+			return agentdrafts.D{}, "", http.StatusBadRequest, err.Error()
+		}
+		d.Connect(cs)
+	}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		if replaces != nil {
 			if status, msg := replaceRefusal(err); status != 0 {
@@ -848,6 +863,9 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 		}
 		v["retires"] = retires // revoked on confirmation (kiff/tafs#107)
 	}
+	if len(d.Connects) > 0 {
+		v["connections"] = d.Connects // what its one approval also connects, as signed
+	}
 	if d.WaitsForStart {
 		v["waits_for_start"] = true // nothing it calls is sent until its person starts it (starts.go)
 	}
@@ -910,6 +928,8 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			v["confirm_key"] = "critical" // unread: never offered as a tap
 		case len(ws) > 0:
 			v["confirm_key"], v["widens"] = "critical", ws
+		case len(d.Connects) > 0:
+			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap
 		}
 	}
 	if len(cards) == 0 {
@@ -1279,6 +1299,10 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			criticalKeyRequired(w, ws)
 			return
 		}
+	}
+	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw); status != 0 {
+		writeJSON(w, status, msg)
+		return
 	}
 	// The rows this approval signs go with it: the confirm holds them to the draft it reads (kiffDigestsHeldTo).
 	r = withKiffDigests(r, body.kiffDigests)
@@ -1788,7 +1812,7 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A restore drafted again still retires what the version didn't hold.
-	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, d.RetireRest)
+	h.submitDraft(w, withConnects(r, d.Connects), id, tenantID, d.AgentID, d.Label, raw, false, false, d.RetireRest)
 }
 
 // revisionBody is a Card's terms at one of its revisions, as a draft's Card
