@@ -121,8 +121,16 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	if h["each_call"] != "asks" || mustJSON(t, h["deliver_to"]) != mustJSON(t, home) || count(h["limits"]) != 3 || h["purchase"] == nil {
 		t.Errorf("what the Card that buys holds: %s", mustJSON(t, h))
 	}
-	if _, v, raw := send(coach, http.MethodGet, path, nil); strings.Contains(raw, street) || strings.Contains(raw, "Ana Roy") && v != nil {
-		t.Errorf("the assistant's key reads the address in the draft: %s", raw)
+	// The draft's own agent may read it, and so may a voice call with it; neither reads the address there.
+	call := admin()
+	call.SessionPurpose, call.SessionAgent = auth.SessionPurposeVoice, "shop"
+	for who, id := range map[string]auth.Identity{"the agent's own key": agentKey("shop", ""), "a voice call with it": call} {
+		if code, _, raw := send(id, http.MethodGet, path, nil); code != http.StatusOK || !strings.Contains(raw, "delivers only to: "+savedAddress) || strings.Contains(raw, street) || strings.Contains(raw, "69003") {
+			t.Errorf("%s reads the draft: %d %s", who, code, raw)
+		}
+	}
+	if code, _, raw := send(admin(), http.MethodGet, path, nil); code != http.StatusOK || !strings.Contains(raw, street) {
+		t.Errorf("its owner reads the draft: %d %s", code, raw)
 	}
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusConflict {
 		t.Errorf("the version with no address: %d", rr.Code)
@@ -147,6 +155,9 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	first := bought()
 	if p := first.Grants[0].Purchase; p.Mode != mandate.PurchaseAskEachTime || p.PerPurchase != 3000 || p.PerDay != 9000 || p.PerDayCount != 3 || p.DeliverTo == nil || p.DeliverTo.Line1 != street {
 		t.Errorf("the Card in force: %+v", p)
+	}
+	if code, _, raw := send(call, http.MethodGet, "/v1/me/mandates", nil); code != http.StatusOK || strings.Contains(raw, street) || !strings.Contains(raw, savedAddress) {
+		t.Errorf("a voice call reads the Card in force: %d %s", code, raw)
 	}
 	code, _, raw = send(coach, http.MethodGet, "/v1/me/card?agent=shop", nil)
 	if code != http.StatusOK || strings.Contains(raw, street) || !strings.Contains(raw, savedAddress) || !strings.Contains(raw, "up to €30 a purchase") {
@@ -198,5 +209,12 @@ func TestARuleForBuyingIsOneCardDeliveredWhereTheySaid(t *testing.T) {
 	body["rules"], body["actions"], body["deliver_to"] = body["rules"].([]any)[:1], body["actions"].([]any)[1:], home
 	if code, out, _ := send(admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body); code != http.StatusBadRequest || out["error"] != "deliver_to_unread" {
 		t.Errorf("an address where nothing buys: %d %v", code, out)
+	}
+	code, d, raw = send(coach, http.MethodPost, "/v1/me/agent-drafts", body)
+	if code != http.StatusCreated || mustJSON(t, d["missing"]) != `["suggested"]` {
+		t.Fatalf("a draft that buys nothing: %d %s", code, raw)
+	}
+	if code, out, _ := send(admin(), http.MethodPost, "/v1/me/agent-drafts/"+fmtAny(d["id"])+"/complete", complete(home)); code != http.StatusBadRequest || out["error"] != errNothingDelivered {
+		t.Errorf("an address said of a draft that buys nothing: %d %v", code, out)
 	}
 }

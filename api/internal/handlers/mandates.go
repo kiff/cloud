@@ -1273,7 +1273,11 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, v)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"mandates": out})
+	answer := map[string]any{"mandates": out}
+	if id.IsVoice() {
+		answer = withoutAddress(answer, ms...) // as in a draft (asReadBy)
+	}
+	writeJSON(w, http.StatusOK, answer)
 }
 
 // statement is the corporate-card statement for a machine: what the

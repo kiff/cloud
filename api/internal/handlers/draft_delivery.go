@@ -88,10 +88,11 @@ func deliveredTo(raw json.RawMessage, to *contract.CardAddress) (json.RawMessage
 }
 
 // asReadBy is v, a draft as it's answered, as whoever asks may read it: an agent's key never reads where a purchase goes, the
-// key of the assistant that made the draft included.
+// key of the assistant that made the draft included, and nor does a voice call's session, whose answers a model may read. The
+// person signs from their own session, where it's whole.
 func (h *MandatesHandler) asReadBy(r *http.Request, tenantID string, v map[string]any) map[string]any {
 	id, err := auth.IdentityFrom(r.Context())
-	if err == nil && id.AgentID == "" {
+	if err == nil && id.AgentID == "" && !id.IsVoice() {
 		return v
 	}
 	// A line may name an address in force beside the one drafted.
