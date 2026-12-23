@@ -963,6 +963,30 @@ func (c *Client) Holds(ctx context.Context, key string, ids []string) ([]Hold, e
 	return out.Holds, nil
 }
 
+// AskAgain says that another run of the agent makes the call the hold waits
+// for. joined: it's the same question, still open, and the same person's
+// (runGrant, as KIFF checks it), and KIFF counted the ask; hold says whether
+// it's waiting or approved. Not joined: the call asks for itself.
+func (c *Client) AskAgain(ctx context.Context, key, exception, runGrant string) (hold Hold, joined bool, err error) {
+	body := map[string]string{}
+	if runGrant != "" {
+		body["run_grant"] = runGrant
+	}
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/holds/"+url.PathEscape(exception)+"/again", body)
+	switch {
+	case err != nil:
+		return Hold{}, false, err
+	case status == http.StatusConflict || status == http.StatusNotFound:
+		return Hold{}, false, nil
+	case status != http.StatusOK:
+		return Hold{}, false, apiError(status, raw)
+	}
+	if err := json.Unmarshal(raw, &hold); err != nil {
+		return Hold{}, false, err
+	}
+	return hold, true, nil
+}
+
 // ProfileApproval is apps/api's check that the owner's signed approval
 // covers a profile and KIFF's words for it (connection profiles: the owner's approval).
 type ProfileApproval struct {
