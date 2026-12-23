@@ -403,3 +403,38 @@ func TestAShopsOwnLooksRunAndTheirWaysInAreNamed(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: no app KIFF has a table for is missing from the copy of the vendors' marks
+// Category: correctness
+// Attack: an app's looks aren't in testdata/looks.txt, so nobody counts that they ask, and none is ever opened: it was so for
+// eight apps, then for Shopify, and for Agent Mail
+// Refused: each table's app is in the copy, or is named here with why it has none
+func TestNoAppIsMissingFromTheVendorsMarks(t *testing.T) {
+	none := map[string]string{
+		"browser":                "the hosted browser, which no vendor lists",
+		"phone":                  "the phone line, which no vendor lists",
+		"qonto":                  "no bank is connected",
+		"kiff-eval-desk":         "a desk of our own, for checks",
+		"kiff-eval-connect-desk": "a desk of our own, for checks",
+	}
+	raw, err := os.ReadFile("testdata/looks.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := map[string]bool{}
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		app, _, _ := strings.Cut(l, " ")
+		in[app] = true
+	}
+	files, err := os.ReadDir("classes")
+	if err != nil || len(files) == 0 {
+		t.Fatal(err, "no tables")
+	}
+	for _, f := range files {
+		app := strings.TrimSuffix(f.Name(), ".json")
+		_, said := none[app]
+		if in[app] == said {
+			t.Errorf("%s: in the copy of the vendors' marks %v, named as having none %v. Take its reads from the relay's generated list of the app's tools", app, in[app], said)
+		}
+	}
+}
