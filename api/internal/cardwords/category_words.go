@@ -2,6 +2,7 @@ package cardwords
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/words"
@@ -30,9 +31,9 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 			if w.CatDataOut == "" {
 				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
 			}
-			out = append(out, labelled(l.Tool+" · "+w.CatDataOut, group, w))
+			out = append(out, labelled(appended(l.Tool, l.Apps)+" · "+w.CatDataOut, group, w))
 		case l.Tool != "":
-			out = append(out, labelled(l.Tool, group, w))
+			out = append(out, labelled(appended(l.Tool, l.Apps), group, w))
 		case l.Category == "unclear" && l.Group == cardlines.AsksFirst:
 			out = append(out, w.LineUnclearAsks)
 		case l.Category == "unclear" && l.Group == cardlines.Cant:
@@ -42,8 +43,21 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 			if !ok || name == "" {
 				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
 			}
+			if said := w.KindIn(l.Category, l.Act, l.Apps); said != "" {
+				name = said
+			} else {
+				name = appended(name, l.Apps)
+			}
 			out = append(out, labelled(name, group, w))
 		}
 	}
 	return out, nil
+}
+
+// appended is a name with the apps it's about after it.
+func appended(name string, apps []string) string {
+	if len(apps) == 0 {
+		return name
+	}
+	return name + " · " + strings.Join(apps, ", ")
 }

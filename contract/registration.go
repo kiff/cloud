@@ -60,6 +60,11 @@ type Registration struct {
 	// lowercase slug, or empty. Its calls are classed by that app's reviewed
 	// table; an app with no table is classed by the rules.
 	App string `json:"app"`
+	// AppName is App as its people know it ("Google Calendar"), from the
+	// connector's own catalog, never from who asked for the connection. The
+	// lines somebody approves name the app by it. It decides nothing. Kept
+	// only for a relay's tool, as App is.
+	AppName string `json:"app_name,omitempty"`
 	// DestructiveHint is the vendor's own destructiveHint for the tool, as
 	// its connector listed it. It only ever raises the tool's class: at
 	// least irreversible, or delete for a delete. Default false changes
@@ -110,6 +115,9 @@ type RelayUpdate struct {
 	DestructiveHint *bool           `json:"destructive_hint"`
 	VendorPins      *[]Pin          `json:"vendor_pins"`
 	FixedArgs       json.RawMessage `json:"fixed_arguments,omitempty"`
+	// AppName is the app's name for people (Connection.AppName). Left out, the
+	// tool's is kept.
+	AppName string `json:"app_name,omitempty"`
 	// VendorArgs is the tool's as registering it says it (Connection.VendorArgs).
 	// Left out, it's false: the tool's arguments then say nothing of what's sent.
 	VendorArgs bool `json:"vendor_args,omitempty"`
