@@ -212,15 +212,15 @@ RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstal
 }
 
 // Mark implements Store.
-func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested json.RawMessage, at time.Time) (D, error) {
+func (p *PostgresStore) Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
 	d, err := p.Get(ctx, tenantID, id)
 	if err := cmp.Or(err, markable(d, true, version, at)); err != nil {
 		return D{}, err
 	}
-	d = d.Marked(suggested)
-	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7
+	d = d.Marked(suggested, cards)
+	got, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET suggested = $5, version = $6, inner_version = $7, cards = $8
 WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status = 'draft' AND suggested IS NULL AND expires_at > $4
-RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner))
+RETURNING `+columns, tenantID, id, version, at.UTC(), []byte(suggested), d.Version, d.Inner, []byte(d.Cards)))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}

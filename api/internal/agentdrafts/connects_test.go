@@ -124,15 +124,30 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 	}{
 		"another version": {d.ID, inner, now, agentdrafts.ErrVersion}, "too late": {d.ID, d.Version, d.ExpiresAt, agentdrafts.ErrExpired}, "no such draft": {"gone", d.Version, now, agentdrafts.ErrNotFound},
 	} {
-		if _, err := s.Mark(ctx, tenantID, c.id, c.version, json.RawMessage(`[]`), c.at); !errors.Is(err, c.want) {
+		if _, err := s.Mark(ctx, tenantID, c.id, c.version, json.RawMessage(`[]`), nil, c.at); !errors.Is(err, c.want) {
 			t.Errorf("mark, %s: %v, want %v", name, err, c.want)
 		}
 	}
-	marked, err := s.Mark(ctx, tenantID, d.ID, d.Version, json.RawMessage(`[]`), now)
+	// Said with where a purchase goes, its Cards are the ones that say it, in the version too; and its connections stay the outermost.
+	buys := d
+	buys.ID, buys.AgentID = prefix+"buys", "buyer"
+	to := json.RawMessage(`[{"id": "c", "subject": "quotes", "to": "here"}]`)
+	if err := s.Create(ctx, buys); err != nil {
+		t.Fatal(err)
+	}
+	said, err := s.Mark(ctx, tenantID, buys.ID, buys.Version, json.RawMessage(`[]`), to, now)
+	want := agentdrafts.VersionMarked(agentdrafts.VersionDelivered(inner, to), json.RawMessage(`[]`))
+	if err != nil || said.Inner != want || said.Version != agentdrafts.VersionConnecting(want, d.Connects) || !strings.Contains(string(said.Cards), "here") {
+		t.Fatalf("marked with where it goes: %+v %v", said, err)
+	}
+	if got, err := s.Get(ctx, tenantID, buys.ID); err != nil || got.Version != said.Version || !strings.Contains(string(got.Cards), "here") {
+		t.Errorf("kept: %+v %v", got, err)
+	}
+	marked, err := s.Mark(ctx, tenantID, d.ID, d.Version, json.RawMessage(`[]`), nil, now)
 	if inner = agentdrafts.VersionMarked(inner, json.RawMessage(`[]`)); err != nil || marked.Unmarked() || marked.Inner != inner || marked.Version != agentdrafts.VersionConnecting(inner, d.Connects) {
 		t.Fatalf("marked: %+v %v", marked, err)
 	}
-	if _, err := s.Mark(ctx, tenantID, d.ID, marked.Version, json.RawMessage(`[]`), now); !errors.Is(err, agentdrafts.ErrState) {
+	if _, err := s.Mark(ctx, tenantID, d.ID, marked.Version, json.RawMessage(`[]`), nil, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("marked twice: %v", err)
 	}
 	d.Version, d.Inner, d.Suggested = marked.Version, marked.Inner, marked.Suggested

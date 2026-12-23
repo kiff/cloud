@@ -276,15 +276,27 @@ func VersionMarked(version string, suggested json.RawMessage) string {
 // Unmarked says d waits for what was the assistant's idea to be said.
 func (d D) Unmarked() bool { return d.RulesDigest != "" && d.Suggested == nil }
 
-// Marked is d with suggested said, at the version that names it. Its connections stay the outermost.
-func (d D) Marked(suggested json.RawMessage) D {
+// VersionDelivered is version once where a purchase goes is said, so what they sign is the Cards that say it.
+func VersionDelivered(version string, cards json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00cards.v1\x00" + string(cards)))
+	return hex.EncodeToString(sum[:])
+}
+
+// Marked is d with suggested said, at the version that names it. Its connections stay the outermost. cards are its Cards with
+// where a purchase is delivered, which only its owner says; nil leaves them as they are.
+func (d D) Marked(suggested, cards json.RawMessage) D {
 	d.Suggested = suggested
-	if len(d.Connects) == 0 {
-		d.Version = VersionMarked(d.Version, suggested)
-		return d
+	version := d.Version
+	if len(d.Connects) > 0 {
+		version = d.Inner
 	}
-	d.Version = VersionMarked(d.Inner, suggested)
-	d.Connect(d.Connects)
+	if cards != nil {
+		d.Cards, version = cards, VersionDelivered(version, cards)
+	}
+	d.Version = VersionMarked(version, suggested)
+	if len(d.Connects) > 0 {
+		d.Connect(d.Connects)
+	}
 	return d
 }
 
@@ -336,7 +348,7 @@ type Store interface {
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
 	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
 	// its new one (Marked): the version read before is confirmed no more. Said once.
-	Mark(ctx context.Context, tenantID, id, version string, suggested json.RawMessage, at time.Time) (D, error)
+	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error)
 	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
 	Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
@@ -554,14 +566,14 @@ func (m *MemoryStore) Get(_ context.Context, tenantID, id string) (D, error) {
 	return D{}, ErrNotFound
 }
 
-func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested json.RawMessage, at time.Time) (D, error) {
+func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
 	if err := markable(d, ok, version, at); err != nil {
 		return D{}, err
 	}
-	d = d.Marked(suggested)
+	d = d.Marked(suggested, cards)
 	m.drafts[id] = d
 	return d, nil
 }
