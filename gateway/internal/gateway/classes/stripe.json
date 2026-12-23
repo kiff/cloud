@@ -1265,7 +1265,7 @@
   {
    "name": "STRIPE_GET_INVOICES_INVOICE",
    "hands_out": "link",
-   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action"],
+   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action", "client_secret"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access. An invoice Stripe couldn't finalize carries the failed payment whole (last_finalization_error), and its next_action is a page to pay or confirm at."
@@ -1874,7 +1874,7 @@
   {
    "name": "STRIPE_LIST_INVOICES",
    "hands_out": "link",
-   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action"],
+   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action", "client_secret"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access. An invoice Stripe couldn't finalize carries the failed payment whole (last_finalization_error), and its next_action is a page to pay or confirm at."
@@ -2542,7 +2542,7 @@
   {
    "name": "STRIPE_SEARCH_INVOICES",
    "hands_out": "link",
-   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action"],
+   "link_in": ["hosted_invoice_url", "invoice_pdf", "receipt_url", "next_action", "client_secret"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access. An invoice Stripe couldn't finalize carries the failed payment whole (last_finalization_error), and its next_action is a page to pay or confirm at."

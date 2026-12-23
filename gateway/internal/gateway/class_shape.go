@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -79,7 +80,7 @@ const (
 // (not an object, past the walk's bounds, or a reference it doesn't hold) is
 // held: what wasn't read can't be said to let no one in.
 func shapeHandsOutAccess(output json.RawMessage) bool {
-	link, key := shapeOpens(output)
+	link, key := shapeOpens(output, nil)
 	return link || key
 }
 
@@ -87,7 +88,11 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 // field that says so holds a link, which the relay that brings the answer can
 // leave out (linksLeftOut), and key for a credential, a token that lasts or
 // opens something, or a schema KIFF couldn't read whole.
-func shapeOpens(output json.RawMessage) (link, key bool) {
+//
+// out are the fields the relay leaves out of this tool's answer because its reviewed row names them (link_in): a credential
+// in one is a link here, since it goes as the link beside it does. Each is a path of names, as the relay reads it: its last
+// field anywhere inside the ones before it. The row is the one list of them, and the relay cuts by it.
+func shapeOpens(output json.RawMessage, out [][]string) (link, key bool) {
 	if t := bytes.TrimSpace(output); len(t) == 0 || bytes.Equal(t, []byte("null")) {
 		return false, false
 	}
@@ -138,8 +143,11 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 	}
 	// walk says whether n holds a key, and notes a link: the whole schema is
 	// read for a key, whatever links it names.
-	var walk func(n map[string]any) bool
-	walk = func(n map[string]any) bool {
+	//
+	// in is how far into each path of out the walk stands. A schema shared by two places is read once for each place's in: a
+	// password the row names in one of them is still a key in the other.
+	var walk func(n map[string]any, in []int) bool
+	walk = func(n map[string]any, in []int) bool {
 		if n == nil {
 			return false
 		}
@@ -148,11 +156,11 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 			return false
 		}
 		visits++
-		if ref, ok := n["$ref"].(string); ok && !seen[ref] {
-			seen[ref] = true
+		if ref, ok := n["$ref"].(string); ok && !seen[ref+fmt.Sprint(in)] {
+			seen[ref+fmt.Sprint(in)] = true
 			if d, found := defs[ref]; !found {
 				unread = true
-			} else if walk(d) {
+			} else if walk(d, in) {
 				return true
 			}
 		}
@@ -165,8 +173,21 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		slices.Sort(names)
 		for _, prop := range names {
 			pm, _ := props[prop].(map[string]any)
-			k := strings.NewReplacer("_", "", "-", "", " ", "").Replace(strings.ToLower(prop))
-			if accessCredentialProps[k] {
+			k := shapeName(prop)
+			inside, leaves := slices.Clone(in), false
+			for i, path := range out {
+				switch {
+				case path[in[i]] != k:
+				case in[i] == len(path)-1:
+					leaves = true
+				default:
+					inside[i]++
+				}
+			}
+			// Only as plain text, which the relay is known to take out. Anything else there is read as it is anywhere.
+			if leaves && !slices.ContainsFunc(facets(pm), func(f map[string]any) bool { return !shapePlainText(f) || shapeMarkedCredential(f) }) {
+				link = true
+			} else if accessCredentialProps[k] {
 				return true
 			}
 			for _, f := range facets(pm) {
@@ -181,7 +202,7 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 				link = link || k == "images" && shapeMapOfStrings(f)
 			}
 			lasts = lasts || shapeIsExpiry(k) || accessScopeProps[k]
-			if walk(pm) {
+			if walk(pm, inside) {
 				return true
 			}
 		}
@@ -196,14 +217,14 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		// walked that never applies can only hold more.
 		for _, key := range []string{"items", "additionalProperties", "unevaluatedProperties", "additionalItems", "unevaluatedItems",
 			"contains", "propertyNames", "if", "then", "else"} {
-			if m, ok := n[key].(map[string]any); ok && walk(m) {
+			if m, ok := n[key].(map[string]any); ok && walk(m, in) {
 				return true
 			}
 		}
 		for _, key := range []string{"items", "prefixItems"} {
 			list, _ := n[key].([]any)
 			for _, a := range list {
-				if am, ok := a.(map[string]any); ok && walk(am) {
+				if am, ok := a.(map[string]any); ok && walk(am, in) {
 					return true
 				}
 			}
@@ -211,7 +232,7 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		for _, key := range []string{"patternProperties", "dependentSchemas", "dependencies"} {
 			byName, _ := n[key].(map[string]any)
 			for _, name := range slices.Sorted(maps.Keys(byName)) {
-				if am, ok := byName[name].(map[string]any); ok && walk(am) {
+				if am, ok := byName[name].(map[string]any); ok && walk(am, in) {
 					return true
 				}
 			}
@@ -219,15 +240,20 @@ func shapeOpens(output json.RawMessage) (link, key bool) {
 		for _, key := range []string{"anyOf", "oneOf", "allOf"} {
 			alts, _ := n[key].([]any)
 			for _, a := range alts {
-				if am, ok := a.(map[string]any); ok && walk(am) {
+				if am, ok := a.(map[string]any); ok && walk(am, in) {
 					return true
 				}
 			}
 		}
 		return false
 	}
-	key = walk(root) || unread
+	key = walk(root, make([]int, len(out))) || unread
 	return link, key
+}
+
+// shapeName is a property's name without its case or its separators.
+func shapeName(prop string) string {
+	return strings.NewReplacer("_", "", "-", "", " ", "").Replace(strings.ToLower(prop))
 }
 
 func shapeIsExpiry(k string) bool {
@@ -256,6 +282,24 @@ func shapeStringTyped(p map[string]any) bool {
 		return t == "string"
 	case []any:
 		return slices.Contains(t, any("string"))
+	}
+	return false
+}
+
+// shapePlainText: a string that may be null, or untyped with nothing said to be inside.
+func shapePlainText(p map[string]any) bool {
+	for _, inside := range []string{"properties", "additionalProperties", "patternProperties", "items", "prefixItems"} {
+		if p[inside] != nil {
+			return false
+		}
+	}
+	switch t := p["type"].(type) {
+	case nil:
+		return true
+	case string:
+		return t == "string" || t == "null"
+	case []any:
+		return !slices.ContainsFunc(t, func(one any) bool { return one != "string" && one != "null" })
 	}
 	return false
 }
@@ -305,8 +349,23 @@ func shapeBookmark(k string) bool {
 // (shapeOpens): a key always, a link unless it's left out before the answer
 // reaches the taf (linksLeftOut). A tool with neither says nothing.
 func (t Tool) answerHandsOut() bool {
-	link, key := shapeOpens(t.OutputSchema)
+	link, key := shapeOpens(t.OutputSchema, t.rowLeavesOut())
 	return t.HandOver || key || link && !t.linksLeftOut()
+}
+
+// rowLeavesOut are the fields t's reviewed row says a way in is in (link_in), each a path of names. The relay leaves them
+// out of a look's answer; whether this answer is one is linksLeftOut's to say, and where it isn't, they hold as links do.
+func (t Tool) rowLeavesOut() [][]string {
+	row, _ := tableEntry(t.App, t.rowName())
+	var out [][]string
+	for _, field := range row.linkIn {
+		path := strings.Split(field, ".")
+		for i := range path {
+			path[i] = shapeName(path[i])
+		}
+		out = append(out, path)
+	}
+	return out
 }
 
 // linksLeftOut says every link that lets its holder in is taken out of t's

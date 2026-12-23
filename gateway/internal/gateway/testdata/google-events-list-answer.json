@@ -1,0 +1,540 @@
+{
+ "$defs": {
+  "Attachment": {
+   "properties": {
+    "fileId": {
+     "type": "string"
+    },
+    "fileUrl": {
+     "type": "string"
+    },
+    "iconLink": {
+     "type": "string"
+    },
+    "mimeType": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "Attendee": {
+   "properties": {
+    "additionalGuests": {
+     "type": "integer"
+    },
+    "comment": {
+     "type": "string"
+    },
+    "displayName": {
+     "type": "string"
+    },
+    "email": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "optional": {
+     "type": "boolean"
+    },
+    "organizer": {
+     "type": "boolean"
+    },
+    "resource": {
+     "type": "boolean"
+    },
+    "responseStatus": {
+     "type": "string"
+    },
+    "self": {
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "ConferenceCreateRequest": {
+   "properties": {
+    "conferenceSolutionKey": {
+     "$ref": "#/$defs/ConferenceSolutionKey"
+    },
+    "requestId": {
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/$defs/CreateRequestStatus"
+    }
+   },
+   "type": "object"
+  },
+  "ConferenceData": {
+   "properties": {
+    "conferenceId": {
+     "type": "string"
+    },
+    "conferenceSolution": {
+     "$ref": "#/$defs/ConferenceSolution"
+    },
+    "createRequest": {
+     "$ref": "#/$defs/ConferenceCreateRequest"
+    },
+    "entryPoints": {
+     "items": {
+      "$ref": "#/$defs/EntryPoint"
+     },
+     "type": "array"
+    },
+    "notes": {
+     "type": "string"
+    },
+    "signature": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "ConferenceSolution": {
+   "properties": {
+    "iconUri": {
+     "type": "string"
+    },
+    "key": {
+     "$ref": "#/$defs/ConferenceSolutionKey"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "ConferenceSolutionKey": {
+   "properties": {
+    "type": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "CreateRequestStatus": {
+   "properties": {
+    "statusCode": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "CustomLocation": {
+   "properties": {
+    "label": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "EntryPoint": {
+   "properties": {
+    "accessCode": {
+     "type": "string"
+    },
+    "entryPointFeatures": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "entryPointType": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "meetingCode": {
+     "type": "string"
+    },
+    "passcode": {
+     "type": "string"
+    },
+    "password": {
+     "type": "string"
+    },
+    "pin": {
+     "type": "string"
+    },
+    "regionCode": {
+     "type": "string"
+    },
+    "uri": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "EventDateTime": {
+   "properties": {
+    "date": {
+     "type": "string"
+    },
+    "dateTime": {
+     "type": "string"
+    },
+    "timeZone": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "EventsListResponse": {
+   "properties": {
+    "accessRole": {
+     "type": "string"
+    },
+    "composio_execution_message": {
+     "type": "string"
+    },
+    "defaultReminders": {
+     "items": {
+      "$ref": "#/$defs/ReminderOverride"
+     },
+     "type": "array"
+    },
+    "description": {
+     "type": "string"
+    },
+    "etag": {
+     "type": "string"
+    },
+    "items": {
+     "items": {
+      "$ref": "#/$defs/GoogleCalendarEvent"
+     },
+     "type": "array"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "nextPageToken": {
+     "type": "string"
+    },
+    "nextSyncToken": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "timeZone": {
+     "type": "string"
+    },
+    "updated": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "ExtendedProperties": {
+   "properties": {
+    "private": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    },
+    "shared": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    }
+   },
+   "type": "object"
+  },
+  "FocusTimeProperties": {
+   "properties": {
+    "autoDeclineMode": {
+     "type": "string"
+    },
+    "chatStatus": {
+     "type": "string"
+    },
+    "declineMessage": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "Gadget": {
+   "properties": {
+    "display": {
+     "type": "string"
+    },
+    "height": {
+     "type": "integer"
+    },
+    "iconLink": {
+     "type": "string"
+    },
+    "link": {
+     "type": "string"
+    },
+    "preferences": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "title": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "width": {
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "GoogleCalendarEvent": {
+   "properties": {
+    "anyoneCanAddSelf": {
+     "type": "boolean"
+    },
+    "attachments": {
+     "items": {
+      "$ref": "#/$defs/Attachment"
+     },
+     "type": "array"
+    },
+    "attendees": {
+     "items": {
+      "$ref": "#/$defs/Attendee"
+     },
+     "type": "array"
+    },
+    "attendeesOmitted": {
+     "type": "boolean"
+    },
+    "colorId": {
+     "type": "string"
+    },
+    "conferenceData": {
+     "$ref": "#/$defs/ConferenceData"
+    },
+    "created": {
+     "type": "string"
+    },
+    "creator": {
+     "$ref": "#/$defs/Participant"
+    },
+    "description": {
+     "type": "string"
+    },
+    "display_url": {
+     "type": "string"
+    },
+    "end": {
+     "$ref": "#/$defs/EventDateTime"
+    },
+    "endTimeUnspecified": {
+     "type": "boolean"
+    },
+    "etag": {
+     "type": "string"
+    },
+    "eventType": {
+     "type": "string"
+    },
+    "extendedProperties": {
+     "$ref": "#/$defs/ExtendedProperties"
+    },
+    "focusTimeProperties": {
+     "$ref": "#/$defs/FocusTimeProperties"
+    },
+    "gadget": {
+     "$ref": "#/$defs/Gadget"
+    },
+    "guestsCanInviteOthers": {
+     "type": "boolean"
+    },
+    "guestsCanModify": {
+     "type": "boolean"
+    },
+    "guestsCanSeeOtherGuests": {
+     "type": "boolean"
+    },
+    "hangoutLink": {
+     "type": "string"
+    },
+    "htmlLink": {
+     "type": "string"
+    },
+    "iCalUID": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "location": {
+     "type": "string"
+    },
+    "locked": {
+     "type": "boolean"
+    },
+    "organizer": {
+     "$ref": "#/$defs/Participant"
+    },
+    "originalStartTime": {
+     "$ref": "#/$defs/EventDateTime"
+    },
+    "outOfOfficeProperties": {
+     "$ref": "#/$defs/OutOfOfficeProperties"
+    },
+    "privateCopy": {
+     "type": "boolean"
+    },
+    "recurrence": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "recurringEventId": {
+     "type": "string"
+    },
+    "reminders": {
+     "$ref": "#/$defs/Reminders"
+    },
+    "sequence": {
+     "type": "integer"
+    },
+    "source": {
+     "$ref": "#/$defs/Source"
+    },
+    "start": {
+     "$ref": "#/$defs/EventDateTime"
+    },
+    "status": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "transparency": {
+     "type": "string"
+    },
+    "updated": {
+     "type": "string"
+    },
+    "visibility": {
+     "type": "string"
+    },
+    "workingLocationProperties": {
+     "$ref": "#/$defs/WorkingLocationProperties"
+    }
+   },
+   "type": "object"
+  },
+  "OfficeLocation": {
+   "properties": {
+    "buildingId": {
+     "type": "string"
+    },
+    "deskId": {
+     "type": "string"
+    },
+    "floorId": {
+     "type": "string"
+    },
+    "floorSectionId": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "OutOfOfficeProperties": {
+   "properties": {
+    "autoDeclineMode": {
+     "type": "string"
+    },
+    "declineMessage": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "Participant": {
+   "properties": {
+    "displayName": {
+     "type": "string"
+    },
+    "email": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "self": {
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "ReminderOverride": {
+   "properties": {
+    "method": {
+     "type": "string"
+    },
+    "minutes": {
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "Reminders": {
+   "properties": {
+    "overrides": {
+     "items": {
+      "$ref": "#/$defs/ReminderOverride"
+     },
+     "type": "array"
+    },
+    "useDefault": {
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "Source": {
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "WorkingLocationProperties": {
+   "properties": {
+    "customLocation": {
+     "$ref": "#/$defs/CustomLocation"
+    },
+    "homeOffice": {},
+    "officeLocation": {
+     "$ref": "#/$defs/OfficeLocation"
+    },
+    "type": {
+     "type": "string"
+    }
+   },
+   "type": "object"
+  }
+ },
+ "$ref": "#/$defs/EventsListResponse"
+}

@@ -5,6 +5,12 @@
   "A call that sets up, re-points, widens or turns back on a webhook is a standing send: everything it names goes on to the address the call gives, so it's irreversible, as the other apps' webhook rows are.",
   "A read that answers a webhook's signing secret hands out a credential: whoever holds it can sign events as MailerLite, so it is irreversible and asks its owner on every call (hands_out credential), as Agent Mail's and Cal.com's webhook reads are."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/mailerlite, read on 23 December 2026).",
+  "tools": [
+   "MAILERLITE_GET_IMPORT_STATUS"
+  ]
+ },
  "tools": [
   {
    "name": "MAILERLITE_CREATE_WEBHOOK",

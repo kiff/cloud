@@ -6,6 +6,25 @@
   "A sales document's read (an invoice, a quote, an order) answers its network_link, the link bexio mails to the customer that opens the document with no bexio login, so it hands out a link. A PDF whose content comes back inside the answer (a quote's, an order's) is the business's own document and stays a read; a PDF the reference says only that it returns may be staged as a file behind a no-sign-in link, so it hands out a link until its answer is shown to carry the content.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without bexio's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/bexio, read on 23 December 2026).",
+  "tools": [
+   "BEXIO_CHECK_BILL_DOCUMENT_NUMBER",
+   "BEXIO_CHECK_EXPENSE_DOCUMENT_NUMBER",
+   "BEXIO_GET_CURRENT_USER",
+   "BEXIO_GET_FICTIONAL_USER",
+   "BEXIO_GET_INVOICE_REMINDER",
+   "BEXIO_GET_PERMISSIONS",
+   "BEXIO_GET_USER",
+   "BEXIO_LIST_FICTIONAL_USERS",
+   "BEXIO_LIST_INVOICE_REMINDERS",
+   "BEXIO_LIST_PROJECT_STATUS",
+   "BEXIO_LIST_TASK_STATUS",
+   "BEXIO_LIST_TIME_SHEET_STATUS",
+   "BEXIO_LIST_USERS",
+   "BEXIO_SEARCH_REMINDERS"
+  ]
+ },
  "tools": [
   {
    "name": "BEXIO_DOWNLOAD_FILE",

@@ -4,6 +4,13 @@
  "rule": [
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Clay's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/clay, read on 23 December 2026).",
+  "tools": [
+   "CLAY_GET_CURRENT_USER",
+   "CLAY_GET_PRIVACY_DELETE_STATUS"
+  ]
+ },
  "tools": [
   {
    "name": "CLAY_CONTINUE_SEARCH",

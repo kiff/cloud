@@ -1,0 +1,569 @@
+{
+ "what": "Ways in that a look's answer can hold. KIFF runs a look of this format unasked where runs is true; the relay leaves every value in gone out of the answer, whichever it is. Both sides' tests read this file, so one can't open what the other lets through.",
+ "cases": [
+  {
+   "name": "a call's password beside its type",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uri": {
+              "type": "string"
+             },
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "uri": "https://meet.example/abc",
+         "entryPointType": "video",
+         "password": "zq81xw22"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "zq81xw22"
+   ],
+   "runs": true
+  },
+  {
+   "name": "its type missing",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uri": {
+              "type": "string"
+             },
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "uri": "https://meet.example/abc",
+         "password": "zq81xw22"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "zq81xw22"
+   ],
+   "runs": true
+  },
+  {
+   "name": "its type null",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uri": {
+              "type": "string"
+             },
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "entryPointType": null,
+         "password": "zq81xw22"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "zq81xw22"
+   ],
+   "runs": true
+  },
+  {
+   "name": "its type empty",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uri": {
+              "type": "string"
+             },
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "entryPointType": "",
+         "password": "zq81xw22"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "zq81xw22"
+   ],
+   "runs": true
+  },
+  {
+   "name": "the password sent as a number",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uri": {
+              "type": "string"
+             },
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "entryPointType": "phone",
+         "password": 71830294
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "71830294"
+   ],
+   "runs": true
+  },
+  {
+   "name": "names written with spaces",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "Entry Point Type": {
+              "type": "string"
+             },
+             "Password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "Entry Point Type": "video",
+         "Password": "zq81xw22"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "zq81xw22"
+   ],
+   "runs": true
+  },
+  {
+   "name": "a password in the event, beside its call",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "uri": {
+              "type": "string"
+             },
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "password": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "entryPointType": "video",
+         "password": "zq81xw22"
+        }
+       ]
+      },
+      "password": "kept-shut"
+     }
+    ]
+   },
+   "gone": [
+    "zq81xw22"
+   ],
+   "runs": false
+  },
+  {
+   "name": "an object where the password stands, with a key in it",
+   "app": "googlecalendar",
+   "tool": "GOOGLECALENDAR_EVENTS_LIST",
+   "format": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "summary": {
+         "type": "string"
+        },
+        "conferenceData": {
+         "type": "object",
+         "properties": {
+          "entryPoints": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "entryPointType": {
+              "type": "string"
+             },
+             "password": {
+              "type": "object",
+              "properties": {
+               "access_token": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "items": [
+     {
+      "summary": "Stand-up",
+      "conferenceData": {
+       "entryPoints": [
+        {
+         "entryPointType": "video",
+         "password": {
+          "access_token": "tok-918273"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "gone": [
+    "tok-918273"
+   ],
+   "runs": false
+  },
+  {
+   "name": "an invoice's own secret, and its last payment's",
+   "app": "stripe",
+   "tool": "STRIPE_LIST_INVOICES",
+   "format": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "number": {
+         "type": "string"
+        },
+        "confirmation_secret": {
+         "type": "object",
+         "properties": {
+          "client_secret": {
+           "type": "string"
+          }
+         }
+        },
+        "last_finalization_error": {
+         "type": "object",
+         "properties": {
+          "payment_intent": {
+           "type": "object",
+           "properties": {
+            "client_secret": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "data": [
+     {
+      "number": "2026-117",
+      "confirmation_secret": {
+       "client_secret": "pi_1_secret_aa11"
+      },
+      "last_finalization_error": {
+       "payment_intent": {
+        "client_secret": "pi_2_secret_bb22"
+       }
+      }
+     }
+    ]
+   },
+   "gone": [
+    "pi_1_secret_aa11",
+    "pi_2_secret_bb22"
+   ],
+   "runs": true
+  }
+ ]
+}

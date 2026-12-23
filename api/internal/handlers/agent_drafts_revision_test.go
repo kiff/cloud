@@ -353,11 +353,19 @@ func TestAgentDraftRestoreRetiresACardTheVersionDidntHold(t *testing.T) {
 		t.Fatal("a restore retired a Card before an owner confirmed it")
 	}
 
+	// rae-read holds refunds to its own limits beside rae-refund: ended, they go, so it takes the fingerprint and never a tap.
+	if d["confirm_key"] != "critical" || !strings.Contains(mustJSON(t, d["widens"]), `"card":"rae-read"`) {
+		t.Fatalf("a restore that takes limits away: %v, %v", d["confirm_key"], d["widens"])
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusForbidden || !r.cardActive("rae-read") {
+		t.Fatalf("limits taken away with no fingerprint: %d %s", rr.Code, rr.Body.String())
+	}
+
 	// rae-read moves on meanwhile: the confirmation is refused, nothing changes.
 	if code, _ := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-read", "rae", 100)}}); code != http.StatusCreated {
 		t.Fatal("revise rae-read")
 	}
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
 	if rr.Code != http.StatusConflict || !strings.Contains(rr.Body.String(), "card_revised") || !r.cardActive("rae-read") || r.perActionMax("rae-refund") != 30000 {
 		t.Fatalf("confirm over a moved retired Card: %d %s", rr.Code, rr.Body.String())
 	}
@@ -370,7 +378,7 @@ func TestAgentDraftRestoreRetiresACardTheVersionDidntHold(t *testing.T) {
 	if rr.Code != http.StatusCreated || len(again["retires"].([]any)) != 1 || again["version"] != d["version"] {
 		t.Fatalf("redraft of a restore: %d %v", rr.Code, again)
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+again["id"].(string)+"/confirm", map[string]string{"version": again["version"].(string)}); rr.Code != http.StatusOK {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+again["id"].(string)+"/confirm", map[string]string{"version": again["version"].(string)}); rr.Code != http.StatusOK {
 		t.Fatalf("confirm the restore: %d %s", rr.Code, rr.Body.String())
 	}
 	if r.cardActive("rae-read") || !r.cardActive("rae-refund") || r.perActionMax("rae-refund") != 15000 {

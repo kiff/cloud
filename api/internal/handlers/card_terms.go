@@ -14,6 +14,8 @@ type cardTerm struct {
 	cardwords.Said
 	card string // its Card's id
 	asks bool
+	// suggested is that it was the assistant's idea; its words say so.
+	suggested bool
 }
 
 // withTerms puts each of the Cards' terms among a draft's lines by category, in the Card's own words: those lines say
@@ -44,7 +46,11 @@ func withTerms(v map[string]any, drawn json.RawMessage, terms []cardTerm) {
 		}
 		if one := [2]string{group, t.Words}; !seen[one] {
 			seen[one] = true
-			said = append(said, map[string]any{"group": group, "category": "limit", "words": t.Words})
+			line := map[string]any{"group": group, "category": "limit", "words": t.Words}
+			if t.suggested {
+				line["suggested"] = true
+			}
+			said = append(said, line)
 		}
 	}
 	at := slices.IndexFunc(lines, func(l map[string]any) bool { return l["category"] == "unclear" || l["category"] == "closed" })
