@@ -25,24 +25,25 @@ import (
 type fakeLedger struct {
 	tafs  []string
 	spent int64
-	// setupSpent and noPlanSpent are what the allowance reads of Setup's
-	// runs: the period's, and those while the account had no plan.
-	setupSpent, noPlanSpent int64
-	period                  struct{ from, to time.Time }
-	kept                    map[string]meter.RunEntry
-	totals                  meter.RunTotals
-	runs                    []meter.RunEntry
-	next                    *meter.RunPage
-	asked                   struct{ from, to time.Time }
+	// setupSpent is what the allowance reads of Setup's runs in the period.
+	setupSpent int64
+	period     struct{ from, to time.Time }
+	kept       map[string]meter.RunEntry
+	totals     meter.RunTotals
+	runs       []meter.RunEntry
+	next       *meter.RunPage
+	asked      struct{ from, to time.Time }
 	// totalsAsked are the periods totals were read for, in turn: the read's
 	// own, then the balance's, which is always the current one.
 	totalsAsked [][2]time.Time
 	scope       *meter.TaskScope
 	runtime     string
 	page        *meter.RunPage
-	// noPlanSpentSince and noPlanAsked: NoPlanSetupSpent's, from a since.
-	noPlanSpentSince int64
-	noPlanAsked      time.Time
+	// noPlanAccount, noPlanAll and noPlanErr are NoPlanSpent's; noPlanDays the
+	// days it was asked for, in turn.
+	noPlanAccount, noPlanAll int64
+	noPlanErr                error
+	noPlanDays               []time.Time
 }
 
 func (f *fakeLedger) KeepRun(_ context.Context, r meter.RunReport, from, to time.Time) (meter.RunEntry, bool, error) {
@@ -75,15 +76,9 @@ func (f *fakeLedger) SetupSpent(context.Context, string, time.Time, time.Time) (
 	return f.setupSpent, nil
 }
 
-// NoPlanSetupSpent is noPlanSpent, every run's; from a since, noPlanSpentSince,
-// what the runs that ended since cost. noPlanAsked is the since it was asked
-// with.
-func (f *fakeLedger) NoPlanSetupSpent(_ context.Context, _ string, since time.Time) (int64, error) {
-	f.noPlanAsked = since
-	if !since.IsZero() {
-		return f.noPlanSpentSince, nil
-	}
-	return f.noPlanSpent, nil
+func (f *fakeLedger) NoPlanSpent(_ context.Context, _ string, day time.Time) (int64, int64, error) {
+	f.noPlanDays = append(f.noPlanDays, day)
+	return f.noPlanAccount, f.noPlanAll, f.noPlanErr
 }
 
 type creditsRig struct {

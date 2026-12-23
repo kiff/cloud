@@ -182,13 +182,10 @@ func TestTheAllowance(t *testing.T) {
 	if _, out := none.allowance(none.taf("agt-refunds")); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
 		t.Fatalf("a taf, no plan: %v", out)
 	}
-	none.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD - 1
-	if _, out := none.allowance(none.setup()); out["allowed"] != true {
-		t.Fatalf("Coach, no plan, in its allowance: %v", out)
-	}
-	none.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD
-	if _, out := none.allowance(none.setup()); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
-		t.Fatalf("Coach, no plan, past it: %v", out)
+	// Coach makes tafs with no plan and no limit, whatever that has cost.
+	none.ledger.setupSpent, none.ledger.noPlanAccount = meter.SetupAllowanceMicroUSD*100, 1_000_000_000
+	if _, out := none.allowance(none.setup()); out["allowed"] != true || out["why"] != nil {
+		t.Fatalf("Coach, no plan: %v", out)
 	}
 	// With no plan, Coach's runs are free, whatever its fair use says.
 	none.ledger.spent = meter.SetupAllowanceMicroUSD
@@ -212,7 +209,7 @@ func TestANoAppTafsKeyWithSetupsRoleIsATaf(t *testing.T) {
 		t.Fatalf("a no-app taf with Setup's role, no plan: %v", out)
 	}
 	if _, out := none.allowance(none.setup()); out["allowed"] != true {
-		t.Fatalf("Coach on Setup's agent, no plan, in its allowance: %v", out)
+		t.Fatalf("Coach on Setup's agent, no plan: %v", out)
 	}
 	solo := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"})
 	if rr := serve(solo.mux, noApp(solo), http.MethodPut, "/v1/me/runs/r-noapp/usage", aRun, nil); rr.Code != http.StatusNoContent {
@@ -245,7 +242,7 @@ func TestTheAllowanceLogsItsDecision(t *testing.T) {
 		}
 	}
 	want := map[string]any{"setup": false, "kind": string(meter.BalanceNone), "state": meter.StateWaiting, "allowed": false,
-		"why": meter.WhyNoPlan, "billed_by": "", "store_test_ended": true, "review_account": false}
+		"why": meter.WhyNoPlan, "billed_by": "", "store_test_ended": true}
 	for k, v := range want {
 		if line[k] != v {
 			t.Fatalf("logged %s = %v, want %v (%v)", k, line[k], v, line)

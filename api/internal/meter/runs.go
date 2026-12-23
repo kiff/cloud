@@ -61,7 +61,7 @@ type RunReport struct {
 	// KeptUntil is when the runtime may delete the run; nil, kept.
 	KeptUntil *time.Time
 	// NoPlan: it ended while the account had no plan. Setup's runs then
-	// are free: KIFF pays for them, within NoPlanSetupMicroUSD.
+	// are free: KIFF pays for them, and counts them (NoPlanSpent).
 	NoPlan bool
 }
 

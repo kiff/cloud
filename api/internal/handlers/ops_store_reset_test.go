@@ -96,7 +96,7 @@ func TestOps_ResetStoreBilling(t *testing.T) {
 		t.Fatal(err)
 	}
 	if back.Plan != "trial" || back.BillingSource != "" || back.BillingStatus != "" || back.From != "solo" ||
-		back.Trial != "not_started" || back.NoPlanAllowanceFrom == "" ||
+		back.Trial != "not_started" ||
 		back.AppleSubscription || back.GoogleSubscription || !back.AppleReset || !back.GoogleReset || back.ResetAt == "" {
 		t.Fatalf("read-back: %+v", back)
 	}
@@ -190,18 +190,8 @@ func TestCoachAnswersAfterAStoreBillingReset(t *testing.T) {
 		t.Fatalf("after the reset: kind %s, plan %s, trial %v, source %q", k, tenant.PlanFor(got).Plan, tenant.TrialStatusAt(got, resetAt), tenant.BillingSourceOf(got))
 	}
 	r := newCreditsRigOn(t, meta)
-	// Before the reset, Coach spent the whole no-plan allowance; since, nothing.
-	r.ledger.noPlanSpent, r.ledger.noPlanSpentSince = meter.NoPlanSetupMicroUSD*3, 0
 	if code, out := r.allowance(r.setup()); code != http.StatusOK || out["allowed"] != true {
 		t.Fatalf("Coach after the reset: %d %v", code, out)
-	}
-	if !r.ledger.noPlanAsked.Equal(resetAt) {
-		t.Fatalf("the allowance was counted from %v, want the reset's %v", r.ledger.noPlanAsked, resetAt)
-	}
-	// Spent again since the reset: refused, as a new sign-up's would be.
-	r.ledger.noPlanSpentSince = meter.NoPlanSetupMicroUSD
-	if _, out := r.allowance(r.setup()); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
-		t.Fatalf("Coach past the allowance since the reset: %v", out)
 	}
 	// A taf doesn't run on no plan, reset or not.
 	if _, out := r.allowance(r.taf("agt-refunds")); out["allowed"] != false {

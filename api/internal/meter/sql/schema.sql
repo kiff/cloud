@@ -78,13 +78,17 @@ CREATE INDEX IF NOT EXISTS billable_runs_period
     ON cloud_meta.billable_runs (tenant_id, ended_at);
 
 -- How each run stood against the balance: no_plan, it ended while the
--- account had no plan (Setup's runs then are free, within an allowance
--- KIFF pays for); settled_at, when its credits were taken from the
+-- account had no plan (Setup's runs then are free: KIFF pays
+-- for them); settled_at, when its credits were taken from the
 -- balance (on Solo: the included credits, then the packs); over_credits,
 -- what of them was past Solo's balance, which nothing pays for.
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS no_plan BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS settled_at TIMESTAMPTZ NULL;
 ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS over_credits BIGINT NOT NULL DEFAULT 0;
+
+-- A day's runs with no plan, of every account (NoPlanSpent).
+CREATE INDEX IF NOT EXISTS billable_runs_no_plan
+    ON cloud_meta.billable_runs (ended_at) WHERE no_plan;
 
 CREATE INDEX IF NOT EXISTS billable_runs_unsettled
     ON cloud_meta.billable_runs (tenant_id, ended_at) WHERE counted AND settled_at IS NULL;

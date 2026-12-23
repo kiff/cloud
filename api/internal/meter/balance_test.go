@@ -102,28 +102,28 @@ func TestAllow(t *testing.T) {
 	none := ComputeBalance(BalanceIn{Kind: BalanceNone})
 	unbounded := ComputeBalance(BalanceIn{Kind: BalanceUnbounded})
 	for _, c := range []struct {
-		name                    string
-		b                       Balance
-		setup                   bool
-		setupSpent, noPlanSpent int64
-		allowed                 bool
-		why                     string
+		name       string
+		b          Balance
+		setup      bool
+		setupSpent int64
+		allowed    bool
+		why        string
 	}{
-		{"a taf, balance left", ok, false, 0, 0, true, ""},
-		{"a taf, used up", usedUp, false, 0, 0, false, WhyUsedUp},
-		{"a taf, at the limit", limit, false, 0, 0, false, WhyLimit},
-		{"a taf, no plan", none, false, 0, 0, false, WhyNoPlan},
-		{"a taf, unbounded", unbounded, false, 0, 0, true, ""},
+		{"a taf, balance left", ok, false, 0, true, ""},
+		{"a taf, used up", usedUp, false, 0, false, WhyUsedUp},
+		{"a taf, at the limit", limit, false, 0, false, WhyLimit},
+		{"a taf, no plan", none, false, 0, false, WhyNoPlan},
+		{"a taf, unbounded", unbounded, false, 0, true, ""},
 		// Coach within its fair use doesn't wait while a plan runs.
-		{"Coach in its fair use, used up", usedUp, true, SetupAllowanceMicroUSD - 1, 0, true, ""},
-		{"Coach past its fair use, used up", usedUp, true, SetupAllowanceMicroUSD, 0, false, WhyUsedUp},
-		{"Coach past its fair use, balance left", ok, true, SetupAllowanceMicroUSD, 0, true, ""},
-		// With no plan, Coach has its own small allowance, once.
-		{"Coach, no plan, in its allowance", none, true, 0, NoPlanSetupMicroUSD - 1, true, ""},
-		{"Coach, no plan, past it", none, true, 0, NoPlanSetupMicroUSD, false, WhyNoPlan},
+		{"Coach in its fair use, used up", usedUp, true, SetupAllowanceMicroUSD - 1, true, ""},
+		{"Coach past its fair use, used up", usedUp, true, SetupAllowanceMicroUSD, false, WhyUsedUp},
+		{"Coach past its fair use, balance left", ok, true, SetupAllowanceMicroUSD, true, ""},
+		// With no plan, Coach is never stopped, whatever it cost.
+		{"Coach, no plan", none, true, 0, true, ""},
+		{"Coach, no plan, past any fair use", none, true, SetupAllowanceMicroUSD * 100, true, ""},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			allowed, why := Allow(c.b, c.setup, c.setupSpent, c.noPlanSpent)
+			allowed, why := Allow(c.b, c.setup, c.setupSpent)
 			if allowed != c.allowed || why != c.why {
 				t.Fatalf("got %v %q, want %v %q", allowed, why, c.allowed, c.why)
 			}

@@ -27,10 +27,6 @@ const (
 	// MaxSpendLimitSteps is how many steps above the default a raise from
 	// the phone may take the limit.
 	MaxSpendLimitSteps = 10
-	// NoPlanSetupMicroUSD is what Setup's (Coach's) runs may cost an account
-	// with no plan, once: about 0.50 euro at the rate credits are read at.
-	// KIFF pays for them.
-	NoPlanSetupMicroUSD = 540_000
 	// WarnPct is the first warning, as a share of what the period has; the
 	// second is at 100.
 	WarnPct = 80
@@ -214,20 +210,12 @@ func percent(used, has int64) int {
 
 // Allow is whether a new run may start on b, and why not. A taf's run
 // waits with the balance. Setup's (Coach's) doesn't while a plan runs and
-// Setup is within its fair use (setupSpent, the period's), and on an account
-// with no plan it may start until Setup's runs there have cost
-// NoPlanSetupMicroUSD (noPlanSpent, all of them).
-func Allow(b Balance, setup bool, setupSpent, noPlanSpent int64) (bool, string) {
-	if setup {
-		if b.Kind == BalanceNone {
-			if noPlanSpent < NoPlanSetupMicroUSD {
-				return true, ""
-			}
-			return false, WhyNoPlan
-		}
-		if setupSpent < SetupAllowanceMicroUSD {
-			return true, ""
-		}
+// Setup is within its fair use (setupSpent, the period's), and never for want
+// of a plan: a person makes their tafs with no limit, and a plan is what runs
+// them. What that costs is counted, and tells KIFF alone (NoPlanSpent).
+func Allow(b Balance, setup bool, setupSpent int64) (bool, string) {
+	if setup && (b.Kind == BalanceNone || setupSpent < SetupAllowanceMicroUSD) {
+		return true, ""
 	}
 	if b.Waiting() {
 		return false, b.Why
