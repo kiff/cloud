@@ -87,10 +87,11 @@ func TestASheetsCellsAreReadByTheirRow(t *testing.T) {
 			t.Errorf("%s: hands out on %q calls, want none", e, got)
 		}
 		for why, change := range map[string]func(*Tool){
-			"on a person's own server":           func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" },
-			"marked destructive":                 func(x *Tool) { x.DestructiveHint = true },
-			"not marked read-only":               func(x *Tool) { x.ReadOnly = false },
-			"pinned to an operation that writes": func(x *Tool) { x.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"PostRefunds"}`) },
+			"on a person's own server":                func(x *Tool) { x.UpstreamURL, x.Audience = "https://mine.example/mcp", "https://mine.example/mcp" },
+			"marked destructive":                      func(x *Tool) { x.DestructiveHint = true },
+			"not marked read-only":                    func(x *Tool) { x.ReadOnly = false },
+			"pinned to an operation that moves money": func(x *Tool) { x.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"PostRefunds"}`) },
+			"pinned to an operation that writes":      func(x *Tool) { x.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"PostCustomers"}`) },
 		} {
 			x := tool
 			change(&x)
