@@ -5,6 +5,12 @@
   "A read whose answer would carry a picture's 30-minute link stays a read only because planque takes the link out first (image links stripped by planque).",
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "GOOGLEDOCS_LIST_DRIVE_ITEM_PERMISSIONS"
+  ]
+ },
  "tools": [
   {
    "name": "GOOGLEDOCS_GET_DOCUMENT_BY_ID",
