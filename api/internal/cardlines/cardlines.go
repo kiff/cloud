@@ -25,17 +25,25 @@ type Line struct {
 	// grant, lowercase. Never drawn: what a confirmation reads to know which
 	// tool its owner was told of (Says).
 	Actions []string `json:"actions,omitempty"`
+	// Units are the currencies those tools' amounts were read in, by action,
+	// where KIFF knew one. Never drawn, like Actions.
+	Units map[string]string `json:"units,omitempty"`
 }
 
 // Says is whether lines told their owner that action's calls of category are
-// in group: on a line that speaks for that tool, never on another tool's. A
-// kind's line from before lines named their tools speaks for every one.
-func Says(lines []Line, group, category, action string) bool {
+// in group, their amounts in unit: on a line that speaks for that tool, never
+// on another tool's, and in the currency it was read in, never another. A line
+// stored before lines named their tools says neither, so it tells of none.
+func Says(lines []Line, group, category, action, unit string) bool {
+	action = strings.ToLower(action)
 	return slices.ContainsFunc(lines, func(l Line) bool {
 		return l.Group == group && l.Category == category &&
-			(slices.Contains(l.Actions, strings.ToLower(action)) || len(l.Actions) == 0 && l.Tool == "")
+			slices.Contains(l.Actions, action) && l.Units[action] == Unit(unit)
 	})
 }
+
+// Unit is a currency as lines keep it.
+func Unit(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
 
 // groups are the groups, in the order they're read.
 var groups = []string{GoesAhead, AsksFirst, HandsToYou, Cant}
@@ -118,6 +126,7 @@ type Tool struct {
 	Category   string
 	Action     string // as its Cards grant it
 	Name       string // for people, on a line of its own
+	Unit       string // the currency of its amounts, where KIFF knows it
 	Held, Shut bool
 	Pay        bool
 }
@@ -156,7 +165,11 @@ func Draw(tools []Tool) ([]Line, error) {
 		var each []Line
 		for _, t := range tools {
 			if t.Category == c {
-				each = append(each, Line{Group: groupOf(t), Category: c, Tool: t.Name, Actions: []string{strings.ToLower(t.Action)}})
+				l := Line{Group: groupOf(t), Category: c, Tool: t.Name, Actions: []string{strings.ToLower(t.Action)}}
+				if u := Unit(t.Unit); u != "" {
+					l.Units = map[string]string{l.Actions[0]: u}
+				}
+				each = append(each, l)
 			}
 		}
 		if len(each) == 0 {
@@ -166,6 +179,12 @@ func Draw(tools []Tool) ([]Line, error) {
 			kind := Line{Group: each[0].Group, Category: c}
 			for _, l := range each {
 				kind.Actions = append(kind.Actions, l.Actions...)
+				for action, unit := range l.Units {
+					if kind.Units == nil {
+						kind.Units = map[string]string{}
+					}
+					kind.Units[action] = unit
+				}
 			}
 			out = append(out, kind)
 			continue

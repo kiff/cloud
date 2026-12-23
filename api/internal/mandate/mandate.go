@@ -434,17 +434,16 @@ func AsSignedNow(m Mandate, unitOf func(action, param string) string) Mandate {
 }
 
 // WithTotalsOf is m with the mark that a total is enough (Opening.Total) only
-// on the actions told says its owner was told go ahead: each payment of any
-// other asks.
-func WithTotalsOf(m Mandate, told func(action string) bool) Mandate {
+// on the actions told says its owner was told go ahead, in the currency the
+// mark names: each payment of any other, or in any other, asks.
+func WithTotalsOf(m Mandate, told func(action, unit string) bool) Mandate {
 	m.Grants = slices.Clone(m.Grants)
 	for i, g := range m.Grants {
-		if told(g.Action) {
-			continue
-		}
 		g.Opens = slices.Clone(g.Opens)
-		for j := range g.Opens {
-			g.Opens[j].Total = ""
+		for j, o := range g.Opens {
+			if o.Total != "" && !told(g.Action, o.Total) {
+				g.Opens[j].Total = ""
+			}
 		}
 		m.Grants[i] = g
 	}
