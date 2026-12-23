@@ -179,6 +179,12 @@ func TestOnlyTheFingerprintConnects(t *testing.T) {
 			t.Fatalf("%s left something: %+v %v", name, got.Approval, err)
 		}
 	}
+	// Signed as sent, at an address planque's check wouldn't take: refused before the Cards, never after.
+	asked := path + "?from=home"
+	code, out := r.call(r.phone, http.MethodPost, asked, body, r.signed(r.approvalKey, asked, body, ""))
+	if got, err := r.drafts.Get(t.Context(), "t1", id); code != http.StatusBadRequest || err != nil || got.Approval != nil || got.Status != agentdrafts.Draft || r.cardActive("rae-refund") {
+		t.Fatalf("a confirm with a query: %d %v, %+v %v", code, out, got.Approval, err)
+	}
 }
 
 // A submit names what it connects or is refused, and never confirms it by itself, whoever sends it.
