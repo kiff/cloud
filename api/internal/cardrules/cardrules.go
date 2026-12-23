@@ -47,6 +47,8 @@ type Rule struct {
 	Limits   []Limit `json:"limits,omitempty"`
 	// Wait is how long a question about it waits, as a Card spells one ("2h").
 	Wait string `json:"wait,omitempty"`
+	// Purchase is there for the tool that pays a shop's checkout, and for no other.
+	Purchase *Purchase `json:"purchase,omitempty"`
 
 	action string // the account's tool it's for (resolve)
 }
@@ -89,6 +91,8 @@ type Held struct {
 	Wait time.Duration
 	// Shared is Runs or Asks on the Card of the tools with no limit that run, or that ask each time.
 	Shared string
+	// Buys is what the Card that buys holds, in place of Limit.
+	Buys *Buys
 }
 
 // Written is what the rules make: the Cards, and the Cards of before that no rule needs now.
@@ -107,6 +111,10 @@ type From struct {
 	Before []Held
 	// Taken says a Card id was ever used on the account.
 	Taken func(id string) bool
+	// Pays says a tool pays a shop's checkout; nil: none does.
+	Pays func(action string) bool
+	// DeliverTo is where what it buys goes, where its owner said so on their own session. Unsaid, the Card in force keeps its own.
+	DeliverTo *contract.CardAddress
 }
 
 // Write makes the Cards rules ask for, or says every rule KIFF can't hold. The same rules over the same Cards always
@@ -142,7 +150,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		}
 		grants, waits := map[time.Duration][]contract.CardGrant{}, []time.Duration{}
 		for _, r := range rules {
-			if sharedOf(r, classOf(f, r.action)) != shared {
+			if r.Purchase != nil || sharedOf(r, classOf(f, r.action)) != shared {
 				continue
 			}
 			w := waitOf(r, unsaid)
@@ -173,6 +181,18 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 	}
 
 	for _, r := range rules {
+		if r.Purchase != nil {
+			// One Card buys for an agent, so its figures are on that one, and it keeps its id whatever changes on it.
+			wait, to := mandate.DefaultHoldExpiry, f.DeliverTo
+			if at := slices.IndexFunc(left, func(h Held) bool { return h.Buys != nil }); at >= 0 {
+				wait = left[at].Wait
+				if a := left[at].Buys.DeliverTo; to == nil && a != nil {
+					to = &contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
+				}
+			}
+			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to))
+			continue
+		}
 		if sharedOf(r, classOf(f, r.action)) == Asks {
 			// Every call asks already, so a figure for each past which it asks says nothing more.
 			r.Limits = slices.DeleteFunc(slices.Clone(r.Limits), func(l Limit) bool { return l.Window == Each && l.Past == PastAsks })
@@ -210,7 +230,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 	return out, nil
 }
 
-// HeldBy reads what m holds, or says it's no Card a rule makes: one with several limits, a purchase, or a term no rule
+// HeldBy reads what m holds, or says it's no Card a rule makes: one with several limits, or a term no rule
 // has (a scope, a state, a kind its owner signed, an end date, room given beside a total). KIFF's own ceiling is no limit
 // of its owner's. A field of a Card is read here, refused here, or named with why neither is needed
 // (TestEveryFieldOfACardIsReadOrRefused).
@@ -231,7 +251,7 @@ func HeldBy(m mandate.Mandate) (Held, bool) {
 	}
 	caps := 0
 	for _, g := range m.Grants {
-		if g.Purchase != nil || len(g.EntityStates) > 0 || g.Resources != nil || len(g.NextSteps) > 0 || g.Kind != "" {
+		if len(g.EntityStates) > 0 || g.Resources != nil || len(g.NextSteps) > 0 || g.Kind != "" {
 			return Held{}, false
 		}
 		caps += len(g.PerAction)
@@ -240,6 +260,9 @@ func HeldBy(m mandate.Mandate) (Held, bool) {
 				return Held{}, false
 			}
 		}
+	}
+	if slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil }) {
+		return buysOf(m, len(totals))
 	}
 	h := Held{CardID: m.ID, Wait: m.HoldFor()}
 	var past string
@@ -307,6 +330,7 @@ func resolve(rules []Rule, actions []Action) ([]Rule, []Problem) {
 func check(f From, rules []Rule) []Problem {
 	var out []Problem
 	seen := map[string]bool{}
+	bought := false
 	for _, r := range rules {
 		say := func(field, why string, can ...string) {
 			out = append(out, Problem{Tool: r.Tool, On: r.On, Field: field, Why: why, Can: can})
@@ -322,7 +346,7 @@ func check(f From, rules []Rule) []Problem {
 		}
 		seen[r.action] = true
 		if d, err := time.ParseDuration(r.Wait); r.Wait != "" {
-			switch asks := sharedOf(r, tc) != "" || slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Past == PastAsks }); {
+			switch asks := r.Purchase != nil || sharedOf(r, tc) != "" || slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Past == PastAsks }); {
 			case err != nil || d < mandate.MinHoldExpiry || d > mandate.MaxHoldExpiry:
 				say("wait", "a question waits between "+mandate.MinHoldExpiry.String()+" and "+mandate.MaxHoldExpiry.String()+", as in 2h")
 			case !asks:
@@ -333,9 +357,24 @@ func check(f From, rules []Rule) []Problem {
 			say("each_call", "each_call is runs or asks", Runs, Asks)
 			continue
 		}
+		switch pays := f.Pays != nil && f.Pays(r.action); {
+		case pays && r.Purchase == nil:
+			say("purchase", "this tool pays a shop's checkout, so its rule says what may be bought: the currency, the kinds of shop, and the ways to pay")
+			continue
+		case !pays && r.Purchase != nil:
+			say("purchase", "this tool pays no shop's checkout, so its rule has no purchase")
+			continue
+		case pays && bought:
+			say("purchase", "one Card buys for an agent, so one rule does")
+			continue
+		case pays:
+			bought = true
+			checkPurchase(r, say)
+			continue
+		}
 		var before []Limit
 		for i, l := range r.Limits {
-			at := func(field string) string { return "limits[" + strconv.Itoa(i) + "]." + field }
+			at := func(field string) string { return limitAt(i, field) }
 			arg, sum := sumOf(l.Of)
 			q, err := mandate.ParseQuantity(l.Of)
 			spelled := err == nil && q.String() == l.Of
@@ -382,6 +421,8 @@ func check(f From, rules []Rule) []Problem {
 	}
 	return out
 }
+
+func limitAt(i int, field string) string { return "limits[" + strconv.Itoa(i) + "]." + field }
 
 // windows are the times a Card's total can run over.
 var windows = []string{string(mandate.WindowRollingHour), string(mandate.WindowCalendarDay), string(mandate.WindowRollingDay),

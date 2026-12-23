@@ -1685,6 +1685,10 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		cards = append(cards, card)
 	}
 	out := map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards}
+	if other != "" {
+		// Its own agent fills it in at the shop; the assistant that reads its Card to change it has no need of it.
+		out = withoutAddress(out, ms...)
+	}
 	// A taf keeps its own list with no Card (ownListCall), so the gateway
 	// lists those tools for it. Unread, it's told of none.
 	if taf, err := isTaf(r.Context(), h.agents, tenantID, holderOf(id.AgentID, other)); err != nil {

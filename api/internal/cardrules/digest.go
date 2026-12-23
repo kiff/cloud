@@ -35,6 +35,13 @@ func Digest(rules []Rule) (string, error) {
 			r.Limits[j].Currency = strings.ToUpper(r.Limits[j].Currency)
 		}
 		InOrder(r.Limits)
+		if r.Purchase != nil {
+			p := *r.Purchase
+			p.Currency = strings.ToUpper(p.Currency)
+			// Which kinds of shop is a set. The ways to pay are in their owner's order, and stay in it.
+			p.Categories = slices.Sorted(slices.Values(p.Categories))
+			r.Purchase = &p
+		}
 		in[i] = r
 	}
 	slices.SortStableFunc(in, func(a, b Rule) int { return cmp.Or(strings.Compare(a.Tool, b.Tool), strings.Compare(a.On, b.On)) })
