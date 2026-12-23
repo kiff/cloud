@@ -397,3 +397,52 @@ func TestALookOneCallCanRaiseKeepsItsAsk(t *testing.T) {
 		t.Errorf("pins %q, asks %v; want an operation pinned, and asked", pinned.pinnedOperation(), pinned.handsOut())
 	}
 }
+
+// Invariant: a rule about a link holds no look whose links are left out of its answer, and holds everything else as before
+// Category: authority
+// Attack: an app's one rule about a file's download link marks each of its reads, a mail read too, as one that may hand out: its
+// person reads that the taf can't read their mail, and a look that asks for the link is refused; or, opened too wide, a rule
+// about a key stops holding, or a call that makes a link runs
+// Refused: only a rule that says link, only on a look on planque's own grants
+func TestARuleAboutALinkHoldsNoLookWhoseLinksAreLeftOut(t *testing.T) {
+	SetPlanqueURLs([]string{testPlanque})
+	t.Cleanup(func() { SetPlanqueURLs(nil) })
+	rules := func(what string) string {
+		return `{"app": "acme", "tools": [{"name": "ACME_GET_FILE", "class": "read", "kind": "read"}, {"name": "ACME_LIST_MAIL", "class": "read", "kind": "read"}, {"name": "ACME_ADD_FILE", "class": "write", "kind": "write"}],
+			"hands_out_when": [{"arguments": ["select"], "names": ["secretField"], "hands_out": "` + what + `", "why": "Its answer then carries it."}],
+			"hands_out_unless": [{"tools": ["ACME_GET_FILE"], "select": ["select"], "expand": ["expand"], "names": ["secretField"], "hands_out": "` + what + `", "why": "Its answer may carry it."}]}`
+	}
+	asks := map[string]any{"select": "id,secretField"}
+	for _, c := range []struct {
+		what, name string
+		planque    bool
+		want       string
+	}{
+		{HandsOutLink, "ACME_LIST_MAIL", true, HandsOutNone},
+		{HandsOutLink, "ACME_GET_FILE", true, HandsOutNone},
+		{HandsOutLink, "ACME_LIST_MAIL", false, HandsOutSome},
+		{HandsOutLink, "ACME_GET_FILE", false, HandsOutSome},
+		{HandsOutLink, "ACME_ADD_FILE", true, HandsOutSome},
+		{HandsOutCredential, "ACME_LIST_MAIL", true, HandsOutSome},
+		{HandsOutCredential, "ACME_GET_FILE", true, HandsOutSome},
+	} {
+		if err := withTables(t, map[string]string{"acme.json": rules(c.what)}); err != nil {
+			t.Fatal(err)
+		}
+		tl := Tool{Name: c.name, VendorTool: c.name, App: "acme", ReadOnly: c.name != "ACME_ADD_FILE", Mode: ModeRelay, UpstreamURL: "https://relay.example/mcp/t1/grt_1"}
+		if c.planque {
+			tl.UpstreamURL = testPlanque + "/mcp/t1/grt_1"
+		}
+		tl.Audience = tl.UpstreamURL
+		p, err := tl.params(asks)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := tl.HandsOutCalls(); got != c.want || (p[OwnerAskParam] != nil) != (c.want != HandsOutNone) || tl.handsOutOnCall(asks) != (c.want != HandsOutNone) {
+			t.Errorf("a %s, %s, planque's %v: %s, asks %v; want %s", c.what, c.name, c.planque, got, p[OwnerAskParam], c.want)
+		}
+		if class, _ := tl.CallClass(asks); c.want == HandsOutNone && class != ClassRead {
+			t.Errorf("%s: a call that asks for the link is %s; planque leaves it out of a look alone", c.name, class)
+		}
+	}
+}
