@@ -2011,7 +2011,11 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
 			// A computer's asks to its phone, and the phone's answers.
-			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool))
+			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool)).WithDrafts(deps.agentDrafts, deps.agentStore)
+			if deviceAuth != nil {
+				asksHandler.WithSignOut(deviceAuth.SignOutDevice)
+				deviceAuth.WithUnpairedAsks(asksHandler.AsksAsUnpaired)
+			}
 			asksHandler.Register(authed)
 		}
 		sigs.Register(authed)

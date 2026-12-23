@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -76,6 +77,10 @@ type Ask struct {
 	// Phone is the device id of the phone the computer asks
 	// (DeveloperSession.ApprovesThrough).
 	Phone string
+	// UnpairedSince is when the computer signed in, for one no phone paired
+	// (a browser sign-in): its phone says that, and offers "This wasn't me".
+	// None for a computer this phone paired.
+	UnpairedSince *time.Time
 	// Service is the askable list the request matched (ServiceKIFF or
 	// ServiceTafs); Method and Path are the request's (an ask has no query).
 	Service    string
@@ -122,7 +127,9 @@ var (
 // open ones past their time, with their bodies deleted.
 type Store interface {
 	// Open records a, open, unless the computer has an ask open (ErrOpen) or
-	// its asks are paused (ErrPaused), in one step.
+	// its asks are paused (ErrPaused), in one step. An ask from a computer
+	// nobody paired (UnpairedSince) is counted with its person's others on
+	// that account: one open among them, and a pause that grows (WaitError).
 	Open(ctx context.Context, a Ask, now time.Time) error
 	// Get returns an ask by id. ErrNotFound when absent.
 	Get(ctx context.Context, id string, now time.Time) (Ask, error)
@@ -156,12 +163,50 @@ type Store interface {
 	// EndFor ends every open ask from or to device: a removed phone or
 	// computer.
 	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)
-	// Paused reports whether computer's asks are paused.
+	// Paused reports whether computer's asks are paused, or, by
+	// UnpairedPause, a person's unpaired computers'.
 	Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error)
 	// LiftPause lifts computer's pause, from now. Only the misses after it
 	// count toward the next.
 	LiftPause(ctx context.Context, tenant, computer string, now time.Time) error
 }
+
+// WaitError is an ask from a computer nobody paired, too soon after its
+// person's last miss: Until is when their unpaired computers may ask again.
+type WaitError struct{ Until time.Time }
+
+func (e *WaitError) Error() string {
+	return "asks: this person's unpaired computers wait until " + e.Until.Format(time.RFC3339)
+}
+
+// unpairedWaits is how long a person's unpaired computers wait after their
+// first miss in a row, and their second; the third pauses them until the
+// phone lifts it.
+var unpairedWaits = []time.Duration{time.Minute, 10 * time.Minute}
+
+// UnpairedPause is the key of a person's pause over all their computers
+// nobody paired (LiftPause, Paused): a new key, or a new sign-in, doesn't
+// begin at none. No device id has a slash.
+func UnpairedPause(subject string) string { return "unpaired/" + subject }
+
+// unpairedHeld says whether a person's unpaired computers may ask now, from
+// the ends of their misses since the phone last signed one of their asks or
+// lifted the pause: nil, a *WaitError, or ErrPaused.
+func unpairedHeld(misses []time.Time, now time.Time) error {
+	if len(misses) == 0 {
+		return nil
+	}
+	if len(misses) > len(unpairedWaits) {
+		return ErrPaused
+	}
+	if until := slices.MaxFunc(misses, time.Time.Compare).Add(unpairedWaits[len(misses)-1]); now.Before(until) {
+		return &WaitError{Until: until.UTC()}
+	}
+	return nil
+}
+
+// unpairedSubject is the person an UnpairedPause key names.
+func unpairedSubject(key string) (string, bool) { return strings.CutPrefix(key, UnpairedPause("")) }
 
 // NewID returns a fresh ask id.
 func NewID() string {
