@@ -95,36 +95,36 @@ BEXIO_DOWNLOAD_PAYSTUB_PDF	opens later: once its link or key is withheld
 BEXIO_GET_BANK_ACCOUNT	opens later: once its link or key is withheld
 BEXIO_GET_CURRENT_USER	only looks
 BEXIO_GET_FICTIONAL_USER	only looks
-BEXIO_GET_INVOICE	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE	only looks, its link left out
 BEXIO_GET_INVOICE_PAYMENT	stays: money
 BEXIO_GET_INVOICE_PDF	opens later: once its link or key is withheld
 BEXIO_GET_INVOICE_REMINDER	only looks
 BEXIO_GET_INVOICE_REMINDER_PDF	opens later: once its link or key is withheld
-BEXIO_GET_ORDER	opens later: once its link or key is withheld
+BEXIO_GET_ORDER	only looks, its link left out
 BEXIO_GET_OUTGOING_PAYMENT	stays: money
 BEXIO_GET_PAYMENT	stays: money
 BEXIO_GET_PERMISSIONS	only looks, at who may get in
-BEXIO_GET_QUOTE	opens later: once its link or key is withheld
+BEXIO_GET_QUOTE	only looks, its link left out
 BEXIO_GET_USER	only looks
 BEXIO_LIST_BANK_ACCOUNTS	opens later: once its link or key is withheld
 BEXIO_LIST_FICTIONAL_USERS	only looks
-BEXIO_LIST_INVOICES	opens later: once its link or key is withheld
+BEXIO_LIST_INVOICES	only looks, its link left out
 BEXIO_LIST_INVOICE_PAYMENTS	stays: money
 BEXIO_LIST_INVOICE_REMINDERS	only looks
-BEXIO_LIST_ORDERS	opens later: once its link or key is withheld
+BEXIO_LIST_ORDERS	only looks, its link left out
 BEXIO_LIST_OUTGOING_PAYMENTS	stays: money
 BEXIO_LIST_PAYMENTS	stays: money
 BEXIO_LIST_PAYMENT_TYPES	stays: money
 BEXIO_LIST_PROJECT_STATUS	only looks
-BEXIO_LIST_QUOTES	opens later: once its link or key is withheld
+BEXIO_LIST_QUOTES	only looks, its link left out
 BEXIO_LIST_TASK_STATUS	only looks
 BEXIO_LIST_TIME_SHEET_STATUS	only looks
 BEXIO_LIST_USERS	only looks
 BEXIO_PREVIEW_FILE	opens later: once its link or key is withheld
-BEXIO_SEARCH_INVOICES	opens later: once its link or key is withheld
-BEXIO_SEARCH_ORDERS	opens later: once its link or key is withheld
+BEXIO_SEARCH_INVOICES	only looks, its link left out
+BEXIO_SEARCH_ORDERS	only looks, its link left out
 BEXIO_SEARCH_PAYMENT_TYPES	stays: money
-BEXIO_SEARCH_QUOTES	opens later: once its link or key is withheld
+BEXIO_SEARCH_QUOTES	only looks, its link left out
 BEXIO_SEARCH_REMINDERS	only looks
 BITBUCKET_BROWSE_REPOSITORY_PATH	only looks, as its row says
 BITBUCKET_CREATE_REPOSITORIES_COMMITS2	opens by name at setup: KIFF can't tell
@@ -393,13 +393,13 @@ FIGMA_GET_WEBHOOK_REQUESTS	opens later: once its link or key is withheld
 FIGMA_RENDER_IMAGES_OF_FILE_NODES	only looks, its link left out
 FRESHDESK_CURRENTLY_AUTHENTICATED_AGENT	only looks, as its row says
 FRESHDESK_EXPORT_CONTACTS	opens by name at setup: it starts something
-FRESHDESK_GET_FOLDER_RESPONSES	opens later: once its link or key is withheld
+FRESHDESK_GET_FOLDER_RESPONSES	only looks, its link left out
 FRESHDESK_GET_TICKET_USER_ACCESS	only looks, at who may get in
-FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS	opens later: once links in free text are left out, and tested
+FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS	only looks, its link left out
 FRESHDESK_LIST_AUTOMATION_RULES	opens later: once its link or key is withheld
 FRESHDESK_LIST_ROLES	only looks, at who may get in
 FRESHDESK_VIEW_AUTOMATIONS	opens later: once its link or key is withheld
-FRESHDESK_VIEW_A_CANNED_RESPONSE	opens later: once its link or key is withheld
+FRESHDESK_VIEW_A_CANNED_RESPONSE	only looks, its link left out
 FRESHDESK_VIEW_BUSINESS_HOUR	only looks, as its row says
 FRESHDESK_VIEW_COMPANY_FIELD	only looks, as its row says
 FRESHDESK_VIEW_CONTACT_FIELD	only looks, as its row says
@@ -414,7 +414,7 @@ FRESHDESK_VIEW_SKILL	only looks, as its row says
 FRESHDESK_VIEW_SOLUTIONS	only looks, as its row says
 FRESHDESK_VIEW_SOLUTION_CATEGORY	only looks, as its row says
 FRESHDESK_VIEW_SOLUTION_FOLDER	only looks, as its row says
-FRESHDESK_VIEW_TICKET	opens later: once its link or key is withheld
+FRESHDESK_VIEW_TICKET	only looks, its link left out
 FRESHDESK_VIEW_TICKET_FIELD	only looks, as its row says
 FRESHDESK_VIEW_TICKET_FORM_FIELD	only looks, as its row says
 GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB	only looks, its link left out
@@ -939,9 +939,9 @@ MONEYBIRD_GET_CONTACT	only looks, its link left out
 MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID	only looks, its link left out
 MONEYBIRD_GET_DOCUMENT	only looks, its link left out
 MONEYBIRD_GET_EXTERNAL_SALES_INVOICE	only looks, its link left out
-MONEYBIRD_GET_SALES_INVOICE	opens later: once its link or key is withheld
+MONEYBIRD_GET_SALES_INVOICE	only looks, its link left out
 MONEYBIRD_LIST_PURCHASE_INVOICES	only looks, its link left out
-MONEYBIRD_LIST_SALES_INVOICES	opens later: once its link or key is withheld
+MONEYBIRD_LIST_SALES_INVOICES	only looks, its link left out
 NOTION_CREATE_VIEW_QUERY	opens by name at setup: KIFF can't tell
 NOTION_GET_ABOUT_USER	only looks
 NOTION_GET_PAGE_MARKDOWN	only looks, its link left out
@@ -1178,18 +1178,18 @@ SHOPIFY_GET_APPLICATION_CHARGE_BY_ID	stays: money
 SHOPIFY_GET_BULK_OPERATION	opens later: once its link or key is withheld
 SHOPIFY_GET_CHECKOUT_PAYMENT	stays: money
 SHOPIFY_GET_CURRENT_USER	stays: another reason in its row
-SHOPIFY_GET_CUSTOMER_ORDERS	opens later: once its link or key is withheld
-SHOPIFY_GET_DRAFT_ORDER	opens later: once its link or key is withheld
+SHOPIFY_GET_CUSTOMER_ORDERS	only looks, its link left out
+SHOPIFY_GET_DRAFT_ORDER	only looks, its link left out
 SHOPIFY_GET_GIFT_CARDS	stays: money
 SHOPIFY_GET_GIFT_CARDS_COUNT	stays: money
 SHOPIFY_GET_GIFT_CARD_BY_ID	stays: money
-SHOPIFY_GET_ORDER	opens later: once its link or key is withheld
-SHOPIFY_GET_ORDERS_WITH_FILTERS	opens later: once its link or key is withheld
+SHOPIFY_GET_ORDER	only looks, its link left out
+SHOPIFY_GET_ORDERS_WITH_FILTERS	only looks, its link left out
 SHOPIFY_GET_ORDER_REFUNDS	stays: money
 SHOPIFY_GET_ORDER_REFUND_BY_ID	stays: money
-SHOPIFY_GET_PAYMENTS_BALANCE	stays: money
-SHOPIFY_GET_PAYMENTS_PAYOUT	stays: money
-SHOPIFY_GET_PAYMENT_DISPUTE	stays: money
+SHOPIFY_GET_PAYMENTS_BALANCE	only looks, at its vendor's page
+SHOPIFY_GET_PAYMENTS_PAYOUT	only looks, at its vendor's page
+SHOPIFY_GET_PAYMENT_DISPUTE	only looks, at its vendor's page
 SHOPIFY_GET_RECURRING_APPLICATION_CHARGE	stays: money
 SHOPIFY_GET_RECURRING_APPLICATION_CHARGES	stays: money
 SHOPIFY_GET_USAGE_CHARGE	stays: money
@@ -1197,21 +1197,21 @@ SHOPIFY_GET_USER	stays: another reason in its row
 SHOPIFY_GET_WEBHOOK	stays: another reason in its row
 SHOPIFY_GET_WEBHOOK_SUBSCRIPTIONS_COUNT	stays: another reason in its row
 SHOPIFY_LIST_BULK_OPERATIONS	opens later: once its link or key is withheld
-SHOPIFY_LIST_DRAFT_ORDERS	opens later: once its link or key is withheld
-SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS	stays: money
-SHOPIFY_LIST_PAYMENTS_PAYOUTS	stays: money
-SHOPIFY_LIST_PAYMENT_DISPUTES	stays: money
-SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES	stays: money
+SHOPIFY_LIST_DRAFT_ORDERS	only looks, its link left out
+SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS	only looks, at its vendor's page
+SHOPIFY_LIST_PAYMENTS_PAYOUTS	only looks, at its vendor's page
+SHOPIFY_LIST_PAYMENT_DISPUTES	only looks, at its vendor's page
+SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES	only looks, at its vendor's page
 SHOPIFY_LIST_USAGE_CHARGES	stays: money
 SHOPIFY_LIST_USERS	stays: another reason in its row
 SHOPIFY_QUERY_CURRENT_BULK_OPERATION	opens later: once its link or key is withheld
-SHOPIFY_QUERY_EVENTS_COUNT	stays: another reason in its row
-SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB	stays: another reason in its row
+SHOPIFY_QUERY_EVENTS_COUNT	only looks, as its row says
+SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB	only looks, as its row says
 SHOPIFY_QUERY_SHOP_PAY_PAYMENT_REQUEST_RECEIPTS	stays: money
 SHOPIFY_QUERY_WEBHOOK_SUBSCRIPTION	stays: another reason in its row
-SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT	stays: another reason in its row
-SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES	stays: another reason in its row
-SHOPIFY_RUN_ANALYTICS_QUERY	stays: another reason in its row
+SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT	only looks, as its row says
+SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES	only looks, as its row says
+SHOPIFY_RUN_ANALYTICS_QUERY	only looks, as its row says
 SHOPIFY_SEARCHES_FOR_GIFT_CARDS	stays: money
 SLACKBOT_DOWNLOAD_FILE	opens later: once its link or key is withheld
 SLACKBOT_FETCH_TEAM_INFO	stays: another reason in its row

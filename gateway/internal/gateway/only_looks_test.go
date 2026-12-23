@@ -155,7 +155,7 @@ func TestWhatStaysShutIsOnNoListOfLooks(t *testing.T) {
 		"it starts an export":                              {"ZENDESK_CREATE_SUSPENDED_TICKETS_EXPORT", "FRESHDESK_EXPORT_CONTACTS", "INTERCOM_CREATE_DATA_EXPORT", "ZOHO_EXPORT_AUDIT_LOGS", "MAILCHIMP_ADD_EXPORT"},
 		"its answer is the way in":                         {"SUPABASE_GET_PROJECT_API_KEYS", "STRIPE_LIST_FILE_LINKS", "DROPBOX_GET_COPY_REFERENCE", "AGENT_MAIL_GET_API_KEY", "PIPEDRIVE_REQUEST_AUTHORIZATION", "SALESFORCE_SOBJECT_USER_PASSWORD"},
 		"its text can carry a way in":                      {"HUBSPOT_BATCH_READ_WORKFLOWS"},
-		"a way in that isn't a link, or an id that is one": {"GITHUB_GET_GIST", "STRIPE_LIST_CHECKOUT_SESSIONS", "MONEYBIRD_GET_SALES_INVOICE", "ZOOM_GET_A_MEETING", "ZOOM_LIST_ALL_RECORDINGS", "CAL_FETCH_ALL_BOOKINGS", "DISCORDBOT_LIST_GUILD_INVITES", "DROPBOX_GET_FILE_REQUEST"},
+		"a way in that isn't a link, or an id that is one": {"GITHUB_GET_GIST", "STRIPE_LIST_CHECKOUT_SESSIONS", "ZOOM_GET_A_MEETING", "ZOOM_LIST_ALL_RECORDINGS", "CAL_FETCH_ALL_BOOKINGS", "DISCORDBOT_LIST_GUILD_INVITES", "DROPBOX_GET_FILE_REQUEST"},
 		"to be read again":                                 {"HUBSPOT_GET_CRM_EXPORT_STATUS", "INTERCOM_DOWNLOAD_DATA_EXPORT", "INTERCOM_EXPORT_WORKFLOW", "ZOHO_GET_AUDIT_LOG_EXPORT", "GITHUB_GET_DETAILS_ABOUT_A_CODESPACE_EXPORT", "DISCORDBOT_INVITE_RESOLVE", "EXCEL_RESOLVE_SHARED_WORKBOOK", "DROPBOX_GET_SHARED_LINK_METADATA", "DROPBOX_EXPORT_FILE"},
 	} {
 		for app, list := range looksOnly {
@@ -189,7 +189,7 @@ func TestEveryListedLookWasReadAsOne(t *testing.T) {
 		}
 		found[tool] = verdict
 	}
-	want := map[string]int{"only looks": 487, "only looks, as its row says": 188, "only looks, at who may get in": 90, "only looks, its link left out": 217, "only looks, at its vendor's page": 80}
+	want := map[string]int{"only looks": 487, "only looks, as its row says": 193, "only looks, at who may get in": 90, "only looks, its link left out": 237, "only looks, at its vendor's page": 87}
 	got := map[string]int{}
 	for app, names := range looksOnly {
 		for _, n := range names {
@@ -366,5 +366,40 @@ func TestAnAddressBookIsLookedAtWithNoQuestion(t *testing.T) {
 	}
 	if contacts.handsOutOnCall(map[string]any{"user_id": "me", "select": []any{"displayName", "businessPhones"}}) {
 		t.Error("contacts with a name and a phone number asked for: asks")
+	}
+}
+
+// Invariant: a shop's own orders, payouts, invoices and tickets are looked at with no question, their way in left out
+// Category: authority
+// Attack: "what did this customer order" asks each time; or, once it runs, a look beside it runs too whose answer is a link
+// Refused: these run on planque's connections, each by a row that says where its way in is, or that has none; what a buyer
+// pays or recovers a cart with, an export's link, a gift card and the raw refunds ask still
+func TestAShopsOwnLooksRunAndTheirWaysInAreNamed(t *testing.T) {
+	for _, l := range []struct {
+		app, name string
+		out       []string
+	}{
+		{"shopify", "SHOPIFY_GET_ORDER", []string{"order_status_url", "token", "receipt"}},
+		{"shopify", "SHOPIFY_GET_CUSTOMER_ORDERS", []string{"order_status_url", "token", "receipt"}},
+		{"shopify", "SHOPIFY_LIST_DRAFT_ORDERS", []string{"invoice_url"}},
+		{"shopify", "SHOPIFY_LIST_PAYMENTS_PAYOUTS", nil},
+		{"moneybird", "MONEYBIRD_LIST_SALES_INVOICES", []string{"url", "public_view_code", "payment_url"}},
+		{"bexio", "BEXIO_SEARCH_INVOICES", []string{"network_link"}},
+		{"freshdesk", "FRESHDESK_VIEW_TICKET", []string{"attachment_url", "thumb_url"}},
+	} {
+		if c, _ := ClassifyBy(ClassedTool{App: l.app, Name: l.name, ReadOnly: true, Planque: true}); c != ClassRead {
+			t.Errorf("%s: %s, want a read", l.name, c)
+		}
+		row, _ := tableEntry(l.app, l.name)
+		for _, field := range l.out {
+			if !slices.Contains(row.linkIn, field) {
+				t.Errorf("%s: its row doesn't name %s, so planque can't leave it out", l.name, field)
+			}
+		}
+	}
+	for _, name := range []string{"SHOPIFY_GET_ABANDONMENT", "SHOPIFY_GET_BULK_OPERATION", "SHOPIFY_GET_GIFT_CARD_BY_ID", "SHOPIFY_GET_ORDER_REFUNDS", "SHOPIFY_LIST_USERS"} {
+		if c, _ := ClassifyBy(ClassedTool{App: "shopify", Name: name, ReadOnly: true, Planque: true}); !c.Gated() {
+			t.Errorf("%s: %s, want it to ask still", name, c)
+		}
 	}
 }

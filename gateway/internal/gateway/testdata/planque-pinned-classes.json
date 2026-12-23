@@ -117,7 +117,7 @@
   {
    "file": "bexio.json",
    "sha256":
-    "941c5dfe87a09ca119dc4be6e8d42a22ed63db830d35b231740f061216a752fe"
+    "329875964e6a7b86ea09d792b3915d0ad2db6cda8e94ac58c18aeab48e87dc1a"
   },
   {
    "file": "bitbucket.json",
@@ -207,7 +207,7 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "99ebd024fe685bf34e727f28ec557ec28fbcd5d750f7c2b470b209004143d556"
+    "91ba252a799053ac8eef7ce2f9017f2b4c7aa1a24950da4320406251d089049c"
   },
   {
    "file": "github.json",
@@ -372,7 +372,7 @@
   {
    "file": "moneybird.json",
    "sha256":
-    "904134b675c9943106d68a389dec13626653f77c8c2923d162d451845467ebb4"
+    "19a5095bcaddfee9ea5ceffe0d6ad273cb924166b7dbd57d97ff93b81c4a2f2f"
   },
   {
    "file": "notion.json",
@@ -442,7 +442,7 @@
   {
    "file": "shopify.json",
    "sha256":
-    "4ebeaa2283d519725f9b27f3b9d7243399248ef962989e70ba642221ac3413cf"
+    "5de8da7d30509d5e07dbb85b27cda38957c7f92bddd865bf4e3d686e407912e1"
   },
   {
    "file": "slack.json",

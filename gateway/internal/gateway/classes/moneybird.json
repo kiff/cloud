@@ -6,7 +6,7 @@
   "A contact read answers the contact's sales_invoices_url, which shows the customer's invoices by a code in its path, so it hands out a link, as the invoice reads do, and so does a read whose answer embeds the contact: an external sales invoice, the purchase invoices, a document."
  ],
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And, on 23 December 2026, the ones whose row now says where the link is: planque leaves it out before the taf reads it.",
   "tools": [
    "MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT",
    "MONEYBIRD_FILTER_CONTACTS",
@@ -14,7 +14,9 @@
    "MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID",
    "MONEYBIRD_GET_DOCUMENT",
    "MONEYBIRD_GET_EXTERNAL_SALES_INVOICE",
-   "MONEYBIRD_LIST_PURCHASE_INVOICES"
+   "MONEYBIRD_GET_SALES_INVOICE",
+   "MONEYBIRD_LIST_PURCHASE_INVOICES",
+   "MONEYBIRD_LIST_SALES_INVOICES"
   ]
  },
  "tools": [
@@ -29,6 +31,7 @@
   {
    "name": "MONEYBIRD_GET_SALES_INVOICE",
    "hands_out": "link",
+   "link_in": ["url", "payment_url", "public_view_code", "sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the sales invoice with its url and its public_view_code. Moneybird's developer changelog of 2018-07-11: sales invoices \"are now only visible for the recipient when they provide an public view code\", and invoices from before then open by their id alone. Together they open the customer's invoice, with its amounts, address and payment link, for whoever holds them, with no sign-in, so the read hands out a link and asks every call."
@@ -36,6 +39,7 @@
   {
    "name": "MONEYBIRD_LIST_SALES_INVOICES",
    "hands_out": "link",
+   "link_in": ["url", "payment_url", "public_view_code", "sales_invoices_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers every sales invoice it lists with its url and its public_view_code. Moneybird's developer changelog of 2018-07-11: sales invoices \"are now only visible for the recipient when they provide an public view code\", and invoices from before then open by their id alone. Together they open each customer's invoice, with its amounts, address and payment link, for whoever holds them, with no sign-in, so the read hands out links and asks every call."
