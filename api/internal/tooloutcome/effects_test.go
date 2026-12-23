@@ -39,6 +39,8 @@ func TestTrustedNoEffectRequiresDurableTerminalBinding(t *testing.T) {
 		{name: "generic", state: "forwarded", outcome: "error", null: true},
 		{name: "unknown", state: "unknown", outcome: "error", operation: "unknown", agent: "agent-a", action: "refund", contract: "terminal_no_effect_v1"},
 		{name: "success", state: "forwarded", outcome: "done", operation: "success", agent: "agent-a", action: "refund", contract: "terminal_no_effect_v1"},
+		{name: "app-refused", state: "forwarded", outcome: "error", operation: "app-refused", agent: "agent-a", action: "refund", contract: "app_refused_v1", found: true},
+		{name: "app-refused-other", state: "forwarded", outcome: "error", operation: "another", agent: "agent-a", action: "refund", contract: "app_refused_v1", invalid: true},
 		{name: "wrong-op", state: "forwarded", outcome: "error", operation: "other", agent: "agent-a", action: "refund", contract: "terminal_no_effect_v1", invalid: true},
 		{name: "wrong-agent", state: "forwarded", outcome: "error", operation: "wrong-agent", agent: "agent-b", action: "refund", contract: "terminal_no_effect_v1", invalid: true},
 		{name: "wrong-tool", state: "forwarded", outcome: "error", operation: "wrong-tool", agent: "agent-a", action: "delete", contract: "terminal_no_effect_v1", invalid: true},
