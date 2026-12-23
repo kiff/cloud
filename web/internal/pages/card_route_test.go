@@ -88,26 +88,34 @@ func TestTheSettingsTabsLimitsAreKIFFsLines(t *testing.T) {
 	}
 }
 
-// How long a held call waits (HoldExpiry) isn't in KIFF's lines, so the
-// Settings tab still shows it on a Card that asks, and only there.
-func TestTheSettingsTabShowsHowLongAHeldCallWaits(t *testing.T) {
-	row := func(m apiclient.Mandate) string {
+// How long a held call waits is said once, in KIFF's lines (its default too):
+// on a Card that asks the Settings tab keeps only the way in to change it,
+// with no value of its own, and a Card that refuses has no such row.
+func TestTheSettingsTabSaysHowLongAHeldCallWaitsOnceInKIFFsLines(t *testing.T) {
+	row := func(m apiclient.Mandate) (settingsRow, bool) {
 		for _, g := range cardSettingsGroups(CardDetailView{Card: &m}) {
 			for _, r := range g.Rows {
 				if r.Label == "A held call waits" {
-					return r.Value
+					return r, true
 				}
 			}
 		}
-		return ""
+		return settingsRow{}, false
 	}
-	if got := row(apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600}); got != "1 hour" {
-		t.Errorf("asking Card: %q, want 1 hour", got)
+	asks := apiclient.Mandate{ID: "m", OnExceed: "owner", HoldExpirySeconds: 3600, Lines: []string{"A call that asks you is refused if you don't answer within 1 hour"}}
+	r, ok := row(asks)
+	if !ok || r.Value != "Change" || r.Href == "" {
+		t.Errorf("asking Card: %+v (found %v), want the way in, Change, with no value of its own", r, ok)
 	}
-	if got := row(apiclient.Mandate{ID: "m", OnExceed: "owner"}); got != "10 min" {
-		t.Errorf("asking Card, default hold: %q, want 10 min", got)
+	for _, said := range []string{"1 hour", "hour", "10 min"} {
+		if strings.Contains(r.Value, said) {
+			t.Errorf("asking Card's row says the wait again: %q", r.Value)
+		}
 	}
-	if got := row(apiclient.Mandate{ID: "m", OnExceed: "refuse", HoldExpirySeconds: 3600}); got != "" {
-		t.Errorf("refusing Card shows a hold: %q", got)
+	if r, _ := row(apiclient.Mandate{ID: "m", OnExceed: "owner"}); r.Value != "Change" {
+		t.Errorf("asking Card, default hold: %q, want Change", r.Value)
+	}
+	if _, ok := row(apiclient.Mandate{ID: "m", OnExceed: "refuse", HoldExpirySeconds: 3600}); ok {
+		t.Errorf("refusing Card has a hold row")
 	}
 }

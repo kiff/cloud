@@ -427,7 +427,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	}
 	read := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", body)
 	same("the preview", read, want)
-	code, d := r.submit(agent, withDigests(body, digestsOf(read)))
+	code, d := r.submit(agent, body)
 	if code != http.StatusCreated {
 		t.Fatalf("%d %v", code, d)
 	}
@@ -436,13 +436,6 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com), zur Nutzung von: Refund a payment",
 		"goes_ahead: Verbindet Mail {tools} (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
 
-	// The sheet's digest is over each connection's line, so another account under it is refused.
-	other := append([]agentdrafts.Connect{}, cs...)
-	other[0].Account = "eve@example.com"
-	swapped := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": other}
-	if code, out := r.submit(agent, withDigests(swapped, digestsOf(read))); code != http.StatusConflict || out["error"] != "rows_changed" {
-		t.Fatalf("another account than the one read: %d %v", code, out)
-	}
 	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
 		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))
 	}

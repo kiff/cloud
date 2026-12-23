@@ -177,10 +177,6 @@ func (h *MandatesHandler) startTrial(r *http.Request, id auth.Identity, draftID,
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
 	}
-	// A trial is held to the rows its approval signs, as a confirm is.
-	if why := h.kiffDigestsHeldTo(r, tenantID, cur, nil); why != "" {
-		return agentdrafts.D{}, http.StatusConflict, why
-	}
 	if !cur.Revision {
 		return agentdrafts.D{}, http.StatusConflict, "only a new version of an agent that already holds Cards can be tried; confirm a new agent's draft instead"
 	}

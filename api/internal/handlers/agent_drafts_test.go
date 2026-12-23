@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -79,6 +80,26 @@ func (r *draftRig) claim(draftID, secret string) (int, map[string]any) {
 	var out map[string]any
 	_ = json.Unmarshal(rec.Body.Bytes(), &out)
 	return rec.Code, out
+}
+
+// doIn is do in lang, as an app's Accept-Language asks for its lines.
+func doIn(t *testing.T, mux *http.ServeMux, id auth.Identity, lang, method, path string, body any) map[string]any {
+	t.Helper()
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(body); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(method, path, &buf)
+	req.Header.Set("Accept-Language", lang)
+	req = req.WithContext(auth.WithIdentity(req.Context(), id))
+	rr := httptest.NewRecorder()
+	mux.ServeHTTP(rr, req)
+	var out map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("%s %s in %s: %d %s", method, path, lang, rr.Code, rr.Body.String())
+	}
+	return out
 }
 
 func admin() auth.Identity {
