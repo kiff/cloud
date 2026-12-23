@@ -1379,6 +1379,9 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	if status != 0 {
 		return agentdrafts.D{}, status, "the draft could not be confirmed: " + msg
 	}
+	if noticeChanged(keptLines(cur.Lines)) {
+		return agentdrafts.D{}, http.StatusConflict, noticeChangedMsg
+	}
 	// The Cards it revises and retires must be as the owner was shown them.
 	if plan.revision != cur.Revision || !slices.Equal(plan.revises, cur.Revises) || !slices.Equal(plan.retires, cur.Retires) {
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg

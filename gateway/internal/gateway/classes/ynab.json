@@ -1,0 +1,15 @@
+{
+ "app": "ynab",
+ "what": "ynab: the looks its tools' names would hold. A tool not listed here is classed by the rules, as before.",
+ "only_looks": {
+  "read": "Read one by one on 23 December 2026, in its vendor's reference (api.ynab.com/papi/open_api_spec.yaml): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "YNAB_GET_PAYEE_BY_ID",
+   "YNAB_LIST_PAYEES",
+   "YNAB_LIST_PAYEE_LOCATIONS",
+   "YNAB_LIST_PAYEE_LOCATIONS_BY_PAYEE",
+   "YNAB_LIST_TRANSACTIONS_BY_PAYEE"
+  ]
+ },
+ "tools": []
+}
