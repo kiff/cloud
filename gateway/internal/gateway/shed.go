@@ -25,7 +25,7 @@ type Does struct {
 
 // does are the facts t's reviewed row says, or nil.
 func (t Tool) does() []Does {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	if !ok || tt.does == "" {
 		return nil
 	}
@@ -69,7 +69,7 @@ func shedHolds(does string, class Class, only []string) bool {
 // money, or one that pins an operation of a broader tool: its row says nothing
 // of those.
 func (t Tool) sheds() bool {
-	tt, ok := tableEntry(t.App, t.classedName())
+	tt, ok := tableEntry(t.App, t.rowName())
 	return ok && tt.unlessOnly != nil && t.VendorArgs && !t.Money && !t.DestructiveHint && !t.ReadOnly && !t.HandOver && t.pinnedOperation() == "" && len(t.VendorPins) == 0
 }
 
@@ -81,7 +81,7 @@ func (t Tool) onlySends(callArgs map[string]any) bool {
 	if !t.sheds() {
 		return false
 	}
-	tt, _ := tableEntry(t.App, t.classedName())
+	tt, _ := tableEntry(t.App, t.rowName())
 	fixed, err := t.fixedArgs()
 	if err != nil {
 		return false
@@ -115,7 +115,7 @@ func (t Tool) neverCarriesItsFact() bool {
 		return false
 	}
 	names, closed := topArguments(t.InputSchema)
-	tt, _ := tableEntry(t.App, t.classedName())
+	tt, _ := tableEntry(t.App, t.rowName())
 	return closed && !slices.ContainsFunc(names, func(k string) bool { return !t.kiffsOwn(k) && !slices.Contains(tt.unlessOnly, k) })
 }
 
