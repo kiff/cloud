@@ -202,7 +202,7 @@ func TestAReadRowOnAToolHeldAsUnknownIsListed(t *testing.T) {
 			}
 			if tool.Looks != nil {
 				// Its row says which vendor call it makes: a read on one of
-				// planque's grants (lookedUp), and held as unknown anywhere else.
+				// planque's grants (onlyLooksAt), and held as unknown anywhere else.
 				if c, by := ClassifyBy(ct); c != ClassIrreversible || by != ClassByUnknown {
 					t.Errorf("%s %s, not on one of planque's grants: %s by %q", tb.App, tool.Name, c, by)
 				}

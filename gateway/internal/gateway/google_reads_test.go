@@ -68,7 +68,7 @@ var sheetValueReads = []string{
 	"googledrive GOOGLEDRIVE_BATCH_GET_SPREADSHEET_VALUES",
 }
 
-// Invariant: a tool with no verb a rule knows is a read when its reviewed row says which vendor call it makes, and only there
+// Invariant: a tool with no verb a rule knows is a read when somebody read the vendor call it makes, on planque's grants alone; and its row names that call, so a practice run may look with it
 // Category: authority
 // Attack: a person's own server names its app and tool as Google's to have a call let through; the vendor marks the tool
 // destructive; the relay doesn't mark it read-only; the name pins an operation that writes
@@ -82,6 +82,9 @@ func TestASheetsCellsAreReadByTheirRow(t *testing.T) {
 		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Mode: ModeRelay, UpstreamURL: grant, Audience: grant}
 		if c, by := tool.ClassBy(); c != ClassRead || by != "" {
 			t.Errorf("%s: %s by %q, want the read its row says", e, c, by)
+		}
+		if tool.howLookIsKnown() == "" {
+			t.Errorf("%s: its row names no call, so a practice run can't look at the sheet", e)
 		}
 		if got := tool.HandsOutCalls(); got != HandsOutNone {
 			t.Errorf("%s: hands out on %q calls, want none", e, got)
