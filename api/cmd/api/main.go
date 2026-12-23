@@ -2028,7 +2028,7 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		// Connection profiles: KIFF's words, and the owner's approval of
 		// a profile, checked for the gateway (the connection-profiles design Appendix A).
-		handlers.NewProfilesHandler(deps.deviceStore, members).WithWindows(deps.devSessionStore, deps.windows).WithPasskeys(deps.passkeys).Register(authed)
+		handlers.NewProfilesHandler(deps.deviceStore, members).WithWindows(deps.devSessionStore, deps.windows).WithPasskeys(deps.passkeys).WithDrafts(deps.agentDrafts).Register(authed)
 	}
 	auth.NewWalletHandler(auth.NewWalletService(deps.walletNonceStore, deps.walletStore)).Register(authed)
 	// Live event stream (SSE): GET /v1/me/stream. Pushes decision/

@@ -77,3 +77,9 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS waits_for_start BOO
 -- Read at each call of an agent with no such record (SignedToWait).
 CREATE INDEX IF NOT EXISTS agent_drafts_waits_idx ON cloud_meta.agent_drafts (tenant_id, agent_id)
     WHERE waits_for_start;
+
+-- The connections a draft's one approval also connects, as planque named them and as its version holds them; and that
+-- approval as its person signed it, for planque to check itself. NULL for every other draft.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS connects JSONB NULL;
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS inner_version TEXT NOT NULL DEFAULT ''; -- the version before they were folded in
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS approval JSONB NULL;

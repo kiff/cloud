@@ -148,6 +148,12 @@ type D struct {
 	// KiffRowsDigest, KiffLinesDigest and KiffLinesLang are what a sheet that drew its rows signed back
 	// (kiff/cloud handlers, kiff_rows_digest.go): its approval must carry the same. "" for every other draft.
 	KiffRowsDigest, KiffLinesDigest, KiffLinesLang string
+	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
+	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
+	// there is one.
+	Connects []Connect
+	Inner    string
+	Approval *Approval
 }
 
 // Trial is a draft's trial: the trial Cards it issued, when it started,
@@ -295,6 +301,8 @@ type Store interface {
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
+	Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
 	Finish(ctx context.Context, tenantID, id string) (D, error)
 	// Fail moves a confirming draft to rolling_back.
@@ -452,6 +460,8 @@ func Replaceable(old, d D, at time.Time) error {
 		return ErrNotFound
 	case old.WaitsForStart && !d.WaitsForStart:
 		return ErrState // a taf made to wait isn't let loose by another draft
+	case !SameConnects(old.Connects, d.Connects):
+		return ErrState // nor are its connections dropped, added or changed by one
 	case old.AgentID != d.AgentID || old.Status != Draft || old.Revision || d.Revision || old.ReplacedBy != "":
 		return ErrState
 	case !at.Before(old.ExpiresAt):
@@ -551,6 +561,22 @@ func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role
 	d.CardIDs = append([]string(nil), cardIDs...)
 	m.drafts[id] = d
 	return d, nil
+}
+
+// Sign implements Store.
+func (m *MemoryStore) Sign(_ context.Context, tenantID, id, version string, a Approval, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if !ok {
+		return ErrNotFound
+	}
+	if err := approvable(d, version, at); err != nil {
+		return err
+	}
+	d.Approval = &a
+	m.drafts[id] = d
+	return nil
 }
 
 // backExpiry is when a draft whose trial ended at `at` expires: as a
