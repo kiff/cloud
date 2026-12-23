@@ -195,9 +195,6 @@ var schemaWalked = map[string]bool{
 	"uniqueItems": true, "minProperties": true, "maxProperties": true,
 	"nullable": true, "deprecated": true, "readOnly": true, "writeOnly": true,
 	"$schema": true, "$comment": true,
-	// The vendor's own name for an argument a narrowed tool renames (planque's x-vendor-param): a string, never a name
-	// the agent sets.
-	"x-vendor-param": true,
 }
 
 // schemaNames adds the argument every property a JSON schema names, at any
