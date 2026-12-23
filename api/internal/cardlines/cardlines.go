@@ -9,6 +9,7 @@ package cardlines
 import (
 	"cmp"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -83,7 +84,8 @@ func drawKind(tools []Tool) []Line {
 	}
 	together := map[string][]Tool{} // the tools of the apps told by name, by group
 	var out []Line
-	for app, ts := range byApp {
+	for _, app := range slices.Sorted(maps.Keys(byApp)) { // in one order, so the same Cards always read the same
+		ts := byApp[app]
 		if app != "" && alike(ts) {
 			together[groupOf(ts[0])] = append(together[groupOf(ts[0])], ts...)
 			continue
