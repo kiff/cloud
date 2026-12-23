@@ -135,7 +135,7 @@ func TestOneYesIsOverTheConnectionsAndIsReadAsSigned(t *testing.T) {
 	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !agentdrafts.SameConnects(got.Connections, theApps()) {
 		t.Fatalf("what was signed isn't what's named: %+v", got)
 	}
-	for name, who := range map[string]auth.Identity{"the phone": r.phone, "the taf's key": agentKey("rae", ""), "Setup's key": agentKey(auth.SetupAgentID, ""),
+	for name, who := range map[string]auth.Identity{"the phone": r.phone, "a person on the web": admin(), "the taf's key": agentKey("rae", ""), "Setup's key": agentKey(auth.SetupAgentID, ""),
 		"another account's connector": {Tenant: "t2", Subject: "bob", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{auth.RoleConnector}}} {
 		if code, out := r.call(who, http.MethodGet, approval, "", ""); code == http.StatusOK || out["approval"] != nil {
 			t.Errorf("%s read the approval: %d", name, code)
