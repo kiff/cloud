@@ -18,6 +18,7 @@ func init() {
 			return "Oddanie numeru " + number + " za każdym razem wymaga Twojej zgody i nie da się go cofnąć."
 		},
 		PhoneClaimName:    "Uzyskanie numeru telefonu",
+		Suggested:         func(term string) string { return "Propozycja Coacha: " + term },
 		PhoneReleaseName:  "Oddanie numeru telefonu",
 		LabelSep:          ": ",
 		ListSep:           ", ",

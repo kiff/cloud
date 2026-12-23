@@ -17,6 +17,7 @@ func init() {
 			return number + " zurückzugeben fragt dich jedes Mal und lässt sich nicht rückgängig machen."
 		},
 		PhoneClaimName:    "Eine Telefonnummer bekommen",
+		Suggested:         func(term string) string { return "Vorschlag von Coach: " + term },
 		PhoneReleaseName:  "Eine Telefonnummer zurückgeben",
 		LabelSep:          ": ",
 		ListSep:           ", ",

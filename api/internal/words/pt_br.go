@@ -96,6 +96,7 @@ func init() {
 		"PhoneClaim":             "{0}: {1} créditos por mês, até você devolvê-lo. Seu sim reserva este número, uma vez: a quantia do primeiro mês fica retida e só é cobrada quando ele for seu.",
 		"PhoneRelease":           "Devolver {0} pergunta a você toda vez e não pode ser desfeito.",
 		"PhoneClaimName":         "Obter um número de telefone",
+		"Suggested":              "Sugestão do Coach: {0}",
 		"PhoneReleaseName":       "Devolver um número de telefone",
 		"AccessCallAsks":         "Uma chamada que daria acesso a alguém pergunta a você primeiro",
 		"KindYouSaidUndoable":    "Você disse que “{0}” pode ser desfeito.",

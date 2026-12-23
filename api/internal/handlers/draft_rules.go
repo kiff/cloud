@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -27,8 +28,15 @@ func refuseRules(status int, code, message string) *rulesRefusal {
 
 // rulesKept is the rules a draft is made from, as it keeps them.
 type rulesKept struct {
-	raw    json.RawMessage
-	digest string
+	raw       json.RawMessage
+	digest    string
+	actions   json.RawMessage
+	suggested json.RawMessage // nil: not said
+}
+
+// keptOf is the rules a stored draft keeps.
+func keptOf(d agentdrafts.D) rulesKept {
+	return rulesKept{raw: d.Rules, digest: d.RulesDigest, actions: d.RuleActions, suggested: d.Suggested}
 }
 
 type rulesKey struct{}
@@ -57,13 +65,22 @@ func endingIn(ctx context.Context, id string) bool {
 	return slices.ContainsFunc(ends, func(e agentdrafts.Revised) bool { return e.ID == id })
 }
 
+// heldLimit is one figure of a tool, and whether it was the assistant's idea.
+type heldLimit struct {
+	cardrules.Limit
+	Suggested bool `json:"suggested,omitempty"`
+}
+
 // heldTool is what the agent's Cards hold of one tool once the draft is confirmed, those that stand included: read from the
 // Cards by the code that decides a call, never from the rules, so a Card that says something else than was agreed shows here.
 type heldTool struct {
 	Action string `json:"action"`
 	// EachCall is what a call does within every figure: runs, asks, some (KIFF asks about some of its calls) or refused.
-	EachCall string            `json:"each_call"`
-	Limits   []cardrules.Limit `json:"limits"`
+	EachCall string      `json:"each_call"`
+	Limits   []heldLimit `json:"limits"`
+	// Suggested is that the tool was the assistant's idea, as said on its owner's session. Said of a rule, it's the one
+	// thing here that isn't read from the Cards: no Card enforces it.
+	Suggested bool `json:"suggested,omitempty"`
 	// WaitSeconds is how long its questions wait, where one of its Cards asks.
 	WaitSeconds int64 `json:"wait_seconds,omitempty"`
 	// Opens and Ceiling are what KIFF put on the Cards beyond the rules.
@@ -94,7 +111,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 	at := func(action string) *heldTool {
 		i := slices.IndexFunc(out, func(t heldTool) bool { return strings.EqualFold(t.Action, action) })
 		if i < 0 {
-			i, out = len(out), append(out, heldTool{Action: action, Limits: []cardrules.Limit{}, Opens: []contract.CardOpening{}})
+			i, out = len(out), append(out, heldTool{Action: action, Limits: []heldLimit{}, Opens: []contract.CardOpening{}})
 		}
 		return &out[i]
 	}
@@ -110,7 +127,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 				if tc := classes[g.Action]; tc.Amount != "" && strings.EqualFold(l.Of, "sum("+tc.Amount+")") {
 					l.Currency = tc.AmountUnit
 				}
-				t.Limits = append(t.Limits, l)
+				t.Limits = append(t.Limits, heldLimit{Limit: l})
 			}
 			if wait := int64(m.HoldFor() / time.Second); m.ComesHome() && (t.WaitSeconds == 0 || wait < t.WaitSeconds) {
 				t.WaitSeconds = wait
@@ -124,7 +141,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 		}
 	}
 	for i := range out {
-		cardrules.InOrder(out[i].Limits)
+		slices.SortFunc(out[i].Limits, func(a, b heldLimit) int { return cardrules.Order(a.Limit, b.Limit) })
 		in := map[string]bool{}
 		for _, l := range lines {
 			if slices.Contains(l.Actions, strings.ToLower(out[i].Action)) {
@@ -189,7 +206,15 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		return r, nil, nil, refuseRules(http.StatusBadRequest, "rules_unread", err.Error())
 	}
 	raw, _ := json.Marshal(body.Rules)
-	kept := rulesKept{raw: raw, digest: digest}
+	actions, _ := json.Marshal(body.Actions)
+	kept := rulesKept{raw: raw, digest: digest, actions: actions}
+	// The assistant never says itself what was its idea: from its key, that's dropped, never kept as an answer.
+	if id, err := auth.IdentityFrom(r.Context()); body.Suggested != nil && err == nil && mayConfirm(id) {
+		if why := marksRefusal(*body.Suggested, body.Rules); why != "" {
+			return r, nil, nil, refuseRules(http.StatusBadRequest, "suggested_unread", why)
+		}
+		kept.suggested, _ = json.Marshal(*body.Suggested)
+	}
 	var cards []json.RawMessage
 	for _, c := range written.Cards {
 		if cur, ok := inForce[c.ID]; ok {

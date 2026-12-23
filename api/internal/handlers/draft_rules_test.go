@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -96,7 +97,7 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		if code != http.StatusOK {
 			t.Fatalf("preview: %d %v", code, shown)
 		}
-		body["openings_digest"] = shown["openings_digest"]
+		body["openings_digest"], body["suggested"] = shown["openings_digest"], []any{}
 		code, out := post("/v1/me/agent-drafts", body)
 		if code == http.StatusCreated && count(shown["cards"]) != count(out["cards"]) {
 			t.Fatalf("shown %v, stored %v", shown["cards"], out["cards"])
@@ -242,10 +243,18 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	for _, x := range stored.Retires {
 		retired = append(retired, x.ID)
 	}
-	if plain := agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines, retired...); stored.Version != agentdrafts.VersionRuled(plain, digest) {
+	if plain := agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines, retired...); stored.Version != agentdrafts.VersionRuled(plain, digest, stored.RuleActions) {
 		t.Error("the version signed doesn't name the rules")
 	}
 	path := "/v1/me/agent-drafts/" + stored.ID
+	// Not before it's said what of them was the assistant's idea.
+	if code, out := post(path+"/confirm", map[string]any{"version": stored.Version}); code != http.StatusConflict || mustJSON(t, waiting["missing"]) != `["suggested"]` {
+		t.Errorf("confirmed with nobody saying whose idea it was: %d %v, missing %v", code, out, waiting["missing"])
+	}
+	code, waiting = post(path+"/complete", map[string]any{"version": stored.Version, "suggested": []any{}})
+	if stored, err = r.drafts.Get(t.Context(), "t1", stored.ID); err != nil || code != http.StatusOK || waiting["missing"] != nil || waiting["version"] != stored.Version {
+		t.Fatalf("completed: %d %v %v", code, err, waiting)
+	}
 	if rr := do(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": stored.Version}); rr.Code != http.StatusForbidden {
 		t.Errorf("a limit taken away with no fingerprint: %d %s", rr.Code, rr.Body.String())
 	}
@@ -268,6 +277,100 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	}
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")
+	}
+}
+
+// Invariant: what was the assistant's idea is said on its owner's session, on the lines they read and in the version they sign
+// Category: truth, and the yes
+// Attack: the assistant says that a figure was its owner's; a version read before the marks is confirmed; a mark is put on
+// another figure, or a second answer takes the place of the first
+// Refused: marks from an agent's key are dropped, and it can't complete a draft; the version read before is refused; each mark
+// names a rule and a limit of it; they're said once
+func TestWhoseIdeaARuleWasIsSaidBeforeItsSigned(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
+		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
+		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
+	}))
+	coach := agentKey("setup-agent", "")
+	send := func(id auth.Identity, method, path string, body any) (int, map[string]any) {
+		rr := do(t, r.mux, id, method, path, body)
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	var body map[string]any
+	_ = json.Unmarshal([]byte(`{"agent_id":"new","label":"New","suggested":[],
+		"actions":[{"tool":"refund","action":"refund_charge"},{"tool":"post","action":"post_message"}],
+		"rules":[{"tool":"refund","each_call":"runs","limits":[{"of":"sum(amount)","most":5000,"currency":"EUR","window":"each","past":"asks"},
+			{"of":"sum(amount)","most":20000,"currency":"EUR","window":"calendar_day","past":"refused"}]},{"tool":"post","each_call":"runs"}]}`), &body)
+	code, d := send(coach, http.MethodPost, "/v1/me/agent-drafts", body)
+	if code != http.StatusCreated || mustJSON(t, d["missing"]) != `["suggested"]` || d["suggested"] != nil {
+		t.Fatalf("the assistant's own word was taken: %d %v %v", code, d["missing"], d["suggested"])
+	}
+	path := "/v1/me/agent-drafts/" + fmtAny(d["id"])
+	marks := []any{map[string]any{"tool": "refund", "limit": 1}, map[string]any{"tool": "post"}}
+	if code, _ := send(coach, http.MethodPost, path+"/complete", map[string]any{"version": d["version"], "suggested": marks}); code != http.StatusForbidden {
+		t.Errorf("the assistant completes it: %d", code)
+	}
+	for name, bad := range map[string]any{
+		"nothing said":           map[string]any{"version": d["version"]},
+		"another tool":           map[string]any{"version": d["version"], "suggested": []any{map[string]any{"tool": "gone"}}},
+		"a third limit":          map[string]any{"version": d["version"], "suggested": []any{map[string]any{"tool": "refund", "limit": 2}}},
+		"the same twice":         map[string]any{"version": d["version"], "suggested": []any{marks[0], marks[0]}},
+		"something besides them": map[string]any{"version": d["version"], "suggested": marks, "rules": []any{}},
+	} {
+		if code, _ := send(admin(), http.MethodPost, path+"/complete", bad); code != http.StatusBadRequest {
+			t.Errorf("%s: %d", name, code)
+		}
+	}
+	if code, _ := send(admin(), http.MethodPost, path+"/complete", map[string]any{"version": "another", "suggested": marks}); code != http.StatusConflict {
+		t.Errorf("another version: %d", code)
+	}
+	code, marked := send(admin(), http.MethodPost, path+"/complete", map[string]any{"version": d["version"], "suggested": marks})
+	if code != http.StatusOK || marked["version"] == d["version"] || marked["missing"] != nil {
+		t.Fatalf("completed: %d %v", code, marked)
+	}
+	lines := []string{}
+	for _, l := range jsonObjects(marked["category_lines"]) {
+		if l["suggested"] == true {
+			lines = append(lines, fmtAny(l["words"]))
+		}
+	}
+	slices.Sort(lines)
+	if want := []string{"Coach's suggestion: post_message", "Coach's suggestion: €200 in total a day, then calls are refused"}; !slices.Equal(lines, want) {
+		t.Errorf("the lines marked: %q, want %q", lines, want)
+	}
+	// Every term said by Card is among the lines drawn still, a marked one in its marked words.
+	drawn := mustJSON(t, marked["category_lines"])
+	for id, terms := range marked["terms"].(map[string]any) {
+		for _, w := range terms.([]any) {
+			if !strings.Contains(drawn, mustJSON(t, w)) {
+				t.Errorf("Card %s: %q isn't drawn", id, w)
+			}
+		}
+	}
+	held := []string{}
+	for _, h := range jsonObjects(marked["holds"]) {
+		if h["suggested"] == true {
+			held = append(held, fmtAny(h["action"]))
+		}
+		for _, l := range jsonObjects(h["limits"]) {
+			if l["suggested"] == true {
+				held = append(held, fmtAny(h["action"])+" "+fmtAny(l["window"]))
+			}
+		}
+	}
+	if !slices.Equal(held, []string{"post_message", "refund_charge calendar_day"}) {
+		t.Errorf("marked in what the Cards hold: %q", held)
+	}
+	if code, _ := send(admin(), http.MethodPost, path+"/complete", map[string]any{"version": marked["version"], "suggested": []any{}}); code != http.StatusConflict {
+		t.Errorf("said a second time: %d", code)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"]}); rr.Code != http.StatusConflict {
+		t.Errorf("the version read before the marks: %d", rr.Code)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": marked["version"]}); rr.Code != http.StatusOK {
+		t.Fatalf("confirmed as marked: %d %s", rr.Code, rr.Body.String())
 	}
 }
 
