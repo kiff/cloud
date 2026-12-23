@@ -371,6 +371,13 @@ type ExceptionStore interface {
 	// was sent, refused or re-decided, ErrExceptionExpired once expired.
 	// Withdrawing it again returns it unchanged.
 	Withdraw(ctx context.Context, tenantID, id, agent string, now time.Time) (Exception, error)
+	// AskAgain is an agent's identical call from another run while one of its
+	// held calls waits: it joins that question, and counts on it. askedBy is
+	// the person whose run asks now, or "": another person's question, or
+	// nobody's, is never joined (ErrExceptionAskedBy). Only a question still
+	// open is: held, or approved and not collected (ErrExceptionExpired,
+	// ErrExceptionState). It decides nothing and moves no expiry.
+	AskAgain(ctx context.Context, tenantID, id, agent, askedBy string, now time.Time) (Exception, error)
 	// ExceptionEntries returns authority used outside a Card since an
 	// instant, for the statement's separate total.
 	ExceptionEntries(ctx context.Context, tenantID, mandateID string, since time.Time) ([]ExceptionEntry, error)

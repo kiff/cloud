@@ -474,6 +474,14 @@ type ToolClass struct {
 	// served gate says "not known" for an opened tool it would otherwise say
 	// runs within the Card's limits, never less asking.
 	HandsOut, HandsOutEvery, HandsOutRead bool
+	// Sheds: a call of the tool that sends only harmless arguments (an event
+	// with no guest) is a plain change, never of Class
+	// (gateway.tools.class_sheds). false where the gateway hasn't written it:
+	// each call is then said to be of Class.
+	Sheds bool
+	// AppName is the app as its people know it (gateway.tools.app_name), "" where
+	// its relay hasn't said. For the lines somebody reads, and nothing else.
+	AppName string
 	// Declares are the string parameters the tool's contract declares, keyed
 	// by lowercase name, as a call's Request.Declares has them: a count of 0
 	// per item stops every call of a tool that declares its item. nil where
@@ -522,7 +530,8 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
 		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
 		to_jsonb(t) ->> 'class_hands_out', COALESCE(to_jsonb(t) ->> 'amount_arg', ''), 
-		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END
+		CASE WHEN (to_jsonb(t) ->> 'amount_unit_said')::boolean THEN COALESCE(to_jsonb(t) ->> 'amount_unit', '') ELSE '' END,
+		COALESCE((to_jsonb(t) ->> 'class_sheds')::boolean, false), COALESCE(to_jsonb(t) ->> 'app_name', '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -534,7 +543,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var tc ToolClass
 		var opens []byte
 		var handsOut *string
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut, &tc.Amount, &tc.AmountUnit, &tc.Sheds, &tc.AppName); err != nil {
 			return nil, err
 		}
 		// Any other value (none written, or one this API doesn't know) is

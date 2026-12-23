@@ -58,7 +58,7 @@ type Detail struct {
 	// month, the phone door's §0b condition 7): the relay claims only on a
 	// permit that names one.
 	Hold string `json:"hold,omitempty"`
-	// Does is what KIFF decided the call does: look or change
+	// Does is what KIFF decided the call does: look, change or hand_over
 	// (contract.PermitDoes). It isn't how strictly the call was decided, which
 	// can be a change's rules for a look nobody reviewed, nor whether its person
 	// was asked (Approval). The relay goes by it and never by what a tool was the

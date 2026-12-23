@@ -75,13 +75,18 @@ func TestAHeldCallSaysWhyItAsksEveryCall(t *testing.T) {
 	if got := heldReason(run, ask, heldMoney{}, false, en); got != en.HeldRunRecord {
 		t.Errorf("a run's hold: %q, want the run's line", got)
 	}
+	over := read
+	over.Request.Class, over.Request.EachCallWhy = mandate.ClassIrreversible, eachCallWhyHandOver
+	if got := heldReason(over, ask, heldMoney{}, false, en); got != en.HeldHandOver() || got == "" || got == en.HeldHandsOutRead() {
+		t.Errorf("a read that hands its links over: %q, want %q", got, en.HeldHandOver())
+	}
 	for _, lang := range []string{"de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ar", "sl", "zh", "ka", "el"} {
 		w := wordsIn(lang)
 		for _, c := range []struct {
 			e    mandate.Exception
 			line string
 			en   string
-		}{{read, w.HeldHandsOutRead(), en.HeldHandsOutRead()}, {rec, w.HeldRecordsOut(), en.HeldRecordsOut()}} {
+		}{{read, w.HeldHandsOutRead(), en.HeldHandsOutRead()}, {rec, w.HeldRecordsOut(), en.HeldRecordsOut()}, {over, w.HeldHandOver(), en.HeldHandOver()}} {
 			got := heldReason(c.e, ask, heldMoney{}, false, w)
 			switch {
 			case c.line == "" && got != w.EachCallAsks:
@@ -103,7 +108,7 @@ func TestAHeldCallSaysWhyItAsksEveryCall(t *testing.T) {
 // Attack: a taf is told every call of browse_act waits, and stops using it for searches that go ahead
 // Refused: each why has its own English line; with none, each_call's
 func TestTheAgentReadsWhyItsCallWaits(t *testing.T) {
-	for why, want := range map[string]string{eachCallWhyHandsOutRead: handsOutReadWhy, eachCallWhyRecords: recordsOutWhy, "": ownerAskLine(words.OwnerAskEachCall)} {
+	for why, want := range map[string]string{eachCallWhyHandsOutRead: handsOutReadWhy, eachCallWhyHandOver: handOverWhy, eachCallWhyRecords: recordsOutWhy, "": ownerAskLine(words.OwnerAskEachCall)} {
 		req := mandate.Request{OwnerAsk: words.OwnerAskEachCall, OwnerAskWhy: ownerAskLine(words.OwnerAskEachCall)}
 		withEachCallWhy(&req, why)
 		if req.OwnerAskWhy != want || req.EachCallWhy != why {

@@ -98,6 +98,7 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/redraft", h.redraftDraft)
 	mux.HandleFunc("GET /v1/me/agent-drafts", h.waitingDrafts)
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}", h.getDraft)
+	mux.HandleFunc("GET /v1/me/agent-drafts/{id}/approval", h.draftApproval)
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/confirm", h.confirmDraftRoute)
 	mux.HandleFunc("DELETE /v1/me/agent-drafts/{id}", h.discardDraft)
 }
@@ -122,6 +123,9 @@ type agentDraftBody struct {
 	// Rules are what the owner agreed, one for each tool, in place of Cards:
 	// KIFF writes the Cards from them (draft_rules.go).
 	Rules []cardrules.Rule `json:"rules,omitempty"`
+	// Actions are which of the account's tools each rule is for, beside the
+	// rules since nobody agreed to those names.
+	Actions []cardrules.Action `json:"actions,omitempty"`
 	// NoTools asks for an agent that holds no Card (kiff/agents#91): the
 	// setup agent, which acts through planque and drafts, never through an
 	// account's tools. Confirming it mints its key and issues nothing. A
@@ -145,10 +149,9 @@ type agentDraftBody struct {
 	// so the owner signs which draft it replaces. Taken only from one who may confirm; it mints no claim secret, since
 	// the replaced draft's claim moves to it (agentdrafts.Replaceable).
 	Replaces *agentdrafts.Replacement `json:"replaces,omitempty"`
-	// The digests its preview served (kiff_rows_digest.go), from a sheet that draws its rows: given, the draft is
-	// taken only while its preview in that language still answers both, and it holds them, so its approval is
-	// held to them.
-	kiffDigests
+	// Connections are the sign-ins this draft's one approval also connects, as planque names them
+	// (draft_connects.go). Part of the version the person signs.
+	Connections []agentdrafts.Connect `json:"connections,omitempty"`
 	// Lines were the lines Coach wrote for the owner. KIFF now draws them
 	// itself, so what's sent here is never read or shown; the field is
 	// accepted until tafs stops sending it, in the same batch.
@@ -183,6 +186,33 @@ type draftPlan struct {
 	revision bool
 	revises  []agentdrafts.Revised
 	retires  []agentdrafts.Revised // by id
+}
+
+// storedDraft is what a stored draft would issue (draftCards), its Cards as its
+// owner read them (asRead). Every door that signs one takes it from here:
+// confirming it and trying it.
+func (h *MandatesHandler) storedDraft(r *http.Request, tenantID string, d agentdrafts.D) (draftPlan, int, string) {
+	var raw []json.RawMessage
+	_ = json.Unmarshal(d.Cards, &raw)
+	// A draft is stored with no Cards when it asked for no tools, or only takes some away.
+	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, retiringOf(d))
+	for i := range plan.cards {
+		plan.cards[i] = asRead(d, plan.cards[i])
+		// A draft made before a new Card said its wait was read as "10 minutes".
+		if plan.newUnsaid(i) {
+			plan.cards[i].HoldExpiry = mandate.UnsaidHoldExpiry
+		}
+	}
+	return plan, status, msg
+}
+
+// asRead is m, a Card of the stored draft d, with each payment that its owner
+// read asks asking: its tool named no currency yet, or a total wasn't enough
+// when they read it. Tool by tool, since a line that says one goes ahead says
+// nothing of another; and in the currency they read it in, since 200 of
+// another isn't the 200 they signed.
+func asRead(d agentdrafts.D, m mandate.Mandate) mandate.Mandate {
+	return mandate.WithTotalsOf(m, saidMoneyRuns(d.Lines))
 }
 
 // draftCards decodes and checks a draft's Cards as issuing would: each is
@@ -467,42 +497,16 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	}
 	var retire retiring
 	if body.Rules != nil {
-		cards, ends, refusal := h.cardsFromRules(r, tenantID, agentID, body)
-		if refusal != nil {
+		var refusal *rulesRefusal
+		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body); refusal != nil {
 			writeJSON(w, refusal.status, refusal.body)
 			return
 		}
-		body.Cards, retire.ids = cards, ends
 	}
 	if body.ContractDigest != "" && body.ContractDigest != h.contractDigest(r, tenantID) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "contract_changed",
 			"message": "the account's tools changed since these Cards were worded; read them again"})
 		return
-	}
-	// A sheet that drew this draft's rows sends back what its preview served: the draft is taken only if a preview
-	// of the same body, in the same language, still answers both digests, and it then holds them.
-	if !body.kiffDigests.empty() {
-		if !body.kiffDigests.whole() {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "kiff_rows_digest, kiff_lines_digest and kiff_lines_lang go together, as the preview served them"})
-			return
-		}
-		again := r.Clone(r.Context())
-		again.Header = r.Header.Clone()
-		again.Header.Set("Accept-Language", body.Lang)
-		plain := body
-		plain.kiffDigests = kiffDigests{}
-		v, status, msg := h.previewView(again, tenantID, plain, retire)
-		if status != 0 {
-			writeJSON(w, status, map[string]string{"error": msg})
-			return
-		}
-		now := kiffDigests{Rows: jsonStr(v["kiff_rows_digest"]), Lines: jsonStr(v["kiff_lines_digest"]), Lang: jsonStr(v["kiff_lines_lang"])}
-		if now != body.kiffDigests {
-			writeJSON(w, http.StatusConflict, map[string]string{"error": "rows_changed",
-				"message": "what KIFF shows for these Cards changed since their preview; preview them again"})
-			return
-		}
-		r = withKiffDigests(r, body.kiffDigests)
 	}
 	if body.Replaces != nil {
 		if !mayConfirm(id) {
@@ -521,6 +525,7 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	if body.WaitsForStart {
 		r = r.WithContext(context.WithValue(r.Context(), waitsKey{}, true))
 	}
+	r = withConnects(r, body.Connections)
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), retire)
 }
 
@@ -573,12 +578,11 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "agent_id: " + err.Error()})
 			return
 		}
-		cards, ends, refusal := h.cardsFromRules(r, tenantID, agentID, body)
-		if refusal != nil {
+		var refusal *rulesRefusal
+		if r, body.Cards, retire.ids, refusal = h.cardsFromRules(r, tenantID, agentID, body); refusal != nil {
 			writeJSON(w, refusal.status, refusal.body)
 			return
 		}
-		body.Cards, retire.ids = cards, ends
 	}
 	v, status, msg := h.previewView(r, tenantID, body, retire)
 	if status != 0 {
@@ -616,14 +620,12 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	// reshape is refused, so the words an app checks are the Cards stored. A
 	// ceiling KIFF adds is named in the digest the owner signs, as an opening
 	// it fills is, and never drawn.
-	var guarded []int
-	if h.guardsOn(tenantID) {
-		cards, ch, status, msg := h.ceilingFirst(r, tenantID, body.Cards, true)
-		if status != 0 {
-			return nil, status, msg
-		}
-		body.Cards, guarded = cards, ch.added
+	ceiled, ch, status, msg := h.ceilingFirst(r, tenantID, body.Cards, true)
+	if status != 0 {
+		return nil, status, msg
 	}
+	body.Cards = ceiled
+	guarded := ch.added
 	plan, status, msg := h.draftCards(r, tenantID, agentID, body.Cards, body.NoTools, retire)
 	if status != 0 {
 		return nil, status, msg
@@ -632,40 +634,40 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if status, msg := h.unmarkedCeilingRefusal(r, tenantID, plan.cards); status != 0 {
 		return nil, status, msg
 	}
-	openings := openingsDigest(sent, filled, guarded)
-	raw := body.Cards
+	waited := plan.unsaidWaits()
+	openings := openingsDigest(sent, filled, guarded, waited...)
+	raw := plan.withWaits(body.Cards, waited)
 	if raw == nil {
 		raw = []json.RawMessage{}
 	}
 	cards, _ := json.Marshal(raw)
-	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards,
-		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
-	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
-	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
-	if d := h.contractDigest(r, tenantID); d != "" {
-		v["contract_digest"] = d
-	}
-	for _, k := range []string{"no_tools", "revision", "retires"} {
-		if x, ok := full[k]; ok {
-			v[k] = x
-		}
-	}
+	r = withEnding(r, plan.retires)
 	// The lines the owner will read, by category, as KIFF draws them for the
 	// Cards stored: what the preview shows is what the draft carries.
 	drawn, err := h.drawLines(r, tenantID, plan.cards)
 	if errors.Is(err, cardlines.ErrUnclearUnheld) {
 		return nil, http.StatusUnprocessableEntity, err.Error()
 	}
-	if raw, _ := json.Marshal(drawn); len(drawn) > 0 {
-		if lines := categoryLinesView(raw, wordsIn(replyLanguage(r))); lines != nil {
-			v["category_lines"] = lines
+	if status, msg := connectsRefusal(body.Connections, plan, len(drawn) > 0); status != 0 {
+		return nil, status, msg
+	}
+	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards, Connects: body.Connections,
+		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
+	if len(drawn) > 0 {
+		d.Lines, _ = json.Marshal(drawn)
+	}
+	ruled := rulesFrom(r)
+	d.Rules, d.RulesDigest = ruled.raw, ruled.digest
+	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
+	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
+	if d := h.contractDigest(r, tenantID); d != "" {
+		v["contract_digest"] = d
+	}
+	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "rules", "rules_digest", "holds"} {
+		if x, ok := full[k]; ok {
+			v[k] = x
 		}
 	}
-	// What a sheet that draws these rows signs back (kiff_rows_digest.go): the rows as stored and gated, and the
-	// words served beside them in this language.
-	shown, _ := full["cards"].([]any)
-	dg := kiffDigestsOf(replyLanguage(r), cards, shown, v["category_lines"])
-	v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = dg.Rows, dg.Lines, dg.Lang
 	return v, 0, ""
 }
 
@@ -678,6 +680,11 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	r = withRewriteMark(r)
 	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retire, "")
 	if status != 0 {
+		if msg == errConnectsNewTaf {
+			writeJSON(w, status, map[string]string{"error": errConnectsNewTaf,
+				"message": "connections go on a new taf's draft: a change to a taf at work may be tried first, and a trial connects nothing, so its new app is approved on its own"})
+			return
+		}
 		if msg == errReadAgain {
 			writeJSON(w, status, map[string]string{"error": errReadAgain,
 				"message": "what KIFF adds to these Cards (their openings, their safety ceiling) changed since they were read, or wasn't read; read them again"})
@@ -693,6 +700,10 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	// A draft KIFF rewrote (its ceiling) is never confirmed at once: no one has
 	// read it as it now stands.
 	if rewroteDraft(r) {
+		confirm = false
+	}
+	// One that connects an app is confirmed on its own, by a signature over the version that names it.
+	if len(connectsFrom(r)) > 0 {
 		confirm = false
 	}
 	if confirm && !criticallySigned(r) {
@@ -742,23 +753,21 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	sent := raw
 	raw = filled
-	var guarded []int
 	_, signed := auth.SignedWithFrom(r.Context())
-	if h.guardsOn(tenantID) {
-		// KIFF's ceiling goes into the Cards before they're read, worded and
-		// versioned: a Card it bounds by its ceiling alone has no total of its
-		// own. A signed draft is never made wider: a ceiling KIFF would remove
-		// or reshape is refused. One KIFF only adds is taken when the digest
-		// the owner signed names it (below).
-		cards, ch, status, msg := h.ceilingFirst(r, tenantID, raw, signed)
-		if status != 0 {
-			return agentdrafts.D{}, "", status, msg
-		}
-		raw, guarded = cards, ch.added
-		if ch.changed() && !signed {
-			// Rewritten, it waits for its owner to confirm it as KIFF now words it.
-			draftRewrote(r)
-		}
+	// KIFF's ceiling goes into the Cards before they're read, worded and
+	// versioned: a Card it bounds by its ceiling alone has no total of its
+	// own. A signed draft is never made wider: a ceiling KIFF would remove
+	// or reshape is refused. One KIFF only adds is taken when the digest
+	// the owner signed names it (below).
+	ceiled, ch, status, msg := h.ceilingFirst(r, tenantID, raw, signed)
+	if status != 0 {
+		return agentdrafts.D{}, "", status, msg
+	}
+	raw = ceiled
+	guarded := ch.added
+	if ch.changed() && !signed {
+		// Rewritten, it waits for its owner to confirm it as KIFF now words it.
+		draftRewrote(r)
 	}
 	plan, status, msg := h.draftCards(r, tenantID, agentID, raw, noTools, retire)
 	if status != 0 {
@@ -769,9 +778,18 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	// Checked once, after both fills: the openings and the ceilings KIFF
 	// added are the ones the submit read.
-	if !openingsRead(r, openingsDigest(sent, filled, guarded), signed && len(guarded) > 0) {
+	waited := plan.unsaidWaits()
+	if fromHold != "" || !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), signed) {
+		// An offer from a held call is that call's terms, compared key by key.
+		// And a wait that isn't in what the person read is never written on
+		// what they signed: it means what it always did (UnsaidHoldExpiry).
+		waited = nil
+	}
+	if !openingsRead(r, openingsDigest(sent, filled, guarded, waited...), signed && len(guarded) > 0) {
 		return agentdrafts.D{}, "", http.StatusConflict, errReadAgain
 	}
+	raw = plan.withWaits(raw, waited)
+	r = withEnding(r, plan.retires)
 	lines, status, msg := h.draftLines(r, tenantID, plan.cards)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
@@ -805,6 +823,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if waits && (plan.revision || agentID == auth.SetupAgentID) {
 		return agentdrafts.D{}, "", http.StatusConflict, errAlreadyWorks
 	}
+	ruled := rulesFrom(r)
 	retiring := make([]string, len(plan.retires))
 	for i, rv := range plan.retires {
 		retiring[i] = rv.ID
@@ -813,12 +832,18 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
 		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retire.rest, FromHold: fromHold}
-	if dg := kiffDigestsFrom(r); dg.whole() {
-		d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang = dg.Rows, dg.Lines, dg.Lang
-	}
 	d.Replaces = replaces
 	if waits {
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
+	}
+	if ruled.digest != "" {
+		d.Rules, d.RulesDigest, d.Version = ruled.raw, ruled.digest, agentdrafts.VersionRuled(d.Version, ruled.digest)
+	}
+	if cs := connectsFrom(r); len(cs) > 0 {
+		if status, msg := connectsRefusal(cs, plan, len(lines) > 0); status != 0 {
+			return agentdrafts.D{}, "", status, msg
+		}
+		d.Connect(cs)
 	}
 	if err := h.drafts.Create(r.Context(), d); err != nil {
 		if replaces != nil {
@@ -868,7 +893,7 @@ func replaceRefusal(err error) (int, string) {
 	return http.StatusServiceUnavailable, "the draft it replaces could not be read; try again"
 }
 
-func draftView(d agentdrafts.D, w *words.Words) map[string]any {
+func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[string]any {
 	var cards []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &cards)
 	v := map[string]any{"id": d.ID, "agent_id": d.AgentID, "label": d.Label, "status": d.Status, "version": d.Version,
@@ -889,12 +914,8 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
 	}
-	if d.KiffRowsDigest != "" {
-		// What its sheet drew and its approval must sign (kiff_rows_digest.go).
-		v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = d.KiffRowsDigest, d.KiffLinesDigest, d.KiffLinesLang
-	}
-	if lines := categoryLinesView(d.Lines, w); lines != nil {
-		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines)
+	if lines := categoryLinesView(d.Lines, d.Connects, titles, w); lines != nil {
+		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines), each connection first
 	}
 	if len(d.Retires) > 0 {
 		retires := make([]map[string]any, len(d.Retires))
@@ -902,6 +923,9 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 			retires[i] = map[string]any{"id": rv.ID, "revision": rv.Revision}
 		}
 		v["retires"] = retires // revoked on confirmation (kiff/tafs#107)
+	}
+	if len(d.Connects) > 0 {
+		v["connections"] = d.Connects // what its one approval also connects, as signed
 	}
 	if d.WaitsForStart {
 		v["waits_for_start"] = true // nothing it calls is sent until its person starts it (starts.go)
@@ -922,11 +946,11 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 // the unit and scale a Card's own view gives, from its domain, so
 // a phone approving the draft can say €100.00, not 10000. Best effort, as
 // for a Card: one whose domain can't be read keeps bare numbers.
-// actionsByDomain caches each domain's actions across drafts (nil: one
+// domains caches each domain's actions across drafts (nil: one
 // draft, its own cache), so a list reads each domain once. titles are the
 // account's tool titles (toolTitles), which each grant gets as a Card's do.
-func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) map[string]any {
-	v, _ := h.draftViewPicked(r, tenantID, d, actionsByDomain, titles, nil)
+func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string) map[string]any {
+	v, _ := h.draftViewPicked(r, tenantID, d, domains, titles, nil)
 	return v
 }
 
@@ -934,8 +958,9 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 // written into its Cards as shown, so their "You said…" lines and each
 // Card's kinds_said are the ones a confirm with them is held to; or why the
 // picks can't be shown: one names a tool the draft doesn't grant.
-func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string, picks *kindPicks) (map[string]any, string) {
-	v := draftView(d, wordsIn(replyLanguage(r)))
+func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string, picks *kindPicks) (map[string]any, string) {
+	r = withEnding(r, d.Retires)
+	v := draftView(d, titles, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
 	classes, classesRead := h.toolClassesRead(r, tenantID)
@@ -944,27 +969,38 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
 	cards, _ := v["cards"].([]json.RawMessage)
+	var drafted []mandate.Mandate
+	for _, raw := range cards {
+		var body mandateBody
+		if json.Unmarshal(raw, &body) != nil {
+			continue
+		}
+		if m, err := draftMandate(body, tenantID); err == nil {
+			drafted = append(drafted, asRead(d, h.signedNow(r, tenantID, m)))
+		}
+	}
+	if d.RulesDigest != "" {
+		v["rules"], v["rules_digest"] = d.Rules, d.RulesDigest
+		// What its Cards hold, until they're answered; after that the agent's own Cards say it.
+		if waits := d.Status == "" || d.Status == agentdrafts.Draft || d.Status == agentdrafts.Trying; waits && len(drafted) == len(cards) {
+			if held := h.heldByRules(r, tenantID, d.AgentID, drafted); held != nil {
+				v["holds"] = held
+			}
+		}
+	}
 	if d.Status == agentdrafts.Draft || d.Status == agentdrafts.Trying {
 		// Which key confirming it takes (kiff/tafs#494): a tap inside an
 		// approval window when it widens no Card in force, else the
 		// fingerprint, with each way it widens in words.
 		v["confirm_key"] = "window"
-		var drafted []mandate.Mandate
-		for _, raw := range cards {
-			var body mandateBody
-			if json.Unmarshal(raw, &body) != nil {
-				continue
-			}
-			if m, err := draftMandate(body, tenantID); err == nil {
-				drafted = append(drafted, h.signedNow(r, tenantID, m))
-			}
-		}
 		ws, err := h.widensInForce(r, tenantID, drafted)
 		switch {
 		case err != nil || len(drafted) != len(cards):
 			v["confirm_key"] = "critical" // unread: never offered as a tap
 		case len(ws) > 0:
 			v["confirm_key"], v["widens"] = "critical", ws
+		case len(d.Connects) > 0:
+			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap
 		}
 	}
 	if len(cards) == 0 {
@@ -974,8 +1010,8 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		return v, ""
 	}
 	picked := map[string]bool{}
-	if actionsByDomain == nil {
-		actionsByDomain = map[string][]domain.ActionSpec{}
+	if domains == nil {
+		domains = domainReads{}
 	}
 	// A revision draft's Cards say which Card each revises and how it
 	// reads now, so the owner sees now → after before confirming, and
@@ -1002,7 +1038,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 				draftCurrentKeys(now)
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
-				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
+				h.shapeCard(r, tenantID, body, now, domains, titles)
 				withKindFloorsBeside(now, &cur, classes, nil, h.now())
 				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
 				rt["current"] = now
@@ -1010,14 +1046,15 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 	}
 	out := make([]any, 0, len(cards))
-	for _, raw := range cards {
+	together := h.readTogether(r, tenantID, d, cards, picks, domains)
+	for i, raw := range cards {
 		var body mandateBody
 		var shown map[string]any
 		if json.Unmarshal(raw, &body) != nil || json.Unmarshal(raw, &shown) != nil {
 			out = append(out, raw)
 			continue
 		}
-		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
+		h.shapeCard(r, tenantID, body, shown, domains, titles)
 		picks.applyToJSON(shown, picked)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
@@ -1041,13 +1078,13 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			b, _ := json.Marshal(mandateView(cur, h.now()))
 			if json.Unmarshal(b, &now) == nil {
 				draftCurrentKeys(now)
-				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
+				h.shapeCard(r, tenantID, body, now, domains, titles)
 				shown["revises"], shown["current"] = cur.ID, now
 			}
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
 			if m, err := draftMandate(body, tenantID); err == nil {
-				if sameTerms(mandate.AsIssuedOver(h.signedNow(r, tenantID, m), &cur), cur) {
+				if sameTerms(mandate.AsIssuedOver(asRead(d, h.signedNow(r, tenantID, m)), &cur), cur) {
 					shown["unchanged"] = true
 				}
 				// Issuing it keeps the Card's extra room (keepRoom): its
@@ -1059,7 +1096,11 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		}
 		// Each grant's class, floor and gate, read once the Card's policy is
 		// settled above: a count of 0 asks or refuses by it (gateOfBeside).
-		withKindFloors(shown, classes)
+		var self *mandate.Mandate
+		if together != nil {
+			self = &together[i]
+		}
+		withKindFloorsBeside(shown, self, classes, together, h.now())
 		out = append(out, shown)
 	}
 	// The lines the owner reads before confirming, KIFF's own.
@@ -1069,14 +1110,18 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			shownCards = append(shownCards, m)
 		}
 	}
-	withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
+	terms := withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
 	for _, c := range shownCards {
 		dropRoomKept(c)
 		delete(c, holdKeptKey)
 	}
 	v["cards"] = out
+	drawn := d.Lines
 	if picks != nil {
-		h.pickedLines(r, tenantID, d, v, shownCards, picks)
+		drawn = h.pickedLines(r, tenantID, d, v, picks)
+	}
+	withTerms(v, drawn, terms)
+	if picks != nil {
 		return v, picks.missing(picked)
 	}
 	return v, ""
@@ -1085,29 +1130,22 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 // pickedLines draws v's lines by category again, from d's Cards with the
 // person's picks in them, as a confirm issues them: the lines stored with the
 // draft say what its Cards do without the picks. With none that can be drawn,
-// v says none, never the stored ones. Where the draft holds digests of what
-// its owner reads, v carries those of what it now shows (kiffDigestsHeldTo).
-func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, shown []map[string]any, picks *kindPicks) {
+// v says none, never the stored ones. It answers the lines drawn.
+func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentdrafts.D, v map[string]any, picks *kindPicks) json.RawMessage {
 	delete(v, "category_lines")
-	var raw []json.RawMessage
-	_ = json.Unmarshal(d.Cards, &raw)
-	if plan, status, _ := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, retiringOf(d)); status == 0 && picks.applyTo(plan.cards) == "" {
-		if drawn, err := h.drawLines(r, tenantID, plan.cards); err == nil && len(drawn) > 0 {
-			b, _ := json.Marshal(drawn)
-			if lines := categoryLinesView(b, wordsIn(replyLanguage(r))); lines != nil {
-				v["category_lines"] = lines
-			}
-		}
+	plan, status, _ := h.storedDraft(r, tenantID, d)
+	if status != 0 || picks.applyTo(plan.cards) != "" {
+		return nil
 	}
-	if d.KiffRowsDigest == "" {
-		return
+	drawn, err := h.drawLines(r, tenantID, plan.cards)
+	if err != nil || len(drawn) == 0 {
+		return nil
 	}
-	cards := make([]any, len(shown))
-	for i, c := range shown {
-		cards[i] = c
+	b, _ := json.Marshal(drawn)
+	if lines := categoryLinesView(b, d.Connects, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r))); lines != nil {
+		v["category_lines"] = lines
 	}
-	dg := kiffDigestsOf(replyLanguage(r), d.Cards, cards, v["category_lines"])
-	v["kiff_rows_digest"], v["kiff_lines_digest"], v["kiff_lines_lang"] = dg.Rows, dg.Lines, dg.Lang
+	return b
 }
 
 // sameTerms reports whether m, a draft's Card as it would be issued
@@ -1157,14 +1195,33 @@ func sameTerms(m, cur mandate.Mandate) bool {
 // hold0 is a Card's hold expiry, its default when unset.
 func hold0(d time.Duration) time.Duration {
 	if d == 0 {
-		return mandate.DefaultHoldExpiry
+		return mandate.UnsaidHoldExpiry
+	}
+	return d
+}
+
+// domainReads are the domains a view has read, by the name a Card gives.
+type domainReads map[string]domainRead
+
+type domainRead struct {
+	actions []domain.ActionSpec
+	id      string
+	err     error
+}
+
+// readDomain is the domain named name, read once however many Cards name it.
+func (h *MandatesHandler) readDomain(r *http.Request, tenantID, name string, domains domainReads) domainRead {
+	d, seen := domains[name]
+	if !seen {
+		d.actions, d.id, d.err = h.actionsFor(r, tenantID, name)
+		domains[name] = d
 	}
 	return d
 }
 
 // shapeCard puts each amount's unit and each tool's title on a Card as
 // shown, read from the domain the Card body names.
-func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) {
+func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, domains domainReads, titles map[string]string) {
 	m, err := toMandate(body, tenantID)
 	sel := ""
 	if err == nil {
@@ -1178,12 +1235,7 @@ func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body manda
 		withTitles(jsonObjects(shown["grants"]), titles)
 		return
 	}
-	actions, seen := actionsByDomain[sel]
-	if !seen {
-		actions, _, _ = h.actionsFor(r, tenantID, sel)
-		actionsByDomain[sel] = actions
-	}
-	units := cardUnits(actions, m)
+	units := cardUnits(h.readDomain(r, tenantID, sel, domains).actions, m)
 	withUnits(jsonObjects(shown["aggregates"]), units, wordsIn(replyLanguage(r)))
 	for _, g := range jsonObjects(shown["grants"]) {
 		withUnits(jsonObjects(g["per_action_max"]), units, wordsIn(replyLanguage(r)))
@@ -1259,14 +1311,14 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	out := make([]map[string]any, 0, len(ds))
-	actionsByDomain := map[string][]domain.ActionSpec{} // one read per domain for the whole list
+	domains := domainReads{} // one read per domain for the whole list
 	titles := h.toolTitles(r, tenantID)
 	for _, d := range ds {
 		// A voice call's session lists only its own taf's agent's drafts.
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.draftViewFor(r, tenantID, d, actionsByDomain, titles))
+		out = append(out, h.draftViewFor(r, tenantID, d, domains, titles))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
@@ -1292,8 +1344,6 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		// (draft_kinds.go).
 		Kinds     map[string]string `json:"kinds"`
 		KindsSaid map[string]string `json:"kinds_said"`
-		// The digests of the rows its sheet drew (kiff_rows_digest.go), inside what this approval signs.
-		kiffDigests
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err == nil {
@@ -1335,8 +1385,10 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	// The rows this approval signs go with it: the confirm holds them to the draft it reads (kiffDigestsHeldTo).
-	r = withKiffDigests(r, body.kiffDigests)
+	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw); status != 0 {
+		writeJSON(w, status, msg)
+		return
+	}
 	confirm := func(r *http.Request, id auth.Identity, draftID, version string) (agentdrafts.D, int, string) {
 		return h.confirmDraft(r, id, draftID, version, picks)
 	}
@@ -1383,30 +1435,18 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
 	}
-	// The rows the owner saw are the ones this draft holds, read in this one read, or nothing is issued.
-	if why := h.kiffDigestsHeldTo(r, tenantID, cur, picks); why != "" {
-		return agentdrafts.D{}, http.StatusConflict, why
-	}
-	var raw []json.RawMessage
-	_ = json.Unmarshal(cur.Cards, &raw)
-	// A draft is stored with no Cards when it asked for no tools, or only
-	// takes some away.
-	plan, status, msg := h.draftCards(r, tenantID, cur.AgentID, raw, len(raw) == 0, retiringOf(cur))
+	plan, status, msg := h.storedDraft(r, tenantID, cur)
 	if status != 0 {
 		return agentdrafts.D{}, status, "the draft could not be confirmed: " + msg
+	}
+	if noticeChanged(keptLines(cur.Lines)) {
+		return agentdrafts.D{}, http.StatusConflict, noticeChangedMsg
 	}
 	// The Cards it revises and retires must be as the owner was shown them.
 	if plan.revision != cur.Revision || !slices.Equal(plan.revises, cur.Revises) || !slices.Equal(plan.retires, cur.Retires) {
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg
 	}
 	cards := plan.cards
-	if !saidMoneyRuns(cur.Lines) {
-		// They read that each payment asks: a draft from before a total was
-		// enough, or from before the tool named its currency. So it asks.
-		for i := range cards {
-			cards[i] = mandate.AsSignedNow(cards[i], func(string, string) string { return "" })
-		}
-	}
 	if msg := picks.applyTo(cards); msg != "" {
 		return agentdrafts.D{}, http.StatusBadRequest, msg
 	}
@@ -1700,9 +1740,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID string,
 	if window && (agent == "" || d.AgentID != agent) {
 		return nil, true, 0, ""
 	}
-	var raw []json.RawMessage
-	_ = json.Unmarshal(d.Cards, &raw)
-	plan, status, msg := h.draftCards(r, tenantID, d.AgentID, raw, len(raw) == 0, retiringOf(d))
+	plan, status, msg := h.storedDraft(r, tenantID, d)
 	if status != 0 {
 		return nil, false, status, "the draft could not be confirmed: " + msg
 	}
@@ -1715,7 +1753,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID string,
 			return nil, true, 0, ""
 		}
 	}
-	ws, err := h.widensInForce(r, tenantID, plan.cards)
+	ws, err := h.widensInForce(withEnding(r, d.Retires), tenantID, plan.cards)
 	if err != nil {
 		return nil, false, http.StatusServiceUnavailable, "the Cards in force couldn't be read; try again"
 	}
@@ -1848,6 +1886,8 @@ func (h *MandatesHandler) redraftDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the draft's Cards can't be read"})
 		return
 	}
+	// Drafted again, it's still the draft of the rules its owner agreed.
+	r = withRules(r, rulesKept{raw: d.Rules, digest: d.RulesDigest})
 	// A restore drafted again still retires what the version didn't hold.
 	h.submitDraft(w, r, id, tenantID, d.AgentID, d.Label, raw, false, false, retiringOf(d))
 }
@@ -1924,11 +1964,10 @@ const errToolsUnclassed = "tools_unclassed: KIFF doesn't know yet what this Card
 
 // toolsUnclassed says whether body is a gateway Card one of whose tools KIFF
 // has no class for yet (gateway.tools records a tool once its connection is
-// connected), on an account where KIFF adds its own count (guardsOn): only
-// there is "draft it again once connected" true. A record that can't be read
-// says nothing of a tool, so the refusal stays as it was.
+// connected). A record that can't be read says nothing of a tool, so the
+// refusal stays as it was.
 func (h *MandatesHandler) toolsUnclassed(r *http.Request, tenantID string, body mandateBody) bool {
-	if body.Domain != gatewayDomain || len(body.Grants) == 0 || !h.guardsOn(tenantID) {
+	if body.Domain != gatewayDomain || len(body.Grants) == 0 {
 		return false
 	}
 	classes, read := h.toolClassesRead(r, tenantID)

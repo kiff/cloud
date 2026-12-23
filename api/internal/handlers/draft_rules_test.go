@@ -52,7 +52,7 @@ actions:
 // Refused: rules with Cards, 400; a rule KIFF can't hold, 422 with each one named; a Card no rule makes stays as it is, 409; the
 // Cards that stand keep their revision
 func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
-	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithGuardOnAccept(true), WithMandatesToolTitles(classedTools{
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
 		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
 		"read_charge":   tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
 		"post_message":  tooloutcome.ToolClass{Class: mandate.ClassWrite, Known: true, HandsOutRead: true},
@@ -65,6 +65,14 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 			map[string]any{"tool": "read_charge", "each_call": "runs"}}
 	}
 	post := func(path string, body map[string]any) (int, map[string]any) {
+		if rules, ok := body["rules"].([]any); ok {
+			// Each rule is for the account's tool of its own name.
+			actions := []any{}
+			for _, x := range rules {
+				actions = append(actions, map[string]any{"tool": x.(map[string]any)["tool"], "action": x.(map[string]any)["tool"]})
+			}
+			body["actions"] = actions
+		}
 		rr := doApproved(t, r.mux, admin(), http.MethodPost, path, body)
 		var out map[string]any
 		_ = json.Unmarshal(rr.Body.Bytes(), &out)
@@ -101,12 +109,30 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		t.Fatalf("the first draft: %d %v, in force %v", code, out, inForce())
 	}
 	before := inForce()
+	holds := func(out map[string]any, want string) {
+		t.Helper()
+		if got := mustJSON(t, out["holds"]); got != want {
+			t.Errorf("what the Cards hold:\n%s\nwant\n%s", got, want)
+		}
+	}
+	const (
+		read    = `{"action":"read_charge","ceiling":true,"each_call":"runs","limits":[],"opens":[],"wait_seconds":86400}`
+		money   = `"opens":[{"class":"money","within":true}]`
+		inADay  = `{"currency":"EUR","most":20000,"of":"sum(amount)","past":"refused","window":"calendar_day"}`
+		upTo80  = `{"currency":"EUR","most":8000,"of":"sum(amount)","past":"asks","window":"each"}`
+		refunds = `{"action":"refund_charge","ceiling":true,"each_call":"runs","limits":[`
+	)
 
 	// "Make it 80": one Card is signed, under its own id; the others stand.
 	code, out = sign(rules(8000))
 	if code != http.StatusCreated || len(out["cards"].([]any)) != 1 {
 		t.Fatalf("one figure changed: %d, %d Cards", code, len(out["cards"].([]any)))
 	}
+	if _, shown := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "rules": rules(9000)}); shown["rules_digest"] == nil || count(shown["cards"]) != 1 {
+		t.Errorf("a preview without its rules' digest: %v", shown["rules_digest"])
+	}
+	holds(preview(t, post, rules(8000), []any{map[string]any{"tool": "post_message", "each_call": "runs"}}),
+		"["+`{"action":"post_message","ceiling":true,"each_call":"runs","limits":[],"opens":[],"wait_seconds":86400},`+read+","+refunds+inADay+","+upTo80+"],"+money+`,"wait_seconds":86400}]`)
 	changed := 0
 	for id, n := range inForce() {
 		if before[id] == 0 || n < before[id] || n > before[id]+1 {
@@ -119,6 +145,10 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	if changed != 1 || len(inForce()) != 3 {
 		t.Fatalf("one figure changed %d Cards: %v, were %v", changed, inForce(), before)
 	}
+
+	// The figure for each goes: the lines and the data are read with its Card gone, never beside it.
+	fewer := []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{limit(20000, "calendar_day", "refused")}}, map[string]any{"tool": "read_charge", "each_call": "runs"}}
+	holds(preview(t, post, fewer, nil), "["+read+","+strings.Replace(refunds, `"ceiling":true`, `"ceiling":false`, 1)+inADay+"],"+money+"}]")
 
 	// The figure for each goes, and posting comes: one Card ends as the other starts, on one yes.
 	stands := inForce()
@@ -190,6 +220,16 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")
 	}
+}
+
+// preview is what KIFF answers to a preview of rules and more.
+func preview(t *testing.T, post func(string, map[string]any) (int, map[string]any), rules, more []any) map[string]any {
+	t.Helper()
+	code, out := post("/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "rules": append(slices.Clone(rules), more...)})
+	if code != http.StatusOK {
+		t.Fatalf("preview: %d %v", code, out)
+	}
+	return out
 }
 
 // count is how many a list read from JSON holds, none for null.

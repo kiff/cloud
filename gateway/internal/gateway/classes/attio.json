@@ -5,10 +5,27 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Attio's sign-in, is held by its own row, so a Card's count answers it.",
   "A read whose answer carries a call recording's video_url hands out access: Attio's reference says it is a short-lived URL for downloading the call recording's video, valid for one hour, and it opens the video of a real call with no Attio sign-in. It asks every call, as Zoom's recording links do."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "ATTIO_GET_CALL_RECORDING",
+   "ATTIO_GET_WORKSPACE_MEMBER",
+   "ATTIO_LIST_ATTRIBUTE_STATUSES",
+   "ATTIO_LIST_USER_RECORDS",
+   "ATTIO_LIST_USER_RECORD_ENTRIES",
+   "ATTIO_LIST_WORKSPACE_MEMBERS",
+   "ATTIO_PEOPLE_GET_PERSON",
+   "ATTIO_PEOPLE_LIST_PERSONS",
+   "ATTIO_POST_V2_LISTS_LIST_ENTRIES_QUERY",
+   "ATTIO_POST_V2_OBJECTS_OBJECT_RECORDS_QUERY"
+  ]
+ },
  "tools": [
   {
    "name": "ATTIO_GET_CALL_RECORDING",
    "hands_out": "link",
+   "link_in": ["video_url"],
+   "links_kept": ["web_url"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Attio's GET /v2/meetings/{meeting_id}/call_recordings/{call_recording_id}, whose answer carries video_url, in Attio's reference \"A short-lived URL for downloading the call recording's video\" that \"expires one hour after this response was generated\", filled for recordings made by Attio's call recorder: the video of a real call, with the people on it. So whoever holds the answer downloads the recording without Attio's sign-in, and it asks every call. List call recordings answers no video_url (only web_url, which opens in Attio's app behind its sign-in), so it has no row."

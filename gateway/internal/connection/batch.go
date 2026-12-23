@@ -232,7 +232,7 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 			titles[conn.Name] = conn.Title
 		}
 		if rec := classOf(conn); rec.Class != "" {
-			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown, Floor: rec.Floor}
+			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown, Floor: rec.Floor, Sheds: rec.Sheds}
 		}
 	}
 	// By name, as the store lists them, so the contract reads as the one the batch then applies (the draft's
@@ -325,7 +325,7 @@ func (h *Handler) planBatch(ctx, probeCtx context.Context, c caller, conns []bat
 func sameConnection(there, want Connection) bool {
 	return there.URL == want.URL && there.UpstreamTool == want.UpstreamTool && there.Control == want.Control &&
 		modeOrSealed(there.Mode) == modeOrSealed(want.Mode) && there.Audience == want.Audience &&
-		there.ReadOnly == want.ReadOnly && there.IdempotencyArg == want.IdempotencyArg
+		there.App == want.App && there.ReadOnly == want.ReadOnly && there.HandOver == want.HandOver && there.IdempotencyArg == want.IdempotencyArg
 }
 
 // sameSchema reports whether two input schemas are the same JSON, whatever

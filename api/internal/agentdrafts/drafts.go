@@ -145,9 +145,16 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
-	// KiffRowsDigest, KiffLinesDigest and KiffLinesLang are what a sheet that drew its rows signed back
-	// (kiff/cloud handlers, kiff_rows_digest.go): its approval must carry the same. "" for every other draft.
-	KiffRowsDigest, KiffLinesDigest, KiffLinesLang string
+	// Rules are the rules its owner agreed, as its Cards were written from them (cardrules), and RulesDigest theirs, in its
+	// version (VersionRuled); nil for a draft made from Cards.
+	Rules       json.RawMessage
+	RulesDigest string
+	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
+	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
+	// there is one.
+	Connects []Connect
+	Inner    string
+	Approval *Approval
 }
 
 // Trial is a draft's trial: the trial Cards it issued, when it started,
@@ -249,6 +256,12 @@ func VersionWaiting(version string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// VersionRuled is version for a draft made from the rules its owner agreed, so what they sign names those too.
+func VersionRuled(version, rulesDigest string) string {
+	sum := sha256.Sum256([]byte(version + "\x00rules.v1\x00" + rulesDigest))
+	return hex.EncodeToString(sum[:])
+}
+
 // NewClaimSecret returns a claim secret and the hash a store keeps.
 func NewClaimSecret() (secret, hash string) {
 	var b [32]byte
@@ -295,6 +308,8 @@ type Store interface {
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
+	Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
 	Finish(ctx context.Context, tenantID, id string) (D, error)
 	// Fail moves a confirming draft to rolling_back.
@@ -452,6 +467,8 @@ func Replaceable(old, d D, at time.Time) error {
 		return ErrNotFound
 	case old.WaitsForStart && !d.WaitsForStart:
 		return ErrState // a taf made to wait isn't let loose by another draft
+	case !SameConnects(old.Connects, d.Connects):
+		return ErrState // nor are its connections dropped, added or changed by one
 	case old.AgentID != d.AgentID || old.Status != Draft || old.Revision || d.Revision || old.ReplacedBy != "":
 		return ErrState
 	case !at.Before(old.ExpiresAt):
@@ -551,6 +568,22 @@ func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role
 	d.CardIDs = append([]string(nil), cardIDs...)
 	m.drafts[id] = d
 	return d, nil
+}
+
+// Sign implements Store.
+func (m *MemoryStore) Sign(_ context.Context, tenantID, id, version string, a Approval, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if !ok {
+		return ErrNotFound
+	}
+	if err := approvable(d, version, at); err != nil {
+		return err
+	}
+	d.Approval = &a
+	m.drafts[id] = d
+	return nil
 }
 
 // backExpiry is when a draft whose trial ended at `at` expires: as a

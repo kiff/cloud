@@ -408,3 +408,47 @@ func controlServers(t *testing.T, urls ...string) {
 	gateway.SetControlHosts(urls)
 	t.Cleanup(func() { gateway.SetControlHosts(nil) })
 }
+
+// A read's second form (hand_over) is a relay's read beside the look: stored with its mark and its class, and never the same
+// connection as the look.
+// Category: authority
+// Attack: one that's read-only too, so the setup reader holds it, or on a server that's no relay's, is connected; the look's name asked for with the
+// mark turns the look into the form that hands links over
+// Refused: 400 for the first two; the other form under the same name is a conflict
+func TestAReadsSecondFormIsConnectedOnARelayAlone(t *testing.T) {
+	r := newRig(t, dev)
+	relay, direct := openToolServer(t), openToolServer(t)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	connect := func(name, url string, readOnly, over bool) (int, string) {
+		t.Helper()
+		return r.do(t, "connector-a", http.MethodPost, "/v1/connections", map[string]any{"name": name, "url": url, "tool": "refund",
+			"app": "gmail", "vendor_tool": "GMAIL_FETCH_EMAILS", "mode": "verify", "audience": "https://planque.example/v1/relay",
+			"idempotency_argument": "idem", "read_only": readOnly, "hand_over": over})
+	}
+	for why, c := range map[string]struct {
+		url      string
+		readOnly bool
+	}{"on a server that's no relay's": {direct.URL, false}, "read-only too": {relay.URL, true}} {
+		if status, body := connect("mail_whole", c.url, c.readOnly, true); status != http.StatusBadRequest || !strings.Contains(body, "hand_over") {
+			t.Fatalf("%s: %d %s", why, status, body)
+		}
+	}
+	for name, over := range map[string]bool{"mail": false, "mail_whole": true} {
+		if status, body := connect(name, relay.URL, !over, over); status != http.StatusCreated {
+			t.Fatalf("%s: %d %s", name, status, body)
+		}
+		want := "read"
+		if over {
+			want = "irreversible"
+		}
+		if c, err := r.store.Get(t.Context(), "tenant-a", name); err != nil || c.HandOver != over || c.Class != want || c.ClassFloor != want {
+			t.Fatalf("%s stored %+v %v", name, c, err)
+		}
+	}
+	if y := r.api.applied["connector-a"]; !strings.Contains(y, "    setup_reader: [tools.mail]\n") {
+		t.Fatalf("the setup reader's tools:\n%s", y)
+	}
+	if status, body := connect("mail", relay.URL, false, true); status != http.StatusConflict {
+		t.Fatalf("the look's name asked for as the other form: %d %s", status, body)
+	}
+}

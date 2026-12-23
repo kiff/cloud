@@ -62,7 +62,7 @@ type Tool struct {
 	Description string
 	InputSchema json.RawMessage
 	// OutputSchema is the output schema the tool's server listed for it, as
-	// stored at connect, or nil: it only raises a read (shapeHandsOut).
+	// stored at connect, or nil: it only raises a read (answerHandsOut).
 	OutputSchema json.RawMessage
 	UpstreamURL  string
 	UpstreamTool string
@@ -85,6 +85,9 @@ type Tool struct {
 	// FixedArgs are arguments KIFF always sends and the agent can't set,
 	// e.g. {"stripe_api_operation_id": "PostRefunds"}.
 	FixedArgs json.RawMessage
+	// HandOver: the tool is a read's second form, whose answer comes with the
+	// links and codes that let somebody in (contract.Registration.HandOver).
+	HandOver bool
 	// ReadOnly: the owner declared the tool only reads. Its calls are
 	// decided as any other, but never treated as retries.
 	ReadOnly bool
@@ -103,6 +106,9 @@ type Tool struct {
 	// leaves nothing to send it: KIFF lowers such a create on its own terms
 	// (draftFixed), and only from irreversible to write.
 	DraftFixed *DraftFixed
+	// VendorArgs: its relay says the arguments it takes are the vendor's own, and
+	// all that's sent (contract.Connection.VendorArgs).
+	VendorArgs bool
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
@@ -362,12 +368,24 @@ const (
 	// hands out, never whether it made it. It words nothing.
 	EachCallWhyHandsOut = "hands_out"
 	EachCallWhyRecords  = "records"
+	// EachCallWhyHandOver: a read connected to hand its links over (HandOver),
+	// and the one why whose yes lets them through: the hold says they go to the
+	// agent, and the permit says hand_over (contract.DoesHandOver). Never what
+	// KIFF read in a row or guessed from an answer's shape.
+	EachCallWhyHandOver = "hand_over"
+	// EachCallWhyPlain: a call that sheds its row's fact (onlySends), which doesn't
+	// ask. It words nothing: its permit says plain (contract.DoesPlain), so the
+	// relay leaves any way in out of its answer.
+	EachCallWhyPlain = "plain"
 )
 
 // eachCallWhy is EachCallWhyParam for a call sent with params: "" unless it
 // asks each_call for a records value, or as a call whose answer hands out
 // access: a read, where the owner declared the tool only reads.
 func (t Tool) eachCallWhy(args, params map[string]any) string {
+	if params[OwnerAskParam] == nil && t.onlySends(args) {
+		return EachCallWhyPlain
+	}
 	if params[OwnerAskParam] != OwnerAskEachCall {
 		return ""
 	}
@@ -376,10 +394,22 @@ func (t Tool) eachCallWhy(args, params map[string]any) string {
 		return EachCallWhyRecords
 	case !t.handsOut() && !t.handsOutOnCall(args):
 		return ""
+	case t.HandOver && t.looksWithoutTheMark():
+		return EachCallWhyHandOver
 	case t.ReadOnly:
 		return EachCallWhyHandsOutRead
 	}
 	return EachCallWhyHandsOut
+}
+
+// looksWithoutTheMark says whether a tool connected to hand its links over is
+// the form of a read: KIFF classes it a read once it's marked as one alone.
+// Its registration never marks it read-only itself, since a read-only tool is
+// the setup reader's too (Contract).
+func (t Tool) looksWithoutTheMark() bool {
+	t.HandOver, t.ReadOnly = false, true
+	c, _ := t.ClassBy()
+	return c == ClassRead
 }
 
 // OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the
@@ -449,6 +479,8 @@ type API interface {
 	RequestToolCall(ctx context.Context, key, domain, entityID, agentID string, at time.Time) error
 	Decide(ctx context.Context, key string, p kiffapi.Proposal) (kiffapi.Decision, error)
 	Holds(ctx context.Context, key string, ids []string) ([]kiffapi.Hold, error)
+	// AskAgain asks whether another run's identical call joins a held one.
+	AskAgain(ctx context.Context, key, exception, runGrant string) (kiffapi.Hold, bool, error)
 	Trial(ctx context.Context, key string, t kiffapi.TrialCall) (kiffapi.TrialDecision, error)
 	// TrialOpen reports whether a draft is being tried (kiff/tafs#173).
 	TrialOpen(ctx context.Context, key, draft string) (bool, error)
@@ -469,6 +501,8 @@ type Forwarder interface {
 type Store interface {
 	Begin(ctx context.Context, c invocation.Call) (invocation.Invocation, bool, error)
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
+	Waiting(ctx context.Context, c invocation.Call) ([]invocation.Invocation, error)
+	Join(ctx context.Context, c invocation.Call, in invocation.Invocation) error
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
 	KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error
@@ -937,6 +971,9 @@ func toolMeta(t Tool, relays []string) map[string]any {
 		m = map[string]any{}
 	}
 	m[MetaClass] = string(t.WorstClass())
+	if d := t.does(); d != nil {
+		m[MetaDoes] = d
+	}
 	return m
 }
 
@@ -1167,7 +1204,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	// allowed only once, with the phone's release.
 	if namesSealed(args) {
 		params[OwnerAskParam] = OwnerAskSealedFill
-	} else if code := t.ownerAsk(); code != "" {
+	} else if code := t.ownerAskOn(args); code != "" {
 		params[OwnerAskParam] = code
 	} else if t.handsOutOnCall(args) || t.carriesARecord(t.marks) {
 		// A read that asks for a bearer link (a select naming OneDrive's
@@ -1343,11 +1380,16 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	}
 	argsJSON, _ := json.Marshal(args)
 
-	in, created, err := a.g.Store.Begin(ctx, invocation.Call{
+	c := invocation.Call{
 		TenantID: a.me.TenantID, CredentialID: a.credentialID, AgentID: a.me.AgentID,
 		Tool: name, OperationID: op, Arguments: argsJSON, ReadOnly: t.ReadOnly, ProfileRevision: t.ProfileRevision,
 		Measure: measureOf(t), KiffClass: classSent(params),
-	})
+	}
+	joined, key, err := a.joinWaiting(ctx, t, c, params)
+	if joined != nil || err != nil {
+		return withResource(joined, t), key, err
+	}
+	in, created, err := a.g.Store.Begin(ctx, c)
 	if errors.Is(err, invocation.ErrOperationReused) {
 		return operationReused(op), "", nil
 	}
@@ -1683,6 +1725,10 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 				return a.found(ctx, in.Key, forwarding, ev, te)
 			}
 		}
+		// The app's own definite no, which nothing found at the vendor speaks against.
+		if len(noEffect) == 0 && refusal == "" && held == "" {
+			noEffect = appRefusedEvidence(t, a.g.Relays, a.me.TenantID, in, answered)
+		}
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
 		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
@@ -2013,7 +2059,7 @@ type PostgresCatalog struct{ Pool *pgxpool.Pool }
 
 func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	rows, err := c.Pool.Query(ctx, `SELECT name, title, description, input_schema, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
-		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, output_schema,
+		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, draft_fixed, vendor_args, output_schema,
 		COALESCE(NULLIF(t.paused_reason, ''),
 			(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 			             ELSE 'a check of an earlier call didn''t hold' END
@@ -2022,7 +2068,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			   AND i.updated_at > COALESCE(t.resumed_at, '-infinity'::timestamptz)
 			   AND i.verify_evidence->>'result' IN ('mismatch', 'unreadable', 'pending')
 			 ORDER BY i.updated_at DESC LIMIT 1), ''),
-		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup
+		(SELECT p.profile FROM gateway.profiles p WHERE p.tenant_id = t.tenant_id AND p.revision = t.profile_revision), t.recipient_lookup, t.hand_over
 		FROM gateway.tools t WHERE tenant_id = $1 ORDER BY name`, tenantID)
 	if err != nil {
 		return nil, err
@@ -2033,8 +2079,8 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 		var t Tool
 		var schema, fixed, unit, amount, profile, pins, draft, output, recipient []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
-			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &output,
-			&t.Paused, &profile, &recipient); err != nil {
+			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &draft, &t.VendorArgs, &output,
+			&t.Paused, &profile, &recipient, &t.HandOver); err != nil {
 			return nil, err
 		}
 		if t.VendorPins, err = DecodeVendorPins(pins); err != nil {

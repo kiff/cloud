@@ -106,7 +106,9 @@ the alias, unknown and closed. Nothing stored changes.
    URL) also carries `hands_out` (`credential` or `link`), and the gateway reads it: every such call asks its owner
    (`each_call`), whatever a Card counts and whatever planque's read-only mark says, since a count can't say who ends up
    holding what it hands out. A free query counts as one (QuickBooks' queries and its change feed can answer an
-   attachment's no-sign-in link, and nothing holds a query to its own entity). A row that only lets a person in (a
+   attachment's no-sign-in link, and nothing holds a query to its own entity). A read connected as the form that hands its links
+   over (`hand_over`, beside a look whose relay leaves them out) is one by that mark alone, and asks the same way. A row
+   that only lets a person in (a
    calendar share, a channel invite) stays counted as the owner opens it. The loader refuses a `hands_out` other than
    those two, or on a row below `irreversible`. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
    whose why or name says it hands one out to the mark, and `TestAReviewedToolThatHandsOutALinkIsHeldOnEveryCall`
@@ -176,8 +178,8 @@ the alias, unknown and closed. Nothing stored changes.
    reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
    A vendor's describing tool (`reviewed_describers` in an app's table, `describerRow` in `operation_rows.go`: Stripe's
-   `stripe_api_details`, on Stripe's server and on the Eval's payments server) is the other: it answers an operation's
-   parameters from the vendor's own reference, never the operation's data, so it's `read` whatever operation it names,
+   `stripe_api_details`, on Stripe's server) is the other: it answers an operation's parameters from the vendor's own
+   reference, never the operation's data, so it's `read` whatever operation it names,
    pinned or asked on the call, and the operation's words (a charge, a refund) never raise it. A row names the tool and
    every argument it takes (the operation, the account and the mode). It lowers the tool only when planque marks it
    read-only, its vendor marks it neither destructive nor money, it isn't on the control server, and every argument its
@@ -245,7 +247,9 @@ the alias, unknown and closed. Nothing stored changes.
    app's table says so with `hands_out_when` (the arguments, the field names, `hands_out` and the why), which holds for every
    tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
    a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
-   class and its count. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
+   class and its count. **A rule about a link counts for nothing on a look whose links planque leaves out** (`Tool.ruleHolds`,
+   `Tool.linksLeftOut`): the link the call asks for never reaches the taf, so the look runs, and no line on a Card says that
+   it can't. A rule about a credential always holds. Held by `TestARuleAboutALinkHoldsNoLookWhoseLinksAreLeftOut`. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
    Microsoft documents that link on every driveItem and never says a read without a select leaves it out, nor does the
    vendor say it strips it, so unknown is closed: `hands_out_unless` names the reads that answer driveItems, and each of
    them hands out the link (irreversible on review, `each_call`) unless the call's own select (`select`, `select_fields`,
@@ -258,7 +262,7 @@ the alias, unknown and closed. Nothing stored changes.
    design/class-by-kind.md in the work repository), and the loader refuses a row whose kind disagrees with its class and
    `hands_out`: `hands_out` only on a row that hands out a credential or a link, classed `irreversible` or `delete`;
    `money` on a money row, which may hand out too; otherwise the class's own name, on a row that hands out nothing. A
-   wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises: a reviewed
+   wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises (only the list of point 4 lowers): a reviewed
    `kind: read` on a tool a name raises (a read of users, a gift card) stays raised, and one on a tool held only as
    unknown stays held as unknown and asks as before. Those last are listed in `heldAsUnknownReads`, so each is seen and
    decided on its own: it keeps asking, or it gets a reviewed `irreversible` row, which clears unknown, so a Card's
@@ -305,6 +309,15 @@ the alias, unknown and closed. Nothing stored changes.
    - **Where the schema comes from.** planque relays each managed tool's output schema in its `tools/list`
      (`outputSchema`, the part of the provider's answer a call carries, or `"unread"` when it couldn't be kept), and the
      gateway stores it at connect. Before this, the relay listed no output schema, so no shape rule ever read one.
+   - **Where the link never reaches the taf, the look runs.** planque takes every link that lets its holder in out of
+     the answer to a call whose permit says it only looks, for every app, read from the link itself. So a read raised by
+     its shape alone, with links alone in that shape, isn't raised on one of planque's own grants (`linksLeftOut`):
+     asking first would protect nobody. It stays raised for a key, a token that lasts or a schema KIFF couldn't read
+     whole; for a tool a reviewed row says hands out a link, whose answer planque passes on whole, unless its app's
+     table lists it among the tools somebody read and found to only look (`only_looks`, point 4), whose link planque
+     leaves out too; for one with a
+     reviewed condition or a pinned vendor operation, whose call can be more than a look; and on any other relay or
+     server.
    - **What the schema doesn't say.** A tool whose output schema is unread (too big, or not JSON) is held, as today. A
      managed read that lists no output schema is not held until the schemas are in, in this order:
      1. planque's relay lists each managed tool's output schema, from the provider's listing it already keeps, so a
@@ -345,8 +358,8 @@ the alias, unknown and closed. Nothing stored changes.
    - **Rows that hand out a link only by a call's arguments are outside this rule.** The 16 `hands_out_when` and
      `hands_out_unless` link entries (a select or expand naming `downloadUrl` in Excel, Microsoft Teams, OneDrive and
      Outlook, `accept=pdf` in Zoho Books and Zoho Invoice, Wrike's `withUrls`, Stripe's `file_link_data`) depend on what
-     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments as
-     today, and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
+     a call sends, and an output schema can't see that. They stay KIFF's per-call rule, read on each call's arguments,
+     wherever the link isn't left out of a look (above), and the schema rule never lowers one. They're listed in `link-rows.json` (`conditional`).
      A row the schema alone doesn't raise (for example, a staged file whose schema names it some other way) is listed in
      the test with its field. Each listed row is fixed in the pinned names, never left to its row, and the list can only
      shrink.
@@ -366,6 +379,21 @@ the alias, unknown and closed. Nothing stored changes.
      raise-only row.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
+   **Somebody's reading is the other way to two.** A word in a name says nothing of what a call does (`LIST_ISSUES_BY_TEAM_ID`
+   lists issues), so an app's table may list its tools that were read, one by one, and only look (`only_looks`, with what was
+   read). On planque's grants, where the vendor marks it read-only, such a tool is `read` whatever its name says
+   (`onlyLooksAt`). Its row, if it has one, stands everywhere else. The list never names a tool whose row hands out a
+   key, changes something, moves money, deletes, or changes class by what a call sends: the tables don't load. One whose row
+   hands out a link may be on it, if the row says where in its answer that link is: the fields the vendor's reference puts it
+   in (`link_in`), or a link signed the way a published format says (`link_signed`). There planque leaves it out by what the
+   row names, whatever the link looks like, and the look runs; everywhere else the row holds (`rowHolds`). The row also names
+   the fields whose link stays (`links_kept`: a record's own page, a list's next one), at the outermost place each stands: a
+   file's `url`, and not the `preview.url` inside it, unless the row names the way there (`subtasks.url`). In a field that's in neither, a link that holds an id of the answer, or a
+   pass, goes too, and planque's log names the tool: an app that renames its cancel link hands nobody's booking out. An ordinary
+   link there stays, since people write links in fields no row can list: an event's place, a customer's site. A row that doesn't
+   say where is refused on the list, and what isn't a link stays off it: a code, a passcode, an id that is the way in. What an answer's shape says, and a
+   rule on what a call sends, still hold it. Held by `TestALookSomebodyReadRunsWhateverItsNameSays`,
+   `TestAListOfLooksCantContradictARow` and `TestWhatStaysShutIsOnNoListOfLooks`.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.
@@ -568,6 +596,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       `class_hands_out` is NULL and the two would differ, the gate is `unknown`, a read's too. Held by
       `TestTheServedGateSaysWhenAndWhy`, which checks each access gate and `gate_else` against `mandate.Trial` on the
       call as the gateway sends it.
+      A tool held for what one of its arguments does (an event's guests, a new file's folder) is served the same way:
+      the calls that send it get `gate`, `gate_why` is `access`, and `gate_else` is `none`, since the others are a plain
+      change (`class_sheds`, below). A count of 0 stops both, so neither field is then served.
     - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
       and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
       shows `gate_limit: "guard"`. The ceiling refuses past its figure as any count does, but it never answers an
@@ -624,7 +655,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
     tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
     schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
-    rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
+    rule naming the tool, or any `hands_out_when` rule of its app, but for a rule about a link on a look whose links are left
+    out, since a call may send an argument its input schema
     doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
     `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`; or planque's
     `browse_act` and `browse_open`, whose call can carry a value from the person's records out to a site,
@@ -634,7 +666,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     (`request`), their records (`records`) or `unknown`. A `browse_act` or `browse_open` call with any value marked
     `records`, on a person's run or not, is data leaving: it is irreversible and asks its owner every call (`each_call`),
     as a hand-out does, whatever a Card opens or counts, so no count answers it. Its Card is served `gate_why: "access"`
-    for those calls (above), and the card lines draw them as data leaving, asked first. The job's own words typed into
+    for those calls (above), and the card lines draw them as data leaving, asked first. A tool named on such a line is
+    named with what the line is about ("Read a file · Data leaving: can't"), since its other calls have a line of their own. The job's own words typed into
     a site's own search box still go ahead (a write), and a fill with no mark keeps its class. Held by
     `TestACallCarryingARecordAsksEveryCall` and, through the gateway, permitGate and decide,
     `TestACallCarryingARecordIsHeldEveryCallWhateverTheCardCounts`.
@@ -673,11 +706,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     `TestARefusedCardInFrench`. Where Cards are read together, only different actions that read as one name add
     their action in words (`cardwords.Alike`): one action on two Cards reads as itself.
   - **A Card that asks says how long the owner has to answer.** On a Card that asks past its limits (`on_exceed`
-    `owner`) whose held calls wait other than KIFF's default of 10 minutes (`hold_expiry`, `mandate.DefaultHoldExpiry`),
-    the last of its lines (`cardwords.Lines`) says the wait: "A call that asks you is refused if you don't answer
+    `owner`), KIFF's own default included (`hold_expiry`; a day for a new Card, `mandate.DefaultHoldExpiry`; 10 minutes
+    for one signed before a new Card always said it, `mandate.UnsaidHoldExpiry`), the last of its lines (`cardwords.Lines`) says the wait: "A call that asks you is refused if you don't answer
     within 1 hour" (`NoAnswerMinutes`, `NoAnswerHours`, `NoAnswerDays`, in the cardlines group in every code that has
     it whole, each in its language's plural). The wait reads in days, else hours, else minutes, whichever is whole, and
-    never as longer than it is (90 seconds reads as 1 minute). The default and a Card that refuses say nothing of it.
+    never as longer than it is (90 seconds reads as 1 minute). A Card that refuses says nothing of it.
     A draft's Card reads its `hold_expiry`, a Card in force its `hold_expiry_seconds`, and a revision that leaves
     `hold_expiry` out reads the wait it keeps from the Card in force (`HoldExpiryKeep`; a mark for its lines alone,
     never served). Held by `TestACardThatAsksSaysAWaitTheOwnerChose`, `TestTheWaitInEveryLanguage` and
@@ -856,3 +889,43 @@ At each OAuth callback, planque reads whose account the sign-in is, by one rule:
 
 After the sign-in fix and the rest of browser batch 2. The code follows this contract once its security review is done:
 cloud (Part 1), then planque (Part 2).
+
+## A call is held for what it sends
+
+A tool can be held for a fact that sits in one of its arguments. Making a sheet lets others in only when it names a folder
+they share; an event reaches somebody only when it has guests. A call that doesn't send that argument isn't held for it.
+
+- **The reviewed row says so:** beside its `does`, `unless_only` names the arguments that don't carry the fact
+  (`gateway/internal/gateway/shed.go`). A call that sends only those is a `write`; every other call keeps the row's class.
+  The harmless arguments are named, never the dangerous ones, so an argument the vendor adds later is held until it's
+  read. An argument is sent when its key is there, whatever its value, spelled as the vendor spells it. KIFF's own (the
+  operation id, the taf's words) aren't counted.
+- **Only where the call's arguments are the vendor's:** the relay says so with `vendor_args` when it registers or updates
+  the tool: it renames none, nests none and sets none but the `fixed_arguments` it sends KIFF, which are read as sent.
+  Without that word, every call has the fact. Nor is a tool lowered that its vendor marks destructive, that moves money,
+  that pins an operation of a broader tool, or whose relay sets a value of its own (`vendor_pins`).
+- **Its answer:** such a call doesn't ask for a link or a password that its answer's schema declares, because none reaches
+  the taf: its permit says `plain` (`contract.DoesPlain`), and the relay leaves any way in out of the answer, as out of a
+  look's. A relay that says `vendor_args` does. The calls that send another argument ask, as before.
+- **A connection that takes only harmless arguments** can never carry the fact, so the tool itself is a `write`.
+- **What KIFF lists:** each tool carries `_meta["dev.kiff/does"]`, beside `dev.kiff/class`: what a call of it does, from the
+  reviewed row, as `[{"fact": "lets_in", "by": ["folder_id"]}]`: `by` is every argument the tool lists but the harmless ones. A
+  call has the fact when it sends one of them; with no `by`, every call has it. No row, no key: the class then decides.
+
+Held by `TestACallIsHeldForWhatItSends`, `TestAToolSaysWhichOfItsCallsAreHeld`, `TestEveryRowThatShedsIsOneThatWasRead` and
+`TestAToolHeldForAnArgumentSaysWhichCallsAsk`.
+
+## A tool with an argument held
+
+Some tools are classed by a worst case that one argument switches off. Adding rows to a sheet can write over the cells
+below the table, unless the vendor is told to insert them.
+
+- **The reviewed row says so** in `when_fixed`: the value, the class it leaves (a plain write, never less), and where
+  that's written in the vendor's reference.
+- **KIFF sends that value on every call,** and a call that sets the argument, in any spelling, to another is refused.
+- **Only where KIFF can know that the vendor gets it:** the tool's schema lists that value, and its relay says
+  `vendor_args`. Anything else keeps the row's own class: a tool the vendor marks destructive, one whose relay or
+  connection sets something itself, a schema that can't be read.
+- **Today:** `GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND`, with `insertDataOption` held at `INSERT_ROWS`, and
+  `valueInputOption` at `RAW`: text a taf copies from a mail is stored as text, never as a formula that could send the
+  sheet's other cells away.

@@ -28,10 +28,27 @@
    "why": "Zoho Invoice's single-document reads take print, \"Print the exported pdf\": the answer is then the PDF, handed out as a presigned link with no sign-in. A call that doesn't send print stays as its row or the rules class it; one that sends it false asks too, since a flag is read as naming it."
   }
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (zoho.com/invoice/api/v3): each is a call that only reads. Its answer, as that lists it, holds no key and no link that lets its holder in.",
+  "tools": [
+   "ZOHO_INVOICE_EXPORT_INVOICES_BULK",
+   "ZOHO_INVOICE_GET_CREDIT_NOTE",
+   "ZOHO_INVOICE_GET_CREDIT_NOTE_EMAIL_HISTORY",
+   "ZOHO_INVOICE_GET_CUSTOMER_PAYMENT",
+   "ZOHO_INVOICE_GET_INVOICE_ATTACHMENT",
+   "ZOHO_INVOICE_GET_PROJECT_USER",
+   "ZOHO_INVOICE_LIST_CREDIT_NOTES",
+   "ZOHO_INVOICE_LIST_PROJECT_USERS",
+   "ZOHO_INVOICE_LIST_USERS",
+   "ZOHO_INVOICE_PRINT_ESTIMATES",
+   "ZOHO_INVOICE_PRINT_INVOICES"
+  ]
+ },
  "tools": [
   {
    "name": "ZOHO_INVOICE_PRINT_INVOICES",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's bulk print (GET /invoices/print), which exports the invoices it names as one PDF (\"Export invoices as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
@@ -39,6 +56,7 @@
   {
    "name": "ZOHO_INVOICE_PRINT_ESTIMATES",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's bulk print (GET /estimates/print), which exports the estimates it names as one PDF (\"Export estimates as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
@@ -46,6 +64,7 @@
   {
    "name": "ZOHO_INVOICE_EXPORT_INVOICES_BULK",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's bulk export (GET /invoices/pdf), which exports the invoices it names as one PDF (\"Maximum of 25 invoices can be exported in a single pdf\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
@@ -53,6 +72,7 @@
   {
    "name": "ZOHO_INVOICE_GET_INVOICE_ATTACHMENT",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Invoice's invoice attachment read, which \"Returns the file attached to the invoice\". It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."

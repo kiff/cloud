@@ -119,6 +119,19 @@ type Cards struct {
 	// that total as a sum's line writes it (the amount, then its window's
 	// WindowAmount words), so the window is never worded twice.
 	AtMost func(total string) string
+	// A taf's phone line, on the Card that claims its number: PhoneClaim says
+	// the number, its month in credits, that it goes on until it's given back,
+	// and that the one yes claims it once, its first month held and charged
+	// only when it's theirs. PhoneNotice is what callers must be told, whole,
+	// in its version cardwords.PhoneNoticeVersion. PhoneRelease says that
+	// giving the number back asks each time and can't be undone.
+	PhoneClaim   func(number, credits string) string
+	PhoneNotice  string
+	PhoneRelease func(number string) string
+	// PhoneClaimName and PhoneReleaseName are those two calls as a line names
+	// them ("Get a phone number: goes ahead").
+	PhoneClaimName   string
+	PhoneReleaseName string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),
 	// against a count ("20 calls a day: this would be the 21st"), or an

@@ -5,10 +5,35 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without HubSpot's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "HUBSPOT_AUDIT_PIPELINE_CHANGES",
+   "HUBSPOT_BATCH_READ_COMPANIES_BY_PROPERTIES",
+   "HUBSPOT_BATCH_READ_LIST_MEMBERSHIPS",
+   "HUBSPOT_BATCH_READ_WORKFLOW_ID_MAPPINGS",
+   "HUBSPOT_DOWNLOAD_CMS_SOURCE_FILE",
+   "HUBSPOT_GET_COMMUNICATION_STATUS",
+   "HUBSPOT_GET_EMAIL_SUBSCRIPTION_STATUS",
+   "HUBSPOT_GET_FILE_IMPORT_STATUS",
+   "HUBSPOT_GET_RECORD_LIST_MEMBERSHIPS",
+   "HUBSPOT_GET_SEGMENT_MEMBERS",
+   "HUBSPOT_GET_SETTINGS_USER",
+   "HUBSPOT_LIST_SETTINGS_USERS",
+   "HUBSPOT_LIST_TEAMS",
+   "HUBSPOT_LIST_USER_ROLES",
+   "HUBSPOT_MAP_LEGACY_LIST_ID",
+   "HUBSPOT_RENDER_EVENT_DETAIL_TEMPLATE",
+   "HUBSPOT_RENDER_EVENT_HEADER_OR_DETAIL_AS_HTML",
+   "HUBSPOT_RETRIEVE_OWNER_BY_ID_OR_USER_ID",
+   "HUBSPOT_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "HUBSPOT_DOWNLOAD_CMS_SOURCE_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download cms source file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."

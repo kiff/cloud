@@ -75,7 +75,7 @@ func (t Tool) fixedArgs() (map[string]any, error) {
 			return nil, errors.New("the tool's fixed arguments are not a JSON object")
 		}
 	}
-	for k, v := range tableFixed(t.App, t.classedName()) {
+	for k, v := range tableFixed(t.App, t.rowName()) {
 		if m == nil {
 			m = map[string]any{}
 		}
@@ -95,7 +95,7 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	table := tableFixed(t.App, t.classedName())
+	table := tableFixed(t.App, t.rowName())
 	// A fixed argument sent by another spelling (LiveMode, livemode[],
 	// Stripe_Api_Operation_Id) is refused as the argument itself would be: a
 	// vendor that reads it either way must never get a second value beside

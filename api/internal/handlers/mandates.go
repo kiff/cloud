@@ -42,12 +42,8 @@ import (
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
 	starts starts.Store // the tafs that wait for their Start; nil: none can be made
-	// guardOnAccept: KIFF adds its own safety ceiling to drafted Cards and
-	// strips a draft's own (WithGuardOnAccept). Off by default.
-	guardOnAccept bool
-	// guardOnAcceptTenants: the accounts KIFF's ceiling is on for when it
-	// isn't on for every one (guardsOn).
-	guardOnAcceptTenants map[string]bool
+	// runGrants says whose run asks for a held call again (askHoldAgain).
+	runGrants *RunGrants
 	// totalsForActions: a Card's total may count some actions' calls
 	// (WithTotalsForActions). Off by default.
 	totalsForActions bool
@@ -462,6 +458,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/card", h.agentCard)
 	mux.HandleFunc("GET /v1/me/holds", h.agentHolds)
 	mux.HandleFunc("POST /v1/me/holds/{id}/withdraw", h.withdrawHold)
+	mux.HandleFunc("POST /v1/me/holds/{id}/again", h.askHoldAgain)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/extra-room", h.grantRoom)
 	mux.HandleFunc("POST /v1/me/card-effects/{proposal}/reconcile", h.reconcileEffects)
 	mux.HandleFunc("POST /v1/me/card-effects/{proposal}/surcharge", h.surchargeEffects)
@@ -674,8 +671,10 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read what this Card's tools do, so the kinds it shows can't be checked; try again"})
 		return
 	}
-	// A change to a Card is issued keeping its extra room (keepRoom), so the
-	// lines read the totals as issued.
+	// The Card as issuing it would leave it: a change keeps what it doesn't
+	// name, its wait and policy among them, and its extra room (keepRoom); a
+	// new Card takes KIFF's defaults. So the lines say what will be in force.
+	var cur *mandate.Mandate
 	if m.ID != "" {
 		ms, err := h.store.List(r.Context(), tenantID)
 		if err != nil {
@@ -684,11 +683,12 @@ func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, old := range ms {
 			if old.ID == m.ID {
-				m = mandate.WithRoomKept(m, old.Aggregates)
+				m, cur = mandate.WithRoomKept(m, old.Aggregates), &old
 				break
 			}
 		}
 	}
+	m = mandate.AsIssuedOver(m, cur)
 	v := mandateView(m, h.now())
 	// A preview reads its Card alone: it's not in force beside the others yet.
 	withInForceLines(v, nil, toolsOf(classes, read), classes, wordsIn(replyLanguage(r)), nil, time.Time{})
@@ -744,7 +744,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	if status == 0 {
 		status, msg = h.unmarkedCeilingRefusal(r, tenantID, []mandate.Mandate{m})
 	}
-	if status == 0 && h.guardsOn(tenantID) {
+	if status == 0 {
 		status, msg = h.guardRefusal(r, tenantID, m)
 	}
 	if status != 0 {
@@ -2438,6 +2438,59 @@ func holdView(e mandate.Exception, status mandate.ExceptionStatus) map[string]an
 		v["trial_draft"] = e.Request.TrialDraft // a trial's call (kiff/tafs#173)
 	}
 	return v
+}
+
+// askHoldAgain serves POST /v1/me/holds/{id}/again {run_grant?}: another run
+// of the calling agent makes the very call this hold waits for, so it's the
+// same question, asked again. The gateway asks before it joins the two, since
+// only KIFF can say whose run asks (run_grant, checked here as a call's is)
+// and whether the question still stands. It counts the ask, tells nobody,
+// and changes neither the answer nor when the question ends. 409 is a
+// question this call can't join: answered, over, or another person's. The
+// call then asks for itself.
+func (h *MandatesHandler) askHoldAgain(w http.ResponseWriter, r *http.Request) {
+	id, tenantID, ok := h.identity(w, r)
+	if !ok {
+		return
+	}
+	if id.AgentID == "" {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only a key bound to an agent can ask again for its own held call"})
+		return
+	}
+	var body struct {
+		RunGrant string `json:"run_grant"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
+		return
+	}
+	askedBy := ""
+	if grant := strings.TrimSpace(body.RunGrant); grant != "" {
+		// A grant that fails, or that can't be checked, joins nothing: its
+		// call is refused by its own decision, never through another's.
+		var err error
+		if h.runGrants == nil {
+			err = errNoUse
+		} else {
+			askedBy, err = h.runGrants.Check(r.Context(), tenantID, id.AgentID, grant)
+		}
+		if err != nil || askedBy == "" {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "not_joined"})
+			return
+		}
+	}
+	e, err := h.store.AskAgain(r.Context(), tenantID, r.PathValue("id"), id.AgentID, askedBy, h.now())
+	switch {
+	case errors.Is(err, mandate.ErrExceptionNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such held call"})
+	case errors.Is(err, mandate.ErrExceptionExpired), errors.Is(err, mandate.ErrExceptionState), errors.Is(err, mandate.ErrExceptionAskedBy):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "not_joined"})
+	case err != nil:
+		h.logger.ErrorContext(r.Context(), "mandates: ask again failed", slog.String("tenant", tenantID), slog.String("exception", r.PathValue("id")), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "ask again failed"})
+	default:
+		writeJSON(w, http.StatusOK, holdView(e, e.Status))
+	}
 }
 
 // withdrawHold serves POST /v1/me/holds/{id}/withdraw: the calling

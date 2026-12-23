@@ -58,8 +58,12 @@ func (r *ruled) sign(rules ...cardrules.Rule) cardrules.Written {
 		}
 		before = append(before, h)
 	}
+	var actions []cardrules.Action
+	for _, rule := range rules {
+		actions = append(actions, cardrules.Action{Tool: rule.Tool, Action: rule.Tool})
+	}
 	w, problems := cardrules.Write(cardrules.From{Agent: "rae", Domain: gatewayDomain, Classes: r.classes, Before: before,
-		Taken: func(id string) bool { return r.ever[id] }}, rules)
+		Taken: func(id string) bool { return r.ever[id] }}, rules, actions)
 	if len(problems) > 0 {
 		r.t.Fatalf("KIFF can't hold them: %+v", problems)
 	}

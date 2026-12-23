@@ -5,6 +5,17 @@
   "A security role given to a user raises what they may read and change: it lets a person in, irreversible, as a role given in any other app is.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Dynamics 365's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in.",
+  "tools": [
+   "DYNAMICS365_DYNAMICSCRM_GET_ALL_LEADS",
+   "DYNAMICS365_DYNAMICSCRM_GET_A_INVOICE",
+   "DYNAMICS365_DYNAMICSCRM_GET_A_LEAD",
+   "DYNAMICS365_GET_SYSTEM_USER",
+   "DYNAMICS365_LIST_SYSTEM_USERS",
+   "DYNAMICS365_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "DYNAMICS365_ASSIGN_USER_SECURITY_ROLE",

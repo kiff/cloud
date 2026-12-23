@@ -609,6 +609,8 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// An agent withdraws one of its own held calls when its run is
 	// cancelled; the handler checks the call is the agent's.
 	"POST /v1/me/holds/{id}/withdraw": AgentKeyOnly,
+	// Another run's identical call joins one that waits; it grants nothing.
+	"POST /v1/me/holds/{id}/again": AgentKeyOnly,
 	// A taf hands a step it may never take to its owner ("Your step"),
 	// reads how it stands, and names its read of the vendor after "Done".
 	// The handler keeps each to the key's own agent; only a person answers.
@@ -1044,6 +1046,9 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key checks a person's device signature.
 	// The handler serves only a connector key; a person is refused there.
 	"POST /v1/devices/verify": membership.CapToolsConnect,
+	// Planque's connector key reads a confirmed draft's approval as its person signed it, to check it itself before it
+	// connects what the draft names; the handler serves only a connector key.
+	"GET /v1/me/agent-drafts/{id}/approval": membership.CapToolsConnect,
 	// planque's connector key registers the hosts a page of the account's
 	// run loaded its pictures from; the handler serves only a connector key.
 	"POST /v1/commerce/picture-hosts": membership.CapToolsConnect,
@@ -1134,6 +1139,7 @@ var DefaultRules = map[string]membership.Capability{
 	// Agent keys only (RuntimeKeyRules); a person's session is refused by
 	// the handler, which needs a key bound to an agent.
 	"POST /v1/me/holds/{id}/withdraw":       membership.CapRead,
+	"POST /v1/me/holds/{id}/again":          membership.CapRead,
 	"POST /v1/me/handoffs":                  membership.CapRead,
 	"POST /v1/me/handoffs/{id}/check":       membership.CapRead,
 	"PUT /v1/me/runs/{run}/usage":           membership.CapRead,

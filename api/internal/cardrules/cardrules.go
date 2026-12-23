@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -37,13 +38,25 @@ const Each = "each"
 // Count is what a limit on the number of calls counts.
 const Count = "count"
 
-// Rule is what the owner agreed for one tool. A field they gave no answer for isn't there.
+// Rule is what the owner agreed for one tool, by the names they read. A field they gave no answer for isn't there.
 type Rule struct {
-	Tool     string  `json:"tool"`
+	Tool string `json:"tool"`
+	// On is which of their connections, by the name they know it by, where they have two of one app and said which.
+	On       string  `json:"on,omitempty"`
 	EachCall string  `json:"each_call"`
 	Limits   []Limit `json:"limits,omitempty"`
-	// Suggested says the tool was the assistant's idea: said on the line, never enforced.
-	Suggested bool `json:"suggested,omitempty"`
+	// Wait is how long a question about it waits, as a Card spells one ("2h").
+	Wait string `json:"wait,omitempty"`
+
+	action string // the account's tool it's for (resolve)
+}
+
+// Action is which of the account's tools a rule is for: KIFF's own name for it has its connection in it, and nobody agreed
+// to it by that name. Said beside the rules, never in them.
+type Action struct {
+	Tool   string `json:"tool"`
+	On     string `json:"on,omitempty"`
+	Action string `json:"action"`
 }
 
 // Limit is one figure: of what, how much, over what, and what happens past it.
@@ -54,14 +67,13 @@ type Limit struct {
 	Window   string `json:"window"` // each, or a Card's window
 	Past     string `json:"past"`
 	Per      string `json:"per,omitempty"` // for each value of this argument
-	// Suggested says the figure was the assistant's idea: said on the line, never enforced.
-	Suggested bool `json:"suggested,omitempty"`
 }
 
 // Problem is a rule KIFF can't hold as it was agreed: which tool, which of its fields, why, and what KIFF can hold
 // instead. Every one is answered at once.
 type Problem struct {
 	Tool  string   `json:"tool"`
+	On    string   `json:"on,omitempty"`
 	Field string   `json:"field"`
 	Why   string   `json:"why"`
 	Can   []string `json:"can,omitempty"`
@@ -71,8 +83,10 @@ type Problem struct {
 // none (Shared). Nothing else is kept of the rules it came from, so nothing can say otherwise than the Card signed.
 type Held struct {
 	CardID string
-	Tool   string
+	Tool   string // KIFF's name for it (Action.Action)
 	Limit  *Limit
+	// Wait is how long its questions wait.
+	Wait time.Duration
 	// Shared is Runs or Asks on the Card of the tools with no limit that run, or that ask each time.
 	Shared string
 }
@@ -97,14 +111,14 @@ type From struct {
 
 // Write makes the Cards rules ask for, or says every rule KIFF can't hold. The same rules over the same Cards always
 // make the same Cards, so what a preview showed is what a submit stores.
-func Write(f From, rules []Rule) (Written, []Problem) {
+func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 	var out Written
-	problems := check(f, rules)
+	rules, problems := resolve(rules, actions)
+	problems = append(problems, check(f, rules)...)
 	if len(problems) > 0 {
 		return out, problems
 	}
-	rules = slices.Clone(rules)
-	slices.SortStableFunc(rules, func(a, b Rule) int { return strings.Compare(a.Tool, b.Tool) })
+	slices.SortStableFunc(rules, func(a, b Rule) int { return strings.Compare(a.action, b.action) })
 	left := slices.Clone(f.Before)
 	used := map[string]bool{}
 	idFor := func(match func(Held) bool, slot ...string) string {
@@ -117,37 +131,59 @@ func Write(f From, rules []Rule) (Written, []Problem) {
 		return newID(f, used, slot...)
 	}
 
-	// The tools with no limit share a Card: those that run, and those that ask each time.
+	// The tools with no limit share a Card: those that run, and those that ask each time, apart where their questions wait
+	// for another time, since a Card has one. Nothing is counted on it, so which id it has loses nobody anything.
 	for _, shared := range []string{Runs, Asks} {
-		var grants []contract.CardGrant
+		// Where they said no time, the Card they have keeps its own.
+		unsaid := mandate.DefaultHoldExpiry
+		if at := slices.IndexFunc(left, func(h Held) bool { return h.Shared == shared }); at >= 0 &&
+			!slices.ContainsFunc(left, func(h Held) bool { return h.Shared == shared && h.Wait == unsaid }) {
+			unsaid = left[at].Wait
+		}
+		grants, waits := map[time.Duration][]contract.CardGrant{}, []time.Duration{}
 		for _, r := range rules {
-			if sharedOf(r, classOf(f, r.Tool)) == shared {
-				grants = append(grants, contract.CardGrant{Action: r.Tool, Opens: opensFor(classOf(f, r.Tool), shared == Asks)})
+			if sharedOf(r, classOf(f, r.action)) != shared {
+				continue
+			}
+			w := waitOf(r, unsaid)
+			if !slices.Contains(waits, w) {
+				waits = append(waits, w)
+			}
+			grants[w] = append(grants[w], contract.CardGrant{Action: r.action, Opens: opensFor(classOf(f, r.action), shared == Asks)})
+		}
+		slices.Sort(waits)
+		ids := make([]string, len(waits))
+		// The Card that waits as long already keeps its id; then any other of its kind.
+		for i, w := range waits {
+			if at := slices.IndexFunc(left, func(h Held) bool { return h.Shared == shared && h.Wait == w }); at >= 0 {
+				ids[i] = idFor(func(h Held) bool { return h.CardID == left[at].CardID })
 			}
 		}
-		if len(grants) == 0 {
-			continue
+		for i, w := range waits {
+			if ids[i] == "" {
+				ids[i] = idFor(func(h Held) bool { return h.Shared == shared }, shared)
+			}
+			card := newCard(f, ids[i], PastAsks, w, grants[w])
+			if shared == Asks {
+				// A count of none is how a Card says that each call asks.
+				card.Aggregates = []contract.CardAggregate{{Quantity: Count, Limit: 0, Window: string(mandate.WindowCalendarDay)}}
+			}
+			out.Cards = append(out.Cards, card)
 		}
-		card := newCard(f, idFor(func(h Held) bool { return h.Shared == shared }, shared), PastAsks, grants)
-		if shared == Asks {
-			// A count of none is how a Card says that each call asks.
-			card.Aggregates = []contract.CardAggregate{{Quantity: Count, Limit: 0, Window: string(mandate.WindowCalendarDay)}}
-		}
-		out.Cards = append(out.Cards, card)
 	}
 
 	for _, r := range rules {
-		if sharedOf(r, classOf(f, r.Tool)) == Asks {
+		if sharedOf(r, classOf(f, r.action)) == Asks {
 			// Every call asks already, so a figure for each past which it asks says nothing more.
 			r.Limits = slices.DeleteFunc(slices.Clone(r.Limits), func(l Limit) bool { return l.Window == Each && l.Past == PastAsks })
 		}
-		ids := make([]string, len(r.Limits))
+		ids, waits := make([]string, len(r.Limits)), make([]time.Duration, len(r.Limits))
 		// A limit that only changed its figure, or what happens past it, is found first; then one whose window changed.
 		for _, same := range []func(a, b Limit) bool{sameLimit, sameCounted} {
 			for i, l := range r.Limits {
-				at := slices.IndexFunc(left, func(h Held) bool { return h.Tool == r.Tool && h.Limit != nil && same(*h.Limit, l) })
+				at := slices.IndexFunc(left, func(h Held) bool { return h.Tool == r.action && h.Limit != nil && same(*h.Limit, l) })
 				if ids[i] == "" && at >= 0 {
-					ids[i] = left[at].CardID
+					ids[i], waits[i] = left[at].CardID, left[at].Wait
 					used[ids[i]] = true
 					left = slices.Delete(left, at, at+1)
 				}
@@ -155,10 +191,10 @@ func Write(f From, rules []Rule) (Written, []Problem) {
 		}
 		for i, l := range r.Limits {
 			if ids[i] == "" {
-				ids[i] = newID(f, used, r.Tool, l.Of, l.Per, l.Window)
+				ids[i], waits[i] = newID(f, used, r.action, l.Of, l.Per, l.Window), mandate.DefaultHoldExpiry
 			}
-			grant := contract.CardGrant{Action: r.Tool, Opens: opensFor(classOf(f, r.Tool), false)}
-			card := newCard(f, ids[i], l.Past, nil)
+			grant := contract.CardGrant{Action: r.action, Opens: opensFor(classOf(f, r.action), false)}
+			card := newCard(f, ids[i], l.Past, waitOf(r, waits[i]), nil)
 			if l.Window == Each {
 				grant.PerActionMax = []contract.CardPerAction{{Quantity: l.Of, Max: l.Most}}
 			} else {
@@ -190,7 +226,7 @@ func HeldBy(m mandate.Mandate) (Held, bool) {
 		}
 		caps += len(g.PerAction)
 	}
-	h := Held{CardID: m.ID}
+	h := Held{CardID: m.ID, Wait: m.HoldFor()}
 	past := PastAsks
 	if m.OnExceed == mandate.OnExceedRefuse {
 		past = PastRefused
@@ -212,24 +248,67 @@ func HeldBy(m mandate.Mandate) (Held, bool) {
 	return h, true
 }
 
+// resolve gives each rule the account's tool it's for. A rule may be for the same tool on two connections only where
+// nothing it says adds up over a time: a Card for each would let through twice what was agreed, and one total over both is
+// a rule nobody stated.
+func resolve(rules []Rule, actions []Action) ([]Rule, []Problem) {
+	var out []Rule
+	var problems []Problem
+	named := make([]bool, len(actions))
+	for _, r := range rules {
+		var on []string
+		n := len(out)
+		for i, a := range actions {
+			if a.Tool != r.Tool || r.On != "" && a.On != r.On {
+				continue
+			}
+			named[i] = true
+			r.action = a.Action
+			out, on = append(out, r), append(on, a.On)
+		}
+		switch over := slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Window != Each }); {
+		case len(on) == 0:
+			problems = append(problems, Problem{Tool: r.Tool, On: r.On, Field: "tool", Why: "none of the account's tools is said for this rule"})
+		case len(on) > 1 && over:
+			out = out[:n]
+			problems = append(problems, Problem{Tool: r.Tool, Field: "on", Can: on,
+				Why: "two connections have this tool, and a limit over a time would count on each apart: say which one, or agree a rule for each"})
+		}
+	}
+	for i, a := range actions {
+		if !named[i] {
+			problems = append(problems, Problem{Tool: a.Tool, On: a.On, Field: "tool", Why: "no rule is for this tool"})
+		}
+	}
+	return out, problems
+}
+
 // check is every rule KIFF can't hold as it was agreed.
 func check(f From, rules []Rule) []Problem {
 	var out []Problem
 	seen := map[string]bool{}
 	for _, r := range rules {
 		say := func(field, why string, can ...string) {
-			out = append(out, Problem{Tool: r.Tool, Field: field, Why: why, Can: can})
+			out = append(out, Problem{Tool: r.Tool, On: r.On, Field: field, Why: why, Can: can})
 		}
-		tc, known := f.Classes[r.Tool]
+		tc, known := f.Classes[r.action]
 		if strings.TrimSpace(r.Tool) == "" || !known {
 			say("tool", "KIFF has no such tool on this account; connect its app first")
 			continue
 		}
-		if seen[r.Tool] {
+		if seen[r.action] {
 			say("tool", "a tool has one rule")
 			continue
 		}
-		seen[r.Tool] = true
+		seen[r.action] = true
+		if d, err := time.ParseDuration(r.Wait); r.Wait != "" {
+			switch asks := sharedOf(r, tc) != "" || slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Past == PastAsks }); {
+			case err != nil || d < mandate.MinHoldExpiry || d > mandate.MaxHoldExpiry:
+				say("wait", "a question waits between "+mandate.MinHoldExpiry.String()+" and "+mandate.MaxHoldExpiry.String()+", as in 2h")
+			case !asks:
+				say("wait", "nothing this rule does asks a question, so nothing waits")
+			}
+		}
 		if r.EachCall != Runs && r.EachCall != Asks {
 			say("each_call", "each_call is runs or asks", Runs, Asks)
 			continue
@@ -245,9 +324,13 @@ func check(f From, rules []Rule) []Problem {
 				say(at("of"), "the tool's amount is "+tc.Amount, "sum("+tc.Amount+")")
 			case sum && tc.AmountUnit != "" && !strings.EqualFold(l.Currency, tc.AmountUnit):
 				say(at("currency"), "the tool's amount is in "+tc.AmountUnit, tc.AmountUnit)
+			case (!sum || tc.AmountUnit == "") && l.Currency != "":
+				say(at("currency"), "KIFF doesn't know this to be an amount in a currency, so it would hold the figure in whatever the call is in")
 			}
 			if l.Most <= 0 {
 				say(at("most"), "a limit is above zero; for none without asking, each_call is asks", Asks)
+			} else if l.Most > maxMost {
+				say(at("most"), "a figure is at most "+strconv.FormatInt(maxMost, 10))
 			}
 			if l.Past != PastAsks && l.Past != PastRefused {
 				say(at("past"), "past a limit a call asks or is refused", PastAsks, PastRefused)
@@ -330,13 +413,38 @@ func opensFor(tc tooloutcome.ToolClass, asks bool) []contract.CardOpening {
 	return out
 }
 
-func newCard(f From, id, past string, grants []contract.CardGrant) contract.Card {
-	exceed := mandate.OnExceedOwner
+// newCard is a Card with no figure yet. It says how long its questions wait, whoever said it: a Card that refuses has none.
+func newCard(f From, id, past string, wait time.Duration, grants []contract.CardGrant) contract.Card {
+	c := contract.Card{ID: id, Subject: f.Agent, Domain: f.Domain, Grants: grants, Aggregates: []contract.CardAggregate{}, OnExceed: mandate.OnExceedOwner}
 	if past == PastRefused {
-		exceed = mandate.OnExceedRefuse
+		c.OnExceed = mandate.OnExceedRefuse
+	} else {
+		c.HoldExpiry = spelled(wait)
 	}
-	return contract.Card{ID: id, Subject: f.Agent, Domain: f.Domain, Grants: grants, Aggregates: []contract.CardAggregate{}, OnExceed: exceed}
+	return c
 }
+
+// waitOf is how long a question about r waits: as it says, else unsaid.
+func waitOf(r Rule, unsaid time.Duration) time.Duration {
+	if d, err := time.ParseDuration(r.Wait); err == nil && d > 0 {
+		return d
+	}
+	return unsaid
+}
+
+// spelled is d as a Card's body spells one: 24h and 90m, and not 24h0m0s.
+func spelled(d time.Duration) string {
+	switch {
+	case d%time.Hour == 0:
+		return strconv.FormatInt(int64(d/time.Hour), 10) + "h"
+	case d%time.Minute == 0:
+		return strconv.FormatInt(int64(d/time.Minute), 10) + "m"
+	}
+	return d.String()
+}
+
+// maxMost is the largest whole number every reader of JSON keeps exactly: a rule's figure is in its digest.
+const maxMost = 1<<53 - 1
 
 // newID is an id no Card of the account ever had: a limit taken away and agreed again later counts from then.
 func newID(f From, used map[string]bool, slot ...string) string {

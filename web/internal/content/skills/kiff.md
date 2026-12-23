@@ -221,7 +221,7 @@ Guidance:
   a payout nobody should approve past the limit is Stop.
 - An approval is not the tool's result: after an approved call runs, read
   what the tool reported.
-- Hold expiry is 10 minutes by default, from 1 minute to 7 days. An
+- Hold expiry is a day by default, from 1 minute to 7 days. An
   unanswered hold is refused, never approved by silence.
 - Several agents doing one job can **share** a Card (up to 20); they draw on
   one balance. An agent holding several Cards is bound by the tightest.
@@ -277,6 +277,12 @@ not a refusal. Only a collectible approval permits collection.
 nothing was sent and the owner didn't decide, so the item is still to do.
 If it still needs doing, make the call again with a new `kiff_operation_id`.
 `ended` (the hold expired, or its Card was revoked) is not a reason to retry.
+
+One thing is one question: if another run of yours already made the very
+same call (the same tool and arguments, for the same person) and it still
+waits, yours joins it. Its `operation_id` is the first call's, one answer
+serves both, and it's done once. If you really mean a second one, tell the
+person, and make it after they have answered.
 
 If your run is cancelled while a call is held, the runtime running you
 withdraws it (`POST /v1/me/holds/{exception_id}/withdraw`, with your own

@@ -433,6 +433,23 @@ func AsSignedNow(m Mandate, unitOf func(action, param string) string) Mandate {
 	return m
 }
 
+// WithTotalsOf is m with the mark that a total is enough (Opening.Total) only
+// on the actions told says its owner was told go ahead, in the currency the
+// mark names: each payment of any other, or in any other, asks.
+func WithTotalsOf(m Mandate, told func(action, unit string) bool) Mandate {
+	m.Grants = slices.Clone(m.Grants)
+	for i, g := range m.Grants {
+		g.Opens = slices.Clone(g.Opens)
+		for j, o := range g.Opens {
+			if o.Total != "" && !told(g.Action, o.Total) {
+				g.Opens[j].Total = ""
+			}
+		}
+		m.Grants[i] = g
+	}
+	return m
+}
+
 // Classes K4 refuses until a grant opens them.
 const (
 	ClassIrreversible = contract.ClassIrreversible
@@ -524,7 +541,7 @@ type Mandate struct {
 	// existed before the policy read as refuse.
 	OnExceed string
 	// HoldExpiry is how long work held for the owner waits for an answer
-	// before it is refused. Zero is DefaultHoldExpiry;
+	// before it is refused. Zero is UnsaidHoldExpiry;
 	// HoldExpiryKeep asks Issue to keep the Card's current value.
 	HoldExpiry time.Duration
 	// Revision is the Card's latest revision number, as read: what a change
@@ -575,21 +592,28 @@ func CleanTitle(s string) (string, error) {
 
 // Hold expiry bounds: a held action never runs on silence.
 const (
-	DefaultHoldExpiry = 10 * time.Minute
-	MinHoldExpiry     = time.Minute
-	MaxHoldExpiry     = 7 * 24 * time.Hour
+	// DefaultHoldExpiry is what a new Card gets when nobody says how long a
+	// question waits: a day, so that one asked while its owner sleeps or
+	// works is still there. It's written on the Card, and its lines say it.
+	DefaultHoldExpiry = 24 * time.Hour
+	// UnsaidHoldExpiry is what a Card with none written on it means: those
+	// signed before a new Card always had one. Their owners read "10
+	// minutes", so it never changes.
+	UnsaidHoldExpiry = 10 * time.Minute
+	MinHoldExpiry    = time.Minute
+	MaxHoldExpiry    = 7 * 24 * time.Hour
 
 	// HoldExpiryKeep asks Issue to keep the Card's current hold expiry,
 	// read under its lock, as OnExceedKeep does for the policy: a reissue
-	// that does not name one cannot reset it. A new Card gets the
-	// default. Never stored.
+	// that does not name one cannot reset it. A new Card gets
+	// DefaultHoldExpiry. Never stored.
 	HoldExpiryKeep time.Duration = -1
 )
 
 // HoldFor is how long work held under this Card waits for its owner.
 func (m Mandate) HoldFor() time.Duration {
 	if m.HoldExpiry <= 0 {
-		return DefaultHoldExpiry
+		return UnsaidHoldExpiry
 	}
 	return m.HoldExpiry
 }

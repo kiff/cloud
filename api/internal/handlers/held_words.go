@@ -31,7 +31,9 @@ import (
 //     when KIFF couldn't read an amount in a currency; never from the
 //     taf's words;
 //   - reason_text: "$45 is over the $40 limit for one call", or the
-//     breach's own words when its amount isn't in one unit;
+//     breach's own words when its amount isn't in one unit; and, once
+//     another run asked for the same call while it waited, that it's one
+//     question and done once (count and last_at say how often, and when);
 //   - on each breach, outcome_text: what it is ("Over the Card's total"),
 //     so an app labels a breach with KIFF's words, never its own;
 //   - mail {to, cc, bcc, from, subject, body, format, attachments, ...}: a
@@ -78,6 +80,11 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		v["moves"] = heldMoves(amount, ok, v["amount_text"])
 	}
 	v["reason_text"] = heldReason(e, breaches, amount, ok, w)
+	if line := w.HeldAskedAgain(); e.KindOf() == mandate.KindHold && e.Count > 1 && line != "" {
+		// Said where every app already shows why it waits, so its person
+		// reads it before they answer, on the app they have.
+		v["reason_text"] = v["reason_text"].(string) + " · " + line
+	}
 	for _, b := range breaches {
 		b["outcome_text"] = outcomeWords(b, w)
 	}
@@ -270,6 +277,12 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			// so (Request.EachCallWhy), and never that it moves money: it's
 			// set only on a read, so no money line below can apply. In a
 			// language without its line, each call asks.
+			if e.Request.EachCallWhy == eachCallWhyHandOver {
+				if line := w.HeldHandOver(); line != "" {
+					return line
+				}
+				return w.EachCallAsks
+			}
 			if e.Request.EachCallWhy == eachCallWhyHandsOutRead {
 				if line := w.HeldHandsOutRead(); line != "" {
 					return line

@@ -53,6 +53,31 @@ func (s *MemoryStore) paused(tenant, computer string) bool {
 	return pausedBy(misses)
 }
 
+// unpaired is whether a person's computers nobody paired may ask now. Under mu.
+func (s *MemoryStore) unpaired(tenant, subject string, now time.Time) error {
+	since := s.lifted[tenant+"/"+UnpairedPause(subject)]
+	var theirs []Ask
+	for _, a := range s.asks {
+		if a.Tenant != tenant || a.Subject != subject || a.UnpairedSince == nil {
+			continue
+		}
+		if a.Pending() {
+			return ErrOpen
+		}
+		if a.Status == StatusDone && a.EndedAt != nil && a.EndedAt.After(since) {
+			since = *a.EndedAt
+		}
+		theirs = append(theirs, a)
+	}
+	var misses []time.Time
+	for _, a := range theirs {
+		if a.Missed() && a.EndedAt != nil && a.EndedAt.After(since) {
+			misses = append(misses, *a.EndedAt)
+		}
+	}
+	return unpairedHeld(misses, now)
+}
+
 func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -62,7 +87,11 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 			return ErrOpen
 		}
 	}
-	if s.paused(a.Tenant, a.Computer) {
+	if a.UnpairedSince != nil {
+		if err := s.unpaired(a.Tenant, a.Subject, now); err != nil {
+			return err
+		}
+	} else if s.paused(a.Tenant, a.Computer) {
 		return ErrPaused
 	}
 	var stales []time.Time
@@ -164,6 +193,9 @@ func (s *MemoryStore) Paused(_ context.Context, tenant, computer string, now tim
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.expire(now)
+	if subject, ok := unpairedSubject(computer); ok {
+		return s.unpaired(tenant, subject, now) == ErrPaused, nil
+	}
 	return s.paused(tenant, computer), nil
 }
 

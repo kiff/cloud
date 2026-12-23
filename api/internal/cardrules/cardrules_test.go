@@ -1,12 +1,24 @@
 package cardrules
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
+
+// write is Write with each rule for the account's tool of its own name.
+func write(f From, rules ...Rule) (Written, []Problem) {
+	var actions []Action
+	for _, r := range rules {
+		if a := (Action{Tool: r.Tool, On: r.On, Action: r.Tool}); !slices.Contains(actions, a) {
+			actions = append(actions, a)
+		}
+	}
+	return Write(f, rules, actions)
+}
 
 // A rule KIFF can't hold is said, with its tool, its field and what KIFF can hold instead; every one at once, and no Card is written.
 func TestEveryRuleKIFFCantHoldIsSaidAtOnce(t *testing.T) {
@@ -37,7 +49,7 @@ func TestEveryRuleKIFFCantHoldIsSaidAtOnce(t *testing.T) {
 		"a figure for each post":  {Rule{Tool: "post", EachCall: Runs, Limits: []Limit{{Of: "sum(size)", Most: 1, Window: Each, Past: PastAsks}}}, "limits[0].window", "calendar_day"},
 		"the same limit twice":    {Rule{Tool: "pay", EachCall: Runs, Limits: []Limit{ok, ok}}, "limits[1].window", ""},
 	} {
-		w, problems := Write(f, []Rule{{Tool: "nowhere", EachCall: Runs}, c.rule})
+		w, problems := write(f, Rule{Tool: "nowhere", EachCall: Runs}, c.rule)
 		if len(problems) != 2 || len(w.Cards) != 0 {
 			t.Errorf("%s: %d Cards and %+v, want none and both rules said", name, len(w.Cards), problems)
 			continue
@@ -47,7 +59,7 @@ func TestEveryRuleKIFFCantHoldIsSaidAtOnce(t *testing.T) {
 			t.Errorf("%s: %+v, want %s and %q", name, p, c.field, c.can)
 		}
 	}
-	if _, problems := Write(f, []Rule{{Tool: "post", EachCall: Runs}, {Tool: "post", EachCall: Asks}}); len(problems) != 1 || problems[0].Field != "tool" {
+	if _, problems := write(f, Rule{Tool: "post", EachCall: Runs}, Rule{Tool: "post", EachCall: Asks}); len(problems) != 1 || problems[0].Field != "tool" {
 		t.Errorf("two rules for one tool: %+v", problems)
 	}
 }
@@ -56,14 +68,14 @@ func TestEveryRuleKIFFCantHoldIsSaidAtOnce(t *testing.T) {
 func TestALimitAgreedAgainIsANewCard(t *testing.T) {
 	f := From{Agent: "rae", Domain: "gateway", Classes: map[string]tooloutcome.ToolClass{"post": {Class: mandate.ClassWrite}}}
 	rules := []Rule{{Tool: "post", EachCall: Runs, Limits: []Limit{{Of: Count, Most: 3, Window: "calendar_day", Past: PastAsks}}}}
-	first, _ := Write(f, rules)
+	first, _ := write(f, rules...)
 	id := first.Cards[0].ID
 	f.Taken = func(x string) bool { return x == id }
-	if again, _ := Write(f, rules); again.Cards[0].ID == id {
+	if again, _ := write(f, rules...); again.Cards[0].ID == id {
 		t.Error("a limit agreed again took the id of the Card that ended")
 	}
 	f.Before = []Held{{CardID: id, Tool: "post", Limit: &rules[0].Limits[0]}}
-	if kept, _ := Write(f, rules); kept.Cards[0].ID != id || len(kept.Ends) != 0 {
+	if kept, _ := write(f, rules...); kept.Cards[0].ID != id || len(kept.Ends) != 0 {
 		t.Errorf("a limit still in force lost its Card: %s, ends %v", kept.Cards[0].ID, kept.Ends)
 	}
 }

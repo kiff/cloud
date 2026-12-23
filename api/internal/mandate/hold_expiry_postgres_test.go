@@ -73,10 +73,27 @@ func TestPostgres_HoldExpiry(t *testing.T) {
 	if err := store.Issue(ctx, fresh, "owner"); err != nil {
 		t.Fatal(err)
 	}
-	ms, _ = store.List(ctx, "t-expiry")
-	for _, m := range ms {
-		if m.ID == "card-2" && (m.HoldExpiry != 0 || m.HoldFor() != mandate.DefaultHoldExpiry) {
-			t.Fatalf("new Card without a hold expiry: %v", m.HoldExpiry)
+	// One stored with none was signed under ten minutes, and keeps them
+	// through a change that names none.
+	old := pgHomeCard("t-expiry", "card-3", 1, 1)
+	for _, wait := range []time.Duration{0, mandate.HoldExpiryKeep} {
+		old.HoldExpiry = wait
+		if err := store.Issue(ctx, old, "owner"); err != nil {
+			t.Fatal(err)
 		}
+	}
+	ms, _ = store.List(ctx, "t-expiry")
+	want := map[string][2]time.Duration{"card-2": {mandate.DefaultHoldExpiry, mandate.DefaultHoldExpiry}, "card-3": {0, mandate.UnsaidHoldExpiry}}
+	seen := 0
+	for _, m := range ms {
+		if w, ok := want[m.ID]; ok {
+			seen++
+			if m.HoldExpiry != w[0] || m.HoldFor() != w[1] {
+				t.Fatalf("%s: stored %v, waits %v, want %v", m.ID, m.HoldExpiry, m.HoldFor(), w)
+			}
+		}
+	}
+	if seen != len(want) {
+		t.Fatalf("%d of %d Cards listed", seen, len(want))
 	}
 }

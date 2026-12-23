@@ -564,6 +564,7 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		// A retry of a held action: it keeps its place and its expiry, so
 		// retrying never buys more time.
 		e.CreatedAt, e.ExpiresAt = ex.CreatedAt, ex.ExpiresAt
+		e.Count, e.LastAt = ex.Count, ex.LastAt
 		e.LegacyApproval = ex.LegacyApproval
 	}
 	if found {

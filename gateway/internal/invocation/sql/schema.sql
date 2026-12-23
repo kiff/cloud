@@ -336,6 +336,19 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_known boolean NOT NULL 
 -- gateway that doesn't write it, never says less asking than KIFF does.
 -- Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out text CHECK (class_hands_out IN ('none', 'some', 'every'));
+
+-- class_sheds: a call of the tool that sends only the arguments its reviewed
+-- row names harmless is a plain change, never of class (gateway shed.go).
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_sheds boolean NOT NULL DEFAULT false;
+
+-- app_name: the app as its people know it ("Google Calendar"), from the relay's
+-- own catalog (contract.Connection.AppName). For the lines somebody approves,
+-- and nothing else. '' for a tool whose relay hasn't said.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app_name text NOT NULL DEFAULT '';
+
+-- vendor_args: the tool's relay says that the arguments it takes are the
+-- vendor's own, and all that's sent (contract.Connection.VendorArgs).
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_args boolean NOT NULL DEFAULT false;
 -- amount_unit_said: each of the tool's calls is known to be in amount_unit
 -- (gateway Tool.EveryCallSaysCurrency): a lookup reads it, the connection fixes
 -- it, or the tool requires an argument that names it, and a call that leaves it
@@ -394,3 +407,24 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS connection_held text NO
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_hand text NOT NULL DEFAULT '';
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS held_end text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS invocations_held_hand ON gateway.invocations (tenant_id, held_hand) WHERE held_hand <> '';
+
+-- A read's second form, whose answer comes with the links and codes that let
+-- somebody in (contract.Registration's hand_over): KIFF asks about each of its
+-- calls. false for every tool connected before it.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS hand_over boolean NOT NULL DEFAULT false;
+
+-- An operation id whose call joined one already waiting for its person: the
+-- same tool and arguments, asked for by another run. It names that call for
+-- good, so a later try of it is answered with what became of it, never sent
+-- again. Goes with the call (invocation_key).
+CREATE TABLE IF NOT EXISTS gateway.joined_operations (
+    key            text        PRIMARY KEY,
+    invocation_key text        NOT NULL REFERENCES gateway.invocations (key) ON DELETE CASCADE,
+    tenant_id      text        NOT NULL,
+    joined_at      timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS joined_operations_call ON gateway.joined_operations (invocation_key);
+CREATE INDEX IF NOT EXISTS joined_operations_tenant ON gateway.joined_operations (tenant_id);
+-- The held calls an identical call is looked for among.
+CREATE INDEX IF NOT EXISTS invocations_held_same
+    ON gateway.invocations (credential_id, tool, args_hash) WHERE state = 'held';

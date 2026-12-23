@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -91,6 +92,10 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 		pay        bool
 	}
 	merged := map[key]*calls{}
+	names := map[string]string{} // each action as its Card writes it
+	units := map[string]string{} // and the currency of its amounts
+	apps := map[string]string{}  // and its app, as its people know it
+	deletes := map[string]bool{} // and whether what it does is a delete
 	var keys []key
 	add := func(k key, held, shut, pay bool) {
 		c := merged[k]
@@ -119,12 +124,15 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			if !drafted(g.Action) {
 				continue
 			}
+			names[strings.ToLower(g.Action)] = g.Action
 			zero := m.HoldsCallsOf(g.Action)
 			tc, ok := toolClassOf(classes, g.Action)
 			if !ok || (tc.Class == "" && !tc.Unknown) {
 				ok = false
 				tc = tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Unknown: true, HandsOutRead: true}
 			}
+			units[strings.ToLower(g.Action)], apps[strings.ToLower(g.Action)] = tc.AmountUnit, tc.AppName
+			deletes[strings.ToLower(g.Action)] = tc.Class == mandate.ClassDelete && !tc.Unknown
 			gv := gateOfBeside(m, g, tc, beside, now)
 			if gv.gate == gateUnknown || gv.otherwise == gateUnknown {
 				return nil, errLinesUnread
@@ -135,6 +143,7 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				if g.Kind != "" && g.KindFrom == "person" {
 					// What the person said it does is what its line is about.
 					c = cardlines.CategoryOf(g.Action, g.Kind, false, false)
+					deletes[strings.ToLower(g.Action)] = g.Kind == string(mandate.ClassDelete)
 				}
 			}
 			pay := strings.HasPrefix(strings.ToLower(g.Action), "browse_pay")
@@ -170,6 +179,11 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 				if gv.why == gateWhyAccess {
 					gv.gate = gv.otherwise
 				}
+			} else if tc.Sheds && gv.why == gateWhyAccess {
+				// Calls that reach somebody, or let somebody in, by an argument
+				// they send are data leaving; the tool's others are its own kind.
+				put(cardlines.DataOut, "access", gv.gate)
+				gv.gate = gv.otherwise
 			}
 			put(c, "", gv.gate)
 			// A money opening whose calls run within the Cards' figures while
@@ -179,16 +193,44 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 			}
 		}
 	}
-	tools := make([]cardlines.Tool, 0, len(keys))
+	// One tool's calls of a category are one tool to its reader: where some run
+	// within their figures and others ask, it goes ahead, as its limits say.
+	titles := h.toolTitles(r, tenantID)
+	alike := map[string]int{} // how many tools read by each name
+	for action, name := range names {
+		names[action] = cardwords.Name(name, titles[name])
+		alike[strings.ToLower(names[action])]++
+	}
+	var tools []cardlines.Tool
+	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		tools = append(tools, cardlines.Tool{Category: k.category, Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay})
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
+		if alike[strings.ToLower(t.Name)] > 1 {
+			t.Name += " · " + cardwords.ToolWords(k.action) // as a Card's own lines tell two apart
+		}
+		one := key{category: k.category, action: k.action}
+		i, ok := at[one]
+		if !ok {
+			at[one] = len(tools)
+			tools = append(tools, t)
+			continue
+		}
+		had := &tools[i]
+		had.Held, had.Shut = (had.Held || had.Shut) && (t.Held || t.Shut) && !(had.Shut && t.Shut), had.Shut && t.Shut
 	}
-	return cardlines.Draw(tools)
+	lines, err := cardlines.Draw(tools)
+	for i, l := range lines {
+		if slices.Contains(l.Actions, cardwords.PhoneClaim) {
+			lines[i].Notice = cardwords.PhoneNoticeVersion
+		}
+	}
+	return lines, err
 }
 
 // besideDraft is the Cards a drafted call is read beside: the draft's own,
-// and the account's Cards in force but those the draft revises (same id).
+// and the account's Cards in force but those the draft revises (same id) and
+// those it ends (withEnding): past the yes, no call is read against them.
 func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []mandate.Mandate) ([]mandate.Mandate, error) {
 	existing, err := h.store.List(r.Context(), tenantID)
 	if err != nil {
@@ -200,35 +242,94 @@ func (h *MandatesHandler) besideDraft(r *http.Request, tenantID string, cards []
 		beside[i] = asStored(c, existing) // what happens past its limits, as issued
 	}
 	for _, o := range existing {
-		if o.Active(now) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == o.ID }) {
+		if o.Active(now) && !ending(r, o.ID) && !slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == o.ID }) {
 			beside = append(beside, o)
 		}
 	}
 	return beside, nil
 }
 
-// saidMoneyRuns says whether a draft's stored lines told its owner that money
-// goes ahead.
-func saidMoneyRuns(raw json.RawMessage) bool {
-	var lines []cardlines.Line
-	return json.Unmarshal(raw, &lines) == nil && slices.Contains(lines, cardlines.Line{Group: cardlines.GoesAhead, Category: "money"})
+// readTogether is a shown draft's Cards as a call is decided against them, in
+// raw's order, then the Cards read beside them (besideDraft): what each Card's
+// row says is worked out from the same Cards as the draft's lines
+// (drawLines). A cap on one Card and a total on another bound a payment
+// together, so a row read from its Card alone would say that it asks while the
+// lines, and KIFF, let it go. nil when they can't be read: each row then says
+// what its Card alone does.
+func (h *MandatesHandler) readTogether(r *http.Request, tenantID string, d agentdrafts.D, raw []json.RawMessage, picks *kindPicks, domains domainReads) []mandate.Mandate {
+	cards, ok := h.asDrafted(r, tenantID, raw, domains)
+	if !ok {
+		return nil
+	}
+	for i, m := range cards {
+		cards[i] = asRead(d, h.signedNow(r, tenantID, m))
+	}
+	picks.applyTo(cards)
+	beside, err := h.besideDraft(r, tenantID, cards)
+	if err != nil {
+		return nil
+	}
+	return beside
 }
 
-// categoryLinesView is a draft's stored lines in w's words, each with its
-// group and category, for the apps to head by group; nil when the
-// draft has none or KIFF has no words for one of them.
-func categoryLinesView(raw json.RawMessage, w *words.Words) []map[string]any {
+// saidMoneyRuns says of a tool whether a draft's stored lines told its owner
+// that its payments go ahead, in the currency unit.
+func saidMoneyRuns(raw json.RawMessage) func(action, unit string) bool {
 	var lines []cardlines.Line
-	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil || len(lines) == 0 {
+	if json.Unmarshal(raw, &lines) != nil {
+		lines = nil
+	}
+	return func(action, unit string) bool {
+		return cardlines.Says(lines, cardlines.GoesAhead, "money", action, unit)
+	}
+}
+
+// keptLines are a draft's lines as stored; none where it has none that read.
+func keptLines(raw json.RawMessage) []cardlines.Line {
+	var lines []cardlines.Line
+	if len(raw) == 0 || json.Unmarshal(raw, &lines) != nil {
+		return nil
+	}
+	return lines
+}
+
+// noticeChanged says whether lines, a draft's, were kept under other words of
+// what a phone line's callers must be told than KIFF says now. Such a draft
+// shows no lines and is never confirmed: it's drafted again.
+func noticeChanged(lines []cardlines.Line) bool {
+	return slices.ContainsFunc(lines, func(l cardlines.Line) bool {
+		return slices.Contains(l.Actions, cardwords.PhoneClaim) && l.Notice != cardwords.PhoneNoticeVersion
+	})
+}
+
+const noticeChangedMsg = "what callers must be told changed since this draft was made; draft it again"
+
+// categoryLinesView is a draft's stored lines in w's words, each with its
+// group and category, for the apps to head by group, with a line first for
+// each connection its approval makes (cs); nil when the draft has none or
+// KIFF has no words for one of them.
+func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
+	lines := keptLines(raw)
+	if len(lines) == 0 || noticeChanged(lines) {
 		return nil
 	}
 	said, err := cardwords.CategoryWords(lines, w)
 	if err != nil {
 		return nil
 	}
-	out := make([]map[string]any, len(lines))
+	out := connectionLines(cs, titles, w)
+	if len(out) != len(cs) {
+		return nil
+	}
 	for i, l := range lines {
-		out[i] = map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		line := map[string]any{"group": l.Group, "category": l.Category, "words": said[i]}
+		if len(l.Apps) > 0 {
+			line["apps"] = l.Apps
+		}
+		if l.Act != "" {
+			line["act"] = l.Act
+		}
+		out = append(out, line)
 	}
 	return out
 }

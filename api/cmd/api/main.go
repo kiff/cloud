@@ -2011,7 +2011,11 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
 			// A computer's asks to its phone, and the phone's answers.
-			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool))
+			asksHandler = handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).WithHolds(deps.mandateStore).WithPairings(buildPairingStore(deps.pool)).WithDrafts(deps.agentDrafts, deps.agentStore)
+			if deviceAuth != nil {
+				asksHandler.WithSignOut(deviceAuth.SignOutDevice)
+				deviceAuth.WithUnpairedAsks(asksHandler.AsksAsUnpaired)
+			}
 			asksHandler.Register(authed)
 		}
 		sigs.Register(authed)
@@ -2028,7 +2032,7 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		// Connection profiles: KIFF's words, and the owner's approval of
 		// a profile, checked for the gateway (the connection-profiles design Appendix A).
-		handlers.NewProfilesHandler(deps.deviceStore, members).WithWindows(deps.devSessionStore, deps.windows).WithPasskeys(deps.passkeys).Register(authed)
+		handlers.NewProfilesHandler(deps.deviceStore, members).WithWindows(deps.devSessionStore, deps.windows).WithPasskeys(deps.passkeys).WithDrafts(deps.agentDrafts).Register(authed)
 	}
 	auth.NewWalletHandler(auth.NewWalletService(deps.walletNonceStore, deps.walletStore)).Register(authed)
 	// Live event stream (SSE): GET /v1/me/stream. Pushes decision/
@@ -2627,13 +2631,6 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			// KIFF_GUARD_ON_ACCEPT=on: KIFF adds its own safety ceiling to a
-			// drafted Card and strips a draft's own (2.4). Off by default,
-			// until every live guard is matched by KIFF's rules or kept.
-			handlers.WithGuardOnAccept(os.Getenv("KIFF_GUARD_ON_ACCEPT") == "on"),
-			// KIFF_GUARD_ON_ACCEPT_TENANTS: the same, for these accounts alone
-			// (comma-separated ids), so a test account tries it first.
-			handlers.WithGuardOnAcceptFor(strings.Split(os.Getenv("KIFF_GUARD_ON_ACCEPT_TENANTS"), ",")),
 			// KIFF_TOTALS_FOR_ACTIONS=on: a Card total may count only some
 			// actions' calls. Off until every reader of Cards reads them.
 			handlers.WithTotalsForActions(os.Getenv("KIFF_TOTALS_FOR_ACTIONS") == "on"),
@@ -2642,6 +2639,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAlerts(deps.alertNotifier),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
 			handlers.WithMandatesStarts(deps.starts),
+			handlers.WithMandatesRunGrants(runGrants),
 			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),

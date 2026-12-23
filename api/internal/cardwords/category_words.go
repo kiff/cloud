@@ -2,6 +2,7 @@ package cardwords
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/words"
@@ -9,7 +10,9 @@ import (
 
 // CategoryWords are the lines in w's language: a category's name labelled
 // with its group's words ("Money: asks you first"), and the unclear line as
-// its own sentence for its group. A group or category KIFF has no words for
+// its own sentence for its group, and a line for one tool by its name ("Open a
+// page: asks you first"), with what the line is about where that's data leaving
+// ("Read a file · Data leaving: can't"). A group or category KIFF has no words for
 // is an error, never a guessed line.
 func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 	groups := map[string]string{cardlines.GoesAhead: w.GroupGoesAhead, cardlines.AsksFirst: w.GroupAsksFirst, cardlines.HandsToYou: w.GroupHandsToYou, cardlines.Cant: w.GroupCant}
@@ -21,7 +24,17 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 		if !ok || group == "" {
 			return nil, fmt.Errorf("a group %q, which KIFF has no words for", l.Group)
 		}
+		l.Tool = phoneName(l, w)
 		switch {
+		case l.Tool != "" && l.Category == cardlines.DataOut:
+			// Only what lets data leave, of a tool whose other calls have a line of their own: named alone, "Read an
+			// email: can't" says that the taf can't read it.
+			if w.CatDataOut == "" {
+				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
+			}
+			out = append(out, labelled(appended(l.Tool, l.Apps)+" · "+w.CatDataOut, group, w))
+		case l.Tool != "":
+			out = append(out, labelled(appended(l.Tool, l.Apps), group, w))
 		case l.Category == "unclear" && l.Group == cardlines.AsksFirst:
 			out = append(out, w.LineUnclearAsks)
 		case l.Category == "unclear" && l.Group == cardlines.Cant:
@@ -31,8 +44,21 @@ func CategoryWords(lines []cardlines.Line, w *words.Words) ([]string, error) {
 			if !ok || name == "" {
 				return nil, fmt.Errorf("a category %q under %q, which KIFF has no words for", l.Category, l.Group)
 			}
+			if said := w.KindIn(l.Category, l.Act, l.Apps); said != "" {
+				name = said
+			} else {
+				name = appended(name, l.Apps)
+			}
 			out = append(out, labelled(name, group, w))
 		}
 	}
 	return out, nil
+}
+
+// appended is a name with the apps it's about after it.
+func appended(name string, apps []string) string {
+	if len(apps) == 0 {
+		return name
+	}
+	return name + " · " + strings.Join(apps, ", ")
 }

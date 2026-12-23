@@ -271,10 +271,6 @@ KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
 # Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
 # tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
-# Optional: "on" makes KIFF add its own safety ceiling to a Card on accept (KIFF_GUARD_ON_ACCEPT). Unset or anything else: off.
-KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT:-}"
-# Optional: the accounts KIFF adds its own ceiling for when it isn't on for every one, comma-separated ids.
-KIFF_GUARD_ON_ACCEPT_TENANTS="${KIFF_GUARD_ON_ACCEPT_TENANTS:-}"
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -310,6 +306,12 @@ KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
 # Product pictures from any site (KIFF_PICTURE_HOSTS=on): the API serves POST /v1/commerce/picture-hosts and the thumb
 # route from a registered, live host (api/cmd/api/main.go, commercePictures). Empty: off, neither route is served.
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS:-}"
+# Optional: tafs cloud's public key ("<kid>:<base64url X25519 key>"), which seals the claim of Coach's first draft from a
+# session that can't approve, so that only tafs cloud opens it. Public, never the private half. Unset: no such claim is given.
+KIFF_TAFS_CLOUD_CLAIM_KEY="${KIFF_TAFS_CLOUD_CLAIM_KEY:-}"
+if [ -n "$KIFF_TAFS_CLOUD_CLAIM_KEY" ] && ! [[ "$KIFF_TAFS_CLOUD_CLAIM_KEY" =~ ^[A-Za-z0-9_-]+:[A-Za-z0-9_-]{43}$ ]]; then
+	fail "KIFF_TAFS_CLOUD_CLAIM_KEY must be <kid>:<base64url X25519 public key>; refusing to deploy" 2
+fi
 # The hosts a computer's ask to its phone may name (the api's asks.Hosts, api/internal/asks): KIFF_ASK_HOST_KIFF is
 # KIFF's API host, KIFF_ASK_HOST_TAFS tafs cloud's, KIFF_ASK_HOST_GATEWAY KIFF's gateway's (Coach's tools batch), KIFF_ASK_HOST_PLANQUE planque's (a Coach connection's approval), each
 # one bare lowercase host (api.kiff.dev), never a URL. The api
@@ -641,8 +643,6 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
-KIFF_GUARD_ON_ACCEPT="${KIFF_GUARD_ON_ACCEPT}"
-KIFF_GUARD_ON_ACCEPT_TENANTS="${KIFF_GUARD_ON_ACCEPT_TENANTS}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -653,6 +653,7 @@ KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
 KIFF_STORE_STATE="${KIFF_STORE_STATE}"
 KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS}"
+KIFF_TAFS_CLOUD_CLAIM_KEY="${KIFF_TAFS_CLOUD_CLAIM_KEY}"
 KIFF_ASK_HOST_KIFF="${KIFF_ASK_HOST_KIFF}"
 KIFF_ASK_HOST_TAFS="${KIFF_ASK_HOST_TAFS}"
 KIFF_ASK_HOST_GATEWAY="${KIFF_ASK_HOST_GATEWAY}"
@@ -979,6 +980,7 @@ KIFF_ANCHOR_INTERVAL=\${KIFF_ANCHOR_INTERVAL}
 KIFF_OPS_SUBJECTS=\${KIFF_OPS_SUBJECTS}
 KIFF_OPS_MONEY_SUBJECTS=\${KIFF_OPS_MONEY_SUBJECTS}
 KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
+KIFF_TAFS_CLOUD_CLAIM_KEY=\${KIFF_TAFS_CLOUD_CLAIM_KEY}
 KIFF_ASK_HOST_KIFF=\${KIFF_ASK_HOST_KIFF}
 KIFF_ASK_HOST_TAFS=\${KIFF_ASK_HOST_TAFS}
 KIFF_ASK_HOST_GATEWAY=\${KIFF_ASK_HOST_GATEWAY}
@@ -1013,8 +1015,6 @@ KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
 KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
-KIFF_GUARD_ON_ACCEPT=\${KIFF_GUARD_ON_ACCEPT}
-KIFF_GUARD_ON_ACCEPT_TENANTS=\${KIFF_GUARD_ON_ACCEPT_TENANTS}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}

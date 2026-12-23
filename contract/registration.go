@@ -43,8 +43,13 @@ type Registration struct {
 	// wrote in (RecipientLookup): KIFF reads it at the call, never the agent,
 	// and a Card's opening lets the send run unasked only to someone who did.
 	RecipientLookup *RecipientLookup `json:"recipient_lookup"`
-	Credential      string           `json:"credential"`
-	Description     string           `json:"description"`
+	// HandOver connects a read's second form: the same read, whose answer comes
+	// with the links and codes that let somebody in, where the read beside it
+	// leaves them out. KIFF asks about each of its calls. A relay's tool only, and
+	// never read_only too: a read-only tool is the setup reader's as well.
+	HandOver    bool   `json:"hand_over"`
+	Credential  string `json:"credential"`
+	Description string `json:"description"`
 	// Title is the name people see. Empty: the vendor's own MCP title, or
 	// its tool's name in words.
 	Title string `json:"title"`
@@ -55,6 +60,11 @@ type Registration struct {
 	// lowercase slug, or empty. Its calls are classed by that app's reviewed
 	// table; an app with no table is classed by the rules.
 	App string `json:"app"`
+	// AppName is App as its people know it ("Google Calendar"), from the
+	// connector's own catalog, never from who asked for the connection. The
+	// lines somebody approves name the app by it. It decides nothing. Kept
+	// only for a relay's tool, as App is.
+	AppName string `json:"app_name,omitempty"`
 	// DestructiveHint is the vendor's own destructiveHint for the tool, as
 	// its connector listed it. It only ever raises the tool's class: at
 	// least irreversible, or delete for a delete. Default false changes
@@ -70,6 +80,13 @@ type Registration struct {
 	// irreversible, on KIFF's own terms (gateway Tool.draftFixed), and
 	// nothing else. Kept only for a relay's tool, as App is.
 	DraftFixed *DraftFixed `json:"draft_fixed"`
+	// VendorArgs says the arguments the tool takes are its vendor's own, each
+	// under the vendor's own name, and that nothing else is sent: its relay
+	// renames none, nests none, and sets none but the FixedArgs. Only then does a
+	// call's own list of arguments say what the vendor gets, and a reviewed row
+	// that reads it lower that call (gateway Tool.sheds). Kept only for a relay's
+	// tool, as App is.
+	VendorArgs bool `json:"vendor_args,omitempty"`
 	// ReadOnly declares the tool only reads; default false keeps the safe
 	// behaviour (identical calls within the window are one).
 	ReadOnly bool `json:"read_only"`
@@ -98,6 +115,12 @@ type RelayUpdate struct {
 	DestructiveHint *bool           `json:"destructive_hint"`
 	VendorPins      *[]Pin          `json:"vendor_pins"`
 	FixedArgs       json.RawMessage `json:"fixed_arguments,omitempty"`
+	// AppName is the app's name for people (Connection.AppName). Left out, the
+	// tool's is kept.
+	AppName string `json:"app_name,omitempty"`
+	// VendorArgs is the tool's as registering it says it (Connection.VendorArgs).
+	// Left out, it's false: the tool's arguments then say nothing of what's sent.
+	VendorArgs bool `json:"vendor_args,omitempty"`
 }
 
 // Custody modes.

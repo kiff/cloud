@@ -40,8 +40,13 @@ const SourceNotSent = "gateway:not_sent"
 // refund.go), so a Card's count is given back on it too.
 const SourceConnectionRefused = "gateway:connection_refusal"
 
+// SourceAppRefused is the evidence of a call its relay connection sent and the app refused with a definite no to a request
+// for one thing (contract.AppRefused): the gateway keeps it only from planque's own word on the app's answer.
+const SourceAppRefused = "gateway:app_refused"
+
 // NoEffect is the trusted evidence that proposal's call had no effect:
-// the vendor's terminal refusal under terminal_no_effect_v1, the
+// the vendor's terminal refusal under terminal_no_effect_v1, the app's
+// definite no (app_refused_v1), the
 // gateway's own record that it was never sent, its relay connection's
 // refusal before sending, or a refund the processor says failed
 // (refunds.go).
@@ -161,10 +166,10 @@ func (p *Postgres) terminalNoEffect(ctx context.Context, tenant, proposal string
 	if err := json.Unmarshal(raw, &e); err != nil {
 		return mandate.NoEffectEvidence{}, false, err
 	}
-	if e.Contract != "terminal_no_effect_v1" || e.Operation != proposal || e.Agent != agent || e.Action != action || strings.TrimSpace(e.Reason) == "" || (e.Source != "" && e.Source != "read_only_lookup") {
+	source, known := map[string]string{"terminal_no_effect_v1": "gateway:terminal_no_effect_v1", "app_refused_v1": SourceAppRefused}[e.Contract]
+	if !known || e.Operation != proposal || e.Agent != agent || e.Action != action || strings.TrimSpace(e.Reason) == "" || (e.Source != "" && e.Source != "read_only_lookup") {
 		return mandate.NoEffectEvidence{}, false, fmt.Errorf("invalid persisted terminal outcome binding")
 	}
-	source := "gateway:terminal_no_effect_v1"
 	if e.Source == "read_only_lookup" {
 		source += ":read_only_lookup"
 	}

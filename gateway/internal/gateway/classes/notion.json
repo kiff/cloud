@@ -5,6 +5,15 @@
   "A read whose answer would carry a Notion-hosted file's one-hour public link stays a read only because planque takes the link out first (hosted file links stripped by planque).",
   "A read that writes a hosted file's link into text (the page's markdown) hands it out: planque takes out file objects, not links inside text."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "tools": [
+   "NOTION_GET_ABOUT_USER",
+   "NOTION_GET_PAGE_MARKDOWN",
+   "NOTION_LIST_USERS",
+   "NOTION_WHO_AM_I"
+  ]
+ },
  "tools": [
   {
    "name": "NOTION_FETCH_BLOCK_CONTENTS",
@@ -75,6 +84,7 @@
   {
    "name": "NOTION_GET_PAGE_MARKDOWN",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Reads a page's content as markdown (Notion's retrieve a page as markdown). Each Notion-hosted file on the page (an image, file or PDF block) is written into that markdown as its link, which Notion's reference says is \"a temporary public url valid for 1 hour\": anyone holding it opens the file without an account while it lasts. The link sits inside the page's text, not in a file object, so planque can't take it out as it does for the other reads. So the read hands out access, and no one may say it only reads."
