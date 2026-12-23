@@ -75,7 +75,11 @@ category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
 `hands_to_you` or `cant`), a `category` (`read`, `search`, `change`,
 `send`, `identity`, `data_out`, `money`, `closed` or `unclear`), its
-`words`, and for a replying door's line, the `door` it's for. KIFF draws
+`words`, and for a replying door's line, the `door` it's for. Its `words`
+name the apps it's about, listed in `apps`, where KIFF knows the name of
+each. A change that takes something away is a line of its own, with `act`
+`delete`. Apps whose tools the Cards treat differently are told apart, and
+where one app's own tools differ, each tool has its line. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less

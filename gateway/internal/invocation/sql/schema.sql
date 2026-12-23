@@ -341,6 +341,11 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out text CHECK (c
 -- row names harmless is a plain change, never of class (gateway shed.go).
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_sheds boolean NOT NULL DEFAULT false;
 
+-- app_name: the app as its people know it ("Google Calendar"), from the relay's
+-- own catalog (contract.Connection.AppName). For the lines somebody approves,
+-- and nothing else. '' for a tool whose relay hasn't said.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS app_name text NOT NULL DEFAULT '';
+
 -- vendor_args: the tool's relay says that the arguments it takes are the
 -- vendor's own, and all that's sent (contract.Connection.VendorArgs).
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS vendor_args boolean NOT NULL DEFAULT false;

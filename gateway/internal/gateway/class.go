@@ -1021,8 +1021,9 @@ type ClassTable struct {
 		// LinkIn and LinkSigned say where the link the tool hands out is in its answer: the fields the vendor's reference
 		// puts it in (a dot for one inside another: attachments.url), or a link signed the way a published format says.
 		// planque takes it out by this, and never by how a link looks (linkPlace). LinksKept are the fields of the same answer
-		// whose link stays: an address that asks who opens it, or a list's next page. A link alone in a field that's in
-		// neither goes, so an app that renames a field hands out nothing nobody read.
+		// whose link stays: an address that asks who opens it, or a list's next page. In a field that's in
+		// neither, one that holds an id of the answer goes, so an app that renames its cancel link hands nobody's booking
+		// out; an ordinary one stays, since a person may have written it.
 		LinkIn     []string `json:"link_in"`
 		LinksKept  []string `json:"links_kept"`
 		LinkSigned bool     `json:"link_signed"`
