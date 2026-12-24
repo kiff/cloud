@@ -419,7 +419,7 @@
    },
    "taf_dial": {
     "name": "Rédiger une modification",
-    "does": "Écrire la prochaine version d'un taf : ce qui le lance, ses étapes, où vont les résultats. Rien ne tourne à partir d'un brouillon."
+    "does": "Écrire la prochaine version d'un taf : ce qui le lance, ses étapes, où vont les résultats. Rien ne tourne à partir d'un brouillon."
    },
    "version_try": {
     "name": "Essayer une version",
@@ -427,7 +427,7 @@
    },
    "taf_labels": {
     "name": "Ajouter des libellés aux tafs",
-    "does": "Ajoutez des libellés à vos tafs, comme Argent ou Clients, pour filtrer la liste. Un libellé n'est qu'un nom : il ne change rien à ce qu'un taf peut faire."
+    "does": "Ajoutez des libellés à vos tafs, comme Argent ou Clients, pour filtrer la liste. Un libellé n'est qu'un nom : il ne change rien à ce qu'un taf peut faire."
    },
    "run_stop": {
     "name": "Arrêter une exécution",
@@ -1026,7 +1026,7 @@
   }
  },
  "pl": {
-  "line": "Coach może zobaczyć twoje tafy, sprawdzać je i szkicować zmiany. O wszystko inne najpierw cię zapyta.",
+  "line": "Coach może zobaczyć Twoje tafy, sprawdzać je i szkicować zmiany. O wszystko inne najpierw Cię zapyta.",
   "tools": {
    "tafs_state": {
     "name": "Zobacz swoje tafy",
