@@ -602,11 +602,14 @@ func TestACardThatIsNoRulesStandsWhenTheRulesChange(t *testing.T) {
 	}
 
 	// Not known whose, or a server its owner marked as the platform is marked: never passed over.
-	for name, platform := range map[string]*bool{"not known": nil, "its owner's": &no} {
+	for name, platform := range map[string]*bool{"not known": nil, "with no class for the moment": nil, "its owner's": &no} {
 		cs := maps.Clone(classes)
 		tc := cs["refund_charge"]
 		tc.Platform = platform
 		cs["refund_charge"] = tc
+		if name == "with no class for the moment" {
+			delete(cs, "refund_charge")
+		}
 		r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(unsaidTools{cs}))
 		if err := r.store.Issue(t.Context(), own("theirs", func(*mandate.Mandate) {}), "owner"); err != nil {
 			t.Fatal(err)

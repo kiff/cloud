@@ -12,6 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardrules"
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/contract"
@@ -108,6 +109,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 	if err != nil || !read {
 		return nil
 	}
+	stored := h.storedTools(r, tenantID)
 	now := h.now()
 	drafted := func(id string) bool {
 		return slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == id })
@@ -128,7 +130,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 		return &out[i]
 	}
 	for _, m := range all {
-		if own, _ := platformCard(m, classes); own {
+		if own, _ := platformCard(m, classes, stored); own {
 			continue // signed on its own, and no rule's
 		}
 		holds, ok := cardrules.HeldBy(m)
@@ -218,6 +220,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	if err != nil {
 		return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "cards_unread", "the account's Cards could not be read; try again")
 	}
+	stored := h.storedTools(r, tenantID)
 	now := h.now()
 	ever, inForce := map[string]bool{}, map[string]mandate.Mandate{}
 	from := cardrules.From{Agent: agentID, Domain: gatewayDomain, Classes: classes, Kinds: map[string]cardrules.Kind{}, Taken: func(id string) bool { return ever[id] }}
@@ -229,7 +232,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		if !slices.Contains(m.HolderList(), agentID) || !later && !m.Active(now) {
 			continue
 		}
-		own, known := platformCard(m, classes)
+		own, known := platformCard(m, classes, stored)
 		if !known {
 			return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "tools_unread", "KIFF couldn't read whose tools the Card "+m.ID+" is for; try again")
 		}
@@ -312,13 +315,27 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	return withRules(r, kept), cards, written.Ends, nil
 }
 
+// storedTools says whether an action is one of the account's tools as its contract has them now. Every one is where that can't
+// be read, so nothing is taken for gone.
+func (h *MandatesHandler) storedTools(r *http.Request, tenantID string) func(action string) bool {
+	actions, _, err := h.actionsFor(r, tenantID, gatewayDomain)
+	return func(action string) bool {
+		return err != nil || slices.ContainsFunc(actions, func(a domain.ActionSpec) bool { return strings.EqualFold(a.Name, action) })
+	}
+}
+
 // platformCard says whether m is a Card of the platform's own tools alone, by the server they run on and never by a name:
 // one it drafts for itself and its owner signs on its own, as a door's or a phone line's. No rule is read from it or takes its
 // place, and it stands. known is false where KIFF can't say whose one of its tools is, or where it has both.
-func platformCard(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) (own, known bool) {
+//
+// stored says that a tool is one of the account's: with no class for the moment, it can't be placed.
+func platformCard(m mandate.Mandate, classes map[string]tooloutcome.ToolClass, stored func(action string) bool) (own, known bool) {
 	n := 0
 	for _, g := range m.Grants {
 		tc, ok := toolClassOf(classes, g.Action)
+		if !ok && stored(g.Action) {
+			return false, false
+		}
 		if !ok {
 			continue // no tool of the account's now, so nothing it holds can be called
 		}
