@@ -28,6 +28,11 @@ type fakeExec struct {
 	card     string
 	sub      *purchase.Submission
 	minted   map[string]string
+	byCard   bool
+}
+
+func (f *fakeExec) CardDecided(context.Context, string, string, int) (bool, error) {
+	return f.byCard, nil
 }
 
 func (f *fakeExec) KeepMinted(_ context.Context, _, op, token string, _ time.Time) error {
@@ -117,7 +122,7 @@ func execRigPaused(t *testing.T, approval string, paused func(context.Context) b
 	return execRigSettled(t, approval, paused, &fakeSettle{})
 }
 
-func execRigSettled(t *testing.T, approval string, paused func(context.Context) bool, settle *fakeSettle) (*fakeExec, func(agent, method, path, body string) (int, string)) {
+func execRigSettled(t *testing.T, approval string, paused func(context.Context) bool, settle *fakeSettle, with ...func(*PurchaseExec)) (*fakeExec, func(agent, method, path, body string) (int, string)) {
 	t.Helper()
 	caseID := purchase.CaseIDFor(execTenant, execHolder)
 	now := time.Now()
@@ -127,6 +132,9 @@ func execRigSettled(t *testing.T, approval string, paused func(context.Context) 
 	store := &fakeExec{row: row, checkout: json.RawMessage(`{"lines":[],"total":"2.50","currency":"EUR"}`), approval: approval,
 		page: purchase.PayPage{Audience: "https://planque.test/mcp/" + execTenant + "/grt_1", URL: "https://shop.example/pay", Ref: "e7"}}
 	h := &PurchaseExec{Store: store, Settle: settle, Permits: execIssuer(t), Tenants: purchase.ParseTenants(purchase.AllTenants), Paused: paused}
+	for _, w := range with {
+		w(h)
+	}
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return store, func(agent, method, path, body string) (int, string) {
@@ -152,6 +160,82 @@ func claimsOf(t *testing.T, tok string) map[string]any {
 }
 
 const holderBody = `{"version":1,"holder":"` + execHolder + `"}`
+
+// Invariant: a purchase its Card decided is executed while that Card stands, and its permits say who decided
+// Category: money
+// Attack: the Card is changed, ended or paused after the decision: before the lease, before the card, or before the pay; or a
+// case nobody decided is executed on its word
+// Refused: the next step, each time, with nothing minted; no permit ever names both an approval and the Card
+func TestAPurchaseItsCardDecidedRunsWhileThatCardStands(t *testing.T) {
+	stands := error(nil)
+	rig := func(byCard bool) (*fakeExec, func(agent, method, path, body string) (int, string)) {
+		stands = nil
+		store, call := execRigSettled(t, "", nil, &fakeSettle{}, func(h *PurchaseExec) { h.ByCard = func(context.Context, purchase.Row) error { return stands } })
+		store.byCard = byCard
+		return store, call
+	}
+	gone := purchase.ErrCardGone
+	store, call := rig(true)
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("lease: %d %s", code, body)
+	}
+	stands = gone
+	if code, body := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusConflict || len(store.minted) != 0 {
+		t.Fatalf("a card for a Card that's gone: %d %s", code, body)
+	}
+	stands = nil
+	code, body := call(execAgent, "POST", "/card-permit", holderBody)
+	if code != http.StatusOK {
+		t.Fatalf("card permit: %d %s", code, body)
+	}
+	says := func(body string) {
+		t.Helper()
+		var out struct{ Permit string }
+		_ = json.Unmarshal([]byte(body), &out)
+		d := claimsOf(t, out.Permit)["authorization_details"].([]any)[0].(map[string]any)
+		if _, named := d["approval"]; named || d["decided_by"] != "card_limits" {
+			t.Errorf("its permit: %v", d)
+		}
+	}
+	says(body)
+	if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); code != http.StatusNoContent {
+		t.Fatalf("the card recorded: %d", code)
+	}
+	stands = gone
+	if code, body := call(execAgent, "POST", "/pay", holderBody); code != http.StatusConflict || len(store.minted) != 1 {
+		t.Fatalf("a pay for a Card that's gone: %d %s", code, body)
+	}
+	stands = nil
+	if code, body = call(execAgent, "POST", "/pay", holderBody); code != http.StatusOK {
+		t.Fatalf("pay permit: %d %s", code, body)
+	}
+	says(body)
+
+	for name, c := range map[string]struct {
+		byCard bool
+		stands error
+	}{"its Card gone before the lease": {true, gone}, "nobody decided it": {false, nil}} {
+		store, call := rig(c.byCard)
+		stands = c.stands
+		if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusConflict || store.leased != "" {
+			t.Errorf("%s: %d %s", name, code, body)
+		}
+	}
+	// Its owner's own approval never asks the Card, and says nothing of it.
+	stands = gone
+	_, call = execRigSettled(t, "exc_owner", nil, &fakeSettle{}, func(h *PurchaseExec) { h.ByCard = func(context.Context, purchase.Row) error { return stands } })
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("an owner's approval: %d %s", code, body)
+	}
+	if _, body = call(execAgent, "POST", "/card-permit", holderBody); strings.Contains(body, "error") {
+		t.Fatal(body)
+	}
+	var out struct{ Permit string }
+	_ = json.Unmarshal([]byte(body), &out)
+	if d := claimsOf(t, out.Permit)["authorization_details"].([]any)[0].(map[string]any); d["approval"] != "exc_owner" || d["decided_by"] != nil {
+		t.Errorf("an approved one's permit: %v", d)
+	}
+}
 
 // The case's chain, each permit minted from the case alone, once: lease,
 // the card's permit (its CardArgs, planque's card audience, the owner's

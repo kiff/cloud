@@ -241,6 +241,12 @@ const (
 	// permit key's), and the published ones, kid:base64url(pub)[:revoked_at].
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
 	envPurchaseReceiptPublished = "KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS"
+	// envCardPaysTenants names the test accounts for which KIFF pays what a
+	// Card decides by itself, and envCardPaysDay its own stop on that in a
+	// day (purchase.ReadCardPays). Unset: for none. In the live phase the
+	// API doesn't start with it.
+	envCardPaysTenants = "KIFF_CARD_PAYS_TENANTS"
+	envCardPaysDay     = "KIFF_CARD_PAYS_DAY"
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
 	// authorization endpoint (set in its Issuing settings): it reads
 	// issuing_authorization.request only. Unset, the webhook isn't served.
@@ -653,6 +659,9 @@ func run() error {
 	// store's: a failure fails the boot, so a bad migration stops the rollout at
 	// its health check instead of serving live cards half wired. newRouter
 	// wires purchases only once it's applied.
+	if _, err := cardPays(os.Getenv); err != nil {
+		return fmt.Errorf("%s: %w", envCardPaysTenants, err)
+	}
 	purchaseSchema, err := applyPurchaseSchema(ctx, pool, os.Getenv, purchase.ApplySchema)
 	if err != nil {
 		return err
@@ -2440,6 +2449,14 @@ func newRouter(deps routerDeps) http.Handler {
 			} else if why != "" {
 				deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
 			}
+			// What a Card decides by itself, for the accounts named: its Card
+			// is asked again before each step and when the bank asks.
+			pays, _ := cardPays(os.Getenv)
+			store.Ceiling = pays.Ceiling
+			if deps.mandateStore != nil {
+				store.Stands = &purchase.CardStands{Pays: func(tenant string) bool { return tenants.Allows(tenant) && pays.Tenants.Allows(tenant) },
+					Rule: purchaseRules{deps.mandateStore}.PurchaseRule, Page: store.PageOf, Paused: store.PausedCard}
+			}
 			go sweepPurchases(store, purchaseReleases(deps), deps.logger)
 			receiptsFor(store, deps.logger).Register(authed, mux)
 			(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
@@ -2448,7 +2465,7 @@ func newRouter(deps routerDeps) http.Handler {
 			// the gateway pulled from planque, judged against Stripe's
 			// money; unsettled past purchasePayWait, the owner is asked.
 			exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
-				Paused: purchasesPaused}
+				Paused: purchasesPaused, ByCard: store.Stands.Check}
 			if deps.permitIssuer != nil {
 				// The case's card and pay permits, minted from the case.
 				exec.Permits = deps.permitIssuer
@@ -2646,6 +2663,7 @@ func newRouter(deps routerDeps) http.Handler {
 			mandatesPurchaseHolds(deps),
 			mandatesAsks(deps),
 			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
+			handlers.WithMandatesCardPays(paysByCard(os.Getenv)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),
 			handlers.WithMandatesApprovalWindows(deps.devSessionStore, deps.windows),
 			handlers.WithMandatesApprovalPasskeys(deps.passkeys),
@@ -4874,6 +4892,16 @@ func purchasesOn(getenv func(string) string) (on bool, off string) {
 	return true, ""
 }
 
+// cardPays is for which accounts KIFF pays what a Card decides, and its own
+// stop on it: none with purchases off.
+func cardPays(getenv func(string) string) (purchase.CardPays, error) {
+	pays, err := purchase.ReadCardPays(strings.TrimSpace(getenv(envPurchasesLive)) == "on", getenv(envCardPaysTenants), getenv(envCardPaysDay))
+	if on, _ := purchasesOn(getenv); !on {
+		return purchase.CardPays{}, err
+	}
+	return pays, err
+}
+
 // applyPurchaseSchema applies the purchase schema when purchases are on and
 // there's a database, and reports whether it did. A failure is the boot's, as
 // every other store's schema is: with purchases on, an API that can't keep
@@ -5027,6 +5055,15 @@ func receiptsFor(store *purchase.Store, logger *slog.Logger) *handlers.PurchaseR
 	h.Key, h.Others = &k, others
 	logger.Info("purchase receipts on", slog.String("kid", k.ID), slog.Int("published_keys", 1+len(others)))
 	return h
+}
+
+// paysByCard says for which accounts a Card that buys by itself may be
+// signed: those KIFF pays it for, and no other.
+func paysByCard(getenv func(string) string) func(tenant string) bool {
+	pays, err := cardPays(getenv)
+	live := strings.TrimSpace(getenv(envPurchasesLive)) == "on"
+	tenants, _ := purchase.Scope(live, getenv(envPurchaseTenants))
+	return func(tenant string) bool { return err == nil && tenants.Allows(tenant) && pays.Tenants.Allows(tenant) }
 }
 
 // purchaseRules finds the Card a pay buys under, from the Cards in force.

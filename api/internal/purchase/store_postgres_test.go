@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -34,11 +35,34 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 11, 28, 9, 15, 0, 0, time.UTC)
-	s := &Store{Pool: pool, Now: func() time.Time { return now }}
+	s := &Store{Pool: pool, Now: func() time.Time { return now }, Ceiling: Ceiling{Currency: "EUR", Account: 1 << 40, All: 1 << 40}}
+	// The contract's Card stands as the case names it, and its shop is one its owner has bought from.
+	c, _ := contractCase(t)
+	s.Stands = &CardStands{Pays: func(string) bool { return true }, Paused: s.PausedCard,
+		Page: func(context.Context, string, string, int) (PayPage, error) { return PayPage{}, nil },
+		Rule: func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
+			return mandate.Mandate{ID: c.Card.ID}, c.Card.Version, mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits}, true, nil
+		}}
+	boughtFrom(t, s, "pc_first", c.Tenant, c.Merchant.Site)
 	if err := s.SetAccount(ctx, "t_acme", "acct_acme"); err != nil {
 		t.Fatal(err)
 	}
 	return s, &now
+}
+
+// boughtFrom keeps a purchase tenant's owner approved themselves at site, months ago, and the bank's word that it was charged.
+func boughtFrom(t *testing.T, s *Store, caseID, tenant, site string) {
+	t.Helper()
+	at := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO purchase.cases (tenant_id, case_id, version, digest, body, state, card_id, currency, max_amount, decided, decided_at, approved_once, outcome, created_at, updated_at)
+		VALUES ($1, $2, 1, 'sha256:first', jsonb_build_object('merchant', jsonb_build_object('site', $3::text)), 'done', 'card_first', 'EUR', 100, '{"decided_by":"owner"}', $4, true, 'ordered', $4, $4)`,
+		tenant, caseID, site, at); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(context.Background(), `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at) VALUES ('evt_' || $2, $1, $2, 1, 'ic_first', 'capture', 'iauth_first', 100, $3)`,
+		tenant, caseID, at); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // newCase is the contract's case under another id (and, for a second

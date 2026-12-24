@@ -1,0 +1,147 @@
+package purchase
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/mandate"
+)
+
+// Invariant: a Card decides by itself only at a shop its account has bought from: approved by its owner, and charged
+// Category: money
+// Attack: a shop with the same name at another address; a purchase its owner approved that the bank never charged; one the
+// Card itself decided; another account's purchase there
+// Refused: each asks; the shop's own host, however it's written, doesn't
+func TestTheFirstPurchaseAtAShopAsks(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	at := func(site string) error {
+		c := newCase(t, "pc_look")
+		c.Merchant.Site = site
+		return s.Alone(ctx, c, Limits{AloneUpTo: 100000})
+	}
+	known := newCase(t, "pc_look").Merchant.Site
+	if err := at(known); err != nil {
+		t.Fatalf("a shop bought from before: %v", err)
+	}
+	boughtFrom(t, s, "pc_caps", "t_acme", "Shop.Example")
+	if err := at("shop.example"); err != nil {
+		t.Fatalf("its host in other letters: %v", err)
+	}
+	boughtFrom(t, s, "pc_theirs", "t_other", "theirs.example")
+	for name, change := range map[string]string{
+		"uncharged.example":  `DELETE FROM purchase.card_events WHERE case_id = $1`,
+		"alone.example":      `UPDATE purchase.cases SET decided = '{"decided_by":"card_limits"}' WHERE case_id = $1`,
+		"unfinished.example": `UPDATE purchase.cases SET state = 'executing' WHERE case_id = $1`,
+		"live.example":       `UPDATE purchase.cases SET livemode = true WHERE case_id = $1`,
+	} {
+		boughtFrom(t, s, "pc_"+name, "t_acme", name)
+		if _, err := s.Pool.Exec(ctx, change, "pc_"+name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, site := range []string{"uncharged.example", "alone.example", "unfinished.example", "live.example", "theirs.example", "www." + known, known + ".evil.example", ""} {
+		if err := at(site); !errors.Is(err, ErrOutsideLimits) {
+			t.Errorf("%q: %v", site, err)
+		}
+	}
+}
+
+// Invariant: what Cards decide in a day stays inside KIFF's own stop, an account's and everybody's, and past it the owner is asked
+// Category: money
+// Attack: two purchases at once for the last of the day, on two Cards or two accounts; a purchase in another currency
+// Refused: one of the two, always; the other currency; and everything where no stop was chosen
+func TestCardsDecideNoMoreThanKIFFsOwnStop(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	one := newCase(t, "pc_x")
+	most, site := one.Price.Max, one.Merchant.Site
+	boughtFrom(t, s, "pc_other_first", "t_other", site)
+	limits := Limits{AloneUpTo: most}
+	both := func(prefix string, tenants ...string) (won int) {
+		var wg sync.WaitGroup
+		var mu sync.Mutex
+		for i, tenant := range tenants {
+			c := newCase(t, fmt.Sprintf("%s_%d", prefix, i))
+			c.Tenant, c.Card.ID = tenant, fmt.Sprintf("card_%s_%d", prefix, i)
+			d := open(t, s, c)
+			wg.Go(func() {
+				switch err := s.Decide(ctx, c.Tenant, c.CaseID, 1, d, Decision{By: ByCardLimits, Card: c.Card, Limits: limits}); {
+				case err == nil:
+					mu.Lock()
+					won++
+					mu.Unlock()
+				case !errors.Is(err, ErrOutsideLimits):
+					t.Errorf("%s: %v", tenant, err)
+				}
+			})
+		}
+		wg.Wait()
+		return won
+	}
+	clear := func() {
+		if _, err := s.Pool.Exec(ctx, `DELETE FROM purchase.cases WHERE state <> 'done'`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Ceiling = Ceiling{Currency: "EUR", Account: most + 1, All: most * 10}
+	if won := both("own", "t_acme", "t_acme"); won != 1 {
+		t.Errorf("an account's own stop: %d won", won)
+	}
+	if won := both("beside", "t_other"); won != 1 {
+		t.Errorf("another account, inside its own: %d won", won)
+	}
+	clear()
+	s.Ceiling = Ceiling{Currency: "EUR", Account: most, All: most + 1}
+	if won := both("all", "t_acme", "t_other"); won != 1 {
+		t.Errorf("everybody's stop: %d won", won)
+	}
+	clear()
+	for name, k := range map[string]Ceiling{"none chosen": {}, "another currency": {Currency: "USD", Account: 1 << 40, All: 1 << 40}} {
+		if s.Ceiling = k; !errors.Is(s.Alone(ctx, one, limits), ErrOutsideLimits) {
+			t.Errorf("%s: it was decided", name)
+		}
+	}
+}
+
+// Invariant: the bank is told no where the Card that decided a purchase doesn't stand any more
+// Category: money
+// Attack: the Card is ended after its purchase was leased and its single-use card made, and the shop then charges it
+// Refused: the charge, and what its owner approved themselves is charged as before
+func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	leased := func(id, card string, d Decision) {
+		t.Helper()
+		c := newCase(t, id)
+		if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), d); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok, err := s.Lease(ctx, c.Tenant, c.CaseID, 1, "exe_"+id); !ok || err != nil {
+			t.Fatalf("lease: %v %v", ok, err)
+		}
+		if err := s.AttachCard(ctx, c.Tenant, c.CaseID, 1, card); err != nil {
+			t.Fatal(err)
+		}
+	}
+	card := newCase(t, "x").Card
+	byCard := Decision{By: ByCardLimits, Card: card, Limits: Limits{AloneUpTo: 100000}}
+	leased("pc_stands", "ic_stands", byCard)
+	leased("pc_gone", "ic_gone", byCard)
+	leased("pc_owner", "ic_owner", owner)
+	if got := s.Authorize(ctx, auth("iauth_stands", "ic_stands", 100)); !got.Approved {
+		t.Fatalf("while its Card stands: %+v", got)
+	}
+	s.Stands.Rule = func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+	}
+	if got := s.Authorize(ctx, auth("iauth_gone", "ic_gone", 100)); got.Approved || got.Reason != DeclineCardGone {
+		t.Errorf("its Card ended: %+v", got)
+	}
+	if got := s.Authorize(ctx, auth("iauth_owner", "ic_owner", 100)); !got.Approved {
+		t.Errorf("its owner's own approval: %+v", got)
+	}
+}

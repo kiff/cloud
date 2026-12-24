@@ -121,6 +121,19 @@ func sameShop(m Merchant, a Auth) bool {
 	return m.Match.NameKey != "" && strings.Contains(Fold(a.MerchantName), m.Match.NameKey)
 }
 
+// cardGone says the case issued card was decided by its owner's Card, and that Card doesn't stand any more (CardStands). Read
+// before the answer's transaction, which then waits on nothing but its own rows.
+func (s *Store) cardGone(ctx context.Context, card string) (bool, error) {
+	if card == "" {
+		return false, nil
+	}
+	r, err := scanRow(s.Pool.QueryRow(ctx, `SELECT `+rowCols+` FROM purchase.cases WHERE issued_card = $1 AND decided->>'decided_by' = $2`, card, ByCardLimits))
+	if errors.Is(err, ErrNoCase) {
+		return false, nil
+	}
+	return err == nil && s.Stands.Check(ctx, r) != nil, err
+}
+
 // Authorize answers a live authorization: once per authorization id (a
 // repeat gets the same answer), and the case's single approval written in
 // the same transaction as the answer, so two at once can't both be
@@ -130,7 +143,11 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 	defer cancel()
 	now := s.now()
 	var out Answer
-	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+	gone, err := s.cardGone(ctx, a.Card)
+	if err != nil {
+		return Answer{Reason: DeclineInternal}
+	}
+	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var approved bool
 		var reason string
 		err := tx.QueryRow(ctx, `SELECT approved, reason FROM purchase.authorizations WHERE authorization_id = $1`, a.ID).Scan(&approved, &reason)
@@ -157,17 +174,10 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 		if out.Approved && s.Paused != nil && s.Paused(ctx) {
 			out = Answer{Reason: DeclinePaused}
 		}
-		if out.Approved {
-			// What its Card decided is paid while that Card stands: changed,
-			// ended or paused since, the money stops here.
-			var by *string
-			if err := tx.QueryRow(ctx, `SELECT decided->>'decided_by' FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
-				r.Case.Tenant, r.Case.CaseID, r.Case.Version).Scan(&by); err != nil {
-				return err
-			}
-			if by != nil && *by == ByCardLimits && s.Stands.Check(ctx, r) != nil {
-				out = Answer{Reason: DeclineCardGone}
-			}
+		// What its Card decided is paid while that Card stands: changed,
+		// ended or paused since, the money stops here.
+		if out.Approved && gone {
+			out = Answer{Reason: DeclineCardGone}
 		}
 		if out.Approved {
 			// The issuer's mode must be the case's: a test-mode
