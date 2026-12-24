@@ -273,9 +273,11 @@ func jsonStrings(v any) []string {
 // ("current"): two grants that read alike, on one Card or two of the cards
 // the owner reads together, each add their action. A Card's terms now read
 // alike among themselves only, as the owner reads them on their own. The
-// lines are in w's language. It answers the Cards' terms among them, for the
+// lines are in w's language. Cards read together, or a Card of several tools
+// that an owner's rules made (rules), say of each total which tools it counts
+// (cardwords.Card.Together). It answers the Cards' terms among them, for the
 // lines by kind, which hold none (withTerms).
-func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []cardTerm {
+func withLines(cards []map[string]any, unproved cardTools, rules bool, w *words.Words) []cardTerm {
 	var terms []cardTerm
 	var all []cardwords.Grant
 	for _, c := range cards {
@@ -292,6 +294,8 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []car
 		// A window without words was refused at submit (draftCards); a Card
 		// that has one anyway shows no lines rather than a guessed one.
 		card := shownCard(c, unproved)
+		together := len(cards) > 1 || rules && len(card.Grants) > 1
+		card.Together = together
 		if said, err := cardwords.Say(card, alike, w); err == nil {
 			lines := make([]string, len(said))
 			for i, l := range said {
@@ -305,7 +309,7 @@ func withLines(cards []map[string]any, unproved cardTools, w *words.Words) []car
 		withGateWhen(c, w)
 		closeStop(c)
 		if cur, ok := c["current"].(map[string]any); ok {
-			withOwnLines(cur, unproved, w)
+			withLinesRead(cur, unproved, together, w)
 		}
 	}
 	return terms
@@ -383,7 +387,14 @@ var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_choices", "kin
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
+	withLinesRead(shown, unproved, false, w)
+}
+
+// withLinesRead is withOwnLines, for a Card read together with others or not (cardwords.Card.Together): the Card a draft
+// revises reads as the draft's does, so what's the same on both reads the same.
+func withLinesRead(shown map[string]any, unproved cardTools, together bool, w *words.Words) {
 	c := shownCard(shown, unproved)
+	c.Together = together
 	if lines, err := cardwords.Lines(c, cardwords.Alike(c.Grants), w); err == nil {
 		shown["lines"] = lines
 	}

@@ -113,7 +113,7 @@ func TestAStopsLinesSayWhatACallUnderItGets(t *testing.T) {
 			}
 			withKindFloors(cards[i], classes)
 		}
-		withLines(cards, cardTools{amounts: map[string]string{"refund": "amount_cents"}}, en)
+		withLines(cards, cardTools{amounts: map[string]string{"refund": "amount_cents"}}, false, en)
 		return cards[0]
 	}
 	for name, row := range map[string]struct {

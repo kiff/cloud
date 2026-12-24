@@ -16,8 +16,6 @@ type cardTerm struct {
 	asks bool
 	// suggested is that it was the assistant's idea; its words say so.
 	suggested bool
-	// plain is its words without that.
-	plain string
 }
 
 // withTerms puts each of the Cards' terms among a draft's lines by category, in the Card's own words: those lines say

@@ -368,3 +368,26 @@ func TestATotalInAllIsHeldOverItsTools(t *testing.T) {
 	step("d3", "send_invoice", 100, itRefuses)
 	step("d4", "send_invoice", 50, itAsks)
 }
+
+// A plumber's day: deposits up to €120 each, jobs up to €250 each, and never more than €410 in all, both together.
+func TestAPlumbersDayInAll(t *testing.T) {
+	r := newRuled(t)
+	for _, tool := range []string{"take_deposit", "charge_job"} {
+		r.classes[tool] = tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount", AmountUnit: "EUR"}
+	}
+	each := func(most int64) cardrules.Limit {
+		return cardrules.Limit{Of: "sum(amount)", Most: most, Currency: "EUR", Window: cardrules.Each, Past: cardrules.PastRefused}
+	}
+	inAll := cardrules.Limit{Of: "sum(amount)", Most: 41000, Currency: "EUR", Window: "calendar_day", Past: cardrules.PastRefused, With: []cardrules.Other{{Tool: "charge_job"}}}
+	r.sign(cardrules.Rule{Tool: "take_deposit", EachCall: cardrules.Runs, Limits: []cardrules.Limit{each(12000), inAll}},
+		cardrules.Rule{Tool: "charge_job", EachCall: cardrules.Runs, Limits: []cardrules.Limit{each(25000)}})
+	for _, c := range []struct {
+		id, tool string
+		amount   int64
+		want     string
+	}{{"p1", "take_deposit", 12000, itRuns}, {"p2", "charge_job", 25000, itRuns}, {"p3", "take_deposit", 6000, itRefuses}, {"p4", "take_deposit", 4000, itRuns}, {"p5", "charge_job", 1, itRefuses}} {
+		if got := r.call(c.id, c.tool, c.amount); got != c.want {
+			t.Errorf("%s, %d by %s: %s, want %s", c.id, c.amount, c.tool, got, c.want)
+		}
+	}
+}
