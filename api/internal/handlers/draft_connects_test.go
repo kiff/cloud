@@ -434,7 +434,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	path := "/v1/me/agent-drafts/" + d["id"].(string)
 	same("the draft", doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil), want)
 	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com), zur Nutzung von: Refund a payment",
-		"goes_ahead: Verbindet Mail {tools} (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
+		"goes_ahead: Verbindet Mail tools (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
 
 	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
 		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))
