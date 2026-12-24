@@ -415,7 +415,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": cs}
 	agent := agentKey(auth.SetupAgentID, "")
 	want := []string{"goes_ahead: Connects Shop (ana@example.com), to use: Refund a payment",
-		"goes_ahead: Connects Mail {tools} (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
+		"goes_ahead: Connects Mail tools (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
 	same := func(where string, v map[string]any, want []string) {
 		t.Helper()
 		if got := connectionWords(v); strings.Join(got, "\n") != strings.Join(want, "\n") {

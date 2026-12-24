@@ -5,15 +5,18 @@ import (
 	"unicode"
 )
 
-// brackets are the marks a line writes an account between.
-const brackets = "()（）[]［］"
-
-// named is a name somebody else chose, as a line writes it between marks of its own: without any such mark, on one line. With
-// one, it would close them and go on as KIFF's sentence, which a person signs. "" when nothing is left to read.
-func named(name, marks string) string {
+// named is a name from outside KIFF as a line writes it: a name, on one line, and nothing that reads as the line's own. Marks
+// that open or close and characters nobody sees are told by their kind in Unicode, never by a list. An apostrophe stays one.
+// "" when there's nothing to read in it.
+func named(name string) string {
 	name = strings.Join(strings.Fields(strings.Map(func(r rune) rune {
-		if strings.ContainsRune(marks, r) {
+		switch {
+		case r == '’':
+			return '\''
+		case r == '"' || r == '＂' || unicode.In(r, unicode.Ps, unicode.Pe, unicode.Pi, unicode.Pf, unicode.Cf):
 			return -1
+		case unicode.IsControl(r):
+			return ' '
 		}
 		return r
 	}, name)), " ")
