@@ -26,6 +26,8 @@ func TestAFigureThatAChangeLeavesOutIsNamed(t *testing.T) {
 	}
 	one, both := []string{"refund"}, []string{"deposit", "invoice"}
 	refund := func(ls ...Limit) []Rule { return []Rule{{Tool: "refund", EachCall: Runs, Limits: ls}} }
+	inAll := day
+	inAll.With = []Other{{Tool: "invoice"}}
 	for name, c := range map[string]struct {
 		before []Held
 		rules  []Rule
@@ -39,7 +41,10 @@ func TestAFigureThatAChangeLeavesOutIsNamed(t *testing.T) {
 		"one of two over a day":            {held(one, day, never), refund(money(30000, "calendar_day", PastAsks)), "[refund sum(amount) 50000 calendar_day refused []]"},
 		"the one still said isn't named":   {held(one, day, never), refund(never), "[refund sum(amount) 20000 calendar_day asks []]"},
 		"a total over two tools":           {held(both, day), []Rule{{Tool: "deposit", EachCall: Runs}, {Tool: "invoice", EachCall: Runs}}, "[deposit sum(amount) 20000 calendar_day asks [invoice]]"},
-		"it counts one of them now":        {held(both, day), []Rule{{Tool: "deposit", EachCall: Runs, Limits: []Limit{day}}, {Tool: "invoice", EachCall: Runs}}, "[]"},
+		"it counts one of them now":        {held(both, day), []Rule{{Tool: "deposit", EachCall: Runs, Limits: []Limit{day}}, {Tool: "invoice", EachCall: Runs}}, "[invoice sum(amount) 20000 calendar_day asks [deposit]]"},
+		"a total of its own for each":      {held(both, day), []Rule{{Tool: "deposit", EachCall: Runs, Limits: []Limit{day}}, {Tool: "invoice", EachCall: Runs, Limits: []Limit{day}}}, "[]"},
+		"the total still counts both":      {held(both, day), []Rule{{Tool: "deposit", EachCall: Runs, Limits: []Limit{inAll}}, {Tool: "invoice", EachCall: Runs}}, "[]"},
+		"the other tool gone":              {held(both, day), []Rule{{Tool: "deposit", EachCall: Runs, Limits: []Limit{day}}}, "[]"},
 		"another tool's figure":            {held(one, day), []Rule{{Tool: "refund", EachCall: Runs}, {Tool: "invoice", EachCall: Runs, Limits: []Limit{day}}}, "[refund sum(amount) 20000 calendar_day asks []]"},
 		"its first tool gone":              {held(both, day), []Rule{{Tool: "invoice", EachCall: Runs}}, "[invoice sum(amount) 20000 calendar_day asks [deposit]]"},
 		"the tool itself gone":             {held(one, day), []Rule{{Tool: "invoice", EachCall: Runs}}, "[]"},
