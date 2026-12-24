@@ -306,10 +306,18 @@ const noticeChangedMsg = "what callers must be told changed since this draft was
 
 // categoryLinesView is a draft's stored lines in w's words, each with its
 // group and category, for the apps to head by group, with a line first for
-// each connection its approval makes (cs); nil when the draft has none or
+// each connection its approval makes, and one last for each agent that gets
+// the work (HandsTo); nil when the draft has none or
 // KIFF has no words for one of them.
-func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
-	lines := keptLines(raw)
+func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
+	hands := handsToLines(d.HandsTo, w)
+	if len(hands) != len(d.HandsTo) {
+		return nil
+	}
+	cs, lines := d.Connects, keptLines(d.Lines)
+	if len(d.Lines) == 0 && len(d.Connects) == 0 && len(hands) > 0 {
+		return hands // an agent with no tools of its own, whose work goes on to another
+	}
 	if len(lines) == 0 || noticeChanged(lines) {
 		return nil
 	}
@@ -317,7 +325,7 @@ func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map
 	if err != nil {
 		return nil
 	}
-	out := connectionLines(cs, titles, w)
+	out := connectionLines(cs, titles, classes, w)
 	if len(out) != len(cs) {
 		return nil
 	}
@@ -331,5 +339,5 @@ func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map
 		}
 		out = append(out, line)
 	}
-	return out
+	return append(out, hands...)
 }

@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -30,9 +31,12 @@ type connectRig struct {
 	window                 string
 }
 
-func newConnectRig(t *testing.T) *connectRig {
+func newConnectRig(t *testing.T) *connectRig { t.Helper(); return newConnectRigOn(t, newDraftRig(t)) }
+
+// newConnectRigOn is newConnectRig over drafts, the tools its rules or Cards are for.
+func newConnectRigOn(t *testing.T, drafts *draftRig) *connectRig {
 	t.Helper()
-	r := &connectRig{draftRig: newDraftRig(t), t: t}
+	r := &connectRig{draftRig: drafts, t: t}
 	windows := auth.NewMemoryWindowStore()
 	r.policed = auth.DefaultRoutePolicy().WithWindows(windows).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
 	var deviceDER, approvalDER []byte
@@ -134,7 +138,7 @@ func TestOneYesIsOverTheConnectionsAndIsReadAsSigned(t *testing.T) {
 	if a.URI != path || a.Body != body || a.DeviceID != "dev_phone" || !ecdsa.VerifyASN1(&r.approvalKey.PublicKey, msg[:], sig) {
 		t.Fatalf("the approval isn't as signed: %+v", a)
 	}
-	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !agentdrafts.SameConnects(got.Connections, theApps()) {
+	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !reflect.DeepEqual(got.Connections, theApps()) {
 		t.Fatalf("what was signed isn't what's named: %+v", got)
 	}
 	for name, who := range map[string]auth.Identity{"the phone": r.phone, "a person on the web": admin(), "the taf's key": agentKey("rae", ""), "Setup's key": agentKey(auth.SetupAgentID, ""),
@@ -397,10 +401,10 @@ func connectionWords(v map[string]any) (out []string) {
 // Invariant: what one approval connects is read before it's given: each app, its account and what the taf gets there
 // Category: authority
 // Attack: a draft connects an app its person is never shown, a name in it rewrites the line, or a draft nobody could read is stored to be signed
-// Refused: each connection the version holds has its line, in the reader's language, on the preview and the draft; a draft KIFF has no lines for isn't stored
+// Refused: an app KIFF holds no name for stands between marks; each connection the version holds has its line, in the reader's language, on the preview and the draft; a draft KIFF has no lines for isn't stored
 func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	t.Parallel()
-	tools := jobTools{classedTools{"refund": {Class: "irreversible"}, "refund_mail": {Class: "send", HandsOutRead: true}, "refund_note": {Class: "send", HandsOutRead: true}},
+	tools := jobTools{classedTools{"refund": {Class: "irreversible", AppName: "Shop"}, "refund_mail": {Class: "send", HandsOutRead: true}, "refund_note": {Class: "send", HandsOutRead: true}},
 		fakeTitles{"refund": "Refund a payment", "refund_mail": "Send", "refund_note": "Send"}}
 	mail := ""
 	for _, name := range []string{"refund_mail", "refund_note"} {
@@ -415,7 +419,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": cs}
 	agent := agentKey(auth.SetupAgentID, "")
 	want := []string{"goes_ahead: Connects Shop (ana@example.com), to use: Refund a payment",
-		"goes_ahead: Connects Mail tools (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
+		"goes_ahead: Connects \"Mail tools\" (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
 	same := func(where string, v map[string]any, want []string) {
 		t.Helper()
 		if got := connectionWords(v); strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -434,7 +438,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	path := "/v1/me/agent-drafts/" + d["id"].(string)
 	same("the draft", doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil), want)
 	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com), zur Nutzung von: Refund a payment",
-		"goes_ahead: Verbindet Mail tools (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
+		"goes_ahead: Verbindet „Mail tools“ (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
 
 	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
 		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))

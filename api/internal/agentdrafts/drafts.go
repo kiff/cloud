@@ -32,10 +32,7 @@ const (
 	RollingBack Status = "rolling_back" // confirming failed; its Cards are being revoked
 	Discarding  Status = "discarding"   // thrown away; its Cards are being revoked
 	Discarded   Status = "discarded"    // thrown away; its Cards revoked
-	// Replaced is a waiting draft another took the place of (Replaces): its claim moved to that draft, and a claim on
-	// it follows the one hop there (Claim). Nothing else can act on it.
-	Replaced Status = "replaced"
-	Failed   Status = "failed" // confirming it failed; nothing it issued stands
+	Failed      Status = "failed"       // confirming it failed; nothing it issued stands
 	// Trying is a revision draft its owner is trying (kiff/tafs#173): its
 	// trial Cards are issued, and calls made under its trial are sent.
 	// Going back returns it to draft; Install confirms it.
@@ -95,6 +92,10 @@ type D struct {
 	// keys.
 	ConfirmedRole string
 	ConfirmedAt   *time.Time
+	// WithdrawnBy is who discarded it, and WithdrawnAt when: the first time, however often it's sent again. "" and nil for a
+	// draft nobody discarded, and for one discarded before this was kept.
+	WithdrawnBy string
+	WithdrawnAt *time.Time
 	// CardIDs are the Cards its confirmation issues, recorded before the
 	// first is issued, so an interrupted confirmation can be undone.
 	CardIDs   []string
@@ -106,13 +107,6 @@ type D struct {
 	// (kiff/tafs#107): its Cards revise or add to the agent's, all in one
 	// transaction, and it mints no key, since the agent has one.
 	Revision bool
-	// Replaces is the waiting draft this one takes the place of, at the version it was read at: the Cards tafs cloud
-	// built from the rules the owner agreed, in place of the asking agent's own draft for the same agent. Made in one
-	// step with that draft's claim moved here, so the agent's key comes from this one's Cards, by the claim the asking
-	// agent already holds. Nil for every other draft.
-	Replaces *Replacement
-	// ReplacedBy is the draft that took this one's place (status Replaced); "" otherwise.
-	ReplacedBy string
 	// Trial is the draft's latest trial (kiff/tafs#173); nil when it was
 	// never tried.
 	Trial *Trial
@@ -154,6 +148,8 @@ type D struct {
 	// Suggested is what of its rules was the assistant's idea and not its owner's, as said on their own session (Mark): an
 	// empty list says nothing was. Nil until it's said, and a draft of rules isn't confirmed before.
 	Suggested json.RawMessage
+	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
+	HandsTo []HandsTo
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.
@@ -372,7 +368,8 @@ type Store interface {
 	// returning it as it was: a draft is discarded at once, a confirmed
 	// one moves to discarding until its Cards are revoked. Discarding a
 	// draft already discarding returns it again, so a retry can finish it.
-	Discard(ctx context.Context, tenantID, id string) (D, error)
+	// The draft keeps who did it, by, and when.
+	Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 }
 
 // Cards is what undoing a draft needs of the Card store.
@@ -494,32 +491,6 @@ func revisionIssued(ctx context.Context, cards Cards, d D) (bool, error) {
 	return false, nil
 }
 
-// Replacement names the waiting draft a draft replaces, at the version it was read at.
-type Replacement struct {
-	Draft   string `json:"draft"`
-	Version string `json:"version"`
-}
-
-// Replaceable says why d can't take old's place, or nil: the same account and agent, old still waiting at the
-// version d was read at and never a revision, and d not one either.
-func Replaceable(old, d D, at time.Time) error {
-	switch {
-	case old.TenantID != d.TenantID:
-		return ErrNotFound
-	case old.WaitsForStart && !d.WaitsForStart:
-		return ErrState // a taf made to wait isn't let loose by another draft
-	case !SameConnects(old.Connects, d.Connects):
-		return ErrState // nor are its connections dropped, added or changed by one
-	case old.AgentID != d.AgentID || old.Status != Draft || old.Revision || d.Revision || old.ReplacedBy != "":
-		return ErrState
-	case !at.Before(old.ExpiresAt):
-		return ErrExpired
-	case old.Version != d.Replaces.Version:
-		return ErrVersion
-	}
-	return nil
-}
-
 // MemoryStore is the in-process Store.
 type MemoryStore struct {
 	mu     sync.Mutex
@@ -534,19 +505,6 @@ func (m *MemoryStore) Create(_ context.Context, d D) error {
 	defer m.mu.Unlock()
 	if _, ok := m.drafts[d.ID]; ok {
 		return ErrState
-	}
-	if d.Replaces != nil {
-		old, ok := m.drafts[d.Replaces.Draft]
-		if !ok {
-			return ErrNotFound
-		}
-		if err := Replaceable(old, d, d.CreatedAt); err != nil {
-			return err
-		}
-		// The claim moves, never copied: the old draft holds none after.
-		d.ClaimHash, old.ClaimHash = old.ClaimHash, ""
-		old.Status, old.ReplacedBy = Replaced, d.ID
-		m.drafts[old.ID] = old
 	}
 	m.drafts[d.ID] = d
 	return nil
@@ -795,10 +753,6 @@ func (m *MemoryStore) Unsettled(_ context.Context, before time.Time) ([]D, error
 func (m *MemoryStore) Claim(_ context.Context, id, claimHash string, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	// A replaced draft's claim is its replacement's: one hop, never more.
-	if old, ok := m.drafts[id]; ok && old.Status == Replaced {
-		id = old.ReplacedBy
-	}
 	d, ok := m.drafts[id]
 	switch {
 	case !ok || d.ClaimHash != claimHash:
@@ -838,7 +792,7 @@ func (m *MemoryStore) Unclaim(_ context.Context, tenantID, id string) error {
 	return nil
 }
 
-func (m *MemoryStore) Discard(_ context.Context, tenantID, id string) (D, error) {
+func (m *MemoryStore) Discard(_ context.Context, tenantID, id, by string, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -857,6 +811,10 @@ func (m *MemoryStore) Discard(_ context.Context, tenantID, id string) (D, error)
 		return D{}, ErrState
 	}
 	was := m.drafts[id]
+	if d.WithdrawnAt == nil {
+		when := at.UTC()
+		d.WithdrawnBy, d.WithdrawnAt = by, &when
+	}
 	m.drafts[id] = d
 	return was, nil
 }

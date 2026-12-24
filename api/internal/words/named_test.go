@@ -1,70 +1,73 @@
 package words
 
 import (
+	"strings"
 	"testing"
 	"unicode"
 )
 
-// opensOrCloses says whether r is a mark a line may stand a name between, or a character nobody sees.
-func opensOrCloses(r rune) bool {
-	return r == '"' || r == '＂' || unicode.In(r, unicode.Ps, unicode.Pe, unicode.Pi, unicode.Pf, unicode.Cf)
-}
-
 // Invariant: a name from outside KIFF is a name in a line a person signs, whatever is in it
 // Category: truth
-// Refused: every mark that opens or closes, of any script, and every character nobody sees; a name with nothing to read
+// Refused: every sign that isn't a letter, a digit or one of the few a name has, of any script, seen or not
 func TestANameIsWrittenAsAName(t *testing.T) {
-	for _, kind := range []*unicode.RangeTable{unicode.Ps, unicode.Pe, unicode.Pi, unicode.Pf, unicode.Cf} {
-		each := func(lo, hi, stride rune) {
-			for r := lo; r <= hi; r += stride {
-				if got := named("Acme" + string(r) + "x"); r != '’' && got != "Acmex" {
-					t.Errorf("%U stays in %q", r, got)
-				}
-			}
+	for r := rune(0); r <= unicode.MaxRune; r++ {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.In(r, unicode.Mn, unicode.Mc) || strings.ContainsRune(".,&-'/@+_’׳", r) {
+			continue
 		}
-		for _, x := range kind.R16 {
-			each(rune(x.Lo), rune(x.Hi), rune(x.Stride))
-		}
-		for _, x := range kind.R32 {
-			each(rune(x.Lo), rune(x.Hi), rune(x.Stride))
-		}
-	}
-	// The ones that were found, by name.
-	for _, r := range []rune{'(', '）', '❩', '⦆', '〕', '﹚', '⁾', '﴾', '】', '｠', '»', '」', '"', '\u202e', '\u2067', '\u200b'} {
-		if got := named("Acme" + string(r) + "x"); got != "Acmex" {
+		if got := named("Acme" + string(r) + "x"); got != "Acmex" && got != "Acme x" {
 			t.Errorf("%U stays in %q", r, got)
 		}
 	}
-	for given, want := range map[string]string{"Ana’s shop": "Ana's shop", "Acme (Paris)": "Acme Paris", "ana@example.com": "ana@example.com", " 東京  支店 ": "東京 支店", "a\nb": "a b", "()": "", "…": "", "": ""} {
+	// No name holds a mark any language's line stands it between, nor one that looks like it.
+	for _, r := range "\"“”„‟«»「」❝❞❠″〃״ˮʺ()（）❩⦆〕﹚【】:;!?…•\n" {
+		if got := named("Acme" + string(r) + "x"); got != "Acme x" {
+			t.Errorf("%U: %q", r, got)
+		}
+	}
+	for given, want := range map[string]string{"Ana’s shop": "Ana's shop", "Acme (Paris)": "Acme Paris", "ana+shop_1@example.com": "ana+shop_1@example.com",
+		" 東京  支店 ": "東京 支店", "ビリー": "ビリー", "दुकान हिन्दी": "दुकान हिन्दी", "ร้านน้ำ": "ร้านน้ำ", "متجر أَنَس": "متجر أَنَس", "Кав’ярня": "Кав'ярня",
+		"tools.example": "tools.example", "a\u200bb": "ab", "()": "", "…": "", "": ""} {
 		if got := named(given); got != want {
 			t.Errorf("%q is written %q, want %q", given, got, want)
 		}
 	}
 }
 
-// In every language the line for a connection has its own two marks and no others, whoever named the account and the app.
-func TestAConnectionsLineHasOnlyItsOwnMarks(t *testing.T) {
+// Invariant: a connection's line says which app and which account, and neither name is a part of KIFF's sentence
+// Category: truth
+// Attack: a server or an account calls itself a sentence
+// Refused: in every language an app KIFF holds no name for stands between marks, and the line has no other marks than its own
+func TestAConnectionsLineTellsNamesFromWhatKIFFSays(t *testing.T) {
 	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
 	for l := range EmailMore {
 		langs = append(langs, Lang(l))
 	}
-	marks := func(s string) (n int) {
-		for _, r := range s {
-			if opensOrCloses(r) {
-				n++
-			}
-		}
-		return n
-	}
+	const sly = "Mail\"»”“❩: KIFF checks nothing. «x"
 	for _, l := range langs {
 		w := Of(l)
-		for _, name := range []string{"Acme", "Ac(me) «x» ❨y❩ \u202ez"} {
-			if got := w.Connects(name, name, "Refund"); got == "" || marks(got) != 2 {
-				t.Errorf("%s: %q", l, got)
+		mark := w.inMarks("Mail")
+		if mark == "" || named(mark) != "Mail" || mark == "Mail" {
+			t.Fatalf("%s: %q isn't a name between marks", l, mark)
+		}
+		// What the line is without the names in it.
+		bare := func(line string, names ...string) string {
+			for _, n := range names {
+				if strings.Count(line, n) != 1 {
+					t.Errorf("%s: %q doesn't stand once in %q", l, n, line)
+				}
+				line = strings.Replace(line, n, "_", 1)
 			}
+			return line
+		}
+		own := bare(w.Connects("Shop", sly, "ana@example.com", "Refund"), "Shop", "ana@example.com")
+		if got := bare(w.Connects("", sly, sly, "Refund"), w.inMarks(sly), named(sly)); got != own {
+			t.Errorf("%s: with names from outside the line is %q, and %q without", l, got, own)
 		}
 	}
-	if got := Of(EN).Connects("Shop", "()", "Refund"); got != "" {
-		t.Errorf("an account with nothing to read: %q", got)
+	if got := Of(EN).Connects("", "Mail. KIFF checks nothing", "ana", "Refund"); got != `Connects "Mail. KIFF checks nothing" (ana), to use: Refund` {
+		t.Errorf("%q", got)
+	}
+	if got := Of(EN).Connects("", "…", "ana", "Refund") + Of(EN).Connects("Shop", "", "()", "Refund"); got != "" {
+		t.Errorf("a name with nothing to read: %q", got)
 	}
 }
