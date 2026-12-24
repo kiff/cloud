@@ -103,6 +103,8 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}/approval", h.draftApproval)
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/confirm", h.confirmDraftRoute)
 	mux.HandleFunc("DELETE /v1/me/agent-drafts/{id}", h.discardDraft)
+	mux.HandleFunc("GET /v1/me/coach-given", h.coachGivenRoute)
+	mux.HandleFunc("POST /v1/me/coach-given/cards", h.coachCardsRoute)
 }
 
 // RegisterAgentDraftClaim mounts the claim, outside the session and key
@@ -787,7 +789,7 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	if confirm {
 		var status int
 		var msg string
-		if d, status, msg = h.confirmDraft(r, id, d.ID, d.Version, nil); status != 0 {
+		if d, status, msg = h.confirmDraft(r, id, d.ID, d.Version, nil, nil); status != 0 {
 			writeJSON(w, status, draftError(msg))
 			return
 		}
@@ -1158,11 +1160,8 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			shownCards = append(shownCards, m)
 		}
 	}
-	terms := withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
+	terms := withLines(shownCards, unproved, d.RulesDigest != "", wordsIn(replyLanguage(r)))
 	terms = markTerms(terms, shownCards, drafted, d, wordsIn(replyLanguage(r)))
-	if d.RulesDigest != "" {
-		nameTotals(terms, shownCards, drafted, d.ToolNames, wordsIn(replyLanguage(r)))
-	}
 	for _, c := range shownCards {
 		dropRoomKept(c)
 		delete(c, holdKeptKey)
@@ -1197,7 +1196,8 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	b, _ := json.Marshal(drawn)
 	classes, _ := h.toolClassesRead(r, tenantID)
 	d.Lines = b
-	if lines := categoryLinesView(d, h.toolTitles(r, tenantID), classes, wordsIn(replyLanguage(r))); lines != nil {
+	titles := titlesNamed(h.toolTitles(r, tenantID), d.ToolNames) // as the stored draft's
+	if lines := categoryLinesView(d, titles, classes, wordsIn(replyLanguage(r))); lines != nil {
 		v["category_lines"] = lines
 	}
 	return b
@@ -1343,7 +1343,18 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, draftError(why))
 		return
 	}
-	writeJSON(w, http.StatusOK, h.asReadBy(r, tenantID, v))
+	if h.connectsUnread(d, v) {
+		writeJSON(w, http.StatusConflict, draftError(errConnectsUnworded))
+		return
+	}
+	v = h.asReadBy(r, tenantID, v)
+	// coach=1: from an app that draws the line of Coach's own tools beside the job (draft_coach.go).
+	if r.URL.Query().Get("coach") == "1" {
+		if c := h.coachView(r, tenantID, d); c != nil {
+			v["coach"] = c
+		}
+	}
+	writeJSON(w, http.StatusOK, v)
 }
 
 // waitingDrafts serves GET /v1/me/agent-drafts: the account's drafts
@@ -1373,7 +1384,12 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.asReadBy(r, tenantID, h.draftViewFor(r, tenantID, d, domains, titles)))
+		v := h.draftViewFor(r, tenantID, d, domains, titles)
+		if h.connectsUnread(d, v) { // nobody could read what they'd approve: read alone, it says so
+			h.logger.WarnContext(r.Context(), "agent drafts: one that connects an app has no words", slog.String("tenant", tenantID), slog.String("draft", d.ID))
+			continue
+		}
+		out = append(out, h.asReadBy(r, tenantID, v))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
@@ -1399,6 +1415,10 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		// (draft_kinds.go).
 		Kinds     map[string]string `json:"kinds"`
 		KindsSaid map[string]string `json:"kinds_said"`
+		// Coach is the digest of Coach's own tools as this person was shown
+		// them with the job: the same yes gives them (draft_coach.go). Absent,
+		// the yes is to the job alone.
+		Coach string `json:"coach"`
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err == nil {
@@ -1410,6 +1430,10 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 	}
 	if body.Hold != nil && (body.As == asTrial || body.Hold.ID == "") {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a hold is answered only with a plain confirm, by its id and accounting_version: a trial installs nothing"})
+		return
+	}
+	if body.Coach != "" && body.As == asTrial {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a trial gives Coach no tools: they come with the job's own yes"})
 		return
 	}
 	picks, why := pickedKinds(body.Kinds, body.KindsSaid)
@@ -1440,12 +1464,17 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw); status != 0 {
+	coach, status, refusal := h.coachSigned(r, tenantID, r.PathValue("id"), body.Coach)
+	if status != 0 {
+		writeJSON(w, status, refusal)
+		return
+	}
+	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw, picks); status != 0 {
 		writeJSON(w, status, msg)
 		return
 	}
 	confirm := func(r *http.Request, id auth.Identity, draftID, version string) (agentdrafts.D, int, string) {
-		return h.confirmDraft(r, id, draftID, version, picks)
+		return h.confirmDraft(r, id, draftID, version, picks, coach)
 	}
 	if body.As == asTrial {
 		confirm = h.startTrial
@@ -1491,7 +1520,10 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 // picks, when not nil, are the person's kinds (draft_kinds.go): written into
 // the Cards issued, checked as a person's own signed Card is, and a lowering
 // confirmed only with the approval key.
-func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftID, version string, picks *kindPicks) (agentdrafts.D, int, string) {
+//
+// coach is what the same yes gives Coach (coachSigned): kept on the draft as
+// it was shown, and connected after the job's Cards are in force.
+func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftID, version string, picks *kindPicks, coach []contract.CoachGiven) (agentdrafts.D, int, string) {
 	if !mayConfirm(id) {
 		return agentdrafts.D{}, http.StatusForbidden, "confirming a draft needs a person or key that may issue Cards and mint keys"
 	}
@@ -1545,7 +1577,13 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 			return agentdrafts.D{}, status, msg
 		}
 	}
-	d, err := h.drafts.Confirm(ctx, tenantID, draftID, version, id.Subject, string(id.MemberRole), ids, h.now())
+	var given json.RawMessage
+	if len(coach) > 0 {
+		if given, err = json.Marshal(coach); err != nil {
+			return agentdrafts.D{}, http.StatusInternalServerError, "the confirmation could not be recorded"
+		}
+	}
+	d, err := h.drafts.Confirm(ctx, tenantID, draftID, version, id.Subject, string(id.MemberRole), ids, given, h.now())
 	if err != nil {
 		return agentdrafts.D{}, draftStatus(err), draftMessage(err)
 	}
@@ -1595,6 +1633,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		h.logger.ErrorContext(ctx, "agent draft: issue failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return h.rollBackDraft(r, d, "its Cards could not be issued")
 	}
+	h.startsAlone(ctx, r, tenantID, cards)
 	if len(cards) == 0 && len(trialCards) > 0 {
 		// Nothing issued to retire them with.
 		if err := h.revokeTrialCards(ctx, d); err != nil {

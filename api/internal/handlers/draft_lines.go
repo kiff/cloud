@@ -331,7 +331,7 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 	if err != nil {
 		return nil
 	}
-	out := connectionLines(cs, titles, classes, w)
+	out := connectionLines(cs, lines, titles, classes, w)
 	if len(out) != len(cs) {
 		return nil
 	}

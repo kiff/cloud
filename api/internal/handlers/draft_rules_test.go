@@ -364,7 +364,7 @@ func TestWhoseIdeaARuleWasIsSaidBeforeItsSigned(t *testing.T) {
 		}
 	}
 	slices.Sort(lines)
-	if want := []string{"Coach's suggestion: post message", "Coach's suggestion: €200 in total a day, then calls are refused"}; !slices.Equal(lines, want) {
+	if want := []string{"Coach's suggestion: post message", "Coach's suggestion: refund charge: €200 in total a day, then calls are refused"}; !slices.Equal(lines, want) {
 		t.Errorf("the lines marked: %q, want %q", lines, want)
 	}
 	// Every term said by Card is among the lines drawn still, a marked one in its marked words.
@@ -444,7 +444,7 @@ func TestAMarkIsNeverTakenAndShownNowhere(t *testing.T) {
 	if code != http.StatusUnprocessableEntity || out["error"] != "suggested_not_held" || mustJSON(t, out["unheld"]) != `[{"limit":0,"tool":"refund"}]` {
 		t.Errorf("a mark on a limit no Card holds: %d %v", code, out)
 	}
-	if code, out = send(admin(), path, `{"version":`+version+`,"suggested":[{"tool":"refund","limit":1}]}`); code != http.StatusOK || !strings.Contains(mustJSON(t, out["category_lines"]), "Coach's suggestion: €200") {
+	if code, out = send(admin(), path, `{"version":`+version+`,"suggested":[{"tool":"refund","limit":1}]}`); code != http.StatusOK || !strings.Contains(mustJSON(t, out["category_lines"]), "Coach's suggestion: refund charge: €200") {
 		t.Errorf("the other, said again without it: %d %v", code, out["category_lines"])
 	}
 	// The same where someone who may confirm sends them with the draft, and nothing is stored.
@@ -717,6 +717,7 @@ func TestATotalInAllNamesItsTools(t *testing.T) {
 	at := strings.Index(yaml, "  - name: send_invoice")
 	yaml = yaml[:at] + strings.Replace(yaml[at:], "    required_permissions", "    parameters:\n      - {name: amount, type: int, min: 1, unit: EUR, scale: 2}\n    required_permissions", 1)
 	r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(classedTools{"refund_charge": pays, "send_invoice": pays}))
+	var cards []struct{ Lines []string }
 	preview := func(suggested []any) (lines string, holds []map[string]any) {
 		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": suggested,
 			"rules": []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{map[string]any{"of": "sum(amount)", "most": 41000, "currency": "EUR",
@@ -725,23 +726,40 @@ func TestATotalInAllNamesItsTools(t *testing.T) {
 		var out struct {
 			Lines []map[string]any `json:"category_lines"`
 			Holds []map[string]any `json:"holds"`
+			Cards []struct{ Lines []string }
 		}
 		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
 			t.Fatalf("%d %s", rr.Code, rr.Body)
 		}
+		cards = out.Cards
 		return mustJSON(t, out.Lines), out.Holds
 	}
 	const named = "refund charge, send invoice: €410 in total a day, then calls are refused"
+	// Whoever takes the yes holds each of a Card's own lines against the lines drawn, and signs none that isn't there.
+	sameOnTheCard := func(words string) {
+		t.Helper()
+		if len(cards) != 1 || !slices.Contains(cards[0].Lines, words) || strings.Count(strings.Join(cards[0].Lines, "|"), "€410") != 1 {
+			t.Errorf("the Card's own lines are %v, and %q is what's drawn", cards, words)
+		}
+	}
 	lines, holds := preview([]any{})
 	if !strings.Contains(lines, `"`+named) {
 		t.Errorf("the total doesn't say of what: %s", lines)
 	}
+	sameOnTheCard(named)
 	if len(holds) != 2 || !strings.Contains(mustJSON(t, holds[0]), `"with":["send_invoice"]`) || !strings.Contains(mustJSON(t, holds[1]), `"with":["refund_charge"]`) {
 		t.Errorf("held: %v", holds)
 	}
 	lines, holds = preview([]any{map[string]any{"tool": "refund_charge", "limit": 0}})
 	if !strings.Contains(lines, "suggestion: "+named) || strings.Count(mustJSON(t, holds), `"suggested":true`) != 2 {
 		t.Errorf("the assistant's idea: %s, held %s", lines, mustJSON(t, holds))
+	}
+	for _, l := range cards[0].Lines {
+		if strings.Contains(l, "€410") {
+			if !strings.Contains(l, "suggestion: "+named) || !strings.Contains(lines, l) {
+				t.Errorf("the Card's own line is %q, among %s", l, lines)
+			}
+		}
 	}
 }
 
@@ -753,7 +771,7 @@ func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
 	r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
 	const one, two = "Stripe · Demo Shop", "Stripe · Second Shop"
 	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": []any{},
-		"rules": []any{map[string]any{"tool": "list_charges", "on": one, "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "asks",
+		"rules": []any{map[string]any{"tool": "list_charges", "on": one, "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "refused",
 			"with": []any{map[string]any{"tool": "list_charges", "on": two}}}}}, map[string]any{"tool": "list_charges", "on": two, "each_call": "runs"}},
 		"actions": []any{map[string]any{"tool": "list_charges", "on": one, "action": "list_charges_ojjr"}, map[string]any{"tool": "list_charges", "on": two, "action": "list_charges_xeai"}}})
 	var out struct {
@@ -763,10 +781,86 @@ func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
 	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
 		t.Fatalf("%d %s", rr.Code, rr.Body)
 	}
-	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then it asks you"`) {
+	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then calls are refused"`) {
 		t.Errorf("its person reads %s", lines)
 	}
 	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 1 {
 		t.Errorf("the Cards: %s", mustJSON(t, out.Cards))
+	}
+}
+
+// Invariant: a figure on each of two Cards reads as two figures, each saying whose it is
+// Category: truth, money
+// Attack: deposits up to €410 a day and invoices up to €410 a day are drawn as one "€410 in total a day": its person reads 410
+// and signs for 820
+// Refused: two lines, each with its tool's name, the same on its Card as among the lines drawn; a Card alone reads as before
+func TestAFigureOnEachOfTwoCardsIsTwoLines(t *testing.T) {
+	pays := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"}
+	yaml := strings.ReplaceAll(rulesYAML, "post_message", "send_invoice")
+	at := strings.Index(yaml, "  - name: send_invoice")
+	yaml = yaml[:at] + strings.Replace(yaml[at:], "    required_permissions", "    parameters:\n      - {name: amount, type: int, min: 1, unit: EUR, scale: 2}\n    required_permissions", 1)
+	r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(classedTools{"refund_charge": pays, "send_invoice": pays}))
+	drawn := func(body map[string]any) (own, limits []string) {
+		t.Helper()
+		body["agent_id"], body["label"] = "rae", "Rae"
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body)
+		var out struct {
+			Lines []struct{ Category, Words string } `json:"category_lines"`
+			Cards []struct{ Lines []string }
+			Terms map[string][]string
+		}
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+			t.Fatalf("%d %s", rr.Code, rr.Body)
+		}
+		for _, l := range out.Lines {
+			if l.Category == "limit" && strings.Contains(l.Words, "€410") {
+				limits = append(limits, l.Words)
+			}
+		}
+		for _, c := range out.Cards {
+			for _, l := range c.Lines {
+				if strings.Contains(l, "€410") {
+					own = append(own, l)
+				}
+			}
+		}
+		for id, terms := range out.Terms {
+			for _, term := range terms {
+				if strings.Contains(term, "€410") && !slices.Contains(limits, term) {
+					t.Errorf("%s's own %q isn't drawn among %v", id, term, limits)
+				}
+			}
+		}
+		slices.Sort(own)
+		slices.Sort(limits)
+		return own, limits
+	}
+	rule := func(tool string) map[string]any {
+		return map[string]any{"tool": tool, "each_call": "runs", "limits": []any{map[string]any{"of": "sum(amount)", "most": 41000, "currency": "EUR", "window": "calendar_day", "past": "refused"}}}
+	}
+	action := func(tool string) map[string]any { return map[string]any{"tool": tool, "action": tool} }
+	card := func(id string, tools ...string) map[string]any {
+		var grants []any
+		for _, tool := range tools {
+			grants = append(grants, map[string]any{"action": tool, "opens": []any{map[string]any{"class": "money"}}})
+		}
+		return map[string]any{"id": id, "subject": "rae", "domain": "gateway", "on_exceed": "refuse", "grants": grants,
+			"aggregates": []any{map[string]any{"quantity": "sum(amount)", "limit": 41000, "window": "calendar_day"}}}
+	}
+	const total = "€410 in total a day, then calls are refused"
+	two := []string{"refund charge: " + total, "send invoice: " + total}
+	for name, c := range map[string]struct {
+		body map[string]any
+		want []string
+	}{
+		"two rules":        {map[string]any{"suggested": []any{}, "rules": []any{rule("refund_charge"), rule("send_invoice")}, "actions": []any{action("refund_charge"), action("send_invoice")}}, two},
+		"two Cards":        {map[string]any{"cards": []any{card("a", "refund_charge"), card("b", "send_invoice")}}, two},
+		"a rule alone":     {map[string]any{"suggested": []any{}, "rules": []any{rule("refund_charge")}, "actions": []any{action("refund_charge")}}, []string{total}},
+		"a Card alone":     {map[string]any{"cards": []any{card("a", "refund_charge")}}, []string{total}},
+		"one of two tools": {map[string]any{"cards": []any{card("a", "refund_charge", "send_invoice")}}, []string{total}},
+	} {
+		if own, limits := drawn(c.body); !slices.Equal(own, c.want) || !slices.Equal(limits, c.want) {
+			t.Errorf("%s: the Cards say %q and its person reads %q, want %q", name, own, limits, c.want)
+		}
 	}
 }

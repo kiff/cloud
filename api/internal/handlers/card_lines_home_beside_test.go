@@ -99,7 +99,7 @@ func TestARefusingCardBesideOneThatComesHomeSaysTheCallAsks(t *testing.T) {
 			withKindFloors(shown, classes)
 			out = append(out, shown)
 		}
-		withLines(out, cardTools{}, en)
+		withLines(out, cardTools{}, false, en)
 		for _, c := range out {
 			for _, g := range jsonObjects(c["grants"]) {
 				if _, ok := g[homeBesideKey]; ok {

@@ -271,6 +271,17 @@ KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
 # Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
 # tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
+# Optional: where Coach's own tools are, one https address on one of those hosts. A new job's card then offers them, and its one
+# yes connects them there. "-" or unset: no card offers them.
+KIFF_COACH_URL="${KIFF_COACH_URL:-}"
+if [ "$KIFF_COACH_URL" = "-" ]; then KIFF_COACH_URL=""; fi
+if [ -n "$KIFF_COACH_URL" ]; then
+	coach_origin=$(printf '%s' "$KIFF_COACH_URL" | grep -Eo '^https://[A-Za-z0-9.:-]+' || true)
+	case ",$(printf '%s' "$KIFF_CONTROL_HOSTS" | tr -d ' ')," in
+	*",${coach_origin:-none},"* | *",${coach_origin:-none}/"*) ;;
+	*) fail "KIFF_COACH_URL isn't an https address on one of KIFF_CONTROL_HOSTS; refusing to deploy" 2 ;;
+	esac
+fi
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -390,6 +401,19 @@ if [ "$KIFF_CHECKOUT_V2_ONLY" != "on" ]; then KIFF_CHECKOUT_V2_ONLY=""; fi
 # leaves the Card deciding as before.
 KIFF_PURCHASE_TERMS="${KIFF_PURCHASE_TERMS:-}"
 if [ "$KIFF_PURCHASE_TERMS" != "on" ]; then KIFF_PURCHASE_TERMS=""; fi
+# KIFF_CARD_PAYS_TENANTS names the test accounts for which KIFF pays what a Card decides by itself, and KIFF_CARD_PAYS_DAY
+# its own stop on that in a day (EUR:25000:100000, an account's most and everybody's, in cents). "-" or unset is none. The
+# API reads both and doesn't start on a live phase, on "all", or without a stop.
+KIFF_CARD_PAYS_TENANTS="${KIFF_CARD_PAYS_TENANTS:-}"
+if [ "$KIFF_CARD_PAYS_TENANTS" = "-" ]; then KIFF_CARD_PAYS_TENANTS=""; fi
+KIFF_CARD_PAYS_DAY="${KIFF_CARD_PAYS_DAY:-}"
+if [ "$KIFF_CARD_PAYS_DAY" = "-" ]; then KIFF_CARD_PAYS_DAY=""; fi
+if [ -n "$KIFF_CARD_PAYS_TENANTS" ] && [ -n "$KIFF_PURCHASES_LIVE" ]; then
+	fail "KIFF_CARD_PAYS_TENANTS is only for the test phase, and KIFF_PURCHASES_LIVE is on; refusing to deploy" 2
+fi
+if [ -n "$KIFF_CARD_PAYS_TENANTS" ] && ! printf '%s' "$KIFF_CARD_PAYS_DAY" | grep -Eq '^[A-Z]{3}:[1-9][0-9]*:[1-9][0-9]*$'; then
+	fail "KIFF_CARD_PAYS_TENANTS needs KIFF's own stop for a day in KIFF_CARD_PAYS_DAY, as EUR:25000:100000; refusing to deploy" 2
+fi
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL:-}"
 if [ "$KIFF_PURCHASE_CARD_FILL" != "test" ]; then KIFF_PURCHASE_CARD_FILL=""; fi
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION:-}"
@@ -645,6 +669,7 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
+KIFF_COACH_URL="${KIFF_COACH_URL}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -680,6 +705,8 @@ KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
 KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
 KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
 KIFF_PURCHASE_TERMS="${KIFF_PURCHASE_TERMS}"
+KIFF_CARD_PAYS_TENANTS="${KIFF_CARD_PAYS_TENANTS}"
+KIFF_CARD_PAYS_DAY="${KIFF_CARD_PAYS_DAY}"
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
@@ -1018,11 +1045,14 @@ KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
 KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
+KIFF_COACH_URL=\${KIFF_COACH_URL}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
 KIFF_CHECKOUT_V2_ONLY=\${KIFF_CHECKOUT_V2_ONLY}
 KIFF_PURCHASE_TERMS=\${KIFF_PURCHASE_TERMS}
+KIFF_CARD_PAYS_TENANTS=\${KIFF_CARD_PAYS_TENANTS}
+KIFF_CARD_PAYS_DAY=\${KIFF_CARD_PAYS_DAY}
 KIFF_PURCHASE_CARD_FILL=\${KIFF_PURCHASE_CARD_FILL}
 KIFF_STRIPE_API_VERSION=\${KIFF_STRIPE_API_VERSION}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
@@ -1108,6 +1138,7 @@ KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
+KIFF_COACH_URL=\${KIFF_COACH_URL}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
 KIFF_CLASSIFY_TEST_SECRET=\${classify_test_secret}

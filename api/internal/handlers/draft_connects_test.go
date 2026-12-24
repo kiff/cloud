@@ -19,6 +19,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // connectRig is a phone, planque's connector key and a draft that connects two apps.
@@ -445,6 +446,43 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	}
 }
 
+// Invariant: a tool a connection gives is read by its title, however its vendor writes its name, and by what it does where it has none
+// Category: authority
+// Attack: an app's tools are named in capitals, or come with no title, so their person signs a line they can't read
+// Refused: the title is found by the tool's name in any case; a tool with none is said by its kind, as the Card's own lines have it, and two of one kind once
+func TestAConnectedToolIsReadByItsTitleOrItsKind(t *testing.T) {
+	t.Parallel()
+	const query, folders, folder, drop = "OUTLOOK_QUERY_EMAILS_ab12", "OUTLOOK_LIST_FOLDERS_ab12", "OUTLOOK_GET_FOLDER_ab12", "OUTLOOK_DELETE_EMAIL_ab12"
+	read := tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}
+	gone := tooloutcome.ToolClass{Class: "delete", Known: true, HandsOutRead: true, AppName: "Outlook"}
+	titles := fakeTitles{query: "Find today's emails in the inbox"}
+	tools := jobTools{classedTools{query: read, folders: read, folder: read, drop: gone}, titles}
+	yaml, grants, every := "", []map[string]any{}, []string{query, folders, folder, drop}
+	for _, name := range every {
+		yaml += "  - name: " + name + "\n    allowed_states: [requested]\n    required_permissions: [tools.refund]\n    risk: medium\n    approval: never\n    executor: cloud.proxy\n"
+		grants = append(grants, map[string]any{"action": name})
+	}
+	r := &connectRig{draftRig: newDraftRigOn(t, stubDomainSource{yaml: strings.Replace(refundCentsYAML, "\npermissions:", "\n"+yaml+"permissions:", 1)}, WithMandatesToolTitles(tools)), t: t}
+	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{map[string]any{"id": "rae-mail", "subject": "rae", "domain": "gateway", "grants": grants,
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}},
+		"connections": []agentdrafts.Connect{{Grant: "grt_mail", Digest: strings.Repeat("b", 64), App: "Outlook", Account: "ana@example.com", Tools: every}}}
+	code, d := r.submit(agentKey(auth.SetupAgentID, ""), body)
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, d)
+	}
+	path := "/v1/me/agent-drafts/" + d["id"].(string)
+	titles[query] = "Something else" // its app's title changes: the draft is still read by the names it's signed with
+	for lang, want := range map[string]string{
+		"en": "goes_ahead: Connects Outlook (ana@example.com), to use: Find today's emails in the inbox, Read in Outlook, Delete something in Outlook",
+		"fr": "goes_ahead: Connecte Outlook (ana@example.com), pour utiliser : Find today's emails in the inbox, Lire dans Outlook, Supprimer quelque chose dans Outlook"} {
+		for _, at := range []string{path, path + "?kind=" + drop + ":delete"} { // and with a kind picked on it
+			if got := connectionWords(doIn(t, r.mux, admin(), lang, http.MethodGet, at, nil)); len(got) != 1 || got[0] != want {
+				t.Errorf("%s, %s: %q, want %q", lang, at, got, want)
+			}
+		}
+	}
+}
+
 // A draft KIFF can't word is never stored with a connection on it: nobody could read what they'd approve.
 func TestAConnectionNobodyCouldReadIsNotDrafted(t *testing.T) {
 	t.Parallel()
@@ -457,5 +495,94 @@ func TestAConnectionNobodyCouldReadIsNotDrafted(t *testing.T) {
 	}
 	if code, out := r.draft(map[string]any{"connections": nil}); code != http.StatusCreated {
 		t.Fatalf("with none, as before: %d %v", code, out)
+	}
+}
+
+// Invariant: a draft that connects an app is served to be approved, and confirmed, only with a line for each connection
+// Category: authority
+// Attack: a draft worded when it was made has no words when it's read, so its Cards and an Approve are drawn, and the yes connects an app nobody named
+// Refused: its read, its place in the list, its completion and its confirm, by its own signature too; nothing is issued or kept as signed; read again with words it's confirmed, and once answered it's read as a record
+func TestAConnectionWithNoWordsIsNeitherServedNorConfirmed(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t)
+	code, made := r.draft(nil)
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, made)
+	}
+	worded, err := r.drafts.Get(t.Context(), "t1", made["id"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	put := func(id string, change func(*agentdrafts.D)) (string, string) {
+		d := worded
+		d.ID = id
+		change(&d)
+		if err := r.drafts.Create(t.Context(), d); err != nil {
+			t.Fatal(err)
+		}
+		return "/v1/me/agent-drafts/" + id, `{"version":"` + d.Version + `"}`
+	}
+	refused := func(what string, code int, out map[string]any) {
+		t.Helper()
+		if code != http.StatusConflict || out["error"] != errConnectsUnworded || out["cards"] != nil {
+			t.Errorf("%s: %d %v", what, code, out)
+		}
+	}
+	path, body := put("adr_unworded", func(d *agentdrafts.D) { d.Lines = nil })
+	code, out := r.call(r.phone, http.MethodGet, path, "", "")
+	refused("read", code, out)
+	unmarked, _ := put("adr_unmarked", func(d *agentdrafts.D) { d.Lines, d.RulesDigest = nil, "r1" })
+	marks := `{"version":"` + worded.Version + `","suggested":[]}`
+	code, out = r.call(r.phone, http.MethodPost, unmarked+"/complete", marks, r.signed(r.deviceKey, unmarked+"/complete", marks, ""))
+	refused("completed", code, out)
+	code, out = r.call(r.phone, http.MethodPost, path+"/confirm", body, r.signed(r.approvalKey, path+"/confirm", body, ""))
+	refused("confirmed", code, out)
+	if d, _ := r.drafts.Get(t.Context(), "t1", "adr_unworded"); d.Status != agentdrafts.Draft || d.Approval != nil {
+		t.Errorf("kept as signed: %+v", d)
+	}
+	if ms, _ := r.store.List(t.Context(), "t1"); len(ms) != 0 {
+		t.Errorf("issued: %v", ms)
+	}
+	code, out = r.call(r.phone, http.MethodGet, "/v1/me/agent-drafts", "", "")
+	if ds, _ := out["drafts"].([]any); code != http.StatusOK || len(ds) != 1 || ds[0].(map[string]any)["id"] != worded.ID {
+		t.Errorf("the list: %d %v", code, out)
+	}
+
+	// One that has run out, and one with no connection and no words, are read as before.
+	old, _ := put("adr_old", func(d *agentdrafts.D) { d.Lines, d.ExpiresAt = nil, r.now })
+	if code, out := r.call(r.phone, http.MethodGet, old, "", ""); code != http.StatusOK {
+		t.Errorf("run out: %d %v", code, out)
+	}
+	plain, _ := put("adr_plain", func(d *agentdrafts.D) { d.Lines, d.Connects = nil, nil })
+	if code, out := r.call(r.phone, http.MethodGet, plain, "", ""); code != http.StatusOK {
+		t.Errorf("connects nothing: %d %v", code, out)
+	}
+
+	good := "/v1/me/agent-drafts/" + worded.ID
+	if code, out := r.call(r.phone, http.MethodPost, good+"/confirm", body, r.signed(r.approvalKey, good+"/confirm", body, "")); code != http.StatusOK {
+		t.Fatalf("with words: %d %v", code, out)
+	}
+	done, _ := put("adr_done", func(d *agentdrafts.D) { d.Lines, d.Status = nil, agentdrafts.Confirmed })
+	if code, out := r.call(r.phone, http.MethodGet, done, "", ""); code != http.StatusOK || out["status"] != string(agentdrafts.Confirmed) {
+		t.Errorf("answered: %d %v", code, out)
+	}
+}
+
+// Fewer lines than connections is no reading of them either, and a line of another kind is none.
+func TestEachConnectionCountsItsOwnLine(t *testing.T) {
+	t.Parallel()
+	r := newDraftRig(t)
+	d := agentdrafts.D{Status: agentdrafts.Draft, ExpiresAt: r.now.Add(time.Hour), Connects: append(theApps(), theApps()...)}
+	of := func(categories ...string) map[string]any {
+		lines := []map[string]any{}
+		for _, c := range categories {
+			lines = append(lines, map[string]any{"category": c})
+		}
+		return map[string]any{"category_lines": lines}
+	}
+	for want, v := range map[bool]map[string]any{true: of("connection", "limit"), false: of("connection", "connection", "limit")} {
+		if got := r.h.connectsUnread(d, v); got != want {
+			t.Errorf("%v: %v", v, got)
+		}
 	}
 }

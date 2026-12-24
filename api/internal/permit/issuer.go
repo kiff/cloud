@@ -190,7 +190,7 @@ func (i *Issuer) Mint(ctx context.Context, tenantID, sub, op, card, act, run, ap
 	c := Claims{
 		Iss: i.Iss, Aud: b.Audience, Sub: sub, Iat: now.Unix(), Exp: now.Add(life).Unix(), Jti: NewJTI(),
 		Details: []Detail{{Type: DetailType, Tenant: tenantID, Tool: b.Tool, ArgsSHA256: b.ArgsSHA256,
-			Op: op, Card: card, Decision: op, Approval: approval, Run: run, Hold: HoldOf(ctx), Does: doesOf(ctx), Pins: signedPins(b.Pins, op)}},
+			Op: op, Card: card, Decision: op, Approval: approval, DecidedBy: decidedByOf(ctx, approval), Run: run, Hold: HoldOf(ctx), Does: doesOf(ctx), Pins: signedPins(b.Pins, op)}},
 	}
 	if act != "" {
 		c.Act = &Actor{Sub: act}
@@ -252,6 +252,22 @@ func WithDoes(ctx context.Context, does string) context.Context {
 func doesOf(ctx context.Context) string {
 	s, _ := ctx.Value(doesKey{}).(string)
 	return s
+}
+
+type byCardKey struct{}
+
+// WithDecidedByCard marks ctx as minting a permit for a purchase its Card
+// decided (Detail.DecidedBy).
+func WithDecidedByCard(ctx context.Context) context.Context {
+	return context.WithValue(ctx, byCardKey{}, true)
+}
+
+// decidedByOf is never said beside an approval: one permit has one of them.
+func decidedByOf(ctx context.Context, approval string) string {
+	if by, _ := ctx.Value(byCardKey{}).(bool); by && approval == "" {
+		return DecidedByCard
+	}
+	return ""
 }
 
 type holdKey struct{}

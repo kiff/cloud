@@ -22,9 +22,9 @@ type coachServer struct{ grown *atomic.Bool }
 func (s coachServer) ListTools(context.Context) ([]mcp.Tool, error) {
 	var tools []mcp.Tool
 	for _, n := range []string{"tafs_state", "taf_dial", "taf_labels", "mission", "mission_create", "taf_secret", "version_install", "taf_task"} {
-		schema := `{"type":"object","properties":{"idem":{"type":"string"}}}`
+		schema := `{"type":"object","properties":{"idem":{"type":"string"},"tafs_op":{"type":"string"}}}`
 		if n == "taf_dial" && s.grown.Load() {
-			schema = `{"type":"object","properties":{"idem":{"type":"string"},"note":{"type":"string"}}}`
+			schema = `{"type":"object","properties":{"idem":{"type":"string"},"tafs_op":{"type":"string"},"note":{"type":"string"}}}`
 		}
 		tools = append(tools, mcp.Tool{Name: n, InputSchema: json.RawMessage(schema)})
 	}
@@ -116,7 +116,7 @@ func TestCoachsToolsAreRenewedAndNeverAddedWithNoNewSignature(t *testing.T) {
 		"never given":      {"phone-a", one(tool("mission", false, open.URL)), "mission hasn't been given on this account"},
 		"beside a renewal": {"phone-a", one(renewed, tool("mission", false, open.URL)), "mission hasn't been given on this account"},
 		"unlisted":         {"phone-a", one(tool("taf_secret", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
-		"a person's yes":   {"phone-a", one(tool("version_install", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
+		"an act not given": {"phone-a", one(tool("version_install", false, open.URL)), "version_install hasn't been given on this account"},
 		"read mark":        {"phone-a", one(tool("taf_dial", true, open.URL)), "read mark isn't the one KIFF's list gives it"},
 		"another address":  {"phone-a", one(tool("taf_dial", false, other.URL)), "is connected only where Coach's tools already are"},
 		"a connector key":  {"connector-a", one(renewed), "a connector key never connects Coach's tools"},
@@ -161,7 +161,7 @@ type phoneServer struct{}
 
 func (phoneServer) ListTools(context.Context) ([]mcp.Tool, error) {
 	return []mcp.Tool{
-		{Name: "tafs_state", InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"}}}`)},
+		{Name: "tafs_state", InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"},"tafs_op":{"type":"string"}}}`)},
 		{Name: "phone_number_claim", InputSchema: json.RawMessage(`{"type":"object","properties":{"country":{"type":"string"},"type":{"type":"string"},"number":{"type":"string"},"credits":{"type":"integer"},"op":{"type":"string"}},"required":["country","type","number","credits","op"]}`)},
 		{Name: "phone_number_release", InputSchema: json.RawMessage(`{"type":"object","properties":{"number":{"type":"string"},"op":{"type":"string"}},"required":["number","op"]}`)},
 	}, nil
@@ -259,5 +259,63 @@ func TestAPhoneLinesToolsConnectOnlyAsKIFFWritesThem(t *testing.T) {
 	}
 	if status, _ := post("phone-a", "/v1/connections/coach", both...); status != http.StatusOK {
 		t.Fatalf("again: %d", status)
+	}
+}
+
+// Invariant: with no connection named, exactly what a job's one yes gave Coach is connected, at KIFF's own address, and its Cards issued
+// Category: authority
+// Attack: the caller goes on with no such yes, or once it's carried out; names a tool of its own, that the yes gave or not; or
+// KIFF has no address for them. Their Cards can't be issued the first time
+// Refused: each, with no grant asked for. Sent again, what's left is done, and nothing is connected twice
+func TestAJobsYesConnectsTheToolsItGaveCoach(t *testing.T) {
+	r := newRig(t, dev)
+	var grown atomic.Bool
+	open := coachToolServer(t, &grown)
+	gateway.SetControlHosts([]string{open.URL})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	post := func(body map[string]any) (int, string) {
+		t.Helper()
+		status, b := r.do(t, "phone-a", http.MethodPost, "/v1/connections/coach", body)
+		return status, string(b)
+	}
+	set := func(cardsDown bool, names ...string) {
+		r.api.mu.Lock()
+		r.api.coachGiven, r.api.coachCardsDown = names, cardsDown
+		r.api.mu.Unlock()
+	}
+	r.h.CoachURL = open.URL
+	if status, body := post(map[string]any{}); status != http.StatusOK || !strings.Contains(body, `"connected":[]`) {
+		t.Fatalf("with no yes: %d %s", status, body)
+	}
+	set(true, "tafs_state", "taf_dial")
+	r.h.CoachURL = ""
+	if status, body := post(map[string]any{}); status != http.StatusServiceUnavailable {
+		t.Fatalf("with no address set: %d %s", status, body)
+	}
+	r.h.CoachURL = open.URL
+	named := map[string]any{"name": "tafs_state", "url": open.URL, "tool": "tafs_state", "mode": "verify", "read_only": true, "audience": open.URL, "idempotency_argument": "idem", "control": true}
+	if status, body := post(map[string]any{"connections": []any{named}}); status != http.StatusForbidden {
+		t.Fatalf("a tool named by the caller: %d %s", status, body)
+	}
+	if n := len(r.api.coachGrants); n != 0 {
+		t.Fatalf("%d grants were asked for", n)
+	}
+	if status, body := post(map[string]any{}); status < 500 {
+		t.Fatalf("while their Cards can't be issued: %d %s", status, body)
+	}
+	set(false, "tafs_state", "taf_dial")
+	status, body := post(map[string]any{})
+	if status != http.StatusOK || !strings.Contains(body, `"already":["tafs_state","taf_dial"]`) || !strings.Contains(body, `"cards":["coach-reads"]`) {
+		t.Fatalf("sent again: %d %s", status, body)
+	}
+	if c, err := r.store.Get(context.Background(), "tenant-a", "taf_dial"); err != nil || !c.Control || c.URL != open.URL || c.Audience != open.URL {
+		t.Fatalf("connected as %+v, %v", c, err)
+	}
+	all, err := r.store.List(context.Background(), "tenant-a")
+	if err != nil || len(all) != 2 || len(r.api.coachGrants) != 1 {
+		t.Errorf("%d tools and %d grants, %v", len(all), len(r.api.coachGrants), err)
+	}
+	if status, body := post(map[string]any{}); status != http.StatusOK || !strings.Contains(body, `"already":[]`) {
+		t.Errorf("once it's carried out: %d %s", status, body)
 	}
 }

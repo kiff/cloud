@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -36,6 +37,16 @@ type CoachGrantHandler struct {
 	targets permit.Targets
 	now     func() time.Time
 	logger  *slog.Logger
+	// signed are the tools a signed yes gave Coach and that aren't connected yet, and home where Coach's tools are, for an
+	// account that has none (WithSigned).
+	signed func(ctx context.Context, tenantID string) ([]string, error)
+	home   string
+}
+
+// WithSigned also grants the first connection of the tools a job's one yes gave Coach (CoachSigned), at home.
+func (h *CoachGrantHandler) WithSigned(signed func(context.Context, string) ([]string, error), home string) *CoachGrantHandler {
+	h.signed, h.home = signed, home
+	return h
 }
 
 // NewCoachGrantHandler checks against source's gateway domain and targets'
@@ -92,15 +103,27 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "coach_change_refused", "message": why})
 	}
 	current, err := h.source.LoadByDomain(r.Context(), id.Tenant, "gateway")
-	if errors.Is(err, domain.ErrDomainNotFound) {
-		refuse("Coach's tools haven't been given on this account yet")
-		return
-	}
-	if err != nil {
+	first := errors.Is(err, domain.ErrDomainNotFound)
+	if err != nil && !first {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account's contract could not be read"})
 		return
 	}
-	added, err := coachOnlyChange(current.YAML, []byte(req.Contract))
+	var signed []string
+	if h.signed != nil && h.home != "" {
+		if signed, err = h.signed(r.Context(), id.Tenant); err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "what the account gave Coach could not be read"})
+			return
+		}
+	}
+	// An account with no tool yet has no contract: a job's signed yes makes the first one, the gateway's own with Coach's tools.
+	if first {
+		if len(signed) == 0 {
+			refuse("Coach's tools haven't been given on this account yet")
+			return
+		}
+		current.YAML = []byte(contract.GatewayContractHead)
+	}
+	added, err := coachOnlyChange(current.YAML, []byte(req.Contract), signed)
 	if err != nil {
 		refuse(err.Error())
 		return
@@ -110,7 +133,7 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the permit targets could not be read"})
 		return
 	}
-	if err := coachOnlyTargets(now, proposed); err != nil {
+	if err := coachOnlyTargets(now, proposed, signed, h.home); err != nil {
 		refuse(err.Error())
 		return
 	}
@@ -122,6 +145,9 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 	// Bound to what it replaces: the writes land only over this contract and
 	// these targets (auth.WriteBeforeHeader).
 	before := map[string]string{"contract": domain.YAMLSHA(current.YAML), "targets": permit.TargetsSHA(now)}
+	if first {
+		before["contract"] = auth.NoContract
+	}
 	grant, err := auth.IssueCoachGrant(r.Context(), h.made, id, auth.ContractSHA([]byte(req.Contract)), targetsSHA, before["contract"], before["targets"], h.now())
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the grant could not be recorded"})
@@ -161,8 +187,10 @@ func phoneAction(t contract.PhoneTool, a map[string]any) bool {
 // coachOnlyChange checks that after differs from before only by Coach's listed
 // tools the account has, renewed, and a phone line's, each as the gateway writes a control tool, with
 // nothing removed, and says which it adds or replaces. before must already
-// hold at least one of Coach's listed tools: the first consent.
-func coachOnlyChange(before, after []byte) ([]string, error) {
+// hold at least one of Coach's listed tools: the first consent. signed are
+// the tools a job's signed yes gave: those may be added, and are a first
+// consent themselves.
+func coachOnlyChange(before, after []byte, signed []string) ([]string, error) {
 	var b, a map[string]any
 	if err := yaml.Unmarshal(before, &b); err != nil {
 		return nil, errors.New("the account's contract can't be read")
@@ -178,7 +206,7 @@ func coachOnlyChange(before, after []byte) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	given := false
+	given := len(signed) > 0
 	for n := range bActs {
 		if _, ok := contract.CoachListed(n); ok {
 			given = true
@@ -207,7 +235,7 @@ func coachOnlyChange(before, after []byte) ([]string, error) {
 		if ofPhone && !phoneAction(phone, act) {
 			return nil, fmt.Errorf("%s isn't written as the phone line's tool", n)
 		}
-		if _, had := bActs[n]; listed && !had {
+		if _, had := bActs[n]; listed && !had && !slices.Contains(signed, n) {
 			return nil, fmt.Errorf("it adds %s, which hasn't been given on this account: it's given with the device's approval", n)
 		}
 		if listed && !coachAction(n, act, tool.Kind == contract.CoachRead) {
@@ -276,6 +304,9 @@ func sameRolesBut(before, after any, listed map[string]bool) error {
 	br, _ := bp["roles"].(map[string]any)
 	ar, _ := ap["roles"].(map[string]any)
 	for _, role := range union(keys(br), keys(ar)) {
+		if _, had := br[role]; !had && role != contract.GatewayRole && role != contract.GatewaySetupReaderRole {
+			return fmt.Errorf("it adds the role %s", role)
+		}
 		strip := func(v any) []string {
 			list, _ := v.([]any)
 			var out []string
@@ -297,8 +328,9 @@ func sameRolesBut(before, after any, listed map[string]bool) error {
 
 // coachOnlyTargets checks the proposed targets are the ones now, with those of
 // the account's Coach tools renewed and a phone line's added, each at the address the account's
-// Coach tools already have, and nothing removed.
-func coachOnlyTargets(now, proposed []permit.Target) error {
+// Coach tools already have, and nothing removed. The tools of signed may be
+// added too, at first where KIFF says Coach's tools are.
+func coachOnlyTargets(now, proposed []permit.Target, signed []string, first string) error {
 	key := func(t permit.Target) string { return t.Domain + "\x00" + t.Action }
 	before := map[string]permit.Target{}
 	home := ""
@@ -310,6 +342,9 @@ func coachOnlyTargets(now, proposed []permit.Target) error {
 			}
 			home = t.Audience
 		}
+	}
+	if home == "" && len(signed) > 0 {
+		home = first
 	}
 	if home == "" {
 		return errors.New("Coach's tools haven't been given on this account yet")
@@ -333,7 +368,7 @@ func coachOnlyTargets(now, proposed []permit.Target) error {
 		if _, listed := contract.CoachListed(t.Action); !listed || t.Domain != "gateway" {
 			return fmt.Errorf("it changes where %s's permits go, which isn't one of Coach's listed tools", t.Action)
 		}
-		if _, had := before[key(t)]; !had {
+		if _, had := before[key(t)]; !had && !slices.Contains(signed, t.Action) {
 			return fmt.Errorf("it adds permits for %s, which hasn't been given on this account", t.Action)
 		}
 		if t != (permit.Target{Domain: "gateway", Action: t.Action, Tool: t.Action, Audience: home}) {

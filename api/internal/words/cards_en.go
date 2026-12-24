@@ -160,6 +160,8 @@ func init() {
 		PerMonthBuys:          func(amount string) string { return "up to " + amount + " in any 30 days" },
 		BuysAloneUpTo:         func(amount string) string { return "Buys up to " + amount + " a purchase without asking you" },
 		PurchasePastAsks:      "past any of these limits, asks you each time",
+		PurchaseNewShop:       "the first time at a shop where you haven't approved a purchase before, asks you",
+		PurchaseOwnStop:       "past KIFF's own safety stop for the day, asks you",
 		PurchaseOverRefusedAt: func(amount string) string { return "a purchase over " + amount + " is refused" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {

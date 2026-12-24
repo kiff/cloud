@@ -212,6 +212,14 @@ func (s *Store) OwnerApproval(ctx context.Context, tenant, caseID string, versio
 	return exception, nil
 }
 
+// CardDecided says whether a case version was decided by its Card's limits.
+func (s *Store) CardDecided(ctx context.Context, tenant, caseID string, version int) (bool, error) {
+	var by *string
+	err := s.Pool.QueryRow(ctx, `SELECT decided->>'decided_by' FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version).Scan(&by)
+	return err == nil && by != nil && *by == ByCardLimits, err
+}
+
 // KeepMinted keeps the permit minted for (tenant, op) until it expires.
 func (s *Store) KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error {
 	_, err := s.Pool.Exec(ctx, `INSERT INTO purchase.minted (tenant_id, op, permit, expires_at) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,

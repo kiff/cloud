@@ -293,6 +293,66 @@ func TestACoachGrantNeedsTheFirstConsent(t *testing.T) {
 	}
 }
 
+// Invariant: a job's signed yes admits the first connection of the tools it gave Coach, where KIFF says they are, and nothing else
+// Category: authority
+// Attack: the grant is asked for a tool that yes didn't name, for permits that go elsewhere, beside a vendor's tool, for no
+// such yes, or where KIFF has no address
+// Refused: each; the tools it named, at KIFF's own address, get the grant
+func TestAJobsYesGrantsTheFirstConnectionOfItsTools(t *testing.T) {
+	t.Parallel()
+	const home = "https://cloud.tafs.example/v1/mcp"
+	source, targets := domain.NewMemorySource(), permit.NewMemoryTargets()
+	if err := source.Create(context.Background(), "tenant-1", []byte(gatewayContract("issue_refund"))); err != nil {
+		t.Fatal(err)
+	}
+	vendor := permit.Target{Domain: "gateway", Action: "issue_refund", Tool: "refund", Audience: "https://shop.example/mcp", AmountArg: "amount"}
+	if err := targets.Replace(context.Background(), "tenant-1", []permit.Target{vendor}, "u", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	phone := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin, DeviceKey: der, DeviceSessionID: "sess-phone"}
+	gave := []string{"tafs_state", "taf_dial", "taf_task"}
+	at := func(home string, names ...string) []permit.Target {
+		ts := []permit.Target{vendor}
+		for _, n := range names {
+			ts = append(ts, coachTarget(n, home))
+		}
+		return ts
+	}
+	for name, c := range map[string]struct {
+		signed   []string
+		home     string
+		contract string
+		targets  []permit.Target
+		ok       bool
+	}{
+		"what the yes gave":     {gave, home, gatewayContract("issue_refund", "tafs_state", "taf_dial", "taf_task"), at(home, gave...), true},
+		"some of it first":      {gave, home, gatewayContract("issue_refund", "tafs_state"), at(home, "tafs_state"), true},
+		"no such yes":           {nil, home, gatewayContract("issue_refund", "tafs_state"), at(home, "tafs_state"), false},
+		"no address of KIFF's":  {gave, "", gatewayContract("issue_refund", "tafs_state"), at(home, "tafs_state"), false},
+		"permits for elsewhere": {gave, home, gatewayContract("issue_refund", "tafs_state"), at("https://elsewhere.example/mcp", "tafs_state"), false},
+		"a tool it didn't name": {gave, home, gatewayContract("issue_refund", "tafs_state", "taf_labels"), at(home, "tafs_state", "taf_labels"), false},
+		"one with no permits":   {gave, home, gatewayContract("issue_refund", "tafs_state", "taf_labels"), at(home, "tafs_state"), false},
+		"a vendor's tool too":   {gave, home, gatewayContract("issue_refund", "tafs_state", "send_mail"), at(home, "tafs_state"), false},
+		"a vendor's target too": {gave, home, gatewayContract("issue_refund", "tafs_state"), append(at(home, "tafs_state"), coachTarget("send_mail", home)), false},
+	} {
+		made, mux := auth.NewMemorySignedRequests(), http.NewServeMux()
+		handlers.NewCoachGrantHandler(made, source, targets).WithSigned(func(_ context.Context, tenant string) ([]string, error) {
+			if tenant != "tenant-1" {
+				t.Errorf("asked of %s", tenant)
+			}
+			return c.signed, nil
+		}, c.home).Register(mux)
+		b, _ := json.Marshal(map[string]any{"contract": c.contract, "targets": c.targets})
+		rec := httptest.NewRecorder()
+		withFakeIdentity(auth.DefaultRoutePolicy().WithSignedRequests(made).Wrap(mux), phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/coach-grant", bytes.NewReader(b)))
+		if (rec.Code == http.StatusOK) != c.ok {
+			t.Errorf("%s: %d %s", name, rec.Code, rec.Body)
+		}
+	}
+}
+
 // Invariant: a phone line's two tools join an account's contract without a signature only as the gateway writes them for tafs cloud's phone address
 // Category: authority
 // Attack: a grant is asked for a claim whose credits or number KIFF wouldn't read, or whose permits go to Coach's own path or another host, or for a third tool named like them
@@ -336,5 +396,121 @@ func TestACoachGrantAdmitsAPhoneLinesToolsAsWritten(t *testing.T) {
 		if (rec.Code == http.StatusOK) != c.granted {
 			t.Errorf("%s: %d %s", name, rec.Code, rec.Body.String())
 		}
+	}
+}
+
+// Invariant: on an account with no contract yet, a job's signed yes makes the first one: the gateway's own, with the tools it gave Coach and nothing else
+// Category: authority
+// Attack: that first contract holds another tool, another role, other states or another domain; it's written from a template, by
+// another session, twice, or over one that somebody signed since
+// Refused: each; the one that was checked is made once, with its targets
+func TestAJobsYesMakesTheFirstContract(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	const home = "https://cloud.tafs.example/v1/mcp"
+	good := gatewayContract("tafs_state", "taf_dial")
+	ts := []permit.Target{coachTarget("tafs_state", home), coachTarget("taf_dial", home)}
+	type rig struct {
+		source *domain.MemorySource
+		call   func(session, method, path, grant string, body []byte) (int, string)
+		ask    func(contract string) (int, string)
+	}
+	build := func() rig {
+		made, source, targets := auth.NewMemorySignedRequests(), domain.NewMemorySource(), permit.NewMemoryTargets()
+		mux := http.NewServeMux()
+		signed := func(context.Context, string) ([]string, error) { return []string{"tafs_state", "taf_dial"}, nil }
+		handlers.NewCoachGrantHandler(made, source, targets).WithSigned(signed, home).Register(mux)
+		handlers.NewDomainsHandler(source, executors.DefaultRegistry()).Register(mux)
+		handlers.NewPermitTargetsHandler(targets, nil).Register(mux)
+		policed := auth.DefaultRoutePolicy().WithSignedRequests(made).Wrap(mux)
+		key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+		var before map[string]string
+		r := rig{source: source}
+		r.call = func(session, method, path, grant string, body []byte) (int, string) {
+			req := httptest.NewRequest(method, path, bytes.NewReader(body))
+			if grant != "" {
+				req.Header.Set(auth.DeviceGrantHeader, grant)
+				req.Header.Set(auth.WriteBeforeHeader, before["contract"])
+				if strings.HasSuffix(path, "/permit-targets") {
+					req.Header.Set(auth.WriteBeforeHeader, before["targets"])
+				}
+			}
+			rec := httptest.NewRecorder()
+			withFakeIdentity(policed, auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+				DeviceKey: der, DeviceSessionID: session}).ServeHTTP(rec, req)
+			return rec.Code, rec.Body.String()
+		}
+		r.ask = func(contract string) (int, string) {
+			b, _ := json.Marshal(map[string]any{"contract": contract, "targets": ts})
+			code, raw := r.call("sess-phone", http.MethodPost, "/v1/me/coach-grant", "", b)
+			var got struct {
+				Grant  string            `json:"grant"`
+				Before map[string]string `json:"before"`
+			}
+			_ = json.Unmarshal([]byte(raw), &got)
+			if code != http.StatusOK {
+				return code, raw
+			}
+			before = got.Before
+			return code, got.Grant
+		}
+		return r
+	}
+	r := build()
+	for name, contract := range map[string]string{
+		"a vendor's tool":     gatewayContract("issue_refund", "tafs_state", "taf_dial"),
+		"one it didn't name":  gatewayContract("tafs_state", "taf_dial", "mission"),
+		"another role":        good + "    everybody: [tools.taf_dial]\n",
+		"another state":       strings.Replace(good, "states: [requested]\ntransitions", "states: [requested, paid]\ntransitions", 1),
+		"another domain":      strings.Replace(good, "domain: gateway", "domain: billing", 1),
+		"no Card asked of it": strings.Replace(good, "requires_authority: true\npermissions", "requires_authority: false\npermissions", 1),
+	} {
+		if code, msg := r.ask(contract); code == http.StatusOK {
+			t.Errorf("%s: granted %s", name, msg)
+		}
+	}
+	code, grant := r.ask(good)
+	if code != http.StatusOK {
+		t.Fatalf("the first contract: %d %s", code, grant)
+	}
+	const create = "/v1/me/domains"
+	// As the gateway writes it: there's none to replace, so it's made.
+	if c, raw := r.call("sess-phone", http.MethodPut, "/v1/me/domains/gateway", grant, []byte(good)); c != http.StatusNotFound {
+		t.Fatalf("a replacement of none: %d %s", c, raw)
+	}
+	for name, x := range map[string][3]string{"from a template": {"sess-phone", create + "?template=refund-agent", good}, "by another session": {"sess-other", create, good},
+		"another one": {"sess-phone", create, gatewayContract("tafs_state")}} {
+		if c, raw := r.call(x[0], http.MethodPost, x[1], grant, []byte(x[2])); c != http.StatusForbidden {
+			t.Errorf("%s: %d %s", name, c, raw)
+		}
+	}
+	if c, raw := r.call("sess-phone", http.MethodPost, create, grant, []byte(good)); c != http.StatusCreated {
+		t.Fatalf("made: %d %s", c, raw)
+	}
+	if c, raw := r.call("sess-phone", http.MethodPost, create, grant, []byte(good)); c != http.StatusConflict {
+		t.Errorf("made twice: %d %s", c, raw)
+	}
+	b, _ := json.Marshal(map[string]any{"targets": ts})
+	if c, raw := r.call("sess-phone", http.MethodPut, "/v1/me/permit-targets", grant, b); c != http.StatusOK {
+		t.Errorf("its targets: %d %s", c, raw)
+	}
+
+	// One that somebody signed since stands, by either write.
+	r = build()
+	if code, grant = r.ask(good); code != http.StatusOK {
+		t.Fatalf("%d %s", code, grant)
+	}
+	theirs := gatewayContract("issue_refund")
+	if err := r.source.Create(ctx, "tenant-1", []byte(theirs)); err != nil {
+		t.Fatal(err)
+	}
+	for method, path := range map[string]string{http.MethodPut: "/v1/me/domains/gateway", http.MethodPost: create} {
+		if c, raw := r.call("sess-phone", method, path, grant, []byte(good)); c != http.StatusConflict {
+			t.Errorf("%s over one made since: %d %s", method, c, raw)
+		}
+	}
+	if d, _ := r.source.LoadByDomain(ctx, "tenant-1", "gateway"); string(d.YAML) != theirs {
+		t.Error("what was signed since is gone")
 	}
 }

@@ -231,6 +231,9 @@ type Card struct {
 	// asks says. Zero is a Card with none written on it
 	// (mandate.UnsaidHoldExpiry).
 	HoldFor time.Duration
+	// Together is whether its owner reads it among other Cards, or among rules: then each total of all its calls starts with
+	// the tools it counts, as one of some of them does. "€410 in total a day" on two Cards would read as one €410 for both.
+	Together bool
 }
 
 // IsSum reports whether quantity adds an amount up ("sum(amount)"), not a count.
@@ -450,12 +453,21 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			names := actionNames(c, a.Actions, alike, w)
 			of = func(line string) string { return labelled(names, line, w) }
 		}
+		total := of
+		if len(a.Actions) == 0 && c.Together {
+			all := make([]string, len(c.Grants))
+			for i, g := range c.Grants {
+				all[i] = g.Action
+			}
+			names := actionNames(c, all, alike, w)
+			total = func(line string) string { return labelled(names, line, w) }
+		}
 		if IsSum(a.Quantity) {
 			line := Money(a.Limit, a.Unit, a.Scale, w) + " " + w.WindowAmount[a.Window] + each + then
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			out = append(out, Said{Words: of(line), Figure: true})
+			out = append(out, Said{Words: total(line), Figure: true})
 			continue
 		}
 		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
@@ -470,9 +482,9 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			byKind(of(said))
 			continue
 		}
-		out = append(out, Said{Words: of(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + then), Figure: true})
+		out = append(out, Said{Words: total(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + then), Figure: true})
 		if most, unit, scale, ok := moneyMost(c, a); ok {
-			term(of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])), "")
+			term(total(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])), "")
 		}
 	}
 	// KIFF's own stop, once, with what happens past it on this Card.
@@ -737,7 +749,9 @@ func actionNames(c Card, actions []string, alike map[string]bool, w *words.Words
 		for _, g := range c.Grants {
 			if strings.EqualFold(g.Action, act) {
 				name = Name(g.Action, g.Title)
-				if alike[strings.ToLower(name)] {
+				if phone := phoneTool(g.Action, w); phone != "" {
+					name = phone
+				} else if alike[strings.ToLower(name)] {
 					name += " · " + ToolWords(g.Action)
 				}
 				break
@@ -924,6 +938,9 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		}
 	} else if p.PerPurchase > 0 || p.PerDay > 0 || p.PerWeek > 0 || p.PerMonth > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
 		parts = append(parts, w.PurchaseOverRefused)
+	}
+	if p.Mode != mandate.PurchaseAskEachTime {
+		parts = append(parts, w.PurchaseNewShop, w.PurchaseOwnStop)
 	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")

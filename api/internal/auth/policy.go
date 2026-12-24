@@ -44,6 +44,9 @@ type RoutePolicy struct {
 	// (PhoneApprovalRules): signed by the approval key, once the session
 	// has one.
 	approval *http.ServeMux
+	// approver, the signed routes that a view-only session never calls
+	// (PhoneApproverRules).
+	approver *http.ServeMux
 	// granted, the writes a phone's session makes once each with a live
 	// device grant (DeviceGrantRoutes).
 	granted *http.ServeMux
@@ -220,6 +223,11 @@ var ViewOnlyByBodyRules = []string{
 // moves: no window covers it.
 var PhoneApprovalSoonRules = signedroutes.KIFFs(signedroutes.ByEither)
 
+// PhoneApproverRules are signed routes that only a session which approves something itself may call. The device key signs most of
+// them, and that key says which device it is, not that its person was there: on a computer it may lie on a disk. So a view-only
+// session, a computer whose phone approves for it among them, is refused, and told where it's done.
+var PhoneApproverRules = signedroutes.KIFFs(signedroutes.ByApprover, signedroutes.ByEither)
+
 // PhoneWindowRules are the approval routes that are routine
 // (kiff/tafs#494): inside an open approval window, one the phone's
 // approval key opened behind its fingerprint within the last minutes, the
@@ -252,7 +260,7 @@ var PhoneMaySignRules = signedroutes.KIFFs(signedroutes.BySome)
 // gateway key. Each one is the owner's act behind Face ID, so a stolen
 // token alone makes none of them. A key minted this way is always bound
 // to an agent (KeysHandler).
-var PhoneSignedRules = signedroutes.KIFFs(signedroutes.ByDevice, signedroutes.ByApproval, signedroutes.ByBody, signedroutes.ByEither)
+var PhoneSignedRules = signedroutes.KIFFs(signedroutes.ByDevice, signedroutes.ByApprover, signedroutes.ByApproval, signedroutes.ByBody, signedroutes.ByEither)
 
 // maxSignedBody bounds a signed setup call's body, read to verify it.
 const maxSignedBody = 1 << 20
@@ -323,6 +331,7 @@ var PhoneSessionRules = []string{
 	"GET /v1/me/mandates",
 	"GET /v1/me/mandates/{id}/statement",
 	"POST /v1/me/mandates/{id}/revoke",
+	"POST /v1/me/mandates/{id}/buying/stop",
 	"GET /v1/me/card-exceptions",
 	"GET /v1/me/card-exceptions/{id}",
 	"POST /v1/me/card-exceptions/{id}/approve-once",
@@ -343,6 +352,10 @@ var PhoneSessionRules = []string{
 	// A grant for the gateway's two writes of Coach's listed tools, with no new
 	// signature, checked against the account's contract now (coach_grant.go).
 	"POST /v1/me/coach-grant",
+	// What a job's signed yes gave Coach, and the Cards for it: KIFF's own
+	// record says both, and the request says neither (draft_coach.go).
+	"GET /v1/me/coach-given",
+	"POST /v1/me/coach-given/cards",
 	// The account's record of every call (kiff/tafs#102): what a taf did,
 	// for the app's Activity and Record. Read only.
 	"GET /v1/me/activity",
@@ -770,6 +783,10 @@ func DefaultRoutePolicy() *RoutePolicy {
 	for _, pattern := range PhoneApprovalRules {
 		p.approval.Handle(pattern, http.NotFoundHandler())
 	}
+	p.approver = http.NewServeMux()
+	for _, pattern := range PhoneApproverRules {
+		p.approver.Handle(pattern, http.NotFoundHandler())
+	}
 	p.byBody = http.NewServeMux()
 	for _, pattern := range PhoneApprovalByBodyRules {
 		p.byBody.Handle(pattern, http.NotFoundHandler())
@@ -888,6 +905,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/mandates/{id}/archive":            membership.CapCardsManage,
 	"POST /v1/me/mandates/{id}/move":               membership.CapCardsManage,
 	"POST /v1/me/mandates/{id}/revoke":             membership.CapCardsManage,
+	"POST /v1/me/mandates/{id}/buying/stop":        membership.CapCardsManage,
 	"PUT /v1/me/mandates/{id}/holders":             membership.CapCardsManage,
 	"PUT /v1/me/mandates/{id}/title":               membership.CapCardsManage,
 	"POST /v1/me/agents":                           membership.CapCardsManage,
@@ -950,8 +968,9 @@ var DefaultRules = map[string]membership.Capability{
 	// Another KIFF service asks whether the caller's phone signed a request
 	// it received: the gateway, connecting the account's control server
 	// (kiff/tafs#206), which only someone who may connect tools does.
-	"POST /v1/me/device-signature": membership.CapToolsConnect,
-	"POST /v1/me/coach-grant":      membership.CapToolsConnect,
+	"POST /v1/me/device-signature":  membership.CapToolsConnect,
+	"POST /v1/me/coach-grant":       membership.CapToolsConnect,
+	"POST /v1/me/coach-given/cards": membership.CapCardsManage,
 	// Setup's read Card, on the owner's approval of a connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads": membership.CapToolsConnect,
 	// Its preview for a re-ask, read by the person approving the connection.
@@ -1109,7 +1128,8 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 	if p.signed != nil {
 		if _, pattern := p.signed.Handler(r); pattern != "" {
 			// A session that approves nothing (the desktop client contract, §2.6): no
-			// approval route, and no signature that stands for an approval (a
+			// approval route, none that wants a session which approves
+			// (PhoneApproverRules), and no signature that stands for an approval (a
 			// window's tap, or one signature over two requests), whatever key
 			// made it. A route that grants authority by its body is refused too,
 			// unless its handler takes a view-only session's request itself
@@ -1117,7 +1137,7 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 			// draft, which issues no Card, and answers it with no claim secret
 			// (createDraft).
 			header := r.Header.Get(DeviceSignatureHeader)
-			if id.ViewOnly() && (p.approvalRoute(r) || p.byBodyRoute(r) && !slices.Contains(ViewOnlyByBodyRules, p.byBodyPattern(r)) ||
+			if id.ViewOnly() && (p.approvalRoute(r) || p.approverRoute(r) || p.byBodyRoute(r) && !slices.Contains(ViewOnlyByBodyRules, p.byBodyPattern(r)) ||
 				signatureWindowNamed(header) || SignedTogether(header)) {
 				writeJSON(w, http.StatusForbidden, ViewOnlyRefusal())
 				return SignedWith{}, true, false
@@ -1211,6 +1231,16 @@ func (p *RoutePolicy) approvalRoute(r *http.Request) bool {
 		return false
 	}
 	_, pattern := p.approval.Handler(r)
+	return pattern != ""
+}
+
+// approverRoute reports whether the request's route is only for a session
+// that approves something itself (PhoneApproverRules).
+func (p *RoutePolicy) approverRoute(r *http.Request) bool {
+	if p.approver == nil {
+		return false
+	}
+	_, pattern := p.approver.Handler(r)
 	return pattern != ""
 }
 

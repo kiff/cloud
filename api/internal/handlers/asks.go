@@ -719,7 +719,7 @@ func (h *AsksHandler) goOn(ctx context.Context, id auth.Identity, act signedrout
 		return ""
 	}
 	// Its device key signs these, unless it just did and was refused for something else: a computer whose phone is gone.
-	byDevice := act.By == signedroutes.ByDevice || act.By == signedroutes.ByEither
+	byDevice := act.By == signedroutes.ByDevice || !id.ViewOnly() && (act.By == signedroutes.ByApprover || act.By == signedroutes.ByEither)
 	if byDevice && !signed || !id.ViewOnly() && (len(id.ApprovalKey) > 0 || id.ApprovalMode == auth.ApprovalModePasskey) {
 		return auth.GoOnSign
 	}

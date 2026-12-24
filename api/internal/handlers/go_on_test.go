@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -46,7 +47,7 @@ func TestEveryRefusalForWantOfASignatureSaysHowToGoOn(t *testing.T) {
 		}
 		want := auth.GoOnOnPhone
 		switch {
-		case route.By == signedroutes.ByDevice, route.By == signedroutes.ByEither:
+		case route.By == signedroutes.ByDevice:
 			want = auth.GoOnSign
 		// No hold of that id waits here, so there's nothing to ask for.
 		case strings.HasSuffix(route.Pattern, "/approve-once"):
@@ -169,12 +170,16 @@ func TestAComputerThatSignedAndWasRefusedIsNotToldToSign(t *testing.T) {
 			if rr.Code != http.StatusForbidden || out["error"] != "view_only" || out["go_on"] != want {
 				t.Errorf("%s, %s signed: %d %v, want go_on %v", name, path, rr.Code, out, want)
 			}
-			// Not signed, its own signature is the way on.
+			// Not signed, its own signature is the way on, but for an act that wants a device which approves.
+			unsigned := any(auth.GoOnSign)
+			if slices.Contains(auth.PhoneApproverRules, "POST "+path) {
+				unsigned = want
+			}
 			rr = serve(policed, computer, http.MethodPost, path, "{}", nil)
 			out = map[string]any{}
 			_ = json.Unmarshal(rr.Body.Bytes(), &out)
-			if rr.Code != http.StatusForbidden || out["go_on"] != auth.GoOnSign {
-				t.Errorf("%s, %s unsigned: %d %v", name, path, rr.Code, out)
+			if rr.Code != http.StatusForbidden || out["go_on"] != unsigned {
+				t.Errorf("%s, %s unsigned: %d %v, want go_on %v", name, path, rr.Code, out, unsigned)
 			}
 		}
 	}

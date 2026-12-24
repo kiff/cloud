@@ -133,6 +133,8 @@ func init() {
 		PerMonthBuys:          func(amount string) string { return "até " + amount + " em qualquer período de 30 dias" },
 		BuysAloneUpTo:         func(amount string) string { return "Compra até " + amount + " por compra sem lhe perguntar" },
 		PurchasePastAsks:      "acima de qualquer um destes limites, pergunta-lhe sempre",
+		PurchaseNewShop:       "na primeira vez numa loja onde ainda não comprou, pergunta-lhe",
+		PurchaseOwnStop:       "acima do limite de segurança próprio do KIFF para o dia, pergunta-lhe",
 		PurchaseOverRefusedAt: func(amount string) string { return "uma compra acima de " + amount + " é recusada" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {

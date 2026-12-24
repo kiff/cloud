@@ -444,6 +444,42 @@ func (c *Client) CoachGrant(ctx context.Context, key, contract string, targets [
 	return "", CoachGrantBefore{}, errors.Join(ErrNotSigned, apiError(status, raw))
 }
 
+// CoachGiven are the tools a job's signed yes gave Coach on the caller's
+// account and that aren't connected yet, as apps/api keeps them. An apps/api
+// that doesn't say has none.
+func (c *Client) CoachGiven(ctx context.Context, key string) ([]string, error) {
+	status, raw, err := c.do(ctx, key, http.MethodGet, "/v1/me/coach-given", nil)
+	if err != nil {
+		return nil, err
+	}
+	if status == http.StatusNotFound {
+		return nil, nil
+	}
+	if status != http.StatusOK {
+		return nil, apiError(status, raw)
+	}
+	var out struct {
+		Tools []string `json:"tools"`
+	}
+	return out.Tools, json.Unmarshal(raw, &out)
+}
+
+// CoachCards has apps/api issue the Cards for those tools, on the terms it
+// kept, once they're connected, and answers the ids it issued.
+func (c *Client) CoachCards(ctx context.Context, key string) ([]string, error) {
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-given/cards", map[string]any{})
+	if err != nil {
+		return nil, err
+	}
+	if status != http.StatusOK {
+		return nil, apiError(status, raw)
+	}
+	var out struct {
+		Issued []string `json:"issued"`
+	}
+	return out.Issued, json.Unmarshal(raw, &out)
+}
+
 type deviceGrantKey struct{}
 
 // WriteBeforeHeader carries the digest of what a coach grant's write

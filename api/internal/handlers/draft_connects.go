@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
@@ -47,29 +48,89 @@ func connectsRefusal(cs []agentdrafts.Connect, plan draftPlan, worded bool) (int
 	return 0, ""
 }
 
+// connectsUnread says whether d still waits for a yes that would connect an app, and v, as its person is served it, hasn't a
+// line for each connection. What was worded when it was made may not be when it's read or answered: such a draft is never
+// served to be approved, nor confirmed. Once it's answered or has run out, it's a record, and it's read as one.
+func (h *MandatesHandler) connectsUnread(d agentdrafts.D, v map[string]any) bool {
+	if len(d.Connects) == 0 || (d.Status != agentdrafts.Draft && d.Status != agentdrafts.Trying) || !h.now().Before(d.ExpiresAt) {
+		return false
+	}
+	lines, _ := v["category_lines"].([]map[string]any)
+	said := 0
+	for _, l := range lines {
+		if l["category"] == connectionCategory {
+			said++
+		}
+	}
+	return said != len(d.Connects)
+}
+
+// connectionCategory is the category of a line that says what a yes connects.
+const connectionCategory = "connection"
+
 // connectionLines are the lines for the connections a draft's approval makes, one for each, by the names its tools go by;
 // nil when KIFF can't word one of them. They're drawn from cs, which the draft's version holds, so what's read is what's
-// signed. The app is the one KIFF holds for those tools (appOf); classes are the account's tools'.
-func connectionLines(cs []agentdrafts.Connect, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
+// signed. The app is the one KIFF holds for those tools (appOf); classes are the account's tools'. A tool with no title is
+// said by its kind, as the Cards' own lines (card) have it: its name at its vendor tells its person nothing.
+func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	out := make([]map[string]any, 0, len(cs))
 	for _, c := range cs {
-		names, alike := make([]string, len(c.Tools)), map[string]int{}
+		app, names, alike := appOf(c.Tools, classes), []string{}, map[string]int{}
+		titled := make([]string, len(c.Tools))
 		for i, tool := range c.Tools {
-			names[i] = cardwords.Name(tool, titles[strings.ToLower(tool)])
-			alike[strings.ToLower(names[i])]++
+			titled[i] = titleOf(tool, titles)
+			alike[strings.ToLower(titled[i])]++
 		}
 		for i, tool := range c.Tools {
-			if alike[strings.ToLower(names[i])] > 1 {
-				names[i] += " · " + cardwords.ToolWords(tool) // as the Card's own lines tell two apart
+			name := titled[i]
+			switch {
+			case name == "":
+				name = cmp.Or(kindSaid(tool, app, card, w), cardwords.ToolWords(tool))
+			case alike[strings.ToLower(name)] > 1:
+				name += " · " + cardwords.ToolWords(tool) // as the Card's own lines tell two apart
+			}
+			if !slices.Contains(names, name) { // two of one kind are said once
+				names = append(names, name)
 			}
 		}
-		line := w.Connects(appOf(c.Tools, classes), strings.TrimSpace(c.App), strings.TrimSpace(c.Account), strings.Join(names, w.ListSep))
+		line := w.Connects(app, strings.TrimSpace(c.App), strings.TrimSpace(c.Account), strings.Join(names, w.ListSep))
 		if line == "" {
 			return nil
 		}
-		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": "connection", "words": line})
+		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": connectionCategory, "words": line})
 	}
 	return out
+}
+
+// titleOf is tool's title as a line shows it, or "" where it has none. A tool is the same one in capitals or not: titles
+// are kept by its name as its vendor writes it. A draft keeps an untitled tool by its own name in words, which is no title.
+func titleOf(tool string, titles map[string]string) string {
+	title := titles[tool]
+	if title == "" {
+		for name, t := range titles {
+			if strings.EqualFold(name, tool) && t != "" && (title == "" || t < title) {
+				title = t
+			}
+		}
+	}
+	if title == "" || title == toolSlugNamed(tool) {
+		return ""
+	}
+	return cardwords.Name(tool, title)
+}
+
+// kindSaid is what tool does by the Cards' own lines, in the app it's of, or "" where they can't say.
+func kindSaid(tool, app string, card []cardlines.Line, w *words.Words) string {
+	var apps []string
+	if app != "" {
+		apps = []string{app}
+	}
+	for _, l := range card {
+		if slices.Contains(l.Actions, strings.ToLower(tool)) {
+			return cardwords.Kind(l.Category, l.Act, apps, w)
+		}
+	}
+	return ""
 }
 
 // appOf is the app KIFF holds for tools, by its name for people, or "" where it holds none for one of them, or two.
@@ -114,7 +175,7 @@ func actionsOf(cards []mandate.Mandate) []string {
 // signConnects keeps the confirm as signed when the draft names connections, or says why it can't be confirmed so. A
 // draft that names none is confirmed as it always was. Only the approval key's signature over this one request counts,
 // since that's what planque can check: never a tap in a window, a passkey's assertion or a session with no device.
-func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftID, version, as string, body []byte) (int, map[string]string) {
+func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftID, version, as string, body []byte, picks *kindPicks) (int, map[string]string) {
 	if !mayConfirm(id) {
 		return 0, nil // refused by the confirm itself
 	}
@@ -127,6 +188,9 @@ func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftI
 	}
 	if as != "" {
 		return http.StatusBadRequest, draftError("a draft that connects an app is confirmed, never tried: a trial connects nothing")
+	}
+	if v, _ := h.draftViewPicked(r, id.Tenant, d, nil, h.toolTitles(r, id.Tenant), picks); h.connectsUnread(d, v) {
+		return http.StatusConflict, draftError(errConnectsUnworded)
 	}
 	with, _ := auth.SignedWithFrom(r.Context())
 	at, sig, alone := auth.SignatureAlone(r.Header.Get(auth.DeviceSignatureHeader))

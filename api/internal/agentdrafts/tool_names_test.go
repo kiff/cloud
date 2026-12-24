@@ -45,7 +45,7 @@ func TestTheNamesSignedAreTheConfirmedDrafts(t *testing.T) {
 			if confirmed == 0 {
 				return
 			}
-			if _, err := s.Confirm(ctx, d.TenantID, id, id, "alice", "admin", nil, now.Add(confirmed)); err != nil {
+			if _, err := s.Confirm(ctx, d.TenantID, id, id, "alice", "admin", nil, nil, now.Add(confirmed)); err != nil {
 				t.Fatal(name, err)
 			}
 			if _, err := s.Finish(ctx, d.TenantID, id); err != nil {

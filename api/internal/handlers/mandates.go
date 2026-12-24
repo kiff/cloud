@@ -57,8 +57,13 @@ type MandatesHandler struct {
 	// Cards that buy aren't available to. Nil: not checked.
 	purchaseAvailable PurchaseAvailability
 	// cardPays says whether KIFF pays what an account's Cards decide by
-	// themselves (WithMandatesCardPays). Nil: for none.
-	cardPays func(tenant string) bool
+	// themselves in a currency (WithMandatesCardPays). Nil: for none.
+	cardPays func(tenant, currency string) bool
+	// coachTools has a job's card offer Coach's own tools too (WithMandatesCoachTools).
+	coachTools bool
+	// aloneStops, when set, keeps which Cards their owner stopped from
+	// buying by themselves (WithMandatesAloneStops).
+	aloneStops aloneStops
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -162,7 +167,7 @@ func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 // without its owner (mandate.PurchaseRule.DecidesAlone) for the accounts pays
 // says yes to. Without it every such Card is refused, however it's made: its
 // line says it buys without asking, and nothing pays what a Card decides.
-func WithMandatesCardPays(pays func(tenant string) bool) MandatesOption {
+func WithMandatesCardPays(pays func(tenant, currency string) bool) MandatesOption {
 	return func(h *MandatesHandler) { h.cardPays = pays }
 }
 
@@ -464,6 +469,8 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/mandates/preview", h.preview)
 	mux.HandleFunc("GET /v1/me/mandates", h.list)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/revoke", h.revoke)
+	mux.HandleFunc("GET /v1/me/mandates/{id}/buying", h.buying)
+	mux.HandleFunc("POST /v1/me/mandates/{id}/buying/stop", h.stopBuying)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/move", h.move)
 	mux.HandleFunc("PUT /v1/me/mandates/{id}/holders", h.setHolders)
 	h.registerExceptions(mux)
@@ -852,6 +859,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "issue mandate failed"})
 		return
 	}
+	h.startsAlone(r.Context(), r, tenantID, []mandate.Mandate{m})
 	// Every card holder is an agent. Best effort: the card
 	// is in force either way, and the holder is still listed as an
 	// implicit agent if the record could not be written.
@@ -896,9 +904,9 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 		return mandate.Mandate{}, http.StatusBadRequest, "a total for some actions (actions) isn't taken yet: send the total for every call"
 	}
 	for _, g := range m.Grants {
-		if g.Purchase.DecidesAlone() && (h.cardPays == nil || !h.cardPays(tenantID)) {
+		if g.Purchase.DecidesAlone() && (h.cardPays == nil || !h.cardPays(tenantID, g.Purchase.Currency)) {
 			return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: mode " + g.Purchase.Mode +
-				" buys without asking, and KIFF doesn't pay such a purchase yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
+				" buys without asking, and KIFF doesn't pay such a purchase in " + g.Purchase.Currency + " yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
 		}
 	}
 	// Only for a business in a country Cards that buy are offered in: never a
