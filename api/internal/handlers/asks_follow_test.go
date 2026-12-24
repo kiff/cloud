@@ -309,6 +309,8 @@ func TestAComputerNeverHearsOfAnotherMembersPhone(t *testing.T) {
 				t.Fatal(err)
 			}
 			if name == joined {
+				// Its person has a phone of their own that answers: a computer a colleague's phone joined asks nobody all the same.
+				r.addPhone("dev_own", r.now)
 				d, err := r.devices.Get(context.Background(), askMac)
 				if err != nil {
 					t.Fatal(err)
