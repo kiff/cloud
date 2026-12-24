@@ -39,9 +39,8 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	// The contract's Card stands as the case names it, and its shop is one its owner has bought from.
 	c, _ := contractCase(t)
 	s.Stands = &CardStands{Pays: func(string) bool { return true }, Paused: s.PausedCard,
-		Page: func(context.Context, string, string, int) (PayPage, error) { return PayPage{}, nil },
-		Rule: func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
-			return mandate.Mandate{ID: c.Card.ID}, c.Card.Version, mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits}, true, nil
+		Card: func(context.Context, string, string) (mandate.Mandate, int, bool, error) {
+			return mandate.Mandate{ID: c.Card.ID, Subject: c.Agent, Grants: []mandate.Grant{{Action: "pay", Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: c.Currency}}}}, c.Card.Version, true, nil
 		}}
 	boughtFrom(t, s, "pc_known_shop", c.Tenant, c.Merchant.Site)
 	if err := s.SetAccount(ctx, "t_acme", "acct_acme"); err != nil {

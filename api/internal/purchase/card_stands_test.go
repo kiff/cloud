@@ -15,46 +15,44 @@ import (
 func TestACardThatDecidedStillStands(t *testing.T) {
 	ctx := context.Background()
 	row := Row{Case: Case{Tenant: "t1", Agent: "shop", CaseID: "pc_1", Version: 1, Currency: "EUR", Card: CardRef{ID: "buys", Version: 3}}}
+	buys := func(mode, currency string, holder string) mandate.Mandate {
+		return mandate.Mandate{ID: "buys", Subject: holder, Grants: []mandate.Grant{{Action: "list_orders"}, {Action: "pay_relay", Purchase: &mandate.PurchaseRule{Mode: mode, Currency: currency, AloneUpTo: 3000}}}}
+	}
 	stands := func() *CardStands {
 		return &CardStands{Pays: func(tenant string) bool { return tenant == "t1" },
-			Rule: func(_ context.Context, tenant, agent, action, currency string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
-				if tenant != "t1" || agent != "shop" || action != "browse_pay_vqdf" || currency != "EUR" {
-					t.Fatalf("asked for %s %s %s %s", tenant, agent, action, currency)
+			Card: func(_ context.Context, tenant, id string) (mandate.Mandate, int, bool, error) {
+				if tenant != "t1" || id != "buys" {
+					t.Fatalf("asked for %s %s", tenant, id)
 				}
-				return mandate.Mandate{ID: "buys"}, 3, mandate.PurchaseRule{Mode: mandate.PurchaseAsksAbove, AloneUpTo: 3000}, true, nil
-			},
-			Page: func(context.Context, string, string, int) (PayPage, error) {
-				return PayPage{Tool: "browse_pay_vqdf"}, nil
+				return buys(mandate.PurchaseAsksAbove, "EUR", "shop"), 3, true, nil
 			},
 			Paused: func(context.Context, string, string) (Paused, error) { return Paused{}, nil }}
 	}
 	if err := stands().Check(ctx, row); err != nil {
 		t.Fatalf("a Card as it was: %v", err)
 	}
-	rule := func(id string, revision int, mode string, ok bool, err error) func(*CardStands) {
+	card := func(m mandate.Mandate, revision int, ok bool, err error) func(*CardStands) {
 		return func(c *CardStands) {
-			c.Rule = func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
-				return mandate.Mandate{ID: id}, revision, mandate.PurchaseRule{Mode: mode}, ok, err
-			}
+			c.Card = func(context.Context, string, string) (mandate.Mandate, int, bool, error) { return m, revision, ok, err }
 		}
 	}
+	as := buys(mandate.PurchaseAsksAbove, "EUR", "shop")
+	other := as
+	other.ID = "other"
 	unread := errors.New("unread")
 	for name, change := range map[string]func(*CardStands){
-		"changed since":  rule("buys", 4, mandate.PurchaseAsksAbove, true, nil),
-		"another Card":   rule("other", 3, mandate.PurchaseAsksAbove, true, nil),
-		"none in force":  rule("", 0, "", false, nil),
-		"asks each time": rule("buys", 3, mandate.PurchaseAskEachTime, true, nil),
-		"unread":         rule("buys", 3, mandate.PurchaseAsksAbove, true, unread),
+		"changed since":    card(as, 4, true, nil),
+		"another Card":     card(other, 3, true, nil),
+		"none in force":    card(mandate.Mandate{}, 0, false, nil),
+		"another agent's":  card(buys(mandate.PurchaseAsksAbove, "EUR", "other"), 3, true, nil),
+		"asks each time":   card(buys(mandate.PurchaseAskEachTime, "EUR", "shop"), 3, true, nil),
+		"another currency": card(buys(mandate.PurchaseAsksAbove, "USD", "shop"), 3, true, nil),
+		"unread":           card(as, 3, true, unread),
 		"paused": func(c *CardStands) {
 			c.Paused = func(context.Context, string, string) (Paused, error) { return Paused{Reason: "owner"}, nil }
 		},
 		"pause unread": func(c *CardStands) {
 			c.Paused = func(context.Context, string, string) (Paused, error) { return Paused{}, unread }
-		},
-		"page unread": func(c *CardStands) {
-			c.Page = func(context.Context, string, string, int) (PayPage, error) {
-				return PayPage{Tool: "browse_pay_vqdf"}, unread
-			}
 		},
 		"another account":     func(c *CardStands) { c.Pays = func(string) bool { return false } },
 		"paid for no account": func(c *CardStands) { c.Pays = nil },

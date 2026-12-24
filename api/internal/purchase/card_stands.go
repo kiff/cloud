@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -17,10 +18,10 @@ var ErrCardGone = errors.New("purchase: its Card doesn't buy this by itself now"
 type CardStands struct {
 	// Pays says for which accounts KIFF pays what a Card decides. Nil: none.
 	Pays func(tenant string) bool
-	// Rule is the Card in force that lets agent buy with action in currency, and its revision.
-	Rule func(ctx context.Context, tenant, agent, action, currency string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error)
-	// Page and Paused are the store's.
-	Page   func(ctx context.Context, tenant, caseID string, version int) (PayPage, error)
+	// Card is the Card of that id while it's in force, and its revision. It's found by its id, and not by the tool that pays:
+	// a relay serves that one by another name than the account's own, which the Card grants.
+	Card func(ctx context.Context, tenant, id string) (m mandate.Mandate, revision int, ok bool, err error)
+	// Paused is the store's.
 	Paused func(ctx context.Context, tenant, cardID string) (Paused, error)
 }
 
@@ -32,17 +33,17 @@ func (c *CardStands) Check(ctx context.Context, r Row) error {
 	if c == nil || c.Pays == nil || !c.Pays(k.Tenant) {
 		return gone("KIFF doesn't pay what a Card decides on this account")
 	}
-	page, err := c.Page(ctx, k.Tenant, k.CaseID, k.Version)
-	if err != nil {
-		return gone("its page couldn't be read")
+	alone := func(g mandate.Grant) bool {
+		return g.Purchase != nil && g.Purchase.Currency == k.Currency && g.Purchase.DecidesAlone()
 	}
-	card, revision, rule, ok, err := c.Rule(ctx, k.Tenant, k.Agent, page.PayTool(), k.Currency)
-	switch {
+	switch card, revision, ok, err := c.Card(ctx, k.Tenant, k.Card.ID); {
 	case err != nil:
 		return gone("the Card couldn't be read")
 	case !ok || card.ID != k.Card.ID || revision != k.Card.Version:
 		return gone("the Card changed or ended since")
-	case !rule.DecidesAlone():
+	case !card.HeldBy(k.Agent):
+		return gone("the Card is another agent's now")
+	case !slices.ContainsFunc(card.Grants, alone):
 		return gone("the Card asks for each purchase")
 	}
 	switch p, err := c.Paused(ctx, k.Tenant, k.Card.ID); {

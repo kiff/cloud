@@ -149,8 +149,8 @@ func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
 	if err := s.StartAlone(ctx, "t_acme", card.ID); err != nil {
 		t.Fatal(err)
 	}
-	s.Stands.Rule = func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
-		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+	s.Stands.Card = func(context.Context, string, string) (mandate.Mandate, int, bool, error) {
+		return mandate.Mandate{}, 0, false, nil
 	}
 	if got := s.Authorize(ctx, auth("iauth_gone", "ic_gone", 100)); got.Approved || got.Reason != DeclineCardGone {
 		t.Errorf("its Card ended: %+v", got)

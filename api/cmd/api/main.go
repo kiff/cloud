@@ -2483,7 +2483,7 @@ func newRouter(deps routerDeps) http.Handler {
 			store.Ceiling = pays.Ceiling
 			if deps.mandateStore != nil {
 				store.Stands = &purchase.CardStands{Pays: func(tenant string) bool { return tenants.Allows(tenant) && pays.Tenants.Allows(tenant) },
-					Rule: purchaseRules{deps.mandateStore}.PurchaseRule, Page: store.PageOf, Paused: store.PausedCard}
+					Card: purchaseRules{deps.mandateStore}.InForce, Paused: store.PausedCard}
 			}
 			go sweepPurchases(store, purchaseReleases(deps), deps.logger)
 			receiptsFor(store, deps.logger).Register(authed, mux)
@@ -5100,6 +5100,21 @@ func paysByCard(getenv func(string) string) func(tenant string) bool {
 
 // purchaseRules finds the Card a pay buys under, from the Cards in force.
 type purchaseRules struct{ store mandate.Store }
+
+// InForce is the Card of that id while it's in force, and its revision, as
+// PurchaseRule counts it.
+func (p purchaseRules) InForce(ctx context.Context, tenant, id string) (mandate.Mandate, int, bool, error) {
+	cards, err := p.store.List(ctx, tenant)
+	if err != nil {
+		return mandate.Mandate{}, 0, false, err
+	}
+	i := slices.IndexFunc(cards, func(m mandate.Mandate) bool { return m.ID == id && m.Active(time.Now()) })
+	if i < 0 {
+		return mandate.Mandate{}, 0, false, nil
+	}
+	revs, err := p.store.Revisions(ctx, tenant, id)
+	return cards[i], len(revs), err == nil, err
+}
 
 // PurchaseRule is the Card in force held by agent that grants action with a
 // purchase rule in currency, and its revision.

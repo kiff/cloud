@@ -248,7 +248,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	// From here the Card buys by itself up to its figure, at a shop its owner has bought from. Until the bank charged that first
 	// purchase the shop isn't known, so the next one still asks.
 	alone := map[string]any{"id": "card-e2e-ask", "subject": "agt_e2e", "domain": "gateway",
-		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "asks_above", "currency": "EUR", "alone_up_to": 5000, "per_month": 20000,
+		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "asks_above", "currency": "EUR", "alone_up_to": 5000, "per_month": 20000, "ways": rule["ways"],
 			"deliver_to": rule["deliver_to"], "categories": rule["categories"]}}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, alone); code != http.StatusCreated && code != http.StatusOK {
