@@ -1,0 +1,241 @@
+# app	tool	where the way in is taken out of its answer: signed, the fields it's in, and those whose link is kept
+airtable	AIRTABLE_GET_ATTACHMENT_INFO	in url
+asana	ASANA_GET_ATTACHMENT	in download_url, in view_url, kept permanent_url
+asana	ASANA_GET_TASK_ATTACHMENTS	in download_url, in view_url, kept permanent_url
+attio	ATTIO_GET_CALL_RECORDING	in video_url, kept web_url
+bexio	BEXIO_GET_INVOICE	in network_link
+bexio	BEXIO_GET_INVOICE_PDF	signed
+bexio	BEXIO_GET_INVOICE_REMINDER_PDF	signed
+bexio	BEXIO_GET_ORDER	in network_link
+bexio	BEXIO_GET_QUOTE	in network_link
+bexio	BEXIO_LIST_INVOICES	in network_link
+bexio	BEXIO_LIST_ORDERS	in network_link
+bexio	BEXIO_LIST_QUOTES	in network_link
+bexio	BEXIO_SEARCH_INVOICES	in network_link
+bexio	BEXIO_SEARCH_ORDERS	in network_link
+bexio	BEXIO_SEARCH_QUOTES	in network_link
+bitbucket	BITBUCKET_DOWNLOAD_REPOSITORY_ARCHIVE	signed
+box	BOX_DOWNLOAD_FILE	signed
+box	BOX_DOWNLOAD_ZIP_ARCHIVE	signed
+box	BOX_GET_FILE_THUMBNAIL	signed
+calendly	CALENDLY_GET_EVENT_INVITEE	in cancel_url, in reschedule_url, kept uri, kept event, kept old_invitee, kept new_invitee, kept pagination
+calendly	CALENDLY_LIST_EVENT_INVITEES	in cancel_url, in reschedule_url, kept uri, kept event, kept old_invitee, kept new_invitee, kept pagination
+canva	CANVA_GET_DESIGN_EXPORT_JOB_RESULT	in urls
+clickup	CLICKUP_GET_TASK	in attachments.url, in url_w_query, in url_w_host, in thumbnail_small, in thumbnail_medium, in thumbnail_large, kept url, kept subtasks.url
+confluence	CONFLUENCE_DOWNLOAD_ATTACHMENT	signed
+dropbox	DROPBOX_DOWNLOAD_ZIP	signed
+dropbox	DROPBOX_GET_FILE_PREVIEW	signed
+dropbox	DROPBOX_GET_SHARED_LINK_FILE	signed
+dropbox	DROPBOX_GET_THUMBNAIL	signed
+dropbox	DROPBOX_GET_THUMBNAIL_V2	signed
+dropbox	DROPBOX_READ_FILE	signed
+excel	EXCEL_DOWNLOAD_WORKBOOK	signed
+excel	EXCEL_LIST_DRIVE_ITEM_CHILDREN	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+excel	EXCEL_LIST_DRIVE_ITEM_VERSIONS	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+excel	EXCEL_LIST_FILES	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+excel	EXCEL_SEARCH_FILES	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+figma	FIGMA_DISCOVER_FIGMA_RESOURCES	in thumbnailUrl
+figma	FIGMA_DOWNLOAD_FIGMA_IMAGES	signed
+figma	FIGMA_GET_COMPONENT2	in thumbnailUrl
+figma	FIGMA_GET_COMPONENT_SET	in thumbnailUrl
+figma	FIGMA_GET_FILES_IN_A_PROJECT	in thumbnailUrl
+figma	FIGMA_GET_FILE_COMPONENTS	in thumbnailUrl
+figma	FIGMA_GET_FILE_COMPONENT_SETS	in thumbnailUrl
+figma	FIGMA_GET_FILE_JSON	in thumbnailUrl
+figma	FIGMA_GET_FILE_METADATA	in thumbnailUrl
+figma	FIGMA_GET_FILE_NODES	in thumbnailUrl
+figma	FIGMA_GET_FILE_STYLES	in thumbnailUrl
+figma	FIGMA_GET_IMAGE_FILLS	in images
+figma	FIGMA_GET_STYLE	in thumbnailUrl
+figma	FIGMA_GET_TEAM_COMPONENTS	in thumbnailUrl
+figma	FIGMA_GET_TEAM_COMPONENT_SETS	in thumbnailUrl
+figma	FIGMA_GET_TEAM_STYLES	in thumbnailUrl
+figma	FIGMA_GET_VERSIONS_OF_A_FILE	in thumbnailUrl
+figma	FIGMA_RENDER_IMAGES_OF_FILE_NODES	in images
+freshdesk	FRESHDESK_GET_FOLDER_RESPONSES	in attachment_url, in thumb_url
+freshdesk	FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS	in attachment_url, in thumb_url
+freshdesk	FRESHDESK_VIEW_A_CANNED_RESPONSE	in attachment_url, in thumb_url
+freshdesk	FRESHDESK_VIEW_TICKET	in attachment_url, in thumb_url
+github	GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB	signed
+github	GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS	signed
+github	GITHUB_DOWNLOAD_AN_ARTIFACT	signed
+github	GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_TAR	signed
+github	GITHUB_DOWNLOAD_A_REPOSITORY_ARCHIVE_ZIP	signed
+github	GITHUB_DOWNLOAD_JOB_LOGS_FOR_A_WORKFLOW_RUN	signed
+github	GITHUB_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS	signed
+github	GITHUB_DOWNLOAD_WORKFLOW_RUN_LOGS	signed
+github	GITHUB_GET_A_REPOSITORY_README	in download_url, kept url, kept html_url, kept git_url, kept _links
+github	GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY	in download_url, kept url, kept html_url, kept git_url, kept _links
+github	GITHUB_GET_RAW_REPOSITORY_CONTENT	signed
+github	GITHUB_GET_REPOSITORY_CONTENT	in download_url, kept url, kept html_url, kept git_url, kept _links
+gmail	GMAIL_GET_ATTACHMENT	signed
+googlecalendar	GOOGLECALENDAR_EVENTS_GET	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlecalendar	GOOGLECALENDAR_EVENTS_INSTANCES	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlecalendar	GOOGLECALENDAR_EVENTS_LIST	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlecalendar	GOOGLECALENDAR_EVENTS_LIST_ALL_CALENDARS	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlecalendar	GOOGLECALENDAR_FIND_EVENT	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googledocs	GOOGLEDOCS_EXPORT_DOCUMENT_AS_PDF	signed
+googledrive	GOOGLEDRIVE_DOWNLOAD_FILE	signed
+googledrive	GOOGLEDRIVE_DOWNLOAD_FILE_OPERATION	signed
+googledrive	GOOGLEDRIVE_DOWNLOAD_FILE_REVISION	signed
+googledrive	GOOGLEDRIVE_EXPORT_GOOGLE_WORKSPACE_FILE	signed
+googledrive	GOOGLEDRIVE_GET_PRESENTATION_PAGE_THUMBNAIL	in contentUrl
+googlephotos	GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS	in baseUrl, kept productUrl
+googlephotos	GOOGLEPHOTOS_GET_ALBUM	in coverPhotoBaseUrl, in shareInfo, kept productUrl
+googlephotos	GOOGLEPHOTOS_GET_MEDIA_ITEM_DOWNLOAD	signed
+googlephotos	GOOGLEPHOTOS_LIST_ALBUMS	in coverPhotoBaseUrl, in shareInfo, kept productUrl
+googlephotos	GOOGLEPHOTOS_LIST_MEDIA_ITEMS	in baseUrl, kept productUrl
+googlephotos	GOOGLEPHOTOS_SEARCH_MEDIA_ITEMS	in baseUrl, kept productUrl
+googlesheets	GOOGLESHEETS_EXPORT_DRIVE_FILE	signed
+googlesheets	GOOGLESHEETS_EXPORT_SHEET_AS_PDF	signed
+googlesuper	GOOGLESUPER_BATCH_GET_MEDIA_ITEMS	in baseUrl, kept productUrl
+googlesuper	GOOGLESUPER_DOWNLOAD_FILE	signed
+googlesuper	GOOGLESUPER_DOWNLOAD_FILE_OPERATION	signed
+googlesuper	GOOGLESUPER_DOWNLOAD_FILE_REVISION	signed
+googlesuper	GOOGLESUPER_EVENTS_GET	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlesuper	GOOGLESUPER_EVENTS_INSTANCES	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlesuper	GOOGLESUPER_EVENTS_LIST	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlesuper	GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlesuper	GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF	signed
+googlesuper	GOOGLESUPER_EXPORT_DRIVE_FILE	signed
+googlesuper	GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE	signed
+googlesuper	GOOGLESUPER_EXPORT_SHEET_AS_PDF	signed
+googlesuper	GOOGLESUPER_FIND_EVENT	in hangoutLink, in entryPoints.password, kept htmlLink, kept fileUrl
+googlesuper	GOOGLESUPER_GET_ALBUM	in coverPhotoBaseUrl, in shareInfo, kept productUrl
+googlesuper	GOOGLESUPER_GET_ATTACHMENT	signed
+googlesuper	GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD	signed
+googlesuper	GOOGLESUPER_GET_PAGE_THUMBNAIL2	in contentUrl
+googlesuper	GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL	in contentUrl
+googlesuper	GOOGLESUPER_LIST_ALBUMS	in coverPhotoBaseUrl, in shareInfo, kept productUrl
+googlesuper	GOOGLESUPER_LIST_MEDIA_ITEMS	in baseUrl, kept productUrl
+googlesuper	GOOGLESUPER_SEARCH_MEDIA_ITEMS	in baseUrl, kept productUrl
+highlevel_location	HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_GET_AFFILIATE	in w8Form, in w9Form, kept websiteUrl, kept facebookUrl, kept instagramUrl, kept linkedInUrl, kept twitterUrl, kept youtubeUrl, kept avatar
+highlevel_location	HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_AFFILIATES	in w8Form, in w9Form, kept websiteUrl, kept facebookUrl, kept instagramUrl, kept linkedInUrl, kept twitterUrl, kept youtubeUrl, kept avatar
+highlevel_location	HIGHLEVEL_LOCATION_AFFILIATE_MANAGER_LIST_PAYOUTS	in w8Form, in w9Form, kept websiteUrl, kept facebookUrl, kept instagramUrl, kept linkedInUrl, kept twitterUrl, kept youtubeUrl, kept avatar
+hubspot	HUBSPOT_DOWNLOAD_CMS_SOURCE_FILE	signed
+intercom	INTERCOM_GET_CONVERSATION	in attachments.url, kept pages
+intercom	INTERCOM_GET_TICKET	in attachments.url, in ticket_attributes.url, kept pages
+intercom	INTERCOM_LIST_CONVERSATIONS	in attachments.url, kept pages
+intercom	INTERCOM_SEARCH_CONVERSATIONS	in attachments.url, kept pages
+intercom	INTERCOM_SEARCH_TICKETS	in attachments.url, in ticket_attributes.url, kept pages
+jira	JIRA_GET_ATTACHMENT	signed
+linkedin	LINKEDIN_GET_IMAGE	in downloadUrl
+linkedin	LINKEDIN_GET_IMAGES	in downloadUrl
+linkedin	LINKEDIN_GET_VIDEOS	in downloadUrl, in thumbnail
+mailchimp	MAILCHIMP_GET_ACCOUNT_EXPORT_INFO	in download_url, kept _links
+mailchimp	MAILCHIMP_GET_BATCH_OPERATION_STATUS	in response_body_url, kept _links
+mailchimp	MAILCHIMP_GET_FILE	in full_size_url, in thumbnail_url, kept _links
+mailchimp	MAILCHIMP_LIST_ACCOUNT_EXPORTS	in download_url, kept _links
+mailchimp	MAILCHIMP_LIST_BATCH_REQUESTS	in response_body_url, kept _links
+mailchimp	MAILCHIMP_LIST_STORED_FILES	in full_size_url, in thumbnail_url, kept _links
+microsoft_teams	MICROSOFT_TEAMS_DOWNLOAD_CHANNEL_MESSAGE_HOSTED_CONTENT	signed
+microsoft_teams	MICROSOFT_TEAMS_DOWNLOAD_CHAT_MESSAGE_HOSTED_CONTENT	signed
+microsoft_teams	MICROSOFT_TEAMS_DOWNLOAD_DRIVE_ITEM	signed
+microsoft_teams	MICROSOFT_TEAMS_DOWNLOAD_SHARED_DRIVE_ITEM	signed
+microsoft_teams	MICROSOFT_TEAMS_GET_MEETING_RECORDING_CONTENT	signed
+microsoft_teams	MICROSOFT_TEAMS_GET_MY_PROFILE_PHOTO	signed
+microsoft_teams	MICROSOFT_TEAMS_GET_SHARED_DRIVE_ITEM	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+monday	MONDAY_GET_ASSETS	in public_url, in url_thumbnail, kept url
+moneybird	MONEYBIRD_DOWNLOAD_DOCUMENT_ATTACHMENT	signed
+moneybird	MONEYBIRD_FILTER_CONTACTS	in sales_invoices_url
+moneybird	MONEYBIRD_GET_CONTACT	in sales_invoices_url
+moneybird	MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID	in sales_invoices_url
+moneybird	MONEYBIRD_GET_DOCUMENT	in sales_invoices_url
+moneybird	MONEYBIRD_GET_EXTERNAL_SALES_INVOICE	in sales_invoices_url
+moneybird	MONEYBIRD_GET_SALES_INVOICE	in url, in payment_url, in public_view_code, in sales_invoices_url
+moneybird	MONEYBIRD_LIST_PURCHASE_INVOICES	in sales_invoices_url
+moneybird	MONEYBIRD_LIST_SALES_INVOICES	in url, in payment_url, in public_view_code, in sales_invoices_url
+notion	NOTION_GET_PAGE_MARKDOWN	signed
+one_drive	ONE_DRIVE_DOWNLOAD_FILE	signed
+one_drive	ONE_DRIVE_DOWNLOAD_FILE_BY_PATH	signed
+one_drive	ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT	signed
+one_drive	ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL	signed
+one_drive	ONE_DRIVE_DOWNLOAD_ITEM_VERSION	signed
+one_drive	ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH	signed
+one_drive	ONE_DRIVE_GET_FOLLOWED_ITEM	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+one_drive	ONE_DRIVE_GET_ITEM_VERSIONS	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+one_drive	ONE_DRIVE_GET_SHARE	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink, kept driveItem.webUrl, kept items.webUrl
+one_drive	ONE_DRIVE_ONEDRIVE_FIND_FILE	in @microsoft.graph.downloadUrl, in @content.downloadUrl, in downloadUrl, kept webUrl, kept @odata.nextLink
+outlook	OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT	signed
+outlook	OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT	signed
+outlook	OUTLOOK_DOWNLOAD_PROFILE_PHOTO	signed
+outlook	OUTLOOK_GET_ME_CONTACT_PHOTO	signed
+pipedrive	PIPEDRIVE_DOWNLOAD_FILE	signed
+pipedrive	PIPEDRIVE_GET_PRODUCT_IMAGES	in public_url
+quickbooks	QUICKBOOKS_GET_ATTACHABLE	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_GET_CHANGED_ENTITIES	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_GET_CREDIT_MEMO_PDF	signed
+quickbooks	QUICKBOOKS_GET_ESTIMATE_PDF	signed
+quickbooks	QUICKBOOKS_GET_INVOICE_PDF	signed
+quickbooks	QUICKBOOKS_GET_PURCHASE_ORDER_PDF	signed
+quickbooks	QUICKBOOKS_GET_SALESRECEIPT_PDF	signed
+quickbooks	QUICKBOOKS_LIST_DEPARTMENTS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_ACCOUNT	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_ACCOUNTS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_ATTACHABLE	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_BILLS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_CUSTOMERS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_ENTITIES	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_ESTIMATES	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_INVOICES	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_ITEMS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_PAYMENTS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+quickbooks	QUICKBOOKS_QUERY_VENDORS	in TempDownloadUri, in ThumbnailTempDownloadUri, in InvoiceLink
+salesforce	SALESFORCE_DOWNLOAD_ATTACHMENT_BODY	signed
+salesforce	SALESFORCE_DOWNLOAD_FILE_RENDITION	signed
+salesforce	SALESFORCE_GET_ENHANCED_NOTE_CONTENT	signed
+salesforce	SALESFORCE_GET_FILE_CONTENT	signed
+salesforce	SALESFORCE_GET_RICH_TEXT_IMAGE	signed
+shopify	SHOPIFY_GET_CUSTOMER_ORDERS	in order_status_url, in token, in checkout_token, in cart_token, in receipt, in landing_site, in referring_site
+shopify	SHOPIFY_GET_DRAFT_ORDER	in invoice_url, in order_status_url, in token, in checkout_token, in cart_token, in landing_site, in referring_site
+shopify	SHOPIFY_GET_ORDER	in order_status_url, in token, in checkout_token, in cart_token, in receipt, in landing_site, in referring_site
+shopify	SHOPIFY_GET_ORDERS_WITH_FILTERS	in order_status_url, in token, in checkout_token, in cart_token, in receipt, in landing_site, in referring_site
+shopify	SHOPIFY_LIST_DRAFT_ORDERS	in invoice_url, in order_status_url, in token, in checkout_token, in cart_token, in landing_site, in referring_site
+stripe	STRIPE_DOWNLOAD_FILE_CONTENTS	signed
+stripe	STRIPE_DOWNLOAD_QUOTE_PDF	signed
+stripe	STRIPE_GET_FILES_FILE	in links.url, kept url
+stripe	STRIPE_GET_INVOICES_INVOICE	in hosted_invoice_url, in invoice_pdf, in receipt_url, in next_action, in client_secret
+stripe	STRIPE_LIST_FILES	in links.url, kept url
+stripe	STRIPE_LIST_INVOICES	in hosted_invoice_url, in invoice_pdf, in receipt_url, in next_action, in client_secret
+stripe	STRIPE_SEARCH_INVOICES	in hosted_invoice_url, in invoice_pdf, in receipt_url, in next_action, in client_secret
+supabase	SUPABASE_DOWNLOAD_PRIVATE_OBJECT	signed
+supabase	SUPABASE_DOWNLOAD_PUBLIC_OBJECT	signed
+supabase	SUPABASE_DOWNLOAD_SIGNED_OBJECT	signed
+supabase	SUPABASE_DOWNLOAD_STORAGE_OBJECT	signed
+supabase	SUPABASE_RENDER_AUTHENTICATED_IMAGE	signed
+supabase	SUPABASE_RENDER_SIGNED_IMAGE	signed
+typeform	TYPEFORM_GET_ALL_RESPONSE_FILES	signed
+whatsapp	WHATSAPP_DOWNLOAD_MEDIA	signed
+whatsapp	WHATSAPP_GET_FLOW_ASSETS	in download_url
+wrike	WRIKE_GET_ATTACHMENTS_DOWNLOAD	signed
+wrike	WRIKE_GET_ATTACHMENTS_URL	in url
+youtube	YOUTUBE_LOAD_CAPTIONS	signed
+zendesk	ZENDESK_DOWNLOAD_ATTACHMENT	signed
+zendesk	ZENDESK_DOWNLOAD_CUSTOM_OBJECT_RECORD_ATTACHMENT	signed
+zendesk	ZENDESK_GET_ATTACHMENT	in content_url, in mapped_content_url, kept url, kept html_url, kept next_page, kept previous_page
+zendesk	ZENDESK_GET_REQUESTS_COMMENT	in content_url, in mapped_content_url, kept url, kept html_url, kept next_page, kept previous_page
+zendesk	ZENDESK_GET_REQUEST_COMMENTS	in content_url, in mapped_content_url, kept url, kept html_url, kept next_page, kept previous_page
+zendesk	ZENDESK_GET_TICKET_COMMENTS	in content_url, in mapped_content_url, kept url, kept html_url, kept next_page, kept previous_page
+zoho	ZOHO_DOWNLOAD_RECORD_ATTACHMENT	signed
+zoho	ZOHO_DOWNLOAD_RECORD_EMAIL_ATTACHMENT	signed
+zoho	ZOHO_DOWNLOAD_RECORD_PHOTO	signed
+zoho_books	ZOHO_BOOKS_BULK_EXPORT_INVOICES_PDF	signed
+zoho_books	ZOHO_BOOKS_BULK_PRINT_INVOICES	signed
+zoho_books	ZOHO_BOOKS_EXPORT_BULK_ESTIMATES_PDF	signed
+zoho_books	ZOHO_BOOKS_EXPORT_SALES_ORDERS_PDF	signed
+zoho_books	ZOHO_BOOKS_GET_BILL_ATTACHMENT	signed
+zoho_books	ZOHO_BOOKS_GET_DOCUMENT	signed
+zoho_books	ZOHO_BOOKS_GET_EXPENSE_RECEIPT	signed
+zoho_books	ZOHO_BOOKS_GET_INVOICE_ATTACHMENT	signed
+zoho_books	ZOHO_BOOKS_GET_SALES_ORDER_ATTACHMENT	signed
+zoho_books	ZOHO_BOOKS_PRINT_BULK_ESTIMATES	signed
+zoho_books	ZOHO_BOOKS_PRINT_BULK_SALES_ORDERS	signed
+zoho_invoice	ZOHO_INVOICE_EXPORT_INVOICES_BULK	signed
+zoho_invoice	ZOHO_INVOICE_GET_INVOICE_ATTACHMENT	signed
+zoho_invoice	ZOHO_INVOICE_PRINT_ESTIMATES	signed
+zoho_invoice	ZOHO_INVOICE_PRINT_INVOICES	signed
+zoom	ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE	signed
+zoom	ZOOM_DOWNLOAD_RECORDING_FILE	signed
+zoom	ZOOM_DOWNLOAD_WHITEBOARD_EXPORT	signed
+zoom	ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY	signed
+zoom	ZOOM_GET_MEETING_TRANSCRIPT	signed

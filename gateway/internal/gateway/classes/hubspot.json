@@ -260,7 +260,7 @@
    "class": "irreversible",
    "kind": "irreversible",
    "does": "held",
-   "why": "Held: answers workflow definitions by flow id (POST /automation/v4/flows/batch/read). In HubSpot's reference a webhook action's auth settings name the secret (secretName) and never hold its value, and a custom code action lists secretNames beside its source code, so the answer carries no stored secret; the URLs, query parameters and code are the account's own content, as written in the workflow. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it."
+   "why": "Held: answers whole workflows by flow id (POST /automation/v4/flows/batch/read): the source code of their custom code actions and the addresses their webhooks call, as somebody wrote them. HubSpot names its stored secrets and never answers their value, but a key written into the code or into an address comes out as it stands, and nothing here can know one there. Held by review, a Card's count answers it."
   },
   {
    "name": "HUBSPOT_BATCH_READ_WORKFLOW_ID_MAPPINGS",
