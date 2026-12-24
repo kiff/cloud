@@ -1,12 +1,12 @@
 package pages
 
-// bankDataWords is the item for bank data from a connected bank, per language,
-// in /privacy's categories of personal data and /tafs/privacy's list of what
-// tafs collects: its label and its text. Connecting a bank isn't offered to
-// customers, and the item names no bank. It says that nothing is read from
-// a customer's bank. Before connecting a bank opens to
-// customers, this text changes in the same change to say what a taf reads
-// there, from the scopes that bank's connection asks for.
+// bankDataWords is the item for bank data, per language, in /privacy's
+// categories of personal data and /tafs/privacy's list of what tafs collects:
+// its label and its text. No bank, nor any other account that holds a person's
+// own money, can be connected (planque refuses each way in since 24 December
+// 2026), so the item names no bank and says a taf reads nothing there. A
+// connection's record made before that day is said where tafs/privacy speaks
+// of connection records.
 type bankDataItem struct{ Label, Text string }
 
 func bankDataWords(lang string) bankDataItem {
@@ -17,53 +17,53 @@ func bankDataWords(lang string) bankDataItem {
 }
 
 var bankDataText = map[string]bankDataItem{
-	"en":    {"Your bank:", "connecting a bank isn't open to customers yet. Before it opens, this item will say exactly what a taf can read there, and nothing is read from a customer's bank until then."},
-	"de":    {"Deine Bank:", "Eine Bank zu verbinden, ist für Kunden noch nicht möglich. Bevor es möglich wird, sagt dieser Punkt genau, was ein taf dort lesen kann, und bis dahin wird nichts aus der Bank eines Kunden gelesen."},
-	"es":    {"Tu banco:", "conectar un banco aún no está abierto a los clientes. Antes de que se abra, este punto dirá exactamente qué puede leer allí un taf, y hasta entonces no se lee nada del banco de ningún cliente."},
-	"fr":    {"Votre banque :", "la connexion d'une banque n'est pas encore ouverte aux clients. Avant son ouverture, ce point dira précisément ce qu'un taf peut y lire, et rien n'est lu dans la banque d'un client d'ici là."},
-	"it":    {"La tua banca:", "collegare una banca non è ancora aperto ai clienti. Prima che lo sia, questo punto dirà esattamente cosa può leggere lì un taf, e fino ad allora non si legge nulla dalla banca di nessun cliente."},
-	"nl":    {"Je bank:", "een bank koppelen is nog niet open voor klanten. Voordat het opengaat, zegt dit punt precies wat een taf daar kan lezen, en tot dan wordt er niets uit de bank van een klant gelezen."},
-	"pl":    {"Twój bank:", "połączenie banku nie jest jeszcze dostępne dla klientów. Zanim będzie, ten punkt powie dokładnie, co taf może tam czytać, a do tego czasu nic nie jest czytane z banku żadnego klienta."},
-	"pt":    {"O seu banco:", "ligar um banco ainda não está aberto aos clientes. Antes de abrir, este ponto dirá exatamente o que um taf pode ler lá, e até lá nada é lido do banco de nenhum cliente."},
-	"pt-br": {"Seu banco:", "conectar um banco ainda não está aberto para clientes. Antes de abrir, este item vai dizer exatamente o que um taf pode ler lá, e até lá nada é lido do banco de nenhum cliente."},
-	"ko":    {"사용자의 은행:", "은행 연결은 아직 고객에게 열려 있지 않습니다. 열리기 전에 이 항목에서 taf가 그곳에서 무엇을 읽을 수 있는지 정확히 알려 드리며, 그때까지 고객의 은행에서는 아무것도 읽지 않습니다."},
-	"ja":    {"あなたの銀行：", "銀行の接続は、まだお客様に提供していません。提供を始める前に、tafがそこで何を読めるかをこの項目で正確にお知らせします。それまでお客様の銀行からは何も読みません。"},
-	"et":    {"Teie pank:", "panga ühendamine ei ole klientidele veel avatud. Enne avamist ütleb see punkt täpselt, mida taf seal lugeda saab, ja seni ei loeta ühegi kliendi pangast midagi."},
-	"ar":    {"مصرفك:", "ربط مصرف غير متاح للعملاء بعد. قبل إتاحته، سيذكر هذا البند بدقة ما يمكن لـ taf أن يقرأه هناك، ولا يُقرأ أي شيء من مصرف أي عميل حتى ذلك الحين."},
-	"az":    {"Bankınız:", "bankın qoşulması hələ müştərilər üçün açıq deyil. Açılmazdan əvvəl bu bənd taf-ın orada nəyi oxuya biləcəyini dəqiq bildirəcək və o vaxta qədər heç bir müştərinin bankından heç nə oxunmur."},
-	"bg":    {"Вашата банка:", "свързването на банка още не е отворено за клиенти. Преди да бъде отворено, тази точка ще казва точно какво може да чете taf там, а дотогава нищо не се чете от банката на клиент."},
-	"bn":    {"আপনার ব্যাংক:", "কোনো ব্যাংক সংযুক্ত করা এখনও গ্রাহকদের জন্য খোলা নয়। খোলার আগে এই অংশে ঠিক কী একটি taf সেখানে পড়তে পারে তা বলা থাকবে, আর ততদিন কোনো গ্রাহকের ব্যাংক থেকে কিছুই পড়া হয় না।"},
-	"ca":    {"El vostre banc:", "connectar un banc encara no està obert als clients. Abans que s'obri, aquest punt dirà exactament què hi pot llegir un taf, i fins aleshores no es llegeix res del banc de cap client."},
-	"cs":    {"Vaše banka:", "připojení banky zatím není zákazníkům otevřené. Než se otevře, tento bod přesně řekne, co tam taf může číst, a do té doby se z banky žádného zákazníka nic nečte."},
-	"dv":    {"ތިބާގެ ބޭންކު:", "ބޭންކެއް ގުޅުމަކީ އަދި ކަސްޓަމަރުންނަށް ހުޅުވާލާފައިވާ ކަމެއް ނޫން. ހުޅުވާލުމުގެ ކުރިން، taf އަކަށް އެތަނުން ކިޔޭނީ ކޮންކަމެއްކަން މި ބައިގައި ތަފްސީލުކޮށް ބުނާނެ، އަދި އެހިނދަކާހިސާބަށް އެއްވެސް ކަސްޓަމަރެއްގެ ބޭންކުން އެއްވެސް އެއްޗެއް ނުކިޔޭނެ."},
-	"dz":    {"ཁྱོད་ཀྱི་དངུལ་ཁང་:", "དངུལ་ཁང་མཐུད་ནི་འདི་ ད་ལྟོ་ཚུན་ཚོད་ ཉོ་མཁན་ཚུ་གི་དོན་ལུ་ ཁ་ཕྱེ་མ་ཚར། ཁ་མ་ཕྱེ་བའི་ཧེ་མ་ taf གིས་ དེ་ཁར་ག་ཅི་ལྷག་ཚུགས་ག་ དོན་ཚན་འདི་ནང་ ངེས་ཏིག་སྦེ་ སླབ་འོང་། དེ་ཚུན་ཚོད་ ཉོ་མཁན་ག་གི་དངུལ་ཁང་ལས་ཡང་ ག་ཅི་ཡང་ མི་ལྷག"},
-	"el":    {"Η τράπεζά σας:", "η σύνδεση μιας τράπεζας δεν είναι ακόμη ανοιχτή στους πελάτες. Πριν ανοίξει, αυτό το σημείο θα λέει ακριβώς τι μπορεί να διαβάσει εκεί ένα taf, και ως τότε δεν διαβάζεται τίποτα από την τράπεζα κανενός πελάτη."},
-	"he":    {"הבנק שלך:", "חיבור בנק עדיין אינו פתוח ללקוחות. לפני שייפתח, הסעיף הזה יאמר בדיוק מה taf יכול לקרוא שם, ועד אז לא נקרא דבר מהבנק של לקוח כלשהו."},
-	"hi":    {"आपका बैंक:", "किसी बैंक को जोड़ना अभी ग्राहकों के लिए खुला नहीं है। खुलने से पहले यह बिंदु ठीक-ठीक बताएगा कि एक taf वहाँ क्या पढ़ सकता है, और तब तक किसी ग्राहक के बैंक से कुछ भी नहीं पढ़ा जाता।"},
-	"hr":    {"Vaša banka:", "povezivanje banke još nije otvoreno za kupce. Prije otvaranja ova će stavka točno reći što taf ondje može čitati, a do tada se iz banke nijednog kupca ništa ne čita."},
-	"hu":    {"Az Ön bankja:", "egy bank összekapcsolása még nem érhető el az ügyfelek számára. Mielőtt elérhető lesz, ez a pont pontosan megmondja, mit olvashat ott egy taf, és addig egyetlen ügyfél bankjából sem olvasunk semmit."},
-	"hy":    {"Ձեր բանկը.", "բանկի միացումը դեռ բաց չէ հաճախորդների համար։ Մինչ այն կբացվի, այս կետը ճշգրիտ կասի, թե taf-ը ինչ կարող է կարդալ այնտեղ, և մինչ այդ ոչ մի հաճախորդի բանկից ոչինչ չի կարդացվում։"},
-	"id":    {"Bank Anda:", "menghubungkan bank belum dibuka untuk pelanggan. Sebelum dibuka, poin ini akan menyebutkan dengan tepat apa yang dapat dibaca taf di sana, dan sampai saat itu tidak ada yang dibaca dari bank pelanggan mana pun."},
-	"ka":    {"თქვენი ბანკი:", "ბანკის დაკავშირება კლიენტებისთვის ჯერ არ არის ხელმისაწვდომი. მანამდე ეს პუნქტი ზუსტად იტყვის, რისი წაკითხვა შეუძლია იქ taf-ს, და მანამდე არცერთი კლიენტის ბანკიდან არაფერი იკითხება."},
-	"km":    {"ធនាគាររបស់អ្នក៖", "ការភ្ជាប់ធនាគារ មិនទាន់បើកសម្រាប់អតិថិជននៅឡើយទេ។ មុនពេលបើក ចំណុចនេះនឹងប្រាប់ឲ្យច្បាស់ថា taf អាចអានអ្វីខ្លះនៅទីនោះ ហើយរហូតដល់ពេលនោះ គ្មានអ្វីត្រូវបានអានពីធនាគាររបស់អតិថិជនណាម្នាក់ទេ។"},
-	"lo":    {"ທະນາຄານຂອງທ່ານ:", "ການເຊື່ອມຕໍ່ທະນາຄານ ຍັງບໍ່ທັນເປີດໃຫ້ລູກຄ້າ. ກ່ອນເປີດ, ຂໍ້ນີ້ຈະບອກຢ່າງຊັດເຈນວ່າ taf ສາມາດອ່ານຫຍັງໄດ້ຢູ່ທີ່ນັ້ນ, ແລະຈົນກວ່າຈະຮອດເວລານັ້ນ ຈະບໍ່ມີການອ່ານຫຍັງຈາກທະນາຄານຂອງລູກຄ້າຄົນໃດເລີຍ."},
-	"lt":    {"Jūsų bankas:", "banko prijungimas klientams dar neatvertas. Prieš jį atveriant, šis punktas tiksliai nurodys, ką taf ten gali skaityti, o iki tol iš jokio kliento banko nieko neskaitoma."},
-	"lv":    {"Jūsu banka:", "bankas pievienošana klientiem vēl nav atvērta. Pirms tā tiks atvērta, šis punkts precīzi pateiks, ko taf tur var lasīt, un līdz tam no neviena klienta bankas nekas netiek lasīts."},
-	"mk":    {"Вашата банка:", "поврзувањето банка сѐ уште не е отворено за клиентите. Пред да се отвори, оваа точка точно ќе каже што може taf да чита таму, а дотогаш ништо не се чита од банката на ниеден клиент."},
-	"mn":    {"Таны банк:", "банк холбох нь харилцагчдад хараахан нээгдээгүй байна. Нээгдэхээс өмнө taf тэндээс юу уншиж болохыг энэ зүйлд яг тодорхой хэлнэ, тэр болтол ямар ч харилцагчийн банкнаас юу ч уншихгүй."},
-	"ne":    {"तपाईंको बैंक:", "बैंक जोड्ने सुविधा अझै ग्राहकहरूका लागि खुला छैन। खुल्नुअघि यो बुँदाले taf ले त्यहाँ के पढ्न सक्छ भनेर ठ्याक्कै बताउनेछ, र त्यतिन्जेल कुनै पनि ग्राहकको बैंकबाट केही पनि पढिँदैन।"},
-	"ro":    {"Banca ta:", "conectarea unei bănci nu este încă deschisă clienților. Înainte să se deschidă, acest punct va spune exact ce poate citi acolo un taf, iar până atunci nu se citește nimic din banca niciunui client."},
-	"si":    {"ඔබේ බැංකුව:", "බැංකුවක් සම්බන්ධ කිරීම තවම පාරිභෝගිකයින්ට විවෘත කර නැත. එය විවෘත කිරීමට පෙර, taf එකකට එහි කියවිය හැක්කේ කුමක්දැයි මෙම කොටසේ නිශ්චිතව සඳහන් කරනු ඇත, එතෙක් කිසිදු පාරිභෝගිකයෙකුගේ බැංකුවකින් කිසිවක් කියවනු නොලැබේ."},
-	"sk":    {"Vaša banka:", "pripojenie banky zatiaľ nie je zákazníkom otvorené. Pred jeho otvorením tento bod presne povie, čo tam taf môže čítať, a dovtedy sa z banky žiadneho zákazníka nič nečíta."},
-	"sl":    {"Vaša banka:", "povezava banke za stranke še ni odprta. Preden bo odprta, bo ta točka natančno povedala, kaj lahko taf tam bere, do takrat pa se iz banke nobene stranke nič ne bere."},
-	"sq":    {"Banka juaj:", "lidhja e një banke ende nuk është e hapur për klientët. Para se të hapet, kjo pikë do të thotë saktësisht çfarë mund të lexojë atje një taf, dhe deri atëherë nuk lexohet asgjë nga banka e asnjë klienti."},
-	"sr":    {"Vaša banka:", "povezivanje banke još nije otvoreno za kupce. Pre nego što se otvori, ova stavka će tačno reći šta taf tamo može da čita, a do tada se iz banke nijednog kupca ništa ne čita."},
-	"ta":    {"உங்கள் வங்கி:", "வங்கியை இணைப்பது இன்னும் வாடிக்கையாளர்களுக்குத் திறக்கப்படவில்லை. திறக்கப்படுவதற்கு முன், ஒரு taf அங்கு என்ன படிக்க முடியும் என்பதை இந்தப் பகுதி துல்லியமாகச் சொல்லும்; அதுவரை எந்த வாடிக்கையாளரின் வங்கியிலிருந்தும் எதுவும் படிக்கப்படாது."},
-	"tg":    {"Бонки шумо:", "пайваст кардани бонк ҳоло барои мизоҷон кушода нест. Пеш аз кушода шудан, ин банд дақиқ мегӯяд, ки taf дар он ҷо чиро хонда метавонад, ва то он вақт аз бонки ягон мизоҷ чизе хонда намешавад."},
-	"th":    {"ธนาคารของคุณ:", "การเชื่อมต่อธนาคารยังไม่เปิดให้ลูกค้าใช้ ก่อนเปิด ข้อนี้จะบอกอย่างชัดเจนว่า taf อ่านอะไรได้บ้างที่นั่น และจนถึงตอนนั้นจะไม่มีการอ่านข้อมูลใดจากธนาคารของลูกค้าเลย"},
-	"tk":    {"Siziň bankyňyz:", "bankyň birikdirilmegi entek müşderiler üçin açyk däl. Açylmazdan öň bu bent taf-yň ol ýerde näme okap biljekdigini takyk aýdar, şoňa çenli hiç bir müşderiniň bankyndan hiç zat okalmaýar."},
-	"tr":    {"Bankanız:", "bir bankayı bağlamak henüz müşterilere açık değil. Açılmadan önce bu madde, bir taf'ın orada neyi okuyabileceğini tam olarak söyleyecek; o zamana kadar hiçbir müşterinin bankasından hiçbir şey okunmaz."},
-	"ur":    {"آپ کا بینک:", "کسی بینک کو جوڑنا ابھی صارفین کے لیے کھلا نہیں ہے۔ کھلنے سے پہلے یہ نکتہ ٹھیک ٹھیک بتائے گا کہ ایک taf وہاں کیا پڑھ سکتا ہے، اور تب تک کسی صارف کے بینک سے کچھ نہیں پڑھا جاتا۔"},
-	"vi":    {"Ngân hàng của bạn:", "việc kết nối ngân hàng chưa mở cho khách hàng. Trước khi mở, mục này sẽ nói chính xác một taf có thể đọc gì ở đó, và cho đến lúc đó, không có gì được đọc từ ngân hàng của bất kỳ khách hàng nào."},
-	"zh":    {"您的銀行：", "連接銀行尚未對客戶開放。開放之前，本項會準確說明 taf 能在那裡讀取哪些內容；在那之前，不會從任何客戶的銀行讀取任何資料。"},
+	"en":    {"Your bank:", "no bank, and no other account that holds a person's own money, can be connected, so a taf reads nothing there."},
+	"de":    {"Deine Bank:", "Keine Bank und kein anderes Konto, auf dem das eigene Geld einer Person liegt, kann verbunden werden, daher liest ein taf dort nichts."},
+	"es":    {"Tu banco:", "no se puede conectar ningún banco ni ninguna otra cuenta que guarde el dinero propio de una persona, así que un taf no lee nada allí."},
+	"fr":    {"Votre banque :", "aucune banque, ni aucun autre compte qui détient l'argent d'une personne, ne peut être connecté : un taf n'y lit donc rien."},
+	"it":    {"La tua banca:", "non si può collegare nessuna banca né nessun altro conto che custodisce il denaro di una persona, quindi un taf non vi legge nulla."},
+	"nl":    {"Je bank:", "geen bank en geen andere rekening waarop iemands eigen geld staat, kan worden gekoppeld, dus een taf leest daar niets."},
+	"pl":    {"Twój bank:", "nie można połączyć żadnego banku ani innego konta, na którym są własne pieniądze danej osoby, więc taf nic tam nie czyta."},
+	"pt":    {"O seu banco:", "não é possível ligar nenhum banco, nem nenhuma outra conta que guarde o dinheiro de uma pessoa, por isso um taf não lê nada aí."},
+	"pt-br": {"Seu banco:", "não é possível conectar nenhum banco, nem nenhuma outra conta que guarde o dinheiro de uma pessoa, então um taf não lê nada lá."},
+	"ko":    {"사용자의 은행:", "은행이나 개인의 돈을 보관하는 다른 계좌는 연결할 수 없으므로 taf는 그곳에서 아무것도 읽지 않습니다."},
+	"ja":    {"あなたの銀行：", "銀行や、個人のお金を預けているほかの口座は接続できないため、tafがそこから読むものはありません。"},
+	"et":    {"Teie pank:", "ühtegi panka ega muud kontot, kus hoitakse inimese enda raha, ei saa ühendada, nii et taf ei loe sealt midagi."},
+	"ar":    {"مصرفك:", "لا يمكن ربط أي مصرف، ولا أي حساب آخر يحفظ مال الشخص نفسه، لذلك لا يقرأ taf شيئًا هناك."},
+	"az":    {"Bankınız:", "heç bir bank və ya şəxsin öz pulunu saxlayan başqa hesab qoşula bilməz, ona görə də taf orada heç nə oxumur."},
+	"bg":    {"Вашата банка:", "не може да се свърже нито банка, нито друга сметка, в която се пазят собствените пари на човек, затова taf не чете нищо там."},
+	"bn":    {"আপনার ব্যাংক:", "কোনো ব্যাংক, বা কোনো ব্যক্তির নিজের টাকা রাখা অন্য কোনো অ্যাকাউন্ট, সংযুক্ত করা যায় না, তাই একটি taf সেখানে কিছুই পড়ে না।"},
+	"ca":    {"El vostre banc:", "no es pot connectar cap banc ni cap altre compte que guardi els diners propis d'una persona, així que un taf no hi llegeix res."},
+	"cs":    {"Vaše banka:", "žádnou banku ani jiný účet, na kterém jsou vlastní peníze člověka, nelze připojit, takže taf tam nic nečte."},
+	"dv":    {"ތިބާގެ ބޭންކު:", "އެއްވެސް ބޭންކެއް، ނުވަތަ މީހެއްގެ އަމިއްލަ ފައިސާ ރައްކާކުރާ އެހެން އެކައުންޓެއް ގުޅޭކަށް ނެތް، އެހެންކަމުން taf އަކަށް އެތަނުން އެއްވެސް އެއްޗެއް ނުކިޔޭ."},
+	"dz":    {"ཁྱོད་ཀྱི་དངུལ་ཁང་:", "དངུལ་ཁང་ ཡང་ན་ མི་རང་གི་དངུལ་བཞག་སའི་རྩིས་ཐོ་གཞན་ག་ཡང་ མཐུད་མི་ཚུགས། དེ་འབདཝ་ལས་ taf གིས་ དེ་ཁར་ ག་ནི་ཡང་ མི་ལྷག"},
+	"el":    {"Η τράπεζά σας:", "καμία τράπεζα, ούτε άλλος λογαριασμός που κρατά τα χρήματα ενός ατόμου, δεν μπορεί να συνδεθεί, οπότε ένα taf δεν διαβάζει τίποτα εκεί."},
+	"he":    {"הבנק שלך:", "אי אפשר לחבר שום בנק, וגם לא חשבון אחר שמחזיק את הכסף של אדם, ולכן taf לא קורא שם דבר."},
+	"hi":    {"आपका बैंक:", "कोई बैंक, या किसी व्यक्ति का अपना पैसा रखने वाला कोई दूसरा खाता, जोड़ा नहीं जा सकता, इसलिए एक taf वहाँ से कुछ नहीं पढ़ता।"},
+	"hr":    {"Vaša banka:", "nijedna banka ni drugi račun na kojem je nečiji novac ne može se povezati, pa taf ondje ništa ne čita."},
+	"hu":    {"Az Ön bankja:", "sem bankot, sem más olyan számlát, amelyen egy személy saját pénze van, nem lehet összekapcsolni, így egy taf ott semmit sem olvas."},
+	"hy":    {"Ձեր բանկը.", "ոչ մի բանկ, ոչ էլ անձի սեփական գումարը պահող այլ հաշիվ չի կարող միացվել, ուստի taf-ն այնտեղ ոչինչ չի կարդում։"},
+	"id":    {"Bank Anda:", "tidak ada bank, maupun akun lain yang menyimpan uang milik seseorang, yang dapat dihubungkan, jadi taf tidak membaca apa pun di sana."},
+	"ka":    {"თქვენი ბანკი:", "ვერც ერთი ბანკი და ვერც სხვა ანგარიში, სადაც პირის საკუთარი ფული ინახება, ვერ დაუკავშირდება, ამიტომ taf იქ არაფერს კითხულობს."},
+	"km":    {"ធនាគាររបស់អ្នក៖", "មិនអាចភ្ជាប់ធនាគារ ឬគណនីផ្សេងទៀតដែលរក្សាលុយផ្ទាល់ខ្លួនរបស់មនុស្សបានទេ ដូច្នេះ taf មិនអានអ្វីនៅទីនោះទេ។"},
+	"lo":    {"ທະນາຄານຂອງທ່ານ:", "ບໍ່ສາມາດເຊື່ອມຕໍ່ທະນາຄານ ຫຼື ບັນຊີອື່ນທີ່ເກັບເງິນຂອງບຸກຄົນໄດ້, ດັ່ງນັ້ນ taf ບໍ່ອ່ານຫຍັງຢູ່ທີ່ນັ້ນ."},
+	"lt":    {"Jūsų bankas:", "negalima prijungti nei banko, nei kitos sąskaitos, kurioje laikomi asmens pinigai, todėl taf ten nieko neskaito."},
+	"lv":    {"Jūsu banka:", "nevar pievienot nevienu banku vai citu kontu, kurā glabājas personas nauda, tāpēc taf tur neko nelasa."},
+	"mk":    {"Вашата банка:", "не може да се поврзе ниту банка, ниту друга сметка во која се чуваат сопствените пари на лицето, па taf таму не чита ништо."},
+	"mn":    {"Таны банк:", "ямар ч банк, эсвэл хүний өөрийн мөнгийг хадгалдаг өөр данс холбох боломжгүй тул taf тэндээс юу ч уншихгүй."},
+	"ne":    {"तपाईंको बैंक:", "कुनै बैंक, वा व्यक्तिको आफ्नै पैसा राख्ने अर्को कुनै खाता जोड्न सकिँदैन, त्यसैले taf ले त्यहाँबाट केही पढ्दैन।"},
+	"ro":    {"Banca ta:", "nu se poate conecta nicio bancă și niciun alt cont care păstrează banii unei persoane, așa că un taf nu citește nimic acolo."},
+	"si":    {"ඔබේ බැංකුව:", "කිසිදු බැංකුවක්, හෝ පුද්ගලයෙකුගේම මුදල් තබා ඇති වෙනත් ගිණුමක්, සම්බන්ධ කළ නොහැක, එබැවින් taf එකක් එහි කිසිවක් නොකියවයි."},
+	"sk":    {"Vaša banka:", "žiadnu banku ani iný účet, na ktorom sú vlastné peniaze človeka, nemožno pripojiť, takže taf tam nič nečíta."},
+	"sl":    {"Vaša banka:", "nobene banke in nobenega drugega računa, na katerem je denar osebe, ni mogoče povezati, zato taf tam ničesar ne bere."},
+	"sq":    {"Banka juaj:", "asnjë bankë dhe asnjë llogari tjetër që mban paratë e një personi nuk mund të lidhet, ndaj një taf nuk lexon asgjë atje."},
+	"sr":    {"Vaša banka:", "nijedna banka ni drugi račun na kome se čuva novac osobe ne može da se poveže, pa taf tamo ništa ne čita."},
+	"ta":    {"உங்கள் வங்கி:", "எந்த வங்கியையும், ஒருவரின் சொந்தப் பணத்தை வைத்திருக்கும் வேறு எந்தக் கணக்கையும் இணைக்க முடியாது, எனவே taf அங்கு எதையும் படிப்பதில்லை."},
+	"tg":    {"Бонки шумо:", "ягон бонк ё ҳисоби дигаре, ки пули худи шахсро нигоҳ медорад, пайваст карда намешавад, бинобар ин taf дар он ҷо ҳеҷ чиз намехонад."},
+	"th":    {"ธนาคารของคุณ:", "ไม่สามารถเชื่อมต่อธนาคาร หรือบัญชีอื่นที่เก็บเงินของบุคคลได้ ดังนั้น taf จึงไม่อ่านอะไรจากที่นั่น"},
+	"tk":    {"Siziň bankyňyz:", "hiç bir bank ýa-da adamyň öz pulyny saklaýan başga hasap birikdirilip bilinmeýär, şonuň üçin taf ol ýerden hiç zat okamaýar."},
+	"tr":    {"Bankanız:", "hiçbir banka ya da kişinin kendi parasını tutan başka bir hesap bağlanamaz, bu yüzden bir taf orada hiçbir şey okumaz."},
+	"ur":    {"آپ کا بینک:", "کوئی بینک، یا کسی شخص کی اپنی رقم رکھنے والا کوئی اور اکاؤنٹ، جوڑا نہیں جا سکتا، اس لیے taf وہاں سے کچھ نہیں پڑھتا۔"},
+	"vi":    {"Ngân hàng của bạn:", "không thể kết nối ngân hàng nào, hay tài khoản nào khác giữ tiền của một người, nên taf không đọc gì ở đó."},
+	"zh":    {"您的銀行：", "無法連接任何銀行，或任何存放個人自有資金的其他帳戶，因此 taf 不會從那裡讀取任何內容。"},
 }
