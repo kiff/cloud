@@ -37,6 +37,9 @@ type Store struct {
 	// Stands is asked of a purchase its Card decided when the bank asks
 	// (CardStands). Nil: none such is paid.
 	Stands *CardStands
+	// Ceiling is KIFF's own stop on what Cards decide in a day. Zero: they
+	// decide nothing, and every purchase asks.
+	Ceiling Ceiling
 }
 
 func (s *Store) now() time.Time {
@@ -266,7 +269,12 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 		return err
 	}
 	if d.By == ByCardLimits {
-		if err := withinLimits(ctx, tx, c, d.Limits, now); err != nil {
+		// Every Card's decisions together, so two accounts can't both take the last of the day. After the Card's own lock,
+		// always, and nobody who holds this one waits for a Card's.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.alone', 0))`); err != nil {
+			return err
+		}
+		if err := s.withinLimits(ctx, tx, c, d.Limits, now); err != nil {
 			return err
 		}
 	}
@@ -298,7 +306,7 @@ func (s *Store) DecideTx(ctx context.Context, tx pgx.Tx, tenant, caseID string, 
 // Card that asks above a figure, a purchase over it or past its totals and
 // counts. The limits past which nothing buys are underCard's, for every
 // decision.
-func withinLimits(ctx context.Context, tx Querier, c Case, l Limits, now time.Time) error {
+func (s *Store) withinLimits(ctx context.Context, tx Querier, c Case, l Limits, now time.Time) error {
 	// A force capture or an over-capture on one of its purchases pauses the
 	// Card's buying until the owner resumes it, and a capture on a card no
 	// case issued pauses every Card of the account (AllCards).
@@ -320,9 +328,14 @@ func withinLimits(ctx context.Context, tx Querier, c Case, l Limits, now time.Ti
 		if c.Price.Max > l.AloneUpTo {
 			return fmt.Errorf("%w: above what the Card buys by itself", ErrOutsideLimits)
 		}
-		return inRoom(ctx, tx, c, l, now, ErrOutsideLimits)
+		if err := inRoom(ctx, tx, c, l, now, ErrOutsideLimits); err != nil {
+			return err
+		}
 	}
-	return nil
+	if err := s.boughtFromBefore(ctx, tx, c); err != nil {
+		return err
+	}
+	return s.underCeiling(ctx, tx, c, now)
 }
 
 // Querier is what underCard reads with: a transaction, or the pool.
@@ -410,7 +423,7 @@ func (s *Store) OverCard(ctx context.Context, c Case, l Limits) error {
 // stand: ErrOutsideLimits is one that waits for its owner. It reserves nothing,
 // as OverCard doesn't.
 func (s *Store) Alone(ctx context.Context, c Case, l Limits) error {
-	return withinLimits(ctx, s.Pool, c, l, s.now())
+	return s.withinLimits(ctx, s.Pool, c, l, s.now())
 }
 
 // Refuse ends a held case the owner refused. No room was reserved.
