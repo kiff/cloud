@@ -3,6 +3,7 @@ package gateway
 import (
 	"encoding/json"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -135,6 +136,10 @@ func (t Tool) settable() map[string]bool {
 	keysOf(fixed, out)
 	if !schemaNames(schema, out) {
 		return nil
+	}
+	// KIFF sets this one itself, on every call (forwardArgs), and no agent sees it: a call that sends it names one its grant doesn't.
+	if t.IdempotencyArg != "" {
+		delete(out, argName(t.IdempotencyArg))
 	}
 	return out
 }
@@ -478,6 +483,21 @@ func (d describerRow) fault() string {
 	return ""
 }
 
+// asks says whether a call sends the row's arguments and nothing else: each by its exact name (another spelling is another
+// argument to the vendor), and each a plain value, so nothing stands inside one.
+func (d describerRow) asks(callArgs map[string]any) bool {
+	for a, v := range callArgs {
+		if !slices.Contains(d.Arguments, a) {
+			return false
+		}
+		switch v.(type) {
+		case map[string]any, []any:
+			return false
+		}
+	}
+	return true
+}
+
 // describerEntry is the reviewed describing row for tool on app, matched
 // exactly: a renamed tool, or the same name on another app, has none.
 func describerEntry(app, tool string) (describerRow, bool) {
@@ -495,10 +515,15 @@ func describerEntry(app, tool string) (describerRow, bool) {
 //   - the row names t's tool exactly, on t's app;
 //   - planque marks the tool read-only, its vendor marks it neither
 //     destructive nor money, and it isn't on the control server;
-//   - the grant's settable arguments are known, every one is among the
-//     row's, and no object of its input takes arguments it doesn't name.
+//   - the grant's settable arguments are known, and every one it names is
+//     among the row's.
+//
+// Its input needn't say that it takes no other: Stripe's own doesn't. What a
+// call sends is held to the row's instead (callClassMarkedBy,
+// describerRow.asks): one that sends any other is classed as if there were no
+// row.
 func reviewedDescriber(t ClassedTool) bool {
-	if !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Settable == nil || t.Settable["*"] {
+	if !t.ReadOnly || t.Destructive || t.Money || t.Control || t.Settable == nil {
 		return false
 	}
 	d, ok := describerEntry(t.App, t.Name)
@@ -506,7 +531,7 @@ func reviewedDescriber(t ClassedTool) bool {
 		return false
 	}
 	for a := range t.Settable {
-		if !contains(d.Arguments, a) {
+		if a != "*" && !contains(d.Arguments, a) {
 			return false
 		}
 	}

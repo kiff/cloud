@@ -1752,9 +1752,9 @@ func (t Tool) callClassMarkedBy(callArgs map[string]any, marks map[string]string
 	// row weren't there. KIFF doesn't check the call against the closed input
 	// the row relied on, so it holds here whatever reaches the tool.
 	// So is a call of a reviewed describing tool that sends an argument
-	// its grant doesn't name (the row's are the only ones it may name).
-	_, describes := t.describerRow()
-	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) || describes && t.sendsUnnamed(callArgs) {
+	// its grant doesn't name, or anything but the row's own (describerRow.asks).
+	details, describes := t.describerRow()
+	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || t.sendsUnnamed(callArgs)) || describes && (!details.asks(callArgs) || t.sendsUnnamed(callArgs)) {
 		ct := t.classedTool()
 		ct.Settable = nil
 		if uc, uby := ClassifyBy(ct); uc.rank() > c.rank() {
