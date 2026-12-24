@@ -117,12 +117,16 @@ const (
 	// permits, comma separated, such as https://planque.kiff.dev: each
 	// confirms a halt. Empty: none to confirm with.
 	envPlanqueURLs = "KIFF_PLANQUE_URLS"
-	envDatabaseURL = "KIFF_DATABASE_URL"
-	envAuthProv    = "KIFF_AUTH_PROVIDER"
-	envClerkSecret = "CLERK_SECRET_KEY"
-	envDemoTenant  = "KIFF_DEMO_TENANT_ID"
-	envStubSubs    = "KIFF_STUB_SUBJECTS"
-	envLogFormat   = "KIFF_LOG_FORMAT"
+	// envPlanqueSecret is the secret planque signs its own requests with, the
+	// gateway's KIFF_PLANQUE_EVENT_SECRET. Empty: planque is given no key here
+	// (handlers.PlanqueKeyHandler), and an app hands it over.
+	envPlanqueSecret = "KIFF_PLANQUE_EVENT_SECRET"
+	envDatabaseURL   = "KIFF_DATABASE_URL"
+	envAuthProv      = "KIFF_AUTH_PROVIDER"
+	envClerkSecret   = "CLERK_SECRET_KEY"
+	envDemoTenant    = "KIFF_DEMO_TENANT_ID"
+	envStubSubs      = "KIFF_STUB_SUBJECTS"
+	envLogFormat     = "KIFF_LOG_FORMAT"
 	// envAllowPrivateWebhooks is the dev escape hatch for the alert
 	// webhook SSRF guard. When true, alert targets may point
 	// at private/loopback addresses (local + integration testing).
@@ -2048,6 +2052,12 @@ func newRouter(deps routerDeps) http.Handler {
 			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
 		}
 		verifier.Register(authed)
+		// planque's first key for an account, at the first signature of a device of theirs.
+		if first, ok := deps.apiKeyStore.(auth.FirstConnectorStore); ok && members != nil && deps.tenantStore != nil {
+			(&handlers.PlanqueKeyHandler{Secret: os.Getenv(envPlanqueSecret), URLs: splitCSV(os.Getenv(envPlanqueURLs)), Devices: deps.deviceStore,
+				Members: members, Sessions: deps.devSessionStore, Keys: first, Accounts: tenant.ErasingAccounts{Store: deps.tenantStore},
+				Made: deps.signedRequests, Restriction: keyRestriction, Logger: deps.logger}).RegisterPublic(mux)
+		}
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})

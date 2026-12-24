@@ -35,6 +35,10 @@ admin is offered it, and only an admin's request mints it. It is shown once.
 Give it to planque within 15 minutes: a connector key never used stops
 working after that.
 
+An account that uses tafs has one already, named "planque": KIFF makes it when
+a device that approves signs its first request there. If you revoke it, it
+doesn't come back by itself.
+
 It holds the `connector` role alone and is bound to no agent. It reaches
 only what planque needs: to connect tools (the gateway's domains and permit
 targets, profile words and the owner's approvals of them, Setup's read Card
