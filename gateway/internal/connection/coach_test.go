@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -14,13 +15,18 @@ import (
 )
 
 // coachServer is the platform's control server as tafs cloud runs it: it
-// lists Coach's tools by their names, listed or not.
-type coachServer struct{}
+// lists Coach's tools by their names, listed or not. taf_dial takes one
+// argument more once grown says so.
+type coachServer struct{ grown *atomic.Bool }
 
-func (coachServer) ListTools(context.Context) ([]mcp.Tool, error) {
+func (s coachServer) ListTools(context.Context) ([]mcp.Tool, error) {
 	var tools []mcp.Tool
 	for _, n := range []string{"tafs_state", "taf_dial", "taf_labels", "mission", "mission_create", "taf_secret", "version_install", "taf_task"} {
-		tools = append(tools, mcp.Tool{Name: n, InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"}}}`)})
+		schema := `{"type":"object","properties":{"idem":{"type":"string"}}}`
+		if n == "taf_dial" && s.grown.Load() {
+			schema = `{"type":"object","properties":{"idem":{"type":"string"},"note":{"type":"string"}}}`
+		}
+		tools = append(tools, mcp.Tool{Name: n, InputSchema: json.RawMessage(schema)})
 	}
 	return tools, nil
 }
@@ -28,21 +34,22 @@ func (coachServer) CallTool(context.Context, string, json.RawMessage) (json.RawM
 	return mcp.TextResult("ok", false), nil
 }
 
-func coachToolServer(t *testing.T) *httptest.Server {
-	srv := httptest.NewServer(&mcp.Server{Name: "tafs", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return coachServer{}, nil }})
+func coachToolServer(t *testing.T, grown *atomic.Bool) *httptest.Server {
+	srv := httptest.NewServer(&mcp.Server{Name: "tafs", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return coachServer{grown}, nil }})
 	t.Cleanup(srv.Close)
 	return srv
 }
 
-// Coach's own tools, on KIFF's fixed list, are connected with no new
-// signature once the account's first consent gave Coach its tools (contract's
-// coach.json): only listed names, only on the account's own control server,
-// only where its Coach tools already are, never by a connector key, and the
-// contract write only with apps/api's grant for exactly that contract.
-func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
+// Invariant: with no new signature, an account's Coach tools are renewed and never added to
+// Category: authority
+// Attack: a tool that KIFF's list gains later is connected on every account that gave Coach its tools before; or a renewal names
+// another address, another tool or read mark, or comes from a connector's key
+// Refused: a listed tool the account never gave, alone or beside one it did; and each of the others, with no grant asked for
+func TestCoachsToolsAreRenewedAndNeverAddedWithNoNewSignature(t *testing.T) {
 	r := newRig(t, dev)
-	open := coachToolServer(t)
-	other := coachToolServer(t)
+	var grown atomic.Bool
+	open := coachToolServer(t, &grown)
+	other := coachToolServer(t, &grown)
 	gateway.SetControlHosts([]string{open.URL})
 	t.Cleanup(func() { gateway.SetControlHosts(nil) })
 	tool := func(name string, readOnly bool, url string) map[string]any {
@@ -73,14 +80,16 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 		t.Fatalf("before the first consent: %d %s", status, body)
 	}
 	// The first consent: the phone signs Coach's first batch.
-	if status, body := post("phone-a", "/v1/connections/batch", one(tool("tafs_state", true, open.URL))); status != http.StatusCreated {
+	if status, body := post("phone-a", "/v1/connections/batch", one(tool("tafs_state", true, open.URL), tool("taf_dial", false, open.URL))); status != http.StatusCreated {
 		t.Fatalf("first batch: %d %s", status, body)
 	}
-	// A listed tool, read mark as listed, where Coach's tools are: connected,
-	// unsigned. No Card grows with it: its Card is still the person's to sign.
-	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusCreated || !strings.Contains(body, `"connected":["taf_dial"]`) ||
+	// One of them takes another argument now: renewed where Coach's tools are, unsigned. No Card grows with it.
+	grown.Store(true)
+	renewed := tool("taf_dial", false, open.URL)
+	renewed["replace"] = true
+	if status, body := post("phone-a", "/v1/connections/coach", one(renewed)); status != http.StatusCreated || !strings.Contains(body, `"replaced":["taf_dial"]`) ||
 		strings.Contains(body, `"cards"`) {
-		t.Fatalf("listed: %d %s", status, body)
+		t.Fatalf("renewed: %d %s", status, body)
 	}
 	if status, body := post("phone-a", "/v1/connections/coach", one(tool("taf_dial", false, open.URL))); status != http.StatusOK || !strings.Contains(body, `"already":["taf_dial"]`) {
 		t.Fatalf("again: %d %s", status, body)
@@ -104,6 +113,8 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 		body map[string]any
 		why  string
 	}{
+		"never given":      {"phone-a", one(tool("mission", false, open.URL)), "mission hasn't been given on this account"},
+		"beside a renewal": {"phone-a", one(renewed, tool("mission", false, open.URL)), "mission hasn't been given on this account"},
 		"unlisted":         {"phone-a", one(tool("taf_secret", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
 		"a person's yes":   {"phone-a", one(tool("version_install", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
 		"read mark":        {"phone-a", one(tool("taf_labels", true, open.URL)), "read mark isn't the one KIFF's list gives it"},
@@ -136,11 +147,12 @@ func TestCoachsListedToolsConnectWithNoNewSignature(t *testing.T) {
 	r.api.mu.Lock()
 	r.api.coachRefuse = true
 	r.api.mu.Unlock()
-	if status, body := post("phone-a", "/v1/connections/coach", one(tool("mission_create", false, open.URL))); status < 400 {
+	grown.Store(false)
+	if status, body := post("phone-a", "/v1/connections/coach", one(renewed)); status < 400 {
 		t.Fatalf("grant refused: %d %s", status, body)
 	}
-	if _, err := r.store.Get(context.Background(), "tenant-a", "mission_create"); err == nil {
-		t.Fatal("connected without apps/api's grant")
+	if now, err := r.store.Get(context.Background(), "tenant-a", "taf_dial"); err != nil || !strings.Contains(string(now.InputSchema), "note") {
+		t.Fatalf("renewed without apps/api's grant: %s %v", now.InputSchema, err)
 	}
 }
 
