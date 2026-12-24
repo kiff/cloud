@@ -8,7 +8,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
@@ -128,5 +130,42 @@ func TestAChangeIsShownWholeOrNotAtAll(t *testing.T) {
 			t.Errorf("%s, answered, with the Cards unread: %d %s", name, code, got)
 		}
 		away = false
+	}
+}
+
+// Invariant: one draft never keeps an account's others from being read
+// Category: availability
+// Attack: a Card that a waiting change is about is ended meanwhile; or a drafted Card's id has a space that the Card's own hasn't
+// Refused: the list answers, with that draft and the other in it, and each says how its Card reads now. A Card is never deleted
+// while a change drafted on it waits: it was in force then, and an ended one is kept for longer than a draft waits
+func TestAWaitingChangeNeverClosesTheList(t *testing.T) {
+	r := newDraftRig(t)
+	r.startRae()
+	if code, d := r.submit(admin(), map[string]any{"agent_id": "bo", "cards": []any{card("bo-refund", "bo")}}); code != http.StatusCreated {
+		t.Fatalf("bo's Card: %d %v", code, d)
+	}
+	spaced := cardMax("rae-refund", "rae", 30000)
+	spaced["id"] = " rae-refund "
+	for _, draft := range []map[string]any{{"agent_id": "rae", "cards": []any{spaced}}, {"agent_id": "bo", "cards": []any{cardMax("bo-refund", "bo", 30000)}}} {
+		if code, d := r.submit(agentKey("setup-agent", ""), draft); code != http.StatusCreated || d["revision"] != true {
+			t.Fatalf("a change drafted: %d %v", code, d)
+		}
+	}
+	listed := func(when string) {
+		t.Helper()
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/agent-drafts", nil)
+		for _, want := range []string{`"revises":"rae-refund"`, `"revises":"bo-refund"`} {
+			if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), want) {
+				t.Errorf("%s: %d, without %s: %s", when, rr.Code, want, rr.Body)
+			}
+		}
+	}
+	listed("both Cards in force")
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/bo-refund/revoke", nil); rr.Code/100 != 2 || r.cardActive("bo-refund") {
+		t.Fatalf("ended: %d %s", rr.Code, rr.Body)
+	}
+	listed("one ended meanwhile")
+	if tenant.MinPruneAge < agentdrafts.DefaultTTL {
+		t.Errorf("an ended Card is kept %s at least, and a draft waits %s", tenant.MinPruneAge, agentdrafts.DefaultTTL)
 	}
 }

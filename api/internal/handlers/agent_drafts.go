@@ -1118,7 +1118,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		if policy != "" {
 			shown["on_exceed"] = policyView(policy)
 		}
-		if cur, ok := current[body.ID]; ok {
+		if cur, ok := current[strings.TrimSpace(body.ID)]; ok { // as toMandate reads it
 			if policy == "" {
 				shown["on_exceed"] = policyView(cur.OnExceed)
 			}
