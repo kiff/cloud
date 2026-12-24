@@ -251,8 +251,12 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	now := h.now().UTC()
 	got, err := h.hosts.Check(strings.ToUpper(req.Method), req.URL)
 	if err != nil || req.Method != strings.ToUpper(req.Method) {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
-			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install, Coach's tools"})
+		refused := map[string]string{"error": "not_askable",
+			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install, Coach's tools"}
+		if word := h.notAsked(r.Context(), id, got); word != "" {
+			refused["go_on"] = word
+		}
+		writeJSON(w, http.StatusBadRequest, refused)
 		return
 	}
 	// An act the phone's app doesn't say it draws isn't sent to it: its person would be asked for something they can't see.
@@ -687,6 +691,23 @@ func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path s
 // so neither keeps a copy of it.
 func (h *AsksHandler) GoOnChecked(ctx context.Context, id auth.Identity, method, path string) string {
 	return h.goOn(ctx, id, signedroutes.Checked(method, path), method, path, false)
+}
+
+// notAsked says how a device goes on with an act that no computer asks its phone for: with its own key, on the phone, or by
+// adding one. Nothing for a request that names no act of ours.
+func (h *AsksHandler) notAsked(ctx context.Context, id auth.Identity, got asks.Request) string {
+	if got.Service == "" {
+		return ""
+	}
+	act, ok := signedroutes.Of(got.Service, got.Method, got.Path)
+	if !ok {
+		return ""
+	}
+	word := h.goOn(ctx, id, act, got.Method, got.Path, false)
+	if word == auth.GoOnAsk || word == auth.GoOnNotYet {
+		return "" // it was just refused: asking is no way on
+	}
+	return word
 }
 
 func (h *AsksHandler) goOn(ctx context.Context, id auth.Identity, act signedroutes.Route, method, path string, signed bool) string {
