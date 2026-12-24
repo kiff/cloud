@@ -68,7 +68,10 @@ var phoneOutcomes = []string{"owner_required", alert.HoldAnswered, alert.PackReq
 	// tells that phone, which reads the ask with its own session.
 	alert.AskWaiting,
 	// The computer cancelled that ask: the app backend takes its alert away.
-	alert.AskEnded}
+	alert.AskEnded,
+	// Somebody came into the account: the app backend stops using what one
+	// person wrote for themselves alone.
+	alert.MemberJoined}
 
 // Register attaches the routes.
 func (h *AlertTargetsHandler) Register(mux *http.ServeMux) {
@@ -114,6 +117,8 @@ var knownOutcomes = map[string]bool{
 	alert.AskWaiting: true,
 	// A computer's ask it cancelled; only to targets that list it.
 	alert.AskEnded: true,
+	// Somebody came into the account; only to targets that list it.
+	alert.MemberJoined: true,
 }
 
 type createAlertTargetRequest struct {
@@ -187,7 +192,7 @@ func (h *AlertTargetsHandler) phoneTarget(req *createAlertTargetRequest) (int, m
 	}
 	for _, o := range req.Outcomes {
 		if !slices.Contains(phoneOutcomes, o) {
-			return http.StatusBadRequest, map[string]string{"error": "from a phone, a target receives only owner_required, hold_answered, pack_requested, pack_request_answered, connection_signed_out, refund_notice, handoff_answered and session_ended"}
+			return http.StatusBadRequest, map[string]string{"error": "from a phone, a target receives only " + strings.Join(phoneOutcomes, ", ")}
 		}
 	}
 	return 0, nil

@@ -178,6 +178,30 @@ func TestDispatcherConnectionSignedOutPayload(t *testing.T) {
 	}
 }
 
+// member_joined goes only to a target that lists it, byte for byte as the app
+// backend's own test reads it.
+func TestDispatcherMemberJoinedPayload(t *testing.T) {
+	t.Parallel()
+	store := alert.NewMemoryStore()
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-all", TenantID: "t_acme", URL: "https://h/all", Enabled: true})
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-phone", TenantID: "t_acme", URL: "https://h/phone",
+		Outcomes: []string{"owner_required", alert.MemberJoined}, Enabled: true})
+	sink := newCaptureSink(2)
+	if err := alert.NewDispatcher(store, sink).Deliver(alert.Event{TenantID: "t_acme", EntityID: "u_bo", EntityType: "member",
+		Outcome: alert.MemberJoined, DecidedAt: time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC),
+		EventID: "member-joined:u_bo:1", Member: &alert.Member{Subject: "u_bo"}}); err != nil {
+		t.Fatal(err)
+	}
+	want := `{"schema_version":"kiff.alert.v1","type":"kiff.member.joined","tenant_id":"t_acme","action":"","entity_id":"u_bo",` +
+		`"entity_type":"member","outcome":"member_joined","member":{"subject":"u_bo"},"decided_at":"2026-12-24T09:00:00Z","event_id":"member-joined:u_bo:1"}`
+	if len(sink.sent) != 1 || sink.sent[0].ID != "t-phone" {
+		t.Fatalf("member_joined went to %+v", sink.sent)
+	}
+	if string(sink.bodies[0]) != want {
+		t.Errorf("payload\n%s\nwant\n%s", sink.bodies[0], want)
+	}
+}
+
 // session_ended goes only to a target that lists it, in the shape the app
 // backend reads: the account, the outcome, a stable event id, and the
 // session's record id and person. Nothing in it is a token or a hash.
