@@ -72,3 +72,10 @@ CREATE TABLE IF NOT EXISTS cloud_meta.device_ask_phones (
 -- An ask of a paired computer to a phone that didn't pair it: that phone says
 -- who asks, and the computer's own pause counts it, never its person's.
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS moved BOOLEAN NOT NULL DEFAULT false;
+
+-- What a done ask's act came to, as whoever acted said it. NULL where nobody
+-- was to say it. slip_sha256 is the hash of the slip a service says it with:
+-- only while the act runs, so it's gone once it's said.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS came_to TEXT NULL
+    CHECK (came_to IN ('acting', 'taken', 'refused', 'unknown'));
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS slip_sha256 BYTEA NULL;

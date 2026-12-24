@@ -37,12 +37,12 @@ const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, s
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved, COALESCE(came_to, '')`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved, &a.CameTo)
 	return a, err
 }
 
@@ -273,6 +273,38 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 		return Ask{}, false, fmt.Errorf("close ask: %w", err)
 	}
 	return a, true, nil
+}
+
+func (s *PostgresStore) Acting(ctx context.Context, id, service string, slipSum []byte) (bool, error) {
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET came_to = 'acting', slip_sha256 = $3
+		WHERE id = $1 AND service = $2 AND status = 'done' AND came_to IS NULL`, id, service, slipSum)
+	if err != nil {
+		return false, fmt.Errorf("mark an ask's act: %w", err)
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+func (s *PostgresStore) CameTo(ctx context.Context, id, tenant, service string, slipSum []byte, cameTo string, now time.Time) (bool, error) {
+	wrote := false
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		var kept []byte
+		err := tx.QueryRow(ctx, `SELECT slip_sha256 FROM cloud_meta.device_asks
+			WHERE id = $1 AND tenant_id = $2 AND service = $3 AND status = 'done' AND came_to = 'acting' AND ended_at > $4 FOR UPDATE`,
+			id, tenant, service, now.Add(-ActingFor).UTC()).Scan(&kept)
+		if errors.Is(err, pgx.ErrNoRows) || err == nil && !sameSlip(kept, slipSum) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `UPDATE cloud_meta.device_asks SET came_to = $2, slip_sha256 = NULL WHERE id = $1`, id, cameTo)
+		wrote = err == nil
+		return err
+	})
+	if err != nil {
+		return false, fmt.Errorf("write what an ask's act came to: %w", err)
+	}
+	return wrote, nil
 }
 
 func (s *PostgresStore) AnsweredBy(ctx context.Context, tenant, computer string) (string, time.Time, error) {

@@ -18,6 +18,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -51,6 +52,70 @@ const (
 	// back to open when the answer doesn't go through. Read as open.
 	StatusAnswering = "answering"
 )
+
+// What a done ask's act came to. None where nobody was to say it. It's read by
+// the computer that asked, and decides nothing.
+const (
+	// CameToActing: signed, and whoever acts hasn't said how it ended.
+	CameToActing = "acting"
+	// CameToTaken: the service took the act. What follows from it, a version
+	// that waits for its Card or a payment on its way, is the thing's own to say.
+	CameToTaken = "taken"
+	// CameToRefused: the service said no, so this act did nothing.
+	CameToRefused = "refused"
+	// CameToUnknown: the service broke, or never said.
+	CameToUnknown = "unknown"
+)
+
+// ActingFor is how long an act may take to be said: the life of the grant KIFF
+// gives a service for it (auth.DeviceGrantLife; a test holds the two equal).
+const ActingFor = time.Minute
+
+// CameToOf is what an act came to by the HTTP status it was answered with. A
+// 5xx may have acted before it broke, so it's never "nothing was done".
+func CameToOf(status int) string {
+	switch {
+	case status >= 200 && status < 300:
+		return CameToTaken
+	case status >= 400 && status < 500:
+		return CameToRefused
+	}
+	return CameToUnknown
+}
+
+// CameToAt is what a's act came to, read at now: one nobody spoke of in time
+// is unknown, with no job that writes it.
+func (a Ask) CameToAt(now time.Time) string {
+	if a.Status != StatusDone {
+		return ""
+	}
+	if a.CameTo == CameToActing && (a.EndedAt == nil || !now.Before(a.EndedAt.Add(ActingFor))) {
+		return CameToUnknown
+	}
+	return a.CameTo
+}
+
+// newSlip is a slip and the hash that's kept of it: 256 random bits, for one
+// ask, with which the service that acts says once how the act ended.
+func newSlip() (slip string, sum []byte) {
+	var b [32]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	slip = "slip_" + hex.EncodeToString(b[:])
+	return slip, slipSum(slip)
+}
+
+// sameSlip compares two hashes of a slip in constant time. An act of KIFF's
+// own has none on either side.
+func sameSlip(kept, given []byte) bool {
+	return subtle.ConstantTimeCompare(kept, given) == 1
+}
+
+func slipSum(slip string) []byte {
+	sum := sha256.Sum256([]byte(slip))
+	return sum[:]
+}
 
 // Lifetime is how long an ask stays open, at most.
 const Lifetime = 5 * time.Minute
@@ -103,6 +168,8 @@ type Ask struct {
 	// EndedAt is when it left open: declined, expired (its ExpiresAt), done
 	// or ended.
 	EndedAt *time.Time
+	// CameTo is what its act came to, as stored: read it by CameToAt.
+	CameTo string
 }
 
 // Missed reports whether the ask ended unanswered by the phone's act: a
@@ -170,6 +237,13 @@ type Store interface {
 	// bodySHA256 are the ask's, and answers whether it did. ErrNotFound
 	// when it isn't phone's.
 	Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error)
+	// Acting marks a done ask of service's as being acted on, once, with the
+	// hash of its slip (none for KIFF's own acts), and answers whether it did.
+	Acting(ctx context.Context, id, service string, slipSum []byte) (bool, error)
+	// CameTo writes, once, what the act of ask id came to, and answers whether
+	// it did: only from acting, within ActingFor, only of an ask of service's
+	// on tenant, and only with the slip it was given. Nothing goes back.
+	CameTo(ctx context.Context, id, tenant, service string, slipSum []byte, cameTo string, now time.Time) (bool, error)
 	// AnsweredBy is the phone that last said yes to an ask of computer's
 	// it had moved to (Moved), and when: Close keeps it.
 	// ErrNotFound when none did.
@@ -422,6 +496,47 @@ func (c Closer) ReleaseAsk(ctx context.Context, id, tenant, phone string, now ti
 		return err
 	}
 	return c.Store.Release(ctx, id, phone, now)
+}
+
+// ActingAsk marks the ask just closed as being acted on, and answers its slip where the act is another service's (slipped): that
+// service says with it how the act ended. KIFF's own acts have none: KIFF says it itself (SaidAsk). "" when there's nothing to say.
+func (c Closer) ActingAsk(ctx context.Context, id, service string, slipped bool) (string, error) {
+	var slip string
+	var sum []byte
+	if slipped {
+		slip, sum = newSlip()
+	}
+	marked, err := c.Store.Acting(ctx, id, service, sum)
+	if err != nil || !marked {
+		return "", err
+	}
+	return slip, nil
+}
+
+// SaidAsk keeps what the act of KIFF's own ask id came to, by the status it was answered with. It decides nothing: one that
+// isn't kept is read as unknown.
+func (c Closer) SaidAsk(ctx context.Context, id, tenant string, status int, now time.Time) error {
+	_, err := c.Store.CameTo(ctx, id, tenant, ServiceKIFF, nil, CameToOf(status), now)
+	return err
+}
+
+// SlipAsk keeps what the act of ask id came to, as the service that acted says it with the slip it was given: planque with its
+// connector key (phone is ""), tafs cloud and the gateway with the session of the very phone the ask is to. It answers whether it
+// was kept: another ask's slip, another service's or account's, one used or late, and an ask of KIFF's own, never are. It decides nothing.
+func (c Closer) SlipAsk(ctx context.Context, id, tenant, phone, slip string, status int, now time.Time) (bool, error) {
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	theirs := a.Service == ServicePlanque && phone == "" ||
+		(a.Service == ServiceTafs || a.Service == ServiceGateway) && phone != "" && a.Phone == phone
+	if !theirs {
+		return false, nil
+	}
+	return c.Store.CameTo(ctx, id, tenant, a.Service, slipSum(slip), CameToOf(status), now)
 }
 
 // staleCapped reports whether stales (the ends of one computer's stale asks)

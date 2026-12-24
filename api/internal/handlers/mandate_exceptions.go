@@ -782,7 +782,21 @@ func (h *MandatesHandler) closeApproveOnceAsk(w http.ResponseWriter, r *http.Req
 		slog.WarnContext(r.Context(), "asks: closing an approve-once ask failed", slog.String("err", err.Error()))
 		return
 	}
+	if status == asks.ClosedDone {
+		h.tookApproveOnce(r, ask, tenantID, now)
+	}
 	w.Header().Set(auth.AskStatusHeader, status)
+}
+
+// tookApproveOnce keeps that the approval of ask went through, which its closing is.
+func (h *MandatesHandler) tookApproveOnce(r *http.Request, ask, tenantID string, now time.Time) {
+	_, err := h.asks.ActingAsk(r.Context(), ask, asks.ServiceKIFF, false)
+	if err == nil {
+		err = h.asks.SaidAsk(r.Context(), ask, tenantID, http.StatusOK, now)
+	}
+	if err != nil {
+		slog.WarnContext(r.Context(), "asks: keeping what an approve-once came to failed", slog.String("err", err.Error()))
+	}
 }
 
 // changeCardMayWrite refuses a change-card answer whose hold breached one of
