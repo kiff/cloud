@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/cardrules"
@@ -16,12 +17,18 @@ import (
 )
 
 // ruleMark is one thing of a draft's rules that was the assistant's idea and not its owner's: a tool, or one of its limits
-// by its place in the rule. Its owner reads it so before they sign, and once signed it's theirs: nothing is enforced by it.
+// by its place in the rule. A limit with Words is its owner's own, said in words and in no figure ("three times a day"):
+// they're those words as they typed them, and stand beside the limit, for the one who can judge whether it says the same.
+// Its owner reads it so before they sign, and once signed it's theirs: nothing is enforced by it.
 type ruleMark struct {
 	Tool  string `json:"tool"`
 	On    string `json:"on,omitempty"`
 	Limit *int   `json:"limit,omitempty"`
+	Words string `json:"words,omitempty"`
 }
+
+// maxQuote is how much of what somebody typed stands beside a limit.
+const maxQuote = 120
 
 // errUnmarked refuses to confirm, or try, a draft of rules before that's said.
 const errUnmarked = "this draft doesn't say yet which of its rules were the assistant's idea; complete it first (POST …/complete)"
@@ -45,6 +52,9 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 			return "suggested names " + strconv.Quote(m.Tool) + " twice for the same thing"
 		}
 		seen[key] = true
+		if m.Words != "" && (m.Limit == nil || utf8.RuneCountInString(m.Words) > maxQuote || words.Of(words.EN).SaidInWords(m.Words, "x") == "") {
+			return "words go with a limit, at most " + strconv.Itoa(maxQuote) + " characters of what its owner typed"
+		}
 	}
 	return ""
 }
@@ -141,7 +151,9 @@ func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentd
 			ok = ok && shown(action, nil)
 		}
 		for action, limits := range of.limits {
-			ok = ok && shown(action, limits)
+			for _, l := range limits {
+				ok = ok && shown(action, []cardrules.Limit{l.Limit})
+			}
 		}
 		if !ok {
 			name := m.Tool
@@ -163,15 +175,51 @@ func sameFigure(a, b cardrules.Limit) bool {
 	return a.Of == b.Of && a.Most == b.Most && a.Window == b.Window && a.Past == b.Past && a.Per == b.Per
 }
 
-// markedRules is what a draft's marks say of the account's own tools: the tools, and the limits, that were the assistant's idea.
+// markedRules is what a draft's marks say of the account's own tools: the tools that were the assistant's idea, and the limits
+// that were, or that their owner said in words.
 type markedRules struct {
 	tools  map[string]bool // by action, lowercase
-	limits map[string][]cardrules.Limit
+	limits map[string][]markedLimit
+}
+
+type markedLimit struct {
+	cardrules.Limit
+	mark figureMark
+}
+
+// figureMark is what's said of whose idea a figure was: nothing (the owner's own figure), the owner's words it's from, or that
+// the assistant had it.
+type figureMark struct {
+	words     string
+	suggested bool
+}
+
+// with is the mark of a line that says two figures. A line has room for one: the assistant's idea wins, and is what two
+// different quotes come to.
+func (m figureMark) with(n figureMark) figureMark {
+	switch {
+	case m == n || n == (figureMark{}):
+		return m
+	case m == (figureMark{}):
+		return n
+	}
+	return figureMark{suggested: true}
+}
+
+// said is a line's words with whose idea it was.
+func (m figureMark) said(line string, w *words.Words) string {
+	if m.suggested {
+		return w.Suggested(line)
+	}
+	if m.words != "" {
+		return w.SaidInWords(m.words, line)
+	}
+	return line
 }
 
 // marksOf reads d's marks through the tools each of its rules is for.
 func marksOf(d agentdrafts.D) markedRules {
-	out := markedRules{tools: map[string]bool{}, limits: map[string][]cardrules.Limit{}}
+	out := markedRules{tools: map[string]bool{}, limits: map[string][]markedLimit{}}
 	var marks []ruleMark
 	var rules []cardrules.Rule
 	var actions []cardrules.Action
@@ -190,7 +238,7 @@ func marksOf(d agentdrafts.D) markedRules {
 			}
 			for _, r := range rules {
 				if r.Tool == m.Tool && r.On == m.On && *m.Limit < len(r.Limits) {
-					out.limits[action] = append(out.limits[action], r.Limits[*m.Limit])
+					out.limits[action] = append(out.limits[action], markedLimit{r.Limits[*m.Limit], figureMark{words: m.Words, suggested: m.Words == ""}})
 				}
 			}
 		}
@@ -198,16 +246,16 @@ func marksOf(d agentdrafts.D) markedRules {
 	return out
 }
 
-// has says whether l, a figure of action read from a Card, is one of the marked ones.
-func (m markedRules) has(action string, l cardrules.Limit) bool {
-	return slices.ContainsFunc(m.limits[strings.ToLower(action)], func(x cardrules.Limit) bool {
-		return sameFigure(x, l)
-	})
-}
-
-// hasAny is has for a limit that counts several tools: the mark is under the one whose rule says it.
-func (m markedRules) hasAny(actions []string, l cardrules.Limit) bool {
-	return slices.ContainsFunc(actions, func(a string) bool { return m.has(a, l) })
+// of is what's said of l, a figure read from a Card, whose tools are actions: the mark is under the one whose rule says it.
+func (m markedRules) of(l cardrules.Limit, actions ...string) figureMark {
+	for _, a := range actions {
+		for _, x := range m.limits[strings.ToLower(a)] {
+			if sameFigure(x.Limit, l) {
+				return x.mark
+			}
+		}
+	}
+	return figureMark{}
 }
 
 // markHeld marks what the Cards hold.
@@ -215,13 +263,13 @@ func markHeld(held []heldTool, marks markedRules) {
 	for i := range held {
 		held[i].Suggested = marks.tools[strings.ToLower(held[i].Action)]
 		for j := range held[i].Limits {
-			held[i].Limits[j].Suggested = marks.hasAny(append([]string{held[i].Action}, held[i].Limits[j].With...), held[i].Limits[j].Limit)
+			held[i].Limits[j].Suggested = marks.of(held[i].Limits[j].Limit, append([]string{held[i].Action}, held[i].Limits[j].With...)...).suggested
 		}
 	}
 }
 
-// markTerms writes, into the lines its owner reads, which figures and tools of d were the assistant's idea: a marked
-// figure's line says so, on its Card too, and a marked tool with no figure marked of its own has a line that does.
+// markTerms writes, into the lines its owner reads, which figures and tools of d were the assistant's idea, and which figures
+// are from the owner's own words: a marked figure's line says so, on its Card too, and a marked tool with no figure marked of its own has a line that does.
 func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, d agentdrafts.D, w *words.Words) []cardTerm {
 	marks := marksOf(d)
 	if len(marks.tools) == 0 && len(marks.limits) == 0 {
@@ -244,29 +292,32 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 				figures = append(figures, i)
 			}
 		}
-		each := map[string]bool{} // by tool
-		var totals []bool
+		each := map[string]figureMark{} // by tool
+		var totals []figureMark
 		for _, held := range holds {
 			switch {
 			case held.Limit == nil:
 			case held.Limit.Window == cardrules.Each:
-				each[strings.ToLower(held.Tool)] = each[strings.ToLower(held.Tool)] || marks.has(held.Tool, *held.Limit)
+				each[strings.ToLower(held.Tool)] = each[strings.ToLower(held.Tool)].with(marks.of(*held.Limit, held.Tool))
 			default:
-				totals = append(totals, marks.hasAny(held.Tools, *held.Limit))
+				totals = append(totals, marks.of(*held.Limit, held.Tools...))
 			}
 		}
 		for n, i := range figures {
-			marked := slices.Contains(totals, true)
+			var marked figureMark
+			for _, t := range totals {
+				marked = marked.with(t)
+			}
 			if at := n - (len(figures) - len(totals)); at >= 0 {
 				marked = totals[at]
 			} else if of, ok := each[strings.ToLower(terms[i].Action)]; ok {
 				marked = of
 			}
-			if !marked {
+			if marked == (figureMark{}) {
 				continue
 			}
 			was := terms[i].Words
-			terms[i].Words, terms[i].suggested = w.Suggested(was), true
+			terms[i].Words, terms[i].suggested = marked.said(was, w), marked.suggested
 			for _, c := range shown {
 				if lines, ok := c["lines"].([]string); ok && jsonStr(c["id"]) == m.ID {
 					if at := slices.Index(lines, was); at >= 0 {

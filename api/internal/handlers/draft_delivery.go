@@ -182,12 +182,13 @@ func withoutTheirs(v map[string]any, also ...mandate.Mandate) map[string]any {
 	return out
 }
 
-// ofBuying is a line for each figure of what a Card buys that was the assistant's idea: the Card has them all on one line.
+// ofBuying is a line for each marked figure of what a Card buys: the Card has them all on one line.
 func (m markedRules) ofBuying(held cardrules.Held, card string, w *words.Words) []cardTerm {
 	var out []cardTerm
 	scale, _ := currency.Exponent(held.Buys.Currency)
 	for _, l := range held.Buys.Limits {
-		if !m.has(held.Tool, l) {
+		mark := m.of(l, held.Tool)
+		if mark == (figureMark{}) {
 			continue
 		}
 		var said string
@@ -201,7 +202,7 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, w *words.Words) 
 		default:
 			said = w.PerDayBuys(money)
 		}
-		out = append(out, cardTerm{Said: cardwords.Said{Words: w.Suggested(said), Action: held.Tool, Figure: true}, card: card, suggested: true})
+		out = append(out, cardTerm{Said: cardwords.Said{Words: mark.said(said, w), Action: held.Tool, Figure: true}, card: card, suggested: mark.suggested})
 	}
 	return out
 }
