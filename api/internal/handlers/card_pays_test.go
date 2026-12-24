@@ -112,12 +112,19 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 	}
 
 	paid = false
-	_, drawn := draft()
+	off, drawn := draft()
+	if h := jsonObjects(off["holds"])[0]; h["each_call"] != "asks" {
+		t.Errorf("off the list, held: %s", mustJSON(t, h))
+	}
 	if !strings.Contains(drawn, "Buys: asks you each time") || strings.Contains(drawn, "without asking") {
 		t.Errorf("off the list, the lines say: %s", drawn)
 	}
 
 	paid = true
+	// Coach's own figure for one purchase is said as what it buys without asking, and never as a cap.
+	if _, own := draft(map[string]any{"tool": "buy", "limit": 0}); !strings.Contains(own, "Coach's suggestion: Buys up to €30 a purchase without asking you") {
+		t.Errorf("the figure it buys alone up to, where it was Coach's idea: %s", own)
+	}
 	d, drawn := draft(map[string]any{"tool": "buy", "limit": 1})
 	for _, want := range []string{"Buys up to €30 a purchase without asking you", "up to €200 in any 30 days", "past any of these limits, asks you each time", "Coach's suggestion: up to €200 in any 30 days"} {
 		if !strings.Contains(drawn, want) {
@@ -152,5 +159,19 @@ func TestUpToAFigureByItselfIsSignedOnlyWhereItsPaid(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Errorf("the Card in force doesn't say %s: %s", want, got)
 		}
+	}
+	// Off the list with its Card in force: every purchase asks, so the Card says that, and its owner's terms stay as they are.
+	paid = false
+	var list map[string]any
+	if err := json.Unmarshal(do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil).Body.Bytes(), &list); err != nil {
+		t.Fatal(err)
+	}
+	now := jsonObjects(list["mandates"])[0]
+	lines, g := mustJSON(t, now["lines"]), jsonObjects(now["grants"])[0]
+	if g["gate"] != "asks" || !strings.Contains(lines, "Buys: asks you each time") || strings.Contains(lines, "without asking") || strings.Contains(lines, "€200") {
+		t.Errorf("off the list, a Card in force: gate %v, %s", g["gate"], lines)
+	}
+	if kept := mustJSON(t, g["purchase"]); !strings.Contains(kept, `"mode":"asks_above"`) || !strings.Contains(kept, `"alone_up_to":3000`) || !strings.Contains(kept, `"per_month":20000`) {
+		t.Errorf("what they signed is served as %s", kept)
 	}
 }
