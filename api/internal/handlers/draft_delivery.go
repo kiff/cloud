@@ -197,8 +197,14 @@ func (m markedRules) ofBuying(held cardrules.Held, card string, w *words.Words) 
 			said = w.PurchasesAnHour(l.Most)
 		case l.Of == cardrules.Count:
 			said = w.PurchasesADay(l.Most)
+		case l.Window == cardrules.Each && l.Past == cardrules.PastAsks:
+			said = w.BuysAloneUpTo(money)
 		case l.Window == cardrules.Each:
 			said = w.PerPurchase(money)
+		case l.Window == string(mandate.WindowRollingWeek):
+			said = w.PerWeekBuys(money)
+		case l.Window == cardrules.Month:
+			said = w.PerMonthBuys(money)
 		default:
 			said = w.PerDayBuys(money)
 		}

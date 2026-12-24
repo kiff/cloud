@@ -103,3 +103,68 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 		t.Errorf("two rules that buy: %+v", problems)
 	}
 }
+
+// Invariant: a Card buys by itself up to the figure its person said, inside their total, and only on an account where KIFF pays
+// such a purchase; everywhere else every purchase asks
+// Category: money
+// Attack: an account KIFF doesn't pay for signs "by yourself up to €30"; the figure is written with no total around it; a total
+// they said is never passed becomes one past which it asks; or the Card can't be read back, and the next change makes a second
+// Refused: each of those is a Card that asks for every purchase, with what's never passed still refused
+func TestABuyingRuleGoesAloneOnlyUpToTheirFigure(t *testing.T) {
+	money := func(most int64, window, past string) Limit {
+		return Limit{Of: Total, Most: most, Currency: "EUR", Window: window, Past: past}
+	}
+	upTo, month := money(3000, Each, PastAsks), money(20000, Month, PastAsks)
+	paid := func(currency string) bool { return currency == "EUR" }
+	for name, c := range map[string]struct {
+		paid   func(string) bool
+		each   string
+		limits []Limit
+		alone  int64
+		month  int64
+		never  int64
+	}{
+		"up to a figure, inside a total":     {paid, Runs, []Limit{upTo, month}, 3000, 20000, 0},
+		"and never one over €100":            {paid, Runs, []Limit{money(10000, Each, PastRefused), upTo, month}, 3000, 20000, 10000},
+		"on an account KIFF doesn't pay for": {nil, Runs, []Limit{upTo, month}, 0, 0, 0},
+		"in a currency it doesn't pay":       {func(string) bool { return false }, Runs, []Limit{upTo, month}, 0, 0, 0},
+		"with no total":                      {paid, Runs, []Limit{upTo}, 0, 0, 0},
+		"with a count and no total":          {paid, Runs, []Limit{upTo, {Of: Count, Most: 3, Window: "calendar_day", Past: PastAsks}}, 0, 0, 0},
+		"with no figure":                     {paid, Runs, []Limit{month}, 0, 0, 0},
+		"that asks each time":                {paid, Asks, []Limit{upTo, month}, 0, 0, 0},
+		"a total never passed":               {paid, Runs, []Limit{upTo, money(20000, Month, PastRefused)}, 0, 20000, 0},
+		"a total under the figure":           {paid, Runs, []Limit{upTo, money(2000, "calendar_day", PastAsks), month}, 0, 0, 0},
+		"never one over less than it":        {paid, Runs, []Limit{money(2000, Each, PastRefused), upTo, month}, 0, 0, 2000},
+	} {
+		f := buyingFrom()
+		f.PaysAlone = c.paid
+		r := buyRule(c.limits...)
+		r.EachCall = c.each
+		w, problems := write(f, r)
+		if len(problems) != 0 || len(w.Cards) != 1 {
+			t.Errorf("%s: %d Cards, %+v", name, len(w.Cards), problems)
+			continue
+		}
+		p := w.Cards[0].Grants[0].Purchase
+		mode := mandate.PurchaseAskEachTime
+		if c.alone > 0 {
+			mode = mandate.PurchaseAsksAbove
+		}
+		if p.Mode != mode || p.AloneUpTo != c.alone || p.PerMonth != c.month || p.PerPurchase != c.never {
+			t.Errorf("%s: %+v", name, p)
+		}
+		if c.alone == 0 {
+			continue
+		}
+		// Read back from the Card alone, it's what they said, and a change keeps its Card.
+		held, ok := HeldBy(mandate.Mandate{ID: "c9", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "pay", Opens: []mandate.Opening{{Class: mandate.ClassMoney}},
+			Purchase: &mandate.PurchaseRule{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerMonth: p.PerMonth, AloneUpTo: p.AloneUpTo, Ways: p.Ways, Categories: p.Categories}}}})
+		if !ok || !slices.EqualFunc(held[0].Buys.Limits, c.limits, func(a, b Limit) bool { return Order(a, b) == 0 }) {
+			t.Fatalf("%s, read back: %+v %v", name, held, ok)
+		}
+		f.Before, f.PaysAlone = held, nil
+		if again, _ := write(f, r); again.Cards[0].ID != "c9" || again.Cards[0].Grants[0].Purchase.Mode != mandate.PurchaseAskEachTime {
+			t.Errorf("%s, once KIFF no longer pays it: %+v", name, again.Cards[0])
+		}
+	}
+}

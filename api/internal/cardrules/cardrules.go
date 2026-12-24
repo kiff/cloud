@@ -137,6 +137,8 @@ type From struct {
 	Taken func(id string) bool
 	// Pays says a tool pays a shop's checkout; nil: none does.
 	Pays func(action string) bool
+	// PaysAlone says KIFF pays, on this account and in this currency, a purchase a Card decided without its owner; nil: none.
+	PaysAlone func(currency string) bool
 	// DeliverTo is where what it buys goes, where its owner said so on their own session. Unsaid, the Card in force keeps its own.
 	DeliverTo *contract.CardAddress
 }
