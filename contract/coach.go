@@ -7,10 +7,10 @@ import (
 	"slices"
 )
 
-// Coach's own tools that KIFF connects with no new signature, once the
-// account's first consent gave Coach its tools (design: Coach's tools are on
-// by default; the Security read's conditions (i) to (v)). It is KIFF's list,
-// reviewed: a tool goes on it only by a pull request to this file with the
+// Coach's own tools, and how KIFF writes each. Being on this list gives no
+// right: an account's tools are the ones its person gave, and KIFF renews
+// those with no new signature (the gateway's POST /v1/connections/coach). One
+// added here later is asked for. It is KIFF's list, reviewed: a tool goes on it only by a pull request to this file with the
 // Security read, so tafs cloud alone can never widen it. Only Coach's helping
 // kinds are on it: a read, a draft, an explanation, a trial that sends
 // nothing, and a stop or a pause, each held for the owner. A tool that sends outside, moves money, deletes, shares data,

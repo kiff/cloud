@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"reflect"
+	"slices"
 
 	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -16,11 +17,13 @@ import (
 )
 
 // connectCoach serves POST /v1/connections/coach {connections}: Coach's own
-// tools on KIFF's fixed list (contract's coach.json), connected with no new
-// signature once the account's first consent gave Coach its tools. Each is
-// checked as the batch checks one, and also:
-//   - its name is on the list, and it is that tool (tool == name), with the
-//     list's read mark;
+// tools on KIFF's fixed list (contract's coach.json) that the account gave
+// already, connected again as KIFF has them now, with no new signature. What
+// the account gave is what's connected: being on KIFF's list gives nothing,
+// so a tool added to it later is asked for. Each is checked as the batch
+// checks one, and also:
+//   - its name is on the list, the account gave it, and it is that tool
+//     (tool == name), with the list's read mark;
 //   - it is the account's control server, in verify mode, never by a
 //     connector key;
 //   - it is at the address where the account's Coach tools already are, on
@@ -33,8 +36,8 @@ import (
 // Card that names the number.
 //
 // The contract and permit targets it would write go to apps/api first, which
-// grants that exact write only when it adds or replaces listed Coach tools
-// and nothing else (CoachGrant). Without its grant, nothing is connected.
+// grants that exact write only when it renews Coach tools the account has and
+// changes nothing else (CoachGrant). Without its grant, nothing is connected.
 func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller) {
 	if c.me.IsConnector() {
 		writeErr(w, http.StatusForbidden, "a connector key never connects Coach's tools")
@@ -84,6 +87,9 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 			return
 		case one.Tool != one.Name:
 			writeErr(w, http.StatusForbidden, one.Name+" is connected only as the tool of that name")
+			return
+		case !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
+			writeErr(w, http.StatusForbidden, one.Name+" hasn't been given on this account, so it's given with the device's approval")
 			return
 		case one.ReadOnly != (listed.Kind == contract.CoachRead):
 			writeErr(w, http.StatusForbidden, one.Name+"'s read mark isn't the one KIFF's list gives it")
@@ -181,12 +187,18 @@ func phoneRequest(t contract.PhoneTool, at string) createRequest {
 		IdempotencyArg: t.OperationArg, ResourceArg: t.ResourceArg, AmountArg: t.AmountArg, AmountUnit: t.AmountUnit}
 }
 
+// coachGiven says whether e is one of Coach's listed tools, given on this account: connected as tafs cloud's own.
+func coachGiven(e Connection) bool {
+	_, listed := contract.CoachListed(e.Name)
+	return listed && e.Control && e.Mode == gateway.ModeVerify && gateway.OnControlHost(e.URL)
+}
+
 // coachHome is the one address the account's listed Coach tools are at, on a
 // platform control host; "" when it has none there, or they disagree.
 func coachHome(existing []Connection) string {
 	home := ""
 	for _, e := range existing {
-		if _, ok := contract.CoachListed(e.Name); !ok || !e.Control || e.Mode != gateway.ModeVerify || !gateway.OnControlHost(e.URL) {
+		if !coachGiven(e) {
 			continue
 		}
 		if home != "" && home != e.URL {
@@ -209,8 +221,8 @@ func (h *Handler) coachWriter(ctx context.Context, c caller) func([]gateway.Tool
 
 // coachApplier writes the account's contract and permit targets as the batch
 // does, but only with apps/api's grant for exactly that contract and those
-// targets (CoachGrant): apps/api checks the change adds or replaces listed
-// Coach tools and nothing else.
+// targets (CoachGrant): apps/api checks the change renews listed Coach tools
+// the account has, and nothing else.
 func (h *Handler) coachApplier(ctx context.Context, c caller) func([]gateway.Tool) error {
 	return func(tools []gateway.Tool) error {
 		y, err := gateway.Contract(tools)

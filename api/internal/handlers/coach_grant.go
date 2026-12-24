@@ -23,9 +23,9 @@ import (
 // gateway, connecting Coach's listed tools with no new signature (its POST
 // /v1/connections/coach), asks for a grant to write exactly this contract and
 // these permit targets with the phone's session. KIFF grants it only when,
-// against the account's contract and targets now, they add or replace Coach's
-// tools on KIFF's list (contract's coach.json) as the gateway writes a control
-// tool, and change nothing else: no other action, role, section or target,
+// against the account's contract and targets now, they renew Coach's tools on
+// KIFF's list (contract's coach.json) that the account has, as the gateway
+// writes a control tool, and change nothing else: no other action, role, section or target,
 // and nothing removed. An account whose contract holds none of Coach's listed
 // tools hasn't given its first consent, and gets nothing. The grant admits
 // those two bodies once each, for that session, within a minute
@@ -159,7 +159,7 @@ func phoneAction(t contract.PhoneTool, a map[string]any) bool {
 }
 
 // coachOnlyChange checks that after differs from before only by Coach's listed
-// tools added or replaced, each as the gateway writes a control tool, with
+// tools the account has, renewed, and a phone line's, each as the gateway writes a control tool, with
 // nothing removed, and says which it adds or replaces. before must already
 // hold at least one of Coach's listed tools: the first consent.
 func coachOnlyChange(before, after []byte) ([]string, error) {
@@ -190,7 +190,7 @@ func coachOnlyChange(before, after []byte) ([]string, error) {
 	if !given {
 		return nil, errors.New("Coach's tools haven't been given on this account yet")
 	}
-	var changed []string
+	changed := []string{} // none where a renewal is of a tool's arguments alone, which the contract doesn't have
 	listedPerms := map[string]bool{}
 	for n, act := range aActs {
 		tool, listed := contract.CoachListed(n)
@@ -207,13 +207,13 @@ func coachOnlyChange(before, after []byte) ([]string, error) {
 		if ofPhone && !phoneAction(phone, act) {
 			return nil, fmt.Errorf("%s isn't written as the phone line's tool", n)
 		}
+		if _, had := bActs[n]; listed && !had {
+			return nil, fmt.Errorf("it adds %s, which hasn't been given on this account: it's given with the device's approval", n)
+		}
 		if listed && !coachAction(n, act, tool.Kind == contract.CoachRead) {
 			return nil, fmt.Errorf("%s isn't written as one of Coach's tools", n)
 		}
 		changed = append(changed, n)
-	}
-	if len(changed) == 0 {
-		return nil, errors.New("it changes nothing")
 	}
 	// Everything else, section by section, is as it is now.
 	for _, k := range union(keys(b), keys(a)) {
@@ -295,8 +295,8 @@ func sameRolesBut(before, after any, listed map[string]bool) error {
 	return nil
 }
 
-// coachOnlyTargets checks the proposed targets are the ones now, with listed
-// Coach tools' own added or replaced, each at the address the account's
+// coachOnlyTargets checks the proposed targets are the ones now, with those of
+// the account's Coach tools renewed and a phone line's added, each at the address the account's
 // Coach tools already have, and nothing removed.
 func coachOnlyTargets(now, proposed []permit.Target) error {
 	key := func(t permit.Target) string { return t.Domain + "\x00" + t.Action }
@@ -332,6 +332,9 @@ func coachOnlyTargets(now, proposed []permit.Target) error {
 		}
 		if _, listed := contract.CoachListed(t.Action); !listed || t.Domain != "gateway" {
 			return fmt.Errorf("it changes where %s's permits go, which isn't one of Coach's listed tools", t.Action)
+		}
+		if _, had := before[key(t)]; !had {
+			return fmt.Errorf("it adds permits for %s, which hasn't been given on this account", t.Action)
 		}
 		if t != (permit.Target{Domain: "gateway", Action: t.Action, Tool: t.Action, Audience: home}) {
 			return fmt.Errorf("%s's permits go only where Coach's tools already are", t.Action)
