@@ -93,25 +93,8 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 			one.Replace = true
 			continue
 		}
-		listed, ok := contract.CoachListed(one.Name)
-		switch {
-		case !ok:
-			writeErr(w, http.StatusForbidden, one.Name+" isn't on KIFF's list of Coach's own tools, so it's given with the device's approval")
-			return
-		case one.Tool != one.Name:
-			writeErr(w, http.StatusForbidden, one.Name+" is connected only as the tool of that name")
-			return
-		case !slices.Contains(signed, one.Name) && !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
-			writeErr(w, http.StatusForbidden, one.Name+" hasn't been given on this account, so it's given with the device's approval")
-			return
-		case one.ReadOnly != (listed.Kind == contract.CoachRead):
-			writeErr(w, http.StatusForbidden, one.Name+"'s read mark isn't the one KIFF's list gives it")
-			return
-		case one.URL != home:
-			writeErr(w, http.StatusForbidden, one.Name+" is connected only where Coach's tools already are")
-			return
-		case slices.Contains(signed, one.Name) && one.Audience != home:
-			writeErr(w, http.StatusForbidden, one.Name+"'s permits are for where Coach's tools are, and nowhere else")
+		if why := coachRefused(one.createRequest, home, signed, existing); why != "" {
+			writeErr(w, http.StatusForbidden, one.Name+why)
 			return
 		}
 	}
@@ -261,4 +244,26 @@ func (h *Handler) coachApplier(ctx context.Context, c caller) func([]gateway.Too
 		}
 		return nil
 	}
+}
+
+// coachRefused is why one isn't connected with no other signature, after its name, or "": it's a tool of KIFF's list, as the
+// list has it, that the account has at home, or that a job's yes gave (signed) and whose permits are for home.
+func coachRefused(one createRequest, home string, signed []string, existing []Connection) string {
+	listed, ok := contract.CoachListed(one.Name)
+	given := slices.Contains(signed, one.Name)
+	switch {
+	case !ok:
+		return " isn't on KIFF's list of Coach's own tools, so it's given with the device's approval"
+	case one.Tool != one.Name:
+		return " is connected only as the tool of that name"
+	case !given && !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
+		return " hasn't been given on this account, so it's given with the device's approval"
+	case one.ReadOnly != (listed.Kind == contract.CoachRead):
+		return "'s read mark isn't the one KIFF's list gives it"
+	case one.URL != home:
+		return " is connected only where Coach's tools already are"
+	case given && one.Audience != home:
+		return "'s permits are for where Coach's tools are, and nowhere else"
+	}
+	return ""
 }

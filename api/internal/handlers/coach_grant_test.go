@@ -333,6 +333,7 @@ func TestAJobsYesGrantsTheFirstConnectionOfItsTools(t *testing.T) {
 		"no address of KIFF's":  {gave, "", gatewayContract("issue_refund", "tafs_state"), at(home, "tafs_state"), false},
 		"permits for elsewhere": {gave, home, gatewayContract("issue_refund", "tafs_state"), at("https://elsewhere.example/mcp", "tafs_state"), false},
 		"a tool it didn't name": {gave, home, gatewayContract("issue_refund", "tafs_state", "taf_labels"), at(home, "tafs_state", "taf_labels"), false},
+		"one with no permits":   {gave, home, gatewayContract("issue_refund", "tafs_state", "taf_labels"), at(home, "tafs_state"), false},
 		"a vendor's tool too":   {gave, home, gatewayContract("issue_refund", "tafs_state", "send_mail"), at(home, "tafs_state"), false},
 		"a vendor's target too": {gave, home, gatewayContract("issue_refund", "tafs_state"), append(at(home, "tafs_state"), coachTarget("send_mail", home)), false},
 	} {
