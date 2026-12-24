@@ -292,14 +292,15 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		t.Errorf("rules after that Card was revoked: %d %v", code, out)
 	}
 
-	// A Card whose total counts two tools together says what no rule does, and is never written over.
-	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "post_message"}, {Action: "read_charge"}},
+	// A Card that says more than a rule does is never written over.
+	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner,
+		Grants:     []mandate.Grant{{Action: "post_message", EntityStates: []string{"requested"}}},
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay}}}
 	if err := r.store.Issue(context.Background(), m, "owner"); err != nil {
 		t.Fatal(err)
 	}
 	if code, out := post("/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "label": "Sam", "rules": rules(5000)}); code != http.StatusConflict || out["error"] != "card_not_a_rule" {
-		t.Errorf("rules over a Card whose total is of two tools: %d %v", code, out)
+		t.Errorf("rules over a Card that says more than a rule: %d %v", code, out)
 	}
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")
@@ -703,4 +704,69 @@ func cardIn(t *testing.T, r *draftRig, id string) (mandate.Mandate, bool) {
 		return mandate.Mandate{}, false
 	}
 	return ms[i], true
+}
+
+// Invariant: a total over several tools says which ones, on the line its owner signs, and on each of them in what's held
+// Category: truth
+// Attack: "€410 in total a day" stands among other lines with nothing to say of what; or whoever takes the yes sees it on one
+// of the tools alone
+// Refused: the line names both, its mark goes before the names, and holds says of each which others are counted with it
+func TestATotalInAllNamesItsTools(t *testing.T) {
+	pays := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"}
+	yaml := strings.ReplaceAll(rulesYAML, "post_message", "send_invoice")
+	at := strings.Index(yaml, "  - name: send_invoice")
+	yaml = yaml[:at] + strings.Replace(yaml[at:], "    required_permissions", "    parameters:\n      - {name: amount, type: int, min: 1, unit: EUR, scale: 2}\n    required_permissions", 1)
+	r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(classedTools{"refund_charge": pays, "send_invoice": pays}))
+	preview := func(suggested []any) (lines string, holds []map[string]any) {
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": suggested,
+			"rules": []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{map[string]any{"of": "sum(amount)", "most": 41000, "currency": "EUR",
+				"window": "calendar_day", "past": "refused", "with": []any{map[string]any{"tool": "send_invoice"}}}}}, map[string]any{"tool": "send_invoice", "each_call": "runs"}},
+			"actions": []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"}, map[string]any{"tool": "send_invoice", "action": "send_invoice"}}})
+		var out struct {
+			Lines []map[string]any `json:"category_lines"`
+			Holds []map[string]any `json:"holds"`
+		}
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+			t.Fatalf("%d %s", rr.Code, rr.Body)
+		}
+		return mustJSON(t, out.Lines), out.Holds
+	}
+	const named = "refund charge, send invoice: €410 in total a day, then calls are refused"
+	lines, holds := preview([]any{})
+	if !strings.Contains(lines, `"`+named) {
+		t.Errorf("the total doesn't say of what: %s", lines)
+	}
+	if len(holds) != 2 || !strings.Contains(mustJSON(t, holds[0]), `"with":["send_invoice"]`) || !strings.Contains(mustJSON(t, holds[1]), `"with":["refund_charge"]`) {
+		t.Errorf("held: %v", holds)
+	}
+	lines, holds = preview([]any{map[string]any{"tool": "refund_charge", "limit": 0}})
+	if !strings.Contains(lines, "suggestion: "+named) || strings.Count(mustJSON(t, holds), `"suggested":true`) != 2 {
+		t.Errorf("the assistant's idea: %s, held %s", lines, mustJSON(t, holds))
+	}
+}
+
+// Invariant: one figure over two accounts of one app names both accounts, and is one count on one Card
+// Category: truth, authority
+// Attack: "never more than 3 times a day in all, both shops together", over two tools with one name and one title
+// Refused: a line that doesn't say whose the two are, and two Cards of 3 each, which would be 6
+func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
+	r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
+	const one, two = "Stripe · Demo Shop", "Stripe · Second Shop"
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": []any{},
+		"rules": []any{map[string]any{"tool": "list_charges", "on": one, "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "asks",
+			"with": []any{map[string]any{"tool": "list_charges", "on": two}}}}}, map[string]any{"tool": "list_charges", "on": two, "each_call": "runs"}},
+		"actions": []any{map[string]any{"tool": "list_charges", "on": one, "action": "list_charges_ojjr"}, map[string]any{"tool": "list_charges", "on": two, "action": "list_charges_xeai"}}})
+	var out struct {
+		Lines []map[string]any `json:"category_lines"`
+		Cards []map[string]any `json:"cards"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+		t.Fatalf("%d %s", rr.Code, rr.Body)
+	}
+	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then it asks you"`) {
+		t.Errorf("its person reads %s", lines)
+	}
+	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 1 {
+		t.Errorf("the Cards: %s", mustJSON(t, out.Cards))
+	}
 }

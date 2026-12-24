@@ -77,7 +77,7 @@ func TestALimitAgreedAgainIsANewCard(t *testing.T) {
 	if again, _ := write(f, rules...); again.Cards[0].ID == id {
 		t.Error("a limit agreed again took the id of the Card that ended")
 	}
-	f.Before = []Held{{CardID: id, Tool: "post", Limit: &rules[0].Limits[0]}}
+	f.Before = []Held{{CardID: id, Tool: "post", Tools: []string{"post"}, Limit: &rules[0].Limits[0]}}
 	if kept, _ := write(f, rules...); kept.Cards[0].ID != id || len(kept.Ends) != 0 {
 		t.Errorf("a limit still in force lost its Card: %s, ends %v", kept.Cards[0].ID, kept.Ends)
 	}
@@ -92,7 +92,7 @@ func TestACardNoRuleMakesIsNotReadAsOne(t *testing.T) {
 		change(&m)
 		return m
 	}
-	if h, ok := HeldBy(card(func(*mandate.Mandate) {})); !ok || len(h) != 1 || h[0].Tool != "pay" || *h[0].Limit != (Limit{Of: "sum(amount)", Most: 200, Window: "calendar_day", Past: PastRefused}) {
+	if h, ok := HeldBy(card(func(*mandate.Mandate) {})); !ok || len(h) != 1 || h[0].Tool != "pay" || !sameLimit(*h[0].Limit, Limit{Of: "sum(amount)", Window: "calendar_day"}) || h[0].Limit.Most != 200 || h[0].Limit.Past != PastRefused {
 		t.Fatalf("one limit of one tool: %+v, %v", h, ok)
 	}
 	for name, change := range map[string]func(*mandate.Mandate){
@@ -100,8 +100,14 @@ func TestACardNoRuleMakesIsNotReadAsOne(t *testing.T) {
 		"a figure and each call asked": func(m *mandate.Mandate) {
 			m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Window: mandate.WindowCalendarDay})
 		},
-		"a total of two": func(m *mandate.Mandate) { m.Grants = append(m.Grants, mandate.Grant{Action: "post"}) },
-		"a purchase":     func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
+		"a figure for one of two tools": func(m *mandate.Mandate) {
+			m.Aggregates, m.Grants = nil, []mandate.Grant{{Action: "pay", PerAction: []mandate.PerActionLimit{{Quantity: sum, Max: 5}}}, {Action: "post"}}
+		},
+		"one item's total over two": func(m *mandate.Mandate) {
+			m.Grants = append(m.Grants, mandate.Grant{Action: "post"})
+			m.Aggregates[0].Quantity.Per = "customer"
+		},
+		"a purchase": func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
 		"one customer alone": func(m *mandate.Mandate) {
 			m.Grants[0].Resources = &mandate.ResourceScope{Parameter: "customer", Values: []string{"cus_1"}}
 		},
@@ -188,7 +194,7 @@ func TestAQuestionWaitsAsAgreed(t *testing.T) {
 	if got["post"] != "2h" || got["note"] != "24h" || got["mail"] != "" {
 		t.Errorf("waits: %v", got)
 	}
-	f.Before = []Held{{CardID: "c1", Shared: Asks, Wait: 10 * time.Minute}, {CardID: "c2", Tool: "post", Limit: &three(PastAsks)[0], Wait: time.Hour}}
+	f.Before = []Held{{CardID: "c1", Shared: Asks, Wait: 10 * time.Minute}, {CardID: "c2", Tool: "post", Tools: []string{"post"}, Limit: &three(PastAsks)[0], Wait: time.Hour}}
 	if got = waits(Rule{Tool: "note", EachCall: Asks}, Rule{Tool: "post", EachCall: Runs, Limits: three(PastAsks)}); got["note"] != "10m" || got["post"] != "1h" {
 		t.Errorf("signed already: %v", got)
 	}
