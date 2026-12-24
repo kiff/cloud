@@ -2812,6 +2812,9 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.asks != nil {
 		policy.WithAsks(asks.Closer{Store: deps.asks})
 	}
+	if asksHandler != nil {
+		policy.WithGoOn(asksHandler.GoOn)
+	}
 	// Mark: the route authed matches reaches the request log, through the
 	// middlewares that copy the request.
 	policed := policy.Wrap(requestlog.Mark(authed))

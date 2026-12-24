@@ -114,15 +114,22 @@ var accountUnsaidVariant = map[Lang]string{
 	"zh":    "此應用程式未說明是哪個帳戶",
 }
 
-// Connects is w's line for a connection made by a draft's approval, or "" where w has no words for it. account is ""
-// where the app names nobody. What an app gives is put in as it is, never read as part of the sentence.
-func (w *Words) Connects(app, account, tools string) string {
+// Connects is w's line for a connection made by a draft's approval, or "" where w has no words for it. own is the app's
+// name as KIFF holds it, "" where it holds none: then the line says what the connection is called, app, between marks,
+// since whoever runs a server may call it anything. account is "" where the app names nobody. What comes from outside is
+// written as a name (named).
+func (w *Words) Connects(own, app, account, tools string) string {
 	line := heldLine(connects, connectsVariant, w)
+	if own = named(own); own == "" {
+		own = w.inMarks(app)
+	}
 	if account == "" {
 		account = heldLine(accountUnsaid, accountUnsaidVariant, w)
+	} else {
+		account = named(account)
 	}
-	if line == "" || app == "" || account == "" || tools == "" {
+	if line == "" || own == "" || account == "" || tools == "" {
 		return ""
 	}
-	return strings.NewReplacer("{app}", app, "{account}", account, "{tools}", tools).Replace(line)
+	return strings.NewReplacer("{app}", own, "{account}", account, "{tools}", tools).Replace(line)
 }

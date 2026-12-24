@@ -89,6 +89,14 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
 - **The rules are the whole of what the agent may do.** A Card whose terms
   stand isn't written or signed again, a changed figure keeps what it has
   counted, and a Card no rule needs ends with the yes (`retires`).
+- **What the person said themselves stays:** what they signed that a tool
+  does, and the room they gave a total. A Card written before with several
+  limits of one tool is changed where it is. Two of its totals can't take two
+  answers, since one of them would count from zero again: that's refused, by
+  name.
+- **A Card of the platform's own tools stands,** as the one an email door
+  sends by. The person signs it on its own, so no rule is about it, and
+  `holds` doesn't list it.
 - **A rule KIFF can't hold** answers `422 rules_not_held`, with every one in
   `problems`: its `tool`, its `field`, `why`, and what KIFF `can` hold.
   `409 nothing_to_sign` means these rules are in force already, and

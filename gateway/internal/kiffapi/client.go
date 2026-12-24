@@ -859,6 +859,8 @@ type ToolClass struct {
 	// Sheds: a call that sends only harmless arguments is a plain change
 	// (ClassRecord.Sheds).
 	Sheds bool `json:"sheds,omitempty"`
+	// Platform: the tool is the platform's own (ClassRecord.Platform).
+	Platform *bool `json:"platform,omitempty"`
 }
 
 type rawResp struct {

@@ -397,10 +397,10 @@ func connectionWords(v map[string]any) (out []string) {
 // Invariant: what one approval connects is read before it's given: each app, its account and what the taf gets there
 // Category: authority
 // Attack: a draft connects an app its person is never shown, a name in it rewrites the line, or a draft nobody could read is stored to be signed
-// Refused: each connection the version holds has its line, in the reader's language, on the preview and the draft; a draft KIFF has no lines for isn't stored
+// Refused: an app KIFF holds no name for stands between marks; each connection the version holds has its line, in the reader's language, on the preview and the draft; a draft KIFF has no lines for isn't stored
 func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	t.Parallel()
-	tools := jobTools{classedTools{"refund": {Class: "irreversible"}, "refund_mail": {Class: "send", HandsOutRead: true}, "refund_note": {Class: "send", HandsOutRead: true}},
+	tools := jobTools{classedTools{"refund": {Class: "irreversible", AppName: "Shop"}, "refund_mail": {Class: "send", HandsOutRead: true}, "refund_note": {Class: "send", HandsOutRead: true}},
 		fakeTitles{"refund": "Refund a payment", "refund_mail": "Send", "refund_note": "Send"}}
 	mail := ""
 	for _, name := range []string{"refund_mail", "refund_note"} {
@@ -415,7 +415,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": cards, "connections": cs}
 	agent := agentKey(auth.SetupAgentID, "")
 	want := []string{"goes_ahead: Connects Shop (ana@example.com), to use: Refund a payment",
-		"goes_ahead: Connects Mail {tools} (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
+		"goes_ahead: Connects \"Mail tools\" (this app doesn't say which account), to use: Send · refund mail, Send · refund note"}
 	same := func(where string, v map[string]any, want []string) {
 		t.Helper()
 		if got := connectionWords(v); strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -434,7 +434,7 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 	path := "/v1/me/agent-drafts/" + d["id"].(string)
 	same("the draft", doIn(t, r.mux, admin(), "en", http.MethodGet, path, nil), want)
 	same("in German", doIn(t, r.mux, admin(), "de", http.MethodGet, path, nil), []string{"goes_ahead: Verbindet Shop (ana@example.com), zur Nutzung von: Refund a payment",
-		"goes_ahead: Verbindet Mail {tools} (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
+		"goes_ahead: Verbindet „Mail tools“ (diese App sagt nicht, welches Konto), zur Nutzung von: Send · refund mail, Send · refund note"})
 
 	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
 		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))
