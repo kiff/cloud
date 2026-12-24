@@ -332,6 +332,10 @@ jobs:
       KIFF_PURCHASES_TENANTS: ${{ secrets.KIFF_PURCHASES_TENANTS }}
       KIFF_CHECKOUT_V2_ONLY: ${{ vars.KIFF_CHECKOUT_V2_ONLY }}
       KIFF_PURCHASE_TERMS: ${{ vars.KIFF_PURCHASE_TERMS }}
+      # For which test accounts KIFF pays what a Card decides by itself (a secret: it names accounts), and its own stop
+      # on that in a day. Unset: for none. deploy.sh refuses them in the live phase.
+      KIFF_CARD_PAYS_TENANTS: ${{ secrets.KIFF_CARD_PAYS_TENANTS }}
+      KIFF_CARD_PAYS_DAY: ${{ vars.KIFF_CARD_PAYS_DAY }}
       KIFF_PURCHASE_CARD_FILL: ${{ vars.KIFF_PURCHASE_CARD_FILL }}
       KIFF_STRIPE_API_VERSION: ${{ vars.KIFF_STRIPE_API_VERSION }}
       KIFF_PROOF_RUNNER_VERSIONS: ${{ vars.KIFF_PROOF_RUNNER_VERSIONS }}
