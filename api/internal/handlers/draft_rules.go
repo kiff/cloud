@@ -77,6 +77,8 @@ func endingIn(ctx context.Context, id string) bool {
 type heldLimit struct {
 	cardrules.Limit
 	Suggested bool `json:"suggested,omitempty"`
+	// With are the other tools it counts together with this one, as the Card grants them.
+	With []string `json:"with,omitempty"`
 	// WaitSeconds is how long a question past it waits, where past it a call asks: its own Card's.
 	WaitSeconds int64 `json:"wait_seconds,omitempty"`
 }
@@ -140,14 +142,14 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 		for _, g := range m.Grants {
 			t := at(g.Action)
 			for _, held := range holds {
-				if held.Limit == nil {
+				if held.Limit == nil || !slices.ContainsFunc(held.Tools, func(a string) bool { return strings.EqualFold(a, g.Action) }) {
 					continue
 				}
 				l := *held.Limit
 				if tc := classes[g.Action]; tc.Amount != "" && strings.EqualFold(l.Of, "sum("+tc.Amount+")") {
 					l.Currency = tc.AmountUnit
 				}
-				one := heldLimit{Limit: l}
+				one := heldLimit{Limit: l, With: slices.DeleteFunc(slices.Clone(held.Tools), func(a string) bool { return strings.EqualFold(a, g.Action) })}
 				if m.ComesHome() {
 					one.WaitSeconds = int64(m.HoldFor() / time.Second)
 				}

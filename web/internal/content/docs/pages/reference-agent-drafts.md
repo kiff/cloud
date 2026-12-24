@@ -71,6 +71,13 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
   it a call `asks` or is `refused`. `per` counts apart for each value of an
   argument. `wait` is how long a question waits (`2h`). Leave out what the
   person didn't say.
+- **One total over several tools** is said once, on one of their rules: `with`
+  names the other rules' tools it counts, each with its `on` where two
+  connections have it (`"with": [{"tool": "send_invoice"}]`). It's one count,
+  on one Card, and each tool's own limits stay its own. A tool in `with` needs
+  a rule, the amount under the same name and in the same known currency, and
+  can't be one that buys. A figure for `each` call and a total `per` item have
+  no `with`. A tool taken out leaves what it spent in the count.
 - **`actions`** says which of the account's tools each rule is for. With
   the same tool on two connections, `on` names one. A limit over a time
   that would cover both is refused, since it would count on each apart.
@@ -112,7 +119,9 @@ The answer has the `rules`, their `rules_digest`, and `holds`: for each tool
 of the agent, what its Cards do once the draft is confirmed, those that stand
 included. `each_call` is `runs`, `asks`, `some` (KIFF asks about some of its
 calls) or `refused`. `limits` are the figures, each with the
-`wait_seconds` of its own questions where past it a call asks; the tool's
+`wait_seconds` of its own questions where past it a call asks. One that
+counts several tools is on each of them, and `with` lists the others by their
+`action`: say it as one figure in all, never as that tool's own. The tool's
 `wait_seconds` is the shortest, and `opens` and `ceiling` what KIFF added.
 On the tool that pays, `purchase` and `deliver_to` are what the Card says. `holds` is read
 from the Cards, never from the rules, so compare the two before you take a
@@ -142,7 +151,8 @@ Card's `buyer` and `invoice` read "the details you saved" there.
 
 `rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
 as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
-limits by `of`, `per`, `window`, `past`, `most`; a currency in capitals; a
+limits by `of`, `per`, `window`, `past`, `most`, `with`, and a `with` by
+`tool`, then `on`; a currency in capitals; a
 purchase's `categories` sorted, its `ways` in the person's order; a field
 with no answer left out. It's in the version the person confirms.
 
