@@ -260,6 +260,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		}
 	}
 	from.Pays = func(action string) bool { return payTool.MatchString(strings.ToLower(strings.TrimSpace(action))) }
+	from.PaysAlone = func(currency string) bool { return !h.unpaidFor(tenantID)(currency) }
 	id, err := auth.IdentityFrom(r.Context())
 	theirs := err == nil && mayConfirm(id)
 	if theirs {

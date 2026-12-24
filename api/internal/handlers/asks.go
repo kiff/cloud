@@ -229,6 +229,12 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 			"detail": "your phone's sign-in has run out: sign in to tafs again on " + phone.Name})
 		return
 	}
+	if errors.Is(err, errPhoneSignedOut) {
+		// Adding a phone stands beside it: an app that doesn't read the name goes on so, and that phone can be the one added.
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask", "phone_name": phone.Name, "go_on": auth.GoOnAddPhone,
+			"detail": "your phone is signed out: sign in to tafs again on " + phone.Name})
+		return
+	}
 	ok := err == nil
 	if !ok && since == nil && id.ApprovalMode == auth.ApprovalModeView {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
@@ -708,6 +714,9 @@ var askingPlatforms = map[string]bool{"macos": true, "windows": true, "linux": t
 // errNoPhone: no phone of theirs approves for this computer, as read; any other error of phoneToAsk is that it wasn't read.
 var errNoPhone = errors.New("no phone to ask")
 
+// errPhoneSignedOut is errNoPhone where the computer's own phone is only signed out (auth.PhoneSignedOut): that phone is named.
+var errPhoneSignedOut = fmt.Errorf("its phone is signed out: %w", errNoPhone)
+
 // errPhoneRanOut: the computer's own phone has to sign in again (auth.PhoneRanOut).
 var errPhoneRanOut = errors.New("its phone's sign-in ran out")
 
@@ -793,11 +802,12 @@ const (
 // phoneOf is the phone computer asks, and how it stands to it. The one that paired it (the pairing's approved_by, KIFF's only
 // record of which phone let it in) or that has said yes to it since, as long as that phone can answer; where it was removed or
 // signed out, and for a computer nobody paired, its person's own (auth.AskedPhones.Own). A computer that another computer paired
-// has none, and neither has one whose person has no phone that can answer: errNoPhone.
+// has none, and neither has one whose person has no phone that can answer: errNoPhone, or errPhoneSignedOut with the one to sign in on.
 func (h *AsksHandler) phoneOf(ctx context.Context, computer auth.ApprovalDevice) (p auth.ApprovalDevice, as asksAs, err error) {
 	if h.pairings == nil || h.sessions == nil {
 		return p, unpaired, errors.New("asks: no pairing or session store")
 	}
+	var signedOut *auth.ApprovalDevice
 	phones, now := auth.AskedPhones{Devices: h.devices, Sessions: h.sessions}, h.now()
 	pairing, err := h.pairings.LatestClaimed(ctx, computer.Tenant, computer.PublicKey)
 	if err != nil && !errors.Is(err, auth.ErrPairingNotFound) {
@@ -833,9 +843,16 @@ func (h *AsksHandler) phoneOf(ctx context.Context, computer auth.ApprovalDevice)
 		if stands == auth.PhoneRanOut {
 			return p, itsOwn, errPhoneRanOut
 		}
+		if stands == auth.PhoneSignedOut {
+			its := p
+			signedOut = &its
+		}
 	}
 	p, err = phones.Own(ctx, computer.Tenant, computer.Subject, now)
 	if errors.Is(err, auth.ErrNoPhoneAnswers) {
+		if signedOut != nil {
+			return *signedOut, as, errPhoneSignedOut
+		}
 		err = errNoPhone
 	}
 	return p, as, err
