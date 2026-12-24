@@ -17,6 +17,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
 )
 
@@ -30,9 +31,9 @@ type connectRig struct {
 	window                 string
 }
 
-func newConnectRig(t *testing.T) *connectRig {
+func newConnectRig(t *testing.T, opts ...MandatesOption) *connectRig {
 	t.Helper()
-	r := &connectRig{draftRig: newDraftRig(t), t: t}
+	r := &connectRig{draftRig: newDraftRig(t, opts...), t: t}
 	windows := auth.NewMemoryWindowStore()
 	r.policed = auth.DefaultRoutePolicy().WithWindows(windows).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
 	var deviceDER, approvalDER []byte
@@ -453,5 +454,73 @@ func TestAConnectionNobodyCouldReadIsNotDrafted(t *testing.T) {
 	}
 	if code, out := r.draft(map[string]any{"connections": nil}); code != http.StatusCreated {
 		t.Fatalf("with none, as before: %d %v", code, out)
+	}
+}
+
+// Invariant: the rules a person agreed and the sign-ins their taf needs go on one yes, and the version signed holds both
+// Category: the yes
+// Attack: a new taf is drafted from its rules with an app to connect, and the yes is over the Cards alone, or over none; or a
+// tool of the app has no rule, and is connected unseen
+// Refused: it isn't confirmed before it's said whose idea its rules were; then one fingerprint issues the Cards its rules
+// make, and what planque reads names those connections, in the version that names those rules; a tool with no rule is refused
+func TestRulesAndTheirConnectionsAreOneYes(t *testing.T) {
+	t.Parallel()
+	r := newConnectRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount_cents", AmountUnit: "EUR"}}))
+	limit := func(most int, window, past string) map[string]any {
+		return map[string]any{"of": "sum(amount_cents)", "most": most, "currency": "EUR", "window": window, "past": past}
+	}
+	body := map[string]any{"agent_id": "rae", "label": "Rae", "connections": theApps(), "actions": []any{map[string]any{"tool": "refund_payment", "on": "Shop", "action": "refund"}},
+		"rules": []any{map[string]any{"tool": "refund_payment", "each_call": "runs", "limits": []any{limit(5000, "each", "asks"), limit(20000, "calendar_day", "refused")}}}}
+	draft := func() (int, map[string]any) {
+		rr := do(t, r.mux, agentKey(auth.SetupAgentID, ""), http.MethodPost, "/v1/me/agent-drafts", body)
+		var out map[string]any
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	code, d := draft()
+	if code != http.StatusCreated || d["status"] != "draft" || d["confirm_key"] != "critical" || d["connections"] == nil || d["rules_digest"] == nil || d["holds"] == nil || count(d["cards"]) != 2 {
+		t.Fatalf("%d %v", code, d)
+	}
+	path := "/v1/me/agent-drafts/" + d["id"].(string)
+	confirm := func(version string) (int, map[string]any) {
+		body := `{"version":"` + version + `"}`
+		return r.call(r.phone, http.MethodPost, path+"/confirm", body, r.signed(r.approvalKey, path+"/confirm", body, ""))
+	}
+	if code, out := confirm(d["version"].(string)); code != http.StatusConflict {
+		t.Fatalf("confirmed before it's said whose idea its rules were: %d %v", code, out)
+	}
+	said := `{"version":"` + d["version"].(string) + `","suggested":[]}`
+	code, done := r.call(r.phone, http.MethodPost, path+"/complete", said, r.signed(r.approvalKey, path+"/complete", said, ""))
+	if code != http.StatusOK || done["missing"] != nil || done["rules_digest"] != d["rules_digest"] || done["connections"] == nil {
+		t.Fatalf("completed: %d %v", code, done)
+	}
+	version := done["version"].(string)
+	if code, out := confirm(version); code != http.StatusOK {
+		t.Fatalf("one yes: %d %v", code, out)
+	}
+	for _, c := range d["cards"].([]any) {
+		if !r.cardActive(c.(map[string]any)["id"].(string)) {
+			t.Errorf("a Card its rules make isn't in force: %v", c)
+		}
+	}
+	stored, err := r.drafts.Get(t.Context(), "t1", d["id"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, got := r.call(r.planque, http.MethodGet, path+"/approval", "", "")
+	if code != http.StatusOK || got["version"] != version || agentdrafts.VersionConnecting(got["inner_version"].(string), theApps()) != version {
+		t.Errorf("what planque reads isn't what was signed: %d %v", code, got)
+	}
+	ruled := agentdrafts.VersionRuled(agentdrafts.VersionWithLines(stored.AgentID, stored.Label, stored.Cards, stored.Lines), stored.RulesDigest, stored.RuleActions)
+	if marked := agentdrafts.VersionMarked(ruled, stored.Suggested); got["inner_version"] != ruled && got["inner_version"] != marked {
+		t.Errorf("the version signed doesn't name the rules: %v, want %s", got["inner_version"], marked)
+	}
+
+	// A tool of the app that no rule covers isn't connected.
+	apps := theApps()
+	apps[0].Tools = append(apps[0].Tools, "lookup_order")
+	body["agent_id"], body["connections"] = "kim", apps
+	if code, out := draft(); code != http.StatusBadRequest {
+		t.Errorf("a tool with no rule: %d %v", code, out)
 	}
 }

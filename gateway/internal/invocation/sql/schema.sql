@@ -341,6 +341,13 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out text CHECK (c
 -- row names harmless is a plain change, never of class (gateway shed.go).
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_sheds boolean NOT NULL DEFAULT false;
 
+-- class_platform: the tool is the platform's own (a control-marked tool on one of
+-- KIFF_CONTROL_HOSTS, never a person's server marked control). A Card of such
+-- tools alone is one the platform drafts for itself, as a door's or a phone
+-- line's, so no rule of its owner's writes over it. NULL until written: KIFF
+-- then writes no Card over one of its tools. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_platform boolean;
+
 -- app_name: the app as its people know it ("Google Calendar"), from the relay's
 -- own catalog (contract.Connection.AppName). For the lines somebody approves,
 -- and nothing else. '' for a tool whose relay hasn't said.

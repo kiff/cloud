@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -291,15 +292,14 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		t.Errorf("rules after that Card was revoked: %d %v", code, out)
 	}
 
-	// A Card that says more than a rule does is never written over.
-	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "refund_charge"}},
-		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay},
-			{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 9, Window: mandate.WindowRollingWeek}}}
+	// A Card whose total counts two tools together says what no rule does, and is never written over.
+	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "post_message"}, {Action: "read_charge"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay}}}
 	if err := r.store.Issue(context.Background(), m, "owner"); err != nil {
 		t.Fatal(err)
 	}
 	if code, out := post("/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "label": "Sam", "rules": rules(5000)}); code != http.StatusConflict || out["error"] != "card_not_a_rule" {
-		t.Errorf("rules over a Card of two limits: %d %v", code, out)
+		t.Errorf("rules over a Card whose total is of two tools: %d %v", code, out)
 	}
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")
@@ -537,4 +537,127 @@ func mapKeys(m map[string]int64) []string {
 		out = append(out, k)
 	}
 	return out
+}
+
+// Invariant: a Card that's no rule of its owner's stands when their rules change, and what they said themselves lasts
+// Category: authority
+// Attack: a change to a taf ends the Card it answers its mail by, in silence, or takes that Card's id for another tool; or it
+// forgets what they said that a tool does, or the room they gave
+// Refused: a Card of the platform's own tools is left as it is, whatever it looks like, and its tools aren't among what the
+// rules hold; one of a server its owner marked the same way isn't; where KIFF can't say whose tools they are, nothing is written
+func TestACardThatIsNoRulesStandsWhenTheRulesChange(t *testing.T) {
+	yes, no := true, false
+	classes := classedTools{
+		"post_message":  {Class: mandate.ClassWrite, Known: true, HandsOutRead: true, Platform: &no},
+		"read_charge":   {Class: mandate.ClassIrreversible, Unknown: true, Floor: mandate.ClassRead, HandsOutRead: true, Platform: &no},
+		"refund_charge": {Class: mandate.ClassIrreversible, HandsOutRead: true, Platform: &yes},
+	}
+	calls := mandate.Quantity{Kind: mandate.KindCount}
+	opens := []mandate.Opening{{Class: mandate.ClassIrreversible}}
+	own := func(id string, change func(*mandate.Mandate)) mandate.Mandate {
+		m := mandate.Mandate{ID: id, TenantID: "t1", Subject: "rae", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, HoldExpiry: time.Hour,
+			Grants: []mandate.Grant{{Action: "refund_charge", Opens: opens}}, Aggregates: []mandate.Aggregate{{Quantity: calls, Window: mandate.WindowCalendarDay}}}
+		change(&m)
+		return m
+	}
+	rules := func(asks string) []any {
+		return []any{map[string]any{"tool": "post_message", "each_call": asks}, map[string]any{"tool": "read_charge", "each_call": "runs"}}
+	}
+	body := func(rules []any) map[string]any {
+		return map[string]any{"agent_id": "rae", "label": "Rae", "rules": rules,
+			"actions": []any{map[string]any{"tool": "post_message", "action": "post_message"}, map[string]any{"tool": "read_charge", "action": "read_charge"}}}
+	}
+	for name, change := range map[string]func(*mandate.Mandate){
+		"each send asked": func(*mandate.Mandate) {}, // just what a rule that asks makes
+		"answers to some addresses": func(m *mandate.Mandate) {
+			m.Grants[0].Resources, m.Aggregates[0].Limit = &mandate.ResourceScope{Parameter: "to", Values: []string{"ana@example.com"}}, 10
+		},
+		"one claim, to a date": func(m *mandate.Mandate) {
+			m.ValidUntil, m.Aggregates[0] = time.Now().AddDate(1, 0, 0), mandate.Aggregate{Quantity: calls, Limit: 1, Window: mandate.WindowLifetime}
+		},
+	} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classes))
+		if err := r.store.Issue(t.Context(), own("the-platforms", change), "owner"); err != nil {
+			t.Fatal(name, err)
+		}
+		for _, asks := range []string{"asks", "runs"} {
+			b := body(rules(asks))
+			rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", b)
+			var shown map[string]any
+			_ = json.Unmarshal(rr.Body.Bytes(), &shown)
+			if rr.Code != http.StatusOK || count(shown["holds"]) != 2 || strings.Contains(mustJSON(t, shown["holds"]), "refund_charge") ||
+				!strings.Contains(mustJSON(t, shown["holds"]), `{"action":"read_charge","ceiling":false,"each_call":"asks"`) {
+				t.Fatalf("%s, %s: %d %v", name, asks, rr.Code, shown)
+			}
+			b["openings_digest"], b["suggested"] = shown["openings_digest"], []any{}
+			if rr = doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", b); rr.Code != http.StatusCreated {
+				t.Fatalf("%s, %s: %d %s", name, asks, rr.Code, rr.Body)
+			}
+			m, ok := cardIn(t, r, "the-platforms")
+			revs, _ := r.store.Revisions(t.Context(), "t1", "the-platforms")
+			if !ok || !m.Active(r.now) || len(revs) != 1 || m.Grants[0].Action != "refund_charge" {
+				t.Errorf("%s, %s: the platform's own Card is changed or gone: %+v, %d revisions", name, asks, m, len(revs))
+			}
+		}
+	}
+
+	// Not known whose, or a server its owner marked as the platform is marked: never passed over.
+	for name, platform := range map[string]*bool{"not known": nil, "its owner's": &no} {
+		cs := maps.Clone(classes)
+		tc := cs["refund_charge"]
+		tc.Platform = platform
+		cs["refund_charge"] = tc
+		r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(unsaidTools{cs}))
+		if err := r.store.Issue(t.Context(), own("theirs", func(*mandate.Mandate) {}), "owner"); err != nil {
+			t.Fatal(err)
+		}
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", body(rules("runs")))
+		if platform == nil && rr.Code != http.StatusServiceUnavailable || platform != nil && (rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"id":"theirs"`)) {
+			t.Errorf("%s: %d %s", name, rr.Code, rr.Body)
+		}
+	}
+
+	// What they said that a tool does, and the room they gave, last as another rule changes.
+	r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classes))
+	m := own("reads", func(m *mandate.Mandate) {
+		m.Grants, m.Aggregates = []mandate.Grant{{Action: "read_charge", Kind: mandate.ClassRead, KindFrom: "person"}}, nil
+	})
+	room := own("roomy", func(m *mandate.Mandate) {
+		m.Grants = []mandate.Grant{{Action: "post_message"}}
+		m.Aggregates[0] = mandate.Aggregate{Quantity: calls, Limit: 3, Window: mandate.WindowCalendarDay,
+			ExtraRoom: []mandate.RoomGrant{{ID: "room-1", Amount: 2, Duration: mandate.RoomThisWindow, By: "owner", At: r.now, Window: mandate.WindowCalendarDay, Measure: mandate.MeasureAttempts, ExpiresAt: r.now.Add(time.Hour)}}}
+	})
+	for _, c := range []mandate.Mandate{m, room} {
+		if err := r.store.Issue(t.Context(), c, "owner"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b := body([]any{map[string]any{"tool": "post_message", "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 5, "window": "calendar_day", "past": "asks"}}}, rules("runs")[1]})
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", b)
+	var shown map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &shown)
+	b["openings_digest"], b["suggested"] = shown["openings_digest"], []any{}
+	if rr = doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", b); rr.Code != http.StatusCreated {
+		t.Fatalf("three turned into five: %d %s", rr.Code, rr.Body)
+	}
+	if m, _ := cardIn(t, r, "reads"); !m.Active(r.now) || m.Grants[0].Kind != mandate.ClassRead || m.Grants[0].KindFrom != "person" {
+		t.Errorf("what they said the tool does: %+v", m)
+	}
+	if m, _ := cardIn(t, r, "roomy"); !m.Active(r.now) || m.Aggregates[0].Limit != 5 || len(m.Aggregates[0].ExtraRoom) != 1 {
+		t.Errorf("the room they gave: %+v", m.Aggregates)
+	}
+}
+
+// cardIn is the account's Card id, as it stands.
+func cardIn(t *testing.T, r *draftRig, id string) (mandate.Mandate, bool) {
+	t.Helper()
+	ms, err := r.store.List(t.Context(), "t1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(ms, func(m mandate.Mandate) bool { return m.ID == id })
+	if i < 0 {
+		return mandate.Mandate{}, false
+	}
+	return ms[i], true
 }

@@ -10,6 +10,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -26,7 +27,22 @@ type classedTools map[string]tooloutcome.ToolClass
 
 func (classedTools) ToolTitles(context.Context, string) (map[string]string, error) { return nil, nil }
 func (c classedTools) ToolClasses(context.Context, string) (map[string]tooloutcome.ToolClass, error) {
-	return c, nil
+	theirs := false
+	out := maps.Clone(c)
+	for name, tc := range out {
+		if tc.Platform == nil {
+			tc.Platform = &theirs // the person's own app's, unless a test says otherwise
+			out[name] = tc
+		}
+	}
+	return out, nil
+}
+
+// unsaidTools are the account's tools as they're stored, whatever isn't written of one.
+type unsaidTools struct{ classedTools }
+
+func (c unsaidTools) ToolClasses(context.Context, string) (map[string]tooloutcome.ToolClass, error) {
+	return c.classedTools, nil
 }
 
 // A draft opens the narrowest category its granted tool's table gives, the
