@@ -2,7 +2,10 @@ package gateway
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
 // setupDetails is Setup's own read of an operation's fields, as planque's grant serves it: Stripe's
@@ -60,8 +63,8 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 		"another argument": off(func(t *Tool) {
 			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"parameters":{"type":"object"}},"additionalProperties":false}`)
 		}),
-		"open input": off(func(t *Tool) {
-			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"}}}`)
+		"an input that can't be read whole": off(func(t *Tool) {
+			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"}},"$ref":"#/other"}`)
 		}),
 		"a fixed argument outside the row": off(func(t *Tool) {
 			t.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"GetChargesCharge","parameters":{"id":"ch_1"}}`)
@@ -91,6 +94,69 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 	}
 	if c, _ := pinnedCharge("GetCharges").ClassBy(); c == ClassRead {
 		t.Error("stripe_api_read pinned to GetCharges: read, want it classed as without a row")
+	}
+}
+
+// Invariant: the describing row holds on the tool as a planque grant registers it: Stripe's own input, which doesn't say it takes
+// nothing else, with the one argument KIFF sets itself; and a call that sends anything beside the row's three isn't that read
+// Category: money and sends
+// Attack: the row holds only on an input written for its test, so a person is told that KIFF doesn't know what a look at Stripe's
+// fields does, and signs a Card that opens nothing; or, held on an open input, a call sends more through it than the row's three
+func TestTheDescriberRowHoldsOnWhatIsRegistered(t *testing.T) {
+	besidePlanque(t)
+	const input = `{"type":"object","required":["stripe_api_operation_id"],"properties":{"stripe_api_operation_id":{"type":"string"},` +
+		`"stripe_context":{"type":"string"},"livemode":{"type":"boolean"},"planque_op":{"type":"string"}}%s}`
+	for name, more := range map[string]string{"as Stripe writes it": "", "closed": `,"additionalProperties":false`} {
+		tool := asPlanqueGrant(Tool{Name: "stripe_api_details_abcd", App: "stripe", UpstreamTool: "stripe_api_details_abcd", VendorTool: "stripe_api_details",
+			ReadOnly: true, IdempotencyArg: "planque_op", InputSchema: json.RawMessage(fmt.Sprintf(input, more))})
+		if r := tool.ClassRecord(); r.Class != string(ClassRead) || r.Floor != string(ClassRead) || r.Unknown {
+			t.Errorf("%s: kept as %s, floor %s, unknown %v; want a read that's known", name, r.Class, r.Floor, r.Unknown)
+		}
+		if tool.ownerAsk() != "" {
+			t.Errorf("%s: asks %q", name, tool.ownerAsk())
+		}
+		for call, c := range map[string]struct {
+			args map[string]any
+			read bool
+		}{
+			"its three":              {map[string]any{"stripe_api_operation_id": "PostPaymentLinks", "stripe_context": "acct_1", "livemode": false}, true},
+			"expand":                 {map[string]any{"stripe_api_operation_id": "PostPaymentLinks", "expand": []any{"x"}}, false},
+			"the operation's fields": {map[string]any{"stripe_api_operation_id": "PostRefunds", "parameters": map[string]any{"charge": "ch_1"}}, false},
+			"the one KIFF sets":      {map[string]any{"stripe_api_operation_id": "PostRefunds", "planque_op": "op_1"}, false},
+			"one spelled otherwise":  {map[string]any{"stripe_api_operation_id": "PostRefunds", "Livemode": true}, false},
+			"one inside an object":   {map[string]any{"stripe_api_operation_id": "PostRefunds", "stripe_context": map[string]any{"livemode": true}}, false},
+			"one inside a list":      {map[string]any{"stripe_api_operation_id": []any{"PostRefunds", map[string]any{"expand": "x"}}}, false},
+			"one deep inside":        {map[string]any{"stripe_api_operation_id": "PostRefunds", "stripe_context": []any{map[string]any{"a": map[string]any{"expand": "x"}}}}, false},
+		} {
+			if got, _, _ := tool.callClassMarkedBy(c.args, nil); (got == ClassRead) != c.read {
+				t.Errorf("%s, a call with %s: %s, want a read: %v", name, call, got, c.read)
+			}
+		}
+		// What a taf writes in KIFF's own argument goes nowhere: KIFF's value takes its place.
+		sent := forwardArgs(tool, invocation.Invocation{Key: "inv_1", Arguments: json.RawMessage(`{"stripe_api_operation_id":"PostRefunds","planque_op":"op_theirs"}`)})
+		if string(sent) != `{"planque_op":"inv_1","stripe_api_operation_id":"PostRefunds"}` {
+			t.Errorf("%s: %s went out", name, sent)
+		}
+	}
+}
+
+// Invariant: a reviewed read of one operation stays a read when its agent sends the argument KIFF sets itself: that value goes
+// nowhere, KIFF's takes its place
+// Category: money and sends
+// Attack: a taf that writes something there has its list of refunds closed as money, and its person is asked to open what only reads
+func TestAReviewedReadStandsWithKIFFsOwnArgumentSent(t *testing.T) {
+	besidePlanque(t)
+	tool := pinnedCharge("GetChargesCharge")
+	tool.IdempotencyArg = "planque_op"
+	tool.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"planque_op":{"type":"string"}},"required":["id"],"additionalProperties":false}`)
+	for name, args := range map[string]map[string]any{
+		"as a taf calls it":     {"id": "ch_1"},
+		"with KIFF's own there": {"id": "ch_1", "planque_op": "op_theirs"},
+	} {
+		p, err := tool.params(args)
+		if err != nil || p[ClassParam] != string(ClassRead) {
+			t.Errorf("%s: %v %v, want a read", name, p[ClassParam], err)
+		}
 	}
 }
 

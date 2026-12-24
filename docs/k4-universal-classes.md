@@ -185,8 +185,9 @@ the alias, unknown and closed. Nothing stored changes.
    pinned or asked on the call, and the operation's words (a charge, a refund) never raise it. A row names the tool and
    every argument it takes (the operation, the account and the mode). It lowers the tool only when planque marks it
    read-only, its vendor marks it neither destructive nor money, it isn't on the control server, and every argument its
-   grant fixes or opens is one of the row's; an input KIFF can't read, or one that takes arguments it doesn't name,
-   lowers nothing, and a call that sends any other argument is classed as without the row. Without it, Setup's own read
+   grant fixes or names is one of the row's, beside the one KIFF sets itself on every call; an input KIFF can't read
+   lowers nothing. Its input needn't say that it takes no other, as Stripe's own doesn't: a call that sends anything but
+   the row's arguments, by their exact names and as plain values, is classed as without the row. Without it, Setup's own read
    of a charge's fields is `irreversible` (unknown) unpinned and `money` pinned to a charge, so its read Card refuses it.
    A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
    operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
@@ -806,7 +807,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Stripe | `stripe_api_write` pinned to `PostInvoicesInvoiceVoid` | operation verb `void` | `irreversible` |
 | Stripe | `stripe_api_read` pinned to `GetRefunds`, `GetPayouts` or `GetChargesCharge` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund`, `payout` and `charge`: `money`) |
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
-| Stripe | `stripe_api_details`, pinned to any operation or none | read_only (planque), a reviewed describing row (`reviewed_describers`): it answers parameters, never data; only the operation, `stripe_context` and `livemode` settable | `read` (without the row: `irreversible` unknown, or `money` pinned to a charge); any other argument fixed, open or sent: as without the row |
+| Stripe | `stripe_api_details`, pinned to any operation or none | read_only (planque), a reviewed describing row (`reviewed_describers`): it answers parameters, never data; only the operation, `stripe_context` and `livemode` settable, whether or not its input says it takes no other (Stripe's own doesn't), beside the argument KIFF sets itself | `read` (without the row: `irreversible` unknown, or `money` pinned to a charge); any other argument fixed, open or sent: as without the row |
 | Stripe | `stripe_api_read` pinned to `GetChargesCharge` | on one of planque's grants (`planque_cut`), planque answers only the charge's own fields from an allow-list: no `receipt_url`, billing details, card or metadata, so it hands nothing out | `read`, by the row above; anywhere else the answer comes whole, so it hands out its link and asks every call; `STRIPE_RETRIEVE_CHARGE`, by a managed connector whose answer isn't cut, stays `money`, asked every call |
 | Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 17 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
