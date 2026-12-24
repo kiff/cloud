@@ -52,14 +52,22 @@ func phoneLines(c Card, g Grant, w *words.Words) (line, notice string, ok bool) 
 // reader's own words: KIFF knows the two, and nobody else names them.
 func phoneName(l cardlines.Line, w *words.Words) string {
 	if l.Tool != "" && len(l.Actions) == 1 {
-		switch l.Actions[0] {
-		case PhoneClaim:
-			return w.PhoneClaimName
-		case PhoneRelease:
-			return w.PhoneReleaseName
+		if name := phoneTool(l.Actions[0], w); name != "" {
+			return name
 		}
 	}
 	return l.Tool
+}
+
+// phoneTool is the name of one of the two tools of a phone line, or "".
+func phoneTool(action string, w *words.Words) string {
+	switch strings.ToLower(action) {
+	case PhoneClaim:
+		return w.PhoneClaimName
+	case PhoneRelease:
+		return w.PhoneReleaseName
+	}
+	return ""
 }
 
 // claimsOnce is whether c allows one call in its whole life, and asks past it.
