@@ -3,6 +3,7 @@ package gateway
 import (
 	"encoding/json"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -196,6 +197,25 @@ var schemaWalked = map[string]bool{
 	"uniqueItems": true, "minProperties": true, "maxProperties": true,
 	"nullable": true, "deprecated": true, "readOnly": true, "writeOnly": true,
 	"$schema": true, "$comment": true,
+	mcpHeader: true, // read by copiesItself
+}
+
+// mcpHeader is the Model Context Protocol's own keyword on a tool's argument (its specification, "Tools", x-mcp-header): the
+// client also sends that argument's value as the request header Mcp-Param-<the keyword's value>. It says where a value already
+// named is copied, so it lets nothing more be set.
+const mcpHeader = "x-mcp-header"
+
+var headerToken = regexp.MustCompile("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+
+// copiesItself says whether m's x-mcp-header, if it has one, is what the specification gives it: a header's name, on an argument
+// that is one text, whole number, or yes or no. Anything else under that name is a keyword nobody has read.
+func copiesItself(m map[string]any) bool {
+	v, has := m[mcpHeader]
+	if !has {
+		return true
+	}
+	name, _ := v.(string)
+	return headerToken.MatchString(name) && (m["type"] == "string" || m["type"] == "integer" || m["type"] == "boolean")
 }
 
 // schemaNames adds the argument every property a JSON schema names, at any
@@ -212,6 +232,9 @@ func schemaNames(v any, out map[string]bool) bool {
 		if !schemaWalked[k] {
 			return false
 		}
+	}
+	if !copiesItself(m) {
+		return false
 	}
 	props, hasProps := m["properties"].(map[string]any)
 	if m["properties"] != nil && !hasProps {

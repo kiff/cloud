@@ -134,7 +134,10 @@ type Cards struct {
 	// Suggested is a term, or a tool, that was the assistant's idea and not
 	// its owner's, on the line they read before they sign. The assistant is
 	// Coach, a name never translated.
-	Suggested        func(term string) string
+	Suggested func(term string) string
+	// FromWords is a term whose figure its owner gave in words: quote is those words, as they typed them, between marks
+	// (SaidInWords).
+	FromWords        func(quote, term string) string
 	PhoneReleaseName string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),
