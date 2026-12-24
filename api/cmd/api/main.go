@@ -923,6 +923,15 @@ func run() error {
 		}
 		go handlers.SweepSessionEnds(ctx, ends, alertDispatcher, time.Minute, run, logger)
 	}
+	// Somebody who came into an account that already had somebody is told to
+	// its app backend, which stops using what one person wrote for themselves.
+	if joins, ok := memberStore.(membership.Joins); ok && alertDispatcher != nil {
+		run := func(f func()) { f() }
+		if pool != nil {
+			run = func(f func()) { onceAcross(ctx, pool, "kiff.member-joins", logger, f) }
+		}
+		go handlers.SweepMemberJoins(ctx, joins, alertDispatcher, time.Minute, run, logger)
+	}
 	// Hand-offs nobody answered close as no_answer, their runtime is told,
 	// and every hand-off gets its receipts.
 	handoffSweeper := &handoff.Sweeper{Store: handoffs, Receipts: receiptStore, Alerts: alertDispatcher, Logger: logger}

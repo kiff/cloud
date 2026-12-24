@@ -220,7 +220,8 @@ A draft with `connections` has a line for each, first, under
 `goes_ahead` with the `category` `connection`: the app, the account it's
 signed in as (or that the app doesn't say which), and what the agent gets
 to use there, each tool by its title, or by what it does where it
-has none. An app that doesn't know that category still shows the
+has none. A title is the app's own, so a tool KIFF says does more than
+read has what it does beside it: "Tidy up (Delete something)". An app that doesn't know that category still shows the
 line. The draft's version holds each connection, so what the person reads
 is what they sign. A preview takes `connections` too and shows the same
 lines. A draft with `connections` that KIFF has no lines for is refused
