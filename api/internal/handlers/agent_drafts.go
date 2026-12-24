@@ -1343,6 +1343,10 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, draftError(why))
 		return
 	}
+	if h.connectsUnread(d, v) {
+		writeJSON(w, http.StatusConflict, draftError(errConnectsUnworded))
+		return
+	}
 	v = h.asReadBy(r, tenantID, v)
 	// coach=1: from an app that draws the line of Coach's own tools beside the job (draft_coach.go).
 	if r.URL.Query().Get("coach") == "1" {
@@ -1380,7 +1384,12 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.asReadBy(r, tenantID, h.draftViewFor(r, tenantID, d, domains, titles)))
+		v := h.draftViewFor(r, tenantID, d, domains, titles)
+		if h.connectsUnread(d, v) { // nobody could read what they'd approve: read alone, it says so
+			h.logger.WarnContext(r.Context(), "agent drafts: one that connects an app has no words", slog.String("tenant", tenantID), slog.String("draft", d.ID))
+			continue
+		}
+		out = append(out, h.asReadBy(r, tenantID, v))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
@@ -1460,7 +1469,7 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, status, refusal)
 		return
 	}
-	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw); status != 0 {
+	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw, picks); status != 0 {
 		writeJSON(w, status, msg)
 		return
 	}

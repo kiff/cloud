@@ -82,6 +82,10 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeDraftError(w, err)
 		return
 	}
+	if len(d.Connects) > 0 && h.connectsUnread(d, h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))) {
+		writeJSON(w, http.StatusConflict, draftError(errConnectsUnworded))
+		return
+	}
 	var rules []cardrules.Rule
 	_ = json.Unmarshal(d.Rules, &rules)
 	if why := marksRefusal(*body.Suggested, rules); why != "" {

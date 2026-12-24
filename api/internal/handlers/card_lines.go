@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -271,8 +272,8 @@ func jsonStrings(v any) []string {
 
 // withLines puts "lines" on each shown Card, and on the terms it revises
 // ("current"): two grants that read alike, on one Card or two of the cards
-// the owner reads together, each add their action. A Card's terms now read
-// alike among themselves only, as the owner reads them on their own. The
+// the owner reads together, each add their action, and so do the terms a Card
+// has now, which the owner reads beside them. The
 // lines are in w's language. Cards read together, or a Card of several tools
 // that an owner's rules made (rules), say of each total which tools it counts
 // (cardwords.Card.Together). It answers the Cards' terms among them, for the
@@ -309,7 +310,7 @@ func withLines(cards []map[string]any, unproved cardTools, rules bool, w *words.
 		withGateWhen(c, w)
 		closeStop(c)
 		if cur, ok := c["current"].(map[string]any); ok {
-			withLinesRead(cur, unproved, together, w)
+			withLinesRead(cur, unproved, together, all, w)
 		}
 	}
 	return terms
@@ -387,15 +388,16 @@ var inForceGrantKeys = []string{"tool_class", "kind_floor", "kind_choices", "kin
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, unproved cardTools, w *words.Words) {
-	withLinesRead(shown, unproved, false, w)
+	withLinesRead(shown, unproved, false, nil, w)
 }
 
 // withLinesRead is withOwnLines, for a Card read together with others or not (cardwords.Card.Together): the Card a draft
-// revises reads as the draft's does, so what's the same on both reads the same.
-func withLinesRead(shown map[string]any, unproved cardTools, together bool, w *words.Words) {
+// revises reads as the draft's does, its tools told apart among the draft's too (beside), so what's the same on both reads the
+// same.
+func withLinesRead(shown map[string]any, unproved cardTools, together bool, beside []cardwords.Grant, w *words.Words) {
 	c := shownCard(shown, unproved)
 	c.Together = together
-	if lines, err := cardwords.Lines(c, cardwords.Alike(c.Grants), w); err == nil {
+	if lines, err := cardwords.Lines(c, cardwords.Alike(slices.Concat(c.Grants, beside)), w); err == nil {
 		shown["lines"] = lines
 	}
 	withGateWhen(shown, w)

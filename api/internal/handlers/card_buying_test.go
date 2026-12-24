@@ -38,7 +38,7 @@ func TestAnOwnerStopsACardFromBuyingByItself(t *testing.T) {
 	france := WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
 		return purchase.Availability{Available: true, Country: "FR"}, nil
 	})
-	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, WithMandatesCardPays(func(string) bool { return true }), WithMandatesAloneStops(stops))
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, WithMandatesCardPays(func(_, _ string) bool { return true }), WithMandatesAloneStops(stops))
 	card := func(id, mode string, alone int) map[string]any {
 		rule := map[string]any{"mode": mode, "currency": "EUR", "per_month": 20000, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}
 		if alone > 0 {

@@ -57,8 +57,8 @@ type MandatesHandler struct {
 	// Cards that buy aren't available to. Nil: not checked.
 	purchaseAvailable PurchaseAvailability
 	// cardPays says whether KIFF pays what an account's Cards decide by
-	// themselves (WithMandatesCardPays). Nil: for none.
-	cardPays func(tenant string) bool
+	// themselves in a currency (WithMandatesCardPays). Nil: for none.
+	cardPays func(tenant, currency string) bool
 	// coachTools has a job's card offer Coach's own tools too (WithMandatesCoachTools).
 	coachTools bool
 	// aloneStops, when set, keeps which Cards their owner stopped from
@@ -167,7 +167,7 @@ func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 // without its owner (mandate.PurchaseRule.DecidesAlone) for the accounts pays
 // says yes to. Without it every such Card is refused, however it's made: its
 // line says it buys without asking, and nothing pays what a Card decides.
-func WithMandatesCardPays(pays func(tenant string) bool) MandatesOption {
+func WithMandatesCardPays(pays func(tenant, currency string) bool) MandatesOption {
 	return func(h *MandatesHandler) { h.cardPays = pays }
 }
 
@@ -904,9 +904,9 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 		return mandate.Mandate{}, http.StatusBadRequest, "a total for some actions (actions) isn't taken yet: send the total for every call"
 	}
 	for _, g := range m.Grants {
-		if g.Purchase.DecidesAlone() && (h.cardPays == nil || !h.cardPays(tenantID)) {
+		if g.Purchase.DecidesAlone() && (h.cardPays == nil || !h.cardPays(tenantID, g.Purchase.Currency)) {
 			return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: mode " + g.Purchase.Mode +
-				" buys without asking, and KIFF doesn't pay such a purchase yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
+				" buys without asking, and KIFF doesn't pay such a purchase in " + g.Purchase.Currency + " yet, so no Card says it; send mode " + mandate.PurchaseAskEachTime
 		}
 	}
 	// Only for a business in a country Cards that buy are offered in: never a
