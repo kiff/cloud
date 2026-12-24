@@ -50,8 +50,8 @@ func TestEveryLanguageHasTheCategoryLines(t *testing.T) {
 			check(lang, categoryWords(w.Cards))
 		}
 	}
-	if n != 35 {
-		t.Errorf("%d languages beyond the eight, want 35", n)
+	if n != 39 {
+		t.Errorf("%d languages beyond the eight, want 39", n)
 	}
 	check("pt-BR", categoryWords(Of("pt-BR").Cards))
 }
