@@ -11,6 +11,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/contract"
 )
 
@@ -152,7 +153,9 @@ func (s *growingSource) connect(names ...string) {
 // Refused: each; the request's words are never read, and the Card that's there stays as it is
 func TestAJobsYesIssuesCoachsCardsOnce(t *testing.T) {
 	src := &growingSource{stubDomainSource{yaml: refundCentsYAML}}
-	r := newDraftRigOn(t, src, WithMandatesCoachTools(true))
+	// Putting a version live is closed on a Card that doesn't open it. A look said to be closed too is opened by nobody's yes.
+	closed := tooloutcome.ToolClass{Class: mandate.ClassIrreversible, Known: true}
+	r := newDraftRigOn(t, src, WithMandatesCoachTools(true), WithMandatesToolTitles(classedTools{"version_install": closed, "taf_check": closed}))
 	cards := func(id auth.Identity) (int, string) {
 		t.Helper()
 		rr := do(t, r.mux, id, http.MethodPost, "/v1/me/coach-given/cards", map[string]any{"tools": []string{"taf_secret"}, "a_day": 9999})
@@ -229,6 +232,12 @@ func TestAJobsYesIssuesCoachsCardsOnce(t *testing.T) {
 		}
 		if m.Subject != auth.SetupAgentID || at < 0 || a[at].Limit != day || !slices.ContainsFunc(m.Grants, func(x mandate.Grant) bool { return x.Action == g.Tool }) {
 			t.Errorf("%s for %s: %+v %+v", g.Card, m.Subject, m.Grants, a)
+		}
+	}
+	for card, opened := range map[string]bool{"coach-version-install": true, "coach-taf-results": false, "coach-checks": false} {
+		i := slices.IndexFunc(has, func(m mandate.Mandate) bool { return m.ID == card })
+		if i < 0 || has[i].Grants[0].OpensClass(mandate.ClassIrreversible) != opened {
+			t.Errorf("%s opens what's closed: %+v", card, has)
 		}
 	}
 	if got := pending(); len(got) != 0 {

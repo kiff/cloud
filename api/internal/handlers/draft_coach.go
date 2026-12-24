@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/contract"
 )
 
@@ -178,7 +179,13 @@ func (h *MandatesHandler) coachCardsRoute(w http.ResponseWriter, r *http.Request
 		fail("the account's Cards", err)
 		return
 	}
-	if cards := coachCards(given, has); len(cards) > 0 {
+	// Without its class, a tool whose calls are closed until its Card opens them would be refused for good, and not asked.
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		fail("the tools' classes", errors.New("unreadable"))
+		return
+	}
+	if cards := coachCards(given, has, classes); len(cards) > 0 {
 		plan, status, msg := h.draftCards(r, tenantID, auth.SetupAgentID, cards, false, retiring{})
 		if status != 0 {
 			writeJSON(w, status, draftError("Coach's Cards couldn't be issued: "+msg))
@@ -202,8 +209,9 @@ func (h *MandatesHandler) coachCardsRoute(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]any{"issued": issued})
 }
 
-// coachCards are the Cards that hold given on its terms, one for each Card it names, without those the account has.
-func coachCards(given []contract.CoachGiven, has []mandate.Mandate) []json.RawMessage {
+// coachCards are the Cards that hold given on its terms, one for each Card it names, without those the account has. Where each
+// call asks, one whose calls are closed is opened for that, as any draft's is (draftOpenings): its person read that it asks.
+func coachCards(given []contract.CoachGiven, has []mandate.Mandate, classes map[string]tooloutcome.ToolClass) []json.RawMessage {
 	var out []json.RawMessage
 	for i, g := range given {
 		if slices.ContainsFunc(given[:i], func(o contract.CoachGiven) bool { return o.Card == g.Card }) || slices.ContainsFunc(has, func(m mandate.Mandate) bool { return m.ID == g.Card }) {
@@ -216,9 +224,15 @@ func coachCards(given []contract.CoachGiven, has []mandate.Mandate) []json.RawMe
 			}
 		}
 		past := map[string]string{"asks": "owner", "refused": "refuse"}[g.Past]
-		raw, _ := json.Marshal(map[string]any{"id": g.Card, "subject": auth.SetupAgentID, "domain": gatewayDomain, "grants": grants, "on_exceed": past,
+		card, _ := json.Marshal(map[string]any{"id": g.Card, "subject": auth.SetupAgentID, "domain": gatewayDomain, "grants": grants, "on_exceed": past,
 			"aggregates": []map[string]any{{"quantity": "count", "limit": g.ADay, "window": string(mandate.WindowCalendarDay)}}})
-		out = append(out, raw)
+		if g.Asks() {
+			var body mandateBody
+			if json.Unmarshal(card, &body) == nil && draftOpenings(&body, classes) {
+				card, _ = json.Marshal(body)
+			}
+		}
+		out = append(out, card)
 	}
 	return out
 }
