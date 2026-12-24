@@ -274,3 +274,18 @@ func TestADraftKIFFCantWordIsRefusedAtSubmit(t *testing.T) {
 		t.Fatalf("a Card that isn't an object: %q", why)
 	}
 }
+
+// A total that a draft leaves as it is reads the same on the Card in force and on the draft's, or its person sees a change
+// where there's none.
+func TestAnUnchangedTotalReadsTheSameBeforeAndAfter(t *testing.T) {
+	terms := func() map[string]any {
+		return map[string]any{"grants": []any{map[string]any{"action": "refund", "title": "Refund"}}, "aggregates": []any{map[string]any{"quantity": "count", "limit": float64(3), "window": "calendar_day"}}}
+	}
+	changed, beside := terms(), map[string]any{"grants": []any{map[string]any{"action": "add_note", "title": "Add a note"}}}
+	changed["current"] = terms()
+	withLines([]map[string]any{changed, beside}, cardTools{}, false, wordsIn(langEN))
+	want := []string{"Refund", "Refund: 3 calls a day, then calls are refused"}
+	if now, was := changed["lines"].([]string), changed["current"].(map[string]any)["lines"].([]string); !slices.Equal(now, want) || !slices.Equal(was, want) {
+		t.Errorf("now %q, was %q", now, was)
+	}
+}
