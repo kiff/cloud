@@ -16,6 +16,7 @@ import (
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
+	"github.com/kiff/cloud/api/internal/runcontext"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -238,14 +239,19 @@ func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance
 
 // allowance answers whether a new run of the key's agent may start: its
 // runtime asks before each one. A taf's waits with the balance; Setup's
-// (Coach's) doesn't while a plan runs and it's within its fair use, and on
-// an account with no plan it may start within the no-plan allowance, which
-// KIFF pays for. It also says the plan ("ai", meter.AIOf), which the runtime
+// (Coach's) doesn't while a plan runs and it's within its fair use. Past that, or
+// with no plan, KIFF pays for it, up to the day's ceiling: its most is set aside
+// under the run's own name (?run=), and let go by the report of the same name. It also says the plan ("ai", meter.AIOf), which the runtime
 // sizes the account's share of the AI provider's day by.
 func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	id, err := auth.IdentityFrom(r.Context())
 	if err != nil || strings.TrimSpace(id.Tenant) == "" || !id.APIKey || id.AgentID == "" {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "an agent's key asks for its own runs"})
+		return
+	}
+	run := r.URL.Query().Get("run")
+	if run != "" && (runcontext.RunContext{RunID: run}).Validate() != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "run is the run's id: 1 to 128 letters, digits, '.', '_', ':' or '-'"})
 		return
 	}
 	t, ok := h.account(w, r)
@@ -266,42 +272,46 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	b, from, to, err := h.balanceOf(r.Context(), t, nil)
-	var setupSpent, noPlanSpent int64
-	switch {
-	case err != nil:
-	case setup && b.Kind == meter.BalanceNone:
-		// Counted from when the allowance last started: an account's first day,
-		// or an operator's Reset store billing (tenant.NoPlanAllowanceFrom).
-		since, _ := tenant.NoPlanAllowanceFrom(t)
-		noPlanSpent, err = h.ledger.NoPlanSetupSpent(r.Context(), t.ID, since)
-	case setup:
+	var setupSpent int64
+	if err == nil && setup && b.Kind != meter.BalanceNone {
 		setupSpent, err = h.ledger.SetupSpent(r.Context(), t.ID, from, to)
+	}
+	var hold meter.MakingHold
+	if err == nil && meter.KIFFPays(b, setup, setupSpent) {
+		if run == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "KIFF pays for this run: name it, ?run=, one id for one run, the one its usage report names"})
+			return
+		}
+		hold, err = h.ledger.HoldMaking(r.Context(), t.ID, run, meter.MakingDay, h.now())
 	}
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "credits: allowance failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	allowed, why := meter.Allow(b, setup, setupSpent, noPlanSpent)
-	if !allowed && setup && b.Kind == meter.BalanceNone && h.reviewAccounts[t.ID] {
-		// App Review's or a store test account: Coach answers on no plan
-		// whatever the no-plan allowance says, so a reviewer can always try
-		// it. Only Coach, only on no plan: a taf still needs a plan.
-		allowed, why = true, ""
-	}
+	allowed, why := meter.Allow(b, setup, setupSpent, hold.MicroUSD)
 	// The decision, said every time: which key asked (a taf's or Setup's), how the balance read, and whether a store
 	// test grant had ended, so a run that shouldn't have started is read from the log, not guessed (a taf ran on an
 	// account whose test Solo had ended, and the log held only the route and its 200). No amounts.
 	h.logger.InfoContext(r.Context(), "credits: allowance",
 		slog.String("tenant", t.ID), slog.String("agent", id.AgentID), slog.Bool("setup", setup),
 		slog.String("kind", string(b.Kind)), slog.String("state", b.State), slog.Bool("allowed", allowed), slog.String("why", why),
-		slog.String("billed_by", string(tenant.BillingSourceOf(t))), slog.Bool("store_test_ended", tenant.StoreTestEnded(t, h.now())),
-		slog.Bool("review_account", h.reviewAccounts[t.ID]))
+		slog.String("billed_by", string(tenant.BillingSourceOf(t))), slog.Bool("store_test_ended", tenant.StoreTestEnded(t, h.now())))
 	// The plan, for the agents runtime's share of the AI provider's day
 	// (meter.AIOf): a bound against a runaway, never the gate.
 	out := map[string]any{"allowed": allowed, "ai": meter.AIOf(b)}
 	if why != "" {
 		out["why"] = why
+	}
+	if hold.MicroUSD > 0 {
+		// The most this run may cost: the runtime stops it there. last says
+		// whether stopping there used the day up, so nobody is told so while some
+		// is left.
+		out["left_micro_usd"], out["last"] = hold.MicroUSD, hold.Last
+	}
+	if hold.Running {
+		// Other runs hold the rest until they end: a short wait is enough.
+		out["running"] = true
 	}
 	writeJSON(w, http.StatusOK, out)
 }
