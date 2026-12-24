@@ -43,7 +43,7 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 		Rule: func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
 			return mandate.Mandate{ID: c.Card.ID}, c.Card.Version, mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits}, true, nil
 		}}
-	boughtFrom(t, s, "pc_first", c.Tenant, c.Merchant.Site)
+	boughtFrom(t, s, "pc_known_shop", c.Tenant, c.Merchant.Site)
 	if err := s.SetAccount(ctx, "t_acme", "acct_acme"); err != nil {
 		t.Fatal(err)
 	}
@@ -424,6 +424,11 @@ func TestTwoWithinLimitsDecisionsAtOnceCountEachOther(t *testing.T) {
 		if _, err := s.Pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room`); err != nil {
 			t.Fatal(err)
 		}
+		k := newCase(t, "x")
+		if _, err := s.Pool.Exec(ctx, `DELETE FROM purchase.card_events`); err != nil {
+			t.Fatal(err)
+		}
+		boughtFrom(t, s, "pc_known_shop", k.Tenant, k.Merchant.Site)
 		var wg sync.WaitGroup
 		errs := make([]error, 2)
 		for i := range errs {

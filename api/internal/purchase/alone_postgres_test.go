@@ -131,7 +131,9 @@ func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
 	byCard := Decision{By: ByCardLimits, Card: card, Limits: Limits{AloneUpTo: 100000}}
 	leased("pc_stands", "ic_stands", byCard)
 	leased("pc_gone", "ic_gone", byCard)
-	leased("pc_owner", "ic_owner", owner)
+	approved := owner
+	approved.Limits.PerDay = 100000
+	leased("pc_owner", "ic_owner", approved)
 	if got := s.Authorize(ctx, auth("iauth_stands", "ic_stands", 100)); !got.Approved {
 		t.Fatalf("while its Card stands: %+v", got)
 	}

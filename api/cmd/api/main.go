@@ -92,6 +92,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/purchasenotice"
 	"github.com/kiff/cloud/api/internal/purchaserelease"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/region"
@@ -1416,6 +1417,33 @@ func run() error {
 		// A session made by a code sign-in is never a recent sign-in.
 		stepUp.CodeSignedIn = codeSignIn.SignedInWithCode
 		logger.Info("code sign-in: on")
+	}
+
+	// An account is told of each purchase its Card decided, once the bank
+	// said yes to it: only where KIFF pays such purchases at all.
+	if pays, _ := cardPays(os.Getenv); len(pays.Tenants) > 0 && purchaseSchema {
+		mailer, ok := customerNotifier.(purchasenotice.Mailer)
+		if !ok || ownerResolver == nil {
+			return fmt.Errorf("%s: an account has to be told what its Card buys, and this API sends no email", envCardPaysTenants)
+		}
+		site := strings.TrimRight(os.Getenv(envAppBaseURL), "/")
+		if site == "" {
+			site = "https://app.kiff.dev"
+		}
+		told := &purchasenotice.Worker{Store: &purchase.Store{Pool: pool}, Mailer: mailer, Recipients: ownerResolver, BaseURL: site, Logger: logger}
+		if tenantStore != nil {
+			told.Tenants = tenantStore
+		}
+		if agentStore != nil {
+			told.AgentName = func(ctx context.Context, tenant, agent string) string {
+				a, err := agentStore.Get(ctx, tenant, agent)
+				if err != nil {
+					return ""
+				}
+				return a.Name
+			}
+		}
+		go told.Run(ctx, 15*time.Second)
 	}
 
 	if warningStore, ok := mandateStore.(*mandate.PostgresStore); ok && attentionStore != nil {
@@ -4874,7 +4902,11 @@ func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return func(*handlers.MandatesHandler) {}
 	}
-	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
+	store := &purchase.Store{Pool: deps.pool}
+	return func(h *handlers.MandatesHandler) {
+		handlers.WithMandatesPurchaseHolds(store)(h)
+		handlers.WithMandatesAloneStops(store)(h)
+	}
 }
 
 // purchasesOn says purchases are on: KIFF_PURCHASES=on, and, in the test
