@@ -37,16 +37,24 @@ func NewPostgresDeviceStore(pool *pgxpool.Pool) *PostgresDeviceStore {
 	return &PostgresDeviceStore{pool: pool}
 }
 
-const sqlDeviceColumns = `id, tenant_id, subject, name, platform, public_key, attestation, created_at, last_used_at, revoked_at, kind, has_approval_key, key_store, says_who_asks, draws_versions`
+const sqlDeviceColumns = `id, tenant_id, subject, name, platform, public_key, attestation, created_at, last_used_at, revoked_at, kind, has_approval_key, key_store, says_who_asks, draws_versions, draws`
 
 // sqlInsertDevice keeps a new device, its values insertedDevice's: every insert
 // of one goes through the two, so a column added here is in all of them.
 const sqlInsertDevice = `INSERT INTO cloud_meta.approval_devices (` + sqlDeviceColumns + `)
-VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULL, NULL, $9, $10, $11, $12, $13)`
+VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, NULL, NULL, $9, $10, $11, $12, $13, $14)`
 
 func insertedDevice(d ApprovalDevice) []any {
 	return []any{d.ID, d.Tenant, d.Subject, d.Name, d.Platform, d.PublicKey, d.Attestation, d.CreatedAt.UTC(), d.Kind, d.HasApprovalKey, d.KeyStore,
-		d.SaysWhoAsks, d.DrawsVersions}
+		d.SaysWhoAsks, d.DrawsVersions, drawsKept(d.Draws)}
+}
+
+// drawsKept is draws as the column keeps it: never null.
+func drawsKept(draws []string) []string {
+	if draws == nil {
+		return []string{}
+	}
+	return draws
 }
 
 func (s *PostgresDeviceStore) Insert(ctx context.Context, d ApprovalDevice) error {
@@ -174,8 +182,8 @@ func (s *PostgresDeviceStore) MarkApprovalKey(ctx context.Context, id string) er
 	return nil
 }
 
-func (s *PostgresDeviceStore) SetSays(ctx context.Context, id string, whoAsks, drawsVersions bool) error {
-	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.approval_devices SET says_who_asks = $2, draws_versions = $3 WHERE id = $1`, id, whoAsks, drawsVersions)
+func (s *PostgresDeviceStore) SetSays(ctx context.Context, id string, whoAsks, drawsVersions bool, draws []string) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.approval_devices SET says_who_asks = $2, draws_versions = $3, draws = $4 WHERE id = $1`, id, whoAsks, drawsVersions, drawsKept(draws))
 	if err != nil {
 		return fmt.Errorf("record what the device says it can do: %w", err)
 	}
@@ -226,7 +234,7 @@ WHERE tenant_id = $1 AND public_key = $2 AND revoked_at IS NULL LIMIT 1`, tenant
 func scanDevice(row devSessionRowScanner) (ApprovalDevice, error) {
 	var d ApprovalDevice
 	var attestation *string
-	if err := row.Scan(&d.ID, &d.Tenant, &d.Subject, &d.Name, &d.Platform, &d.PublicKey, &attestation, &d.CreatedAt, &d.LastUsedAt, &d.RevokedAt, &d.Kind, &d.HasApprovalKey, &d.KeyStore, &d.SaysWhoAsks, &d.DrawsVersions); err != nil {
+	if err := row.Scan(&d.ID, &d.Tenant, &d.Subject, &d.Name, &d.Platform, &d.PublicKey, &attestation, &d.CreatedAt, &d.LastUsedAt, &d.RevokedAt, &d.Kind, &d.HasApprovalKey, &d.KeyStore, &d.SaysWhoAsks, &d.DrawsVersions, &d.Draws); err != nil {
 		return ApprovalDevice{}, err
 	}
 	if attestation != nil {

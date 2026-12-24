@@ -61,6 +61,10 @@ ALTER TABLE cloud_meta.approval_devices ADD COLUMN IF NOT EXISTS says_who_asks B
 -- for, said the same way. A phone that didn't isn't asked for one.
 ALTER TABLE cloud_meta.approval_devices ADD COLUMN IF NOT EXISTS draws_versions BOOLEAN NOT NULL DEFAULT false;
 
+-- The further acts the phone's app says it draws, said the same way
+-- (signedroutes.DrawnActs). A phone isn't asked for one it didn't name.
+ALTER TABLE cloud_meta.approval_devices ADD COLUMN IF NOT EXISTS draws TEXT[] NOT NULL DEFAULT '{}';
+
 -- A person's devices on an account, for the list and for the verify API.
 CREATE INDEX IF NOT EXISTS approval_devices_person_idx
     ON cloud_meta.approval_devices (tenant_id, subject) WHERE revoked_at IS NULL;
