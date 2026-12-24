@@ -267,14 +267,14 @@ func TafsPrivacySQ() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Disa prej tyre janë jashtë Hapësirës Ekonomike Evropiane, kryesisht në Shtetet e Bashkuara. <a href=\"/sq/privacy#transfers\">Politika e privatësisë e KIFF</a> thotë si mbrohen ata transferime.</p><p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href=\"/privacy/countries\">Vendi juaj</a> (në anglisht).</p></section><section id=\"retention\"><h2>8. Sa e ruajmë</h2><ul><li>Ajo që mjetet tuaja i kthejnë një taf-i: vetëm derisa të mbarojë ekzekutimi. Në një bisedë, ajo që është vetëm lexuar mbahet e enkriptuar për mesazhet e saj të ardhshme, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve.</li><li>Ekzekutimet dhe bisedat e një taf-i, me përmbledhjen e një bisede: 30 ditë. Shënimet e kujtesës të tij: derisa taf-i të hiqet. Mund ta fshini më herët një bisedë tuajën me Coach: mesazhet e saj dhe skedarët që shtuat fshihen menjëherë, ndërsa regjistrimi që çdo ekzekutim i saj ndodhi, kur dhe sa kushtoi mbetet për ato 30 ditë. Nëse raportoni një përgjigje, KIFF e mban atë përgjigje, arsyen dhe shënimin tuaj për 180 ditë, ose derisa ta fshini atë bisedë ose llogarinë tuaj. KIFF ia dërgon ato edhe me email ekipit që lexon raportimet, ku ai email ruhet si posta e mbështetjes së KIFF.</li><li>Shënimet e shkurtra të Coach për përgjigjen e tij të ardhshme, si pse një lidhje nuk u bë dot në një bisedë, ose që një Card u miratua: derisa ajo përgjigje t'i marrë, më së shumti 7 ditë; pas kësaj, si pjesë e asaj bisede, për aq kohë sa ruhet biseda. Një kopje mbahet 24 orë që një mesazh i ridërguar të marrë të njëjtin shënim. Shënimi i një bisede përdoret vetëm në atë bisedë.</li><li>Gjurmë gishtash të mesazheve që i dërgoni një taf-i ose te Coach: secila përdoret për 30 ditë nga mesazhi i saj, pastaj fshihet automatikisht, brenda rreth dy muajve prej tij. tafs ruan për çdo taf më së shumti 200 më të rejat. Një gjurmë është një hash me çelës, kurrë fjalët tuaja, e ruajtur bashkë me atë se kush e dërgoi mesazhin, në cilën bisedë dhe ekzekutim, dhe kur, që ajo që Card-i i një taf-i thotë se ai mund të bëjë të vijë vetëm nga ajo që keni shkruar vetë, kurrë nga një faqe apo nga mesazhi i dikujt tjetër. Fshirja e një bisede fshin gjurmët e saj, dhe heqja e taf-it ose fshirja e llogarisë suaj i fshin të gjitha.</li><li>Skedarët që bashkëngjitni në një bisedë: me mesazhin ku janë bashkëngjitur, 30 ditë, ose më herët nëse biseda hiqet, dhe në çdo rast brenda 38 ditëve. Një skedar që asnjë mesazh nuk e përdor hiqet rreth një orë pasi ta ngarkoni. Fshirja e llogarisë suaj i fshin.</li><li>Skedarët që dorëzojnë taf-et tuaja: 30 ditë nga koha kur i krijoi ekzekutimi, pastaj fshihen automatikisht brenda një dite. Kushdo në llogarinë tuaj mund ta fshijë një më herët me Fshi tani: vetë skedari shkon menjëherë, pa kopje të mbajtur; emri, madhësia dhe taf-i e ekzekutimi që e krijuan mund të mbeten në kopjet e enkriptuara në një çast të caktuar të depos së tafs deri në 35 ditë, të përdorura vetëm për ta rikthyer pas një dështimi. Heqja e një taf-i ose fshirja e llogarisë suaj fshin skedarët e tij. Ndarja e një skedari dërgon vetë skedarin, dhe kopja që ndani qëndron me aplikacionin ku e ndatë. Për të shkarkuar një skedar, bëjmë një lidhje për një anëtar të hyrë të llogarisë suaj që ndalon së punuari pas një minute; nuk bëjmë asnjë lidhje tjetër për të.</li><li id=\"items-kept\">Elementet e një taf-i, secili me 10 versionet e tij të fundit: një element që nuk është kryer ruhet derisa të shënohet si i kryer. Një element i kryer ruhet 30 ditë pas ndryshimit të tij të fundit, pastaj fshihet automatikisht brenda pak ditësh. Heqja e taf-it ose fshirja e llogarisë suaj i fshin më herët. Një element i fshirë mund të mbetet në kopjet e enkriptuara në një çast të caktuar të depos së tafs deri në 35 ditë, të përdorura vetëm për ta rikthyer pas një dështimi. Një kopje e të dhënave tuaja që kërkoni përfshin elementet që mund të shihni.</li><li>Ajo që një mjet ktheu, në regjistrimin e planque të çdo thirrjeje: 24 orë. Pas kësaj, regjistrimi mban vetëm nëse thirrja u dërgua, kështu që nuk dërgohet kurrë dy herë.</li><li>Për një lidhje të menaxhuar, Composio, që bën thirrjen, mund të ruajë gjithashtu hyrjen e saj dhe përgjigjen e shërbimit në regjistrat e vet deri në një vit, në Shtetet e Bashkuara.</li><li>Tokeni ose çelësi i një lidhjeje në planque, ose hyrja e një lidhjeje të menaxhuar te Composio: derisa ta shkëputni. Nëse një tjetër lidhje e juaja mund ta përdorë të njëjtën llogari te ai furnitor, mbahet, e papërdorur, derisa të shkëputet edhe ajo, pastaj revokohet. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Disa prej tyre janë jashtë Hapësirës Ekonomike Evropiane, kryesisht në Shtetet e Bashkuara. <a href=\"/sq/privacy#transfers\">Politika e privatësisë e KIFF</a> thotë si mbrohen ata transferime.</p><p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href=\"/privacy/countries\">Vendi juaj</a> (në anglisht).</p></section><section id=\"retention\"><h2>8. Sa e ruajmë</h2><ul><li>Ajo që mjetet tuaja i kthejnë një taf-i: vetëm derisa të mbarojë ekzekutimi. Në një bisedë, ajo që është vetëm lexuar mbahet e enkriptuar për mesazhet e saj të ardhshme, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve.</li><li>Ekzekutimet dhe bisedat e një taf-i, me përmbledhjen e një bisede: 30 ditë. Shënimet e kujtesës të tij: derisa taf-i të hiqet. Mund ta fshini më herët një bisedë tuajën me Coach: mesazhet e saj dhe skedarët që shtuat fshihen menjëherë, ndërsa regjistrimi që çdo ekzekutim i saj ndodhi, kur dhe sa kushtoi mbetet për ato 30 ditë. Nëse raportoni një përgjigje, KIFF e mban atë përgjigje, arsyen dhe shënimin tuaj për 180 ditë, ose derisa ta fshini atë bisedë ose llogarinë tuaj. KIFF ia dërgon ato edhe me email ekipit që lexon raportimet, ku ai email ruhet si posta e mbështetjes së KIFF.</li><li>Ajo që i shkruat Coach-it për punën e një taf-i kur e krijuat ose e ndryshuat, ashtu siç e shtypët (nga një mesazh shumë i gjatë, fillimi dhe fundi i tij): ruhet me taf-in, që e lexon në çdo ekzekutim, derisa taf-i të hiqet. Fshirja e asaj bisede nuk e heq; heqja e taf-it ose e llogarisë suaj e heq.</li><li>Shënimet e shkurtra të Coach për përgjigjen e tij të ardhshme, si pse një lidhje nuk u bë dot në një bisedë, ose që një Card u miratua: derisa ajo përgjigje t'i marrë, më së shumti 7 ditë; pas kësaj, si pjesë e asaj bisede, për aq kohë sa ruhet biseda. Një kopje mbahet 24 orë që një mesazh i ridërguar të marrë të njëjtin shënim. Shënimi i një bisede përdoret vetëm në atë bisedë.</li><li>Gjurmë gishtash të mesazheve që i dërgoni një taf-i ose te Coach: secila përdoret për 30 ditë nga mesazhi i saj, pastaj fshihet automatikisht, brenda rreth dy muajve prej tij. tafs ruan për çdo taf më së shumti 200 më të rejat. Një gjurmë është një hash me çelës, kurrë fjalët tuaja, e ruajtur bashkë me atë se kush e dërgoi mesazhin, në cilën bisedë dhe ekzekutim, dhe kur, që ajo që Card-i i një taf-i thotë se ai mund të bëjë të vijë vetëm nga ajo që keni shkruar vetë, kurrë nga një faqe apo nga mesazhi i dikujt tjetër. Fshirja e një bisede fshin gjurmët e saj, dhe heqja e taf-it ose fshirja e llogarisë suaj i fshin të gjitha.</li><li>Skedarët që bashkëngjitni në një bisedë: me mesazhin ku janë bashkëngjitur, 30 ditë, ose më herët nëse biseda hiqet, dhe në çdo rast brenda 38 ditëve. Një skedar që asnjë mesazh nuk e përdor hiqet rreth një orë pasi ta ngarkoni. Fshirja e llogarisë suaj i fshin.</li><li>Skedarët që dorëzojnë taf-et tuaja: 30 ditë nga koha kur i krijoi ekzekutimi, pastaj fshihen automatikisht brenda një dite. Kushdo në llogarinë tuaj mund ta fshijë një më herët me Fshi tani: vetë skedari shkon menjëherë, pa kopje të mbajtur; emri, madhësia dhe taf-i e ekzekutimi që e krijuan mund të mbeten në kopjet e enkriptuara në një çast të caktuar të depos së tafs deri në 35 ditë, të përdorura vetëm për ta rikthyer pas një dështimi. Heqja e një taf-i ose fshirja e llogarisë suaj fshin skedarët e tij. Ndarja e një skedari dërgon vetë skedarin, dhe kopja që ndani qëndron me aplikacionin ku e ndatë. Për të shkarkuar një skedar, bëjmë një lidhje për një anëtar të hyrë të llogarisë suaj që ndalon së punuari pas një minute; nuk bëjmë asnjë lidhje tjetër për të.</li><li id=\"items-kept\">Elementet e një taf-i, secili me 10 versionet e tij të fundit: një element që nuk është kryer ruhet derisa të shënohet si i kryer. Një element i kryer ruhet 30 ditë pas ndryshimit të tij të fundit, pastaj fshihet automatikisht brenda pak ditësh. Heqja e taf-it ose fshirja e llogarisë suaj i fshin më herët. Një element i fshirë mund të mbetet në kopjet e enkriptuara në një çast të caktuar të depos së tafs deri në 35 ditë, të përdorura vetëm për ta rikthyer pas një dështimi. Një kopje e të dhënave tuaja që kërkoni përfshin elementet që mund të shihni.</li><li>Ajo që një mjet ktheu, në regjistrimin e planque të çdo thirrjeje: 24 orë. Pas kësaj, regjistrimi mban vetëm nëse thirrja u dërgua, kështu që nuk dërgohet kurrë dy herë.</li><li>Për një lidhje të menaxhuar, Composio, që bën thirrjen, mund të ruajë gjithashtu hyrjen e saj dhe përgjigjen e shërbimit në regjistrat e vet deri në një vit, në Shtetet e Bashkuara.</li><li>Tokeni ose çelësi i një lidhjeje në planque, ose hyrja e një lidhjeje të menaxhuar te Composio: derisa ta shkëputni. Nëse një tjetër lidhje e juaja mund ta përdorë të njëjtën llogari te ai furnitor, mbahet, e papërdorur, derisa të shkëputet edhe ajo, pastaj revokohet. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sq"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 102, Col: 319}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 103, Col: 319}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacySQ() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("sq").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 106, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 107, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacySQ() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("sq").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 109, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 110, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacySQ() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("sq").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 112, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 113, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacySQ() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("sq"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 123, Col: 506}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 124, Col: 506}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 167, Col: 148}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 168, Col: 148}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 170, Col: 117}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 171, Col: 117}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 174, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 175, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sq"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 174, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 174, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 175, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 175, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 178, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 179, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 178, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 179, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 213, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 214, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 216, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 217, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 216, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 217, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {
