@@ -48,7 +48,7 @@ func TestAPurchaseLineSaysAPurchaseOverALimitIsRefused(t *testing.T) {
 		}
 	}
 	got, _ := PurchaseLine(Purchase{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 500, PerDay: 1500, Categories: shops}, words.Of(words.EN))
-	if want := "Buys within these limits without asking you · up to €5 a purchase · up to €15 a day · a purchase over a limit is refused · the first time at a shop you haven't bought from, asks you · past KIFF's own safety stop for the day, asks you · only these kinds of shop: bookshops"; got != want {
+	if want := "Buys within these limits without asking you · up to €5 a purchase · up to €15 a day · a purchase over a limit is refused · the first time at a shop where you haven't approved a purchase before, asks you · past KIFF's own safety stop for the day, asks you · only these kinds of shop: bookshops"; got != want {
 		t.Errorf("en:\n%q\nwant\n%q", got, want)
 	}
 }
@@ -99,7 +99,7 @@ func TestALineThatBuysAloneSaysEachOfItsFigures(t *testing.T) {
 		}
 	}
 	got, _ := PurchaseLine(Purchase{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerMonth: 20000, Categories: shops}, words.Of(words.EN))
-	if want := "Buys up to €30 a purchase without asking you · up to €200 in any 30 days · past any of these limits, asks you each time · the first time at a shop you haven't bought from, asks you · past KIFF's own safety stop for the day, asks you · only these kinds of shop: bookshops"; got != want {
+	if want := "Buys up to €30 a purchase without asking you · up to €200 in any 30 days · past any of these limits, asks you each time · the first time at a shop where you haven't approved a purchase before, asks you · past KIFF's own safety stop for the day, asks you · only these kinds of shop: bookshops"; got != want {
 		t.Errorf("en:\n%q\nwant\n%q", got, want)
 	}
 }

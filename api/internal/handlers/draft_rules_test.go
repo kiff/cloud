@@ -771,7 +771,7 @@ func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
 	r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
 	const one, two = "Stripe · Demo Shop", "Stripe · Second Shop"
 	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": []any{},
-		"rules": []any{map[string]any{"tool": "list_charges", "on": one, "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "asks",
+		"rules": []any{map[string]any{"tool": "list_charges", "on": one, "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "refused",
 			"with": []any{map[string]any{"tool": "list_charges", "on": two}}}}}, map[string]any{"tool": "list_charges", "on": two, "each_call": "runs"}},
 		"actions": []any{map[string]any{"tool": "list_charges", "on": one, "action": "list_charges_ojjr"}, map[string]any{"tool": "list_charges", "on": two, "action": "list_charges_xeai"}}})
 	var out struct {
@@ -781,7 +781,7 @@ func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
 	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
 		t.Fatalf("%d %s", rr.Code, rr.Body)
 	}
-	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then it asks you"`) {
+	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then calls are refused"`) {
 		t.Errorf("its person reads %s", lines)
 	}
 	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 1 {

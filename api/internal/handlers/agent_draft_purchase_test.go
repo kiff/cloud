@@ -78,8 +78,8 @@ func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
 			"browse_pay_vqdf pays a checkout, so its grant carries a purchase rule"},
 		{"no purchase rule, no money", strings.Replace(strings.Replace(run1, `,"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}`, "", 1), `"opens":[{"class":"money"}],`, "", 1),
 			"browse_pay_vqdf pays a checkout, so its grant carries a purchase rule"},
-		{"within limits", strings.Replace(run1, `"ask_each_time"`, `"within_limits"`, 1), "mode within_limits buys without asking, and KIFF doesn't pay such a purchase yet"},
-		{"alone up to a figure", strings.Replace(run1, `"ask_each_time"`, `"asks_above","alone_up_to":300,"per_week":2000`, 1), "mode asks_above buys without asking, and KIFF doesn't pay such a purchase yet"},
+		{"within limits", strings.Replace(run1, `"ask_each_time"`, `"within_limits"`, 1), "mode within_limits buys without asking, and KIFF doesn't pay such a purchase in EUR yet"},
+		{"alone up to a figure", strings.Replace(run1, `"ask_each_time"`, `"asks_above","alone_up_to":300,"per_week":2000`, 1), "mode asks_above buys without asking, and KIFF doesn't pay such a purchase in EUR yet"},
 	} {
 		if code, msg := submit(c.card); code != http.StatusBadRequest || !strings.Contains(msg, c.says) {
 			t.Errorf("%s: %d %s", c.name, code, msg)
