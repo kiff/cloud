@@ -247,6 +247,11 @@ func TestAnAskForAnythingElseIsNotAskable(t *testing.T) {
 		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause", auth.GoOnOnPhone},
 		{"POST", "https://api.kiff.test/v1/me/agents/agt_1/archive", auth.GoOnSign},
 		{"GET", "https://api.kiff.test/v1/me/nothing", ""},
+		// tafs cloud's, that no line here names: a taf removed for good, a door's key.
+		{"DELETE", "https://tafs.kiff.test/v1/tafs/taf_1", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/tafs/taf_1/doors/d1/keys", auth.GoOnOnPhone},
+		// One that waits for the phone's app to draw it, asked for in small letters: asking was refused, so no word.
+		{"post", "https://api.kiff.test/v1/resume", ""},
 		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm", ""},
 		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
 		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
