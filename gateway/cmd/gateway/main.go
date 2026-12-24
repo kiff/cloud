@@ -205,6 +205,11 @@ func run(args []string) error {
 	// (the charge read) as if off planque, raised by its name, until it was
 	// connected again.
 	gateway.SetPlanqueURLs(relays)
+	// KIFF_PLANQUE_TEST_GRANTS: a test stack's planque, each with the one account of ours it's read for. Before the classes
+	// are recorded too. A wrong entry stops the start: what a try there showed would be another KIFF's.
+	if err := gateway.SetTestGrants(os.Getenv("KIFF_PLANQUE_TEST_GRANTS"), relays); err != nil {
+		return fmt.Errorf("KIFF_PLANQUE_TEST_GRANTS: %w", err)
+	}
 	catalog := gateway.PostgresCatalog{Pool: pool}
 	if n, err := catalog.RecordClasses(ctx); err != nil {
 		return fmt.Errorf("record tool classes: %w", err)
