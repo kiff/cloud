@@ -47,6 +47,8 @@ type API interface {
 	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error)
 	// CoachGiven are the tools a job's signed yes gave Coach, not connected yet.
 	CoachGiven(ctx context.Context, key string) ([]string, error)
+	// CoachCards issues their Cards, and answers their ids.
+	CoachCards(ctx context.Context, key string) ([]string, error)
 }
 
 // Lister lists a remote server's tools.

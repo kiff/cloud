@@ -34,17 +34,17 @@ platform's control hosts):
 2. **The confirm names it.** `coach: <digest>` in the confirm's body, which the approval key signs. A digest of any other list
    answers `409 coach_changed`, and nothing is confirmed. Without it, the yes is to the job alone.
 3. **KIFF keeps the list as it was signed,** on the draft. `GET /v1/me/coach-given` answers the tools still to connect.
-4. **They're connected** with `POST /v1/connections/coach`, with no other signature: those tools alone, at `KIFF_COACH_URL`
-   alone, their permits for that address.
-5. **Their Cards are issued** with `POST /v1/me/coach-given/cards`, once every tool is there. It takes no term: they're the
-   ones in the kept list. A Card the account has already stays as it is.
-6. **Then it's carried out,** once. What the person takes away later never comes back by it, and a tool that joins KIFF's list
+4. **KIFF goes on by itself** when it's asked to: `POST /v1/connections/coach` with `{}`. The caller names no tool, address or
+   term. The gateway writes each connection from the kept list, at `KIFF_COACH_URL`, then has their Cards issued
+   (`POST /v1/me/coach-given/cards`) on the terms in that list. A Card the account has already stays as it is. Where a part
+   of it fails, the same call does what's left.
+5. **Then it's carried out,** once. What the person takes away later never comes back by it, and a tool that joins KIFF's list
    later isn't covered.
 
 ## Renewing what was given: `POST /v1/connections/coach` (gateway)
 
 The body is the same as `POST /v1/connections/batch`'s. Each connection must be:
-- on the list, and one the account gave, or that a job's yes gave: refused by name otherwise, and nothing else in the call is connected;
+- on the list, and one the account gave: refused by name otherwise, and nothing else in the call is connected;
 - connected as the tool of that name, with the list's read mark (read only for `read`);
 - the account's control server, in verify mode, never by a connector key;
 - at the one address where the account's listed Coach tools already are, on one of the platform's control hosts
@@ -58,7 +58,7 @@ person's own session writes them as its batch does.
 - The gateway sends the contract and the permit targets it would write, with the phone's session.
 - apps/api compares them with the account's now, and grants them only when they **renew Coach tools the account has,
   as the gateway writes a control tool** (no parameters, its own permission, `requires_authority: true`,
-  `approval: never`), and change nothing else:
+  `approval: never`), **or add the ones a job's signed yes gave** while that yes isn't carried out, and change nothing else:
   - no other action changes, and nothing is added or removed, but for a phone line's two tools (docs/phone-holds.md);
   - every role keeps exactly its permissions, apart from the listed tools' own;
   - every other section of the contract is the same;

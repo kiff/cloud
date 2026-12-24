@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -19,8 +18,8 @@ import (
 
 // Invariant: a job's one yes gives Coach exactly the tools its card showed, at KIFF's own address, with one signature
 // Category: authority
-// Attack: they're connected before the yes, at another address, or with one the yes didn't name; their Cards come before they're
-// connected; what asks first goes ahead; the yes gives them again once it's carried out
+// Attack: KIFF is told to go on before the yes, or with a tool of the caller's own; their Cards come before they're connected;
+// what asks first goes ahead; the yes gives them again once it's carried out
 // Refused: each, on the binaries KIFF ships; with the yes, a look goes ahead and a task waits for the owner
 func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
@@ -31,7 +30,7 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 		t.Skip("set " + testdb.EnvVar)
 	}
 	given := contract.CoachWithJob()
-	schema := json.RawMessage(`{"type":"object","properties":{"op":{"type":"string"}}}`)
+	schema := json.RawMessage(`{"type":"object","properties":{"tafs_op":{"type":"string"}}}`)
 	tools := []map[string]any{{"name": "taf_offering", "inputSchema": schema, "readOnlyHint": true}}
 	for _, g := range given {
 		listed, _ := contract.CoachListed(g.Tool)
@@ -50,13 +49,12 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
 	_, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
-	relay, control, elsewhere := freeAddr(t), freeAddr(t), freeAddr(t)
+	relay, control := freeAddr(t), freeAddr(t)
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay)
 	start(t, toolBin, nil, "http://"+control+"/calls", "-addr", control, "-tools", toolsFile)
-	start(t, toolBin, nil, "http://"+elsewhere+"/calls", "-addr", elsewhere, "-tools", toolsFile)
 	relayURL, coachURL := "http://"+relay+"/mcp/"+tenantID+"/grt_job", "http://"+control+"/v1/mcp"
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
-	coach := []string{"KIFF_CONTROL_HOSTS=http://" + control + ",http://" + elsewhere, "KIFF_COACH_URL=" + coachURL, "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_DATABASE_URL=" + dbURL}
+	coach := []string{"KIFF_CONTROL_HOSTS=http://" + control, "KIFF_COACH_URL=" + coachURL, "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_DATABASE_URL=" + dbURL}
 	start(t, apiBin, append([]string{"KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed()}, coach...), "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	credentials := make([]byte, 32)
@@ -92,51 +90,30 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 		t.Fatalf("the card: %d %v", code, read)
 	}
 
-	connect := func(url string, names ...string) (int, map[string]any) {
-		var cs []any
-		for _, n := range names {
-			listed, _ := contract.CoachListed(n)
-			c := map[string]any{"name": n, "url": url, "tool": n, "mode": "verify", "audience": url, "control": true, "idempotency_argument": "op"}
-			if listed.Kind == contract.CoachRead {
-				c["read_only"] = true
-			}
-			cs = append(cs, c)
-		}
-		return call(t, http.MethodPost, gw+"/v1/connections/coach", phone, map[string]any{"connections": cs})
+	goOn := func(body map[string]any) (int, map[string]any) {
+		return call(t, http.MethodPost, gw+"/v1/connections/coach", phone, body)
 	}
-	var names []string
-	for _, g := range given {
-		names = append(names, g.Tool)
-	}
-	cards := func() (int, map[string]any) {
-		return call(t, http.MethodPost, api+"/v1/me/coach-given/cards", phone, map[string]any{})
-	}
-	if code, out := connect(coachURL, names...); code != http.StatusForbidden {
+	if code, out := goOn(map[string]any{}); code != http.StatusOK || len(out["connected"].([]any)) != 0 {
 		t.Fatalf("before the yes: %d %v", code, out)
 	}
 	if code, out := approved(t, api, owner, tenantID, "/v1/me/agent-drafts/"+draft["id"].(string)+"/confirm", map[string]any{"version": draft["version"], "coach": shown["digest"]}); code != http.StatusOK {
 		t.Fatalf("the one yes: %d %v", code, out)
 	}
-	if code, out := cards(); code != http.StatusConflict {
+	if code, out := call(t, http.MethodPost, api+"/v1/me/coach-given/cards", phone, map[string]any{}); code != http.StatusConflict {
 		t.Errorf("Cards before the tools: %d %v", code, out)
 	}
-	if code, out := connect("http://"+elsewhere+"/v1/mcp", names...); code != http.StatusForbidden {
-		t.Errorf("at another address: %d %v", code, out)
+	if code, out := goOn(map[string]any{"connections": []any{map[string]any{"name": "taf_offering", "url": coachURL, "tool": "taf_offering", "mode": "verify", "audience": coachURL,
+		"control": true, "read_only": true, "idempotency_argument": "tafs_op"}}}); code != http.StatusForbidden {
+		t.Errorf("a tool the yes didn't name: %d %v", code, out)
 	}
-	if code, out := connect(coachURL, append(slices.Clone(names), "taf_offering")...); code != http.StatusForbidden {
-		t.Errorf("with one it didn't name: %d %v", code, out)
-	}
-	if code, out := connect(coachURL, names...); code != http.StatusCreated {
+	if code, out := goOn(map[string]any{}); code != http.StatusCreated || len(out["connected"].([]any)) != len(given) || len(out["cards"].([]any)) == 0 {
 		t.Fatalf("what the yes gave: %d %v", code, out)
-	}
-	if code, out := cards(); code != http.StatusOK || len(out["issued"].([]any)) == 0 {
-		t.Fatalf("their Cards: %d %v", code, out)
 	}
 	n := 0
 	use := func(tool string) (state, sent, raw string) {
 		n++
 		code, out := call(t, http.MethodPost, gw+"/mcp", setup, map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call",
-			"params": map[string]any{"name": tool, "arguments": map[string]any{"op": "op-" + tool}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{}}})
 		b, _ := json.Marshal(out)
 		res, _ := out["result"].(map[string]any)
 		meta, _ := res["_meta"].(map[string]any)
@@ -158,7 +135,7 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 	if code, out := call(t, http.MethodGet, api+"/v1/me/coach-given", phone, nil); code != http.StatusOK || len(out["tools"].([]any)) != 0 {
 		t.Errorf("still to connect: %d %v", code, out)
 	}
-	if code, out := cards(); code != http.StatusOK || len(out["issued"].([]any)) != 0 {
-		t.Errorf("the Cards again: %d %v", code, out)
+	if code, out := goOn(map[string]any{}); code != http.StatusOK || len(out["connected"].([]any)) != 0 || len(out["cards"].([]any)) != 0 {
+		t.Errorf("again: %d %v", code, out)
 	}
 }

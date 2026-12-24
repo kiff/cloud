@@ -22,9 +22,9 @@ type coachServer struct{ grown *atomic.Bool }
 func (s coachServer) ListTools(context.Context) ([]mcp.Tool, error) {
 	var tools []mcp.Tool
 	for _, n := range []string{"tafs_state", "taf_dial", "taf_labels", "mission", "mission_create", "taf_secret", "version_install", "taf_task"} {
-		schema := `{"type":"object","properties":{"idem":{"type":"string"}}}`
+		schema := `{"type":"object","properties":{"idem":{"type":"string"},"tafs_op":{"type":"string"}}}`
 		if n == "taf_dial" && s.grown.Load() {
-			schema = `{"type":"object","properties":{"idem":{"type":"string"},"note":{"type":"string"}}}`
+			schema = `{"type":"object","properties":{"idem":{"type":"string"},"tafs_op":{"type":"string"},"note":{"type":"string"}}}`
 		}
 		tools = append(tools, mcp.Tool{Name: n, InputSchema: json.RawMessage(schema)})
 	}
@@ -161,7 +161,7 @@ type phoneServer struct{}
 
 func (phoneServer) ListTools(context.Context) ([]mcp.Tool, error) {
 	return []mcp.Tool{
-		{Name: "tafs_state", InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"}}}`)},
+		{Name: "tafs_state", InputSchema: json.RawMessage(`{"type":"object","properties":{"idem":{"type":"string"},"tafs_op":{"type":"string"}}}`)},
 		{Name: "phone_number_claim", InputSchema: json.RawMessage(`{"type":"object","properties":{"country":{"type":"string"},"type":{"type":"string"},"number":{"type":"string"},"credits":{"type":"integer"},"op":{"type":"string"}},"required":["country","type","number","credits","op"]}`)},
 		{Name: "phone_number_release", InputSchema: json.RawMessage(`{"type":"object","properties":{"number":{"type":"string"},"op":{"type":"string"}},"required":["number","op"]}`)},
 	}, nil
@@ -262,58 +262,60 @@ func TestAPhoneLinesToolsConnectOnlyAsKIFFWritesThem(t *testing.T) {
 	}
 }
 
-// Invariant: a job's one yes connects the tools it gave Coach, at KIFF's own address for them, and nothing else
+// Invariant: with no connection named, exactly what a job's one yes gave Coach is connected, at KIFF's own address, and its Cards issued
 // Category: authority
-// Attack: a tool that yes didn't name comes along; the address or the permits' audience is the caller's own; the yes is carried
-// out already; or KIFF has no address set
-// Refused: each, with no grant asked for; the tools it named are connected with no other signature
+// Attack: the caller goes on with no such yes, or once it's carried out; names a tool of its own, that the yes gave or not; or
+// KIFF has no address for them. Their Cards can't be issued the first time
+// Refused: each, with no grant asked for. Sent again, what's left is done, and nothing is connected twice
 func TestAJobsYesConnectsTheToolsItGaveCoach(t *testing.T) {
 	r := newRig(t, dev)
 	var grown atomic.Bool
-	open, other := coachToolServer(t, &grown), coachToolServer(t, &grown)
-	gateway.SetControlHosts([]string{open.URL, other.URL})
+	open := coachToolServer(t, &grown)
+	gateway.SetControlHosts([]string{open.URL})
 	t.Cleanup(func() { gateway.SetControlHosts(nil) })
-	tool := func(name string, readOnly bool, url, audience string) map[string]any {
-		return map[string]any{"name": name, "url": url, "tool": name, "mode": "verify", "read_only": readOnly, "audience": audience, "idempotency_argument": "idem", "control": true}
-	}
-	post := func(ts ...map[string]any) (int, string) {
+	post := func(body map[string]any) (int, string) {
 		t.Helper()
-		status, body := r.do(t, "phone-a", http.MethodPost, "/v1/connections/coach", map[string]any{"connections": ts})
-		return status, string(body)
+		status, b := r.do(t, "phone-a", http.MethodPost, "/v1/connections/coach", body)
+		return status, string(b)
 	}
-	state, dial := tool("tafs_state", true, open.URL, open.URL), tool("taf_dial", false, open.URL, open.URL)
-	given := func(names ...string) {
+	set := func(cardsDown bool, names ...string) {
 		r.api.mu.Lock()
-		r.api.coachGiven = names
+		r.api.coachGiven, r.api.coachCardsDown = names, cardsDown
 		r.api.mu.Unlock()
 	}
-	given("tafs_state", "taf_dial")
-	if status, body := post(state, dial); status != http.StatusForbidden || !strings.Contains(body, "haven't been given") {
+	r.h.CoachURL = open.URL
+	if status, body := post(map[string]any{}); status != http.StatusOK || !strings.Contains(body, `"connected":[]`) {
+		t.Fatalf("with no yes: %d %s", status, body)
+	}
+	set(true, "tafs_state", "taf_dial")
+	r.h.CoachURL = ""
+	if status, body := post(map[string]any{}); status != http.StatusServiceUnavailable {
 		t.Fatalf("with no address set: %d %s", status, body)
 	}
 	r.h.CoachURL = open.URL
-	for name, ts := range map[string][]map[string]any{
-		"a tool the yes didn't name": {state, tool("version_install", false, open.URL, open.URL)},
-		"at another address":         {tool("tafs_state", true, other.URL, other.URL)},
-		"its permits for another":    {tool("tafs_state", true, open.URL, other.URL)},
-		"read, and it isn't":         {tool("taf_dial", true, open.URL, open.URL)},
-	} {
-		if status, body := post(ts...); status != http.StatusForbidden {
-			t.Errorf("%s: %d %s", name, status, body)
-		}
+	named := map[string]any{"name": "tafs_state", "url": open.URL, "tool": "tafs_state", "mode": "verify", "read_only": true, "audience": open.URL, "idempotency_argument": "idem", "control": true}
+	if status, body := post(map[string]any{"connections": []any{named}}); status != http.StatusForbidden {
+		t.Fatalf("a tool named by the caller: %d %s", status, body)
 	}
 	if n := len(r.api.coachGrants); n != 0 {
 		t.Fatalf("%d grants were asked for", n)
 	}
-	if status, body := post(state, dial); status != http.StatusCreated {
-		t.Fatalf("what the yes gave: %d %s", status, body)
+	if status, body := post(map[string]any{}); status < 500 {
+		t.Fatalf("while their Cards can't be issued: %d %s", status, body)
+	}
+	set(false, "tafs_state", "taf_dial")
+	status, body := post(map[string]any{})
+	if status != http.StatusOK || !strings.Contains(body, `"already":["tafs_state","taf_dial"]`) || !strings.Contains(body, `"cards":["coach-reads"]`) {
+		t.Fatalf("sent again: %d %s", status, body)
 	}
 	if c, err := r.store.Get(context.Background(), "tenant-a", "taf_dial"); err != nil || !c.Control || c.URL != open.URL || c.Audience != open.URL {
 		t.Fatalf("connected as %+v, %v", c, err)
 	}
-	// Carried out, that yes connects nothing more.
-	given()
-	if status, body := post(tool("taf_labels", false, open.URL, open.URL)); status != http.StatusForbidden {
-		t.Errorf("after it: %d %s", status, body)
+	all, err := r.store.List(context.Background(), "tenant-a")
+	if err != nil || len(all) != 2 || len(r.api.coachGrants) != 1 {
+		t.Errorf("%d tools and %d grants, %v", len(all), len(r.api.coachGrants), err)
+	}
+	if status, body := post(map[string]any{}); status != http.StatusOK || !strings.Contains(body, `"already":[]`) {
+		t.Errorf("once it's carried out: %d %s", status, body)
 	}
 }

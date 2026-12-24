@@ -150,6 +150,9 @@ func checkCoachTools(tools []CoachTool) error {
 	return nil
 }
 
+// CoachOperationArg is the argument each of Coach's tools takes its call's operation id in.
+const CoachOperationArg = "tafs_op"
+
 // CoachListed returns the listed tool named name, if it is on the list.
 func CoachListed(name string) (CoachTool, bool) {
 	for _, t := range coachTools {

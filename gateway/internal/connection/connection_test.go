@@ -58,11 +58,12 @@ func toolServer(t *testing.T) *httptest.Server {
 }
 
 type fakeAPI struct {
-	coachGiven []string // what a job's yes gave Coach, not connected yet
-	mu         sync.Mutex
-	applied    map[string]string
-	targets    map[string][]kiffapi.PermitTarget
-	fail       bool
+	coachCardsDown bool     // their Cards can't be issued now
+	coachGiven     []string // what a job's yes gave Coach, not connected yet
+	mu             sync.Mutex
+	applied        map[string]string
+	targets        map[string][]kiffapi.PermitTarget
+	fail           bool
 	// signedAsks are the requests DeviceSigned was asked about; signDown
 	// makes it answer that KIFF is unavailable. A signature "t=ok" is
 	// accepted, once.
@@ -101,6 +102,16 @@ func (f *fakeAPI) CoachGiven(context.Context, string) ([]string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.coachGiven, nil
+}
+
+func (f *fakeAPI) CoachCards(context.Context, string) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.coachCardsDown {
+		return nil, kiffapi.ErrUnavailable
+	}
+	f.coachGiven = nil
+	return []string{"coach-reads"}, nil
 }
 
 type fakePreview struct {

@@ -464,6 +464,22 @@ func (c *Client) CoachGiven(ctx context.Context, key string) ([]string, error) {
 	return out.Tools, json.Unmarshal(raw, &out)
 }
 
+// CoachCards has apps/api issue the Cards for those tools, on the terms it
+// kept, once they're connected, and answers the ids it issued.
+func (c *Client) CoachCards(ctx context.Context, key string) ([]string, error) {
+	status, raw, err := c.do(ctx, key, http.MethodPost, "/v1/me/coach-given/cards", map[string]any{})
+	if err != nil {
+		return nil, err
+	}
+	if status != http.StatusOK {
+		return nil, apiError(status, raw)
+	}
+	var out struct {
+		Issued []string `json:"issued"`
+	}
+	return out.Issued, json.Unmarshal(raw, &out)
+}
+
 type deviceGrantKey struct{}
 
 // WriteBeforeHeader carries the digest of what a coach grant's write
