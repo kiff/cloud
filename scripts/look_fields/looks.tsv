@@ -2,6 +2,8 @@
 ASANA_GET_ATTACHMENT	https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml	GET	/attachments/{attachment_gid}
 ASANA_GET_TASK_ATTACHMENTS	https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml	GET	/attachments
 ATTIO_GET_CALL_RECORDING	https://api.attio.com/openapi/api	GET	/v2/meetings/{meeting_id}/call_recordings/{call_recording_id}
+BEXIO_DOWNLOAD_FILE	https://docs.composio.dev/toolkits/bexio	page
+BEXIO_PREVIEW_FILE	https://docs.composio.dev/toolkits/bexio	page
 BOX_LIST_BOX_SKILL_CARDS_ON_FILE	https://raw.githubusercontent.com/box/box-openapi/main/openapi.json	GET	/files/{file_id}/metadata/global/boxSkillsCards
 CALENDLY_GET_EVENT_INVITEE	https://stoplight.io/api/v1/projects/calendly/api-docs/nodes/reference/calendly-api/openapi.yaml	GET	/scheduled_events/{event_uuid}/invitees/{invitee_uuid}
 CALENDLY_LIST_EVENT_INVITEES	https://stoplight.io/api/v1/projects/calendly/api-docs/nodes/reference/calendly-api/openapi.yaml	GET	/scheduled_events/{uuid}/invitees
@@ -72,6 +74,7 @@ INTERCOM_GET_TICKET	https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/
 INTERCOM_LIST_CONVERSATIONS	https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.14/api.intercom.io.yaml	GET	/conversations
 INTERCOM_SEARCH_CONVERSATIONS	https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.14/api.intercom.io.yaml	POST	/conversations/search
 INTERCOM_SEARCH_TICKETS	https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.14/api.intercom.io.yaml	POST	/tickets/search
+LEXOFFICE_DOWNLOAD_FILE	https://docs.composio.dev/toolkits/lexoffice	page
 MAILCHIMP_GET_ACCOUNT_EXPORT_INFO	https://api.mailchimp.com/schema/3.0/Swagger.json	GET	/account-exports/{export_id}
 MAILCHIMP_GET_BATCH_OPERATION_STATUS	https://api.mailchimp.com/schema/3.0/Swagger.json	GET	/batches/{batch_id}
 MAILCHIMP_GET_FILE	https://api.mailchimp.com/schema/3.0/Swagger.json	GET	/file-manager/files/{file_id}
@@ -95,6 +98,8 @@ ONE_DRIVE_GET_SHARE	https://raw.githubusercontent.com/microsoftgraph/msgraph-met
 PIPEDRIVE_GET_PRODUCT_IMAGES	https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml	GET	/products/{id}/images
 SERVICEM8_LIST_JOB_PAYMENTS	https://developer.servicem8.com/reference/listjobpayments	page
 SERVICEM8_RETRIEVE_JOB_PAYMENT	https://developer.servicem8.com/reference/getjobpayments	page
+SEVDESK_DOWNLOAD_DOCUMENT	https://docs.composio.dev/toolkits/sevdesk	page
+SEVDESK_RENDER_INVOICE	https://docs.composio.dev/toolkits/sevdesk	page
 SQUARE_GET_GIFT_CARD_FROM_GAN	https://raw.githubusercontent.com/square/connect-api-specification/master/api.json	POST	/v2/gift-cards/from-gan
 SQUARE_GET_REFUND	https://raw.githubusercontent.com/square/connect-api-specification/master/api.json	GET	/v2/refunds/{refund_id}
 SQUARE_LIST_CARDS	https://raw.githubusercontent.com/square/connect-api-specification/master/api.json	GET	/v2/cards
