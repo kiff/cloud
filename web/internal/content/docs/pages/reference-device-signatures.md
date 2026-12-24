@@ -383,8 +383,11 @@ body says, `400 not_askable`.
   <id>`. KIFF closes the ask as `done` when the method, path and body are
   the ask's, and answers `Kiff-Ask-Status: done`. An approve-once closes it
   when its approval key approves the held call the ask names, since the
-  answer's body is the phone's own signature. A different request runs
-  as the phone's own act and answers `changed`, and the ask stays open. A
+  answer's body is the phone's own signature. A draft's confirm may have
+  `coach` added to the asked body, and nothing else changed. A different
+  request that names an ask still open never runs: `409 ask_other_request`,
+  and the ask stays open. Once the ask has ended, it runs as the phone's own
+  act and answers `changed`. A
   service that checks a signature here (tafs cloud, the gateway) passes the
   header on as `ask`, and the answer carries `ask`. The ask closes only under
   the service the request's route belongs to. `done` means signed, not ran.

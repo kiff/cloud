@@ -20,8 +20,8 @@ func (c *askCalls) CloseAsk(context.Context, string, string, string, string, str
 	return "done", nil
 }
 
-func (c *askCalls) CloseAskWithCoach(context.Context, string, string, string, string, string, []byte, time.Time) (string, error) {
-	return "changed", nil
+func (c *askCalls) AnswerAsk(ctx context.Context, id, tenant, phone, service, method, path, sum string, _ []byte, now time.Time) (string, error) {
+	return c.CloseAsk(ctx, id, tenant, phone, service, method, path, sum, now)
 }
 
 func (c *askCalls) Cancelled(context.Context, string, string, string, time.Time) (bool, error) {
@@ -74,14 +74,15 @@ func TestOnlyTheApprovalKeyClosesAnAsk(t *testing.T) {
 // still reads the whole body it signed.
 // Category: authority
 // Attack: the ask stays open on the computer after the yes, or another version closes it under a `coach`
-// Refused: changed for the other version
+// Refused: 409 ask_other_request for the other version, and its handler never runs
 func TestTheConfirmSignedWithCoachClosesTheAsk(t *testing.T) {
 	id := Identity{Tenant: "t1", Subject: "user_1", DeviceID: "dev_phone"}
 	now := time.Now()
 	asked := []byte(`{"version":"v1"}`)
 	for body, want := range map[string]string{
 		`{"version":"v1","coach":"sha256:l"}`: "done",
-		`{"version":"v2","coach":"sha256:l"}`: "changed",
+		`{"version":"v2","coach":"sha256:l"}`: "other_request",
+		`{"version":"v2"}`:                    "other_request",
 		`{"version":"v1"}`:                    "done",
 	} {
 		store := asks.NewMemoryStore()
@@ -95,7 +96,7 @@ func TestTheConfirmSignedWithCoachClosesTheAsk(t *testing.T) {
 		w := httptest.NewRecorder()
 		goesOn := DefaultRoutePolicy().WithAsks(asks.Closer{Store: store}).closeAsk(w, r, id, SignedWith{Key: KeyCritical})
 		left, _ := io.ReadAll(r.Body)
-		if !goesOn || w.Header().Get(AskStatusHeader) != want || string(left) != body {
+		if goesOn != (want == "done") || !goesOn && (w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "ask_other_request")) || w.Header().Get(AskStatusHeader) != want || string(left) != body {
 			t.Errorf("%s: goes on %v, %q, and the handler reads %s", body, goesOn, w.Header().Get(AskStatusHeader), left)
 		}
 	}

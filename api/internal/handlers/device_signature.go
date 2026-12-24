@@ -269,7 +269,7 @@ func (h *DeviceSignatureHandler) closeAsk(r *http.Request, id auth.Identity, key
 	// The service the request is for, from its route: tafs cloud's, or the
 	// gateway's (Coach's tools batch). A request no service asks for closes
 	// nothing.
-	status, err := h.asks.CloseAsk(r.Context(), a.id, id.Tenant, id.DeviceID, asks.CheckedService(a.method, a.uri), a.method, a.uri, a.bodySHA256, now)
+	status, err := h.asks.AnswerAsk(r.Context(), a.id, id.Tenant, id.DeviceID, asks.CheckedService(a.method, a.uri), a.method, a.uri, a.bodySHA256, nil, now)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "device-signature: closing an ask failed", slog.String("err", err.Error()))
 		return "unavailable"
@@ -298,6 +298,12 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 	if askStatus == asks.ClosedCancelled {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_cancelled", "ask": asks.StatusCancelled,
 			"detail": "the computer cancelled this ask: nothing was sent"})
+		return
+	}
+	// One ask, one act: the service gets nothing for another request than the one its open ask asked for.
+	if askStatus == asks.ClosedOther {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_other_request", "ask": asks.ClosedOther,
+			"detail": "this isn't the request the computer asked for: nothing was sent, and its ask is still open"})
 		return
 	}
 	// The writes the service then makes for this phone: once each, for a

@@ -97,8 +97,8 @@ func TestThePhonesApprovalOfTheAskedRequestClosesTheAsk(t *testing.T) {
 	if out := check(deviceKey, body, "ask_1"); out["ask"] != asks.ClosedChanged || status("ask_1") != asks.StatusOpen {
 		t.Errorf("the device key: %v, ask %s", out["ask"], status("ask_1"))
 	}
-	if out := check(approvalKey, []byte(`{"version":4}`), "ask_1"); out["ask"] != asks.ClosedChanged || status("ask_1") != asks.StatusOpen {
-		t.Errorf("another body: %v, ask %s", out["ask"], status("ask_1"))
+	if code, out := checkAs(phone, approvalKey, []byte(`{"version":4}`), "ask_1"); code != http.StatusConflict || out["error"] != "ask_other_request" || out["grant"] != nil || status("ask_1") != asks.StatusOpen {
+		t.Errorf("another body: %d %v, ask %s", code, out, status("ask_1"))
 	}
 	if out := check(approvalKey, body, "ask_nope"); out["ask"] != asks.ClosedNone || status("ask_1") != asks.StatusOpen {
 		t.Errorf("another ask: %v, ask %s", out["ask"], status("ask_1"))
@@ -236,7 +236,7 @@ func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
 		}
 	}
 	at := now
-	check := func(ask string) map[string]any {
+	check := func(ask string, want int) map[string]any {
 		t.Helper()
 		at = at.Add(time.Second)
 		ts := at.Format(time.RFC3339)
@@ -251,7 +251,7 @@ func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
 		withFakeIdentity(policed, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
 		out := map[string]any{}
 		_ = json.Unmarshal(rec.Body.Bytes(), &out)
-		if rec.Code != http.StatusOK {
+		if rec.Code != want {
 			t.Fatalf("the check: %d %v", rec.Code, out)
 		}
 		return out
@@ -264,14 +264,14 @@ func TestTheGatewaysCheckClosesABatchAskAsTheGateways(t *testing.T) {
 		return a.Status
 	}
 	open("ask_tafs", asks.ServiceTafs)
-	if out := check("ask_tafs"); out["ask"] != asks.ClosedChanged || status("ask_tafs") != asks.StatusOpen {
+	if out := check("ask_tafs", http.StatusConflict); out["ask"] != asks.ClosedOther || status("ask_tafs") != asks.StatusOpen {
 		t.Errorf("an ask kept as tafs cloud's: %v, ask %s", out["ask"], status("ask_tafs"))
 	}
 	if _, err := store.Cancel(ctx, "ask_tafs", "tenant-1", "dev_pc", now); err != nil {
 		t.Fatal(err)
 	}
 	open("ask_gw", asks.ServiceGateway)
-	if out := check("ask_gw"); out["ask"] != asks.ClosedDone || status("ask_gw") != asks.StatusDone {
+	if out := check("ask_gw", http.StatusOK); out["ask"] != asks.ClosedDone || status("ask_gw") != asks.StatusDone {
 		t.Errorf("the batch asked of the gateway: %v, ask %s", out["ask"], status("ask_gw"))
 	}
 }
