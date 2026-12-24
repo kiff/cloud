@@ -109,6 +109,9 @@ const (
 	// AuditPasskeyCancelled is a held passkey removed in its hold, by an
 	// owner or admin or by the cancel link.
 	AuditPasskeyCancelled = "member.passkey_cancelled"
+	// AuditPlanqueKeyGiven is the account's connector key given to planque at the first signature of a device of its person's:
+	// which key, which device, and any made before that planque never received.
+	AuditPlanqueKeyGiven = "account.planque_key_given"
 )
 
 // AuditEvent is one row of the append-only membership trail.

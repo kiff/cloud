@@ -110,6 +110,11 @@ import (
 	"github.com/kiff/cloud/api/internal/usage"
 )
 
+// envPlanqueSecret is the secret planque signs its own requests with, the
+// gateway's KIFF_PLANQUE_EVENT_SECRET. Empty: planque is given no key here
+// (handlers.PlanqueKeyHandler), and an app hands it over.
+const envPlanqueSecret = "KIFF_PLANQUE_EVENT_SECRET"
+
 // Env-var names the binary reads. Centralized so the help banner
 // and the .env.example stay in sync.
 const (
@@ -2065,6 +2070,12 @@ func newRouter(deps routerDeps) http.Handler {
 			verifier.WithAsks(deps.asks).WithSignedRequests(deps.signedRequests)
 		}
 		verifier.Register(authed)
+		// planque's first key for an account, at the first signature of a device of theirs.
+		if first, ok := deps.apiKeyStore.(auth.FirstConnectorStore); ok && members != nil && deps.tenantStore != nil {
+			(&handlers.PlanqueKeyHandler{Secret: os.Getenv(envPlanqueSecret), URLs: splitCSV(os.Getenv(envPlanqueURLs)), Devices: deps.deviceStore,
+				Members: members, Sessions: deps.devSessionStore, Keys: first, Record: memberSvc, Accounts: tenant.ErasingAccounts{Store: deps.tenantStore},
+				Made: deps.signedRequests, Restriction: keyRestriction, Logger: deps.logger}).RegisterPublic(mux)
+		}
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
 		if deps.asks != nil {
 			sigs.WithAsks(asks.Closer{Store: deps.asks})
