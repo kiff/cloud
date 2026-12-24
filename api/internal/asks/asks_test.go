@@ -382,7 +382,8 @@ func stores(t *testing.T) map[string]func() Store {
 		}
 	}
 	out["postgres"] = func() Store {
-		for _, q := range []string{`DELETE FROM cloud_meta.device_asks WHERE tenant_id IN ('t1', 't2')`, `DELETE FROM cloud_meta.device_ask_pauses WHERE tenant_id IN ('t1', 't2')`} {
+		for _, q := range []string{`DELETE FROM cloud_meta.device_asks WHERE tenant_id IN ('t1', 't2')`, `DELETE FROM cloud_meta.device_ask_pauses WHERE tenant_id IN ('t1', 't2')`,
+			`DELETE FROM cloud_meta.device_ask_phones WHERE tenant_id IN ('t1', 't2')`} {
 			if _, err := pool.Exec(ctx, q); err != nil {
 				t.Fatal(err)
 			}

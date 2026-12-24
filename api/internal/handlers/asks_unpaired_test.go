@@ -61,7 +61,8 @@ func TestABrowserSignInAsksItsPersonsOwnPhone(t *testing.T) {
 		asked   string
 	}{
 		{"W2 one phone", []auth.ApprovalDevice{mine("dev_ph1", "android", eight)}, "dev_ph1"},
-		{"W3 two phones: the one used last", []auth.ApprovalDevice{mine("dev_ph1", "android", eight), mine("dev_ph2", "ios", later)}, "dev_ph2"},
+		{"W3 two phones: the one that has approved the longest, whichever was used last", []auth.ApprovalDevice{with(mine("dev_ph1", "android", later), func(d *auth.ApprovalDevice) { d.CreatedAt = later }), mine("dev_ph2", "ios", eight)}, "dev_ph2"},
+		{"a phone signed out, and a newer one", []auth.ApprovalDevice{mine("dev_out", "android", eight), with(mine("dev_ph2", "ios", later), func(d *auth.ApprovalDevice) { d.CreatedAt = later })}, "dev_ph2"},
 		{"W4 only another person's phone", []auth.ApprovalDevice{with(mine("dev_ph1", "android", eight), func(d *auth.ApprovalDevice) { d.Subject = "u_bo" })}, ""},
 		{"another account's phone", []auth.ApprovalDevice{with(mine("dev_ph1", "android", eight), func(d *auth.ApprovalDevice) { d.Tenant = "acct_other" })}, ""},
 		{"W5 the phone was removed", []auth.ApprovalDevice{with(mine("dev_ph1", "android", eight), func(d *auth.ApprovalDevice) { d.RevokedAt = &later })}, ""},
@@ -77,9 +78,15 @@ func TestABrowserSignInAsksItsPersonsOwnPhone(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, d := range c.devices {
-				d.PublicKey, d.CreatedAt = askKey(t), eight
+				d.PublicKey = askKey(t)
+				if d.CreatedAt.IsZero() {
+					d.CreatedAt = eight
+				}
 				if err := r.devices.Insert(context.Background(), d); err != nil {
 					t.Fatal(err)
+				}
+				if d.ID != "dev_out" {
+					r.signIn(d.ID)
 				}
 			}
 			pc := r.browserPC("dev_web", eight)
@@ -242,13 +249,17 @@ func TestAPersonsUnpairedComputersShareOnePause(t *testing.T) {
 	}
 	// Devices, on that phone, offers the lift: on that computer's row, and on no other phone.
 	list := NewDeviceAuthHandler(r.sess, WithDeviceStore(r.devices)).WithAsks(r.store).
-		WithUnpairedAsks(NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithPairings(r.pairings).AsksAsUnpaired)
+		WithAsksOfThis(r.asksHandler().AsksOfThis)
+	web3, err := r.devices.Get(context.Background(), "dev_web3")
+	if err != nil {
+		t.Fatal(err)
+	}
 	row := map[string]any{}
-	list.withAskPaused(context.Background(), row, p, "dev_web3", nil, r.now)
+	list.withAskPaused(context.Background(), row, p, web3, r.now)
 	other := p
 	other.DeviceID = "dev_ipad"
 	none := map[string]any{}
-	list.withAskPaused(context.Background(), none, other, "dev_web3", nil, r.now)
+	list.withAskPaused(context.Background(), none, other, web3, r.now)
 	if row["ask_paused"] != true || len(none) != 0 {
 		t.Fatalf("Devices says %v, and to another device %v", row, none)
 	}

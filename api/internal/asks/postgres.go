@@ -32,17 +32,17 @@ type PostgresStore struct{ pool *pgxpool.Pool }
 // NewPostgresStore wraps pool; the caller applies the schema.
 func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
 
-const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since`
+const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at, unpaired_since, moved`
 
 // selected is columns as read: an open ask its phone's answer took
 // (taken_at) reads as answering.
 const selected = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256,
-	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since`
+	CASE WHEN status = 'open' AND taken_at IS NOT NULL THEN 'answering' ELSE status END, created_at, expires_at, ended_at, unpaired_since, moved`
 
 func scan(row pgx.Row) (Ask, error) {
 	var a Ask
 	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
-		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince)
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt, &a.UnpairedSince, &a.Moved)
 	return a, err
 }
 
@@ -102,7 +102,7 @@ func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, erro
 const sqlUnpaired = `
 WITH theirs AS (
 	SELECT status, ended_at FROM cloud_meta.device_asks
-	WHERE tenant_id = $1 AND subject = $2 AND unpaired_since IS NOT NULL
+	WHERE tenant_id = $1 AND subject = $2 AND unpaired_since IS NOT NULL AND NOT moved
 ), since AS (
 	SELECT GREATEST(
 		(SELECT max(ended_at) FROM theirs WHERE status = 'done'),
@@ -132,7 +132,7 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		// One computer's asks, one at a time: the pause check and the insert
 		// under one lock. A person's unpaired computers share one.
 		lock := a.Computer
-		if a.UnpairedSince != nil {
+		if a.counted() {
 			lock = UnpairedPause(a.Subject)
 		}
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks/' || $1 || '/' || $2))`, a.Tenant, lock); err != nil {
@@ -146,7 +146,7 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 		if open {
 			return ErrOpen
 		}
-		if a.UnpairedSince != nil {
+		if a.counted() {
 			if err := unpaired(ctx, tx, a.Tenant, a.Subject, now); err != nil {
 				return err
 			}
@@ -164,9 +164,9 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 			return ErrStaleCapped
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15)`,
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL, $15, $16)`,
 			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
-			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince)
+			a.CreatedAt.UTC(), a.ExpiresAt.UTC(), a.UnpairedSince, a.Moved)
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 			return ErrOpen
@@ -250,9 +250,18 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 	if err := expireAsk(ctx, s.pool, now, id); err != nil {
 		return Ask{}, false, err
 	}
-	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
+	var a Ask
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) (err error) {
+		a, err = scan(tx.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
 		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+selected,
-		id, phone, method, path, bodySHA256, now.UTC()))
+			id, phone, method, path, bodySHA256, now.UTC()))
+		if err != nil || !a.Moved {
+			return err
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_ask_phones (tenant_id, computer_id, phone_id, answered_at) VALUES ($1, $2, $3, $4)
+			ON CONFLICT (tenant_id, computer_id) DO UPDATE SET phone_id = EXCLUDED.phone_id, answered_at = EXCLUDED.answered_at`, a.Tenant, a.Computer, a.Phone, now.UTC())
+		return err
+	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		cur, gerr := s.Get(ctx, id, now)
 		if gerr != nil || cur.Phone != phone {
@@ -264,6 +273,19 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 		return Ask{}, false, fmt.Errorf("close ask: %w", err)
 	}
 	return a, true, nil
+}
+
+func (s *PostgresStore) AnsweredBy(ctx context.Context, tenant, computer string) (string, time.Time, error) {
+	var phone string
+	var at time.Time
+	err := s.pool.QueryRow(ctx, `SELECT phone_id, answered_at FROM cloud_meta.device_ask_phones WHERE tenant_id = $1 AND computer_id = $2`, tenant, computer).Scan(&phone, &at)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", time.Time{}, ErrNotFound
+	}
+	if err != nil {
+		return "", time.Time{}, fmt.Errorf("read a computer's phone: %w", err)
+	}
+	return phone, at, nil
 }
 
 func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {

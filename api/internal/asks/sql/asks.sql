@@ -58,3 +58,17 @@ ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS taken_at TIMESTAMPTZ
 -- says so on the ask. NULL for a paired one.
 ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS unpaired_since TIMESTAMPTZ NULL;
 CREATE INDEX IF NOT EXISTS device_asks_unpaired ON cloud_meta.device_asks (tenant_id, subject) WHERE unpaired_since IS NOT NULL;
+
+-- The phone a computer asks since that phone's yes, once the one that paired
+-- it couldn't answer any more: one row per computer.
+CREATE TABLE IF NOT EXISTS cloud_meta.device_ask_phones (
+    tenant_id   TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    computer_id TEXT        NOT NULL,
+    phone_id    TEXT        NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, computer_id)
+);
+
+-- An ask of a paired computer to a phone that didn't pair it: that phone says
+-- who asks, and the computer's own pause counts it, never its person's.
+ALTER TABLE cloud_meta.device_asks ADD COLUMN IF NOT EXISTS moved BOOLEAN NOT NULL DEFAULT false;

@@ -12,11 +12,12 @@ type MemoryStore struct {
 	mu     sync.Mutex
 	asks   map[string]Ask
 	lifted map[string]time.Time // tenant/computer → the last pause lifted
+	yes    map[string]Ask       // tenant/computer → the last yes of a phone it had moved to
 }
 
 // NewMemoryStore returns an empty store.
 func NewMemoryStore() *MemoryStore {
-	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}}
+	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}, yes: map[string]Ask{}}
 }
 
 // end leaves a open as status, at at, with its body deleted. Under mu.
@@ -58,7 +59,7 @@ func (s *MemoryStore) unpaired(tenant, subject string, now time.Time) error {
 	since := s.lifted[tenant+"/"+UnpairedPause(subject)]
 	var theirs []Ask
 	for _, a := range s.asks {
-		if a.Tenant != tenant || a.Subject != subject || a.UnpairedSince == nil {
+		if a.Tenant != tenant || a.Subject != subject || !a.counted() {
 			continue
 		}
 		if a.Pending() {
@@ -87,7 +88,7 @@ func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
 			return ErrOpen
 		}
 	}
-	if a.UnpairedSince != nil {
+	if a.counted() {
 		if err := s.unpaired(a.Tenant, a.Subject, now); err != nil {
 			return err
 		}
@@ -172,7 +173,21 @@ func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA2
 	if !a.Pending() || a.Method != method || a.Path != path || a.BodySHA256 != bodySHA256 {
 		return copyAsk(a), false, nil
 	}
-	return s.end(a, StatusDone, now), true, nil
+	a = s.end(a, StatusDone, now)
+	if a.Moved {
+		s.yes[a.Tenant+"/"+a.Computer] = a
+	}
+	return a, true, nil
+}
+
+func (s *MemoryStore) AnsweredBy(_ context.Context, tenant, computer string) (string, time.Time, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.yes[tenant+"/"+computer]
+	if !ok {
+		return "", time.Time{}, ErrNotFound
+	}
+	return a.Phone, *a.EndedAt, nil
 }
 
 func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.Time) (int, error) {

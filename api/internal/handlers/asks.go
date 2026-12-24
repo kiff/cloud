@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -93,9 +94,9 @@ func (h *AsksHandler) WithPhoneOnly(p PhoneOnlyHolds) *AsksHandler {
 // KIFF can tell a hold only the phone answers (WithPhoneOnly).
 func (h *AsksHandler) ChecksPhoneOnly() bool { return h.phoneOnly != nil }
 
-// PairingReader finds which device's approval paired a computer.
+// PairingReader finds the pairing that let a computer in.
 type PairingReader interface {
-	ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error)
+	LatestClaimed(ctx context.Context, tenant string, publicKey []byte) (auth.Pairing, error)
 }
 
 // WithPairings lets a computer ask the phone whose approval paired it.
@@ -218,7 +219,12 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
 		return
 	}
-	phone, since, err := h.phoneToAsk(r.Context(), id, computer)
+	phone, since, as, err := h.phoneToAsk(r.Context(), id, computer)
+	if errors.Is(err, errPhoneRanOut) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask", "phone_name": phone.Name,
+			"detail": "your phone's sign-in has run out: sign in to tafs again on " + phone.Name})
+		return
+	}
 	ok := err == nil
 	if !ok && since == nil && id.ApprovalMode == auth.ApprovalModeView {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
@@ -309,7 +315,7 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	a := asks.Ask{ID: asks.NewID(), Tenant: id.Tenant, Subject: id.Subject, Computer: id.DeviceID, ComputerName: id.DeviceName,
-		Phone: phone.ID, UnpairedSince: since, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
+		Phone: phone.ID, UnpairedSince: since, Moved: as == moved, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
 		Body: []byte(req.Body), BodySHA256: asks.BodySHA256([]byte(req.Body)), CreatedAt: now, ExpiresAt: expires}
 	var wait *asks.WaitError
 	switch err := h.store.Open(r.Context(), a, now); {
@@ -553,13 +559,7 @@ func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 		return
 	}
-	// A computer nobody paired has its person's one pause, lifted by the phone
-	// such a computer asks.
-	pause := d.ID
-	its, err := h.approvesThrough(r.Context(), id, d.ID)
-	if err == nil && !its && h.AsksAsUnpaired(r.Context(), id, d) {
-		its, pause = true, asks.UnpairedPause(id.Subject)
-	}
+	its, pause, err := h.AsksOfThis(r.Context(), id, d)
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 		return
@@ -576,34 +576,24 @@ func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// AsksAsUnpaired reports whether computer, one nobody paired, asks the
-// caller's phone: the one that lifts its person's pause, and that Devices
-// offers the lift to.
-func (h *AsksHandler) AsksAsUnpaired(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) bool {
-	if h.pairings == nil || !askingPlatforms[computer.Platform] || computer.Tenant != caller.Tenant || computer.Subject != caller.Subject || computer.IsRevoked() {
-		return false
+// AsksOfThis reports whether computer, one of the caller's own, asks the caller's phone, and the pause that holds its asks:
+// its own, whichever phone it asks, or for one nobody paired its person's. That phone lifts them, and Devices offers it
+// the lift.
+func (h *AsksHandler) AsksOfThis(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) (its bool, pause string, err error) {
+	if computer.ID == caller.DeviceID || !askingPlatforms[computer.Platform] || computer.Tenant != caller.Tenant || computer.Subject != caller.Subject || computer.IsRevoked() {
+		return false, "", nil
 	}
-	if _, err := h.pairings.ApproverOf(ctx, caller.Tenant, computer.PublicKey); !errors.Is(err, auth.ErrPairingNotFound) {
-		return false
+	p, as, err := h.phoneOf(ctx, computer)
+	if errors.Is(err, errNoPhone) || errors.Is(err, errPhoneRanOut) {
+		return false, "", nil
 	}
-	p, err := h.ownPhone(ctx, caller)
-	return err == nil && p.ID == caller.DeviceID
-}
-
-// approvesThrough reports whether one of computer's live sessions is in phone
-// mode and approves through the caller's device.
-func (h *AsksHandler) approvesThrough(ctx context.Context, caller auth.Identity, computer string) (bool, error) {
-	sessions, err := h.sessions.ListActiveForSubject(ctx, caller.Subject, h.now())
-	if err != nil {
-		return false, err
+	if err != nil || p.ID != caller.DeviceID {
+		return false, "", err
 	}
-	for _, s := range sessions {
-		if s.Tenant == caller.Tenant && s.DeviceID == computer && s.ApprovalMode == auth.ApprovalModePhone &&
-			s.ApprovesThrough != "" && s.ApprovesThrough == caller.DeviceID && !s.IsRevoked() {
-			return true, nil
-		}
+	if as == unpaired {
+		return true, asks.UnpairedPause(caller.Subject), nil
 	}
-	return false, nil
+	return true, computer.ID, nil
 }
 
 // confirmDraft is the askable route that confirms a draft.
@@ -672,11 +662,11 @@ func (h *AsksHandler) holdAskable(ctx context.Context, tenant, path, body string
 // phone that paired it, as a Mac does; the Chrome extension asks none.
 var askingPlatforms = map[string]bool{"macos": true, "windows": true, "linux": true, auth.WebPlatform: true}
 
-// askedPlatforms are the phones a computer asks.
-var askedPlatforms = map[string]bool{"ios": true, "android": true}
-
 // errNoPhone: no phone of theirs approves for this computer, as read; any other error of phoneToAsk is that it wasn't read.
 var errNoPhone = errors.New("no phone to ask")
+
+// errPhoneRanOut: the computer's own phone has to sign in again (auth.PhoneRanOut).
+var errPhoneRanOut = errors.New("its phone's sign-in ran out")
 
 // GoOn says how a device goes on with an act that KIFF refused for want of a signature (auth.GoOn).
 func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path string, signed bool) string {
@@ -727,7 +717,7 @@ func (h *AsksHandler) goOn(ctx context.Context, id auth.Identity, act signedrout
 	if err != nil || computer.Tenant != id.Tenant || computer.IsRevoked() || !askingPlatforms[computer.Platform] {
 		return ""
 	}
-	phone, _, err := h.phoneToAsk(ctx, id, computer)
+	phone, _, _, err := h.phoneToAsk(ctx, id, computer)
 	switch {
 	case errors.Is(err, errNoPhone):
 		return auth.GoOnAddPhone
@@ -745,70 +735,89 @@ func (h *AsksHandler) goOn(ctx context.Context, id auth.Identity, act signedrout
 	return auth.GoOnAsk
 }
 
-// phoneToAsk is the phone a computer asks. For one a device's approval
-// paired, that device (the pairing's approved_by, KIFF's only record of which
-// phone let it in), when it's a phone of the same person, still on the
-// account and able to approve: a computer paired by another computer, or
-// whose phone was removed, has none. For one nobody paired (a browser
-// sign-in), its person's own phone (ownPhone), and since when it's signed in,
-// which that phone says.
-func (h *AsksHandler) phoneToAsk(ctx context.Context, id auth.Identity, computer auth.ApprovalDevice) (auth.ApprovalDevice, *time.Time, error) {
-	none := auth.ApprovalDevice{}
-	if h.pairings == nil {
-		return none, nil, errors.New("no pairing store")
+// asksAs is how a computer stands to the phone it asks.
+type asksAs int
+
+const (
+	// unpaired: nobody paired the computer (a browser sign-in).
+	unpaired asksAs = iota
+	// moved: the phone that paired it can't answer, and another of its person's does.
+	moved
+	// itsOwn: the phone paired it, or has said yes to it since.
+	itsOwn
+)
+
+// phoneOf is the phone computer asks, and how it stands to it. The one that paired it (the pairing's approved_by, KIFF's only
+// record of which phone let it in) or that has said yes to it since, as long as that phone can answer; where it was removed or
+// signed out, and for a computer nobody paired, its person's own (auth.AskedPhones.Own). A computer that another computer paired
+// has none, and neither has one whose person has no phone that can answer: errNoPhone.
+func (h *AsksHandler) phoneOf(ctx context.Context, computer auth.ApprovalDevice) (p auth.ApprovalDevice, as asksAs, err error) {
+	if h.pairings == nil || h.sessions == nil {
+		return p, unpaired, errors.New("asks: no pairing or session store")
 	}
-	by, err := h.pairings.ApproverOf(ctx, id.Tenant, computer.PublicKey)
-	if errors.Is(err, auth.ErrPairingNotFound) {
-		since, err := h.signedInSince(ctx, id)
-		if err != nil {
-			h.logger.WarnContext(ctx, "asks: reading a computer's session failed", slog.String("err", err.Error()))
-			return none, nil, err
+	phones, now := auth.AskedPhones{Devices: h.devices, Sessions: h.sessions}, h.now()
+	pairing, err := h.pairings.LatestClaimed(ctx, computer.Tenant, computer.PublicKey)
+	if err != nil && !errors.Is(err, auth.ErrPairingNotFound) {
+		return p, unpaired, fmt.Errorf("a computer's pairing: %w", err)
+	}
+	if err == nil {
+		as = moved
+		p, err = h.devices.Get(ctx, pairing.ApprovedBy)
+		if err != nil && !errors.Is(err, auth.ErrDeviceNotFound) {
+			return auth.ApprovalDevice{}, moved, fmt.Errorf("a computer's phone: %w", err)
 		}
-		p, err := h.ownPhone(ctx, id)
-		return p, &since, err
+		if err != nil || !auth.AskedPlatforms[p.Platform] || p.Tenant != computer.Tenant || p.Subject != computer.Subject {
+			return auth.ApprovalDevice{}, moved, errNoPhone
+		}
+		// A phone that said yes since is the computer's now: the one before it, come back, is asked no more.
+		since, at, err := h.store.AnsweredBy(ctx, computer.Tenant, computer.ID)
+		if err != nil && !errors.Is(err, asks.ErrNotFound) {
+			return auth.ApprovalDevice{}, moved, err
+		}
+		if err == nil && pairing.ClaimedAt != nil && at.After(*pairing.ClaimedAt) {
+			q, err := h.devices.Get(ctx, since)
+			if err != nil && !errors.Is(err, auth.ErrDeviceNotFound) {
+				return auth.ApprovalDevice{}, moved, fmt.Errorf("a computer's phone: %w", err)
+			}
+			if err == nil {
+				p = q
+			}
+		}
+		stands, err := phones.Stands(ctx, p, computer.Tenant, computer.Subject, now)
+		if err != nil || stands == auth.PhoneAnswers {
+			return p, itsOwn, err
+		}
+		if stands == auth.PhoneRanOut {
+			return p, itsOwn, errPhoneRanOut
+		}
 	}
-	if err != nil {
-		h.logger.WarnContext(ctx, "asks: reading a computer's pairing failed", slog.String("err", err.Error()))
-		return none, nil, err
+	p, err = phones.Own(ctx, computer.Tenant, computer.Subject, now)
+	if errors.Is(err, auth.ErrNoPhoneAnswers) {
+		err = errNoPhone
 	}
-	p, err := h.devices.Get(ctx, by)
-	if err != nil && !errors.Is(err, auth.ErrDeviceNotFound) {
-		return none, nil, err
-	}
-	if err != nil || id.ApprovalMode == auth.ApprovalModeView || p.Tenant != id.Tenant || p.Subject != id.Subject || p.IsRevoked() || !p.HasApprovalKey || !askedPlatforms[p.Platform] {
-		return none, nil, errNoPhone
-	}
-	return p, nil, nil
+	return p, as, err
 }
 
-// ownPhone is the phone a computer nobody paired asks: the same person's, on
-// the same account, not removed, able to approve, whose app says who asks;
-// the one used last. Never another member's.
-func (h *AsksHandler) ownPhone(ctx context.Context, id auth.Identity) (auth.ApprovalDevice, error) {
-	devices, err := h.devices.ListActive(ctx, id.Tenant, id.Subject)
-	if err != nil {
-		h.logger.WarnContext(ctx, "asks: reading a person's devices failed", slog.String("err", err.Error()))
-		return auth.ApprovalDevice{}, err
+// phoneToAsk is phoneOf for the calling computer. One that asks a phone that never paired it says since when it's signed in: that
+// phone says who asks, and takes "This wasn't me". A paired computer that only views asks nobody.
+func (h *AsksHandler) phoneToAsk(ctx context.Context, id auth.Identity, computer auth.ApprovalDevice) (auth.ApprovalDevice, *time.Time, asksAs, error) {
+	p, as, err := h.phoneOf(ctx, computer)
+	if err != nil && !errors.Is(err, errNoPhone) && !errors.Is(err, errPhoneRanOut) {
+		h.logger.WarnContext(ctx, "asks: finding a computer's phone failed", slog.String("err", err.Error()))
+		return auth.ApprovalDevice{}, nil, as, err
 	}
-	used := func(d auth.ApprovalDevice) time.Time {
-		if d.LastUsedAt != nil {
-			return *d.LastUsedAt
-		}
-		return d.CreatedAt
+	if as != unpaired && id.ApprovalMode == auth.ApprovalModeView {
+		return auth.ApprovalDevice{}, nil, as, errNoPhone
 	}
-	var last auth.ApprovalDevice
-	for _, d := range devices {
-		if !askedPlatforms[d.Platform] || !d.HasApprovalKey || !d.SaysWhoAsks || d.IsRevoked() {
-			continue
-		}
-		if last.ID == "" || used(d).After(used(last)) {
-			last = d
-		}
+	if as == itsOwn || err != nil && as == moved {
+		return p, nil, as, err
 	}
-	if last.ID == "" {
-		return last, errNoPhone
+	since, serr := h.signedInSince(ctx, id)
+	if serr != nil {
+		h.logger.WarnContext(ctx, "asks: reading a computer's session failed", slog.String("err", serr.Error()))
+		return auth.ApprovalDevice{}, nil, as, serr
 	}
-	return last, nil
+	return p, &since, as, err
 }
 
 // AsksForVersions says whether the phone the calling computer asks draws a held
@@ -822,7 +831,7 @@ func (h *AsksHandler) AsksForVersions(ctx context.Context, id auth.Identity) boo
 	if err != nil || computer.Tenant != id.Tenant || computer.IsRevoked() || !askingPlatforms[computer.Platform] {
 		return false
 	}
-	phone, _, err := h.phoneToAsk(ctx, id, computer)
+	phone, _, _, err := h.phoneToAsk(ctx, id, computer)
 	return err == nil && phone.DrawsVersions
 }
 
