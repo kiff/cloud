@@ -2723,6 +2723,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
 			mandatesAsks(deps),
+			handlers.WithMandatesSignedRequests(deps.signedRequests),
 			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
 			handlers.WithMandatesCardPays(paysByCard(os.Getenv)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),

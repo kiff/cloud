@@ -250,7 +250,7 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	h.accept(w, r, id, replayID, key, window, signedAsk{req.Ask, req.Method, req.URI, req.BodySHA256, req.Says}, now)
+	h.accept(w, r, id, replayID, key, window, req.Signature, signedAsk{req.Ask, req.Method, req.URI, req.BodySHA256, req.Says}, now)
 }
 
 // signedAsk is the ask a checked request names, with the request.
@@ -283,8 +283,9 @@ func (h *DeviceSignatureHandler) closeAsk(r *http.Request, id auth.Identity, key
 }
 
 // accept records the request's use, once, and answers with the device grant
-// for the service's writes that follow.
-func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, id auth.Identity, replayID []byte, key string, window map[string]any, ask signedAsk, now time.Time) {
+// for the service's writes that follow. header is what the request was signed
+// with: signed together with another, that this one was taken is kept for it.
+func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, id auth.Identity, replayID []byte, key string, window map[string]any, header string, ask signedAsk, now time.Time) {
 	fresh, err := h.made.Use(r.Context(), replayID, now, now.Add(2*auth.MaxAnswerSkew))
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
@@ -322,6 +323,13 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
 		return
+	}
+	// Last, so a request refused above is never one the other may follow.
+	if pair, ok := auth.PairOf(id, ask.method, ask.uri, ask.bodySHA256, header); ok {
+		if err := pair.Take(r.Context(), h.made, now); err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
+			return
+		}
 	}
 	out := map[string]any{"signed": true, "key": key, "grant": grant, "grant_until": until.UTC().Format(time.RFC3339)}
 	if window != nil {
@@ -363,7 +371,7 @@ func (h *DeviceSignatureHandler) checkPasskey(w http.ResponseWriter, r *http.Req
 			"detail": "this computer's passkey didn't approve that request"})
 		return
 	}
-	h.accept(w, r, id, replayID, auth.KeyCritical, nil, signedAsk{ask, method, uri, bodySHA256, says}, now)
+	h.accept(w, r, id, replayID, auth.KeyCritical, nil, header, signedAsk{ask, method, uri, bodySHA256, says}, now)
 }
 
 // answerRecorder keeps an answer's status and its first bytes, for its log line.

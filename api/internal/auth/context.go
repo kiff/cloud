@@ -54,6 +54,9 @@ type SignedWith struct {
 	// for the receipt's proof; nil and "" when a key signed.
 	Passkey   []byte
 	Assertion string
+	// Pair is the two requests one signature was over, this one and another
+	// service's (kiff.requests.v1); nil when this one was signed alone.
+	Pair *Pair
 }
 
 // Critical reports whether the approval key signed, behind the person's

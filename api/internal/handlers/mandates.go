@@ -117,6 +117,9 @@ type MandatesHandler struct {
 	proofKeys    proofs.TestKeys
 	proofTenants map[string]bool
 	asks         auth.AskCloser
+	// signedRequests says whether the request a confirm was signed with was
+	// taken (after_with).
+	signedRequests auth.SignedRequests
 	// asksForVersions says whether the caller, a computer, asks a phone that
 	// draws a held version (AsksHandler.AsksForVersions). Nil: none does.
 	asksForVersions func(ctx context.Context, id auth.Identity) bool
@@ -424,6 +427,16 @@ func WithMandatesAppBaseURL(u string) MandatesOption {
 func WithMandatesAsks(c auth.AskCloser) MandatesOption {
 	return func(h *MandatesHandler) { h.asks = c }
 }
+
+// WithMandatesSignedRequests reads the record of signed requests, shared with
+// the route that checks another service's (/v1/me/device-signature), so a
+// confirm that comes after the request it was signed with is held to it.
+func WithMandatesSignedRequests(made auth.SignedRequests) MandatesOption {
+	return func(h *MandatesHandler) { h.signedRequests = made }
+}
+
+// SignedRequests is the record a confirm reads (WithMandatesSignedRequests).
+func (h *MandatesHandler) SignedRequests() auth.SignedRequests { return h.signedRequests }
 
 // AskingForVersions serves a held version of a taf as askable to a computer
 // whose phone draws one, as asks says. Set once at start.

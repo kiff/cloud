@@ -47,3 +47,21 @@ func TestNoAsksNoCloser(t *testing.T) {
 		t.Fatal("no asks, yet a closer")
 	}
 }
+
+// A confirm signed together with a taf's switch counts only after it (after_with), so the router KIFF runs gives the
+// mandates handler the record the switch's check writes to. Without it every such confirm is refused.
+func TestTheRouterWiresAPairedConfirmToTheOtherRequest(t *testing.T) {
+	var got *handlers.MandatesHandler
+	builtMandates = func(m *handlers.MandatesHandler, _ *handlers.AsksHandler) { got = m }
+	t.Cleanup(func() { builtMandates = nil })
+	resolver, made := auth.NewMapResolver(), auth.NewMemorySignedRequests()
+	newRouter(routerDeps{
+		provider: auth.NewStubProvider(resolver), apiKeyStore: auth.NewMemoryAPIKeyStore(),
+		walletNonceStore: auth.NewMemoryWalletNonceStore(), walletStore: auth.NewMemoryWalletStore(),
+		receiptStore: receipt.NewMemoryStore(), resolver: resolver, logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		mandateStore: mandate.NewMemoryStore(), signedRequests: made,
+	})
+	if got == nil || got.SignedRequests() != made {
+		t.Fatal("the confirm doesn't read the record that the other request's check writes to")
+	}
+}

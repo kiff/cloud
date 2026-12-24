@@ -1489,6 +1489,10 @@ func (p *RoutePolicy) verifySigned(w http.ResponseWriter, r *http.Request, id Id
 			slog.WarnContext(r.Context(), "window: sliding failed", slog.String("err", err.Error()))
 		}
 	}
+	sum := sha256.Sum256(body)
+	if pair, ok := PairOf(id, r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), header); ok {
+		with.Pair = &pair
+	}
 	return with, true
 }
 
@@ -1552,7 +1556,11 @@ func (p *RoutePolicy) verifyPasskey(w http.ResponseWriter, r *http.Request, id I
 			"message": "this approval was already used; approve it again to repeat it"})
 		return SignedWith{}, false
 	}
-	return SignedWith{Key: KeyCritical, Passkey: ok.Key.PublicKey, Assertion: passkeyHeaderAssertion(header)}, true
+	with := SignedWith{Key: KeyCritical, Passkey: ok.Key.PublicKey, Assertion: passkeyHeaderAssertion(header)}
+	if pair, ok := PairOf(id, r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), header); ok {
+		with.Pair = &pair
+	}
+	return with, true
 }
 
 // signatureWindowNamed reports whether a DeviceSignatureHeader names a
