@@ -48,7 +48,7 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 		Purchase: &mandate.PurchaseRule{Mode: p.Mode, Currency: p.Currency, PerPurchase: 3000, PerDay: 9000, PerDayCount: 3, PerHour: 2, Ways: p.Ways, Categories: p.Categories, DeliverTo: home}}}}
 	read, ok := HeldBy(inForce)
 	held := read[0]
-	if !ok || held.Buys == nil || !slices.Equal(held.Buys.Limits, all) {
+	if !ok || held.Buys == nil || !slices.EqualFunc(held.Buys.Limits, all, func(a, b Limit) bool { return Order(a, b) == 0 }) {
 		t.Fatalf("read back: %+v %v", held, ok)
 	}
 	f := buyingFrom()

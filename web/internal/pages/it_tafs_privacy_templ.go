@@ -48,7 +48,7 @@ func TafsPrivacyIT() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · informativa sulla privacy</p><h1>Informativa sulla privacy di tafs</h1><p class=\"legal-meta\"><strong>Ultimo aggiornamento:</strong> 19 dicembre 2026.</p><p class=\"legal-disclaimer\">Questa informativa spiega come tafs, l'app di KIFF per iPhone, iPad, Android e computer, tratta i dati personali. tafs fa parte di KIFF Cloud, quindi anche l'<a href=\"/it/privacy\">informativa sulla privacy di KIFF</a> si applica a essa, e a tutto ciò che questa pagina non copre. Domande: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. Chi siamo</h2><p>tafs è fornita da <strong>Kiff Agents OÜ</strong>, una società a responsabilità limitata costituita in Estonia (codice di registro 17372313, partita IVA EE102924327), con sede in Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia. Il regolamento generale sulla protezione dei dati dell'UE (GDPR) si applica al nostro trattamento.</p></section><section id=\"scope\"><h2>2. Cosa riguarda questa informativa</h2><p>L'app tafs per iPhone, iPad, Android e computer (Mac, Windows e Linux), e il servizio che la sostiene, compresi Setup, che collega gli strumenti di un'azienda, e planque, che custodisce quei collegamenti. In tafs, un'azienda affida un lavoro a un agente IA, un taf, che lavora entro le Card di KIFF.</p></section><section id=\"roles\"><h2>3. I nostri ruoli</h2><p>Siamo <strong>titolare del trattamento</strong> dei dati del tuo account e di accesso, e dei dati operativi del nostro servizio. Agiamo come <strong>responsabile del trattamento</strong>, per conto della tua azienda, di ciò che tafs conserva per essa: le esecuzioni, le chat, i resoconti e le note di memoria di ogni taf e i file che consegna. La tua azienda è titolare del trattamento di quei dati, e il <a href=\"/it/legal/dpa\">DPA</a> regola quel rapporto.</p></section><section id=\"data\"><h2>4. Cosa raccoglie tafs</h2><ul><li><strong>Il tuo account:</strong> accedi a tafs con il tuo account KIFF. Su un telefono o un tablet l'app conserva la tua sessione nel Keychain del dispositivo (su Android, nel suo archivio cifrato). Su un computer la conserva sigillata per il tuo account utente: su un PC Windows con la protezione dei dati di Windows stesso, su Linux nel tuo portachiavi, su un Mac nel suo Keychain. La sessione di un computer dura fino a 90 giorni.</li><li><strong>Il tuo dispositivo:</strong> l'app crea una chiave di firma che non lascia mai il dispositivo: nel Secure Enclave di un iPhone, iPad o Mac, nel Keystore di un dispositivo Android o nel TPM di un PC Windows. Su Linux, e su un Mac senza Secure Enclave, la chiave è una chiave software conservata nel tuo portachiavi o nel Keychain, e quel computer può mostrare ciò che ti aspetta ma non approvarlo; approvi sul telefono")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · informativa sulla privacy</p><h1>Informativa sulla privacy di tafs</h1><p class=\"legal-meta\"><strong>Ultimo aggiornamento:</strong> 24 dicembre 2026.</p><p class=\"legal-disclaimer\">Questa informativa spiega come tafs, l'app di KIFF per iPhone, iPad, Android e computer, tratta i dati personali. tafs fa parte di KIFF Cloud, quindi anche l'<a href=\"/it/privacy\">informativa sulla privacy di KIFF</a> si applica a essa, e a tutto ciò che questa pagina non copre. Domande: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. Chi siamo</h2><p>tafs è fornita da <strong>Kiff Agents OÜ</strong>, una società a responsabilità limitata costituita in Estonia (codice di registro 17372313, partita IVA EE102924327), con sede in Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia. Il regolamento generale sulla protezione dei dati dell'UE (GDPR) si applica al nostro trattamento.</p></section><section id=\"scope\"><h2>2. Cosa riguarda questa informativa</h2><p>L'app tafs per iPhone, iPad, Android e computer (Mac, Windows e Linux), e il servizio che la sostiene, compresi Setup, che collega gli strumenti di un'azienda, e planque, che custodisce quei collegamenti. In tafs, un'azienda affida un lavoro a un agente IA, un taf, che lavora entro le Card di KIFF.</p></section><section id=\"roles\"><h2>3. I nostri ruoli</h2><p>Siamo <strong>titolare del trattamento</strong> dei dati del tuo account e di accesso, e dei dati operativi del nostro servizio. Agiamo come <strong>responsabile del trattamento</strong>, per conto della tua azienda, di ciò che tafs conserva per essa: le esecuzioni, le chat, i resoconti e le note di memoria di ogni taf e i file che consegna. La tua azienda è titolare del trattamento di quei dati, e il <a href=\"/it/legal/dpa\">DPA</a> regola quel rapporto.</p></section><section id=\"data\"><h2>4. Cosa raccoglie tafs</h2><ul><li><strong>Il tuo account:</strong> accedi a tafs con il tuo account KIFF. Su un telefono o un tablet l'app conserva la tua sessione nel Keychain del dispositivo (su Android, nel suo archivio cifrato). Su un computer la conserva sigillata per il tuo account utente: su un PC Windows con la protezione dei dati di Windows stesso, su Linux nel tuo portachiavi, su un Mac nel suo Keychain. La sessione di un computer dura fino a 90 giorni.</li><li><strong>Il tuo dispositivo:</strong> l'app crea una chiave di firma che non lascia mai il dispositivo: nel Secure Enclave di un iPhone, iPad o Mac, nel Keystore di un dispositivo Android o nel TPM di un PC Windows. Su Linux, e su un Mac senza Secure Enclave, la chiave è una chiave software conservata nel tuo portachiavi o nel Keychain, e quel computer può mostrare ciò che ti aspetta ma non approvarlo; approvi sul telefono")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -267,14 +267,14 @@ func TafsPrivacyIT() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Alcune di esse si trovano fuori dallo Spazio economico europeo, soprattutto negli Stati Uniti. L'<a href=\"/it/privacy#transfers\">informativa sulla privacy di KIFF</a> spiega con quali garanzie sono tutelati quei trasferimenti.</p><p><strong>Il tuo paese.</strong> In alcuni paesi la legge chiede più di quanto dice questa informativa. Ciò che aggiunge è, in inglese e nella lingua del paese, in <a href=\"/privacy/countries\">Il tuo paese</a>.</p></section><section id=\"retention\"><h2>8. Per quanto tempo li conserviamo</h2><ul><li>Ciò che i tuoi strumenti restituiscono a un taf: solo fino al termine dell'esecuzione. In una chat, ciò che ha soltanto letto è conservato cifrato per i suoi messaggi successivi, usato finché la chat non è rimasta inattiva per un'ora e al massimo per quattro ore dalla lettura, poi eliminato automaticamente, entro pochi giorni.</li><li>Le esecuzioni e le chat di un taf, con il riepilogo di una chat: 30 giorni. Le sue note di memoria: finché il taf non viene rimosso. Puoi eliminare prima una tua chat con Coach: i suoi messaggi e i file che hai aggiunto vengono eliminati subito, mentre la traccia che ogni sua esecuzione è avvenuta, quando e quanto è costata resta per quei 30 giorni. Se segnali una risposta, KIFF conserva quella risposta, il tuo motivo e la tua nota per 180 giorni, o finché non elimini quella chat o il tuo account. KIFF li invia anche via email al team che legge le segnalazioni, dove quell'email è conservata come la posta di assistenza di KIFF.</li><li>Le brevi note di Coach per la sua prossima risposta, per esempio perché in una chat non è stato possibile un collegamento, o che una Card è stata approvata: finché quella risposta non le riprende, al massimo 7 giorni; poi, come parte di quella chat, finché la chat è conservata. Una copia resta 24 ore perché un messaggio inviato di nuovo riceva la stessa nota. La nota di una chat si usa solo in quella chat.</li><li>Impronte digitali dei messaggi che invii a un taf o a Coach: ognuna è usata per 30 giorni dal suo messaggio, poi viene eliminata automaticamente, entro circa due mesi da esso. tafs conserva al massimo le 200 più recenti per ogni taf. Un'impronta è un hash con chiave, mai le tue parole, conservata con chi ha inviato il messaggio, in quale chat ed esecuzione, e quando, perché ciò che la Card di un taf dice che può fare venga solo da ciò che hai scritto tu, mai da una pagina o dal messaggio di qualcun altro. Eliminare una chat ne elimina le impronte, e rimuovere il taf o eliminare il tuo account le elimina tutte.</li><li>I file che alleghi in una chat: con il messaggio a cui sono allegati, 30 giorni, o meno se la chat viene rimossa, e in ogni caso entro 38 giorni. Un file che nessun messaggio usa viene rimosso circa un'ora dopo averlo caricato. Eliminando il tuo account vengono eliminati.</li><li>File consegnati dai tuoi taf: 30 giorni dall'esecuzione che li ha creati, poi cancellati automaticamente entro un giorno. Chiunque nel tuo account può eliminarne uno prima con «Elimina ora»: il file stesso sparisce subito, senza che ne resti alcuna copia; il suo nome, la sua dimensione e il taf e l'esecuzione che lo hanno creato possono restare fino a 35 giorni nelle copie point-in-time cifrate dell'archivio di tafs, usate solo per ripristinarlo dopo un guasto. Rimuovere un taf o eliminare il tuo account elimina i suoi file. Condividere un file invia il file stesso, e la copia condivisa resta nell'app con cui l'hai condivisa. Per scaricare un file, creiamo per un membro del tuo account che ha effettuato l'accesso un link che smette di funzionare dopo un minuto; non creiamo nessun altro link al file.</li><li id=\"items-kept\">Gli elementi di un taf, ciascuno con le sue ultime 10 versioni: un elemento non completato viene conservato finché non viene segnato come completato. Un elemento completato viene conservato 30 giorni dalla sua ultima modifica, poi eliminato automaticamente entro pochi giorni. Rimuovere il taf o eliminare il tuo account li elimina prima. Un elemento eliminato può restare fino a 35 giorni nelle copie point-in-time cifrate dell'archivio di tafs, usate solo per ripristinarlo dopo un guasto. Una copia dei tuoi dati che richiedi include gli elementi che puoi vedere.</li><li>Ciò che uno strumento ha restituito, nella registrazione di ogni chiamata tenuta da planque: 24 ore. Dopo di che, la registrazione conserva solo se la chiamata è stata inviata, così non viene mai inviata due volte.</li><li>Per una connessione gestita, Composio, che fa la chiamata, può anche conservarne l'input e la risposta del servizio nei suoi log fino a un anno, negli Stati Uniti.</li><li>Il token o la chiave di un collegamento in planque, o l'accesso di un collegamento gestito presso Composio: finché non lo scolleghi. Se un altro tuo collegamento può usare lo stesso account presso quel fornitore, viene conservato, senza essere usato, finché non scolleghi anche quello, e poi revocato. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Alcune di esse si trovano fuori dallo Spazio economico europeo, soprattutto negli Stati Uniti. L'<a href=\"/it/privacy#transfers\">informativa sulla privacy di KIFF</a> spiega con quali garanzie sono tutelati quei trasferimenti.</p><p><strong>Il tuo paese.</strong> In alcuni paesi la legge chiede più di quanto dice questa informativa. Ciò che aggiunge è, in inglese e nella lingua del paese, in <a href=\"/privacy/countries\">Il tuo paese</a>.</p></section><section id=\"retention\"><h2>8. Per quanto tempo li conserviamo</h2><ul><li>Ciò che i tuoi strumenti restituiscono a un taf: solo fino al termine dell'esecuzione. In una chat, ciò che ha soltanto letto è conservato cifrato per i suoi messaggi successivi, usato finché la chat non è rimasta inattiva per un'ora e al massimo per quattro ore dalla lettura, poi eliminato automaticamente, entro pochi giorni.</li><li>Le esecuzioni e le chat di un taf, con il riepilogo di una chat: 30 giorni. Le sue note di memoria: finché il taf non viene rimosso. Puoi eliminare prima una tua chat con Coach: i suoi messaggi e i file che hai aggiunto vengono eliminati subito, mentre la traccia che ogni sua esecuzione è avvenuta, quando e quanto è costata resta per quei 30 giorni. Se segnali una risposta, KIFF conserva quella risposta, il tuo motivo e la tua nota per 180 giorni, o finché non elimini quella chat o il tuo account. KIFF li invia anche via email al team che legge le segnalazioni, dove quell'email è conservata come la posta di assistenza di KIFF.</li><li>Ciò che hai scritto a Coach sul lavoro di un taf quando l'hai creato o modificato, così come l'hai digitato (di un messaggio molto lungo, il suo inizio e la sua fine): conservato con il taf, che lo legge a ogni esecuzione, finché il taf non viene rimosso. Eliminare quella chat non lo cancella; rimuovere il taf, o il tuo account, sì. Le risposte che hai scelto allora alle domande di Coach sono conservate allo stesso modo. Una copia dei tuoi dati che richiedi li include.</li><li>Le brevi note di Coach per la sua prossima risposta, per esempio perché in una chat non è stato possibile un collegamento, o che una Card è stata approvata: finché quella risposta non le riprende, al massimo 7 giorni; poi, come parte di quella chat, finché la chat è conservata. Una copia resta 24 ore perché un messaggio inviato di nuovo riceva la stessa nota. La nota di una chat si usa solo in quella chat.</li><li>Impronte digitali dei messaggi che invii a un taf o a Coach: ognuna è usata per 30 giorni dal suo messaggio, poi viene eliminata automaticamente, entro circa due mesi da esso. tafs conserva al massimo le 200 più recenti per ogni taf. Un'impronta è un hash con chiave, mai le tue parole, conservata con chi ha inviato il messaggio, in quale chat ed esecuzione, e quando, perché ciò che la Card di un taf dice che può fare venga solo da ciò che hai scritto tu, mai da una pagina o dal messaggio di qualcun altro. Eliminare una chat ne elimina le impronte, e rimuovere il taf o eliminare il tuo account le elimina tutte.</li><li>I file che alleghi in una chat: con il messaggio a cui sono allegati, 30 giorni, o meno se la chat viene rimossa, e in ogni caso entro 38 giorni. Un file che nessun messaggio usa viene rimosso circa un'ora dopo averlo caricato. Eliminando il tuo account vengono eliminati.</li><li>File consegnati dai tuoi taf: 30 giorni dall'esecuzione che li ha creati, poi cancellati automaticamente entro un giorno. Chiunque nel tuo account può eliminarne uno prima con «Elimina ora»: il file stesso sparisce subito, senza che ne resti alcuna copia; il suo nome, la sua dimensione e il taf e l'esecuzione che lo hanno creato possono restare fino a 35 giorni nelle copie point-in-time cifrate dell'archivio di tafs, usate solo per ripristinarlo dopo un guasto. Rimuovere un taf o eliminare il tuo account elimina i suoi file. Condividere un file invia il file stesso, e la copia condivisa resta nell'app con cui l'hai condivisa. Per scaricare un file, creiamo per un membro del tuo account che ha effettuato l'accesso un link che smette di funzionare dopo un minuto; non creiamo nessun altro link al file.</li><li id=\"items-kept\">Gli elementi di un taf, ciascuno con le sue ultime 10 versioni: un elemento non completato viene conservato finché non viene segnato come completato. Un elemento completato viene conservato 30 giorni dalla sua ultima modifica, poi eliminato automaticamente entro pochi giorni. Rimuovere il taf o eliminare il tuo account li elimina prima. Un elemento eliminato può restare fino a 35 giorni nelle copie point-in-time cifrate dell'archivio di tafs, usate solo per ripristinarlo dopo un guasto. Una copia dei tuoi dati che richiedi include gli elementi che puoi vedere.</li><li>Ciò che uno strumento ha restituito, nella registrazione di ogni chiamata tenuta da planque: 24 ore. Dopo di che, la registrazione conserva solo se la chiamata è stata inviata, così non viene mai inviata due volte.</li><li>Per una connessione gestita, Composio, che fa la chiamata, può anche conservarne l'input e la risposta del servizio nei suoi log fino a un anno, negli Stati Uniti.</li><li>Il token o la chiave di un collegamento in planque, o l'accesso di un collegamento gestito presso Composio: finché non lo scolleghi. Se un altro tuo collegamento può usare lo stesso account presso quel fornitore, viene conservato, senza essere usato, finché non scolleghi anche quello, e poi revocato. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("it"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 102, Col: 337}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 103, Col: 337}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacyIT() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("it").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 106, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 107, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacyIT() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("it").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 109, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 110, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacyIT() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("it").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 112, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 113, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacyIT() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("it"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 123, Col: 476}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 124, Col: 476}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -448,7 +448,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 166, Col: 140}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 167, Col: 140}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -467,7 +467,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 169, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 170, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -486,7 +486,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 173, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 174, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -495,7 +495,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("it"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 173, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 174, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -504,7 +504,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("it").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 173, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 174, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -517,7 +517,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("it").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 174, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -535,7 +535,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 177, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 178, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -548,7 +548,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 177, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 178, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 212, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 213, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -645,7 +645,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 215, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 216, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -658,7 +658,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 215, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_tafs_privacy.templ`, Line: 216, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {

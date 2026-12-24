@@ -48,7 +48,7 @@ func TafsPrivacyNL() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · privacybeleid</p><h1>Privacybeleid van tafs</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 19 december 2026.</p><p class=\"legal-disclaimer\">Dit beleid legt uit hoe tafs, de app van KIFF voor iPhone, iPad, Android en computers, met persoonsgegevens omgaat. tafs is onderdeel van KIFF Cloud, dus het <a href=\"/nl/privacy\">privacybeleid van KIFF</a> geldt er ook voor, en voor alles wat deze pagina niet behandelt. Vragen: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. Wie we zijn</h2><p>tafs wordt geleverd door <strong>Kiff Agents OÜ</strong>, een besloten vennootschap die in Estland is opgericht (registratienummer 17372313, btw-nummer EE102924327), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estland. De Algemene verordening gegevensbescherming van de EU (AVG) is van toepassing op onze verwerking.</p></section><section id=\"scope\"><h2>2. Waar dit beleid over gaat</h2><p>De tafs-app voor iPhone, iPad, Android en computers (Mac, Windows en Linux), en de dienst erachter, inclusief Setup, dat de tools van een bedrijf koppelt, en planque, dat die koppelingen bewaart. In tafs draagt een bedrijf een taak over aan een AI-agent, een taf, dat binnen Cards van KIFF werkt.</p></section><section id=\"roles\"><h2>3. Onze rollen</h2><p>We zijn de <strong>verwerkingsverantwoordelijke</strong> voor je account- en inloggegevens, en voor de operationele gegevens van onze eigen dienst. We treden namens je bedrijf op als <strong>verwerker</strong> van wat tafs voor het bedrijf bewaart: de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert. Je bedrijf is de verwerkingsverantwoordelijke voor die gegevens, en de <a href=\"/nl/legal/dpa\">Verwerkersovereenkomst</a> regelt die relatie.</p></section><section id=\"data\"><h2>4. Wat tafs verzamelt</h2><ul><li><strong>Je account:</strong> je logt bij tafs in met je KIFF-account. Op een telefoon of tablet bewaart de app je sessie in de Keychain van het apparaat (op Android in de versleutelde opslag ervan). Op een computer bewaart de app je sessie afgeschermd voor je gebruikersaccount: op een Windows-pc met de eigen gegevensbeveiliging van Windows, op Linux in je keyring, op een Mac in de Keychain ervan. De sessie van een computer duurt maximaal 90 dagen.</li><li><strong>Je apparaat:</strong> de app maakt een ondertekeningssleutel die het apparaat nooit verlaat: in de Secure Enclave van een iPhone, iPad of Mac, de Keystore van een Android-apparaat, of de TPM van een Windows-pc. Op Linux, en op een Mac zonder Secure Enclave, is de sleutel een softwaresleutel die in je keyring of Keychain wordt bewaard, en kan die computer tonen wat op je wacht, maar het niet goedkeuren; je keurt goed op je telefoon")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · privacybeleid</p><h1>Privacybeleid van tafs</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 24 december 2026.</p><p class=\"legal-disclaimer\">Dit beleid legt uit hoe tafs, de app van KIFF voor iPhone, iPad, Android en computers, met persoonsgegevens omgaat. tafs is onderdeel van KIFF Cloud, dus het <a href=\"/nl/privacy\">privacybeleid van KIFF</a> geldt er ook voor, en voor alles wat deze pagina niet behandelt. Vragen: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. Wie we zijn</h2><p>tafs wordt geleverd door <strong>Kiff Agents OÜ</strong>, een besloten vennootschap die in Estland is opgericht (registratienummer 17372313, btw-nummer EE102924327), Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estland. De Algemene verordening gegevensbescherming van de EU (AVG) is van toepassing op onze verwerking.</p></section><section id=\"scope\"><h2>2. Waar dit beleid over gaat</h2><p>De tafs-app voor iPhone, iPad, Android en computers (Mac, Windows en Linux), en de dienst erachter, inclusief Setup, dat de tools van een bedrijf koppelt, en planque, dat die koppelingen bewaart. In tafs draagt een bedrijf een taak over aan een AI-agent, een taf, dat binnen Cards van KIFF werkt.</p></section><section id=\"roles\"><h2>3. Onze rollen</h2><p>We zijn de <strong>verwerkingsverantwoordelijke</strong> voor je account- en inloggegevens, en voor de operationele gegevens van onze eigen dienst. We treden namens je bedrijf op als <strong>verwerker</strong> van wat tafs voor het bedrijf bewaart: de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert. Je bedrijf is de verwerkingsverantwoordelijke voor die gegevens, en de <a href=\"/nl/legal/dpa\">Verwerkersovereenkomst</a> regelt die relatie.</p></section><section id=\"data\"><h2>4. Wat tafs verzamelt</h2><ul><li><strong>Je account:</strong> je logt bij tafs in met je KIFF-account. Op een telefoon of tablet bewaart de app je sessie in de Keychain van het apparaat (op Android in de versleutelde opslag ervan). Op een computer bewaart de app je sessie afgeschermd voor je gebruikersaccount: op een Windows-pc met de eigen gegevensbeveiliging van Windows, op Linux in je keyring, op een Mac in de Keychain ervan. De sessie van een computer duurt maximaal 90 dagen.</li><li><strong>Je apparaat:</strong> de app maakt een ondertekeningssleutel die het apparaat nooit verlaat: in de Secure Enclave van een iPhone, iPad of Mac, de Keystore van een Android-apparaat, of de TPM van een Windows-pc. Op Linux, en op een Mac zonder Secure Enclave, is de sleutel een softwaresleutel die in je keyring of Keychain wordt bewaard, en kan die computer tonen wat op je wacht, maar het niet goedkeuren; je keurt goed op je telefoon")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -267,14 +267,14 @@ func TafsPrivacyNL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Sommige ervan bevinden zich buiten de Europese Economische Ruimte, vooral in de Verenigde Staten. Het <a href=\"/nl/privacy#transfers\">privacybeleid van KIFF</a> zegt hoe die doorgiften worden gewaarborgd.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"retention\"><h2>8. Hoe lang we het bewaren</h2><ul><li>Wat je tools een taf teruggeven: alleen tot de run eindigt. In een chat wordt wat het alleen heeft gelezen versleuteld bewaard voor zijn volgende berichten, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen.</li><li>De runs en chats van een taf, met de samenvatting van een chat: 30 dagen. Zijn geheugennotities: tot het taf wordt verwijderd. Je kunt een eigen chat met Coach eerder verwijderen: de berichten en de bestanden die je hebt toegevoegd, worden meteen verwijderd, terwijl de vastlegging dat elke run ervan plaatsvond, wanneer en wat die kostte, die 30 dagen blijft. Als je een antwoord meldt, bewaart KIFF dat antwoord, je reden en je notitie 180 dagen, of totdat je die chat of je account verwijdert. KIFF mailt ze ook naar het team dat meldingen leest, waar die mail wordt bewaard zoals de supportmail van KIFF.</li><li>De korte notities van Coach voor zijn volgende antwoord, zoals waarom een koppeling in een chat niet lukte, of dat een Card is goedgekeurd: tot dat antwoord ze opneemt, hoogstens 7 dagen; daarna als deel van die chat, zolang de chat wordt bewaard. Een kopie blijft 24 uur, zodat een opnieuw verzonden bericht dezelfde notitie krijgt. De notitie van een chat wordt alleen in die chat gebruikt.</li><li>Vingerafdrukken van de berichten die je naar een taf of naar Coach stuurt: elke vingerafdruk wordt 30 dagen vanaf zijn bericht gebruikt en daarna automatisch verwijderd, binnen ongeveer twee maanden na dat bericht. tafs bewaart per taf hoogstens de nieuwste 200. Een vingerafdruk is een hash met een sleutel, nooit je woorden, en wordt bewaard met wie het bericht stuurde, in welke chat en run, en wanneer, zodat wat de Card van een taf zegt dat het mag doen alleen komt uit wat je zelf schreef, nooit van een pagina of uit het bericht van iemand anders. Een chat verwijderen verwijdert de vingerafdrukken ervan, en het taf verwijderen of je account verwijderen verwijdert ze allemaal.</li><li>Bestanden die je in een chat bijvoegt: met het bericht waarbij ze horen, 30 dagen, of korter als de chat wordt verwijderd, en in elk geval binnen 38 dagen. Een bestand dat geen bericht gebruikt, wordt ongeveer een uur na het uploaden verwijderd. Als je je account verwijdert, worden ze verwijderd.</li><li>Bestanden die je tafs afleveren: 30 dagen vanaf de run die ze maakte, daarna binnen een dag automatisch verwijderd. Iedereen in je account kan er eerder een verwijderen met ‘Nu verwijderen’: het bestand zelf is meteen weg, zonder dat er een kopie blijft; de naam, de grootte en het taf en de run die het maakten, kunnen tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om die na een storing te herstellen. Een taf verwijderen of je account verwijderen, verwijdert de bestanden ervan. Een bestand delen verstuurt het bestand zelf, en de gedeelde kopie blijft bij de app waarmee je het deelde. Om een bestand te downloaden, maken we voor een ingelogd lid van je account een link die na één minuut niet meer werkt; een andere link ernaar maken we niet.</li><li id=\"items-kept\">Onderdelen van een taf, elk met zijn laatste 10 versies: een onderdeel dat niet klaar is, blijft bewaard tot het als klaar is gemarkeerd. Een onderdeel dat klaar is, blijft 30 dagen na zijn laatste wijziging bewaard en wordt daarna binnen een paar dagen automatisch verwijderd. Het taf verwijderen of je account verwijderen, verwijdert ze eerder. Een verwijderd onderdeel kan tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om het na een storing te herstellen. Een kopie van je gegevens die je opvraagt, bevat de onderdelen die je kunt zien.</li><li>Wat een tool teruggaf, in het logboek van planque van elke aanroep: 24 uur. Daarna bewaart het logboek alleen of de aanroep is verzonden, zodat die nooit twee keer wordt verzonden.</li><li>Bij een beheerde verbinding kan Composio, dat de aanroep doet, ook de invoer en het antwoord van de dienst tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li><li>Het token of de sleutel van een koppeling in planque, of de login van een beheerde koppeling bij Composio: tot je die ontkoppelt. Als een andere koppeling van je hetzelfde account bij die leverancier kan gebruiken, blijft die, ongebruikt, bewaard tot je ook die ontkoppelt, en wordt dan ingetrokken. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Sommige ervan bevinden zich buiten de Europese Economische Ruimte, vooral in de Verenigde Staten. Het <a href=\"/nl/privacy#transfers\">privacybeleid van KIFF</a> zegt hoe die doorgiften worden gewaarborgd.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"retention\"><h2>8. Hoe lang we het bewaren</h2><ul><li>Wat je tools een taf teruggeven: alleen tot de run eindigt. In een chat wordt wat het alleen heeft gelezen versleuteld bewaard voor zijn volgende berichten, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen.</li><li>De runs en chats van een taf, met de samenvatting van een chat: 30 dagen. Zijn geheugennotities: tot het taf wordt verwijderd. Je kunt een eigen chat met Coach eerder verwijderen: de berichten en de bestanden die je hebt toegevoegd, worden meteen verwijderd, terwijl de vastlegging dat elke run ervan plaatsvond, wanneer en wat die kostte, die 30 dagen blijft. Als je een antwoord meldt, bewaart KIFF dat antwoord, je reden en je notitie 180 dagen, of totdat je die chat of je account verwijdert. KIFF mailt ze ook naar het team dat meldingen leest, waar die mail wordt bewaard zoals de supportmail van KIFF.</li><li>Wat je Coach over de taak van een taf hebt geschreven toen je het maakte of wijzigde, zoals je het typte (van een heel lang bericht het begin en het einde): bewaard bij het taf, dat het bij elke run leest, tot het taf wordt verwijderd. Die chat verwijderen wist het niet; het taf of je account verwijderen wel. De antwoorden die je toen koos op vragen van Coach worden op dezelfde manier bewaard. Een kopie van je gegevens die je opvraagt, bevat ze.</li><li>De korte notities van Coach voor zijn volgende antwoord, zoals waarom een koppeling in een chat niet lukte, of dat een Card is goedgekeurd: tot dat antwoord ze opneemt, hoogstens 7 dagen; daarna als deel van die chat, zolang de chat wordt bewaard. Een kopie blijft 24 uur, zodat een opnieuw verzonden bericht dezelfde notitie krijgt. De notitie van een chat wordt alleen in die chat gebruikt.</li><li>Vingerafdrukken van de berichten die je naar een taf of naar Coach stuurt: elke vingerafdruk wordt 30 dagen vanaf zijn bericht gebruikt en daarna automatisch verwijderd, binnen ongeveer twee maanden na dat bericht. tafs bewaart per taf hoogstens de nieuwste 200. Een vingerafdruk is een hash met een sleutel, nooit je woorden, en wordt bewaard met wie het bericht stuurde, in welke chat en run, en wanneer, zodat wat de Card van een taf zegt dat het mag doen alleen komt uit wat je zelf schreef, nooit van een pagina of uit het bericht van iemand anders. Een chat verwijderen verwijdert de vingerafdrukken ervan, en het taf verwijderen of je account verwijderen verwijdert ze allemaal.</li><li>Bestanden die je in een chat bijvoegt: met het bericht waarbij ze horen, 30 dagen, of korter als de chat wordt verwijderd, en in elk geval binnen 38 dagen. Een bestand dat geen bericht gebruikt, wordt ongeveer een uur na het uploaden verwijderd. Als je je account verwijdert, worden ze verwijderd.</li><li>Bestanden die je tafs afleveren: 30 dagen vanaf de run die ze maakte, daarna binnen een dag automatisch verwijderd. Iedereen in je account kan er eerder een verwijderen met ‘Nu verwijderen’: het bestand zelf is meteen weg, zonder dat er een kopie blijft; de naam, de grootte en het taf en de run die het maakten, kunnen tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om die na een storing te herstellen. Een taf verwijderen of je account verwijderen, verwijdert de bestanden ervan. Een bestand delen verstuurt het bestand zelf, en de gedeelde kopie blijft bij de app waarmee je het deelde. Om een bestand te downloaden, maken we voor een ingelogd lid van je account een link die na één minuut niet meer werkt; een andere link ernaar maken we niet.</li><li id=\"items-kept\">Onderdelen van een taf, elk met zijn laatste 10 versies: een onderdeel dat niet klaar is, blijft bewaard tot het als klaar is gemarkeerd. Een onderdeel dat klaar is, blijft 30 dagen na zijn laatste wijziging bewaard en wordt daarna binnen een paar dagen automatisch verwijderd. Het taf verwijderen of je account verwijderen, verwijdert ze eerder. Een verwijderd onderdeel kan tot 35 dagen blijven in de versleutelde point-in-time-kopieën van de opslag van tafs, die alleen worden gebruikt om het na een storing te herstellen. Een kopie van je gegevens die je opvraagt, bevat de onderdelen die je kunt zien.</li><li>Wat een tool teruggaf, in het logboek van planque van elke aanroep: 24 uur. Daarna bewaart het logboek alleen of de aanroep is verzonden, zodat die nooit twee keer wordt verzonden.</li><li>Bij een beheerde verbinding kan Composio, dat de aanroep doet, ook de invoer en het antwoord van de dienst tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li><li>Het token of de sleutel van een koppeling in planque, of de login van een beheerde koppeling bij Composio: tot je die ontkoppelt. Als een andere koppeling van je hetzelfde account bij die leverancier kan gebruiken, blijft die, ongebruikt, bewaard tot je ook die ontkoppelt, en wordt dan ingetrokken. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 102, Col: 332}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 103, Col: 332}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacyNL() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("nl").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 106, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 107, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacyNL() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("nl").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 109, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 110, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacyNL() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("nl").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 112, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 113, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacyNL() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 123, Col: 511}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 124, Col: 511}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 167, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 168, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 170, Col: 109}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 171, Col: 109}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 174, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 175, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("nl"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 174, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 174, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 175, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 175, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 178, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 179, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 178, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 179, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 213, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 214, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 216, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 217, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 216, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 217, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {

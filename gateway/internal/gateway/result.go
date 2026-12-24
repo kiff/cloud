@@ -197,12 +197,13 @@ func allowedWait(t Tool, w *Wait, relays []string, tenant string) *Wait {
 // upstream is <planque>/mcp/<tenant>/<grant> on one of the planques this
 // KIFF runs beside (KIFF_PLANQUE_URLS), for the caller's own tenant, and
 // whose permit audience is that same address. "" for any other tool, a
-// sealed or verify one, or one naming another account, included.
+// sealed or verify one, or one naming another account, included. A test
+// grant's (OnTestGrant) is one of that tenant's own.
 func connectionGrant(t Tool, relays []string, tenant string) string {
 	if account, grant := planqueGrant(t, relays); account == tenant && tenant != "" {
 		return grant
 	}
-	return ""
+	return OnTestGrant(tenant, t.Mode, t.UpstreamURL, t.Audience)
 }
 
 // planqueGrant is the account and grant of t's planque address, for any

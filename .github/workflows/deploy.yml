@@ -313,6 +313,9 @@ jobs:
       # The accounts whose permits sign their tools' vendor pins ("-" or unset: none). Each goes on only after
       # planque refuses a differing pin for it (PLANQUE_ENFORCE_PINS).
       KIFF_SIGN_PINS: ${{ secrets.KIFF_SIGN_PINS }}
+      # A test stack's planque, each with the one account it's read for: https://<planque>/mcp/<account>, comma-separated
+      # ("-" or unset: none). A secret, since it names accounts. A wrong entry stops the gateway's start.
+      KIFF_PLANQUE_TEST_GRANTS: ${{ secrets.KIFF_PLANQUE_TEST_GRANTS }}
       # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
       # their class; unset, none is, and each is irreversible as unknown.
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}

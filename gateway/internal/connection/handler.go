@@ -376,6 +376,7 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
 	}
+	h = h.besideTest(ctx, c, mode, u.String(), audience)
 	// Never read_only as well: a read-only tool is the setup reader's too.
 	if req.HandOver && (req.ReadOnly || req.AmountArg != "" || !h.onRelay(u.String())) {
 		return Connection{}, http.StatusBadRequest, "hand_over is for the form of a relay's read whose answer comes with its links: leave read_only and amount_argument out"
@@ -974,6 +975,21 @@ func (h *Handler) relayVendorTool(url, name string) string {
 		return oneLine(name, 100)
 	}
 	return ""
+}
+
+// besideTest is h for one tool a planque's key connected at a test grant's address (gateway.SetTestGrants), read there as on a
+// relay this KIFF runs beside; else h as it is.
+func (h *Handler) besideTest(ctx context.Context, c caller, mode, address, audience string) *Handler {
+	grant := gateway.OnTestGrant(c.me.TenantID, mode, address, audience)
+	if grant == "" || !c.me.IsConnector() || c.me.CredentialID == "" {
+		return h
+	}
+	if h.Logger != nil {
+		h.Logger.InfoContext(ctx, "connections: a test planque's word", slog.String("tenant", c.me.TenantID), slog.String("grant", grant))
+	}
+	beside := *h
+	beside.RelayURLs = append(slices.Clone(h.RelayURLs), address)
+	return &beside
 }
 
 // onRelay says whether a tool's URL is on a vendor relay's host: only a
