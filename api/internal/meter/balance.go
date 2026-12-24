@@ -27,10 +27,6 @@ const (
 	// MaxSpendLimitSteps is how many steps above the default a raise from
 	// the phone may take the limit.
 	MaxSpendLimitSteps = 10
-	// NoPlanSetupMicroUSD is what Setup's (Coach's) runs may cost an account
-	// with no plan, once: about 0.50 euro at the rate credits are read at.
-	// KIFF pays for them.
-	NoPlanSetupMicroUSD = 540_000
 	// WarnPct is the first warning, as a share of what the period has; the
 	// second is at 100.
 	WarnPct = 80
@@ -212,24 +208,28 @@ func percent(used, has int64) int {
 	return int(used * 100 / has)
 }
 
-// Allow is whether a new run may start on b, and why not. A taf's run
-// waits with the balance. Setup's (Coach's) doesn't while a plan runs and
-// Setup is within its fair use (setupSpent, the period's), and on an account
-// with no plan it may start until Setup's runs there have cost
-// NoPlanSetupMicroUSD (noPlanSpent, all of them).
-func Allow(b Balance, setup bool, setupSpent, noPlanSpent int64) (bool, string) {
-	if setup {
-		if b.Kind == BalanceNone {
-			if noPlanSpent < NoPlanSetupMicroUSD {
-				return true, ""
-			}
-			return false, WhyNoPlan
+// KIFFPays says a new run is one KIFF pays for: Setup's (Coach's), with no plan
+// or once a plan's credits and Setup's fair use (setupSpent, the period's) are
+// both used. A person who pays never makes less than one who doesn't. Such a
+// run starts under the day's ceiling (HoldMaking).
+func KIFFPays(b Balance, setup bool, setupSpent int64) bool {
+	return setup && b.Waiting() && (b.Kind == BalanceNone || setupSpent >= SetupAllowanceMicroUSD)
+}
+
+// Allow is whether a new run may start on b, and why not. A taf's run waits
+// with the balance: a plan is what runs a taf. Setup's (Coach's) doesn't, while
+// it's within its fair use; past it, or with no plan, it starts when some of the
+// day's ceiling was set aside for it (held, HoldMaking).
+func Allow(b Balance, setup bool, setupSpent, held int64) (bool, string) {
+	switch {
+	case KIFFPays(b, setup, setupSpent):
+		if held <= 0 {
+			return false, WhyMaking
 		}
-		if setupSpent < SetupAllowanceMicroUSD {
-			return true, ""
-		}
-	}
-	if b.Waiting() {
+		return true, ""
+	case setup && setupSpent < SetupAllowanceMicroUSD:
+		return true, ""
+	case b.Waiting():
 		return false, b.Why
 	}
 	return true, ""
