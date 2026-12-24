@@ -3,6 +3,8 @@ package connection
 import (
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/gateway"
 )
 
 // Invariant: Coach's tools are connected with no other signature only as given, at the one address they have
@@ -12,7 +14,9 @@ import (
 // Refused: each, by its own reason; what the yes named, or the account has, passes
 func TestWhichOfCoachsToolsNeedNoOtherSignature(t *testing.T) {
 	const home, other = "https://tafs.example/v1/mcp", "https://other.example/v1/mcp"
-	has := []Connection{{Name: "taf_dial", URL: home, Control: true, Mode: "verify"}}
+	gateway.SetControlHosts([]string{"https://tafs.example"})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	has := []Connection{{Name: "taf_dial", URL: home, Control: true, Mode: gateway.ModeVerify}}
 	if !coachGiven(has[0]) {
 		t.Fatal("the fixture isn't one of Coach's tools as an account has it")
 	}
