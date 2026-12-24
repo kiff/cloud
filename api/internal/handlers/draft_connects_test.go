@@ -30,9 +30,12 @@ type connectRig struct {
 	window                 string
 }
 
-func newConnectRig(t *testing.T) *connectRig {
+func newConnectRig(t *testing.T) *connectRig { t.Helper(); return newConnectRigOn(t, newDraftRig(t)) }
+
+// newConnectRigOn is newConnectRig over drafts, the tools its rules or Cards are for.
+func newConnectRigOn(t *testing.T, drafts *draftRig) *connectRig {
 	t.Helper()
-	r := &connectRig{draftRig: newDraftRig(t), t: t}
+	r := &connectRig{draftRig: drafts, t: t}
 	windows := auth.NewMemoryWindowStore()
 	r.policed = auth.DefaultRoutePolicy().WithWindows(windows).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
 	var deviceDER, approvalDER []byte
