@@ -978,7 +978,7 @@ func toolMeta(t Tool, relays []string) map[string]any {
 }
 
 func vendorToolMeta(t Tool, relays []string) map[string]any {
-	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) {
+	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) && t.onTestGrant() == "" {
 		return nil
 	}
 	return map[string]any{MetaVendorTool: t.VendorTool}
@@ -1698,6 +1698,9 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// that echoes its credential must not hand it to either, and it
 		// cannot speak for KIFF in the dev.kiff/ _meta namespace, but for a
 		// planque connection's word on the session a page was read with.
+		if grant := OnTestGrant(a.me.TenantID, t.Mode, t.UpstreamURL, t.Audience); grant != "" {
+			slog.InfoContext(ctx, "gateway: a test planque's word", "tenant", a.me.TenantID, "grant", grant)
+		}
 		answered := forwardedResult(t, a.g.Relays, a.me.TenantID, secret.RedactJSON(res, credential, a.g.ControlTransport))
 		// What KIFF keeps (and replays) has no image in it; the agent gets
 		// this answer's images once, below.
