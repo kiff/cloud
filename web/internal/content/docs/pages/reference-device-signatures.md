@@ -246,6 +246,22 @@ that device is a phone of the same person, still on the account. A computer
 paired by another computer, or whose phone was removed, gets `403
 no_phone_to_ask`.
 
+**What a refusal says about going on.** To a device's session, KIFF's `403` for want of
+a signature (`view_only`, `approval_key_required`, `critical_key_required`,
+`signature_required`) carries `go_on`, whichever route refused:
+
+| `go_on` | The act |
+|---|---|
+| `sign` | is signed by this device |
+| `ask` | is asked of the person's phone: `POST /v1/me/asks` |
+| `add_phone` | needs a phone that approves, and they have none this computer can ask. `403 no_phone_to_ask` carries it too |
+| `not_yet` | may be asked, and the app on their phone doesn't show it yet: it's done on the phone |
+| `on_phone` | is never asked for from a computer: it's done on the phone |
+
+An app reads `go_on` and keeps no list of its own. With no `go_on`, KIFF couldn't tell, and
+the app says only that the act didn't go through. An ask can still be refused for what its
+body says, `400 not_askable`.
+
 - `POST /v1/me/asks`, signed by its device key, with `{"method", "url",
   "body"}` and an optional earlier `until`, answers `201 {"id", "status":
   "open", "expires_at", "phone_name"}`. It may ask only for the acts it would
@@ -334,6 +350,12 @@ no_phone_to_ask`.
   (`403 asks_paused`) until the phone they ask lifts it. One of their asks the
   phone signs starts the count again, and time never does. One such ask is
   open at a time.
+- **Resuming, and "No" to "Did this happen?",** are asked only of a phone whose app
+  says that it shows them, as it reads its asks: `says=resume` for `POST
+  /v1/agents/{id}/resume` and `POST /v1/resume`, each with no body, and
+  `says=did_happen` for `POST /v1/me/did-this-happen/{proposal}` with exactly
+  `{"answer":"no"}`. KIFF keeps what the phone's last read said. A phone that didn't
+  say it isn't asked: `400 not_askable` with `go_on: "not_yet"`.
 - **Confirming a draft** is asked only while the draft waits, at the version
   the body names, and by somebody who may confirm it: they manage Cards, and
   an editor only a taf they made. Any other is `400 not_askable`.
