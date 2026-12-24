@@ -48,7 +48,7 @@ func TestAPurchaseLineSaysAPurchaseOverALimitIsRefused(t *testing.T) {
 		}
 	}
 	got, _ := PurchaseLine(Purchase{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 500, PerDay: 1500, Categories: shops}, words.Of(words.EN))
-	if want := "Buys within these limits without asking you · up to €5 a purchase · up to €15 a day · a purchase over a limit is refused · only these kinds of shop: bookshops"; got != want {
+	if want := "Buys within these limits without asking you · up to €5 a purchase · up to €15 a day · a purchase over a limit is refused · the first time at a shop you haven't bought from, asks you · past KIFF's own safety stop for the day, asks you · only these kinds of shop: bookshops"; got != want {
 		t.Errorf("en:\n%q\nwant\n%q", got, want)
 	}
 }
@@ -75,7 +75,7 @@ func TestALineThatBuysAloneSaysEachOfItsFigures(t *testing.T) {
 			t.Fatalf("%s: %v", l, err)
 		}
 		at := -1
-		for _, part := range []string{w.BuysAloneUpTo(said(3000)), w.PerWeekBuys(said(9000)), w.PerMonthBuys(said(20000)), w.PurchasePastAsks, w.PurchaseOverRefusedAt(said(3500)), w.AtShops(w.ShopKinds["book_stores"])} {
+		for _, part := range []string{w.BuysAloneUpTo(said(3000)), w.PerWeekBuys(said(9000)), w.PerMonthBuys(said(20000)), w.PurchasePastAsks, w.PurchaseOverRefusedAt(said(3500)), w.PurchaseNewShop, w.PurchaseOwnStop, w.AtShops(w.ShopKinds["book_stores"])} {
 			i := strings.Index(line, part)
 			if part == "" || i <= at {
 				t.Errorf("%s: %q isn't on the line in its place: %q", l, part, line)
@@ -86,7 +86,7 @@ func TestALineThatBuysAloneSaysEachOfItsFigures(t *testing.T) {
 			t.Errorf("%s: says that past a limit it's refused, where it asks: %q", l, line)
 		}
 		month, err := PurchaseLine(Purchase{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerMonth: 20000, Categories: shops}, w)
-		if err != nil || !strings.Contains(month, w.PerMonthBuys(said(20000))) || !strings.Contains(month, w.PurchaseOverRefused) {
+		if err != nil || !strings.Contains(month, w.PerMonthBuys(said(20000))) || !strings.Contains(month, w.PurchaseOverRefused) || strings.Contains(month, w.PurchaseNewShop) || strings.Contains(month, w.PurchaseOwnStop) {
 			t.Errorf("%s: a month's total where every purchase asks: %q %v", l, month, err)
 		}
 	}
@@ -99,7 +99,7 @@ func TestALineThatBuysAloneSaysEachOfItsFigures(t *testing.T) {
 		}
 	}
 	got, _ := PurchaseLine(Purchase{Mode: mandate.PurchaseAsksAbove, Currency: "EUR", AloneUpTo: 3000, PerMonth: 20000, Categories: shops}, words.Of(words.EN))
-	if want := "Buys up to €30 a purchase without asking you · up to €200 in any 30 days · past any of these limits, asks you each time · only these kinds of shop: bookshops"; got != want {
+	if want := "Buys up to €30 a purchase without asking you · up to €200 in any 30 days · past any of these limits, asks you each time · the first time at a shop you haven't bought from, asks you · past KIFF's own safety stop for the day, asks you · only these kinds of shop: bookshops"; got != want {
 		t.Errorf("en:\n%q\nwant\n%q", got, want)
 	}
 }

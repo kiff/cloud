@@ -274,3 +274,8 @@ CREATE TABLE IF NOT EXISTS purchase.card_exceptions (
     resumed_at        TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS purchase_card_exceptions_open ON purchase.card_exceptions (tenant_id) WHERE resumed_at IS NULL;
+
+-- When the account was told of a purchase its Card decided, once the bank had said yes to it: NULL until then, and for every
+-- purchase its owner approved themselves.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS told_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_cases_untold ON purchase.cases (decided_at) WHERE told_at IS NULL AND approved_once;

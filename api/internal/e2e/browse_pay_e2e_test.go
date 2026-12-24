@@ -117,19 +117,17 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 		return
 	}
 
-	// planque's signed checkout opens the case, decided within the Card's
-	// limits (planque's read names no merchant category: the single-use
-	// card checks it at the authorization). Only an owner-approved case is
-	// executed (planque pays only under the owner's approval), so this one
-	// is never leased, gets no card, and nothing but its describe reaches
-	// the tool; the case stays approved and ends unused in its time.
-	if ok, text := pay("c7", "op-pay-1"); ok || !strings.Contains(text, "Not paid") {
+	// planque's signed checkout opens the case, inside the Card's limits.
+	// KIFF pays what a Card decides for no account here, so the purchase
+	// asks its owner: never leased, no card, and nothing but its describe
+	// reaches the tool.
+	if ok, text := pay("c7", "op-pay-1"); ok || !strings.Contains(strings.ToLower(text), "held") {
 		t.Fatalf("the pay: %v %s", ok, text)
 	}
 	if n := calls(); n != 1 {
 		t.Fatalf("the tool received %d calls, want the describe only", n)
 	}
-	if n, state := cases(); n != 1 || state != "approved" {
+	if n, state := cases(); n != 1 || state != "held" {
 		t.Fatalf("the case: %d, %q", n, state)
 	}
 	// Only the describe was permitted; no pay or card permit was minted.
@@ -196,7 +194,7 @@ func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_CHECKOUT_V2_ONLY=on",
-		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_ACCOUNTS=" + tenantID + "=platform", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_ACCOUNTS=" + tenantID + "=platform", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_CARD_PAYS_TENANTS=" + tenantID, "KIFF_CARD_PAYS_DAY=EUR:25000:100000", noMail, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
 		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
@@ -219,9 +217,10 @@ func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
 		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR",
 			"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 10, "purchases_per_day": 10, "deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"shop_system", "card_on_page"}}}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := issueBuyingAlone(t, pool, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
+	boughtBefore(t, pool, tenantID, "shop.example")
 
 	pay := func(ref, op string) (bool, string) {
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
@@ -238,14 +237,14 @@ func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
 		return !isErr, strings.Join(texts, " | ")
 	}
 	cases := func() (n int) {
-		_ = pool.QueryRow(ctx, `SELECT count(DISTINCT case_id) FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&n)
+		_ = pool.QueryRow(ctx, `SELECT count(DISTINCT case_id) FROM purchase.cases WHERE tenant_id = $1 AND case_id <> $2`, tenantID, firstCase).Scan(&n)
 		return
 	}
 
 	// planque's v2 block opens the case, counted by its signed total, and the pay is decided with that total and
-	// currency pinned on its binding; its nonce is now that pay's. Only an owner-approved case is executed, so this
-	// one, decided by the Card's limits, is never leased: the taf's pay isn't sent and no permit is minted for it.
-	if ok, text := pay("c7", "op-v2-1"); ok || !strings.Contains(text, "Not paid") || strings.Contains(text, "purchase_checkout") {
+	// currency pinned on its binding; its nonce is now that pay's. The Card decides it, so it's paid from its case, under
+	// that case's own permits: the agent's own pay isn't sent and no permit is minted for it.
+	if ok, text := pay("c7", "op-v2-1"); !ok || !strings.Contains(text, "Submitted") {
 		t.Fatalf("a v2 pay: %v %s", ok, text)
 	}
 	var pins string
@@ -255,12 +254,12 @@ func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
 	if !strings.Contains(pins, `"checkout_total_minor"`) || !strings.Contains(pins, `"1200"`) || !strings.Contains(pins, `"checkout_currency"`) || !strings.Contains(pins, `"EUR"`) {
 		t.Fatalf("the pay's pins: %s", pins)
 	}
-	_ = pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op NOT LIKE '%:describe' AND permit_jti IS NOT NULL`, tenantID).Scan(&minted)
+	_ = pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op NOT LIKE '%:describe' AND op NOT LIKE '%:card' AND op NOT LIKE '%:pay' AND permit_jti IS NOT NULL`, tenantID).Scan(&minted)
 	if minted != 0 {
-		t.Fatalf("%d permits minted for a pay the Card's limits decided", minted)
+		t.Fatalf("%d permits minted for the agent's own pay", minted)
 	}
 	var total int64
-	_ = pool.QueryRow(ctx, `SELECT (body->'price'->>'total')::bigint FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&total)
+	_ = pool.QueryRow(ctx, `SELECT (body->'price'->>'total')::bigint FROM purchase.cases WHERE tenant_id = $1 AND case_id <> $2`, tenantID, firstCase).Scan(&total)
 	if total != 1200 {
 		t.Fatalf("the case's total: %d", total)
 	}
@@ -270,9 +269,9 @@ func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
 		t.Fatalf("nonces %d, cases %d", nonces, cases())
 	}
 
-	// A replayed nonce: the first pay is released (and, decided by the Card's limits, not leased), a second pay
+	// A replayed nonce: the first pay is released, and paid from its case; a second pay
 	// showing the same nonce opens nothing.
-	if ok, text := pay("replay-a", "op-v2-2"); ok || !strings.Contains(text, "Not paid") || strings.Contains(text, "purchase_checkout") {
+	if ok, text := pay("replay-a", "op-v2-2"); !ok || !strings.Contains(text, "Submitted") {
 		t.Fatalf("the first pay with that nonce: %v %s", ok, text)
 	}
 	before := cases()

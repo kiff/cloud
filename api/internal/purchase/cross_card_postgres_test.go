@@ -29,6 +29,7 @@ func TestAPurchaseUnderOneCardIsNeverCountedOnAnother(t *testing.T) {
 					return c
 				}
 				decide := func(c Case) error {
+					s.Ceiling.Currency = c.Currency // KIFF's own stop, in whichever it counts
 					return s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), Decision{By: ByCardLimits, Card: c.Card, Limits: limits})
 				}
 				room := func(card, currency string) int64 {
@@ -88,6 +89,7 @@ func TestACardsDayIsCountedInEachCurrencyOnItsOwn(t *testing.T) {
 				return c
 			}
 			decide := func(c Case) error {
+				s.Ceiling.Currency = c.Currency // KIFF's own stop, in whichever it counts
 				return s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), Decision{By: ByCardLimits, Card: c.Card, Limits: limits})
 			}
 			room := func(currency string) int64 {

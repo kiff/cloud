@@ -91,8 +91,13 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
   one past a figure on the Card is refused. So a figure past which the person
   wants to be asked isn't on the Card, and `holds` leaves it out. A Card whose
   purchase rule buys any of it without asking (`within_limits`, or
-  `asks_above` with `alone_up_to`) is refused by name, until KIFF pays what a
-  Card decides.
+  `asks_above` with `alone_up_to`) is refused by name, but on the accounts
+  KIFF pays what a Card decides for, test accounts alone today. There, the
+  first purchase at a shop its owner hasn't bought from still asks, and so
+  does one past KIFF's own stop for the day; both are on the line they sign.
+  They're emailed each purchase it makes, and have it ask every time with
+  `POST /v1/me/mandates/{id}/buying/stop`, which needs no signature. Signing
+  the Card again lets it buy by itself again.
 - **The rules are the whole of what the agent may do.** A Card whose terms
   stand isn't written or signed again, a changed figure keeps what it has
   counted, and a Card no rule needs ends with the yes (`retires`).
