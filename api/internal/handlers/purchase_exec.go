@@ -35,6 +35,7 @@ type PurchaseExecStore interface {
 	SubmissionsOf(ctx context.Context, tenant string, limit int) ([]purchase.Submission, error)
 	PageOf(ctx context.Context, tenant, caseID string, version int) (purchase.PayPage, error)
 	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
+	CardDecided(ctx context.Context, tenant, caseID string, version int) (bool, error)
 	KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error
 	Minted(ctx context.Context, tenant, op string) (string, error)
 	Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (purchase.Submission, error)
@@ -54,8 +55,8 @@ type PurchasePermits interface {
 
 // PurchaseExec serves the execution routes. The case's decision is the
 // authority for its card and its pay: KIFF mints their permits from the case
-// alone, once each, only for a case the owner approved, never on a second
-// decide.
+// alone, once each, only for a case the owner approved, or one its Card
+// decided and still would (ByCard), never on a second decide.
 type PurchaseExec struct {
 	Store   PurchaseExecStore
 	Settle  PurchaseSettler
@@ -68,6 +69,33 @@ type PurchaseExec struct {
 	// switches unread): no case's card or pay permit is minted while it
 	// says so. Nil: never paused.
 	Paused func(context.Context) bool
+	// ByCard is nil for a case its Card decided while that Card stands as it
+	// was (purchase.CardStands). Nil itself: only what the owner approved is
+	// executed.
+	ByCard func(context.Context, purchase.Row) error
+}
+
+// authority is on whose word a case is paid: the hold its owner approved,
+// or its Card (byCard). why otherwise. Asked again at each step.
+func (h *PurchaseExec) authority(ctx context.Context, tenant string, row purchase.Row) (approval string, byCard bool, why string) {
+	const none = "the owner didn't approve this case"
+	approval, err := h.Store.OwnerApproval(ctx, tenant, row.Case.CaseID, row.Case.Version)
+	if err != nil {
+		return "", false, none
+	}
+	if approval != "" {
+		return approval, false, ""
+	}
+	if h.ByCard == nil {
+		return "", false, none
+	}
+	if by, err := h.Store.CardDecided(ctx, tenant, row.Case.CaseID, row.Case.Version); err != nil || !by {
+		return "", false, none
+	}
+	if err := h.ByCard(ctx, row); err != nil {
+		return "", false, err.Error()
+	}
+	return "", true, ""
 }
 
 // Register attaches the routes.
@@ -148,12 +176,17 @@ func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	// Only a case the owner approved is executed here (planque runs a pay
-	// only under the owner's approval): one Card limits decided is never
-	// leased, so it ends unused in its time, never as "Did this happen?".
-	if approval, err := h.Store.OwnerApproval(r.Context(), tenant, caseID, b.Version); err != nil || approval == "" {
-		h.refuse(r, caseID, "the owner didn't approve this case", http.StatusConflict)
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "the owner didn't approve this case: it isn't executed here"})
+	// Only a case the owner approved, or its Card decided and still would, is
+	// executed here: any other is never leased, so it ends unused in its
+	// time, never as "Did this happen?".
+	decided, _, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the case couldn't be read"})
+		return
+	}
+	if _, _, why := h.authority(r.Context(), tenant, decided); why != "" {
+		h.refuse(r, caseID, why, http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": why + ": it isn't executed here"})
 		return
 	}
 	row, taken, err := h.Store.Lease(r.Context(), tenant, caseID, b.Version, b.Holder)
@@ -201,32 +234,36 @@ func (h *PurchaseExec) refuse(r *http.Request, caseID, why string, status int) {
 	}
 }
 
-// mintable is the case version, its owner's approval, and why not: a case
-// its holder's own agent executes, within its time, decided by the owner.
-func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBody) (purchase.Row, json.RawMessage, string, string) {
+// mintable is the case version, on whose word it's paid (authority), and why
+// not: a case its holder's own agent executes, within its time. The request
+// it answers mints under that word.
+func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBody) (purchase.Row, json.RawMessage, string, *http.Request, string) {
 	if h.Permits == nil {
-		return purchase.Row{}, nil, "", "this KIFF mints no purchase permits"
+		return purchase.Row{}, nil, "", r, "this KIFF mints no purchase permits"
 	}
 	if h.Paused != nil && h.Paused(r.Context()) {
-		return purchase.Row{}, nil, "", "purchases are paused right now; nothing is minted"
+		return purchase.Row{}, nil, "", r, "purchases are paused right now; nothing is minted"
 	}
 	row, checkout, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
 	switch {
 	case err != nil:
-		return purchase.Row{}, nil, "", "no such case version"
+		return purchase.Row{}, nil, "", r, "no such case version"
 	case row.State != purchase.StateExecuting || row.LeaseHolder != b.Holder:
-		return purchase.Row{}, nil, "", "the case isn't executing under this pay"
+		return purchase.Row{}, nil, "", r, "the case isn't executing under this pay"
 	case !h.now().Before(row.ValidUntil):
-		return purchase.Row{}, nil, "", "the case's time is up"
+		return purchase.Row{}, nil, "", r, "the case's time is up"
 	}
 	if id, _ := auth.IdentityFrom(r.Context()); id.AgentID == "" || id.AgentID != row.Case.Agent {
-		return purchase.Row{}, nil, "", "only the case's own agent's key"
+		return purchase.Row{}, nil, "", r, "only the case's own agent's key"
 	}
-	approval, err := h.Store.OwnerApproval(r.Context(), tenant, caseID, b.Version)
-	if err != nil || approval == "" {
-		return purchase.Row{}, nil, "", "the owner didn't approve this case: nothing is minted for a case Card limits decided"
+	approval, byCard, why := h.authority(r.Context(), tenant, row)
+	if why != "" {
+		return purchase.Row{}, nil, "", r, why + ": nothing is minted"
 	}
-	return row, checkout, approval, ""
+	if byCard {
+		r = r.WithContext(permit.WithDecidedByCard(r.Context()))
+	}
+	return row, checkout, approval, r, ""
 }
 
 // mint binds op to b once and mints its one permit; "" with why otherwise.
@@ -268,7 +305,7 @@ func (h *PurchaseExec) cardPermit(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	row, _, approval, why := h.mintable(r, tenant, caseID, b)
+	row, _, approval, r, why := h.mintable(r, tenant, caseID, b)
 	var args json.RawMessage
 	var audience string
 	if why == "" {
@@ -306,7 +343,7 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	row, checkout, approval, why := h.mintable(r, tenant, caseID, b)
+	row, checkout, approval, r, why := h.mintable(r, tenant, caseID, b)
 	var args json.RawMessage
 	var page purchase.PayPage
 	if why == "" {

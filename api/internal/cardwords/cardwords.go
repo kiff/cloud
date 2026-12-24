@@ -925,6 +925,9 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	} else if p.PerPurchase > 0 || p.PerDay > 0 || p.PerWeek > 0 || p.PerMonth > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
 		parts = append(parts, w.PurchaseOverRefused)
 	}
+	if p.Mode != mandate.PurchaseAskEachTime {
+		parts = append(parts, w.PurchaseNewShop, w.PurchaseOwnStop)
+	}
 	if p.PriceUpTo > 0 {
 		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
 		if err != nil {
