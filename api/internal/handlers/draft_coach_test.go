@@ -7,7 +7,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -93,6 +95,35 @@ func TestAJobsYesGivesCoachItsTools(t *testing.T) {
 	if d, err := r.drafts.Get(t.Context(), "t1", id); err != nil || json.Unmarshal(d.CoachGiven, &kept) != nil || contract.CoachDigest(kept) != c.Digest {
 		t.Errorf("kept %s, %v", d.CoachGiven, err)
 	}
+	// Sent again, its answer lost: it hears that the draft is answered, and not that Coach's tools changed.
+	if code, body := confirm(id, map[string]any{"version": version, "coach": c.Digest}, true); code != http.StatusConflict || strings.Contains(body, "coach_changed") {
+		t.Errorf("sent again: %d %s", code, body)
+	}
+	// While that yes waits, no other card offers them, and none is taken.
+	second, its := draft("tom")
+	if offered(admin(), second, "?coach=1") != nil {
+		t.Error("offered while a yes waits")
+	}
+	if code, body := confirm(second, map[string]any{"version": its, "coach": c.Digest}, true); code != http.StatusConflict || !strings.Contains(body, "coach_changed") {
+		t.Errorf("a second yes: %d %s", code, body)
+	}
+	// Nor once it was carried out, on a card made before that: its person may have taken one away since. A later card does.
+	r.now = r.now.Add(time.Minute)
+	if err := r.drafts.CoachDone(t.Context(), "t1", id, r.now); err != nil {
+		t.Fatal(err)
+	}
+	if offered(admin(), second, "?coach=1") != nil {
+		t.Error("offered on a card made before they were given")
+	}
+	r.now = r.now.Add(time.Minute)
+	later, _ := draft("uma")
+	if offered(admin(), later, "?coach=1") == nil {
+		t.Error("not offered on a later card")
+	}
+	r.now = r.now.Add(agentdrafts.DefaultTTL)
+	if code, body := confirm(later, map[string]any{"version": "x", "coach": c.Digest}, true); code != http.StatusGone {
+		t.Errorf("run out: %d %s", code, body)
+	}
 	// A yes to the job alone gives Coach nothing.
 	other, version := draft("sam")
 	if code, body := confirm(other, map[string]any{"version": version}, true); code != http.StatusOK {
@@ -116,10 +147,11 @@ func TestCoachsToolsAreOfferedOnlyWhereTheyCanBeGiven(t *testing.T) {
 		id   auth.Identity
 		want bool
 	}{
-		"a new account":         {refundCentsYAML, true, admin(), true},
-		"KIFF knows no address": {refundCentsYAML, false, admin(), false},
-		"it has one of them":    {has, true, admin(), false},
-		"an account's key":      {refundCentsYAML, true, func() auth.Identity { i := admin(); i.APIKey = true; return i }(), false},
+		"a new account":             {refundCentsYAML, true, admin(), true},
+		"KIFF knows no address":     {refundCentsYAML, false, admin(), false},
+		"it has one of them":        {has, true, admin(), false},
+		"it has another of Coach's": {strings.Replace(has, "taf_run", "taf_offering", 1), true, admin(), false},
+		"an account's key":          {refundCentsYAML, true, func() auth.Identity { i := admin(); i.APIKey = true; return i }(), false},
 	} {
 		r := newDraftRigOn(t, stubDomainSource{yaml: c.yaml}, WithMandatesCoachTools(c.on))
 		code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")}})
@@ -156,6 +188,23 @@ func TestCoachsToolsComeWithAFirstJobThatNeedsNoApp(t *testing.T) {
 	}
 	if names, err := CoachSigned(r.drafts)(t.Context(), "t1"); err != nil || len(names) != len(contract.CoachWithJob()) {
 		t.Errorf("given: %v %v", names, err)
+	}
+}
+
+// A tool that left KIFF's list since the yes is connected by nobody, and the others don't wait for it.
+func TestAToolThatLeftTheListKeepsNoOtherWaiting(t *testing.T) {
+	s, at := agentdrafts.NewMemoryStore(), time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	if err := s.Create(t.Context(), agentdrafts.D{ID: "drf_1", TenantID: "t1", Version: "v", Status: agentdrafts.Draft, CreatedAt: at, ExpiresAt: at.Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Confirm(t.Context(), "t1", "drf_1", "v", "alice", "admin", nil, []byte(`[{"tool":"taf_gone"},{"tool":"tafs_state"}]`), at); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Finish(t.Context(), "t1", "drf_1"); err != nil {
+		t.Fatal(err)
+	}
+	if names, err := CoachSigned(s)(t.Context(), "t1"); err != nil || !slices.Equal(names, []string{"tafs_state"}) {
+		t.Errorf("%v %v", names, err)
 	}
 }
 
@@ -215,9 +264,9 @@ func TestAJobsYesIssuesCoachsCardsOnce(t *testing.T) {
 	if got := pending(); !slices.Equal(got, names) {
 		t.Fatalf("to connect: %v", got)
 	}
-	key := admin()
-	key.APIKey = true
-	for name, who := range map[string]auth.Identity{"an agent": agentKey("rae", ""), "an account's key": key} {
+	key, view := admin(), admin()
+	key.APIKey, view.ApprovalMode = true, auth.ApprovalModeView
+	for name, who := range map[string]auth.Identity{"an agent": agentKey("rae", ""), "an account's key": key, "a session that approves nothing": view} {
 		if code, body := cards(who); code != http.StatusForbidden {
 			t.Errorf("%s: %d %s", name, code, body)
 		}

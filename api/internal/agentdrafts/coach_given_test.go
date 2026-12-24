@@ -17,7 +17,7 @@ import (
 // Invariant: what a yes gave Coach waits to be carried out only once that yes went through, and once
 // Category: authority
 // Attack: a confirmation that hasn't gone through yet, or was undone, counts; an older yes comes back after a newer one was
-// carried out; another account's counts
+// carried out, or one on a card made before it was, whenever it was signed; another account's counts
 // Refused: each; the newest that went through is the one that waits, a job given up since included
 func TestWhatAYesGaveCoachWaitsOnce(t *testing.T) {
 	ctx, now, account := context.Background(), time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC), "pg-coach"
@@ -41,10 +41,11 @@ func TestWhatAYesGaveCoachWaitsOnce(t *testing.T) {
 		stores["postgres"] = agentdrafts.NewPostgresStore(pool)
 	}
 	for name, s := range stores {
+		made := now
 		confirm := func(id string, after time.Duration, coach string) {
 			t.Helper()
 			if err := s.Create(ctx, agentdrafts.D{ID: id, TenantID: account, AgentID: id, Label: id, Cards: []byte(`[]`), Version: id, Status: agentdrafts.Draft,
-				CreatedBy: "alice", CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: "h"}); err != nil {
+				CreatedBy: "alice", CreatedAt: made, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: "h"}); err != nil {
 				t.Fatal(name, err)
 			}
 			var raw json.RawMessage
@@ -90,5 +91,23 @@ func TestWhatAYesGaveCoachWaitsOnce(t *testing.T) {
 			t.Fatal(name, err)
 		}
 		waits(account, "")
+		since := func(at time.Time, want bool) {
+			t.Helper()
+			if got, err := s.CoachGivenSince(ctx, account, at); err != nil || got != want {
+				t.Errorf("%s: carried out since %s: %v %v", name, at, got, err)
+			}
+		}
+		since(now, true)
+		since(now.Add(4*time.Minute), true)
+		since(now.Add(5*time.Minute), false)
+		// Signed while that one was being carried out, on a card made before it was: what's taken away since doesn't come back by it.
+		confirm("drf_c3", 5*time.Minute, `[{"tool":"taf_dial"}]`)
+		finish("drf_c3")
+		waits(account, "")
+		// A card made after it is a new yes.
+		made = now.Add(6 * time.Minute)
+		confirm("drf_c4", 7*time.Minute, `[{"tool":"taf_dial"}]`)
+		finish("drf_c4")
+		waits(account, "drf_c4")
 	}
 }

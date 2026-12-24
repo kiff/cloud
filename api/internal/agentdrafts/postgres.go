@@ -222,8 +222,16 @@ RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstal
 
 // CoachPending implements Store.
 func (p *PostgresStore) CoachPending(ctx context.Context, tenantID string) (D, error) {
-	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts
-WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL AND status = ANY($2) ORDER BY confirmed_at DESC, id DESC LIMIT 1`, tenantID, coachGave))
+	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts d
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL AND status = ANY($2)
+  AND NOT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts o WHERE o.tenant_id = $1 AND o.coach_done_at >= d.created_at) ORDER BY confirmed_at DESC, id DESC LIMIT 1`, tenantID, coachGave))
+}
+
+// CoachGivenSince implements Store.
+func (p *PostgresStore) CoachGivenSince(ctx context.Context, tenantID string, made time.Time) (bool, error) {
+	var since bool
+	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND coach_done_at >= $2)`, tenantID, made.UTC()).Scan(&since)
+	return since, err
 }
 
 // CoachDone implements Store.

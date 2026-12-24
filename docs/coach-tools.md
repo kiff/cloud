@@ -26,8 +26,8 @@ A job's one yes can be that first consent ([below](#with-a-jobs-one-yes)).
 
 ## With a job's one yes
 
-For a new job on an account that has none of Coach's tools, where KIFF knows their address (`KIFF_COACH_URL`, on one of the
-platform's control hosts):
+For a new job, with an app or with none, on an account that has none of Coach's tools, where KIFF knows their address
+(`KIFF_COACH_URL`, on one of the platform's control hosts):
 1. **The card shows them.** `GET /v1/me/agent-drafts/{id}?coach=1` adds `coach`: one line, what goes ahead with its count a
    day, what asks first, and a `digest` of the whole list. An app that doesn't ask isn't offered it, and an account's or an
    agent's key never is.
@@ -38,8 +38,12 @@ platform's control hosts):
    term. The gateway writes each connection from the kept list, at `KIFF_COACH_URL`, then has their Cards issued
    (`POST /v1/me/coach-given/cards`) on the terms in that list. A Card the account has already stays as it is. Where a part
    of it fails, the same call does what's left.
+   An account with nothing connected has no contract yet: the grant then admits making the first one, the gateway's own with
+   these tools and no more, and only while there's still none.
 5. **Then it's carried out,** once. What the person takes away later never comes back by it, and a tool that joins KIFF's list
    later isn't covered.
+6. **One yes at a time.** While one waits, no card offers the tools. Once one is carried out, a card made before that offers
+   them no more, and a yes signed on it meanwhile gives Coach nothing.
 
 ## Renewing what was given: `POST /v1/connections/coach` (gateway)
 

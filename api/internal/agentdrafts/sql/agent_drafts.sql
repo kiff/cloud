@@ -109,3 +109,6 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_given JSONB N
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_done_at TIMESTAMPTZ NULL;
 CREATE INDEX IF NOT EXISTS agent_drafts_coach_pending_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
     WHERE coach_given IS NOT NULL AND coach_done_at IS NULL;
+-- When Coach was last given its tools on an account: a card made before that gives them no more.
+CREATE INDEX IF NOT EXISTS agent_drafts_coach_done_idx ON cloud_meta.agent_drafts (tenant_id, coach_done_at)
+    WHERE coach_done_at IS NOT NULL;

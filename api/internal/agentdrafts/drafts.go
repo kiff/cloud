@@ -352,8 +352,11 @@ type Store interface {
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
 	// CoachPending is the newest confirmed draft whose yes gave Coach tools that aren't all connected yet (CoachGiven,
-	// CoachDoneAt), or ErrNotFound. A job given up since still gave them: that yes was signed.
+	// CoachDoneAt), or ErrNotFound. A job given up since still gave them: that yes was signed. One made before another was
+	// carried out gives nothing (CoachGivenSince), whenever it was confirmed: what its person took away since stays away.
 	CoachPending(ctx context.Context, tenantID string) (D, error)
+	// CoachGivenSince reports whether such a yes was carried out at made or later: a draft made then gives Coach nothing more.
+	CoachGivenSince(ctx context.Context, tenantID string, made time.Time) (bool, error)
 	// CoachDone says that every such yes of the account's, up to draft id's, is carried out.
 	CoachDone(ctx context.Context, tenantID, id string, at time.Time) error
 	// SignedNames is an account's tools by the names on the drafts their person confirmed.
@@ -641,7 +644,7 @@ func (m *MemoryStore) CoachPending(_ context.Context, tenantID string) (D, error
 	defer m.mu.Unlock()
 	var out D
 	for _, d := range m.drafts {
-		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && slices.Contains(coachGave, d.Status) && (out.ID == "" || d.ConfirmedAt.After(*out.ConfirmedAt)) {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && slices.Contains(coachGave, d.Status) && !m.coachGivenSince(tenantID, d.CreatedAt) && (out.ID == "" || d.ConfirmedAt.After(*out.ConfirmedAt)) {
 			out = d
 		}
 	}
@@ -649,6 +652,22 @@ func (m *MemoryStore) CoachPending(_ context.Context, tenantID string) (D, error
 		return D{}, ErrNotFound
 	}
 	return out, nil
+}
+
+// CoachGivenSince implements Store.
+func (m *MemoryStore) CoachGivenSince(_ context.Context, tenantID string, made time.Time) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.coachGivenSince(tenantID, made), nil
+}
+
+func (m *MemoryStore) coachGivenSince(tenantID string, made time.Time) bool {
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachDoneAt != nil && !d.CoachDoneAt.Before(made) {
+			return true
+		}
+	}
+	return false
 }
 
 // CoachDone implements Store.

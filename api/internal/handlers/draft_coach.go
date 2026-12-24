@@ -43,9 +43,16 @@ func (h *MandatesHandler) coachOffered(r *http.Request, tenantID string, d agent
 	if err != nil && !errors.Is(err, domain.ErrDomainNotFound) { // with no tool at all yet, it has none of Coach's
 		return nil
 	}
-	if slices.ContainsFunc(actions, func(a domain.ActionSpec) bool {
-		return slices.ContainsFunc(given, func(g contract.CoachGiven) bool { return strings.EqualFold(g.Tool, a.Name) })
-	}) {
+	// Any of Coach's own, and not these alone: its tools are given somewhere already, and stay there.
+	if slices.ContainsFunc(actions, func(a domain.ActionSpec) bool { _, own := contract.CoachListed(strings.ToLower(a.Name)); return own }) {
+		return nil
+	}
+	// One yes at a time: none while another waits to be carried out, and none on a card made before one was. What its person
+	// took away since would come back by a card they'd read before.
+	if _, waits, err := coachPending(r.Context(), h.drafts, tenantID); err != nil || len(waits) > 0 {
+		return nil
+	}
+	if since, err := h.drafts.CoachGivenSince(r.Context(), tenantID, d.CreatedAt); err != nil || since {
 		return nil
 	}
 	return given
@@ -88,6 +95,16 @@ func (h *MandatesHandler) coachSigned(r *http.Request, tenantID, draftID, digest
 	if err != nil {
 		return nil, draftStatus(err), draftError(draftMessage(err))
 	}
+	// A confirm sent again after its answer was lost, or too late, hears of the draft and not of Coach.
+	switch {
+	case d.Status != agentdrafts.Draft:
+		err = agentdrafts.ErrState
+	case !h.now().Before(d.ExpiresAt):
+		err = agentdrafts.ErrExpired
+	}
+	if err != nil {
+		return nil, draftStatus(err), draftError(draftMessage(err))
+	}
 	given := h.coachOffered(r, tenantID, d)
 	if len(given) == 0 || contract.CoachDigest(given) != digest {
 		return nil, http.StatusConflict, map[string]string{"error": coachChangedMsg, "reason": "coach_changed"}
@@ -105,6 +122,8 @@ func coachPending(ctx context.Context, drafts agentdrafts.Store, tenantID string
 	if err == nil {
 		err = json.Unmarshal(d.CoachGiven, &given)
 	}
+	// One that left KIFF's list since is connected by nobody, and doesn't keep the others waiting.
+	given = slices.DeleteFunc(given, func(g contract.CoachGiven) bool { _, listed := contract.CoachListed(g.Tool); return !listed })
 	return d, given, err
 }
 
@@ -141,6 +160,10 @@ func (h *MandatesHandler) coachGivenRoute(w http.ResponseWriter, r *http.Request
 func (h *MandatesHandler) coachCardsRoute(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
+		return
+	}
+	if id.ViewOnly() {
+		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
 		return
 	}
 	if id.APIKey || id.AgentID != "" || !mayConfirm(id) {
