@@ -3441,6 +3441,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"ConnectionWhy.waits_for_approval":         "這個動作已新增到連線，仍在等待您的核准",
 	},
 	"dv": {
+		"FromWords":             "ތިޔަބައިމީހާގެ ބަސްތައް {0}: {1}",
 		"UpToEach":              "ކޮންމެ އެއްޗަކަށް {0} އާ ހަމައަށް",
 		"LabelSep":              ": ",
 		"ListSep":               "، ",
@@ -3536,6 +3537,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"ShopKinds.grocery_stores_supermarkets": "ކާބޯތަކެތީގެ ފިހާރަތަކާއި ސުޕަމާކެޓްތައް",
 	},
 	"si": {
+		"FromWords":             "ඔබේ වචන {0}: {1}",
 		"UpToEach":              "එකකට {0} දක්වා",
 		"LabelSep":              ": ",
 		"ListSep":               ", ",
@@ -3631,6 +3633,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"ShopKinds.grocery_stores_supermarkets": "සිල්ලර සාප්පු සහ සුපිරි වෙළඳසැල්",
 	},
 	"ta": {
+		"FromWords":             "உங்கள் சொற்கள் {0}: {1}",
 		"UpToEach":              "ஒவ்வொன்றுக்கும் {0} வரை",
 		"LabelSep":              ": ",
 		"ListSep":               ", ",
@@ -3726,6 +3729,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"ShopKinds.grocery_stores_supermarkets": "மளிகைக் கடைகள் மற்றும் பல்பொருள் அங்காடிகள்",
 	},
 	"tg": {
+		"FromWords":             "Суханони шумо {0}: {1}",
 		"UpToEach":              "то {0} барои ҳар кадом",
 		"LabelSep":              ": ",
 		"ListSep":               ", ",
