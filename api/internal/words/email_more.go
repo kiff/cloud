@@ -509,6 +509,7 @@ var yearFirstDate = map[string]DatePattern{
 	"mn": {"{y} оны {m}ын {d}", "{m}ын {d}"},
 	"ne": {"{y} {m} {d}", "{m} {d}"},
 	"si": {"{y} {m} {d}", "{m} {d}"},
+	"dz": {"{y} {m} ཚེས་{d}", "{m} ཚེས་{d}"},
 }
 
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a

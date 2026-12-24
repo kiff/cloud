@@ -30,8 +30,8 @@ func TestEveryLanguageHasTheRefusedHalves(t *testing.T) {
 			}
 		}
 	}
-	if n != 39 {
-		t.Errorf("%d languages beyond the eight, want 39", n)
+	if n != 40 {
+		t.Errorf("%d languages beyond the eight, want 40", n)
 	}
 }
 

@@ -8,7 +8,7 @@ import (
 
 // notInTheApp are the EmailMore languages the apps don't ship (kiff/tafs app/strings): only the emails speak them, so
 // the approval window, which only the apps show, isn't written in them yet.
-var notInTheApp = map[string]bool{"dv": true, "si": true, "ta": true, "tg": true}
+var notInTheApp = map[string]bool{"dv": true, "dz": true, "si": true, "ta": true, "tg": true}
 
 // TestTheWindowIsInEveryAppLanguage: every language the apps ship beyond the eight has the approval window's four
 // lines, whole and with no problem, so a phone in it never reads them in English; and a count reads its own form.

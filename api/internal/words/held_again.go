@@ -47,6 +47,7 @@ var askedAgainVariant = map[Lang]string{
 	"ne":    "पर्खिरहेको बेला फेरि मागियो: एक पटक हो भन्दा यो एक पटक मात्र हुन्छ",
 	"ro":    "Cerut din nou în timp ce aștepta: un da îl face o singură dată",
 	"si":    "රැඳී සිටින අතරතුර නැවත ඉල්ලා ඇත: එක් එකඟතාවකින් මෙය එක් වරක් පමණක් සිදු වේ",
+	"dz":    "སྒུག་སྡོད་པའི་སྐབས་ ལོག་སྟེ་ཞུ་ཡི: ཨིན་ཟེར་མི་ཚར་གཅིག་གིས་ འདི་ ཚར་གཅིག་རྐྱངམ་ཅིག་ འབདཝ་ཨིན",
 	"sk":    "Počas čakania vyžiadané znova: jedno áno to vykoná raz",
 	"sl":    "Med čakanjem znova zahtevano: en da to izvede enkrat",
 	"sq":    "U kërkua sërish ndërsa priste: një po e bën një herë",
