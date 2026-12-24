@@ -110,8 +110,8 @@ func TestTheMoneyMaximumIsWordedInEveryCardLanguage(t *testing.T) {
 			langs = append(langs, words.Lang(tag))
 		}
 	}
-	if len(langs) != 7+39 {
-		t.Errorf("%d languages with Card lines besides English, want 46", len(langs))
+	if len(langs) != 7+40 {
+		t.Errorf("%d languages with Card lines besides English, want 47", len(langs))
 	}
 	english := en.AtMost("TOTAL")
 	for _, l := range langs {

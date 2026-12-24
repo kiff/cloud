@@ -71,6 +71,7 @@ var quotedVariant = map[Lang]string{
 	"ne":    "\"{name}\"",
 	"ro":    "„{name}”",
 	"si":    "\"{name}\"",
+	"dz":    "\"{name}\"",
 	"sk":    "„{name}“",
 	"sl":    "»{name}«",
 	"sq":    "\"{name}\"",

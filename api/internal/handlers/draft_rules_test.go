@@ -162,6 +162,28 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 
 	// The figure for each goes: the lines and the data are read with its Card gone, never beside it.
 	fewer := []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{limit(20000, "calendar_day", "refused")}}, map[string]any{"tool": "read_charge", "each_call": "runs"}}
+	left := func(out map[string]any, want string) {
+		t.Helper()
+		if got := mustJSON(t, out["left_out"]); got != want {
+			t.Errorf("what the rules leave out: %s, want %s", got, want)
+		}
+	}
+	const gone80 = `{"action":"refund_charge","limit":{"currency":"EUR","most":8000,"of":"sum(amount)","past":"asks","window":"each"}}`
+	left(preview(t, post, fewer, nil), "["+gone80+"]")
+	left(preview(t, post, fewer[:1], nil), "["+gone80+`,{"action":"read_charge"}]`)
+	left(preview(t, post, rules(9000), nil), "null")
+	// "Ask me past 80" written as "ask me each time": both figures are there, and that it went ahead by itself isn't.
+	each := rules(8000)
+	each[0].(map[string]any)["each_call"] = "asks"
+	left(preview(t, post, each, nil), `[{"action":"refund_charge","each_call":"runs"}]`)
+	// Whoever drafts them hears it in the answer, before anybody is asked for a yes.
+	var hears map[string]any
+	coach := do(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "label": "Rae", "rules": fewer,
+		"actions": []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"}, map[string]any{"tool": "read_charge", "action": "read_charge"}}})
+	if _ = json.Unmarshal(coach.Body.Bytes(), &hears); coach.Code != http.StatusCreated {
+		t.Fatalf("drafted by the assistant: %d %s", coach.Code, coach.Body)
+	}
+	left(hears, "["+gone80+"]")
 	holds(preview(t, post, fewer, nil), "["+read+","+strings.Replace(refunds, `"ceiling":true`, `"ceiling":false`, 1)+inADay+"],"+money+"}]")
 
 	// The figure for each goes, and posting comes: one Card ends as the other starts, on one yes.
@@ -185,11 +207,11 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	if code != http.StatusCreated || out["status"] != "confirmed" || out["cards"] != nil && len(out["cards"].([]any)) != 0 || len(out["retires"].([]any)) != 1 || out["no_tools"] == true {
 		t.Fatalf("only taken away: %d %v", code, out)
 	}
-	left := inForce()
-	if len(left) != len(stands)-1 {
-		t.Fatalf("taken away: in force %v, were %v", left, stands)
+	remain := inForce()
+	if len(remain) != len(stands)-1 {
+		t.Fatalf("taken away: in force %v, were %v", remain, stands)
 	}
-	for id, n := range left {
+	for id, n := range remain {
 		if stands[id] != n {
 			t.Errorf("Card %s was written again: revision %d, was %d", id, n, stands[id])
 		}
