@@ -727,6 +727,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	ruled := rulesFrom(r)
 	d.Rules, d.RulesDigest, d.RuleActions, d.Suggested = ruled.raw, ruled.digest, ruled.actions, ruled.suggested
 	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
+	if d.Status, d.ExpiresAt = agentdrafts.Draft, h.now().Add(time.Minute); h.changeUnread(d, full) {
+		return nil, http.StatusServiceUnavailable, errCardsInForce
+	}
 	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
@@ -1056,13 +1059,6 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap
 		}
 	}
-	if len(cards) == 0 {
-		if picks != nil {
-			return v, picks.missing(nil)
-		}
-		return v, ""
-	}
-	picked := map[string]bool{}
 	if domains == nil {
 		domains = domainReads{}
 	}
@@ -1098,6 +1094,13 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			}
 		}
 	}
+	if len(cards) == 0 {
+		if picks != nil {
+			return v, picks.missing(nil)
+		}
+		return v, ""
+	}
+	picked := map[string]bool{}
 	out := make([]any, 0, len(cards))
 	together := h.readTogether(r, tenantID, d, cards, picks, domains)
 	for i, raw := range cards {
@@ -1350,6 +1353,9 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, draftError(errConnectsUnworded))
 		return
 	}
+	if h.refuseUnreadChange(w, d, v) {
+		return
+	}
 	v = h.asReadBy(r, tenantID, v)
 	// coach=1: from an app that draws the line of Coach's own tools beside the job (draft_coach.go).
 	if r.URL.Query().Get("coach") == "1" {
@@ -1388,6 +1394,9 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 			continue
 		}
 		v := h.draftViewFor(r, tenantID, d, domains, titles)
+		if h.refuseUnreadChange(w, d, v) { // left out, the list would say that nothing waits
+			return
+		}
 		if h.connectsUnread(d, v) { // nobody could read what they'd approve: read alone, it says so
 			h.logger.WarnContext(r.Context(), "agent drafts: one that connects an app has no words", slog.String("tenant", tenantID), slog.String("draft", d.ID))
 			continue

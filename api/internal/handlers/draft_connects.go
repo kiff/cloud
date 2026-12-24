@@ -50,9 +50,9 @@ func connectsRefusal(cs []agentdrafts.Connect, plan draftPlan, worded bool) (int
 
 // connectsUnread says whether d still waits for a yes that would connect an app, and v, as its person is served it, hasn't a
 // line for each connection. What was worded when it was made may not be when it's read or answered: such a draft is never
-// served to be approved, nor confirmed. Once it's answered or has run out, it's a record, and it's read as one.
+// served to be approved, nor confirmed.
 func (h *MandatesHandler) connectsUnread(d agentdrafts.D, v map[string]any) bool {
-	if len(d.Connects) == 0 || (d.Status != agentdrafts.Draft && d.Status != agentdrafts.Trying) || !h.now().Before(d.ExpiresAt) {
+	if len(d.Connects) == 0 || !h.waitsForYes(d) {
 		return false
 	}
 	lines, _ := v["category_lines"].([]map[string]any)
@@ -63,6 +63,11 @@ func (h *MandatesHandler) connectsUnread(d agentdrafts.D, v map[string]any) bool
 		}
 	}
 	return said != len(d.Connects)
+}
+
+// waitsForYes says whether d can still be approved. Once it's answered or has run out, it's a record, and it's read as one.
+func (h *MandatesHandler) waitsForYes(d agentdrafts.D) bool {
+	return (d.Status == agentdrafts.Draft || d.Status == agentdrafts.Trying) && h.now().Before(d.ExpiresAt)
 }
 
 // connectionCategory is the category of a line that says what a yes connects.
