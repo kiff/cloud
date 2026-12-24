@@ -5090,12 +5090,16 @@ func receiptsFor(store *purchase.Store, logger *slog.Logger) *handlers.PurchaseR
 }
 
 // paysByCard says for which accounts a Card that buys by itself may be
-// signed: those KIFF pays it for, and no other.
-func paysByCard(getenv func(string) string) func(tenant string) bool {
+// signed, and in which currency: those KIFF pays it for, and the one its own
+// stop for a day counts in. In another, every purchase would ask, whatever the
+// Card says.
+func paysByCard(getenv func(string) string) func(tenant, currency string) bool {
 	pays, err := cardPays(getenv)
 	live := strings.TrimSpace(getenv(envPurchasesLive)) == "on"
 	tenants, _ := purchase.Scope(live, getenv(envPurchaseTenants))
-	return func(tenant string) bool { return err == nil && tenants.Allows(tenant) && pays.Tenants.Allows(tenant) }
+	return func(tenant, currency string) bool {
+		return err == nil && currency == pays.Ceiling.Currency && tenants.Allows(tenant) && pays.Tenants.Allows(tenant)
+	}
 }
 
 // purchaseRules finds the Card a pay buys under, from the Cards in force.

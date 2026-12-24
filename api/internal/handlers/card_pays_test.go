@@ -30,7 +30,7 @@ func TestACardBuysWithoutAskingOnlyWhereKIFFPaysIt(t *testing.T) {
 	}
 	for name, opt := range map[string]MandatesOption{
 		"said of nobody":          func(*MandatesHandler) {},
-		"said of another account": WithMandatesCardPays(func(tenant string) bool { return tenant == "another" }),
+		"said of another account": WithMandatesCardPays(func(tenant, _ string) bool { return tenant == "another" }),
 	} {
 		r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, opt)
 		for _, c := range []map[string]any{within(), above()} {
@@ -43,7 +43,7 @@ func TestACardBuysWithoutAskingOnlyWhereKIFFPaysIt(t *testing.T) {
 			t.Errorf("%s, one that asks each time: %d %s", name, rr.Code, rr.Body.String())
 		}
 	}
-	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, WithMandatesCardPays(func(tenant string) bool { return tenant == admin().Tenant }))
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, WithMandatesCardPays(func(tenant, currency string) bool { return tenant == admin().Tenant && currency == "EUR" }))
 	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", above())
 	if rr.Code != http.StatusCreated {
 		t.Fatalf("the account KIFF pays for: %d %s", rr.Code, rr.Body.String())
