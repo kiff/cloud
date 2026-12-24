@@ -124,7 +124,7 @@ func TestABuyingRuleGoesAloneOnlyUpToTheirFigure(t *testing.T) {
 		month  int64
 		never  int64
 	}{
-		"up to €30, €200 a month":            {paid, Runs, []Limit{upTo, month}, 3000, 20000, 0},
+		"up to a figure, inside a total":     {paid, Runs, []Limit{upTo, month}, 3000, 20000, 0},
 		"and never one over €100":            {paid, Runs, []Limit{money(10000, Each, PastRefused), upTo, month}, 3000, 20000, 10000},
 		"on an account KIFF doesn't pay for": {nil, Runs, []Limit{upTo, month}, 0, 0, 0},
 		"in a currency it doesn't pay":       {func(string) bool { return false }, Runs, []Limit{upTo, month}, 0, 0, 0},
