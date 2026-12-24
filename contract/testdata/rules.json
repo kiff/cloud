@@ -237,6 +237,42 @@
         }
       ],
       "digest": "43e64b31d8c183eefa67cbe043d0b797a184cc728c8b43b4940bb463c4ba9086"
+    },
+    {
+      "name": "the same as the first, inside a total for 30 days",
+      "rules": [
+        {
+          "tool": "buy",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(total)",
+              "most": 3000,
+              "currency": "EUR",
+              "window": "each",
+              "past": "asks"
+            },
+            {
+              "of": "sum(total)",
+              "most": 20000,
+              "currency": "EUR",
+              "window": "rolling_30d",
+              "past": "asks"
+            }
+          ],
+          "purchase": {
+            "currency": "EUR",
+            "ways": [
+              "card_on_page",
+              "shop_system"
+            ],
+            "categories": [
+              "stationery_stores_office_and_school_supply_stores"
+            ]
+          }
+        }
+      ],
+      "digest": "874221d4caed5e6f3f2065af3132f2bd3db2c0aa27fddafb4b55785a2a77e2eb"
     }
   ]
 }

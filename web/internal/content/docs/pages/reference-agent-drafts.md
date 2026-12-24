@@ -77,11 +77,15 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
 - **A tool that pays a shop's checkout** (`browse_pay`) has a `purchase` in
   its rule, and no other tool does: `{"currency": "EUR", "ways":
   ["card_on_page"], "categories": [...]}`, the ways to pay in the person's
-  order and the kinds of shop. Its limits are `sum(total)` over `each` or
-  `calendar_day`, and `count` over `calendar_day` or `rolling_1h`. One Card
+  order and the kinds of shop. Its limits are `sum(total)` over `each`,
+  `calendar_day`, `rolling_7d` or `rolling_30d`, and `count` over
+  `calendar_day` or `rolling_1h`. One Card
   buys for an agent. **Every purchase asks,** whatever `each_call` says, and
   one past a figure on the Card is refused. So a figure past which the person
-  wants to be asked isn't on the Card, and `holds` leaves it out.
+  wants to be asked isn't on the Card, and `holds` leaves it out. A Card whose
+  purchase rule buys any of it without asking (`within_limits`, or
+  `asks_above` with `alone_up_to`) is refused by name, until KIFF pays what a
+  Card decides.
 - **The rules are the whole of what the agent may do.** A Card whose terms
   stand isn't written or signed again, a changed figure keeps what it has
   counted, and a Card no rule needs ends with the yes (`retires`).
