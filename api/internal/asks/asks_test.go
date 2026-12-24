@@ -219,6 +219,74 @@ func TestOneAskAtATimeAndThreeMissesPauseTheComputer(t *testing.T) {
 	}
 }
 
+// Invariant: a draft's confirm that its phone signed with Coach's list beside the asked version closes the computer's ask,
+// and no other difference does; a request that names an open ask and isn't the one asked must not act.
+// Category: authority
+// Attack: another version under a `coach`, a field more beside it, another route or phone, an empty `coach`
+// Refused: other_request (the ask stays open), no_such_ask, cancelled
+func TestAConfirmWithCoachAddedClosesItsAsk(t *testing.T) {
+	ctx := context.Background()
+	const confirm = "/v1/me/agent-drafts/drf_1/confirm"
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			c := Closer{Store: s}
+			t0 := time.Date(2026, 12, 24, 4, 0, 0, 0, time.UTC)
+			asked := []byte(`{"version":"v1","kinds":{"a":"read"}}`)
+			a := ask("a1", "dev_mac", t0)
+			a.Method, a.Path, a.Body, a.BodySHA256 = http.MethodPost, confirm, asked, BodySHA256(asked)
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			const good = `{"kinds": {"a": "read"}, "version": "v1", "coach": "sha256:l"}`
+			for _, try := range []struct{ tenant, phone, method, path, body, want string }{
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v2","kinds":{"a":"read"},"coach":"sha256:l"}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","kinds":{"a":"write"},"coach":"sha256:l"}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","coach":"sha256:l"}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","kinds":{"a":"read"},"coach":"sha256:l","more":1}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `{"version":"v1","kinds":{"a":"read"},"coach":""}`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm, `not json`, ClosedOther},
+				{"t1", "dev_phone", "POST", confirm + "?x=1", good, ClosedOther},
+				{"t1", "dev_phone", "POST", "/v1/me/agent-drafts/drf_2/confirm", good, ClosedOther},
+				{"t1", "dev_phone", "POST", "/v1/me/cards", good, ClosedOther},
+				{"t1", "dev_phone", "PUT", confirm, good, ClosedOther},
+				{"t1", "dev_other", "POST", confirm, good, ClosedNone},
+				{"t2", "dev_phone", "POST", confirm, good, ClosedNone},
+			} {
+				got, err := c.AnswerAsk(ctx, "a1", try.tenant, try.phone, ServiceKIFF, try.method, try.path, BodySHA256([]byte(try.body)), []byte(try.body), t0)
+				if err != nil || got != try.want {
+					t.Fatalf("%+v: %s %v", try, got, err)
+				}
+			}
+			if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusOpen {
+				t.Fatalf("something else closed the ask: %+v", got)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceTafs, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); got != ClosedOther {
+				t.Fatalf("the same at another service: %s", got)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), nil, t0); got != ClosedOther {
+				t.Fatalf("with its body not known: %s", got)
+			}
+			if got, err := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); err != nil || got != ClosedDone {
+				t.Fatalf("the asked confirm with coach added: %s %v", got, err)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); got != ClosedChanged {
+				t.Fatalf("a second time: %s", got)
+			}
+			a.ID, a.Status, a.EndedAt = "a2", StatusOpen, nil
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.Cancel(ctx, "a2", "t1", "dev_mac", t0); err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := c.AnswerAsk(ctx, "a2", "t1", "dev_phone", ServiceKIFF, "POST", confirm, BodySHA256([]byte(good)), []byte(good), t0); got != ClosedCancelled {
+				t.Fatalf("one its computer cancelled: %s", got)
+			}
+		})
+	}
+}
+
 // Invariant: an ask closes as done only for its phone, and only when the
 // signed request is the one asked; another phone neither declines nor closes
 // it; removing the phone or the computer ends its open asks.

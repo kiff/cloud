@@ -137,6 +137,12 @@ type lookedAt struct {
 	then func()
 }
 
+func (l lookedAt) AnswerAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, body []byte, now time.Time) (string, error) {
+	status, err := l.Closer.AnswerAsk(ctx, id, tenant, phone, service, method, path, bodySHA256, body, now)
+	l.then()
+	return status, err
+}
+
 func (l lookedAt) CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
 	status, err := l.Closer.CloseAsk(ctx, id, tenant, phone, service, method, path, bodySHA256, now)
 	l.then()
