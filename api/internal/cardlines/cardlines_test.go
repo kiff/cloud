@@ -4,6 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -166,5 +167,29 @@ func TestALineNamesTheAppsItSpeaksFor(t *testing.T) {
 		if got, err := Draw(c.tools); err != nil || !reflect.DeepEqual(got, append(c.want, rest...)) {
 			t.Errorf("%s:\n%+v %v\nwant\n%+v", name, got, err, append(c.want, rest...))
 		}
+	}
+}
+
+// What a few calls of several tools would let out is one line for each group, with the tools it's of: never a line for each
+// tool, which reads as if the tool itself were shut.
+func TestWhatLeavesIsSaidOnceForAGroup(t *testing.T) {
+	shop := func(name, category string, held, shut bool) Tool {
+		return Tool{Category: category, Action: name, Name: name, App: "Shop", Held: held, Shut: shut}
+	}
+	lines, err := Draw([]Tool{shop("Look up a charge", DataOut, false, true), shop("Refund", DataOut, true, false), shop("Look up an account", DataOut, false, true),
+		shop("Look up a charge", "read", false, false), shop("Look up an account", "read", true, false)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, l := range lines {
+		if l.Category == DataOut || l.Category == "read" {
+			got = append(got, l.Group+" "+l.Category+": "+l.Tool+" of "+strings.Join(l.Apps, "+")+" for "+strings.Join(l.Actions, "+"))
+		}
+	}
+	want := []string{"goes_ahead read: Look up a charge of Shop for look up a charge", "asks_first read: Look up an account of Shop for look up an account",
+		"asks_first data_out: Refund of Shop for refund", "cant data_out: Look up a charge, Look up an account of Shop for look up a charge+look up an account"}
+	if !slices.Equal(got, want) {
+		t.Errorf("drawn\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }

@@ -194,7 +194,9 @@ category, drawn by KIFF from the draft's Cards in the reader's language
 name the apps it's about, listed in `apps`, where KIFF knows the name of
 each. A change that takes something away is a line of its own, with `act`
 `delete`. Apps whose tools the Cards treat differently are told apart, and
-where one app's own tools differ, each tool has its line. KIFF draws
+where one app's own tools differ, each tool has its line. A `data_out`
+line is about the few calls of a tool that would let something or
+somebody out: it says that first, and then the tools it's about. KIFF draws
 each category the Cards open in the one group they make true, from the
 class it enforces for each tool and its own gate, read beside the
 agent's other Cards and the Cards in force, so no line says more or less
