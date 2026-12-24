@@ -316,3 +316,46 @@ func TestAChangedRuleKeepsWhatWasCounted(t *testing.T) {
 		t.Fatalf("a limit taken away ends its Card, and no other: %v", gone.Ends)
 	}
 }
+
+// Invariant: a total in all is held over its tools together, by KIFF's own decision, and goes on as its tools change
+// Category: money
+// Attack: 200 a day in all lets 200 go by each tool; a payment with no figure of its own isn't held by the total said under
+// another; or a tool taken out of it runs on by itself, and takes what it spent with it
+// Refused: past the total, whichever tool the money goes out by; what was spent stays in it, and the one taken out asks
+func TestATotalInAllIsHeldOverItsTools(t *testing.T) {
+	r := newRuled(t)
+	r.classes["send_invoice"] = tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount", AmountUnit: "EUR"}
+	inAll := func(most int64, with ...string) []cardrules.Limit {
+		l := cardrules.Limit{Of: "sum(amount)", Most: most, Currency: "EUR", Window: "calendar_day", Past: cardrules.PastRefused}
+		for _, w := range with {
+			l.With = append(l.With, cardrules.Other{Tool: w})
+		}
+		return []cardrules.Limit{l}
+	}
+	runs := func(tool string, limits []cardrules.Limit) cardrules.Rule {
+		return cardrules.Rule{Tool: tool, EachCall: cardrules.Runs, Limits: limits}
+	}
+	step := func(id, tool string, amount int64, want string) {
+		t.Helper()
+		if got := r.call(id, tool, amount); got != want {
+			t.Errorf("%s, %d by %s: %s, want %s", id, amount, tool, got, want)
+		}
+	}
+	r.sign(runs("refund_charge", inAll(20000, "send_invoice")), runs("send_invoice", nil))
+	step("a1", "refund_charge", 12000, itRuns)
+	step("a2", "send_invoice", 7000, itRuns)
+	step("a3", "send_invoice", 2000, itRefuses)
+	step("a4", "refund_charge", 1000, itRuns)
+	step("a5", "refund_charge", 1, itRefuses)
+
+	// The figure goes up, said under the other tool now: 20000 has gone today.
+	r.sign(runs("refund_charge", nil), runs("send_invoice", inAll(30000, "refund_charge")))
+	step("b1", "refund_charge", 9000, itRuns)
+	step("b2", "send_invoice", 2000, itRefuses)
+
+	// One is taken out, and has no total of its own: each of its payments asks, and what it spent stays in the other's.
+	r.sign(runs("refund_charge", inAll(30000)), runs("send_invoice", nil))
+	step("c1", "send_invoice", 100, itAsks)
+	step("c2", "refund_charge", 2000, itRefuses)
+	step("c3", "refund_charge", 1000, itRuns)
+}

@@ -292,14 +292,15 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 		t.Errorf("rules after that Card was revoked: %d %v", code, out)
 	}
 
-	// A Card whose total counts two tools together says what no rule does, and is never written over.
-	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "post_message"}, {Action: "read_charge"}},
+	// A Card that says more than a rule does is never written over.
+	m := mandate.Mandate{ID: "coachs", TenantID: "t1", Subject: "sam", Domain: gatewayDomain, OnExceed: mandate.OnExceedOwner,
+		Grants:     []mandate.Grant{{Action: "post_message", EntityStates: []string{"requested"}}},
 		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay}}}
 	if err := r.store.Issue(context.Background(), m, "owner"); err != nil {
 		t.Fatal(err)
 	}
 	if code, out := post("/v1/me/agent-drafts", map[string]any{"agent_id": "sam", "label": "Sam", "rules": rules(5000)}); code != http.StatusConflict || out["error"] != "card_not_a_rule" {
-		t.Errorf("rules over a Card whose total is of two tools: %d %v", code, out)
+		t.Errorf("rules over a Card that says more than a rule: %d %v", code, out)
 	}
 	if !slices.Contains(mapKeys(inForce()), "coachs") {
 		t.Error("the Card is gone")

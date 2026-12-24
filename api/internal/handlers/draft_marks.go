@@ -156,8 +156,7 @@ func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentd
 
 // sameFigure says whether a, a rule's limit, and b, one read from a Card, are the same: a Card holds the tool's own currency.
 func sameFigure(a, b cardrules.Limit) bool {
-	a.Currency, b.Currency = "", ""
-	return a == b
+	return a.Of == b.Of && a.Most == b.Most && a.Window == b.Window && a.Past == b.Past && a.Per == b.Per
 }
 
 // markedRules is what a draft's marks say of the account's own tools: the tools, and the limits, that were the assistant's idea.
@@ -202,12 +201,17 @@ func (m markedRules) has(action string, l cardrules.Limit) bool {
 	})
 }
 
+// hasAny is has for a limit that counts several tools: the mark is under the one whose rule says it.
+func (m markedRules) hasAny(actions []string, l cardrules.Limit) bool {
+	return slices.ContainsFunc(actions, func(a string) bool { return m.has(a, l) })
+}
+
 // markHeld marks what the Cards hold.
 func markHeld(held []heldTool, marks markedRules) {
 	for i := range held {
 		held[i].Suggested = marks.tools[strings.ToLower(held[i].Action)]
 		for j := range held[i].Limits {
-			held[i].Limits[j].Suggested = marks.has(held[i].Action, held[i].Limits[j].Limit)
+			held[i].Limits[j].Suggested = marks.hasAny(append([]string{held[i].Action}, held[i].Limits[j].With...), held[i].Limits[j].Limit)
 		}
 	}
 }
@@ -236,25 +240,25 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 				figures = append(figures, i)
 			}
 		}
-		var each bool
+		each := map[string]bool{} // by tool
 		var totals []bool
 		for _, held := range holds {
-			switch marked := held.Limit != nil && marks.has(held.Tool, *held.Limit); {
+			switch {
 			case held.Limit == nil:
 			case held.Limit.Window == cardrules.Each:
-				each = each || marked
+				each[strings.ToLower(held.Tool)] = each[strings.ToLower(held.Tool)] || marks.has(held.Tool, *held.Limit)
 			default:
-				totals = append(totals, marked)
+				totals = append(totals, marks.hasAny(held.Tools, *held.Limit))
 			}
 		}
 		for n, i := range figures {
+			marked := slices.Contains(totals, true)
 			if at := n - (len(figures) - len(totals)); at >= 0 {
-				if !totals[at] {
-					continue
-				}
-			} else if !each && !slices.Contains(totals, true) {
-				continue
-			} else if !each && len(holds) > len(totals) {
+				marked = totals[at]
+			} else if of, ok := each[strings.ToLower(terms[i].Action)]; ok {
+				marked = of
+			}
+			if !marked {
 				continue
 			}
 			was := terms[i].Words
