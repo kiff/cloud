@@ -85,7 +85,7 @@ func TestAgentDraftSaysKIFFsSafetyStopInWords(t *testing.T) {
 }
 
 // Two grants that read alike, on two Cards the owner confirms together, each
-// add their action in words; the terms a Card has now read on their own.
+// add their action in words, and so do the terms a Card has now.
 func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 	a := map[string]any{"grants": []any{map[string]any{"action": "refund", "title": "Write Stripe API data",
 		"per_action_max": []any{map[string]any{"quantity": "sum(amount)", "max": float64(4000), "unit": "USD", "scale": 2}}}},
@@ -99,7 +99,7 @@ func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 	if got := b["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · capture", "Write Stripe API data · capture: 1 call a day, then calls are refused"}) {
 		t.Errorf("second: %q", got)
 	}
-	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data"}) {
+	if got := a["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund"}) {
 		t.Errorf("now: %q", got)
 	}
 	if cardTitle("", wordsIn(langEN)) != "The taf's Card" || cardTitle("Rae", wordsIn(langEN)) != "Rae's Card" {
@@ -287,5 +287,11 @@ func TestAnUnchangedTotalReadsTheSameBeforeAndAfter(t *testing.T) {
 	want := []string{"Refund", "Refund: 3 calls a day, then calls are refused"}
 	if now, was := changed["lines"].([]string), changed["current"].(map[string]any)["lines"].([]string); !slices.Equal(now, want) || !slices.Equal(was, want) {
 		t.Errorf("now %q, was %q", now, was)
+	}
+	// So where the tool beside it has the same name, and each says its action too.
+	alike := map[string]any{"grants": []any{map[string]any{"action": "shop_b_refund", "title": "Refund"}}}
+	withLines([]map[string]any{changed, alike}, cardTools{}, false, wordsIn(langEN))
+	if now, was := changed["lines"].([]string), changed["current"].(map[string]any)["lines"].([]string); !slices.Equal(now, was) || now[0] == "Refund" {
+		t.Errorf("beside one of its name, now %q, was %q", now, was)
 	}
 }
