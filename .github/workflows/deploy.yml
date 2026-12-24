@@ -316,6 +316,8 @@ jobs:
       # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
       # their class; unset, none is, and each is irreversible as unknown.
       KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}
+      # Where Coach's own tools are, on one of those hosts ("-" or unset: no job's card offers them).
+      KIFF_COACH_URL: ${{ vars.KIFF_COACH_URL }}
       # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
       # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
       KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}

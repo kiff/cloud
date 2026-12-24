@@ -5,24 +5,46 @@ fingerprint over Coach's first batch and its Cards) gives Coach its tools. After
 signature, as when one takes another argument. A tool Coach gains later is asked for, behind the fingerprint, at the
 first thing that needs it. Each tool's Card is the person's to sign, always.
 
+A job's one yes can be that first consent ([below](#with-a-jobs-one-yes)).
+
 ## The list (`contract/coach.json`)
 
 - **Being on it gives no right.** It says which tools may be renewed, and how each is written; what an account gave is
   what it has connected.
 - It's KIFF's list, shared by the gateway and apps/api (`contract.CoachListed`). A tool goes on it only by a pull request
   to that file with the Security read, so tafs cloud alone can never widen it.
-- Only Coach's helping kinds are on it, each with its reason:
+- `with_job` marks the ones a job's yes gives, with each one's Card, its count a day, and what happens past it.
+- Each is on it with its reason and its kind:
   - `read`: it reads the account's tafs, runs, plans or a public page, and acts in nothing;
   - `draft`: it drafts a change, a door, labels, missions or the business notes, and nothing goes live without the person;
   - `trial`: it tries a version and sends nothing;
-  - `reduce`: it stops a run or pauses a schedule. Its Card asks the owner on every call, and lowering that is a widening.
-- **Never on it:** a tool that sends outside, moves money, deletes, shares data, acts in an app or makes a version live
-  (`version_install`, `taf_task`, `taf_results`, `app_act`).
+  - `reduce`: it stops a run or pauses a schedule;
+  - `act`: it hands a taf a task, resumes one, puts a version live, or sets where results go (`taf_task`, `taf_resume`,
+    `version_install`, `taf_results`).
+- The Card of a `reduce` or an `act` asks the owner on every call, and lowering that is a widening.
+- **Never on it:** a tool that sends outside, moves money, deletes, shares data or acts in an app (`app_act`).
+
+## With a job's one yes
+
+For a new job on an account that has none of Coach's tools, where KIFF knows their address (`KIFF_COACH_URL`, on one of the
+platform's control hosts):
+1. **The card shows them.** `GET /v1/me/agent-drafts/{id}?coach=1` adds `coach`: one line, what goes ahead with its count a
+   day, what asks first, and a `digest` of the whole list. An app that doesn't ask isn't offered it, and an account's or an
+   agent's key never is.
+2. **The confirm names it.** `coach: <digest>` in the confirm's body, which the approval key signs. A digest of any other list
+   answers `409 coach_changed`, and nothing is confirmed. Without it, the yes is to the job alone.
+3. **KIFF keeps the list as it was signed,** on the draft. `GET /v1/me/coach-given` answers the tools still to connect.
+4. **They're connected** with `POST /v1/connections/coach`, with no other signature: those tools alone, at `KIFF_COACH_URL`
+   alone, their permits for that address.
+5. **Their Cards are issued** with `POST /v1/me/coach-given/cards`, once every tool is there. It takes no term: they're the
+   ones in the kept list. A Card the account has already stays as it is.
+6. **Then it's carried out,** once. What the person takes away later never comes back by it, and a tool that joins KIFF's list
+   later isn't covered.
 
 ## Renewing what was given: `POST /v1/connections/coach` (gateway)
 
 The body is the same as `POST /v1/connections/batch`'s. Each connection must be:
-- on the list, and one the account gave: refused by name otherwise, and nothing else in the call is connected;
+- on the list, and one the account gave, or that a job's yes gave: refused by name otherwise, and nothing else in the call is connected;
 - connected as the tool of that name, with the list's read mark (read only for `read`);
 - the account's control server, in verify mode, never by a connector key;
 - at the one address where the account's listed Coach tools already are, on one of the platform's control hosts
