@@ -308,7 +308,7 @@ const noticeChangedMsg = "what callers must be told changed since this draft was
 // group and category, for the apps to head by group, with a line first for
 // each connection its approval makes (cs); nil when the draft has none or
 // KIFF has no words for one of them.
-func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
+func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	lines := keptLines(raw)
 	if len(lines) == 0 || noticeChanged(lines) {
 		return nil
@@ -317,7 +317,7 @@ func categoryLinesView(raw json.RawMessage, cs []agentdrafts.Connect, titles map
 	if err != nil {
 		return nil
 	}
-	out := connectionLines(cs, titles, w)
+	out := connectionLines(cs, titles, classes, w)
 	if len(out) != len(cs) {
 		return nil
 	}
