@@ -2064,7 +2064,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// planque's first key for an account, at the first signature of a device of theirs.
 		if first, ok := deps.apiKeyStore.(auth.FirstConnectorStore); ok && members != nil && deps.tenantStore != nil {
 			(&handlers.PlanqueKeyHandler{Secret: os.Getenv(envPlanqueSecret), URLs: splitCSV(os.Getenv(envPlanqueURLs)), Devices: deps.deviceStore,
-				Members: members, Sessions: deps.devSessionStore, Keys: first, Accounts: tenant.ErasingAccounts{Store: deps.tenantStore},
+				Members: members, Sessions: deps.devSessionStore, Keys: first, Record: memberSvc, Accounts: tenant.ErasingAccounts{Store: deps.tenantStore},
 				Made: deps.signedRequests, Restriction: keyRestriction, Logger: deps.logger}).RegisterPublic(mux)
 		}
 		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)

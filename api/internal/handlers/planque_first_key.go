@@ -47,6 +47,8 @@ type PlanqueKeyHandler struct {
 	Members  auth.Memberships
 	Sessions auth.DeveloperSessionStore
 	Keys     auth.FirstConnectorStore
+	// Record writes a key down in the account's own record, with the device it was given for: none is given that isn't.
+	Record PlanqueKeyRecord
 	// Accounts says that an account is being deleted.
 	Accounts auth.AccountStates
 	// Made has each message that was sent here, so one makes one key.
@@ -57,9 +59,22 @@ type PlanqueKeyHandler struct {
 	Now         func() time.Time
 }
 
+// PlanqueKeyRecord is the account's record of a key given to planque, in the place of those it never received.
+type PlanqueKeyRecord interface {
+	RecordPlanqueKeyGiven(ctx context.Context, tenant, subject, device, key string, inPlaceOf []string) error
+}
+
+// planqueKeyFresh is how far from KIFF's clock a signature may be that gives a key, and planque's own: a minute, and not what
+// other signatures of a device have (auth.MaxAnswerSkew). planque asks as it receives the request, so a real one is seconds
+// old, and one dated ahead can't be kept for later.
+const planqueKeyFresh = time.Minute
+
+// planqueKeyOnItsWay is how long one just given may take to be with planque, which asks who it is at once.
+const planqueKeyOnItsWay = 15 * time.Second
+
 // RegisterPublic attaches the route where everything it reads is there: planque's signature is its door.
 func (h *PlanqueKeyHandler) RegisterPublic(mux *http.ServeMux) {
-	if h.Secret == "" || len(h.URLs) == 0 || h.Devices == nil || h.Members == nil || h.Sessions == nil || h.Keys == nil || h.Accounts == nil || h.Made == nil {
+	if h.Secret == "" || len(h.URLs) == 0 || h.Devices == nil || h.Members == nil || h.Sessions == nil || h.Keys == nil || h.Record == nil || h.Accounts == nil || h.Made == nil {
 		return
 	}
 	if h.Now == nil {
@@ -109,14 +124,24 @@ func (h *PlanqueKeyHandler) give(w http.ResponseWriter, r *http.Request) {
 			writeServerError(w, r, http.StatusInternalServerError, err)
 			return
 		}
-		err = h.Keys.InsertFirstConnector(r.Context(), auth.APIKeyRecord{ID: ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(),
-			Tenant: req.Account, Subject: d.Subject, Label: auth.PlanqueKeyLabel, Roles: []string{auth.RoleConnector}, KeyHash: gen.Hash, CreatedAt: now})
+		id := ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String()
+		ended, err := h.Keys.InsertFirstConnector(r.Context(), auth.APIKeyRecord{ID: id, Tenant: req.Account, Subject: d.Subject,
+			Label: auth.PlanqueKeyLabel, Roles: []string{auth.RoleConnector}, KeyHash: gen.Hash, CreatedAt: now}, now.Add(-planqueKeyOnItsWay))
 		switch {
 		case errors.Is(err, auth.ErrConnectorBefore):
 			reason = "key_before"
+		case errors.Is(err, auth.ErrConnectorJustMade): // planque asks again, and by then has it, or another is made
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "key_just_made"})
+			return
 		case err != nil:
 			writeServerError(w, r, http.StatusServiceUnavailable, err)
 			return
+		default:
+			// Not written down, it isn't given: nobody has it, and the next asking ends it and names it.
+			if err := h.Record.RecordPlanqueKeyGiven(r.Context(), req.Account, d.Subject, d.ID, id, ended); err != nil {
+				writeServerError(w, r, http.StatusServiceUnavailable, err)
+				return
+			}
 		}
 	}
 	if reason != "" {
@@ -132,7 +157,7 @@ func (h *PlanqueKeyHandler) give(w http.ResponseWriter, r *http.Request) {
 func (h *PlanqueKeyHandler) signedByPlanque(r *http.Request, body []byte, now time.Time) bool {
 	id, ts := r.Header.Get("Planque-Request-Id"), r.Header.Get("Planque-Request-Timestamp")
 	at, err := strconv.ParseInt(ts, 10, 64)
-	if err != nil || id == "" || len(id) > 256 || now.Sub(time.Unix(at, 0)).Abs() > auth.MaxAnswerSkew {
+	if err != nil || id == "" || len(id) > 256 || now.Sub(time.Unix(at, 0)).Abs() > planqueKeyFresh {
 		return false
 	}
 	mac := hmac.New(sha256.New, []byte(h.Secret))
@@ -150,7 +175,7 @@ func (h *PlanqueKeyHandler) firstAct(ctx context.Context, account, device string
 		lines[2] != account || !strings.HasPrefix(lines[4], "/v1/accounts/"+account+"/") {
 		return none, "not_this_account", nil
 	}
-	if at, err := time.Parse(time.RFC3339, lines[6]); err != nil || now.Sub(at).Abs() > auth.MaxAnswerSkew {
+	if at, err := time.Parse(time.RFC3339, lines[6]); err != nil || now.Sub(at).Abs() > planqueKeyFresh {
 		return none, "signed_at_out_of_range", nil
 	}
 	if gone, err := h.Accounts.Erasing(ctx, account); err != nil {
@@ -174,7 +199,7 @@ func (h *PlanqueKeyHandler) firstAct(ctx context.Context, account, device string
 		return none, "view_only", nil
 	}
 	used := sha256.Sum256(append([]byte("planque-key\n"+d.ID+"\n"), message...))
-	if fresh, err := h.Made.Use(ctx, used[:], now, now.Add(2*auth.MaxAnswerSkew)); err != nil {
+	if fresh, err := h.Made.Use(ctx, used[:], now, now.Add(2*planqueKeyFresh)); err != nil {
 		return none, "", err
 	} else if !fresh {
 		return none, "signature_replayed", nil

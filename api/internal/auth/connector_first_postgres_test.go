@@ -3,6 +3,7 @@ package auth_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"strconv"
 	"sync"
 	"testing"
@@ -32,6 +33,10 @@ func TestPostgresAnAccountHasOneFirstConnector(t *testing.T) {
 		}
 		return keys
 	}
+	insert := func(r auth.APIKeyRecord) error {
+		_, err := store.InsertFirstConnector(ctx, r, r.CreatedAt.Add(-15*time.Second))
+		return err
+	}
 	for range 10 {
 		account := tenant.NewID()
 		seedTenant(t, pool, account)
@@ -39,7 +44,7 @@ func TestPostgresAnAccountHasOneFirstConnector(t *testing.T) {
 		for range 8 {
 			r := rec(account)
 			wg.Go(func() {
-				if err := store.InsertFirstConnector(ctx, r); err != nil && !errors.Is(err, auth.ErrConnectorBefore) {
+				if err := insert(r); err != nil && !errors.Is(err, auth.ErrConnectorJustMade) {
 					t.Error(err)
 				}
 			})
@@ -57,26 +62,34 @@ func TestPostgresAnAccountHasOneFirstConnector(t *testing.T) {
 	if err := store.Insert(ctx, agent); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.InsertFirstConnector(ctx, agent); err == nil {
+	if err := insert(agent); err == nil {
 		t.Error("an agent's key went in as a connector's")
 	}
-	if err := store.InsertFirstConnector(ctx, rec(account)); err != nil {
+	first := rec(account)
+	if err := insert(first); err != nil {
 		t.Fatal(err)
 	}
 	last := rec(account)
-	if err := store.InsertFirstConnector(ctx, last); err != nil {
-		t.Fatalf("after one nobody got: %v", err)
+	if err := insert(last); !errors.Is(err, auth.ErrConnectorJustMade) {
+		t.Fatalf("beside one on its way: %v", err)
+	}
+	ended, err := store.InsertFirstConnector(ctx, last, last.CreatedAt.Add(time.Second))
+	if err != nil || !slices.Equal(ended, []string{first.ID}) {
+		t.Fatalf("after one nobody got: %v %v", ended, err)
+	}
+	if k, err := store.GetByHash(ctx, first.KeyHash); !errors.Is(err, auth.ErrAPIKeyRevoked) || k.ID != first.ID || k.Label != auth.PlanqueKeyLostLabel {
+		t.Errorf("the lost one's row: %+v %v", k, err)
 	}
 	if err := store.Touch(ctx, last.ID, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.InsertFirstConnector(ctx, rec(account)); !errors.Is(err, auth.ErrConnectorBefore) {
+	if err := insert(rec(account)); !errors.Is(err, auth.ErrConnectorBefore) {
 		t.Errorf("beside one in use: %v", err)
 	}
 	if err := store.Revoke(ctx, last.ID, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.InsertFirstConnector(ctx, rec(account)); !errors.Is(err, auth.ErrConnectorBefore) {
+	if err := insert(rec(account)); !errors.Is(err, auth.ErrConnectorBefore) {
 		t.Errorf("after one was taken away: %v", err)
 	}
 	if keys := live(account); len(keys) != 1 || keys[0].ID != agent.ID {
@@ -91,7 +104,7 @@ func TestPostgresAnAccountHasOneFirstConnector(t *testing.T) {
 	if err := store.Insert(ctx, hand); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.InsertFirstConnector(ctx, rec(byHand)); !errors.Is(err, auth.ErrConnectorBefore) || len(live(byHand)) != 1 {
+	if err := insert(rec(byHand)); !errors.Is(err, auth.ErrConnectorBefore) || len(live(byHand)) != 1 {
 		t.Errorf("beside one made by hand: %v", err)
 	}
 }
