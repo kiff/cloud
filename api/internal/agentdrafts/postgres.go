@@ -36,7 +36,7 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested`
+replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, withdrawn_by, withdrawn_at`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
@@ -45,7 +45,7 @@ func scan(row pgx.Row) (D, error) {
 	var replacesDraft, replacesVersion string
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested)
+		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &d.WithdrawnBy, &d.WithdrawnAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -397,7 +397,7 @@ WHERE tenant_id = $1 AND id = $2 AND status = 'claimed' AND key_id = ''`, tenant
 	return err
 }
 
-func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, error) {
+func (p *PostgresStore) Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error) {
 	tx, err := p.pool.Begin(ctx)
 	if err != nil {
 		return D{}, err
@@ -419,7 +419,9 @@ func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, er
 	default:
 		return D{}, ErrState
 	}
-	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET status = $3 WHERE tenant_id = $1 AND id = $2`, tenantID, id, string(to)); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET status = $3,
+    withdrawn_by = CASE WHEN withdrawn_at IS NULL THEN $4 ELSE withdrawn_by END, withdrawn_at = COALESCE(withdrawn_at, $5)
+WHERE tenant_id = $1 AND id = $2`, tenantID, id, string(to), by, at.UTC()); err != nil {
 		return D{}, err
 	}
 	return d, tx.Commit(ctx)

@@ -70,7 +70,7 @@ func checkWaiting(t *testing.T, s agentdrafts.Store, tenantID, otherTenant strin
 	if got, err := s.SignedToWait(ctx, otherTenant, "a-drf_s_signed"); err != nil || got {
 		t.Errorf("another account's draft: %v %v", got, err)
 	}
-	if _, err := s.Discard(ctx, tenantID, "drf_w_discarded"); err != nil {
+	if _, err := s.Discard(ctx, tenantID, "drf_w_discarded", "ana", now); err != nil {
 		t.Fatal(err)
 	}
 	got, err := s.Waiting(ctx, tenantID, now)

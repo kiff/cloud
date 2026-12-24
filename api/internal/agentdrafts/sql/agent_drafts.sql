@@ -86,3 +86,8 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rules_digest TEXT N
 -- until it's said, on its owner's own session.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rule_actions JSONB NULL;
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS suggested JSONB NULL;
+
+-- Who discarded the draft, and when: a no is kept with whose it was, as a yes is (confirmed_by). '' and NULL for one nobody
+-- discarded, and for one discarded before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ NULL;

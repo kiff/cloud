@@ -179,3 +179,63 @@ func TestAComputerThatSignedAndWasRefusedIsNotToldToSign(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a service that has KIFF check a signature hears from KIFF how its person goes on, and keeps no list of its own
+// Category: ux
+// Attack: tafs cloud or the gateway asks about a request nobody signed, from a computer and from a phone, for each route it has KIFF check, and for one KIFF doesn't know
+// Refused: each with the word of the route's own line; one that isn't named is never asked for
+func TestAServicesCheckSaysHowToGoOn(t *testing.T) {
+	r := newAskRig(t)
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings)
+	NewDeviceSignatureHandler(nil).WithGoOn(h.GoOnChecked).Register(r.mux)
+	policed := auth.DefaultRoutePolicy().WithGoOn(h.GoOn).Wrap(r.mux)
+	check := func(id auth.Identity, method, uri string, more string) (int, map[string]any) {
+		t.Helper()
+		body := `{"method":"` + method + `","uri":"` + uri + `","body_sha256":"` + asks.BodySHA256(nil) + `"` + more + `}`
+		rr := serve(policed, id, http.MethodPost, "/v1/me/device-signature", body, nil)
+		out := map[string]any{}
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return rr.Code, out
+	}
+	n := 0
+	for _, route := range signedroutes.All {
+		if route.By != signedroutes.ByCheck {
+			continue
+		}
+		n++
+		want := auth.GoOnOnPhone
+		if route.Ask.Is(signedroutes.AskYes) {
+			want = auth.GoOnAsk
+		}
+		method, path := route.MethodAndPath()
+		path = strings.NewReplacer("{taf}", "taf_1", "{n}", "2").Replace(path)
+		if code, got := check(mac(), method, path, ""); code != http.StatusForbidden || got["error"] != "view_only" || got["go_on"] != want {
+			t.Errorf("%s, from a computer: %d %v, want %s", route.Pattern, code, got, want)
+		}
+		if code, got := check(phone(), method, path+"?x=1", ""); code != http.StatusForbidden || got["error"] != "signature_required" || got["go_on"] != auth.GoOnSign {
+			t.Errorf("%s, from the phone: %d %v", route.Pattern, code, got)
+		}
+	}
+	if n < 6 {
+		t.Fatalf("%d routes checked for a service", n)
+	}
+	// A route of theirs that KIFF doesn't know, and one of KIFF's own, which no service has checked.
+	for _, path := range []string{"/v1/tafs/taf_1/doors/3/keys", "/v1/resume"} {
+		if code, got := check(mac(), "POST", path, ""); code != http.StatusForbidden || got["go_on"] != auth.GoOnOnPhone {
+			t.Errorf("%s: %d %v", path, code, got)
+		}
+	}
+	// What isn't a request says nothing more than before, and both proofs at once are no request.
+	if code, got := check(mac(), "GET", "/v1/resume", ""); code != http.StatusForbidden || got["go_on"] != nil {
+		t.Errorf("a read: %d %v", code, got)
+	}
+	if code, _ := check(phone(), "POST", "/v1/tafs/taf_1/versions/2/live", `,"signature":"a","passkey":"b"`); code != http.StatusBadRequest {
+		t.Errorf("both: %d", code)
+	}
+	if err := r.devices.Revoke(t.Context(), askPhone, r.now); err != nil {
+		t.Fatal(err)
+	}
+	if _, got := check(mac(), "POST", "/v1/tafs/taf_1/versions/2/live", ""); got["go_on"] != auth.GoOnAddPhone {
+		t.Errorf("its phone removed: %v", got)
+	}
+}

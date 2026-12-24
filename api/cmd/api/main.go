@@ -2021,6 +2021,7 @@ func newRouter(deps routerDeps) http.Handler {
 				deviceAuth.WithUnpairedAsks(asksHandler.AsksAsUnpaired)
 			}
 			asksHandler.Register(authed)
+			sigs.WithGoOn(asksHandler.GoOnChecked)
 		}
 		sigs.Register(authed)
 		// Coach's listed tools, connected with no new signature once the

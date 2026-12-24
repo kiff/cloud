@@ -125,7 +125,7 @@ func checkReplaces(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 				_, err = s.Finish(ctx, tenantID, d.ID)
 			}
 		} else {
-			_, err = s.Discard(ctx, tenantID, d.ID)
+			_, err = s.Discard(ctx, tenantID, d.ID, "ana", now)
 		}
 		if err != nil {
 			t.Fatal(err)
