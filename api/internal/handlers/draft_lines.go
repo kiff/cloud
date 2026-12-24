@@ -315,7 +315,7 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[st
 		return nil
 	}
 	cs, lines := d.Connects, keptLines(d.Lines)
-	if len(d.Lines) == 0 && len(hands) > 0 {
+	if len(d.Lines) == 0 && len(d.Connects) == 0 && len(hands) > 0 {
 		return hands // an agent with no tools of its own, whose work goes on to another
 	}
 	if len(lines) == 0 || noticeChanged(lines) {
