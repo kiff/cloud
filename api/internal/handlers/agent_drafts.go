@@ -1197,7 +1197,8 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	b, _ := json.Marshal(drawn)
 	classes, _ := h.toolClassesRead(r, tenantID)
 	d.Lines = b
-	if lines := categoryLinesView(d, h.toolTitles(r, tenantID), classes, wordsIn(replyLanguage(r))); lines != nil {
+	titles := titlesNamed(h.toolTitles(r, tenantID), d.ToolNames) // as the stored draft's
+	if lines := categoryLinesView(d, titles, classes, wordsIn(replyLanguage(r))); lines != nil {
 		v["category_lines"] = lines
 	}
 	return b
