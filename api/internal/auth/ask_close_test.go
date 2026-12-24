@@ -102,6 +102,27 @@ func TestTheConfirmSignedWithCoachClosesTheAsk(t *testing.T) {
 	}
 }
 
+type unreadAsk struct{ askCalls }
+
+func (c *unreadAsk) AnswerAsk(context.Context, string, string, string, string, string, string, string, []byte, time.Time) (string, error) {
+	return "", errors.New("down")
+}
+
+// Invariant: a request whose ask can't be read doesn't run: nobody knows whether it's what the computer asked for.
+// Category: authority
+// Attack: the store fails for a moment, and another request goes through under an open ask's name
+// Refused: 503 ask_unavailable
+func TestARequestWhoseAskCantBeReadDoesntRun(t *testing.T) {
+	r := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", strings.NewReader(`{"version":"v1"}`))
+	r.Header.Set(AskHeader, "ask_1")
+	w := httptest.NewRecorder()
+	id := Identity{Tenant: "t1", Subject: "user_1", DeviceID: "dev_phone"}
+	if DefaultRoutePolicy().WithAsks(&unreadAsk{}).closeAsk(w, r, id, SignedWith{Key: KeyCritical}) || w.Code != http.StatusServiceUnavailable ||
+		!strings.Contains(w.Body.String(), "ask_unavailable") {
+		t.Fatalf("it runs, or says %d %s", w.Code, w.Body)
+	}
+}
+
 type cancelledAsk struct{ askCalls }
 
 func (c *cancelledAsk) Cancelled(context.Context, string, string, string, time.Time) (bool, error) {

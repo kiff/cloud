@@ -118,7 +118,8 @@ func (p *RoutePolicy) WithAsks(closer AskCloser) *RoutePolicy {
 // verified the request's signature. Only the approval itself closes one (the
 // approval key's signature, or the passkey's assertion, never a window's
 // tap): each ask is one act and one signature. It stops a request whose ask
-// the computer cancelled, and one that isn't what its open ask asked for; any
+// the computer cancelled, one that isn't what its open ask asked for, and one
+// whose ask can't be read; any
 // other runs as the phone's own act, signed for what it is. It tells the phone
 // how the ask went (AskStatusHeader).
 func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) bool {
@@ -159,8 +160,10 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 	sum := sha256.Sum256(body)
 	status, err := p.asks.AnswerAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), body, now)
 	if err != nil {
+		// Not known whether this is what the computer asked for: it doesn't run.
 		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))
-		return true
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return false
 	}
 	w.Header().Set(AskStatusHeader, status)
 	// The cancel landed between the read above and the close: the close

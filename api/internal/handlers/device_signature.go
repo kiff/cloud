@@ -257,8 +257,8 @@ type signedAsk struct{ id, method, uri, bodySHA256 string }
 // closeAsk closes the ask a request names, once its signature is accepted:
 // only an approval closes one (the approval key, or the passkey's assertion;
 // never a window's tap), and only when the request is the one asked. Its
-// answer is the answer's `ask`; a failure to read the asks is said so, and the
-// signature still stands.
+// answer is the answer's `ask`; a failure to read the asks is "unavailable",
+// and then nothing is granted.
 func (h *DeviceSignatureHandler) closeAsk(r *http.Request, id auth.Identity, key string, window map[string]any, a signedAsk, now time.Time) string {
 	if a.id == "" || h.asks == nil {
 		return ""
@@ -298,6 +298,11 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 	if askStatus == asks.ClosedCancelled {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_cancelled", "ask": asks.StatusCancelled,
 			"detail": "the computer cancelled this ask: nothing was sent"})
+		return
+	}
+	// Not known whether this is what the computer asked for: nothing is granted.
+	if askStatus == "unavailable" {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
 		return
 	}
 	// One ask, one act: the service gets nothing for another request than the one its open ask asked for.
