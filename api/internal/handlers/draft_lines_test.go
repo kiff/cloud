@@ -57,7 +57,7 @@ func TestADraftsLinesAreKIFFsKeptAndVersioned(t *testing.T) {
 	if err != nil || len(stored.Lines) == 0 || strings.Contains(string(stored.Lines), "Never") {
 		t.Fatalf("the lines kept: %v %s", err, stored.Lines)
 	}
-	if v := d["version"].(string); v != agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines) {
+	if v := d["version"].(string); v != agentdrafts.VersionNaming(agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines), stored.ToolNames) || len(stored.ToolNames) == 0 {
 		t.Errorf("the version doesn't name the lines: %s", v)
 	}
 }

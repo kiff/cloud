@@ -531,6 +531,10 @@ type AgentCard struct {
 	// OwnList: the agent is a taf, which keeps its own list of items with no
 	// Card. False from an API that doesn't say.
 	OwnList bool `json:"own_list"`
+	// ToolNames is, for each of the agent's tools that has the same tool of the
+	// same app beside it, for another account, the name its person signed it by:
+	// "" where that isn't known. Empty for an agent with one account of each app.
+	ToolNames map[string]string `json:"tool_names,omitempty"`
 }
 
 // Card is one Card in an AgentCard.

@@ -3,6 +3,7 @@ airtable	AIRTABLE_GET_ATTACHMENT_INFO	in url
 asana	ASANA_GET_ATTACHMENT	in download_url, in view_url, kept permanent_url
 asana	ASANA_GET_TASK_ATTACHMENTS	in download_url, in view_url, kept permanent_url
 attio	ATTIO_GET_CALL_RECORDING	in video_url, kept web_url
+bexio	BEXIO_DOWNLOAD_FILE	signed
 bexio	BEXIO_GET_INVOICE	in network_link
 bexio	BEXIO_GET_INVOICE_PDF	signed
 bexio	BEXIO_GET_INVOICE_REMINDER_PDF	signed
@@ -11,6 +12,7 @@ bexio	BEXIO_GET_QUOTE	in network_link
 bexio	BEXIO_LIST_INVOICES	in network_link
 bexio	BEXIO_LIST_ORDERS	in network_link
 bexio	BEXIO_LIST_QUOTES	in network_link
+bexio	BEXIO_PREVIEW_FILE	signed
 bexio	BEXIO_SEARCH_INVOICES	in network_link
 bexio	BEXIO_SEARCH_ORDERS	in network_link
 bexio	BEXIO_SEARCH_QUOTES	in network_link
@@ -119,6 +121,7 @@ intercom	INTERCOM_LIST_CONVERSATIONS	in attachments.url, kept pages
 intercom	INTERCOM_SEARCH_CONVERSATIONS	in attachments.url, kept pages
 intercom	INTERCOM_SEARCH_TICKETS	in attachments.url, in ticket_attributes.url, kept pages
 jira	JIRA_GET_ATTACHMENT	signed
+lexoffice	LEXOFFICE_DOWNLOAD_FILE	signed
 linkedin	LINKEDIN_GET_IMAGE	in downloadUrl
 linkedin	LINKEDIN_GET_IMAGES	in downloadUrl
 linkedin	LINKEDIN_GET_VIDEOS	in downloadUrl, in thumbnail
@@ -186,6 +189,8 @@ salesforce	SALESFORCE_DOWNLOAD_FILE_RENDITION	signed
 salesforce	SALESFORCE_GET_ENHANCED_NOTE_CONTENT	signed
 salesforce	SALESFORCE_GET_FILE_CONTENT	signed
 salesforce	SALESFORCE_GET_RICH_TEXT_IMAGE	signed
+sevdesk	SEVDESK_DOWNLOAD_DOCUMENT	signed
+sevdesk	SEVDESK_RENDER_INVOICE	signed
 shopify	SHOPIFY_GET_CUSTOMER_ORDERS	in order_status_url, in token, in checkout_token, in cart_token, in receipt, in landing_site, in referring_site
 shopify	SHOPIFY_GET_DRAFT_ORDER	in invoice_url, in order_status_url, in token, in checkout_token, in cart_token, in landing_site, in referring_site
 shopify	SHOPIFY_GET_ORDER	in order_status_url, in token, in checkout_token, in cart_token, in receipt, in landing_site, in referring_site
