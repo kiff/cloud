@@ -648,6 +648,46 @@ func TestACardThatIsNoRulesStandsWhenTheRulesChange(t *testing.T) {
 	}
 }
 
+// Invariant: on a Card with two limits, the mark of the assistant's idea is on the figure it's of, and on no other
+// Category: truth
+// Attack: the assistant raises the figure for each payment, and the day's, which its owner gave, reads as its idea too; or
+// the other way round, and the one that was its idea reads as theirs
+// Refused: each figure's line has its own mark or none, though one Card holds both
+func TestAMarkIsOnItsOwnFigureOfTwo(t *testing.T) {
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
+	for at, want := range [][2]bool{{true, false}, {false, true}} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: rulesYAML}, WithMandatesToolTitles(classedTools{
+			"refund_charge": {Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"}}))
+		if err := r.store.Issue(t.Context(), mandate.Mandate{ID: "both", TenantID: "t1", Subject: "rae", Domain: gatewayDomain, OnExceed: mandate.OnExceedRefuse,
+			Grants:     []mandate.Grant{{Action: "refund_charge", Opens: []mandate.Opening{{Class: mandate.ClassMoney, Within: true}}, PerAction: []mandate.PerActionLimit{{Quantity: sum, Max: 5000}}}},
+			Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 20000, Window: mandate.WindowCalendarDay}}}, "owner"); err != nil {
+			t.Fatal(err)
+		}
+		limit := func(most int, window string) map[string]any {
+			return map[string]any{"of": "sum(amount)", "most": most, "currency": "EUR", "window": window, "past": "refused"}
+		}
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae",
+			"rules":     []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": []any{limit(8000, "each"), limit(30000, "calendar_day")}}},
+			"actions":   []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"}},
+			"suggested": []any{map[string]any{"tool": "refund_charge", "limit": at}}})
+		var out struct {
+			Cards []struct {
+				ID    string   `json:"id"`
+				Lines []string `json:"lines"`
+			} `json:"cards"`
+		}
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK || len(out.Cards) != 1 || out.Cards[0].ID != "both" {
+			t.Fatalf("%d %s", rr.Code, rr.Body)
+		}
+		for i, figure := range []string{"€80", "€300"} {
+			line := slices.IndexFunc(out.Cards[0].Lines, func(l string) bool { return strings.Contains(l, figure) })
+			if line < 0 || strings.Contains(out.Cards[0].Lines[line], "suggestion") != want[i] {
+				t.Errorf("limit %d was the assistant's idea: the line of %s in %q", at, figure, out.Cards[0].Lines)
+			}
+		}
+	}
+}
+
 // cardIn is the account's Card id, as it stands.
 func cardIn(t *testing.T, r *draftRig, id string) (mandate.Mandate, bool) {
 	t.Helper()
