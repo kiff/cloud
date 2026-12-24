@@ -38,16 +38,21 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 	if err := runBrowserLock(ctx, tx, r.Tenant, r.Run); err != nil {
 		return RunEntry{}, false, err
 	}
+	held, err := dropMakingHold(ctx, tx, r)
+	if err != nil {
+		return RunEntry{}, false, err
+	}
+	r.OnKIFF = held || r.Setup && r.NoPlan
 	e := ClassifyRun(r, spent)
 	tag, err := tx.Exec(ctx, `
 		INSERT INTO cloud_meta.billable_runs (tenant_id, run_id, agent_id, runtime_agent, setup, trigger, source,
 		       requester_kind, asked_by, started_at, ended_at, cost_micro_usd, turns, status, stop, failed,
-		       refused, declined, kept_until, counted, free, credits, no_plan)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
+		       refused, declined, kept_until, counted, free, credits, no_plan, on_kiff)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)
 		ON CONFLICT (tenant_id, run_id) DO NOTHING`,
 		e.Tenant, e.Run, e.Agent, e.RuntimeAgent, e.Setup, e.Trigger, e.Source, e.RequesterKind, e.AskedBy,
 		e.Started.UTC(), e.Ended.UTC(), e.CostMicroUSD, e.Turns, e.Status, e.Stop, e.Failed,
-		e.Refused, e.Declined, utcOrNil(e.KeptUntil), e.Counted, e.Free, e.Credits, e.NoPlan)
+		e.Refused, e.Declined, utcOrNil(e.KeptUntil), e.Counted, e.Free, e.Credits, e.NoPlan, e.OnKIFF)
 	if err != nil {
 		return RunEntry{}, false, fmt.Errorf("meter: keep run %s: %w", e.Run, err)
 	}

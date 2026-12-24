@@ -97,6 +97,8 @@ var cloudMetaErased = []string{
 	"call_requesters",
 	// Each run of a taf or of Coach that used AI, and its credits.
 	"billable_runs",
+	// What each run going at KIFF's cost may still cost.
+	"making_holds",
 	// Each voice call's hold (its seconds), and the periods' counts of
 	// included voice seconds.
 	"voice_holds",

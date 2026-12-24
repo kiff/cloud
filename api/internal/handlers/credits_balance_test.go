@@ -7,6 +7,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -141,7 +142,13 @@ func TestTheBalanceInTheCreditsRead(t *testing.T) {
 
 func (r *creditsRig) allowance(who auth.Identity) (int, map[string]any) {
 	r.t.Helper()
-	rr := serve(r.mux, who, http.MethodGet, "/v1/me/credits/allowance", "", nil)
+	return r.allowanceFor(who, "?run=run-1")
+}
+
+// allowanceFor asks with the query the runtime sends: "" before it named runs.
+func (r *creditsRig) allowanceFor(who auth.Identity, query string) (int, map[string]any) {
+	r.t.Helper()
+	rr := serve(r.mux, who, http.MethodGet, "/v1/me/credits/allowance"+query, "", nil)
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	return rr.Code, out
@@ -149,8 +156,8 @@ func (r *creditsRig) allowance(who auth.Identity) (int, map[string]any) {
 
 // A taf's runtime asks before each run with the taf's key: allowed while the
 // balance lasts, refused with why once it waits. Setup's key gets Coach's
-// rules: within its fair use it doesn't wait while a plan runs, and with no
-// plan it has a small allowance of its own. Only an agent's key asks, for a
+// rules: within its fair use it doesn't wait while a plan runs, and past it, or
+// with no plan, it goes on at KIFF's cost, up to the day's ceiling. Only an agent's key asks, for a
 // taf of the account or Setup.
 func TestTheAllowance(t *testing.T) {
 	r := newCreditsRig(t)
@@ -165,8 +172,16 @@ func TestTheAllowance(t *testing.T) {
 		t.Fatalf("Coach in its fair use, used up: %v", out)
 	}
 	r.ledger.setupSpent = meter.SetupAllowanceMicroUSD
-	if _, out := r.allowance(r.setup()); out["allowed"] != false || out["why"] != meter.WhyUsedUp {
-		t.Fatalf("Coach past its fair use, used up: %v", out)
+	if len(r.ledger.held) != 0 {
+		t.Fatalf("within its fair use, nothing of the ceiling is taken: %v", r.ledger.held)
+	}
+	r.ledger.hold = meter.MakingHold{MicroUSD: 6_000_000}
+	if _, out := r.allowance(r.setup()); out["allowed"] != true || out["left_micro_usd"] != float64(6_000_000) {
+		t.Fatalf("Coach past its fair use, used up, at KIFF's cost: %v", out)
+	}
+	r.ledger.hold = meter.MakingHold{}
+	if _, out := r.allowance(r.setup()); out["allowed"] != false || out["why"] != meter.WhyMaking {
+		t.Fatalf("Coach on a plan, at the ceiling: %v", out)
 	}
 	for name, who := range map[string]auth.Identity{
 		"a person":            r.admin(),
@@ -182,14 +197,36 @@ func TestTheAllowance(t *testing.T) {
 	if _, out := none.allowance(none.taf("agt-refunds")); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
 		t.Fatalf("a taf, no plan: %v", out)
 	}
-	none.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD - 1
-	if _, out := none.allowance(none.setup()); out["allowed"] != true {
-		t.Fatalf("Coach, no plan, in its allowance: %v", out)
+	// Coach makes tafs with no plan, whatever its fair use says: each run's most
+	// is set aside under its own name, and said to the runtime, which stops it there.
+	none.ledger.setupSpent, none.ledger.hold = meter.SetupAllowanceMicroUSD*100, meter.MakingHold{MicroUSD: 400, Last: true}
+	if _, out := none.allowance(none.setup()); out["allowed"] != true || out["why"] != nil || out["left_micro_usd"] != float64(400) || out["last"] != true || out["running"] != nil {
+		t.Fatalf("Coach, no plan: %v", out)
 	}
-	none.ledger.noPlanSpent = meter.NoPlanSetupMicroUSD
-	if _, out := none.allowance(none.setup()); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
-		t.Fatalf("Coach, no plan, past it: %v", out)
+	if !slices.Equal(none.ledger.held, []string{"run-1"}) {
+		t.Fatalf("set aside for %v, want the run asked for", none.ledger.held)
 	}
+	// At the ceiling it doesn't start, and it's never told to choose a plan.
+	none.ledger.hold = meter.MakingHold{}
+	if _, out := none.allowance(none.setup()); out["allowed"] != false || out["why"] != meter.WhyMaking || out["left_micro_usd"] != nil || out["running"] != nil {
+		t.Fatalf("Coach, no plan, at the ceiling: %v", out)
+	}
+	none.ledger.hold = meter.MakingHold{Running: true}
+	if _, out := none.allowance(none.setup()); out["allowed"] != false || out["running"] != true {
+		t.Fatalf("Coach, while other runs hold the rest: %v", out)
+	}
+	// A run with no name can't be settled, and one whose room can't be read
+	// doesn't start.
+	for _, q := range []string{"", "?run=", "?run=a%20b"} {
+		if code, out := none.allowanceFor(none.setup(), q); code != http.StatusBadRequest || out["allowed"] != nil {
+			t.Fatalf("asked with %q: %d %v", q, code, out)
+		}
+	}
+	none.ledger.hold, none.ledger.holdErr = meter.MakingHold{MicroUSD: 400}, errors.New("down")
+	if code, out := none.allowance(none.setup()); code != http.StatusInternalServerError || out["allowed"] != nil {
+		t.Fatalf("a ceiling that can't be read: %d %v", code, out)
+	}
+	none.ledger.holdErr = nil
 	// With no plan, Coach's runs are free, whatever its fair use says.
 	none.ledger.spent = meter.SetupAllowanceMicroUSD
 	if rr := serve(none.mux, none.setup(), http.MethodPut, "/v1/me/runs/c-np/usage", aRun, nil); rr.Code != http.StatusNoContent {
@@ -211,8 +248,9 @@ func TestANoAppTafsKeyWithSetupsRoleIsATaf(t *testing.T) {
 	if _, out := none.allowance(noApp(none)); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
 		t.Fatalf("a no-app taf with Setup's role, no plan: %v", out)
 	}
+	none.ledger.hold = meter.MakingHold{MicroUSD: 400}
 	if _, out := none.allowance(none.setup()); out["allowed"] != true {
-		t.Fatalf("Coach on Setup's agent, no plan, in its allowance: %v", out)
+		t.Fatalf("Coach on Setup's agent, no plan: %v", out)
 	}
 	solo := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"})
 	if rr := serve(solo.mux, noApp(solo), http.MethodPut, "/v1/me/runs/r-noapp/usage", aRun, nil); rr.Code != http.StatusNoContent {
@@ -245,7 +283,7 @@ func TestTheAllowanceLogsItsDecision(t *testing.T) {
 		}
 	}
 	want := map[string]any{"setup": false, "kind": string(meter.BalanceNone), "state": meter.StateWaiting, "allowed": false,
-		"why": meter.WhyNoPlan, "billed_by": "", "store_test_ended": true, "review_account": false}
+		"why": meter.WhyNoPlan, "billed_by": "", "store_test_ended": true}
 	for k, v := range want {
 		if line[k] != v {
 			t.Fatalf("logged %s = %v, want %v (%v)", k, line[k], v, line)
