@@ -192,3 +192,28 @@ func TestAComputerWaitsForItsPhoneToSignInAgain(t *testing.T) {
 		t.Errorf("the other phone is offered its pause: %v %v", its, err)
 	}
 }
+
+// Invariant: a computer that moved to another phone of its person's is told on which one to sign in again, when that one's sign-in
+// ran out; a paired computer that only views asks nobody, and isn't told of a phone
+// Category: approval
+// Attack: a view-only computer learns the name of a phone, or asks it, by the way out made for one that asks
+func TestAMovedComputerIsToldWhereToSignInAgain(t *testing.T) {
+	r := newAskRig(t)
+	r.addPhone("dev_second", r.now)
+	if err := r.devices.Revoke(context.Background(), askPhone, r.now); err != nil {
+		t.Fatal(err)
+	}
+	a := r.asked()
+	r.now = r.now.Add(time.Minute)
+	r.yes(a)
+	r.now = r.now.Add(91 * 24 * time.Hour)
+	m := mac() // as the middleware reads it: in phone mode, with no phone that answers
+	m.ApprovalMode, m.ApprovesThrough, m.PhoneAway = auth.ApprovalModeView, "", true
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "no_phone_to_ask" || out["phone_name"] != "dev_second" {
+		t.Errorf("its new phone's sign-in ran out: %d %v", st, out)
+	}
+	m.PhoneAway = false
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "view_only" || out["phone_name"] != nil {
+		t.Errorf("a computer that only views: %d %v", st, out)
+	}
+}

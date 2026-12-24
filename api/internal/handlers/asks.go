@@ -489,7 +489,7 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 		if req.Reason == reasonNotMe && a.UnpairedSince != nil {
 			// Declined first, so nothing of it can be approved while its
 			// computer is signed out; and said only once it is. By the ask as
-			// the decline ended it: never a paired computer.
+			// the decline ended it: never a computer that asks its own phone.
 			if h.signOut == nil {
 				h.logger.ErrorContext(r.Context(), "asks: no way to sign a computer out")
 			} else if err := h.signOut(r.Context(), a.Computer, h.now()); err != nil {
@@ -806,7 +806,7 @@ func (h *AsksHandler) phoneToAsk(ctx context.Context, id auth.Identity, computer
 		h.logger.WarnContext(ctx, "asks: finding a computer's phone failed", slog.String("err", err.Error()))
 		return auth.ApprovalDevice{}, nil, as, err
 	}
-	if as != unpaired && id.ApprovalMode == auth.ApprovalModeView {
+	if as != unpaired && id.ApprovalMode == auth.ApprovalModeView && !id.PhoneAway {
 		return auth.ApprovalDevice{}, nil, as, errNoPhone
 	}
 	if as == itsOwn || err != nil && as == moved {
