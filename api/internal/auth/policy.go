@@ -94,6 +94,9 @@ const AskStatusHeader = "Kiff-Ask-Status"
 // AskCloser closes a computer's ask (asks.Closer).
 type AskCloser interface {
 	CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+	// CloseAskWithCoach closes the ask of a draft's confirm that the phone signed with Coach's list beside it
+	// (asks.Closer.CloseAskWithCoach).
+	CloseAskWithCoach(ctx context.Context, id, tenant, phone, method, path string, body []byte, now time.Time) (string, error)
 	// Cancelled reports whether ask id, waiting on phone in tenant, was
 	// cancelled by its computer.
 	Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error)
@@ -152,6 +155,9 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 	}
 	sum := sha256.Sum256(body)
 	status, err := p.asks.CloseAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), now)
+	if err == nil && status == "changed" {
+		status, err = p.asks.CloseAskWithCoach(r.Context(), ask, id.Tenant, id.DeviceID, r.Method, r.URL.RequestURI(), body, now)
+	}
 	if err != nil {
 		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))
 		return true

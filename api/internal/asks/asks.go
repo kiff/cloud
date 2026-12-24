@@ -14,11 +14,15 @@
 package asks
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"maps"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -302,6 +306,58 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 		return ClosedCancelled, nil
 	}
 	return ClosedChanged, nil
+}
+
+// CloseAskWithCoach closes ask id as CloseAsk does, for a draft's confirm whose body is the asked one with `coach` added:
+// the phone draws the draft itself, and signs which of Coach's tools it showed beside it. Every other field is the asked
+// one's, or the ask stays (ClosedChanged). Any other route, and a body with no `coach`, is CloseAsk's alone.
+func (c Closer) CloseAskWithCoach(ctx context.Context, id, tenant, phone, method, path string, body []byte, now time.Time) (string, error) {
+	if !confirmsDraft(method, path) {
+		return ClosedChanged, nil
+	}
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || err == nil && (a.Tenant != tenant || a.Phone != phone) {
+		return ClosedNone, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if a.Status == StatusCancelled {
+		// The computer's cancel landed since CloseAsk looked: the answer must not act.
+		return ClosedCancelled, nil
+	}
+	if !a.Pending() || !addsCoach(a.Body, body) {
+		return ClosedChanged, nil
+	}
+	// As asked, but for `coach`: closed by the asked request's own digest, in the one step every close is.
+	return c.CloseAsk(ctx, id, tenant, phone, ServiceKIFF, method, path, a.BodySHA256, now)
+}
+
+// confirmsDraft reports whether method and path (as signed, with any query) confirm an agent's draft.
+func confirmsDraft(method, path string) bool {
+	id, ok := strings.CutPrefix(path, "/v1/me/agent-drafts/")
+	if !ok {
+		return false
+	}
+	id, ok = strings.CutSuffix(id, "/confirm")
+	return ok && method == http.MethodPost && id != "" && !strings.ContainsAny(id, "/?")
+}
+
+// addsCoach reports whether signed is asked with a `coach` that says something added, and nothing else changed.
+func addsCoach(asked, signed []byte) bool {
+	var was, is map[string]json.RawMessage
+	if json.Unmarshal(asked, &was) != nil || json.Unmarshal(signed, &is) != nil || was == nil {
+		return false
+	}
+	var coach string
+	if _, had := was["coach"]; had || json.Unmarshal(is["coach"], &coach) != nil || coach == "" {
+		return false
+	}
+	delete(is, "coach")
+	return maps.EqualFunc(was, is, func(a, b json.RawMessage) bool {
+		var x, y bytes.Buffer
+		return json.Compact(&x, a) == nil && json.Compact(&y, b) == nil && bytes.Equal(x.Bytes(), y.Bytes())
+	})
 }
 
 // TakeAsk takes ask id to phone on tenant for an answer about to act, when
