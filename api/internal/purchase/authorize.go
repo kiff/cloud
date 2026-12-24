@@ -66,7 +66,10 @@ const (
 	DeclineMode     = "livemode_mismatch"
 	// DeclinePaused: an operator switched purchases off (a kill switch);
 	// an approved case's card is declined while they are.
-	DeclinePaused      = "purchases_paused"
+	DeclinePaused = "purchases_paused"
+	// DeclineCardGone: its Card decided the purchase, and doesn't buy it by
+	// itself any more (CardStands).
+	DeclineCardGone    = "card_changed"
 	ApprovedReason     = "matches_case"
 	authorizationLimit = AnswerWithin
 )
@@ -153,6 +156,18 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 		// now, an approved case's card too, declined as any other decline.
 		if out.Approved && s.Paused != nil && s.Paused(ctx) {
 			out = Answer{Reason: DeclinePaused}
+		}
+		if out.Approved {
+			// What its Card decided is paid while that Card stands: changed,
+			// ended or paused since, the money stops here.
+			var by *string
+			if err := tx.QueryRow(ctx, `SELECT decided->>'decided_by' FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+				r.Case.Tenant, r.Case.CaseID, r.Case.Version).Scan(&by); err != nil {
+				return err
+			}
+			if by != nil && *by == ByCardLimits && s.Stands.Check(ctx, r) != nil {
+				out = Answer{Reason: DeclineCardGone}
+			}
 		}
 		if out.Approved {
 			// The issuer's mode must be the case's: a test-mode

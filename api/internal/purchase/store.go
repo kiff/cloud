@@ -34,6 +34,9 @@ type Store struct {
 	// switches unread): the live authorization declines every card while
 	// it says so. Nil: never paused.
 	Paused func(context.Context) bool
+	// Stands is asked of a purchase its Card decided when the bank asks
+	// (CardStands). Nil: none such is paid.
+	Stands *CardStands
 }
 
 func (s *Store) now() time.Time {
