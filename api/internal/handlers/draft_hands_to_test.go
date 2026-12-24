@@ -115,6 +115,17 @@ func TestAHandOffIsToAnAgentAtWorkHere(t *testing.T) {
 	}
 }
 
+// Cards nobody can read whole take no hand-off, and a preview says so as the submit does: never the hand-off's line alone.
+func TestAPreviewRefusesAHandOffAsTheSubmitDoes(t *testing.T) {
+	r := newDraftRig(t, WithMandatesAgents(theAgents(t)), WithMandatesToolTitles(unreadableClasses{}))
+	body := handing(map[string]any{"agent_id": "billing-1", "what": "result"})
+	code, out := r.submit(agentKey(auth.SetupAgentID, ""), body)
+	rr := doApproved(t, r.mux, agentKey(auth.SetupAgentID, ""), http.MethodPost, "/v1/me/agent-drafts/preview", body)
+	if code != http.StatusConflict || rr.Code != code || !strings.Contains(rr.Body.String(), "nobody could read what they'd approve") {
+		t.Errorf("submitted %d %v, previewed %d %s", code, out, rr.Code, rr.Body)
+	}
+}
+
 // An agent with no tools hands its work on too: its one line is that, and a preview reads as the draft will.
 func TestAnAgentWithNoToolsHandsItsWorkOn(t *testing.T) {
 	r := newDraftRig(t, WithMandatesAgents(theAgents(t)))

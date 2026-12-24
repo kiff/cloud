@@ -47,6 +47,15 @@ func (h *MandatesHandler) withHandsTo(r *http.Request, tenantID, agent string, a
 	return r.WithContext(context.WithValue(r.Context(), handsToKey{}, hs)), 0, ""
 }
 
+// handsToUnread is why a draft of plan can't hand its work on, or 0: a preview says it as the submit does. worded: KIFF has
+// lines for its Cards.
+func handsToUnread(hs []agentdrafts.HandsTo, plan draftPlan, worded bool) (int, string) {
+	if len(hs) == 0 || len(plan.cards) == 0 || worded {
+		return 0, ""
+	}
+	return http.StatusConflict, errHandsToUnworded
+}
+
 const errAgentsUnread = "the account's agents could not be read; try again"
 
 // agentsAtWork are the account's agents that haven't ended, by id, with the name each is read by; false when they can't be read.

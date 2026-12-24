@@ -709,6 +709,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 		return nil, status, msg
 	}
 	r, status, msg = h.withHandsTo(r, tenantID, agentID, body.HandsTo)
+	if status == 0 {
+		status, msg = handsToUnread(body.HandsTo, plan, len(drawn) > 0)
+	}
 	if status != 0 {
 		return nil, status, msg
 	}
@@ -893,8 +896,8 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
 	if hs := handsToFrom(r); len(hs) > 0 {
-		if len(plan.cards) > 0 && len(lines) == 0 {
-			return agentdrafts.D{}, "", http.StatusConflict, errHandsToUnworded
+		if status, msg := handsToUnread(hs, plan, len(lines) > 0); status != 0 {
+			return agentdrafts.D{}, "", status, msg
 		}
 		d.HandsTo, d.Version = hs, agentdrafts.VersionHandingTo(d.Version, hs)
 	}
