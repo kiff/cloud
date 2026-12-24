@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
@@ -438,7 +439,10 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	units := h.amountUnits(r, tenantID)
 	titles := h.toolTitles(r, tenantID)
 	vendors := h.vendorTools(r, tenantID)
-	signed := h.signedNames(r, tenantID)
+	var signed agentdrafts.NamesByAgent
+	if len(fresh) > 0 { // the apps ask for this list again and again, and mostly nothing waits
+		signed = h.signedNames(r, tenantID)
+	}
 	w.Header().Set("Content-Language", units.lang)
 	w.Header().Add("Vary", "Accept-Language")
 	out := make([]map[string]any, 0, len(fresh))

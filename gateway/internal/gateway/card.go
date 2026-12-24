@@ -195,13 +195,14 @@ func withCardLine(desc string, card kiffapi.AgentCard, t Tool) string {
 
 // whoseLine tells an agent that has the same tool for two accounts which one this is, by the name its owner signed it by:
 // the two are alike in all else, and a guess is another account's number, or the right act on the wrong account. "" for a
-// tool with no other like it.
+// tool with no other like it. For Cards signed before the name was kept nobody can say which it is: an agent at work goes on,
+// and only what rests on the account isn't guessed.
 func whoseLine(card kiffapi.AgentCard, t Tool) string {
 	for action, name := range card.ToolNames {
 		switch {
 		case !strings.EqualFold(action, t.Name):
 		case name == "":
-			return " Another of your tools is the same one for another account, and nothing says which is which. Don't pick: say so, and ask the owner which account this is."
+			return " Another of your tools is this same one for another account, and nothing here says which is which. Work that uses them both goes on as before. Never say, or guess, which account one of them is: where that matters, say you can't tell, and that Coach can name them if the owner asks."
 		default:
 			return " You have this tool for more than one account. The owner signed this one as \u201c" + name + "\u201d: use it for that account alone, and say which by that name."
 		}
