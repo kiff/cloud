@@ -270,7 +270,6 @@ var emailCardsMore = map[string]EmailLines{
 		"WouldBeFor":                "{0}: bylo by to {1} pro {2}",
 	},
 	"dv": {
-		"FromWords":                 "ތިޔަބޭފުޅާގެ ބަސްތައް {0}: {1}",
 		"CallCount":                 "one={0} ކޯލް|other={0} ކޯލް",
 		"DecimalComma":              "false",
 		"EachCallAsks":              "ކޮންމެ ކޯލެއްގައިވެސް ފުރަތަމަ ތިޔަބައިމީހާގެ ހުއްދަ ހޯދޭ",
@@ -1111,7 +1110,6 @@ var emailCardsMore = map[string]EmailLines{
 		"WouldBeFor":                "{0}: acesta ar fi al {1} pentru {2}",
 	},
 	"si": {
-		"FromWords":                 "ඔබේ වචන {0}: {1}",
 		"CallCount":                 "one={0} ඇමතුම|other={0} ඇමතුම්",
 		"DecimalComma":              "false",
 		"EachCallAsks":              "සෑම ඇමතුමක්ම මුලින්ම ඔබෙන් අසයි",
@@ -1322,7 +1320,6 @@ var emailCardsMore = map[string]EmailLines{
 		"WouldBeFor":                "{0}: ovo bi bio {1} za {2}",
 	},
 	"ta": {
-		"FromWords":                 "உங்கள் சொற்கள் {0}: {1}",
 		"CallCount":                 "one={0} அழைப்பு|other={0} அழைப்புகள்",
 		"DecimalComma":              "false",
 		"EachCallAsks":              "ஒவ்வொரு அழைப்பும் முதலில் உங்களிடம் கேட்கும்",
@@ -1365,7 +1362,6 @@ var emailCardsMore = map[string]EmailLines{
 		"WouldBeFor":                "{0}: இது {2}-க்கு {1} ஆக இருக்கும்",
 	},
 	"tg": {
-		"FromWords":                 "Суханони шумо {0}: {1}",
 		"CallCount":                 "other={0} занг",
 		"DecimalComma":              "true",
 		"EachCallAsks":              "Ҳар занг аввал аз шумо мепурсад",
