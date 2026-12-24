@@ -355,3 +355,20 @@ func TestCreditDays(t *testing.T) {
 		}
 	}
 }
+
+// Only a report of nothing says that a run never began: one that was stopped at work had a turn, or a cost.
+func TestNeverBeganIsAReportOfNothing(t *testing.T) {
+	for name, c := range map[string]struct {
+		r    meter.RunReport
+		want bool
+	}{
+		"nothing":             {meter.RunReport{Status: "CANCELLED"}, true},
+		"stopped with a turn": {meter.RunReport{Status: "CANCELLED", Turns: 1}, false},
+		"stopped with a cost": {meter.RunReport{Status: "CANCELLED", CostMicroUSD: 1}, false},
+		"done at no cost":     {meter.RunReport{Status: "COMPLETED"}, false},
+	} {
+		if got := c.r.NeverBegan(); got != c.want {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+}

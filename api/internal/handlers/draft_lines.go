@@ -30,13 +30,21 @@ import (
 func (h *MandatesHandler) draftLines(r *http.Request, tenantID string, cards []mandate.Mandate) (json.RawMessage, int, string) {
 	lines, err := h.drawLines(r, tenantID, cards)
 	switch {
-	case errors.Is(err, cardlines.ErrUnclearUnheld):
+	case unsaid(err):
 		return nil, http.StatusUnprocessableEntity, err.Error()
 	case err != nil || len(lines) == 0:
 		return nil, 0, ""
 	}
 	out, _ := json.Marshal(lines)
 	return out, 0, ""
+}
+
+// namesKey carries where drawLines puts the names it read the tools by, for newDraft to keep.
+type namesKey struct{}
+
+// unsaid says err is why a draft's lines can't be true, in words for whoever submits it.
+func unsaid(err error) bool {
+	return errors.Is(err, cardlines.ErrUnclearUnheld) || errors.As(err, new(alikeTools))
 }
 
 // errLinesUnread: the account's tools can't be read, or KIFF can't yet say
@@ -195,20 +203,18 @@ func (h *MandatesHandler) drawLines(r *http.Request, tenantID string, cards []ma
 	}
 	// One tool's calls of a category are one tool to its reader: where some run
 	// within their figures and others ask, it goes ahead, as its limits say.
-	titles := h.toolTitles(r, tenantID)
-	alike := map[string]int{} // how many tools read by each name
-	for action, name := range names {
-		names[action] = cardwords.Name(name, titles[name])
-		alike[strings.ToLower(names[action])]++
+	called, err := h.namesRead(r, tenantID, names, classes)
+	if err != nil {
+		return nil, err
+	}
+	if kept, ok := r.Context().Value(namesKey{}).(*[]agentdrafts.ToolName); ok {
+		*kept = toolNamesOf(names, called)
 	}
 	var tools []cardlines.Tool
 	at := map[key]int{}
 	for _, k := range keys {
 		c := merged[k]
-		t := cardlines.Tool{Category: k.category, Action: k.action, Name: names[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
-		if alike[strings.ToLower(t.Name)] > 1 {
-			t.Name += " · " + cardwords.ToolWords(k.action) // as a Card's own lines tell two apart
-		}
+		t := cardlines.Tool{Category: k.category, Action: k.action, Name: called[k.action], Unit: units[k.action], App: apps[k.action], Deletes: k.category == "change" && deletes[k.action], Held: c.held && !c.shut, Shut: c.shut, Pay: c.pay}
 		one := key{category: k.category, action: k.action}
 		i, ok := at[one]
 		if !ok {

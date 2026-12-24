@@ -93,3 +93,12 @@ func (w *Words) inMarks(name string) string {
 	}
 	return strings.Replace(line, "{name}", name, 1)
 }
+
+// Named is a name from outside KIFF as a line writes one, at most max characters; "" when there's nothing to read in it.
+func Named(name string, max int) string {
+	r := []rune(named(name))
+	if len(r) > max {
+		return strings.TrimSpace(string(r[:max-1])) + "…"
+	}
+	return string(r)
+}

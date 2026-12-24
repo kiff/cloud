@@ -359,6 +359,10 @@ body says, `400 not_askable`.
   `says=did_happen` for `POST /v1/me/did-this-happen/{proposal}` with exactly
   `{"answer":"no"}`. KIFF keeps what the phone's last read said. A phone that didn't
   say it isn't asked: `400 not_askable` with `go_on: "not_yet"`.
+- An act that no computer asks its phone for is `400 not_askable` too, and
+  `go_on` says how it's done: `sign` with this computer's own key, `on_phone`,
+  or `add_phone` when there's none. An act of tafs cloud's or the gateway's
+  that isn't askable is `on_phone`. One KIFF doesn't know has no `go_on`.
 - **Confirming a draft** is asked only while the draft waits, at the version
   the body names, and by somebody who may confirm it: they manage Cards, and
   an editor only a taf they made. Any other is `400 not_askable`.
@@ -383,8 +387,11 @@ body says, `400 not_askable`.
   <id>`. KIFF closes the ask as `done` when the method, path and body are
   the ask's, and answers `Kiff-Ask-Status: done`. An approve-once closes it
   when its approval key approves the held call the ask names, since the
-  answer's body is the phone's own signature. A different request runs
-  as the phone's own act and answers `changed`, and the ask stays open. A
+  answer's body is the phone's own signature. A draft's confirm may have
+  `coach` added to the asked body, and nothing else changed. A different
+  request that names an ask still open never runs: `409 ask_other_request`,
+  and the ask stays open. Once the ask has ended, it runs as the phone's own
+  act and answers `changed`. A
   service that checks a signature here (tafs cloud, the gateway) passes the
   header on as `ask`, and the answer carries `ask`. The ask closes only under
   the service the request's route belongs to. `done` means signed, not ran.

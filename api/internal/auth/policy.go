@@ -87,13 +87,18 @@ type RoutePolicy struct {
 const AskHeader = "Kiff-Ask"
 
 // AskStatusHeader answers, on a request that named an ask, how it went:
-// "done" when the signed request was the one asked, "changed" when it
-// wasn't (it ran as the phone's own act, and the ask stays), "no_such_ask".
+// "done" when the signed request was the one asked, "changed" when the ask
+// had ended or an approval didn't sign it (it ran as the phone's own act),
+// "other_request" when the ask is open and asked for something else (nothing
+// ran), "cancelled", "no_such_ask".
 const AskStatusHeader = "Kiff-Ask-Status"
 
 // AskCloser closes a computer's ask (asks.Closer).
 type AskCloser interface {
 	CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+	// AnswerAsk closes the ask with the request its phone signed, and says when it's another request than the one asked
+	// (asks.Closer.AnswerAsk).
+	AnswerAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, body []byte, now time.Time) (string, error)
 	// Cancelled reports whether ask id, waiting on phone in tenant, was
 	// cancelled by its computer.
 	Cancelled(ctx context.Context, id, tenant, phone string, now time.Time) (bool, error)
@@ -112,9 +117,11 @@ func (p *RoutePolicy) WithAsks(closer AskCloser) *RoutePolicy {
 // closeAsk closes the ask a phone's request names, once the policy has
 // verified the request's signature. Only the approval itself closes one (the
 // approval key's signature, or the passkey's assertion, never a window's
-// tap): each ask is one act and one signature. It never stops the request,
-// which runs as the phone's own act, signed for what it is; it tells the
-// phone how the ask went (AskStatusHeader).
+// tap): each ask is one act and one signature. It stops a request whose ask
+// the computer cancelled, one that isn't what its open ask asked for, and one
+// whose ask can't be read; any
+// other runs as the phone's own act, signed for what it is. It tells the phone
+// how the ask went (AskStatusHeader).
 func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) bool {
 	ask := r.Header.Get(AskHeader)
 	if ask == "" || p.asks == nil {
@@ -151,10 +158,12 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 		r.Body = io.NopCloser(bytes.NewReader(b))
 	}
 	sum := sha256.Sum256(body)
-	status, err := p.asks.CloseAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), now)
+	status, err := p.asks.AnswerAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), body, now)
 	if err != nil {
+		// Not known whether this is what the computer asked for: it doesn't run.
 		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))
-		return true
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return false
 	}
 	w.Header().Set(AskStatusHeader, status)
 	// The cancel landed between the read above and the close: the close
@@ -162,6 +171,12 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 	if status == "cancelled" {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_cancelled",
 			"detail": "the computer cancelled this ask: nothing was sent"})
+		return false
+	}
+	// One ask, one act: what was signed isn't what the computer asked for, and that ask is still open.
+	if status == "other_request" {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_other_request",
+			"detail": "this isn't the request the computer asked for: nothing was sent, and its ask is still open"})
 		return false
 	}
 	return true

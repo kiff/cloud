@@ -29,6 +29,8 @@ func TestAHoldSaysWhichLimitTheCallWentOver(t *testing.T) {
 		{MandateID: "mdt-refunds", Outcome: mandate.OutcomeLimitReached, Quantity: amount, Limit: 25000, Used: 22000, Draw: 4000, Reason: "sum(amount_cents) would reach 26000 of 25000"},
 		{MandateID: "mdt-refunds", Outcome: mandate.OutcomeResourceOutside, Resource: "order", Value: "T-9", Reason: `order "T-9" is not one this Card covers`},
 		{MandateID: "mdt-gone", Outcome: mandate.OutcomeLimitReached, Quantity: amount, Limit: 1, Draw: 2, Reason: "sum(amount_cents) would reach 2 of 1"},
+		{MandateID: "mdt-asks", Outcome: mandate.OutcomeLimitReached, Quantity: mandate.Quantity{Kind: mandate.KindCount}, Window: mandate.WindowCalendarDay, Draw: 1, Reason: "count would reach 1 of 0"},
+		{MandateID: "mdt-tens", Outcome: mandate.OutcomeLimitReached, Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Used: 10, Draw: 1, Reason: "count would reach 11 of 10"},
 	}
 	h := &ProposalsHandler{mandates: mandate.NewAuthorizer(store, nil, nil)}
 	got := h.heldWhy(ctx, "t1", spec, breaches)
@@ -37,6 +39,8 @@ func TestAHoldSaysWhichLimitTheCallWentOver(t *testing.T) {
 		"40.00 USD would go over the 250.00 USD limit: 220.00 USD is used",
 		`order "T-9" is not one this Card covers`,
 		"sum(amount_cents) would reach 2 of 1",
+		"its Card asks the owner before each call",
+		"count would reach 11 of 10",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("why = %q\nwant  %q", got, want)
