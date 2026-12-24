@@ -1,0 +1,242 @@
+{
+  "about": "The rules a person agreed, and the digest every maker of it gives them: SHA-256 over \"kiff.rules.v1\", a line break, and the rules as canonical JSON (RFC 8785), sorted by tool, then on; each rule's limits sorted by of, per, window, past, most; a currency in capitals; a purchase's categories sorted, and its ways to pay in their owner's order; a field with no answer left out.",
+  "cases": [
+    {
+      "name": "nothing at all",
+      "rules": [],
+      "digest": "e4d60255e3ab4e256cdb67ed041784c232007b00197feedadfab1e614217335c"
+    },
+    {
+      "name": "one tool that runs",
+      "rules": [
+        {
+          "tool": "read_charge",
+          "each_call": "runs"
+        }
+      ],
+      "digest": "a6cb15c6e8fbea9de621b2f14155244345bf37c51c837c9c59f60d59c51a90ae"
+    },
+    {
+      "name": "the same tool, asking each time",
+      "rules": [
+        {
+          "tool": "read_charge",
+          "each_call": "asks"
+        }
+      ],
+      "digest": "2fee28351262de04af662f67b9d3ce8ef89aa3e9abeb84e13676e71f689ce1e2"
+    },
+    {
+      "name": "up to 50 alone, never past 200 a day",
+      "rules": [
+        {
+          "tool": "refund_charge",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(amount)",
+              "most": 5000,
+              "window": "each",
+              "past": "asks",
+              "currency": "EUR"
+            },
+            {
+              "of": "sum(amount)",
+              "most": 20000,
+              "window": "calendar_day",
+              "past": "refused",
+              "currency": "EUR"
+            }
+          ]
+        },
+        {
+          "tool": "read_charge",
+          "each_call": "runs"
+        }
+      ],
+      "digest": "47ae6cd96d67941ded26260885e8f4d536e7e8ecbca217dc39f6fa45510ef43d"
+    },
+    {
+      "name": "up to 80 alone, the same day",
+      "rules": [
+        {
+          "tool": "refund_charge",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(amount)",
+              "most": 8000,
+              "window": "each",
+              "past": "asks",
+              "currency": "EUR"
+            },
+            {
+              "of": "sum(amount)",
+              "most": 20000,
+              "window": "calendar_day",
+              "past": "refused",
+              "currency": "EUR"
+            }
+          ]
+        },
+        {
+          "tool": "read_charge",
+          "each_call": "runs"
+        }
+      ],
+      "digest": "b1530e01c999e590669922413fc13157fe2bfb0d6c5b5331249f63e82ec2f566"
+    },
+    {
+      "name": "one a week for each invoice",
+      "rules": [
+        {
+          "tool": "send_reminder",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "count",
+              "most": 1,
+              "window": "rolling_7d",
+              "past": "refused",
+              "per": "invoice"
+            }
+          ]
+        }
+      ],
+      "digest": "a4a94c455f7a4946fdbfad258763c2cbabc7f797024387f2a7a3605fdcc98cbd"
+    },
+    {
+      "name": "which of two mailboxes",
+      "rules": [
+        {
+          "tool": "send_email",
+          "each_call": "asks",
+          "on": "Support"
+        },
+        {
+          "tool": "send_email",
+          "each_call": "runs",
+          "on": "B\u00fcro \u2013 M\u00fcnchen"
+        }
+      ],
+      "digest": "dfbf893b7f96f04bb83c29abda4498a45c1a6dd7de511eee5f8baaf3eb52358d"
+    },
+    {
+      "name": "a question that waits two hours",
+      "rules": [
+        {
+          "tool": "send_email",
+          "each_call": "asks",
+          "wait": "2h"
+        }
+      ],
+      "digest": "e9903043472851f5ad516c86061500365d58ca5710f5f5d5cf3cbfb0c7429e38"
+    },
+    {
+      "name": "the largest figure",
+      "rules": [
+        {
+          "tool": "send_email",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "count",
+              "most": 9007199254740991,
+              "window": "lifetime",
+              "past": "asks"
+            }
+          ]
+        }
+      ],
+      "digest": "190fd97d8bf38dac4cc1ba0cb86e02b378ad9564acd0631358cdadc91639cbc8"
+    },
+    {
+      "name": "buying, up to 30 alone and past it asked",
+      "rules": [
+        {
+          "tool": "buy",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(total)",
+              "most": 3000,
+              "currency": "EUR",
+              "window": "each",
+              "past": "asks"
+            }
+          ],
+          "purchase": {
+            "currency": "EUR",
+            "ways": [
+              "card_on_page",
+              "shop_system"
+            ],
+            "categories": [
+              "stationery_stores_office_and_school_supply_stores"
+            ]
+          }
+        }
+      ],
+      "digest": "b73c04456bccb7a85bc5ca480e1e393f350b8bb4314d5a44d9837a8925c3e249"
+    },
+    {
+      "name": "the same, the other way to pay first",
+      "rules": [
+        {
+          "tool": "buy",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(total)",
+              "most": 3000,
+              "currency": "EUR",
+              "window": "each",
+              "past": "asks"
+            }
+          ],
+          "purchase": {
+            "currency": "EUR",
+            "ways": [
+              "shop_system",
+              "card_on_page"
+            ],
+            "categories": [
+              "stationery_stores_office_and_school_supply_stores"
+            ]
+          }
+        }
+      ],
+      "digest": "700cbd1f9265e2f9f63aef4e7434d02b3832153f189afb4a34e5121b371c2db5"
+    },
+    {
+      "name": "the same, in two kinds of shop",
+      "rules": [
+        {
+          "tool": "buy",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(total)",
+              "most": 3000,
+              "currency": "EUR",
+              "window": "each",
+              "past": "asks"
+            }
+          ],
+          "purchase": {
+            "currency": "EUR",
+            "ways": [
+              "card_on_page",
+              "shop_system"
+            ],
+            "categories": [
+              "computer_software_stores",
+              "stationery_stores_office_and_school_supply_stores"
+            ]
+          }
+        }
+      ],
+      "digest": "43e64b31d8c183eefa67cbe043d0b797a184cc728c8b43b4940bb463c4ba9086"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -324,6 +325,32 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 		}
 	}
 	var out []cardWidening
+	// A Card the draft ends (withEnding) takes its limits with it: where another
+	// still lets the same tool be called, that widens it as the same Card with
+	// no limit would.
+	for _, m := range inForce {
+		if m.RevokedAt != nil || !endingIn(ctx, m.ID) {
+			continue
+		}
+		stays := func(o mandate.Mandate) bool {
+			return o.ID != m.ID && mandate.SameReader(m, o) && slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool {
+				return slices.ContainsFunc(o.Grants, func(x mandate.Grant) bool { return strings.EqualFold(x.Action, g.Action) })
+			})
+		}
+		if !slices.ContainsFunc(cards, stays) && !slices.ContainsFunc(inForce, func(o mandate.Mandate) bool {
+			return o.RevokedAt == nil && !endingIn(ctx, o.ID) && stays(o)
+		}) {
+			continue
+		}
+		open := m
+		open.Aggregates, open.Grants = nil, slices.Clone(m.Grants)
+		for i := range open.Grants {
+			open.Grants[i].PerAction = nil
+		}
+		for _, w := range mandate.Widens(&m, open) {
+			out = append(out, cardWidening{Card: m.ID, Widening: w, inForce: &m, next: &open})
+		}
+	}
 	for _, c := range cards {
 		cur, ok := byID[c.ID]
 		if !ok {

@@ -15,20 +15,19 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
-// A support taf on Zendesk and Gmail, as planque serves the tools, each one
-// marked read-only. Through the gateway, permitGate and decide, under a Card
-// that grants each with a count and opens nothing more:
-//
-//	(a) a read of who can get in (Zendesk's access rules, a ticket's
-//	    collaborators) and a search of a person's address book (Gmail's
-//	    people search) are held by their reviewed rows: closed, on a relay's
-//	    call (permit mode) and on a verified call, and none reaches its tool;
-//	(b) control: a ticket's followers, the people the ticket is about, stay a
-//	    read and reach their tool on the same Card.
-//
-// Category: authority
-// Attack: a Card that counts reads lets a taf list who can get into an account, or a person's whole address book, without asking
-func TestReadsOfWhoCanGetInAndOfAnAddressBookAreClosedOnACountedCard(t *testing.T) {
+// lookRig is a support taf's looks, as planque serves them, each marked read-only: through the gateway, permitGate and decide,
+// under a Card that grants each with a count of limit a day and opens nothing more.
+type lookRig struct {
+	call func(name string, args map[string]any) (sent bool, answer string)
+	// what reached a tool, on planque's grant (permit mode) and on a verified call to the relay
+	onGrant, onRelay func() int
+}
+
+// look is a tool, by its vendor's name, and the action it's connected as: on planque's grant, and with _verify on a relay.
+type look struct{ tool, action, args string }
+
+func newLookRig(t *testing.T, limit int, looks ...look) lookRig {
+	t.Helper()
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -46,13 +45,16 @@ func TestReadsOfWhoCanGetInAndOfAnAddressBookAreClosedOnACountedCard(t *testing.
 	_, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 	relay, grant := freeAddr(t), freeAddr(t)
-	const rules, collaborators, followers, people = "ZENDESK_LIST_ZENDESK_ACCESS_RULES", "ZENDESK_GET_TICKET_COLLABORATORS", "ZENDESK_GET_TICKET_FOLLOWERS", "GMAIL_SEARCH_PEOPLE"
 	extra := filepath.Join(t.TempDir(), "tools.json")
-	if err := os.WriteFile(extra, []byte(`[
-		{"name":"`+rules+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"idempotency_key":{"type":"string"}},"additionalProperties":false}},
-		{"name":"`+collaborators+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"ticket_id":{"type":"integer"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},
-		{"name":"`+followers+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"ticket_id":{"type":"integer"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},
-		{"name":"`+people+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"query":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}}]`), 0o600); err != nil {
+	var tools []string
+	for _, l := range looks {
+		props := `"idempotency_key":{"type":"string"}`
+		if l.args != "" {
+			props = l.args + "," + props
+		}
+		tools = append(tools, `{"name":"`+l.tool+`","readOnlyHint":true,"inputSchema":{"type":"object","properties":{`+props+`},"additionalProperties":false}}`)
+	}
+	if err := os.WriteFile(extra, []byte("["+strings.Join(tools, ",")+"]"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-tools", extra)
@@ -86,25 +88,20 @@ func TestReadsOfWhoCanGetInAndOfAnAddressBookAreClosedOnACountedCard(t *testing.
 			t.Fatalf("connect %s: %d %v", body["name"], code, out)
 		}
 	}
-	appOf := func(tool string) string {
-		if strings.HasPrefix(tool, "GMAIL_") {
-			return "gmail"
-		}
-		return "zendesk"
-	}
 	// Each tool on planque's grant (permit mode) and on a verified call to the relay.
-	names := map[string]string{rules: "access_rules", collaborators: "ticket_collaborators", followers: "ticket_followers", people: "search_people"}
 	var grants []map[string]any
-	for tool, name := range names {
+	for _, l := range looks {
+		tool, name := l.tool, l.action
+		app, _, _ := strings.Cut(strings.ToLower(tool), "_")
 		connect(map[string]any{"name": name, "url": grantURL, "tool": tool, "vendor_tool": tool, "mode": "relay", "credential": relayToken,
-			"audience": grantURL, "idempotency_argument": "idempotency_key", "app": appOf(tool), "read_only": true})
+			"audience": grantURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true})
 		connect(map[string]any{"name": name + "_verify", "url": relayURL, "tool": tool, "vendor_tool": tool, "mode": "verify",
-			"audience": relayURL, "idempotency_argument": "idempotency_key", "app": appOf(tool), "read_only": true})
+			"audience": relayURL, "idempotency_argument": "idempotency_key", "app": app, "read_only": true})
 		grants = append(grants, map[string]any{"action": name}, map[string]any{"action": name + "_verify"})
 	}
 	// Coach's Card: each tool granted, a count, nothing opened.
 	card := map[string]any{"id": "card-support", "subject": "agt_support", "domain": "gateway", "grants": grants,
-		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+		"aggregates": []map[string]any{{"quantity": "count", "limit": limit, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
@@ -138,38 +135,69 @@ func TestReadsOfWhoCanGetInAndOfAnAddressBookAreClosedOnACountedCard(t *testing.
 		return calls.Received + calls.Calls
 	}
 
-	// (a) Closed, both ways: the access rules, a ticket's collaborators, a
-	// search of the address book.
-	for _, c := range []struct {
-		name string
-		args map[string]any
-	}{
-		{"access_rules", map[string]any{}},
-		{"access_rules_verify", map[string]any{}},
-		{"ticket_collaborators", map[string]any{"ticket_id": 42}},
-		{"ticket_collaborators_verify", map[string]any{"ticket_id": 42}},
-		{"search_people", map[string]any{"query": "a"}},
-		{"search_people_verify", map[string]any{"query": "a"}},
-	} {
-		if ok, text := callTool(c.name, c.args); ok || !strings.Contains(text, "mandate_category_closed") {
-			t.Fatalf("%s should be closed: %v %s", c.name, ok, text)
+	return lookRig{call: callTool, onGrant: func() int { return received(grant) }, onRelay: func() int { return received(relay) }}
+}
+
+// Invariant: who can get in, and an organization's directory, stay closed on a Card that only counts, and the people a record
+// is about stay a read
+// Category: authority
+// Attack: a Card that counts reads lets a taf list who can get into an account, a channel or a calendar, or everybody in the
+// organization, without asking
+// Refused: each is held by its reviewed row, on a relay's call (permit mode) and on a verified call, and none reaches its tool.
+// A ticket's followers, the people it's about, reach theirs on the same Card
+func TestReadsOfWhoCanGetInAreClosedOnACountedCard(t *testing.T) {
+	const ticket, id = `"ticket_id":{"type":"integer"}`, `"id":{"type":"string"}`
+	shut := []look{
+		{"ZENDESK_LIST_ZENDESK_ACCESS_RULES", "access_rules", ""},
+		{"ZENDESK_GET_TICKET_COLLABORATORS", "ticket_collaborators", ticket},
+		{"SLACK_RETRIEVE_CONVERSATION_MEMBERS_LIST", "channel_members", id},
+		{"OUTLOOK_LIST_CALENDAR_PERMISSIONS", "calendar_permissions", id},
+		{"OUTLOOK_LIST_USERS", "directory", ""},
+	}
+	rig := newLookRig(t, 100, append(shut, look{"ZENDESK_GET_TICKET_FOLLOWERS", "ticket_followers", ticket})...)
+	args := func(l look) map[string]any {
+		return map[string]map[string]any{"": {}, ticket: {"ticket_id": 42}, id: {"id": "c1"}}[l.args]
+	}
+	for _, l := range shut {
+		for _, action := range []string{l.action, l.action + "_verify"} {
+			if sent, answer := rig.call(action, args(l)); sent || !strings.Contains(answer, "mandate_category_closed") {
+				t.Errorf("%s should be closed: %v %s", action, sent, answer)
+			}
 		}
 	}
-	if received(grant) != 0 || received(relay) != 0 {
-		t.Fatalf("a held read reached its tool: grant %d, relay %d", received(grant), received(relay))
+	if rig.onGrant() != 0 || rig.onRelay() != 0 {
+		t.Fatalf("a held read reached its tool: grant %d, relay %d", rig.onGrant(), rig.onRelay())
 	}
+	for _, action := range []string{"ticket_followers", "ticket_followers_verify"} {
+		if sent, answer := rig.call(action, map[string]any{"ticket_id": 42}); !sent || strings.Contains(answer, "mandate_category_closed") {
+			t.Errorf("%s: %v %s", action, sent, answer)
+		}
+	}
+	if rig.onGrant() != 1 || rig.onRelay() != 1 {
+		t.Errorf("the followers didn't reach their tool once each way: grant %d, relay %d", rig.onGrant(), rig.onRelay())
+	}
+}
 
-	// (b) The ticket's followers stay a read: they reach their tool both ways.
-	if ok, text := callTool("ticket_followers", map[string]any{"ticket_id": 42}); !ok || strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("the relayed followers read: %v %s", ok, text)
+// Invariant: a look at a person's own address book runs inside the Card's count, is counted, and stops when it's spent
+// Category: authority
+// Attack: once it runs with no question it runs without end, or it runs where planque isn't there to leave a way in out
+// Refused: with a count of two, two looks on planque's connection reach the tool and the third doesn't; on a connection that
+// isn't planque's it's closed, as before
+func TestAnAddressBookRunsInsideTheCardsCount(t *testing.T) {
+	rig := newLookRig(t, 2, look{"GMAIL_SEARCH_PEOPLE", "search_people", `"query":{"type":"string"}`})
+	find := func(action string) (bool, string) { return rig.call(action, map[string]any{"query": "the plumber"}) }
+	if sent, answer := find("search_people_verify"); sent || !strings.Contains(answer, "mandate_category_closed") {
+		t.Errorf("on another connection it should be closed: %v %s", sent, answer)
 	}
-	if received(grant) != 1 {
-		t.Fatalf("the relayed followers read didn't reach its tool: %d", received(grant))
+	for n := 1; n <= 2; n++ {
+		if sent, answer := find("search_people"); !sent || rig.onGrant() != n {
+			t.Fatalf("look %d inside the count: %v, %d reached the tool: %s", n, sent, rig.onGrant(), answer)
+		}
 	}
-	if ok, text := callTool("ticket_followers_verify", map[string]any{"ticket_id": 42}); !ok || strings.Contains(text, "mandate_category_closed") {
-		t.Fatalf("the verified followers read: %v %s", ok, text)
+	if sent, answer := find("search_people"); sent || rig.onGrant() != 2 || strings.Contains(answer, "mandate_category_closed") {
+		t.Errorf("a look past the count: %v, %d reached the tool: %s", sent, rig.onGrant(), answer)
 	}
-	if received(relay) != 1 {
-		t.Fatalf("the verified followers read didn't reach its tool: %d", received(relay))
+	if rig.onRelay() != 0 {
+		t.Errorf("%d reached the tool on another connection", rig.onRelay())
 	}
 }

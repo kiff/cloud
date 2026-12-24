@@ -250,3 +250,25 @@ func TestAReplyToItsOwnRecordIsBoundByIt(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: an address read in a contact is still somebody new when the taf writes to it
+// Category: authority
+// Attack: address books are looked at with no question, so a contact's address is taken for one its person already deals with
+// Refused: only a message the mailbox received from it makes an address known. Whatever an address book answers is no such
+// message, so the send is bound by nobody and asks, or is refused on a Card that refuses (mandate's reach test)
+func TestAnAddressReadInAContactIsStillSomebodyNew(t *testing.T) {
+	l := RecipientLookup{RecipientArg: "to", Tool: "listMessages", Argument: "with", Items: "data", From: "from", Received: "received_at", Authenticated: "authenticated"}
+	for name, contact := range map[string]map[string]any{
+		"as Outlook answers it": {"displayName": "Ana", "emailAddresses": []any{map[string]any{"name": "Ana", "address": "ana@example.com"}}},
+		"as Google answers it":  {"names": []any{map[string]any{"displayName": "Ana"}}, "emailAddresses": []any{map[string]any{"value": "ana@example.com"}}},
+		"with its address and a day in the very fields a sender's stand in": {"from": "ana@example.com", "received_at": "2026-12-21T09:00:00Z"},
+	} {
+		b, err := json.Marshal(map[string]any{"data": []any{contact}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if at := wroteIn(mcp.TextResult(string(b), false), l, "ana@example.com"); !at.IsZero() {
+			t.Errorf("a contact %s: read as one who wrote in at %v", name, at)
+		}
+	}
+}

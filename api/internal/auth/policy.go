@@ -527,6 +527,7 @@ var PhoneSessionRules = []string{
 	// shows the phone KIFF's lines for the draft the phone then signs.
 	"POST /v1/me/agent-drafts/preview",
 	"POST /v1/me/agent-drafts/{id}/redraft",
+	"POST /v1/me/agent-drafts/{id}/complete",
 	"GET /v1/me/alert-targets",
 	// The owner's halt: halting is one tap; resuming
 	// is signed (PhoneSignedRules); reading shows halting or halted.
@@ -1138,14 +1139,15 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/agent-drafts/{id}/redraft": membership.CapRead,
 	// Agent keys only (RuntimeKeyRules); a person's session is refused by
 	// the handler, which needs a key bound to an agent.
-	"POST /v1/me/holds/{id}/withdraw":       membership.CapRead,
-	"POST /v1/me/holds/{id}/again":          membership.CapRead,
-	"POST /v1/me/handoffs":                  membership.CapRead,
-	"POST /v1/me/handoffs/{id}/check":       membership.CapRead,
-	"PUT /v1/me/runs/{run}/usage":           membership.CapRead,
-	"GET /v1/me/credits/allowance":          membership.CapRead,
-	"POST /v1/agents/self/archive":          membership.CapRead,
-	"POST /v1/me/agent-drafts/{id}/confirm": membership.CapCardsManage,
+	"POST /v1/me/holds/{id}/withdraw":        membership.CapRead,
+	"POST /v1/me/holds/{id}/again":           membership.CapRead,
+	"POST /v1/me/handoffs":                   membership.CapRead,
+	"POST /v1/me/handoffs/{id}/check":        membership.CapRead,
+	"PUT /v1/me/runs/{run}/usage":            membership.CapRead,
+	"GET /v1/me/credits/allowance":           membership.CapRead,
+	"POST /v1/agents/self/archive":           membership.CapRead,
+	"POST /v1/me/agent-drafts/{id}/confirm":  membership.CapCardsManage,
+	"POST /v1/me/agent-drafts/{id}/complete": membership.CapCardsManage,
 	// The owner's halt and resume.
 	"POST /v1/agents/{id}/halt":   membership.CapCardsManage,
 	"POST /v1/halt":               membership.CapCardsManage,

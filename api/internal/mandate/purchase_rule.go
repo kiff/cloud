@@ -131,6 +131,9 @@ func hidden(r rune) bool {
 	return false
 }
 
+// AddressProblem is why a can't be where a purchase is delivered, or "".
+func AddressProblem(a DeliveryAddress) string { return addressProblem(a, "delivery address") }
+
 // addressProblem says what's wrong with a delivery or invoice address, or "".
 func addressProblem(a DeliveryAddress, what string) string {
 	if strings.TrimSpace(a.Line1) == "" || strings.TrimSpace(a.PostalCode) == "" || strings.TrimSpace(a.City) == "" {

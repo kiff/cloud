@@ -145,6 +145,15 @@ type D struct {
 	// Cards as before. Its version names them: what's confirmed is what was
 	// read. They never change what a Card enforces.
 	Lines json.RawMessage
+	// Rules are the rules its owner agreed, as its Cards were written from them (cardrules), and RulesDigest theirs, in its
+	// version (VersionRuled); nil for a draft made from Cards.
+	Rules       json.RawMessage
+	RulesDigest string
+	// RuleActions are which of the account's tools each rule is for, in its version beside the rules.
+	RuleActions json.RawMessage
+	// Suggested is what of its rules was the assistant's idea and not its owner's, as said on their own session (Mark): an
+	// empty list says nothing was. Nil until it's said, and a draft of rules isn't confirmed before.
+	Suggested json.RawMessage
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.
@@ -252,6 +261,45 @@ func VersionWaiting(version string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// VersionRuled is version for a draft made from the rules its owner agreed, so what they sign names those too.
+func VersionRuled(version, rulesDigest string, actions json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00rules.v1\x00" + rulesDigest + "\x00" + string(actions)))
+	return hex.EncodeToString(sum[:])
+}
+
+// VersionMarked is version once what was the assistant's idea is said, so what they sign says that too.
+func VersionMarked(version string, suggested json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00suggested.v1\x00" + string(suggested)))
+	return hex.EncodeToString(sum[:])
+}
+
+// Unmarked says d waits for what was the assistant's idea to be said.
+func (d D) Unmarked() bool { return d.RulesDigest != "" && d.Suggested == nil }
+
+// VersionDelivered is version once where a purchase goes is said, so what they sign is the Cards that say it.
+func VersionDelivered(version string, cards json.RawMessage) string {
+	sum := sha256.Sum256([]byte(version + "\x00cards.v1\x00" + string(cards)))
+	return hex.EncodeToString(sum[:])
+}
+
+// Marked is d with suggested said, at the version that names it. Its connections stay the outermost. cards are its Cards with
+// where a purchase is delivered, which only its owner says; nil leaves them as they are.
+func (d D) Marked(suggested, cards json.RawMessage) D {
+	d.Suggested = suggested
+	version := d.Version
+	if len(d.Connects) > 0 {
+		version = d.Inner
+	}
+	if cards != nil {
+		d.Cards, version = cards, VersionDelivered(version, cards)
+	}
+	d.Version = VersionMarked(version, suggested)
+	if len(d.Connects) > 0 {
+		d.Connect(d.Connects)
+	}
+	return d
+}
+
 // NewClaimSecret returns a claim secret and the hash a store keeps.
 func NewClaimSecret() (secret, hash string) {
 	var b [32]byte
@@ -298,6 +346,9 @@ type Store interface {
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
+	// its new one (Marked): the version read before is confirmed no more. Said once.
+	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error)
 	// Sign keeps the approval of a waiting draft that names connections, at the version it's over, before its confirm.
 	Sign(ctx context.Context, tenantID, id, version string, a Approval, at time.Time) error
 	// Finish moves a confirming draft to confirmed: its Cards are issued.
@@ -513,6 +564,36 @@ func (m *MemoryStore) Get(_ context.Context, tenantID, id string) (D, error) {
 		return d, nil
 	}
 	return D{}, ErrNotFound
+}
+
+func (m *MemoryStore) Mark(_ context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d, ok := m.get(tenantID, id)
+	if err := markable(d, ok, version, at); err != nil {
+		return D{}, err
+	}
+	d = d.Marked(suggested, cards)
+	m.drafts[id] = d
+	return d, nil
+}
+
+// Markable is why d can't be marked at version, or nil.
+func Markable(d D, version string, at time.Time) error { return markable(d, true, version, at) }
+
+// markable is Markable, for a draft that may not have been found.
+func markable(d D, found bool, version string, at time.Time) error {
+	switch {
+	case !found:
+		return ErrNotFound
+	case d.Status != Draft || !d.Unmarked():
+		return ErrState
+	case !at.Before(d.ExpiresAt):
+		return ErrExpired
+	case d.Version != version:
+		return ErrVersion
+	}
+	return nil
 }
 
 func (m *MemoryStore) Waiting(_ context.Context, tenantID string, at time.Time) ([]D, error) {

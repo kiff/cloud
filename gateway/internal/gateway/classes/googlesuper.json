@@ -9,7 +9,7 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without Google's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it.",
+  "read": "Read one by one on 22 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. And those whose answer may carry a link that lets its holder in, read with their rows on 22 and 23 December 2026: planque leaves that link out before the taf reads it. And, on 23 December 2026, the person's own address book: the contacts they keep, and the people they deal with. Reading it changes nothing and lets nobody in, and writing to somebody new asks where it's written.",
   "tools": [
    "GOOGLESUPER_ACL_GET",
    "GOOGLESUPER_ACL_LIST",
@@ -29,23 +29,25 @@
    "GOOGLESUPER_EVENTS_INSTANCES",
    "GOOGLESUPER_EVENTS_LIST",
    "GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS",
-   "GOOGLESUPER_FIND_EVENT",
    "GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF",
    "GOOGLESUPER_EXPORT_DRIVE_FILE",
    "GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE",
    "GOOGLESUPER_EXPORT_SHEET_AS_PDF",
+   "GOOGLESUPER_FIND_EVENT",
    "GOOGLESUPER_FREE_BUSY_QUERY",
    "GOOGLESUPER_GEOLOCATE",
    "GOOGLESUPER_GET_ALBUM",
    "GOOGLESUPER_GET_ATTACHMENT",
    "GOOGLESUPER_GET_AUDIENCE_EXPORT",
    "GOOGLESUPER_GET_AUTO_FORWARDING",
+   "GOOGLESUPER_GET_CONTACTS",
    "GOOGLESUPER_GET_CONVERSION_INGESTION_STATUS",
    "GOOGLESUPER_GET_CURRENT_USER",
    "GOOGLESUPER_GET_DATA_MANAGER_USER_LIST",
    "GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD",
    "GOOGLESUPER_GET_MEMBER",
    "GOOGLESUPER_GET_PAGE_THUMBNAIL2",
+   "GOOGLESUPER_GET_PEOPLE",
    "GOOGLESUPER_GET_PERMISSION",
    "GOOGLESUPER_GET_PERMISSION_ID_FOR_EMAIL",
    "GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL",
@@ -68,6 +70,7 @@
    "GOOGLESUPER_RUN_REALTIME_REPORT",
    "GOOGLESUPER_RUN_REPORT",
    "GOOGLESUPER_SEARCH_MEDIA_ITEMS",
+   "GOOGLESUPER_SEARCH_PEOPLE",
    "GOOGLESUPER_SETTINGS_GET",
    "GOOGLESUPER_SETTINGS_GET_IMAP",
    "GOOGLESUPER_SETTINGS_GET_POP",
@@ -401,21 +404,21 @@
    "name": "GOOGLESUPER_GET_CONTACTS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers the signed-in person's contacts, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "GOOGLESUPER_GET_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers a person's profile, or the signed-in person's contacts and other contacts, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "GOOGLESUPER_SEARCH_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. A read of a person's address book or a directory of people is held on every app.",
+   "why": "Held: answers the people in the signed-in person's contacts and directory that match a search, with their addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -428,7 +431,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_LIST",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -437,7 +440,7 @@
   {
    "name": "GOOGLESUPER_FIND_EVENT",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -446,7 +449,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_GET",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -455,7 +458,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_INSTANCES",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -464,7 +467,7 @@
   {
    "name": "GOOGLESUPER_EVENTS_LIST_ALL_CALENDARS",
    "hands_out": "link",
-   "link_in": ["hangoutLink"],
+   "link_in": ["hangoutLink", "entryPoints.password"],
    "links_kept": ["htmlLink", "fileUrl"],
    "class": "irreversible",
    "kind": "hands_out",
@@ -675,31 +678,51 @@
   },
   {
    "name": "GOOGLESUPER_VALUES_GET",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Returns a range of values from a spreadsheet.\" Google's Sheets API call is spreadsheets.values.get, a GET: it reads one range's values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Returns a range of values from a spreadsheet.\" Google's Sheets API call is spreadsheets.values.get, a GET: it reads one range's values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}/values/{range}",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESUPER_BATCH_GET",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Retrieves values from specified cell ranges in a Google Spreadsheet.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Retrieves values from specified cell ranges in a Google Spreadsheet.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}/values:batchGet",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESUPER_BATCH_GET_SPREADSHEET_VALUES",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Read multiple explicit ranges from one Google Spreadsheet in one request.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Read multiple explicit ranges from one Google Spreadsheet in one request.\" Google's Sheets API call is spreadsheets.values.batchGet, a GET: it reads several ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "GET /v4/spreadsheets/{spreadsheetId}/values:batchGet",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESUPER_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
-   "class": "irreversible",
-   "kind": "irreversible",
-   "does": "held",
-   "why": "Held: the connection service describes it as \"Retrieves one or more ranges of values from a Google Spreadsheet using data filters.\" Google's Sheets API call is spreadsheets.values.batchGetByDataFilter, a POST that only reads: the body names the data filters, and the answer is the matching ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows, so without this row it is held as unknown and asked on every call; held by review, a Card's count answers it, and it never goes as a plain read."
+   "class": "read",
+   "kind": "read",
+   "does": "read",
+   "why": "Reads cells: the connection service describes it as \"Retrieves one or more ranges of values from a Google Spreadsheet using data filters.\" Google's Sheets API call is spreadsheets.values.batchGetByDataFilter, a POST that only reads: the body names the data filters, and the answer is the matching ranges' values; nothing in the spreadsheet changes. A cell holds the person's own content, a link typed in a cell included; the call carries no token, no key and no link Google makes that opens without the account's sign-in. Its name has no verb a rule knows; this row says what it does instead.",
+   "looks": {
+    "call": "POST /v4/spreadsheets/{spreadsheetId}/values:batchGetByDataFilter",
+    "page": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter",
+    "known": "matched"
+   }
   },
   {
    "name": "GOOGLESUPER_AGGREGATE_COLUMN_DATA",

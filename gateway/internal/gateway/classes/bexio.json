@@ -6,6 +6,36 @@
   "A sales document's read (an invoice, a quote, an order) answers its network_link, the link bexio mails to the customer that opens the document with no bexio login, so it hands out a link. A PDF whose content comes back inside the answer (a quote's, an order's) is the business's own document and stays a read; a PDF the reference says only that it returns may be staged as a file behind a no-sign-in link, so it hands out a link until its answer is shown to carry the content.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without bexio's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/bexio, read on 23 December 2026). And, on 23 December 2026, the ones whose row now says where the link is: planque leaves it out before the taf reads it.",
+  "tools": [
+   "BEXIO_CHECK_BILL_DOCUMENT_NUMBER",
+   "BEXIO_CHECK_EXPENSE_DOCUMENT_NUMBER",
+   "BEXIO_GET_CURRENT_USER",
+   "BEXIO_GET_FICTIONAL_USER",
+   "BEXIO_GET_INVOICE",
+   "BEXIO_GET_INVOICE_PDF",
+   "BEXIO_GET_INVOICE_REMINDER",
+   "BEXIO_GET_INVOICE_REMINDER_PDF",
+   "BEXIO_GET_ORDER",
+   "BEXIO_GET_PERMISSIONS",
+   "BEXIO_GET_QUOTE",
+   "BEXIO_GET_USER",
+   "BEXIO_LIST_FICTIONAL_USERS",
+   "BEXIO_LIST_INVOICES",
+   "BEXIO_LIST_INVOICE_REMINDERS",
+   "BEXIO_LIST_ORDERS",
+   "BEXIO_LIST_PROJECT_STATUS",
+   "BEXIO_LIST_QUOTES",
+   "BEXIO_LIST_TASK_STATUS",
+   "BEXIO_LIST_TIME_SHEET_STATUS",
+   "BEXIO_LIST_USERS",
+   "BEXIO_SEARCH_INVOICES",
+   "BEXIO_SEARCH_ORDERS",
+   "BEXIO_SEARCH_QUOTES",
+   "BEXIO_SEARCH_REMINDERS"
+  ]
+ },
  "tools": [
   {
    "name": "BEXIO_DOWNLOAD_FILE",
@@ -31,6 +61,7 @@
   {
    "name": "BEXIO_GET_INVOICE",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an invoice by its id (get invoice), and the invoice carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the invoice with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -38,6 +69,7 @@
   {
    "name": "BEXIO_LIST_INVOICES",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a page of invoices (list invoices), and each invoice carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the invoice with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -45,6 +77,7 @@
   {
    "name": "BEXIO_SEARCH_INVOICES",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the invoices its criteria match (search invoices), and each invoice carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the invoice with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -52,6 +85,7 @@
   {
    "name": "BEXIO_GET_QUOTE",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a quote by its id (get quote), and the quote carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the quote with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -59,6 +93,7 @@
   {
    "name": "BEXIO_LIST_QUOTES",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a page of quotes (list quotes), and each quote carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the quote with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -66,6 +101,7 @@
   {
    "name": "BEXIO_SEARCH_QUOTES",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the quotes its criteria match (search quotes), and each quote carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the quote with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -73,6 +109,7 @@
   {
    "name": "BEXIO_GET_ORDER",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an order by its id (get order), and the order carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the order with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -80,6 +117,7 @@
   {
    "name": "BEXIO_LIST_ORDERS",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a page of orders (list orders), and each order carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the order with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -87,6 +125,7 @@
   {
    "name": "BEXIO_SEARCH_ORDERS",
    "hands_out": "link",
+   "link_in": ["network_link"],
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the orders its criteria match (search orders), and each order carries network_link, the link bexio mails to the customer through the [Network Link] placeholder. The customer has no bexio login, so the link opens the order with no bexio sign-in: whoever holds it opens the document. bexio's reference doesn't describe the field, and where it doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -94,6 +133,7 @@
   {
    "name": "BEXIO_GET_INVOICE_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an invoice as a PDF (get invoice PDF), and the connection service's reference says only that it returns the PDF, not that the file's content comes back in the answer. The connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the invoice. Where the reference doesn't settle it the class that asks wins, so it hands out a link and asks every call."
@@ -101,6 +141,7 @@
   {
    "name": "BEXIO_GET_INVOICE_REMINDER_PDF",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an invoice's payment reminder as a PDF (get invoice reminder PDF), and the connection service's reference says only that it returns the PDF, not that the file's content comes back in the answer. The connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the reminder. Where the reference doesn't settle it the class that asks wins, so it hands out a link and asks every call."

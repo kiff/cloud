@@ -293,6 +293,8 @@ type Said struct {
 	ByKind bool
 	// Action is the tool it's about, "" for the whole Card.
 	Action string
+	// Figure is whether it says a cap or a total of its owner's.
+	Figure bool
 }
 
 // Say is Lines, each with what it's about.
@@ -372,7 +374,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 		case isPhone:
 			term(phone, g.Action)
 		case len(caps) > 0 || len(side) > 0 || g.Resources != nil:
-			term(action, g.Action)
+			out = append(out, Said{Words: action, Action: g.Action, Figure: len(caps) > 0 || len(side) > 0})
 		default:
 			byKind(action)
 		}
@@ -451,7 +453,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			if sideTotal(c, a) {
 				line = Escaped(sumParameter(a.Quantity)) + " " + line
 			}
-			term(of(line), "")
+			out = append(out, Said{Words: of(line), Figure: true})
 			continue
 		}
 		if a.Limit == 0 && a.Per == "" && (asks || len(a.Actions) > 0 && !a.Room) {
@@ -466,7 +468,7 @@ func Say(c Card, alike map[string]bool, w *words.Words) ([]Said, error) {
 			byKind(of(said))
 			continue
 		}
-		term(of(w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then), "")
+		out = append(out, Said{Words: of(w.CallCount(a.Limit) + " " + w.WindowCount[a.Window] + each + then), Figure: true})
 		if most, unit, scale, ok := moneyMost(c, a); ok {
 			term(of(w.AtMost(Money(most, unit, scale, w)+" "+w.WindowAmount[a.Window])), "")
 		}

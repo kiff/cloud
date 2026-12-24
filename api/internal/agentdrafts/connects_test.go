@@ -108,9 +108,49 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 		CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL)}
 	inner := d.Version
 	d.Connect(twoApps())
+	// The rules its Cards were written from are kept with it.
+	d.Rules, d.RulesDigest = json.RawMessage(`[{"tool":"refund","each_call":"asks"}]`), "digest"
 	if err := s.Create(ctx, d); err != nil {
 		t.Fatal(err)
 	}
+	if got, err := s.Get(ctx, tenantID, d.ID); err != nil || got.RulesDigest != "digest" || !strings.Contains(string(got.Rules), "refund") {
+		t.Fatalf("its rules: %s %q %v", got.Rules, got.RulesDigest, err)
+	}
+	// What was the assistant's idea is said once, at the version read, and moves it: its connections stay the outermost.
+	for name, c := range map[string]struct {
+		id, version string
+		at          time.Time
+		want        error
+	}{
+		"another version": {d.ID, inner, now, agentdrafts.ErrVersion}, "too late": {d.ID, d.Version, d.ExpiresAt, agentdrafts.ErrExpired}, "no such draft": {"gone", d.Version, now, agentdrafts.ErrNotFound},
+	} {
+		if _, err := s.Mark(ctx, tenantID, c.id, c.version, json.RawMessage(`[]`), nil, c.at); !errors.Is(err, c.want) {
+			t.Errorf("mark, %s: %v, want %v", name, err, c.want)
+		}
+	}
+	// Said with where a purchase goes, its Cards are the ones that say it, in the version too; and its connections stay the outermost.
+	buys := d
+	buys.ID, buys.AgentID = prefix+"buys", "buyer"
+	to := json.RawMessage(`[{"id": "c", "subject": "quotes", "to": "here"}]`)
+	if err := s.Create(ctx, buys); err != nil {
+		t.Fatal(err)
+	}
+	said, err := s.Mark(ctx, tenantID, buys.ID, buys.Version, json.RawMessage(`[]`), to, now)
+	want := agentdrafts.VersionMarked(agentdrafts.VersionDelivered(inner, to), json.RawMessage(`[]`))
+	if err != nil || said.Inner != want || said.Version != agentdrafts.VersionConnecting(want, d.Connects) || !strings.Contains(string(said.Cards), "here") {
+		t.Fatalf("marked with where it goes: %+v %v", said, err)
+	}
+	if got, err := s.Get(ctx, tenantID, buys.ID); err != nil || got.Version != said.Version || !strings.Contains(string(got.Cards), "here") {
+		t.Errorf("kept: %+v %v", got, err)
+	}
+	marked, err := s.Mark(ctx, tenantID, d.ID, d.Version, json.RawMessage(`[]`), nil, now)
+	if inner = agentdrafts.VersionMarked(inner, json.RawMessage(`[]`)); err != nil || marked.Unmarked() || marked.Inner != inner || marked.Version != agentdrafts.VersionConnecting(inner, d.Connects) {
+		t.Fatalf("marked: %+v %v", marked, err)
+	}
+	if _, err := s.Mark(ctx, tenantID, d.ID, marked.Version, json.RawMessage(`[]`), nil, now); !errors.Is(err, agentdrafts.ErrState) {
+		t.Errorf("marked twice: %v", err)
+	}
+	d.Version, d.Inner, d.Suggested = marked.Version, marked.Inner, marked.Suggested
 	a := agentdrafts.Approval{DeviceID: "dev_phone", Method: "POST", URI: "/v1/me/agent-drafts/" + d.ID + "/confirm",
 		Body: `{"version":"` + d.Version + `"}`, SignedAt: now.Format(time.RFC3339), Signature: "c2ln"}
 	for name, c := range map[string]struct {

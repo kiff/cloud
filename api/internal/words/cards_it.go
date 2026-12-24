@@ -17,6 +17,7 @@ func init() {
 			return "Restituire " + number + " ti chiede ogni volta e non si può annullare."
 		},
 		PhoneClaimName:    "Ottenere un numero di telefono",
+		Suggested:         func(term string) string { return "Suggerimento di Coach: " + term },
 		PhoneReleaseName:  "Restituire un numero di telefono",
 		LabelSep:          ": ",
 		ListSep:           ", ",

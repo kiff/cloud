@@ -31,6 +31,28 @@
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Shopify or the catalog adds is never approved automatically."
  ],
  "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 383 are here. Three writes have no row yet, so they stay unproved: refused until the owner opens them on the Card, then answered by its count: CREATE_MARKETING_EVENT, UPDATE_CUSTOMER_ADDRESS and UPDATE_MARKETING_EVENT (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. The draft order's create and update have rows though their inputs are cut short too: they're money, the worst class, so no hidden input can raise them. Anything that changes what a customer pays is money: discounts, price rules and variant prices, as Stripe's coupons and subscriptions are.",
+ "only_looks": {
+  "read": "Read one by one, its row and its vendor's reference (Shopify's Admin API), on 23 December 2026: each changes nothing. An order's status link, its tokens, the pages its buyer came by (one can be a checkout's recovery link) and a payment provider's raw receipt, and a draft order's checkout link, are left out by planque before the taf reads it.",
+  "tools": [
+   "SHOPIFY_GET_CUSTOMER_ORDERS",
+   "SHOPIFY_GET_DRAFT_ORDER",
+   "SHOPIFY_GET_ORDER",
+   "SHOPIFY_GET_ORDERS_WITH_FILTERS",
+   "SHOPIFY_GET_PAYMENTS_BALANCE",
+   "SHOPIFY_GET_PAYMENTS_PAYOUT",
+   "SHOPIFY_GET_PAYMENT_DISPUTE",
+   "SHOPIFY_LIST_DRAFT_ORDERS",
+   "SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS",
+   "SHOPIFY_LIST_PAYMENTS_PAYOUTS",
+   "SHOPIFY_LIST_PAYMENT_DISPUTES",
+   "SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES",
+   "SHOPIFY_QUERY_EVENTS_COUNT",
+   "SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB",
+   "SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT",
+   "SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES",
+   "SHOPIFY_RUN_ANALYTICS_QUERY"
+  ]
+ },
  "tools": [
   {
    "name": "SHOPIFY_ACCEPT_FULFILLMENT_CANCELLATION_REQUEST",
@@ -1142,10 +1164,11 @@
   {
    "name": "SHOPIFY_GET_CUSTOMER_ORDERS",
    "hands_out": "link",
+   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
-   "why": "Answers the customer's orders, each with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds a link sees the person's address, so the read hands out access, as a draft order's checkout link does."
+   "why": "Answers the customer's orders, each with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds a link sees the person's address, so the read hands out access, as a draft order's checkout link does. A refund on it carries the payment provider's raw receipt, which can hold what that provider gives a page to pay with."
   },
   {
    "name": "SHOPIFY_GET_CUSTOM_COLLECTIONS",
@@ -1206,6 +1229,7 @@
   {
    "name": "SHOPIFY_GET_DRAFT_ORDER",
    "hands_out": "link",
+   "link_in": ["invoice_url", "order_status_url", "token", "checkout_token", "cart_token", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
@@ -1368,18 +1392,20 @@
   {
    "name": "SHOPIFY_GET_ORDER",
    "hands_out": "link",
+   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
-   "why": "Answers the order with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds the link sees the person's address, so the read hands out access, as a draft order's checkout link does."
+   "why": "Answers the order with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds the link sees the person's address, so the read hands out access, as a draft order's checkout link does. A refund on it carries the payment provider's raw receipt, which can hold what that provider gives a page to pay with."
   },
   {
    "name": "SHOPIFY_GET_ORDERS_WITH_FILTERS",
    "hands_out": "link",
+   "link_in": ["order_status_url", "token", "checkout_token", "cart_token", "receipt", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",
-   "why": "Answers each order it finds with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds a link sees that person's address, so the read hands out access, as a draft order's checkout link does."
+   "why": "Answers each order it finds with its order_status_url, which carries a key: Shopify's order status page docs call it partial authentication that \"allows customers to view all data related to that order\", its billing and shipping addresses and items, with no sign-in for up to three weeks, and an app that sends customers to it needs level 2 protected customer data. Whoever holds a link sees that person's address, so the read hands out access, as a draft order's checkout link does. A refund on it carries the payment provider's raw receipt, which can hold what that provider gives a page to pay with."
   },
   {
    "name": "SHOPIFY_GET_ORDER_FULFILLMENTS",
@@ -1890,6 +1916,7 @@
   {
    "name": "SHOPIFY_LIST_DRAFT_ORDERS",
    "hands_out": "link",
+   "link_in": ["invoice_url", "order_status_url", "token", "checkout_token", "cart_token", "landing_site", "referring_site"],
    "class": "irreversible",
    "kind": "hands_out",
    "does": "lets_in",

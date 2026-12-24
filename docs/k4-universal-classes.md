@@ -82,7 +82,9 @@ the alias, unknown and closed. Nothing stored changes.
      to a protected branch), the directory groups that may get into a private channel, the other accounts tickets
      are shared with, and who a team's files may be shared with. So do a read
      of who was invited (Calendly's and Wrike's invitations) and a read of a person's own address book or a directory
-     of people (Gmail's and Google's contacts, people and people search; Teams' people). Google BigQuery's table
+     of people (Gmail's and Google's contacts, people and people search; Teams' people). On planque's connections a
+     person's own address book runs all the same, as one that only looks (`only_looks`): Outlook's, Gmail's and
+     Google's contacts, and the people somebody deals with. What another app stored on a contact asks. Google BigQuery's table
      holds only that row. The people a business's own record is about stay reads: a CRM's contacts and persons, a
      booking's attendees, a deal's participants and followers, a chat channel's or a ticket's followers
      (`TestThePeopleARecordIsAboutStayReads`).

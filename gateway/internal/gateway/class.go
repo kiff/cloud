@@ -1020,6 +1020,7 @@ type ClassTable struct {
 		UnlessOnly []string `json:"unless_only"`
 		// LinkIn and LinkSigned say where the link the tool hands out is in its answer: the fields the vendor's reference
 		// puts it in (a dot for one inside another: attachments.url), or a link signed the way a published format says.
+		// A password or a secret that lets its holder in as that link does, and that planque leaves out with it, is named here too.
 		// planque takes it out by this, and never by how a link looks (linkPlace). LinksKept are the fields of the same answer
 		// whose link stays: an address that asks who opens it, or a list's next page. In a field that's in
 		// neither, one that holds an id of the answer goes, so an app that renames its cancel link hands nobody's booking
@@ -1208,6 +1209,8 @@ type tableTool struct {
 	handsOut string
 	// linkSaid: the row says where that link is in the answer (linkPlace).
 	linkSaid bool
+	// linkIn are the fields that hold it, which the relay leaves out of a look's answer (Tool.rowLeavesOut).
+	linkIn []string
 	// does is the fact the row's review found, and unlessOnly the arguments
 	// that don't carry it (shed.go).
 	does       string
@@ -1359,7 +1362,7 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s says where a link is, and hands none out, names no field or names one twice", e.Name(), tool.Name)
 				return
 			}
-			tt := tableTool{linkSaid: said, class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly}
+			tt := tableTool{linkSaid: said, linkIn: tool.LinkIn, class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut, does: tool.Does, unlessOnly: tool.UnlessOnly}
 			if tt.unlessOnly != nil && (!shedHolds(tool.Does, tool.Class, tt.unlessOnly) || tool.HandsOut != "" || tool.Condition != nil || tool.Operation != nil) {
 				tablesErr = fmt.Errorf("classes/%s: %s has an unless_only that isn't one", e.Name(), tool.Name)
 				return

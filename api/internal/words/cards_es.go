@@ -17,6 +17,7 @@ func init() {
 			return "Devolver " + number + " te pregunta cada vez y no se puede deshacer."
 		},
 		PhoneClaimName:    "Obtener un número de teléfono",
+		Suggested:         func(term string) string { return "Sugerencia de Coach: " + term },
 		PhoneReleaseName:  "Devolver un número de teléfono",
 		LabelSep:          ": ",
 		ListSep:           ", ",

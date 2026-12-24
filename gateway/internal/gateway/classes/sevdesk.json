@@ -5,6 +5,17 @@
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link.",
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without sevDesk's sign-in, is held by its own row, so a Card's count answers it."
  ],
+ "only_looks": {
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/sevdesk, read on 23 December 2026).",
+  "tools": [
+   "SEVDESK_CHECK_CUSTOMER_NUMBER_AVAILABILITY",
+   "SEVDESK_EXPORT_CREDIT_NOTE_CSV",
+   "SEVDESK_GET_CREDIT_NOTES",
+   "SEVDESK_GET_CREDIT_NOTE_POSITIONS",
+   "SEVDESK_GET_EXPORT_INVOICECSV",
+   "SEVDESK_GET_EXPORT_TRANSACTIONS_CSV"
+  ]
+ },
  "tools": [
   {
    "name": "SEVDESK_DOWNLOAD_DOCUMENT",
