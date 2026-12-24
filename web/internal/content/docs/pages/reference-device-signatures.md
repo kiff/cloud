@@ -361,7 +361,8 @@ body says, `400 not_askable`.
   say it isn't asked: `400 not_askable` with `go_on: "not_yet"`.
 - An act that no computer asks its phone for is `400 not_askable` too, and
   `go_on` says how it's done: `sign` with this computer's own key, `on_phone`,
-  or `add_phone` when there's none. An act KIFF doesn't know has no `go_on`.
+  or `add_phone` when there's none. An act of tafs cloud's or the gateway's
+  that isn't askable is `on_phone`. One KIFF doesn't know has no `go_on`.
 - **Confirming a draft** is asked only while the draft waits, at the version
   the body names, and by somebody who may confirm it: they manage Cards, and
   an editor only a taf they made. Any other is `400 not_askable`.

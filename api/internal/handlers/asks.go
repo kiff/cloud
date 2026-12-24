@@ -694,12 +694,16 @@ func (h *AsksHandler) GoOnChecked(ctx context.Context, id auth.Identity, method,
 }
 
 // notAsked says how a device goes on with an act that no computer asks its phone for: with its own key, on the phone, or by
-// adding one. Nothing for a request that names no act of ours.
+// adding one. A service that has KIFF check its signatures is read as that check reads it (signedroutes.Checked): an act of
+// its that nobody has named here is done on the phone. Nothing for a request that names no act of KIFF's, or another host.
 func (h *AsksHandler) notAsked(ctx context.Context, id auth.Identity, got asks.Request) string {
 	if got.Service == "" {
 		return ""
 	}
 	act, ok := signedroutes.Of(got.Service, got.Method, got.Path)
+	if !ok && (got.Service == asks.ServiceTafs || got.Service == asks.ServiceGateway) {
+		act, ok = signedroutes.Checked(got.Method, got.Path), true
+	}
 	if !ok {
 		return ""
 	}
