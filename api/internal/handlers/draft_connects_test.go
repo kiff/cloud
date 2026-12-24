@@ -19,6 +19,7 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // connectRig is a phone, planque's connector key and a draft that connects two apps.
@@ -442,6 +443,43 @@ func TestEachConnectionIsReadBeforeItsSigned(t *testing.T) {
 
 	if view := doIn(t, r.mux, agent, "en", http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "cards": cards}); len(connectionWords(view)) != 0 {
 		t.Fatalf("a draft that connects nothing: %v", connectionWords(view))
+	}
+}
+
+// Invariant: a tool a connection gives is read by its title, however its vendor writes its name, and by what it does where it has none
+// Category: authority
+// Attack: an app's tools are named in capitals, or come with no title, so their person signs a line they can't read
+// Refused: the title is found by the tool's name in any case; a tool with none is said by its kind, as the Card's own lines have it, and two of one kind once
+func TestAConnectedToolIsReadByItsTitleOrItsKind(t *testing.T) {
+	t.Parallel()
+	const query, folders, folder, drop = "OUTLOOK_QUERY_EMAILS_ab12", "OUTLOOK_LIST_FOLDERS_ab12", "OUTLOOK_GET_FOLDER_ab12", "OUTLOOK_DELETE_EMAIL_ab12"
+	read := tooloutcome.ToolClass{Class: "read", Known: true, HandsOutRead: true, AppName: "Outlook"}
+	gone := tooloutcome.ToolClass{Class: "delete", Known: true, HandsOutRead: true, AppName: "Outlook"}
+	titles := fakeTitles{query: "Find today's emails in the inbox"}
+	tools := jobTools{classedTools{query: read, folders: read, folder: read, drop: gone}, titles}
+	yaml, grants, every := "", []map[string]any{}, []string{query, folders, folder, drop}
+	for _, name := range every {
+		yaml += "  - name: " + name + "\n    allowed_states: [requested]\n    required_permissions: [tools.refund]\n    risk: medium\n    approval: never\n    executor: cloud.proxy\n"
+		grants = append(grants, map[string]any{"action": name})
+	}
+	r := &connectRig{draftRig: newDraftRigOn(t, stubDomainSource{yaml: strings.Replace(refundCentsYAML, "\npermissions:", "\n"+yaml+"permissions:", 1)}, WithMandatesToolTitles(tools)), t: t}
+	body := map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{map[string]any{"id": "rae-mail", "subject": "rae", "domain": "gateway", "grants": grants,
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}},
+		"connections": []agentdrafts.Connect{{Grant: "grt_mail", Digest: strings.Repeat("b", 64), App: "Outlook", Account: "ana@example.com", Tools: every}}}
+	code, d := r.submit(agentKey(auth.SetupAgentID, ""), body)
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, d)
+	}
+	path := "/v1/me/agent-drafts/" + d["id"].(string)
+	titles[query] = "Something else" // its app's title changes: the draft is still read by the names it's signed with
+	for lang, want := range map[string]string{
+		"en": "goes_ahead: Connects Outlook (ana@example.com), to use: Find today's emails in the inbox, Read in Outlook, Delete something in Outlook",
+		"fr": "goes_ahead: Connecte Outlook (ana@example.com), pour utiliser : Find today's emails in the inbox, Lire dans Outlook, Supprimer quelque chose dans Outlook"} {
+		for _, at := range []string{path, path + "?kind=" + drop + ":delete"} { // and with a kind picked on it
+			if got := connectionWords(doIn(t, r.mux, admin(), lang, http.MethodGet, at, nil)); len(got) != 1 || got[0] != want {
+				t.Errorf("%s, %s: %q, want %q", lang, at, got, want)
+			}
+		}
 	}
 }
 
