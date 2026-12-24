@@ -75,7 +75,7 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 
 	// The job: an app of the account's own, and the Card for it.
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "get_client", "url": relayURL, "tool": "get_client", "mode": "relay",
-		"audience": relayURL, "read_only": true, "credential": "relay", "idempotency_argument": "op"}); code != http.StatusCreated {
+		"audience": relayURL, "read_only": true, "credential": "relay", "idempotency_argument": "idempotency_key"}); code != http.StatusCreated {
 		t.Fatalf("connect the job's app: %d %v", code, out)
 	}
 	code, draft := call(t, http.MethodPost, api+"/v1/me/agent-drafts", setup, map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{map[string]any{"id": "rae-reads", "subject": "rae",
