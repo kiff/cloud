@@ -188,7 +188,10 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 		// planque's message from them, with planque's host as the ask keeps
 		// it, and closes the ask when the phone's approval key signed exactly
 		// what was asked.
-		Ask        string `json:"ask"`
+		Ask string `json:"ask"`
+		// Says: planque says afterwards what the act came to (POST
+		// /v1/asks/came-to), so it's given the ask's slip.
+		Says       bool   `json:"says"`
 		Method     string `json:"method"`
 		URI        string `json:"uri"`
 		BodySHA256 string `json:"body_sha256"`
@@ -299,6 +302,15 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out["ask"] = status
+		if req.Says {
+			// It never holds up the act: with no slip, nobody says what it came to.
+			slip, err := asks.Closer{Store: h.asks}.ActingAsk(r.Context(), asked.ID, asks.ServicePlanque, true)
+			if err != nil {
+				slog.WarnContext(r.Context(), "devices/verify: marking an act failed", slog.String("err", err.Error()))
+			} else if slip != "" {
+				out["slip"] = slip
+			}
+		}
 	}
 	if req.Window != "" {
 		// The window counts only as the signed bytes name it, as a line of

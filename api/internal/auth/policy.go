@@ -109,6 +109,10 @@ type AskCloser interface {
 	// ReleaseAsk gives it back when the answer didn't go through.
 	TakeAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
 	ReleaseAsk(ctx context.Context, id, tenant, phone string, now time.Time) error
+	// ActingAsk marks a closed ask as being acted on, and SaidAsk keeps what
+	// KIFF's own act came to, by its status (asks.Closer).
+	ActingAsk(ctx context.Context, id, service string, slipped bool) (string, error)
+	SaidAsk(ctx context.Context, id, tenant string, status int, now time.Time) error
 }
 
 // WithAsks closes the asks KIFF's own routes answer, through closer.
@@ -183,6 +187,69 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 		return false
 	}
 	return true
+}
+
+// saidTime bounds what an act came to being written. The person's answer never waits on whether it was.
+const saidTime = 2 * time.Second
+
+// acting marks the ask that r's signature just closed as being acted on, and keeps the status that r is answered with.
+func (p *RoutePolicy) acting(w http.ResponseWriter, r *http.Request) *statusHeld {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), saidTime)
+	defer cancel()
+	if _, err := p.asks.ActingAsk(ctx, r.Header.Get(AskHeader), "kiff", false); err != nil {
+		slog.WarnContext(ctx, "asks: marking an act failed", slog.String("err", err.Error()))
+	}
+	return &statusHeld{ResponseWriter: w}
+}
+
+// sayAsk keeps what the act that answered r's ask came to, for the computer that asked. It changes nothing of r's answer: a
+// write that fails is read as unknown.
+func (p *RoutePolicy) sayAsk(r *http.Request, id Identity, status int) {
+	now := time.Now()
+	if p.now != nil {
+		now = p.now()
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), saidTime)
+	defer cancel()
+	if err := p.asks.SaidAsk(ctx, r.Header.Get(AskHeader), id.Tenant, status, now); err != nil {
+		slog.WarnContext(ctx, "asks: keeping what an act came to failed", slog.String("err", err.Error()))
+	}
+}
+
+// statusHeld keeps the status a request was answered with.
+type statusHeld struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusHeld) WriteHeader(code int) {
+	if s.status == 0 && code >= 200 {
+		s.status = code
+	}
+	s.ResponseWriter.WriteHeader(code)
+}
+
+func (s *statusHeld) Write(b []byte) (int, error) {
+	if s.status == 0 {
+		s.status = http.StatusOK
+	}
+	return s.ResponseWriter.Write(b)
+}
+
+// Unwrap lets http.ResponseController reach the writer underneath.
+func (s *statusHeld) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
+// end says the status once the request is over: 200 where the handler wrote nothing, as net/http answers, and 500 where it
+// panicked, which goes on.
+func (s *statusHeld) end(say func(status int)) {
+	if broke := recover(); broke != nil {
+		say(http.StatusInternalServerError)
+		panic(broke)
+	}
+	if s.status == 0 {
+		s.status = http.StatusOK
+	}
+	say(s.status)
 }
 
 // PhoneApprovalRules are the signed calls that grant authority
@@ -349,6 +416,9 @@ var PhoneSessionRules = []string{
 	// (kiff/tafs#206): the session forwarded with the signature, never a
 	// signature on its own.
 	"POST /v1/me/device-signature",
+	// What an ask's act came to, said by the service that acted: the phone's
+	// session forwarded, with the slip KIFF gave for that one ask.
+	"POST /v1/asks/{id}/came-to",
 	// A grant for the gateway's two writes of Coach's listed tools, with no new
 	// signature, checked against the account's contract now (coach_grant.go).
 	"POST /v1/me/coach-grant",
@@ -697,6 +767,11 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 				if !p.closeAsk(w, r, id, with) {
 					return
 				}
+				if w.Header().Get(AskStatusHeader) == "done" {
+					said := p.acting(w, r)
+					defer said.end(func(status int) { p.sayAsk(r, id, status) })
+					w = said
+				}
 			}
 		}
 		if err == nil && id.ReadOnlyAccountKey() {
@@ -951,6 +1026,10 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key checks a person's device signature.
 	// The handler serves only a connector key; a person is refused there.
 	"POST /v1/devices/verify": membership.CapToolsConnect,
+	// A service says what an ask's act came to, once, with the slip its check
+	// of the signature gave it: planque by its key, tafs cloud and the gateway
+	// by the phone's session they were sent.
+	"POST /v1/asks/{id}/came-to": membership.CapToolsConnect,
 	// Planque's connector key reads a confirmed draft's approval as its person signed it, to check it itself before it
 	// connects what the draft names; the handler serves only a connector key.
 	"GET /v1/me/agent-drafts/{id}/approval": membership.CapToolsConnect,
