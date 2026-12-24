@@ -7,6 +7,7 @@ import (
 	"encoding/base32"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -51,6 +52,8 @@ type ApprovalDevice struct {
 	// SaysWhoAsks is; a phone that didn't answers such a hold in its own Needs
 	// you, and no computer asks it.
 	DrawsVersions bool
+	// Draws are the further acts its app says it draws when a computer asks (signedroutes.DrawnActs), said the same way.
+	Draws []string
 	// KeyStore is KeyStoreSoftware for a device whose key isn't in hardware,
 	// "" when it is or when the device didn't say.
 	KeyStore   string
@@ -140,7 +143,7 @@ type DeviceStore interface {
 	MarkApprovalKey(ctx context.Context, id string) error
 	// SetSays records what the device's app says it can do with a computer's
 	// ask (SaysWhoAsks, DrawsVersions). ErrDeviceNotFound when unknown.
-	SetSays(ctx context.Context, id string, whoAsks, drawsVersions bool) error
+	SetSays(ctx context.Context, id string, whoAsks, drawsVersions bool, draws []string) error
 	// HasApprovalDevice reports whether the person has, on the account, a
 	// device that holds an approval key: an active one, or one removed at or
 	// after since (now less ApprovalDeviceKept).
@@ -290,14 +293,14 @@ func (s *MemoryDeviceStore) MarkApprovalKey(_ context.Context, id string) error 
 	return nil
 }
 
-func (s *MemoryDeviceStore) SetSays(_ context.Context, id string, whoAsks, drawsVersions bool) error {
+func (s *MemoryDeviceStore) SetSays(_ context.Context, id string, whoAsks, drawsVersions bool, draws []string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	d, ok := s.byID[id]
 	if !ok {
 		return ErrDeviceNotFound
 	}
-	d.SaysWhoAsks, d.DrawsVersions = whoAsks, drawsVersions
+	d.SaysWhoAsks, d.DrawsVersions, d.Draws = whoAsks, drawsVersions, slices.Clone(draws)
 	s.byID[id] = d
 	return nil
 }

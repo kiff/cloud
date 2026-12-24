@@ -72,14 +72,14 @@ func TestPostgresDeviceStore(t *testing.T) {
 		t.Errorf("relabel unknown: %v", err)
 	}
 	for _, says := range []bool{true, false, true} {
-		if err := store.SetSays(ctx, ipad.ID, says, !says); err != nil {
+		if err := store.SetSays(ctx, ipad.ID, says, !says, nil); err != nil {
 			t.Fatal(err)
 		}
 		if d, err := store.Get(ctx, ipad.ID); err != nil || d.SaysWhoAsks != says || d.DrawsVersions == says {
 			t.Fatalf("says who asks %v: %+v, %v", says, d, err)
 		}
 	}
-	if err := store.SetSays(ctx, "dev_nope", true, true); !errors.Is(err, auth.ErrDeviceNotFound) {
+	if err := store.SetSays(ctx, "dev_nope", true, true, nil); !errors.Is(err, auth.ErrDeviceNotFound) {
 		t.Errorf("an unknown device says who asks: %v", err)
 	}
 	bad := ipad
