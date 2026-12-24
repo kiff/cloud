@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/domain"
@@ -150,5 +151,23 @@ func TestOneAccountIsAsBeforeAndAnOldCardSaysItIsntKnown(t *testing.T) {
 	rr = do(t, r.mux, agentKey("old", ""), http.MethodGet, "/v1/me/card", nil)
 	if !strings.Contains(rr.Body.String(), `"tool_names":{"list_charges_ojjr":"","list_charges_xeai":""}`) {
 		t.Errorf("an old Card's two tools: %s", rr.Body)
+	}
+	// Each signed on its own day by the same name: neither is told as the one it is.
+	for _, action := range []string{"list_charges_ojjr", "list_charges_xeai"} {
+		d := agentdrafts.D{ID: "drf_" + action, TenantID: "t1", AgentID: "old", Version: "v", Status: agentdrafts.Draft, CreatedAt: r.now, ExpiresAt: r.now.Add(time.Hour),
+			ToolNames: []agentdrafts.ToolName{{Action: action, Name: "List charges"}}}
+		if err := r.drafts.Create(t.Context(), d); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := r.drafts.Confirm(t.Context(), "t1", d.ID, "v", "alice", "admin", nil, r.now); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := r.drafts.Finish(t.Context(), "t1", d.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rr = do(t, r.mux, agentKey("old", ""), http.MethodGet, "/v1/me/card", nil)
+	if !strings.Contains(rr.Body.String(), `"tool_names":{"list_charges_ojjr":"","list_charges_xeai":""}`) {
+		t.Errorf("two signed by one name: %s", rr.Body)
 	}
 }
