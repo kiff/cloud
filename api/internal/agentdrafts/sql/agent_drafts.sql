@@ -90,3 +90,8 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS suggested JSONB NUL
 -- Who gets the agent's work when it's done, by id, with the name each was read by and what's handed over, as the draft's
 -- version holds them. NULL for a draft whose agent hands its work to nobody.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS hands_to JSONB NULL;
+
+-- Who discarded the draft, and when: a no is kept with whose it was, as a yes is (confirmed_by). '' and NULL for one nobody
+-- discarded, and for one discarded before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ NULL;

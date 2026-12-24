@@ -67,7 +67,7 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if _, err := s.Claim(ctx, d.ID, hash, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("claim while confirming: %v", err)
 	}
-	if _, err := s.Discard(ctx, "pg-drafts", d.ID); !errors.Is(err, agentdrafts.ErrState) {
+	if _, err := s.Discard(ctx, "pg-drafts", d.ID, "ana", now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("discard while confirming: %v", err)
 	}
 	if fin, err := s.Finish(ctx, "pg-drafts", d.ID); err != nil || fin.Status != agentdrafts.Confirmed {
@@ -95,7 +95,7 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if _, err := s.Claim(ctx, d.ID, hash, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("third claim: %v", err)
 	}
-	if _, err := s.Discard(ctx, "pg-drafts", d.ID); !errors.Is(err, agentdrafts.ErrState) {
+	if _, err := s.Discard(ctx, "pg-drafts", d.ID, "ana", now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("discard a claimed draft: %v", err)
 	}
 
@@ -107,11 +107,11 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if _, err := s.Confirm(ctx, "pg-drafts", e.ID, e.Version, "alice", "admin", nil, now.Add(2*time.Hour)); !errors.Is(err, agentdrafts.ErrExpired) {
 		t.Errorf("confirm after expiry: %v", err)
 	}
-	if was, err := s.Discard(ctx, "pg-drafts", e.ID); err != nil || was.Status != agentdrafts.Draft {
+	if was, err := s.Discard(ctx, "pg-drafts", e.ID, "ana", now); err != nil || was.Status != agentdrafts.Draft {
 		t.Errorf("discard: %+v %v", was, err)
 	}
-	if got, _ := s.Get(ctx, "pg-drafts", e.ID); got.Status != agentdrafts.Discarded {
-		t.Errorf("a draft discards at once: %s", got.Status)
+	if got, _ := s.Get(ctx, "pg-drafts", e.ID); got.Status != agentdrafts.Discarded || got.WithdrawnBy != "ana" || got.WithdrawnAt == nil || !got.WithdrawnAt.Equal(now) {
+		t.Errorf("a draft discards at once, and keeps who did it: %s, by %q at %v", got.Status, got.WithdrawnBy, got.WithdrawnAt)
 	}
 
 	// A failed confirmation rolls back, and a discarded confirmed draft
@@ -136,13 +136,13 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if _, err := s.Finish(ctx, "pg-drafts", "drf_pg_4"); err != nil {
 		t.Fatal(err)
 	}
-	for range 2 { // a retried discard returns it again
-		if was, err := s.Discard(ctx, "pg-drafts", "drf_pg_4"); err != nil || len(was.CardIDs) != 1 {
+	for i, by := range []string{"ana", "ben"} { // a retried discard returns it again
+		if was, err := s.Discard(ctx, "pg-drafts", "drf_pg_4", by, now.Add(time.Duration(i)*time.Second)); err != nil || len(was.CardIDs) != 1 {
 			t.Fatalf("discard a confirmed draft: %+v %v", was, err)
 		}
 	}
-	if got, _ := s.Get(ctx, "pg-drafts", "drf_pg_4"); got.Status != agentdrafts.Discarding {
-		t.Errorf("discarding: %s", got.Status)
+	if got, _ := s.Get(ctx, "pg-drafts", "drf_pg_4"); got.Status != agentdrafts.Discarding || got.WithdrawnBy != "ana" || got.WithdrawnAt == nil || !got.WithdrawnAt.Equal(now) {
+		t.Errorf("discarding, by whoever did it first: %s, by %q at %v", got.Status, got.WithdrawnBy, got.WithdrawnAt)
 	}
 	unsettled, err := s.Unsettled(ctx, now.Add(time.Minute))
 	if err != nil {
@@ -229,7 +229,7 @@ func TestPostgresRevisionDraft(t *testing.T) {
 	if _, err := s.Claim(ctx, d.ID, hash, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("a revision draft claimed: %v", err)
 	}
-	if _, err := s.Discard(ctx, "pg-drafts-rev", d.ID); !errors.Is(err, agentdrafts.ErrState) {
+	if _, err := s.Discard(ctx, "pg-drafts-rev", d.ID, "ana", now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("a confirmed revision discarded: %v", err)
 	}
 }
@@ -295,7 +295,7 @@ func exerciseTrial(t *testing.T, s agentdrafts.Store, tnt string) {
 	if open, err := s.TryingFor(ctx, tnt, "rae"); err != nil || len(open) != 1 || open[0].ID != d.ID {
 		t.Fatalf("trying for rae: %+v %v", open, err)
 	}
-	if _, err := s.Discard(ctx, tnt, d.ID); !errors.Is(err, agentdrafts.ErrState) {
+	if _, err := s.Discard(ctx, tnt, d.ID, "ana", now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Fatalf("discard while trying: %v", err)
 	}
 	back := now.Add(time.Hour)

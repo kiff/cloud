@@ -92,6 +92,10 @@ type D struct {
 	// keys.
 	ConfirmedRole string
 	ConfirmedAt   *time.Time
+	// WithdrawnBy is who discarded it, and WithdrawnAt when: the first time, however often it's sent again. "" and nil for a
+	// draft nobody discarded, and for one discarded before this was kept.
+	WithdrawnBy string
+	WithdrawnAt *time.Time
 	// CardIDs are the Cards its confirmation issues, recorded before the
 	// first is issued, so an interrupted confirmation can be undone.
 	CardIDs   []string
@@ -364,7 +368,8 @@ type Store interface {
 	// returning it as it was: a draft is discarded at once, a confirmed
 	// one moves to discarding until its Cards are revoked. Discarding a
 	// draft already discarding returns it again, so a retry can finish it.
-	Discard(ctx context.Context, tenantID, id string) (D, error)
+	// The draft keeps who did it, by, and when.
+	Discard(ctx context.Context, tenantID, id, by string, at time.Time) (D, error)
 }
 
 // Cards is what undoing a draft needs of the Card store.
@@ -787,7 +792,7 @@ func (m *MemoryStore) Unclaim(_ context.Context, tenantID, id string) error {
 	return nil
 }
 
-func (m *MemoryStore) Discard(_ context.Context, tenantID, id string) (D, error) {
+func (m *MemoryStore) Discard(_ context.Context, tenantID, id, by string, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -806,6 +811,10 @@ func (m *MemoryStore) Discard(_ context.Context, tenantID, id string) (D, error)
 		return D{}, ErrState
 	}
 	was := m.drafts[id]
+	if d.WithdrawnAt == nil {
+		when := at.UTC()
+		d.WithdrawnBy, d.WithdrawnAt = by, &when
+	}
 	m.drafts[id] = d
 	return was, nil
 }

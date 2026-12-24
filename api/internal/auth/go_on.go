@@ -28,6 +28,9 @@ const (
 // on.
 type GoOn func(ctx context.Context, id Identity, method, path string, signed bool) string
 
+// GoOnChecked says how id can go on with a request that another service had KIFF check (POST /v1/me/device-signature).
+type GoOnChecked func(ctx context.Context, id Identity, method, path string) string
+
 // WithGoOn has every refusal for want of a signature say how to go on.
 func (p *RoutePolicy) WithGoOn(goOn GoOn) *RoutePolicy {
 	p.goOn = goOn

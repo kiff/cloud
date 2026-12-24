@@ -39,6 +39,9 @@ import (
 // critical key, or the device key with its window open; a critical route
 // only the critical key. KIFF restarts an open window on the check, as it
 // does on its own routine routes.
+//
+// A refusal for want of a signature carries go_on (auth.GoOnChecked), how the person can go on with that request. So a
+// service asks here with what came, signed or not, and says the word on: it keeps no list of what a computer may ask for.
 type DeviceSignatureHandler struct {
 	made    auth.SignedRequests
 	windows auth.WindowStore
@@ -53,6 +56,8 @@ type DeviceSignatureHandler struct {
 	// logger gets one line per answer (logAnswer): never a signature, an
 	// assertion, a body or the grant.
 	logger *slog.Logger
+	// goOn says how a person refused for want of a signature goes on (WithGoOn). Nil: refusals say nothing of it.
+	goOn auth.GoOnChecked
 }
 
 // NewDeviceSignatureHandler refuses a signed request already accepted, by
@@ -95,6 +100,24 @@ func (h *DeviceSignatureHandler) WithAsks(closer auth.AskCloser) *DeviceSignatur
 	return h
 }
 
+// WithGoOn says, on a refusal for want of a signature, how the person can go on with the request asked about (go_on).
+func (h *DeviceSignatureHandler) WithGoOn(goOn auth.GoOnChecked) *DeviceSignatureHandler {
+	h.goOn = goOn
+	return h
+}
+
+// unsigned refuses a request that a person's signature would have met, with how to go on where that's known. uri is the path
+// and query the service was sent.
+func (h *DeviceSignatureHandler) unsigned(w http.ResponseWriter, r *http.Request, id auth.Identity, refusal map[string]string, method, uri string) {
+	path, _, _ := strings.Cut(uri, "?")
+	if h.goOn != nil && signedMethod[method] && strings.HasPrefix(path, "/v1/") {
+		if word := h.goOn(r.Context(), id, method, path); word != "" {
+			refusal["go_on"] = word
+		}
+	}
+	writeJSON(w, http.StatusForbidden, refusal)
+}
+
 // Register attaches the route to the authenticated mux.
 func (h *DeviceSignatureHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/device-signature", h.check)
@@ -122,7 +145,13 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 	// A session that approves nothing never answers for another service
 	// either (§2.6): a view device's signature grants nothing anywhere.
 	if id.ViewOnly() {
-		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		var asked struct {
+			Method string `json:"method"`
+			URI    string `json:"uri"`
+		}
+		// Read for the word alone: refused either way.
+		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&asked)
+		h.unsigned(w, r, id, auth.ViewOnlyRefusal(), asked.Method, asked.URI)
 		return
 	}
 	var req struct {
@@ -141,9 +170,14 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil || !signedMethod[req.Method] || !strings.HasPrefix(req.URI, "/v1/") ||
-		!sha256Hex.MatchString(req.BodySHA256) || (req.Signature == "") == (req.Passkey == "") {
+		!sha256Hex.MatchString(req.BodySHA256) || req.Signature != "" && req.Passkey != "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request",
-			"detail": "method (POST, PUT, PATCH or DELETE), uri (/v1/…), body_sha256 (lowercase hex), and signature or passkey (one of them) are required"})
+			"detail": "method (POST, PUT, PATCH or DELETE), uri (/v1/…), body_sha256 (lowercase hex) are required, and signature or passkey, never both"})
+		return
+	}
+	// Nothing was signed: the service asks what its person can do.
+	if req.Signature == "" && req.Passkey == "" {
+		h.unsigned(w, r, id, map[string]string{"error": "signature_required", "detail": "nobody signed that request"}, req.Method, req.URI)
 		return
 	}
 	now := time.Now()
