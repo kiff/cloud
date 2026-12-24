@@ -1199,7 +1199,8 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	b, _ := json.Marshal(drawn)
 	classes, _ := h.toolClassesRead(r, tenantID)
 	d.Lines = b
-	if lines := categoryLinesView(d, h.toolTitles(r, tenantID), classes, wordsIn(replyLanguage(r))); lines != nil {
+	titles := titlesNamed(h.toolTitles(r, tenantID), d.ToolNames) // as the stored draft's
+	if lines := categoryLinesView(d, titles, classes, wordsIn(replyLanguage(r))); lines != nil {
 		v["category_lines"] = lines
 	}
 	return b
@@ -1626,6 +1627,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		h.logger.ErrorContext(ctx, "agent draft: issue failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return h.rollBackDraft(r, d, "its Cards could not be issued")
 	}
+	h.startsAlone(ctx, r, tenantID, cards)
 	if len(cards) == 0 && len(trialCards) > 0 {
 		// Nothing issued to retire them with.
 		if err := h.revokeTrialCards(ctx, d); err != nil {

@@ -61,6 +61,9 @@ type MandatesHandler struct {
 	cardPays func(tenant string) bool
 	// coachTools has a job's card offer Coach's own tools too (WithMandatesCoachTools).
 	coachTools bool
+	// aloneStops, when set, keeps which Cards their owner stopped from
+	// buying by themselves (WithMandatesAloneStops).
+	aloneStops aloneStops
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -466,6 +469,8 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/mandates/preview", h.preview)
 	mux.HandleFunc("GET /v1/me/mandates", h.list)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/revoke", h.revoke)
+	mux.HandleFunc("GET /v1/me/mandates/{id}/buying", h.buying)
+	mux.HandleFunc("POST /v1/me/mandates/{id}/buying/stop", h.stopBuying)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/move", h.move)
 	mux.HandleFunc("PUT /v1/me/mandates/{id}/holders", h.setHolders)
 	h.registerExceptions(mux)
@@ -854,6 +859,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "issue mandate failed"})
 		return
 	}
+	h.startsAlone(r.Context(), r, tenantID, []mandate.Mandate{m})
 	// Every card holder is an agent. Best effort: the card
 	// is in force either way, and the holder is still listed as an
 	// implicit agent if the record could not be written.

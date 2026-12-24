@@ -224,8 +224,13 @@ type Cards struct {
 	// BuysAloneUpTo is the mode of a rule that buys by itself up to a figure;
 	// PurchasePastAsks follows its last figure, in the place of
 	// PurchaseOverRefused, and PurchaseOverRefusedAt a ceiling its owner set.
-	BuysAloneUpTo         func(amount string) string
-	PurchasePastAsks      string
+	BuysAloneUpTo    func(amount string) string
+	PurchasePastAsks string
+	// PurchaseNewShop and PurchaseOwnStop are said of every rule that buys
+	// by itself: its first purchase at a shop asks, and so does one past
+	// KIFF's own stop for the day.
+	PurchaseNewShop       string
+	PurchaseOwnStop       string
 	PurchaseOverRefusedAt func(amount string) string
 	PurchasesAnHour       func(n int64) string
 	PurchasesADay         func(n int64) string

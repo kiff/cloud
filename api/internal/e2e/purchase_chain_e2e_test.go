@@ -22,6 +22,10 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
+// noMail has the API ready to send email, as it must be before a Card pays by itself: the key is nobody's, and these people
+// have no address it could look up, so nothing is sent.
+const noMail = "RESEND_API_KEY=re_e2e_no_mail"
+
 // An owner-approved purchase runs its whole chain on this code: the pay is
 // held, the owner's phone signs its case's purchase line, and the retried
 // pay is executed from the case: leased, the card made on planque's relay
@@ -73,7 +77,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_CHECKOUT_V2_ONLY=" + v2Only,
-		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_ACCOUNTS=" + tenantID + "=platform", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_ACCOUNTS=" + tenantID + "=platform", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_CARD_PAYS_TENANTS=" + tenantID, "KIFF_CARD_PAYS_DAY=EUR:25000:100000", noMail, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
 		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
@@ -129,9 +133,9 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("device token: %d %v", code, tok)
 	}
 
-	payOn := func(tool, op string) (map[string]any, string) {
+	payAt := func(tool, ref, op string) (map[string]any, string) {
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "kiff_operation_id": op}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": ref, "kiff_operation_id": op}}})
 		res, _ := out["result"].(map[string]any)
 		if code != http.StatusOK || res == nil {
 			t.Fatalf("pay: %d %v", code, out)
@@ -142,6 +146,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		}
 		return res, strings.Join(texts, " | ")
 	}
+	payOn := func(tool, op string) (map[string]any, string) { return payAt(tool, "c7", op) }
 	pay := func(op string) (map[string]any, string) { return payOn("pay_relay", op) }
 	counts := func() map[string]float64 {
 		resp, err := http.Get("http://" + relay + "/calls")
@@ -239,5 +244,70 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	_ = pool.QueryRow(ctx, `SELECT pins FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = $2`, tenantID, holder+":pay").Scan(&pins)
 	if want := fmt.Sprintf(`[{"path":"checkout_currency","value":%q},{"path":"checkout_total_minor","value":"%d"}]`, currency, total); total <= 0 || pins != want {
 		t.Fatalf("the pay's pins: %s, want %s", pins, want)
+	}
+
+	// From here the Card buys by itself up to its figure, at a shop its owner has bought from. Until the bank charged that first
+	// purchase the shop isn't known, so the next one still asks.
+	alone := map[string]any{"id": "card-e2e-ask", "subject": "agt_e2e", "domain": "gateway",
+		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "asks_above", "currency": "EUR", "alone_up_to": 5000, "per_month": 20000, "ways": rule["ways"],
+			"deliver_to": rule["deliver_to"], "categories": rule["categories"]}}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+	if code, out := issueCard(t, api, owner, tenantID, alone); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("a Card that buys alone up to its figure: %d %v", code, out)
+	}
+	// Each is an order of its own: the same call again, while its question waits, is that one question.
+	decidedBy := func(op string) (string, string) {
+		res, text := payAt("pay_relay", op, op)
+		meta, _ := res["_meta"].(map[string]any)["dev.kiff/call"].(map[string]any)
+		var by, state string
+		_ = pool.QueryRow(ctx, `SELECT coalesce(decided->>'decided_by', ''), state FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2`,
+			tenantID, purchase.CaseIDFor(tenantID, fmt.Sprint(meta["invocation"]))).Scan(&by, &state)
+		return by + " " + state, text
+	}
+	if by, text := decidedBy("op-new-shop"); by != " held" {
+		t.Fatalf("a shop nobody was charged by yet: %q %s", by, text)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE purchase.cases SET state = 'done', outcome = 'ordered', approved_once = true WHERE tenant_id = $1 AND case_id = $2`, tenantID, caseID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at)
+		VALUES ('evt_' || $2, $1, $2, $3, 'ic_e2e', 'capture', 'iauth_e2e', $4, now())`, tenantID, caseID, version, total); err != nil {
+		t.Fatal(err)
+	}
+	before := counts()
+	if by, text := decidedBy("op-alone"); by != "card_limits executing" || !strings.Contains(text, "Submitted") {
+		t.Fatalf("a purchase the Card decides: %q %s", by, text)
+	}
+	if c := counts(); c["cards"] != before["cards"]+1 || c["purchases"] != before["purchases"]+1 {
+		t.Fatalf("planque got %v after %v: want one card and one case pay more", c, before)
+	}
+	// Both its permits say who decided, and name no approval.
+	rows, err := pool.Query(ctx, `SELECT m.permit FROM purchase.minted m JOIN purchase.cases k ON k.tenant_id = m.tenant_id AND m.op IN (k.lease_holder || ':card', k.lease_holder || ':pay')
+		WHERE m.tenant_id = $1 AND k.decided->>'decided_by' = 'card_limits'`, tenantID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	said := 0
+	for rows.Next() {
+		var tok string
+		if err := rows.Scan(&tok); err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := base64.RawURLEncoding.DecodeString(strings.Split(tok, ".")[1])
+		if !strings.Contains(string(raw), `"decided_by":"card_limits"`) || strings.Contains(string(raw), `"approval"`) {
+			t.Errorf("a permit of it: %s", raw)
+		}
+		said++
+	}
+	if said != 2 {
+		t.Fatalf("%d permits of it, want its card's and its pay's", said)
+	}
+	// Its owner pauses the Card's buying: the next one asks.
+	if _, err := pool.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, 'card-e2e-ask', 'owner', '', now())`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if by, text := decidedBy("op-paused"); by != " held" {
+		t.Fatalf("while its buying is paused: %q %s", by, text)
 	}
 }
