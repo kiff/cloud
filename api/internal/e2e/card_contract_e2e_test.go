@@ -234,7 +234,7 @@ func TestTheCardContract(t *testing.T) {
 				t.Errorf("%s: not refused as a bad argument: %s", name, o.raw)
 			}
 		}
-		if o := send("door_send_d1", map[string]any{"to": "operator@desk.example", "subject": "Hello", "text": "Written words"}); !heldFor(o, "count limit 0 per calendar_day") {
+		if o := send("door_send_d1", map[string]any{"to": "operator@desk.example", "subject": "Hello", "text": "Written words"}); !heldFor(o, "its Card asks the owner before each call") {
 			t.Errorf("a written mail wasn't held for the owner: %s", o.raw)
 		}
 		if got := received(); got != reached {

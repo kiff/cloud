@@ -751,7 +751,7 @@ func (h *ProposalsHandler) heldWhy(ctx context.Context, tenantID string, spec do
 	out := make([]string, 0, len(breaches))
 	for _, b := range breaches {
 		why := b.Reason
-		if b.Outcome == mandate.OutcomeLimitReached && b.Quantity.Kind == mandate.KindCount && b.Limit == 0 {
+		if b.Outcome == mandate.OutcomeLimitReached && b.Quantity.Kind == mandate.KindCount && b.Limit == 0 && b.Window != "" {
 			// A Card that asks for each call holds a count of none: said as the Card says it. "The day's call count" was told to
 			// an owner who had only said to be asked each time.
 			why = "its Card asks the owner before each call"
