@@ -1,14 +1,21 @@
 package gateway
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// readBefore is how many looks were on the lists before each had its line in looks.tsv: it goes down, and never up.
-const readBefore = 986
+// The looks that were on the lists before each had its line in looks.tsv: how many, and the SHA-256 of their names, sorted,
+// a line each. The number goes down and never up, and a name that leaves takes both with it, so none comes in where one left.
+const (
+	readBefore      = 986
+	readBeforeNames = "77afc5727e7341425d0bba8cfaaf8d00777271af4ca5c59d5096e8cdfa8162e3"
+)
 
 // Invariant: a look opens with what its vendor says its answer holds beside it, where anybody can read it again
 // Category: authority
@@ -39,8 +46,9 @@ func TestEveryLookHasWhatItsVendorSaysOfItsAnswer(t *testing.T) {
 		said[tool] = "looks.tsv"
 	}
 	before := lines("read_before.txt")
-	if len(before) > readBefore {
-		t.Errorf("read_before.txt names %d looks and may name %d: a new one has its line in looks.tsv", len(before), readBefore)
+	names := sha256.Sum256([]byte(strings.Join(slices.Sorted(slices.Values(before)), "\n")))
+	if got := hex.EncodeToString(names[:]); len(before) != readBefore || got != readBeforeNames {
+		t.Errorf("read_before.txt names %d looks (%s), and is pinned at %d: a new one has its line in looks.tsv, and one that left takes the number down", len(before), got, readBefore)
 	}
 	for _, tool := range before {
 		if said[tool] != "" {

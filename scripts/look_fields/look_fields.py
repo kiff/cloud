@@ -79,7 +79,10 @@ def walk(doc, schema, path, inside, seen, found):
         return
     if ref := schema.get("$ref"):
         here = (ref, path[-1] if path else "")
-        if ref in inside or here in seen or len(path) > DEEPEST:
+        if ref in inside or here in seen:
+            return
+        if len(path) > DEEPEST:
+            found.setdefault((*path, "{not looked further down}"), ref)
             return
         seen.add(here)
         try:
