@@ -75,11 +75,7 @@ var sheetsAndBooks = []tableCase{
 			"QUICKBOOKS_CREATE_TAX_AGENCY", "QUICKBOOKS_CREATE_TIME_ACTIVITY",
 			"QUICKBOOKS_UPDATE_DEPARTMENT", "QUICKBOOKS_UPDATE_TERM",
 		},
-		closed: []string{
-			"QUICKBOOKS_CUSTOMER_BALANCE_DETAIL", "QUICKBOOKS_CUSTOMER_BALANCE_REPORT",
-			"QUICKBOOKS_VENDOR_BALANCE_DETAIL", "QUICKBOOKS_VENDOR_BALANCE_REPORT",
-		},
-		counts: map[Class]int{ClassRead: 42, ClassWrite: 11, ClassIrreversible: 23, ClassDelete: 2, ClassMoney: 36},
+		counts: map[Class]int{ClassRead: 50, ClassWrite: 7, ClassIrreversible: 28, ClassDelete: 2, ClassMoney: 27},
 		reviewed: []reviewedRow{
 			{"QUICKBOOKS_CREATE_ACCOUNT", ClassMoney, "can post an opening balance"},
 			{"QUICKBOOKS_CREATE_BANK_ACCOUNT", ClassMoney, "stores a bank account that can be debited"},
@@ -95,6 +91,10 @@ var sheetsAndBooks = []tableCase{
 			{"QUICKBOOKS_CREATE_SALES_RECEIPT", ClassMoney, "records a sale paid"},
 			{"QUICKBOOKS_CREATE_VENDOR", ClassMoney, "can post an opening balance owed to it"},
 			{"QUICKBOOKS_CREATE_VENDOR_CREDIT", ClassMoney, "lowers what the company owes a vendor"},
+			{"QUICKBOOKS_CUSTOMER_BALANCE_DETAIL", ClassIrreversible, "a report no read verb names"},
+			{"QUICKBOOKS_CUSTOMER_BALANCE_REPORT", ClassIrreversible, "a report no read verb names"},
+			{"QUICKBOOKS_VENDOR_BALANCE_DETAIL", ClassIrreversible, "a report no read verb names"},
+			{"QUICKBOOKS_VENDOR_BALANCE_REPORT", ClassIrreversible, "a report no read verb names"},
 			{"QUICKBOOKS_DELETE_BANK_ACCOUNT", ClassMoney, "removes a payment instrument"},
 			{"QUICKBOOKS_EXECUTE_BATCH_OPERATION", ClassMoney, "runs any operation, payments included"},
 			{"QUICKBOOKS_GET_ATTACHABLE", ClassIrreversible, "answers a temporary download link anyone can open"},

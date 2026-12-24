@@ -12,6 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // ruleMark is one thing of a draft's rules that was the assistant's idea and not its owner's: a tool, or one of its limits
@@ -49,8 +50,8 @@ func marksRefusal(marks []ruleMark, rules []cardrules.Rule) string {
 }
 
 // completeDraft serves POST /v1/me/agent-drafts/{id}/complete: what a draft of rules can't say from its agent's key, said
-// on its owner's own session. It takes the draft, the version read and suggested, and answers the draft at a new version:
-// the one read before is confirmed no more. It confirms nothing.
+// on its owner's own session. It takes the draft, the version read, suggested, and deliver_to where it buys, and answers the
+// draft at a new version: the one read before is confirmed no more. It confirms nothing.
 func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -61,13 +62,14 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	var body struct {
-		Version   string      `json:"version"`
-		Suggested *[]ruleMark `json:"suggested"`
+		Version   string                `json:"version"`
+		Suggested *[]ruleMark           `json:"suggested"`
+		DeliverTo *contract.CardAddress `json:"deliver_to"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&body); err != nil || body.Version == "" || body.Suggested == nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested}: the version read, and what was the assistant's idea, an empty list where nothing was"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the body is {version, suggested, deliver_to}: the version read, what was the assistant's idea, an empty list where nothing was, and where a draft that buys has it delivered"})
 		return
 	}
 	d, err := h.drafts.Get(r.Context(), tenantID, r.PathValue("id"))
@@ -86,12 +88,17 @@ func (h *MandatesHandler) completeDraft(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
 		return
 	}
+	cards, why := deliveredTo(d.Cards, body.DeliverTo)
+	if why != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": why})
+		return
+	}
 	raw, _ := json.Marshal(*body.Suggested)
-	if refusal := h.marksUnheld(r, tenantID, d.Marked(raw)); refusal != nil {
+	if refusal := h.marksUnheld(r, tenantID, d.Marked(raw, cards)); refusal != nil {
 		writeJSON(w, refusal.status, refusal.body)
 		return
 	}
-	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, h.now()); err != nil {
+	if d, err = h.drafts.Mark(r.Context(), tenantID, d.ID, body.Version, raw, cards, h.now()); err != nil {
 		writeDraftError(w, err)
 		return
 	}
@@ -214,6 +221,9 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 	}
 	for _, m := range cards {
 		held, ok := cardrules.HeldBy(m)
+		if ok && held.Buys != nil {
+			terms = append(terms, marks.ofBuying(held, m.ID, w)...)
+		}
 		if !ok || held.Limit == nil || !marks.has(held.Tool, *held.Limit) {
 			continue
 		}

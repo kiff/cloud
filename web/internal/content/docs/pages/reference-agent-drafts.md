@@ -74,6 +74,14 @@ for each tool. KIFF writes the Cards. Send `rules` and `actions`, and no
 - **`actions`** says which of the account's tools each rule is for. With
   the same tool on two connections, `on` names one. A limit over a time
   that would cover both is refused, since it would count on each apart.
+- **A tool that pays a shop's checkout** (`browse_pay`) has a `purchase` in
+  its rule, and no other tool does: `{"currency": "EUR", "ways":
+  ["card_on_page"], "categories": [...]}`, the ways to pay in the person's
+  order and the kinds of shop. Its limits are `sum(total)` over `each` or
+  `calendar_day`, and `count` over `calendar_day` or `rolling_1h`. One Card
+  buys for an agent. **Every purchase asks,** whatever `each_call` says, and
+  one past a figure on the Card is refused. So a figure past which the person
+  wants to be asked isn't on the Card, and `holds` leaves it out.
 - **The rules are the whole of what the agent may do.** A Card whose terms
   stand isn't written or signed again, a changed figure keeps what it has
   counted, and a Card no rule needs ends with the yes (`retires`).
@@ -88,7 +96,8 @@ of the agent, what its Cards do once the draft is confirmed, those that stand
 included. `each_call` is `runs`, `asks`, `some` (KIFF asks about some of its
 calls) or `refused`. `limits` are the figures, each with the
 `wait_seconds` of its own questions where past it a call asks; the tool's
-`wait_seconds` is the shortest, and `opens` and `ceiling` what KIFF added. `holds` is read
+`wait_seconds` is the shortest, and `opens` and `ceiling` what KIFF added.
+On the tool that pays, `purchase` and `deliver_to` are what the Card says. `holds` is read
 from the Cards, never from the rules, so compare the two before you take a
 yes. When it isn't there, KIFF couldn't say it: don't take one.
 
@@ -106,10 +115,19 @@ holds is refused, `422 suggested_not_held`, and named in `unheld`: a limit
 that asks, on a tool whose every call asks already, is on no Card. Say the
 others again without it.
 
+**Where a purchase goes is said there too.** A draft that buys answers
+`missing: ["suggested", "deliver_to"]`, and `/complete` takes `deliver_to`, one
+address (`name`, `line1`, `line2`, `postal_code`, `city`, `region`,
+`country`), in full on the line the person signs. Once signed, it stays on
+the Card until another is said. An agent's key can't send it, and reads
+"the address you saved" in its place, in a draft and in another agent's Card. A
+Card's `buyer` and `invoice` read "the details you saved" there.
+
 `rules_digest` is SHA-256 over `kiff.rules.v1`, a line break, and the rules
 as canonical JSON (RFC 8785): sorted by `tool`, then `on`; each rule's
 limits by `of`, `per`, `window`, `past`, `most`; a currency in capitals; a
-field with no answer left out. It's in the version the person confirms.
+purchase's `categories` sorted, its `ways` in the person's order; a field
+with no answer left out. It's in the version the person confirms.
 
 ## What the owner reads
 

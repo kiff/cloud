@@ -1,0 +1,147 @@
+package cardrules
+
+import (
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/contract"
+)
+
+// Total is what a limit on a purchase's price is of: what the shop's own checkout asks for, which KIFF reads there. The tool
+// that pays declares no amount.
+const Total = "sum(total)"
+
+// Purchase is what an owner agreed of buying, beside its figures, which are limits like any other: the currency, the ways
+// to pay in their order, and the kinds of shop. Where it's delivered isn't here: that's said on the owner's own session,
+// after they agreed, and is in the version they sign.
+type Purchase struct {
+	Currency   string   `json:"currency"`
+	Ways       []string `json:"ways,omitempty"`
+	Categories []string `json:"categories"`
+}
+
+// Buys is what the Card an agent buys by holds.
+type Buys struct {
+	Purchase
+	Limits    []Limit
+	DeliverTo *mandate.DeliveryAddress
+}
+
+// buyLimit is one figure a purchase rule has: what it's of, over what, and where it stands on the Card.
+type buyLimit struct {
+	of, window string
+	at         func(*contract.CardPurchase) *int64
+}
+
+var buyLimits = []buyLimit{
+	{Total, Each, func(p *contract.CardPurchase) *int64 { return &p.PerPurchase }},
+	{Total, string(mandate.WindowCalendarDay), func(p *contract.CardPurchase) *int64 { return &p.PerDay }},
+}
+
+// buyCounts are the two that count purchases, which a Card keeps as whole numbers of its own.
+var buyCounts = map[string]func(*contract.CardPurchase) *int{
+	string(mandate.WindowCalendarDay): func(p *contract.CardPurchase) *int { return &p.PerDayCount },
+	string(mandate.WindowRollingHour): func(p *contract.CardPurchase) *int { return &p.PerHour },
+}
+
+// buyingCard is the one Card r buys by. Every purchase on it asks, whatever r says of each call: a purchase is paid only on
+// its owner's approval of that one (handlers.PurchaseExec), so one the Card's figures decided would be approved and never
+// paid. And KIFF refuses a purchase past a figure of its rule, always, so a figure past which they're asked is on no Card.
+// The lines say both before they agree.
+func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contract.CardAddress) contract.Card {
+	p := &contract.CardPurchase{Mode: mandate.PurchaseAskEachTime, Currency: r.Purchase.Currency, Ways: slices.Clone(r.Purchase.Ways),
+		Categories: slices.Clone(r.Purchase.Categories), DeliverTo: deliverTo}
+	for _, l := range r.Limits {
+		if l.Past == PastAsks {
+			continue
+		}
+		if at := buyCounts[l.Window]; l.Of == Count && at != nil {
+			*at(p) = int(l.Most)
+		}
+		for _, b := range buyLimits {
+			if b.of == l.Of && b.window == l.Window {
+				*b.at(p) = l.Most
+			}
+		}
+	}
+	return newCard(f, id, PastAsks, wait, []contract.CardGrant{{Action: r.action, Opens: []contract.CardOpening{{Class: mandate.ClassMoney}}, Purchase: p}})
+}
+
+// buysOf reads a Card that buys, or says no rule makes it: one with a figure beside its purchase rule's own, another tool,
+// or a term no rule has (a price rule, more addresses, a buyer, an invoice, who it buys as).
+func buysOf(m mandate.Mandate, totals int) (Held, bool) {
+	if len(m.Grants) != 1 || totals > 0 || !m.ComesHome() {
+		return Held{}, false
+	}
+	g := m.Grants[0]
+	p := g.Purchase
+	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" {
+		return Held{}, false
+	}
+	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo}
+	add := func(of, window, currency string, most int64) {
+		if most > 0 {
+			b.Limits = append(b.Limits, Limit{Of: of, Most: most, Currency: currency, Window: window, Past: PastRefused})
+		}
+	}
+	add(Total, Each, p.Currency, p.PerPurchase)
+	add(Total, string(mandate.WindowCalendarDay), p.Currency, p.PerDay)
+	add(Count, string(mandate.WindowCalendarDay), "", int64(p.PerDayCount))
+	add(Count, string(mandate.WindowRollingHour), "", int64(p.PerHour))
+	return Held{CardID: m.ID, Tool: g.Action, Wait: m.HoldFor(), Buys: &b}, true
+}
+
+// checkPurchase is what KIFF can't hold of r, a rule for the tool that pays a checkout.
+func checkPurchase(r Rule, say func(field, why string, can ...string)) {
+	p := r.Purchase
+	if len(p.Currency) != 3 || p.Currency != strings.ToUpper(p.Currency) {
+		say("purchase.currency", "a purchase is in one currency, by its code in capitals, as in EUR")
+	}
+	if len(p.Categories) == 0 || len(p.Categories) > mandate.MaxPurchaseCategories {
+		say("purchase.categories", "the kinds of shop it may buy in are named, up to 20")
+	}
+	if len(p.Ways) == 0 {
+		say("purchase.ways", "how it's paid is said, in the order they prefer", mandate.PurchaseWays...)
+	}
+	for i, w := range p.Ways {
+		if !slices.Contains(mandate.PurchaseWays, w) || slices.Contains(p.Ways[:i], w) {
+			say("purchase.ways", "each way to pay is one KIFF has, once", mandate.PurchaseWays...)
+			break
+		}
+	}
+	var before []Limit
+	for i, l := range r.Limits {
+		at := func(field string) string { return limitAt(i, field) }
+		can := []string{Each, string(mandate.WindowCalendarDay)}
+		if l.Of == Count {
+			can = []string{string(mandate.WindowCalendarDay), string(mandate.WindowRollingHour)}
+		}
+		switch {
+		case l.Of != Total && l.Of != Count:
+			say(at("of"), "a limit on buying is of what a purchase costs, or of how many", Total, Count)
+		case !slices.Contains(can, l.Window):
+			say(at("window"), "a Card that buys has no such window", can...)
+		case l.Of == Total && l.Currency != p.Currency:
+			say(at("currency"), "a purchase's figures are in its currency", p.Currency)
+		case l.Of == Count && l.Currency != "":
+			say(at("currency"), "a count is in no currency")
+		}
+		if l.Per != "" {
+			say(at("per"), "a limit on buying is on all of it")
+		}
+		if l.Most <= 0 || l.Most > maxMost || l.Of == Count && l.Most > maxPurchases {
+			say(at("most"), "a limit is above zero, and a count at most a million; for none without asking, each_call is asks", Asks)
+		}
+		if l.Past != PastAsks && l.Past != PastRefused {
+			say(at("past"), "past a limit a call asks or is refused", PastAsks, PastRefused)
+		}
+		if slices.ContainsFunc(before, func(o Limit) bool { return sameLimit(o, l) && o.Past == l.Past }) {
+			say(at("window"), "two limits count the same thing over the same time")
+		}
+		before = append(before, l)
+	}
+}
+
+const maxPurchases = 1_000_000

@@ -117,7 +117,7 @@
   {
    "file": "bexio.json",
    "sha256":
-    "941c5dfe87a09ca119dc4be6e8d42a22ed63db830d35b231740f061216a752fe"
+    "718c99c9db6e30fedc63ca2549b6c2cf05b28dcef914e731d37d78a397e62db2"
   },
   {
    "file": "bitbucket.json",
@@ -207,7 +207,7 @@
   {
    "file": "freshdesk.json",
    "sha256":
-    "99ebd024fe685bf34e727f28ec557ec28fbcd5d750f7c2b470b209004143d556"
+    "91ba252a799053ac8eef7ce2f9017f2b4c7aa1a24950da4320406251d089049c"
   },
   {
    "file": "github.json",
@@ -222,7 +222,7 @@
   {
    "file": "gmail.json",
    "sha256":
-    "e1bd5fa6d108a6419ea0ee4870cb1c6cce5e2a9bae097483abbb2772bfb5614d"
+    "f4b1c912d9cb27d5cb8535a660f975df1404c82a111860ad26f5448561077937"
   },
   {
    "file": "google-adsense.json",
@@ -277,7 +277,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "c45c49998c596afb199c8b83258f3386d3066ea57b9da88047b156012db4712d"
+    "46e980c4bd5a6c6908788368f247c3d67991567ee0f9ce388b4dee65a5674ddc"
   },
   {
    "file": "gorgias.json",
@@ -372,7 +372,7 @@
   {
    "file": "moneybird.json",
    "sha256":
-    "904134b675c9943106d68a389dec13626653f77c8c2923d162d451845467ebb4"
+    "19a5095bcaddfee9ea5ceffe0d6ad273cb924166b7dbd57d97ff93b81c4a2f2f"
   },
   {
    "file": "notion.json",
@@ -382,12 +382,12 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "cdac73e61afb369efdb42b20e2f91e630a2aa7599b1ddb351f5a3615053a9ab3"
+    "4a9f2692f34400333f8b00995d6f1e2c794d965e636d186696d1a78706d0c9a0"
   },
   {
    "file": "outlook.json",
    "sha256":
-    "2e012c1edc64dbcab0e4cfc1b9f7545f3fdf8e7e6b8019e57314a2cf62ac1585"
+    "3104498732907fdbc544e1bf7dddd77d69cf70646425429df1cda834b66f39b1"
   },
   {
    "file": "phone.json",
@@ -407,7 +407,7 @@
   {
    "file": "quickbooks.json",
    "sha256":
-    "b45c24a257fa5a046395e1eafc7d1e1c105f8260acc2874e9d3558f7f27a214b"
+    "769bbbe3a8aad667757708434eee267a9cb48efb766d51cb95a0b120d9f9a2f5"
   },
   {
    "file": "reddit.json",
@@ -442,7 +442,7 @@
   {
    "file": "shopify.json",
    "sha256":
-    "4ebeaa2283d519725f9b27f3b9d7243399248ef962989e70ba642221ac3413cf"
+    "a488c839097ca1fbdbd9989379fb193b6a62ad9ca4dad85f801d677ee9363835"
   },
   {
    "file": "slack.json",
@@ -462,7 +462,7 @@
   {
    "file": "stripe.json",
    "sha256":
-    "11ff510582c6974e6a44c52f31a372f2a82905a67776238ec4a77b39516c8633"
+    "eea8c004102e2edbfd852b92be4fbfacc7368833db2cfde2ffbd1117a454cef5"
   },
   {
    "file": "supabase.json",

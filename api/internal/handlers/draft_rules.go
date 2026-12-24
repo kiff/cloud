@@ -89,6 +89,9 @@ type heldTool struct {
 	// Suggested is that the tool was the assistant's idea, as said on its owner's session. Said of a rule, it's the one
 	// thing here that isn't read from the Cards: no Card enforces it.
 	Suggested bool `json:"suggested,omitempty"`
+	// Purchase and DeliverTo are what its Card lets it buy, how that's paid and where it goes, on the tool that pays a checkout.
+	Purchase  *cardrules.Purchase   `json:"purchase,omitempty"`
+	DeliverTo *contract.CardAddress `json:"deliver_to,omitempty"`
 	// WaitSeconds is how long its questions wait, where one of its Cards asks.
 	WaitSeconds int64 `json:"wait_seconds,omitempty"`
 	// Opens and Ceiling are what KIFF put on the Cards beyond the rules.
@@ -140,6 +143,17 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 					one.WaitSeconds = int64(m.HoldFor() / time.Second)
 				}
 				t.Limits = append(t.Limits, one)
+			}
+			if b := held.Buys; b != nil {
+				p := b.Purchase
+				t.Purchase = &p
+				if b.DeliverTo != nil {
+					to := cardAddress(*b.DeliverTo)
+					t.DeliverTo = &to
+				}
+				for _, l := range b.Limits {
+					t.Limits = append(t.Limits, heldLimit{Limit: l})
+				}
 			}
 			if wait := int64(m.HoldFor() / time.Second); m.ComesHome() && (t.WaitSeconds == 0 || wait < t.WaitSeconds) {
 				t.WaitSeconds = wait
@@ -211,6 +225,17 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		inForce[m.ID] = m
 		from.Before = append(from.Before, held)
 	}
+	from.Pays = func(action string) bool { return payTool.MatchString(strings.ToLower(strings.TrimSpace(action))) }
+	id, err := auth.IdentityFrom(r.Context())
+	theirs := err == nil && mayConfirm(id)
+	if theirs {
+		// Nor does the assistant say where a purchase goes: from its key, that's dropped too.
+		if from.DeliverTo = body.DeliverTo; from.DeliverTo != nil {
+			if why := mandate.AddressProblem(keptAddress(*from.DeliverTo)); why != "" {
+				return r, nil, nil, refuseRules(http.StatusBadRequest, "deliver_to_unread", why)
+			}
+		}
+	}
 	written, problems := cardrules.Write(from, body.Rules, body.Actions)
 	if len(problems) > 0 {
 		return r, nil, nil, &rulesRefusal{status: http.StatusUnprocessableEntity, body: map[string]any{"error": "rules_not_held", "problems": problems,
@@ -224,7 +249,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	actions, _ := json.Marshal(body.Actions)
 	kept := rulesKept{raw: raw, digest: digest, actions: actions}
 	// The assistant never says itself what was its idea: from its key, that's dropped, never kept as an answer.
-	if id, err := auth.IdentityFrom(r.Context()); body.Suggested != nil && err == nil && mayConfirm(id) {
+	if body.Suggested != nil && theirs {
 		if why := marksRefusal(*body.Suggested, body.Rules); why != "" {
 			return r, nil, nil, refuseRules(http.StatusBadRequest, "suggested_unread", why)
 		}
@@ -248,6 +273,12 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		}
 		b, _ := json.Marshal(c)
 		cards = append(cards, b)
+	}
+	switch buys, unsaid := buysIn(cards); {
+	case kept.suggested != nil && unsaid:
+		return r, nil, nil, refuseRules(http.StatusBadRequest, "deliver_to_missing", "these rules buy, so where it's delivered goes with suggested: deliver_to")
+	case from.DeliverTo != nil && !buys:
+		return r, nil, nil, refuseRules(http.StatusBadRequest, "deliver_to_unread", errNothingDelivered)
 	}
 	if len(cards) == 0 && len(written.Ends) == 0 {
 		return r, nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", "these rules are the ones already in force")

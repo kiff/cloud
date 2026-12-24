@@ -230,6 +230,7 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		"Total.Quantity.item":     "one item's own key, worked out as a call is counted and never stored",
 		"Cap.Quantity.item":       "one item's own key, worked out as a call is counted and never stored",
 		"Aggregate.Origin":        "read: KIFF's own ceiling is no limit of its owner's",
+		"PurchaseRule.Mode":       "a purchase is paid only once it's approved, so every one a rule writes asks, and the lines say so",
 	}
 	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
 	total := func() mandate.Mandate {
@@ -241,11 +242,16 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		m.Aggregates, m.Grants[0].PerAction = nil, []mandate.PerActionLimit{{Quantity: sum, Max: 50}}
 		return m
 	}
+	buying := func() mandate.Mandate {
+		m := total()
+		m.Aggregates, m.Grants[0].Purchase = nil, &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR"}
+		return m
+	}
 	set := func(v reflect.Value) {
 		switch v.Kind() {
 		case reflect.String:
 			v.SetString("other")
-		case reflect.Int64:
+		case reflect.Int64, reflect.Int:
 			v.SetInt(v.Int() + 7)
 		case reflect.Slice:
 			v.Set(reflect.MakeSlice(v.Type(), 1, 1))
@@ -269,6 +275,7 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		"Cap.Quantity": {capped, func(m *mandate.Mandate) reflect.Value {
 			return reflect.ValueOf(&m.Grants[0].PerAction[0].Quantity).Elem()
 		}},
+		"PurchaseRule": {buying, func(m *mandate.Mandate) reflect.Value { return reflect.ValueOf(m.Grants[0].Purchase).Elem() }},
 	} {
 		plain, ok := HeldBy(part.card())
 		if !ok {

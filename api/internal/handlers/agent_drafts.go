@@ -27,6 +27,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/words"
+	"github.com/kiff/cloud/contract"
 )
 
 // Agent drafts: a draft of a new agent and its Cards,
@@ -130,6 +131,8 @@ type agentDraftBody struct {
 	// Suggested is what of the rules was the assistant's idea, an empty list
 	// where nothing was: taken from one who may confirm alone (draft_marks.go).
 	Suggested *[]ruleMark `json:"suggested,omitempty"`
+	// DeliverTo is where what these rules buy is delivered, said on its owner's own session with suggested.
+	DeliverTo *contract.CardAddress `json:"deliver_to,omitempty"`
 	// NoTools asks for an agent that holds no Card (kiff/agents#91): the
 	// setup agent, which acts through planque and drafts, never through an
 	// account's tools. Confirming it mints its key and issues nothing. A
@@ -639,7 +642,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
-	writeJSON(w, http.StatusOK, v)
+	writeJSON(w, http.StatusOK, h.asReadBy(r, tenantID, v))
 }
 
 // previewView is what a preview of body answers, or why it can't: the body a submit would take, checked as a submit
@@ -789,7 +792,7 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 		}
 		v["sealed_claim"] = sealed
 	}
-	writeJSON(w, http.StatusCreated, v)
+	writeJSON(w, http.StatusCreated, h.asReadBy(r, tenantID, v))
 }
 
 // newDraft checks and saves a draft of raw's Cards for agentID, and
@@ -880,7 +883,7 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		d.Rules, d.RulesDigest, d.RuleActions = ruled.raw, ruled.digest, ruled.actions
 		d.Version = agentdrafts.VersionRuled(d.Version, ruled.digest, ruled.actions)
 		if ruled.suggested != nil {
-			d = d.Marked(ruled.suggested)
+			d = d.Marked(ruled.suggested, nil)
 		}
 	}
 	if cs := connectsFrom(r); len(cs) > 0 {
@@ -986,7 +989,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	if d.RulesDigest != "" {
 		v["rules"], v["rules_digest"], v["actions"] = d.Rules, d.RulesDigest, d.RuleActions
 		if d.Unmarked() {
-			v["missing"] = []string{"suggested"}
+			v["missing"] = missingOf(d)
 		} else {
 			v["suggested"] = d.Suggested
 		}
@@ -1300,7 +1303,7 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, draftError(why))
 		return
 	}
-	writeJSON(w, http.StatusOK, v)
+	writeJSON(w, http.StatusOK, h.asReadBy(r, tenantID, v))
 }
 
 // waitingDrafts serves GET /v1/me/agent-drafts: the account's drafts
@@ -1330,7 +1333,7 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.draftViewFor(r, tenantID, d, domains, titles))
+		out = append(out, h.asReadBy(r, tenantID, h.draftViewFor(r, tenantID, d, domains, titles)))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
