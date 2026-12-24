@@ -30,7 +30,8 @@ type RunLedger interface {
 	Runs(ctx context.Context, tenantID, runtimeAgent string, scope *meter.TaskScope, from, to time.Time, page *meter.RunPage, limit int) ([]meter.RunEntry, *meter.RunPage, error)
 	Tafs(ctx context.Context, tenantID string) ([]string, error)
 	SetupSpent(ctx context.Context, tenantID string, from, to time.Time) (int64, error)
-	NoPlanSetupSpent(ctx context.Context, tenantID string, since time.Time) (int64, error)
+	HoldMaking(ctx context.Context, tenantID, run string, c meter.Making, now time.Time) (meter.MakingHold, error)
+	MakingSpent(ctx context.Context, tenantID string, day time.Time) (account, all int64, err error)
 }
 
 // CreditDays reads the period's counted runs a day at a time, in the
@@ -60,10 +61,6 @@ type CreditsHandler struct {
 	days     CreditDays
 	logger   *slog.Logger
 	now      func() time.Time
-	// reviewAccounts are App Review's and the store test accounts
-	// (WithReviewAccounts): Coach starts for them on no plan past its
-	// no-plan allowance.
-	reviewAccounts map[string]bool
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
 	// webSolo and webPacks are the prices kiff.dev's checkout sells Solo and
@@ -101,22 +98,6 @@ func (h *CreditsHandler) WithCreditDays(d CreditDays) *CreditsHandler { h.days =
 
 // WithAgentNames names the agents of the period's credits.
 func (h *CreditsHandler) WithAgentNames(a UsageAgentNames) *CreditsHandler { h.names = a; return h }
-
-// WithReviewAccounts names App Review's and the store test accounts: those
-// whose store test purchases count, as the App Store's and Play's processors
-// and Reset store billing read them (KIFF_APPLE_SANDBOX_TENANTS,
-// KIFF_GOOGLE_TEST_TENANTS). On no plan, Setup (Coach) may start for them
-// past the no-plan allowance, so a reviewer can always try Coach; a taf
-// still needs a plan. None named, there are none.
-func (h *CreditsHandler) WithReviewAccounts(ids ...string) *CreditsHandler {
-	h.reviewAccounts = map[string]bool{}
-	for _, id := range ids {
-		if id = strings.TrimSpace(id); id != "" {
-			h.reviewAccounts[id] = true
-		}
-	}
-	return h
-}
 
 // WithClock sets the clock, for tests.
 func (h *CreditsHandler) WithClock(now func() time.Time) *CreditsHandler { h.now = now; return h }
@@ -226,12 +207,32 @@ func (h *CreditsHandler) report(w http.ResponseWriter, r *http.Request) {
 	// filed under, never the one its report arrived in: a run that ended
 	// just before the period rolled over, reported after, is the old one's.
 	from, to := tenant.PeriodAt(t, rep.Ended, h.now())
-	if _, _, err := h.ledger.KeepRun(r.Context(), rep, from, to); err != nil {
+	kept, fresh, err := h.ledger.KeepRun(r.Context(), rep, from, to)
+	if err != nil {
 		h.logger.ErrorContext(r.Context(), "credits: keep run failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
+	if fresh && kept.OnKIFF {
+		h.sayMakingSpend(r.Context(), t.ID, rep.Ended)
+	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// sayMakingSpend logs what the day's runs at KIFF's cost have come to so far,
+// this account's and everyone's, in millionths of a US dollar. An alarm on this
+// line calls KIFF well below the ceiling that stops a run (meter.MakingDay), and
+// the figure that calls stands in the alarm. So its event and its two sums'
+// names are the alarm's filter, and change only with it. A sum that can't be
+// read is an error with a line of its own: a count nobody sees protects nobody.
+func (h *CreditsHandler) sayMakingSpend(ctx context.Context, tenantID string, day time.Time) {
+	account, all, err := h.ledger.MakingSpent(ctx, tenantID, day)
+	if err != nil {
+		h.logger.ErrorContext(ctx, "credits: no-plan spend unread", slog.String("event", "no_plan_spend_unread"), slog.String("tenant", tenantID), slog.String("err", err.Error()))
+		return
+	}
+	h.logger.InfoContext(ctx, "credits: no-plan spend", slog.String("event", "no_plan_spend"), slog.String("tenant", tenantID), slog.String("day", day.UTC().Format(time.DateOnly)),
+		slog.Int64("account_micro_usd", account), slog.Int64("all_micro_usd", all))
 }
 
 // invalid says what's wrong with the report, or "".
