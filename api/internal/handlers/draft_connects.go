@@ -48,6 +48,26 @@ func connectsRefusal(cs []agentdrafts.Connect, plan draftPlan, worded bool) (int
 	return 0, ""
 }
 
+// connectsUnread says whether d still waits for a yes that would connect an app, and v, as its person is served it, hasn't a
+// line for each connection. What was worded when it was made may not be when it's read or answered: such a draft is never
+// served to be approved, nor confirmed. Once it's answered or has run out, it's a record, and it's read as one.
+func (h *MandatesHandler) connectsUnread(d agentdrafts.D, v map[string]any) bool {
+	if len(d.Connects) == 0 || (d.Status != agentdrafts.Draft && d.Status != agentdrafts.Trying) || !h.now().Before(d.ExpiresAt) {
+		return false
+	}
+	lines, _ := v["category_lines"].([]map[string]any)
+	said := 0
+	for _, l := range lines {
+		if l["category"] == connectionCategory {
+			said++
+		}
+	}
+	return said != len(d.Connects)
+}
+
+// connectionCategory is the category of a line that says what a yes connects.
+const connectionCategory = "connection"
+
 // connectionLines are the lines for the connections a draft's approval makes, one for each, by the names its tools go by;
 // nil when KIFF can't word one of them. They're drawn from cs, which the draft's version holds, so what's read is what's
 // signed. The app is the one KIFF holds for those tools (appOf); classes are the account's tools'. A tool with no title is
@@ -77,7 +97,7 @@ func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map
 		if line == "" {
 			return nil
 		}
-		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": "connection", "words": line})
+		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": connectionCategory, "words": line})
 	}
 	return out
 }
@@ -155,7 +175,7 @@ func actionsOf(cards []mandate.Mandate) []string {
 // signConnects keeps the confirm as signed when the draft names connections, or says why it can't be confirmed so. A
 // draft that names none is confirmed as it always was. Only the approval key's signature over this one request counts,
 // since that's what planque can check: never a tap in a window, a passkey's assertion or a session with no device.
-func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftID, version, as string, body []byte) (int, map[string]string) {
+func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftID, version, as string, body []byte, picks *kindPicks) (int, map[string]string) {
 	if !mayConfirm(id) {
 		return 0, nil // refused by the confirm itself
 	}
@@ -168,6 +188,9 @@ func (h *MandatesHandler) signConnects(r *http.Request, id auth.Identity, draftI
 	}
 	if as != "" {
 		return http.StatusBadRequest, draftError("a draft that connects an app is confirmed, never tried: a trial connects nothing")
+	}
+	if v, _ := h.draftViewPicked(r, id.Tenant, d, nil, h.toolTitles(r, id.Tenant), picks); h.connectsUnread(d, v) {
+		return http.StatusConflict, draftError(errConnectsUnworded)
 	}
 	with, _ := auth.SignedWithFrom(r.Context())
 	at, sig, alone := auth.SignatureAlone(r.Header.Get(auth.DeviceSignatureHeader))

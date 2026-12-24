@@ -1341,6 +1341,10 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, draftError(why))
 		return
 	}
+	if h.connectsUnread(d, v) {
+		writeJSON(w, http.StatusConflict, draftError(errConnectsUnworded))
+		return
+	}
 	writeJSON(w, http.StatusOK, h.asReadBy(r, tenantID, v))
 }
 
@@ -1371,7 +1375,12 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 		if id.IsVoice() && d.AgentID != id.SessionAgent {
 			continue
 		}
-		out = append(out, h.asReadBy(r, tenantID, h.draftViewFor(r, tenantID, d, domains, titles)))
+		v := h.draftViewFor(r, tenantID, d, domains, titles)
+		if h.connectsUnread(d, v) { // nobody could read what they'd approve: read alone, it says so
+			h.logger.WarnContext(r.Context(), "agent drafts: one that connects an app has no words", slog.String("tenant", tenantID), slog.String("draft", d.ID))
+			continue
+		}
+		out = append(out, h.asReadBy(r, tenantID, v))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
 }
@@ -1438,7 +1447,7 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw); status != 0 {
+	if status, msg := h.signConnects(r, id, r.PathValue("id"), body.Version, body.As, raw, picks); status != 0 {
 		writeJSON(w, status, msg)
 		return
 	}
