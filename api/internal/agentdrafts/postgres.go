@@ -35,7 +35,7 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
@@ -43,7 +43,7 @@ func scan(row pgx.Row) (D, error) {
 	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven)
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -218,6 +218,23 @@ RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstal
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}
 	return d, err
+}
+
+// CoachPending implements Store.
+func (p *PostgresStore) CoachPending(ctx context.Context, tenantID string) (D, error) {
+	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL AND status = ANY($2) ORDER BY confirmed_at DESC, id DESC LIMIT 1`, tenantID, coachGave))
+}
+
+// CoachDone implements Store.
+func (p *PostgresStore) CoachDone(ctx context.Context, tenantID, id string, at time.Time) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET coach_done_at = $3
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL
+  AND confirmed_at <= (SELECT confirmed_at FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND id = $2)`, tenantID, id, at.UTC())
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
 }
 
 // Mark implements Store.

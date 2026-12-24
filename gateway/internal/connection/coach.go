@@ -20,7 +20,8 @@ import (
 // tools on KIFF's fixed list (contract's coach.json) that the account gave
 // already, connected again as KIFF has them now, with no new signature. What
 // the account gave is what's connected: being on KIFF's list gives nothing,
-// so a tool added to it later is asked for. Each is checked as the batch
+// so a tool added to it later is asked for. A tool that a job's one yes gave
+// (Handler.CoachURL) is connected here for the first time too. Each is checked as the batch
 // checks one, and also:
 //   - its name is on the list, the account gave it, and it is that tool
 //     (tool == name), with the list's read mark;
@@ -65,6 +66,18 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		return
 	}
 	home := coachHome(existing)
+	// A job's one yes gave these too: connected for the first time, while that yes isn't carried out (draft_coach.go in
+	// apps/api). Where Coach has no tool yet, they go to KIFF's own address for them, never the caller's.
+	var signed []string
+	if h.CoachURL != "" && gateway.OnControlHost(h.CoachURL) && !slices.ContainsFunc(existing, func(e Connection) bool { return coachGiven(e) && e.URL != h.CoachURL }) {
+		if signed, err = h.API.CoachGiven(r.Context(), c.key); err != nil {
+			h.fail(w, r, "connect coach", err)
+			return
+		}
+		if len(signed) > 0 {
+			home = h.CoachURL
+		}
+	}
 	if home == "" {
 		writeErr(w, http.StatusForbidden, "Coach's tools haven't been given on this account yet: give them once, with the device's approval")
 		return
@@ -88,7 +101,7 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		case one.Tool != one.Name:
 			writeErr(w, http.StatusForbidden, one.Name+" is connected only as the tool of that name")
 			return
-		case !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
+		case !slices.Contains(signed, one.Name) && !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
 			writeErr(w, http.StatusForbidden, one.Name+" hasn't been given on this account, so it's given with the device's approval")
 			return
 		case one.ReadOnly != (listed.Kind == contract.CoachRead):
@@ -96,6 +109,9 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 			return
 		case one.URL != home:
 			writeErr(w, http.StatusForbidden, one.Name+" is connected only where Coach's tools already are")
+			return
+		case slices.Contains(signed, one.Name) && one.Audience != home:
+			writeErr(w, http.StatusForbidden, one.Name+"'s permits are for where Coach's tools are, and nowhere else")
 			return
 		}
 	}

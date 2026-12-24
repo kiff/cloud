@@ -116,7 +116,7 @@ func TestCoachsToolsAreRenewedAndNeverAddedWithNoNewSignature(t *testing.T) {
 		"never given":      {"phone-a", one(tool("mission", false, open.URL)), "mission hasn't been given on this account"},
 		"beside a renewal": {"phone-a", one(renewed, tool("mission", false, open.URL)), "mission hasn't been given on this account"},
 		"unlisted":         {"phone-a", one(tool("taf_secret", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
-		"a person's yes":   {"phone-a", one(tool("version_install", false, open.URL)), "isn't on KIFF's list of Coach's own tools"},
+		"an act not given": {"phone-a", one(tool("version_install", false, open.URL)), "version_install hasn't been given on this account"},
 		"read mark":        {"phone-a", one(tool("taf_dial", true, open.URL)), "read mark isn't the one KIFF's list gives it"},
 		"another address":  {"phone-a", one(tool("taf_dial", false, other.URL)), "is connected only where Coach's tools already are"},
 		"a connector key":  {"connector-a", one(renewed), "a connector key never connects Coach's tools"},
@@ -259,5 +259,61 @@ func TestAPhoneLinesToolsConnectOnlyAsKIFFWritesThem(t *testing.T) {
 	}
 	if status, _ := post("phone-a", "/v1/connections/coach", both...); status != http.StatusOK {
 		t.Fatalf("again: %d", status)
+	}
+}
+
+// Invariant: a job's one yes connects the tools it gave Coach, at KIFF's own address for them, and nothing else
+// Category: authority
+// Attack: a tool that yes didn't name comes along; the address or the permits' audience is the caller's own; the yes is carried
+// out already; or KIFF has no address set
+// Refused: each, with no grant asked for; the tools it named are connected with no other signature
+func TestAJobsYesConnectsTheToolsItGaveCoach(t *testing.T) {
+	r := newRig(t, dev)
+	var grown atomic.Bool
+	open, other := coachToolServer(t, &grown), coachToolServer(t, &grown)
+	gateway.SetControlHosts([]string{open.URL, other.URL})
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	tool := func(name string, readOnly bool, url, audience string) map[string]any {
+		return map[string]any{"name": name, "url": url, "tool": name, "mode": "verify", "read_only": readOnly, "audience": audience, "idempotency_argument": "idem", "control": true}
+	}
+	post := func(ts ...map[string]any) (int, string) {
+		t.Helper()
+		status, body := r.do(t, "phone-a", http.MethodPost, "/v1/connections/coach", map[string]any{"connections": ts})
+		return status, string(body)
+	}
+	state, dial := tool("tafs_state", true, open.URL, open.URL), tool("taf_dial", false, open.URL, open.URL)
+	given := func(names ...string) {
+		r.api.mu.Lock()
+		r.api.coachGiven = names
+		r.api.mu.Unlock()
+	}
+	given("tafs_state", "taf_dial")
+	if status, body := post(state, dial); status != http.StatusForbidden || !strings.Contains(body, "haven't been given") {
+		t.Fatalf("with no address set: %d %s", status, body)
+	}
+	r.h.CoachURL = open.URL
+	for name, ts := range map[string][]map[string]any{
+		"a tool the yes didn't name": {state, tool("version_install", false, open.URL, open.URL)},
+		"at another address":         {tool("tafs_state", true, other.URL, other.URL)},
+		"its permits for another":    {tool("tafs_state", true, open.URL, other.URL)},
+		"read, and it isn't":         {tool("taf_dial", true, open.URL, open.URL)},
+	} {
+		if status, body := post(ts...); status != http.StatusForbidden {
+			t.Errorf("%s: %d %s", name, status, body)
+		}
+	}
+	if n := len(r.api.coachGrants); n != 0 {
+		t.Fatalf("%d grants were asked for", n)
+	}
+	if status, body := post(state, dial); status != http.StatusCreated {
+		t.Fatalf("what the yes gave: %d %s", status, body)
+	}
+	if c, err := r.store.Get(context.Background(), "tenant-a", "taf_dial"); err != nil || !c.Control || c.URL != open.URL || c.Audience != open.URL {
+		t.Fatalf("connected as %+v, %v", c, err)
+	}
+	// Carried out, that yes connects nothing more.
+	given()
+	if status, body := post(tool("taf_labels", false, open.URL, open.URL)); status != http.StatusForbidden {
+		t.Errorf("after it: %d %s", status, body)
 	}
 }

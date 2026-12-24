@@ -1,12 +1,16 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/contract"
 )
 
@@ -125,5 +129,116 @@ func TestCoachsToolsAreOfferedOnlyWhereTheyCanBeGiven(t *testing.T) {
 		if rr.Code != http.StatusOK || strings.Contains(rr.Body.String(), `"coach":{`) != c.want {
 			t.Errorf("%s: %d %s", name, rr.Code, rr.Body)
 		}
+	}
+}
+
+// growingSource is an account's contract that gains tools as the test connects them.
+type growingSource struct{ stubDomainSource }
+
+func (s *growingSource) LoadByDomain(ctx context.Context, tenantID, id string) (domain.TenantDomain, error) {
+	return s.stubDomainSource.LoadByDomain(ctx, tenantID, id)
+}
+
+func (s *growingSource) connect(names ...string) {
+	for _, n := range names {
+		s.yaml = strings.Replace(s.yaml, "actions:\n", "actions:\n  - name: "+n+"\n    allowed_states: [requested]\n    executor: cloud.proxy\n    risk: low\n", 1)
+	}
+}
+
+// Invariant: Coach's Cards from a job's yes are the ones its person was shown, once
+// Category: authority
+// Attack: an agent's or an account's key asks for them; they're asked for before the tools are connected, or again after the
+// person took one away; the request names a term or a tool of its own; or a Card is there already on other terms
+// Refused: each; the request's words are never read, and the Card that's there stays as it is
+func TestAJobsYesIssuesCoachsCardsOnce(t *testing.T) {
+	src := &growingSource{stubDomainSource{yaml: refundCentsYAML}}
+	r := newDraftRigOn(t, src, WithMandatesCoachTools(true))
+	cards := func(id auth.Identity) (int, string) {
+		t.Helper()
+		rr := do(t, r.mux, id, http.MethodPost, "/v1/me/coach-given/cards", map[string]any{"tools": []string{"taf_secret"}, "a_day": 9999})
+		return rr.Code, rr.Body.String()
+	}
+	pending := func() []string {
+		t.Helper()
+		var v struct{ Tools []string }
+		rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/coach-given", nil)
+		if err := json.Unmarshal(rr.Body.Bytes(), &v); err != nil || rr.Code != http.StatusOK {
+			t.Fatalf("%d %s", rr.Code, rr.Body)
+		}
+		return v.Tools
+	}
+	if code, body := cards(admin()); code != http.StatusOK || !strings.Contains(body, `"issued":[]`) || len(pending()) != 0 {
+		t.Fatalf("with no yes: %d %s", code, body)
+	}
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")}})
+	if code != http.StatusCreated {
+		t.Fatalf("submit: %d %v", code, d)
+	}
+	id := d["id"].(string)
+	list := contract.CoachWithJob()
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]any{"version": d["version"], "coach": contract.CoachDigest(list)}); rr.Code != http.StatusOK {
+		t.Fatalf("the yes: %d %s", rr.Code, rr.Body)
+	}
+	var names []string
+	for _, g := range list {
+		names = append(names, g.Tool)
+	}
+	if got := pending(); !slices.Equal(got, names) {
+		t.Fatalf("to connect: %v", got)
+	}
+	key := admin()
+	key.APIKey = true
+	for name, who := range map[string]auth.Identity{"an agent": agentKey("rae", ""), "an account's key": key} {
+		if code, body := cards(who); code != http.StatusForbidden {
+			t.Errorf("%s: %d %s", name, code, body)
+		}
+	}
+	src.connect(names[1:]...)
+	if code, body := cards(admin()); code != http.StatusConflict || !strings.Contains(body, "coach_not_connected") || r.cardActive("coach-reads") {
+		t.Fatalf("before they're all connected: %d %s", code, body)
+	}
+	src.connect(names[0])
+	// One of those Cards is there already, on a figure of the person's own.
+	if err := r.store.Issue(t.Context(), mandate.Mandate{ID: "coach-taf-dial", TenantID: "t1", Subject: auth.SetupAgentID, Domain: "gateway",
+		Grants:     []mandate.Grant{{Action: "taf_dial"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 3, Window: mandate.WindowCalendarDay}}}, "alice"); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := cards(admin()); code != http.StatusOK || strings.Contains(body, "coach-taf-dial") {
+		t.Fatalf("connected: %d %s", code, body)
+	}
+	has, err := r.store.List(t.Context(), "t1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range list {
+		i := slices.IndexFunc(has, func(m mandate.Mandate) bool { return m.ID == g.Card })
+		if i < 0 {
+			t.Errorf("%s has no Card", g.Tool)
+			continue
+		}
+		m, a := has[i], has[i].Aggregates
+		at := slices.IndexFunc(a, func(a mandate.Aggregate) bool {
+			return a.Quantity.Kind == mandate.KindCount && a.Window == mandate.WindowCalendarDay && a.Origin == ""
+		})
+		day, past := int64(g.ADay), map[string]string{"asks": mandate.OnExceedOwner, "refused": mandate.OnExceedRefuse}[g.Past]
+		if g.Card == "coach-taf-dial" {
+			day = 3
+		} else if m.OnExceed != past || m.DraftID != id {
+			t.Errorf("%s: past it %q, from %q", g.Card, m.OnExceed, m.DraftID)
+		}
+		if m.Subject != auth.SetupAgentID || at < 0 || a[at].Limit != day || !slices.ContainsFunc(m.Grants, func(x mandate.Grant) bool { return x.Action == g.Tool }) {
+			t.Errorf("%s for %s: %+v %+v", g.Card, m.Subject, m.Grants, a)
+		}
+	}
+	if got := pending(); len(got) != 0 {
+		t.Errorf("still to connect: %v", got)
+	}
+	// What the person takes away later never comes back by that yes.
+	if err := r.store.Revoke(t.Context(), "t1", "coach-checks", r.now); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := cards(admin()); code != http.StatusOK || !strings.Contains(body, `"issued":[]`) || r.cardActive("coach-checks") {
+		t.Errorf("again: %d %s", code, body)
 	}
 }

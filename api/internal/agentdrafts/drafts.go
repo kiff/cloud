@@ -151,6 +151,9 @@ type D struct {
 	// CoachGiven are the tools of Coach's own its confirm also gave, each as its person was shown it ([]contract.CoachGiven):
 	// what's ever connected on that yes. Nil for a yes to the job alone.
 	CoachGiven json.RawMessage
+	// CoachDoneAt is when those were connected and their Cards issued: the yes is carried out once, so what its person takes
+	// away later never comes back by it.
+	CoachDoneAt *time.Time
 	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
 	HandsTo []HandsTo
 	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
@@ -348,6 +351,11 @@ type Store interface {
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// CoachPending is the newest confirmed draft whose yes gave Coach tools that aren't all connected yet (CoachGiven,
+	// CoachDoneAt), or ErrNotFound. A job given up since still gave them: that yes was signed.
+	CoachPending(ctx context.Context, tenantID string) (D, error)
+	// CoachDone says that every such yes of the account's, up to draft id's, is carried out.
+	CoachDone(ctx context.Context, tenantID, id string, at time.Time) error
 	// SignedNames is an account's tools by the names on the drafts their person confirmed.
 	SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error)
 	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
@@ -622,6 +630,42 @@ func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role
 	d.CardIDs, d.CoachGiven = append([]string(nil), cardIDs...), coach
 	m.drafts[id] = d
 	return d, nil
+}
+
+// coachGave are the statuses of a draft whose confirmation went through, whatever became of its job since.
+var coachGave = []Status{Confirmed, Claimed, Discarding, Discarded}
+
+// CoachPending implements Store.
+func (m *MemoryStore) CoachPending(_ context.Context, tenantID string) (D, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out D
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && slices.Contains(coachGave, d.Status) && (out.ID == "" || d.ConfirmedAt.After(*out.ConfirmedAt)) {
+			out = d
+		}
+	}
+	if out.ID == "" {
+		return D{}, ErrNotFound
+	}
+	return out, nil
+}
+
+// CoachDone implements Store.
+func (m *MemoryStore) CoachDone(_ context.Context, tenantID, id string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	last, ok := m.get(tenantID, id)
+	if !ok || last.ConfirmedAt == nil {
+		return ErrNotFound
+	}
+	for k, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.After(*last.ConfirmedAt) {
+			d.CoachDoneAt = &at
+			m.drafts[k] = d
+		}
+	}
+	return nil
 }
 
 // Sign implements Store.

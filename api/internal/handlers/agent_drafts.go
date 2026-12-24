@@ -103,6 +103,8 @@ func (h *MandatesHandler) registerAgentDrafts(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/agent-drafts/{id}/approval", h.draftApproval)
 	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/confirm", h.confirmDraftRoute)
 	mux.HandleFunc("DELETE /v1/me/agent-drafts/{id}", h.discardDraft)
+	mux.HandleFunc("GET /v1/me/coach-given", h.coachGivenRoute)
+	mux.HandleFunc("POST /v1/me/coach-given/cards", h.coachCardsRoute)
 }
 
 // RegisterAgentDraftClaim mounts the claim, outside the session and key
