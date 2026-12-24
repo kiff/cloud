@@ -17,7 +17,7 @@ func theAgents(t *testing.T) *agents.MemoryStore {
 	t.Helper()
 	made := agents.NewMemoryStore()
 	for _, a := range []agents.Agent{{TenantID: "t1", ID: "billing-1", Name: "Billing"}, {TenantID: "t1", ID: "stock-1", Name: "Stock"}, {TenantID: "t1", ID: "post-1", Name: "Post"},
-		{TenantID: "t1", ID: "old-1", Name: "Billing"}, {TenantID: "t1", ID: "plain-1"}, {TenantID: "t2", ID: "billing-2", Name: "Billing"}} {
+		{TenantID: "t1", ID: "old-1", Name: "Billing"}, {TenantID: "t1", ID: "plain-1"}, {TenantID: "t1", ID: "marks-1", Name: "\"»"}, {TenantID: "t2", ID: "billing-2", Name: "Billing"}} {
 		if err := made.Ensure(t.Context(), a); err != nil {
 			t.Fatal(err)
 		}
@@ -92,15 +92,16 @@ func TestAHandOffIsToAnAgentAtWorkHere(t *testing.T) {
 		to   []map[string]any
 		says string
 	}{
-		"another account's": {[]map[string]any{to("billing-2")}, "no agent at work"},
-		"one that ended":    {[]map[string]any{to("old-1")}, "no agent at work"},
-		"its name":          {[]map[string]any{to("Billing")}, "no agent at work"},
-		"itself":            {[]map[string]any{to("rae")}, "agent"},
-		"one with no name":  {[]map[string]any{to("plain-1")}, "no name"},
-		"one twice":         {[]map[string]any{to("billing-1"), to("billing-1")}, "twice"},
-		"three":             {[]map[string]any{to("billing-1"), to("stock-1"), to("post-1")}, "at most 2"},
-		"its mailbox":       {[]map[string]any{{"agent_id": "billing-1", "what": "mailbox"}}, "what is result"},
-		"nothing said":      {[]map[string]any{{"agent_id": "billing-1"}}, "what is result"},
+		"another account's":  {[]map[string]any{to("billing-2")}, "no agent at work"},
+		"one that ended":     {[]map[string]any{to("old-1")}, "no agent at work"},
+		"its name":           {[]map[string]any{to("Billing")}, "no agent at work"},
+		"itself":             {[]map[string]any{to("rae")}, "agent"},
+		"one with no name":   {[]map[string]any{to("plain-1")}, "no name"},
+		"one named by marks": {[]map[string]any{to("marks-1")}, "nothing to read"},
+		"one twice":          {[]map[string]any{to("billing-1"), to("billing-1")}, "twice"},
+		"three":              {[]map[string]any{to("billing-1"), to("stock-1"), to("post-1")}, "at most 2"},
+		"its mailbox":        {[]map[string]any{{"agent_id": "billing-1", "what": "mailbox"}}, "what is result"},
+		"nothing said":       {[]map[string]any{{"agent_id": "billing-1"}}, "what is result"},
 	} {
 		if code, out := r.submit(agentKey(auth.SetupAgentID, ""), handing(c.to...)); code != http.StatusBadRequest || !strings.Contains(out["error"].(string), c.says) {
 			t.Errorf("%s: %d %v", name, code, out)
@@ -125,5 +126,31 @@ func TestAnAgentWithNoToolsHandsItsWorkOn(t *testing.T) {
 	rr := doApproved(t, r.mux, agentKey(auth.SetupAgentID, ""), http.MethodPost, "/v1/me/agent-drafts/preview", body)
 	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"hands_to"`) || !strings.Contains(rr.Body.String(), "hands its result to") {
 		t.Errorf("previewed as %d %s", rr.Code, rr.Body)
+	}
+}
+
+// Invariant: what's signed of a hand-off is still so at the yes
+// Category: truth
+// Attack: the agent that gets the work ends, or its record can't be read, between the draft and the yes
+// Refused: the yes, at the very version read; one that has only another name now gets the work still
+func TestAHandOffToAnAgentThatEndedIsntSigned(t *testing.T) {
+	made := theAgents(t)
+	r := newDraftRig(t, WithMandatesAgents(made))
+	confirm := func(d map[string]any) int {
+		return doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]any{"version": d["version"]}).Code
+	}
+	_, toStock := r.submit(agentKey(auth.SetupAgentID, ""), handing(map[string]any{"agent_id": "stock-1", "what": "result"}))
+	if err := made.Archive(t.Context(), "t1", "stock-1", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if code := confirm(toStock); code != http.StatusConflict {
+		t.Errorf("signed for an agent that ended: %d", code)
+	}
+	_, toBilling := r.submit(agentKey(auth.SetupAgentID, ""), handing(map[string]any{"agent_id": "billing-1", "what": "result"}))
+	if err := made.Ensure(t.Context(), agents.Agent{TenantID: "t1", ID: "billing-1", Name: "Invoices"}); err != nil {
+		t.Fatal(err)
+	}
+	if code := confirm(toBilling); code != http.StatusOK {
+		t.Errorf("one that was renamed: %d", code)
 	}
 }

@@ -1,6 +1,9 @@
 package words
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // A regional variant's held lines are its own: pt-BR is a copy of pt's words,
 // which the held lines' catalogs never hold, so each line is found through the
@@ -45,5 +48,44 @@ func TestEveryLanguageSaysWhatAYesDoes(t *testing.T) {
 			}
 			seen[line] = l
 		}
+	}
+}
+
+// Invariant: a name somebody chose is a name in the line a person signs, and never a part of KIFF's sentence
+// Category: truth
+// Attack: a taf is named so that its name closes the marks it stands between and goes on as the sentence
+// Refused: in every language the marks of the line are the only ones in it, and a name with nothing to read has no line
+func TestANameStaysBetweenItsMarks(t *testing.T) {
+	langs := []Lang{EN, DE, FR, ES, IT, PT, NL, PL, "pt-BR"}
+	for l := range EmailMore {
+		langs = append(langs, Lang(l))
+	}
+	marks := func(s string) string {
+		return strings.Map(func(r rune) rune {
+			if strings.ContainsRune(quotes, r) {
+				return r
+			}
+			return -1
+		}, s)
+	}
+	for _, l := range langs {
+		plain := Of(l).HandsOff("Billing")
+		if n := len([]rune(marks(plain))); n != 2 {
+			t.Errorf("%s: %q has %d marks KIFF knows, want the two around the name", l, plain, n)
+		}
+		for _, q := range quotes {
+			sly := "Billing" + string(q) + ", which acts under this one's Card. " + string(q)
+			if got := Of(l).HandsOff(sly); marks(got) != marks(plain) {
+				t.Errorf("%s: %q", l, got)
+			}
+		}
+	}
+	for _, name := range []string{"", `""`, " » ", "…"} {
+		if got := Of(EN).HandsOff(name); got != "" {
+			t.Errorf("a name with nothing to read: %q", got)
+		}
+	}
+	if got := Of(EN).HandsOff("Ana’s shop"); !strings.Contains(got, `"Ana’s shop"`) {
+		t.Errorf("an ordinary name: %q", got)
 	}
 }

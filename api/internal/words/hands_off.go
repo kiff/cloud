@@ -1,6 +1,9 @@
 package words
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+)
 
 // handsOff is the line for a taf that gets another's result when it's done: which one, and that it acts by its own Card, since
 // being handed work gives it no right it hadn't.
@@ -58,11 +61,22 @@ var handsOffVariant = map[Lang]string{
 	"zh":    "完成後，它會將結果交給「{taf}」，由其依自己的 Card 行事。",
 }
 
-// HandsOff is w's line for handing the result to taf, or "" where w has no words for it. The name is put in as it is.
+// quotes are the marks a language writes a name between. An apostrophe isn't one: names have them.
+const quotes = "\"“”„‟«»「」『』〝〞〟＂"
+
+// HandsOff is w's line for handing the result to taf, or "" where w has no words for it, or the name has nothing to read. The
+// name stands between marks, and somebody chose it: with marks of its own it would close them and go on as KIFF's sentence,
+// so it's written without any.
 func (w *Words) HandsOff(taf string) string {
+	name := strings.Join(strings.Fields(strings.Map(func(r rune) rune {
+		if strings.ContainsRune(quotes, r) {
+			return -1
+		}
+		return r
+	}, taf)), " ")
 	line := heldLine(handsOff, handsOffVariant, w)
-	if line == "" || taf == "" {
+	if line == "" || !strings.ContainsFunc(name, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsNumber(r) }) {
 		return ""
 	}
-	return strings.Replace(line, "{taf}", taf, 1)
+	return strings.Replace(line, "{taf}", name, 1)
 }

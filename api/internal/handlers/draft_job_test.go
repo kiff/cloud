@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -77,7 +78,7 @@ func TestOneYesIsOverRulesConnectionsAndAHandOff(t *testing.T) {
 	_, got := r.call(r.planque, http.MethodGet, path+"/approval", "", "")
 	var named []agentdrafts.Connect
 	if json.Unmarshal([]byte(mustJSON(t, got["connections"])), &named) != nil || got["version"] != version || agentdrafts.VersionConnecting(got["inner_version"].(string), named) != version ||
-		!agentdrafts.SameConnects(named, apps("refund_charge", "read_charge")) {
+		!reflect.DeepEqual(named, apps("refund_charge", "read_charge")) {
 		t.Errorf("planque reads %v", got)
 	}
 	kept, err := r.drafts.Get(t.Context(), "t1", d["id"].(string))

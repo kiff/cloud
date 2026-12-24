@@ -30,18 +30,9 @@ func (h *MandatesHandler) withHandsTo(r *http.Request, tenantID, agent string, a
 	if len(asked) == 0 {
 		return r, 0, ""
 	}
-	if h.agents == nil {
-		return r, http.StatusServiceUnavailable, "the account's agents could not be read; try again"
-	}
-	list, err := h.agents.List(r.Context(), tenantID)
-	if err != nil {
-		return r, http.StatusServiceUnavailable, "the account's agents could not be read; try again"
-	}
-	known := map[string]string{}
-	for _, a := range list {
-		if a.ArchivedAt == nil {
-			known[a.ID] = a.Name
-		}
+	known, ok := h.agentsAtWork(r.Context(), tenantID)
+	if !ok {
+		return r, http.StatusServiceUnavailable, errAgentsUnread
 	}
 	if err := agentdrafts.CheckHandsTo(agent, asked, known); err != nil {
 		return r, http.StatusBadRequest, err.Error()
@@ -50,7 +41,48 @@ func (h *MandatesHandler) withHandsTo(r *http.Request, tenantID, agent string, a
 	for i := range hs {
 		hs[i].Name = known[hs[i].AgentID] // KIFF's own, whatever was sent
 	}
+	if handsToLines(hs, wordsIn("en")) == nil {
+		return r, http.StatusBadRequest, "hands_to names an agent whose name has nothing to read: name it first"
+	}
 	return r.WithContext(context.WithValue(r.Context(), handsToKey{}, hs)), 0, ""
+}
+
+const errAgentsUnread = "the account's agents could not be read; try again"
+
+// agentsAtWork are the account's agents that haven't ended, by id, with the name each is read by; false when they can't be read.
+func (h *MandatesHandler) agentsAtWork(ctx context.Context, tenantID string) (map[string]string, bool) {
+	if h.agents == nil {
+		return nil, false
+	}
+	list, err := h.agents.List(ctx, tenantID)
+	if err != nil {
+		return nil, false
+	}
+	known := map[string]string{}
+	for _, a := range list {
+		if a.ArchivedAt == nil {
+			known[a.ID] = a.Name
+		}
+	}
+	return known, true
+}
+
+// handsToStands is why d can't be confirmed for who gets its work, or 0: an agent that ended since the draft was made. Its
+// person would sign a line that's no longer so. One that has another name now is the same one still, by its id.
+func (h *MandatesHandler) handsToStands(ctx context.Context, d agentdrafts.D) (int, string) {
+	if len(d.HandsTo) == 0 {
+		return 0, ""
+	}
+	known, ok := h.agentsAtWork(ctx, d.TenantID)
+	if !ok {
+		return http.StatusServiceUnavailable, errAgentsUnread
+	}
+	for _, x := range d.HandsTo {
+		if _, at := known[x.AgentID]; !at {
+			return http.StatusConflict, errReadAgain
+		}
+	}
+	return 0, ""
 }
 
 // handsToLines are the lines for who gets the work, one for each; nil when KIFF can't word one of them. They're drawn from
