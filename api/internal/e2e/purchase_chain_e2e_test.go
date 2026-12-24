@@ -22,6 +22,10 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
+// noMail has the API ready to send email, as it must be before a Card pays by itself: the key is nobody's, and these people
+// have no address it could look up, so nothing is sent.
+const noMail = "RESEND_API_KEY=re_e2e_no_mail"
+
 // An owner-approved purchase runs its whole chain on this code: the pay is
 // held, the owner's phone signs its case's purchase line, and the retried
 // pay is executed from the case: leased, the card made on planque's relay
@@ -73,7 +77,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_CHECKOUT_V2_ONLY=" + v2Only,
-		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_ACCOUNTS=" + tenantID + "=platform", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_CARD_PAYS_TENANTS=" + tenantID, "KIFF_CARD_PAYS_DAY=EUR:25000:100000", "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_ACCOUNTS=" + tenantID + "=platform", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_CARD_PAYS_TENANTS=" + tenantID, "KIFF_CARD_PAYS_DAY=EUR:25000:100000", noMail, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
 		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
