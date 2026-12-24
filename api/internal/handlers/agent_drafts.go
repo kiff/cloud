@@ -1016,14 +1016,15 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
 	cards, _ := v["cards"].([]json.RawMessage)
+	if domains == nil {
+		domains = domainReads{}
+	}
+	// With the id of its domain, as a Card in force has: without it none is read beside another, and a payment that both bound
+	// together reads as one that asks. One that can't be read so is left out, and nothing is said of what they hold.
 	var drafted []mandate.Mandate
 	for _, raw := range cards {
-		var body mandateBody
-		if json.Unmarshal(raw, &body) != nil {
-			continue
-		}
-		if m, err := draftMandate(body, tenantID); err == nil {
-			drafted = append(drafted, asRead(d, h.signedNow(r, tenantID, m)))
+		if one, ok := h.asDrafted(r, tenantID, []json.RawMessage{raw}, domains); ok {
+			drafted = append(drafted, asRead(d, h.signedNow(r, tenantID, one[0])))
 		}
 	}
 	if d.RulesDigest != "" {
@@ -1058,9 +1059,6 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 		case len(d.Connects) > 0:
 			v["confirm_key"] = "critical" // it connects an app: the fingerprint, never a tap
 		}
-	}
-	if domains == nil {
-		domains = domainReads{}
 	}
 	// A revision draft's Cards say which Card each revises and how it
 	// reads now, so the owner sees now → after before confirming, and
