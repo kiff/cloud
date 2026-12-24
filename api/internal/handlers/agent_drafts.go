@@ -26,6 +26,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/permit"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 	"github.com/kiff/cloud/contract"
 )
@@ -975,7 +976,7 @@ func replaceRefusal(err error) (int, string) {
 	return http.StatusServiceUnavailable, "the draft it replaces could not be read; try again"
 }
 
-func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[string]any {
+func draftView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) map[string]any {
 	var cards []json.RawMessage
 	_ = json.Unmarshal(d.Cards, &cards)
 	v := map[string]any{"id": d.ID, "agent_id": d.AgentID, "label": d.Label, "status": d.Status, "version": d.Version,
@@ -996,7 +997,7 @@ func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[st
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
 	}
-	if lines := categoryLinesView(d.Lines, d.Connects, titles, w); lines != nil {
+	if lines := categoryLinesView(d.Lines, d.Connects, titles, classes, w); lines != nil {
 		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines), each connection first
 	}
 	if len(d.Retires) > 0 {
@@ -1042,10 +1043,10 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 // picks can't be shown: one names a tool the draft doesn't grant.
 func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string, picks *kindPicks) (map[string]any, string) {
 	r = withEnding(r, d.Retires)
-	v := draftView(d, titles, wordsIn(replyLanguage(r)))
+	classes, classesRead := h.toolClassesRead(r, tenantID)
+	v := draftView(d, titles, classes, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
-	classes, classesRead := h.toolClassesRead(r, tenantID)
 	unproved := toolsOf(classes, classesRead)
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
@@ -1232,7 +1233,8 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 		return nil
 	}
 	b, _ := json.Marshal(drawn)
-	if lines := categoryLinesView(b, d.Connects, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r))); lines != nil {
+	classes, _ := h.toolClassesRead(r, tenantID)
+	if lines := categoryLinesView(b, d.Connects, h.toolTitles(r, tenantID), classes, wordsIn(replyLanguage(r))); lines != nil {
 		v["category_lines"] = lines
 	}
 	return b
