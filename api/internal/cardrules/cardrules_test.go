@@ -233,7 +233,6 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		"Grant.KindFrom":          "goes with Kind, which is read, and says nothing alone",
 		"Aggregate.ExtraRoom":     "kept by the store as the Card is written again over it (mandate.WithRoomKept)",
 		"Aggregate.Origin":        "read: KIFF's own ceiling is no limit of its owner's",
-		"PurchaseRule.Mode":       "a purchase is paid only once it's approved, so every one a rule writes asks, and the lines say so",
 	}
 	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
 	total := func() mandate.Mandate {

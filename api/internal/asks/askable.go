@@ -273,11 +273,8 @@ func CheckedService(method, uri string) string {
 	if strings.ContainsAny(uri, "?#") {
 		return ""
 	}
-	for _, r := range signedroutes.All {
-		if m, path := r.MethodAndPath(); r.By == signedroutes.ByCheck && r.Ask.Is(signedroutes.AskYes) &&
-			Matches([]Route{{Service: r.Service, Method: m, Path: path}}, r.Service, method, uri) {
-			return r.Service
-		}
+	if r := signedroutes.Checked(method, uri); r.Ask.Is(signedroutes.AskYes) {
+		return r.Service
 	}
 	return ""
 }

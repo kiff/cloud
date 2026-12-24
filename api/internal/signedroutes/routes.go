@@ -265,3 +265,14 @@ func DrawnActs() []string {
 	}
 	return out
 }
+
+// Checked is the route of a service that has KIFF check its signatures (ByCheck), for method and path. One that isn't named
+// here is AskNever: the service wants a signature for it, and nobody has said that a computer may ask for it.
+func Checked(method, path string) Route {
+	for _, service := range []string{ServiceTafs, ServiceGateway} {
+		if r, ok := Of(service, method, path); ok && r.By == ByCheck {
+			return r
+		}
+	}
+	return Route{Pattern: method + " " + path, By: ByCheck, Ask: AskNever}
+}

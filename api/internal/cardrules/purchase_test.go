@@ -82,7 +82,7 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 		"no kind of shop":          {with(func(r *Rule) { r.Purchase.Categories = nil }), "purchase.categories", ""},
 		"no currency":              {with(func(r *Rule) { r.Purchase.Currency = "" }), "purchase.currency", ""},
 		"a figure in another":      {with(func(r *Rule) { r.Limits[0].Currency = "USD" }), "limits[0].currency", "EUR"},
-		"a week's total":           {with(func(r *Rule) { r.Limits[0].Window = "rolling_7d" }), "limits[0].window", "calendar_day"},
+		"an hour's total":          {with(func(r *Rule) { r.Limits[0].Window = "rolling_1h" }), "limits[0].window", Month},
 		"for each shop":            {with(func(r *Rule) { r.Limits[0].Per = "shop" }), "limits[0].per", ""},
 		"of the tool's own amount": {with(func(r *Rule) { r.Limits[0].Of = "sum(amount)" }), "limits[0].of", Total},
 		"a limit of none":          {with(func(r *Rule) { r.Limits[0].Most = 0 }), "limits[0].most", Asks},

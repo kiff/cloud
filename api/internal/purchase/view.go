@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -190,7 +191,7 @@ func priceReasons(reasons []string, h *words.Words) string {
 }
 
 func reasonFor(mode string, h *words.Words) string {
-	if mode == "within_limits" {
+	if mode != mandate.PurchaseAskEachTime {
 		return h.HoldReasonOutsideLimits
 	}
 	return h.HoldReasonAsksEachTime

@@ -304,7 +304,8 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			}
 			if p := g.Purchase; p != nil {
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
-					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories, Ways: p.Ways}
+					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), PerWeek: p.PerWeek, PerMonth: p.PerMonth, AloneUpTo: p.AloneUpTo,
+					Categories: p.Categories, Ways: p.Ways}
 				if r := p.PriceRule; r != nil {
 					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
 				}
@@ -1016,6 +1017,9 @@ func draftView(d agentdrafts.D, titles map[string]string, classes map[string]too
 	if d.ConfirmedAt != nil {
 		v["confirmed_by"], v["confirmed_at"], v["card_ids"] = d.ConfirmedBy, *d.ConfirmedAt, d.CardIDs
 	}
+	if d.WithdrawnAt != nil {
+		v["withdrawn_by"], v["withdrawn_at"] = d.WithdrawnBy, *d.WithdrawnAt
+	}
 	if d.ClaimedAt != nil {
 		v["claimed_at"], v["key_id"] = *d.ClaimedAt, d.KeyID
 	}
@@ -1673,7 +1677,7 @@ func (h *MandatesHandler) discardDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "discarding a draft is a management action"})
 		return
 	}
-	was, err := h.drafts.Discard(r.Context(), tenantID, r.PathValue("id"))
+	was, err := h.drafts.Discard(r.Context(), tenantID, r.PathValue("id"), id.ActorID(), h.now())
 	if err != nil {
 		writeDraftError(w, err)
 		return

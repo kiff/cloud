@@ -749,3 +749,77 @@ func TestACaseKeepsItsPaysServedName(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a total over a week or a month bounds the purchases of its last days, whoever decided them
+// Category: money
+// Attack: a week's total is spent day after day, or on both sides of the 1st; two purchases take the last room at once; an
+// ended purchase keeps the room it took
+// Refused: past the total nothing is decided by the Card; where it asks above a figure the case stays held, its owner's yes
+// goes through and is counted, and where it doesn't, not even that yes does
+func TestATotalOverDaysBoundsWhatACardDecides(t *testing.T) {
+	ctx := context.Background()
+	card := CardRef{ID: "card_9f2c", Version: 4}
+	// The contract's case is €86.20 (8620 at most): two fit in 17500, three don't.
+	for _, c := range []struct {
+		name string
+		days int
+		with func(*Limits)
+	}{
+		{"a week", 7, func(l *Limits) { l.PerWeek = 17500 }},
+		{"a month", 30, func(l *Limits) { l.PerMonth = 17500 }},
+	} {
+		for _, asks := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s, asks past it: %v", c.name, asks), func(t *testing.T) {
+				s, now := testStore(t)
+				start := *now
+				l := Limits{Categories: []string{"5943"}}
+				c.with(&l)
+				past := ErrOverCard
+				if asks {
+					l.AloneUpTo, past = 9000, ErrOutsideLimits
+				}
+				decide := func(id, by string) error {
+					pc := newCase(t, id)
+					return s.Decide(ctx, pc.Tenant, pc.CaseID, 1, open(t, s, pc), Decision{By: by, Signature: "sig", Card: card, Limits: l})
+				}
+				if err := decide("pc_1", ByCardLimits); err != nil {
+					t.Fatal(err)
+				}
+				*now = start.AddDate(0, 0, c.days-1) // the last day the first still counts
+				if err := decide("pc_2", ByCardLimits); err != nil {
+					t.Fatal(err)
+				}
+				if err := decide("pc_3", ByCardLimits); !errors.Is(err, past) {
+					t.Fatalf("past the total: %v", err)
+				}
+				var state string
+				if err := s.Pool.QueryRow(ctx, `SELECT state FROM purchase.cases WHERE case_id = 'pc_3'`).Scan(&state); err != nil || state != StateHeld {
+					t.Fatalf("the case past the total: %q %v", state, err)
+				}
+				err := decide("pc_4", ByOwner)
+				if asks && err != nil || !asks && !errors.Is(err, ErrOverCard) {
+					t.Fatalf("its owner's yes past the total: %v", err)
+				}
+				*now = start.AddDate(0, 0, c.days) // the first counts no more, and the owner's own does
+				err = decide("pc_5", ByCardLimits)
+				if asks && !errors.Is(err, past) || !asks && err != nil {
+					t.Fatalf("once the first is out of its days: %v", err)
+				}
+			})
+		}
+	}
+	s, _ := testStore(t)
+	l := Limits{Categories: []string{"5943"}, AloneUpTo: 9000, PerWeek: 9000}
+	a, b := newCase(t, "pc_a"), newCase(t, "pc_b")
+	da, db := open(t, s, a), open(t, s, b)
+	errs := make(chan error, 2)
+	for c, d := range map[string]string{a.CaseID: da, b.CaseID: db} {
+		go func() {
+			errs <- s.Decide(ctx, a.Tenant, c, 1, d, Decision{By: ByCardLimits, Card: card, Limits: l})
+		}()
+	}
+	first, second := <-errs, <-errs
+	if (first == nil) == (second == nil) || !errors.Is(errors.Join(first, second), ErrOutsideLimits) {
+		t.Fatalf("two at once for the last room: %v, %v", first, second)
+	}
+}
