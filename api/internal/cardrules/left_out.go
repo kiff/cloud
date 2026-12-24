@@ -15,7 +15,8 @@ type Left struct {
 
 // LeftOut is each figure the Cards in force hold (From.Before) that rules leave out, in the Cards' order. The rules are the
 // whole of what an agent may do, written again at each change, so a figure nobody mentioned goes with them in silence. One
-// that changed is no figure left out: its amount, what happens past it, the time it's over, or the other tools it counts. It
+// that changed is no figure left out: its amount, what happens past it, or the time it's over. A total that stays leaves out
+// each tool it counted, still ruled, that no figure of the same thing counts now: that one goes on with no such limit. It
 // refuses nothing: whoever wrote the rules puts it back, or says that it goes. A tool with no rule at all isn't here.
 func LeftOut(before []Held, rules []Rule, actions []Action) []Left {
 	rules, problems := resolve(rules, actions)
@@ -30,7 +31,8 @@ func LeftOut(before []Held, rules []Rule, actions []Action) []Left {
 			said = append(said, l)
 		}
 	}
-	var held []Limit
+	all := slices.Clone(said)
+	var held, short []Limit
 	for _, h := range before {
 		if h.Limit != nil {
 			l := *h.Limit
@@ -50,11 +52,19 @@ func LeftOut(before []Held, rules []Rule, actions []Action) []Left {
 			at := slices.IndexFunc(said, func(l Limit) bool { return same(h, l) && meet(h.tools, l.tools) })
 			if at >= 0 {
 				said = slices.Delete(said, at, at+1)
+				short = append(short, h)
 			}
 			return at >= 0
 		})
 	}
 	var out []Left
+	for _, h := range short {
+		for _, t := range h.tools {
+			if ruled[t] && !slices.ContainsFunc(all, func(l Limit) bool { return sameCounted(h, l) && slices.Contains(l.tools, t) }) {
+				out = append(out, Left{Action: t, Limit: &h, Beside: slices.DeleteFunc(slices.Clone(h.tools), func(a string) bool { return a == t })})
+			}
+		}
+	}
 	for _, l := range held {
 		if at := slices.IndexFunc(l.tools, func(t string) bool { return ruled[t] }); at >= 0 {
 			out = append(out, Left{Action: l.tools[at], Limit: &l, Beside: slices.DeleteFunc(slices.Clone(l.tools), func(t string) bool { return t == l.tools[at] })})
