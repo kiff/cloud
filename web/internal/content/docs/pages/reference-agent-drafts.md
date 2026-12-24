@@ -163,6 +163,13 @@ with `409 read_again`, and the person reads the Cards again. A draft an
 agent submits needs no digest: the person reads its openings in the draft
 before they confirm it.
 
+Where an agent has the same tool of one app on two accounts, each is
+titled with its account on the draft ("List charges · Demo Shop"). The
+`version` holds those names, a call that waits is shown by them, and the
+agent is told which tool is which by them. Two that would still read the
+same are refused with `422`, naming them: give each tool a title that
+says whose it is.
+
 A draft's read carries `category_lines`: what its owner reads, by
 category, drawn by KIFF from the draft's Cards in the reader's language
 (`Accept-Language`). Each line has a `group` (`goes_ahead`, `asks_first`,
