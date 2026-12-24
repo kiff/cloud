@@ -109,7 +109,8 @@ func TestCardsDecideNoMoreThanKIFFsOwnStop(t *testing.T) {
 
 // Invariant: the bank is told no where the Card that decided a purchase doesn't stand any more
 // Category: money
-// Attack: the Card is ended after its purchase was leased and its single-use card made, and the shop then charges it
+// Attack: the Card is ended, or its owner stops it from buying by itself, after its purchase was leased and its single-use card
+// made, and the shop then charges it
 // Refused: the charge, and what its owner approved themselves is charged as before
 func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
 	s, _ := testStore(t)
@@ -136,6 +137,17 @@ func TestTheBankIsToldNoOnceTheCardIsGone(t *testing.T) {
 	leased("pc_owner", "ic_owner", approved)
 	if got := s.Authorize(ctx, auth("iauth_stands", "ic_stands", 100)); !got.Approved {
 		t.Fatalf("while its Card stands: %+v", got)
+	}
+	// Its owner presses stop once the card is made: the bank's question is the last step left to say no at.
+	leased("pc_stopped", "ic_stopped", byCard)
+	if err := s.StopAlone(ctx, "t_acme", card.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Authorize(ctx, auth("iauth_stopped", "ic_stopped", 100)); got.Approved || got.Reason != DeclineCardGone {
+		t.Errorf("its owner stopped it: %+v", got)
+	}
+	if err := s.StartAlone(ctx, "t_acme", card.ID); err != nil {
+		t.Fatal(err)
 	}
 	s.Stands.Rule = func(context.Context, string, string, string, string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
 		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
