@@ -2,6 +2,7 @@ package meter
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"time"
@@ -10,7 +11,9 @@ import (
 )
 
 // KeepRun classifies r and keeps it, its run's first report: a run kept
-// already stays as it was, and is returned with fresh false. A run of
+// already stays as it was, and is returned with fresh false. A report that
+// the run never began (RunReport.NeverBegan) keeps no real one out: it only
+// lets go what was set aside, and the run may still come. A run of
 // Setup's is measured against what Setup's runs that ended in [from, to)
 // cost (the period r ended in), under a lock on the account, so its fair
 // use is exact however many reports arrive at once. Which of Setup's runs
@@ -42,6 +45,13 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 	if err != nil {
 		return RunEntry{}, false, err
 	}
+	if !r.NeverBegan() {
+		paid, err := dropNeverBegan(ctx, tx, r)
+		if err != nil {
+			return RunEntry{}, false, err
+		}
+		held = held || paid
+	}
 	r.OnKIFF = held || r.Setup && r.NoPlan
 	e := ClassifyRun(r, spent)
 	tag, err := tx.Exec(ctx, `
@@ -72,6 +82,19 @@ func (p *Postgres) KeepRun(ctx context.Context, r RunReport, from, to time.Time)
 		return RunEntry{}, false, fmt.Errorf("meter: keep run %s: %w", r.Run, err)
 	}
 	return e, fresh, nil
+}
+
+// dropNeverBegan takes away a report that r's run never began, and says
+// whether KIFF was to pay for the run: it still does.
+func dropNeverBegan(ctx context.Context, tx pgx.Tx, r RunReport) (paid bool, err error) {
+	err = tx.QueryRow(ctx, `
+		DELETE FROM cloud_meta.billable_runs
+		 WHERE tenant_id = $1 AND run_id = $2 AND status = $3 AND turns = 0 AND cost_micro_usd = 0
+		RETURNING on_kiff`, r.Tenant, r.Run, statusCancelled).Scan(&paid)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return false, fmt.Errorf("meter: run %s's report that it never began: %w", r.Run, err)
+	}
+	return paid, nil
 }
 
 func utcOrNil(t *time.Time) any {
