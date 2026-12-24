@@ -48,7 +48,9 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	// Stripe's read tool as planque narrows it: read-only, its input closed
 	// to the operation KIFF pins, the charge and the idempotency key.
 	extra := filepath.Join(t.TempDir(), "tools.json")
-	if err := os.WriteFile(extra, []byte(`[{"name":"stripe_api_read","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"charge":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}}]`), 0o600); err != nil {
+	if err := os.WriteFile(extra, []byte(`[{"name":"stripe_api_read","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"charge":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},`+
+		// As Stripe lists it: its input doesn't say that it takes nothing else.
+		`{"name":"stripe_api_details","readOnlyHint":true,"inputSchema":{"type":"object","required":["stripe_api_operation_id"],"properties":{"stripe_api_operation_id":{"type":"string"},"stripe_context":{"type":"string"},"livemode":{"type":"boolean"},"idempotency_key":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct, "-tools", extra)
@@ -99,12 +101,17 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		"app": "stripe", "read_only": true, "fixed_arguments": pin("GetChargesCharge")}); code != http.StatusCreated {
 		t.Fatalf("connect read_charge on planque's grant: %d %v", code, out)
 	}
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "details", "url": grantURL, "tool": "stripe_api_details",
+		"vendor_tool": "stripe_api_details", "mode": "relay", "credential": relayToken, "audience": grantURL, "idempotency_argument": "idempotency_key",
+		"app": "stripe", "read_only": true}); code != http.StatusCreated {
+		t.Fatalf("connect details on planque's grant: %d %v", code, out)
+	}
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "refunds_direct", "url": "http://" + direct + "/",
 		"tool": "stripe_api_read", "app": "stripe", "read_only": true, "fixed_arguments": pin("GetRefunds")}); code != http.StatusCreated {
 		t.Fatalf("connect refunds_direct: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-rows", "subject": "agt_rows", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
+		"grants":     []map[string]any{{"action": "list_refunds"}, {"action": "read_charge"}, {"action": "details"}, {"action": "list_charges"}, {"action": "charge_off_grant", "opens": []map[string]any{{"class": "money"}}}, {"action": "refunds_direct"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -113,7 +120,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	op := 0
 	callTool := func(name string, args map[string]any) (bool, string) {
 		op++
-		if !strings.HasSuffix(name, "_direct") {
+		if !strings.HasSuffix(name, "_direct") && name != "details" {
 			args["idempotency_key"] = fmt.Sprintf("op-rows-%d", op)
 		}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
@@ -190,5 +197,25 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	}
 	if received(direct) != 0 {
 		t.Fatalf("the sealed GetRefunds reached its tool: %d", received(direct))
+	}
+
+	// Stripe's describing tool, as it's registered: a look at an operation's fields reaches it, and one that sends more is closed.
+	look := func(more map[string]any) (bool, string) {
+		args := map[string]any{"stripe_api_operation_id": "PostRefunds", "livemode": false}
+		for k, v := range more {
+			args[k] = v
+		}
+		return callTool("details", args)
+	}
+	if ok, text := look(nil); !ok || received(grant) != 2 {
+		t.Fatalf("a look at an operation's fields: %v, %d received: %s", ok, received(grant), text)
+	}
+	for _, more := range []map[string]any{{"expand": []any{"charge"}}, {"Livemode": true}, {"idempotency_key": "op_theirs"}} {
+		if ok, text := look(more); ok {
+			t.Fatalf("a look that sends %v went: %s", more, text)
+		}
+	}
+	if received(grant) != 2 {
+		t.Fatalf("a look that sends more reached its tool: %d", received(grant))
 	}
 }

@@ -83,6 +83,9 @@ type ClassedTool struct {
 	// operation row (operationRow) lowers a class only when none of its
 	// held arguments is settable, so an unknown set lowers nothing.
 	Settable map[string]bool
+	// Own is the argument among them that KIFF sets itself on every call, lower-cased (Tool.IdempotencyArg): no agent is shown
+	// it, and what one sends there goes nowhere.
+	Own string
 	// DraftFixed: the tool is a create its relay read as making a draft and
 	// nothing else, on KIFF's own terms (Tool.draftFixed). The name rule's
 	// raise for creating an invoice (which may issue it) is lifted; every
@@ -815,7 +818,7 @@ func (t Tool) draftFixed() bool {
 
 // classedTool is t as Classify reads it.
 func (t Tool) classedTool() ClassedTool {
-	return ClassedTool{App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
+	return ClassedTool{App: t.App, Name: t.classedName(), Row: t.rowName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Control: t.Control && OnControlHost(t.UpstreamURL), Settable: t.settable(), Own: argName(t.IdempotencyArg), Planque: t.asked || onPlanqueGrant(t), DraftFixed: t.draftFixed()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:

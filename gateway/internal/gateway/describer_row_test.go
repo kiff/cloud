@@ -140,6 +140,26 @@ func TestTheDescriberRowHoldsOnWhatIsRegistered(t *testing.T) {
 	}
 }
 
+// Invariant: a reviewed read of one operation stays a read when its agent sends the argument KIFF sets itself: that value goes
+// nowhere, KIFF's takes its place
+// Category: money and sends
+// Attack: a taf that writes something there has its list of refunds closed as money, and its person is asked to open what only reads
+func TestAReviewedReadStandsWithKIFFsOwnArgumentSent(t *testing.T) {
+	besidePlanque(t)
+	tool := pinnedCharge("GetChargesCharge")
+	tool.IdempotencyArg = "planque_op"
+	tool.InputSchema = json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"planque_op":{"type":"string"}},"required":["id"],"additionalProperties":false}`)
+	for name, args := range map[string]map[string]any{
+		"as a taf calls it":     {"id": "ch_1"},
+		"with KIFF's own there": {"id": "ch_1", "planque_op": "op_theirs"},
+	} {
+		p, err := tool.params(args)
+		if err != nil || p[ClassParam] != string(ClassRead) {
+			t.Errorf("%s: %v %v, want a read", name, p[ClassParam], err)
+		}
+	}
+}
+
 // Invariant: a describing row that isn't one stops the gateway: no tool, no arguments, an argument that isn't a
 // plain lower-case name, no why, or a tool whose name may write
 // Category: money and sends

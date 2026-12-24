@@ -137,10 +137,6 @@ func (t Tool) settable() map[string]bool {
 	if !schemaNames(schema, out) {
 		return nil
 	}
-	// KIFF sets this one itself, on every call (forwardArgs), and no agent sees it: a call that sends it names one its grant doesn't.
-	if t.IdempotencyArg != "" {
-		delete(out, argName(t.IdempotencyArg))
-	}
 	return out
 }
 
@@ -516,7 +512,7 @@ func describerEntry(app, tool string) (describerRow, bool) {
 //   - planque marks the tool read-only, its vendor marks it neither
 //     destructive nor money, and it isn't on the control server;
 //   - the grant's settable arguments are known, and every one it names is
-//     among the row's.
+//     among the row's, beside the one KIFF sets itself on every call (Own).
 //
 // Its input needn't say that it takes no other: Stripe's own doesn't. What a
 // call sends is held to the row's instead (callClassMarkedBy,
@@ -531,7 +527,7 @@ func reviewedDescriber(t ClassedTool) bool {
 		return false
 	}
 	for a := range t.Settable {
-		if a != "*" && !contains(d.Arguments, a) {
+		if a != "*" && a != t.Own && !contains(d.Arguments, a) {
 			return false
 		}
 	}
