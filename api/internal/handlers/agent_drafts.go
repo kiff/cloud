@@ -1161,7 +1161,7 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 	terms := withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
 	terms = markTerms(terms, shownCards, drafted, d, wordsIn(replyLanguage(r)))
 	if d.RulesDigest != "" {
-		nameTotals(terms, shownCards, drafted, wordsIn(replyLanguage(r)))
+		nameTotals(terms, shownCards, drafted, d.ToolNames, wordsIn(replyLanguage(r)))
 	}
 	for _, c := range shownCards {
 		dropRoomKept(c)

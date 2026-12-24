@@ -217,8 +217,9 @@ func markHeld(held []heldTool, marks markedRules) {
 }
 
 // nameTotals writes, on each total that counts several tools together, which ones: read apart from its Card, "€410 in total a
-// day" is of nobody knows what. shown is the Cards as they're drawn, whose own lines list their tools already.
-func nameTotals(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, w *words.Words) {
+// day" is of nobody knows what. shown is the Cards as they're drawn, whose own lines list their tools already, and signed the
+// names the draft's version holds.
+func nameTotals(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, signed []agentdrafts.ToolName, w *words.Words) {
 	for _, m := range cards {
 		holds, ok := cardrules.HeldBy(m)
 		if !ok || len(m.Grants) < 2 {
@@ -231,9 +232,13 @@ func nameTotals(terms []cardTerm, shown []map[string]any, cards []mandate.Mandat
 			}
 			for _, g := range jsonObjects(c["grants"]) {
 				action := jsonStr(g["action"])
-				name := cardwords.Name(action, jsonStr(g["title"]))
+				// The name its version holds, cleaned as every name from outside is on a line.
+				name := toolNamed(action, jsonStr(g["title"]))
+				if i := slices.IndexFunc(signed, func(t agentdrafts.ToolName) bool { return strings.EqualFold(t.Action, action) }); i >= 0 {
+					name = signed[i].Name
+				}
 				if slices.Contains(names, name) {
-					name += " · " + cardwords.ToolWords(action) // as the Card's own lines tell two apart
+					name += " · " + toolSlugNamed(action) // as the Card's own lines tell two apart
 				}
 				names = append(names, name)
 			}

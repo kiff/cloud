@@ -358,4 +358,13 @@ func TestATotalInAllIsHeldOverItsTools(t *testing.T) {
 	step("c1", "send_invoice", 100, itAsks)
 	step("c2", "refund_charge", 2000, itRefuses)
 	step("c3", "refund_charge", 1000, itRuns)
+
+	// The next day, one that asks each time by its own rule is counted in the other's total: it asks at its very first call,
+	// well inside the total, and past the total it's refused, and no question is put to its owner.
+	r.now = r.now.Add(24 * time.Hour)
+	r.sign(runs("refund_charge", inAll(30000, "send_invoice")), cardrules.Rule{Tool: "send_invoice", EachCall: cardrules.Asks})
+	step("d1", "send_invoice", 100, itAsks)
+	step("d2", "refund_charge", 29950, itRuns)
+	step("d3", "send_invoice", 100, itRefuses)
+	step("d4", "send_invoice", 50, itAsks)
 }
