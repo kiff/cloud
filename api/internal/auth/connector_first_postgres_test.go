@@ -80,6 +80,12 @@ func TestPostgresAnAccountHasOneFirstConnector(t *testing.T) {
 	if k, err := store.GetByHash(ctx, first.KeyHash); !errors.Is(err, auth.ErrAPIKeyRevoked) || k.ID != first.ID || k.Label != auth.PlanqueKeyLostLabel {
 		t.Errorf("the lost one's row: %+v %v", k, err)
 	}
+	// Lost again: the one that ended before it stands in nobody's way.
+	third := rec(account)
+	if ended, err = store.InsertFirstConnector(ctx, third, third.CreatedAt.Add(time.Second)); err != nil || !slices.Equal(ended, []string{last.ID}) {
+		t.Fatalf("after two nobody got: %v %v", ended, err)
+	}
+	last = third
 	if err := store.Touch(ctx, last.ID, time.Now()); err != nil {
 		t.Fatal(err)
 	}

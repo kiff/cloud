@@ -242,9 +242,14 @@ view_only`, as a view device's does, and it never takes an approval key.
 Any paired computer, whatever its approval mode, may ask the phone whose
 approval paired it: a computer with a security key or a passkey that can't
 use it right now asks too. The phone asked is the pairing's approver, when
-that device is a phone of the same person, still on the account. A computer
-paired by another computer, or whose phone was removed, gets `403
-no_phone_to_ask`.
+that device is a phone of the same person, still on the account. Once it's
+removed or signed out, the computer asks another phone of the same person, by
+the rule for a computer that no phone paired (below), and that phone says which
+computer asks. Its first yes makes it the computer's phone. A new pairing
+chooses again. Where the approver's sign-in ran out by its time, the computer
+stays with it and gets `403 no_phone_to_ask` with `phone_name`: its person signs
+in again there. A computer paired by another computer, or whose person has no
+phone that can answer, gets `403 no_phone_to_ask`.
 
 **What a refusal says about going on.** To a device's session, KIFF's `403` for want of
 a signature (`view_only`, `approval_key_required`, `critical_key_required`,
@@ -288,7 +293,7 @@ body says, `400 not_askable`.
   again an hour after that first one), and `403 view_only` for any other
   session.
   The phone learns which computer is paused from its devices read (`GET /v1/me/devices`):
-  each computer that asks through this phone carries `ask_paused` (`true` or `false`),
+  each computer that asks this phone now carries `ask_paused` (`true` or `false`),
   from the same pause, so the phone offers the lift exactly where it would be taken. No
   other device's read carries it, and a pause KIFF can't read leaves it off.
 - **Approving a Coach connection** (planque's `POST
@@ -337,17 +342,20 @@ body says, `400 not_askable`.
   signature, as its own act, drawn from its own read of the step.
 - **A computer signed in through the browser,** which no phone paired, asks
   its person's own phone: the same person's, on the same account, not
-  removed, holding an approval key, the one used last. Only a phone whose app
+  removed, signed in, holding an approval key: of several, the one on the account
+  the longest. Only a phone whose app
   says who asks: it reads its asks with
   `GET /v1/me/asks?for=me&says=who_asks`, and one that reads them without it
   isn't asked by such a computer. With no such phone the ask is
   `403 no_phone_to_ask`. The phone reads `unpaired: {since}` on that ask, with
   `computer_name`: KIFF's own record of the sign-in, never the ask's words.
-  "This wasn't me" is the decline with `{"reason": "not_me"}`: the ask is
+  An ask that moved to another phone has it too. "This wasn't me" is the
+  decline with `{"reason": "not_me"}`: the ask is
   declined, that computer is removed and its sessions end, and the answer
-  carries `signed_out: true` only when they did. A paired computer's ask has
-  neither: remove that computer in Devices.
-- The misses of a person's unpaired computers on an account count together, a
+  carries `signed_out: true` only when they did. A computer's ask to the phone
+  that paired it has neither: remove that computer in Devices.
+- A paired computer's misses count by themselves, whichever phone it asks. The
+  misses of a person's unpaired computers on an account count together, a
   new computer's with the others. After one they wait a minute, after two in
   a row ten (`429 asks_wait`, with `retry_at`), and the third pauses them
   (`403 asks_paused`) until the phone they ask lifts it. One of their asks the

@@ -348,21 +348,34 @@ func appendRole(roles []string, role string) []string {
 	return append(roles, role)
 }
 
-// phoneStands says whether the phone an ApprovalModePhone session asks
-// (ApprovesThrough) is still the person's, on the session's account, and
-// not removed. An error is one reading it.
-func (m *Middleware) phoneStands(ctx context.Context, sess DeveloperSession) (bool, error) {
+// phoneOf is the phone an ApprovalModePhone session asks: the one that paired its computer (ApprovesThrough), still the person's,
+// on the session's account and not removed, or once it was removed their own (AskedPhones.Own). "" when there's none. An error is
+// one reading it.
+func (m *Middleware) phoneOf(ctx context.Context, sess DeveloperSession) (string, error) {
 	if sess.ApprovesThrough == "" || sess.ApprovesThrough == sess.DeviceID {
-		return false, nil
+		return "", nil
 	}
 	p, err := m.devices.Get(ctx, sess.ApprovesThrough)
 	if errors.Is(err, ErrDeviceNotFound) {
-		return false, nil
+		return "", nil
 	}
 	if err != nil {
-		return false, fmt.Errorf("auth: this session's phone: %w", err)
+		return "", fmt.Errorf("auth: this session's phone: %w", err)
 	}
-	return !p.IsRevoked() && p.Tenant == sess.Tenant && p.Subject == sess.Subject && p.KeyStore != KeyStoreSoftware, nil
+	if p.Tenant != sess.Tenant || p.Subject != sess.Subject || p.KeyStore == KeyStoreSoftware {
+		return "", nil
+	}
+	if !p.IsRevoked() {
+		return p.ID, nil
+	}
+	p, err = AskedPhones{Devices: m.devices, Sessions: m.devSessions}.Own(ctx, sess.Tenant, sess.Subject, m.clock())
+	if errors.Is(err, ErrNoPhoneAnswers) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("auth: this session's phone: %w", err)
+	}
+	return p.ID, nil
 }
 
 // verifyDevSession parses a developer-session token, looks it up in
@@ -429,14 +442,14 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 			return Identity{}, ErrDevSessionExpired
 		}
 		if id.ApprovalMode == ApprovalModePhone {
-			stands, err := m.phoneStands(ctx, sess)
+			phone, err := m.phoneOf(ctx, sess)
 			if err != nil {
 				return Identity{}, errors.Join(ErrResolverUnavailable, err)
 			}
-			// The phone decides: once it's removed, the computer it paired
+			// The phone decides: with none that can answer, the computer
 			// asks nothing and is read as view, whatever the session says.
-			if stands {
-				id.ApprovesThrough = sess.ApprovesThrough
+			if phone != "" {
+				id.ApprovesThrough = phone
 			} else {
 				id.ApprovalMode = ApprovalModeView
 			}

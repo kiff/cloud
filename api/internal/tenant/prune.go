@@ -205,6 +205,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"switches":                       "not an account's: the kill switches, platform-wide (switches)",
 	"tenants":                        "the account itself",
 	"device_ask_pauses":              "settings: when the person last lifted a computer's ask pause, one row per computer",
+	"device_ask_phones":              "settings: the phone a computer asks since that phone's yes, one row per computer",
 	"app_terms_consents":             "evidence: the terms each person agreed to at sign-in, kept while the account is",
 	"signin_settings":                "a person's own setting (code sign-in), kept while they have a sign-in",
 	"signin_codes":                   "no tenant column: a code lapses in ten minutes and codesignin sweeps it",

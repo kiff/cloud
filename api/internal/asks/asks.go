@@ -85,6 +85,10 @@ type Ask struct {
 	// (a browser sign-in): its phone says that, and offers "This wasn't me".
 	// None for a computer this phone paired.
 	UnpairedSince *time.Time
+	// Moved is an ask of a paired computer whose own phone can't answer, to
+	// another of its person's. That phone didn't pair it, so it has
+	// UnpairedSince; which pause counts it is another matter, the computer's own.
+	Moved bool
 	// Service is the askable list the request matched (ServiceKIFF or
 	// ServiceTafs); Method and Path are the request's (an ask has no query).
 	Service    string
@@ -134,6 +138,8 @@ type Store interface {
 	// its asks are paused (ErrPaused), in one step. An ask from a computer
 	// nobody paired (UnpairedSince) is counted with its person's others on
 	// that account: one open among them, and a pause that grows (WaitError).
+	// A paired computer's asks are counted by themselves, whichever phone it
+	// asks (Moved).
 	Open(ctx context.Context, a Ask, now time.Time) error
 	// Get returns an ask by id. ErrNotFound when absent.
 	Get(ctx context.Context, id string, now time.Time) (Ask, error)
@@ -164,6 +170,10 @@ type Store interface {
 	// bodySHA256 are the ask's, and answers whether it did. ErrNotFound
 	// when it isn't phone's.
 	Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error)
+	// AnsweredBy is the phone that last said yes to an ask of computer's
+	// it had moved to (Moved), and when: Close keeps it.
+	// ErrNotFound when none did.
+	AnsweredBy(ctx context.Context, tenant, computer string) (phone string, at time.Time, err error)
 	// EndFor ends every open ask from or to device: a removed phone or
 	// computer.
 	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)
@@ -174,6 +184,9 @@ type Store interface {
 	// count toward the next.
 	LiftPause(ctx context.Context, tenant, computer string, now time.Time) error
 }
+
+// counted reports whether a counts with its person's unpaired computers.
+func (a Ask) counted() bool { return a.UnpairedSince != nil && !a.Moved }
 
 // WaitError is an ask from a computer nobody paired, too soon after its
 // person's last miss: Until is when their unpaired computers may ask again.

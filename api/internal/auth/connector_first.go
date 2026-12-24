@@ -100,9 +100,10 @@ func (s *PostgresAPIKeyStore) InsertFirstConnector(ctx context.Context, r APIKey
 	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('api_keys/' || $1 || '/connector', 0))`, r.Tenant); err != nil {
 		return nil, fmt.Errorf("lock the connector keys: %w", err)
 	}
-	// Each connector key the account has or had, but those that ended as another was made.
+	// Each connector key the account has or had, but those that ended as another was made. Held: a key's first use, or its
+	// person taking it away, waits for what's decided here, or is seen by it.
 	rows, err := tx.Query(ctx, `SELECT id, label = $3 AND last_used_at IS NULL AND revoked_at IS NULL, created_at FROM cloud_meta.api_keys
-		WHERE tenant_id = $1 AND roles ? $2 AND NOT (label = $4 AND last_used_at IS NULL AND revoked_at IS NOT NULL)`,
+		WHERE tenant_id = $1 AND roles ? $2 AND NOT (label = $4 AND last_used_at IS NULL AND revoked_at IS NOT NULL) FOR UPDATE`,
 		r.Tenant, RoleConnector, PlanqueKeyLabel, PlanqueKeyLostLabel)
 	if err != nil {
 		return nil, fmt.Errorf("read the connector keys: %w", err)

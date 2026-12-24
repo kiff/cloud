@@ -71,6 +71,7 @@ var cloudMetaErased = []string{
 	// holds the request it asks for; and when its pause was last lifted.
 	"device_asks",
 	"device_ask_pauses",
+	"device_ask_phones",
 	"developer_sessions",
 	"pairings",              // computers a phone approved, with their keys and names
 	"passkey_browser_flows", // a browser's passkey adds: their flow and code, only hashed

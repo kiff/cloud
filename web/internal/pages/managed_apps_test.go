@@ -75,8 +75,8 @@ func TestTheManagedAppsFileReadsInEitherForm(t *testing.T) {
 	}
 }
 
-// The shipped file is the all mode with nothing excepted: any app a customer
-// connects through Composio. It still names the three
+// The shipped file is the all mode, and its only exceptions are the services
+// that hold a customer's own money, which nobody connects. It still names the three
 // Google apps and wave 1a's 15, which other pages speak of by name. planque's
 // copy is held within it by .github/workflows/managed-apps.yml.
 func TestTheManagedAppsAreTheShippedList(t *testing.T) {
@@ -84,8 +84,9 @@ func TestTheManagedAppsAreTheShippedList(t *testing.T) {
 		"Airtable", "Asana", "Cal", "Calendly", "ClickUp", "Confluence", "Dropbox", "Excel",
 		"Jira", "Linear", "Monday", "Notion", "OneDrive", "Trello", "Wrike"}
 	m := mustManagedList(managedAppsJSON)
-	if !m.All || len(m.Except) != 0 {
-		t.Fatalf("managed_apps.json: want the all mode with nothing excepted, got %+v", m)
+	money := []string{"Airwallex", "Alpaca", "Brex", "Coinbase", "Mastercard Open Finance", "Mercury", "Plaid", "Qonto", "Ramp", "Wise"}
+	if !m.All || !slices.Equal(m.Except, money) {
+		t.Fatalf("managed_apps.json: want the all mode with the money accounts excepted, got %+v", m)
 	}
 	if strings.Join(m.Named, "|") != strings.Join(want, "|") {
 		t.Fatalf("managed_apps.json: named %q, want %q", m.Named, want)

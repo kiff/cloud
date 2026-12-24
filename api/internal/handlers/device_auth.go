@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -56,8 +55,8 @@ type DeviceAuthHandler struct {
 	sessions auth.DeveloperSessionStore
 	// asks keeps the computers' asks to their phones (WithAsks): a removed
 	// phone or computer ends its open ones. Nil: none are kept.
-	asks           asks.Store
-	asksAsUnpaired func(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) bool
+	asks       asks.Store
+	asksOfThis func(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) (its bool, pause string, err error)
 	// voiceHolds makes a voice session's call hold (WithVoiceHolds); nil,
 	// a call holds nothing.
 	voiceHolds *VoiceMeter
@@ -1749,7 +1748,7 @@ func (h *DeviceAuthHandler) listDevices(w http.ResponseWriter, r *http.Request) 
 			if d.LastUsedAt != nil {
 				v["last_used_at"] = *d.LastUsedAt
 			}
-			h.withAskPaused(r.Context(), v, id, d.ID, sessions, now)
+			h.withAskPaused(r.Context(), v, id, d, now)
 			out = append(out, v)
 		}
 	}
@@ -1768,33 +1767,22 @@ func (h *DeviceAuthHandler) listDevices(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, map[string]any{"devices": out})
 }
 
-// withAskPaused puts ask_paused on computer's row of the devices read, for
-// the phone it asks through alone (one of its live sessions in phone mode,
-// approving through the caller's device, as liftPause checks it): whether
-// its asks to this phone are paused (asks.Store.Paused), so the phone offers
-// "Let this computer ask again" exactly where its lift would be taken. Read
-// only. Left off for any other device or caller, and when the pause can't
-// be read: the phone then offers nothing, never a lift it can't confirm.
-func (h *DeviceAuthHandler) withAskPaused(ctx context.Context, v map[string]any, caller auth.Identity, computer string,
-	sessions []auth.DeveloperSession, now time.Time) {
-	if h.asks == nil || caller.DeviceID == "" || computer == caller.DeviceID {
+// withAskPaused puts ask_paused on computer's row of the devices read, for the phone it asks alone (AsksHandler.AsksOfThis, as
+// liftPause checks it): whether its asks to this phone are paused (asks.Store.Paused), so the phone offers "Let this computer
+// ask again" exactly where its lift would be taken. Read only. Left off for any other device or caller, and when the pause
+// can't be read: the phone then offers nothing, never a lift it can't confirm.
+func (h *DeviceAuthHandler) withAskPaused(ctx context.Context, v map[string]any, caller auth.Identity, computer auth.ApprovalDevice, now time.Time) {
+	if h.asks == nil || h.asksOfThis == nil || caller.DeviceID == "" {
 		return
 	}
-	asksThrough := slices.ContainsFunc(sessions, func(s auth.DeveloperSession) bool {
-		return s.Tenant == caller.Tenant && s.DeviceID == computer && s.ApprovalMode == auth.ApprovalModePhone &&
-			s.ApprovesThrough != "" && s.ApprovesThrough == caller.DeviceID && !s.IsRevoked()
-	})
-	pause := computer
-	if !asksThrough {
-		// One nobody paired shares its person's pause, lifted by the phone
-		// such a computer asks.
-		d, err := h.devices.Get(ctx, computer)
-		if err != nil || h.asksAsUnpaired == nil || !h.asksAsUnpaired(ctx, caller, d) {
-			return
-		}
-		pause = asks.UnpairedPause(caller.Subject)
+	its, pause, err := h.asksOfThis(ctx, caller, computer)
+	if err == nil && !its {
+		return
 	}
-	paused, err := h.asks.Paused(ctx, caller.Tenant, pause, now)
+	paused := false
+	if err == nil {
+		paused, err = h.asks.Paused(ctx, caller.Tenant, pause, now)
+	}
 	if err != nil {
 		h.logger.WarnContext(ctx, "devices: an ask pause could not be read", slog.String("err", err.Error()))
 		return
@@ -1946,10 +1934,9 @@ func (h *DeviceAuthHandler) SignOutDevice(ctx context.Context, deviceID string, 
 	return nil
 }
 
-// WithUnpairedAsks tells the devices read which computers nobody paired ask
-// the caller's phone (AsksHandler.AsksAsUnpaired).
-func (h *DeviceAuthHandler) WithUnpairedAsks(asks func(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) bool) *DeviceAuthHandler {
-	h.asksAsUnpaired = asks
+// WithAsksOfThis tells the devices read which computers ask the caller's phone, and which pause holds them (AsksHandler.AsksOfThis).
+func (h *DeviceAuthHandler) WithAsksOfThis(of func(ctx context.Context, caller auth.Identity, computer auth.ApprovalDevice) (its bool, pause string, err error)) *DeviceAuthHandler {
+	h.asksOfThis = of
 	return h
 }
 

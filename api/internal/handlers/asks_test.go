@@ -97,6 +97,7 @@ func newAskRig(t *testing.T) *askRig {
 		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}); err != nil {
 		t.Fatal(err)
 	}
+	r.signIn(askPhone)
 	// The Mac was paired by the phone's approval: the phone it asks.
 	r.pairings = auth.NewMemoryPairingStore()
 	claimed := r.now.Add(-24 * time.Hour)
@@ -113,6 +114,17 @@ func newAskRig(t *testing.T) *askRig {
 	return r
 }
 
+// signIn gives the person's device a session that hasn't ended.
+func (r *askRig) signIn(device string) {
+	r.t.Helper()
+	var hash [32]byte
+	copy(hash[:], "in/"+device)
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_in_" + device, Subject: askSubject, Tenant: askTenant, TokenHash: hash,
+		CreatedAt: r.now, ExpiresAt: r.now.Add(90 * 24 * time.Hour), DeviceID: device, ApprovalMode: auth.ApprovalModeKey}); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
 // draft keeps a draft that waits, at v1.
 func (r *askRig) draft(id, tenant string) {
 	r.t.Helper()
@@ -124,7 +136,7 @@ func (r *askRig) draft(id, tenant string) {
 
 // mac is the computer's session in phone mode, approving through the phone.
 func mac() auth.Identity {
-	return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askMac, DeviceName: "Ana's Mac", DeviceKey: []byte{2},
+	return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askMac, DeviceSessionID: "ds_mac", DeviceName: "Ana's Mac", DeviceKey: []byte{2},
 		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone, MemberRole: membership.RoleAdmin}
 }
 
