@@ -744,3 +744,29 @@ func TestATotalInAllNamesItsTools(t *testing.T) {
 		t.Errorf("the assistant's idea: %s, held %s", lines, mustJSON(t, holds))
 	}
 }
+
+// Invariant: one figure over two accounts of one app names both accounts, and is one count on one Card
+// Category: truth, authority
+// Attack: "never more than 3 times a day in all, both shops together", over two tools with one name and one title
+// Refused: a line that doesn't say whose the two are, and two Cards of 3 each, which would be 6
+func TestAFigureInAllOverTwoAccountsNamesBoth(t *testing.T) {
+	r := newDraftRigOn(t, namedGateway{stubDomainSource{yaml: shopsYAML()}}, WithMandatesToolTitles(twoShops()))
+	const one, two = "Stripe · Demo Shop", "Stripe · Second Shop"
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": []any{},
+		"rules": []any{map[string]any{"tool": "list_charges", "on": one, "each_call": "runs", "limits": []any{map[string]any{"of": "count", "most": 3, "window": "calendar_day", "past": "asks",
+			"with": []any{map[string]any{"tool": "list_charges", "on": two}}}}}, map[string]any{"tool": "list_charges", "on": two, "each_call": "runs"}},
+		"actions": []any{map[string]any{"tool": "list_charges", "on": one, "action": "list_charges_ojjr"}, map[string]any{"tool": "list_charges", "on": two, "action": "list_charges_xeai"}}})
+	var out struct {
+		Lines []map[string]any `json:"category_lines"`
+		Cards []map[string]any `json:"cards"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+		t.Fatalf("%d %s", rr.Code, rr.Body)
+	}
+	if lines := mustJSON(t, out.Lines); !strings.Contains(lines, `"List charges · Demo Shop, List charges · Second Shop: 3 calls a day, then it asks you"`) {
+		t.Errorf("its person reads %s", lines)
+	}
+	if len(out.Cards) != 1 || len(out.Cards[0]["grants"].([]any)) != 2 || len(out.Cards[0]["aggregates"].([]any)) != 1 {
+		t.Errorf("the Cards: %s", mustJSON(t, out.Cards))
+	}
+}
