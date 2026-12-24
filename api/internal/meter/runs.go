@@ -80,6 +80,16 @@ type RunEntry struct {
 	Credits int64
 }
 
+// statusCancelled is a run that was stopped, or never began.
+const statusCancelled = "CANCELLED"
+
+// NeverBegan says whether r is of a run that did nothing: cancelled with no
+// turn and at no cost. Its runtime sends one to let go what KIFF set aside
+// for a run that didn't start, and may start it later under the same name.
+func (r RunReport) NeverBegan() bool {
+	return r.Status == statusCancelled && r.Turns == 0 && r.CostMicroUSD == 0
+}
+
 // ClassifyRun is how r counts. setupSpent is what Setup's runs already
 // cost in the period, for a run of Setup's. Free, in order: a trial of a
 // new version, which sends nothing; a run that failed on the runtime's
