@@ -731,7 +731,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "holds", "hands_to"} {
+	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "left_out", "holds", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
@@ -1035,6 +1035,9 @@ func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d ag
 			if held := h.heldByRules(r, tenantID, d.AgentID, drafted); held != nil {
 				markHeld(held, marksOf(d))
 				v["holds"] = held
+				if left := rulesFrom(r).leftOut; len(left) > 0 {
+					v["left_out"] = left
+				}
 			}
 		}
 	}
