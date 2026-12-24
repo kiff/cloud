@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -206,7 +207,8 @@ func TestPostgresRevisionDraft(t *testing.T) {
 	d := agentdrafts.D{ID: "drf_pg_rev", TenantID: "pg-drafts-rev", AgentID: "rae", Cards: cards,
 		Version: agentdrafts.VersionOf("rae", "", cards), Status: agentdrafts.Draft, CreatedAt: now,
 		ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
-		Revision: true, Revises: []agentdrafts.Revised{{ID: "rae-refund", Revision: 3}}, Retires: []agentdrafts.Revised{{ID: "rae-read", Revision: 2}}, RetireRest: true}
+		Revision: true, Revises: []agentdrafts.Revised{{ID: "rae-refund", Revision: 3}}, Retires: []agentdrafts.Revised{{ID: "rae-read", Revision: 2}}, RetireRest: true,
+		HandsTo: []agentdrafts.HandsTo{{AgentID: "billing-1", Name: "Billing", What: agentdrafts.HandsResult}}}
 	if err := s.Create(ctx, d); err != nil {
 		t.Fatal(err)
 	}
@@ -214,6 +216,9 @@ func TestPostgresRevisionDraft(t *testing.T) {
 	if err != nil || !got.Revision || len(got.Revises) != 1 || got.Revises[0] != (agentdrafts.Revised{ID: "rae-refund", Revision: 3}) || !got.RevisesCard("rae-refund") ||
 		len(got.Retires) != 1 || got.Retires[0] != (agentdrafts.Revised{ID: "rae-read", Revision: 2}) || !got.RetiresCard("rae-read") || got.RetiresCard("rae-refund") || !got.RetireRest {
 		t.Fatalf("read back = %+v, %v", got, err)
+	}
+	if !slices.Equal(got.HandsTo, d.HandsTo) {
+		t.Errorf("hands its work to %+v, want %+v", got.HandsTo, d.HandsTo)
 	}
 	if _, err := s.Confirm(ctx, "pg-drafts-rev", d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, now); err != nil {
 		t.Fatal(err)

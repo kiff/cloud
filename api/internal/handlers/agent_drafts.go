@@ -159,6 +159,9 @@ type agentDraftBody struct {
 	// Connections are the sign-ins this draft's one approval also connects, as planque names them
 	// (draft_connects.go). Part of the version the person signs.
 	Connections []agentdrafts.Connect `json:"connections,omitempty"`
+	// HandsTo are the account's agents this one hands its work to when it's done, by id (draft_hands_to.go). Part of the
+	// version the person signs.
+	HandsTo []agentdrafts.HandsTo `json:"hands_to,omitempty"`
 	// Lines were the lines Coach wrote for the owner. KIFF now draws them
 	// itself, so what's sent here is never read or shown; the field is
 	// accepted until tafs stops sending it, in the same batch.
@@ -595,6 +598,11 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		r = r.WithContext(context.WithValue(r.Context(), waitsKey{}, true))
 	}
 	r = withConnects(r, body.Connections)
+	r, status, msg := h.withHandsTo(r, tenantID, agentID, body.HandsTo)
+	if status != 0 {
+		writeJSON(w, status, map[string]string{"error": msg})
+		return
+	}
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), retire)
 }
 
@@ -720,7 +728,11 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if status, msg := connectsRefusal(body.Connections, plan, len(drawn) > 0); status != 0 {
 		return nil, status, msg
 	}
-	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards, Connects: body.Connections,
+	r, status, msg = h.withHandsTo(r, tenantID, agentID, body.HandsTo)
+	if status != 0 {
+		return nil, status, msg
+	}
+	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards, Connects: body.Connections, HandsTo: handsToFrom(r),
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
 	if len(drawn) > 0 {
 		d.Lines, _ = json.Marshal(drawn)
@@ -732,7 +744,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
-	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "holds"} {
+	for _, k := range []string{"no_tools", "revision", "retires", "category_lines", "terms", "rules", "rules_digest", "actions", "suggested", "missing", "holds", "hands_to"} {
 		if x, ok := full[k]; ok {
 			v[k] = x
 		}
@@ -909,6 +921,12 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	if waits {
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
+	if hs := handsToFrom(r); len(hs) > 0 {
+		if len(plan.cards) > 0 && len(lines) == 0 {
+			return agentdrafts.D{}, "", http.StatusConflict, errHandsToUnworded
+		}
+		d.HandsTo, d.Version = hs, agentdrafts.VersionHandingTo(d.Version, hs)
+	}
 	if ruled.digest != "" {
 		d.Rules, d.RulesDigest, d.RuleActions = ruled.raw, ruled.digest, ruled.actions
 		d.Version = agentdrafts.VersionRuled(d.Version, ruled.digest, ruled.actions)
@@ -996,7 +1014,7 @@ func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[st
 	if d.FromHold != "" {
 		v["from_hold"] = d.FromHold // made for a held call ("Allow this from now on")
 	}
-	if lines := categoryLinesView(d.Lines, d.Connects, titles, w); lines != nil {
+	if lines := categoryLinesView(d, titles, w); lines != nil {
 		v["category_lines"] = lines // what its owner reads, by category, KIFF's (cardlines), each connection first
 	}
 	if len(d.Retires) > 0 {
@@ -1008,6 +1026,9 @@ func draftView(d agentdrafts.D, titles map[string]string, w *words.Words) map[st
 	}
 	if len(d.Connects) > 0 {
 		v["connections"] = d.Connects // what its one approval also connects, as signed
+	}
+	if len(d.HandsTo) > 0 {
+		v["hands_to"] = handsToView(d.HandsTo) // who gets its work, as signed
 	}
 	if d.WaitsForStart {
 		v["waits_for_start"] = true // nothing it calls is sent until its person starts it (starts.go)
@@ -1232,7 +1253,8 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 		return nil
 	}
 	b, _ := json.Marshal(drawn)
-	if lines := categoryLinesView(b, d.Connects, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r))); lines != nil {
+	d.Lines = b
+	if lines := categoryLinesView(d, h.toolTitles(r, tenantID), wordsIn(replyLanguage(r))); lines != nil {
 		v["category_lines"] = lines
 	}
 	return b

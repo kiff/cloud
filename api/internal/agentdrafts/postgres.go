@@ -36,16 +36,16 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested`
+replaces_draft, replaces_version, replaced_by, waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested []byte
+	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo []byte
 	var replacesDraft, replacesVersion string
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested)
+		&replacesDraft, &replacesVersion, &d.ReplacedBy, &d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -86,6 +86,11 @@ func scan(row pgx.Row) (D, error) {
 	if len(trial) > 0 {
 		if err := json.Unmarshal(trial, &d.Trial); err != nil {
 			return D{}, fmt.Errorf("agent draft trial: %w", err)
+		}
+	}
+	if len(handsTo) > 0 {
+		if err := json.Unmarshal(handsTo, &d.HandsTo); err != nil {
+			return D{}, fmt.Errorf("agent draft hands_to: %w", err)
 		}
 	}
 	if len(connects) > 0 {
@@ -141,11 +146,11 @@ WHERE tenant_id = $1 AND id = $2`, d.TenantID, old.ID, d.ID); err != nil {
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     replaces_draft, replaces_version, waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26)`,
+     replaces_draft, replaces_version, waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested, hands_to)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
 		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines),
-		replacesDraft, replacesVersion, d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested))
+		replacesDraft, replacesVersion, d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested), handsToColumn(d.HandsTo))
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if d.Replaces != nil && errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique_violation: replaced already
@@ -427,6 +432,15 @@ func (p *PostgresStore) Discard(ctx context.Context, tenantID, id string) (D, er
 
 var _ Store = (*PostgresStore)(nil)
 var _ Store = (*MemoryStore)(nil)
+
+// handsToColumn is hs as its column keeps it: NULL for none.
+func handsToColumn(hs []HandsTo) []byte {
+	if len(hs) == 0 {
+		return nil
+	}
+	b, _ := json.Marshal(hs)
+	return b
+}
 
 // linesColumn is a draft's lines as stored: NULL for a draft with none.
 func linesColumn(lines json.RawMessage) any {

@@ -154,6 +154,8 @@ type D struct {
 	// Suggested is what of its rules was the assistant's idea and not its owner's, as said on their own session (Mark): an
 	// empty list says nothing was. Nil until it's said, and a draft of rules isn't confirmed before.
 	Suggested json.RawMessage
+	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
+	HandsTo []HandsTo
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.
@@ -510,6 +512,8 @@ func Replaceable(old, d D, at time.Time) error {
 		return ErrState // a taf made to wait isn't let loose by another draft
 	case !SameConnects(old.Connects, d.Connects):
 		return ErrState // nor are its connections dropped, added or changed by one
+	case !slices.Equal(old.HandsTo, d.HandsTo):
+		return ErrState // nor who gets its work
 	case old.AgentID != d.AgentID || old.Status != Draft || old.Revision || d.Revision || old.ReplacedBy != "":
 		return ErrState
 	case !at.Before(old.ExpiresAt):

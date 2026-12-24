@@ -86,3 +86,7 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rules_digest TEXT N
 -- until it's said, on its owner's own session.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS rule_actions JSONB NULL;
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS suggested JSONB NULL;
+
+-- Who gets the agent's work when it's done, by id, with the name each was read by and what's handed over, as the draft's
+-- version holds them. NULL for a draft whose agent hands its work to nobody.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS hands_to JSONB NULL;
