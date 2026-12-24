@@ -104,8 +104,10 @@ func TestTheDetailsReadIsAReadWhateverOperationItNames(t *testing.T) {
 // fields does, and signs a Card that opens nothing; or, held on an open input, a call sends more through it than the row's three
 func TestTheDescriberRowHoldsOnWhatIsRegistered(t *testing.T) {
 	besidePlanque(t)
-	const input = `{"type":"object","required":["stripe_api_operation_id"],"properties":{"stripe_api_operation_id":{"type":"string"},` +
-		`"stripe_context":{"type":"string"},"livemode":{"type":"boolean"},"planque_op":{"type":"string"}}%s}`
+	// Every kept definition of it, keyword for keyword: only its descriptions are ours.
+	const input = `{"type":"object","required":["stripe_api_operation_id","stripe_context","livemode","planque_op"],"properties":{` +
+		`"livemode":{"type":"boolean","description":"d","x-mcp-header":"LiveMode"},"planque_op":{"type":"string","description":"d"},` +
+		`"stripe_api_operation_id":{"type":"string","description":"d"},"stripe_context":{"type":"string","description":"d","x-mcp-header":"StripeContext"}}%s}`
 	for name, more := range map[string]string{"as Stripe writes it": "", "closed": `,"additionalProperties":false`} {
 		tool := asPlanqueGrant(Tool{Name: "stripe_api_details_abcd", App: "stripe", UpstreamTool: "stripe_api_details_abcd", VendorTool: "stripe_api_details",
 			ReadOnly: true, IdempotencyArg: "planque_op", InputSchema: json.RawMessage(fmt.Sprintf(input, more))})
@@ -136,6 +138,37 @@ func TestTheDescriberRowHoldsOnWhatIsRegistered(t *testing.T) {
 		sent := forwardArgs(tool, invocation.Invocation{Key: "inv_1", Arguments: json.RawMessage(`{"stripe_api_operation_id":"PostRefunds","planque_op":"op_theirs"}`)})
 		if string(sent) != `{"planque_op":"inv_1","stripe_api_operation_id":"PostRefunds"}` {
 			t.Errorf("%s: %s went out", name, sent)
+		}
+	}
+}
+
+// Invariant: a keyword on an argument is passed over only where its specification says that it lets nothing more be set: MCP's
+// x-mcp-header, a header's name on one text, whole number, or yes or no. Any other keeps the row closed
+// Category: money and sends
+// Attack: a keyword nobody has read lets a call set an argument the row doesn't name; or something else hides under a name that
+// was read
+func TestAKeywordNobodyReadKeepsTheRowClosed(t *testing.T) {
+	besidePlanque(t)
+	for name, c := range map[string]struct {
+		field string
+		read  bool
+	}{
+		"a copy to a header":        {`{"type":"string","x-mcp-header":"StripeContext"}`, true},
+		"no keyword":                {`{"type":"string"}`, true},
+		"one nobody knows":          {`{"type":"string","x-stripe-header":"StripeContext"}`, false},
+		"the same, spelled apart":   {`{"type":"string","X-MCP-Header":"StripeContext"}`, false},
+		"a reference":               {`{"$ref":"#/$defs/a"}`, false},
+		"a header with no name":     {`{"type":"string","x-mcp-header":""}`, false},
+		"a header's name and more":  {`{"type":"string","x-mcp-header":"A: b"}`, false},
+		"fields under that name":    {`{"type":"string","x-mcp-header":{"properties":{"expand":{}}}}`, false},
+		"on an argument with parts": {`{"type":"object","additionalProperties":false,"x-mcp-header":"StripeContext"}`, false},
+		"on a list":                 {`{"type":"array","x-mcp-header":"StripeContext"}`, false},
+		"on one of no said type":    {`{"x-mcp-header":"StripeContext"}`, false},
+	} {
+		tool := setupDetails("")
+		tool.InputSchema = json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"stripe_context":` + c.field + `}}`)
+		if r := tool.ClassRecord(); (r.Class == string(ClassRead) && !r.Unknown) != c.read {
+			t.Errorf("%s: kept as %s, unknown %v; want a known read: %v", name, r.Class, r.Unknown, c.read)
 		}
 	}
 }
@@ -180,6 +213,30 @@ func TestADescriberRowThatIsntOneIsRefused(t *testing.T) {
 	} {
 		if d.fault() == "" {
 			t.Errorf("%s: no fault", name)
+		}
+	}
+}
+
+// A reviewed row that holds on none of the connected tools it names is told by its name; one that holds on any, and one that
+// names none that's connected, say nothing.
+func TestARowThatHoldsOnNothingSaysSo(t *testing.T) {
+	besidePlanque(t)
+	unread := setupDetails("")
+	unread.InputSchema = json.RawMessage(`{"$ref":"#/other"}`)
+	other := unread
+	other.UpstreamTool, other.Name, other.App = "list_things", "list_things", "acme"
+	for name, c := range map[string]struct {
+		tools []Tool
+		want  string
+	}{
+		"holds on none":           {[]Tool{unread, unread, pinnedCharge("GetChargesCharge")}, "[stripe stripe_api_details]"},
+		"holds on one of two":     {[]Tool{unread, setupDetails("")}, "[]"},
+		"names nothing connected": {[]Tool{other}, "[]"},
+	} {
+		r := rowsHeld{}
+		r.count(c.tools)
+		if got := fmt.Sprint(r.nowhere()); got != c.want {
+			t.Errorf("%s: %s, want %s", name, got, c.want)
 		}
 	}
 }

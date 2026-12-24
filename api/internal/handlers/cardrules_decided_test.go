@@ -3,10 +3,13 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/cardrules"
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -389,5 +392,59 @@ func TestAPlumbersDayInAll(t *testing.T) {
 		if got := r.call(c.id, c.tool, c.amount); got != c.want {
 			t.Errorf("%s, %d by %s: %s, want %s", c.id, c.amount, c.tool, got, c.want)
 		}
+	}
+}
+
+// Invariant: a limit in a currency of three places is read, counted and refused in its thousandths, and one of none in whole units
+// Category: money
+// Attack: 99.500 dinars are held as hundredths, so 995 go out, or the line says a tenth of what is held; or yen are held as cents
+// Refused: the line her yes is on says the figure as the currency has it, and the payment that passes that figure is refused
+func TestALimitIsHeldInItsCurrencysOwnPlaces(t *testing.T) {
+	for _, c := range []struct {
+		currency string
+		most     int64
+		line     string
+		calls    []int64 // each runs but the second and the last
+	}{
+		{"TND", 99500, "TND 99.500 in total a day, then calls are refused", []int64{60000, 50000, 39500, 1}},
+		{"KWD", 1005, "KWD 1.005 in total a day, then calls are refused", []int64{1000, 6, 5, 1}},
+		{"JPY", 60500, "¥60,500 in total a day, then calls are refused", []int64{48000, 12501, 12500, 1}},
+	} {
+		t.Run(c.currency, func(t *testing.T) {
+			r := newRuled(t)
+			r.classes["take_deposit"] = tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, Amount: "amount", AmountUnit: c.currency}
+			r.sign(cardrules.Rule{Tool: "take_deposit", EachCall: cardrules.Runs, Limits: []cardrules.Limit{
+				{Of: "sum(amount)", Most: c.most, Currency: c.currency, Window: "calendar_day", Past: cardrules.PastRefused}}})
+			signed, err := r.store.List(t.Context(), "t1")
+			if err != nil || len(signed) != 1 {
+				t.Fatalf("%d Cards, %v", len(signed), err)
+			}
+			b, err := json.Marshal(mandateView(signed[0], r.now))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var shown map[string]any
+			if err := json.Unmarshal(b, &shown); err != nil {
+				t.Fatal(err)
+			}
+			// The tool's amount as planque registers it, at its currency's own places.
+			places, ok := currency.Exponent(c.currency)
+			if !ok {
+				t.Fatalf("%s is no currency KIFF counts in", c.currency)
+			}
+			tools := []domain.ActionSpec{{Name: "take_deposit", Parameters: []domain.ParameterSpec{{Name: "amount", Type: "int", Unit: c.currency, Scale: places}}}}
+			withUnits(jsonObjects(shown["aggregates"]), cardUnits(tools, signed[0]), wordsIn("en"))
+			withOwnLines(shown, toolsOf(r.classes, true), wordsIn("en"))
+			if lines, _ := shown["lines"].([]string); !slices.Contains(lines, c.line) {
+				t.Errorf("she reads %q, want %q among them", lines, c.line)
+			}
+			for i, amount := range c.calls {
+				want := itRuns
+				if i == 1 || i == len(c.calls)-1 {
+					want = itRefuses
+				}
+				r.want(fmt.Sprint("p", i), "take_deposit", amount, want, c.line)
+			}
+		})
 	}
 }
