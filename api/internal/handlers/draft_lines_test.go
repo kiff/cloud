@@ -469,7 +469,7 @@ func TestALineOnDataLeavingSaysWhatLeaves(t *testing.T) {
 	}
 	_, said := groupsOf(t, out)
 	mail, event := cardwords.Name("update_note", ""), cardwords.Name("mystery_tool", "")
-	want := []string{"Read or navigate, results pages included: goes ahead", event + " · Data leaving: asks you first", mail + " · Data leaving: can't"}
+	want := []string{"Read or navigate, results pages included: goes ahead", "Data leaving · " + event + ": asks you first", "Data leaving · " + mail + ": can't"}
 	if len(said) < 3 || !slices.Equal(said[:3], want) {
 		t.Errorf("said %q, want %q first", said, want)
 	}

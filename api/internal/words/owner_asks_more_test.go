@@ -167,9 +167,9 @@ func TestOwnerAsksNeedEveryLineAndTheirOwnHeldLines(t *testing.T) {
 func scriptOf(line string) string {
 	scripts := []*unicode.RangeTable{unicode.Latin, unicode.Cyrillic, unicode.Greek, unicode.Arabic, unicode.Hebrew,
 		unicode.Devanagari, unicode.Bengali, unicode.Armenian, unicode.Georgian, unicode.Han, unicode.Hiragana,
-		unicode.Katakana, unicode.Hangul, unicode.Khmer, unicode.Lao, unicode.Thai}
+		unicode.Katakana, unicode.Hangul, unicode.Khmer, unicode.Lao, unicode.Thai, unicode.Thaana, unicode.Sinhala, unicode.Tamil}
 	names := []string{"Latin", "Cyrillic", "Greek", "Arabic", "Hebrew", "Devanagari", "Bengali", "Armenian", "Georgian",
-		"Han", "Han", "Han", "Hangul", "Khmer", "Lao", "Thai"}
+		"Han", "Han", "Han", "Hangul", "Khmer", "Lao", "Thai", "Thaana", "Sinhala", "Tamil"}
 	count := map[string]int{}
 	for _, r := range line {
 		for i, s := range scripts {
