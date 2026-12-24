@@ -90,3 +90,22 @@ func TestATestGrantsToolIsClassedAsPeoplesIs(t *testing.T) {
 		t.Error("whose word counts at that address")
 	}
 }
+
+// The listing names a test grant's tool by its vendor's own name, as it does on people's planque, so whoever reads the list
+// there reads it as here; and nobody else's at that address.
+func TestATestGrantsToolIsListedByItsVendorsName(t *testing.T) {
+	relays := []string{testPlanque}
+	testGrantsSet(t)
+	on := func(at string) Tool {
+		return Tool{Name: "ledger", VendorTool: "GMAIL_FETCH_EMAILS", App: "gmail", Mode: ModeRelay, UpstreamURL: at, Audience: at}
+	}
+	for at, want := range map[string]any{
+		testStack + "/grt_1":                               "GMAIL_FETCH_EMAILS",
+		testPlanque + "/mcp/tnt_1/grt_1":                   "GMAIL_FETCH_EMAILS",
+		"https://planque.test.example/mcp/tnt_other/grt_1": nil,
+	} {
+		if got := toolMeta(on(at), relays)[MetaVendorTool]; got != want {
+			t.Errorf("%s: listed as %v, want %v", at, got, want)
+		}
+	}
+}

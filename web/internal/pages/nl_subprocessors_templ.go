@@ -105,7 +105,7 @@ func subprocessorsHeadNL() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Subverwerkers · v0.1</p><h1>Subverwerkers</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 16 december 2026.</p><p class=\"legal-disclaimer\">De bedrijven die Kiff Agents OÜ gebruikt om KIFF Cloud en tafs te laten draaien en die namens Kiff Agents OÜ persoonsgegevens verwerken. Dit is de officiële lijst. De <a href=\"/nl/legal/dpa\">Verwerkersovereenkomst</a> regelt hoe we ze inschakelen. Vragen: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Subverwerkers · v0.1</p><h1>Subverwerkers</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 24 december 2026.</p><p class=\"legal-disclaimer\">De bedrijven die Kiff Agents OÜ gebruikt om KIFF Cloud en tafs te laten draaien en die namens Kiff Agents OÜ persoonsgegevens verwerken. Dit is de officiële lijst. De <a href=\"/nl/legal/dpa\">Verwerkersovereenkomst</a> regelt hoe we ze inschakelen. Vragen: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -247,7 +247,7 @@ func subprocessorsChangesNL() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Wijzigingen</h2><p>Voordat we een subverwerker toevoegen of vervangen die je persoonsgegevens verwerkt, laten we je dat minstens dertig dagen van tevoren weten, en je mag bezwaar maken, zoals §10 van de <a href=\"/nl/legal/dpa#sub-processors\">Verwerkersovereenkomst</a> beschrijft. We werken deze pagina bij binnen 30 dagen na elke wijziging.</p><hr><p class=\"legal-footnote\"><strong>Documentversie:</strong> v0.1.<br><strong>Laatst bijgewerkt:</strong> 16 december 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"changes\"><h2>3. Wijzigingen</h2><p>Voordat we een subverwerker toevoegen of vervangen die je persoonsgegevens verwerkt, laten we je dat minstens dertig dagen van tevoren weten, en je mag bezwaar maken, zoals §10 van de <a href=\"/nl/legal/dpa#sub-processors\">Verwerkersovereenkomst</a> beschrijft. We werken deze pagina bij binnen 30 dagen na elke wijziging.</p><hr><p class=\"legal-footnote\"><strong>Documentversie:</strong> v0.1.<br><strong>Laatst bijgewerkt:</strong> 24 december 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
