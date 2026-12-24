@@ -273,6 +273,76 @@
         }
       ],
       "digest": "874221d4caed5e6f3f2065af3132f2bd3db2c0aa27fddafb4b55785a2a77e2eb"
+    },
+    {
+      "name": "410 a day in all, over deposits and invoices",
+      "rules": [
+        {
+          "tool": "deposit",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(amount)",
+              "most": 41000,
+              "currency": "EUR",
+              "window": "calendar_day",
+              "past": "refused",
+              "with": [
+                {
+                  "tool": "invoice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "invoice",
+          "each_call": "runs"
+        }
+      ],
+      "digest": "9d47068996c7085c3abe555b6c4f3cf7fec2a0978fc0b05ebf3cad5e8c8f6950"
+    },
+    {
+      "name": "the same, and refunds in one of two shops with them",
+      "rules": [
+        {
+          "tool": "deposit",
+          "each_call": "runs",
+          "limits": [
+            {
+              "of": "sum(amount)",
+              "most": 41000,
+              "currency": "EUR",
+              "window": "calendar_day",
+              "past": "refused",
+              "with": [
+                {
+                  "tool": "refund",
+                  "on": "Shop A"
+                },
+                {
+                  "tool": "invoice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "invoice",
+          "each_call": "runs"
+        },
+        {
+          "tool": "refund",
+          "on": "Shop A",
+          "each_call": "runs"
+        },
+        {
+          "tool": "refund",
+          "on": "Shop B",
+          "each_call": "asks"
+        }
+      ],
+      "digest": "1bab83335273d556440790be9d1ee7b7245899b5ad7717f16ab2c0961b8f60c8"
     }
   ]
 }

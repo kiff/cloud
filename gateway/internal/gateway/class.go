@@ -667,6 +667,9 @@ func SetPlanqueURLs(urls []string) {
 // on a planque this KIFF runs beside, with that address as its permit audience (planqueGrant). A verify-mode or sealed
 // tool on planque's host is none: KIFF can't tell its answers come from a grant.
 func onPlanqueGrant(t Tool) bool {
+	if t.onTestGrant() != "" {
+		return true
+	}
 	ps := planqueURLs.Load()
 	if ps == nil {
 		return false

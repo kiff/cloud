@@ -105,6 +105,7 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 			if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
 				return errNotYours
 			}
+			h := h.besideTest(r.Context(), c, conn.Mode, conn.URL, conn.Audience)
 			if !h.onRelay(conn.URL) {
 				return errNotRelayTool
 			}
@@ -281,7 +282,7 @@ func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*rel
 	if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
 		return nil, "", errNotYours
 	}
-	if !h.onRelay(conn.URL) {
+	if !h.besideTest(ctx, c, conn.Mode, conn.URL, conn.Audience).onRelay(conn.URL) {
 		return nil, "", errNotRelayTool
 	}
 	if canonicalFixed(conn.FixedArgs) != nil {

@@ -48,7 +48,7 @@ func TafsPrivacyHE() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · מדיניות פרטיות</p><h1>מדיניות הפרטיות של tafs</h1><p class=\"legal-meta\"><strong>עודכן לאחרונה:</strong> 19 בדצמבר 2026.</p><p class=\"legal-disclaimer\">מדיניות זו מסבירה כיצד tafs, האפליקציה של KIFF ל-iPhone, ל-iPad, ל-Android ולמחשבים, מטפלת במידע אישי. tafs היא חלק מ-KIFF Cloud, ולכן <a href=\"/he/privacy\">מדיניות הפרטיות של KIFF</a> חלה גם עליה, ועל כל מה שהדף הזה אינו מכסה. שאלות: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. מי אנחנו</h2><p>tafs מסופקת בידי <strong>Kiff Agents OÜ</strong>, חברה פרטית בערבון מוגבל שהתאגדה באסטוניה (מספר רישום 17372313, מספר מע\"מ EE102924327), ב-Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia. תקנת הגנת המידע הכללית של האיחוד האירופי (GDPR) חלה על העיבוד שלנו.</p></section><section id=\"scope\"><h2>2. מה המדיניות מכסה</h2><p>אפליקציית tafs ל-iPhone, ל-iPad, ל-Android ולמחשבים (Mac, Windows ו-Linux), והשירות שמאחוריה, כולל Setup, שמחבר את הכלים של חברה, ו-planque, ששומר את החיבורים האלה. ב-tafs חברה מוסרת משימה לסוכן בינה מלאכותית, taf, שעובד בתוך כרטיסי KIFF.</p></section><section id=\"roles\"><h2>3. התפקידים שלנו</h2><p>אנו ה<strong>בקר</strong> של נתוני החשבון וההתחברות שלך, ושל נתוני התפעול של השירות שלנו. אנו פועלים כ<strong>מעבד</strong>, מטעם החברה שלך, של מה ש-tafs שומרת עבורה: ההרצות, השיחות, הדוחות, הערות הזיכרון והקבצים שמוסרים כל ה-tafs. החברה שלך היא הבקר של המידע הזה, וה-<a href=\"/legal/dpa\">DPA</a> (באנגלית) מסדיר את היחסים האלה.</p></section><section id=\"data\"><h2>4. מה tafs אוספת</h2><ul><li><strong>החשבון שלך:</strong> הכניסה ל-tafs היא עם חשבון ה-KIFF שלך. בטלפון או בטאבלט האפליקציה שומרת את ההפעלה שלך ב-Keychain של המכשיר (ב-Android, באחסון המוצפן שלו). במחשב היא שומרת אותה אטומה לחשבון המשתמש שלך: ב-Windows בהגנת המידע של Windows עצמה, ב-Linux ב-keyring שלך, ב-Mac ב-Keychain שלו. הפעלה במחשב נמשכת עד 90 ימים.</li><li><strong>המכשיר שלך:</strong> האפליקציה יוצרת מפתח חתימה שלעולם אינו עוזב את המכשיר: ב-Secure Enclave של iPhone, iPad או Mac, ב-Keystore של מכשיר Android, או ב-TPM של מחשב Windows. ב-Linux, וב-Mac ללא Secure Enclave, המפתח הוא מפתח תוכנה השמור ב-keyring או ב-Keychain שלך, והמחשב הזה יכול להראות מה מחכה לך אך לא לאשר אותו; האישור הוא בטלפון")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · מדיניות פרטיות</p><h1>מדיניות הפרטיות של tafs</h1><p class=\"legal-meta\"><strong>עודכן לאחרונה:</strong> 24 בדצמבר 2026.</p><p class=\"legal-disclaimer\">מדיניות זו מסבירה כיצד tafs, האפליקציה של KIFF ל-iPhone, ל-iPad, ל-Android ולמחשבים, מטפלת במידע אישי. tafs היא חלק מ-KIFF Cloud, ולכן <a href=\"/he/privacy\">מדיניות הפרטיות של KIFF</a> חלה גם עליה, ועל כל מה שהדף הזה אינו מכסה. שאלות: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. מי אנחנו</h2><p>tafs מסופקת בידי <strong>Kiff Agents OÜ</strong>, חברה פרטית בערבון מוגבל שהתאגדה באסטוניה (מספר רישום 17372313, מספר מע\"מ EE102924327), ב-Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia. תקנת הגנת המידע הכללית של האיחוד האירופי (GDPR) חלה על העיבוד שלנו.</p></section><section id=\"scope\"><h2>2. מה המדיניות מכסה</h2><p>אפליקציית tafs ל-iPhone, ל-iPad, ל-Android ולמחשבים (Mac, Windows ו-Linux), והשירות שמאחוריה, כולל Setup, שמחבר את הכלים של חברה, ו-planque, ששומר את החיבורים האלה. ב-tafs חברה מוסרת משימה לסוכן בינה מלאכותית, taf, שעובד בתוך כרטיסי KIFF.</p></section><section id=\"roles\"><h2>3. התפקידים שלנו</h2><p>אנו ה<strong>בקר</strong> של נתוני החשבון וההתחברות שלך, ושל נתוני התפעול של השירות שלנו. אנו פועלים כ<strong>מעבד</strong>, מטעם החברה שלך, של מה ש-tafs שומרת עבורה: ההרצות, השיחות, הדוחות, הערות הזיכרון והקבצים שמוסרים כל ה-tafs. החברה שלך היא הבקר של המידע הזה, וה-<a href=\"/legal/dpa\">DPA</a> (באנגלית) מסדיר את היחסים האלה.</p></section><section id=\"data\"><h2>4. מה tafs אוספת</h2><ul><li><strong>החשבון שלך:</strong> הכניסה ל-tafs היא עם חשבון ה-KIFF שלך. בטלפון או בטאבלט האפליקציה שומרת את ההפעלה שלך ב-Keychain של המכשיר (ב-Android, באחסון המוצפן שלו). במחשב היא שומרת אותה אטומה לחשבון המשתמש שלך: ב-Windows בהגנת המידע של Windows עצמה, ב-Linux ב-keyring שלך, ב-Mac ב-Keychain שלו. הפעלה במחשב נמשכת עד 90 ימים.</li><li><strong>המכשיר שלך:</strong> האפליקציה יוצרת מפתח חתימה שלעולם אינו עוזב את המכשיר: ב-Secure Enclave של iPhone, iPad או Mac, ב-Keystore של מכשיר Android, או ב-TPM של מחשב Windows. ב-Linux, וב-Mac ללא Secure Enclave, המפתח הוא מפתח תוכנה השמור ב-keyring או ב-Keychain שלך, והמחשב הזה יכול להראות מה מחכה לך אך לא לאשר אותו; האישור הוא בטלפון")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -267,14 +267,14 @@ func TafsPrivacyHE() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>חלקן נמצאות מחוץ לאזור הכלכלי האירופי, בעיקר בארצות הברית. <a href=\"/he/privacy#transfers\">מדיניות הפרטיות של KIFF</a> אומרת כיצד ההעברות האלה מוגנות.</p><p><strong>המדינה שלך.</strong> חוקים של מדינות מסוימות דורשים יותר ממה שהמדיניות הזו אומרת. מה שהם מוסיפים, באנגלית ובשפת המדינה, נמצא ב<a href=\"/privacy/countries\">המדינה שלך</a> (באנגלית).</p></section><section id=\"retention\"><h2>8. כמה זמן אנו שומרים</h2><ul><li>מה שהכלים שלך מחזירים ל-taf: רק עד שההרצה מסתיימת. בשיחה, מה שרק נקרא נשמר מוצפן להודעותיה הבאות, בשימוש עד שהשיחה הייתה לא פעילה שעה ולכל היותר ארבע שעות אחרי הקריאה, ואז נמחק אוטומטית, בתוך כמה ימים.</li><li>הרצות ושיחות של taf, עם סיכום השיחה: 30 ימים. הערות הזיכרון שלו: עד שה-taf מוסר. אפשר למחוק מוקדם יותר שיחה שלך עם Coach: ההודעות שלה והקבצים שנוספו בה נמחקים מיד, ואילו הרישום שכל אחת מההרצות שלה התקיימה, מתי ובכמה עלתה נשאר במשך אותם 30 ימים. בדיווח שלך על תשובה, KIFF שומרת את התשובה, את הסיבה ואת ההערה שלך 180 ימים, או עד למחיקת הצ'אט הזה או החשבון שלך. KIFF גם שולחת אותם בדוא\"ל לצוות שקורא דיווחים, ושם הדוא\"ל נשמר כמו דואר התמיכה של KIFF.</li><li>הערות קצרות של Coach לתשובה הבאה שלו, כמו מדוע לא ניתן היה ליצור חיבור בשיחה, או שכרטיס אושר: עד שהתשובה הזו לוקחת אותן, לכל היותר 7 ימים; אחר כך, כחלק מאותה שיחה, כל עוד השיחה נשמרת. עותק נשמר 24 שעות כדי שהודעה שנשלחה שוב תקבל את אותה הערה. הערה של שיחה משמשת רק באותה שיחה.</li><li>טביעות אצבע של ההודעות שלך ל-taf או ל-Coach: כל אחת משמשת 30 ימים מההודעה שלה, ואחר כך נמחקת אוטומטית, בתוך כחודשיים ממנה. tafs שומר לכל היותר את 200 החדשות ביותר לכל taf. טביעת אצבע היא hash עם מפתח, אף פעם לא המילים שלך, והיא נשמרת יחד עם מי ששלח את ההודעה, באיזו שיחה ובאיזו הרצה, ומתי, כדי שמה שהכרטיס של taf אומר שמותר לו לעשות יגיע רק ממה שכתוב בהודעות שלך עצמך, אף פעם לא מדף או מהודעה של מישהו אחר. מחיקת שיחה מוחקת את טביעות האצבע שלה, והסרת ה-taf או מחיקת החשבון שלך מוחקת את כולן.</li><li>קבצים שמצורפים בשיחה: עם ההודעה שאליה הם מצורפים, 30 ימים, או מוקדם יותר אם השיחה מוסרת, ובכל מקרה בתוך 38 ימים. קובץ שאף הודעה אינה משתמשת בו מוסר כשעה אחרי העלאתו. מחיקת החשבון מוחקת אותם.</li><li>קבצים שה-tafs שלך מוסרים: 30 ימים מהרגע שההרצה יצרה אותם, ואז נמחקים אוטומטית בתוך יום. כל מי שבחשבון שלך יכול למחוק אחד מוקדם יותר עם Delete now: הקובץ עצמו נעלם מיד, בלי שנשמר עותק; שמו, גודלו וה-taf וההרצה שיצרו אותו עשויים להישאר בעותקים המוצפנים בנקודות זמן של המאגר של tafs עד 35 ימים, ומשמשים רק לשחזורו לאחר כשל. הסרת taf או מחיקת החשבון מוחקות את הקבצים שלו. שיתוף קובץ שולח את הקובץ עצמו, והעותק המשותף נשאר אצל האפליקציה שאליה שותף. כדי להוריד קובץ, אנו יוצרים קישור לחבר מחובר בחשבון שלך שמפסיק לפעול אחרי דקה; איננו יוצרים אליו קישור אחר.</li><li id=\"items-kept\">הפריטים של taf, כל אחד עם 10 הגרסאות האחרונות שלו: פריט שלא הושלם נשמר עד שהוא מסומן כהושלם. פריט שהושלם נשמר 30 ימים אחרי השינוי האחרון שלו, ואז נמחק אוטומטית בתוך כמה ימים. הסרת ה-taf או מחיקת החשבון מוחקות אותם מוקדם יותר. פריט שנמחק עשוי להישאר בעותקים המוצפנים בנקודות זמן של המאגר של tafs עד 35 ימים, ומשמשים רק לשחזורו לאחר כשל. עותק של הנתונים שלך, לפי בקשתך, כולל את הפריטים שגלויים לך.</li><li>מה שכלי החזיר, ברשומה של planque על כל קריאה: 24 שעות. אחר כך הרשומה שומרת רק אם הקריאה נשלחה, כדי שלעולם לא תישלח פעמיים.</li><li>בחיבור מנוהל, Composio, שמבצעת את הקריאה, עשויה גם לשמור את הקלט שלה ואת תשובת השירות ביומנים שלה עד שנה, בארצות הברית.</li><li>אסימון או מפתח של חיבור ב-planque, או ההתחברות של חיבור מנוהל ב-Composio: עד לניתוק שלו. אם חיבור אחר שלך עשוי להשתמש באותו חשבון אצל אותו ספק, הוא נשמר, ללא שימוש, עד שגם הוא מנותק, ואז נשלל. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>חלקן נמצאות מחוץ לאזור הכלכלי האירופי, בעיקר בארצות הברית. <a href=\"/he/privacy#transfers\">מדיניות הפרטיות של KIFF</a> אומרת כיצד ההעברות האלה מוגנות.</p><p><strong>המדינה שלך.</strong> חוקים של מדינות מסוימות דורשים יותר ממה שהמדיניות הזו אומרת. מה שהם מוסיפים, באנגלית ובשפת המדינה, נמצא ב<a href=\"/privacy/countries\">המדינה שלך</a> (באנגלית).</p></section><section id=\"retention\"><h2>8. כמה זמן אנו שומרים</h2><ul><li>מה שהכלים שלך מחזירים ל-taf: רק עד שההרצה מסתיימת. בשיחה, מה שרק נקרא נשמר מוצפן להודעותיה הבאות, בשימוש עד שהשיחה הייתה לא פעילה שעה ולכל היותר ארבע שעות אחרי הקריאה, ואז נמחק אוטומטית, בתוך כמה ימים.</li><li>הרצות ושיחות של taf, עם סיכום השיחה: 30 ימים. הערות הזיכרון שלו: עד שה-taf מוסר. אפשר למחוק מוקדם יותר שיחה שלך עם Coach: ההודעות שלה והקבצים שנוספו בה נמחקים מיד, ואילו הרישום שכל אחת מההרצות שלה התקיימה, מתי ובכמה עלתה נשאר במשך אותם 30 ימים. בדיווח שלך על תשובה, KIFF שומרת את התשובה, את הסיבה ואת ההערה שלך 180 ימים, או עד למחיקת הצ'אט הזה או החשבון שלך. KIFF גם שולחת אותם בדוא\"ל לצוות שקורא דיווחים, ושם הדוא\"ל נשמר כמו דואר התמיכה של KIFF.</li><li>מה שכתבת ל-Coach על העבודה של taf כשיצרת או שינית אותו, כפי שהקלדת (מהודעה ארוכה מאוד, ההתחלה והסוף שלה): נשמר עם ה-taf, שקורא אותו בכל הרצה, עד שה-taf מוסר. מחיקת השיחה ההיא לא מוחקת אותו; הסרת ה-taf, או החשבון שלך, מוחקת. התשובות שבחרת אז לשאלות של Coach נשמרות באותו אופן. עותק של הנתונים שלך שתבקש כולל אותם.</li><li>הערות קצרות של Coach לתשובה הבאה שלו, כמו מדוע לא ניתן היה ליצור חיבור בשיחה, או שכרטיס אושר: עד שהתשובה הזו לוקחת אותן, לכל היותר 7 ימים; אחר כך, כחלק מאותה שיחה, כל עוד השיחה נשמרת. עותק נשמר 24 שעות כדי שהודעה שנשלחה שוב תקבל את אותה הערה. הערה של שיחה משמשת רק באותה שיחה.</li><li>טביעות אצבע של ההודעות שלך ל-taf או ל-Coach: כל אחת משמשת 30 ימים מההודעה שלה, ואחר כך נמחקת אוטומטית, בתוך כחודשיים ממנה. tafs שומר לכל היותר את 200 החדשות ביותר לכל taf. טביעת אצבע היא hash עם מפתח, אף פעם לא המילים שלך, והיא נשמרת יחד עם מי ששלח את ההודעה, באיזו שיחה ובאיזו הרצה, ומתי, כדי שמה שהכרטיס של taf אומר שמותר לו לעשות יגיע רק ממה שכתוב בהודעות שלך עצמך, אף פעם לא מדף או מהודעה של מישהו אחר. מחיקת שיחה מוחקת את טביעות האצבע שלה, והסרת ה-taf או מחיקת החשבון שלך מוחקת את כולן.</li><li>קבצים שמצורפים בשיחה: עם ההודעה שאליה הם מצורפים, 30 ימים, או מוקדם יותר אם השיחה מוסרת, ובכל מקרה בתוך 38 ימים. קובץ שאף הודעה אינה משתמשת בו מוסר כשעה אחרי העלאתו. מחיקת החשבון מוחקת אותם.</li><li>קבצים שה-tafs שלך מוסרים: 30 ימים מהרגע שההרצה יצרה אותם, ואז נמחקים אוטומטית בתוך יום. כל מי שבחשבון שלך יכול למחוק אחד מוקדם יותר עם Delete now: הקובץ עצמו נעלם מיד, בלי שנשמר עותק; שמו, גודלו וה-taf וההרצה שיצרו אותו עשויים להישאר בעותקים המוצפנים בנקודות זמן של המאגר של tafs עד 35 ימים, ומשמשים רק לשחזורו לאחר כשל. הסרת taf או מחיקת החשבון מוחקות את הקבצים שלו. שיתוף קובץ שולח את הקובץ עצמו, והעותק המשותף נשאר אצל האפליקציה שאליה שותף. כדי להוריד קובץ, אנו יוצרים קישור לחבר מחובר בחשבון שלך שמפסיק לפעול אחרי דקה; איננו יוצרים אליו קישור אחר.</li><li id=\"items-kept\">הפריטים של taf, כל אחד עם 10 הגרסאות האחרונות שלו: פריט שלא הושלם נשמר עד שהוא מסומן כהושלם. פריט שהושלם נשמר 30 ימים אחרי השינוי האחרון שלו, ואז נמחק אוטומטית בתוך כמה ימים. הסרת ה-taf או מחיקת החשבון מוחקות אותם מוקדם יותר. פריט שנמחק עשוי להישאר בעותקים המוצפנים בנקודות זמן של המאגר של tafs עד 35 ימים, ומשמשים רק לשחזורו לאחר כשל. עותק של הנתונים שלך, לפי בקשתך, כולל את הפריטים שגלויים לך.</li><li>מה שכלי החזיר, ברשומה של planque על כל קריאה: 24 שעות. אחר כך הרשומה שומרת רק אם הקריאה נשלחה, כדי שלעולם לא תישלח פעמיים.</li><li>בחיבור מנוהל, Composio, שמבצעת את הקריאה, עשויה גם לשמור את הקלט שלה ואת תשובת השירות ביומנים שלה עד שנה, בארצות הברית.</li><li>אסימון או מפתח של חיבור ב-planque, או ההתחברות של חיבור מנוהל ב-Composio: עד לניתוק שלו. אם חיבור אחר שלך עשוי להשתמש באותו חשבון אצל אותו ספק, הוא נשמר, ללא שימוש, עד שגם הוא מנותק, ואז נשלל. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("he"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 102, Col: 357}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 103, Col: 357}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacyHE() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("he").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 106, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 107, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacyHE() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("he").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 109, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 110, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacyHE() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("he").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 112, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 113, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacyHE() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("he"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 123, Col: 576}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 124, Col: 576}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 167, Col: 156}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 168, Col: 156}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 170, Col: 137}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 171, Col: 137}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 174, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 175, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("he"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 174, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("he").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 174, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 175, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("he").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 175, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 178, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 179, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 178, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 179, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 213, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 214, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 216, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 217, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 216, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_privacy.templ`, Line: 217, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {

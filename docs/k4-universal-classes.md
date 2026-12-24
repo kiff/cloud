@@ -175,7 +175,7 @@ the alias, unknown and closed. Nothing stored changes.
    row. A row that holds only by planque's cut (`planque_cut`: Stripe's `GetChargesCharge`, whose answer planque cuts to
    an allow-list) lowers it only on one of planque's grants (`onPlanqueGrant`): relayed to
    `<planque>/mcp/<account>/<grant>` on a planque KIFF runs beside (`KIFF_PLANQUE_URLS`), with that address as its
-   permit audience. Anywhere else, a verify-mode or sealed tool on planque's host included, the answer comes whole, so
+   permit audience, or on a test stack's planque for the one account it's named with (`KIFF_PLANQUE_TEST_GRANTS`). Anywhere else, a verify-mode or sealed tool on planque's host included, the answer comes whole, so
    the row lowers nothing and the read hands out its link and asks every call, as it would with `expand` open. A
    reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.

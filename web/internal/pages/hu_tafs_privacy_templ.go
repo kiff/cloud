@@ -49,7 +49,7 @@ func TafsPrivacyHU() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · adatvédelmi tájékoztató</p><h1>A tafs adatvédelmi tájékoztatója</h1><p class=\"legal-meta\"><strong>Utolsó frissítés:</strong> 2026. december 19.</p><p class=\"legal-disclaimer\">Ez a tájékoztató elmagyarázza, hogyan kezeli a személyes adatokat a tafs, a KIFF iPhone-ra, iPadre, Androidra és számítógépekre készült alkalmazása. A tafs a KIFF Cloud része, ezért <a href=\"/hu/privacy\">a KIFF Adatvédelmi tájékoztatója</a> is vonatkozik rá, valamint mindarra, amire ez az oldal nem tér ki. Kérdések: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. Kik vagyunk</h2><p>A tafsot a <strong>Kiff Agents OÜ</strong>, egy Észtországban bejegyzett korlátolt felelősségű társaság (nyilvántartási szám: 17372313, közösségi adószám: EE102924327) nyújtja, címe: Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Észtország. Adatkezelésünkre az EU általános adatvédelmi rendelete (GDPR) alkalmazandó.</p></section><section id=\"scope\"><h2>2. Mire terjed ki ez a tájékoztató</h2><p>Az iPhone-ra, iPadre, Androidra és számítógépekre (Mac, Windows és Linux) készült tafs alkalmazásra és az azt működtető szolgáltatásra, beleértve a Setupot, amely egy vállalat eszközeit csatlakoztatja, és a planque-ot, amely ezeket a kapcsolatokat őrzi. A tafsban egy vállalat egy feladatot ad át egy MI-ágensnek, egy tafnak, amely KIFF Cardok keretein belül dolgozik.</p></section><section id=\"roles\"><h2>3. Szerepeink</h2><p>Az Ön fiók- és bejelentkezési adatainak, valamint saját szolgáltatásunk üzemeltetési adatainak mi vagyunk az <strong>adatkezelője</strong>. <strong>Adatfeldolgozóként</strong> járunk el az Ön vállalata nevében azzal kapcsolatban, amit a tafs a vállalat számára megőriz: az egyes tafok futásai, csevegései, jelentései, memóriajegyzetei és az általuk átadott fájlok. Ezeknek az adatoknak az Ön vállalata az adatkezelője, és ezt a jogviszonyt az <a href=\"/legal/dpa\">adatfeldolgozási szerződés (DPA)</a> (angolul) szabályozza.</p></section><section id=\"data\"><h2>4. Milyen adatokat gyűjt a tafs</h2><ul><li><strong>Az Ön fiókja:</strong> a tafsba KIFF-fiókjával jelentkezik be. Telefonon vagy táblagépen az alkalmazás a munkamenetét a készülék kulcskarikájában (Keychain) tárolja (Androidon annak titkosított tárhelyén). Számítógépen az Ön felhasználói fiókjához kötve, lezárva tárolja: Windows rendszerű számítógépen a Windows saját adatvédelmi funkciójával, Linuxon az Ön kulcstartójában, Macen a kulcskarikájában. Egy számítógép munkamenete legfeljebb 90 napig tart.</li><li><strong>Az Ön készüléke:</strong> az alkalmazás olyan aláírókulcsot hoz létre, amely soha nem hagyja el a készüléket: iPhone, iPad vagy Mac esetén a Secure Enclave-ben, Android-készüléken a Keystore-ban, Windows rendszerű számítógépen a TPM-ben. Linuxon, valamint Secure Enclave nélküli Macen a kulcs a kulcstartóban vagy a kulcskarikában tárolt szoftveres kulcs, és az ilyen számítógép meg tudja mutatni, mi vár Önre, de jóváhagyni nem tudja; jóváhagyni a telefonján tud")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · adatvédelmi tájékoztató</p><h1>A tafs adatvédelmi tájékoztatója</h1><p class=\"legal-meta\"><strong>Utolsó frissítés:</strong> 2026. december 24.</p><p class=\"legal-disclaimer\">Ez a tájékoztató elmagyarázza, hogyan kezeli a személyes adatokat a tafs, a KIFF iPhone-ra, iPadre, Androidra és számítógépekre készült alkalmazása. A tafs a KIFF Cloud része, ezért <a href=\"/hu/privacy\">a KIFF Adatvédelmi tájékoztatója</a> is vonatkozik rá, valamint mindarra, amire ez az oldal nem tér ki. Kérdések: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header><section id=\"who-we-are\"><h2>1. Kik vagyunk</h2><p>A tafsot a <strong>Kiff Agents OÜ</strong>, egy Észtországban bejegyzett korlátolt felelősségű társaság (nyilvántartási szám: 17372313, közösségi adószám: EE102924327) nyújtja, címe: Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Észtország. Adatkezelésünkre az EU általános adatvédelmi rendelete (GDPR) alkalmazandó.</p></section><section id=\"scope\"><h2>2. Mire terjed ki ez a tájékoztató</h2><p>Az iPhone-ra, iPadre, Androidra és számítógépekre (Mac, Windows és Linux) készült tafs alkalmazásra és az azt működtető szolgáltatásra, beleértve a Setupot, amely egy vállalat eszközeit csatlakoztatja, és a planque-ot, amely ezeket a kapcsolatokat őrzi. A tafsban egy vállalat egy feladatot ad át egy MI-ágensnek, egy tafnak, amely KIFF Cardok keretein belül dolgozik.</p></section><section id=\"roles\"><h2>3. Szerepeink</h2><p>Az Ön fiók- és bejelentkezési adatainak, valamint saját szolgáltatásunk üzemeltetési adatainak mi vagyunk az <strong>adatkezelője</strong>. <strong>Adatfeldolgozóként</strong> járunk el az Ön vállalata nevében azzal kapcsolatban, amit a tafs a vállalat számára megőriz: az egyes tafok futásai, csevegései, jelentései, memóriajegyzetei és az általuk átadott fájlok. Ezeknek az adatoknak az Ön vállalata az adatkezelője, és ezt a jogviszonyt az <a href=\"/legal/dpa\">adatfeldolgozási szerződés (DPA)</a> (angolul) szabályozza.</p></section><section id=\"data\"><h2>4. Milyen adatokat gyűjt a tafs</h2><ul><li><strong>Az Ön fiókja:</strong> a tafsba KIFF-fiókjával jelentkezik be. Telefonon vagy táblagépen az alkalmazás a munkamenetét a készülék kulcskarikájában (Keychain) tárolja (Androidon annak titkosított tárhelyén). Számítógépen az Ön felhasználói fiókjához kötve, lezárva tárolja: Windows rendszerű számítógépen a Windows saját adatvédelmi funkciójával, Linuxon az Ön kulcstartójában, Macen a kulcskarikájában. Egy számítógép munkamenete legfeljebb 90 napig tart.</li><li><strong>Az Ön készüléke:</strong> az alkalmazás olyan aláírókulcsot hoz létre, amely soha nem hagyja el a készüléket: iPhone, iPad vagy Mac esetén a Secure Enclave-ben, Android-készüléken a Keystore-ban, Windows rendszerű számítógépen a TPM-ben. Linuxon, valamint Secure Enclave nélküli Macen a kulcs a kulcstartóban vagy a kulcskarikában tárolt szoftveres kulcs, és az ilyen számítógép meg tudja mutatni, mi vár Önre, de jóváhagyni nem tudja; jóváhagyni a telefonján tud")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -268,14 +268,14 @@ func TafsPrivacyHU() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Közülük néhányan az Európai Gazdasági Térségen kívül, főként az Egyesült Államokban működnek. Azt, hogy ezeket az adattovábbításokat milyen garanciák védik, <a href=\"/hu/privacy#transfers\">a KIFF Adatvédelmi tájékoztatója</a> ismerteti.</p><p><strong>Az Ön országa.</strong> Egyes országok jogszabályai többet kívánnak meg annál, amit ez a tájékoztató tartalmaz. Hogy mit tesznek hozzá, angolul és az adott ország nyelvén <a href=\"/privacy/countries\">Az Ön országa</a> oldalon olvasható.</p></section><section id=\"retention\"><h2>8. Meddig őrizzük meg</h2><ul><li>Amit az Ön eszközei egy tafnak visszaküldenek: csak a futás végéig. Egy csevegésben azt, amit csak olvasott, titkosítva megőrizzük a következő üzeneteihez; addig használjuk, amíg a csevegés egy órája tétlen, de legfeljebb az olvasást követő négy óráig, majd néhány napon belül automatikusan töröljük.</li><li>Egy taf futásai és csevegései, a csevegés összefoglalójával együtt: 30 nap. A memóriajegyzetei: a taf eltávolításáig. Egy saját csevegésedet a Coachcsal korábban is törölheted: az üzenetei és a hozzáadott fájlok azonnal törlődnek, míg a feljegyzés arról, hogy minden futása megtörtént, mikor és mennyibe került, ezalatt a 30 nap alatt megmarad. Ha jelent egy választ, a KIFF azt a választ, az okát és a megjegyzését 180 napig őrzi meg, vagy amíg ki nem törli azt a csevegést vagy a fiókját. A KIFF e-mailben is elküldi őket a bejelentéseket olvasó csapatnak, ahol ezt az e-mailt a KIFF ügyfélszolgálati leveleihez hasonlóan őrzik.</li><li>A Coach rövid jegyzetei a következő válaszához, például arról, hogy egy csevegésben miért nem sikerült létrehozni egy kapcsolatot, vagy hogy egy Cardot jóváhagytak: amíg az a válasz fel nem használja őket, legfeljebb 7 napig; ezt követően az adott csevegés részeként, ameddig a csevegést megőrizzük. Egy másolatot 24 óráig megőrzünk, hogy egy újraküldött üzenet ugyanazt a jegyzetet kapja. Egy csevegés jegyzetét csak abban a csevegésben használjuk.</li><li>Digitális ujjlenyomatok azokról az üzenetekről, amelyeket egy tafnak vagy a Coachnak küldesz: mindegyiket az üzenetétől számítva 30 napig használjuk, majd automatikusan töröljük, az üzenettől számítva nagyjából két hónapon belül. A tafs tafonként legfeljebb a legújabb 200-at őrzi meg. Az ujjlenyomat egy kulccsal készült hash, soha nem a szavaid, és azzal együtt őrizzük, hogy ki küldte az üzenetet, melyik csevegésben és futásban, és mikor, hogy amit egy taf Cardja arról mond, mit tehet, csak abból jöjjön, amit te magad írtál, soha ne egy oldalról vagy valaki más üzenetéből. Egy csevegés törlése törli az ujjlenyomatait, a taf eltávolítása vagy a fiókod törlése pedig mindet törli.</li><li>A csevegésben csatolt fájlok: azzal az üzenettel együtt, amelyhez csatolták őket, 30 napig, vagy rövidebb ideig, ha a csevegést eltávolítják, és minden esetben 38 napon belül törlődnek. Az olyan fájlt, amelyet egyetlen üzenet sem használ, a feltöltése után körülbelül egy órával eltávolítjuk. Fiókja törlése ezeket is törli.</li><li>A tafjai által átadott fájlok: attól számítva 30 napig, hogy a futás létrehozta őket, majd egy napon belül automatikusan töröljük őket. A fiókjához tartozó bárki korábban is törölheti bármelyiket a Törlés most funkcióval: maga a fájl azonnal megszűnik, másolat nélkül; a neve, a mérete, valamint az őt létrehozó taf és futás a tafs adattárának titkosított, időponthoz kötött másolataiban legfeljebb 35 napig megmaradhat, kizárólag hiba utáni helyreállítás céljára. Egy taf eltávolítása vagy fiókja törlése a fájljait is törli. Egy fájl megosztásakor maga a fájl kerül elküldésre, és a megosztott példány annál az alkalmazásnál marad, amellyel megosztotta. Egy fájl letöltéséhez a fiókja egy bejelentkezett tagja számára olyan hivatkozást hozunk létre, amely egy perc után megszűnik működni; más hivatkozást nem hozunk létre hozzá.</li><li id=\"items-kept\">Egy taf elemei, mindegyik az utolsó 10 változatával: a nem kész elemet addig őrizzük, amíg késznek nem jelölik. A kész elemet utolsó módosítása után 30 napig őrizzük, majd néhány napon belül automatikusan törlődik. A taf eltávolítása vagy a fiókja törlése korábban törli őket. Egy törölt elem a tafs adattárának titkosított, időponthoz kötött másolataiban legfeljebb 35 napig megmaradhat, kizárólag hiba utáni helyreállítás céljára. Az adatairól kért másolat tartalmazza azokat az elemeket, amelyeket Ön lát.</li><li>Amit egy eszköz visszaküldött, a planque által az egyes hívásokról vezetett nyilvántartásban: 24 óra. Ezt követően a nyilvántartás csak azt őrzi meg, hogy a hívást elküldték-e, így azt soha nem küldik el kétszer.</li><li>Kezelt kapcsolatnál a hívást végző Composio a hívás bemenetét és a szolgáltatás válaszát is megőrizheti a naplóiban legfeljebb egy évig, az Egyesült Államokban.</li><li>Egy kapcsolat tokenje vagy kulcsa a planque-ban, illetve egy kezelt kapcsolat bejelentkezése a Composiónál: amíg meg nem szünteti a kapcsolatot. Ha egy másik kapcsolata is használhatja ugyanazt a fiókot az adott szolgáltatónál, használaton kívül megőrizzük, amíg azt a kapcsolatot is meg nem szüntetik, majd visszavonjuk. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>Közülük néhányan az Európai Gazdasági Térségen kívül, főként az Egyesült Államokban működnek. Azt, hogy ezeket az adattovábbításokat milyen garanciák védik, <a href=\"/hu/privacy#transfers\">a KIFF Adatvédelmi tájékoztatója</a> ismerteti.</p><p><strong>Az Ön országa.</strong> Egyes országok jogszabályai többet kívánnak meg annál, amit ez a tájékoztató tartalmaz. Hogy mit tesznek hozzá, angolul és az adott ország nyelvén <a href=\"/privacy/countries\">Az Ön országa</a> oldalon olvasható.</p></section><section id=\"retention\"><h2>8. Meddig őrizzük meg</h2><ul><li>Amit az Ön eszközei egy tafnak visszaküldenek: csak a futás végéig. Egy csevegésben azt, amit csak olvasott, titkosítva megőrizzük a következő üzeneteihez; addig használjuk, amíg a csevegés egy órája tétlen, de legfeljebb az olvasást követő négy óráig, majd néhány napon belül automatikusan töröljük.</li><li>Egy taf futásai és csevegései, a csevegés összefoglalójával együtt: 30 nap. A memóriajegyzetei: a taf eltávolításáig. Egy saját csevegésedet a Coachcsal korábban is törölheted: az üzenetei és a hozzáadott fájlok azonnal törlődnek, míg a feljegyzés arról, hogy minden futása megtörtént, mikor és mennyibe került, ezalatt a 30 nap alatt megmarad. Ha jelent egy választ, a KIFF azt a választ, az okát és a megjegyzését 180 napig őrzi meg, vagy amíg ki nem törli azt a csevegést vagy a fiókját. A KIFF e-mailben is elküldi őket a bejelentéseket olvasó csapatnak, ahol ezt az e-mailt a KIFF ügyfélszolgálati leveleihez hasonlóan őrzik.</li><li>Amit egy taf feladatáról írtál a Coachnak, amikor létrehoztad vagy módosítottad, úgy, ahogy begépelted (egy nagyon hosszú üzenetnek az eleje és a vége): a taffal együtt megmarad, amely minden futáskor elolvassa, a taf eltávolításáig. A csevegés törlése nem törli; a taf vagy a fiókod eltávolítása igen. A Coach kérdéseire akkor kiválasztott válaszaid ugyanígy megmaradnak. Az adataidról kért másolat ezeket is tartalmazza.</li><li>A Coach rövid jegyzetei a következő válaszához, például arról, hogy egy csevegésben miért nem sikerült létrehozni egy kapcsolatot, vagy hogy egy Cardot jóváhagytak: amíg az a válasz fel nem használja őket, legfeljebb 7 napig; ezt követően az adott csevegés részeként, ameddig a csevegést megőrizzük. Egy másolatot 24 óráig megőrzünk, hogy egy újraküldött üzenet ugyanazt a jegyzetet kapja. Egy csevegés jegyzetét csak abban a csevegésben használjuk.</li><li>Digitális ujjlenyomatok azokról az üzenetekről, amelyeket egy tafnak vagy a Coachnak küldesz: mindegyiket az üzenetétől számítva 30 napig használjuk, majd automatikusan töröljük, az üzenettől számítva nagyjából két hónapon belül. A tafs tafonként legfeljebb a legújabb 200-at őrzi meg. Az ujjlenyomat egy kulccsal készült hash, soha nem a szavaid, és azzal együtt őrizzük, hogy ki küldte az üzenetet, melyik csevegésben és futásban, és mikor, hogy amit egy taf Cardja arról mond, mit tehet, csak abból jöjjön, amit te magad írtál, soha ne egy oldalról vagy valaki más üzenetéből. Egy csevegés törlése törli az ujjlenyomatait, a taf eltávolítása vagy a fiókod törlése pedig mindet törli.</li><li>A csevegésben csatolt fájlok: azzal az üzenettel együtt, amelyhez csatolták őket, 30 napig, vagy rövidebb ideig, ha a csevegést eltávolítják, és minden esetben 38 napon belül törlődnek. Az olyan fájlt, amelyet egyetlen üzenet sem használ, a feltöltése után körülbelül egy órával eltávolítjuk. Fiókja törlése ezeket is törli.</li><li>A tafjai által átadott fájlok: attól számítva 30 napig, hogy a futás létrehozta őket, majd egy napon belül automatikusan töröljük őket. A fiókjához tartozó bárki korábban is törölheti bármelyiket a Törlés most funkcióval: maga a fájl azonnal megszűnik, másolat nélkül; a neve, a mérete, valamint az őt létrehozó taf és futás a tafs adattárának titkosított, időponthoz kötött másolataiban legfeljebb 35 napig megmaradhat, kizárólag hiba utáni helyreállítás céljára. Egy taf eltávolítása vagy fiókja törlése a fájljait is törli. Egy fájl megosztásakor maga a fájl kerül elküldésre, és a megosztott példány annál az alkalmazásnál marad, amellyel megosztotta. Egy fájl letöltéséhez a fiókja egy bejelentkezett tagja számára olyan hivatkozást hozunk létre, amely egy perc után megszűnik működni; más hivatkozást nem hozunk létre hozzá.</li><li id=\"items-kept\">Egy taf elemei, mindegyik az utolsó 10 változatával: a nem kész elemet addig őrizzük, amíg késznek nem jelölik. A kész elemet utolsó módosítása után 30 napig őrizzük, majd néhány napon belül automatikusan törlődik. A taf eltávolítása vagy a fiókja törlése korábban törli őket. Egy törölt elem a tafs adattárának titkosított, időponthoz kötött másolataiban legfeljebb 35 napig megmaradhat, kizárólag hiba utáni helyreállítás céljára. Az adatairól kért másolat tartalmazza azokat az elemeket, amelyeket Ön lát.</li><li>Amit egy eszköz visszaküldött, a planque által az egyes hívásokról vezetett nyilvántartásban: 24 óra. Ezt követően a nyilvántartás csak azt őrzi meg, hogy a hívást elküldték-e, így azt soha nem küldik el kétszer.</li><li>Kezelt kapcsolatnál a hívást végző Composio a hívás bemenetét és a szolgáltatás válaszát is megőrizheti a naplóiban legfeljebb egy évig, az Egyesült Államokban.</li><li>Egy kapcsolat tokenje vagy kulcsa a planque-ban, illetve egy kezelt kapcsolat bejelentkezése a Composiónál: amíg meg nem szünteti a kapcsolatot. Ha egy másik kapcsolata is használhatja ugyanazt a fiókot az adott szolgáltatónál, használaton kívül megőrizzük, amíg azt a kapcsolatot is meg nem szüntetik, majd visszavonjuk. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("hu"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 103, Col: 372}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 104, Col: 372}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -293,7 +293,7 @@ func TafsPrivacyHU() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("hu").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 107, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 108, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -312,7 +312,7 @@ func TafsPrivacyHU() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("hu").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 110, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 111, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -331,7 +331,7 @@ func TafsPrivacyHU() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("hu").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 113, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 114, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func TafsPrivacyHU() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("hu"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 124, Col: 540}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 125, Col: 540}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 167, Col: 160}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 168, Col: 160}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 170, Col: 134}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 171, Col: 134}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 174, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 175, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("hu"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 174, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("hu").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 174, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 175, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("hu").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 175, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 178, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 179, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 178, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 179, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 213, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 214, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 216, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 217, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 216, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_privacy.templ`, Line: 217, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {
