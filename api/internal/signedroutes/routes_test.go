@@ -46,6 +46,9 @@ func TestEveryActAComputerMayAskForIsNamed(t *testing.T) {
 // Refused: each is named here
 func TestEveryActNoComputerMayAskForIsNamed(t *testing.T) {
 	want := []string{
+		"kiff DELETE /v1/groups/{id}",
+		"kiff DELETE /v1/groups/{id}/members/{subject}",
+		"kiff DELETE /v1/me/alert-targets/{id}",
 		"kiff DELETE /v1/me/devices/{id}",
 		"kiff DELETE /v1/me/passkeys/{id}",
 		"kiff GET /v1/me/card-exceptions/{id}",
@@ -53,6 +56,7 @@ func TestEveryActNoComputerMayAskForIsNamed(t *testing.T) {
 		"kiff POST /v1/agents/{id}/grants",
 		"kiff POST /v1/keys",
 		"kiff POST /v1/me/agent-drafts",
+		"kiff POST /v1/me/agents",
 		"kiff POST /v1/me/asks",
 		"kiff POST /v1/me/asks/{id}/decline",
 		"kiff POST /v1/me/card-exceptions/{id}/allow-draft",
@@ -61,11 +65,16 @@ func TestEveryActNoComputerMayAskForIsNamed(t *testing.T) {
 		"kiff POST /v1/me/device/approval-key",
 		"kiff POST /v1/me/device/relink",
 		"kiff POST /v1/me/devices/{id}/lift-ask-pause",
+		"kiff POST /v1/me/domain/draft/activate",
 		"kiff POST /v1/me/pairings",
 		"kiff POST /v1/me/passkeys",
 		"kiff POST /v1/me/window",
+		"kiff POST /v1/me/window/{id}/renew",
 		"kiff PUT /v1/groups/{id}/members/{subject}",
 		"kiff PUT /v1/me/sign-in",
+		"kiff PUT /v1/me/usage/ai",
+		"kiff PUT /v1/me/usage/limit",
+		"kiff PUT /v1/me/usage/voice",
 		"tafs POST /v1/account/delete",
 		"tafs POST /v1/me/data-export",
 	}
@@ -93,5 +102,35 @@ func TestEverySignedRouteHasItsWord(t *testing.T) {
 		if r.Ask.Is(AskOwn) != (r.By == ByDevice) && !r.Ask.Is(AskNever) {
 			t.Errorf("%s: a computer's own key isn't enough for it, and it says so", name)
 		}
+	}
+}
+
+// Invariant: what any device's key is enough for is named here, one by one
+// Category: authority
+// Attack: a new act that lets more be spent is written as a plain one, and a computer whose key asks nobody signs it
+// Refused: this list must be changed with it, and read by somebody
+func TestEveryActAnyDevicesKeySignsIsNamed(t *testing.T) {
+	want := []string{
+		"DELETE /v1/agents/{id}/grants",
+		"DELETE /v1/keys/{id}",
+		"DELETE /v1/me/agent-drafts/{id}/trial",
+		"GET /v1/me/export",
+		"PATCH /v1/groups/{id}",
+		"POST /v1/groups",
+		"POST /v1/me/agents/{id}/archive",
+		"POST /v1/me/alert-targets",
+		"POST /v1/me/asks",
+		"POST /v1/me/asks/{id}/cancel",
+		"POST /v1/me/delete",
+		"POST /v1/me/device/approval-key",
+		"POST /v1/me/did-this-happen/{proposal}/check",
+		"POST /v1/me/pack-requests/{id}/decline",
+		"POST /v1/me/window/{id}/close",
+		"PUT /v1/me/time-zone",
+	}
+	got := KIFFs(ByDevice)
+	slices.Sort(got)
+	if !slices.Equal(got, want) {
+		t.Errorf("any device's key signs\n%q\nwant\n%q", got, want)
 	}
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/signedroutes"
 )
 
 // The desktop-client design, §1.1, §2.6: a view-only session, or one whose
@@ -535,4 +536,69 @@ func TestAViewOnlySessionRegistersItsFirstKeyOnlyAsTheBrowserWould(t *testing.T)
 			t.Fatalf("%d %v", code, out)
 		}
 	})
+}
+
+// Invariant: what lets more be spent, lets authority out, can't be undone or changes who may act is never signed on a device
+// that approves nothing, and every device that approves goes on as it did
+// Category: authority
+// Attack: a computer whose device key lies on its disk signs a higher spending limit, with nobody asked
+// Refused: view_only, before any handler; what is plain still goes through
+func TestOnlyASessionThatApprovesSignsWhatWantsItsPerson(t *testing.T) {
+	t.Parallel()
+	var reached string
+	inner := http.NewServeMux()
+	for _, pattern := range auth.PhoneSignedRules {
+		inner.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) { reached = r.Pattern; w.WriteHeader(http.StatusOK) })
+	}
+	now := time.Now()
+	policed := auth.DefaultRoutePolicy().WithClock(func() time.Time { return now }).Wrap(inner)
+	deviceKey, deviceDER := p256(t)
+	_, approvalDER := p256(t)
+	before := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, Roles: []string{"tenant_owner"},
+		DeviceKey: deviceDER, DeviceSessionID: "sess-1", DeviceID: "dev_1"}
+	with := func(change func(*auth.Identity)) auth.Identity { id := before; change(&id); return id }
+	devices := map[string]struct {
+		id       auth.Identity
+		approves bool
+	}{
+		"a computer that only views":      {with(func(id *auth.Identity) { id.ApprovalMode = auth.ApprovalModeView }), false},
+		"a computer whose phone approves": {with(func(id *auth.Identity) { id.ApprovalMode, id.ApprovesThrough = auth.ApprovalModePhone, "dev_2" }), false},
+		"a key on a disk and no passkey":  {with(func(id *auth.Identity) { id.ApprovalMode, id.KeyStore = auth.ApprovalModeKey, auth.KeyStoreSoftware }), false},
+		"a phone with its approval key":   {with(func(id *auth.Identity) { id.ApprovalMode, id.ApprovalKey = auth.ApprovalModeKey, approvalDER }), true},
+		"a PC with its own passkey":       {with(func(id *auth.Identity) { id.ApprovalMode = auth.ApprovalModePasskey }), true},
+		"a key on a disk, with a security key": {with(func(id *auth.Identity) {
+			id.ApprovalMode, id.KeyStore = auth.ApprovalModePasskey, auth.KeyStoreSoftware
+		}), true},
+		"a phone from before approval modes": {before, true},
+	}
+	n := 0
+	call := func(id auth.Identity, pattern string) (int, string) {
+		method, path, _ := strings.Cut(regexp.MustCompile(`\{[a-z]+\}`).ReplaceAllString(pattern, "x1"), " ")
+		n++
+		req := httptest.NewRequest(method, path, strings.NewReader(`{}`))
+		req.Header.Set(auth.DeviceSignatureHeader, signRequest(t, deviceKey, "tenant-1", method, path, `{}`, now.Add(time.Duration(n)*time.Millisecond*100)))
+		rec := httptest.NewRecorder()
+		reached = ""
+		withFakeIdentity(policed, id).ServeHTTP(rec, req)
+		var out map[string]any
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		code, _ := out["error"].(string)
+		return rec.Code, code
+	}
+	for name, d := range devices {
+		for _, pattern := range auth.PhoneApproverRules {
+			code, refused := call(d.id, pattern)
+			if d.approves && (code != http.StatusOK || reached != pattern) {
+				t.Errorf("%s: %s: %d %s", name, pattern, code, refused)
+			}
+			if !d.approves && (code != http.StatusForbidden || refused != "view_only" || reached != "") {
+				t.Errorf("%s: %s: %d %s, reached %q", name, pattern, code, refused, reached)
+			}
+		}
+		for _, pattern := range signedroutes.KIFFs(signedroutes.ByDevice) {
+			if code, refused := call(d.id, pattern); code != http.StatusOK || reached != pattern {
+				t.Errorf("%s: %s is plain: %d %s", name, pattern, code, refused)
+			}
+		}
+	}
 }
