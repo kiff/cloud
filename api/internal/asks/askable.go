@@ -313,7 +313,9 @@ type Request struct {
 
 // Check reads method and raw (the ask's url) against the askable list: an
 // https url on a configured host, no user info, query or fragment, and a
-// method and path one of that service's askable routes matches.
+// method and path one of that service's askable routes matches. One that's
+// plain and not askable comes back named, with ErrNotAskable, so its refusal
+// can say how the act is done.
 func (h Hosts) Check(method, raw string) (Request, error) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || u.Opaque != "" || u.Host == "" ||
@@ -340,10 +342,11 @@ func (h Hosts) Check(method, raw string) (Request, error) {
 	if !strings.HasPrefix(path, "/v1/") || strings.Contains(path, "%") || pathpkg.Clean(path) != path {
 		return Request{}, ErrNotAskable
 	}
+	req := Request{Service: service, Method: method, Host: host, Path: path}
 	if !Matches(Askable, service, method, path) || Matches(NeverAskable, service, method, path) {
-		return Request{}, ErrNotAskable
+		return req, ErrNotAskable
 	}
-	return Request{Service: service, Method: method, Host: host, Path: path}, nil
+	return req, nil
 }
 
 // Matches reports whether one of routes, for service, matches method and
