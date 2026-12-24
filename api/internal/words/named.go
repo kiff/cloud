@@ -5,23 +5,91 @@ import (
 	"unicode"
 )
 
-// named is a name from outside KIFF as a line writes it: a name, on one line, and nothing that reads as the line's own. Marks
-// that open or close and characters nobody sees are told by their kind in Unicode, never by a list. An apostrophe stays one.
-// "" when there's nothing to read in it.
+// named is a name from outside KIFF as a line writes it: a name, on one line. It says what a name may hold, and leaves
+// everything else out: letters with their marks, digits, spaces, an apostrophe and a few signs names have. "" when there's
+// nothing to read in it.
 func named(name string) string {
 	name = strings.Join(strings.Fields(strings.Map(func(r rune) rune {
 		switch {
-		case r == '’':
+		case strings.ContainsRune(".,&-'/@+_", r):
+			return r
+		case strings.ContainsRune("’ʼʻ׳", r):
 			return '\''
-		case r == '"' || r == '＂' || unicode.In(r, unicode.Ps, unicode.Pe, unicode.Pi, unicode.Pf, unicode.Cf):
-			return -1
-		case unicode.IsControl(r):
-			return ' '
+		case unicode.Is(unicode.Cf, r):
+			return -1 // nobody sees it, so it's no gap
+		case r >= 0x02B0 && r <= 0x02FF:
+			return ' ' // letters by their kind, and signs to whoever reads
+		case unicode.In(r, unicode.L, unicode.Mn, unicode.Mc, unicode.Nd):
+			return r
 		}
-		return r
+		return ' '
 	}, name)), " ")
-	if !strings.ContainsFunc(name, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsNumber(r) }) {
+	if !strings.ContainsFunc(name, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }) {
 		return ""
 	}
 	return name
+}
+
+// quoted is a name between the marks a language writes one between.
+var quoted = map[*Words]string{
+	&en: "\"{name}\"",
+	&de: "„{name}“",
+	&es: "«{name}»",
+	&fr: "« {name} »",
+	&it: "«{name}»",
+	&nl: "\"{name}\"",
+	&pl: "„{name}”",
+	&pt: "«{name}»",
+}
+
+var quotedVariant = map[Lang]string{
+	"pt-BR": "\"{name}\"",
+	"ar":    "\"{name}\"",
+	"az":    "\"{name}\"",
+	"bg":    "„{name}“",
+	"bn":    "\"{name}\"",
+	"ca":    "«{name}»",
+	"cs":    "„{name}“",
+	"dv":    "\"{name}\"",
+	"el":    "«{name}»",
+	"et":    "„{name}”",
+	"he":    "\"{name}\"",
+	"hi":    "\"{name}\"",
+	"hr":    "„{name}“",
+	"hu":    "„{name}”",
+	"hy":    "«{name}»",
+	"id":    "\"{name}\"",
+	"ja":    "「{name}」",
+	"ka":    "„{name}“",
+	"km":    "\"{name}\"",
+	"ko":    "\"{name}\"",
+	"lo":    "\"{name}\"",
+	"lt":    "„{name}“",
+	"lv":    "„{name}”",
+	"mk":    "„{name}“",
+	"mn":    "\"{name}\"",
+	"ne":    "\"{name}\"",
+	"ro":    "„{name}”",
+	"si":    "\"{name}\"",
+	"sk":    "„{name}“",
+	"sl":    "„{name}“",
+	"sq":    "\"{name}\"",
+	"sr":    "„{name}“",
+	"ta":    "\"{name}\"",
+	"tg":    "«{name}»",
+	"th":    "\"{name}\"",
+	"tk":    "\"{name}\"",
+	"tr":    "\"{name}\"",
+	"ur":    "\"{name}\"",
+	"vi":    "\"{name}\"",
+	"zh":    "「{name}」",
+}
+
+// inMarks is named between w's own marks, so what's a name and what KIFF says are told apart; "" where either is missing.
+func (w *Words) inMarks(name string) string {
+	line, name := heldLine(quoted, quotedVariant, w), named(name)
+	if line == "" || name == "" {
+		return ""
+	}
+	return strings.Replace(line, "{name}", name, 1)
 }

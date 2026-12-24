@@ -13,6 +13,7 @@ import (
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -48,8 +49,8 @@ func connectsRefusal(cs []agentdrafts.Connect, plan draftPlan, worded bool) (int
 
 // connectionLines are the lines for the connections a draft's approval makes, one for each, by the names its tools go by;
 // nil when KIFF can't word one of them. They're drawn from cs, which the draft's version holds, so what's read is what's
-// signed.
-func connectionLines(cs []agentdrafts.Connect, titles map[string]string, w *words.Words) []map[string]any {
+// signed. The app is the one KIFF holds for those tools (appOf); classes are the account's tools'.
+func connectionLines(cs []agentdrafts.Connect, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	out := make([]map[string]any, 0, len(cs))
 	for _, c := range cs {
 		names, alike := make([]string, len(c.Tools)), map[string]int{}
@@ -62,13 +63,26 @@ func connectionLines(cs []agentdrafts.Connect, titles map[string]string, w *word
 				names[i] += " · " + cardwords.ToolWords(tool) // as the Card's own lines tell two apart
 			}
 		}
-		line := w.Connects(strings.TrimSpace(c.App), strings.TrimSpace(c.Account), strings.Join(names, w.ListSep))
+		line := w.Connects(appOf(c.Tools, classes), strings.TrimSpace(c.App), strings.TrimSpace(c.Account), strings.Join(names, w.ListSep))
 		if line == "" {
 			return nil
 		}
 		out = append(out, map[string]any{"group": cardlines.GoesAhead, "category": "connection", "words": line})
 	}
 	return out
+}
+
+// appOf is the app KIFF holds for tools, by its name for people, or "" where it holds none for one of them, or two.
+func appOf(tools []string, classes map[string]tooloutcome.ToolClass) string {
+	app := ""
+	for i, tool := range tools {
+		tc, _ := toolClassOf(classes, tool)
+		if i > 0 && tc.AppName != app {
+			return ""
+		}
+		app = tc.AppName
+	}
+	return app
 }
 
 // connectsKey carries a submit's connections to newDraft.
