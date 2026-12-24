@@ -652,10 +652,11 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id, err := IdentityFrom(r.Context())
 		if err == nil && len(id.DeviceKey) > 0 {
+			verified := false
 			if p.goOn != nil {
 				held := &goOnWriter{ResponseWriter: w}
 				method, path, ctx := r.Method, r.URL.Path, r.Context()
-				defer held.end(func() string { return p.goOn(ctx, id, method, path) })
+				defer held.end(func() string { return p.goOn(ctx, id, method, path, verified) })
 				w = held
 			}
 			with, signed, ok := p.phoneAllowed(w, r, id)
@@ -663,6 +664,7 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 				return
 			}
 			if signed {
+				verified = true
 				r = r.WithContext(WithSignedWith(r.Context(), with))
 				if !p.closeAsk(w, r, id, with) {
 					return

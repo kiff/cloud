@@ -24,8 +24,9 @@ const (
 )
 
 // GoOn says how id can go on with KIFF's own route for method and path, or "" when nobody can say: an unread device, a route
-// that wants no signature.
-type GoOn func(ctx context.Context, id Identity, method, path string) string
+// that wants no signature. signed: the refused request came signed, and KIFF verified it, so the same signature again is no way
+// on.
+type GoOn func(ctx context.Context, id Identity, method, path string, signed bool) string
 
 // WithGoOn has every refusal for want of a signature say how to go on.
 func (p *RoutePolicy) WithGoOn(goOn GoOn) *RoutePolicy {

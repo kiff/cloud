@@ -33,7 +33,7 @@ func TestOnlyARefusalForWantOfASignatureGainsTheWord(t *testing.T) {
 			w.WriteHeader(c.status)
 			_, _ = io.WriteString(w, c.body)
 		})
-		p := DefaultRoutePolicy().WithGoOn(func(context.Context, Identity, string, string) string { return GoOnAsk })
+		p := DefaultRoutePolicy().WithGoOn(func(context.Context, Identity, string, string, bool) string { return GoOnAsk })
 		req := httptest.NewRequest(http.MethodGet, "/v1/me/mandates", nil)
 		rec := httptest.NewRecorder()
 		p.Wrap(inner).ServeHTTP(rec, req.WithContext(WithIdentity(req.Context(), Identity{Tenant: "t", DeviceKey: []byte{1}})))

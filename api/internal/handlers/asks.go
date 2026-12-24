@@ -675,12 +675,14 @@ var askedPlatforms = map[string]bool{"ios": true, "android": true}
 var errNoPhone = errors.New("no phone to ask")
 
 // GoOn says how a device goes on with an act that KIFF refused for want of a signature (auth.GoOn).
-func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path string) string {
+func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path string, signed bool) string {
 	act, ok := signedroutes.Of(signedroutes.ServiceKIFF, method, path)
 	if !ok || id.IsVoice() {
 		return ""
 	}
-	if act.By == signedroutes.ByDevice || !id.ViewOnly() && (len(id.ApprovalKey) > 0 || id.ApprovalMode == auth.ApprovalModePasskey) {
+	// Its device key signs these, unless it just did and was refused for something else: a computer whose phone is gone.
+	byDevice := act.By == signedroutes.ByDevice || act.By == signedroutes.ByEither
+	if byDevice && !signed || !id.ViewOnly() && (len(id.ApprovalKey) > 0 || id.ApprovalMode == auth.ApprovalModePasskey) {
 		return auth.GoOnSign
 	}
 	computer, err := h.devices.Get(ctx, id.DeviceID)
@@ -692,6 +694,8 @@ func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path s
 	case errors.Is(err, errNoPhone):
 		return auth.GoOnAddPhone
 	case err != nil:
+		return ""
+	case act.Ask.Is(signedroutes.AskOwn):
 		return ""
 	case !act.Ask.Is(signedroutes.AskYes):
 		return auth.GoOnOnPhone

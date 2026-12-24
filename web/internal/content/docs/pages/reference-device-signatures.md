@@ -258,6 +258,9 @@ a signature (`view_only`, `approval_key_required`, `critical_key_required`,
 | `not_yet` | may be asked, and the app on their phone doesn't show it yet: it's done on the phone |
 | `on_phone` | is never asked for from a computer: it's done on the phone |
 
+A device that can't approve, whose own signature was taken and whose request is still refused,
+isn't told `sign` again.
+
 An app reads `go_on` and keeps no list of its own. With no `go_on`, KIFF couldn't tell, and
 the app says only that the act didn't go through. An ask can still be refused for what its
 body says, `400 not_askable`.

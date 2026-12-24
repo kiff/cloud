@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
@@ -45,7 +46,7 @@ func TestEveryRefusalForWantOfASignatureSaysHowToGoOn(t *testing.T) {
 		}
 		want := auth.GoOnOnPhone
 		switch {
-		case route.By == signedroutes.ByDevice:
+		case route.By == signedroutes.ByDevice, route.By == signedroutes.ByEither:
 			want = auth.GoOnSign
 		// No hold of that id waits here, so there's nothing to ask for.
 		case strings.HasSuffix(route.Pattern, "/approve-once"):
@@ -132,5 +133,49 @@ func TestGivingBackIsAskedOfAPhoneThatDrawsItAndAsNothingElse(t *testing.T) {
 	open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now)
 	if err != nil || len(open) != 1 || open[0].Path != "/v1/resume" || open[0].BodySHA256 != asks.BodySHA256(nil) {
 		t.Fatalf("what the phone reads: %+v %v", open, err)
+	}
+}
+
+// Invariant: a computer that signed and was refused is never told to sign
+// Category: ux
+// Attack: its phone was removed, or it holds no approval key: it signs its ask, a re-link, a first approval key, is refused, and would sign again for ever
+// Refused: it's told to add a phone, and with a phone nothing that isn't so
+func TestAComputerThatSignedAndWasRefusedIsNotToldToSign(t *testing.T) {
+	for name, c := range map[string]struct {
+		mode    string
+		removed bool
+		want    map[string]any
+	}{
+		"its phone removed": {auth.ApprovalModeView, true, map[string]any{"/v1/me/asks": auth.GoOnAddPhone, "/v1/me/device/relink": auth.GoOnAddPhone, "/v1/me/device/approval-key": auth.GoOnAddPhone}},
+		"its phone there":   {auth.ApprovalModePhone, false, map[string]any{"/v1/me/device/relink": auth.GoOnOnPhone, "/v1/me/device/approval-key": auth.GoOnOnPhone}},
+	} {
+		r := newAskRig(t)
+		key := newPhoneRig(t)
+		computer := key.on(mac())
+		computer.ApprovalMode, computer.DeviceSessionID, computer.Method = c.mode, "ses_1", auth.MethodDeveloper
+		if c.removed {
+			if err := r.devices.Revoke(t.Context(), askPhone, r.now); err != nil {
+				t.Fatal(err)
+			}
+		}
+		h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings)
+		NewDeviceAuthHandler(r.sess, WithDeviceStore(r.devices)).RegisterAuthenticated(r.mux)
+		policed := auth.DefaultRoutePolicy().WithGoOn(h.GoOn).Wrap(r.mux)
+		for path, want := range c.want {
+			signature := map[string]string{auth.DeviceSignatureHeader: key.signedRequest(computer.Tenant, http.MethodPost, path, "{}", time.Now())}
+			rr := serve(policed, computer, http.MethodPost, path, "{}", signature)
+			out := map[string]any{}
+			_ = json.Unmarshal(rr.Body.Bytes(), &out)
+			if rr.Code != http.StatusForbidden || out["error"] != "view_only" || out["go_on"] != want {
+				t.Errorf("%s, %s signed: %d %v, want go_on %v", name, path, rr.Code, out, want)
+			}
+			// Not signed, its own signature is the way on.
+			rr = serve(policed, computer, http.MethodPost, path, "{}", nil)
+			out = map[string]any{}
+			_ = json.Unmarshal(rr.Body.Bytes(), &out)
+			if rr.Code != http.StatusForbidden || out["go_on"] != auth.GoOnSign {
+				t.Errorf("%s, %s unsigned: %d %v", name, path, rr.Code, out)
+			}
+		}
 	}
 }
