@@ -134,6 +134,8 @@ func init() {
 		PerMonthBuys:          func(amount string) string { return "tot " + amount + " in elke periode van 30 dagen" },
 		BuysAloneUpTo:         func(amount string) string { return "Koopt tot " + amount + " per aankoop zonder het je te vragen" },
 		PurchasePastAsks:      "boven een van deze grenzen vraagt het je elke keer",
+		PurchaseNewShop:       "de eerste keer bij een winkel waar je nog niet hebt gekocht, vraagt het je",
+		PurchaseOwnStop:       "boven de eigen veiligheidsgrens van KIFF voor de dag vraagt het je",
 		PurchaseOverRefusedAt: func(amount string) string { return "een aankoop boven " + amount + " wordt geweigerd" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {
