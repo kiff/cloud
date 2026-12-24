@@ -140,10 +140,12 @@ func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentd
 		one := d
 		one.Suggested, _ = json.Marshal([]ruleMark{m})
 		of := marksOf(one)
-		shown := func(action string, limits []cardrules.Limit) bool {
+		shown := func(action string, limits []markedLimit) bool {
 			i := slices.IndexFunc(held, func(t heldTool) bool { return strings.EqualFold(t.Action, action) })
-			return i >= 0 && !slices.ContainsFunc(limits, func(l cardrules.Limit) bool {
-				return !slices.ContainsFunc(held[i].Limits, func(x heldLimit) bool { return sameFigure(x.Limit, l) })
+			return i >= 0 && !slices.ContainsFunc(limits, func(l markedLimit) bool {
+				return !slices.ContainsFunc(held[i].Limits, func(x heldLimit) bool {
+					return sameFigure(x.Limit, l.Limit) && slices.Equal(l.tools, countedTools(append([]string{action}, x.With...)...))
+				})
 			})
 		}
 		ok := len(of.tools)+len(of.limits) > 0
@@ -151,9 +153,7 @@ func (h *MandatesHandler) marksUnheld(r *http.Request, tenantID string, d agentd
 			ok = ok && shown(action, nil)
 		}
 		for action, limits := range of.limits {
-			for _, l := range limits {
-				ok = ok && shown(action, []cardrules.Limit{l.Limit})
-			}
+			ok = ok && shown(action, limits)
 		}
 		if !ok {
 			name := m.Tool
@@ -182,9 +182,22 @@ type markedRules struct {
 	limits map[string][]markedLimit
 }
 
+// markedLimit is one, with the tools it counts, lowercase and in order: two limits of one figure may differ in those alone,
+// a tool's own and one it shares.
 type markedLimit struct {
 	cardrules.Limit
-	mark figureMark
+	tools []string
+	mark  figureMark
+}
+
+// countedTools are tools as a limit's are compared.
+func countedTools(tools ...string) []string {
+	out := make([]string, len(tools))
+	for i, t := range tools {
+		out[i] = strings.ToLower(t)
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // figureMark is what's said of whose idea a figure was: nothing (the owner's own figure), the owner's words it's from, or that
@@ -237,25 +250,36 @@ func marksOf(d agentdrafts.D) markedRules {
 				continue
 			}
 			for _, r := range rules {
-				if r.Tool == m.Tool && r.On == m.On && *m.Limit < len(r.Limits) {
-					out.limits[action] = append(out.limits[action], markedLimit{r.Limits[*m.Limit], figureMark{words: m.Words, suggested: m.Words == ""}})
+				if r.Tool != m.Tool || r.On != m.On || *m.Limit >= len(r.Limits) {
+					continue
 				}
+				l := markedLimit{Limit: r.Limits[*m.Limit], tools: []string{a.Action}, mark: figureMark{words: m.Words, suggested: m.Words == ""}}
+				for _, other := range l.With {
+					for _, b := range actions {
+						if b.Tool == other.Tool && (other.On == "" || b.On == other.On) {
+							l.tools = append(l.tools, b.Action)
+						}
+					}
+				}
+				l.tools = countedTools(l.tools...)
+				out.limits[action] = append(out.limits[action], l)
 			}
 		}
 	}
 	return out
 }
 
-// of is what's said of l, a figure read from a Card, whose tools are actions: the mark is under the one whose rule says it.
-func (m markedRules) of(l cardrules.Limit, actions ...string) figureMark {
-	for _, a := range actions {
-		for _, x := range m.limits[strings.ToLower(a)] {
-			if sameFigure(x.Limit, l) {
-				return x.mark
+// of is what's said of l, a figure read from a Card that counts tools: of that figure over those tools, and of no other.
+func (m markedRules) of(l cardrules.Limit, tools ...string) (mark figureMark) {
+	counts := countedTools(tools...)
+	for _, a := range counts {
+		for _, x := range m.limits[a] {
+			if sameFigure(x.Limit, l) && slices.Equal(x.tools, counts) {
+				mark = mark.with(x.mark)
 			}
 		}
 	}
-	return figureMark{}
+	return mark
 }
 
 // markHeld marks what the Cards hold.

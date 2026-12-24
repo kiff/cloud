@@ -19,7 +19,7 @@ func init() {
 		},
 		PhoneClaimName:    "Obtenir un numéro de téléphone",
 		Suggested:         func(term string) string { return "Suggestion de Coach : " + term },
-		FromWords:         func(quote, term string) string { return "Vos mots " + quote + " : " + term },
+		FromWords:         func(quote, term string) string { return "Vos mots " + quote + "\u00a0: " + term },
 		PhoneReleaseName:  "Rendre un numéro de téléphone",
 		LabelSep:          " : ",
 		ListSep:           ", ",

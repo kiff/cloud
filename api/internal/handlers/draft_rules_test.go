@@ -493,6 +493,66 @@ func TestAFigureSaidInWordsIsSignedBesideThem(t *testing.T) {
 	}
 }
 
+// Invariant: what's said of a figure is said of the tools it counts, and of no other limit with the same figure
+// Category: truth, and the yes
+// Attack: "never over fifty a day" is their word for refunds, and fifty a day over refunds and invoices together is the assistant's
+// Refused: in either order the shared line is the assistant's idea, with no quote beside it, and theirs is theirs
+func TestAQuoteStandsBesideItsOwnLimitAlone(t *testing.T) {
+	pays := tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"}
+	yaml := strings.ReplaceAll(rulesYAML, "post_message", "send_invoice")
+	money := strings.Index(yaml, "  - name: send_invoice")
+	yaml = yaml[:money] + strings.Replace(yaml[money:], "    required_permissions", "    parameters:\n      - {name: amount, type: int, min: 1, unit: EUR, scale: 2}\n    required_permissions", 1)
+	r := newDraftRigOn(t, stubDomainSource{yaml: yaml}, WithMandatesToolTitles(classedTools{"refund_charge": pays, "send_invoice": pays}))
+	day := func(with ...any) map[string]any {
+		l := map[string]any{"of": "sum(amount)", "most": 5000, "currency": "EUR", "window": "calendar_day", "past": "refused"}
+		if len(with) > 0 {
+			l["with"] = with
+		}
+		return l
+	}
+	own, shared := day(), day(map[string]any{"tool": "send_invoice"})
+	for _, ownFirst := range []bool{true, false} {
+		for _, quoteFirst := range []bool{true, false} {
+			limits, at := []any{own, shared}, 0
+			if !ownFirst {
+				limits, at = []any{shared, own}, 1
+			}
+			marks := []any{map[string]any{"tool": "refund_charge", "limit": at, "words": "never over fifty a day"}, map[string]any{"tool": "refund_charge", "limit": 1 - at}}
+			if !quoteFirst {
+				slices.Reverse(marks)
+			}
+			rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/preview", map[string]any{"agent_id": "rae", "label": "Rae", "suggested": marks,
+				"rules":   []any{map[string]any{"tool": "refund_charge", "each_call": "runs", "limits": limits}, map[string]any{"tool": "send_invoice", "each_call": "runs"}},
+				"actions": []any{map[string]any{"tool": "refund_charge", "action": "refund_charge"}, map[string]any{"tool": "send_invoice", "action": "send_invoice"}}})
+			var out struct {
+				Lines []map[string]any `json:"category_lines"`
+				Holds []map[string]any `json:"holds"`
+			}
+			if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+				t.Fatalf("own first %v, quote first %v: %d %s", ownFirst, quoteFirst, rr.Code, rr.Body)
+			}
+			var said []string
+			for _, l := range out.Lines {
+				if words := fmtAny(l["words"]); strings.Contains(words, "€50 in total") {
+					said = append(said, words)
+				}
+			}
+			slices.Sort(said)
+			if want := []string{"Coach's suggestion: refund charge, send invoice: €50 in total a day, then calls are refused",
+				`Your words "never over fifty a day": refund charge: €50 in total a day, then calls are refused`}; !slices.Equal(said, want) {
+				t.Errorf("own first %v, quote first %v: %q", ownFirst, quoteFirst, said)
+			}
+			for _, h := range out.Holds {
+				for _, l := range jsonObjects(h["limits"]) {
+					if (l["with"] != nil) != (l["suggested"] == true) {
+						t.Errorf("own first %v, quote first %v: %v holds %v", ownFirst, quoteFirst, h["action"], l)
+					}
+				}
+			}
+		}
+	}
+}
+
 // Invariant: a mark is shown, or refused by name
 // Category: truth, and the yes
 // Attack: a figure spelled with a space is marked, its Card spells it without, and the line reads as its owner's own

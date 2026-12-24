@@ -1742,7 +1742,7 @@ var emailCardLinesRest = map[string]EmailLines{
 		"PhoneRelease":          "Враќањето на {0} те прашува секој пат и не може да се поништи.",
 		"PhoneClaimName":        "Добивање телефонски број",
 		"Suggested":             "Предлог од Coach: {0}",
-		"FromWords":             "Твоите зборови {0}: {1}",
+		"FromWords":             "Вашите зборови {0}: {1}",
 		"PhoneReleaseName":      "Враќање телефонски број",
 		"EachCallRefused":       "Секој повик се одбива",
 		"GroupGoesAhead":        "продолжува без да прашува",

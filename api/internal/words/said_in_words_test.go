@@ -21,7 +21,7 @@ func TestAFigureSaidInWordsStandsBesideThem(t *testing.T) {
 		if strings.Count(line, "three times a day") != 1 || !strings.HasSuffix(line, term) || line == w.Suggested(term) {
 			t.Errorf("%s: %q", l, line)
 		}
-		if english := w.Suggested(term) == Of(EN).Suggested(term); l != EN && !english && line == Of(EN).SaidInWords("three times a day", term) {
+		if w != Of(EN) && line == Of(EN).SaidInWords("three times a day", term) {
 			t.Errorf("%s: it's English", l)
 		}
 		for _, sly := range []string{"three\ntimes a day", "three\u202e times\u2069 a day", "\"three” times» a day\"", "three: times; a (day)"} {
