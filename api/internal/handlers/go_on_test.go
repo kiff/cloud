@@ -1,0 +1,136 @@
+package handlers
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/asks"
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/signedroutes"
+)
+
+// refused is what KIFF's policy answers id for route, unsigned, with how to go on.
+func (r *askRig) refused(id auth.Identity, route string) (int, map[string]any) {
+	r.t.Helper()
+	method, path, _ := strings.Cut(route, " ")
+	path = strings.NewReplacer("{proposal}", "p_1", "{subject}", "s_1", "{id}", "x_1").Replace(path)
+	// Behind the policy, a handler that still wants the approval key, as those that check for themselves do.
+	inner := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "approval_key_required", "detail": "kept"})
+	})
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithPairings(r.pairings)
+	req := httptest.NewRequest(method, path, bytes.NewReader(nil))
+	rec := httptest.NewRecorder()
+	auth.DefaultRoutePolicy().WithGoOn(h.GoOn).Wrap(inner).ServeHTTP(rec, req.WithContext(auth.WithIdentity(req.Context(), id)))
+	out := map[string]any{}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+		r.t.Fatalf("%s: %q: %v", route, rec.Body.String(), err)
+	}
+	return rec.Code, out
+}
+
+// Invariant: whoever is refused for want of a signature is told how to go on, for every route there is
+// Category: ux
+// Attack: a computer that can't sign walks every signed route; one of them ends with no way on
+// Refused: each 403 carries go_on, as the route's own line says
+func TestEveryRefusalForWantOfASignatureSaysHowToGoOn(t *testing.T) {
+	r := newAskRig(t)
+	for _, route := range signedroutes.All {
+		if route.Service != signedroutes.ServiceKIFF {
+			continue
+		}
+		want := auth.GoOnOnPhone
+		switch {
+		case route.By == signedroutes.ByDevice:
+			want = auth.GoOnSign
+		// No hold of that id waits here, so there's nothing to ask for.
+		case strings.HasSuffix(route.Pattern, "/approve-once"):
+		case route.Ask.Drawn != "":
+			want = auth.GoOnNotYet
+		case route.Ask.Is(signedroutes.AskYes):
+			want = auth.GoOnAsk
+		}
+		code, got := r.refused(mac(), route.Pattern)
+		if code != http.StatusForbidden || got["go_on"] != want || got["error"] == nil {
+			t.Errorf("%s: %d %v, want go_on %q", route.Pattern, code, got, want)
+		}
+	}
+}
+
+// Invariant: what a refusal says is so for this person's devices, and nothing is said that wasn't read
+// Category: ux
+// Attack: a phone that holds the key, a computer whose phone is gone, a device nobody knows
+// Refused: sign, add a phone, and silence
+func TestHowToGoOnFollowsThePersonsOwnDevices(t *testing.T) {
+	r := newAskRig(t)
+	if _, got := r.refused(phone(), "POST /v1/resume"); got["go_on"] != auth.GoOnSign {
+		t.Errorf("the phone that signs: %v", got)
+	}
+	if err := r.devices.SetSays(t.Context(), askPhone, true, true, []string{"resume"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, got := r.refused(mac(), "POST /v1/resume"); got["go_on"] != auth.GoOnAsk {
+		t.Errorf("a phone that draws it: %v", got)
+	}
+	if _, got := r.refused(mac(), "POST /v1/me/did-this-happen/{proposal}"); got["go_on"] != auth.GoOnNotYet {
+		t.Errorf("a phone that draws another: %v", got)
+	}
+	unknown := mac()
+	unknown.DeviceID = "dev_nope"
+	if code, got := r.refused(unknown, "POST /v1/resume"); code != http.StatusForbidden || got["go_on"] != nil {
+		t.Errorf("a device nobody knows: %d %v", code, got)
+	}
+	if err := r.devices.Revoke(t.Context(), askPhone, r.now); err != nil {
+		t.Fatal(err)
+	}
+	for _, route := range []string{"POST /v1/resume", "POST /v1/me/pairings"} {
+		if _, got := r.refused(mac(), route); got["go_on"] != auth.GoOnAddPhone {
+			t.Errorf("%s with its phone removed: %v", route, got)
+		}
+	}
+}
+
+// Invariant: resuming, and "No" to "Did this happen?", are asked only of a phone that shows them, as exactly that
+// Category: authority
+// Attack: a computer asks a phone that can't draw it; asks "Yes", both answers at once, or a resume with something beside it
+// Refused: not_askable, and no ask opens
+func TestGivingBackIsAskedOfAPhoneThatDrawsItAndAsNothingElse(t *testing.T) {
+	r := newAskRig(t)
+	computer := mac()
+	ask := func(path, body string) (int, map[string]any) {
+		return r.do(&computer, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://api.kiff.test" + path, "body": body})
+	}
+	const no = `{"answer":"no"}`
+	for path, body := range map[string]string{"/v1/resume": "", "/v1/agents/agt_1/resume": "", "/v1/me/did-this-happen/p_1": no} {
+		if code, got := ask(path, body); code != http.StatusBadRequest || got["error"] != "not_askable" || got["go_on"] != auth.GoOnNotYet {
+			t.Errorf("%s of a phone that doesn't draw it: %d %v", path, code, got)
+		}
+	}
+	reader := phone()
+	if code, got := r.do(&reader, "", "GET", "/v1/me/asks?for=me&says=who_asks&says=resume&says=did_happen&says=anything", nil); code != http.StatusOK {
+		t.Fatalf("the phone's read: %d %v", code, got)
+	}
+	if d, err := r.devices.Get(t.Context(), askPhone); err != nil || len(d.Draws) != 2 {
+		t.Fatalf("kept of what the phone says: %v %v", d.Draws, err)
+	}
+	for _, bad := range [][2]string{{"/v1/resume", "{}"}, {"/v1/agents/agt_1/resume", `{"all":true}`}, {"/v1/me/did-this-happen/p_1", ""},
+		{"/v1/me/did-this-happen/p_1", `{"answer":"yes"}`}, {"/v1/me/did-this-happen/p_1", `{"answer":"no","happened":true}`}, {"/v1/me/did-this-happen/p_1/check", no}} {
+		if code, got := ask(bad[0], bad[1]); code != http.StatusBadRequest || got["error"] != "not_askable" {
+			t.Errorf("%v: %d %v", bad, code, got)
+		}
+	}
+	if open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now); err != nil || len(open) != 0 {
+		t.Fatalf("asks opened: %v %v", open, err)
+	}
+	if code, got := ask("/v1/resume", ""); code != http.StatusCreated {
+		t.Fatalf("a resume, of a phone that draws it: %d %v", code, got)
+	}
+	open, err := r.store.OpenFor(t.Context(), askTenant, askPhone, r.now)
+	if err != nil || len(open) != 1 || open[0].Path != "/v1/resume" || open[0].BodySHA256 != asks.BodySHA256(nil) {
+		t.Fatalf("what the phone reads: %+v %v", open, err)
+	}
+}

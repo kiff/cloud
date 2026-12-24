@@ -2,7 +2,12 @@
 // computer that can't sign may do about it. The route policy (auth) and a computer's asks (asks) both read it.
 package signedroutes
 
-import "strings"
+import (
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+)
 
 // The services whose routes want a person's signature.
 const (
@@ -28,22 +33,36 @@ const (
 	ByEither
 	// BySome: a signature for some requests only, which the handler tells apart.
 	BySome
-	// ByHandler: the handler, or another service, checks the signature itself. This policy asks for none.
+	// ByHandler: the route's own handler checks the signature, and the policy asks for none. planque's too, which checks the
+	// phone through KIFF's device verify.
 	ByHandler
+	// ByCheck: another service's route, which has KIFF check the signature (POST /v1/me/device-signature).
+	ByCheck
 )
 
 // AskWord is what a computer that can't sign may do about a route.
-type AskWord int
+type AskWord struct {
+	may int
+	// Drawn, on a route that may be asked for, is the act a phone's app has to say it draws (says=<act> on its reads) before a
+	// computer asks it: a phone people have today gets no request it can't show. "" for an act every phone that's asked draws.
+	Drawn string
+}
 
-const (
+var (
 	// AskOwn: the computer's own device key signs it, so nobody is asked.
-	AskOwn AskWord = iota + 1
+	AskOwn = AskWord{may: 1}
 	// AskYes: it may ask its person's phone for it.
-	AskYes
+	AskYes = AskWord{may: 2}
 	// AskNever: no ask may name it. A compromised computer must not get its phone to add a computer, a key or a person,
 	// change how anyone signs in, release the account's data, delete the account, or lift its own pause.
-	AskNever
+	AskNever = AskWord{may: 3}
 )
+
+// AskOnceDrawn is AskYes for a phone whose app says that it draws act.
+func AskOnceDrawn(act string) AskWord { return AskWord{may: AskYes.may, Drawn: act} }
+
+// Is reports whether the two words let a computer do the same, whatever a phone has to draw first.
+func (a AskWord) Is(b AskWord) bool { return a.may == b.may }
 
 // Route is a route that wants a person's signature, and what a computer may do about it.
 type Route struct {
@@ -62,7 +81,7 @@ type Route struct {
 var All = []Route{
 	// The owner's answer to "Did this happen?", behind the device's unlock.
 	// "No" to "Did this happen?" gives a Card its room back.
-	{ServiceKIFF, "POST /v1/me/did-this-happen/{proposal}", ByApproval, AskYes},
+	{ServiceKIFF, "POST /v1/me/did-this-happen/{proposal}", ByApproval, AskOnceDrawn("did_happen")},
 	// "Not sure": asking for help checking it decides nothing, so the
 	// device key alone takes it (kiff/tafs#498).
 	{ServiceKIFF, "POST /v1/me/did-this-happen/{proposal}/check", ByDevice, AskOwn},
@@ -96,8 +115,8 @@ var All = []Route{
 	// Resuming a halted agent, or the account, gives
 	// back its authority: behind Face ID. Halting only takes it away, so it
 	// is one tap, unsigned (PhoneSessionRules).
-	{ServiceKIFF, "POST /v1/agents/{id}/resume", ByApproval, AskYes},
-	{ServiceKIFF, "POST /v1/resume", ByApproval, AskYes},
+	{ServiceKIFF, "POST /v1/agents/{id}/resume", ByApproval, AskOnceDrawn("resume")},
+	{ServiceKIFF, "POST /v1/resume", ByApproval, AskOnceDrawn("resume")},
 	// Deleting the account, from the app (kiff/tafs#185, App Store Review
 	// Guideline 5.1.1(v)). The signature over this request, behind Face
 	// ID, is the handler's recent sign-in.
@@ -184,14 +203,14 @@ var All = []Route{
 
 	// tafs cloud's, checked through KIFF's device-signature, which closes the ask: switching to a version, going live, a
 	// trial installed.
-	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/switch", ByHandler, AskYes},
-	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/live", ByHandler, AskYes},
-	{ServiceTafs, "POST /v1/tafs/{taf}/trial/install", ByHandler, AskYes},
+	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/switch", ByCheck, AskYes},
+	{ServiceTafs, "POST /v1/tafs/{taf}/versions/{n}/live", ByCheck, AskYes},
+	{ServiceTafs, "POST /v1/tafs/{taf}/trial/install", ByCheck, AskYes},
 	// The account's data and the account itself.
-	{ServiceTafs, "POST /v1/me/data-export", ByHandler, AskNever},
-	{ServiceTafs, "POST /v1/account/delete", ByHandler, AskNever},
+	{ServiceTafs, "POST /v1/me/data-export", ByCheck, AskNever},
+	{ServiceTafs, "POST /v1/account/delete", ByCheck, AskNever},
 	// Coach's tools step at the gateway: only the control server's tools (asks.BatchAskable).
-	{ServiceGateway, "POST /v1/connections/batch", ByHandler, AskYes},
+	{ServiceGateway, "POST /v1/connections/batch", ByCheck, AskYes},
 	// A Coach connection's approval: planque's grant approve alone, its body the grant's and the profile's digests
 	// (asks.GrantApproveAskable). planque checks the phone through KIFF's device verify, so its asks close there.
 	{ServicePlanque, "POST /v1/accounts/{tenant}/grants/{id}/approve", ByHandler, AskYes},
@@ -217,4 +236,32 @@ func KIFFs(by ...SignedBy) []string {
 func (r Route) MethodAndPath() (method, path string) {
 	method, path, _ = strings.Cut(r.Pattern, " ")
 	return method, path
+}
+
+// Of is the route that service serves method and path with, or false for one that wants no signature.
+func Of(service, method, path string) (Route, bool) {
+	mux := http.NewServeMux()
+	for _, r := range All {
+		if r.Service == service {
+			mux.Handle(r.Pattern, http.NotFoundHandler())
+		}
+	}
+	_, pattern := mux.Handler(&http.Request{Method: method, URL: &url.URL{Path: path}, Host: "x"})
+	for _, r := range All {
+		if r.Service == service && r.Pattern == pattern {
+			return r, true
+		}
+	}
+	return Route{}, false
+}
+
+// DrawnActs are the acts a phone's app says it draws, each once: what KIFF keeps of what a phone says.
+func DrawnActs() []string {
+	var out []string
+	for _, r := range All {
+		if r.Ask.Drawn != "" && !slices.Contains(out, r.Ask.Drawn) {
+			out = append(out, r.Ask.Drawn)
+		}
+	}
+	return out
 }

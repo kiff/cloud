@@ -8,7 +8,7 @@ import (
 func wordsFor(word AskWord) []string {
 	var out []string
 	for _, r := range All {
-		if r.Ask == word {
+		if r.Ask.Is(word) {
 			out = append(out, r.Service+" "+r.Pattern)
 		}
 	}
@@ -87,10 +87,10 @@ func TestEverySignedRouteHasItsWord(t *testing.T) {
 			t.Errorf("%s: twice, or no route", name)
 		}
 		seen[name] = true
-		if r.By < ByDevice || r.By > ByHandler || r.Ask < AskOwn || r.Ask > AskNever {
+		if r.By < ByDevice || r.By > ByCheck || !r.Ask.Is(AskOwn) && !r.Ask.Is(AskYes) && !r.Ask.Is(AskNever) {
 			t.Errorf("%s: no word", name)
 		}
-		if r.Ask == AskOwn && r.By != ByDevice {
+		if r.Ask.Is(AskOwn) != (r.By == ByDevice) && !r.Ask.Is(AskNever) {
 			t.Errorf("%s: a computer's own key isn't enough for it, and it says so", name)
 		}
 	}

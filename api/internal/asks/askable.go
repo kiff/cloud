@@ -38,7 +38,7 @@ var Askable = routesWith(signedroutes.AskYes)
 func routesWith(word signedroutes.AskWord) []Route {
 	var out []Route
 	for _, r := range signedroutes.All {
-		if r.Ask == word {
+		if r.Ask.Is(word) {
 			method, path := r.MethodAndPath()
 			out = append(out, Route{Service: r.Service, Method: method, Path: path})
 		}
@@ -273,9 +273,10 @@ func CheckedService(method, uri string) string {
 	if strings.ContainsAny(uri, "?#") {
 		return ""
 	}
-	for _, s := range []string{ServiceTafs, ServiceGateway} {
-		if Matches(Askable, s, method, uri) {
-			return s
+	for _, r := range signedroutes.All {
+		if m, path := r.MethodAndPath(); r.By == signedroutes.ByCheck && r.Ask.Is(signedroutes.AskYes) &&
+			Matches([]Route{{Service: r.Service, Method: m, Path: path}}, r.Service, method, uri) {
+			return r.Service
 		}
 	}
 	return ""
@@ -381,3 +382,17 @@ func plainKey(key string) bool {
 	}
 	return true
 }
+
+// Resume and AnswerHappened are the askable routes that give back what their person had: a halt taken back, and "No" to "Did
+// this happen?", which gives a Card its room.
+var (
+	Resume         = []Route{{ServiceKIFF, http.MethodPost, "/v1/agents/{id}/resume"}, {ServiceKIFF, http.MethodPost, "/v1/resume"}}
+	AnswerHappened = []Route{{ServiceKIFF, http.MethodPost, "/v1/me/did-this-happen/{proposal}"}}
+)
+
+// ResumeAskable reports whether body is a resume's, which has none.
+func ResumeAskable(body []byte) bool { return len(body) == 0 }
+
+// AnswerHappenedAskable reports whether body answers "No", in the one way an ask may write it. "Yes" and "Not sure" need no
+// approval, so no phone is asked for them.
+func AnswerHappenedAskable(body []byte) bool { return string(body) == `{"answer":"no"}` }

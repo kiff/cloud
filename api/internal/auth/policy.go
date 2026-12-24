@@ -77,6 +77,8 @@ type RoutePolicy struct {
 	// with AskHeader, signed by its approval (WithAsks). Nil: no ask closes
 	// here.
 	asks AskCloser
+	// goOn says how a device refused for want of a signature goes on (WithGoOn). Nil: refusals say nothing of it.
+	goOn GoOn
 }
 
 // AskHeader names, on a phone's signed request, the ask of a computer it
@@ -650,6 +652,12 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id, err := IdentityFrom(r.Context())
 		if err == nil && len(id.DeviceKey) > 0 {
+			if p.goOn != nil {
+				held := &goOnWriter{ResponseWriter: w}
+				method, path, ctx := r.Method, r.URL.Path, r.Context()
+				defer held.end(func() string { return p.goOn(ctx, id, method, path) })
+				w = held
+			}
 			with, signed, ok := p.phoneAllowed(w, r, id)
 			if !ok {
 				return
