@@ -40,6 +40,9 @@ type rulesKept struct {
 	digest    string
 	actions   json.RawMessage
 	suggested json.RawMessage // nil: not said
+	// leftOut is what the agent is held to today and these rules say nothing of. It's answered to whoever sends them, and
+	// kept nowhere.
+	leftOut []cardrules.Left
 }
 
 // keptOf is the rules a stored draft keeps.
@@ -278,7 +281,7 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	}
 	raw, _ := json.Marshal(body.Rules)
 	actions, _ := json.Marshal(body.Actions)
-	kept := rulesKept{raw: raw, digest: digest, actions: actions}
+	kept := rulesKept{raw: raw, digest: digest, actions: actions, leftOut: h.leftOut(r, tenantID, agentID, from.Before, inForce, body, classes)}
 	// The assistant never says itself what was its idea: from its key, that's dropped, never kept as an answer.
 	if body.Suggested != nil && theirs {
 		if why := marksRefusal(*body.Suggested, body.Rules); why != "" {
@@ -315,6 +318,45 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		return r, nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", "these rules are the ones already in force")
 	}
 	return withRules(r, kept), cards, written.Ends, nil
+}
+
+// leftOut is each figure in force that the rules sent leave out (cardrules.LeftOut), then each tool that goes ahead by itself
+// today and would ask about every call by them, then each that has no rule now.
+func (h *MandatesHandler) leftOut(r *http.Request, tenantID, agentID string, before []cardrules.Held, inForce map[string]mandate.Mandate, body agentDraftBody, classes map[string]tooloutcome.ToolClass) []cardrules.Left {
+	out := cardrules.LeftOut(before, body.Rules, body.Actions)
+	for i, l := range out {
+		// A Card names no currency for a tool's own amount, and a rule that puts the figure back has to.
+		if tc := classes[l.Action]; l.Limit != nil && tc.Amount != "" && strings.EqualFold(l.Limit.Of, "sum("+tc.Amount+")") {
+			out[i].Limit.Currency = tc.AmountUnit
+		}
+	}
+	asks := func(action string) bool {
+		return slices.ContainsFunc(body.Actions, func(a cardrules.Action) bool {
+			return strings.EqualFold(a.Action, action) && slices.ContainsFunc(body.Rules, func(x cardrules.Rule) bool {
+				return x.Tool == a.Tool && (x.On == "" || x.On == a.On) && x.EachCall == cardrules.Asks
+			})
+		})
+	}
+	if len(inForce) > 0 {
+		for _, t := range h.heldByRules(r, tenantID, agentID, nil) {
+			if (t.EachCall == cardrules.Runs || t.EachCall == "some") && asks(t.Action) {
+				out = append(out, cardrules.Left{Action: t.Action, EachCall: t.EachCall})
+			}
+		}
+	}
+	var gone []string
+	for _, m := range inForce {
+		for _, g := range m.Grants {
+			if !slices.Contains(gone, g.Action) && !slices.ContainsFunc(body.Actions, func(a cardrules.Action) bool { return strings.EqualFold(a.Action, g.Action) }) {
+				gone = append(gone, g.Action)
+			}
+		}
+	}
+	slices.Sort(gone)
+	for _, a := range gone {
+		out = append(out, cardrules.Left{Action: a})
+	}
+	return out
 }
 
 // storedTools says whether an action is one of the account's tools as its contract has them now. Every one is where that can't
