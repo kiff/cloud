@@ -45,6 +45,10 @@ type API interface {
 	// permit targets for the caller's session, which it does only when they
 	// add or replace Coach's listed tools and change nothing else.
 	CoachGrant(ctx context.Context, key, contract string, targets []kiffapi.PermitTarget) (string, kiffapi.CoachGrantBefore, error)
+	// CoachGiven are the tools a job's signed yes gave Coach, not connected yet.
+	CoachGiven(ctx context.Context, key string) ([]string, error)
+	// CoachCards issues their Cards, and answers their ids.
+	CoachCards(ctx context.Context, key string) ([]string, error)
 }
 
 // Lister lists a remote server's tools.
@@ -63,6 +67,9 @@ type Handler struct {
 	// KIFF_PLANQUE_URLS): a tool on their host is a vendor's, never the
 	// account's control server, whichever is connected first.
 	RelayURLs []string
+	// CoachURL is where Coach's own tools are (KIFF_COACH_URL), for an account that has none yet: a job's signed yes connects
+	// them there and nowhere else. "" connects none that way.
+	CoachURL string
 	// ControlTransport is the secret the gateway's client sends the
 	// account's control server (gateway.ControlTransportHeader). A listing
 	// that echoes it, in its error or its tools, is redacted like the

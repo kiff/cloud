@@ -352,6 +352,10 @@ var PhoneSessionRules = []string{
 	// A grant for the gateway's two writes of Coach's listed tools, with no new
 	// signature, checked against the account's contract now (coach_grant.go).
 	"POST /v1/me/coach-grant",
+	// What a job's signed yes gave Coach, and the Cards for it: KIFF's own
+	// record says both, and the request says neither (draft_coach.go).
+	"GET /v1/me/coach-given",
+	"POST /v1/me/coach-given/cards",
 	// The account's record of every call (kiff/tafs#102): what a taf did,
 	// for the app's Activity and Record. Read only.
 	"GET /v1/me/activity",
@@ -964,8 +968,9 @@ var DefaultRules = map[string]membership.Capability{
 	// Another KIFF service asks whether the caller's phone signed a request
 	// it received: the gateway, connecting the account's control server
 	// (kiff/tafs#206), which only someone who may connect tools does.
-	"POST /v1/me/device-signature": membership.CapToolsConnect,
-	"POST /v1/me/coach-grant":      membership.CapToolsConnect,
+	"POST /v1/me/device-signature":  membership.CapToolsConnect,
+	"POST /v1/me/coach-grant":       membership.CapToolsConnect,
+	"POST /v1/me/coach-given/cards": membership.CapCardsManage,
 	// Setup's read Card, on the owner's approval of a connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads": membership.CapToolsConnect,
 	// Its preview for a re-ask, read by the person approving the connection.

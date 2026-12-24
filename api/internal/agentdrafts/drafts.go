@@ -148,6 +148,12 @@ type D struct {
 	// Suggested is what of its rules was the assistant's idea and not its owner's, as said on their own session (Mark): an
 	// empty list says nothing was. Nil until it's said, and a draft of rules isn't confirmed before.
 	Suggested json.RawMessage
+	// CoachGiven are the tools of Coach's own its confirm also gave, each as its person was shown it ([]contract.CoachGiven):
+	// what's ever connected on that yes. Nil for a yes to the job alone.
+	CoachGiven json.RawMessage
+	// CoachDoneAt is when those were connected and their Cards issued: the yes is carried out once, so what its person takes
+	// away later never comes back by it.
+	CoachDoneAt *time.Time
 	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
 	HandsTo []HandsTo
 	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
@@ -330,8 +336,9 @@ type Store interface {
 	Waiting(ctx context.Context, tenantID string, at time.Time) ([]D, error)
 	// Confirm moves a draft of this version, unexpired at `at`, to
 	// confirming by `by`, recording the Cards it will issue. A draft being
-	// tried is confirmed too (Install), and its trial ends then.
-	Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error)
+	// tried is confirmed too (Install), and its trial ends then. coach is
+	// what the same yes gave Coach (CoachGiven), or nil.
+	Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error)
 	// StartTrial moves a revision draft of this version, unexpired at
 	// `at`, to trying with its trial t; the draft can be confirmed until
 	// the trial's Cards lapse.
@@ -344,6 +351,14 @@ type Store interface {
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// CoachPending is the newest confirmed draft whose yes gave Coach tools that aren't all connected yet (CoachGiven,
+	// CoachDoneAt), or ErrNotFound. A job given up since still gave them: that yes was signed. One made before another was
+	// carried out gives nothing (CoachGivenSince), whenever it was confirmed: what its person took away since stays away.
+	CoachPending(ctx context.Context, tenantID string) (D, error)
+	// CoachGivenSince reports whether such a yes was carried out at made or later: a draft made then gives Coach nothing more.
+	CoachGivenSince(ctx context.Context, tenantID string, made time.Time) (bool, error)
+	// CoachDone says that every such yes of the account's, up to draft id's, is carried out.
+	CoachDone(ctx context.Context, tenantID, id string, at time.Time) error
 	// SignedNames is an account's tools by the names on the drafts their person confirmed.
 	SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error)
 	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
@@ -596,7 +611,7 @@ func (m *MemoryStore) Waiting(_ context.Context, tenantID string, at time.Time) 
 	return out, nil
 }
 
-func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error) {
+func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -615,9 +630,61 @@ func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role
 		d.Trial = endedTrial(d.Trial, EndedInstall, at)
 	}
 	d.Status, d.ConfirmedBy, d.ConfirmedRole, d.ConfirmedAt = Confirming, by, role, &when
-	d.CardIDs = append([]string(nil), cardIDs...)
+	d.CardIDs, d.CoachGiven = append([]string(nil), cardIDs...), coach
 	m.drafts[id] = d
 	return d, nil
+}
+
+// coachGave are the statuses of a draft whose confirmation went through, whatever became of its job since.
+var coachGave = []Status{Confirmed, Claimed, Discarding, Discarded}
+
+// CoachPending implements Store.
+func (m *MemoryStore) CoachPending(_ context.Context, tenantID string) (D, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out D
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && slices.Contains(coachGave, d.Status) && !m.coachGivenSince(tenantID, d.CreatedAt) && (out.ID == "" || d.ConfirmedAt.After(*out.ConfirmedAt)) {
+			out = d
+		}
+	}
+	if out.ID == "" {
+		return D{}, ErrNotFound
+	}
+	return out, nil
+}
+
+// CoachGivenSince implements Store.
+func (m *MemoryStore) CoachGivenSince(_ context.Context, tenantID string, made time.Time) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.coachGivenSince(tenantID, made), nil
+}
+
+func (m *MemoryStore) coachGivenSince(tenantID string, made time.Time) bool {
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachDoneAt != nil && !d.CoachDoneAt.Before(made) {
+			return true
+		}
+	}
+	return false
+}
+
+// CoachDone implements Store.
+func (m *MemoryStore) CoachDone(_ context.Context, tenantID, id string, at time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	last, ok := m.get(tenantID, id)
+	if !ok || last.ConfirmedAt == nil {
+		return ErrNotFound
+	}
+	for k, d := range m.drafts {
+		if d.TenantID == tenantID && d.CoachGiven != nil && d.CoachDoneAt == nil && d.ConfirmedAt != nil && !d.ConfirmedAt.After(*last.ConfirmedAt) {
+			d.CoachDoneAt = &at
+			m.drafts[k] = d
+		}
+	}
+	return nil
 }
 
 // Sign implements Store.

@@ -101,3 +101,14 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_at TIMEST
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS tool_names JSONB NULL;
 CREATE INDEX IF NOT EXISTS agent_drafts_tool_names_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
     WHERE tool_names IS NOT NULL;
+
+-- The tools of Coach's own that the draft's confirm also gave, each with the terms its person was shown: what's ever connected
+-- on that yes. NULL for a yes to the job alone, and for every draft confirmed before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_given JSONB NULL;
+-- When those were connected and their Cards issued: a yes is carried out once. NULL until then.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_done_at TIMESTAMPTZ NULL;
+CREATE INDEX IF NOT EXISTS agent_drafts_coach_pending_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
+    WHERE coach_given IS NOT NULL AND coach_done_at IS NULL;
+-- When Coach was last given its tools on an account: a card made before that gives them no more.
+CREATE INDEX IF NOT EXISTS agent_drafts_coach_done_idx ON cloud_meta.agent_drafts (tenant_id, coach_done_at)
+    WHERE coach_done_at IS NOT NULL;

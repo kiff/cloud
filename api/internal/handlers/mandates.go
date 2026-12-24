@@ -59,6 +59,8 @@ type MandatesHandler struct {
 	// cardPays says whether KIFF pays what an account's Cards decide by
 	// themselves in a currency (WithMandatesCardPays). Nil: for none.
 	cardPays func(tenant, currency string) bool
+	// coachTools has a job's card offer Coach's own tools too (WithMandatesCoachTools).
+	coachTools bool
 	// aloneStops, when set, keeps which Cards their owner stopped from
 	// buying by themselves (WithMandatesAloneStops).
 	aloneStops aloneStops

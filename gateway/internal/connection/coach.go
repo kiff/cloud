@@ -20,7 +20,10 @@ import (
 // tools on KIFF's fixed list (contract's coach.json) that the account gave
 // already, connected again as KIFF has them now, with no new signature. What
 // the account gave is what's connected: being on KIFF's list gives nothing,
-// so a tool added to it later is asked for. Each is checked as the batch
+// so a tool added to it later is asked for. With no connection named, it goes
+// on with what a job's one yes gave Coach (CoachGiven): KIFF writes those
+// itself, at its own address for them (Handler.CoachURL), then has their Cards
+// issued. The caller names no tool, address or term. Each is checked as the batch
 // checks one, and also:
 //   - its name is on the list, the account gave it, and it is that tool
 //     (tool == name), with the list's read mark;
@@ -55,6 +58,24 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		writeErr(w, http.StatusBadRequest, "the request body must be a JSON object with the documented fields")
 		return
 	}
+	// No connection named: go on with what a job's signed yes gave Coach (goOn).
+	goOn := len(req.Connections) == 0
+	if goOn {
+		signed, err := h.API.CoachGiven(r.Context(), c.key)
+		if err != nil {
+			h.fail(w, r, "connect coach", err)
+			return
+		}
+		if len(signed) == 0 {
+			writeJSON(w, http.StatusOK, map[string]any{"connected": []string{}, "already": []string{}, "replaced": []string{}, "cards": []string{}})
+			return
+		}
+		if h.CoachURL == "" || !gateway.OnControlHost(h.CoachURL) {
+			writeErr(w, http.StatusServiceUnavailable, "KIFF has no address for Coach's tools here")
+			return
+		}
+		req.Connections = coachAsWritten(signed, h.CoachURL)
+	}
 	if msg := checkBatch(req.Connections); msg != "" {
 		writeErr(w, http.StatusBadRequest, msg)
 		return
@@ -65,6 +86,9 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		return
 	}
 	home := coachHome(existing)
+	if goOn && home == "" {
+		home = h.CoachURL
+	}
 	if home == "" {
 		writeErr(w, http.StatusForbidden, "Coach's tools haven't been given on this account yet: give them once, with the device's approval")
 		return
@@ -88,7 +112,7 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		case one.Tool != one.Name:
 			writeErr(w, http.StatusForbidden, one.Name+" is connected only as the tool of that name")
 			return
-		case !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
+		case !goOn && !slices.ContainsFunc(existing, func(e Connection) bool { return e.Name == one.Name && e.URL == home && coachGiven(e) }):
 			writeErr(w, http.StatusForbidden, one.Name+" hasn't been given on this account, so it's given with the device's approval")
 			return
 		case one.ReadOnly != (listed.Kind == contract.CoachRead):
@@ -159,7 +183,27 @@ func (h *Handler) connectCoach(w http.ResponseWriter, r *http.Request, c caller)
 		replaced = []string{}
 	}
 	out := map[string]any{"connected": made, "already": kept, "replaced": replaced}
+	if goOn {
+		// Sent again, the tools are there already and this is what's left.
+		cards, err := h.API.CoachCards(r.Context(), c.key)
+		if err != nil {
+			h.fail(w, r, "issue coach's Cards", err)
+			return
+		}
+		out["cards"] = cards
+	}
 	writeJSON(w, status, out)
+}
+
+// coachAsWritten is what connects the tools a job's yes gave Coach, each whole as KIFF writes it: a caller names none of it.
+func coachAsWritten(signed []string, at string) []batchConnection {
+	out := make([]batchConnection, 0, len(signed))
+	for _, name := range signed {
+		listed, _ := contract.CoachListed(name)
+		out = append(out, batchConnection{createRequest: createRequest{Name: name, URL: at, Tool: name, Mode: string(gateway.ModeVerify), Audience: at, Control: true,
+			IdempotencyArg: contract.CoachOperationArg, ReadOnly: listed.Kind == contract.CoachRead}})
+	}
+	return out
 }
 
 // phoneApp is the app of a phone line's tool on tafs cloud's own host, for

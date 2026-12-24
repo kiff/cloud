@@ -32,6 +32,7 @@ import (
 	"maps"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"os"
 	"os/signal"
 	"slices"
@@ -109,6 +110,11 @@ import (
 	"github.com/kiff/cloud/api/internal/usage"
 )
 
+// envPlanqueSecret is the secret planque signs its own requests with, the
+// gateway's KIFF_PLANQUE_EVENT_SECRET. Empty: planque is given no key here
+// (handlers.PlanqueKeyHandler), and an app hands it over.
+const envPlanqueSecret = "KIFF_PLANQUE_EVENT_SECRET"
+
 // Env-var names the binary reads. Centralized so the help banner
 // and the .env.example stay in sync.
 const (
@@ -117,16 +123,16 @@ const (
 	// permits, comma separated, such as https://planque.kiff.dev: each
 	// confirms a halt. Empty: none to confirm with.
 	envPlanqueURLs = "KIFF_PLANQUE_URLS"
-	// envPlanqueSecret is the secret planque signs its own requests with, the
-	// gateway's KIFF_PLANQUE_EVENT_SECRET. Empty: planque is given no key here
-	// (handlers.PlanqueKeyHandler), and an app hands it over.
-	envPlanqueSecret = "KIFF_PLANQUE_EVENT_SECRET"
-	envDatabaseURL   = "KIFF_DATABASE_URL"
-	envAuthProv      = "KIFF_AUTH_PROVIDER"
-	envClerkSecret   = "CLERK_SECRET_KEY"
-	envDemoTenant    = "KIFF_DEMO_TENANT_ID"
-	envStubSubs      = "KIFF_STUB_SUBJECTS"
-	envLogFormat     = "KIFF_LOG_FORMAT"
+	// envCoachURL is where Coach's own tools are, on one of KIFF_CONTROL_HOSTS:
+	// a job's one yes offers them, and connects them there alone. Empty: no
+	// job's card offers them.
+	envCoachURL    = "KIFF_COACH_URL"
+	envDatabaseURL = "KIFF_DATABASE_URL"
+	envAuthProv    = "KIFF_AUTH_PROVIDER"
+	envClerkSecret = "CLERK_SECRET_KEY"
+	envDemoTenant  = "KIFF_DEMO_TENANT_ID"
+	envStubSubs    = "KIFF_STUB_SUBJECTS"
+	envLogFormat   = "KIFF_LOG_FORMAT"
 	// envAllowPrivateWebhooks is the dev escape hatch for the alert
 	// webhook SSRF guard. When true, alert targets may point
 	// at private/loopback addresses (local + integration testing).
@@ -664,6 +670,9 @@ func run() error {
 	// store's: a failure fails the boot, so a bad migration stops the rollout at
 	// its health check instead of serving live cards half wired. newRouter
 	// wires purchases only once it's applied.
+	if err := checkCoachURL(os.Getenv); err != nil {
+		return err
+	}
 	if _, err := cardPays(os.Getenv); err != nil {
 		return fmt.Errorf("%s: %w", envCardPaysTenants, err)
 	}
@@ -2075,7 +2084,11 @@ func newRouter(deps routerDeps) http.Handler {
 		// account's first consent gave Coach its tools: a grant for exactly
 		// the gateway's two writes, checked against the contract now.
 		if deps.domainSource != nil && deps.permitTargets != nil {
-			handlers.NewCoachGrantHandler(deps.signedRequests, deps.domainSource, deps.permitTargets).WithLogger(deps.logger).Register(authed)
+			grants := handlers.NewCoachGrantHandler(deps.signedRequests, deps.domainSource, deps.permitTargets).WithLogger(deps.logger)
+			if deps.agentDrafts != nil {
+				grants.WithSigned(handlers.CoachSigned(deps.agentDrafts), strings.TrimSpace(os.Getenv(envCoachURL)))
+			}
+			grants.Register(authed)
 		}
 		// The approval window (kiff/tafs#494): opened by the approval key,
 		// read and closed by the phone.
@@ -2693,6 +2706,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),
+			handlers.WithMandatesCoachTools(strings.TrimSpace(os.Getenv(envCoachURL)) != ""),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
 			handlers.WithMandatesStarts(deps.starts),
 			handlers.WithMandatesRunGrants(runGrants),
@@ -5217,4 +5231,21 @@ func draftAccountUnits(pool *pgxpool.Pool) handlers.AccountUnits {
 		return nil
 	}
 	return handlers.PostgresAccountUnits(pool)
+}
+
+// checkCoachURL refuses to start with an address for Coach's tools that isn't
+// on one of the platform's own control hosts: a yes to them couldn't be
+// carried out, since the gateway connects them nowhere else.
+func checkCoachURL(getenv func(string) string) error {
+	at := strings.TrimSpace(getenv(envCoachURL))
+	if at == "" {
+		return nil
+	}
+	u, err := url.Parse(at)
+	for _, raw := range strings.Split(getenv("KIFF_CONTROL_HOSTS"), ",") {
+		if host, herr := url.Parse(strings.TrimSpace(raw)); err == nil && herr == nil && u.Host != "" && u.Scheme == host.Scheme && strings.EqualFold(u.Host, host.Host) {
+			return nil
+		}
+	}
+	return fmt.Errorf("%s isn't on one of the platform's own control hosts (KIFF_CONTROL_HOSTS)", envCoachURL)
 }

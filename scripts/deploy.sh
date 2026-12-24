@@ -271,6 +271,17 @@ KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
 # Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
 # tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
+# Optional: where Coach's own tools are, one https address on one of those hosts. A new job's card then offers them, and its one
+# yes connects them there. "-" or unset: no card offers them.
+KIFF_COACH_URL="${KIFF_COACH_URL:-}"
+if [ "$KIFF_COACH_URL" = "-" ]; then KIFF_COACH_URL=""; fi
+if [ -n "$KIFF_COACH_URL" ]; then
+	coach_origin=$(printf '%s' "$KIFF_COACH_URL" | grep -Eo '^https://[A-Za-z0-9.:-]+' || true)
+	case ",$(printf '%s' "$KIFF_CONTROL_HOSTS" | tr -d ' ')," in
+	*",${coach_origin:-none},"* | *",${coach_origin:-none}/"*) ;;
+	*) fail "KIFF_COACH_URL isn't an https address on one of KIFF_CONTROL_HOSTS; refusing to deploy" 2 ;;
+	esac
+fi
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -658,6 +669,7 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_OPS_MONEY_SUBJECTS="${KIFF_OPS_MONEY_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
 KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
+KIFF_COACH_URL="${KIFF_COACH_URL}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -1033,6 +1045,7 @@ KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
 KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
+KIFF_COACH_URL=\${KIFF_COACH_URL}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
@@ -1126,6 +1139,7 @@ KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
+KIFF_COACH_URL=\${KIFF_COACH_URL}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
 KIFF_CLASSIFY_TEST_SECRET=\${classify_test_secret}
