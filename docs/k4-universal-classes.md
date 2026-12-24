@@ -384,7 +384,10 @@ the alias, unknown and closed. Nothing stored changes.
    **Somebody's reading is the other way to two.** A word in a name says nothing of what a call does (`LIST_ISSUES_BY_TEAM_ID`
    lists issues), so an app's table may list its tools that were read, one by one, and only look (`only_looks`, with what was
    read). On planque's grants, where the vendor marks it read-only, such a tool is `read` whatever its name says
-   (`onlyLooksAt`). Its row, if it has one, stands everywhere else. The list never names a tool whose row hands out a
+   (`onlyLooksAt`). Its row, if it has one, stands everywhere else. Each has its line in
+   `scripts/look_fields/looks.tsv`: where its vendor publishes what the call answers, or, where it publishes nothing a program
+   reads, the page that two people read. `look_fields.py` prints the fields of that answer that can hold an address or a
+   secret and that the row doesn't name. Whoever puts a look on the list runs it first. The list never names a tool whose row hands out a
    key, changes something, moves money, deletes, or changes class by what a call sends: the tables don't load. One whose row
    hands out a link may be on it, if the row says where in its answer that link is: the fields the vendor's reference puts it
    in (`link_in`), or a link signed the way a published format says (`link_signed`). There planque leaves it out by what the
