@@ -387,7 +387,9 @@ the alias, unknown and closed. Nothing stored changes.
    (`onlyLooksAt`). Its row, if it has one, stands everywhere else. Each has its line in
    `scripts/look_fields/looks.tsv`: where its vendor publishes what the call answers, or, where it publishes nothing a program
    reads, the page that two people read. `look_fields.py` prints the fields of that answer that can hold an address or a
-   secret and that the row doesn't name. Whoever puts a look on the list runs it first. The list never names a tool whose row hands out a
+   secret and that the row doesn't name. Whoever puts a look on the list runs it first. A look
+   whose link planque leaves out goes on it only once planque's pinned copy has the row that says where
+   (`testdata/planque-leaves-out.tsv`): the row first, then planque's pin, then the list. The list never names a tool whose row hands out a
    key, changes something, moves money, deletes, or changes class by what a call sends: the tables don't load. One whose row
    hands out a link may be on it, if the row says where in its answer that link is: the fields the vendor's reference puts it
    in (`link_in`), or a link signed the way a published format says (`link_signed`). There planque leaves it out by what the

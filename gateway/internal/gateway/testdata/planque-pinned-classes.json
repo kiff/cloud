@@ -36,7 +36,7 @@
   {
    "file": "bexio.json",
    "sha256":
-    "67f0a353c60c4daf36f0080b1839c42eb425749375dc965a4d3c07b14545886e"
+    "cda88547792776008eddd006bdd624638b77ff965c533f34d62f17a282ea10a3"
   },
   {
    "file": "bitbucket.json",
@@ -246,7 +246,7 @@
   {
    "file": "lexoffice.json",
    "sha256":
-    "d1380750750eeea3b7dfaec190297f18955c36d9b6bb383310a4ee6502fbee16"
+    "3982d239a861c225dc5482d7403e68826e64bc29cdffb7ade3f8c94ea7014219"
   },
   {
    "file": "linear.json",
@@ -351,7 +351,7 @@
   {
    "file": "sevdesk.json",
    "sha256":
-    "4cd9cbb3a0a6db92ea0eea6b6a9d486d216a9960f5b514c884ff62eacaf48d3e"
+    "a5fab808bff5216b36745cfd9f091f2b32613592b93fa532177fdc0ba5d7392b"
   },
   {
    "file": "shippo.json",

@@ -6,16 +6,14 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without sevDesk's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/sevdesk, read on 23 December 2026). And, on 24 December 2026, the ones whose row now says where the link is: planque leaves it out before the taf reads it.",
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/sevdesk, read on 23 December 2026).",
   "tools": [
    "SEVDESK_CHECK_CUSTOMER_NUMBER_AVAILABILITY",
-   "SEVDESK_DOWNLOAD_DOCUMENT",
    "SEVDESK_EXPORT_CREDIT_NOTE_CSV",
    "SEVDESK_GET_CREDIT_NOTES",
    "SEVDESK_GET_CREDIT_NOTE_POSITIONS",
    "SEVDESK_GET_EXPORT_INVOICECSV",
-   "SEVDESK_GET_EXPORT_TRANSACTIONS_CSV",
-   "SEVDESK_RENDER_INVOICE"
+   "SEVDESK_GET_EXPORT_TRANSACTIONS_CSV"
   ]
  },
  "tools": [

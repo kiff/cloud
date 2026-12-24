@@ -91,3 +91,98 @@ func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 		t.Logf("awaiting planque's pin past %s: %s", pin.Commit[:7], strings.Join(record.AwaitingPin, ", "))
 	}
 }
+
+// Invariant: a look runs with no question only once planque takes the way in out of its answer
+// Category: authority
+// Attack: a row says where a download's signed link is and the tool goes on its app's list of looks, all in one change. KIFF
+// goes live before planque has the row, and an agent is handed a link that opens the file for whoever holds it
+// Refused: the list names it only while planque's own copy, at its pinned commit, says the same places
+// (testdata/planque-leaves-out.tsv). So the row goes first, then planque's pin with this file, then the list
+func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
+	raw, err := os.ReadFile("testdata/planque-leaves-out.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := map[string]string{} // table and tool → where, at planque's commit
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) != 3 || f[2] == "" || pinned[f[0]+" "+f[1]] != "" {
+			t.Fatalf("planque-leaves-out.tsv: %q isn't one tool and its places, once", line)
+		}
+		pinned[f[0]+" "+f[1]] = f[2]
+	}
+	var record struct {
+		AwaitingPin []string `json:"awaiting_pin"`
+	}
+	if raw, err = os.ReadFile("testdata/planque-pinned-classes.json"); err == nil {
+		err = json.Unmarshal(raw, &record)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, err := fs.ReadDir(classFiles, "classes")
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, read := 0, map[string]bool{}
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		var table struct {
+			Only struct {
+				Tools []string `json:"tools"`
+			} `json:"only_looks"`
+			Tools []struct {
+				Name   string   `json:"name"`
+				Signed bool     `json:"link_signed"`
+				In     []string `json:"link_in"`
+				Kept   []string `json:"links_kept"`
+			} `json:"tools"`
+		}
+		b, err := fs.ReadFile(classFiles, "classes/"+e.Name())
+		if err == nil {
+			err = json.Unmarshal(b, &table)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		same := !slices.Contains(record.AwaitingPin, e.Name()) // planque holds this very table
+		for _, tool := range table.Tools {
+			var where []string
+			if tool.Signed {
+				where = append(where, "signed")
+			}
+			for _, f := range tool.In {
+				where = append(where, "in "+f)
+			}
+			for _, f := range tool.Kept {
+				where = append(where, "kept "+f)
+			}
+			if len(tool.In) == 0 && !tool.Signed {
+				continue
+			}
+			key, now := e.Name()+" "+tool.Name, strings.Join(where, ", ")
+			read[key] = true
+			switch look := slices.Contains(table.Only.Tools, tool.Name); {
+			case look && pinned[key] != now:
+				t.Errorf("%s runs with no question, and planque's copy says its way in is %q where this row says %q: it goes on the list once planque's pin has the row", key, pinned[key], now)
+			case same && pinned[key] != now:
+				t.Errorf("%s: planque-leaves-out.tsv says %q, and planque's copy, the same as this table, %q", key, pinned[key], now)
+			case look:
+				held++
+			}
+		}
+	}
+	for key := range pinned {
+		if table, _, _ := strings.Cut(key, " "); !read[key] && !slices.Contains(record.AwaitingPin, table) {
+			t.Errorf("planque-leaves-out.tsv names %s, which says no such place", key)
+		}
+	}
+	if held == 0 {
+		t.Fatal("no look waits on planque, so this holds nothing")
+	}
+}
