@@ -23,8 +23,11 @@ type AskedPhones struct {
 type PhoneStands int
 
 const (
-	// PhoneGone: it was removed or signed out, or approves nothing. Its person's own phone is asked in its place.
+	// PhoneGone: it was removed, or approves nothing. Its person's own phone is asked in its place.
 	PhoneGone PhoneStands = iota
+	// PhoneSignedOut: somebody signed it out. Its person's own phone is asked in its place too; with none, it's where to sign in
+	// again, since it still has its key and its place on the account.
+	PhoneSignedOut
 	// PhoneRanOut: its sign-in ended by its time alone, and nobody ended it. The computer stays with it and asks nobody: time
 	// moves no computer to another phone.
 	PhoneRanOut
@@ -49,7 +52,7 @@ func (a AskedPhones) Stands(ctx context.Context, d ApprovalDevice, tenant, subje
 		return PhoneGone, err
 	}
 	if out {
-		return PhoneGone, nil
+		return PhoneSignedOut, nil
 	}
 	return PhoneRanOut, nil
 }
