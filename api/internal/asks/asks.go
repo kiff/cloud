@@ -14,11 +14,15 @@
 package asks
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"maps"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -247,6 +251,9 @@ const (
 	// the ask had left open). It runs as the phone's own act, signed for
 	// what it is; the ask stays as it was, and the phone is told.
 	ClosedChanged = "changed"
+	// ClosedOther: the ask is open, and the phone signed another request
+	// under its name (Closer.AnswerAsk). The answer must not act.
+	ClosedOther = "other_request"
 	// ClosedNone: no ask by that id waits on this phone.
 	ClosedNone = "no_such_ask"
 	// ClosedCancelled: the ask's computer cancelled it first. The answer
@@ -302,6 +309,64 @@ func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method
 		return ClosedCancelled, nil
 	}
 	return ClosedChanged, nil
+}
+
+// AnswerAsk closes ask id with the request its phone signed, for the routes a phone answers with the stored request itself,
+// byte for byte. It is CloseAsk, with two things more. A draft's confirm, whose body is given (nil where only its digest is
+// known), may have `coach` added: the phone draws the draft
+// itself, and signs which of Coach's tools it showed beside it. And any other request that names an ask still open is
+// ClosedOther: one ask is one act, so the answer must not act. An ask that has ended is ClosedChanged, as before, and so is
+// one about a held call, which its own handler closes.
+func (c Closer) AnswerAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, body []byte, now time.Time) (string, error) {
+	status, err := c.CloseAsk(ctx, id, tenant, phone, service, method, path, bodySHA256, now)
+	if err != nil || status != ClosedChanged {
+		return status, err
+	}
+	a, err := c.Store.Get(ctx, id, now)
+	switch {
+	case errors.Is(err, ErrNotFound):
+		return ClosedNone, nil
+	case err != nil:
+		return "", err
+	case a.Status == StatusCancelled:
+		// The computer's cancel landed since CloseAsk looked: the answer must not act.
+		return ClosedCancelled, nil
+	case !a.Pending(), Matches(ApproveOnce, a.Service, a.Method, a.Path):
+		// An ask about a held call is answered by meaning, and not by its bytes: by the phone's own yes to the call, or by the
+		// confirm of the Card that a held version brings. The handler that acts takes it, or leaves it.
+		return ClosedChanged, nil
+	case a.Service == service && a.Method == method && a.Path == path && confirmsDraft(method, path) && addsCoach(a.Body, body):
+		// As asked, but for `coach`: closed by the asked request's own digest, in the one step every close is.
+		return c.CloseAsk(ctx, id, tenant, phone, service, method, path, a.BodySHA256, now)
+	}
+	return ClosedOther, nil
+}
+
+// confirmsDraft reports whether method and path (as signed, with any query) confirm an agent's draft.
+func confirmsDraft(method, path string) bool {
+	id, ok := strings.CutPrefix(path, "/v1/me/agent-drafts/")
+	if !ok {
+		return false
+	}
+	id, ok = strings.CutSuffix(id, "/confirm")
+	return ok && method == http.MethodPost && id != "" && !strings.ContainsAny(id, "/?")
+}
+
+// addsCoach reports whether signed is asked with a `coach` that says something added, and nothing else changed.
+func addsCoach(asked, signed []byte) bool {
+	var was, is map[string]json.RawMessage
+	if json.Unmarshal(asked, &was) != nil || json.Unmarshal(signed, &is) != nil || was == nil {
+		return false
+	}
+	var coach string
+	if _, had := was["coach"]; had || json.Unmarshal(is["coach"], &coach) != nil || coach == "" {
+		return false
+	}
+	delete(is, "coach")
+	return maps.EqualFunc(was, is, func(a, b json.RawMessage) bool {
+		var x, y bytes.Buffer
+		return json.Compact(&x, a) == nil && json.Compact(&y, b) == nil && bytes.Equal(x.Bytes(), y.Bytes())
+	})
 }
 
 // TakeAsk takes ask id to phone on tenant for an answer about to act, when
