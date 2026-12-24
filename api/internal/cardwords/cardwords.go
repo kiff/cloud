@@ -128,6 +128,8 @@ type Purchase struct {
 	Currency             string
 	PerPurchase, PerDay  int64
 	PerHour, PerDayCount int64
+	PerWeek, PerMonth    int64
+	AloneUpTo            int64
 	Categories           []string
 	PriceUpTo            int64
 	PriceFor             []string
@@ -862,17 +864,24 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 // never a guessed line: the owner signs these words.
 func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	var parts []string
+	scale, ok := currency.Exponent(p.Currency)
+	if !ok {
+		return "", fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
+	}
+	money := func(v int64) string { return Money(v, p.Currency, scale, w) }
+	asksPast := p.Mode == mandate.PurchaseAsksAbove
+	if asksPast != (p.AloneUpTo > 0) {
+		return "", fmt.Errorf("a purchase mode %q with a figure it buys alone up to of %d, which KIFF has no words for", p.Mode, p.AloneUpTo)
+	}
 	switch p.Mode {
+	case mandate.PurchaseAsksAbove:
+		parts = append(parts, w.BuysAloneUpTo(money(p.AloneUpTo)))
 	case mandate.PurchaseAskEachTime:
 		parts = append(parts, w.BuysAsks)
 	case mandate.PurchaseWithinLimits:
 		parts = append(parts, w.BuysWithin)
 	default:
 		return "", fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
-	}
-	scale, ok := currency.Exponent(p.Currency)
-	if !ok {
-		return "", fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
 	}
 	// The ways the owner allows, in their order, right after the mode: they
 	// sign each one, so each is in words, never a name.
@@ -887,11 +896,17 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 		}
 		parts = append(parts, w.PaysOnly(strings.Join(ways, "; ")))
 	}
-	if p.PerPurchase > 0 {
-		parts = append(parts, w.PerPurchase(Money(p.PerPurchase, p.Currency, scale, w)))
+	if p.PerPurchase > 0 && !asksPast {
+		parts = append(parts, w.PerPurchase(money(p.PerPurchase)))
 	}
 	if p.PerDay > 0 {
-		parts = append(parts, w.PerDayBuys(Money(p.PerDay, p.Currency, scale, w)))
+		parts = append(parts, w.PerDayBuys(money(p.PerDay)))
+	}
+	if p.PerWeek > 0 {
+		parts = append(parts, w.PerWeekBuys(money(p.PerWeek)))
+	}
+	if p.PerMonth > 0 {
+		parts = append(parts, w.PerMonthBuys(money(p.PerMonth)))
 	}
 	if p.PerDayCount > 0 {
 		parts = append(parts, w.PurchasesADay(p.PerDayCount))
@@ -899,10 +914,15 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	if p.PerHour > 0 {
 		parts = append(parts, w.PurchasesAnHour(p.PerHour))
 	}
-	// A purchase over any of the four figures is refused without asking, in
-	// either mode (KIFF reads the Card's figures before the mode), so a line
-	// with one says so after the last.
-	if p.PerPurchase > 0 || p.PerDay > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
+	// A purchase over any of the figures is refused without asking, but where
+	// the rule asks above one: there past any it asks, and only over a ceiling
+	// its owner set is it refused. The line says which after the last.
+	if asksPast {
+		parts = append(parts, w.PurchasePastAsks)
+		if p.PerPurchase > 0 {
+			parts = append(parts, w.PurchaseOverRefusedAt(money(p.PerPurchase)))
+		}
+	} else if p.PerPurchase > 0 || p.PerDay > 0 || p.PerWeek > 0 || p.PerMonth > 0 || p.PerDayCount > 0 || p.PerHour > 0 {
 		parts = append(parts, w.PurchaseOverRefused)
 	}
 	if p.PriceUpTo > 0 {

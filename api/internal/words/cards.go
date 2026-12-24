@@ -214,13 +214,22 @@ type Cards struct {
 	// shops are ShopKinds' words for the rule's categories, and a price
 	// rule's reasons PriceReasons', each list joined by ", "; a category or
 	// reason without words is refused when the draft is made.
-	BuysAsks        string
-	BuysWithin      string
-	PerPurchase     func(amount string) string
-	PerDayBuys      func(amount string) string
-	PurchasesAnHour func(n int64) string
-	PurchasesADay   func(n int64) string
-	AtShops         func(list string) string
+	BuysAsks    string
+	BuysWithin  string
+	PerPurchase func(amount string) string
+	PerDayBuys  func(amount string) string
+	// PerWeekBuys and PerMonthBuys are a rule's totals over its last 7 and 30 days.
+	PerWeekBuys  func(amount string) string
+	PerMonthBuys func(amount string) string
+	// BuysAloneUpTo is the mode of a rule that buys by itself up to a figure;
+	// PurchasePastAsks follows its last figure, in the place of
+	// PurchaseOverRefused, and PurchaseOverRefusedAt a ceiling its owner set.
+	BuysAloneUpTo         func(amount string) string
+	PurchasePastAsks      string
+	PurchaseOverRefusedAt func(amount string) string
+	PurchasesAnHour       func(n int64) string
+	PurchasesADay         func(n int64) string
+	AtShops               func(list string) string
 	// DeliversOnlyTo is a purchase rule's delivery address, shown as typed.
 	DeliversOnlyTo func(address string) string
 	// OrdersFor is who a purchase rule's orders are in the name of, and

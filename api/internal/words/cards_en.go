@@ -145,17 +145,22 @@ func init() {
 			}
 			return label + "'s Card"
 		},
-		TafCard:           "The taf's Card",
-		OpensMoney:        "May move money",
-		OpensDelete:       "May delete",
-		OpensIrreversible: "May do what can't be undone",
-		OnlyWhen:          func(arg, value string) string { return "only when " + arg + " is " + value + "" },
-		OnlyTo:            func(list string) string { return "only to: " + list },
-		OnlyOneOf:         func(arg, list string) string { return "only when " + arg + " is one of: " + list },
-		BuysAsks:          "Buys: asks you each time",
-		BuysWithin:        "Buys within these limits without asking you",
-		PerPurchase:       func(amount string) string { return "up to " + amount + " a purchase" },
-		PerDayBuys:        func(amount string) string { return "up to " + amount + " a day" },
+		TafCard:               "The taf's Card",
+		OpensMoney:            "May move money",
+		OpensDelete:           "May delete",
+		OpensIrreversible:     "May do what can't be undone",
+		OnlyWhen:              func(arg, value string) string { return "only when " + arg + " is " + value + "" },
+		OnlyTo:                func(list string) string { return "only to: " + list },
+		OnlyOneOf:             func(arg, list string) string { return "only when " + arg + " is one of: " + list },
+		BuysAsks:              "Buys: asks you each time",
+		BuysWithin:            "Buys within these limits without asking you",
+		PerPurchase:           func(amount string) string { return "up to " + amount + " a purchase" },
+		PerDayBuys:            func(amount string) string { return "up to " + amount + " a day" },
+		PerWeekBuys:           func(amount string) string { return "up to " + amount + " in any 7 days" },
+		PerMonthBuys:          func(amount string) string { return "up to " + amount + " in any 30 days" },
+		BuysAloneUpTo:         func(amount string) string { return "Buys up to " + amount + " a purchase without asking you" },
+		PurchasePastAsks:      "past any of these limits, asks you each time",
+		PurchaseOverRefusedAt: func(amount string) string { return "a purchase over " + amount + " is refused" },
 		PurchasesADay: func(n int64) string {
 			if n == 1 {
 				return "1 purchase a day"

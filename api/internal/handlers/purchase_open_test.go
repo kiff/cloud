@@ -106,6 +106,7 @@ type fakeOpener struct {
 	decide   error
 	nonces   map[string]string
 	refused  string
+	alone    error
 }
 
 // OverCard holds the per-purchase limit as the store does; the counts and the
@@ -115,6 +116,15 @@ func (f *fakeOpener) OverCard(_ context.Context, c purchase.Case, l purchase.Lim
 		return fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)
 	}
 	return nil
+}
+
+// Alone holds the figure a Card buys alone up to as the store does; its
+// totals and counts are the store's own tests.
+func (f *fakeOpener) Alone(_ context.Context, c purchase.Case, l purchase.Limits) error {
+	if l.AloneUpTo > 0 && c.Price.Max > l.AloneUpTo {
+		return fmt.Errorf("%w: above what the Card buys by itself", purchase.ErrOutsideLimits)
+	}
+	return f.alone
 }
 func (f *fakeOpener) Refuse(_ context.Context, _, caseID string, _ int, _ string) error {
 	f.refused = caseID
@@ -659,5 +669,56 @@ func TestAGrantsMarkedPayOpensItsCase(t *testing.T) {
 	}
 	if page := f.pages[o.row.Case.CaseID]; page.Tool != "browse_pay_k3x9" || page.PayTool() != "browse_pay_k3x9" {
 		t.Fatalf("the case's pay page: %+v", page)
+	}
+}
+
+// Invariant: a purchase runs without its owner only up to the figure they signed, held against the most it can charge
+// Category: money
+// Attack: the shop shows 84.20 under a figure of 85.00, and the Card lets it charge 5.00 more; or the week's total is used;
+// or the room can't be read
+// Refused: the first two wait for the owner, with nothing decided and nothing refused; the last buys nothing. One past the
+// ceiling they set is refused, and never asked
+func TestACardBuysAloneUpToItsFigureAndAsksPastIt(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
+	for _, c := range []struct {
+		name   string
+		rule   func(*mandate.PurchaseRule)
+		alone  error
+		want   string // decided, held or refused
+		reason string
+	}{
+		{"under the figure", func(r *mandate.PurchaseRule) { r.AloneUpTo = 8420 }, nil, "decided", ""},
+		{"over the figure", func(r *mandate.PurchaseRule) { r.AloneUpTo = 8419 }, nil, "held", ""},
+		{"under it as shown, over it as it may charge", func(r *mandate.PurchaseRule) {
+			r.AloneUpTo, r.PriceRule = 8500, &mandate.PurchasePriceRule{UpTo: 500, For: []string{"shipping"}}
+		}, nil, "held", ""},
+		{"past its total", func(r *mandate.PurchaseRule) { r.AloneUpTo = 9000 }, purchase.ErrOutsideLimits, "held", ""},
+		{"its room unread", func(r *mandate.PurchaseRule) { r.AloneUpTo = 9000 }, errors.New("away"), "refused", reasonPurchaseCase},
+		{"past the ceiling they set", func(r *mandate.PurchaseRule) { r.AloneUpTo, r.PerPurchase = 3000, 8000 }, nil, "refused", reasonPurchaseOverCard},
+	} {
+		rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAsksAbove, Currency: "EUR", PerWeek: 50000,
+			Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+		c.rule(rule)
+		f := &fakeOpener{rows: map[string]purchase.Row{}, alone: c.alone}
+		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+		o, resp, stop := h.openPurchase(context.Background(), id, kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"},
+			pay, signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", nil)))
+		got := "held"
+		switch {
+		case stop:
+			got = "refused"
+		case o.decided:
+			got = "decided"
+		}
+		if got != c.want || (f.decided != nil) != (c.want == "decided") {
+			t.Errorf("%s: %s, want %s (%+v)", c.name, got, c.want, resp)
+		}
+		if c.reason != "" && (len(resp.Reasons) != 1 || resp.Reasons[0] != c.reason) {
+			t.Errorf("%s: refused for %v, want %s", c.name, resp.Reasons, c.reason)
+		}
 	}
 }

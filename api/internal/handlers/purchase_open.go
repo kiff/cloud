@@ -54,6 +54,9 @@ type PurchaseOpener interface {
 	// it through, so it is never held for one.
 	OverCard(ctx context.Context, c purchase.Case, l purchase.Limits) error
 	Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error
+	// Alone says whether the Card would decide a case by itself: past what it
+	// decides (purchase.ErrOutsideLimits) the case waits for its owner.
+	Alone(ctx context.Context, c purchase.Case, l purchase.Limits) error
 	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
 	// TakeNonce takes a v2 block's nonce for the pay op at its release;
 	// another op's is purchase.ErrNonceTaken.
@@ -469,7 +472,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	// The Card is the ceiling in every mode: a purchase over one of its own
 	// limits is refused now and its case ended, never held for an approval
 	// that couldn't let it through.
-	limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
+	limits := purchase.LimitsFrom(rule).In(card.Location)
 	overCard := func(err error) (*openedCase, proposalResponse, bool) {
 		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
 			h.logger.ErrorContext(ctx, "proposals: purchase over its Card not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
@@ -484,7 +487,14 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.logger.ErrorContext(ctx, "proposals: purchase not checked against its Card", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
 	}
-	if rule.Mode == mandate.PurchaseWithinLimits {
+	if rule.DecidesAlone() {
+		switch err := po.cases.Alone(ctx, row.Case, limits); {
+		case errors.Is(err, purchase.ErrOutsideLimits):
+			return o, proposalResponse{}, false // the owner's
+		case err != nil:
+			h.logger.ErrorContext(ctx, "proposals: purchase not checked against what its Card decides", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
+		}
 		if out, refusal, stop := released(); stop {
 			return out, refusal, stop
 		}
