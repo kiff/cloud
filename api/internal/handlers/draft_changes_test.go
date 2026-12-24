@@ -12,14 +12,15 @@ import (
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
-// unlisted is a store whose Cards can't be listed while away is on.
+// unlisted is a store whose Cards can't be listed while away is on, nor at the one read that fails counts down to.
 type unlisted struct {
 	mandate.Store
-	away *bool
+	away  *bool
+	fails *int
 }
 
 func (s unlisted) List(ctx context.Context, tenantID string) ([]mandate.Mandate, error) {
-	if *s.away {
+	if *s.fails--; *s.away || *s.fails == 0 {
 		return nil, errors.New("away")
 	}
 	return s.Store.List(ctx, tenantID)
@@ -35,8 +36,8 @@ func TestAChangeIsShownWholeOrNotAtAll(t *testing.T) {
 		"refund_charge": tooloutcome.ToolClass{Class: mandate.ClassMoney, Known: true, HandsOutRead: true, Amount: "amount", AmountUnit: "EUR"},
 		"read_charge":   tooloutcome.ToolClass{Class: mandate.ClassRead, Known: true, HandsOutRead: true},
 	}))
-	away := false
-	r.h.store = unlisted{r.h.store, &away}
+	away, fails := false, 0
+	r.h.store = unlisted{r.h.store, &away, &fails}
 	body := func(day int, tools ...string) map[string]any {
 		rules, actions := []any{}, []any{}
 		for _, tool := range tools {
@@ -95,6 +96,22 @@ func TestAChangeIsShownWholeOrNotAtAll(t *testing.T) {
 				t.Errorf("%s, %s, with the Cards in force unread: %d %s", name, where, code, got)
 			}
 		}
+		away = false
+		for where, q := range reads { // any one of its reads fails, and not the others: all of it is said, or none
+			for nth := 1; ; nth++ {
+				fails = nth
+				code, got := call(q[0].(string), q[1].(string), q[2])
+				for _, want := range c.says {
+					if code == http.StatusOK && !strings.Contains(got, want) {
+						t.Errorf("%s, %s, its read %d of the Cards failing: said without %s", name, where, nth, want)
+					}
+				}
+				if fails > 0 { // it reads them fewer times than that
+					break
+				}
+			}
+		}
+		fails, away = 0, true
 		// Nor is it made ready for a yes: it stays at the version read.
 		if code, got := call(http.MethodPost, path+"/complete", map[string]any{"version": d["version"], "suggested": []any{}}); code != http.StatusServiceUnavailable {
 			t.Errorf("%s, completed with the Cards unread: %d %s", name, code, got)
