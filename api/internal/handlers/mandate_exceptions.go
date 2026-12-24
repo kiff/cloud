@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -437,6 +438,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 	units := h.amountUnits(r, tenantID)
 	titles := h.toolTitles(r, tenantID)
 	vendors := h.vendorTools(r, tenantID)
+	signed := h.signedNames(r, tenantID)
 	w.Header().Set("Content-Language", units.lang)
 	w.Header().Add("Vary", "Accept-Language")
 	out := make([]map[string]any, 0, len(fresh))
@@ -448,7 +450,7 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 		v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
 		// The held call's tool, as the owner reads it.
-		if t := titles[e.Action]; t != "" {
+		if t := cmp.Or(signed.Of(e.Subject, e.Action), titles[e.Action]); t != "" {
 			v["title"] = t
 		}
 		if vt := vendors[e.Action]; vt != "" {
@@ -501,7 +503,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 		h.toolOutcomes(r, tenantID, one), e), args, argsOK, e), e), h.nextSteps(r, tenantID, one), e)
 	v = h.withAskable(r.Context(), tenantID, id, v, e, now)
 	v = h.withAllowable(r.Context(), tenantID, v, e, now, units)
-	if t := h.toolTitles(r, tenantID)[e.Action]; t != "" {
+	if t := cmp.Or(h.signedNames(r, tenantID).Of(e.Subject, e.Action), h.toolTitles(r, tenantID)[e.Action]); t != "" {
 		v["title"] = t // as the list says it
 	}
 	if vt := h.vendorTools(r, tenantID)[e.Action]; vt != "" {

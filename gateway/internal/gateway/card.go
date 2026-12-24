@@ -186,11 +186,27 @@ func withoutGuard(card kiffapi.AgentCard) kiffapi.AgentCard {
 // with every call made each run read the whole prompt again (kiff/tafs#138,
 // item 58). kiff_card answers what is left, as of the read.
 func withCardLine(desc string, card kiffapi.AgentCard, t Tool) string {
-	line := "Your KIFF Card: " + cardLine(card, t, false)
+	line := "Your KIFF Card: " + cardLine(card, t, false) + whoseLine(card, t)
 	if desc == "" {
 		return line
 	}
 	return desc + "\n\n" + line
+}
+
+// whoseLine tells an agent that has the same tool for two accounts which one this is, by the name its owner signed it by:
+// the two are alike in all else, and a guess is another account's number, or the right act on the wrong account. "" for a
+// tool with no other like it.
+func whoseLine(card kiffapi.AgentCard, t Tool) string {
+	for action, name := range card.ToolNames {
+		switch {
+		case !strings.EqualFold(action, t.Name):
+		case name == "":
+			return " Another of your tools is the same one for another account, and nothing says which is which. Don't pick: say so, and ask the owner which account this is."
+		default:
+			return " You have this tool for more than one account. The owner signed this one as \u201c" + name + "\u201d: use it for that account alone, and say which by that name."
+		}
+	}
+	return ""
 }
 
 // cardLine says what the agent's Cards allow for one tool, in one

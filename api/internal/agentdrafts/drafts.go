@@ -150,6 +150,8 @@ type D struct {
 	Suggested json.RawMessage
 	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
 	HandsTo []HandsTo
+	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
+	ToolNames []ToolName
 	// Connects are the connections its one approval also connects, in its version (VersionConnecting); nil for a draft
 	// that connects nothing. Inner is its version before they were folded in, and Approval that approval as signed, once
 	// there is one.
@@ -342,6 +344,8 @@ type Store interface {
 	// SignedToWait says whether a confirmed draft of agentID's says it waits
 	// for its person's Start (WaitsForStart).
 	SignedToWait(ctx context.Context, tenantID, agentID string) (bool, error)
+	// SignedNames is an account's tools by the names on the drafts their person confirmed.
+	SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error)
 	// Mark says what of a waiting draft of rules was the assistant's idea, at the version it was read at, and answers it at
 	// its new one (Marked): the version read before is confirmed no more. Said once.
 	Mark(ctx context.Context, tenantID, id, version string, suggested, cards json.RawMessage, at time.Time) (D, error)
@@ -552,6 +556,23 @@ func markable(d D, found bool, version string, at time.Time) error {
 		return ErrVersion
 	}
 	return nil
+}
+
+func (m *MemoryStore) SignedNames(_ context.Context, tenantID string) (NamesByAgent, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var signed []D
+	for _, d := range m.drafts {
+		if d.TenantID == tenantID && (d.Status == Confirmed || d.Status == Claimed) && d.ConfirmedAt != nil && len(d.ToolNames) > 0 {
+			signed = append(signed, d)
+		}
+	}
+	sort.Slice(signed, func(i, j int) bool { return signed[i].ConfirmedAt.Before(*signed[j].ConfirmedAt) })
+	out := NamesByAgent{}
+	for _, d := range signed {
+		out.add(d.AgentID, d.ToolNames)
+	}
+	return out, nil
 }
 
 func (m *MemoryStore) Waiting(_ context.Context, tenantID string, at time.Time) ([]D, error) {

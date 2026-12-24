@@ -95,3 +95,9 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS hands_to JSONB NULL
 -- discarded, and for one discarded before this.
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_by TEXT NOT NULL DEFAULT '';
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ NULL;
+
+-- The names the draft's tools were read by on its lines, as its version holds them: what tells two accounts of one app apart,
+-- to the agent and on a call that waits. NULL for a draft with no lines, and for one made before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS tool_names JSONB NULL;
+CREATE INDEX IF NOT EXISTS agent_drafts_tool_names_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
+    WHERE tool_names IS NOT NULL;
