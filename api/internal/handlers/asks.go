@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/signedroutes"
 )
 
 // AsksHandler serves a computer's asks to its phone (design/add-this-mac.md):
@@ -217,14 +218,19 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
 		return
 	}
-	phone, since, ok := h.phoneToAsk(r.Context(), id, computer)
+	phone, since, err := h.phoneToAsk(r.Context(), id, computer)
+	ok := err == nil
 	if !ok && since == nil && id.ApprovalMode == auth.ApprovalModeView {
 		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
 		return
 	}
 	if !ok {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_phone_to_ask",
-			"detail": "no phone of yours can approve for this computer: add tafs on your phone, or pair this computer with it"})
+		refused := map[string]string{"error": "no_phone_to_ask",
+			"detail": "no phone of yours can approve for this computer: add tafs on your phone, or pair this computer with it"}
+		if errors.Is(err, errNoPhone) {
+			refused["go_on"] = auth.GoOnAddPhone
+		}
+		writeJSON(w, http.StatusForbidden, refused)
 		return
 	}
 	var req struct {
@@ -247,6 +253,21 @@ func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
 	if err != nil || req.Method != strings.ToUpper(req.Method) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
 			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install, Coach's tools"})
+		return
+	}
+	// An act the phone's app doesn't say it draws isn't sent to it: its person would be asked for something they can't see.
+	if act, _ := signedroutes.Of(got.Service, got.Method, got.Path); act.Ask.Drawn != "" && !slices.Contains(phone.Draws, act.Ask.Drawn) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable", "go_on": auth.GoOnNotYet,
+			"detail": "the tafs app on the phone doesn't show this one yet: update it, or do it on the phone"})
+		return
+	}
+	if asks.Matches(asks.Resume, got.Service, got.Method, got.Path) && !asks.ResumeAskable([]byte(req.Body)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable", "detail": "a resume's ask carries no body"})
+		return
+	}
+	if asks.Matches(asks.AnswerHappened, got.Service, got.Method, got.Path) && !asks.AnswerHappenedAskable([]byte(req.Body)) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+			"detail": "the answer asked of the phone is No alone: {\"answer\":\"no\"}"})
 		return
 	}
 	// Coach's tools batch: only the account's control server's tools, so the
@@ -332,7 +353,8 @@ func (h *AsksHandler) list(w http.ResponseWriter, r *http.Request) {
 	out := []askView{}
 	if !id.ViewOnly() {
 		says := r.URL.Query()["says"]
-		h.keepSays(r, id.DeviceID, slices.Contains(says, saysWhoAsks), slices.Contains(says, saysHeldVersion))
+		draws := slices.DeleteFunc(signedroutes.DrawnActs(), func(act string) bool { return !slices.Contains(says, act) })
+		h.keepSays(r, id.DeviceID, slices.Contains(says, saysWhoAsks), slices.Contains(says, saysHeldVersion), draws)
 		open, err := h.store.OpenFor(r.Context(), id.Tenant, id.DeviceID, h.now())
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
@@ -355,12 +377,12 @@ const saysHeldVersion = "held_version"
 
 // keepSays keeps on the phone what its app says it can do with an ask, as this
 // read says. Best effort: one not kept leaves the phone as it was.
-func (h *AsksHandler) keepSays(r *http.Request, deviceID string, whoAsks, drawsVersions bool) {
+func (h *AsksHandler) keepSays(r *http.Request, deviceID string, whoAsks, drawsVersions bool, draws []string) {
 	d, err := h.devices.Get(r.Context(), deviceID)
-	if err != nil || d.SaysWhoAsks == whoAsks && d.DrawsVersions == drawsVersions {
+	if err != nil || d.SaysWhoAsks == whoAsks && d.DrawsVersions == drawsVersions && slices.Equal(d.Draws, draws) {
 		return
 	}
-	if err := h.devices.SetSays(r.Context(), deviceID, whoAsks, drawsVersions); err != nil {
+	if err := h.devices.SetSays(r.Context(), deviceID, whoAsks, drawsVersions, draws); err != nil {
 		h.logger.WarnContext(r.Context(), "asks: what the phone says it can do not kept", slog.String("err", err.Error()))
 	}
 }
@@ -560,8 +582,8 @@ func (h *AsksHandler) AsksAsUnpaired(ctx context.Context, caller auth.Identity, 
 	if _, err := h.pairings.ApproverOf(ctx, caller.Tenant, computer.PublicKey); !errors.Is(err, auth.ErrPairingNotFound) {
 		return false
 	}
-	p, ok := h.ownPhone(ctx, caller)
-	return ok && p.ID == caller.DeviceID
+	p, err := h.ownPhone(ctx, caller)
+	return err == nil && p.ID == caller.DeviceID
 }
 
 // approvesThrough reports whether one of computer's live sessions is in phone
@@ -649,6 +671,42 @@ var askingPlatforms = map[string]bool{"macos": true, "windows": true, "linux": t
 // askedPlatforms are the phones a computer asks.
 var askedPlatforms = map[string]bool{"ios": true, "android": true}
 
+// errNoPhone: no phone of theirs approves for this computer, as read; any other error of phoneToAsk is that it wasn't read.
+var errNoPhone = errors.New("no phone to ask")
+
+// GoOn says how a device goes on with an act that KIFF refused for want of a signature (auth.GoOn).
+func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path string, signed bool) string {
+	act, ok := signedroutes.Of(signedroutes.ServiceKIFF, method, path)
+	if !ok || id.IsVoice() {
+		return ""
+	}
+	// Its device key signs these, unless it just did and was refused for something else: a computer whose phone is gone.
+	byDevice := act.By == signedroutes.ByDevice || act.By == signedroutes.ByEither
+	if byDevice && !signed || !id.ViewOnly() && (len(id.ApprovalKey) > 0 || id.ApprovalMode == auth.ApprovalModePasskey) {
+		return auth.GoOnSign
+	}
+	computer, err := h.devices.Get(ctx, id.DeviceID)
+	if err != nil || computer.Tenant != id.Tenant || computer.IsRevoked() || !askingPlatforms[computer.Platform] {
+		return ""
+	}
+	phone, _, err := h.phoneToAsk(ctx, id, computer)
+	switch {
+	case errors.Is(err, errNoPhone):
+		return auth.GoOnAddPhone
+	case err != nil:
+		return ""
+	case act.Ask.Is(signedroutes.AskOwn):
+		return ""
+	case !act.Ask.Is(signedroutes.AskYes):
+		return auth.GoOnOnPhone
+	case asks.Matches(asks.ApproveOnce, asks.ServiceKIFF, method, path) && !h.holdAskable(ctx, id.Tenant, path, "", h.now().UTC(), phone.DrawsVersions):
+		return auth.GoOnOnPhone
+	case act.Ask.Drawn != "" && !slices.Contains(phone.Draws, act.Ask.Drawn):
+		return auth.GoOnNotYet
+	}
+	return auth.GoOnAsk
+}
+
 // phoneToAsk is the phone a computer asks. For one a device's approval
 // paired, that device (the pairing's approved_by, KIFF's only record of which
 // phone let it in), when it's a phone of the same person, still on the
@@ -656,40 +714,43 @@ var askedPlatforms = map[string]bool{"ios": true, "android": true}
 // whose phone was removed, has none. For one nobody paired (a browser
 // sign-in), its person's own phone (ownPhone), and since when it's signed in,
 // which that phone says.
-func (h *AsksHandler) phoneToAsk(ctx context.Context, id auth.Identity, computer auth.ApprovalDevice) (auth.ApprovalDevice, *time.Time, bool) {
+func (h *AsksHandler) phoneToAsk(ctx context.Context, id auth.Identity, computer auth.ApprovalDevice) (auth.ApprovalDevice, *time.Time, error) {
 	none := auth.ApprovalDevice{}
 	if h.pairings == nil {
-		return none, nil, false
+		return none, nil, errors.New("no pairing store")
 	}
 	by, err := h.pairings.ApproverOf(ctx, id.Tenant, computer.PublicKey)
 	if errors.Is(err, auth.ErrPairingNotFound) {
 		since, err := h.signedInSince(ctx, id)
 		if err != nil {
 			h.logger.WarnContext(ctx, "asks: reading a computer's session failed", slog.String("err", err.Error()))
-			return none, nil, false
+			return none, nil, err
 		}
-		p, ok := h.ownPhone(ctx, id)
-		return p, &since, ok
+		p, err := h.ownPhone(ctx, id)
+		return p, &since, err
 	}
 	if err != nil {
 		h.logger.WarnContext(ctx, "asks: reading a computer's pairing failed", slog.String("err", err.Error()))
-		return none, nil, false
+		return none, nil, err
 	}
 	p, err := h.devices.Get(ctx, by)
-	if err != nil || id.ApprovalMode == auth.ApprovalModeView || p.Tenant != id.Tenant || p.Subject != id.Subject || p.IsRevoked() || !p.HasApprovalKey || !askedPlatforms[p.Platform] {
-		return none, nil, false
+	if err != nil && !errors.Is(err, auth.ErrDeviceNotFound) {
+		return none, nil, err
 	}
-	return p, nil, true
+	if err != nil || id.ApprovalMode == auth.ApprovalModeView || p.Tenant != id.Tenant || p.Subject != id.Subject || p.IsRevoked() || !p.HasApprovalKey || !askedPlatforms[p.Platform] {
+		return none, nil, errNoPhone
+	}
+	return p, nil, nil
 }
 
 // ownPhone is the phone a computer nobody paired asks: the same person's, on
 // the same account, not removed, able to approve, whose app says who asks;
 // the one used last. Never another member's.
-func (h *AsksHandler) ownPhone(ctx context.Context, id auth.Identity) (auth.ApprovalDevice, bool) {
+func (h *AsksHandler) ownPhone(ctx context.Context, id auth.Identity) (auth.ApprovalDevice, error) {
 	devices, err := h.devices.ListActive(ctx, id.Tenant, id.Subject)
 	if err != nil {
 		h.logger.WarnContext(ctx, "asks: reading a person's devices failed", slog.String("err", err.Error()))
-		return auth.ApprovalDevice{}, false
+		return auth.ApprovalDevice{}, err
 	}
 	used := func(d auth.ApprovalDevice) time.Time {
 		if d.LastUsedAt != nil {
@@ -706,7 +767,10 @@ func (h *AsksHandler) ownPhone(ctx context.Context, id auth.Identity) (auth.Appr
 			last = d
 		}
 	}
-	return last, last.ID != ""
+	if last.ID == "" {
+		return last, errNoPhone
+	}
+	return last, nil
 }
 
 // AsksForVersions says whether the phone the calling computer asks draws a held
@@ -720,8 +784,8 @@ func (h *AsksHandler) AsksForVersions(ctx context.Context, id auth.Identity) boo
 	if err != nil || computer.Tenant != id.Tenant || computer.IsRevoked() || !askingPlatforms[computer.Platform] {
 		return false
 	}
-	phone, _, ok := h.phoneToAsk(ctx, id, computer)
-	return ok && phone.DrawsVersions
+	phone, _, err := h.phoneToAsk(ctx, id, computer)
+	return err == nil && phone.DrawsVersions
 }
 
 // signedInSince is when the calling computer's session began.

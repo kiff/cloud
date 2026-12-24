@@ -46,7 +46,8 @@ func TestABuyingRuleIsOneCardThatAsks(t *testing.T) {
 	home := &mandate.DeliveryAddress{Line1: "1 Rue X", PostalCode: "69003", City: "Lyon", Country: "FR"}
 	inForce := mandate.Mandate{ID: "c9", OnExceed: mandate.OnExceedOwner, HoldExpiry: 2 * time.Hour, Grants: []mandate.Grant{{Action: "pay", Opens: []mandate.Opening{{Class: mandate.ClassMoney}},
 		Purchase: &mandate.PurchaseRule{Mode: p.Mode, Currency: p.Currency, PerPurchase: 3000, PerDay: 9000, PerDayCount: 3, PerHour: 2, Ways: p.Ways, Categories: p.Categories, DeliverTo: home}}}}
-	held, ok := HeldBy(inForce)
+	read, ok := HeldBy(inForce)
+	held := read[0]
 	if !ok || held.Buys == nil || !slices.Equal(held.Buys.Limits, all) {
 		t.Fatalf("read back: %+v %v", held, ok)
 	}

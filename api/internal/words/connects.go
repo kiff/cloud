@@ -115,11 +115,14 @@ var accountUnsaidVariant = map[Lang]string{
 }
 
 // Connects is w's line for a connection made by a draft's approval, or "" where w has no words for it. account is ""
-// where the app names nobody. What an app gives is put in as it is, never read as part of the sentence.
+// where the app names nobody. What an app gives is written as a name (named).
 func (w *Words) Connects(app, account, tools string) string {
 	line := heldLine(connects, connectsVariant, w)
+	app = named(app)
 	if account == "" {
 		account = heldLine(accountUnsaid, accountUnsaidVariant, w)
+	} else {
+		account = named(account)
 	}
 	if line == "" || app == "" || account == "" || tools == "" {
 		return ""

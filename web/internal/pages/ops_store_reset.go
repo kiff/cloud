@@ -42,14 +42,6 @@ func trialWords(trial string) string {
 	return trial
 }
 
-// allowanceFrom is when Coach's no-plan allowance counts from.
-func allowanceFrom(at string) string {
-	if at == "" {
-		return "every run since the account began"
-	}
-	return "runs since " + at
-}
-
 // packsSetAside is what the reset set aside of the account's App Store and
 // Google Play packs.
 func packsSetAside(p *apiclient.OpsStorePacksSetAside) string {

@@ -220,15 +220,41 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 		return terms
 	}
 	for _, m := range cards {
-		held, ok := cardrules.HeldBy(m)
-		if ok && held.Buys != nil {
-			terms = append(terms, marks.ofBuying(held, m.ID, w)...)
-		}
-		if !ok || held.Limit == nil || !marks.has(held.Tool, *held.Limit) {
+		holds, ok := cardrules.HeldBy(m)
+		if !ok {
 			continue
 		}
+		if holds[0].Buys != nil {
+			terms = append(terms, marks.ofBuying(holds[0], m.ID, w)...)
+			continue
+		}
+		// Its lines with a figure are its tool's own, which says each figure for one call, and then one for each total, in
+		// the order they're on the Card. The tool's own takes a mark of any figure it says, so none goes unsaid.
+		var figures []int
 		for i := range terms {
-			if terms[i].card != m.ID || !terms[i].Figure {
+			if terms[i].card == m.ID && terms[i].Figure {
+				figures = append(figures, i)
+			}
+		}
+		var each bool
+		var totals []bool
+		for _, held := range holds {
+			switch marked := held.Limit != nil && marks.has(held.Tool, *held.Limit); {
+			case held.Limit == nil:
+			case held.Limit.Window == cardrules.Each:
+				each = each || marked
+			default:
+				totals = append(totals, marked)
+			}
+		}
+		for n, i := range figures {
+			if at := n - (len(figures) - len(totals)); at >= 0 {
+				if !totals[at] {
+					continue
+				}
+			} else if !each && !slices.Contains(totals, true) {
+				continue
+			} else if !each && len(holds) > len(totals) {
 				continue
 			}
 			was := terms[i].Words

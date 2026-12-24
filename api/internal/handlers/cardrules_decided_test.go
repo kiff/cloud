@@ -56,7 +56,7 @@ func (r *ruled) sign(rules ...cardrules.Rule) cardrules.Written {
 		if !ok {
 			r.t.Fatalf("KIFF can't read a Card it wrote: %+v", m)
 		}
-		before = append(before, h)
+		before = append(before, h...)
 	}
 	var actions []cardrules.Action
 	for _, rule := range rules {

@@ -137,6 +137,8 @@ var cloudMetaPruned = []pruneStep{
 	// to the balance or to Stripe stays until it's settled.
 	{"billable_runs", `DELETE FROM cloud_meta.billable_runs WHERE tenant_id = $1 AND ended_at < $2
 		AND (NOT counted OR settled_at IS NOT NULL)`},
+	// What was set aside for a run at KIFF's cost that never reported.
+	{"making_holds", `DELETE FROM cloud_meta.making_holds WHERE tenant_id = $1 AND made_at < $2`},
 	// Voice calls' holds once settled, and the periods' counts of included
 	// voice seconds, by when the period started; an open hold stays until
 	// it's settled.

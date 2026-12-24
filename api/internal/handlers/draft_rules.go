@@ -12,7 +12,9 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardrules"
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/contract"
 )
 
@@ -107,6 +109,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 	if err != nil || !read {
 		return nil
 	}
+	stored := h.storedTools(r, tenantID)
 	now := h.now()
 	drafted := func(id string) bool {
 		return slices.ContainsFunc(cards, func(c mandate.Mandate) bool { return c.ID == id })
@@ -127,13 +130,19 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 		return &out[i]
 	}
 	for _, m := range all {
-		held, ok := cardrules.HeldBy(m)
+		if own, _ := platformCard(m, classes, stored); own {
+			continue // signed on its own, and no rule's
+		}
+		holds, ok := cardrules.HeldBy(m)
 		if !ok || !gatewayCard(m) {
 			return nil
 		}
 		for _, g := range m.Grants {
 			t := at(g.Action)
-			if held.Limit != nil {
+			for _, held := range holds {
+				if held.Limit == nil {
+					continue
+				}
 				l := *held.Limit
 				if tc := classes[g.Action]; tc.Amount != "" && strings.EqualFold(l.Of, "sum("+tc.Amount+")") {
 					l.Currency = tc.AmountUnit
@@ -144,7 +153,7 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 				}
 				t.Limits = append(t.Limits, one)
 			}
-			if b := held.Buys; b != nil {
+			if b := holds[0].Buys; b != nil {
 				p := b.Purchase
 				t.Purchase = &p
 				if b.DeliverTo != nil {
@@ -166,11 +175,16 @@ func (h *MandatesHandler) heldByRules(r *http.Request, tenantID, agentID string,
 			t.Ceiling = t.Ceiling || slices.ContainsFunc(m.Aggregates, mandate.Aggregate.Guard)
 		}
 	}
+	unclear := func(action string) bool {
+		tc, _ := toolClassOf(classes, action)
+		return tc.Unknown && !slices.ContainsFunc(lines, func(l cardlines.Line) bool { return slices.Contains(l.Actions, strings.ToLower(action)) })
+	}
 	for i := range out {
 		slices.SortFunc(out[i].Limits, func(a, b heldLimit) int { return cardrules.Order(a.Limit, b.Limit) })
 		in := map[string]bool{}
 		for _, l := range lines {
-			if slices.Contains(l.Actions, strings.ToLower(out[i].Action)) {
+			// The tools KIFF can't class have one line together, which names none of them.
+			if slices.Contains(l.Actions, strings.ToLower(out[i].Action)) || l.Category == "unclear" && unclear(out[i].Action) {
 				in[l.Group] = true
 			}
 		}
@@ -206,9 +220,10 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 	if err != nil {
 		return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "cards_unread", "the account's Cards could not be read; try again")
 	}
+	stored := h.storedTools(r, tenantID)
 	now := h.now()
 	ever, inForce := map[string]bool{}, map[string]mandate.Mandate{}
-	from := cardrules.From{Agent: agentID, Domain: gatewayDomain, Classes: classes, Taken: func(id string) bool { return ever[id] }}
+	from := cardrules.From{Agent: agentID, Domain: gatewayDomain, Classes: classes, Kinds: map[string]cardrules.Kind{}, Taken: func(id string) bool { return ever[id] }}
 	for _, m := range existing {
 		ever[m.ID] = true
 		// One its owner signed to start later is read too: no rule says when it starts, and passed over it would come into force
@@ -217,13 +232,27 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		if !slices.Contains(m.HolderList(), agentID) || !later && !m.Active(now) {
 			continue
 		}
+		own, known := platformCard(m, classes, stored)
+		if !known {
+			return r, nil, nil, refuseRules(http.StatusServiceUnavailable, "tools_unread", "KIFF couldn't read whose tools the Card "+m.ID+" is for; try again")
+		}
+		if own {
+			continue
+		}
 		held, ok := cardrules.HeldBy(m)
 		if later || !ok || len(m.HolderList()) != 1 || !gatewayCard(m) {
 			// Written over from rules, what this Card says would be lost.
 			return r, nil, nil, refuseRules(http.StatusConflict, "card_not_a_rule", "the Card "+m.ID+" says something no rule does, or is shared, so these rules can't take its place")
 		}
 		inForce[m.ID] = m
-		from.Before = append(from.Before, held)
+		from.Before = append(from.Before, held...)
+		for _, g := range m.Grants {
+			// A kind that may no longer be signed for its tool goes, as a call is held to the floor whatever its Card says.
+			if k, had := from.Kinds[g.Action]; g.Kind != "" && kindBelowFloor(mandate.Mandate{Grants: []mandate.Grant{g}}, classes) == "" &&
+				kindUnworded(mandate.Mandate{Grants: []mandate.Grant{g}}, classes) == "" && (!had || mandate.ClassRank(g.Kind) > mandate.ClassRank(k.Kind)) {
+				from.Kinds[g.Action] = cardrules.Kind{Kind: g.Kind, From: g.KindFrom}
+			}
+		}
 	}
 	from.Pays = func(action string) bool { return payTool.MatchString(strings.ToLower(strings.TrimSpace(action))) }
 	id, err := auth.IdentityFrom(r.Context())
@@ -284,6 +313,40 @@ func (h *MandatesHandler) cardsFromRules(r *http.Request, tenantID, agentID stri
 		return r, nil, nil, refuseRules(http.StatusConflict, "nothing_to_sign", "these rules are the ones already in force")
 	}
 	return withRules(r, kept), cards, written.Ends, nil
+}
+
+// storedTools says whether an action is one of the account's tools as its contract has them now. Every one is where that can't
+// be read, so nothing is taken for gone.
+func (h *MandatesHandler) storedTools(r *http.Request, tenantID string) func(action string) bool {
+	actions, _, err := h.actionsFor(r, tenantID, gatewayDomain)
+	return func(action string) bool {
+		return err != nil || slices.ContainsFunc(actions, func(a domain.ActionSpec) bool { return strings.EqualFold(a.Name, action) })
+	}
+}
+
+// platformCard says whether m is a Card of the platform's own tools alone, by the server they run on and never by a name:
+// one it drafts for itself and its owner signs on its own, as a door's or a phone line's. No rule is read from it or takes its
+// place, and it stands. known is false where KIFF can't say whose one of its tools is, or where it has both.
+//
+// stored says that a tool is one of the account's: with no class for the moment, it can't be placed.
+func platformCard(m mandate.Mandate, classes map[string]tooloutcome.ToolClass, stored func(action string) bool) (own, known bool) {
+	n := 0
+	for _, g := range m.Grants {
+		tc, ok := toolClassOf(classes, g.Action)
+		if !ok && stored(g.Action) {
+			return false, false
+		}
+		if !ok {
+			continue // no tool of the account's now, so nothing it holds can be called
+		}
+		if tc.Platform == nil {
+			return false, false
+		}
+		if *tc.Platform {
+			n++
+		}
+	}
+	return n > 0 && n == len(m.Grants), n == 0 || n == len(m.Grants)
 }
 
 // withoutCeiling is m without KIFF's own ceiling, which KIFF adds and its owner never chose.

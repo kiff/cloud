@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/signedroutes"
 )
 
 // RoutePolicy is the membership capability table applied at the API's edge
@@ -76,6 +77,8 @@ type RoutePolicy struct {
 	// with AskHeader, signed by its approval (WithAsks). Nil: no ask closes
 	// here.
 	asks AskCloser
+	// goOn says how a device refused for want of a signature goes on (WithGoOn). Nil: refusals say nothing of it.
+	goOn GoOn
 }
 
 // AskHeader names, on a phone's signed request, the ask of a computer it
@@ -172,31 +175,7 @@ func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identi
 // signature, so code that skips the prompt can't grant anything. Every
 // other signed call keeps the session's device key: what reads or takes
 // authority away may run with no one at the screen.
-var PhoneApprovalRules = []string{
-	// "No" to "Did this happen?" gives a Card its room back.
-	"POST /v1/me/did-this-happen/{proposal}",
-	"POST /v1/me/mandates",
-	"POST /v1/me/mandates/{id}/extra-room",
-	// A draft's submit is an approval by its body (PhoneApprovalByBodyRules).
-	"POST /v1/me/agent-drafts/{id}/confirm",
-	"POST /v1/agents/{id}/resume",
-	"POST /v1/resume",
-	// Sharing an agent gives people its use.
-	"POST /v1/agents/{id}/grants",
-	// Opening an approval window is the fingerprint the window stands for.
-	"POST /v1/me/window",
-	// Pairing a computer gives it approval authority; a window never covers it.
-	"POST /v1/me/pairings",
-	// A passkey approves: registering or removing one is an approval.
-	"POST /v1/me/passkeys",
-	"DELETE /v1/me/passkeys/{id}",
-	// A computer's ask, declined on its phone, and the computer's ask pause
-	// lifted (design/add-this-mac.md): the phone's answer, behind the
-	// fingerprint, so a stolen token alone neither silences nor unpauses
-	// a computer.
-	"POST /v1/me/asks/{id}/decline",
-	"POST /v1/me/devices/{id}/lift-ask-pause",
-}
+var PhoneApprovalRules = signedroutes.KIFFs(signedroutes.ByApproval)
 
 // PhoneApprovalByBodyRules are signed routes that grant authority by what
 // their body asks: the policy takes the device key's signature or an
@@ -208,9 +187,7 @@ var PhoneApprovalRules = []string{
 // fingerprint comes with its first Card. A view-only session makes only that
 // first no_tools draft for Setup, and gets no claim secret for it: the device
 // that approves nothing never holds what mints a key.
-var PhoneApprovalByBodyRules = []string{
-	"POST /v1/me/agent-drafts",
-}
+var PhoneApprovalByBodyRules = signedroutes.KIFFs(signedroutes.ByBody)
 
 // ViewOnlyByBodyRules are the routes of PhoneApprovalByBodyRules whose handler
 // itself takes a view-only session's request and checks it: a draft's submit
@@ -226,11 +203,7 @@ var ViewOnlyByBodyRules = []string{
 // passkey's assertion. So an app can sign them as approvals before KIFF
 // requires it, and SignedWith says which one came. Each is critical when it
 // moves: no window covers it.
-var PhoneApprovalSoonRules = []string{
-	// Adding someone to a group, or naming a manager, gives them the use of
-	// every agent shared with the group, as sharing does.
-	"PUT /v1/groups/{id}/members/{subject}",
-}
+var PhoneApprovalSoonRules = signedroutes.KIFFs(signedroutes.ByEither)
 
 // PhoneWindowRules are the approval routes that are routine
 // (kiff/tafs#494): inside an open approval window, one the phone's
@@ -256,9 +229,7 @@ var PhoneWindowRules = []string{
 // holds an approval key takes that approval (the approval key's signature,
 // for a session held to it), and removing the session's own device takes
 // none. Sent signed, the policy verifies it as for an approval route.
-var PhoneMaySignRules = []string{
-	"DELETE /v1/me/devices/{id}",
-}
+var PhoneMaySignRules = signedroutes.KIFFs(signedroutes.BySome)
 
 // PhoneSignedRules are setup calls a phone's session makes only with its
 // key's signature over the request (KIFF-Device-Signature):
@@ -266,115 +237,7 @@ var PhoneMaySignRules = []string{
 // gateway key. Each one is the owner's act behind Face ID, so a stolen
 // token alone makes none of them. A key minted this way is always bound
 // to an agent (KeysHandler).
-var PhoneSignedRules = []string{
-	// The owner's answer to "Did this happen?", behind the device's unlock.
-	"POST /v1/me/did-this-happen/{proposal}",
-	// "Not sure": asking for help checking it decides nothing, so the
-	// device key alone takes it (kiff/tafs#498).
-	"POST /v1/me/did-this-happen/{proposal}/check",
-	"POST /v1/me/agents",
-	"POST /v1/me/mandates",
-	// A domain draft, activated by the digest the person was shown.
-	"POST /v1/me/domain/draft/activate",
-	"POST /v1/keys",
-	// Revoking an agent's key, when its taf is removed or a run's fresh
-	// agent is done. The handler refuses an account or connector
-	// key from a phone.
-	"DELETE /v1/keys/{id}",
-	// A draft a phone submits is confirmed by submitting it.
-	"POST /v1/me/agent-drafts",
-	"POST /v1/me/agent-drafts/{id}/confirm",
-	// Going back from trying a version (kiff/tafs#173): its trial Cards are
-	// revoked. Starting one is a confirm, above.
-	"DELETE /v1/me/agent-drafts/{id}/trial",
-	// Held-call alerts to the phone's app backend, and turning them off.
-	// The handler limits which URLs and outcomes.
-	"POST /v1/me/alert-targets",
-	"DELETE /v1/me/alert-targets/{id}",
-	// Extra room on a Card. A replay can't add it twice: the
-	// revision id makes a second grant a no-op, and expected_base_limit
-	// refuses one made against a stale view of the Card.
-	"POST /v1/me/mandates/{id}/extra-room",
-	// The account's time zone, the day a Card's "a day" follows
-	// (kiff/tafs#96): an account setting, so the owner's act behind the
-	// device's unlock. The route keeps its account.settings rule.
-	"PUT /v1/me/time-zone",
-	// Resuming a halted agent, or the account, gives
-	// back its authority: behind Face ID. Halting only takes it away, so it
-	// is one tap, unsigned (PhoneSessionRules).
-	"POST /v1/agents/{id}/resume",
-	"POST /v1/resume",
-	// Deleting the account, from the app (kiff/tafs#185, App Store Review
-	// Guideline 5.1.1(v)). The signature over this request, behind Face
-	// ID, is the handler's recent sign-in.
-	"POST /v1/me/delete",
-	// The whole account's export, for an admin's Download my data: the
-	// biggest read KIFF serves (every receipt and decision, every Card, the
-	// account record, the API keys' records), so a stolen token alone exports
-	// nothing. The device key's signature binds this GET's method, path and
-	// time, used once; the route keeps its account.export rule. A person's
-	// own part stays one tap, unsigned (PhoneSessionRules).
-	"GET /v1/me/export",
-	// Groups and sharing, administered from the tafs app: each
-	// change is the person's act behind Face ID. The handlers check who
-	// may make it.
-	"POST /v1/groups",
-	"PATCH /v1/groups/{id}",
-	"DELETE /v1/groups/{id}",
-	"PUT /v1/groups/{id}/members/{subject}",
-	"DELETE /v1/groups/{id}/members/{subject}",
-	"POST /v1/agents/{id}/grants",
-	"DELETE /v1/agents/{id}/grants",
-	// The session's approval key (kiff/tafs#233), once, for a session that
-	// signed in without one: signed by the device key, as signing in is.
-	// A second is refused, so code holding the device key alone can't
-	// swap in a key of its own; replacing it means signing in again.
-	"POST /v1/me/device/approval-key",
-	// Re-linking it after the phone's faces or fingerprints changed: signed by
-	// the device key, with the new key's own proof. It only asks; the person
-	// approves the new key in their browser, so the phone alone can't swap it.
-	"POST /v1/me/device/relink",
-	// Opening an approval window (kiff/tafs#494): the approval key signs
-	// it, behind the fingerprint, so the handler refuses a device-signed
-	// opening. Renewing it while the person uses the app, and closing it,
-	// take nothing: the device key.
-	"POST /v1/me/window",
-	"POST /v1/me/window/{id}/renew",
-	"POST /v1/me/window/{id}/close",
-	// Pairing a computer (the desktop client contract, §5): the approval key signs
-	// it, and the handler refuses a session that has none.
-	"POST /v1/me/pairings",
-	// A passkey approves: registering or removing one is an approval.
-	"POST /v1/me/passkeys",
-	"DELETE /v1/me/passkeys/{id}",
-	// Going on past the AI fair-use bound lets the tafs spend more.
-	"PUT /v1/me/usage/ai",
-	// Letting a Company account's voice calls go past its credits, up to the
-	// spend limit, lets them spend more. Turning it off is one tap,
-	// unsigned (PhoneSessionRules).
-	"PUT /v1/me/usage/voice",
-	// Raising the spend limit lets the tafs spend more: the signature
-	// covers the body, which names the limit it raises from.
-	"PUT /v1/me/usage/limit",
-	// Declining a member's request for a pack is a billing admin's answer,
-	// behind Face ID like the other billing routes. Approving is buying the
-	// pack: Apple's signed transaction is its own proof.
-	"POST /v1/me/pack-requests/{id}/decline",
-	// A computer asks its phone to approve an act, and cancels its own ask,
-	// signed by the computer's own device key: a stolen token alone asks or
-	// cancels nothing. The phone's decline and the pause's lift take its
-	// approval key (PhoneApprovalRules).
-	"POST /v1/me/asks",
-	"POST /v1/me/asks/{id}/cancel",
-	"POST /v1/me/asks/{id}/decline",
-	"POST /v1/me/devices/{id}/lift-ask-pause",
-	// Archiving an agent the phone made, once it's done: the Eval's
-	// cleanup after each run, and a taf removed for good (kiff/agents#78).
-	// It only takes authority away, but the phone's rules stay tight, so
-	// it's signed: a stolen token alone archives nothing. The route keeps
-	// its cards.manage rule.
-	"POST /v1/me/agents/{id}/archive",
-}
+var PhoneSignedRules = signedroutes.KIFFs(signedroutes.ByDevice, signedroutes.ByApproval, signedroutes.ByBody, signedroutes.ByEither)
 
 // maxSignedBody bounds a signed setup call's body, read to verify it.
 const maxSignedBody = 1 << 20
@@ -789,11 +652,19 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id, err := IdentityFrom(r.Context())
 		if err == nil && len(id.DeviceKey) > 0 {
+			verified := false
+			if p.goOn != nil {
+				held := &goOnWriter{ResponseWriter: w}
+				method, path, ctx := r.Method, r.URL.Path, r.Context()
+				defer held.end(func() string { return p.goOn(ctx, id, method, path, verified) })
+				w = held
+			}
 			with, signed, ok := p.phoneAllowed(w, r, id)
 			if !ok {
 				return
 			}
 			if signed {
+				verified = true
 				r = r.WithContext(WithSignedWith(r.Context(), with))
 				if !p.closeAsk(w, r, id, with) {
 					return
