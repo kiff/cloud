@@ -1595,6 +1595,7 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		h.logger.ErrorContext(ctx, "agent draft: issue failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		return h.rollBackDraft(r, d, "its Cards could not be issued")
 	}
+	h.startsAlone(ctx, r, tenantID, cards)
 	if len(cards) == 0 && len(trialCards) > 0 {
 		// Nothing issued to retire them with.
 		if err := h.revokeTrialCards(ctx, d); err != nil {

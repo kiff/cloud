@@ -48,6 +48,11 @@ type Detail struct {
 	// tool that must never run without its owner refuses a permit without
 	// one.
 	Approval string `json:"approval,omitempty"`
+	// DecidedBy is DecidedByCard on the permits of a purchase its Card
+	// decided, which names no approval: said, so a tool that must never run
+	// without its owner can take that one case and never a permit that only
+	// lacks one. Absent on every other permit.
+	DecidedBy string `json:"decided_by,omitempty"`
 	// Run is the run that made the call, as the agent's runtime named it
 	// (the gateway's KIFF-Run): a tool can tell which run asked. KIFF
 	// signs what the agent's own key sent and checks only its form; it
@@ -70,6 +75,10 @@ type Detail struct {
 	// account isn't signing pins yet.
 	Pins map[string]any `json:"pins,omitempty"`
 }
+
+// DecidedByCard: the purchase's own Card decided it, inside the figure and
+// the total its owner signed.
+const DecidedByCard = "card_limits"
 
 // Claims are the permit's JWT claims.
 type Claims struct {
