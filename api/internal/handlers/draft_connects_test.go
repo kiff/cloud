@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -30,9 +31,12 @@ type connectRig struct {
 	window                 string
 }
 
-func newConnectRig(t *testing.T) *connectRig {
+func newConnectRig(t *testing.T) *connectRig { t.Helper(); return newConnectRigOn(t, newDraftRig(t)) }
+
+// newConnectRigOn is newConnectRig over drafts, the tools its rules or Cards are for.
+func newConnectRigOn(t *testing.T, drafts *draftRig) *connectRig {
 	t.Helper()
-	r := &connectRig{draftRig: newDraftRig(t), t: t}
+	r := &connectRig{draftRig: drafts, t: t}
 	windows := auth.NewMemoryWindowStore()
 	r.policed = auth.DefaultRoutePolicy().WithWindows(windows).WithClock(func() time.Time { return r.now }).Wrap(r.mux)
 	var deviceDER, approvalDER []byte
@@ -134,7 +138,7 @@ func TestOneYesIsOverTheConnectionsAndIsReadAsSigned(t *testing.T) {
 	if a.URI != path || a.Body != body || a.DeviceID != "dev_phone" || !ecdsa.VerifyASN1(&r.approvalKey.PublicKey, msg[:], sig) {
 		t.Fatalf("the approval isn't as signed: %+v", a)
 	}
-	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !agentdrafts.SameConnects(got.Connections, theApps()) {
+	if got.Agent != "rae" || got.Version != version || agentdrafts.VersionConnecting(got.Inner, got.Connections) != version || !reflect.DeepEqual(got.Connections, theApps()) {
 		t.Fatalf("what was signed isn't what's named: %+v", got)
 	}
 	for name, who := range map[string]auth.Identity{"the phone": r.phone, "a person on the web": admin(), "the taf's key": agentKey("rae", ""), "Setup's key": agentKey(auth.SetupAgentID, ""),
