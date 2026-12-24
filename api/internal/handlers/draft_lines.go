@@ -309,7 +309,7 @@ const noticeChangedMsg = "what callers must be told changed since this draft was
 // each connection its approval makes, and one last for each agent that gets
 // the work (HandsTo); nil when the draft has none or
 // KIFF has no words for one of them.
-func categoryLinesView(d agentdrafts.D, titles map[string]string, w *words.Words) []map[string]any {
+func categoryLinesView(d agentdrafts.D, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	hands := handsToLines(d.HandsTo, w)
 	if len(hands) != len(d.HandsTo) {
 		return nil
@@ -325,7 +325,7 @@ func categoryLinesView(d agentdrafts.D, titles map[string]string, w *words.Words
 	if err != nil {
 		return nil
 	}
-	out := connectionLines(cs, titles, w)
+	out := connectionLines(cs, titles, classes, w)
 	if len(out) != len(cs) {
 		return nil
 	}
