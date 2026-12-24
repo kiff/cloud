@@ -1,92 +1,11 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "e96ff7d714a531c50be23cc5e259267e9e651d3f",
+ "commit": "1dcb4592231c6f4116fe387b929303ac2c8cb80b",
  "awaiting_pin": [
-  "airtable.json",
-  "asana.json",
-  "ashby.json",
-  "attio.json",
   "bexio.json",
-  "bitbucket.json",
-  "box.json",
-  "cal.json",
-  "calendly.json",
-  "canva.json",
-  "clay.json",
-  "clickup.json",
-  "confluence.json",
-  "dialpad.json",
-  "discord.json",
-  "discordbot.json",
-  "dropbox.json",
-  "dub.json",
-  "dynamics365.json",
-  "excel.json",
-  "figma.json",
-  "freshdesk.json",
-  "github.json",
-  "gitlab.json",
-  "gmail.json",
-  "google-adsense.json",
-  "google-maps.json",
-  "googlebigquery.json",
-  "googlecalendar.json",
-  "googledocs.json",
-  "googledrive.json",
-  "googlemeet.json",
-  "googlephotos.json",
-  "googlesheets.json",
-  "googlesuper.json",
-  "gorgias.json",
-  "greenhouse.json",
-  "harvest.json",
-  "highlevel-location.json",
   "hubspot.json",
-  "intercom.json",
-  "jira.json",
   "lexoffice.json",
-  "linear.json",
-  "linkedin.json",
-  "mailchimp.json",
-  "mailerlite.json",
-  "microsoft-365.json",
-  "microsoft-teams.json",
-  "miro.json",
-  "monday.json",
-  "moneybird.json",
-  "notion.json",
-  "one-drive.json",
-  "outlook.json",
-  "phone.json",
-  "pipedrive.json",
-  "qonto.json",
-  "quickbooks.json",
-  "reddit.json",
-  "salesforce.json",
-  "sentry.json",
-  "servicem8.json",
-  "sevdesk.json",
-  "shippo.json",
-  "shopify.json",
-  "slack.json",
-  "square.json",
-  "stripe.json",
-  "supabase.json",
-  "telegram.json",
-  "trello.json",
-  "typeform.json",
-  "whatsapp.json",
-  "wrike.json",
-  "ynab.json",
-  "youtube.json",
-  "zendesk.json",
-  "zoho-billing.json",
-  "zoho-books.json",
-  "zoho-expense.json",
-  "zoho-inventory.json",
-  "zoho-invoice.json",
-  "zoho.json",
-  "zoom.json"
+  "sevdesk.json"
  ],
  "tables": [
   {
@@ -117,7 +36,7 @@
   {
    "file": "bexio.json",
    "sha256":
-    "718c99c9db6e30fedc63ca2549b6c2cf05b28dcef914e731d37d78a397e62db2"
+    "67f0a353c60c4daf36f0080b1839c42eb425749375dc965a4d3c07b14545886e"
   },
   {
    "file": "bitbucket.json",
@@ -302,7 +221,7 @@
   {
    "file": "hubspot.json",
    "sha256":
-    "9e12e57687ca02cb7bc6cc1bae09f2f36fb3f3e3a3fccf560b8bb037df4217c0"
+    "4cd6a2db300e731df27ecaaf16de95a8ce4be132a7a6716083296a7fb25f4da3"
   },
   {
    "file": "intercom.json",
@@ -327,7 +246,7 @@
   {
    "file": "lexoffice.json",
    "sha256":
-    "4656487e50feec6f54ef2e059a01b109ee7bbc9786471a38fc9932c7900218aa"
+    "d1380750750eeea3b7dfaec190297f18955c36d9b6bb383310a4ee6502fbee16"
   },
   {
    "file": "linear.json",
@@ -432,7 +351,7 @@
   {
    "file": "sevdesk.json",
    "sha256":
-    "ee7eed4bbd86195a21d040aacf213da9845dfd935fd1f8b7f1165f843cf20183"
+    "4cd9cbb3a0a6db92ea0eea6b6a9d486d216a9960f5b514c884ff62eacaf48d3e"
   },
   {
    "file": "shippo.json",

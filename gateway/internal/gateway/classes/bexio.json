@@ -7,10 +7,11 @@
   "A read whose name has no verb a rule knows, and whose answer carries no credential and no link that opens without bexio's sign-in, is held by its own row, so a Card's count answers it."
  ],
  "only_looks": {
-  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/bexio, read on 23 December 2026). And, on 23 December 2026, the ones whose row now says where the link is: planque leaves it out before the taf reads it.",
+  "read": "Read one by one on 22 and 23 December 2026, against what is known of its vendor's API: each changes nothing, and its answer holds no key and is no way in. Its vendor marks each read-only (docs.composio.dev/toolkits/bexio, read on 23 December 2026). And, on 23 and 24 December 2026, the ones whose row now says where the link is: planque leaves it out before the taf reads it.",
   "tools": [
    "BEXIO_CHECK_BILL_DOCUMENT_NUMBER",
    "BEXIO_CHECK_EXPENSE_DOCUMENT_NUMBER",
+   "BEXIO_DOWNLOAD_FILE",
    "BEXIO_GET_CURRENT_USER",
    "BEXIO_GET_FICTIONAL_USER",
    "BEXIO_GET_INVOICE",
@@ -30,6 +31,7 @@
    "BEXIO_LIST_TASK_STATUS",
    "BEXIO_LIST_TIME_SHEET_STATUS",
    "BEXIO_LIST_USERS",
+   "BEXIO_PREVIEW_FILE",
    "BEXIO_SEARCH_INVOICES",
    "BEXIO_SEARCH_ORDERS",
    "BEXIO_SEARCH_QUOTES",
@@ -40,6 +42,7 @@
   {
    "name": "BEXIO_DOWNLOAD_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
@@ -47,6 +50,7 @@
   {
    "name": "BEXIO_PREVIEW_FILE",
    "hands_out": "link",
+   "link_signed": true,
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (preview file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
