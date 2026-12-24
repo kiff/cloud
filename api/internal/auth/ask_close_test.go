@@ -33,6 +33,8 @@ func (c *askCalls) TakeAsk(context.Context, string, string, string, string, stri
 }
 
 func (c *askCalls) ReleaseAsk(context.Context, string, string, string, time.Time) error { return nil }
+func (c *askCalls) ActingAsk(context.Context, string, string, bool) (string, error)     { return "", nil }
+func (c *askCalls) SaidAsk(context.Context, string, string, int, time.Time) error       { return nil }
 
 // Invariant: only the approval itself closes a computer's ask: the phone's
 // approval key, never its device key or a window's tap. A request signed any

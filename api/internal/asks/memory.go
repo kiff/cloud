@@ -13,11 +13,12 @@ type MemoryStore struct {
 	asks   map[string]Ask
 	lifted map[string]time.Time // tenant/computer → the last pause lifted
 	yes    map[string]Ask       // tenant/computer → the last yes of a phone it had moved to
+	slips  map[string][]byte    // ask → the hash of its slip, while its act runs
 }
 
 // NewMemoryStore returns an empty store.
 func NewMemoryStore() *MemoryStore {
-	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}, yes: map[string]Ask{}}
+	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}, yes: map[string]Ask{}, slips: map[string][]byte{}}
 }
 
 // end leaves a open as status, at at, with its body deleted. Under mu.
@@ -178,6 +179,31 @@ func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA2
 		s.yes[a.Tenant+"/"+a.Computer] = a
 	}
 	return a, true, nil
+}
+
+func (s *MemoryStore) Acting(_ context.Context, id, service string, slipSum []byte) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.asks[id]
+	if !ok || a.Status != StatusDone || a.Service != service || a.CameTo != "" {
+		return false, nil
+	}
+	a.CameTo = CameToActing
+	s.asks[id], s.slips[id] = a, slipSum
+	return true, nil
+}
+
+func (s *MemoryStore) CameTo(_ context.Context, id, tenant, service string, slipSum []byte, cameTo string, now time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	a, ok := s.asks[id]
+	if !ok || a.Tenant != tenant || a.Service != service || a.CameToAt(now) != CameToActing || !sameSlip(s.slips[id], slipSum) {
+		return false, nil
+	}
+	a.CameTo = cameTo
+	s.asks[id] = a
+	delete(s.slips, id)
+	return true, nil
 }
 
 func (s *MemoryStore) AnsweredBy(_ context.Context, tenant, computer string) (string, time.Time, error) {

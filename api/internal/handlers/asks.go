@@ -133,6 +133,7 @@ func (h *AsksHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/asks/{id}", h.get)
 	mux.HandleFunc("POST /v1/me/asks/{id}/decline", h.decline)
 	mux.HandleFunc("POST /v1/me/asks/{id}/cancel", h.cancel)
+	mux.HandleFunc("POST /v1/asks/{id}/came-to", h.cameTo)
 	mux.HandleFunc("POST /v1/me/devices/{id}/lift-ask-pause", h.liftPause)
 }
 
@@ -166,6 +167,9 @@ type statusView struct {
 	CreatedAt time.Time  `json:"created_at"`
 	ExpiresAt time.Time  `json:"expires_at"`
 	EndedAt   *time.Time `json:"ended_at,omitempty"`
+	// CameTo is what the act came to, said to the computer that asked alone
+	// (asks.CameToAt): none where nobody was to say it.
+	CameTo string `json:"came_to,omitempty"`
 	// SignedOut: "This wasn't me", and that computer is signed out.
 	SignedOut bool `json:"signed_out,omitempty"`
 }
@@ -417,9 +421,48 @@ func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
 		if d, derr := h.devices.Get(r.Context(), a.Phone); derr == nil && d.Tenant == a.Tenant {
 			v.PhoneName = d.Name
 		}
+		v.CameTo = a.CameToAt(h.now())
 		writeJSON(w, http.StatusOK, v)
 	default:
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
+	}
+}
+
+// cameTo keeps what an ask's act came to, said by the service that acted with the slip KIFF gave it for that one ask
+// (asks.Closer.SlipAsk). Whatever kept it from being written is one answer, so nobody learns which.
+func (h *AsksHandler) cameTo(w http.ResponseWriter, r *http.Request) {
+	id, err := auth.IdentityFrom(r.Context())
+	phone := ""
+	if err == nil && !id.IsConnector() {
+		if len(id.DeviceKey) == 0 || id.DeviceID == "" || id.ViewOnly() || id.APIKey || id.AgentID != "" {
+			err = auth.ErrDeviceNotFound
+		}
+		phone = id.DeviceID
+	}
+	if err != nil {
+		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		return
+	}
+	var req struct {
+		Slip   string `json:"slip"`
+		Status int    `json:"status"`
+	}
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil || req.Slip == "" || req.Status < 100 || req.Status > 599 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request",
+			"detail": "slip, and status: the HTTP status the act was answered with"})
+		return
+	}
+	kept, err := asks.Closer{Store: h.store}.SlipAsk(r.Context(), r.PathValue("id"), id.Tenant, phone, req.Slip, req.Status, h.now())
+	switch {
+	case err != nil:
+		h.logger.WarnContext(r.Context(), "asks: keeping what an act came to failed", slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+	case !kept:
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "slip_not_taken"})
+	default:
+		w.WriteHeader(http.StatusNoContent)
 	}
 }
 
