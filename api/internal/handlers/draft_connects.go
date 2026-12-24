@@ -138,11 +138,14 @@ func kindSaid(tool, app string, card []cardlines.Line, w *words.Words) string {
 }
 
 // withKind is a tool's title with what KIFF says it does beside it, each kind once, where the Cards' own lines have it do
-// more than look: "Tidy up (Delete something)". One that only looks is its title alone.
+// more than look: "Tidy up (Delete something)". One that only looks is its title alone. That a few of a tool's calls would let
+// data leave isn't what the tool does, and has a line of its own: it stands here only of a tool with no other calls.
 func withKind(title, tool string, card []cardlines.Line, w *words.Words) string {
 	var kinds []string
+	of := func(l cardlines.Line) bool { return slices.Contains(l.Actions, strings.ToLower(tool)) }
+	more := slices.ContainsFunc(card, func(l cardlines.Line) bool { return of(l) && l.Category != cardlines.DataOut })
 	for _, l := range card {
-		if l.Category == "read" || l.Category == "search" || !slices.Contains(l.Actions, strings.ToLower(tool)) {
+		if l.Category == "read" || l.Category == "search" || !of(l) || more && l.Category == cardlines.DataOut {
 			continue
 		}
 		if kind := cardwords.Kind(l.Category, l.Act, nil, w); kind != "" && !slices.Contains(kinds, kind) {

@@ -20,7 +20,8 @@ type Line struct {
 	Category string `json:"category"`
 	// Tool is the one tool the line is about, by its name for people, where
 	// the category's tools don't all do the same (Draw); "" for a line that
-	// speaks for its whole category.
+	// speaks for its whole category. On a line about what leaves it's every
+	// tool whose calls it's about.
 	Tool string `json:"tool,omitempty"`
 	// Apps are the apps whose tools the line speaks for, as their people know
 	// them, sorted; none where KIFF doesn't know one's name.
@@ -95,6 +96,17 @@ func drawKind(tools []Tool) []Line {
 			together[groupOf(ts[0])] = append(together[groupOf(ts[0])], ts...)
 			continue
 		}
+		if ts[0].Category == DataOut {
+			// It's about a few calls of each tool, and no tool's own kind: said once for a group, with the tools it's of.
+			for _, g := range groups {
+				if in := slices.DeleteFunc(slices.Clone(ts), func(t Tool) bool { return groupOf(t) != g }); len(in) > 0 {
+					l := lineOf(in)
+					l.Tool = namesOf(in)
+					out = append(out, l)
+				}
+			}
+			continue
+		}
 		for _, t := range ts {
 			l := lineOf([]Tool{t})
 			l.Tool = t.Name
@@ -130,6 +142,16 @@ func lineOf(tools []Tool) Line {
 		l.Apps = nil
 	}
 	return l
+}
+
+// namesOf are tools by their names for people, each once, in one order.
+func namesOf(tools []Tool) string {
+	var names []string
+	for _, t := range tools {
+		names = append(names, t.Name)
+	}
+	slices.Sort(names)
+	return strings.Join(slices.Compact(names), ", ")
 }
 
 // CategoryOf is the category a grant opens, from structure: a browser

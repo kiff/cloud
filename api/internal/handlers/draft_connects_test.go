@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -479,6 +480,41 @@ func TestAConnectedToolIsReadByItsTitleOrItsKind(t *testing.T) {
 			if got := connectionWords(doIn(t, r.mux, admin(), lang, http.MethodGet, at, nil)); len(got) != 1 || got[0] != want {
 				t.Errorf("%s, %s: %q, want %q", lang, at, got, want)
 			}
+		}
+	}
+}
+
+// Invariant: beside a tool's title stands what the tool does, and not what a few of its calls could
+// Category: words
+// Attack: an inbox's messages can carry a link that lets somebody in, so "Read this week's emails (Data leaving)" goes ahead on the card that says it changes nothing
+// Refused: a look is its title alone, and the few calls have a line of their own; a tool whose every call lets somebody in says so beside its title
+func TestALookIsntTitledByWhatAFewOfItsCallsCouldDo(t *testing.T) {
+	t.Parallel()
+	const mails, link = "OUTLOOK_LIST_MESSAGES_ab12", "OUTLOOK_MAKE_LINK_ab12"
+	tools := jobTools{classedTools{mails: {Class: "read", Known: true, HandsOut: true, HandsOutRead: true, AppName: "Outlook"},
+		link: {Class: "irreversible", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true, AppName: "Outlook"}},
+		fakeTitles{mails: "Read this week's emails", link: "Make a link"}}
+	yaml, grants := "", []map[string]any{{"action": mails}, {"action": link, "opens": []map[string]any{{"class": "irreversible"}}}}
+	for _, name := range []string{mails, link} {
+		yaml += "  - name: " + name + "\n    allowed_states: [requested]\n    required_permissions: [tools.refund]\n    risk: medium\n    approval: never\n    executor: cloud.proxy\n"
+	}
+	r := &connectRig{draftRig: newDraftRigOn(t, stubDomainSource{yaml: strings.Replace(refundCentsYAML, "\npermissions:", "\n"+yaml+"permissions:", 1)}, WithMandatesToolTitles(tools)), t: t}
+	code, d := r.submit(agentKey(auth.SetupAgentID, ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{map[string]any{"id": "rae-mail", "subject": "rae", "domain": "gateway", "on_exceed": "owner", "grants": grants,
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}},
+		"connections": []agentdrafts.Connect{{Grant: "grt_mail", Digest: strings.Repeat("b", 64), App: "Outlook", Account: "ana@example.com", Tools: []string{mails, link}}}})
+	if code != http.StatusCreated {
+		t.Fatalf("%d %v", code, d)
+	}
+	view := doIn(t, r.mux, admin(), "en", http.MethodGet, "/v1/me/agent-drafts/"+d["id"].(string), nil)
+	var said []string
+	for _, l := range jsonObjects(view["category_lines"]) {
+		said = append(said, fmtAny(l["words"]))
+	}
+	const leaves = "Share something, or invite someone or let them in, with Outlook"
+	for _, want := range []string{"Connects Outlook (ana@example.com), to use: Read this week's emails, Make a link (Data leaving)", "Read in Outlook: goes ahead",
+		leaves + " · Read this week's emails: can't", leaves + " · Make a link: asks you first"} {
+		if !slices.Contains(said, want) {
+			t.Errorf("they read %q, without %q", said, want)
 		}
 	}
 }
