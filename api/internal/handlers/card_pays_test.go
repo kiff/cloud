@@ -1,0 +1,57 @@
+package handlers
+
+import (
+	"context"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/purchase"
+)
+
+// Invariant: a Card says it buys without asking only where KIFF pays what a Card decides
+// Category: money, truth
+// Attack: a Card that buys within limits, or alone up to a figure, is issued straight by its owner, or for an account KIFF
+// doesn't pay for; they read "without asking you", and nothing is ever bought
+// Refused: by name, with the mode to send, on every way in; taken only for the account it's opened for
+func TestACardBuysWithoutAskingOnlyWhereKIFFPaysIt(t *testing.T) {
+	france := WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+		return purchase.Availability{Available: true, Country: "FR"}, nil
+	})
+	card := func(rule map[string]any) map[string]any {
+		rule["currency"], rule["categories"] = "EUR", []string{"stationery_stores_office_and_school_supply_stores"}
+		return map[string]any{"id": "shop-buys", "subject": "shop", "domain": "gateway",
+			"grants":     []map[string]any{{"action": "browse_pay_vqdf", "opens": []map[string]any{{"class": "money"}}, "purchase": rule}},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}}
+	}
+	within := func() map[string]any { return card(map[string]any{"mode": "within_limits", "per_week": 20000}) }
+	above := func() map[string]any {
+		return card(map[string]any{"mode": "asks_above", "alone_up_to": 3000, "per_month": 20000})
+	}
+	for name, opt := range map[string]MandatesOption{
+		"said of nobody":          func(*MandatesHandler) {},
+		"said of another account": WithMandatesCardPays(func(tenant string) bool { return tenant == "another" }),
+	} {
+		r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, opt)
+		for _, c := range []map[string]any{within(), above()} {
+			rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c)
+			if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "KIFF doesn't pay such a purchase yet") || !strings.Contains(rr.Body.String(), "ask_each_time") {
+				t.Errorf("%s: %d %s", name, rr.Code, rr.Body.String())
+			}
+		}
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card(map[string]any{"mode": "ask_each_time", "per_week": 20000})); rr.Code != http.StatusCreated {
+			t.Errorf("%s, one that asks each time: %d %s", name, rr.Code, rr.Body.String())
+		}
+	}
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, WithMandatesCardPays(func(tenant string) bool { return tenant == admin().Tenant }))
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", above())
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("the account KIFF pays for: %d %s", rr.Code, rr.Body.String())
+	}
+	got := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil).Body.String()
+	for _, want := range []string{`"mode":"asks_above"`, `"alone_up_to":3000`, `"per_month":20000`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the Card in force doesn't say %s: %s", want, got)
+		}
+	}
+}
