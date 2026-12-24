@@ -35,7 +35,7 @@ func TestACardBuysWithoutAskingOnlyWhereKIFFPaysIt(t *testing.T) {
 		r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, france, opt)
 		for _, c := range []map[string]any{within(), above()} {
 			rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c)
-			if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "KIFF doesn't pay such a purchase yet") || !strings.Contains(rr.Body.String(), "ask_each_time") {
+			if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "KIFF doesn't pay such a purchase in EUR yet") || !strings.Contains(rr.Body.String(), "ask_each_time") {
 				t.Errorf("%s: %d %s", name, rr.Code, rr.Body.String())
 			}
 		}
@@ -47,6 +47,13 @@ func TestACardBuysWithoutAskingOnlyWhereKIFFPaysIt(t *testing.T) {
 	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", above())
 	if rr.Code != http.StatusCreated {
 		t.Fatalf("the account KIFF pays for: %d %s", rr.Code, rr.Body.String())
+	}
+	// In another currency than the one KIFF's own stop counts in, each purchase would ask, so no Card says that it buys alone.
+	dollars := above()
+	dollars["id"] = "shop-dollars"
+	dollars["grants"].([]map[string]any)[0]["purchase"].(map[string]any)["currency"] = "USD"
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", dollars); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "KIFF doesn't pay such a purchase in USD yet") {
+		t.Errorf("alone, in dollars: %d %s", rr.Code, rr.Body.String())
 	}
 	got := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil).Body.String()
 	for _, want := range []string{`"mode":"asks_above"`, `"alone_up_to":3000`, `"per_month":20000`} {
