@@ -21,7 +21,11 @@ func InOrder(limits []Limit) {
 
 // Order is that order.
 func Order(a, b Limit) int {
-	return cmp.Or(strings.Compare(a.Of, b.Of), strings.Compare(a.Per, b.Per), strings.Compare(a.Window, b.Window), strings.Compare(a.Past, b.Past), cmp.Compare(a.Most, b.Most))
+	return cmp.Or(strings.Compare(a.Of, b.Of), strings.Compare(a.Per, b.Per), strings.Compare(a.Window, b.Window), strings.Compare(a.Past, b.Past), cmp.Compare(a.Most, b.Most), slices.CompareFunc(a.With, b.With, orderOther))
+}
+
+func orderOther(a, b Other) int {
+	return cmp.Or(strings.Compare(a.Tool, b.Tool), strings.Compare(a.On, b.On))
 }
 
 // Digest is the rules a person agreed as one line anybody can make for themselves: the SHA-256 of digestDomain and the rules
@@ -33,6 +37,7 @@ func Digest(rules []Rule) (string, error) {
 		r.Limits = slices.Clone(r.Limits)
 		for j := range r.Limits {
 			r.Limits[j].Currency = strings.ToUpper(r.Limits[j].Currency)
+			r.Limits[j].With = slices.SortedFunc(slices.Values(r.Limits[j].With), orderOther)
 		}
 		InOrder(r.Limits)
 		if r.Purchase != nil {

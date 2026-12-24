@@ -50,7 +50,17 @@ type Rule struct {
 	// Purchase is there for the tool that pays a shop's checkout, and for no other.
 	Purchase *Purchase `json:"purchase,omitempty"`
 
-	action string // the account's tool it's for (resolve)
+	action string  // the account's tool it's for (resolve)
+	under  []Limit // the other rules' limits that count it too (resolve)
+}
+
+// holding is every limit that counts r's tool, whichever rule says it.
+func (r Rule) holding() []Limit { return append(slices.Clone(r.Limits), r.under...) }
+
+// Other is another rule's tool, as that rule names it.
+type Other struct {
+	Tool string `json:"tool"`
+	On   string `json:"on,omitempty"`
 }
 
 // Action is which of the account's tools a rule is for: KIFF's own name for it has its connection in it, and nobody agreed
@@ -69,6 +79,10 @@ type Limit struct {
 	Window   string `json:"window"` // each, or a Card's window
 	Past     string `json:"past"`
 	Per      string `json:"per,omitempty"` // for each value of this argument
+	// With are the other tools it counts together with its rule's, each by its own rule: "€410 a day in all", said once.
+	With []Other `json:"with,omitempty"`
+
+	tools []string // the account's tools it counts (resolve)
 }
 
 // Problem is a rule KIFF can't hold as it was agreed: which tool, which of its fields, why, and what KIFF can hold
@@ -86,8 +100,10 @@ type Problem struct {
 // signed.
 type Held struct {
 	CardID string
-	Tool   string // KIFF's name for it (Action.Action)
+	Tool   string // KIFF's name for it (Action.Action); of several, the first
 	Limit  *Limit
+	// Tools are the tools Limit counts: Tool alone for a figure for each call, and each of the Card's for a total.
+	Tools []string
 	// Wait is how long its questions wait.
 	Wait time.Duration
 	// Shared is Runs or Asks on the Card of the tools with no limit that run, or that ask each time.
@@ -123,6 +139,20 @@ type From struct {
 	Pays func(action string) bool
 	// DeliverTo is where what it buys goes, where its owner said so on their own session. Unsaid, the Card in force keeps its own.
 	DeliverTo *contract.CardAddress
+}
+
+// placed is one limit of a rule, on the Card it goes on.
+type placed struct {
+	Rule
+	at   int // its place among its rule's limits, as sent
+	l    Limit
+	id   string
+	wait time.Duration
+}
+
+// meet says whether two sets of tools share one.
+func meet(a, b []string) bool {
+	return slices.ContainsFunc(a, func(t string) bool { return slices.Contains(b, t) })
 }
 
 // Write makes the Cards rules ask for, or says every rule KIFF can't hold. The same rules over the same Cards always
@@ -188,6 +218,7 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 		}
 	}
 
+	var all []*placed
 	for _, r := range rules {
 		if r.Purchase != nil {
 			// One Card buys for an agent, so its figures are on that one, and it keeps its id whatever changes on it.
@@ -201,59 +232,91 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 			out.Cards = append(out.Cards, buyingCard(f, r, idFor(func(h Held) bool { return h.Buys != nil }, "buys"), waitOf(r, wait), to))
 			continue
 		}
-		if sharedOf(r, classOf(f, r.action)) == Asks {
+		for i, l := range r.Limits {
 			// Every call asks already, so a figure for each past which it asks says nothing more.
-			r.Limits = slices.DeleteFunc(slices.Clone(r.Limits), func(l Limit) bool { return l.Window == Each && l.Past == PastAsks })
+			if l.Window == Each && l.Past == PastAsks && sharedOf(r, classOf(f, r.action)) == Asks {
+				continue
+			}
+			all = append(all, &placed{Rule: r, at: i, l: l, wait: mandate.DefaultHoldExpiry})
 		}
-		ids, waits := make([]string, len(r.Limits)), make([]time.Duration, len(r.Limits))
-		// A limit that only changed its figure, or what happens past it, is found first; then one whose window changed.
-		for _, same := range []func(a, b Limit) bool{sameLimit, sameCounted} {
-			for i, l := range r.Limits {
-				at := slices.IndexFunc(left, func(h Held) bool { return h.Tool == r.action && h.Limit != nil && same(*h.Limit, l) })
-				if ids[i] == "" && at >= 0 {
-					ids[i], waits[i] = left[at].CardID, left[at].Wait
-					used[ids[i]] = true
+	}
+	// A limit that only changed its figure, or what happens past it, is found first; then one whose window changed. One that
+	// counts the same tools goes before one that counts another set of them, and what's counted already stays either way.
+	for _, same := range []func(a, b Limit) bool{sameLimit, sameCounted} {
+		for _, whole := range []bool{true, false} {
+			for _, p := range all {
+				at := slices.IndexFunc(left, func(h Held) bool {
+					return h.Limit != nil && same(*h.Limit, p.l) && (slices.Equal(h.Tools, p.l.tools) || !whole && meet(h.Tools, p.l.tools))
+				})
+				if p.id == "" && at >= 0 {
+					p.id, p.wait = left[at].CardID, left[at].Wait
+					used[p.id] = true
 					left = slices.Delete(left, at, at+1)
 				}
 			}
 		}
-		// A Card written before with several limits keeps them, and has one answer past them all: that of its totals, whose
-		// count is the Card's. A figure for each call counts nothing, so with another answer it goes to a Card of its own.
-		answers := map[string]string{}
-		for i, l := range r.Limits {
-			if ids[i] == "" || l.Window == Each {
-				continue
-			}
-			if a, ok := answers[ids[i]]; ok && a != l.Past {
-				problems = append(problems, Problem{Tool: r.Tool, On: r.On, Field: limitAt(i, "past"),
-					Why: "this limit is on one Card with another, which has one answer past both, and on a Card of its own it would count from zero again", Can: []string{a}})
-			}
-			answers[ids[i]] = l.Past
+	}
+	// A Card written before with several limits keeps them. It has one answer past them all and counts each total over all
+	// its tools: those of its first total, whose count is the Card's. A figure for each call counts nothing, so where either
+	// is another it goes to a Card of its own.
+	totals := map[string]*placed{}
+	for _, p := range all {
+		if p.id == "" || p.l.Window == Each {
+			continue
 		}
-		for i, l := range r.Limits {
-			if a, ok := answers[ids[i]]; ids[i] != "" && ok && a != l.Past {
-				ids[i] = ""
-			} else if ids[i] != "" && !ok {
-				answers[ids[i]] = l.Past
+		had := totals[p.id]
+		if had == nil {
+			totals[p.id] = p
+			continue
+		}
+		refuse := func(field, why string, can ...string) {
+			problems = append(problems, Problem{Tool: p.Tool, On: p.On, Field: limitAt(p.at, field), Why: "this limit is on one Card with another, which " + why + ", and on a Card of its own it would count from zero again", Can: can})
+		}
+		if had.l.Past != p.l.Past {
+			refuse("past", "has one answer past both", had.l.Past)
+		}
+		if !slices.Equal(had.l.tools, p.l.tools) {
+			refuse("with", "counts the same tools for both")
+		}
+	}
+	firsts := map[string]*placed{}
+	for _, p := range all {
+		if p.id == "" || p.l.Window != Each {
+			continue
+		}
+		switch t, f := totals[p.id], firsts[p.id]; {
+		case t != nil && (t.l.Past != p.l.Past || !slices.Contains(t.l.tools, p.action)), t == nil && f != nil && f.l.Past != p.l.Past:
+			p.id = ""
+		case f == nil:
+			firsts[p.id] = p
+		}
+	}
+	at := map[string]int{}
+	for _, p := range all {
+		if p.id == "" {
+			slot := []string{p.action, p.l.Of, p.l.Per, p.l.Window}
+			if len(p.l.tools) > 1 {
+				slot = append(slot, p.l.tools...)
+			}
+			p.id = newID(f, used, slot...)
+		}
+		n, there := at[p.id]
+		if !there {
+			n = len(out.Cards)
+			at[p.id] = n
+			out.Cards = append(out.Cards, newCard(f, p.id, p.l.Past, waitOf(p.Rule, p.wait), nil))
+		}
+		card := &out.Cards[n]
+		for _, tool := range p.l.tools {
+			if !slices.ContainsFunc(card.Grants, func(g contract.CardGrant) bool { return g.Action == tool }) {
+				card.Grants = append(card.Grants, grantOf(f, rules[slices.IndexFunc(rules, func(r Rule) bool { return r.action == tool })], false))
 			}
 		}
-		at := map[string]int{}
-		for i, l := range r.Limits {
-			if ids[i] == "" {
-				ids[i], waits[i] = newID(f, used, r.action, l.Of, l.Per, l.Window), mandate.DefaultHoldExpiry
-			}
-			n, there := at[ids[i]]
-			if !there {
-				n = len(out.Cards)
-				at[ids[i]] = n
-				out.Cards = append(out.Cards, newCard(f, ids[i], l.Past, waitOf(r, waits[i]), []contract.CardGrant{grantOf(f, r, false)}))
-			}
-			card := &out.Cards[n]
-			if l.Window == Each {
-				card.Grants[0].PerActionMax = append(card.Grants[0].PerActionMax, contract.CardPerAction{Quantity: l.Of, Max: l.Most})
-			} else {
-				card.Aggregates = append(card.Aggregates, contract.CardAggregate{Quantity: l.Of, Limit: l.Most, Window: l.Window, Per: l.Per})
-			}
+		if p.l.Window == Each {
+			g := &card.Grants[slices.IndexFunc(card.Grants, func(g contract.CardGrant) bool { return g.Action == p.action })]
+			g.PerActionMax = append(g.PerActionMax, contract.CardPerAction{Quantity: p.l.Of, Max: p.l.Most})
+		} else {
+			card.Aggregates = append(card.Aggregates, contract.CardAggregate{Quantity: p.l.Of, Limit: p.l.Most, Window: p.l.Window, Per: p.l.Per})
 		}
 	}
 	if len(problems) > 0 {
@@ -268,8 +331,8 @@ func Write(f From, rules []Rule, actions []Action) (Written, []Problem) {
 	return out, nil
 }
 
-// HeldBy reads what m holds, one for each of its limits, or says it's no Card a rule makes: one whose limits count several
-// tools together, or a term no rule has (a scope, a state, an end date). KIFF's own ceiling is no limit of its owner's, and
+// HeldBy reads what m holds, one for each of its limits, or says it's no Card a rule makes: one with a tool that no limit on
+// it counts, or a term no rule has (a scope, a state, an end date). KIFF's own ceiling is no limit of its owner's, and
 // room given beside a total stays with it as the Card is written again (mandate.WithRoomKept). A field of a Card is read here, refused here, or named with why neither is needed
 // (TestEveryFieldOfACardIsReadOrRefused).
 func HeldBy(m mandate.Mandate) ([]Held, bool) {
@@ -295,7 +358,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 			if p.Quantity.Per != "" || len(p.Quantity.Actions) > 0 {
 				return nil, false
 			}
-			limits = append(limits, Limit{Of: p.Quantity.String(), Most: p.Max, Window: Each, Past: past})
+			limits = append(limits, Limit{Of: p.Quantity.String(), Most: p.Max, Window: Each, Past: past, tools: []string{g.Action}})
 		}
 		if g.Kind != "" {
 			if kinds == nil {
@@ -305,6 +368,11 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 		}
 	}
 	caps := len(limits)
+	tools := make([]string, len(m.Grants))
+	for i, g := range m.Grants {
+		tools[i] = g.Action
+	}
+	slices.Sort(tools)
 	for _, a := range m.Aggregates {
 		usual := a
 		usual.Measure = ""
@@ -312,7 +380,7 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 			return nil, false
 		}
 		if !a.Guard() {
-			limits = append(limits, Limit{Of: a.Quantity.String(), Most: a.Limit, Window: string(a.Window), Past: past, Per: a.Quantity.Per})
+			limits = append(limits, Limit{Of: a.Quantity.String(), Most: a.Limit, Window: string(a.Window), Past: past, Per: a.Quantity.Per, tools: tools})
 		}
 	}
 	if slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil }) {
@@ -328,17 +396,21 @@ func HeldBy(m mandate.Mandate) ([]Held, bool) {
 	case caps == 0 && len(limits) == 1 && limits[0].Most == 0 && limits[0].Of == Count && limits[0].Per == "" && past == PastAsks:
 		h.Shared = Asks
 		return []Held{h}, true
-	case len(m.Grants) != 1 || len(limits) == 0:
+	case len(limits) == 0:
+		return nil, false
+	case caps == len(limits) && slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return len(g.PerAction) == 0 }):
 		return nil, false
 	}
 	var out []Held
 	for i, l := range limits {
-		// Two of one thing over one time, or a figure of none beside another, is nothing a rule says.
-		if len(limits) > 1 && l.Most == 0 || slices.ContainsFunc(limits[:i], func(o Limit) bool { return sameLimit(o, l) }) {
+		// Two of one thing over one time, a figure of none beside another, or one item's total over several tools, is nothing
+		// a rule says.
+		if len(limits) > 1 && l.Most == 0 || len(l.tools) > 1 && l.Per != "" ||
+			slices.ContainsFunc(limits[:i], func(o Limit) bool { return sameLimit(o, l) && slices.Equal(o.tools, l.tools) }) {
 			return nil, false
 		}
 		one := h
-		one.Tool, one.Limit = m.Grants[0].Action, &l
+		one.Tool, one.Tools, one.Limit = l.tools[0], l.tools, &l
 		out = append(out, one)
 	}
 	return out, true
@@ -376,7 +448,51 @@ func resolve(rules []Rule, actions []Action) ([]Rule, []Problem) {
 			problems = append(problems, Problem{Tool: a.Tool, On: a.On, Field: "tool", Why: "no rule is for this tool"})
 		}
 	}
-	return out, problems
+	return out, append(problems, together(out)...)
+}
+
+// together says which tools each limit counts, and puts one that counts others under their rules too.
+func together(rules []Rule) []Problem {
+	var problems []Problem
+	for i := range rules {
+		rules[i].Limits = slices.Clone(rules[i].Limits)
+		for n := range rules[i].Limits {
+			l := &rules[i].Limits[n]
+			l.tools = []string{rules[i].action}
+			for _, o := range l.With {
+				var is []int
+				for j, r := range rules {
+					if r.Tool == o.Tool && (o.On == "" || r.On == o.On) {
+						is = append(is, j)
+					}
+				}
+				why := ""
+				switch {
+				case len(is) == 0:
+					why = "no rule is for " + o.Tool + ", so nothing says what it does by itself"
+				case len(is) > 1:
+					why = "more than one connection has " + o.Tool + ": say which one it counts"
+				case slices.Contains(l.tools, rules[is[0]].action):
+					why = o.Tool + " is counted already"
+				default:
+					l.tools = append(l.tools, rules[is[0]].action)
+					continue
+				}
+				problems = append(problems, Problem{Tool: rules[i].Tool, On: rules[i].On, Field: limitAt(n, "with"), Why: why})
+			}
+			slices.Sort(l.tools)
+		}
+	}
+	for i := range rules {
+		for j := range rules {
+			for _, l := range rules[j].Limits {
+				if i != j && slices.Contains(l.tools, rules[i].action) {
+					rules[i].under = append(rules[i].under, l)
+				}
+			}
+		}
+	}
+	return problems
 }
 
 // check is every rule KIFF can't hold as it was agreed.
@@ -399,7 +515,7 @@ func check(f From, rules []Rule) []Problem {
 		}
 		seen[r.action] = true
 		if d, err := time.ParseDuration(r.Wait); r.Wait != "" {
-			switch asks := r.Purchase != nil || sharedOf(r, tc) != "" || slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Past == PastAsks }); {
+			switch asks := r.Purchase != nil || sharedOf(r, tc) != "" || slices.ContainsFunc(r.holding(), func(l Limit) bool { return l.Past == PastAsks }); {
 			case err != nil || d < mandate.MinHoldExpiry || d > mandate.MaxHoldExpiry:
 				say("wait", "a question waits between "+mandate.MinHoldExpiry.String()+" and "+mandate.MaxHoldExpiry.String()+", as in 2h")
 			case !asks:
@@ -466,7 +582,11 @@ func check(f From, rules []Rule) []Problem {
 			case l.Window != Each && !slices.Contains(windows, l.Window):
 				say(at("window"), "KIFF has no such window", append([]string{Each}, windows...)...)
 			}
-			if slices.ContainsFunc(before, func(o Limit) bool { return sameLimit(o, l) && o.Past == l.Past }) {
+			if why := inAll(f, rules, r, l); why != "" {
+				say(at("with"), why)
+			}
+			again := func(o Limit) bool { return sameLimit(o, l) && o.Past == l.Past && slices.Equal(o.tools, l.tools) }
+			if slices.ContainsFunc(before, again) || len(l.tools) > 1 && l.tools[0] != r.action && slices.ContainsFunc(r.under, again) {
 				say(at("window"), "two limits count the same thing over the same time")
 			}
 			before = append(before, l)
@@ -504,7 +624,7 @@ func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 	case r.EachCall == Asks, tc.Unknown, tc.Class == mandate.ClassMoney && !bounded(r, tc),
 		(tc.Class == mandate.ClassIrreversible || tc.Class == mandate.ClassDelete) && !counted(r):
 		return Asks
-	case len(r.Limits) > 0:
+	case len(r.holding()) > 0:
 		return ""
 	}
 	return Runs
@@ -514,7 +634,7 @@ func sharedOf(r Rule, tc tooloutcome.ToolClass) string {
 // total in the amount, and a bound on each payment, which that total is by itself where KIFF knows the currency.
 func bounded(r Rule, tc tooloutcome.ToolClass) bool {
 	total, each := false, false
-	for _, l := range r.Limits {
+	for _, l := range r.holding() {
 		if _, sum := sumOf(l.Of); sum && l.Per == "" {
 			total, each = total || l.Window != Each, each || l.Window == Each
 		}
@@ -522,10 +642,39 @@ func bounded(r Rule, tc tooloutcome.ToolClass) bool {
 	return total && (each || tc.AmountUnit != "")
 }
 
+// inAll is why l can't count its other tools together with r's, or "".
+func inAll(f From, rules []Rule, r Rule, l Limit) string {
+	if len(l.With) == 0 {
+		return ""
+	}
+	arg, sum := sumOf(l.Of)
+	switch {
+	case l.Window == Each:
+		return "a figure for each call is for one call, so it counts no other tool"
+	case l.Per != "":
+		return "a total for each item is of one tool"
+	}
+	for _, o := range rules {
+		if o.action == r.action || !slices.Contains(l.tools, o.action) {
+			continue
+		}
+		tc := f.Classes[o.action]
+		switch {
+		case o.Purchase != nil:
+			return o.Tool + " buys, and what it spends is counted on its own Card"
+		case sum && !strings.EqualFold(tc.Amount, arg):
+			return o.Tool + " has no amount called " + arg + ", so the two can't be added up"
+		case sum && (tc.AmountUnit == "" || !strings.EqualFold(tc.AmountUnit, f.Classes[r.action].AmountUnit)):
+			return "KIFF doesn't know " + r.Tool + " and " + o.Tool + " to be in one currency, so the two can't be added up"
+		}
+	}
+	return ""
+}
+
 // counted says whether r numbers its calls on every Card it makes, which is what lets one that can't be undone run
 // without asking (mandate.CountedOpening). A count for each item says nothing of how many run in all, so it isn't one.
 func counted(r Rule) bool {
-	return len(r.Limits) > 0 && !slices.ContainsFunc(r.Limits, func(l Limit) bool { return l.Of != Count || l.Per != "" })
+	return len(r.holding()) > 0 && !slices.ContainsFunc(r.holding(), func(l Limit) bool { return l.Of != Count || l.Per != "" })
 }
 
 // opensFor is what a grant opens so its tool's calls aren't refused as closed. Where every call asks, the whole class:
