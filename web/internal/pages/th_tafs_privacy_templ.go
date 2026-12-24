@@ -48,7 +48,7 @@ func TafsPrivacyTH() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · นโยบายความเป็นส่วนตัว</p><h1>นโยบายความเป็นส่วนตัวของ tafs</h1><p class=\"legal-meta\"><strong>อัปเดตล่าสุด:</strong> 19 ธันวาคม ค.ศ. 2026</p><p class=\"legal-disclaimer\">นโยบายนี้อธิบายวิธีที่ tafs แอปของ KIFF สำหรับ iPhone, iPad, Android และคอมพิวเตอร์ จัดการข้อมูลส่วนบุคคล tafs เป็นส่วนหนึ่งของ KIFF Cloud ดังนั้น <a href=\"/th/privacy\">นโยบายความเป็นส่วนตัวของ KIFF</a> จึงใช้กับ tafs ด้วย และกับสิ่งใดที่หน้านี้ไม่ครอบคลุม คำถาม: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a></p></header><section id=\"who-we-are\"><h2>1. เราคือใคร</h2><p>tafs ให้บริการโดย <strong>Kiff Agents OÜ</strong> บริษัทจำกัดเอกชนที่จดทะเบียนในเอสโตเนีย (รหัสทะเบียน 17372313 หมายเลข VAT EE102924327) ที่อยู่ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia ระเบียบการคุ้มครองข้อมูลส่วนบุคคลของสหภาพยุโรป (GDPR) ใช้กับการประมวลผลของเรา</p></section><section id=\"scope\"><h2>2. นโยบายนี้ครอบคลุมอะไร</h2><p>แอป tafs สำหรับ iPhone, iPad, Android และคอมพิวเตอร์ (Mac, Windows และ Linux) และบริการเบื้องหลัง รวมถึง Setup ที่เชื่อมต่อเครื่องมือของบริษัท และ planque ที่เก็บการเชื่อมต่อเหล่านั้น ใน tafs บริษัทมอบงานให้เอเจนต์ AI หรือ taf ที่ทำงานภายใน KIFF Card</p></section><section id=\"roles\"><h2>3. บทบาทของเรา</h2><p>เราเป็น<strong>ผู้ควบคุมข้อมูลส่วนบุคคล</strong>ของบัญชีและข้อมูลการลงชื่อเข้าใช้ของคุณ และของข้อมูลการดำเนินงานของบริการของเราเอง เราทำหน้าที่เป็น<strong>ผู้ประมวลผลข้อมูลส่วนบุคคล</strong> ในนามบริษัทของคุณ สำหรับสิ่งที่ tafs เก็บไว้ให้บริษัท: การทำงาน แชต รายงาน บันทึกความจำของ taf แต่ละตัว และไฟล์ที่ taf ส่งมอบ บริษัทของคุณเป็นผู้ควบคุมข้อมูลนั้น และ <a href=\"/legal/dpa\">DPA</a> (ภาษาอังกฤษ) กำกับความสัมพันธ์นั้น</p></section><section id=\"data\"><h2>4. tafs เก็บอะไร</h2><ul><li><strong>บัญชีของคุณ:</strong> คุณลงชื่อเข้าใช้ tafs ด้วยบัญชี KIFF บนโทรศัพท์หรือแท็บเล็ต แอปเก็บเซสชันของคุณใน Keychain ของอุปกรณ์ (บน Android คือที่เก็บที่เข้ารหัส) บนคอมพิวเตอร์ แอปเก็บเซสชันแบบผนึกสำหรับบัญชีผู้ใช้ของคุณ: บน PC Windows ด้วยการปกป้องข้อมูลของ Windows เอง บน Linux ใน keyring ของคุณ บน Mac ใน Keychain เซสชันของคอมพิวเตอร์มีอายุไม่เกิน 90 วัน</li><li><strong>อุปกรณ์ของคุณ:</strong> แอปสร้างกุญแจลงนามที่ไม่เคยออกจากอุปกรณ์: ใน Secure Enclave ของ iPhone, iPad หรือ Mac, Keystore ของอุปกรณ์ Android หรือ TPM ของ PC Windows บน Linux และบน Mac ที่ไม่มี Secure Enclave กุญแจเป็นกุญแจซอฟต์แวร์ที่เก็บใน keyring หรือ Keychain ของคุณ และคอมพิวเตอร์เครื่องนั้นแสดงสิ่งที่รอคุณได้แต่อนุมัติไม่ได้ คุณอนุมัติบนโทรศัพท์ของคุณ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · นโยบายความเป็นส่วนตัว</p><h1>นโยบายความเป็นส่วนตัวของ tafs</h1><p class=\"legal-meta\"><strong>อัปเดตล่าสุด:</strong> 24 ธันวาคม ค.ศ. 2026</p><p class=\"legal-disclaimer\">นโยบายนี้อธิบายวิธีที่ tafs แอปของ KIFF สำหรับ iPhone, iPad, Android และคอมพิวเตอร์ จัดการข้อมูลส่วนบุคคล tafs เป็นส่วนหนึ่งของ KIFF Cloud ดังนั้น <a href=\"/th/privacy\">นโยบายความเป็นส่วนตัวของ KIFF</a> จึงใช้กับ tafs ด้วย และกับสิ่งใดที่หน้านี้ไม่ครอบคลุม คำถาม: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a></p></header><section id=\"who-we-are\"><h2>1. เราคือใคร</h2><p>tafs ให้บริการโดย <strong>Kiff Agents OÜ</strong> บริษัทจำกัดเอกชนที่จดทะเบียนในเอสโตเนีย (รหัสทะเบียน 17372313 หมายเลข VAT EE102924327) ที่อยู่ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia ระเบียบการคุ้มครองข้อมูลส่วนบุคคลของสหภาพยุโรป (GDPR) ใช้กับการประมวลผลของเรา</p></section><section id=\"scope\"><h2>2. นโยบายนี้ครอบคลุมอะไร</h2><p>แอป tafs สำหรับ iPhone, iPad, Android และคอมพิวเตอร์ (Mac, Windows และ Linux) และบริการเบื้องหลัง รวมถึง Setup ที่เชื่อมต่อเครื่องมือของบริษัท และ planque ที่เก็บการเชื่อมต่อเหล่านั้น ใน tafs บริษัทมอบงานให้เอเจนต์ AI หรือ taf ที่ทำงานภายใน KIFF Card</p></section><section id=\"roles\"><h2>3. บทบาทของเรา</h2><p>เราเป็น<strong>ผู้ควบคุมข้อมูลส่วนบุคคล</strong>ของบัญชีและข้อมูลการลงชื่อเข้าใช้ของคุณ และของข้อมูลการดำเนินงานของบริการของเราเอง เราทำหน้าที่เป็น<strong>ผู้ประมวลผลข้อมูลส่วนบุคคล</strong> ในนามบริษัทของคุณ สำหรับสิ่งที่ tafs เก็บไว้ให้บริษัท: การทำงาน แชต รายงาน บันทึกความจำของ taf แต่ละตัว และไฟล์ที่ taf ส่งมอบ บริษัทของคุณเป็นผู้ควบคุมข้อมูลนั้น และ <a href=\"/legal/dpa\">DPA</a> (ภาษาอังกฤษ) กำกับความสัมพันธ์นั้น</p></section><section id=\"data\"><h2>4. tafs เก็บอะไร</h2><ul><li><strong>บัญชีของคุณ:</strong> คุณลงชื่อเข้าใช้ tafs ด้วยบัญชี KIFF บนโทรศัพท์หรือแท็บเล็ต แอปเก็บเซสชันของคุณใน Keychain ของอุปกรณ์ (บน Android คือที่เก็บที่เข้ารหัส) บนคอมพิวเตอร์ แอปเก็บเซสชันแบบผนึกสำหรับบัญชีผู้ใช้ของคุณ: บน PC Windows ด้วยการปกป้องข้อมูลของ Windows เอง บน Linux ใน keyring ของคุณ บน Mac ใน Keychain เซสชันของคอมพิวเตอร์มีอายุไม่เกิน 90 วัน</li><li><strong>อุปกรณ์ของคุณ:</strong> แอปสร้างกุญแจลงนามที่ไม่เคยออกจากอุปกรณ์: ใน Secure Enclave ของ iPhone, iPad หรือ Mac, Keystore ของอุปกรณ์ Android หรือ TPM ของ PC Windows บน Linux และบน Mac ที่ไม่มี Secure Enclave กุญแจเป็นกุญแจซอฟต์แวร์ที่เก็บใน keyring หรือ Keychain ของคุณ และคอมพิวเตอร์เครื่องนั้นแสดงสิ่งที่รอคุณได้แต่อนุมัติไม่ได้ คุณอนุมัติบนโทรศัพท์ของคุณ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -267,14 +267,14 @@ func TafsPrivacyTH() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>บางรายอยู่นอกเขตเศรษฐกิจยุโรป ส่วนใหญ่ในสหรัฐอเมริกา <a href=\"/th/privacy#transfers\">นโยบายความเป็นส่วนตัวของ KIFF</a> ระบุว่าการโอนเหล่านั้นได้รับการคุ้มครองอย่างไร</p><p><strong>ประเทศของคุณ</strong> กฎหมายของบางประเทศกำหนดมากกว่าที่นโยบายนี้ระบุ สิ่งที่กฎหมายเหล่านั้นเพิ่มเติม ทั้งเป็นภาษาอังกฤษและภาษาของประเทศนั้น อยู่ที่ <a href=\"/privacy/countries\">ประเทศของคุณ</a> (ภาษาอังกฤษ)</p></section><section id=\"retention\"><h2>8. เราเก็บไว้นานเท่าใด</h2><ul><li>สิ่งที่เครื่องมือของคุณส่งคืนให้ taf: จนกว่าการทำงานจะจบเท่านั้น ในแชต สิ่งที่ taf เพียงอ่านถูกเก็บแบบเข้ารหัสสำหรับข้อความถัดไป ใช้จนกว่าแชตว่างหนึ่งชั่วโมงและไม่เกินสี่ชั่วโมงหลังอ่าน แล้วลบโดยอัตโนมัติภายในไม่กี่วัน</li><li>การทำงานและแชตของ taf พร้อมสรุปของแชต: 30 วัน บันทึกความจำ: จนกว่าจะลบ taf คุณลบแชตของคุณเองกับ Coach ก่อนหน้านั้นได้: ข้อความและไฟล์ที่คุณเพิ่มจะถูกลบทันที ส่วนบันทึกว่าการทำงานแต่ละครั้งเกิดขึ้น เมื่อใด และมีค่าใช้จ่ายเท่าใด จะยังอยู่ตลอด 30 วันนั้น หากคุณรายงานคำตอบ KIFF จะเก็บคำตอบนั้น เหตุผล และบันทึกของคุณไว้ 180 วัน หรือจนกว่าคุณจะลบแชตนั้นหรือบัญชีของคุณ KIFF ยังส่งอีเมลไปยังทีมที่อ่านรายงานด้วย โดยอีเมลนั้นจะถูกเก็บไว้แบบเดียวกับอีเมลฝ่ายช่วยเหลือของ KIFF</li><li>บันทึกสั้น ๆ ของ Coach สำหรับคำตอบถัดไป เช่น เหตุที่การเชื่อมต่อทำไม่ได้ในแชต หรือว่า Card ได้รับอนุมัติ: จนกว่าคำตอบนั้นนำไปใช้ ไม่เกิน 7 วัน หลังจากนั้นเป็นส่วนหนึ่งของแชตนั้น ตราบที่แชตยังถูกเก็บ สำเนาถูกเก็บ 24 ชั่วโมง เพื่อให้ข้อความที่ส่งซ้ำได้บันทึกเดียวกัน บันทึกของแชตใช้ในแชตนั้นเท่านั้น</li><li>ลายนิ้วมือของข้อความที่คุณส่งถึง taf หรือ Coach: แต่ละรายการใช้งาน 30 วันนับจากข้อความนั้น แล้วจะถูกลบโดยอัตโนมัติภายในประมาณสองเดือนนับจากข้อความนั้น tafs เก็บไว้ไม่เกิน 200 รายการล่าสุดต่อ taf ลายนิ้วมือคือ hash แบบมีคีย์ ไม่ใช่ถ้อยคำของคุณ และเก็บไว้พร้อมกับว่าใครส่งข้อความ ในแชตและการทำงานใด และเมื่อใด เพื่อให้สิ่งที่ Card ของ taf บอกว่า taf ทำอะไรได้ มาจากสิ่งที่คุณเขียนเองเท่านั้น ไม่ใช่จากหน้าเว็บหรือข้อความของคนอื่น การลบแชตจะลบลายนิ้วมือของแชตนั้น และการลบ taf หรือลบบัญชีของคุณจะลบทั้งหมด</li><li>ไฟล์ที่คุณแนบในแชต: พร้อมข้อความที่แนบ 30 วัน หรือเร็วกว่านั้นหากแชตถูกลบ และไม่ว่ากรณีใดภายใน 38 วัน ไฟล์ที่ไม่มีข้อความใดใช้ถูกลบประมาณหนึ่งชั่วโมงหลังอัปโหลด การลบบัญชีของคุณลบไฟล์เหล่านั้น</li><li>ไฟล์ที่ taf ของคุณส่งมอบ: 30 วันนับจากที่การทำงานสร้างไฟล์ แล้วลบโดยอัตโนมัติภายในหนึ่งวัน ทุกคนในบัญชีของคุณลบไฟล์ได้เร็วกว่านั้นด้วย ลบทันที: ตัวไฟล์หายไปทันทีโดยไม่เก็บสำเนา ชื่อ ขนาด และ taf และการทำงานที่สร้างไฟล์อาจอยู่ในสำเนา ณ จุดเวลาที่เข้ารหัสของที่เก็บ tafs นานถึง 35 วัน ใช้เพื่อกู้คืนหลังเกิดความล้มเหลวเท่านั้น การลบ taf หรือบัญชีของคุณลบไฟล์ของ taf การแชร์ไฟล์ส่งตัวไฟล์เอง และสำเนาที่คุณแชร์อยู่กับแอปที่คุณแชร์ไป เพื่อดาวน์โหลดไฟล์ เราสร้างลิงก์สำหรับสมาชิกบัญชีของคุณที่ลงชื่อเข้าใช้อยู่ ซึ่งหยุดใช้งานได้หลังหนึ่งนาที เราไม่สร้างลิงก์อื่นไปยังไฟล์นั้น</li><li id=\"items-kept\">รายการของ taf แต่ละรายการพร้อม 10 เวอร์ชันล่าสุด: รายการที่ยังไม่เสร็จจะถูกเก็บไว้จนกว่าจะทำเครื่องหมายว่าเสร็จ รายการที่เสร็จแล้วจะถูกเก็บไว้ 30 วันหลังการเปลี่ยนแปลงครั้งล่าสุด แล้วลบโดยอัตโนมัติภายในไม่กี่วัน การลบ taf หรือบัญชีของคุณลบรายการเหล่านั้นเร็วกว่านั้น รายการที่ลบแล้วอาจอยู่ในสำเนา ณ จุดเวลาที่เข้ารหัสของที่เก็บ tafs นานถึง 35 วัน ใช้เพื่อกู้คืนหลังเกิดความล้มเหลวเท่านั้น สำเนาข้อมูลของคุณที่คุณขอจะรวมรายการที่คุณเห็นได้ด้วย</li><li>สิ่งที่เครื่องมือส่งคืนในบันทึกของ planque ของแต่ละการเรียก: 24 ชั่วโมง หลังจากนั้นบันทึกเก็บเพียงว่าส่งการเรียกแล้วหรือไม่ เพื่อไม่ให้ส่งซ้ำสองครั้ง</li><li>สำหรับการเชื่อมต่อที่มีการจัดการ Composio ซึ่งทำการเรียก อาจเก็บข้อมูลขาเข้าและคำตอบของบริการไว้ในบันทึกของตนได้นานถึงหนึ่งปีด้วย ในสหรัฐอเมริกา</li><li>โทเค็นหรือกุญแจของการเชื่อมต่อใน planque หรือการลงชื่อเข้าใช้ของการเชื่อมต่อที่มีการจัดการที่ Composio: จนกว่าคุณจะตัดการเชื่อมต่อ หากการเชื่อมต่ออื่นของคุณอาจใช้บัญชีเดียวกันที่ผู้ให้บริการนั้น จะเก็บไว้โดยไม่ใช้จนกว่าการเชื่อมต่อนั้นถูกตัดด้วย แล้วจึงเพิกถอน ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<p>บางรายอยู่นอกเขตเศรษฐกิจยุโรป ส่วนใหญ่ในสหรัฐอเมริกา <a href=\"/th/privacy#transfers\">นโยบายความเป็นส่วนตัวของ KIFF</a> ระบุว่าการโอนเหล่านั้นได้รับการคุ้มครองอย่างไร</p><p><strong>ประเทศของคุณ</strong> กฎหมายของบางประเทศกำหนดมากกว่าที่นโยบายนี้ระบุ สิ่งที่กฎหมายเหล่านั้นเพิ่มเติม ทั้งเป็นภาษาอังกฤษและภาษาของประเทศนั้น อยู่ที่ <a href=\"/privacy/countries\">ประเทศของคุณ</a> (ภาษาอังกฤษ)</p></section><section id=\"retention\"><h2>8. เราเก็บไว้นานเท่าใด</h2><ul><li>สิ่งที่เครื่องมือของคุณส่งคืนให้ taf: จนกว่าการทำงานจะจบเท่านั้น ในแชต สิ่งที่ taf เพียงอ่านถูกเก็บแบบเข้ารหัสสำหรับข้อความถัดไป ใช้จนกว่าแชตว่างหนึ่งชั่วโมงและไม่เกินสี่ชั่วโมงหลังอ่าน แล้วลบโดยอัตโนมัติภายในไม่กี่วัน</li><li>การทำงานและแชตของ taf พร้อมสรุปของแชต: 30 วัน บันทึกความจำ: จนกว่าจะลบ taf คุณลบแชตของคุณเองกับ Coach ก่อนหน้านั้นได้: ข้อความและไฟล์ที่คุณเพิ่มจะถูกลบทันที ส่วนบันทึกว่าการทำงานแต่ละครั้งเกิดขึ้น เมื่อใด และมีค่าใช้จ่ายเท่าใด จะยังอยู่ตลอด 30 วันนั้น หากคุณรายงานคำตอบ KIFF จะเก็บคำตอบนั้น เหตุผล และบันทึกของคุณไว้ 180 วัน หรือจนกว่าคุณจะลบแชตนั้นหรือบัญชีของคุณ KIFF ยังส่งอีเมลไปยังทีมที่อ่านรายงานด้วย โดยอีเมลนั้นจะถูกเก็บไว้แบบเดียวกับอีเมลฝ่ายช่วยเหลือของ KIFF</li><li>สิ่งที่คุณเขียนถึง Coach เกี่ยวกับงานของ taf ตอนสร้างหรือเปลี่ยน taf ตามที่คุณพิมพ์ (ข้อความที่ยาวมากเก็บต้นและท้าย): เก็บไว้กับ taf ซึ่งอ่านทุกครั้งที่ทำงาน จนกว่าจะลบ taf การลบแชตนั้นไม่ได้ลบสิ่งนี้ แต่การลบ taf หรือบัญชีของคุณจะลบ คำตอบที่คุณเลือกตอบคำถามของ Coach ในตอนนั้นก็เก็บไว้แบบเดียวกัน สำเนาข้อมูลของคุณที่คุณขอจะรวมสิ่งเหล่านี้ไว้ด้วย</li><li>บันทึกสั้น ๆ ของ Coach สำหรับคำตอบถัดไป เช่น เหตุที่การเชื่อมต่อทำไม่ได้ในแชต หรือว่า Card ได้รับอนุมัติ: จนกว่าคำตอบนั้นนำไปใช้ ไม่เกิน 7 วัน หลังจากนั้นเป็นส่วนหนึ่งของแชตนั้น ตราบที่แชตยังถูกเก็บ สำเนาถูกเก็บ 24 ชั่วโมง เพื่อให้ข้อความที่ส่งซ้ำได้บันทึกเดียวกัน บันทึกของแชตใช้ในแชตนั้นเท่านั้น</li><li>ลายนิ้วมือของข้อความที่คุณส่งถึง taf หรือ Coach: แต่ละรายการใช้งาน 30 วันนับจากข้อความนั้น แล้วจะถูกลบโดยอัตโนมัติภายในประมาณสองเดือนนับจากข้อความนั้น tafs เก็บไว้ไม่เกิน 200 รายการล่าสุดต่อ taf ลายนิ้วมือคือ hash แบบมีคีย์ ไม่ใช่ถ้อยคำของคุณ และเก็บไว้พร้อมกับว่าใครส่งข้อความ ในแชตและการทำงานใด และเมื่อใด เพื่อให้สิ่งที่ Card ของ taf บอกว่า taf ทำอะไรได้ มาจากสิ่งที่คุณเขียนเองเท่านั้น ไม่ใช่จากหน้าเว็บหรือข้อความของคนอื่น การลบแชตจะลบลายนิ้วมือของแชตนั้น และการลบ taf หรือลบบัญชีของคุณจะลบทั้งหมด</li><li>ไฟล์ที่คุณแนบในแชต: พร้อมข้อความที่แนบ 30 วัน หรือเร็วกว่านั้นหากแชตถูกลบ และไม่ว่ากรณีใดภายใน 38 วัน ไฟล์ที่ไม่มีข้อความใดใช้ถูกลบประมาณหนึ่งชั่วโมงหลังอัปโหลด การลบบัญชีของคุณลบไฟล์เหล่านั้น</li><li>ไฟล์ที่ taf ของคุณส่งมอบ: 30 วันนับจากที่การทำงานสร้างไฟล์ แล้วลบโดยอัตโนมัติภายในหนึ่งวัน ทุกคนในบัญชีของคุณลบไฟล์ได้เร็วกว่านั้นด้วย ลบทันที: ตัวไฟล์หายไปทันทีโดยไม่เก็บสำเนา ชื่อ ขนาด และ taf และการทำงานที่สร้างไฟล์อาจอยู่ในสำเนา ณ จุดเวลาที่เข้ารหัสของที่เก็บ tafs นานถึง 35 วัน ใช้เพื่อกู้คืนหลังเกิดความล้มเหลวเท่านั้น การลบ taf หรือบัญชีของคุณลบไฟล์ของ taf การแชร์ไฟล์ส่งตัวไฟล์เอง และสำเนาที่คุณแชร์อยู่กับแอปที่คุณแชร์ไป เพื่อดาวน์โหลดไฟล์ เราสร้างลิงก์สำหรับสมาชิกบัญชีของคุณที่ลงชื่อเข้าใช้อยู่ ซึ่งหยุดใช้งานได้หลังหนึ่งนาที เราไม่สร้างลิงก์อื่นไปยังไฟล์นั้น</li><li id=\"items-kept\">รายการของ taf แต่ละรายการพร้อม 10 เวอร์ชันล่าสุด: รายการที่ยังไม่เสร็จจะถูกเก็บไว้จนกว่าจะทำเครื่องหมายว่าเสร็จ รายการที่เสร็จแล้วจะถูกเก็บไว้ 30 วันหลังการเปลี่ยนแปลงครั้งล่าสุด แล้วลบโดยอัตโนมัติภายในไม่กี่วัน การลบ taf หรือบัญชีของคุณลบรายการเหล่านั้นเร็วกว่านั้น รายการที่ลบแล้วอาจอยู่ในสำเนา ณ จุดเวลาที่เข้ารหัสของที่เก็บ tafs นานถึง 35 วัน ใช้เพื่อกู้คืนหลังเกิดความล้มเหลวเท่านั้น สำเนาข้อมูลของคุณที่คุณขอจะรวมรายการที่คุณเห็นได้ด้วย</li><li>สิ่งที่เครื่องมือส่งคืนในบันทึกของ planque ของแต่ละการเรียก: 24 ชั่วโมง หลังจากนั้นบันทึกเก็บเพียงว่าส่งการเรียกแล้วหรือไม่ เพื่อไม่ให้ส่งซ้ำสองครั้ง</li><li>สำหรับการเชื่อมต่อที่มีการจัดการ Composio ซึ่งทำการเรียก อาจเก็บข้อมูลขาเข้าและคำตอบของบริการไว้ในบันทึกของตนได้นานถึงหนึ่งปีด้วย ในสหรัฐอเมริกา</li><li>โทเค็นหรือกุญแจของการเชื่อมต่อใน planque หรือการลงชื่อเข้าใช้ของการเชื่อมต่อที่มีการจัดการที่ Composio: จนกว่าคุณจะตัดการเชื่อมต่อ หากการเชื่อมต่ออื่นของคุณอาจใช้บัญชีเดียวกันที่ผู้ให้บริการนั้น จะเก็บไว้โดยไม่ใช้จนกว่าการเชื่อมต่อนั้นถูกตัดด้วย แล้วจึงเพิกถอน ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("th"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 102, Col: 767}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 103, Col: 767}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func TafsPrivacyTH() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("th").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 106, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 107, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func TafsPrivacyTH() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(phonePrivacyWords("th").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 109, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 110, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func TafsPrivacyTH() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("th").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 112, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 113, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func TafsPrivacyTH() templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("th"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 123, Col: 957}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 124, Col: 957}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 167, Col: 255}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 168, Col: 255}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 170, Col: 215}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 171, Col: 215}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -487,7 +487,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var24 string
 				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 174, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 175, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 				if templ_7745c5c3_Err != nil {
@@ -496,7 +496,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var25 string
 				templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("th"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 174, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 175, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 				if templ_7745c5c3_Err != nil {
@@ -505,7 +505,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("th").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 174, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 175, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -518,7 +518,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("th").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 175, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 176, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -536,7 +536,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 178, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 179, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
@@ -549,7 +549,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 					var templ_7745c5c3_Var29 string
 					templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 178, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 179, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 					if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 				var templ_7745c5c3_Var30 string
 				templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 213, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 214, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 				if templ_7745c5c3_Err != nil {
@@ -646,7 +646,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 					var templ_7745c5c3_Var31 string
 					templ_7745c5c3_Var31, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 216, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 217, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var31))
 					if templ_7745c5c3_Err != nil {
@@ -659,7 +659,7 @@ func tafsPrivacyGoogleTH() templ.Component {
 					var templ_7745c5c3_Var32 string
 					templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 216, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/th_tafs_privacy.templ`, Line: 217, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 					if templ_7745c5c3_Err != nil {
