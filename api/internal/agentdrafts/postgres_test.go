@@ -54,14 +54,14 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if _, err := s.Claim(ctx, d.ID, hash, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("claim before confirm: %v", err)
 	}
-	if _, err := s.Confirm(ctx, "pg-drafts", d.ID, "stale", "alice", "admin", nil, now); !errors.Is(err, agentdrafts.ErrVersion) {
+	if _, err := s.Confirm(ctx, "pg-drafts", d.ID, "stale", "alice", "admin", nil, nil, now); !errors.Is(err, agentdrafts.ErrVersion) {
 		t.Errorf("stale confirm: %v", err)
 	}
-	got, err := s.Confirm(ctx, "pg-drafts", d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, now)
+	got, err := s.Confirm(ctx, "pg-drafts", d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, nil, now)
 	if err != nil || got.Status != agentdrafts.Confirming || got.ConfirmedBy != "alice" || got.ConfirmedRole != "admin" || len(got.CardIDs) != 1 {
 		t.Fatalf("confirm: %+v %v", got, err)
 	}
-	if _, err := s.Confirm(ctx, "pg-drafts", d.ID, d.Version, "alice", "admin", nil, now); !errors.Is(err, agentdrafts.ErrState) {
+	if _, err := s.Confirm(ctx, "pg-drafts", d.ID, d.Version, "alice", "admin", nil, nil, now); !errors.Is(err, agentdrafts.ErrState) {
 		t.Errorf("second confirm: %v", err)
 	}
 	if _, err := s.Claim(ctx, d.ID, hash, now); !errors.Is(err, agentdrafts.ErrState) {
@@ -104,7 +104,7 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 	if err := s.Create(ctx, e); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Confirm(ctx, "pg-drafts", e.ID, e.Version, "alice", "admin", nil, now.Add(2*time.Hour)); !errors.Is(err, agentdrafts.ErrExpired) {
+	if _, err := s.Confirm(ctx, "pg-drafts", e.ID, e.Version, "alice", "admin", nil, nil, now.Add(2*time.Hour)); !errors.Is(err, agentdrafts.ErrExpired) {
 		t.Errorf("confirm after expiry: %v", err)
 	}
 	if was, err := s.Discard(ctx, "pg-drafts", e.ID, "ana", now); err != nil || was.Status != agentdrafts.Draft {
@@ -123,7 +123,7 @@ func TestPostgresDraftLifecycle(t *testing.T) {
 		if err := s.Create(ctx, f); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := s.Confirm(ctx, "pg-drafts", id, f.Version, "alice", "admin", []string{id + "-card"}, now); err != nil {
+		if _, err := s.Confirm(ctx, "pg-drafts", id, f.Version, "alice", "admin", []string{id + "-card"}, nil, now); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -220,7 +220,7 @@ func TestPostgresRevisionDraft(t *testing.T) {
 	if !slices.Equal(got.HandsTo, d.HandsTo) {
 		t.Errorf("hands its work to %+v, want %+v", got.HandsTo, d.HandsTo)
 	}
-	if _, err := s.Confirm(ctx, "pg-drafts-rev", d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, now); err != nil {
+	if _, err := s.Confirm(ctx, "pg-drafts-rev", d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, nil, now); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.Finish(ctx, "pg-drafts-rev", d.ID); err != nil {
@@ -316,7 +316,7 @@ func exerciseTrial(t *testing.T, s agentdrafts.Store, tnt string) {
 		t.Fatalf("try again: %v", err)
 	}
 	install := back.Add(time.Hour)
-	got, err = s.Confirm(ctx, tnt, d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, install)
+	got, err = s.Confirm(ctx, tnt, d.ID, d.Version, "alice", "admin", []string{"rae-refund"}, nil, install)
 	if err != nil || got.Status != agentdrafts.Confirming || got.Trial == nil || got.Trial.EndedBy != agentdrafts.EndedInstall ||
 		got.Trial.CardIDs[0] != "rae-refund~trial-b" || !got.Trial.EndedAt.Equal(install) {
 		t.Fatalf("install: %+v %v", got, err)

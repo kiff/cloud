@@ -148,6 +148,9 @@ type D struct {
 	// Suggested is what of its rules was the assistant's idea and not its owner's, as said on their own session (Mark): an
 	// empty list says nothing was. Nil until it's said, and a draft of rules isn't confirmed before.
 	Suggested json.RawMessage
+	// CoachGiven are the tools of Coach's own its confirm also gave, each as its person was shown it ([]contract.CoachGiven):
+	// what's ever connected on that yes. Nil for a yes to the job alone.
+	CoachGiven json.RawMessage
 	// HandsTo is who gets its agent's work, in its version (VersionHandingTo); nil for one that hands it to nobody.
 	HandsTo []HandsTo
 	// ToolNames are its tools by the names on its lines, in its version (VersionNaming); nil for a draft with no lines.
@@ -330,8 +333,9 @@ type Store interface {
 	Waiting(ctx context.Context, tenantID string, at time.Time) ([]D, error)
 	// Confirm moves a draft of this version, unexpired at `at`, to
 	// confirming by `by`, recording the Cards it will issue. A draft being
-	// tried is confirmed too (Install), and its trial ends then.
-	Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error)
+	// tried is confirmed too (Install), and its trial ends then. coach is
+	// what the same yes gave Coach (CoachGiven), or nil.
+	Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error)
 	// StartTrial moves a revision draft of this version, unexpired at
 	// `at`, to trying with its trial t; the draft can be confirmed until
 	// the trial's Cards lapse.
@@ -596,7 +600,7 @@ func (m *MemoryStore) Waiting(_ context.Context, tenantID string, at time.Time) 
 	return out, nil
 }
 
-func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error) {
+func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	d, ok := m.get(tenantID, id)
@@ -615,7 +619,7 @@ func (m *MemoryStore) Confirm(_ context.Context, tenantID, id, version, by, role
 		d.Trial = endedTrial(d.Trial, EndedInstall, at)
 	}
 	d.Status, d.ConfirmedBy, d.ConfirmedRole, d.ConfirmedAt = Confirming, by, role, &when
-	d.CardIDs = append([]string(nil), cardIDs...)
+	d.CardIDs, d.CoachGiven = append([]string(nil), cardIDs...), coach
 	m.drafts[id] = d
 	return d, nil
 }

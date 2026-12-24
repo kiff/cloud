@@ -40,7 +40,7 @@ func checkWaiting(t *testing.T, s agentdrafts.Store, tenantID, otherTenant strin
 		}
 	}
 	confirmed := draft("drf_w_confirmed", tenantID, now.Add(-time.Minute), agentdrafts.DefaultTTL)
-	if _, err := s.Confirm(ctx, tenantID, confirmed.ID, confirmed.Version, "alice", "admin", nil, now); err != nil {
+	if _, err := s.Confirm(ctx, tenantID, confirmed.ID, confirmed.Version, "alice", "admin", nil, nil, now); err != nil {
 		t.Fatal(err)
 	}
 	// SignedToWait reads only what was signed, on its own account.
@@ -54,7 +54,7 @@ func checkWaiting(t *testing.T, s agentdrafts.Store, tenantID, otherTenant strin
 			t.Fatal(err)
 		}
 		if sign {
-			if _, err := s.Confirm(ctx, tenantID, id, d.Version, "alice", "admin", nil, now); err != nil {
+			if _, err := s.Confirm(ctx, tenantID, id, d.Version, "alice", "admin", nil, nil, now); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := s.Finish(ctx, tenantID, id); err != nil {

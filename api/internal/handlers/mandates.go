@@ -59,6 +59,8 @@ type MandatesHandler struct {
 	// cardPays says whether KIFF pays what an account's Cards decide by
 	// themselves (WithMandatesCardPays). Nil: for none.
 	cardPays func(tenant string) bool
+	// coachTools has a job's card offer Coach's own tools too (WithMandatesCoachTools).
+	coachTools bool
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string

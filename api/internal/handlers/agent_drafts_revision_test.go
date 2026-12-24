@@ -156,7 +156,7 @@ func TestAgentDraftSweepSettlesAStuckRevision(t *testing.T) {
 	stuck := func(max int, issue bool) string {
 		_, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", max)}})
 		id := d["id"].(string)
-		if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-refund"}, r.now); err != nil {
+		if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-refund"}, nil, r.now); err != nil {
 			t.Fatal(err)
 		}
 		if issue {

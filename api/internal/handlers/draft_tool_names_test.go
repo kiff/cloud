@@ -192,7 +192,7 @@ func TestOneAccountIsAsBeforeAndAnOldCardSaysItIsntKnown(t *testing.T) {
 		if err := r.drafts.Create(t.Context(), d); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := r.drafts.Confirm(t.Context(), "t1", d.ID, "v", "alice", "admin", nil, r.now); err != nil {
+		if _, err := r.drafts.Confirm(t.Context(), "t1", d.ID, "v", "alice", "admin", nil, nil, r.now); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := r.drafts.Finish(t.Context(), "t1", d.ID); err != nil {

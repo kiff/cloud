@@ -101,3 +101,7 @@ ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS withdrawn_at TIMEST
 ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS tool_names JSONB NULL;
 CREATE INDEX IF NOT EXISTS agent_drafts_tool_names_idx ON cloud_meta.agent_drafts (tenant_id, confirmed_at)
     WHERE tool_names IS NOT NULL;
+
+-- The tools of Coach's own that the draft's confirm also gave, each with the terms its person was shown: what's ever connected
+-- on that yes. NULL for a yes to the job alone, and for every draft confirmed before this.
+ALTER TABLE cloud_meta.agent_drafts ADD COLUMN IF NOT EXISTS coach_given JSONB NULL;

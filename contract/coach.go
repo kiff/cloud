@@ -15,11 +15,11 @@ import (
 // right: an account's tools are the ones its person gave, and KIFF renews
 // those with no new signature (the gateway's POST /v1/connections/coach). One
 // added here later is asked for. It is KIFF's list, reviewed: a tool goes on it only by a pull request to this file with the
-// Security read, so tafs cloud alone can never widen it. Only Coach's helping
-// kinds are on it: a read, a draft, an explanation, a trial that sends
-// nothing, and a stop or a pause, each held for the owner. A tool that sends outside, moves money, deletes, shares data,
-// acts in an app or makes a version live stays a person's yes, behind the
-// fingerprint, whatever its name.
+// Security read, so tafs cloud alone can never widen it. On it are a read, a draft, an
+// explanation, a trial that sends nothing, a stop or a pause, and what has a
+// taf do more or puts a change live: the last two ask the owner at every
+// call. A tool that sends outside, moves money, deletes, shares data or acts
+// in an app stays a person's yes, behind the fingerprint, whatever its name.
 //
 //go:embed coach.json
 var coachJSON []byte
@@ -35,10 +35,13 @@ const (
 	// call (a count of 0), and a Card that lowers that is a widening, so it
 	// is never re-issued without the approval key.
 	CoachReduce CoachKind = "reduce"
+	// CoachAct has a taf do more, or changes what's live. As with CoachReduce,
+	// its Card asks the owner on every call.
+	CoachAct CoachKind = "act"
 )
 
 // AsksEveryCall says whether a listed tool's calls are each held for the owner.
-func (t CoachTool) AsksEveryCall() bool { return t.Kind == CoachReduce }
+func (t CoachTool) AsksEveryCall() bool { return t.Kind == CoachReduce || t.Kind == CoachAct }
 
 // CoachTool is one entry of the list.
 type CoachTool struct {
@@ -123,8 +126,8 @@ func checkCoachTools(tools []CoachTool) error {
 			return fmt.Errorf("%q is listed twice", t.Name)
 		}
 		seen[t.Name] = true
-		if !slices.Contains([]CoachKind{CoachRead, CoachDraft, CoachTrial, CoachReduce}, t.Kind) {
-			return fmt.Errorf("%q has kind %q: only read, draft, trial or reduce", t.Name, t.Kind)
+		if !slices.Contains([]CoachKind{CoachRead, CoachDraft, CoachTrial, CoachReduce, CoachAct}, t.Kind) {
+			return fmt.Errorf("%q has kind %q: only read, draft, trial, reduce or act", t.Name, t.Kind)
 		}
 		if t.Why == "" {
 			return fmt.Errorf("%q says no why", t.Name)
@@ -136,7 +139,7 @@ func checkCoachTools(tools []CoachTool) error {
 		switch {
 		case w.Card == "" || w.ADay < 0 || (w.Past != "asks" && w.Past != "refused"):
 			return fmt.Errorf("%q comes with a job on no terms: a Card, how many a day, and asks or refused past them", t.Name)
-		case w.Asks() && w.Past != "asks", t.Kind == CoachReduce && !w.Asks():
+		case w.Asks() && w.Past != "asks", t.AsksEveryCall() && !w.Asks():
 			return fmt.Errorf("%q asks at every call: 0 a day, and asks", t.Name)
 		}
 		if had, ok := cards[w.Card]; ok && had != *w {

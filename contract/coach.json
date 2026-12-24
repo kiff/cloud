@@ -16,6 +16,10 @@
   {"name": "business_context", "kind": "draft", "why": "Keeps the notes about the business that tafs read, in the account: shares nothing outside."},
   {"name": "version_try", "kind": "trial", "with_job": {"card": "coach-version-try", "a_day": 20, "past": "asks"}, "why": "Tries a version, sending nothing: a trial never acts outside."},
   {"name": "run_stop", "kind": "reduce", "with_job": {"card": "coach-run-stop", "a_day": 0, "past": "asks"}, "why": "Stops a run: it only ever sends less. Held for the owner on every call."},
-  {"name": "taf_pause", "kind": "reduce", "with_job": {"card": "coach-taf-pause", "a_day": 0, "past": "asks"}, "why": "Pauses a schedule: it only stops a taf starting on its own. Resuming is its own tool, off this list, because a resume runs the mail held during a halt. Held for the owner on every call."}
+  {"name": "taf_pause", "kind": "reduce", "with_job": {"card": "coach-taf-pause", "a_day": 0, "past": "asks"}, "why": "Pauses a schedule: it only stops a taf starting on its own. Resuming is its own tool, off this list, because a resume runs the mail held during a halt. Held for the owner on every call."},
+  {"name": "taf_task", "kind": "act", "with_job": {"card": "coach-taf-task", "a_day": 0, "past": "asks"}, "why": "Hands a taf a task: the taf works under its own Card. Held for the owner on every call."},
+  {"name": "taf_resume", "kind": "act", "with_job": {"card": "coach-taf-resume", "a_day": 0, "past": "asks"}, "why": "Resumes a paused schedule, which starts a taf on its own again. It never lifts a halt. Held for the owner on every call."},
+  {"name": "version_install", "kind": "act", "with_job": {"card": "coach-version-install", "a_day": 0, "past": "asks"}, "why": "Puts a taf's version live. Held for the owner on every call."},
+  {"name": "taf_results", "kind": "act", "with_job": {"card": "coach-taf-results", "a_day": 0, "past": "asks"}, "why": "Sets where a taf's results go. Held for the owner on every call."}
  ]
 }

@@ -1,0 +1,91 @@
+package handlers
+
+import (
+	"errors"
+	"net/http"
+	"slices"
+	"strings"
+
+	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/contract"
+)
+
+// Coach's own tools come with a job's one yes: the job's card has one line for them, opened to each tool with its limit, and
+// the confirm that signs the job names, inside the same signed body, the digest of the list as it was drawn. An app that
+// can't draw the line never asks for it (?coach=1), sends no digest, and gives Coach nothing.
+
+// coachChangedMsg refuses a yes to a list that isn't the one KIFF would give now: never taken as a yes to the job alone.
+const coachChangedMsg = "the tools for Coach on this card changed since you read them; open it again"
+
+// WithMandatesCoachTools has a job's card offer Coach's own tools too: only where KIFF knows where they are.
+func WithMandatesCoachTools(on bool) MandatesOption {
+	return func(h *MandatesHandler) { h.coachTools = on }
+}
+
+// coachOffered are the tools of Coach's own that a yes to d would give too: nil where there's no offer. It's for a new job,
+// on an account that has given Coach none of them, read by somebody who may connect tools there and confirm it.
+func (h *MandatesHandler) coachOffered(r *http.Request, tenantID string, d agentdrafts.D) []contract.CoachGiven {
+	id, err := auth.IdentityFrom(r.Context())
+	if err != nil || !h.coachTools || id.APIKey || id.AgentID != "" || id.IsVoice() || !mayConfirm(id) || !can(id, membership.CapToolsConnect) ||
+		d.Status != agentdrafts.Draft || d.Revision || d.AgentID == auth.SetupAgentID || !h.now().Before(d.ExpiresAt) {
+		return nil
+	}
+	given := contract.CoachWithJob()
+	actions, _, err := h.actionsFor(r, tenantID, gatewayDomain)
+	if err != nil && !errors.Is(err, domain.ErrDomainNotFound) {
+		return nil // what the account has isn't known: the job is offered alone
+	}
+	if slices.ContainsFunc(actions, func(a domain.ActionSpec) bool {
+		return slices.ContainsFunc(given, func(g contract.CoachGiven) bool { return strings.EqualFold(g.Tool, a.Name) })
+	}) {
+		return nil
+	}
+	return given
+}
+
+// coachView is the offer as a person reads it, or nil: the one line, each tool under what happens when Coach uses it, and the
+// digest that a yes to it names. In a language that has no words for it there's none, since nobody signs what they can't read.
+func (h *MandatesHandler) coachView(r *http.Request, tenantID string, d agentdrafts.D) map[string]any {
+	given := h.coachOffered(r, tenantID, d)
+	said, ok := wordsIn(replyLanguage(r)).CoachTools()
+	if len(given) == 0 || !ok {
+		return nil
+	}
+	ahead, asks := []map[string]any{}, []map[string]any{}
+	for _, g := range given {
+		t := said.Tools[g.Tool]
+		if t.Name == "" || t.Does == "" {
+			return nil
+		}
+		row := map[string]any{"tool": g.Tool, "name": t.Name, "does": t.Does}
+		if g.Asks() {
+			asks = append(asks, row)
+			continue
+		}
+		row["a_day"], row["past"] = g.ADay, g.Past
+		ahead = append(ahead, row)
+	}
+	return map[string]any{"digest": contract.CoachDigest(given), "line": said.Line, "goes_ahead": ahead, "asks_first": asks}
+}
+
+// coachSigned is what a confirm that names digest gives Coach, or the refusal to answer with. Asked before anything is issued.
+func (h *MandatesHandler) coachSigned(r *http.Request, tenantID, draftID, digest string) ([]contract.CoachGiven, int, map[string]string) {
+	if digest == "" {
+		return nil, 0, nil
+	}
+	if !criticallySigned(r) {
+		return nil, http.StatusForbidden, map[string]string{"error": "Coach's tools are given with the approval key, in the confirm it signs", "reason": "critical_key_required"}
+	}
+	d, err := h.drafts.Get(r.Context(), tenantID, draftID)
+	if err != nil {
+		return nil, draftStatus(err), draftError(draftMessage(err))
+	}
+	given := h.coachOffered(r, tenantID, d)
+	if len(given) == 0 || contract.CoachDigest(given) != digest {
+		return nil, http.StatusConflict, map[string]string{"error": coachChangedMsg, "reason": "coach_changed"}
+	}
+	return given, 0, nil
+}
