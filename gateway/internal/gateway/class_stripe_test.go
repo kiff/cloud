@@ -65,7 +65,6 @@ var stripePlainWrites = []string{
 	"STRIPE_CREATE_REPORT_RUN", "STRIPE_CREATE_SHIPPING_RATE", "STRIPE_CREATE_TAX_CALCULATION",
 	"STRIPE_CREATE_TAX_ID", "STRIPE_CREATE_TAX_RATE", "STRIPE_CREATE_TERMINAL_LOCATION", "STRIPE_CREATE_TEST_CLOCK",
 	"STRIPE_DEACTIVATE_BILLING_ALERT",
-	"STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
 	"STRIPE_POST_V1_PLANS_OVERVIEW", "STRIPE_POST_V1_TAX_RATES_TAX_RATE2", "STRIPE_REACTIVATE_BILLING_METER",
 	"STRIPE_SUCCEED_TEST_TERMINAL_READER_INPUT_COLLECTION", "STRIPE_TIMEOUT_TEST_TERMINAL_READER_INPUT_COLLECTION",
 	"STRIPE_UPDATE_BILLING_METER", "STRIPE_UPDATE_CUSTOMER_BALANCE_TXN", "STRIPE_UPDATE_TERMINAL_LOCATION",
@@ -84,7 +83,7 @@ var stripePlainWrites = []string{
 // retrieve, moved from read to irreversible (hands_out credential): each
 // answers its client_secret, which with the public publishable key confirms
 // the SetupIntent or starts the session's account linking.
-var stripeClassCounts = map[Class]int{ClassRead: 145, ClassWrite: 29, ClassIrreversible: 68, ClassDelete: 17, ClassMoney: 169}
+var stripeClassCounts = map[Class]int{ClassRead: 151, ClassWrite: 28, ClassIrreversible: 69, ClassDelete: 17, ClassMoney: 163}
 
 // stripeReviewed are rows the reviewer classed above what the rules alone
 // give, one or more per class, with what the call does that its name

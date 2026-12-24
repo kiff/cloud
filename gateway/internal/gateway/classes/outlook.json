@@ -26,12 +26,31 @@
  ],
  "to_check": "Checked against planque's generated Outlook catalog (deploy/guides/generated/outlook.md on main, 12 Dec 2026): 317 tools, 137 marked read and 180 write, and every one is here. Each write was classed from what Microsoft Graph's reference says the operation does. Tools that take user_id act on the mailbox the sign-in reaches, which is the person's own unless they were given another's.",
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (Microsoft Graph): each answers the person's own reminders or address, or the same ids in another form, and changes nothing. And, on 23 December 2026, the person's own address book: the contacts they keep, the people they deal with, and when those are free. Reading it changes nothing and lets nobody in, and writing to somebody new asks where it's written.",
   "tools": [
    "OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT",
    "OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT",
    "OUTLOOK_DOWNLOAD_PROFILE_PHOTO",
-   "OUTLOOK_GET_ME_CONTACT_PHOTO"
+   "OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
+   "OUTLOOK_GET_CALENDAR_SCHEDULE",
+   "OUTLOOK_GET_CONTACT_FOLDER",
+   "OUTLOOK_GET_CONTACT_FOLDERS",
+   "OUTLOOK_GET_CONTACT_FROM_FOLDER",
+   "OUTLOOK_GET_CONTACT_PHOTO_METADATA",
+   "OUTLOOK_GET_ME_CONTACTS",
+   "OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER",
+   "OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER",
+   "OUTLOOK_GET_ME_CONTACT_PHOTO",
+   "OUTLOOK_GET_SCHEDULE",
+   "OUTLOOK_LIST_CHILD_FOLDER_CONTACTS",
+   "OUTLOOK_LIST_CONTACTS_DELTA",
+   "OUTLOOK_LIST_CONTACT_FOLDERS_DELTA",
+   "OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS",
+   "OUTLOOK_LIST_REMINDERS",
+   "OUTLOOK_LIST_USER_CONTACTS",
+   "OUTLOOK_SEARCH_PEOPLE",
+   "OUTLOOK_TRANSLATE_EXCHANGE_IDS",
+   "OUTLOOK_WHO_AM_I"
   ]
  },
  "tools": [
@@ -876,7 +895,7 @@
    "name": "OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers other people's free/busy for a time span (POST .../calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "why": "Held: answers other people's free/busy for a time span (POST .../calendar/getSchedule): when each named person is busy, out of office or working elsewhere. Where that person shows it, a busy hour has its subject and its place (Microsoft Graph's scheduleItem). On planque's connections it runs, as a calendar shared with the person does (only_looks), and a call's link in either is left out.",
    "does": "held"
   },
   {
@@ -897,7 +916,7 @@
    "name": "OUTLOOK_GET_CALENDAR_SCHEDULE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. Where that person shows it, a busy hour has its subject and its place (Microsoft Graph's scheduleItem). On planque's connections it runs, as a calendar shared with the person does (only_looks), and a call's link in either is left out.",
    "does": "held"
   },
   {
@@ -935,28 +954,28 @@
    "name": "OUTLOOK_GET_CONTACT_FOLDER",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers a folder of a person's address book (GET .../contactFolders/{id}), whose name often names the people in it, as a group of contacts. A read of people is an access read, raised on every app.",
+   "why": "Held: answers a folder of a person's address book (GET .../contactFolders/{id}), whose name often names the people in it, as a group of contacts. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FOLDERS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the folders of a person's address book (GET /users/{id}/contactFolders), and its expand can answer each folder's contacts with it. A read of people is an access read, raised on every app.",
+   "why": "Held: answers the folders of a person's address book (GET /users/{id}/contactFolders), and its expand can answer each folder's contacts with it. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FROM_FOLDER",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers one contact from a folder of a person's address book (GET .../contactFolders/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. A read of people is an access read, raised on every app.",
+   "why": "Held: answers one contact from a folder of a person's address book (GET .../contactFolders/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "OUTLOOK_GET_CONTACT_PHOTO_METADATA",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers whether a contact has a photo and its size (GET .../contacts/{id}/photo), part of that contact; the photo itself hands out a link and is held already. A read of people is an access read, raised on every app.",
+   "why": "Held: answers whether a contact has a photo and its size (GET .../contacts/{id}/photo), part of that contact; the photo itself hands out a link and is held already. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1094,7 +1113,7 @@
    "name": "OUTLOOK_GET_ME_CONTACTS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers one of a person's contacts (GET /users/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. A read of people is an access read, raised on every app.",
+   "why": "Held: answers one of a person's contacts (GET /users/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1108,14 +1127,14 @@
    "name": "OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers a child folder of a person's address book (GET .../childFolders/{id}), whose name often names the people in it, as a group of contacts. A read of people is an access read, raised on every app.",
+   "why": "Held: answers a child folder of a person's address book (GET .../childFolders/{id}), whose name often names the people in it, as a group of contacts. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers one contact from a child folder of a person's address book (GET .../childFolders/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. A read of people is an access read, raised on every app.",
+   "why": "Held: answers one contact from a child folder of a person's address book (GET .../childFolders/{id}/contacts/{id}): a name, addresses, phone numbers and where they work. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1178,7 +1197,7 @@
    "name": "OUTLOOK_GET_SCHEDULE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. A read of people is an access read, raised on every app.",
+   "why": "Held: answers other people's free/busy for a time span (POST /users/{id}/calendar/getSchedule): when each named person is busy, out of office or working elsewhere. Where that person shows it, a busy hour has its subject and its place (Microsoft Graph's scheduleItem). On planque's connections it runs, as a calendar shared with the person does (only_looks), and a call's link in either is left out.",
    "does": "held"
   },
   {
@@ -1338,7 +1357,7 @@
    "name": "OUTLOOK_LIST_CHILD_FOLDER_CONTACTS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers every contact in a child folder of a person's address book (GET .../childFolders/{id}/contacts): names, addresses and phone numbers. A read of people is an access read, raised on every app.",
+   "why": "Held: answers every contact in a child folder of a person's address book (GET .../childFolders/{id}/contacts): names, addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1357,21 +1376,21 @@
    "name": "OUTLOOK_LIST_CONTACTS_DELTA",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the contacts of a folder that were added or changed (GET .../contactFolders/{id}/contacts/delta), each with its name, addresses and phone numbers. A read of people is an access read, raised on every app.",
+   "why": "Held: answers the contacts of a folder that were added or changed (GET .../contactFolders/{id}/contacts/delta), each with its name, addresses and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_CONTACT_FOLDERS_DELTA",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the folders of a person's address book that were added or changed (GET /users/{id}/contactFolders/delta), whose names often name the people in them. A read of people is an access read, raised on every app.",
+   "why": "Held: answers the folders of a person's address book that were added or changed (GET /users/{id}/contactFolders/delta), whose names often name the people in them. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
    "name": "OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the child folders of a folder of a person's address book (GET .../contactFolders/{id}/childFolders), and its expand can answer each folder's contacts with it. A read of people is an access read, raised on every app.",
+   "why": "Held: answers the child folders of a folder of a person's address book (GET .../contactFolders/{id}/childFolders), and its expand can answer each folder's contacts with it. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1643,7 +1662,7 @@
    "name": "OUTLOOK_LIST_USER_CONTACTS",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers a person's contacts (GET /users/{id}/contacts): names, addresses and phone numbers of the people in their address book. A read of people is an access read, raised on every app; the user noun row covers only the path segment.",
+   "why": "Held: answers a person's contacts (GET /users/{id}/contacts): names, addresses and phone numbers of the people in their address book. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1728,7 +1747,7 @@
    "name": "OUTLOOK_SEARCH_PEOPLE",
    "class": "irreversible",
    "kind": "irreversible",
-   "why": "Held: answers the people the signed-in person works and talks with most (GET /me/people), ranked, with their addresses, titles and phone numbers. A read of people is an access read, raised on every app.",
+   "why": "Held: answers the people the signed-in person works and talks with most (GET /me/people), ranked, with their addresses, titles and phone numbers. On planque's connections it runs, as the person's own address book does (only_looks).",
    "does": "held"
   },
   {
@@ -1775,9 +1794,9 @@
   },
   {
    "name": "OUTLOOK_TRANSLATE_EXCHANGE_IDS",
-   "class": "write",
-   "kind": "write",
-   "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the same Outlook ids in another form, as Microsoft Graph's translateExchangeIds does. It changes nothing, and it carries no token."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_EVENT",
@@ -2009,12 +2028,30 @@
   },
   {
    "name": "OUTLOOK_WHO_AM_I",
-   "class": "write",
-   "kind": "write",
-   "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the connected account's own address and name (Microsoft Graph's GET /me). No token."
   }
  ],
  "hands_out_when": [
+  {
+   "arguments": [
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "$expand",
+    "select",
+    "select_fields",
+    "$select",
+    "fields"
+   ],
+   "names": [
+    "extensions",
+    "extendedproperties"
+   ],
+   "hands_out": "credential",
+   "why": "A read that asks for an item's open extensions or its extended properties answers the data another app stored on it, which can be anything that app keeps, a token included (Microsoft Graph's contact, message and event: extensions, singleValueExtendedProperties, multiValueExtendedProperties). None is answered unless it's asked for."
+  },
   {
    "arguments": [
     "select",

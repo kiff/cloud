@@ -564,6 +564,228 @@
     "pi_2_secret_bb22"
    ],
    "runs": true
+  },
+  {
+   "name": "a colleague's busy hour, with the call's link in its place and its subject",
+   "app": "outlook",
+   "tool": "OUTLOOK_GET_SCHEDULE",
+   "format": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "scheduleId": {
+         "type": "string"
+        },
+        "availabilityView": {
+         "type": "string"
+        },
+        "scheduleItems": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "status": {
+            "type": "string"
+           },
+           "subject": {
+            "type": "string"
+           },
+           "location": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "value": [
+     {
+      "scheduleId": "marta@example.com",
+      "availabilityView": "0220",
+      "scheduleItems": [
+       {
+        "status": "busy",
+        "subject": "Budget https://us02web.zoom.us/j/85012345678?pwd=QWxhZGRpbjpvcGVuIHNlc2FtZQ",
+        "location": "Microsoft Teams Meeting https://teams.microsoft.com/l/meetup-join/19%3ameeting_NzQyZTk1ZGYt%40thread.v2/0?context=%7b%22Tid%22%3a%22a1%22%7d"
+       },
+       {
+        "status": "busy",
+        "subject": "Dentist",
+        "location": "https://us02web.zoom.us/j/81112223334?pwd=c2Vjb25kUGFzc3dvcmQx"
+       }
+      ]
+     }
+    ]
+   },
+   "gone": [
+    "QWxhZGRpbjpvcGVuIHNlc2FtZQ",
+    "meeting_NzQyZTk1ZGYt",
+    "c2Vjb25kUGFzc3dvcmQx"
+   ],
+   "runs": true
+  },
+  {
+   "name": "the digits that open an invoice, as text",
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_SALES_INVOICE",
+   "format": {
+    "type": "object",
+    "properties": {
+     "invoice_id": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "payment_url": {
+      "type": "string"
+     },
+     "public_view_code": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "total_price_incl_tax": {
+      "type": "string"
+     }
+    }
+   },
+   "answer": {
+    "invoice_id": "2026-0012",
+    "url": "https://moneybird.com/123/sales_invoices/9f1c2e",
+    "payment_url": "https://moneybird.com/123/online_sales_invoices/9f1c2e/pay_invoice",
+    "public_view_code": "149308",
+    "total_price_incl_tax": "363.0"
+   },
+   "gone": [
+    "149308",
+    "9f1c2e"
+   ],
+   "runs": true
+  },
+  {
+   "name": "the digits that open an invoice, as a number",
+   "app": "moneybird",
+   "tool": "MONEYBIRD_GET_SALES_INVOICE",
+   "format": {
+    "type": "object",
+    "properties": {
+     "invoice_id": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "payment_url": {
+      "type": "string"
+     },
+     "public_view_code": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "total_price_incl_tax": {
+      "type": "string"
+     }
+    }
+   },
+   "answer": {
+    "invoice_id": "2026-0012",
+    "public_view_code": 149308,
+    "total_price_incl_tax": "363.0"
+   },
+   "gone": [
+    "149308"
+   ],
+   "runs": true
+  },
+  {
+   "name": "the page a buyer came by, a path with a checkout's recovery key",
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ORDER",
+   "format": {
+    "type": "object",
+    "properties": {
+     "order": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "total_price": {
+        "type": "string"
+       },
+       "landing_site": {
+        "type": "string"
+       },
+       "referring_site": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "order": {
+     "name": "Order 1001",
+     "total_price": "199.00",
+     "landing_site": "/690933842/checkouts/ac/Z2NwLXVzLWVhc3Q/recover?key=8f1d0c6b2a&utm_source=mail"
+    }
+   },
+   "gone": [
+    "Z2NwLXVzLWVhc3Q",
+    "8f1d0c6b2a"
+   ],
+   "runs": true
+  },
+  {
+   "name": "the address a buyer came from, with a recovery key",
+   "app": "shopify",
+   "tool": "SHOPIFY_GET_ORDER",
+   "format": {
+    "type": "object",
+    "properties": {
+     "order": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "total_price": {
+        "type": "string"
+       },
+       "landing_site": {
+        "type": "string"
+       },
+       "referring_site": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "answer": {
+    "order": {
+     "name": "Order 1001",
+     "total_price": "199.00",
+     "referring_site": "https://shop.example.com/690933842/checkouts/ac/Z2NwLWV1LXdlc3Q/recover?key=77aa0c6b2b"
+    }
+   },
+   "gone": [
+    "Z2NwLWV1LXdlc3Q",
+    "77aa0c6b2b"
+   ],
+   "runs": true
   }
  ]
 }

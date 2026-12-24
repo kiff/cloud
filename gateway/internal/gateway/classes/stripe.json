@@ -16,7 +16,7 @@
   "money"
  ],
  "rule": [
-  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Many reads whose name carries a money word (STRIPE_LIST_CHARGES) are money by the rule, and stay money here.",
+  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Many reads whose name carries a money word (STRIPE_LIST_CHARGES) are money by the rule, and stay money here, but for those listed as ones that only look (only_looks).",
   "Anything that changes what a customer is billed is money, whatever its verb: subscriptions, invoice lines, coupons, credit grants, usage records, tax registration.",
   "A write is write only when it stays in the account, moves no money and can be undone. Every other write is irreversible or worse.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Stripe adds later is never approved automatically."
@@ -92,14 +92,22 @@
   }
  ],
  "only_looks": {
-  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it.",
+  "read": "Read one by one, its row and its vendor's reference, on 22 and 23 December 2026: each changes nothing. Its answer may carry a link that lets its holder in, and planque leaves that link out before the taf reads it. And read one by one on 23 December 2026, in its vendor's reference (Stripe's published API description) and its inputs in the connection service's list: each only reads, takes no expand, and what it answers holds no key and no link that lets its holder in.",
   "tools": [
    "STRIPE_DOWNLOAD_FILE_CONTENTS",
    "STRIPE_DOWNLOAD_QUOTE_PDF",
+   "STRIPE_GET_CHARGES_CHARGE_DISPUTE",
+   "STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES",
    "STRIPE_GET_FILES_FILE",
    "STRIPE_GET_INVOICES_INVOICE",
+   "STRIPE_GET_PAYOUT",
+   "STRIPE_GET_REFUNDS_REFUND",
    "STRIPE_LIST_FILES",
    "STRIPE_LIST_INVOICES",
+   "STRIPE_LIST_PAYOUTS",
+   "STRIPE_LIST_REFUNDS",
+   "STRIPE_LIST_TRANSFERS",
+   "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
    "STRIPE_SEARCH_INVOICES"
   ]
  },
@@ -1030,9 +1038,9 @@
   },
   {
    "name": "STRIPE_GET_CHARGES_CHARGE_DISPUTE",
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "class": "read",
+   "kind": "read",
+   "why": "A read, whatever word its name holds. Off planque's connections the rule still classes it by that word; on them it's listed as one that only looks."
   },
   {
    "name": "STRIPE_GET_CHARGES_CHARGE_REFUNDS_REFUND",
@@ -1362,9 +1370,9 @@
   },
   {
    "name": "STRIPE_GET_PAYOUT",
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "class": "read",
+   "kind": "read",
+   "why": "A read, whatever word its name holds. Off planque's connections the rule still classes it by that word; on them it's listed as one that only looks."
   },
   {
    "name": "STRIPE_GET_PLAN",
@@ -1428,9 +1436,9 @@
   },
   {
    "name": "STRIPE_GET_REFUNDS_REFUND",
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "class": "read",
+   "kind": "read",
+   "why": "A read, whatever word its name holds. Off planque's connections the rule still classes it by that word; on them it's listed as one that only looks."
   },
   {
    "name": "STRIPE_GET_REPORTING_REPORT_RUNS_REPORT_RUN",
@@ -1917,9 +1925,9 @@
   },
   {
    "name": "STRIPE_LIST_PAYOUTS",
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "class": "read",
+   "kind": "read",
+   "why": "A read, whatever word its name holds. Off planque's connections the rule still classes it by that word; on them it's listed as one that only looks."
   },
   {
    "name": "STRIPE_LIST_PLANS",
@@ -2016,9 +2024,9 @@
   },
   {
    "name": "STRIPE_LIST_REFUNDS",
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "class": "read",
+   "kind": "read",
+   "why": "A read, whatever word its name holds. Off planque's connections the rule still classes it by that word; on them it's listed as one that only looks."
   },
   {
    "name": "STRIPE_LIST_REPORTING_REPORT_RUNS",
@@ -2159,9 +2167,9 @@
   },
   {
    "name": "STRIPE_LIST_TRANSFERS",
-   "class": "money",
-   "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "class": "read",
+   "kind": "read",
+   "why": "A read, whatever word its name holds. Off planque's connections the rule still classes it by that word; on them it's listed as one that only looks."
   },
   {
    "name": "STRIPE_LIST_V2_CORE_EVENTS",
@@ -2319,9 +2327,9 @@
   },
   {
    "name": "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
-   "class": "write",
-   "kind": "write",
-   "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Held: answers the customers that match a search (Stripe's GET /v1/customers/search): it only reads, and a customer carries no token."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
