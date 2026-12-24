@@ -95,36 +95,36 @@ BEXIO_DOWNLOAD_PAYSTUB_PDF	opens later: once its link or key is withheld
 BEXIO_GET_BANK_ACCOUNT	opens later: once its link or key is withheld
 BEXIO_GET_CURRENT_USER	only looks
 BEXIO_GET_FICTIONAL_USER	only looks
-BEXIO_GET_INVOICE	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE	only looks, its link left out
 BEXIO_GET_INVOICE_PAYMENT	stays: money
-BEXIO_GET_INVOICE_PDF	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE_PDF	only looks, its link left out
 BEXIO_GET_INVOICE_REMINDER	only looks
-BEXIO_GET_INVOICE_REMINDER_PDF	opens later: once its link or key is withheld
-BEXIO_GET_ORDER	opens later: once its link or key is withheld
+BEXIO_GET_INVOICE_REMINDER_PDF	only looks, its link left out
+BEXIO_GET_ORDER	only looks, its link left out
 BEXIO_GET_OUTGOING_PAYMENT	stays: money
 BEXIO_GET_PAYMENT	stays: money
 BEXIO_GET_PERMISSIONS	only looks, at who may get in
-BEXIO_GET_QUOTE	opens later: once its link or key is withheld
+BEXIO_GET_QUOTE	only looks, its link left out
 BEXIO_GET_USER	only looks
 BEXIO_LIST_BANK_ACCOUNTS	opens later: once its link or key is withheld
 BEXIO_LIST_FICTIONAL_USERS	only looks
-BEXIO_LIST_INVOICES	opens later: once its link or key is withheld
+BEXIO_LIST_INVOICES	only looks, its link left out
 BEXIO_LIST_INVOICE_PAYMENTS	stays: money
 BEXIO_LIST_INVOICE_REMINDERS	only looks
-BEXIO_LIST_ORDERS	opens later: once its link or key is withheld
+BEXIO_LIST_ORDERS	only looks, its link left out
 BEXIO_LIST_OUTGOING_PAYMENTS	stays: money
 BEXIO_LIST_PAYMENTS	stays: money
 BEXIO_LIST_PAYMENT_TYPES	stays: money
 BEXIO_LIST_PROJECT_STATUS	only looks
-BEXIO_LIST_QUOTES	opens later: once its link or key is withheld
+BEXIO_LIST_QUOTES	only looks, its link left out
 BEXIO_LIST_TASK_STATUS	only looks
 BEXIO_LIST_TIME_SHEET_STATUS	only looks
 BEXIO_LIST_USERS	only looks
 BEXIO_PREVIEW_FILE	opens later: once its link or key is withheld
-BEXIO_SEARCH_INVOICES	opens later: once its link or key is withheld
-BEXIO_SEARCH_ORDERS	opens later: once its link or key is withheld
+BEXIO_SEARCH_INVOICES	only looks, its link left out
+BEXIO_SEARCH_ORDERS	only looks, its link left out
 BEXIO_SEARCH_PAYMENT_TYPES	stays: money
-BEXIO_SEARCH_QUOTES	opens later: once its link or key is withheld
+BEXIO_SEARCH_QUOTES	only looks, its link left out
 BEXIO_SEARCH_REMINDERS	only looks
 BITBUCKET_BROWSE_REPOSITORY_PATH	only looks, as its row says
 BITBUCKET_CREATE_REPOSITORIES_COMMITS2	opens by name at setup: KIFF can't tell
@@ -393,13 +393,13 @@ FIGMA_GET_WEBHOOK_REQUESTS	opens later: once its link or key is withheld
 FIGMA_RENDER_IMAGES_OF_FILE_NODES	only looks, its link left out
 FRESHDESK_CURRENTLY_AUTHENTICATED_AGENT	only looks, as its row says
 FRESHDESK_EXPORT_CONTACTS	opens by name at setup: it starts something
-FRESHDESK_GET_FOLDER_RESPONSES	opens later: once its link or key is withheld
+FRESHDESK_GET_FOLDER_RESPONSES	only looks, its link left out
 FRESHDESK_GET_TICKET_USER_ACCESS	only looks, at who may get in
-FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS	opens later: once links in free text are left out, and tested
+FRESHDESK_LIST_ALL_TICKET_CONVERSATIONS	only looks, its link left out
 FRESHDESK_LIST_AUTOMATION_RULES	opens later: once its link or key is withheld
 FRESHDESK_LIST_ROLES	only looks, at who may get in
 FRESHDESK_VIEW_AUTOMATIONS	opens later: once its link or key is withheld
-FRESHDESK_VIEW_A_CANNED_RESPONSE	opens later: once its link or key is withheld
+FRESHDESK_VIEW_A_CANNED_RESPONSE	only looks, its link left out
 FRESHDESK_VIEW_BUSINESS_HOUR	only looks, as its row says
 FRESHDESK_VIEW_COMPANY_FIELD	only looks, as its row says
 FRESHDESK_VIEW_CONTACT_FIELD	only looks, as its row says
@@ -414,7 +414,7 @@ FRESHDESK_VIEW_SKILL	only looks, as its row says
 FRESHDESK_VIEW_SOLUTIONS	only looks, as its row says
 FRESHDESK_VIEW_SOLUTION_CATEGORY	only looks, as its row says
 FRESHDESK_VIEW_SOLUTION_FOLDER	only looks, as its row says
-FRESHDESK_VIEW_TICKET	opens later: once its link or key is withheld
+FRESHDESK_VIEW_TICKET	only looks, its link left out
 FRESHDESK_VIEW_TICKET_FIELD	only looks, as its row says
 FRESHDESK_VIEW_TICKET_FORM_FIELD	only looks, as its row says
 GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB	only looks, its link left out
@@ -560,15 +560,15 @@ GITHUB_WHO_AM_I	only looks, as its row says
 GITLAB_LIST_PROJECT_TRANSFER_LOCATIONS	only looks, at its vendor's page
 GMAIL_GET_ATTACHMENT	only looks, its link left out
 GMAIL_GET_AUTO_FORWARDING	stays: another reason in its row
-GMAIL_GET_CONTACTS	stays: people, or who may get in
-GMAIL_GET_PEOPLE	stays: people, or who may get in
+GMAIL_GET_CONTACTS	only looks, as its row says
+GMAIL_GET_PEOPLE	only looks, as its row says
 GMAIL_LIST_FORWARDING_ADDRESSES	stays: another reason in its row
 GMAIL_LIST_SEND_AS	stays: another reason in its row
-GMAIL_SEARCH_PEOPLE	stays: people, or who may get in
-GMAIL_SETTINGS_GET_IMAP	stays: another reason in its row
-GMAIL_SETTINGS_GET_POP	stays: another reason in its row
+GMAIL_SEARCH_PEOPLE	only looks, as its row says
+GMAIL_SETTINGS_GET_IMAP	only looks, as its row says
+GMAIL_SETTINGS_GET_POP	only looks, as its row says
 GMAIL_SETTINGS_SEND_AS_GET	stays: another reason in its row
-GMAIL_WHO_AM_I	stays: another reason in its row
+GMAIL_WHO_AM_I	only looks, as its row says
 GOOGLEBIGQUERY_GET_TRANSFER_CONFIG_NONREGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
 GOOGLEBIGQUERY_GET_TRANSFER_CONFIG_REGIONAL	to be read again: its answer carries a source's own settings, and the vendor doesn't say a password in them is hidden
 GOOGLEBIGQUERY_GET_TRANSFER_LOCATION_REGIONAL	only looks, at its vendor's page
@@ -669,14 +669,14 @@ GOOGLESUPER_GET_ALBUM	only looks, its link left out
 GOOGLESUPER_GET_ATTACHMENT	only looks, its link left out
 GOOGLESUPER_GET_AUDIENCE_EXPORT	only looks
 GOOGLESUPER_GET_AUTO_FORWARDING	only looks
-GOOGLESUPER_GET_CONTACTS	stays: people, or who may get in
+GOOGLESUPER_GET_CONTACTS	only looks, as its row says
 GOOGLESUPER_GET_CONVERSION_INGESTION_STATUS	only looks
 GOOGLESUPER_GET_CURRENT_USER	only looks
 GOOGLESUPER_GET_DATA_MANAGER_USER_LIST	only looks
 GOOGLESUPER_GET_MEDIA_ITEM_DOWNLOAD	only looks, its link left out
 GOOGLESUPER_GET_MEMBER	only looks
 GOOGLESUPER_GET_PAGE_THUMBNAIL2	only looks, its link left out
-GOOGLESUPER_GET_PEOPLE	stays: people, or who may get in
+GOOGLESUPER_GET_PEOPLE	only looks, as its row says
 GOOGLESUPER_GET_PERMISSION	only looks, at who may get in
 GOOGLESUPER_GET_PERMISSION_ID_FOR_EMAIL	only looks, at who may get in
 GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL	only looks, its link left out
@@ -705,7 +705,7 @@ GOOGLESUPER_RUN_PIVOT_REPORT	only looks, as its row says
 GOOGLESUPER_RUN_REALTIME_REPORT	only looks, as its row says
 GOOGLESUPER_RUN_REPORT	only looks, as its row says
 GOOGLESUPER_SEARCH_MEDIA_ITEMS	only looks, its link left out
-GOOGLESUPER_SEARCH_PEOPLE	stays: people, or who may get in
+GOOGLESUPER_SEARCH_PEOPLE	only looks, as its row says
 GOOGLESUPER_SETTINGS_GET	only looks, as its row says
 GOOGLESUPER_SETTINGS_GET_IMAP	only looks, as its row says
 GOOGLESUPER_SETTINGS_GET_POP	only looks, as its row says
@@ -939,9 +939,9 @@ MONEYBIRD_GET_CONTACT	only looks, its link left out
 MONEYBIRD_GET_CONTACT_BY_CUSTOMER_ID	only looks, its link left out
 MONEYBIRD_GET_DOCUMENT	only looks, its link left out
 MONEYBIRD_GET_EXTERNAL_SALES_INVOICE	only looks, its link left out
-MONEYBIRD_GET_SALES_INVOICE	opens later: once its link or key is withheld
+MONEYBIRD_GET_SALES_INVOICE	only looks, its link left out
 MONEYBIRD_LIST_PURCHASE_INVOICES	only looks, its link left out
-MONEYBIRD_LIST_SALES_INVOICES	opens later: once its link or key is withheld
+MONEYBIRD_LIST_SALES_INVOICES	only looks, its link left out
 NOTION_CREATE_VIEW_QUERY	opens by name at setup: KIFF can't tell
 NOTION_GET_ABOUT_USER	only looks
 NOTION_GET_PAGE_MARKDOWN	only looks, its link left out
@@ -960,7 +960,7 @@ ONE_DRIVE_GET_ITEM_VERSIONS	only looks, its link left out
 ONE_DRIVE_GET_SHARE	only looks, its link left out
 ONE_DRIVE_GET_SHAREPOINT_LIST_ITEMS	only looks
 ONE_DRIVE_GET_USER	only looks
-ONE_DRIVE_INSPECT_WORKBOOK_TABLE	opens by name at setup: KIFF can't tell
+ONE_DRIVE_INSPECT_WORKBOOK_TABLE	only looks, as its row says
 ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS	only looks
 ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN	only looks
 ONE_DRIVE_LIST_SHAREPOINT_ITEM_PERMISSIONS	stays: who may get in, its answer carries a link
@@ -975,40 +975,40 @@ ONE_DRIVE_TRACK_FOLDER_CHANGES	opens by name at setup: KIFF can't tell
 OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT	only looks, its link left out
 OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT	only looks, its link left out
 OUTLOOK_DOWNLOAD_PROFILE_PHOTO	only looks, its link left out
-OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE	only looks, as its row says
 OUTLOOK_GET_CALENDAR_PERMISSION	stays: people, or who may get in
 OUTLOOK_GET_CALENDAR_PERMISSION_FROM_CALENDAR	stays: people, or who may get in
-OUTLOOK_GET_CALENDAR_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_CALENDAR_SCHEDULE	only looks, as its row says
 OUTLOOK_GET_CONTACT_EXTENSION	stays: people, or who may get in
-OUTLOOK_GET_CONTACT_FOLDER	stays: people, or who may get in
-OUTLOOK_GET_CONTACT_FOLDERS	stays: people, or who may get in
-OUTLOOK_GET_CONTACT_FROM_FOLDER	stays: people, or who may get in
-OUTLOOK_GET_CONTACT_PHOTO_METADATA	stays: people, or who may get in
-OUTLOOK_GET_ME_CONTACTS	stays: people, or who may get in
+OUTLOOK_GET_CONTACT_FOLDER	only looks, as its row says
+OUTLOOK_GET_CONTACT_FOLDERS	only looks, as its row says
+OUTLOOK_GET_CONTACT_FROM_FOLDER	only looks, as its row says
+OUTLOOK_GET_CONTACT_PHOTO_METADATA	only looks, as its row says
+OUTLOOK_GET_ME_CONTACTS	only looks, as its row says
 OUTLOOK_GET_ME_CONTACTS_EXTENSIONS	stays: people, or who may get in
-OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER	stays: people, or who may get in
-OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER	stays: people, or who may get in
+OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER	only looks, as its row says
+OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER	only looks, as its row says
 OUTLOOK_GET_ME_CONTACT_PHOTO	only looks, its link left out
-OUTLOOK_GET_SCHEDULE	stays: people, or who may get in
+OUTLOOK_GET_SCHEDULE	only looks, as its row says
 OUTLOOK_GET_USER_BY_EMAIL	stays: people, or who may get in
 OUTLOOK_GET_USER_CALENDAR_ALLOWED_SHARING_ROLES	stays: people, or who may get in
 OUTLOOK_GET_USER_CALENDAR_GROUP_CALENDAR_PERMISSION	stays: people, or who may get in
 OUTLOOK_LIST_CALENDAR_PERMISSIONS	stays: people, or who may get in
-OUTLOOK_LIST_CHILD_FOLDER_CONTACTS	stays: people, or who may get in
-OUTLOOK_LIST_CONTACTS_DELTA	stays: people, or who may get in
-OUTLOOK_LIST_CONTACT_FOLDERS_DELTA	stays: people, or who may get in
-OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS	stays: people, or who may get in
+OUTLOOK_LIST_CHILD_FOLDER_CONTACTS	only looks, as its row says
+OUTLOOK_LIST_CONTACTS_DELTA	only looks, as its row says
+OUTLOOK_LIST_CONTACT_FOLDERS_DELTA	only looks, as its row says
+OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS	only looks, as its row says
 OUTLOOK_LIST_DIRECT_GROUP_MEMBERSHIPS	stays: another reason in its row
 OUTLOOK_LIST_EVENT_CALENDAR_CALENDAR_PERMISSIONS	stays: people, or who may get in
 OUTLOOK_LIST_ME_CALENDAR_PERMISSIONS	stays: people, or who may get in
 OUTLOOK_LIST_PRIMARY_CALENDAR_PERMISSIONS	stays: people, or who may get in
-OUTLOOK_LIST_REMINDERS	stays: another reason in its row
+OUTLOOK_LIST_REMINDERS	only looks, at its vendor's page
 OUTLOOK_LIST_USERS	stays: people, or who may get in
 OUTLOOK_LIST_USER_CALENDARS_CALENDAR_PERMISSIONS	stays: people, or who may get in
-OUTLOOK_LIST_USER_CONTACTS	stays: people, or who may get in
-OUTLOOK_SEARCH_PEOPLE	stays: people, or who may get in
-OUTLOOK_TRANSLATE_EXCHANGE_IDS	stays: another reason in its row
-OUTLOOK_WHO_AM_I	stays: another reason in its row
+OUTLOOK_LIST_USER_CONTACTS	only looks, as its row says
+OUTLOOK_SEARCH_PEOPLE	only looks, as its row says
+OUTLOOK_TRANSLATE_EXCHANGE_IDS	only looks, at its vendor's page
+OUTLOOK_WHO_AM_I	only looks, at its vendor's page
 PIPEDRIVE_CTIVITYIELDS_GET_ALL_ACTIVITYFIELDS	only looks, as its row says
 PIPEDRIVE_DOWNLOAD_FILE	only looks, its link left out
 PIPEDRIVE_ENUMERATE_ACCESSIBLE_USERS_FOR_LEAD	only looks, at who may get in
@@ -1060,26 +1060,26 @@ PIPEDRIVE_LIST_USER_SETTINGS	only looks
 PIPEDRIVE_ORGANIZATION_ACCESSIBLE_USER_LIST	only looks, at who may get in
 PIPEDRIVE_REQUEST_AUTHORIZATION	stays: who may get in
 PIPEDRIVE_WHO_AM_I	only looks, as its row says
-QUICKBOOKS_CUSTOMER_BALANCE_DETAIL	stays: another reason in its row
-QUICKBOOKS_CUSTOMER_BALANCE_REPORT	stays: another reason in its row
+QUICKBOOKS_CUSTOMER_BALANCE_DETAIL	only looks, at its vendor's page
+QUICKBOOKS_CUSTOMER_BALANCE_REPORT	only looks, at its vendor's page
 QUICKBOOKS_GET_ATTACHABLE	only looks, its link left out
 QUICKBOOKS_GET_BANK_ACCOUNT	stays: another reason in its row
-QUICKBOOKS_GET_BILL_PAYMENT	stays: money
+QUICKBOOKS_GET_BILL_PAYMENT	only looks, at its vendor's page
 QUICKBOOKS_GET_CHANGED_ENTITIES	only looks, its link left out
 QUICKBOOKS_GET_CREDIT_MEMO_PDF	only looks, its link left out
-QUICKBOOKS_GET_DEPOSIT	stays: money
+QUICKBOOKS_GET_DEPOSIT	only looks, at its vendor's page
 QUICKBOOKS_GET_ESTIMATE_PDF	only looks, its link left out
 QUICKBOOKS_GET_INVOICE_PDF	only looks, its link left out
-QUICKBOOKS_GET_PAYMENT	stays: money
-QUICKBOOKS_GET_PAYMENT_METHOD	stays: money
+QUICKBOOKS_GET_PAYMENT	only looks, at its vendor's page
+QUICKBOOKS_GET_PAYMENT_METHOD	only looks, at its vendor's page
 QUICKBOOKS_GET_PAYMENT_PDF	opens later: once its link or key is withheld
 QUICKBOOKS_GET_PURCHASE_ORDER_PDF	only looks, its link left out
-QUICKBOOKS_GET_REFUND_RECEIPT	stays: money
+QUICKBOOKS_GET_REFUND_RECEIPT	only looks, at its vendor's page
 QUICKBOOKS_GET_REFUND_RECEIPT_PDF	opens later: once its link or key is withheld
-QUICKBOOKS_GET_REPORT_AGED_PAYABLES	stays: money
-QUICKBOOKS_GET_REPORT_AGED_PAYABLE_DETAIL	stays: money
+QUICKBOOKS_GET_REPORT_AGED_PAYABLES	only looks, at its vendor's page
+QUICKBOOKS_GET_REPORT_AGED_PAYABLE_DETAIL	only looks, at its vendor's page
 QUICKBOOKS_GET_SALESRECEIPT_PDF	only looks, its link left out
-QUICKBOOKS_GET_TRANSFER	stays: money
+QUICKBOOKS_GET_TRANSFER	only looks, at its vendor's page
 QUICKBOOKS_LIST_CARDS	stays: money
 QUICKBOOKS_LIST_DEPARTMENTS	only looks, its link left out
 QUICKBOOKS_QUERY_ACCOUNT	only looks, its link left out
@@ -1091,10 +1091,10 @@ QUICKBOOKS_QUERY_ENTITIES	only looks, its link left out
 QUICKBOOKS_QUERY_ESTIMATES	only looks, its link left out
 QUICKBOOKS_QUERY_INVOICES	only looks, its link left out
 QUICKBOOKS_QUERY_ITEMS	only looks, its link left out
-QUICKBOOKS_QUERY_PAYMENTS	stays: money
+QUICKBOOKS_QUERY_PAYMENTS	only looks, at its vendor's page
 QUICKBOOKS_QUERY_VENDORS	only looks, its link left out
-QUICKBOOKS_VENDOR_BALANCE_DETAIL	stays: another reason in its row
-QUICKBOOKS_VENDOR_BALANCE_REPORT	stays: another reason in its row
+QUICKBOOKS_VENDOR_BALANCE_DETAIL	only looks, at its vendor's page
+QUICKBOOKS_VENDOR_BALANCE_REPORT	only looks, at its vendor's page
 REDDIT_EXPAND_MORE_COMMENTS	only looks, as its row says
 REDDIT_GET	only looks, as its row says
 REDDIT_GET_REDDIT_USER_ABOUT	only looks
@@ -1178,18 +1178,18 @@ SHOPIFY_GET_APPLICATION_CHARGE_BY_ID	stays: money
 SHOPIFY_GET_BULK_OPERATION	opens later: once its link or key is withheld
 SHOPIFY_GET_CHECKOUT_PAYMENT	stays: money
 SHOPIFY_GET_CURRENT_USER	stays: another reason in its row
-SHOPIFY_GET_CUSTOMER_ORDERS	opens later: once its link or key is withheld
-SHOPIFY_GET_DRAFT_ORDER	opens later: once its link or key is withheld
+SHOPIFY_GET_CUSTOMER_ORDERS	only looks, its link left out
+SHOPIFY_GET_DRAFT_ORDER	only looks, its link left out
 SHOPIFY_GET_GIFT_CARDS	stays: money
 SHOPIFY_GET_GIFT_CARDS_COUNT	stays: money
 SHOPIFY_GET_GIFT_CARD_BY_ID	stays: money
-SHOPIFY_GET_ORDER	opens later: once its link or key is withheld
-SHOPIFY_GET_ORDERS_WITH_FILTERS	opens later: once its link or key is withheld
+SHOPIFY_GET_ORDER	only looks, its link left out
+SHOPIFY_GET_ORDERS_WITH_FILTERS	only looks, its link left out
 SHOPIFY_GET_ORDER_REFUNDS	stays: money
 SHOPIFY_GET_ORDER_REFUND_BY_ID	stays: money
-SHOPIFY_GET_PAYMENTS_BALANCE	stays: money
-SHOPIFY_GET_PAYMENTS_PAYOUT	stays: money
-SHOPIFY_GET_PAYMENT_DISPUTE	stays: money
+SHOPIFY_GET_PAYMENTS_BALANCE	only looks, at its vendor's page
+SHOPIFY_GET_PAYMENTS_PAYOUT	only looks, at its vendor's page
+SHOPIFY_GET_PAYMENT_DISPUTE	only looks, at its vendor's page
 SHOPIFY_GET_RECURRING_APPLICATION_CHARGE	stays: money
 SHOPIFY_GET_RECURRING_APPLICATION_CHARGES	stays: money
 SHOPIFY_GET_USAGE_CHARGE	stays: money
@@ -1197,21 +1197,21 @@ SHOPIFY_GET_USER	stays: another reason in its row
 SHOPIFY_GET_WEBHOOK	stays: another reason in its row
 SHOPIFY_GET_WEBHOOK_SUBSCRIPTIONS_COUNT	stays: another reason in its row
 SHOPIFY_LIST_BULK_OPERATIONS	opens later: once its link or key is withheld
-SHOPIFY_LIST_DRAFT_ORDERS	opens later: once its link or key is withheld
-SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS	stays: money
-SHOPIFY_LIST_PAYMENTS_PAYOUTS	stays: money
-SHOPIFY_LIST_PAYMENT_DISPUTES	stays: money
-SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES	stays: money
+SHOPIFY_LIST_DRAFT_ORDERS	only looks, its link left out
+SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS	only looks, at its vendor's page
+SHOPIFY_LIST_PAYMENTS_PAYOUTS	only looks, at its vendor's page
+SHOPIFY_LIST_PAYMENT_DISPUTES	only looks, at its vendor's page
+SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES	only looks, at its vendor's page
 SHOPIFY_LIST_USAGE_CHARGES	stays: money
 SHOPIFY_LIST_USERS	stays: another reason in its row
 SHOPIFY_QUERY_CURRENT_BULK_OPERATION	opens later: once its link or key is withheld
-SHOPIFY_QUERY_EVENTS_COUNT	stays: another reason in its row
-SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB	stays: another reason in its row
+SHOPIFY_QUERY_EVENTS_COUNT	only looks, as its row says
+SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB	only looks, as its row says
 SHOPIFY_QUERY_SHOP_PAY_PAYMENT_REQUEST_RECEIPTS	stays: money
 SHOPIFY_QUERY_WEBHOOK_SUBSCRIPTION	stays: another reason in its row
-SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT	stays: another reason in its row
-SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES	stays: another reason in its row
-SHOPIFY_RUN_ANALYTICS_QUERY	stays: another reason in its row
+SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT	only looks, as its row says
+SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES	only looks, as its row says
+SHOPIFY_RUN_ANALYTICS_QUERY	only looks, as its row says
 SHOPIFY_SEARCHES_FOR_GIFT_CARDS	stays: money
 SLACKBOT_DOWNLOAD_FILE	opens later: once its link or key is withheld
 SLACKBOT_FETCH_TEAM_INFO	stays: another reason in its row
@@ -1278,9 +1278,9 @@ STRIPE_CREATE_PREVIEW_INVOICE	stays: another reason in its row
 STRIPE_DOWNLOAD_FILE_CONTENTS	only looks, its link left out
 STRIPE_DOWNLOAD_QUOTE_PDF	only looks, its link left out
 STRIPE_GET_APPLE_PAY_DOMAIN	stays: money
-STRIPE_GET_CHARGES_CHARGE_DISPUTE	stays: money
+STRIPE_GET_CHARGES_CHARGE_DISPUTE	only looks, at its vendor's page
 STRIPE_GET_CHARGES_CHARGE_REFUNDS_REFUND	stays: money
-STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES	stays: another reason in its row
+STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES	only looks, at its vendor's page
 STRIPE_GET_CREDIT_NOTES_ID	opens later: once its link or key is withheld
 STRIPE_GET_CREDIT_NOTES_PREVIEW	stays: another reason in its row
 STRIPE_GET_CREDIT_NOTES_PREVIEW_LINES	stays: another reason in its row
@@ -1303,8 +1303,8 @@ STRIPE_GET_PAYMENT_METHOD	stays: money
 STRIPE_GET_PAYMENT_METHOD_CONFIGURATION	stays: money
 STRIPE_GET_PAYMENT_METHOD_DOMAIN	stays: money
 STRIPE_GET_PAYMENT_RECORD	stays: money
-STRIPE_GET_PAYOUT	stays: money
-STRIPE_GET_REFUNDS_REFUND	stays: money
+STRIPE_GET_PAYOUT	only looks, at its vendor's page
+STRIPE_GET_REFUNDS_REFUND	only looks, at its vendor's page
 STRIPE_GET_SETUP_INTENT	opens later: once its link or key is withheld
 STRIPE_GET_TRANSFER_REVERSAL	stays: money
 STRIPE_GET_V1_INVOICE_PAYMENTS_OVERVIEW2	stays: money
@@ -1324,11 +1324,11 @@ STRIPE_LIST_INVOICE_PAYMENTS	stays: money
 STRIPE_LIST_PAYMENT_ATTEMPT_RECORDS	stays: money
 STRIPE_LIST_PAYMENT_INTENTS	stays: money
 STRIPE_LIST_PAYMENT_LINKS	stays: money
-STRIPE_LIST_PAYOUTS	stays: money
-STRIPE_LIST_REFUNDS	stays: money
+STRIPE_LIST_PAYOUTS	only looks, at its vendor's page
+STRIPE_LIST_REFUNDS	only looks, at its vendor's page
 STRIPE_LIST_SETUP_INTENTS	opens later: once its link or key is withheld
-STRIPE_LIST_TRANSFERS	stays: money
-STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS	stays: another reason in its row
+STRIPE_LIST_TRANSFERS	only looks, at its vendor's page
+STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS	only looks, at its vendor's page
 STRIPE_RETRIEVE_CHARGE	opens later: once its link or key is withheld
 STRIPE_RETRIEVE_CHECKOUT_SESSION	opens later: once its link or key is withheld
 STRIPE_RETRIEVE_PAYMENT_INTENT	stays: money
