@@ -35,15 +35,15 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo []byte
+	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt)
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -88,6 +88,11 @@ func scan(row pgx.Row) (D, error) {
 			return D{}, fmt.Errorf("agent draft hands_to: %w", err)
 		}
 	}
+	if len(toolNames) > 0 {
+		if err := json.Unmarshal(toolNames, &d.ToolNames); err != nil {
+			return D{}, fmt.Errorf("agent draft tool_names: %w", err)
+		}
+	}
 	if len(connects) > 0 {
 		if err := json.Unmarshal(connects, &d.Connects); err != nil {
 			return D{}, fmt.Errorf("agent draft connects: %w", err)
@@ -123,11 +128,11 @@ func (p *PostgresStore) Create(ctx context.Context, d D) error {
 	defer func() { _ = tx.Rollback(ctx) }()
 	_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts
     (id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at, claim_hash, revision, revises, retires, retire_rest, from_hold, lines,
-     waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested, hands_to)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)`,
+     waits_for_start, connects, inner_version, rules, rules_digest, rule_actions, suggested, hands_to, tool_names)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26)`,
 		d.ID, d.TenantID, d.AgentID, d.Label, []byte(d.Cards), d.Version, string(d.Status), d.CreatedBy, d.CreatedAt.UTC(), d.ExpiresAt.UTC(), d.ClaimHash,
 		d.Revision, revises, retires, d.RetireRest, d.FromHold, linesColumn(d.Lines),
-		d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested), handsToColumn(d.HandsTo))
+		d.WaitsForStart, connectsColumn(d.Connects), d.Inner, linesColumn(d.Rules), d.RulesDigest, linesColumn(d.RuleActions), linesColumn(d.Suggested), handsToColumn(d.HandsTo), toolNamesColumn(d.ToolNames))
 	if err != nil {
 		return fmt.Errorf("create agent draft: %w", err)
 	}
@@ -136,6 +141,29 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $
 
 func (p *PostgresStore) Get(ctx context.Context, tenantID, id string) (D, error) {
 	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND id = $2`, tenantID, id))
+}
+
+func (p *PostgresStore) SignedNames(ctx context.Context, tenantID string) (NamesByAgent, error) {
+	rows, err := p.pool.Query(ctx, `SELECT agent_id, tool_names FROM cloud_meta.agent_drafts
+WHERE tenant_id = $1 AND tool_names IS NOT NULL AND status IN ('confirmed', 'claimed') ORDER BY confirmed_at, id`, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := NamesByAgent{}
+	for rows.Next() {
+		var agent string
+		var raw []byte
+		var names []ToolName
+		if err := rows.Scan(&agent, &raw); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(raw, &names); err != nil {
+			return nil, fmt.Errorf("agent draft tool_names: %w", err)
+		}
+		out.add(agent, names)
+	}
+	return out, rows.Err()
 }
 
 func (p *PostgresStore) Waiting(ctx context.Context, tenantID string, at time.Time) ([]D, error) {

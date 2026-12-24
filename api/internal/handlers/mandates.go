@@ -1641,6 +1641,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		actions = nil
 	}
 	cards := make([]map[string]any, 0)
+	var shownOf []mandate.Mandate
 	// Tool titles once for every Card: a missing currency names its tool by them.
 	var titles map[string]string
 	// The tools' recorded classes once for every Card (K4): each grant says
@@ -1704,9 +1705,12 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		if said, ok := shown["kinds_said"]; ok {
 			card["kinds_said"] = said
 		}
-		cards = append(cards, card)
+		cards, shownOf = append(cards, card), append(shownOf, m)
 	}
 	out := map[string]any{"agent_id": holderOf(id.AgentID, other), "cards": cards}
+	if names := h.twinNames(r, tenantID, holderOf(id.AgentID, other), shownOf, classes); len(names) > 0 {
+		out["tool_names"] = names // which account each of two same tools is for, as its person signed it
+	}
 	if other != "" {
 		// Its own agent fills it in at the shop; the assistant that reads its Card to change it has no need of it.
 		out = withoutTheirs(out, ms...)
