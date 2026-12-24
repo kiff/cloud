@@ -29,6 +29,9 @@ type Buys struct {
 	DeliverTo *mandate.DeliveryAddress
 }
 
+// Month is the longest time a total on buying is over: the last 30 days. No other limit has it.
+const Month = "rolling_30d"
+
 // buyLimit is one figure a purchase rule has: what it's of, over what, and where it stands on the Card.
 type buyLimit struct {
 	of, window string
@@ -38,6 +41,8 @@ type buyLimit struct {
 var buyLimits = []buyLimit{
 	{Total, Each, func(p *contract.CardPurchase) *int64 { return &p.PerPurchase }},
 	{Total, string(mandate.WindowCalendarDay), func(p *contract.CardPurchase) *int64 { return &p.PerDay }},
+	{Total, string(mandate.WindowRollingWeek), func(p *contract.CardPurchase) *int64 { return &p.PerWeek }},
+	{Total, Month, func(p *contract.CardPurchase) *int64 { return &p.PerMonth }},
 }
 
 // buyCounts are the two that count purchases, which a Card keeps as whole numbers of its own.
@@ -70,14 +75,14 @@ func buyingCard(f From, r Rule, id string, wait time.Duration, deliverTo *contra
 }
 
 // buysOf reads a Card that buys, or says no rule makes it: one with a figure beside its purchase rule's own, another tool,
-// or a term no rule has (a price rule, more addresses, a buyer, an invoice, who it buys as).
+// or a term no rule has (a price rule, more addresses, a buyer, an invoice, who it buys as, buying without asking).
 func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	if len(m.Grants) != 1 || totals > 0 || !m.ComesHome() {
 		return Held{}, false
 	}
 	g := m.Grants[0]
 	p := g.Purchase
-	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" {
+	if len(g.PerAction) > 0 || p.PriceRule != nil || len(p.DeliverAlso) > 0 || p.Buyer != nil || p.Invoice != nil || p.As != "" || p.DecidesAlone() || p.AloneUpTo != 0 {
 		return Held{}, false
 	}
 	b := Buys{Purchase: Purchase{Currency: p.Currency, Ways: p.Ways, Categories: p.Categories}, DeliverTo: p.DeliverTo}
@@ -88,6 +93,8 @@ func buysOf(m mandate.Mandate, totals int) (Held, bool) {
 	}
 	add(Total, Each, p.Currency, p.PerPurchase)
 	add(Total, string(mandate.WindowCalendarDay), p.Currency, p.PerDay)
+	add(Total, string(mandate.WindowRollingWeek), p.Currency, p.PerWeek)
+	add(Total, Month, p.Currency, p.PerMonth)
 	add(Count, string(mandate.WindowCalendarDay), "", int64(p.PerDayCount))
 	add(Count, string(mandate.WindowRollingHour), "", int64(p.PerHour))
 	return Held{CardID: m.ID, Tool: g.Action, Wait: m.HoldFor(), Buys: &b}, true
@@ -114,7 +121,7 @@ func checkPurchase(r Rule, say func(field, why string, can ...string)) {
 	var before []Limit
 	for i, l := range r.Limits {
 		at := func(field string) string { return limitAt(i, field) }
-		can := []string{Each, string(mandate.WindowCalendarDay)}
+		can := []string{Each, string(mandate.WindowCalendarDay), string(mandate.WindowRollingWeek), Month}
 		if l.Of == Count {
 			can = []string{string(mandate.WindowCalendarDay), string(mandate.WindowRollingHour)}
 		}

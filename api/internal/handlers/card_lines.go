@@ -222,7 +222,8 @@ func shownPurchase(v any) *cardwords.Purchase {
 		}
 	}
 	out := &cardwords.Purchase{Mode: jsonStr(p["mode"]), Currency: jsonStr(p["currency"]), PerPurchase: jsonInt(p["per_purchase"]),
-		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"])}
+		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"]),
+		PerWeek: jsonInt(p["per_week"]), PerMonth: jsonInt(p["per_month"]), AloneUpTo: jsonInt(p["alone_up_to"])}
 	out.Categories = jsonStrings(p["categories"])
 	out.Ways = jsonStrings(p["ways"])
 	if r, ok := p["price_rule"].(map[string]any); ok {

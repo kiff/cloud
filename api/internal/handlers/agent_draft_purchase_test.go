@@ -49,6 +49,8 @@ permissions:
 // A taf that buys drafts its pay's grant with money opened and a purchase rule
 // (asked each time, at most 5.00 EUR and 3 a day, in one category), its total a
 // count: KIFF's mandate check takes it from a runtime's draft as from an owner.
+// One that buys any of it without asking is refused however whole its rule is,
+// since nothing pays what a Card decides.
 // A pay limited by a sum of an amount it doesn't declare is refused, as is a
 // purchase rule without money opened, each with KIFF's words.
 func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
@@ -76,7 +78,8 @@ func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
 			"browse_pay_vqdf pays a checkout, so its grant carries a purchase rule"},
 		{"no purchase rule, no money", strings.Replace(strings.Replace(run1, `,"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}`, "", 1), `"opens":[{"class":"money"}],`, "", 1),
 			"browse_pay_vqdf pays a checkout, so its grant carries a purchase rule"},
-		{"within limits with no day's limit", strings.Replace(run1, `"ask_each_time"`, `"within_limits"`, 1), "buying within limits needs a per-purchase limit, a day's limit at least that, and a count"},
+		{"within limits", strings.Replace(run1, `"ask_each_time"`, `"within_limits"`, 1), "mode within_limits buys without asking, and KIFF doesn't pay such a purchase yet"},
+		{"alone up to a figure", strings.Replace(run1, `"ask_each_time"`, `"asks_above","alone_up_to":300,"per_week":2000`, 1), "mode asks_above buys without asking, and KIFF doesn't pay such a purchase yet"},
 	} {
 		if code, msg := submit(c.card); code != http.StatusBadRequest || !strings.Contains(msg, c.says) {
 			t.Errorf("%s: %d %s", c.name, code, msg)
