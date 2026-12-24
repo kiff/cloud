@@ -50,7 +50,7 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	extra := filepath.Join(t.TempDir(), "tools.json")
 	if err := os.WriteFile(extra, []byte(`[{"name":"stripe_api_read","readOnlyHint":true,"inputSchema":{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"charge":{"type":"string"},"idempotency_key":{"type":"string"}},"additionalProperties":false}},`+
 		// As Stripe lists it: its input doesn't say that it takes nothing else.
-		`{"name":"stripe_api_details","readOnlyHint":true,"inputSchema":{"type":"object","required":["stripe_api_operation_id"],"properties":{"stripe_api_operation_id":{"type":"string"},"stripe_context":{"type":"string"},"livemode":{"type":"boolean"},"idempotency_key":{"type":"string"}}}}]`), 0o600); err != nil {
+		`{"name":"stripe_api_details","readOnlyHint":true,"inputSchema":{"type":"object","required":["stripe_api_operation_id"],"properties":{"stripe_api_operation_id":{"type":"string"},"stripe_context":{"type":"string","x-mcp-header":"StripeContext"},"livemode":{"type":"boolean","x-mcp-header":"LiveMode"},"idempotency_key":{"type":"string"}}}}]`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct, "-tools", extra)

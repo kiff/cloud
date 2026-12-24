@@ -94,6 +94,17 @@ func (w *Words) inMarks(name string) string {
 	return strings.Replace(line, "{name}", name, 1)
 }
 
+// SaidInWords is term, whose figure its owner gave in words, beside those words. They're the owner's text and stand as a name
+// does, between the language's own marks and with none of theirs, so they read as a quote and as no part of what KIFF says.
+// "" when there's nothing to read in them.
+func (w *Words) SaidInWords(words, term string) string {
+	quote := w.inMarks(words)
+	if quote == "" {
+		return ""
+	}
+	return w.FromWords(quote, term)
+}
+
 // Named is a name from outside KIFF as a line writes one, at most max characters; "" when there's nothing to read in it.
 func Named(name string, max int) string {
 	r := []rune(named(name))

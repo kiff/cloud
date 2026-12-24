@@ -3,6 +3,8 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
+	"slices"
 )
 
 // ClassRecord is what gateway.tools keeps of a tool's class (K4), for
@@ -88,15 +90,60 @@ func (c PostgresCatalog) RecordClasses(ctx context.Context) (int, error) {
 	if err := rows.Err(); err != nil {
 		return 0, err
 	}
-	n := 0
+	n, held := 0, rowsHeld{}
 	for _, tenant := range tenants {
-		m, err := c.RecordTenantClasses(ctx, tenant)
+		tools, err := c.Tools(ctx, tenant)
+		if err != nil {
+			return n, err
+		}
+		held.count(tools)
+		m, err := c.recordClasses(ctx, tenant, tools)
 		n += m
 		if err != nil {
 			return n, err
 		}
 	}
+	for _, row := range held.nowhere() {
+		slog.WarnContext(ctx, "gateway: a reviewed row holds on none of the tools it names", "row", row, "tools", held[row].missed)
+	}
 	return n, nil
+}
+
+// rowsHeld counts, for each reviewed row that lowers a class on conditions (operationRow, describerRow), the connected tools it
+// names that it holds on, and those it doesn't.
+type rowsHeld map[string]struct{ held, missed int }
+
+func (r rowsHeld) count(tools []Tool) {
+	add := func(row string, held bool) {
+		c := r[row]
+		if held {
+			c.held++
+		} else {
+			c.missed++
+		}
+		r[row] = c
+	}
+	for _, t := range tools {
+		if row, ok := t.operationRow(); ok {
+			add(t.App+" "+row.Tool+" "+row.Operation, reviewedRead(t.classedTool()))
+		}
+		if row, ok := t.describerRow(); ok {
+			add(t.App+" "+row.Tool, reviewedDescriber(t.classedTool()))
+		}
+	}
+}
+
+// nowhere are the rows that name connected tools and hold on none of them: what was reviewed isn't what's registered, and
+// people meet the tool as one KIFF doesn't know. A row that names no connected tool says nothing.
+func (r rowsHeld) nowhere() []string {
+	var out []string
+	for row, c := range r {
+		if c.held == 0 && c.missed > 0 {
+			out = append(out, row)
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 // RecordTenantClasses writes the class record of each of tenantID's tools,
@@ -108,6 +155,10 @@ func (c PostgresCatalog) RecordTenantClasses(ctx context.Context, tenantID strin
 	if err != nil {
 		return 0, err
 	}
+	return c.recordClasses(ctx, tenantID, tools)
+}
+
+func (c PostgresCatalog) recordClasses(ctx context.Context, tenantID string, tools []Tool) (int, error) {
 	n := 0
 	for _, t := range tools {
 		r := t.ClassRecord()
