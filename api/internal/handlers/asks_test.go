@@ -414,7 +414,7 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 		}
 		return a.Status
 	}
-	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedChanged || status() != asks.StatusOpen {
+	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != http.StatusConflict || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedOther || status() != asks.StatusOpen {
 		t.Fatalf("another body: %d %q, ask %s", rr.Code, rr.Header().Get(auth.AskStatusHeader), status())
 	}
 	if rr := send(body, "ask_nope"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedNone || status() != asks.StatusOpen {
@@ -426,8 +426,8 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 	if rr := send(body, ""); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != "" {
 		t.Errorf("no ask named: %d %q", rr.Code, rr.Header().Get(auth.AskStatusHeader))
 	}
-	if reached != 4 {
-		t.Errorf("the requests ran %d times, want 4: an ask never stops one", reached)
+	if reached != 3 {
+		t.Errorf("the requests ran %d times, want 3: only another request than its open ask is stopped", reached)
 	}
 }
 
