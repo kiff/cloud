@@ -35,7 +35,7 @@ var quoted = map[*Words]string{
 	&en: "\"{name}\"",
 	&de: "„{name}“",
 	&es: "«{name}»",
-	&fr: "« {name} »",
+	&fr: "«\u00a0{name}\u00a0»",
 	&it: "«{name}»",
 	&nl: "\"{name}\"",
 	&pl: "„{name}”",
