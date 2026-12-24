@@ -23,13 +23,19 @@ const (
 type SignedBy int
 
 const (
-	// ByDevice: the session's device key, behind the device's unlock.
+	// ByDevice: the session's device key, whatever keeps it. On a computer it may lie on a disk and ask nobody, so it says which
+	// device sent the request and never that its person was there. Only for what is plain, or takes something away.
 	ByDevice SignedBy = iota + 1
+	// ByApprover: the device key, and only of a session that approves something itself: one with an approval key or a passkey, or
+	// a phone from before approval modes. For what lets more be spent, lets data or authority out, can't be undone, or changes who
+	// may act. It still doesn't prove that the person was there: the approval's own signature will, once every app sends it.
+	ByApprover
 	// ByApproval: the approval key or the device's passkey, behind the fingerprint. It grants authority.
 	ByApproval
 	// ByBody: the device key, or an approval where the body grants authority, which the handler tells (createDraft).
 	ByBody
-	// ByEither: the device key as before, or an approval already: the route is moving to ByApproval.
+	// ByEither: the device key of a session that approves something itself, as ByApprover, or an approval already: the route is
+	// moving to ByApproval.
 	ByEither
 	// BySome: a signature for some requests only, which the handler tells apart.
 	BySome
@@ -82,14 +88,14 @@ var All = []Route{
 	// The owner's answer to "Did this happen?", behind the device's unlock.
 	// "No" to "Did this happen?" gives a Card its room back.
 	{ServiceKIFF, "POST /v1/me/did-this-happen/{proposal}", ByApproval, AskOnceDrawn("did_happen")},
-	// "Not sure": asking for help checking it decides nothing, so the
-	// device key alone takes it (kiff/tafs#498).
+	// "Not sure": asking for help checking it decides nothing, so any
+	// device's key takes it (kiff/tafs#498).
 	{ServiceKIFF, "POST /v1/me/did-this-happen/{proposal}/check", ByDevice, AskOwn},
-	{ServiceKIFF, "POST /v1/me/agents", ByDevice, AskOwn},
+	{ServiceKIFF, "POST /v1/me/agents", ByApprover, AskNever},
 	{ServiceKIFF, "POST /v1/me/mandates", ByApproval, AskYes},
 	// A domain draft, activated by the digest the person was shown.
-	{ServiceKIFF, "POST /v1/me/domain/draft/activate", ByDevice, AskOwn},
-	{ServiceKIFF, "POST /v1/keys", ByDevice, AskNever},
+	{ServiceKIFF, "POST /v1/me/domain/draft/activate", ByApprover, AskNever},
+	{ServiceKIFF, "POST /v1/keys", ByApprover, AskNever},
 	// Revoking an agent's key, when its taf is removed or a run's fresh
 	// agent is done. The handler refuses an account or connector
 	// key from a phone.
@@ -103,7 +109,7 @@ var All = []Route{
 	// Held-call alerts to the phone's app backend, and turning them off.
 	// The handler limits which URLs and outcomes.
 	{ServiceKIFF, "POST /v1/me/alert-targets", ByDevice, AskOwn},
-	{ServiceKIFF, "DELETE /v1/me/alert-targets/{id}", ByDevice, AskOwn},
+	{ServiceKIFF, "DELETE /v1/me/alert-targets/{id}", ByApprover, AskNever},
 	// Extra room on a Card. A replay can't add it twice: the
 	// revision id makes a second grant a no-op, and expected_base_limit
 	// refuses one made against a stale view of the Card.
@@ -117,7 +123,8 @@ var All = []Route{
 	// is one tap, unsigned (PhoneSessionRules).
 	{ServiceKIFF, "POST /v1/agents/{id}/resume", ByApproval, AskOnceDrawn("resume")},
 	{ServiceKIFF, "POST /v1/resume", ByApproval, AskOnceDrawn("resume")},
-	// Deleting the account, from the app (kiff/tafs#185, App Store Review
+	// Deleting the account, from the app. Plain, though nothing undoes it: it's the last of three steps, after the tafs and the
+	// connections are erased, so a refusal here would leave somebody with nothing but the account. (kiff/tafs#185, App Store Review
 	// Guideline 5.1.1(v)). The signature over this request, behind Face
 	// ID, is the handler's recent sign-in.
 	{ServiceKIFF, "POST /v1/me/delete", ByDevice, AskNever},
@@ -133,9 +140,9 @@ var All = []Route{
 	// may make it.
 	{ServiceKIFF, "POST /v1/groups", ByDevice, AskOwn},
 	{ServiceKIFF, "PATCH /v1/groups/{id}", ByDevice, AskOwn},
-	{ServiceKIFF, "DELETE /v1/groups/{id}", ByDevice, AskOwn},
+	{ServiceKIFF, "DELETE /v1/groups/{id}", ByApprover, AskNever},
 	{ServiceKIFF, "PUT /v1/groups/{id}/members/{subject}", ByEither, AskNever},
-	{ServiceKIFF, "DELETE /v1/groups/{id}/members/{subject}", ByDevice, AskOwn},
+	{ServiceKIFF, "DELETE /v1/groups/{id}/members/{subject}", ByApprover, AskNever},
 	{ServiceKIFF, "POST /v1/agents/{id}/grants", ByApproval, AskNever},
 	{ServiceKIFF, "DELETE /v1/agents/{id}/grants", ByDevice, AskOwn},
 	// The session's approval key (kiff/tafs#233), once, for a session that
@@ -146,13 +153,13 @@ var All = []Route{
 	// Re-linking it after the phone's faces or fingerprints changed: signed by
 	// the device key, with the new key's own proof. It only asks; the person
 	// approves the new key in their browser, so the phone alone can't swap it.
-	{ServiceKIFF, "POST /v1/me/device/relink", ByDevice, AskNever},
+	{ServiceKIFF, "POST /v1/me/device/relink", ByApprover, AskNever},
 	// Opening an approval window (kiff/tafs#494): the approval key signs
 	// it, behind the fingerprint, so the handler refuses a device-signed
 	// opening. Renewing it while the person uses the app, and closing it,
 	// take nothing: the device key.
 	{ServiceKIFF, "POST /v1/me/window", ByApproval, AskNever},
-	{ServiceKIFF, "POST /v1/me/window/{id}/renew", ByDevice, AskOwn},
+	{ServiceKIFF, "POST /v1/me/window/{id}/renew", ByApprover, AskNever},
 	{ServiceKIFF, "POST /v1/me/window/{id}/close", ByDevice, AskOwn},
 	// Pairing a computer (the desktop client contract, §5): the approval key signs
 	// it, and the handler refuses a session that has none.
@@ -161,14 +168,14 @@ var All = []Route{
 	{ServiceKIFF, "POST /v1/me/passkeys", ByApproval, AskNever},
 	{ServiceKIFF, "DELETE /v1/me/passkeys/{id}", ByApproval, AskNever},
 	// Going on past the AI fair-use bound lets the tafs spend more.
-	{ServiceKIFF, "PUT /v1/me/usage/ai", ByDevice, AskOwn},
+	{ServiceKIFF, "PUT /v1/me/usage/ai", ByApprover, AskNever},
 	// Letting a Company account's voice calls go past its credits, up to the
 	// spend limit, lets them spend more. Turning it off is one tap,
 	// unsigned (PhoneSessionRules).
-	{ServiceKIFF, "PUT /v1/me/usage/voice", ByDevice, AskOwn},
+	{ServiceKIFF, "PUT /v1/me/usage/voice", ByApprover, AskNever},
 	// Raising the spend limit lets the tafs spend more: the signature
 	// covers the body, which names the limit it raises from.
-	{ServiceKIFF, "PUT /v1/me/usage/limit", ByDevice, AskOwn},
+	{ServiceKIFF, "PUT /v1/me/usage/limit", ByApprover, AskNever},
 	// Declining a member's request for a pack is a billing admin's answer,
 	// behind Face ID like the other billing routes. Approving is buying the
 	// pack: Apple's signed transaction is its own proof.
