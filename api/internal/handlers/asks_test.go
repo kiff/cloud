@@ -235,23 +235,25 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 }
 
 // Nothing that adds a device, releases data or deletes an account is asked
-// for, nor anything on another host.
+// for, nor anything on another host. The refusal says how an act of ours is done, and never that it can be asked for.
 func TestAnAskForAnythingElseIsNotAskable(t *testing.T) {
 	r := newAskRig(t)
 	m := mac()
-	for _, u := range []struct{ method, url string }{
-		{"POST", "https://api.kiff.test/v1/me/pairings"},
-		{"POST", "https://tafs.kiff.test/v1/me/data-export"},
-		{"POST", "https://tafs.kiff.test/v1/account/delete"},
-		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone"},
-		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause"},
-		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm"},
-		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
-		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
+	for _, u := range []struct{ method, url, goOn string }{
+		{"POST", "https://api.kiff.test/v1/me/pairings", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/me/data-export", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/account/delete", auth.GoOnOnPhone},
+		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone", auth.GoOnOnPhone},
+		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause", auth.GoOnOnPhone},
+		{"POST", "https://api.kiff.test/v1/me/agents/agt_1/archive", auth.GoOnSign},
+		{"GET", "https://api.kiff.test/v1/me/nothing", ""},
+		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm", ""},
+		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
+		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
 	} {
 		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": u.method, "url": u.url, "body": "{}"})
-		if st != http.StatusBadRequest || out["error"] != "not_askable" {
-			t.Errorf("%s %s: %d %v", u.method, u.url, st, out)
+		if st != http.StatusBadRequest || out["error"] != "not_askable" || (u.goOn == "") != (out["go_on"] == nil) || u.goOn != "" && out["go_on"] != u.goOn {
+			t.Errorf("%s %s: %d %v, want go_on %q", u.method, u.url, st, out, u.goOn)
 		}
 	}
 	if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://tafs.kiff.test/v1/tafs/taf_1/versions/3/live", "body": "{}"}); st != http.StatusCreated {
