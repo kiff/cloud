@@ -28,12 +28,18 @@ import (
 // owner and API, made on first use.
 func issueCard(t *testing.T, api, owner, tenantID string, card any) (int, map[string]any) {
 	t.Helper()
+	return approved(t, api, owner, tenantID, "/v1/me/mandates", card)
+}
+
+// approved sends sent to path from the owner's phone, signed with its approval key.
+func approved(t *testing.T, api, owner, tenantID, path string, sent any) (int, map[string]any) {
+	t.Helper()
 	p := ownerPhoneOf(t, api, owner)
-	body, err := json.Marshal(card)
+	body, err := json.Marshal(sent)
 	if err != nil {
 		t.Fatal(err)
 	}
-	u, err := url.Parse(api + "/v1/me/mandates")
+	u, err := url.Parse(api + path)
 	if err != nil {
 		t.Fatal(err)
 	}
