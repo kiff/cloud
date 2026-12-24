@@ -175,6 +175,9 @@ type Identity struct {
 	// session asks (DeveloperSession.ApprovesThrough), while that phone
 	// stands: once it's removed, the middleware reads the session as view.
 	ApprovesThrough string `json:"-"`
+	// PhoneAway says that the session is in ApprovalModePhone with no phone that answers now, and so is read as view. Its computer
+	// still asks a phone: what it's told is which one has to sign in again, and not that it only views.
+	PhoneAway bool `json:"-"`
 
 	// SessionPurpose is the developer session's purpose (SessionPurposeVoice
 	// for a voice call's session, "" otherwise), and SessionTaf and

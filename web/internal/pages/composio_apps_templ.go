@@ -135,7 +135,7 @@ func composioUse(lang string) templ.Component {
 }
 
 // composioApps lists under the table, alphabetically, in columns: in the all
-// mode the services never connected through Composio, else the managed apps
+// mode the services never connected, else the managed apps
 // once Composio's row links to them.
 func composioApps(lang string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {

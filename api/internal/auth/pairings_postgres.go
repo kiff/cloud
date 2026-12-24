@@ -135,25 +135,6 @@ func (s *PostgresPairingStore) Unclaim(ctx context.Context, id string) error {
 	return nil
 }
 
-// ApproverOf returns the device whose approval paired the computer with
-// publicKey on tenant: the newest claimed pairing's approved_by.
-// ErrPairingNotFound when there's none.
-func (s *PostgresPairingStore) ApproverOf(ctx context.Context, tenant string, publicKey []byte) (string, error) {
-	if len(publicKey) == 0 {
-		return "", ErrPairingNotFound
-	}
-	var by string
-	err := s.pool.QueryRow(ctx, `SELECT approved_by FROM cloud_meta.pairings
-		WHERE tenant_id = $1 AND public_key = $2 AND claimed_at IS NOT NULL ORDER BY claimed_at DESC LIMIT 1`, tenant, publicKey).Scan(&by)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return "", ErrPairingNotFound
-	}
-	if err != nil {
-		return "", fmt.Errorf("auth: pairing approver: %w", err)
-	}
-	return by, nil
-}
-
 // ByID returns the pairing with this id.
 func (s *PostgresPairingStore) ByID(ctx context.Context, id string) (Pairing, error) {
 	return scanPairing(s.pool.QueryRow(ctx, `SELECT `+sqlPairingRead+` FROM cloud_meta.pairings WHERE id = $1`, id))

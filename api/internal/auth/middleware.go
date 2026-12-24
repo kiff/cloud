@@ -451,7 +451,7 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 			if phone != "" {
 				id.ApprovesThrough = phone
 			} else {
-				id.ApprovalMode = ApprovalModeView
+				id.ApprovalMode, id.PhoneAway = ApprovalModeView, true
 			}
 		}
 		if terr := m.devices.Touch(ctx, d.ID, m.clock()); terr != nil {

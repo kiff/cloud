@@ -74,7 +74,7 @@ func TestAComputerInPhoneModeAsksThroughItsPhoneWhileItStands(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, rec = r.serve(http.MethodGet, "/v1/me", tok.Plaintext)
-	if rec.Code != http.StatusOK || got.ApprovalMode != ApprovalModeView || got.ApprovesThrough != "" || !got.ViewOnly() {
+	if rec.Code != http.StatusOK || got.ApprovalMode != ApprovalModeView || got.ApprovesThrough != "" || !got.ViewOnly() || !got.PhoneAway {
 		t.Errorf("after the phone's removal: %d %q %q", rec.Code, got.ApprovalMode, got.ApprovesThrough)
 	}
 	// Another phone of theirs, signed in, with an app that says who asks: the computer asks that one, and needs no joining again.
@@ -89,7 +89,7 @@ func TestAComputerInPhoneModeAsksThroughItsPhoneWhileItStands(t *testing.T) {
 		ExpiresAt: r.now.Add(time.Hour), DeviceID: next.ID, ApprovalMode: ApprovalModeKey}); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ = r.serve(http.MethodGet, "/v1/me", tok.Plaintext); got.ApprovalMode != ApprovalModePhone || got.ApprovesThrough != next.ID || !got.ViewOnly() {
+	if got, _ = r.serve(http.MethodGet, "/v1/me", tok.Plaintext); got.ApprovalMode != ApprovalModePhone || got.ApprovesThrough != next.ID || !got.ViewOnly() || got.PhoneAway {
 		t.Errorf("with a new phone: %q %q", got.ApprovalMode, got.ApprovesThrough)
 	}
 }
