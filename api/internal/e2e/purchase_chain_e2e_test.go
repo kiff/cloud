@@ -133,9 +133,9 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		t.Fatalf("device token: %d %v", code, tok)
 	}
 
-	payOn := func(tool, op string) (map[string]any, string) {
+	payAt := func(tool, ref, op string) (map[string]any, string) {
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "kiff_operation_id": op}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": ref, "kiff_operation_id": op}}})
 		res, _ := out["result"].(map[string]any)
 		if code != http.StatusOK || res == nil {
 			t.Fatalf("pay: %d %v", code, out)
@@ -146,6 +146,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 		}
 		return res, strings.Join(texts, " | ")
 	}
+	payOn := func(tool, op string) (map[string]any, string) { return payAt(tool, "c7", op) }
 	pay := func(op string) (map[string]any, string) { return payOn("pay_relay", op) }
 	counts := func() map[string]float64 {
 		resp, err := http.Get("http://" + relay + "/calls")
@@ -254,8 +255,9 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	if code, out := issueCard(t, api, owner, tenantID, alone); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("a Card that buys alone up to its figure: %d %v", code, out)
 	}
+	// Each is an order of its own: the same call again, while its question waits, is that one question.
 	decidedBy := func(op string) (string, string) {
-		res, text := pay(op)
+		res, text := payAt("pay_relay", op, op)
 		meta, _ := res["_meta"].(map[string]any)["dev.kiff/call"].(map[string]any)
 		var by, state string
 		_ = pool.QueryRow(ctx, `SELECT coalesce(decided->>'decided_by', ''), state FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2`,
