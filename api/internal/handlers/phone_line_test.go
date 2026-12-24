@@ -82,7 +82,7 @@ func TestAPhoneLineIsReadWholeOnItsCard(t *testing.T) {
 		gates map[string]string
 	}{
 		"one number, once, and its release": {[]any{card("claim", claim, true, numbers(number), 2000, once), card("release", release, false, numbers(number), 0, none)},
-			[]string{claimed, notice, back}, "phone number", map[string]string{"claim": gateLimits, "release": gateAsks}},
+			[]string{claimed, notice, back, "Get a phone number: 1 call in total, then it asks you"}, "phone number claim", map[string]string{"claim": gateLimits, "release": gateAsks}},
 		"once for each number":               {[]any{card("claim", claim, true, numbers(number), 2000, perNumber)}, []string{notice}, claimed, map[string]string{"claim": gateAsks}},
 		"once, its money opening not within": {[]any{card("claim", claim, false, numbers(number), 2000, once)}, []string{notice}, claimed, map[string]string{"claim": gateAsks}},
 		"once, and a count of 0 beside it":   {[]any{card("claim", claim, true, numbers(number), 2000, once, none)}, []string{notice}, claimed, map[string]string{"claim": gateAsks}},

@@ -216,55 +216,6 @@ func markHeld(held []heldTool, marks markedRules) {
 	}
 }
 
-// nameTotals writes, on each total that counts several tools together, which ones: read apart from its Card, "€410 in total a
-// day" is of nobody knows what. shown is the Cards as they're drawn, whose own lines list their tools already, and signed the
-// names the draft's version holds.
-func nameTotals(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, signed []agentdrafts.ToolName, w *words.Words) {
-	for _, m := range cards {
-		holds, ok := cardrules.HeldBy(m)
-		if !ok || len(m.Grants) < 2 {
-			continue
-		}
-		var names []string
-		for _, c := range shown {
-			if jsonStr(c["id"]) != m.ID {
-				continue
-			}
-			for _, g := range jsonObjects(c["grants"]) {
-				action := jsonStr(g["action"])
-				// The name its version holds, cleaned as every name from outside is on a line.
-				name := toolNamed(action, jsonStr(g["title"]))
-				if i := slices.IndexFunc(signed, func(t agentdrafts.ToolName) bool { return strings.EqualFold(t.Action, action) }); i >= 0 {
-					name = signed[i].Name
-				}
-				if slices.Contains(names, name) {
-					name += " · " + toolSlugNamed(action) // as the Card's own lines tell two apart
-				}
-				names = append(names, name)
-			}
-		}
-		totals := 0
-		for _, held := range holds {
-			if held.Limit != nil && len(held.Tools) > 1 {
-				totals++
-			}
-		}
-		// The totals' lines are the last of its lines with a figure (markTerms).
-		for i := len(terms) - 1; i >= 0 && totals > 0; i-- {
-			if terms[i].card != m.ID || !terms[i].Figure {
-				continue
-			}
-			totals--
-			of := strings.Join(names, w.ListSep) + w.LabelSep
-			if terms[i].suggested {
-				terms[i].Words = w.Suggested(of + terms[i].plain)
-			} else {
-				terms[i].Words = of + terms[i].Words
-			}
-		}
-	}
-}
-
 // markTerms writes, into the lines its owner reads, which figures and tools of d were the assistant's idea: a marked
 // figure's line says so, on its Card too, and a marked tool with no figure marked of its own has a line that does.
 func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate, d agentdrafts.D, w *words.Words) []cardTerm {
@@ -311,7 +262,7 @@ func markTerms(terms []cardTerm, shown []map[string]any, cards []mandate.Mandate
 				continue
 			}
 			was := terms[i].Words
-			terms[i].Words, terms[i].suggested, terms[i].plain = w.Suggested(was), true, was
+			terms[i].Words, terms[i].suggested = w.Suggested(was), true
 			for _, c := range shown {
 				if lines, ok := c["lines"].([]string); ok && jsonStr(c["id"]) == m.ID {
 					if at := slices.Index(lines, was); at >= 0 {
