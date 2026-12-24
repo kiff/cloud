@@ -96,6 +96,7 @@ var (
 		"ne":    "यसले तपाईंको एजेन्टलाई उसले पढ्ने कुरामा भएका लिंक र कोडहरू दिन्छ, र जोसँग ती मध्ये एउटा छ उसले त्यो प्रयोग गर्न सक्छ, त्यसैले स्वीकृत गर्नुअघि यसले के पढ्छ जाँच गर्नुहोस्",
 		"ro":    "Astfel agentul tău primește linkurile și codurile din ce citește, și oricine are unul îl poate folosi, așa că verifică ce citește înainte să aprobi",
 		"si":    "මෙයින් ඔබේ නියෝජිතයාට එය කියවන දේවල ඇති සබැඳි සහ කේත ලැබේ, ඒවායින් එකක් ඇති ඕනෑම කෙනෙකුට එය භාවිත කළ හැක, එබැවින් අනුමත කිරීමට පෙර එය කියවන්නේ කුමක්දැයි පරීක්ෂා කරන්න",
+		"dz":    "འདི་གིས་ ཁྱེད་ཀྱི་ལས་གྲོགས་ལུ་ དེ་གིས་ལྷགཔ་ཨིན་མིའི་ནང་གི་ འབྲེལ་མཐུད་དང་ ཀོཌི་ཚུ་བྱིནམ་ཨིན། དེ་ཚུ་གི་ནང་ལས་ གཅིག་ཡོད་མི་ མི་ག་གིས་ཡང་ ལག་ལེན་འཐབ་ཚུགས། དེ་འབདཝ་ལས་ ཁྱེད་ཀྱིས་ ཆ་འཇོག་མ་འབད་བའི་ཧེ་མ་ དེ་གིས་ ག་ཅི་ལྷགཔ་ཨིན་ན་ བརྟག་ཞིབ་འབད",
 		"sk":    "Tým váš agent dostane odkazy a kódy z toho, čo číta, a ktokoľvek ich má, ich môže použiť, preto si pred schválením skontrolujte, čo číta",
 		"sl":    "S tem vaš agent dobi povezave in kode iz tega, kar bere, in kdor koli ga ima, ga lahko uporabi, zato pred odobritvijo preverite, kaj bere",
 		"sq":    "Kështu agjenti juaj merr lidhjet dhe kodet në atë që lexon, dhe kushdo që ka një prej tyre mund ta përdorë, prandaj kontrolloni çfarë lexon përpara se ta miratoni",

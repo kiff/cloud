@@ -127,6 +127,8 @@ var kindsInLang = map[Lang]kindIn{
 		send: "Trimitere cu %s", dataOut: "Partajare, invitare sau acordare de acces cu %s", money: "Mutare de bani cu %s"},
 	"si": {read: "කියවීම: %s", change: "යමක් එකතු කිරීම හෝ වෙනස් කිරීම: %s", delete: "යමක් මකා දැමීම: %s", deleteAny: "යමක් මකා දැමීම",
 		send: "යැවීම: %s", dataOut: "යමක් බෙදා ගැනීම, හෝ කෙනෙකුට ආරාධනා කිරීම හෝ ප්‍රවේශය දීම: %s", money: "මුදල් මාරු කිරීම: %s"},
+	"dz": {read: "ལྷག་ནི: %s", change: "ཅ་ཆས་ཅིག་ ཁ་སྐོང་ ཡང་ན་ བསྒྱུར་ནི: %s", delete: "ཅ་ཆས་ཅིག་ བཏོན་གཏང་ནི: %s", deleteAny: "ཅ་ཆས་ཅིག་ བཏོན་གཏང་ནི",
+		send: "གཏང་ནི: %s", dataOut: "ཅ་ཆས་ཅིག་ བགོ་བཤའ་རྐྱབ་ནི་ ཡང་ན་ མི་ཅིག་ལུ་ མགྲོན་བརྡ་བཏང་ནི་ ཡང་ན་ འཛུལ་སྤྱོད་བྱིན་ནི: %s", money: "དངུལ་ སྤོ་བཤུད་འབད་ནི: %s"},
 	"sk": {read: "Čítanie: %s", change: "Pridanie alebo zmena niečoho: %s", delete: "Vymazanie niečoho: %s", deleteAny: "Vymazanie niečoho",
 		send: "Odoslanie: %s", dataOut: "Zdieľanie, pozvanie alebo udelenie prístupu: %s", money: "Presun peňazí: %s"},
 	"sl": {read: "Branje: %s", change: "Dodajanje ali spreminjanje: %s", delete: "Brisanje: %s", deleteAny: "Brisanje nečesa",

@@ -44,6 +44,7 @@ var handsOffVariant = map[Lang]string{
 	"ne":    "सकिएपछि यसले आफ्नो नतिजा {taf} लाई दिन्छ, जसले आफ्नै Card अनुसार काम गर्छ।",
 	"ro":    "Când termină, își predă rezultatul către {taf}, care acționează pe baza propriului Card.",
 	"si":    "අවසන් වූ විට, එය තම ප්‍රතිඵලය {taf} වෙත භාර දෙයි; එය ක්‍රියා කරන්නේ තමන්ගේම Card යටතේය.",
+	"dz":    "ཚར་ཞིནམ་ལས་ དེ་གིས་ དེའི་གྲུབ་འབྲས་ {taf} ལུ་ རྩིས་སྤྲོདཔ་ཨིན། དེ་གིས་ ཁོ་རང་གི་ Card ལྟར་ ལཱ་འབདཝ་ཨིན།",
 	"sk":    "Keď skončí, odovzdá svoj výsledok tafu {taf}, ktorý koná podľa vlastnej Card.",
 	"sl":    "Ko konča, preda svoj rezultat tafu {taf}, ki deluje po svojem Card.",
 	"sq":    "Kur mbaron, ia dorëzon rezultatin e vet {taf}, që vepron sipas Card-it të vet.",
