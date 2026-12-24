@@ -71,7 +71,8 @@ const connectionCategory = "connection"
 // connectionLines are the lines for the connections a draft's approval makes, one for each, by the names its tools go by;
 // nil when KIFF can't word one of them. They're drawn from cs, which the draft's version holds, so what's read is what's
 // signed. The app is the one KIFF holds for those tools (appOf); classes are the account's tools'. A tool with no title is
-// said by its kind, as the Cards' own lines (card) have it: its name at its vendor tells its person nothing.
+// said by its kind, as the Cards' own lines (card) have it: its name at its vendor tells its person nothing. A title is the
+// app's own words, so a tool that does more than look has KIFF's kind beside it (withKind).
 func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map[string]string, classes map[string]tooloutcome.ToolClass, w *words.Words) []map[string]any {
 	out := make([]map[string]any, 0, len(cs))
 	for _, c := range cs {
@@ -88,6 +89,9 @@ func connectionLines(cs []agentdrafts.Connect, card []cardlines.Line, titles map
 				name = cmp.Or(kindSaid(tool, app, card, w), cardwords.ToolWords(tool))
 			case alike[strings.ToLower(name)] > 1:
 				name += " · " + cardwords.ToolWords(tool) // as the Card's own lines tell two apart
+			}
+			if titled[i] != "" {
+				name = withKind(name, tool, card, w)
 			}
 			if !slices.Contains(names, name) { // two of one kind are said once
 				names = append(names, name)
@@ -131,6 +135,24 @@ func kindSaid(tool, app string, card []cardlines.Line, w *words.Words) string {
 		}
 	}
 	return ""
+}
+
+// withKind is a tool's title with what KIFF says it does beside it, each kind once, where the Cards' own lines have it do
+// more than look: "Tidy up (Delete something)". One that only looks is its title alone.
+func withKind(title, tool string, card []cardlines.Line, w *words.Words) string {
+	var kinds []string
+	for _, l := range card {
+		if l.Category == "read" || l.Category == "search" || !slices.Contains(l.Actions, strings.ToLower(tool)) {
+			continue
+		}
+		if kind := cardwords.Kind(l.Category, l.Act, nil, w); kind != "" && !slices.Contains(kinds, kind) {
+			kinds = append(kinds, kind)
+		}
+	}
+	if len(kinds) == 0 {
+		return title
+	}
+	return title + " (" + strings.Join(kinds, w.ListSep) + ")"
 }
 
 // appOf is the app KIFF holds for tools, by its name for people, or "" where it holds none for one of them, or two.

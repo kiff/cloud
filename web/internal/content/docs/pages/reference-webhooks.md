@@ -20,6 +20,12 @@ a computer that phone paired asks it to approve an act. The payload never
 carries the request; the phone reads it with `GET /v1/me/asks?for=me`
 ([Device signatures](/docs/reference-device-signatures)).
 
+## Somebody joined
+
+A target may add `member_joined`: it gets `kiff.member.joined` within a
+minute of somebody coming into an account that already had somebody, by an
+invitation accepted or a suspension lifted. `member.subject` is who joined.
+
 ## Card warnings
 
 A target opts in to [budget warnings](/docs/card-limits#budget-warnings):
