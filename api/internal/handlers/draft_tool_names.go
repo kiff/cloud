@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"log/slog"
@@ -22,8 +23,19 @@ import (
 // a draft's lines by a name of its own, the draft's version holds that name, and it's what the agent is told and what a
 // call that waits is shown by. It grants nothing: which account a call reaches is the called tool's own.
 
-// maxAccountRead bounds an account's name on a line.
-const maxAccountRead = 60
+// maxToolRead and maxAccountRead bound a tool's name and its account's on a line.
+const maxToolRead, maxAccountRead = 100, 60
+
+// toolNamed is a tool by its title as a line writes a name from outside: whoever runs the tool's server writes the title, and
+// it stands between marks in what the agent is told. Cleaned here, where it's kept, so that everything that reads it has it clean.
+func toolNamed(action, title string) string {
+	return cmp.Or(words.Named(title, maxToolRead), toolSlugNamed(action))
+}
+
+// toolSlugNamed is a tool by its own name in words, cleaned the same.
+func toolSlugNamed(action string) string {
+	return words.Named(cardwords.ToolWords(action), maxToolRead)
+}
 
 // alikeTools refuses a draft where two tools of one app read the same and nothing says whose each is: its person would
 // approve one for the other.
@@ -50,7 +62,7 @@ func (h *MandatesHandler) namesRead(r *http.Request, tenantID string, names map[
 	maps.Copy(beside, names)
 	alike := map[string][]string{}
 	for low, action := range beside {
-		key := strings.ToLower(cardwords.Name(action, titles[action]))
+		key := strings.ToLower(toolNamed(action, titles[action]))
 		alike[key] = append(alike[key], low)
 	}
 	out := make(map[string]string, len(names))
@@ -60,7 +72,7 @@ func (h *MandatesHandler) namesRead(r *http.Request, tenantID string, names map[
 			out[low] = stored[i].Name // a stored draft's lines drawn again: as its person read them
 			continue
 		}
-		name := cardwords.Name(action, titles[action])
+		name := toolNamed(action, titles[action])
 		same := alike[strings.ToLower(name)]
 		if len(same) == 1 {
 			out[low] = name
@@ -70,13 +82,13 @@ func (h *MandatesHandler) namesRead(r *http.Request, tenantID string, names map[
 		oneApp := slices.DeleteFunc(slices.Clone(same), func(o string) bool { return o == low || app(beside[o]) != app(action) })
 		switch {
 		case len(oneApp) == 0:
-			out[low] = name + " · " + cardwords.ToolWords(action) // as a Card's own lines tell two apps' apart
+			out[low] = name + " · " + toolSlugNamed(action) // as a Card's own lines tell two apps' apart
 		case mine != "" && !slices.ContainsFunc(oneApp, func(o string) bool { return strings.EqualFold(accounts[o], mine) || accounts[o] == "" }):
 			out[low] = name + " · " + mine
 		case rulesFrom(r).digest != "":
 			return nil, alikeTools{name: name, app: app(action)}
 		default:
-			out[low] = name + " · " + cardwords.ToolWords(action)
+			out[low] = name + " · " + toolSlugNamed(action)
 		}
 	}
 	return out, nil
@@ -149,7 +161,7 @@ func (h *MandatesHandler) signedNames(r *http.Request, tenantID string) agentdra
 }
 
 // twinNames is, for each of an agent's tools that has the same tool of the same app beside it on its Cards, the name its
-// person signed it by, cleaned as a name on a line is; "" where that isn't known, or is another one's too.
+// person signed it by; "" where that isn't known, or is another one's too.
 func (h *MandatesHandler) twinNames(r *http.Request, tenantID, agent string, cards []mandate.Mandate, classes map[string]tooloutcome.ToolClass) map[string]string {
 	vendors := h.vendorTools(r, tenantID)
 	twins := map[[2]string][]string{}
@@ -171,8 +183,7 @@ func (h *MandatesHandler) twinNames(r *http.Request, tenantID, agent string, car
 	for _, actions := range twins {
 		times := map[string]int{}
 		for _, a := range actions {
-			name, account, _ := strings.Cut(signed[strings.ToLower(a)], " · ")
-			out[a] = strings.TrimSuffix(words.Named(name, 100)+" · "+words.Named(account, 100), " · ")
+			out[a] = signed[strings.ToLower(a)]
 			times[strings.ToLower(out[a])]++
 		}
 		for _, a := range actions {
