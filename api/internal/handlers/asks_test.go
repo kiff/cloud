@@ -235,23 +235,25 @@ func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
 }
 
 // Nothing that adds a device, releases data or deletes an account is asked
-// for, nor anything on another host.
+// for, nor anything on another host. The refusal says how an act of ours is done, and never that it can be asked for.
 func TestAnAskForAnythingElseIsNotAskable(t *testing.T) {
 	r := newAskRig(t)
 	m := mac()
-	for _, u := range []struct{ method, url string }{
-		{"POST", "https://api.kiff.test/v1/me/pairings"},
-		{"POST", "https://tafs.kiff.test/v1/me/data-export"},
-		{"POST", "https://tafs.kiff.test/v1/account/delete"},
-		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone"},
-		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause"},
-		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm"},
-		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
-		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
+	for _, u := range []struct{ method, url, goOn string }{
+		{"POST", "https://api.kiff.test/v1/me/pairings", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/me/data-export", auth.GoOnOnPhone},
+		{"POST", "https://tafs.kiff.test/v1/account/delete", auth.GoOnOnPhone},
+		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone", auth.GoOnOnPhone},
+		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause", auth.GoOnOnPhone},
+		{"POST", "https://api.kiff.test/v1/me/agents/agt_1/archive", auth.GoOnSign},
+		{"GET", "https://api.kiff.test/v1/me/nothing", ""},
+		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm", ""},
+		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
+		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", ""},
 	} {
 		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": u.method, "url": u.url, "body": "{}"})
-		if st != http.StatusBadRequest || out["error"] != "not_askable" {
-			t.Errorf("%s %s: %d %v", u.method, u.url, st, out)
+		if st != http.StatusBadRequest || out["error"] != "not_askable" || (u.goOn == "") != (out["go_on"] == nil) || u.goOn != "" && out["go_on"] != u.goOn {
+			t.Errorf("%s %s: %d %v, want go_on %q", u.method, u.url, st, out, u.goOn)
 		}
 	}
 	if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://tafs.kiff.test/v1/tafs/taf_1/versions/3/live", "body": "{}"}); st != http.StatusCreated {
@@ -414,7 +416,7 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 		}
 		return a.Status
 	}
-	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedChanged || status() != asks.StatusOpen {
+	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != http.StatusConflict || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedOther || status() != asks.StatusOpen {
 		t.Fatalf("another body: %d %q, ask %s", rr.Code, rr.Header().Get(auth.AskStatusHeader), status())
 	}
 	if rr := send(body, "ask_nope"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedNone || status() != asks.StatusOpen {
@@ -426,8 +428,8 @@ func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
 	if rr := send(body, ""); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != "" {
 		t.Errorf("no ask named: %d %q", rr.Code, rr.Header().Get(auth.AskStatusHeader))
 	}
-	if reached != 4 {
-		t.Errorf("the requests ran %d times, want 4: an ask never stops one", reached)
+	if reached != 3 {
+		t.Errorf("the requests ran %d times, want 3: only another request than its open ask is stopped", reached)
 	}
 }
 

@@ -122,6 +122,58 @@ func TestPastTheCeilingNothingStarts(t *testing.T) {
 	}
 }
 
+// Invariant: what a run cost KIFF is in the day's count, though its runtime let its hold go before it began
+// Category: money
+// Attack: a message's hold is let go, and the message then starts its run by the same name, before or after the letting go
+// arrives: its cost is dropped as a second report, or charged to its person, whom KIFF said it would pay for
+// Refused: a report that it never began keeps no real one out, KIFF still pays, and a real report is never taken away by one
+func TestAHoldLetGoKeepsNoRealReportOut(t *testing.T) {
+	ctx := context.Background()
+	m := makingRig(t, "t-mk-go")
+	day := time.Date(2026, 11, 25, 9, 0, 0, 0, time.UTC)
+	c := meter.Making{Account: 1_000, All: 1_000_000, Run: 600}
+	hold := func(run string, want int64) {
+		t.Helper()
+		if h, err := m.HoldMaking(ctx, "t-mk-go", run, c, day); err != nil || h.MicroUSD != want {
+			t.Fatalf("%s held %+v, %v; want %d", run, h, err, want)
+		}
+	}
+	letGo := func(run string) (meter.RunEntry, bool) {
+		t.Helper()
+		e, fresh, err := m.KeepRun(ctx, meter.RunReport{Tenant: "t-mk-go", Run: run, Agent: "setup", RuntimeAgent: "setup", Setup: true, Started: day, Ended: day, Status: "CANCELLED"},
+			day.Add(-48*time.Hour), day.Add(48*time.Hour))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e, fresh
+	}
+	// Its coach's fair use is gone, so a run KIFF doesn't pay for is the person's.
+	spent := int64(meter.SetupAllowanceMicroUSD)
+	if e := ended(t, m, "t-mk-go", "before", false, day.Add(-24*time.Hour), spent); e.Counted {
+		t.Fatalf("within fair use: %+v", e)
+	}
+	// Let go, then begun by the same name.
+	hold("line", 600)
+	letGo("line")
+	hold("line", 600) // the room is back
+	if e := ended(t, m, "t-mk-go", "line", false, day.Add(time.Hour), 300); !e.OnKIFF || e.Counted || e.CostMicroUSD != 300 {
+		t.Fatalf("begun after it was let go: %+v", e)
+	}
+	// Begun, and the letting go arrives while it's at work.
+	hold("late", 600)
+	letGo("late")
+	if e := ended(t, m, "t-mk-go", "late", false, day.Add(2*time.Hour), 200); !e.OnKIFF || e.Counted || e.CostMicroUSD != 200 {
+		t.Fatalf("let go while it was at work: %+v", e)
+	}
+	// And after its report: nothing is taken away, by that or by a second report.
+	if e, fresh := letGo("late"); fresh || e.CostMicroUSD != 200 {
+		t.Fatalf("let go after its report: %+v, fresh %v", e, fresh)
+	}
+	if own, _, err := m.MakingSpent(ctx, "t-mk-go", day); err != nil || own != 500 {
+		t.Fatalf("the day's count: %d, %v; want 500", own, err)
+	}
+}
+
 // What KIFF is told by is the day's (UTC), an account's own and everyone's:
 // never a run a plan paid for, nor another day's.
 func TestMakingSpentIsTheDays(t *testing.T) {

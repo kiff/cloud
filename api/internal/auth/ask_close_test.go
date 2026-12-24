@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,6 +18,10 @@ type askCalls struct{ n int }
 func (c *askCalls) CloseAsk(context.Context, string, string, string, string, string, string, string, time.Time) (string, error) {
 	c.n++
 	return "done", nil
+}
+
+func (c *askCalls) AnswerAsk(ctx context.Context, id, tenant, phone, service, method, path, sum string, _ []byte, now time.Time) (string, error) {
+	return c.CloseAsk(ctx, id, tenant, phone, service, method, path, sum, now)
 }
 
 func (c *askCalls) Cancelled(context.Context, string, string, string, time.Time) (bool, error) {
@@ -62,6 +67,59 @@ func TestOnlyTheApprovalKeyClosesAnAsk(t *testing.T) {
 		if calls.n != 0 || w.Header().Get(AskStatusHeader) != "changed" {
 			t.Errorf("%s: closed %d times, status %q", name, calls.n, w.Header().Get(AskStatusHeader))
 		}
+	}
+}
+
+// Invariant: a phone that signs the asked confirm with Coach's list beside it closes the computer's ask, and the handler
+// still reads the whole body it signed.
+// Category: authority
+// Attack: the ask stays open on the computer after the yes, or another version closes it under a `coach`
+// Refused: 409 ask_other_request for the other version, and its handler never runs
+func TestTheConfirmSignedWithCoachClosesTheAsk(t *testing.T) {
+	id := Identity{Tenant: "t1", Subject: "user_1", DeviceID: "dev_phone"}
+	now := time.Now()
+	asked := []byte(`{"version":"v1"}`)
+	for body, want := range map[string]string{
+		`{"version":"v1","coach":"sha256:l"}`: "done",
+		`{"version":"v2","coach":"sha256:l"}`: "other_request",
+		`{"version":"v2"}`:                    "other_request",
+		`{"version":"v1"}`:                    "done",
+	} {
+		store := asks.NewMemoryStore()
+		if err := store.Open(t.Context(), asks.Ask{ID: "ask_1", Tenant: "t1", Computer: "dev_mac", Phone: "dev_phone", Service: asks.ServiceKIFF,
+			Method: http.MethodPost, Path: "/v1/me/agent-drafts/drf_1/confirm", Body: asked, BodySHA256: asks.BodySHA256(asked),
+			Status: asks.StatusOpen, CreatedAt: now, ExpiresAt: now.Add(time.Minute)}, now); err != nil {
+			t.Fatal(err)
+		}
+		r := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", strings.NewReader(body))
+		r.Header.Set(AskHeader, "ask_1")
+		w := httptest.NewRecorder()
+		goesOn := DefaultRoutePolicy().WithAsks(asks.Closer{Store: store}).closeAsk(w, r, id, SignedWith{Key: KeyCritical})
+		left, _ := io.ReadAll(r.Body)
+		if goesOn != (want == "done") || !goesOn && (w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "ask_other_request")) || w.Header().Get(AskStatusHeader) != want || string(left) != body {
+			t.Errorf("%s: goes on %v, %q, and the handler reads %s", body, goesOn, w.Header().Get(AskStatusHeader), left)
+		}
+	}
+}
+
+type unreadAsk struct{ askCalls }
+
+func (c *unreadAsk) AnswerAsk(context.Context, string, string, string, string, string, string, string, []byte, time.Time) (string, error) {
+	return "", errors.New("down")
+}
+
+// Invariant: a request whose ask can't be read doesn't run: nobody knows whether it's what the computer asked for.
+// Category: authority
+// Attack: the store fails for a moment, and another request goes through under an open ask's name
+// Refused: 503 ask_unavailable
+func TestARequestWhoseAskCantBeReadDoesntRun(t *testing.T) {
+	r := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts/drf_1/confirm", strings.NewReader(`{"version":"v1"}`))
+	r.Header.Set(AskHeader, "ask_1")
+	w := httptest.NewRecorder()
+	id := Identity{Tenant: "t1", Subject: "user_1", DeviceID: "dev_phone"}
+	if DefaultRoutePolicy().WithAsks(&unreadAsk{}).closeAsk(w, r, id, SignedWith{Key: KeyCritical}) || w.Code != http.StatusServiceUnavailable ||
+		!strings.Contains(w.Body.String(), "ask_unavailable") {
+		t.Fatalf("it runs, or says %d %s", w.Code, w.Body)
 	}
 }
 
