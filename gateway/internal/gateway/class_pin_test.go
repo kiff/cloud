@@ -96,26 +96,28 @@ func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 // Category: authority
 // Attack: a row says where a download's signed link is and the tool goes on its app's list of looks, all in one change. KIFF
 // goes live before planque has the row, and an agent is handed a link that opens the file for whoever holds it
-// Refused: the list names it only while planque's own copy, at its pinned commit, says the same places
-// (testdata/planque-leaves-out.tsv). So the row goes first, then planque's pin with this file, then the list
+// Refused: the list names it only while planque's own code leaves out the same places. It writes that file itself, from what
+// it does and not from these rows, and testdata/planque-links-left-out.tsv is a copy, at the planque commit the record
+// names. So the row goes first, then planque with its pin, then its file here with the list
 func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
-	raw, err := os.ReadFile("testdata/planque-leaves-out.tsv")
+	raw, err := os.ReadFile("testdata/planque-links-left-out.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	pinned := map[string]string{} // table and tool → where, at planque's commit
+	pinned := map[string]string{} // app and tool → where planque takes it out
 	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
 		}
 		f := strings.Split(line, "\t")
 		if len(f) != 3 || f[2] == "" || pinned[f[0]+" "+f[1]] != "" {
-			t.Fatalf("planque-leaves-out.tsv: %q isn't one tool and its places, once", line)
+			t.Fatalf("planque-links-left-out.tsv: %q isn't one tool and its places, once", line)
 		}
 		pinned[f[0]+" "+f[1]] = f[2]
 	}
 	var record struct {
 		AwaitingPin []string `json:"awaiting_pin"`
+		LeftOutAt   string   `json:"links_left_out_at"`
 	}
 	if raw, err = os.ReadFile("testdata/planque-pinned-classes.json"); err == nil {
 		err = json.Unmarshal(raw, &record)
@@ -123,16 +125,20 @@ func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(record.LeftOutAt) != 40 {
+		t.Errorf("planque-pinned-classes.json: links_left_out_at is %q, and has to name the planque commit the file is from", record.LeftOutAt)
+	}
 	entries, err := fs.ReadDir(classFiles, "classes")
 	if err != nil {
 		t.Fatal(err)
 	}
-	held, read := 0, map[string]bool{}
+	held, read, waiting := 0, map[string]bool{}, []string(nil)
 	for _, e := range entries {
 		if !strings.HasSuffix(e.Name(), ".json") {
 			continue
 		}
 		var table struct {
+			App  string `json:"app"`
 			Only struct {
 				Tools []string `json:"tools"`
 			} `json:"only_looks"`
@@ -150,7 +156,11 @@ func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		same := !slices.Contains(record.AwaitingPin, e.Name()) // planque holds this very table
+		app := strings.ReplaceAll(strings.ToLower(table.App), "-", "_") // as planque's file names it
+		same := !slices.Contains(record.AwaitingPin, e.Name())          // planque holds this very table
+		if !same {
+			waiting = append(waiting, app)
+		}
 		for _, tool := range table.Tools {
 			var where []string
 			if tool.Signed {
@@ -165,21 +175,21 @@ func TestALookWaitsForPlanqueToLeaveItsLinkOut(t *testing.T) {
 			if len(tool.In) == 0 && !tool.Signed {
 				continue
 			}
-			key, now := e.Name()+" "+tool.Name, strings.Join(where, ", ")
+			key, now := app+" "+tool.Name, strings.Join(where, ", ")
 			read[key] = true
 			switch look := slices.Contains(table.Only.Tools, tool.Name); {
 			case look && pinned[key] != now:
-				t.Errorf("%s runs with no question, and planque's copy says its way in is %q where this row says %q: it goes on the list once planque's pin has the row", key, pinned[key], now)
+				t.Errorf("%s runs with no question, and planque takes its way in out at %q where this row says %q: it goes on the list once planque does", key, pinned[key], now)
 			case same && pinned[key] != now:
-				t.Errorf("%s: planque-leaves-out.tsv says %q, and planque's copy, the same as this table, %q", key, pinned[key], now)
+				t.Errorf("%s: planque-links-left-out.tsv says %q, and this table, the same as planque's copy, %q", key, pinned[key], now)
 			case look:
 				held++
 			}
 		}
 	}
 	for key := range pinned {
-		if table, _, _ := strings.Cut(key, " "); !read[key] && !slices.Contains(record.AwaitingPin, table) {
-			t.Errorf("planque-leaves-out.tsv names %s, which says no such place", key)
+		if app, _, _ := strings.Cut(key, " "); !read[key] && !slices.Contains(waiting, app) {
+			t.Errorf("planque-links-left-out.tsv names %s, which says no such place", key)
 		}
 	}
 	if held == 0 {

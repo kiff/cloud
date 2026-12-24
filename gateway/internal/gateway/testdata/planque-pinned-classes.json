@@ -1,6 +1,7 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "1dcb4592231c6f4116fe387b929303ac2c8cb80b",
+ "links_left_out_at": "4538ee940a841b601978a9a43333d3fa8a3042ca",
  "awaiting_pin": [
   "bexio.json",
   "hubspot.json",
