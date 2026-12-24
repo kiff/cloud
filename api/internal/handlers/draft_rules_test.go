@@ -245,7 +245,7 @@ func TestADraftIsMadeFromTheRulesAgreed(t *testing.T) {
 	for _, x := range stored.Retires {
 		retired = append(retired, x.ID)
 	}
-	if plain := agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines, retired...); stored.Version != agentdrafts.VersionRuled(plain, digest, stored.RuleActions) {
+	if plain := agentdrafts.VersionNaming(agentdrafts.VersionWithLines("rae", "Rae", stored.Cards, stored.Lines, retired...), stored.ToolNames); stored.Version != agentdrafts.VersionRuled(plain, digest, stored.RuleActions) {
 		t.Error("the version signed doesn't name the rules")
 	}
 	path := "/v1/me/agent-drafts/" + stored.ID

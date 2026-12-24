@@ -19,7 +19,6 @@ import (
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/auth"
-	"github.com/kiff/cloud/api/internal/cardlines"
 	"github.com/kiff/cloud/api/internal/cardrules"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/domain"
@@ -702,8 +701,9 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 	r = withEnding(r, plan.retires)
 	// The lines the owner will read, by category, as KIFF draws them for the
 	// Cards stored: what the preview shows is what the draft carries.
-	drawn, err := h.drawLines(r, tenantID, plan.cards)
-	if errors.Is(err, cardlines.ErrUnclearUnheld) {
+	var names []agentdrafts.ToolName
+	drawn, err := h.drawLines(r.WithContext(context.WithValue(r.Context(), namesKey{}, &names)), tenantID, plan.cards)
+	if unsaid(err) {
 		return nil, http.StatusUnprocessableEntity, err.Error()
 	}
 	if status, msg := connectsRefusal(body.Connections, plan, len(drawn) > 0); status != 0 {
@@ -720,6 +720,7 @@ func (h *MandatesHandler) previewView(r *http.Request, tenantID string, body age
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
 	if len(drawn) > 0 {
 		d.Lines, _ = json.Marshal(drawn)
+		d.ToolNames = names
 	}
 	ruled := rulesFrom(r)
 	d.Rules, d.RulesDigest, d.RuleActions, d.Suggested = ruled.raw, ruled.digest, ruled.actions, ruled.suggested
@@ -859,7 +860,8 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	}
 	raw = plan.withWaits(raw, waited)
 	r = withEnding(r, plan.retires)
-	lines, status, msg := h.draftLines(r, tenantID, plan.cards)
+	var names []agentdrafts.ToolName
+	lines, status, msg := h.draftLines(r.WithContext(context.WithValue(r.Context(), namesKey{}, &names)), tenantID, plan.cards)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
 	}
@@ -893,6 +895,9 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 		AgentID: agentID, Label: label, Cards: cards, Lines: lines, Version: agentdrafts.VersionWithLines(agentID, label, cards, lines, retiring...), Status: agentdrafts.Draft,
 		CreatedBy: issuerOf(id), CreatedAt: now, ExpiresAt: now.Add(agentdrafts.DefaultTTL), ClaimHash: hash,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires, RetireRest: retire.rest, FromHold: fromHold}
+	if len(lines) > 0 && len(names) > 0 {
+		d.ToolNames, d.Version = names, agentdrafts.VersionNaming(d.Version, names)
+	}
 	if waits {
 		d.WaitsForStart, d.Version = true, agentdrafts.VersionWaiting(d.Version)
 	}
@@ -996,6 +1001,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 // picks can't be shown: one names a tool the draft doesn't grant.
 func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, domains domainReads, titles map[string]string, picks *kindPicks) (map[string]any, string) {
 	r = withEnding(r, d.Retires)
+	titles = titlesNamed(titles, d.ToolNames)
 	classes, classesRead := h.toolClassesRead(r, tenantID)
 	v := draftView(d, titles, classes, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
@@ -1181,7 +1187,7 @@ func (h *MandatesHandler) pickedLines(r *http.Request, tenantID string, d agentd
 	if status != 0 || picks.applyTo(plan.cards) != "" {
 		return nil
 	}
-	drawn, err := h.drawLines(r, tenantID, plan.cards)
+	drawn, err := h.drawLines(namedAs(r, d.ToolNames), tenantID, plan.cards)
 	if err != nil || len(drawn) == 0 {
 		return nil
 	}

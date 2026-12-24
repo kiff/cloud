@@ -90,7 +90,7 @@ ATTIO_POST_V2_LISTS_LIST_ENTRIES_QUERY	only looks, as its row says
 ATTIO_POST_V2_OBJECTS_OBJECT_RECORDS_QUERY	only looks, as its row says
 BEXIO_CHECK_BILL_DOCUMENT_NUMBER	only looks, as its row says
 BEXIO_CHECK_EXPENSE_DOCUMENT_NUMBER	only looks, as its row says
-BEXIO_DOWNLOAD_FILE	opens later: once its link or key is withheld
+BEXIO_DOWNLOAD_FILE	only looks, its link left out
 BEXIO_DOWNLOAD_PAYSTUB_PDF	opens later: once its link or key is withheld
 BEXIO_GET_BANK_ACCOUNT	opens later: once its link or key is withheld
 BEXIO_GET_CURRENT_USER	only looks
@@ -120,7 +120,7 @@ BEXIO_LIST_QUOTES	only looks, its link left out
 BEXIO_LIST_TASK_STATUS	only looks
 BEXIO_LIST_TIME_SHEET_STATUS	only looks
 BEXIO_LIST_USERS	only looks
-BEXIO_PREVIEW_FILE	opens later: once its link or key is withheld
+BEXIO_PREVIEW_FILE	only looks, its link left out
 BEXIO_SEARCH_INVOICES	only looks, its link left out
 BEXIO_SEARCH_ORDERS	only looks, its link left out
 BEXIO_SEARCH_PAYMENT_TYPES	stays: money
@@ -815,7 +815,7 @@ JIRA_LIST_ASSIGNABLE_USERS	only looks
 JIRA_LIST_GROUP_MEMBERS	only looks
 JIRA_PARSE_JQL_QUERIES	only looks, as its row says
 JIRA_WHO_AM_I	only looks, as its row says
-LEXOFFICE_DOWNLOAD_FILE	opens later: once its link or key is withheld
+LEXOFFICE_DOWNLOAD_FILE	only looks, its link left out
 LEXOFFICE_GET_CREDIT_NOTE	only looks
 LEXOFFICE_GET_CREDIT_NOTE_DOCUMENT	only looks
 LEXOFFICE_GET_PAYMENT	stays: money
@@ -1162,14 +1162,14 @@ SENTRY_VIEW_ORGANIZATION_NOTIFICATION_ACTIONS	only looks, as its row says
 SERVICEM8_LIST_JOB_PAYMENTS	only looks, at its vendor's page
 SERVICEM8_RETRIEVE_JOB_PAYMENT	only looks, at its vendor's page
 SEVDESK_CHECK_CUSTOMER_NUMBER_AVAILABILITY	only looks, as its row says
-SEVDESK_DOWNLOAD_DOCUMENT	opens later: once its link or key is withheld
+SEVDESK_DOWNLOAD_DOCUMENT	to be read again: its vendor publishes nothing of this call
 SEVDESK_EXPORT_CREDIT_NOTE_CSV	only looks
 SEVDESK_GET_CREDIT_NOTES	only looks
 SEVDESK_GET_CREDIT_NOTE_POSITIONS	only looks
 SEVDESK_GET_EXPORT_INVOICECSV	only looks
 SEVDESK_GET_EXPORT_TRANSACTIONS_CSV	only looks
 SEVDESK_GET_PAYMENT_METHODS	stays: money
-SEVDESK_RENDER_INVOICE	opens later: once its link or key is withheld
+SEVDESK_RENDER_INVOICE	stays: it can render an invoice again after it was sent
 SHOPIFY_CALCULATE_REFUND	stays: money
 SHOPIFY_GET_ABANDONMENT	opens later: once its link or key is withheld
 SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID	opens later: once its link or key is withheld
