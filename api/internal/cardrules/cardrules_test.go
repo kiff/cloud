@@ -1,6 +1,7 @@
 package cardrules
 
 import (
+	"fmt"
 	"reflect"
 	"slices"
 	"strings"
@@ -91,18 +92,19 @@ func TestACardNoRuleMakesIsNotReadAsOne(t *testing.T) {
 		change(&m)
 		return m
 	}
-	if h, ok := HeldBy(card(func(*mandate.Mandate) {})); !ok || h.Tool != "pay" || *h.Limit != (Limit{Of: "sum(amount)", Most: 200, Window: "calendar_day", Past: PastRefused}) {
+	if h, ok := HeldBy(card(func(*mandate.Mandate) {})); !ok || len(h) != 1 || h[0].Tool != "pay" || *h[0].Limit != (Limit{Of: "sum(amount)", Most: 200, Window: "calendar_day", Past: PastRefused}) {
 		t.Fatalf("one limit of one tool: %+v, %v", h, ok)
 	}
 	for name, change := range map[string]func(*mandate.Mandate){
-		"two totals":        func(m *mandate.Mandate) { m.Aggregates = append(m.Aggregates, m.Aggregates[0]) },
-		"a cap and a total": func(m *mandate.Mandate) { m.Grants[0].PerAction = []mandate.PerActionLimit{{Quantity: sum, Max: 5}} },
-		"a total of two":    func(m *mandate.Mandate) { m.Grants = append(m.Grants, mandate.Grant{Action: "post"}) },
-		"a purchase":        func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
+		"one total twice": func(m *mandate.Mandate) { m.Aggregates = append(m.Aggregates, m.Aggregates[0]) },
+		"a figure and each call asked": func(m *mandate.Mandate) {
+			m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Window: mandate.WindowCalendarDay})
+		},
+		"a total of two": func(m *mandate.Mandate) { m.Grants = append(m.Grants, mandate.Grant{Action: "post"}) },
+		"a purchase":     func(m *mandate.Mandate) { m.Grants[0].Purchase = &mandate.PurchaseRule{} },
 		"one customer alone": func(m *mandate.Mandate) {
 			m.Grants[0].Resources = &mandate.ResourceScope{Parameter: "customer", Values: []string{"cus_1"}}
 		},
-		"a kind they signed":  func(m *mandate.Mandate) { m.Grants[0].Kind = mandate.ClassWrite },
 		"a refusal, no limit": func(m *mandate.Mandate) { m.Aggregates = nil },
 	} {
 		if h, ok := HeldBy(card(change)); ok {
@@ -226,9 +228,10 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 		"Mandate.Reask":           "a record of why it's asked again",
 		"Mandate.DraftID":         "a record of its draft",
 		"Grant.Opens":             "KIFF's: written again from the tool's class, and a wider one takes the fingerprint",
-		"Grant.KindFrom":          "goes with Kind, which is refused",
 		"Total.Quantity.item":     "one item's own key, worked out as a call is counted and never stored",
 		"Cap.Quantity.item":       "one item's own key, worked out as a call is counted and never stored",
+		"Grant.KindFrom":          "goes with Kind, which is read, and says nothing alone",
+		"Aggregate.ExtraRoom":     "kept by the store as the Card is written again over it (mandate.WithRoomKept)",
 		"Aggregate.Origin":        "read: KIFF's own ceiling is no limit of its owner's",
 		"PurchaseRule.Mode":       "a purchase is paid only once it's approved, so every one a rule writes asks, and the lines say so",
 	}
@@ -299,5 +302,102 @@ func TestEveryFieldOfACardIsReadOrRefused(t *testing.T) {
 				t.Errorf("%s: set, the Card is read as if it weren't", field)
 			}
 		}
+	}
+}
+
+// Invariant: a Card written before with two limits is changed where it stands, and nothing it counted starts again
+// Category: money
+// Attack: "make it 80" on a Card of 50 each and 200 a day writes the day anew, and what was refunded today is forgotten; or
+// the day starts to ask, and the figure for each asks with it, though nobody said so
+// Refused: each limit keeps the Card's id for as long as it's on it; a figure for one call, which counts nothing, moves to a
+// Card of its own where its answer is another; two totals with two answers are refused by name, and never counted from zero
+func TestACardWithTwoLimitsIsChangedWhereItStands(t *testing.T) {
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount"}
+	held, ok := HeldBy(mandate.Mandate{ID: "old", OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "pay", PerAction: []mandate.PerActionLimit{{Quantity: sum, Max: 50}}}},
+		Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 200, Window: mandate.WindowCalendarDay}}})
+	if !ok || len(held) != 2 || held[0].Limit.Window != Each || held[1].Limit.Window != "calendar_day" || held[1].CardID != "old" {
+		t.Fatalf("read: %+v %v", held, ok)
+	}
+	f := From{Agent: "rae", Domain: "gateway", Before: held, Classes: map[string]tooloutcome.ToolClass{"pay": {Class: mandate.ClassMoney, Amount: "amount", AmountUnit: "EUR"}},
+		Taken: func(id string) bool { return id == "old" }}
+	each := func(most int64, past string) Limit {
+		return Limit{Of: "sum(amount)", Most: most, Currency: "EUR", Window: Each, Past: past}
+	}
+	over := func(window string, most int64, past string) Limit {
+		return Limit{Of: "sum(amount)", Most: most, Currency: "EUR", Window: window, Past: past}
+	}
+	// said is each Card as its id (or "new"), its answer, and its figures for one call and over a time.
+	said := func(w Written) []string {
+		var out []string
+		for _, c := range w.Cards {
+			id := c.ID
+			if id != "old" {
+				id = "new"
+			}
+			s := id + " " + c.OnExceed
+			for _, p := range c.Grants[0].PerActionMax {
+				s += fmt.Sprintf(" each %d", p.Max)
+			}
+			for _, a := range c.Aggregates {
+				s += fmt.Sprintf(" %s %d", a.Window, a.Limit)
+			}
+			out = append(out, s)
+		}
+		slices.Sort(out)
+		return append(out, w.Ends...)
+	}
+	for name, c := range map[string]struct {
+		limits []Limit
+		want   []string
+	}{
+		"one figure changed":             {[]Limit{each(80, PastRefused), over("calendar_day", 200, PastRefused)}, []string{"old refuse each 80 calendar_day 200"}},
+		"both answers changed":           {[]Limit{each(50, PastAsks), over("calendar_day", 200, PastAsks)}, []string{"old owner each 50 calendar_day 200"}},
+		"the figure for each asks":       {[]Limit{each(50, PastAsks), over("calendar_day", 200, PastRefused)}, []string{"new owner each 50", "old refuse calendar_day 200"}},
+		"the day's asks":                 {[]Limit{each(50, PastRefused), over("calendar_day", 200, PastAsks)}, []string{"new refuse each 50", "old owner calendar_day 200"}},
+		"the figure for each taken away": {[]Limit{over("calendar_day", 200, PastRefused)}, []string{"old refuse calendar_day 200"}},
+		"the day's taken away":           {[]Limit{each(50, PastRefused)}, []string{"new owner calendar_day 0", "old refuse each 50"}}, // with no total, money asks
+		"a week beside them":             {[]Limit{each(50, PastRefused), over("calendar_day", 200, PastRefused), over("rolling_7d", 900, PastAsks)}, []string{"new owner rolling_7d 900", "old refuse each 50 calendar_day 200"}},
+		"a day turned into a week":       {[]Limit{each(50, PastRefused), over("rolling_7d", 900, PastRefused)}, []string{"old refuse each 50 rolling_7d 900"}},
+	} {
+		w, problems := write(f, Rule{Tool: "pay", EachCall: Runs, Limits: c.limits})
+		if got := said(w); len(problems) != 0 || !slices.Equal(got, c.want) {
+			t.Errorf("%s: %v %+v, want %v", name, got, problems, c.want)
+		}
+	}
+	if w, _ := write(f, Rule{Tool: "pay", EachCall: Asks}); !slices.Contains(w.Ends, "old") || len(w.Ends) != 1 {
+		t.Errorf("both taken away: ends %v, want the one Card, once", w.Ends)
+	}
+
+	held, _ = HeldBy(mandate.Mandate{ID: "old", OnExceed: mandate.OnExceedRefuse, Grants: []mandate.Grant{{Action: "pay"}},
+		Aggregates: []mandate.Aggregate{{Quantity: sum, Limit: 200, Window: mandate.WindowCalendarDay}, {Quantity: sum, Limit: 900, Window: mandate.WindowRollingWeek}}})
+	f.Before = held
+	w, problems := write(f, Rule{Tool: "pay", EachCall: Runs, Limits: []Limit{over("calendar_day", 200, PastAsks), over("rolling_7d", 900, PastRefused)}})
+	if len(w.Cards) != 0 || len(problems) != 1 || problems[0].Field != "limits[1].past" || !slices.Equal(problems[0].Can, []string{PastAsks}) {
+		t.Errorf("two totals, two answers: %d Cards, %+v", len(w.Cards), problems)
+	}
+}
+
+// Invariant: what somebody signed that a tool does lasts when another of its rules changes
+// Category: the yes
+// Attack: they said on an approval that a tool only reads; one figure of another tool changes, and it asks at each call again
+// Refused: the kind is written again on whatever Card is written for the tool, which is held by that kind, as each call is
+func TestAKindTheirOwnerSignedIsWrittenAgain(t *testing.T) {
+	held, ok := HeldBy(mandate.Mandate{ID: "c", OnExceed: mandate.OnExceedOwner, Grants: []mandate.Grant{{Action: "list", Kind: mandate.ClassRead, KindFrom: "person"}, {Action: "post"}}})
+	if want := (Kind{Kind: mandate.ClassRead, From: "person"}); !ok || held[0].Kinds["list"] != want || len(held[0].Kinds) != 1 {
+		t.Fatalf("read: %+v %v", held, ok)
+	}
+	f := From{Agent: "rae", Domain: "gateway", Before: held, Classes: map[string]tooloutcome.ToolClass{
+		"list": {Class: mandate.ClassIrreversible, Unknown: true}, "post": {Class: mandate.ClassWrite}}}
+	rules := []Rule{{Tool: "list", EachCall: Runs}, {Tool: "post", EachCall: Runs, Limits: []Limit{{Of: Count, Most: 3, Window: "calendar_day", Past: PastAsks}}}}
+	if w, _ := write(f, rules...); w.Cards[0].Aggregates == nil || len(w.Cards[0].Aggregates) != 1 {
+		t.Fatalf("a tool KIFF doesn't know, with no word of its owner's, asks each time: %+v", w.Cards[0])
+	}
+	f.Kinds = held[0].Kinds
+	w, problems := write(f, rules...)
+	if c := w.Cards[0]; len(problems) != 0 || c.ID != "c" || len(c.Aggregates) != 0 || c.Grants[0].Action != "list" || c.Grants[0].Kind != mandate.ClassRead || c.Grants[0].KindFrom != "person" || len(c.Grants[0].Opens) != 0 {
+		t.Errorf("the tool they said only reads: %+v %+v", w.Cards[0], problems)
+	}
+	if g := w.Cards[1].Grants[0]; g.Kind != "" || g.KindFrom != "" {
+		t.Errorf("a kind nobody signed: %+v", g)
 	}
 }
