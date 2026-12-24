@@ -407,6 +407,10 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		if w.Mode == PurchaseAsksAbove && (n.AloneUpTo > w.AloneUpTo || n.Mode == PurchaseWithinLimits) {
 			out = append(out, phrase{"Raises what %s buys without asking you", []any{g.Action}})
 		}
+		// A total or a count that refused, and now asks, is no longer a ceiling.
+		if w.Mode != PurchaseAsksAbove && n.Mode == PurchaseAsksAbove && (len(w.Totals()) > 0 || w.PerHour > 0 || w.PerDayCount > 0) {
+			out = append(out, phrase{"Lets %s ask you past its limits, where it was refused", []any{g.Action}})
+		}
 		if n.Currency != w.Currency {
 			out = append(out, phrase{"Lets %s buy in %s", []any{g.Action, n.Currency}})
 		}

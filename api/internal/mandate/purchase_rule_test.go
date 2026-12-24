@@ -88,6 +88,11 @@ func TestLooseningAPurchaseRuleWidensTheCard(t *testing.T) {
 		word string
 	}{
 		"asking turned into within limits": {&within, "without asking you"},
+		"a total that refused, and now asks": {func() *mandate.PurchaseRule {
+			r := ask
+			r.Mode, r.AloneUpTo = mandate.PurchaseAsksAbove, 3000
+			return &r
+		}(), "ask you past its limits, where it was refused"},
 		"an address added": {func() *mandate.PurchaseRule {
 			r := ask
 			r.DeliverTo = &mandate.DeliveryAddress{Line1: "1 Other Street", PostalCode: "75001", City: "Paris", Country: "FR"}
