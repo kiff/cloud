@@ -31,7 +31,7 @@ func WithMandatesCoachTools(on bool) MandatesOption {
 }
 
 // coachOffered are the tools of Coach's own that a yes to d would give too: nil where there's no offer. It's for a new job,
-// with a tool of its own, on an account that has given Coach none of them, read by somebody who may connect tools there and confirm it.
+// whatever its tools, on an account that has given Coach none of them, read by somebody who may connect tools there and confirm it.
 func (h *MandatesHandler) coachOffered(r *http.Request, tenantID string, d agentdrafts.D) []contract.CoachGiven {
 	id, err := auth.IdentityFrom(r.Context())
 	if err != nil || !h.coachTools || id.APIKey || id.AgentID != "" || id.IsVoice() || !mayConfirm(id) || !can(id, membership.CapToolsConnect) ||
@@ -40,9 +40,7 @@ func (h *MandatesHandler) coachOffered(r *http.Request, tenantID string, d agent
 	}
 	given := contract.CoachWithJob()
 	actions, _, err := h.actionsFor(r, tenantID, gatewayDomain)
-	if err != nil {
-		// What the account has isn't known, or it has no tool at all yet, so there's no contract to add Coach's to: the job is
-		// offered alone.
+	if err != nil && !errors.Is(err, domain.ErrDomainNotFound) { // with no tool at all yet, it has none of Coach's
 		return nil
 	}
 	if slices.ContainsFunc(actions, func(a domain.ActionSpec) bool {

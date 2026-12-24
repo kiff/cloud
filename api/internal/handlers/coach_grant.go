@@ -103,11 +103,8 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "coach_change_refused", "message": why})
 	}
 	current, err := h.source.LoadByDomain(r.Context(), id.Tenant, "gateway")
-	if errors.Is(err, domain.ErrDomainNotFound) {
-		refuse("Coach's tools haven't been given on this account yet")
-		return
-	}
-	if err != nil {
+	first := errors.Is(err, domain.ErrDomainNotFound)
+	if err != nil && !first {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account's contract could not be read"})
 		return
 	}
@@ -117,6 +114,14 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "what the account gave Coach could not be read"})
 			return
 		}
+	}
+	// An account with no tool yet has no contract: a job's signed yes makes the first one, the gateway's own with Coach's tools.
+	if first {
+		if len(signed) == 0 {
+			refuse("Coach's tools haven't been given on this account yet")
+			return
+		}
+		current.YAML = []byte(contract.GatewayContractHead)
 	}
 	added, err := coachOnlyChange(current.YAML, []byte(req.Contract), signed)
 	if err != nil {
@@ -140,6 +145,9 @@ func (h *CoachGrantHandler) grant(w http.ResponseWriter, r *http.Request) {
 	// Bound to what it replaces: the writes land only over this contract and
 	// these targets (auth.WriteBeforeHeader).
 	before := map[string]string{"contract": domain.YAMLSHA(current.YAML), "targets": permit.TargetsSHA(now)}
+	if first {
+		before["contract"] = auth.NoContract
+	}
 	grant, err := auth.IssueCoachGrant(r.Context(), h.made, id, auth.ContractSHA([]byte(req.Contract)), targetsSHA, before["contract"], before["targets"], h.now())
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the grant could not be recorded"})
@@ -296,6 +304,9 @@ func sameRolesBut(before, after any, listed map[string]bool) error {
 	br, _ := bp["roles"].(map[string]any)
 	ar, _ := ap["roles"].(map[string]any)
 	for _, role := range union(keys(br), keys(ar)) {
+		if _, had := br[role]; !had && role != contract.GatewayRole && role != contract.GatewaySetupReaderRole {
+			return fmt.Errorf("it adds the role %s", role)
+		}
 		strip := func(v any) []string {
 			list, _ := v.([]any)
 			var out []string

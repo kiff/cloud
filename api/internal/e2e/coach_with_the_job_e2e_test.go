@@ -21,7 +21,13 @@ import (
 // Attack: KIFF is told to go on before the yes, or with a tool of the caller's own; their Cards come before they're connected;
 // what asks first goes ahead; the yes gives them again once it's carried out
 // Refused: each, on the binaries KIFF ships; with the yes, a look goes ahead and a task waits for the owner
-func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
+func TestAJobsOneYesGivesCoachItsTools(t *testing.T) { givesCoachItsTools(t, true) }
+
+// The same on an account as new as its person: nothing connected, no contract, and a first job that needs no app.
+func TestAFirstJobWithNoAppGivesCoachItsTools(t *testing.T) { givesCoachItsTools(t, false) }
+
+func givesCoachItsTools(t *testing.T, app bool) {
+	t.Helper()
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -73,13 +79,14 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 	setup := key(map[string]any{"label": "Coach", "agent_id": auth.SetupAgentID, "roles": []string{"setup_reader"}})
 	phone := ownerPhoneOf(t, api, owner).token
 
-	// The job: an app of the account's own, and the Card for it.
-	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "get_client", "url": relayURL, "tool": "get_client", "mode": "relay",
-		"audience": relayURL, "read_only": true, "credential": "relay", "idempotency_argument": "idempotency_key"}); code != http.StatusCreated {
-		t.Fatalf("connect the job's app: %d %v", code, out)
+	// The job: an app of the account's own, and the Card for it; or one that needs none.
+	job := map[string]any{"agent_id": "rae", "label": "Rae", "no_tools": true}
+	if app {
+		job = map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{map[string]any{"id": "rae-reads", "subject": "rae",
+			"domain": "gateway", "grants": []any{map[string]any{"action": "get_client"}}, "aggregates": []any{map[string]any{"quantity": "count", "limit": 50, "window": "calendar_day"}}}}}
+		connectTheJobsApp(t, gw, connector, relayURL)
 	}
-	code, draft := call(t, http.MethodPost, api+"/v1/me/agent-drafts", setup, map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{map[string]any{"id": "rae-reads", "subject": "rae",
-		"domain": "gateway", "grants": []any{map[string]any{"action": "get_client"}}, "aggregates": []any{map[string]any{"quantity": "count", "limit": 50, "window": "calendar_day"}}}}})
+	code, draft := call(t, http.MethodPost, api+"/v1/me/agent-drafts", setup, job)
 	if code != http.StatusCreated {
 		t.Fatalf("the job's draft: %d %v", code, draft)
 	}
@@ -137,5 +144,14 @@ func TestAJobsOneYesGivesCoachItsTools(t *testing.T) {
 	}
 	if code, out := goOn(map[string]any{}); code != http.StatusOK || len(out["connected"].([]any)) != 0 || len(out["cards"].([]any)) != 0 {
 		t.Errorf("again: %d %v", code, out)
+	}
+}
+
+// connectTheJobsApp connects one look of an app, as the account's own connector does.
+func connectTheJobsApp(t *testing.T, gw, connector, relayURL string) {
+	t.Helper()
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "get_client", "url": relayURL, "tool": "get_client", "mode": "relay",
+		"audience": relayURL, "read_only": true, "credential": "relay", "idempotency_argument": "idempotency_key"}); code != http.StatusCreated {
+		t.Fatalf("connect the job's app: %d %v", code, out)
 	}
 }

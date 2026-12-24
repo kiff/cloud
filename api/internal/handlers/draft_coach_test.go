@@ -133,6 +133,32 @@ func TestCoachsToolsAreOfferedOnlyWhereTheyCanBeGiven(t *testing.T) {
 	}
 }
 
+// newSource is an account with nothing connected: it has no contract.
+type newSource struct{ stubDomainSource }
+
+func (newSource) LoadByDomain(context.Context, string, string) (domain.TenantDomain, error) {
+	return domain.TenantDomain{}, domain.ErrDomainNotFound
+}
+
+// Somebody new, whose first job needs no app, is offered them on its card too, and one yes gives both.
+func TestCoachsToolsComeWithAFirstJobThatNeedsNoApp(t *testing.T) {
+	r := newDraftRigOn(t, newSource{}, WithMandatesCoachTools(true))
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "no_tools": true})
+	if code != http.StatusCreated {
+		t.Fatalf("submit: %d %v", code, d)
+	}
+	path := "/v1/me/agent-drafts/" + d["id"].(string)
+	if rr := do(t, r.mux, admin(), http.MethodGet, path+"?coach=1", nil); !strings.Contains(rr.Body.String(), `"coach":{`) {
+		t.Fatalf("not offered: %d %s", rr.Code, rr.Body)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, path+"/confirm", map[string]any{"version": d["version"], "coach": contract.CoachDigest(contract.CoachWithJob())}); rr.Code != http.StatusOK {
+		t.Fatalf("the one yes: %d %s", rr.Code, rr.Body)
+	}
+	if names, err := CoachSigned(r.drafts)(t.Context(), "t1"); err != nil || len(names) != len(contract.CoachWithJob()) {
+		t.Errorf("given: %v %v", names, err)
+	}
+}
+
 // growingSource is an account's contract that gains tools as the test connects them.
 type growingSource struct{ stubDomainSource }
 
