@@ -677,7 +677,20 @@ var errNoPhone = errors.New("no phone to ask")
 // GoOn says how a device goes on with an act that KIFF refused for want of a signature (auth.GoOn).
 func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path string, signed bool) string {
 	act, ok := signedroutes.Of(signedroutes.ServiceKIFF, method, path)
-	if !ok || id.IsVoice() {
+	if !ok {
+		return ""
+	}
+	return h.goOn(ctx, id, act, method, path, signed)
+}
+
+// GoOnChecked says the same of a request that tafs cloud or the gateway had KIFF check (auth.GoOnChecked): from the one table,
+// so neither keeps a copy of it.
+func (h *AsksHandler) GoOnChecked(ctx context.Context, id auth.Identity, method, path string) string {
+	return h.goOn(ctx, id, signedroutes.Checked(method, path), method, path, false)
+}
+
+func (h *AsksHandler) goOn(ctx context.Context, id auth.Identity, act signedroutes.Route, method, path string, signed bool) string {
+	if id.IsVoice() {
 		return ""
 	}
 	// Its device key signs these, unless it just did and was refused for something else: a computer whose phone is gone.
@@ -699,7 +712,7 @@ func (h *AsksHandler) GoOn(ctx context.Context, id auth.Identity, method, path s
 		return ""
 	case !act.Ask.Is(signedroutes.AskYes):
 		return auth.GoOnOnPhone
-	case asks.Matches(asks.ApproveOnce, asks.ServiceKIFF, method, path) && !h.holdAskable(ctx, id.Tenant, path, "", h.now().UTC(), phone.DrawsVersions):
+	case act.Service == asks.ServiceKIFF && asks.Matches(asks.ApproveOnce, asks.ServiceKIFF, method, path) && !h.holdAskable(ctx, id.Tenant, path, "", h.now().UTC(), phone.DrawsVersions):
 		return auth.GoOnOnPhone
 	case act.Ask.Drawn != "" && !slices.Contains(phone.Draws, act.Ask.Drawn):
 		return auth.GoOnNotYet
