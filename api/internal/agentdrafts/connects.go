@@ -119,13 +119,6 @@ func (d *D) Connect(cs []Connect) {
 	d.Version = VersionConnecting(d.Version, cs)
 }
 
-// SameConnects reports whether a and b name the same connections, in the same words.
-func SameConnects(a, b []Connect) bool {
-	return slices.EqualFunc(a, b, func(x, y Connect) bool {
-		return x.Grant == y.Grant && x.Digest == y.Digest && x.App == y.App && x.Account == y.Account && x.Profile == y.Profile && slices.Equal(x.Tools, y.Tools)
-	})
-}
-
 // Connecting is whether the draft's approval stands now, for its connections: its Cards are issued, and it was signed.
 func (d D) Connecting() bool {
 	return len(d.Connects) > 0 && d.Approval != nil && (d.Status == Confirmed || d.Status == Claimed)
