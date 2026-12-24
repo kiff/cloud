@@ -60,6 +60,11 @@ func TestAConnectedToolIsStoredWithWhichCallsHandOut(t *testing.T) {
 			t.Errorf("%s: amount_unit_said %v %v, want %v", name, said, err, want)
 		}
 	}
+	// Whose each is, from the moment it's connected: until it's written, no rule of its owner's writes a Card for it.
+	var placed int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM gateway.tools WHERE tenant_id = 'tenant-o' AND class_platform IS FALSE`).Scan(&placed); err != nil || placed != 4 {
+		t.Errorf("tools stored as their owner's: %d of 4, %v", placed, err)
+	}
 	// The next start finds nothing to write: the insert stored what the
 	// record says.
 	if n, err := (gateway.PostgresCatalog{Pool: pool}).RecordTenantClasses(ctx, "tenant-o"); err != nil || n != 0 {
