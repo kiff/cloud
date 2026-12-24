@@ -35,15 +35,15 @@ func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore
 
 const columns = `id, tenant_id, agent_id, label, cards, version, status, created_by, created_at, expires_at,
 confirmed_by, confirmed_role, confirmed_at, card_ids, claim_hash, claimed_at, key_id, reason, revision, revises, retires, retire_rest, trial, from_hold, lines,
-waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names`
+waits_for_start, connects, inner_version, approval, rules, rules_digest, rule_actions, suggested, hands_to, withdrawn_by, withdrawn_at, tool_names, coach_given, coach_done_at`
 
 func scan(row pgx.Row) (D, error) {
 	var d D
 	var status string
-	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames []byte
+	var cardIDs, revises, retires, trial, lines, connects, approval, rules, ruleActions, suggested, handsTo, toolNames, coachGiven []byte
 	err := row.Scan(&d.ID, &d.TenantID, &d.AgentID, &d.Label, &d.Cards, &d.Version, &status, &d.CreatedBy, &d.CreatedAt, &d.ExpiresAt,
 		&d.ConfirmedBy, &d.ConfirmedRole, &d.ConfirmedAt, &cardIDs, &d.ClaimHash, &d.ClaimedAt, &d.KeyID, &d.Reason, &d.Revision, &revises, &retires, &d.RetireRest, &trial, &d.FromHold, &lines,
-		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames)
+		&d.WaitsForStart, &connects, &d.Inner, &approval, &rules, &d.RulesDigest, &ruleActions, &suggested, &handsTo, &d.WithdrawnBy, &d.WithdrawnAt, &toolNames, &coachGiven, &d.CoachDoneAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return D{}, ErrNotFound
 	}
@@ -59,6 +59,9 @@ func scan(row pgx.Row) (D, error) {
 	}
 	if len(ruleActions) > 0 {
 		d.RuleActions = json.RawMessage(ruleActions)
+	}
+	if len(coachGiven) > 0 {
+		d.CoachGiven = json.RawMessage(coachGiven)
 	}
 	if len(suggested) > 0 {
 		d.Suggested = json.RawMessage(suggested)
@@ -201,20 +204,45 @@ func (p *PostgresStore) why(ctx context.Context, tenantID, id, version string, a
 	return ErrState
 }
 
-func (p *PostgresStore) Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, at time.Time) (D, error) {
+func (p *PostgresStore) Confirm(ctx context.Context, tenantID, id, version, by, role string, cardIDs []string, coach json.RawMessage, at time.Time) (D, error) {
 	ids, err := json.Marshal(append([]string{}, cardIDs...))
 	if err != nil {
 		return D{}, err
 	}
 	// Installing a version being tried ends its trial in the same update.
-	d, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET status = 'confirming', confirmed_by = $4, confirmed_at = $5, confirmed_role = $6, card_ids = $7,
+	d, err := scan(p.pool.QueryRow(ctx, `UPDATE cloud_meta.agent_drafts SET status = 'confirming', confirmed_by = $4, confirmed_at = $5, confirmed_role = $6, card_ids = $7, coach_given = $9,
     trial = CASE WHEN status = 'trying' THEN trial || jsonb_build_object('ended_at', $5::timestamptz, 'ended_by', $8::text) ELSE trial END
 WHERE tenant_id = $1 AND id = $2 AND version = $3 AND status IN ('draft', 'trying') AND expires_at > $5
-RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstall))
+RETURNING `+columns, tenantID, id, version, by, at.UTC(), role, ids, EndedInstall, []byte(coach)))
 	if errors.Is(err, ErrNotFound) {
 		return D{}, p.why(ctx, tenantID, id, version, at)
 	}
 	return d, err
+}
+
+// CoachPending implements Store.
+func (p *PostgresStore) CoachPending(ctx context.Context, tenantID string) (D, error) {
+	return scan(p.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.agent_drafts d
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL AND status = ANY($2)
+  AND NOT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts o WHERE o.tenant_id = $1 AND o.coach_done_at >= d.created_at) ORDER BY confirmed_at DESC, id DESC LIMIT 1`, tenantID, coachGave))
+}
+
+// CoachGivenSince implements Store.
+func (p *PostgresStore) CoachGivenSince(ctx context.Context, tenantID string, made time.Time) (bool, error) {
+	var since bool
+	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND coach_done_at >= $2)`, tenantID, made.UTC()).Scan(&since)
+	return since, err
+}
+
+// CoachDone implements Store.
+func (p *PostgresStore) CoachDone(ctx context.Context, tenantID, id string, at time.Time) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE cloud_meta.agent_drafts SET coach_done_at = $3
+WHERE tenant_id = $1 AND coach_given IS NOT NULL AND coach_done_at IS NULL
+  AND confirmed_at <= (SELECT confirmed_at FROM cloud_meta.agent_drafts WHERE tenant_id = $1 AND id = $2)`, tenantID, id, at.UTC())
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return err
 }
 
 // Mark implements Store.

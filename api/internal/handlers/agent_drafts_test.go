@@ -567,7 +567,7 @@ func TestAgentDraftRollbackThatFailsIsFinishedBySweep(t *testing.T) {
 	id := d["id"].(string)
 	ctx := context.Background()
 	// A confirmation that stopped after its Cards were issued.
-	if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-a", "rae-b"}, r.now); err != nil {
+	if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-a", "rae-b"}, nil, r.now); err != nil {
 		t.Fatal(err)
 	}
 	if err := r.store.IssueAll(ctx, []mandate.Mandate{{ID: "rae-a", TenantID: "t1", Subject: "rae"}, {ID: "rae-b", TenantID: "t1", Subject: "rae"}}, "alice", nil, nil, time.Time{}); err != nil {
@@ -629,7 +629,7 @@ func TestAgentDraftSweepRollsBackAStuckConfirmation(t *testing.T) {
 	_, d := r.submit(agentKey("setup-agent", ""), twoCards())
 	id := d["id"].(string)
 	ctx := context.Background()
-	if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-a", "rae-b"}, r.now); err != nil {
+	if _, err := r.drafts.Confirm(ctx, "t1", id, d["version"].(string), "alice", "admin", []string{"rae-a", "rae-b"}, nil, r.now); err != nil {
 		t.Fatal(err)
 	}
 	// It stopped after issuing the first Card.

@@ -183,7 +183,7 @@ func checkConnects(t *testing.T, s agentdrafts.Store, tenantID, otherTenant, pre
 	if read().Connecting() {
 		t.Fatal("signed and not confirmed, it connects")
 	}
-	if _, err := s.Confirm(ctx, tenantID, d.ID, d.Version, "alice", "admin", nil, now); err != nil {
+	if _, err := s.Confirm(ctx, tenantID, d.ID, d.Version, "alice", "admin", nil, nil, now); err != nil {
 		t.Fatal(err)
 	}
 	if read().Connecting() {

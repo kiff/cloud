@@ -1,0 +1,2738 @@
+{
+ "ar": {
+  "line": "يمكن لـ Coach رؤية الـ tafs الخاصة بك وفحصها وصياغة تغييرات عليها. ولأي شيء آخر، يسألك أولًا.",
+  "tools": {
+   "tafs_state": {
+    "name": "رؤية الـ tafs الخاصة بك",
+    "does": "قراءة كيفية إعداد كل taf وإصداراته وتشغيلاته المفتوحة."
+   },
+   "taf_run": {
+    "name": "قراءة تشغيل",
+    "does": "رؤية ما فعله تشغيل واحد وما ينتظره."
+   },
+   "taf_check": {
+    "name": "فحص taf",
+    "does": "معرفة ما فشل في أحدث تشغيلات taf، والخطوة التالية. لا يستدعي أي تطبيق."
+   },
+   "taf_estimate": {
+    "name": "تقدير أرصدة taf",
+    "does": "تقدير ما سيستخدمه taf على الأرجح في شهر، من السجلات، قبل أن توافق عليه. لا يستدعي أي تطبيق."
+   },
+   "taf_dial": {
+    "name": "صياغة تغيير",
+    "does": "كتابة الإصدار التالي من taf: ما يبدؤه، وخطواته، ووجهة نتائجه. لا يعمل أي شيء من مسودة."
+   },
+   "version_try": {
+    "name": "تجربة إصدار",
+    "does": "تشغيل إصدار كتجربة لا ترسل أي شيء إلى تطبيقاتك."
+   },
+   "taf_labels": {
+    "name": "وضع تسميات للـ tafs",
+    "does": "وضع تسميات على الـ tafs الخاصة بك، مثل المال أو العملاء، لتتمكن من تصفية القائمة. التسمية مجرد اسم: لا تغيّر شيئًا مما يجوز للـ taf فعله."
+   },
+   "run_stop": {
+    "name": "إيقاف تشغيل",
+    "does": "إيقاف تشغيل taf. يُسحب أي شيء فيه ينتظرك."
+   },
+   "taf_pause": {
+    "name": "إيقاف جدول مؤقتًا",
+    "does": "إيقاف جدول taf مؤقتًا."
+   },
+   "taf_task": {
+    "name": "إعطاء taf مهمة",
+    "does": "تسليم taf مهمة أو رسالة. يعمل الـ taf بموجب الـ Card الخاصة به."
+   },
+   "taf_resume": {
+    "name": "استئناف جدول",
+    "does": "استئناف جدول taf متوقف مؤقتًا. لا يرفع أبدًا إيقاف taf موقوف."
+   },
+   "version_install": {
+    "name": "تثبيت إصدار",
+    "does": "جعل إصدار قيد التشغيل."
+   },
+   "taf_results": {
+    "name": "اختيار وجهة النتائج",
+    "does": "تحديد أين تذهب نتائج taf."
+   }
+  }
+ },
+ "bg": {
+  "line": "Coach може да вижда вашите tafs, да ги проверява и да съставя промени. За всичко друго първо ви пита.",
+  "tools": {
+   "tafs_state": {
+    "name": "Вижте вашите tafs",
+    "does": "Чете как е настроен всеки taf, неговите версии и отворените му изпълнения."
+   },
+   "taf_run": {
+    "name": "Прочетете изпълнение",
+    "does": "Вижда какво е направило едно изпълнение и какво чака."
+   },
+   "taf_check": {
+    "name": "Проверете taf",
+    "does": "Открива какво е пропаднало в последните изпълнения на taf и следващата стъпка. Не извиква нито едно приложение."
+   },
+   "taf_estimate": {
+    "name": "Оценете кредитите на taf",
+    "does": "Казва какво вероятно ще използва taf за месец, по записи, преди да го одобрите. Не извиква нито едно приложение."
+   },
+   "taf_dial": {
+    "name": "Съставете промяна",
+    "does": "Пише следващата версия на taf: какво я стартира, стъпките ѝ, къде отиват резултатите. От чернова нищо не се изпълнява."
+   },
+   "version_try": {
+    "name": "Изпробвайте версия",
+    "does": "Изпълнява версия като проба, която не изпраща нищо на вашите приложения."
+   },
+   "taf_labels": {
+    "name": "Етикетирайте tafs",
+    "does": "Слага етикети на вашите tafs, например Пари или Клиенти, за да можете да филтрирате списъка. Етикетът е само име: не променя нищо, което taf може да прави."
+   },
+   "run_stop": {
+    "name": "Спрете изпълнение",
+    "does": "Спира изпълнение на taf. Всичко в него, което чака вас, се оттегля."
+   },
+   "taf_pause": {
+    "name": "Поставете график на пауза",
+    "does": "Поставя на пауза графика на taf."
+   },
+   "taf_task": {
+    "name": "Дайте на taf задача",
+    "does": "Предава на taf задача или съобщение. Taf работи под собствената си Card."
+   },
+   "taf_resume": {
+    "name": "Възобновете график",
+    "does": "Възобновява графика на taf, поставен на пауза. Никога не пуска отново спрян taf."
+   },
+   "version_install": {
+    "name": "Инсталирайте версия",
+    "does": "Пуска версия в действие."
+   },
+   "taf_results": {
+    "name": "Изберете къде отиват резултатите",
+    "does": "Задава къде отиват резултатите на taf."
+   }
+  }
+ },
+ "cs": {
+  "line": "Coach může zobrazit vaše tafy, kontrolovat je a navrhovat změny. Na vše ostatní se vás nejdřív zeptá.",
+  "tools": {
+   "tafs_state": {
+    "name": "Zobrazit vaše tafy",
+    "does": "Čte, jak je nastavený každý taf, jeho verze a otevřené běhy."
+   },
+   "taf_run": {
+    "name": "Přečíst běh",
+    "does": "Vidí, co běh udělal a na co čeká."
+   },
+   "taf_check": {
+    "name": "Zkontrolovat taf",
+    "does": "Najde, co selhalo v posledních bězích tafu, a další krok. Nevolá žádnou aplikaci."
+   },
+   "taf_estimate": {
+    "name": "Odhadnout kredity tafu",
+    "does": "Řekne, co taf pravděpodobně spotřebuje za měsíc, podle záznamů, než ho schválíte. Nevolá žádnou aplikaci."
+   },
+   "taf_dial": {
+    "name": "Navrhnout změnu",
+    "does": "Napíše další verzi tafu: co ho spouští, jeho kroky, kam jdou výsledky. Z návrhu se nic nespouští."
+   },
+   "version_try": {
+    "name": "Vyzkoušet verzi",
+    "does": "Spustí verzi jako zkoušku, která nic neposílá vašim aplikacím."
+   },
+   "taf_labels": {
+    "name": "Označit tafy",
+    "does": "Dá vašim tafům štítky, například Peníze nebo Zákazníci, abyste mohli filtrovat seznam. Štítek je jen název: nic nemění na tom, co taf smí dělat."
+   },
+   "run_stop": {
+    "name": "Zastavit běh",
+    "does": "Zastaví běh tafu. Cokoli v něm čeká na vás, se stáhne."
+   },
+   "taf_pause": {
+    "name": "Pozastavit plán",
+    "does": "Pozastaví plán tafu."
+   },
+   "taf_task": {
+    "name": "Zadat tafu úkol",
+    "does": "Předá tafu úkol nebo zprávu. Taf pracuje pod svou vlastní Card."
+   },
+   "taf_resume": {
+    "name": "Obnovit plán",
+    "does": "Obnoví pozastavený plán tafu. Nikdy nepovolí zastavený taf."
+   },
+   "version_install": {
+    "name": "Nainstalovat verzi",
+    "does": "Zprovozní verzi."
+   },
+   "taf_results": {
+    "name": "Vybrat, kam jdou výsledky",
+    "does": "Nastaví, kam jdou výsledky tafu."
+   }
+  }
+ },
+ "de": {
+  "line": "Coach kann deine tafs sehen, sie prüfen und Änderungen entwerfen. Für alles andere fragt er dich vorher.",
+  "tools": {
+   "tafs_state": {
+    "name": "Deine tafs sehen",
+    "does": "Lesen, wie jeder taf eingerichtet ist, seine Versionen und seine offenen Läufe."
+   },
+   "taf_run": {
+    "name": "Einen Lauf lesen",
+    "does": "Sehen, was ein Lauf getan hat und worauf er wartet."
+   },
+   "taf_check": {
+    "name": "Einen taf prüfen",
+    "does": "Finden, was in den letzten Läufen eines tafs fehlschlug, und den nächsten Schritt. Er ruft keine App auf."
+   },
+   "taf_estimate": {
+    "name": "Credits eines tafs schätzen",
+    "does": "Sagen, was ein taf im Monat voraussichtlich verbraucht, aus echten Läufen, bevor du zustimmst. Er ruft keine App auf."
+   },
+   "taf_dial": {
+    "name": "Eine Änderung entwerfen",
+    "does": "Die nächste Version eines tafs schreiben: was ihn startet, seine Schritte, wohin Ergebnisse gehen. Aus einem Entwurf läuft nichts."
+   },
+   "version_try": {
+    "name": "Eine Version testen",
+    "does": "Eine Version als Test laufen lassen, der nichts an deine Apps sendet."
+   },
+   "taf_labels": {
+    "name": "tafs Labels geben",
+    "does": "Gib deinen tafs Labels wie Geld oder Kunden, damit du die Liste filtern kannst. Ein Label ist nur ein Name: Es ändert nichts daran, was ein taf darf."
+   },
+   "run_stop": {
+    "name": "Einen Lauf stoppen",
+    "does": "Den Lauf eines tafs stoppen. Was darin auf dich wartet, wird zurückgezogen."
+   },
+   "taf_pause": {
+    "name": "Einen Zeitplan pausieren",
+    "does": "Den Zeitplan eines tafs pausieren."
+   },
+   "taf_task": {
+    "name": "Einem taf eine Aufgabe geben",
+    "does": "Einem taf eine Aufgabe oder Nachricht geben. Der taf arbeitet unter seiner eigenen Card."
+   },
+   "taf_resume": {
+    "name": "Einen Zeitplan fortsetzen",
+    "does": "Den pausierten Zeitplan eines tafs fortsetzen. Einen angehaltenen taf gibt es nie frei."
+   },
+   "version_install": {
+    "name": "Eine Version live schalten",
+    "does": "Eine Version in Betrieb nehmen."
+   },
+   "taf_results": {
+    "name": "Wählen, wohin Ergebnisse gehen",
+    "does": "Festlegen, wohin die Ergebnisse eines tafs gehen."
+   }
+  }
+ },
+ "en": {
+  "line": "Coach can see your tafs, check them and draft changes. Anything more, it asks you first.",
+  "tools": {
+   "tafs_state": {
+    "name": "See your tafs",
+    "does": "Read how each taf is set up, its versions and its open runs."
+   },
+   "taf_run": {
+    "name": "Read a run",
+    "does": "See what one run did and what it's waiting on."
+   },
+   "taf_check": {
+    "name": "Check a taf",
+    "does": "Find what failed in a taf's latest runs, and the next step. It calls no app."
+   },
+   "taf_estimate": {
+    "name": "Estimate a taf's credits",
+    "does": "Say what a taf will likely use in a month, from records, before you approve it. It calls no app."
+   },
+   "taf_dial": {
+    "name": "Draft a change",
+    "does": "Write a taf's next version: what starts it, its steps, where results go. Nothing runs from a draft."
+   },
+   "version_try": {
+    "name": "Try a version",
+    "does": "Run a version as a trial that sends nothing to your apps."
+   },
+   "taf_labels": {
+    "name": "Label tafs",
+    "does": "Put labels on your tafs, such as Money or Customers, so you can filter the list. A label is only a name: it changes nothing a taf may do."
+   },
+   "run_stop": {
+    "name": "Stop a run",
+    "does": "Stop a taf's run. Anything in it waiting for you is withdrawn."
+   },
+   "taf_pause": {
+    "name": "Pause a schedule",
+    "does": "Pause a taf's schedule."
+   },
+   "taf_task": {
+    "name": "Give a taf a task",
+    "does": "Hand a taf a task or a message. The taf works under its own Card."
+   },
+   "taf_resume": {
+    "name": "Resume a schedule",
+    "does": "Resume a taf's paused schedule. It never lifts a halt."
+   },
+   "version_install": {
+    "name": "Install a version",
+    "does": "Put a version live."
+   },
+   "taf_results": {
+    "name": "Choose where results go",
+    "does": "Set where a taf's results go."
+   }
+  }
+ },
+ "es": {
+  "line": "Coach puede ver tus tafs, revisarlos y redactar cambios. Para cualquier otra cosa, te pregunta antes.",
+  "tools": {
+   "tafs_state": {
+    "name": "Ver tus tafs",
+    "does": "Leer cómo está configurado cada taf, sus versiones y sus ejecuciones abiertas."
+   },
+   "taf_run": {
+    "name": "Leer una ejecución",
+    "does": "Ver qué hizo una ejecución y qué está esperando."
+   },
+   "taf_check": {
+    "name": "Revisar un taf",
+    "does": "Encontrar qué falló en las últimas ejecuciones de un taf, y el siguiente paso. No llama a ninguna app."
+   },
+   "taf_estimate": {
+    "name": "Estimar los créditos de un taf",
+    "does": "Decir lo que un taf usará probablemente en un mes, a partir de registros, antes de que lo apruebes. No llama a ninguna app."
+   },
+   "taf_dial": {
+    "name": "Redactar un cambio",
+    "does": "Escribir la próxima versión de un taf: qué lo inicia, sus pasos, adónde van los resultados. Nada se ejecuta desde un borrador."
+   },
+   "version_try": {
+    "name": "Probar una versión",
+    "does": "Ejecutar una versión como prueba, sin enviar nada a tus apps."
+   },
+   "taf_labels": {
+    "name": "Poner etiquetas a los tafs",
+    "does": "Pon etiquetas a tus tafs, como Dinero o Clientes, para filtrar la lista. Una etiqueta es solo un nombre: no cambia nada de lo que un taf puede hacer."
+   },
+   "run_stop": {
+    "name": "Detener una ejecución",
+    "does": "Detener la ejecución de un taf. Lo que en ella te espera se retira."
+   },
+   "taf_pause": {
+    "name": "Pausar una programación",
+    "does": "Pausar la programación de un taf."
+   },
+   "taf_task": {
+    "name": "Dar una tarea a un taf",
+    "does": "Dar a un taf una tarea o un mensaje. El taf trabaja bajo su propia Card."
+   },
+   "taf_resume": {
+    "name": "Reanudar una programación",
+    "does": "Reanudar la programación en pausa de un taf. Nunca desbloquea un taf bloqueado."
+   },
+   "version_install": {
+    "name": "Activar una versión",
+    "does": "Poner una versión en marcha."
+   },
+   "taf_results": {
+    "name": "Elegir adónde van los resultados",
+    "does": "Fijar adónde van los resultados de un taf."
+   }
+  }
+ },
+ "et": {
+  "line": "Coach saab vaadata sinu tafe, neid kontrollida ja muudatusi koostada. Kõige muu kohta küsib ta enne sinult.",
+  "tools": {
+   "tafs_state": {
+    "name": "Vaata oma tafe",
+    "does": "Loeb, kuidas iga taf on seadistatud, selle versioone ja avatud käivitusi."
+   },
+   "taf_run": {
+    "name": "Loe käivitust",
+    "does": "Näeb, mida üks käivitus tegi ja mida see ootab."
+   },
+   "taf_check": {
+    "name": "Kontrolli tafi",
+    "does": "Leiab, mis tafi viimastes käivitustes ebaõnnestus, ja järgmise sammu. See ei kutsu ühtegi rakendust."
+   },
+   "taf_estimate": {
+    "name": "Hinda tafi krediite",
+    "does": "Ütleb, mida taf kuus tõenäoliselt kasutab, kirjete põhjal, enne kui sa selle kinnitad. See ei kutsu ühtegi rakendust."
+   },
+   "taf_dial": {
+    "name": "Koosta muudatus",
+    "does": "Kirjutab tafi järgmise versiooni: mis selle käivitab, selle sammud, kuhu tulemused lähevad. Mustandist ei käivitu midagi."
+   },
+   "version_try": {
+    "name": "Proovi versiooni",
+    "does": "Käivitab versiooni katsetusena, mis ei saada sinu rakendustele midagi."
+   },
+   "taf_labels": {
+    "name": "Märgista tafe",
+    "does": "Paneb sinu tafidele märgised, näiteks Raha või Kliendid, et saaksid loendit filtreerida. Märgis on ainult nimi: see ei muuda midagi, mida taf tohib teha."
+   },
+   "run_stop": {
+    "name": "Lõpeta käivitus",
+    "does": "Lõpetab tafi käivituse. Kõik selles sind ootav võetakse tagasi."
+   },
+   "taf_pause": {
+    "name": "Pane ajakava pausile",
+    "does": "Paneb tafi ajakava pausile."
+   },
+   "taf_task": {
+    "name": "Anna tafile ülesanne",
+    "does": "Annab tafile ülesande või sõnumi. Taf töötab oma Cardi all."
+   },
+   "taf_resume": {
+    "name": "Jätka ajakava",
+    "does": "Jätkab tafi pausile pandud ajakava. Peatatud tafi see kunagi uuesti ei käivita."
+   },
+   "version_install": {
+    "name": "Paigalda versioon",
+    "does": "Paneb versiooni tööle."
+   },
+   "taf_results": {
+    "name": "Vali, kuhu tulemused lähevad",
+    "does": "Seab, kuhu tafi tulemused lähevad."
+   }
+  }
+ },
+ "fr": {
+  "line": "Coach peut voir vos tafs, les vérifier et rédiger des modifications. Pour tout le reste, il vous demande d'abord.",
+  "tools": {
+   "tafs_state": {
+    "name": "Voir vos tafs",
+    "does": "Lire comment chaque taf est configuré, ses versions et ses exécutions en cours."
+   },
+   "taf_run": {
+    "name": "Lire une exécution",
+    "does": "Voir ce qu'une exécution a fait et ce qu'elle attend."
+   },
+   "taf_check": {
+    "name": "Vérifier un taf",
+    "does": "Trouver ce qui a échoué dans les dernières exécutions d'un taf, et l'étape suivante. Il n'appelle aucune app."
+   },
+   "taf_estimate": {
+    "name": "Estimer les crédits d'un taf",
+    "does": "Dire ce qu'un taf utilisera probablement en un mois, d'après ses relevés, avant que vous l'approuviez. Il n'appelle aucune app."
+   },
+   "taf_dial": {
+    "name": "Rédiger une modification",
+    "does": "Écrire la prochaine version d'un taf : ce qui le lance, ses étapes, où vont les résultats. Rien ne tourne à partir d'un brouillon."
+   },
+   "version_try": {
+    "name": "Essayer une version",
+    "does": "Lancer une version en essai, sans rien envoyer à vos apps."
+   },
+   "taf_labels": {
+    "name": "Ajouter des libellés aux tafs",
+    "does": "Ajoutez des libellés à vos tafs, comme Argent ou Clients, pour filtrer la liste. Un libellé n'est qu'un nom : il ne change rien à ce qu'un taf peut faire."
+   },
+   "run_stop": {
+    "name": "Arrêter une exécution",
+    "does": "Arrêter l'exécution d'un taf. Ce qui vous y attend est retiré."
+   },
+   "taf_pause": {
+    "name": "Mettre en pause un planning",
+    "does": "Mettre en pause le planning d'un taf."
+   },
+   "taf_task": {
+    "name": "Donner une tâche à un taf",
+    "does": "Confier à un taf une tâche ou un message. Le taf travaille sous sa propre Card."
+   },
+   "taf_resume": {
+    "name": "Reprendre un planning",
+    "does": "Reprendre le planning en pause d'un taf. Ne débloque jamais un taf bloqué."
+   },
+   "version_install": {
+    "name": "Mettre une version en service",
+    "does": "Rendre une version active."
+   },
+   "taf_results": {
+    "name": "Choisir où vont les résultats",
+    "does": "Définir où vont les résultats d'un taf."
+   }
+  }
+ },
+ "he": {
+  "line": "Coach יכול לראות את ה-tafs שלך, לבדוק אותם ולנסח שינויים. לכל דבר נוסף הוא שואל אותך קודם.",
+  "tools": {
+   "tafs_state": {
+    "name": "הצגת ה-tafs שלך",
+    "does": "קורא איך כל taf מוגדר, את הגרסאות שלו ואת ההפעלות הפתוחות שלו."
+   },
+   "taf_run": {
+    "name": "קריאת הפעלה",
+    "does": "רואה מה הפעלה אחת עשתה ולמה היא ממתינה."
+   },
+   "taf_check": {
+    "name": "בדיקת taf",
+    "does": "מוצא מה נכשל בהפעלות האחרונות של taf, ואת הצעד הבא. הוא לא קורא לשום אפליקציה."
+   },
+   "taf_estimate": {
+    "name": "הערכת הקרדיטים של taf",
+    "does": "אומר מה taf כנראה ינצל בחודש, לפי רשומות, לפני שמאשרים אותו. הוא לא קורא לשום אפליקציה."
+   },
+   "taf_dial": {
+    "name": "ניסוח שינוי",
+    "does": "כותב את הגרסה הבאה של taf: מה מתחיל אותו, הצעדים שלו, לאן התוצאות הולכות. שום דבר לא רץ מטיוטה."
+   },
+   "version_try": {
+    "name": "ניסוי גרסה",
+    "does": "מריץ גרסה כניסיון שלא שולח כלום לאפליקציות שלך."
+   },
+   "taf_labels": {
+    "name": "תיוג tafs",
+    "does": "שם תוויות על ה-tafs שלך, כמו כסף או לקוחות, כדי שאפשר יהיה לסנן את הרשימה. תווית היא רק שם: היא לא משנה שום דבר ש-taf רשאי לעשות."
+   },
+   "run_stop": {
+    "name": "עצירת הפעלה",
+    "does": "עוצר הפעלה של taf. כל מה שבה ממתין לך נמשך."
+   },
+   "taf_pause": {
+    "name": "השהיית לוח זמנים",
+    "does": "משהה את לוח הזמנים של taf."
+   },
+   "taf_task": {
+    "name": "מתן משימה ל-taf",
+    "does": "מעביר ל-taf משימה או הודעה. ה-taf עובד לפי ה-Card שלו."
+   },
+   "taf_resume": {
+    "name": "חידוש לוח זמנים",
+    "does": "מחדש את לוח הזמנים המושהה של taf. לעולם אינו מפעיל מחדש taf מושבת."
+   },
+   "version_install": {
+    "name": "התקנת גרסה",
+    "does": "הופך גרסה לפעילה."
+   },
+   "taf_results": {
+    "name": "בחירת היעד של התוצאות",
+    "does": "קובע לאן התוצאות של taf הולכות."
+   }
+  }
+ },
+ "hr": {
+  "line": "Coach može vidjeti vaše tafove, provjeravati ih i sastavljati promjene. Za sve ostalo prvo pita vas.",
+  "tools": {
+   "tafs_state": {
+    "name": "Pogledati vaše tafove",
+    "does": "Čita kako je postavljen svaki taf, njegove verzije i otvorena izvođenja."
+   },
+   "taf_run": {
+    "name": "Pročitati izvođenje",
+    "does": "Vidi što je izvođenje učinilo i na što čeka."
+   },
+   "taf_check": {
+    "name": "Provjeriti taf",
+    "does": "Pronalazi što je zakazalo u zadnjim izvođenjima tafa i sljedeći korak. Ne poziva nijednu aplikaciju."
+   },
+   "taf_estimate": {
+    "name": "Procijeniti kredite tafa",
+    "does": "Kaže što će taf vjerojatno potrošiti u mjesec dana, iz zapisa, prije nego ga odobrite. Ne poziva nijednu aplikaciju."
+   },
+   "taf_dial": {
+    "name": "Sastaviti promjenu",
+    "does": "Piše sljedeću verziju tafa: što je pokreće, njezine korake, kamo idu rezultati. Iz nacrta se ništa ne izvodi."
+   },
+   "version_try": {
+    "name": "Isprobati verziju",
+    "does": "Pokreće verziju kao isprobavanje koje ništa ne šalje vašim aplikacijama."
+   },
+   "taf_labels": {
+    "name": "Označiti tafove",
+    "does": "Stavlja oznake na vaše tafove, primjerice Novac ili Klijenti, da možete filtrirati popis. Oznaka je samo naziv: ne mijenja ništa što taf smije raditi."
+   },
+   "run_stop": {
+    "name": "Zaustaviti izvođenje",
+    "does": "Zaustavlja izvođenje tafa. Sve u njemu što čeka vas se povlači."
+   },
+   "taf_pause": {
+    "name": "Pauzirati raspored",
+    "does": "Pauzira raspored tafa."
+   },
+   "taf_task": {
+    "name": "Dati tafu zadatak",
+    "does": "Predaje tafu zadatak ili poruku. Taf radi pod svojim Cardom."
+   },
+   "taf_resume": {
+    "name": "Nastaviti raspored",
+    "does": "Nastavlja pauzirani raspored tafa. Nikad ne deblokira blokirani taf."
+   },
+   "version_install": {
+    "name": "Instalirati verziju",
+    "does": "Pušta verziju u rad."
+   },
+   "taf_results": {
+    "name": "Odabrati kamo idu rezultati",
+    "does": "Postavlja kamo idu rezultati tafa."
+   }
+  }
+ },
+ "hu": {
+  "line": "Coach láthatja a tafjaidat, ellenőrizheti őket, és módosításokat fogalmazhat meg. Minden másnál előbb megkérdez téged.",
+  "tools": {
+   "tafs_state": {
+    "name": "A tafjaid megtekintése",
+    "does": "Elolvassa az egyes tafok beállításait, a verzióikat és a nyitott futásaikat."
+   },
+   "taf_run": {
+    "name": "Futás olvasása",
+    "does": "Látja, mit tett egy futás, és mire vár."
+   },
+   "taf_check": {
+    "name": "Taf ellenőrzése",
+    "does": "Megkeresi, mi hiúsult meg egy taf utolsó futásaiban, és a következő lépést. Nem hív meg egyetlen alkalmazást sem."
+   },
+   "taf_estimate": {
+    "name": "Egy taf krediteinek becslése",
+    "does": "Megmondja, mennyit használ valószínűleg egy taf egy hónapban, a feljegyzések alapján, mielőtt jóváhagynád. Nem hív meg egyetlen alkalmazást sem."
+   },
+   "taf_dial": {
+    "name": "Módosítás megfogalmazása",
+    "does": "Megírja egy taf következő verzióját: mi indítja, a lépéseit, hová mennek az eredmények. Egy piszkozatból semmi sem fut le."
+   },
+   "version_try": {
+    "name": "Verzió kipróbálása",
+    "does": "Lefuttat egy verziót próbaként, amely semmit sem küld az alkalmazásaidnak."
+   },
+   "taf_labels": {
+    "name": "Tafok címkézése",
+    "does": "Címkéket tesz a tafjaidra, például Pénz vagy Ügyfelek, hogy szűrhesd a listát. A címke csak név: nem változtat semmin, amit a taf tehet."
+   },
+   "run_stop": {
+    "name": "Futás leállítása",
+    "does": "Leállítja egy taf futását. Ami benne rád vár, visszavonásra kerül."
+   },
+   "taf_pause": {
+    "name": "Ütemezés szüneteltetése",
+    "does": "Szünetelteti egy taf ütemezését."
+   },
+   "taf_task": {
+    "name": "Feladat adása egy tafnak",
+    "does": "Feladatot vagy üzenetet ad át egy tafnak. A taf a saját Cardja alatt dolgozik."
+   },
+   "taf_resume": {
+    "name": "Ütemezés folytatása",
+    "does": "Folytatja egy taf szüneteltetett ütemezését. Leállított tafot soha nem enged újra."
+   },
+   "version_install": {
+    "name": "Verzió telepítése",
+    "does": "Élesbe teszi a verziót."
+   },
+   "taf_results": {
+    "name": "Az eredmények célhelyének kiválasztása",
+    "does": "Beállítja, hová mennek egy taf eredményei."
+   }
+  }
+ },
+ "id": {
+  "line": "Coach dapat melihat taf Anda, memeriksanya, dan menyusun perubahan. Untuk hal lainnya, Coach bertanya kepada Anda dulu.",
+  "tools": {
+   "tafs_state": {
+    "name": "Lihat taf Anda",
+    "does": "Membaca cara setiap taf disiapkan, versinya, dan prosesnya yang masih terbuka."
+   },
+   "taf_run": {
+    "name": "Baca sebuah proses",
+    "does": "Melihat apa yang dilakukan satu proses dan apa yang ditunggunya."
+   },
+   "taf_check": {
+    "name": "Periksa sebuah taf",
+    "does": "Menemukan apa yang gagal dalam proses terakhir sebuah taf, dan langkah berikutnya. Tidak memanggil aplikasi mana pun."
+   },
+   "taf_estimate": {
+    "name": "Perkirakan kredit sebuah taf",
+    "does": "Menyebut apa yang kemungkinan dipakai sebuah taf dalam sebulan, dari catatan, sebelum Anda menyetujuinya. Tidak memanggil aplikasi mana pun."
+   },
+   "taf_dial": {
+    "name": "Susun sebuah perubahan",
+    "does": "Menulis versi taf berikutnya: apa yang memulainya, langkah-langkahnya, ke mana hasil dikirim. Tidak ada yang berjalan dari sebuah draf."
+   },
+   "version_try": {
+    "name": "Coba sebuah versi",
+    "does": "Menjalankan sebuah versi sebagai percobaan yang tidak mengirim apa pun ke aplikasi Anda."
+   },
+   "taf_labels": {
+    "name": "Beri label pada taf",
+    "does": "Memberi label pada taf Anda, seperti Uang atau Pelanggan, agar Anda bisa menyaring daftar. Label hanyalah nama: tidak mengubah apa pun yang boleh dilakukan taf."
+   },
+   "run_stop": {
+    "name": "Hentikan sebuah proses",
+    "does": "Menghentikan proses sebuah taf. Semua yang menunggu Anda di dalamnya ditarik kembali."
+   },
+   "taf_pause": {
+    "name": "Jeda sebuah jadwal",
+    "does": "Menjeda jadwal sebuah taf."
+   },
+   "taf_task": {
+    "name": "Beri sebuah taf tugas",
+    "does": "Menyerahkan tugas atau pesan kepada sebuah taf. Taf bekerja di bawah Card-nya sendiri."
+   },
+   "taf_resume": {
+    "name": "Lanjutkan sebuah jadwal",
+    "does": "Melanjutkan jadwal sebuah taf yang dijeda. Tidak pernah mencairkan taf yang dibekukan."
+   },
+   "version_install": {
+    "name": "Pasang sebuah versi",
+    "does": "Mengaktifkan sebuah versi."
+   },
+   "taf_results": {
+    "name": "Pilih ke mana hasil dikirim",
+    "does": "Mengatur ke mana hasil sebuah taf dikirim."
+   }
+  }
+ },
+ "it": {
+  "line": "Coach può vedere i tuoi tafs, controllarli e scrivere modifiche. Per tutto il resto, ti chiede prima.",
+  "tools": {
+   "tafs_state": {
+    "name": "Vedere i tuoi tafs",
+    "does": "Leggere com'è configurato ogni taf, le sue versioni e le sue esecuzioni aperte."
+   },
+   "taf_run": {
+    "name": "Leggere un'esecuzione",
+    "does": "Vedere cosa ha fatto un'esecuzione e cosa sta aspettando."
+   },
+   "taf_check": {
+    "name": "Controllare un taf",
+    "does": "Trovare cosa non è riuscito nelle ultime esecuzioni di un taf, e il passo successivo. Non chiama nessuna app."
+   },
+   "taf_estimate": {
+    "name": "Stimare i crediti di un taf",
+    "does": "Dire quanto userà probabilmente un taf in un mese, dai dati registrati, prima che tu lo approvi. Non chiama nessuna app."
+   },
+   "taf_dial": {
+    "name": "Scrivere una modifica",
+    "does": "Scrivere la prossima versione di un taf: cosa lo avvia, i suoi passi, dove vanno i risultati. Da una bozza non parte nulla."
+   },
+   "version_try": {
+    "name": "Provare una versione",
+    "does": "Eseguire una versione come prova, senza inviare nulla alle tue app."
+   },
+   "taf_labels": {
+    "name": "Assegnare etichette ai taf",
+    "does": "Assegna etichette ai tuoi taf, come Denaro o Clienti, per filtrare l'elenco. Un'etichetta è solo un nome: non cambia nulla di ciò che un taf può fare."
+   },
+   "run_stop": {
+    "name": "Fermare un'esecuzione",
+    "does": "Fermare l'esecuzione di un taf. Ciò che vi aspetta te viene ritirato."
+   },
+   "taf_pause": {
+    "name": "Mettere in pausa una pianificazione",
+    "does": "Mettere in pausa la pianificazione di un taf."
+   },
+   "taf_task": {
+    "name": "Dare un compito a un taf",
+    "does": "Affidare a un taf un compito o un messaggio. Il taf lavora sotto la sua Card."
+   },
+   "taf_resume": {
+    "name": "Riprendere una pianificazione",
+    "does": "Riprendere la pianificazione in pausa di un taf. Non sblocca mai un taf bloccato."
+   },
+   "version_install": {
+    "name": "Rendere attiva una versione",
+    "does": "Mettere una versione in funzione."
+   },
+   "taf_results": {
+    "name": "Scegliere dove vanno i risultati",
+    "does": "Stabilire dove vanno i risultati di un taf."
+   }
+  }
+ },
+ "ja": {
+  "line": "Coachは、あなたのtafsを見て、確認し、変更の下書きを作成できます。それ以外のことは、先にあなたに確認します。",
+  "tools": {
+   "tafs_state": {
+    "name": "tafsを見る",
+    "does": "各tafの設定、そのバージョンと進行中の実行を読みます。"
+   },
+   "taf_run": {
+    "name": "実行を読む",
+    "does": "1回の実行が何をして、何を待っているかを見ます。"
+   },
+   "taf_check": {
+    "name": "tafを確認",
+    "does": "tafの最近の実行で失敗した内容と、次の手順を見つけます。アプリは呼び出しません。"
+   },
+   "taf_estimate": {
+    "name": "tafのクレジットを見積もる",
+    "does": "承認する前に、記録をもとにtafが1か月に使う見込みを示します。アプリは呼び出しません。"
+   },
+   "taf_dial": {
+    "name": "変更の下書きを作成",
+    "does": "tafの次のバージョンを書きます：何で始まるか、その手順、結果の送信先。下書きからは何も実行されません。"
+   },
+   "version_try": {
+    "name": "バージョンを試す",
+    "does": "アプリに何も送信しない試用として、バージョンを実行します。"
+   },
+   "taf_labels": {
+    "name": "tafsにラベルを付ける",
+    "does": "一覧を絞り込めるよう、tafsに「お金」や「顧客」などのラベルを付けます。ラベルは名前にすぎず、tafができることは何も変わりません。"
+   },
+   "run_stop": {
+    "name": "実行を停止",
+    "does": "tafの実行を停止します。その中であなたを待っていたものは取り下げられます。"
+   },
+   "taf_pause": {
+    "name": "スケジュールを一時停止",
+    "does": "tafのスケジュールを一時停止します。"
+   },
+   "taf_task": {
+    "name": "tafにタスクを渡す",
+    "does": "tafにタスクやメッセージを渡します。tafは自身のCardの範囲内で作業します。"
+   },
+   "taf_resume": {
+    "name": "スケジュールを再開",
+    "does": "一時停止中のtafのスケジュールを再開します。遮断されたtafを解除することはありません。"
+   },
+   "version_install": {
+    "name": "バージョンをインストール",
+    "does": "バージョンを適用します。"
+   },
+   "taf_results": {
+    "name": "結果の送信先を選ぶ",
+    "does": "tafの結果の送信先を設定します。"
+   }
+  }
+ },
+ "ko": {
+  "line": "Coach는 내 tafs를 보고, 확인하고, 변경 초안을 작성할 수 있습니다. 그 밖의 일은 먼저 물어봅니다.",
+  "tools": {
+   "tafs_state": {
+    "name": "내 tafs 보기",
+    "does": "각 taf의 설정과 버전, 진행 중인 실행을 읽습니다."
+   },
+   "taf_run": {
+    "name": "실행 읽기",
+    "does": "실행 하나가 무엇을 했고 무엇을 기다리는지 봅니다."
+   },
+   "taf_check": {
+    "name": "taf 확인",
+    "does": "taf의 최근 실행에서 실패한 부분과 다음 단계를 찾습니다. 어떤 앱도 호출하지 않습니다."
+   },
+   "taf_estimate": {
+    "name": "taf의 크레딧 예상",
+    "does": "승인하기 전에 기록을 바탕으로 taf가 한 달에 얼마나 사용할지 알려 줍니다. 어떤 앱도 호출하지 않습니다."
+   },
+   "taf_dial": {
+    "name": "변경 초안 작성",
+    "does": "taf의 다음 버전을 작성합니다: 무엇으로 시작하는지, 단계, 결과를 보낼 곳. 초안으로는 아무것도 실행되지 않습니다."
+   },
+   "version_try": {
+    "name": "버전 시험",
+    "does": "내 앱에 아무것도 보내지 않는 시험으로 버전을 실행합니다."
+   },
+   "taf_labels": {
+    "name": "tafs에 라벨 붙이기",
+    "does": "목록을 필터링할 수 있도록 내 tafs에 돈이나 고객 같은 라벨을 붙입니다. 라벨은 이름일 뿐이며 taf가 할 수 있는 일은 바꾸지 않습니다."
+   },
+   "run_stop": {
+    "name": "실행 멈추기",
+    "does": "taf의 실행을 멈춥니다. 그 안에서 나를 기다리던 것은 철회됩니다."
+   },
+   "taf_pause": {
+    "name": "일정 일시 중지",
+    "does": "taf의 일정을 일시 중지합니다."
+   },
+   "taf_task": {
+    "name": "taf에게 작업 주기",
+    "does": "taf에게 작업이나 메시지를 넘깁니다. taf는 자기 Card 범위 안에서 작업합니다."
+   },
+   "taf_resume": {
+    "name": "일정 재개",
+    "does": "일시 중지된 taf의 일정을 재개합니다. 차단된 taf의 차단을 풀지는 않습니다."
+   },
+   "version_install": {
+    "name": "버전 설치",
+    "does": "버전을 적용합니다."
+   },
+   "taf_results": {
+    "name": "결과를 보낼 곳 선택",
+    "does": "taf의 결과를 보낼 곳을 정합니다."
+   }
+  }
+ },
+ "lt": {
+  "line": "Coach gali matyti jūsų taf, juos tikrinti ir rengti pakeitimus. Dėl viso kito pirmiausia klausia jūsų.",
+  "tools": {
+   "tafs_state": {
+    "name": "Žiūrėti jūsų taf",
+    "does": "Skaito, kaip nustatytas kiekvienas taf, jo versijas ir atvirus vykdymus."
+   },
+   "taf_run": {
+    "name": "Skaityti vykdymą",
+    "does": "Mato, ką vykdymas padarė ir ko jis laukia."
+   },
+   "taf_check": {
+    "name": "Patikrinti taf",
+    "does": "Randa, kas nepavyko paskutiniuose taf vykdymuose, ir kitą žingsnį. Jis nekviečia jokios programėlės."
+   },
+   "taf_estimate": {
+    "name": "Įvertinti taf kreditus",
+    "does": "Pasako, ką taf greičiausiai sunaudos per mėnesį, pagal įrašus, prieš jums jį patvirtinant. Jis nekviečia jokios programėlės."
+   },
+   "taf_dial": {
+    "name": "Parengti pakeitimą",
+    "does": "Parašo kitą taf versiją: kas ją paleidžia, jos žingsnius, kur keliauja rezultatai. Iš juodraščio niekas nepaleidžiama."
+   },
+   "version_try": {
+    "name": "Išbandyti versiją",
+    "does": "Paleidžia versiją kaip bandymą, kuris nieko nesiunčia jūsų programėlėms."
+   },
+   "taf_labels": {
+    "name": "Pažymėti taf",
+    "does": "Uždeda jūsų taf žymas, pavyzdžiui, Pinigai ar Klientai, kad galėtumėte filtruoti sąrašą. Žyma yra tik pavadinimas: ji nekeičia nieko, ką taf gali daryti."
+   },
+   "run_stop": {
+    "name": "Sustabdyti vykdymą",
+    "does": "Sustabdo taf vykdymą. Viskas, kas jame laukia jūsų, atšaukiama."
+   },
+   "taf_pause": {
+    "name": "Pristabdyti tvarkaraštį",
+    "does": "Pristabdo taf tvarkaraštį."
+   },
+   "taf_task": {
+    "name": "Duoti taf užduotį",
+    "does": "Perduoda taf užduotį ar žinutę. Taf dirba pagal savo Card."
+   },
+   "taf_resume": {
+    "name": "Tęsti tvarkaraštį",
+    "does": "Atnaujina pristabdytą taf tvarkaraštį. Niekada neatnaujina sustabdyto taf."
+   },
+   "version_install": {
+    "name": "Įdiegti versiją",
+    "does": "Paleidžia versiją."
+   },
+   "taf_results": {
+    "name": "Pasirinkti, kur keliauja rezultatai",
+    "does": "Nustato, kur keliauja taf rezultatai."
+   }
+  }
+ },
+ "lv": {
+  "line": "Coach var skatīt tavus taf, pārbaudīt tos un sagatavot izmaiņas. Par visu pārējo vispirms jautā tev.",
+  "tools": {
+   "tafs_state": {
+    "name": "Skatīt tavus taf",
+    "does": "Lasa, kā iestatīts katrs taf, tā versijas un atvērtās izpildes."
+   },
+   "taf_run": {
+    "name": "Lasīt izpildi",
+    "does": "Redz, ko izpilde izdarīja un ko tā gaida."
+   },
+   "taf_check": {
+    "name": "Pārbaudīt taf",
+    "does": "Atrod, kas neizdevās taf pēdējās izpildēs, un nākamo soli. Tas neizsauc nevienu lietotni."
+   },
+   "taf_estimate": {
+    "name": "Novērtēt taf kredītus",
+    "does": "Pasaka, ko taf, visticamāk, izmantos mēnesī, pēc ierakstiem, pirms tu to apstiprini. Tas neizsauc nevienu lietotni."
+   },
+   "taf_dial": {
+    "name": "Sagatavot izmaiņu",
+    "does": "Uzraksta taf nākamo versiju: kas to palaiž, tās soļus, kurp iet rezultāti. No melnraksta nekas netiek palaists."
+   },
+   "version_try": {
+    "name": "Izmēģināt versiju",
+    "does": "Palaiž versiju kā izmēģinājumu, kas neko nesūta tavām lietotnēm."
+   },
+   "taf_labels": {
+    "name": "Marķēt taf",
+    "does": "Uzliek taf birkas, piemēram, Nauda vai Klienti, lai varētu filtrēt sarakstu. Birka ir tikai nosaukums: tā nemaina neko, ko taf drīkst darīt."
+   },
+   "run_stop": {
+    "name": "Apturēt izpildi",
+    "does": "Aptur taf izpildi. Viss, kas tajā gaida tevi, tiek atsaukts."
+   },
+   "taf_pause": {
+    "name": "Iepauzēt grafiku",
+    "does": "Iepauzē taf grafiku."
+   },
+   "taf_task": {
+    "name": "Dot taf uzdevumu",
+    "does": "Nodod taf uzdevumu vai ziņu. Taf strādā ar savu Card."
+   },
+   "taf_resume": {
+    "name": "Atsākt grafiku",
+    "does": "Atsāk iepauzētu taf grafiku. Apturētu taf tas nekad neatsāk."
+   },
+   "version_install": {
+    "name": "Instalēt versiju",
+    "does": "Ieslēdz versiju darbībā."
+   },
+   "taf_results": {
+    "name": "Izvēlēties, kurp iet rezultāti",
+    "does": "Iestata, kurp iet taf rezultāti."
+   }
+  }
+ },
+ "nl": {
+  "line": "Coach kan je tafs zien, ze controleren en wijzigingen opstellen. Voor al het andere vraagt hij het je eerst.",
+  "tools": {
+   "tafs_state": {
+    "name": "Je tafs zien",
+    "does": "Lezen hoe elk taf is ingesteld, zijn versies en zijn open runs."
+   },
+   "taf_run": {
+    "name": "Een run lezen",
+    "does": "Zien wat één run deed en waarop hij wacht."
+   },
+   "taf_check": {
+    "name": "Een taf controleren",
+    "does": "Vinden wat er misging in de laatste runs van een taf, en de volgende stap. Hij roept geen app aan."
+   },
+   "taf_estimate": {
+    "name": "De credits van een taf schatten",
+    "does": "Zeggen wat een taf waarschijnlijk per maand gebruikt, uit echte gegevens, voordat je het goedkeurt. Hij roept geen app aan."
+   },
+   "taf_dial": {
+    "name": "Een wijziging opstellen",
+    "does": "De volgende versie van een taf schrijven: wat hem start, zijn stappen, waar resultaten heen gaan. Uit een concept draait niets."
+   },
+   "version_try": {
+    "name": "Een versie uitproberen",
+    "does": "Een versie als proef draaien die niets naar je apps verzendt."
+   },
+   "taf_labels": {
+    "name": "Tafs labels geven",
+    "does": "Geef je tafs labels, zoals Geld of Klanten, zodat je de lijst kunt filteren. Een label is alleen een naam: het verandert niets aan wat een taf mag."
+   },
+   "run_stop": {
+    "name": "Een run stoppen",
+    "does": "De run van een taf stoppen. Wat daarin op jou wacht, wordt ingetrokken."
+   },
+   "taf_pause": {
+    "name": "Een planning pauzeren",
+    "does": "De planning van een taf pauzeren."
+   },
+   "taf_task": {
+    "name": "Een taf een taak geven",
+    "does": "Een taf een taak of een bericht geven. Het taf werkt onder zijn eigen Card."
+   },
+   "taf_resume": {
+    "name": "Een planning hervatten",
+    "does": "De gepauzeerde planning van een taf hervatten. Een stilgezet taf zet het nooit weer aan."
+   },
+   "version_install": {
+    "name": "Een versie live zetten",
+    "does": "Een versie in gebruik nemen."
+   },
+   "taf_results": {
+    "name": "Kiezen waar resultaten heen gaan",
+    "does": "Instellen waar de resultaten van een taf heen gaan."
+   }
+  }
+ },
+ "pl": {
+  "line": "Coach może zobaczyć twoje tafy, sprawdzać je i szkicować zmiany. O wszystko inne najpierw cię zapyta.",
+  "tools": {
+   "tafs_state": {
+    "name": "Zobacz swoje tafy",
+    "does": "Odczytaj, jak jest skonfigurowany każdy taf, jego wersje i otwarte uruchomienia."
+   },
+   "taf_run": {
+    "name": "Odczytaj uruchomienie",
+    "does": "Zobacz, co zrobiło jedno uruchomienie i na co czeka."
+   },
+   "taf_check": {
+    "name": "Sprawdź tafa",
+    "does": "Znajdź, co nie powiodło się w ostatnich uruchomieniach tafa, i następny krok. Nie wywołuje żadnej aplikacji."
+   },
+   "taf_estimate": {
+    "name": "Oszacuj kredyty tafa",
+    "does": "Powiedz, ile taf prawdopodobnie zużyje w miesiącu, na podstawie zapisów, zanim to zatwierdzisz. Nie wywołuje żadnej aplikacji."
+   },
+   "taf_dial": {
+    "name": "Naszkicuj zmianę",
+    "does": "Napisz następną wersję tafa: co go uruchamia, jego kroki, dokąd trafiają wyniki. Ze szkicu nic się nie uruchamia."
+   },
+   "version_try": {
+    "name": "Wypróbuj wersję",
+    "does": "Uruchom wersję jako próbę, która nic nie wysyła do Twoich aplikacji."
+   },
+   "taf_labels": {
+    "name": "Nadawanie etykiet tafom",
+    "does": "Nadaj swoim tafom etykiety, na przykład Pieniądze albo Klienci, aby filtrować listę. Etykieta to tylko nazwa: nie zmienia niczego, co taf może robić."
+   },
+   "run_stop": {
+    "name": "Zatrzymaj uruchomienie",
+    "does": "Zatrzymaj uruchomienie tafa. To, co w nim czeka na Ciebie, zostaje wycofane."
+   },
+   "taf_pause": {
+    "name": "Wstrzymaj harmonogram",
+    "does": "Wstrzymaj harmonogram tafa."
+   },
+   "taf_task": {
+    "name": "Daj tafowi zadanie",
+    "does": "Przekaż tafowi zadanie lub wiadomość. Taf pracuje w ramach własnej Card."
+   },
+   "taf_resume": {
+    "name": "Wznów harmonogram",
+    "does": "Wznów wstrzymany harmonogram tafa. Nigdy nie odblokowuje zablokowanego tafa."
+   },
+   "version_install": {
+    "name": "Uruchom wersję na żywo",
+    "does": "Włącz wersję do działania."
+   },
+   "taf_results": {
+    "name": "Wybierz, dokąd trafiają wyniki",
+    "does": "Ustal, dokąd trafiają wyniki tafa."
+   }
+  }
+ },
+ "pt": {
+  "line": "O Coach pode ver os seus tafs, verificá-los e redigir alterações. Para tudo o resto, pergunta-lhe primeiro.",
+  "tools": {
+   "tafs_state": {
+    "name": "Ver os seus tafs",
+    "does": "Ler como cada taf está configurado, as suas versões e as execuções em aberto."
+   },
+   "taf_run": {
+    "name": "Ler uma execução",
+    "does": "Ver o que uma execução fez e de que está à espera."
+   },
+   "taf_check": {
+    "name": "Verificar um taf",
+    "does": "Encontrar o que falhou nas últimas execuções de um taf, e o próximo passo. Não chama nenhuma app."
+   },
+   "taf_estimate": {
+    "name": "Estimar os créditos de um taf",
+    "does": "Dizer quanto um taf vai provavelmente usar num mês, a partir de registos, antes de o aprovar. Não chama nenhuma app."
+   },
+   "taf_dial": {
+    "name": "Redigir uma alteração",
+    "does": "Escrever a próxima versão de um taf: o que o inicia, os seus passos, para onde vão os resultados. Nada corre a partir de um rascunho."
+   },
+   "version_try": {
+    "name": "Experimentar uma versão",
+    "does": "Correr uma versão como experiência, sem enviar nada às suas apps."
+   },
+   "taf_labels": {
+    "name": "Pôr etiquetas nos tafs",
+    "does": "Ponha etiquetas nos seus tafs, como Dinheiro ou Clientes, para filtrar a lista. Uma etiqueta é só um nome: não muda nada do que um taf pode fazer."
+   },
+   "run_stop": {
+    "name": "Parar uma execução",
+    "does": "Parar a execução de um taf. O que nela espera por si é retirado."
+   },
+   "taf_pause": {
+    "name": "Pausar um agendamento",
+    "does": "Pausar o agendamento de um taf."
+   },
+   "taf_task": {
+    "name": "Dar uma tarefa a um taf",
+    "does": "Dar a um taf uma tarefa ou uma mensagem. O taf trabalha sob o seu próprio Card."
+   },
+   "taf_resume": {
+    "name": "Retomar um agendamento",
+    "does": "Retomar o agendamento em pausa de um taf. Nunca desbloqueia um taf bloqueado."
+   },
+   "version_install": {
+    "name": "Pôr uma versão em produção",
+    "does": "Ativar uma versão."
+   },
+   "taf_results": {
+    "name": "Escolher para onde vão os resultados",
+    "does": "Definir para onde vão os resultados de um taf."
+   }
+  }
+ },
+ "pt-BR": {
+  "line": "O Coach pode ver seus tafs, verificá-los e redigir alterações. Para todo o resto, ele pergunta a você primeiro.",
+  "tools": {
+   "tafs_state": {
+    "name": "Ver seus tafs",
+    "does": "Ler como cada taf está configurado, suas versões e as execuções em aberto."
+   },
+   "taf_run": {
+    "name": "Ler uma execução",
+    "does": "Ver o que uma execução fez e o que está aguardando."
+   },
+   "taf_check": {
+    "name": "Verificar um taf",
+    "does": "Encontrar o que falhou nas últimas execuções de um taf, e o próximo passo. Não chama nenhum app."
+   },
+   "taf_estimate": {
+    "name": "Estimar os créditos de um taf",
+    "does": "Dizer quanto um taf vai provavelmente usar em um mês, a partir de registros, antes de o aprovar. Não chama nenhum app."
+   },
+   "taf_dial": {
+    "name": "Redigir uma alteração",
+    "does": "Escrever a próxima versão de um taf: o que o inicia, seus passos, para onde vão os resultados. Nada roda a partir de um rascunho."
+   },
+   "version_try": {
+    "name": "Experimentar uma versão",
+    "does": "Rodar uma versão como experiência, sem enviar nada aos seus apps."
+   },
+   "taf_labels": {
+    "name": "Pôr etiquetas nos tafs",
+    "does": "Ponha etiquetas nos seus tafs, como Dinheiro ou Clientes, para filtrar a lista. Uma etiqueta é só um nome: não muda nada do que um taf pode fazer."
+   },
+   "run_stop": {
+    "name": "Parar uma execução",
+    "does": "Parar a execução de um taf. O que nela espera por você é retirado."
+   },
+   "taf_pause": {
+    "name": "Pausar um agendamento",
+    "does": "Pausar o agendamento de um taf."
+   },
+   "taf_task": {
+    "name": "Dar uma tarefa a um taf",
+    "does": "Dar a um taf uma tarefa ou uma mensagem. O taf trabalha sob seu próprio Card."
+   },
+   "taf_resume": {
+    "name": "Retomar um agendamento",
+    "does": "Retomar o agendamento em pausa de um taf. Nunca desbloqueia um taf bloqueado."
+   },
+   "version_install": {
+    "name": "Pôr uma versão em produção",
+    "does": "Ativar uma versão."
+   },
+   "taf_results": {
+    "name": "Escolher para onde vão os resultados",
+    "does": "Definir para onde vão os resultados de um taf."
+   }
+  }
+ },
+ "ro": {
+  "line": "Coach poate vedea tafurile dvs., le poate verifica și poate redacta schimbări. Pentru orice altceva, vă întreabă mai întâi.",
+  "tools": {
+   "tafs_state": {
+    "name": "Vedeți tafurile dvs.",
+    "does": "Citește cum este configurat fiecare taf, versiunile lui și rulările deschise."
+   },
+   "taf_run": {
+    "name": "Citiți o rulare",
+    "does": "Vede ce a făcut o rulare și ce așteaptă."
+   },
+   "taf_check": {
+    "name": "Verificați un taf",
+    "does": "Găsește ce a eșuat în ultimele rulări ale unui taf și următorul pas. Nu apelează nicio aplicație."
+   },
+   "taf_estimate": {
+    "name": "Estimați creditele unui taf",
+    "does": "Spune ce va folosi probabil un taf într-o lună, din înregistrări, înainte să-l aprobați. Nu apelează nicio aplicație."
+   },
+   "taf_dial": {
+    "name": "Redactați o schimbare",
+    "does": "Scrie următoarea versiune a unui taf: ce o pornește, pașii ei, unde merg rezultatele. Din ciornă nu rulează nimic."
+   },
+   "version_try": {
+    "name": "Încercați o versiune",
+    "does": "Rulează o versiune ca încercare care nu trimite nimic aplicațiilor dvs."
+   },
+   "taf_labels": {
+    "name": "Etichetați tafurile",
+    "does": "Pune etichete pe tafurile dvs., de exemplu Bani sau Clienți, ca să puteți filtra lista. O etichetă este doar un nume: nu schimbă nimic din ce are voie să facă un taf."
+   },
+   "run_stop": {
+    "name": "Opriți o rulare",
+    "does": "Oprește rularea unui taf. Orice din ea vă așteaptă este retras."
+   },
+   "taf_pause": {
+    "name": "Întrerupeți un program",
+    "does": "Întrerupe programul unui taf."
+   },
+   "taf_task": {
+    "name": "Dați unui taf o sarcină",
+    "does": "Predă unui taf o sarcină sau un mesaj. Taful lucrează sub propriul Card."
+   },
+   "taf_resume": {
+    "name": "Reluați un program",
+    "does": "Reia programul întrerupt al unui taf. Nu repornește niciodată un taf oprit."
+   },
+   "version_install": {
+    "name": "Instalați o versiune",
+    "does": "Pune o versiune în funcțiune."
+   },
+   "taf_results": {
+    "name": "Alegeți unde merg rezultatele",
+    "does": "Stabilește unde merg rezultatele unui taf."
+   }
+  }
+ },
+ "sk": {
+  "line": "Coach môže zobraziť vaše tafy, kontrolovať ich a navrhovať zmeny. Na všetko ostatné sa vás najprv opýta.",
+  "tools": {
+   "tafs_state": {
+    "name": "Zobraziť vaše tafy",
+    "does": "Číta, ako je nastavený každý taf, jeho verzie a otvorené behy."
+   },
+   "taf_run": {
+    "name": "Prečítať beh",
+    "does": "Vidí, čo beh urobil a na čo čaká."
+   },
+   "taf_check": {
+    "name": "Skontrolovať taf",
+    "does": "Nájde, čo zlyhalo v posledných behoch tafu, a ďalší krok. Nevolá žiadnu aplikáciu."
+   },
+   "taf_estimate": {
+    "name": "Odhadnúť kredity tafu",
+    "does": "Povie, čo taf pravdepodobne spotrebuje za mesiac, podľa záznamov, kým ho schválite. Nevolá žiadnu aplikáciu."
+   },
+   "taf_dial": {
+    "name": "Navrhnúť zmenu",
+    "does": "Napíše ďalšiu verziu tafu: čo ho spúšťa, jeho kroky, kam idú výsledky. Z návrhu sa nič nespúšťa."
+   },
+   "version_try": {
+    "name": "Vyskúšať verziu",
+    "does": "Spustí verziu ako skúšku, ktorá nič neposiela vašim aplikáciám."
+   },
+   "taf_labels": {
+    "name": "Označiť tafy",
+    "does": "Dá vašim tafom štítky, napríklad Peniaze alebo Zákazníci, aby ste mohli filtrovať zoznam. Štítok je len názov: nič nemení na tom, čo taf smie robiť."
+   },
+   "run_stop": {
+    "name": "Zastaviť beh",
+    "does": "Zastaví beh tafu. Čokoľvek v ňom čaká na vás, sa stiahne."
+   },
+   "taf_pause": {
+    "name": "Pozastaviť plán",
+    "does": "Pozastaví plán tafu."
+   },
+   "taf_task": {
+    "name": "Zadať tafu úlohu",
+    "does": "Odovzdá tafu úlohu alebo správu. Taf pracuje pod svojou vlastnou Card."
+   },
+   "taf_resume": {
+    "name": "Obnoviť plán",
+    "does": "Obnoví pozastavený plán tafu. Nikdy nepovolí zastavený taf."
+   },
+   "version_install": {
+    "name": "Nainštalovať verziu",
+    "does": "Sprevádzkuje verziu."
+   },
+   "taf_results": {
+    "name": "Vybrať, kam idú výsledky",
+    "does": "Nastaví, kam idú výsledky tafu."
+   }
+  }
+ },
+ "sl": {
+  "line": "Coach lahko vidi tvoje tafe, jih preverja in pripravlja spremembe. Za vse drugo te najprej vpraša.",
+  "tools": {
+   "tafs_state": {
+    "name": "Poglej svoje tafe",
+    "does": "Bere, kako je nastavljen vsak taf, njegove različice in odprte zagone."
+   },
+   "taf_run": {
+    "name": "Preberi zagon",
+    "does": "Vidi, kaj je zagon naredil in na kaj čaka."
+   },
+   "taf_check": {
+    "name": "Preveri taf",
+    "does": "Najde, kaj je spodletelo v zadnjih zagonih tafa, in naslednji korak. Ne kliče nobene aplikacije."
+   },
+   "taf_estimate": {
+    "name": "Oceni kredite tafa",
+    "does": "Pove, kaj bo taf verjetno porabil v mesecu, iz zapisov, preden ga odobrite. Ne kliče nobene aplikacije."
+   },
+   "taf_dial": {
+    "name": "Pripravi spremembo",
+    "does": "Napiše naslednjo različico tafa: kaj jo zažene, njene korake, kam gredo rezultati. Iz osnutka se nič ne izvede."
+   },
+   "version_try": {
+    "name": "Preizkusi različico",
+    "does": "Zažene različico kot preizkus, ki vašim aplikacijam ne pošlje ničesar."
+   },
+   "taf_labels": {
+    "name": "Označi tafe",
+    "does": "Doda vašim tafom oznake, na primer Denar ali Stranke, da lahko filtrirate seznam. Oznaka je le ime: ne spremeni ničesar, kar taf sme početi."
+   },
+   "run_stop": {
+    "name": "Ustavi zagon",
+    "does": "Ustavi zagon tafa. Vse v njem, kar čaka na vas, se umakne."
+   },
+   "taf_pause": {
+    "name": "Začasno ustavi urnik",
+    "does": "Začasno ustavi urnik tafa."
+   },
+   "taf_task": {
+    "name": "Daj tafu nalogo",
+    "does": "Preda tafu nalogo ali sporočilo. Taf dela pod svojim Card."
+   },
+   "taf_resume": {
+    "name": "Nadaljuj urnik",
+    "does": "Nadaljuje začasno ustavljen urnik tafa. Ustavljenega tafa nikoli ne zažene znova."
+   },
+   "version_install": {
+    "name": "Namesti različico",
+    "does": "Zažene različico v živo."
+   },
+   "taf_results": {
+    "name": "Izberi, kam gredo rezultati",
+    "does": "Nastavi, kam gredo rezultati tafa."
+   }
+  }
+ },
+ "th": {
+  "line": "Coach ดู taf ของคุณ ตรวจสอบ และร่างการเปลี่ยนแปลงได้ นอกเหนือจากนี้จะถามคุณก่อน",
+  "tools": {
+   "tafs_state": {
+    "name": "ดู taf ของคุณ",
+    "does": "อ่านว่าแต่ละ taf ตั้งค่าไว้อย่างไร เวอร์ชันของมัน และการรันที่ยังเปิดอยู่"
+   },
+   "taf_run": {
+    "name": "อ่านการรัน",
+    "does": "ดูว่าการรันหนึ่งครั้งทำอะไรและกำลังรออะไร"
+   },
+   "taf_check": {
+    "name": "ตรวจสอบ taf",
+    "does": "หาว่าอะไรล้มเหลวในการรันล่าสุดของ taf และขั้นตอนถัดไป มันไม่เรียกแอปใดเลย"
+   },
+   "taf_estimate": {
+    "name": "ประมาณเครดิตของ taf",
+    "does": "บอกว่า taf น่าจะใช้เท่าไรในหนึ่งเดือน จากบันทึก ก่อนที่คุณจะอนุมัติ มันไม่เรียกแอปใดเลย"
+   },
+   "taf_dial": {
+    "name": "ร่างการเปลี่ยนแปลง",
+    "does": "เขียนเวอร์ชันถัดไปของ taf: อะไรเป็นตัวเริ่ม ขั้นตอนของมัน และผลลัพธ์ไปที่ใด ไม่มีสิ่งใดรันจากฉบับร่าง"
+   },
+   "version_try": {
+    "name": "ลองเวอร์ชัน",
+    "does": "รันเวอร์ชันเป็นการทดลองที่ไม่ส่งอะไรไปยังแอปของคุณ"
+   },
+   "taf_labels": {
+    "name": "ติดป้ายกำกับ taf",
+    "does": "ติดป้ายกำกับให้ taf ของคุณ เช่น เงิน หรือ ลูกค้า เพื่อให้คุณกรองรายการได้ ป้ายกำกับเป็นเพียงชื่อ: ไม่เปลี่ยนสิ่งที่ taf ทำได้"
+   },
+   "run_stop": {
+    "name": "หยุดการรัน",
+    "does": "หยุดการรันของ taf ทุกอย่างในนั้นที่รอคุณอยู่จะถูกถอนกลับ"
+   },
+   "taf_pause": {
+    "name": "หยุดกำหนดเวลาชั่วคราว",
+    "does": "หยุดกำหนดเวลาของ taf ชั่วคราว"
+   },
+   "taf_task": {
+    "name": "มอบงานให้ taf",
+    "does": "ส่งงานหรือข้อความให้ taf โดย taf ทำงานภายใต้ Card ของมันเอง"
+   },
+   "taf_resume": {
+    "name": "ทำต่อกำหนดเวลา",
+    "does": "ทำต่อกำหนดเวลาของ taf ที่หยุดชั่วคราว ไม่เคยยกเลิกการระงับ taf ที่ถูกระงับ"
+   },
+   "version_install": {
+    "name": "ติดตั้งเวอร์ชัน",
+    "does": "นำเวอร์ชันขึ้นใช้งานจริง"
+   },
+   "taf_results": {
+    "name": "เลือกปลายทางของผลลัพธ์",
+    "does": "กำหนดว่าผลลัพธ์ของ taf ไปที่ใด"
+   }
+  }
+ },
+ "tr": {
+  "line": "Coach taf'larınızı görebilir, kontrol edebilir ve değişiklik taslakları yazabilir. Bunun dışındaki her şeyi önce size sorar.",
+  "tools": {
+   "tafs_state": {
+    "name": "Taf'larınızı görün",
+    "does": "Her taf'ın nasıl ayarlandığını, sürümlerini ve açık çalıştırmalarını okur."
+   },
+   "taf_run": {
+    "name": "Bir çalıştırmayı okuyun",
+    "does": "Bir çalıştırmanın ne yaptığını ve neyi beklediğini görür."
+   },
+   "taf_check": {
+    "name": "Bir taf'ı kontrol edin",
+    "does": "Bir taf'ın son çalıştırmalarında neyin başarısız olduğunu ve sonraki adımı bulur. Hiçbir uygulamayı çağırmaz."
+   },
+   "taf_estimate": {
+    "name": "Bir taf'ın kredilerini tahmin edin",
+    "does": "Siz onaylamadan önce, kayıtlardan, bir taf'ın bir ayda büyük olasılıkla ne kullanacağını söyler. Hiçbir uygulamayı çağırmaz."
+   },
+   "taf_dial": {
+    "name": "Bir değişiklik taslağı yazın",
+    "does": "Bir taf'ın sonraki sürümünü yazar: onu neyin başlattığını, adımlarını, sonuçların nereye gittiğini. Bir taslaktan hiçbir şey çalışmaz."
+   },
+   "version_try": {
+    "name": "Bir sürümü deneyin",
+    "does": "Bir sürümü, uygulamalarınıza hiçbir şey göndermeyen bir deneme olarak çalıştırır."
+   },
+   "taf_labels": {
+    "name": "Taf'ları etiketleyin",
+    "does": "Taf'larınıza Para veya Müşteriler gibi etiketler koyar, böylece listeyi filtreleyebilirsiniz. Etiket yalnızca bir addır: bir taf'ın yapabileceklerinden hiçbirini değiştirmez."
+   },
+   "run_stop": {
+    "name": "Bir çalıştırmayı durdurun",
+    "does": "Bir taf'ın çalıştırmasını durdurur. İçinde sizi bekleyen her şey geri çekilir."
+   },
+   "taf_pause": {
+    "name": "Bir zamanlamayı duraklatın",
+    "does": "Bir taf'ın zamanlamasını duraklatır."
+   },
+   "taf_task": {
+    "name": "Bir taf'a görev verin",
+    "does": "Bir taf'a görev ya da mesaj verir. Taf kendi Card'ı altında çalışır."
+   },
+   "taf_resume": {
+    "name": "Bir zamanlamayı sürdürün",
+    "does": "Bir taf'ın duraklatılmış zamanlamasını sürdürür. Dondurulmuş bir taf'ı asla çözmez."
+   },
+   "version_install": {
+    "name": "Bir sürümü kurun",
+    "does": "Bir sürümü yayına alır."
+   },
+   "taf_results": {
+    "name": "Sonuçların nereye gideceğini seçin",
+    "does": "Bir taf'ın sonuçlarının nereye gideceğini ayarlar."
+   }
+  }
+ },
+ "ur": {
+  "line": "Coach آپ کے tafs دیکھ سکتا ہے، انہیں چیک کر سکتا ہے اور تبدیلیوں کے مسودے بنا سکتا ہے۔ اس کے علاوہ ہر کام کے لیے پہلے آپ سے پوچھتا ہے۔",
+  "tools": {
+   "tafs_state": {
+    "name": "اپنے tafs دیکھیں",
+    "does": "پڑھتا ہے کہ ہر taf کیسے ترتیب دیا گیا ہے، اس کے ورژنز اور اس کے کھلے رنز۔"
+   },
+   "taf_run": {
+    "name": "ایک رن پڑھیں",
+    "does": "دیکھتا ہے کہ ایک رن نے کیا کیا اور یہ کس کا منتظر ہے۔"
+   },
+   "taf_check": {
+    "name": "ایک taf چیک کریں",
+    "does": "کسی taf کے تازہ ترین رنز میں کیا ناکام ہوا اور اگلا قدم کیا ہے، معلوم کرتا ہے۔ یہ کسی ایپ کو کال نہیں کرتا۔"
+   },
+   "taf_estimate": {
+    "name": "کسی taf کے کریڈٹس کا اندازہ لگائیں",
+    "does": "ریکارڈز سے بتاتا ہے کہ کوئی taf ایک مہینے میں غالباً کتنا استعمال کرے گا، آپ کی منظوری سے پہلے۔ یہ کسی ایپ کو کال نہیں کرتا۔"
+   },
+   "taf_dial": {
+    "name": "تبدیلی کا مسودہ بنائیں",
+    "does": "کسی taf کا اگلا ورژن لکھتا ہے: اسے کیا شروع کرتا ہے، اس کے مراحل، نتائج کہاں جاتے ہیں۔ مسودے سے کچھ نہیں چلتا۔"
+   },
+   "version_try": {
+    "name": "ایک ورژن آزمائیں",
+    "does": "ایک ورژن کو آزمائش کے طور پر چلاتا ہے جو آپ کی ایپس کو کچھ نہیں بھیجتی۔"
+   },
+   "taf_labels": {
+    "name": "tafs پر لیبل لگائیں",
+    "does": "آپ کے tafs پر لیبل لگاتا ہے، جیسے پیسہ یا گاہک، تاکہ آپ فہرست فلٹر کر سکیں۔ لیبل صرف ایک نام ہے: یہ کچھ نہیں بدلتا کہ taf کیا کر سکتا ہے۔"
+   },
+   "run_stop": {
+    "name": "ایک رن روکیں",
+    "does": "کسی taf کا رن روکتا ہے۔ اس میں جو کچھ آپ کا منتظر ہو وہ واپس لے لیا جاتا ہے۔"
+   },
+   "taf_pause": {
+    "name": "شیڈول موقوف کریں",
+    "does": "کسی taf کا شیڈول موقوف کرتا ہے۔"
+   },
+   "taf_task": {
+    "name": "کسی taf کو کام دیں",
+    "does": "کسی taf کو کام یا پیغام حوالے کرتا ہے۔ taf اپنے Card کے تحت کام کرتا ہے۔"
+   },
+   "taf_resume": {
+    "name": "شیڈول دوبارہ شروع کریں",
+    "does": "کسی taf کا موقوف شیڈول دوبارہ شروع کرتا ہے۔ روکے ہوئے taf کو کبھی نہیں کھولتا۔"
+   },
+   "version_install": {
+    "name": "ایک ورژن انسٹال کریں",
+    "does": "ایک ورژن کو فعال کرتا ہے۔"
+   },
+   "taf_results": {
+    "name": "چنیں کہ نتائج کہاں جائیں",
+    "does": "طے کرتا ہے کہ کسی taf کے نتائج کہاں جائیں۔"
+   }
+  }
+ },
+ "vi": {
+  "line": "Coach có thể xem các taf của bạn, kiểm tra chúng và soạn các thay đổi. Mọi việc khác, Coach hỏi bạn trước.",
+  "tools": {
+   "tafs_state": {
+    "name": "Xem các taf của bạn",
+    "does": "Đọc cách từng taf được thiết lập, các phiên bản và các lượt chạy đang mở của nó."
+   },
+   "taf_run": {
+    "name": "Đọc một lượt chạy",
+    "does": "Xem một lượt chạy đã làm gì và đang chờ gì."
+   },
+   "taf_check": {
+    "name": "Kiểm tra một taf",
+    "does": "Tìm ra điều gì đã thất bại trong các lượt chạy gần nhất của một taf, và bước tiếp theo. Không gọi ứng dụng nào."
+   },
+   "taf_estimate": {
+    "name": "Ước tính tín dụng của một taf",
+    "does": "Cho biết một taf nhiều khả năng sẽ dùng bao nhiêu trong một tháng, dựa trên hồ sơ, trước khi bạn phê duyệt. Không gọi ứng dụng nào."
+   },
+   "taf_dial": {
+    "name": "Soạn một thay đổi",
+    "does": "Viết phiên bản tiếp theo của một taf: điều gì khởi động nó, các bước của nó, kết quả được gửi đến đâu. Không có gì chạy từ một bản nháp."
+   },
+   "version_try": {
+    "name": "Thử một phiên bản",
+    "does": "Chạy một phiên bản như một lần thử không gửi gì đến các ứng dụng của bạn."
+   },
+   "taf_labels": {
+    "name": "Gắn nhãn cho các taf",
+    "does": "Gắn nhãn cho các taf của bạn, chẳng hạn Tiền hoặc Khách hàng, để bạn có thể lọc danh sách. Nhãn chỉ là một cái tên: nó không thay đổi gì về những gì một taf được phép làm."
+   },
+   "run_stop": {
+    "name": "Dừng một lượt chạy",
+    "does": "Dừng lượt chạy của một taf. Mọi thứ trong đó đang chờ bạn đều bị rút lại."
+   },
+   "taf_pause": {
+    "name": "Tạm dừng một lịch",
+    "does": "Tạm dừng lịch của một taf."
+   },
+   "taf_task": {
+    "name": "Giao việc cho một taf",
+    "does": "Giao một việc hoặc một tin nhắn cho một taf. Taf làm việc dưới Card của chính nó."
+   },
+   "taf_resume": {
+    "name": "Tiếp tục một lịch",
+    "does": "Tiếp tục lịch đang tạm dừng của một taf. Không bao giờ gỡ đóng băng một taf đã bị đóng băng."
+   },
+   "version_install": {
+    "name": "Cài đặt một phiên bản",
+    "does": "Đưa một phiên bản vào hoạt động."
+   },
+   "taf_results": {
+    "name": "Chọn nơi kết quả được gửi đến",
+    "does": "Đặt nơi kết quả của một taf được gửi đến."
+   }
+  }
+ },
+ "zh": {
+  "line": "Coach 可以查看您的 taf、檢查它們並擬定變更。其他任何事，它都會先詢問您。",
+  "tools": {
+   "tafs_state": {
+    "name": "查看您的 taf",
+    "does": "讀取每個 taf 的設定、它的版本和進行中的執行。"
+   },
+   "taf_run": {
+    "name": "讀取一次執行",
+    "does": "查看一次執行做了什麼，以及在等什麼。"
+   },
+   "taf_check": {
+    "name": "檢查 taf",
+    "does": "找出 taf 最近幾次執行中失敗的原因，以及下一步。它不會呼叫任何應用程式。"
+   },
+   "taf_estimate": {
+    "name": "估算 taf 的點數",
+    "does": "在您核准之前，根據紀錄說明 taf 一個月可能會用多少。它不會呼叫任何應用程式。"
+   },
+   "taf_dial": {
+    "name": "擬定變更",
+    "does": "撰寫 taf 的下一個版本：由什麼啟動、它的步驟、結果送到哪裡。草稿不會執行任何東西。"
+   },
+   "version_try": {
+    "name": "試用版本",
+    "does": "將版本當作試用來執行，不會傳送任何東西給您的應用程式。"
+   },
+   "taf_labels": {
+    "name": "為 taf 加上標籤",
+    "does": "為您的 taf 加上標籤，例如「金錢」或「客戶」，讓您可以篩選清單。標籤只是名稱：不會改變 taf 能做的任何事。"
+   },
+   "run_stop": {
+    "name": "停止一次執行",
+    "does": "停止 taf 的一次執行。其中任何等您處理的項目都會被撤回。"
+   },
+   "taf_pause": {
+    "name": "暫停排程",
+    "does": "暫停 taf 的排程。"
+   },
+   "taf_task": {
+    "name": "交付任務給 taf",
+    "does": "把任務或訊息交給 taf。taf 在它自己的 Card 之下工作。"
+   },
+   "taf_resume": {
+    "name": "恢復排程",
+    "does": "恢復 taf 已暫停的排程。絕不會解凍已凍結的 taf。"
+   },
+   "version_install": {
+    "name": "安裝版本",
+    "does": "讓版本上線。"
+   },
+   "taf_results": {
+    "name": "選擇結果的去向",
+    "does": "設定 taf 的結果送到哪裡。"
+   }
+  }
+ },
+ "az": {
+  "line": "Coach taf-larınızı görə, yoxlaya və onlarda dəyişikliklərin layihəsini hazırlaya bilər. Bundan artıq hər şey üçün əvvəlcə sizdən soruşur.",
+  "tools": {
+   "tafs_state": {
+    "name": "Taf-larınızı görmək",
+    "does": "Hər taf-ın necə qurulduğunu, versiyalarını və açıq işləmələrini oxumaq."
+   },
+   "taf_run": {
+    "name": "İşləməni oxumaq",
+    "does": "Bir işləmənin nə etdiyini və nəyi gözlədiyini görmək."
+   },
+   "taf_check": {
+    "name": "Taf-ı yoxlamaq",
+    "does": "Taf-ın son işləmələrində nəyin uğursuz olduğunu və növbəti addımı tapmaq. Heç bir tətbiqi çağırmır."
+   },
+   "taf_estimate": {
+    "name": "Taf-ın kreditlərini qiymətləndirmək",
+    "does": "Siz təsdiq etməzdən əvvəl, qeydlərə əsasən taf-ın bir ayda təxminən nə qədər istifadə edəcəyini demək. Heç bir tətbiqi çağırmır."
+   },
+   "taf_dial": {
+    "name": "Dəyişiklik layihəsi hazırlamaq",
+    "does": "Taf-ın növbəti versiyasını yazmaq: onu nə başladır, addımları, nəticələr hara gedir. Layihədən heç nə işə düşmür."
+   },
+   "version_try": {
+    "name": "Versiyanı sınamaq",
+    "does": "Versiyanı tətbiqlərinizə heç nə göndərməyən sınaq kimi işə salmaq."
+   },
+   "taf_labels": {
+    "name": "Taf-lara etiket vermək",
+    "does": "Siyahını süzə bilməniz üçün taf-larınıza Pul və ya Müştərilər kimi etiketlər qoymaq. Etiket sadəcə addır: taf-ın edə biləcəyi heç nəyi dəyişmir."
+   },
+   "run_stop": {
+    "name": "İşləməni dayandırmaq",
+    "does": "Taf-ın işləməsini dayandırmaq. Orada sizi gözləyən hər şey geri götürülür."
+   },
+   "taf_pause": {
+    "name": "Cədvəli fasiləyə vermək",
+    "does": "Taf-ın cədvəlini fasiləyə vermək."
+   },
+   "taf_task": {
+    "name": "Taf-a tapşırıq vermək",
+    "does": "Taf-a tapşırıq və ya mesaj ötürmək. Taf öz Card-ı altında işləyir."
+   },
+   "taf_resume": {
+    "name": "Cədvələ davam etmək",
+    "does": "Taf-ın fasiləyə verilmiş cədvəlinə davam etmək. Dayandırmanı heç vaxt götürmür."
+   },
+   "version_install": {
+    "name": "Versiyanı quraşdırmaq",
+    "does": "Versiyanı aktiv etmək."
+   },
+   "taf_results": {
+    "name": "Nəticələrin hara getdiyini seçmək",
+    "does": "Taf-ın nəticələrinin hara getdiyini təyin etmək."
+   }
+  }
+ },
+ "bn": {
+  "line": "Coach আপনার taf দেখতে, যাচাই করতে এবং পরিবর্তনের খসড়া করতে পারে। এর বেশি কিছুর জন্য, এটি আগে আপনাকে জিজ্ঞেস করে।",
+  "tools": {
+   "tafs_state": {
+    "name": "আপনার taf দেখুন",
+    "does": "প্রতিটি taf কীভাবে সেট আপ করা, তার সংস্করণ এবং চলমান রানগুলো পড়া।"
+   },
+   "taf_run": {
+    "name": "একটি রান পড়ুন",
+    "does": "একটি রান কী করেছে এবং কীসের অপেক্ষায় আছে তা দেখা।"
+   },
+   "taf_check": {
+    "name": "একটি taf যাচাই করুন",
+    "does": "একটি taf-এর সাম্প্রতিক রানগুলোতে কী ব্যর্থ হয়েছে এবং পরের ধাপ খুঁজে বের করা। এটি কোনো অ্যাপ ডাকে না।"
+   },
+   "taf_estimate": {
+    "name": "একটি taf-এর ক্রেডিট অনুমান করুন",
+    "does": "আপনি অনুমোদন করার আগে, রেকর্ড থেকে, একটি taf এক মাসে সম্ভবত কত ব্যবহার করবে তা বলা। এটি কোনো অ্যাপ ডাকে না।"
+   },
+   "taf_dial": {
+    "name": "একটি পরিবর্তনের খসড়া করুন",
+    "does": "একটি taf-এর পরের সংস্করণ লেখা: কী এটি শুরু করে, এর ধাপগুলো, ফলাফল কোথায় যায়। খসড়া থেকে কিছুই চলে না।"
+   },
+   "version_try": {
+    "name": "একটি সংস্করণ চেষ্টা করুন",
+    "does": "একটি সংস্করণ এমন ট্রায়াল হিসেবে চালানো যা আপনার অ্যাপে কিছুই পাঠায় না।"
+   },
+   "taf_labels": {
+    "name": "taf-এ লেবেল দিন",
+    "does": "আপনার taf-এ টাকা বা গ্রাহক-এর মতো লেবেল দেওয়া, যাতে আপনি তালিকা ফিল্টার করতে পারেন। লেবেল শুধু একটি নাম: একটি taf কী করতে পারে তার কিছুই বদলায় না।"
+   },
+   "run_stop": {
+    "name": "একটি রান থামান",
+    "does": "একটি taf-এর রান থামানো। এতে আপনার জন্য অপেক্ষমাণ যা কিছু আছে তা প্রত্যাহার করা হয়।"
+   },
+   "taf_pause": {
+    "name": "একটি সময়সূচি বিরতি দিন",
+    "does": "একটি taf-এর সময়সূচি বিরতি দেওয়া।"
+   },
+   "taf_task": {
+    "name": "একটি taf-কে কাজ দিন",
+    "does": "একটি taf-কে একটি কাজ বা বার্তা দেওয়া। taf তার নিজের Card-এর অধীনে কাজ করে।"
+   },
+   "taf_resume": {
+    "name": "একটি সময়সূচি আবার চালু করুন",
+    "does": "একটি taf-এর বিরতি দেওয়া সময়সূচি আবার চালু করা। এটি কখনো থামানো অবস্থা তুলে নেয় না।"
+   },
+   "version_install": {
+    "name": "একটি সংস্করণ ইনস্টল করুন",
+    "does": "একটি সংস্করণ চালু করা।"
+   },
+   "taf_results": {
+    "name": "ফলাফল কোথায় যাবে বেছে নিন",
+    "does": "একটি taf-এর ফলাফল কোথায় যাবে তা ঠিক করা।"
+   }
+  }
+ },
+ "ca": {
+  "line": "El Coach pot veure els teus taf, comprovar-los i preparar-ne canvis. Per a qualsevol altra cosa, primer et pregunta.",
+  "tools": {
+   "tafs_state": {
+    "name": "Veure els teus taf",
+    "does": "Llegir com està configurat cada taf, les seves versions i les seves execucions obertes."
+   },
+   "taf_run": {
+    "name": "Llegir una execució",
+    "does": "Veure què ha fet una execució i què està esperant."
+   },
+   "taf_check": {
+    "name": "Comprovar un taf",
+    "does": "Trobar què ha fallat en les darreres execucions d'un taf, i el pas següent. No crida cap app."
+   },
+   "taf_estimate": {
+    "name": "Estimar els crèdits d'un taf",
+    "does": "Dir què és probable que un taf faci servir en un mes, a partir dels registres, abans que l'aprovis. No crida cap app."
+   },
+   "taf_dial": {
+    "name": "Preparar un canvi",
+    "does": "Escriure la propera versió d'un taf: què l'inicia, els seus passos, on van els resultats. Res no s'executa des d'un esborrany."
+   },
+   "version_try": {
+    "name": "Provar una versió",
+    "does": "Executar una versió com una prova que no envia res a les teves apps."
+   },
+   "taf_labels": {
+    "name": "Etiquetar taf",
+    "does": "Posar etiquetes als teus taf, com Diners o Clients, per poder filtrar la llista. Una etiqueta és només un nom: no canvia res del que un taf pot fer."
+   },
+   "run_stop": {
+    "name": "Aturar una execució",
+    "does": "Aturar l'execució d'un taf. Tot el que t'hi esperava es retira."
+   },
+   "taf_pause": {
+    "name": "Pausar una programació",
+    "does": "Pausar la programació d'un taf."
+   },
+   "taf_task": {
+    "name": "Donar una tasca a un taf",
+    "does": "Passar a un taf una tasca o un missatge. El taf treballa sota la seva pròpia Card."
+   },
+   "taf_resume": {
+    "name": "Reprendre una programació",
+    "does": "Reprendre la programació pausada d'un taf. Mai no aixeca una aturada."
+   },
+   "version_install": {
+    "name": "Instal·lar una versió",
+    "does": "Posar una versió en marxa."
+   },
+   "taf_results": {
+    "name": "Triar on van els resultats",
+    "does": "Definir on van els resultats d'un taf."
+   }
+  }
+ },
+ "el": {
+  "line": "Ο Coach μπορεί να βλέπει τα tafs σας, να τα ελέγχει και να συντάσσει αλλαγές. Για οτιδήποτε άλλο, σας ρωτά πρώτα.",
+  "tools": {
+   "tafs_state": {
+    "name": "Προβολή των tafs σας",
+    "does": "Ανάγνωση του πώς έχει ρυθμιστεί κάθε taf, των εκδόσεών του και των ανοιχτών εκτελέσεών του."
+   },
+   "taf_run": {
+    "name": "Ανάγνωση μιας εκτέλεσης",
+    "does": "Προβολή του τι έκανε μια εκτέλεση και τι περιμένει."
+   },
+   "taf_check": {
+    "name": "Έλεγχος ενός taf",
+    "does": "Εύρεση του τι απέτυχε στις τελευταίες εκτελέσεις ενός taf, και του επόμενου βήματος. Δεν καλεί καμία εφαρμογή."
+   },
+   "taf_estimate": {
+    "name": "Εκτίμηση των μονάδων ενός taf",
+    "does": "Εκτίμηση του τι θα χρησιμοποιήσει πιθανότατα ένα taf σε έναν μήνα, από τα αρχεία, πριν το εγκρίνετε. Δεν καλεί καμία εφαρμογή."
+   },
+   "taf_dial": {
+    "name": "Σύνταξη μιας αλλαγής",
+    "does": "Σύνταξη της επόμενης έκδοσης ενός taf: τι το ξεκινά, τα βήματά του, πού πηγαίνουν τα αποτελέσματα. Τίποτα δεν εκτελείται από ένα προσχέδιο."
+   },
+   "version_try": {
+    "name": "Δοκιμή μιας έκδοσης",
+    "does": "Εκτέλεση μιας έκδοσης ως δοκιμή που δεν στέλνει τίποτα στις εφαρμογές σας."
+   },
+   "taf_labels": {
+    "name": "Ετικέτες σε tafs",
+    "does": "Τοποθέτηση ετικετών στα tafs σας, όπως Χρήματα ή Πελάτες, ώστε να φιλτράρετε τη λίστα. Μια ετικέτα είναι μόνο ένα όνομα: δεν αλλάζει τίποτα από όσα μπορεί να κάνει ένα taf."
+   },
+   "run_stop": {
+    "name": "Διακοπή μιας εκτέλεσης",
+    "does": "Διακοπή της εκτέλεσης ενός taf. Ό,τι σας περίμενε σε αυτήν αποσύρεται."
+   },
+   "taf_pause": {
+    "name": "Παύση ενός προγράμματος",
+    "does": "Παύση του προγράμματος ενός taf."
+   },
+   "taf_task": {
+    "name": "Ανάθεση εργασίας σε ένα taf",
+    "does": "Παράδοση μιας εργασίας ή ενός μηνύματος σε ένα taf. Το taf δουλεύει με τη δική του Card."
+   },
+   "taf_resume": {
+    "name": "Συνέχιση ενός προγράμματος",
+    "does": "Συνέχιση του προγράμματος ενός taf που είναι σε παύση. Δεν αίρει ποτέ μια αναστολή."
+   },
+   "version_install": {
+    "name": "Εγκατάσταση μιας έκδοσης",
+    "does": "Ενεργοποίηση μιας έκδοσης."
+   },
+   "taf_results": {
+    "name": "Επιλογή του πού πηγαίνουν τα αποτελέσματα",
+    "does": "Ορισμός του πού πηγαίνουν τα αποτελέσματα ενός taf."
+   }
+  }
+ },
+ "hi": {
+  "line": "Coach आपके taf देख सकता है, उनकी जाँच कर सकता है और बदलावों का मसौदा बना सकता है। इससे ज़्यादा किसी भी चीज़ के लिए, वह पहले आपसे पूछता है।",
+  "tools": {
+   "tafs_state": {
+    "name": "अपने taf देखें",
+    "does": "हर taf कैसे सेट है, उसके संस्करण और उसके खुले रन पढ़ना।"
+   },
+   "taf_run": {
+    "name": "एक रन पढ़ें",
+    "does": "देखना कि एक रन ने क्या किया और वह किसका इंतज़ार कर रहा है।"
+   },
+   "taf_check": {
+    "name": "एक taf जाँचें",
+    "does": "किसी taf के हाल के रन में क्या विफल हुआ, और अगला कदम ढूँढना। यह कोई ऐप नहीं बुलाता।"
+   },
+   "taf_estimate": {
+    "name": "एक taf के क्रेडिट का अनुमान लगाएँ",
+    "does": "आपके स्वीकृत करने से पहले, रिकॉर्ड से बताना कि एक taf महीने में लगभग कितना उपयोग करेगा। यह कोई ऐप नहीं बुलाता।"
+   },
+   "taf_dial": {
+    "name": "बदलाव का मसौदा बनाएँ",
+    "does": "किसी taf का अगला संस्करण लिखना: उसे क्या शुरू करता है, उसके कदम, नतीजे कहाँ जाते हैं। मसौदे से कुछ भी नहीं चलता।"
+   },
+   "version_try": {
+    "name": "एक संस्करण आज़माएँ",
+    "does": "किसी संस्करण को ऐसे परीक्षण के रूप में चलाना जो आपके ऐप में कुछ नहीं भेजता।"
+   },
+   "taf_labels": {
+    "name": "taf पर लेबल लगाएँ",
+    "does": "अपने taf पर पैसा या ग्राहक जैसे लेबल लगाना, ताकि आप सूची छाँट सकें। लेबल सिर्फ़ एक नाम है: यह कुछ नहीं बदलता कि taf क्या कर सकता है।"
+   },
+   "run_stop": {
+    "name": "एक रन रोकें",
+    "does": "किसी taf का रन रोकना। उसमें आपका इंतज़ार कर रही हर चीज़ वापस ले ली जाती है।"
+   },
+   "taf_pause": {
+    "name": "शेड्यूल रोकें",
+    "does": "किसी taf का शेड्यूल रोकना।"
+   },
+   "taf_task": {
+    "name": "taf को काम दें",
+    "does": "किसी taf को काम या संदेश सौंपना। taf अपने ही Card के तहत काम करता है।"
+   },
+   "taf_resume": {
+    "name": "शेड्यूल फिर शुरू करें",
+    "does": "किसी taf का रुका हुआ शेड्यूल फिर शुरू करना। यह कभी कोई रोक नहीं हटाता।"
+   },
+   "version_install": {
+    "name": "एक संस्करण इंस्टॉल करें",
+    "does": "किसी संस्करण को चालू करना।"
+   },
+   "taf_results": {
+    "name": "चुनें कि नतीजे कहाँ जाएँ",
+    "does": "तय करना कि किसी taf के नतीजे कहाँ जाते हैं।"
+   }
+  }
+ },
+ "hy": {
+  "line": "Coach-ը կարող է տեսնել ձեր taf-երը, ստուգել դրանք և նախագծել փոփոխություններ։ Ցանկացած այլ բանի համար նախ հարցնում է ձեզ։",
+  "tools": {
+   "tafs_state": {
+    "name": "Տեսնել ձեր taf-երը",
+    "does": "Կարդալ, թե ինչպես է կարգավորված յուրաքանչյուր taf, դրա տարբերակները և բաց գործարկումները։"
+   },
+   "taf_run": {
+    "name": "Կարդալ գործարկումը",
+    "does": "Տեսնել, թե ինչ արեց մեկ գործարկումը և ինչի է սպասում։"
+   },
+   "taf_check": {
+    "name": "Ստուգել taf-ը",
+    "does": "Գտնել, թե ինչը ձախողվեց taf-ի վերջին գործարկումներում, և հաջորդ քայլը։ Այն ոչ մի հավելված չի կանչում։"
+   },
+   "taf_estimate": {
+    "name": "Գնահատել taf-ի կրեդիտները",
+    "does": "Նախքան ձեր հաստատումը, գրառումներից ասել, թե taf-ը մեկ ամսում հավանաբար որքան կօգտագործի։ Այն ոչ մի հավելված չի կանչում։"
+   },
+   "taf_dial": {
+    "name": "Նախագծել փոփոխություն",
+    "does": "Գրել taf-ի հաջորդ տարբերակը՝ ինչն է այն սկսում, դրա քայլերը, ուր են գնում արդյունքները։ Նախագծից ոչինչ չի գործարկվում։"
+   },
+   "version_try": {
+    "name": "Փորձել տարբերակը",
+    "does": "Գործարկել տարբերակը որպես փորձ, որը ձեր հավելվածներին ոչինչ չի ուղարկում։"
+   },
+   "taf_labels": {
+    "name": "Պիտակավորել taf-երը",
+    "does": "Ձեր taf-երին պիտակներ դնել, օրինակ՝ Գումար կամ Հաճախորդներ, որպեսզի կարողանաք զտել ցանկը։ Պիտակը միայն անուն է. այն ոչինչ չի փոխում այն բանում, ինչ taf-ը կարող է անել։"
+   },
+   "run_stop": {
+    "name": "Կանգնեցնել գործարկումը",
+    "does": "Կանգնեցնել taf-ի գործարկումը։ Դրանում ձեզ սպասող ամեն ինչ հետ է կանչվում։"
+   },
+   "taf_pause": {
+    "name": "Դադարեցնել ժամանակացույցը",
+    "does": "Դադարեցնել taf-ի ժամանակացույցը։"
+   },
+   "taf_task": {
+    "name": "Առաջադրանք տալ taf-ին",
+    "does": "Taf-ին հանձնել առաջադրանք կամ հաղորդագրություն։ Taf-ն աշխատում է իր սեփական Card-ի ներքո։"
+   },
+   "taf_resume": {
+    "name": "Վերսկսել ժամանակացույցը",
+    "does": "Վերսկսել taf-ի դադարեցված ժամանակացույցը։ Այն երբեք չի հանում կանգառը։"
+   },
+   "version_install": {
+    "name": "Տեղադրել տարբերակը",
+    "does": "Գործարկել տարբերակը։"
+   },
+   "taf_results": {
+    "name": "Ընտրել, թե ուր են գնում արդյունքները",
+    "does": "Սահմանել, թե ուր են գնում taf-ի արդյունքները։"
+   }
+  }
+ },
+ "ka": {
+  "line": "Coach-ს შეუძლია დაინახოს თქვენი taf-ები, შეამოწმოს ისინი და მოამზადოს ცვლილებების პროექტი. ყველაფერ დანარჩენზე ჯერ თქვენ გეკითხებათ.",
+  "tools": {
+   "tafs_state": {
+    "name": "თქვენი taf-ების ნახვა",
+    "does": "იმის წაკითხვა, თუ როგორ არის მოწყობილი თითოეული taf, მისი ვერსიები და ღია გაშვებები."
+   },
+   "taf_run": {
+    "name": "გაშვების წაკითხვა",
+    "does": "იმის ნახვა, თუ რა გააკეთა ერთმა გაშვებამ და რას ელოდება."
+   },
+   "taf_check": {
+    "name": "taf-ის შემოწმება",
+    "does": "იმის პოვნა, თუ რა ჩავარდა taf-ის ბოლო გაშვებებში, და შემდეგი ნაბიჯი. არცერთ აპს არ იძახებს."
+   },
+   "taf_estimate": {
+    "name": "taf-ის კრედიტების შეფასება",
+    "does": "თქვენს დამტკიცებამდე, ჩანაწერებიდან თქმა, თუ რამდენს გამოიყენებს taf სავარაუდოდ ერთ თვეში. არცერთ აპს არ იძახებს."
+   },
+   "taf_dial": {
+    "name": "ცვლილების პროექტი",
+    "does": "taf-ის შემდეგი ვერსიის დაწერა: რა იწყებს მას, მისი ნაბიჯები, სად მიდის შედეგები. პროექტიდან არაფერი ეშვება."
+   },
+   "version_try": {
+    "name": "ვერსიის გამოცდა",
+    "does": "ვერსიის გაშვება საცდელად, რომელიც თქვენს აპებს არაფერს უგზავნის."
+   },
+   "taf_labels": {
+    "name": "taf-ების მონიშვნა",
+    "does": "თქვენს taf-ებზე იარლიყების დადება, მაგალითად ფული ან კლიენტები, რათა სიის გაფილტვრა შეძლოთ. იარლიყი მხოლოდ სახელია: არაფერს ცვლის იმაში, რისი გაკეთებაც taf-ს შეუძლია."
+   },
+   "run_stop": {
+    "name": "გაშვების შეჩერება",
+    "does": "taf-ის გაშვების შეჩერება. ყველაფერი, რაც მასში თქვენ გელოდებათ, უკან ითხოვება."
+   },
+   "taf_pause": {
+    "name": "განრიგის დაპაუზება",
+    "does": "taf-ის განრიგის დაპაუზება."
+   },
+   "taf_task": {
+    "name": "taf-ისთვის დავალების მიცემა",
+    "does": "taf-ისთვის დავალების ან შეტყობინების გადაცემა. taf მუშაობს საკუთარი Card-ის ფარგლებში."
+   },
+   "taf_resume": {
+    "name": "განრიგის განახლება",
+    "does": "taf-ის დაპაუზებული განრიგის განახლება. შეჩერებას არასოდეს ხსნის."
+   },
+   "version_install": {
+    "name": "ვერსიის დაყენება",
+    "does": "ვერსიის ამოქმედება."
+   },
+   "taf_results": {
+    "name": "შედეგების მიმართულების არჩევა",
+    "does": "იმის დაყენება, თუ სად მიდის taf-ის შედეგები."
+   }
+  }
+ },
+ "km": {
+  "line": "Coach អាចមើល taf របស់អ្នក ពិនិត្យពួកវា និងរៀបចំសេចក្តីព្រាងនៃការផ្លាស់ប្តូរ។ សម្រាប់អ្វីផ្សេងទៀត វាសួរអ្នកជាមុន។",
+  "tools": {
+   "tafs_state": {
+    "name": "មើល taf របស់អ្នក",
+    "does": "អានពីរបៀបដែល taf នីមួយៗត្រូវបានរៀបចំ កំណែរបស់វា និងការដំណើរការដែលកំពុងបើក។"
+   },
+   "taf_run": {
+    "name": "អានការដំណើរការមួយ",
+    "does": "មើលថាការដំណើរការមួយបានធ្វើអ្វី និងកំពុងរង់ចាំអ្វី។"
+   },
+   "taf_check": {
+    "name": "ពិនិត្យ taf មួយ",
+    "does": "ស្វែងរកអ្វីដែលបរាជ័យក្នុងការដំណើរការចុងក្រោយរបស់ taf មួយ និងជំហានបន្ទាប់។ វាមិនហៅកម្មវិធីណាមួយទេ។"
+   },
+   "taf_estimate": {
+    "name": "ប៉ាន់ស្មានក្រេឌីតរបស់ taf មួយ",
+    "does": "ប្រាប់ពីអ្វីដែល taf មួយទំនងជានឹងប្រើក្នុងមួយខែ ពីកំណត់ត្រា មុនពេលអ្នកយល់ព្រម។ វាមិនហៅកម្មវិធីណាមួយទេ។"
+   },
+   "taf_dial": {
+    "name": "ព្រាងការផ្លាស់ប្តូរ",
+    "does": "សរសេរកំណែបន្ទាប់របស់ taf មួយ៖ អ្វីដែលចាប់ផ្តើមវា ជំហានរបស់វា កន្លែងដែលលទ្ធផលទៅ។ គ្មានអ្វីដំណើរការពីសេចក្តីព្រាងទេ។"
+   },
+   "version_try": {
+    "name": "សាកល្បងកំណែមួយ",
+    "does": "ដំណើរការកំណែមួយជាការសាកល្បងដែលមិនផ្ញើអ្វីទៅកម្មវិធីរបស់អ្នកទេ។"
+   },
+   "taf_labels": {
+    "name": "ដាក់ស្លាកលើ taf",
+    "does": "ដាក់ស្លាកលើ taf របស់អ្នក ដូចជា លុយ ឬ អតិថិជន ដើម្បីឱ្យអ្នកអាចតម្រងបញ្ជី។ ស្លាកគ្រាន់តែជាឈ្មោះ៖ វាមិនផ្លាស់ប្តូរអ្វីដែល taf អាចធ្វើបានទេ។"
+   },
+   "run_stop": {
+    "name": "បញ្ឈប់ការដំណើរការមួយ",
+    "does": "បញ្ឈប់ការដំណើរការរបស់ taf មួយ។ អ្វីៗក្នុងនោះដែលកំពុងរង់ចាំអ្នកត្រូវបានដកចេញ។"
+   },
+   "taf_pause": {
+    "name": "ផ្អាកកាលវិភាគ",
+    "does": "ផ្អាកកាលវិភាគរបស់ taf មួយ។"
+   },
+   "taf_task": {
+    "name": "ផ្តល់កិច្ចការដល់ taf មួយ",
+    "does": "ប្រគល់កិច្ចការ ឬសារមួយដល់ taf មួយ។ taf ធ្វើការក្រោម Card ផ្ទាល់ខ្លួនរបស់វា។"
+   },
+   "taf_resume": {
+    "name": "បន្តកាលវិភាគ",
+    "does": "បន្តកាលវិភាគដែលបានផ្អាករបស់ taf មួយ។ វាមិនដែលលើកការបញ្ឈប់ទេ។"
+   },
+   "version_install": {
+    "name": "ដំឡើងកំណែមួយ",
+    "does": "ដាក់កំណែមួយឱ្យដំណើរការ។"
+   },
+   "taf_results": {
+    "name": "ជ្រើសរើសកន្លែងដែលលទ្ធផលទៅ",
+    "does": "កំណត់កន្លែងដែលលទ្ធផលរបស់ taf មួយទៅ។"
+   }
+  }
+ },
+ "lo": {
+  "line": "Coach ສາມາດເບິ່ງ taf ຂອງທ່ານ, ກວດພວກມັນ ແລະ ຮ່າງການປ່ຽນແປງໄດ້. ສຳລັບສິ່ງອື່ນໃດ, ມັນຈະຖາມທ່ານກ່ອນ.",
+  "tools": {
+   "tafs_state": {
+    "name": "ເບິ່ງ taf ຂອງທ່ານ",
+    "does": "ອ່ານວ່າແຕ່ລະ taf ຖືກຕັ້ງຄ່າແນວໃດ, ລຸ້ນຂອງມັນ ແລະ ການແລ່ນທີ່ເປີດຢູ່."
+   },
+   "taf_run": {
+    "name": "ອ່ານການແລ່ນ",
+    "does": "ເບິ່ງວ່າການແລ່ນໜຶ່ງໄດ້ເຮັດຫຍັງ ແລະ ກຳລັງລໍຖ້າຫຍັງ."
+   },
+   "taf_check": {
+    "name": "ກວດ taf",
+    "does": "ຊອກຫາວ່າຫຍັງລົ້ມເຫຼວໃນການແລ່ນຫຼ້າສຸດຂອງ taf, ແລະ ຂັ້ນຕອນຕໍ່ໄປ. ມັນບໍ່ເອີ້ນແອັບໃດເລີຍ."
+   },
+   "taf_estimate": {
+    "name": "ປະເມີນເຄຣດິດຂອງ taf",
+    "does": "ບອກວ່າ taf ໜຶ່ງອາດຈະໃຊ້ເທົ່າໃດໃນໜຶ່ງເດືອນ, ຈາກບັນທຶກ, ກ່ອນທີ່ທ່ານຈະອະນຸມັດ. ມັນບໍ່ເອີ້ນແອັບໃດເລີຍ."
+   },
+   "taf_dial": {
+    "name": "ຮ່າງການປ່ຽນແປງ",
+    "does": "ຂຽນລຸ້ນຕໍ່ໄປຂອງ taf: ຫຍັງເລີ່ມມັນ, ຂັ້ນຕອນຂອງມັນ, ຜົນລັບໄປໃສ. ບໍ່ມີຫຍັງແລ່ນຈາກຮ່າງ."
+   },
+   "version_try": {
+    "name": "ລອງລຸ້ນ",
+    "does": "ແລ່ນລຸ້ນໜຶ່ງເປັນການທົດລອງທີ່ບໍ່ສົ່ງຫຍັງໄປຫາແອັບຂອງທ່ານ."
+   },
+   "taf_labels": {
+    "name": "ຕິດປ້າຍ taf",
+    "does": "ຕິດປ້າຍໃສ່ taf ຂອງທ່ານ, ເຊັ່ນ ເງິນ ຫຼື ລູກຄ້າ, ເພື່ອໃຫ້ທ່ານກັ່ນຕອງລາຍການໄດ້. ປ້າຍເປັນພຽງຊື່: ມັນບໍ່ປ່ຽນສິ່ງທີ່ taf ສາມາດເຮັດໄດ້."
+   },
+   "run_stop": {
+    "name": "ຢຸດການແລ່ນ",
+    "does": "ຢຸດການແລ່ນຂອງ taf. ສິ່ງໃດໃນນັ້ນທີ່ລໍຖ້າທ່ານຈະຖືກຖອນອອກ."
+   },
+   "taf_pause": {
+    "name": "ຢຸດຕາຕະລາງຊົ່ວຄາວ",
+    "does": "ຢຸດຕາຕະລາງຂອງ taf ຊົ່ວຄາວ."
+   },
+   "taf_task": {
+    "name": "ມອບໜ້າວຽກໃຫ້ taf",
+    "does": "ມອບໜ້າວຽກ ຫຼື ຂໍ້ຄວາມໃຫ້ taf. taf ເຮັດວຽກພາຍໃຕ້ Card ຂອງຕົນເອງ."
+   },
+   "taf_resume": {
+    "name": "ສືບຕໍ່ຕາຕະລາງ",
+    "does": "ສືບຕໍ່ຕາຕະລາງທີ່ຢຸດຊົ່ວຄາວຂອງ taf. ມັນບໍ່ເຄີຍຍົກເລີກການຢຸດ."
+   },
+   "version_install": {
+    "name": "ຕິດຕັ້ງລຸ້ນ",
+    "does": "ເປີດໃຊ້ລຸ້ນໜຶ່ງ."
+   },
+   "taf_results": {
+    "name": "ເລືອກບ່ອນທີ່ຜົນລັບໄປ",
+    "does": "ກຳນົດບ່ອນທີ່ຜົນລັບຂອງ taf ໄປ."
+   }
+  }
+ },
+ "mk": {
+  "line": "Coach може да ги гледа вашите tafови, да ги проверува и да подготвува нацрти за промени. За сè друго, прво ве прашува вас.",
+  "tools": {
+   "tafs_state": {
+    "name": "Гледање на вашите tafови",
+    "does": "Читање како е поставен секој taf, неговите верзии и отворените извршувања."
+   },
+   "taf_run": {
+    "name": "Читање на извршување",
+    "does": "Гледање што направило едно извршување и што чека."
+   },
+   "taf_check": {
+    "name": "Проверка на taf",
+    "does": "Наоѓање што не успеало во последните извршувања на еден taf, и следниот чекор. Не повикува ниту една апликација."
+   },
+   "taf_estimate": {
+    "name": "Проценка на кредитите на taf",
+    "does": "Кажување колку веројатно ќе потроши еден taf за еден месец, од записите, пред да го одобрите. Не повикува ниту една апликација."
+   },
+   "taf_dial": {
+    "name": "Нацрт за промена",
+    "does": "Пишување на следната верзија на еден taf: што го започнува, неговите чекори, каде одат резултатите. Ништо не се извршува од нацрт."
+   },
+   "version_try": {
+    "name": "Пробување верзија",
+    "does": "Извршување на верзија како проба што не испраќа ништо до вашите апликации."
+   },
+   "taf_labels": {
+    "name": "Ознаки на tafови",
+    "does": "Ставање ознаки на вашите tafови, како Пари или Клиенти, за да можете да ја филтрирате листата. Ознаката е само име: не менува ништо од она што taf смее да прави."
+   },
+   "run_stop": {
+    "name": "Запирање на извршување",
+    "does": "Запирање на извршувањето на еден taf. Сè во него што ве чека се повлекува."
+   },
+   "taf_pause": {
+    "name": "Паузирање на распоред",
+    "does": "Паузирање на распоредот на еден taf."
+   },
+   "taf_task": {
+    "name": "Задача за taf",
+    "does": "Предавање задача или порака на еден taf. Taf работи според својата Card."
+   },
+   "taf_resume": {
+    "name": "Продолжување на распоред",
+    "does": "Продолжување на паузираниот распоред на еден taf. Никогаш не крева запирање."
+   },
+   "version_install": {
+    "name": "Инсталирање верзија",
+    "does": "Пуштање верзија во употреба."
+   },
+   "taf_results": {
+    "name": "Избор каде одат резултатите",
+    "does": "Поставување каде одат резултатите на еден taf."
+   }
+  }
+ },
+ "mn": {
+  "line": "Coach таны taf-уудыг харж, шалгаж, өөрчлөлтийн төсөл бэлтгэж чадна. Үүнээс өөр бүх зүйлд эхлээд танаас асууна.",
+  "tools": {
+   "tafs_state": {
+    "name": "Таны taf-уудыг харах",
+    "does": "Taf бүр хэрхэн тохируулагдсан, түүний хувилбарууд болон нээлттэй ажиллагааг унших."
+   },
+   "taf_run": {
+    "name": "Ажиллагааг унших",
+    "does": "Нэг ажиллагаа юу хийсэн, юуг хүлээж байгааг харах."
+   },
+   "taf_check": {
+    "name": "Taf шалгах",
+    "does": "Taf-ын сүүлийн ажиллагаанд юу амжилтгүй болсон, дараагийн алхмыг олох. Ямар ч апп дууддаггүй."
+   },
+   "taf_estimate": {
+    "name": "Taf-ын кредитийг тооцоолох",
+    "does": "Таныг батлахаас өмнө бүртгэлээс taf нэг сард ойролцоогоор хэр их ашиглахыг хэлэх. Ямар ч апп дууддаггүй."
+   },
+   "taf_dial": {
+    "name": "Өөрчлөлтийн төсөл",
+    "does": "Taf-ын дараагийн хувилбарыг бичих: юу эхлүүлэх, алхмууд, үр дүн хаашаа очих. Төслөөс юу ч ажиллахгүй."
+   },
+   "version_try": {
+    "name": "Хувилбар туршиж үзэх",
+    "does": "Хувилбарыг таны апп руу юу ч илгээхгүй туршилт болгон ажиллуулах."
+   },
+   "taf_labels": {
+    "name": "Taf-уудад шошго тавих",
+    "does": "Жагсаалтаа шүүж болохын тулд taf-уудад Мөнгө эсвэл Харилцагчид гэх мэт шошго тавих. Шошго бол зөвхөн нэр: taf-ын хийж болох зүйлийг юу ч өөрчлөхгүй."
+   },
+   "run_stop": {
+    "name": "Ажиллагааг зогсоох",
+    "does": "Taf-ын ажиллагааг зогсоох. Түүнд таныг хүлээж буй бүх зүйл буцаагдана."
+   },
+   "taf_pause": {
+    "name": "Хуваарийг түр зогсоох",
+    "does": "Taf-ын хуваарийг түр зогсоох."
+   },
+   "taf_task": {
+    "name": "Taf-д даалгавар өгөх",
+    "does": "Taf-д даалгавар эсвэл мессеж хүлээлгэн өгөх. Taf өөрийн Card-ын дагуу ажиллана."
+   },
+   "taf_resume": {
+    "name": "Хуваарийг үргэлжлүүлэх",
+    "does": "Taf-ын түр зогсоосон хуваарийг үргэлжлүүлэх. Зогсоолтыг хэзээ ч цуцлахгүй."
+   },
+   "version_install": {
+    "name": "Хувилбар суулгах",
+    "does": "Хувилбарыг идэвхжүүлэх."
+   },
+   "taf_results": {
+    "name": "Үр дүн хаашаа очихыг сонгох",
+    "does": "Taf-ын үр дүн хаашаа очихыг тохируулах."
+   }
+  }
+ },
+ "ne": {
+  "line": "Coach ले तपाईंका taf हेर्न, जाँच गर्न र परिवर्तनको मस्यौदा बनाउन सक्छ। यसभन्दा बढी कुनै पनि कुराका लागि, यसले पहिले तपाईंलाई सोध्छ।",
+  "tools": {
+   "tafs_state": {
+    "name": "आफ्ना taf हेर्नुहोस्",
+    "does": "हरेक taf कसरी सेट गरिएको छ, यसका संस्करण र खुला रनहरू पढ्ने।"
+   },
+   "taf_run": {
+    "name": "एउटा रन पढ्नुहोस्",
+    "does": "एउटा रनले के गर्‍यो र केको प्रतीक्षामा छ भनी हेर्ने।"
+   },
+   "taf_check": {
+    "name": "एउटा taf जाँच्नुहोस्",
+    "does": "कुनै taf का पछिल्ला रनमा के असफल भयो, र अर्को कदम पत्ता लगाउने। यसले कुनै एप बोलाउँदैन।"
+   },
+   "taf_estimate": {
+    "name": "एउटा taf को क्रेडिट अनुमान गर्नुहोस्",
+    "does": "तपाईंले स्वीकृत गर्नुअघि, रेकर्डबाट, एउटा taf ले एक महिनामा सम्भवतः कति प्रयोग गर्छ भन्ने। यसले कुनै एप बोलाउँदैन।"
+   },
+   "taf_dial": {
+    "name": "परिवर्तनको मस्यौदा बनाउनुहोस्",
+    "does": "कुनै taf को अर्को संस्करण लेख्ने: यसलाई के सुरु गर्छ, यसका कदम, नतिजा कहाँ जान्छ। मस्यौदाबाट केही पनि चल्दैन।"
+   },
+   "version_try": {
+    "name": "एउटा संस्करण प्रयास गर्नुहोस्",
+    "does": "एउटा संस्करणलाई तपाईंका एपमा केही नपठाउने परीक्षणका रूपमा चलाउने।"
+   },
+   "taf_labels": {
+    "name": "taf मा लेबल लगाउनुहोस्",
+    "does": "सूची छान्न सकियोस् भनी आफ्ना taf मा पैसा वा ग्राहक जस्ता लेबल लगाउने। लेबल केवल एउटा नाम हो: यसले taf ले गर्न सक्ने कुनै कुरा बदल्दैन।"
+   },
+   "run_stop": {
+    "name": "एउटा रन रोक्नुहोस्",
+    "does": "कुनै taf को रन रोक्ने। त्यसमा तपाईंलाई पर्खिरहेका सबै कुरा फिर्ता लिइन्छन्।"
+   },
+   "taf_pause": {
+    "name": "तालिका रोक्नुहोस्",
+    "does": "कुनै taf को तालिका रोक्ने।"
+   },
+   "taf_task": {
+    "name": "taf लाई काम दिनुहोस्",
+    "does": "कुनै taf लाई काम वा सन्देश सुम्पने। taf आफ्नै Card अन्तर्गत काम गर्छ।"
+   },
+   "taf_resume": {
+    "name": "तालिका फेरि सुरु गर्नुहोस्",
+    "does": "कुनै taf को रोकिएको तालिका फेरि सुरु गर्ने। यसले कहिल्यै रोक हटाउँदैन।"
+   },
+   "version_install": {
+    "name": "एउटा संस्करण स्थापना गर्नुहोस्",
+    "does": "एउटा संस्करण चालु गर्ने।"
+   },
+   "taf_results": {
+    "name": "नतिजा कहाँ जान्छ छान्नुहोस्",
+    "does": "कुनै taf को नतिजा कहाँ जान्छ भनी तोक्ने।"
+   }
+  }
+ },
+ "sq": {
+  "line": "Coach mund të shohë tafs-et tuaja, t'i kontrollojë dhe të përgatisë ndryshime. Për çdo gjë tjetër, ju pyet së pari juve.",
+  "tools": {
+   "tafs_state": {
+    "name": "Shikoni tafs-et tuaja",
+    "does": "Lexon si është ngritur çdo taf, versionet e tij dhe ekzekutimet e hapura."
+   },
+   "taf_run": {
+    "name": "Lexoni një ekzekutim",
+    "does": "Shikon çfarë bëri një ekzekutim dhe çfarë pret."
+   },
+   "taf_check": {
+    "name": "Kontrolloni një taf",
+    "does": "Gjen çfarë dështoi në ekzekutimet e fundit të një tafi, dhe hapin tjetër. Nuk thërret asnjë aplikacion."
+   },
+   "taf_estimate": {
+    "name": "Vlerësoni kreditet e një tafi",
+    "does": "Thotë sa ka gjasë të përdorë një taf në një muaj, nga të dhënat, para se ta miratoni. Nuk thërret asnjë aplikacion."
+   },
+   "taf_dial": {
+    "name": "Përgatitni një ndryshim",
+    "does": "Shkruan versionin e ardhshëm të një tafi: çfarë e nis, hapat e tij, ku shkojnë rezultatet. Asgjë nuk ekzekutohet nga një draft."
+   },
+   "version_try": {
+    "name": "Provoni një version",
+    "does": "Ekzekuton një version si provë që nuk dërgon asgjë në aplikacionet tuaja."
+   },
+   "taf_labels": {
+    "name": "Etiketoni tafs-et",
+    "does": "Vendos etiketa te tafs-et tuaja, si Para ose Klientë, që të mund ta filtroni listën. Një etiketë është vetëm një emër: nuk ndryshon asgjë nga ç'mund të bëjë një taf."
+   },
+   "run_stop": {
+    "name": "Ndaloni një ekzekutim",
+    "does": "Ndalon ekzekutimin e një tafi. Çdo gjë në të që ju pret tërhiqet."
+   },
+   "taf_pause": {
+    "name": "Pezulloni një orar",
+    "does": "Pezullon orarin e një tafi."
+   },
+   "taf_task": {
+    "name": "Jepini një tafi një detyrë",
+    "does": "I jep një tafi një detyrë ose një mesazh. Tafi punon sipas Card-it të vet."
+   },
+   "taf_resume": {
+    "name": "Rifilloni një orar",
+    "does": "Rifillon orarin e pezulluar të një tafi. Nuk heq kurrë një ndalim."
+   },
+   "version_install": {
+    "name": "Instaloni një version",
+    "does": "Vë në punë një version."
+   },
+   "taf_results": {
+    "name": "Zgjidhni ku shkojnë rezultatet",
+    "does": "Cakton ku shkojnë rezultatet e një tafi."
+   }
+  }
+ },
+ "sr": {
+  "line": "Coach može da vidi vaše tafove, da ih proveri i da pripremi nacrte promena. Za sve ostalo prvo pita vas.",
+  "tools": {
+   "tafs_state": {
+    "name": "Pregled vaših tafova",
+    "does": "Čitanje kako je podešen svaki taf, njegovih verzija i otvorenih pokretanja."
+   },
+   "taf_run": {
+    "name": "Čitanje pokretanja",
+    "does": "Pregled onoga što je jedno pokretanje uradilo i šta čeka."
+   },
+   "taf_check": {
+    "name": "Provera tafa",
+    "does": "Pronalaženje onoga što nije uspelo u poslednjim pokretanjima tafa, i sledećeg koraka. Ne poziva nijednu aplikaciju."
+   },
+   "taf_estimate": {
+    "name": "Procena kredita tafa",
+    "does": "Procena koliko će taf verovatno potrošiti za mesec dana, na osnovu zapisa, pre nego što ga odobrite. Ne poziva nijednu aplikaciju."
+   },
+   "taf_dial": {
+    "name": "Nacrt promene",
+    "does": "Pisanje sledeće verzije tafa: šta ga pokreće, njegovi koraci, kuda idu rezultati. Ništa se ne pokreće iz nacrta."
+   },
+   "version_try": {
+    "name": "Probanje verzije",
+    "does": "Pokretanje verzije kao probe koja ništa ne šalje vašim aplikacijama."
+   },
+   "taf_labels": {
+    "name": "Oznake tafova",
+    "does": "Stavljanje oznaka na vaše tafove, kao što su Novac ili Klijenti, da biste mogli da filtrirate listu. Oznaka je samo ime: ne menja ništa od onoga što taf sme da radi."
+   },
+   "run_stop": {
+    "name": "Zaustavljanje pokretanja",
+    "does": "Zaustavljanje pokretanja tafa. Sve u njemu što čeka na vas se povlači."
+   },
+   "taf_pause": {
+    "name": "Pauziranje rasporeda",
+    "does": "Pauziranje rasporeda tafa."
+   },
+   "taf_task": {
+    "name": "Zadatak za taf",
+    "does": "Predavanje zadatka ili poruke tafu. Taf radi u okviru svog Carda."
+   },
+   "taf_resume": {
+    "name": "Nastavak rasporeda",
+    "does": "Nastavak pauziranog rasporeda tafa. Nikada ne ukida zaustavljanje."
+   },
+   "version_install": {
+    "name": "Instaliranje verzije",
+    "does": "Puštanje verzije u rad."
+   },
+   "taf_results": {
+    "name": "Izbor kuda idu rezultati",
+    "does": "Podešavanje kuda idu rezultati tafa."
+   }
+  }
+ },
+ "tk": {
+  "line": "Coach siziň tafs-laryňyzy görüp, barlap we üýtgetmeleriň taslamasyny taýýarlap bilýär. Başga islendik zat üçin ilki sizden soraýar.",
+  "tools": {
+   "tafs_state": {
+    "name": "Tafs-laryňyzy görmek",
+    "does": "Her taf-yň nähili sazlanandygyny, onuň wersiýalaryny we açyk işleýişlerini okamak."
+   },
+   "taf_run": {
+    "name": "Işleýşi okamak",
+    "does": "Bir işleýşiň näme edendigini we nämä garaşýandygyny görmek."
+   },
+   "taf_check": {
+    "name": "Taf-y barlamak",
+    "does": "Taf-yň soňky işleýişlerinde nämäniň şowsuz bolandygyny we indiki ädimi tapmak. Hiç bir programmany çagyrmaýar."
+   },
+   "taf_estimate": {
+    "name": "Taf-yň kreditlerini çaklamak",
+    "does": "Siz tassyklamazdan öň, ýazgylardan taf-yň bir aýda takmynan näçe ulanjakdygyny aýtmak. Hiç bir programmany çagyrmaýar."
+   },
+   "taf_dial": {
+    "name": "Üýtgetmäniň taslamasy",
+    "does": "Taf-yň indiki wersiýasyny ýazmak: ony näme başlaýar, onuň ädimleri, netijeler nirä gidýär. Taslamadan hiç zat işlemeýär."
+   },
+   "version_try": {
+    "name": "Wersiýany synamak",
+    "does": "Wersiýany programmalaryňyza hiç zat ibermeýän synag hökmünde işletmek."
+   },
+   "taf_labels": {
+    "name": "Tafs-lara bellik goýmak",
+    "does": "Sanawy süzüp bilmegiňiz üçin tafs-laryňyza Pul ýa-da Müşderiler ýaly bellikler goýmak. Bellik diňe atdyr: taf-yň edip biljek zadynyň hiç birini üýtgetmeýär."
+   },
+   "run_stop": {
+    "name": "Işleýşi durdurmak",
+    "does": "Taf-yň işleýşini durdurmak. Onda size garaşýan ähli zat yzyna alynýar."
+   },
+   "taf_pause": {
+    "name": "Tertibi wagtlaýyn durdurmak",
+    "does": "Taf-yň tertibini wagtlaýyn durdurmak."
+   },
+   "taf_task": {
+    "name": "Taf-a tabşyryk bermek",
+    "does": "Taf-a tabşyryk ýa-da habar tabşyrmak. Taf öz Card-ynyň çäginde işleýär."
+   },
+   "taf_resume": {
+    "name": "Tertibi dowam etdirmek",
+    "does": "Taf-yň wagtlaýyn durdurylan tertibini dowam etdirmek. Saklamany hiç haçan aýyrmaýar."
+   },
+   "version_install": {
+    "name": "Wersiýany gurnamak",
+    "does": "Wersiýany işe girizmek."
+   },
+   "taf_results": {
+    "name": "Netijeleriň nirä gitjekdigini saýlamak",
+    "does": "Taf-yň netijeleriniň nirä gidýändigini kesgitlemek."
+   }
+  }
+ },
+ "ta": {
+  "line": "Coach உங்கள் taf-களைப் பார்க்கவும், சரிபார்க்கவும், மாற்றங்களை வரைவு செய்யவும் முடியும். இதற்கு மேல் எதற்கும், அது முதலில் உங்களைக் கேட்கும்.",
+  "tools": {
+   "tafs_state": {
+    "name": "உங்கள் taf-களைப் பாருங்கள்",
+    "does": "ஒவ்வொரு taf-உம் எப்படி அமைக்கப்பட்டுள்ளது, அதன் பதிப்புகள் மற்றும் திறந்த இயக்கங்களைப் படித்தல்."
+   },
+   "taf_run": {
+    "name": "ஒரு இயக்கத்தைப் படியுங்கள்",
+    "does": "ஒரு இயக்கம் என்ன செய்தது, எதற்காகக் காத்திருக்கிறது என்பதைப் பார்த்தல்."
+   },
+   "taf_check": {
+    "name": "ஒரு taf-ஐச் சரிபாருங்கள்",
+    "does": "ஒரு taf-இன் சமீபத்திய இயக்கங்களில் எது தோல்வியடைந்தது, அடுத்த படி என்ன என்பதைக் கண்டறிதல். இது எந்த ஆப்பையும் அழைக்காது."
+   },
+   "taf_estimate": {
+    "name": "ஒரு taf-இன் கிரெடிட்களை மதிப்பிடுங்கள்",
+    "does": "நீங்கள் ஒப்புதல் அளிப்பதற்கு முன், பதிவுகளிலிருந்து, ஒரு taf ஒரு மாதத்தில் தோராயமாக எவ்வளவு பயன்படுத்தும் என்று சொல்லுதல். இது எந்த ஆப்பையும் அழைக்காது."
+   },
+   "taf_dial": {
+    "name": "ஒரு மாற்றத்தை வரைவு செய்யுங்கள்",
+    "does": "ஒரு taf-இன் அடுத்த பதிப்பை எழுதுதல்: அதை எது தொடங்குகிறது, அதன் படிகள், முடிவுகள் எங்கு செல்கின்றன. வரைவிலிருந்து எதுவும் இயங்காது."
+   },
+   "version_try": {
+    "name": "ஒரு பதிப்பை முயற்சி செய்யுங்கள்",
+    "does": "உங்கள் ஆப்களுக்கு எதையும் அனுப்பாத சோதனையாக ஒரு பதிப்பை இயக்குதல்."
+   },
+   "taf_labels": {
+    "name": "taf-களுக்கு லேபிள் இடுங்கள்",
+    "does": "பட்டியலை வடிகட்ட, உங்கள் taf-களுக்குப் பணம் அல்லது வாடிக்கையாளர்கள் போன்ற லேபிள்களை இடுதல். லேபிள் ஒரு பெயர் மட்டுமே: ஒரு taf செய்யக்கூடியதில் எதையும் அது மாற்றாது."
+   },
+   "run_stop": {
+    "name": "ஒரு இயக்கத்தை நிறுத்துங்கள்",
+    "does": "ஒரு taf-இன் இயக்கத்தை நிறுத்துதல். அதில் உங்களுக்காகக் காத்திருக்கும் அனைத்தும் திரும்பப் பெறப்படும்."
+   },
+   "taf_pause": {
+    "name": "அட்டவணையை இடைநிறுத்துங்கள்",
+    "does": "ஒரு taf-இன் அட்டவணையை இடைநிறுத்துதல்."
+   },
+   "taf_task": {
+    "name": "ஒரு taf-க்குப் பணி கொடுங்கள்",
+    "does": "ஒரு taf-இடம் ஒரு பணியையோ செய்தியையோ ஒப்படைத்தல். taf தன் சொந்த Card-இன் கீழ் வேலை செய்யும்."
+   },
+   "taf_resume": {
+    "name": "அட்டவணையைத் தொடருங்கள்",
+    "does": "ஒரு taf-இன் இடைநிறுத்தப்பட்ட அட்டவணையைத் தொடருதல். இது ஒருபோதும் நிறுத்தத்தை நீக்காது."
+   },
+   "version_install": {
+    "name": "ஒரு பதிப்பை நிறுவுங்கள்",
+    "does": "ஒரு பதிப்பைச் செயல்பாட்டுக்குக் கொண்டுவருதல்."
+   },
+   "taf_results": {
+    "name": "முடிவுகள் எங்கு செல்லும் எனத் தேர்ந்தெடுங்கள்",
+    "does": "ஒரு taf-இன் முடிவுகள் எங்கு செல்லும் என்பதை அமைத்தல்."
+   }
+  }
+ },
+ "si": {
+  "line": "Coach හට ඔබේ taf බැලීමට, ඒවා පරීක්ෂා කිරීමට සහ වෙනස්කම් කෙටුම්පත් කිරීමට හැකිය. ඊට වඩා වැඩි ඕනෑම දෙයකට, එය පළමුව ඔබෙන් අසයි.",
+  "tools": {
+   "tafs_state": {
+    "name": "ඔබේ taf බලන්න",
+    "does": "සෑම taf එකක්ම සකසා ඇති ආකාරය, එහි අනුවාද සහ විවෘත ධාවන කියවීම."
+   },
+   "taf_run": {
+    "name": "ධාවනයක් කියවන්න",
+    "does": "එක් ධාවනයක් කළ දේ සහ එය බලාපොරොත්තු වන දේ බැලීම."
+   },
+   "taf_check": {
+    "name": "taf එකක් පරීක්ෂා කරන්න",
+    "does": "taf එකක නවතම ධාවනවල අසාර්ථක වූ දේ සහ ඊළඟ පියවර සොයා ගැනීම. එය කිසිදු යෙදුමක් කැඳවන්නේ නැත."
+   },
+   "taf_estimate": {
+    "name": "taf එකක ණය ඇස්තමේන්තු කරන්න",
+    "does": "ඔබ අනුමත කිරීමට පෙර, වාර්තා වලින්, taf එකක් මසකට බොහෝ විට භාවිත කරන ප්‍රමාණය පැවසීම. එය කිසිදු යෙදුමක් කැඳවන්නේ නැත."
+   },
+   "taf_dial": {
+    "name": "වෙනසක් කෙටුම්පත් කරන්න",
+    "does": "taf එකක ඊළඟ අනුවාදය ලිවීම: එය ආරම්භ කරන දේ, එහි පියවර, ප්‍රතිඵල යන තැන. කෙටුම්පතකින් කිසිවක් ධාවනය නොවේ."
+   },
+   "version_try": {
+    "name": "අනුවාදයක් උත්සාහ කරන්න",
+    "does": "ඔබේ යෙදුම්වලට කිසිවක් නොයවන අත්හදා බැලීමක් ලෙස අනුවාදයක් ධාවනය කිරීම."
+   },
+   "taf_labels": {
+    "name": "taf ලේබල් කරන්න",
+    "does": "ලැයිස්තුව පෙරීමට හැකි වන පරිදි, ඔබේ taf වලට මුදල් හෝ පාරිභෝගිකයින් වැනි ලේබල් දැමීම. ලේබලයක් නමක් පමණි: taf එකකට කළ හැකි කිසිවක් එය වෙනස් නොකරයි."
+   },
+   "run_stop": {
+    "name": "ධාවනයක් නවත්වන්න",
+    "does": "taf එකක ධාවනයක් නැවැත්වීම. එහි ඔබ එනතුරු බලා සිටින සියල්ල ඉවත් කෙරේ."
+   },
+   "taf_pause": {
+    "name": "කාලසටහනක් විරාම කරන්න",
+    "does": "taf එකක කාලසටහන විරාම කිරීම."
+   },
+   "taf_task": {
+    "name": "taf එකකට කාර්යයක් දෙන්න",
+    "does": "taf එකකට කාර්යයක් හෝ පණිවිඩයක් භාර දීම. taf එක තමන්ගේම Card යටතේ වැඩ කරයි."
+   },
+   "taf_resume": {
+    "name": "කාලසටහනක් නැවත අරඹන්න",
+    "does": "taf එකක විරාම කළ කාලසටහන නැවත ආරම්භ කිරීම. එය කිසි විටෙක නැවතුමක් ඉවත් නොකරයි."
+   },
+   "version_install": {
+    "name": "අනුවාදයක් ස්ථාපනය කරන්න",
+    "does": "අනුවාදයක් සක්‍රීය කිරීම."
+   },
+   "taf_results": {
+    "name": "ප්‍රතිඵල යන තැන තෝරන්න",
+    "does": "taf එකක ප්‍රතිඵල යන තැන සැකසීම."
+   }
+  }
+ },
+ "tg": {
+  "line": "Coach метавонад tafs-ҳои шуморо бинад, онҳоро санҷад ва лоиҳаи тағйиротро тайёр кунад. Барои ҳар чизи дигар, аввал аз шумо мепурсад.",
+  "tools": {
+   "tafs_state": {
+    "name": "Дидани tafs-ҳои шумо",
+    "does": "Хондани он ки ҳар як taf чӣ тавр танзим шудааст, версияҳо ва иҷроҳои кушодаи он."
+   },
+   "taf_run": {
+    "name": "Хондани иҷро",
+    "does": "Дидани он ки як иҷро чӣ кард ва чиро интизор аст."
+   },
+   "taf_check": {
+    "name": "Санҷидани taf",
+    "does": "Ёфтани он ки дар иҷроҳои охирини taf чӣ ноком шуд ва қадами навбатӣ. Ягон барномаро даъват намекунад."
+   },
+   "taf_estimate": {
+    "name": "Арзёбии кредитҳои taf",
+    "does": "Пеш аз тасдиқи шумо, аз рӯи сабтҳо гуфтани он ки taf дар як моҳ эҳтимолан чӣ қадар истифода мебарад. Ягон барномаро даъват намекунад."
+   },
+   "taf_dial": {
+    "name": "Лоиҳаи тағйирот",
+    "does": "Навиштани версияи навбатии taf: чӣ онро оғоз мекунад, қадамҳояш, натиҷаҳо ба куҷо мераванд. Аз лоиҳа ҳеҷ чиз иҷро намешавад."
+   },
+   "version_try": {
+    "name": "Озмудани версия",
+    "does": "Иҷрои версия ҳамчун озмоише, ки ба барномаҳои шумо ҳеҷ чиз намефиристад."
+   },
+   "taf_labels": {
+    "name": "Тамғагузории tafs",
+    "does": "Гузоштани тамғаҳо ба tafs-ҳои шумо, ба монанди Пул ё Мизоҷон, то рӯйхатро филтр карда тавонед. Тамға танҳо ном аст: он ҳеҷ чизеро, ки taf карда метавонад, тағйир намедиҳад."
+   },
+   "run_stop": {
+    "name": "Боздоштани иҷро",
+    "does": "Боздоштани иҷрои taf. Ҳар чизе, ки дар он шуморо интизор аст, бозпас гирифта мешавад."
+   },
+   "taf_pause": {
+    "name": "Таваққуфи ҷадвал",
+    "does": "Таваққуф додани ҷадвали taf."
+   },
+   "taf_task": {
+    "name": "Додани супориш ба taf",
+    "does": "Супоридани супориш ё паём ба taf. Taf дар доираи Card-и худ кор мекунад."
+   },
+   "taf_resume": {
+    "name": "Идомаи ҷадвал",
+    "does": "Идома додани ҷадвали таваққуфшудаи taf. Он ҳеҷ гоҳ боздоштро бекор намекунад."
+   },
+   "version_install": {
+    "name": "Насби версия",
+    "does": "Ба кор андохтани версия."
+   },
+   "taf_results": {
+    "name": "Интихоби ҷои натиҷаҳо",
+    "does": "Муайян кардани он ки натиҷаҳои taf ба куҷо мераванд."
+   }
+  }
+ },
+ "dv": {
+  "line": "Coach އަށް ތިޔަބޭފުޅާގެ taf ތައް ބަލައި، ޗެކްކޮށް، ބަދަލުތަކުގެ ޑްރާފްޓް ތައްޔާރުކުރެވޭނެ. އެއަށްވުރެ ގިނަ ކަމަކަށް، ފުރަތަމަ ތިޔަބޭފުޅާއާ ސުވާލުކުރާނެ.",
+  "tools": {
+   "tafs_state": {
+    "name": "ތިޔަބޭފުޅާގެ taf ތައް ބެލުން",
+    "does": "ކޮންމެ taf އެއް ސެޓްކޮށްފައިވާ ގޮތާއި، އޭގެ ވަރޝަންތަކާއި، ހުޅުވިފައިވާ ރަންތައް ކިޔުން."
+   },
+   "taf_run": {
+    "name": "ރަނެއް ކިޔުން",
+    "does": "އެއް ރަނެއް ކުރި ކަމަކާއި އެ މަޑުކުރަނީ ކޮންކަމަކަށްތޯ ބެލުން."
+   },
+   "taf_check": {
+    "name": "taf އެއް ޗެކްކުރުން",
+    "does": "taf އެއްގެ އެންމެ ފަހުގެ ރަންތަކުގައި ފެއިލްވި ކަމާއި ދެން އަޅަންޖެހޭ ފިޔަވަޅު ހޯދުން. އެއްވެސް އެޕެއް ގޮވައެއް ނުލައެވެ."
+   },
+   "taf_estimate": {
+    "name": "taf އެއްގެ ކްރެޑިޓް އަންދާޒާކުރުން",
+    "does": "ތިޔަބޭފުޅާ ހުއްދަދިނުމުގެ ކުރިން، ރިކޯޑްތަކުން، taf އެއް މަހަކު ބޭނުންކުރާނެ ވަރު ބުނުން. އެއްވެސް އެޕެއް ގޮވައެއް ނުލައެވެ."
+   },
+   "taf_dial": {
+    "name": "ބަދަލެއްގެ ޑްރާފްޓް ލިޔުން",
+    "does": "taf އެއްގެ ދެން އަންނަ ވަރޝަން ލިޔުން: އެ ފަށާ ކަމާއި، އޭގެ ފިޔަވަޅުތަކާއި، ނަތީޖާ ދާ ތަން. ޑްރާފްޓަކުން އެއްވެސް އެއްޗެއް ނުހިނގައެވެ."
+   },
+   "version_try": {
+    "name": "ވަރޝަނެއް ޓެސްޓުކުރުން",
+    "does": "ތިޔަބޭފުޅާގެ އެޕްތަކަށް އެއްވެސް އެއްޗެއް ނުފޮނުވާ ޓެސްޓެއްގެ ގޮތުގައި ވަރޝަނެއް ހިންގުން."
+   },
+   "taf_labels": {
+    "name": "taf ތަކަށް ލޭބަލް ޖެހުން",
+    "does": "ލިސްޓު ފިލްޓަރ ކުރެވޭނެހެން، ތިޔަބޭފުޅާގެ taf ތަކަށް ފައިސާ ނުވަތަ ކަސްޓަމަރުން ފަދަ ލޭބަލް ޖެހުން. ލޭބަލަކީ ހަމައެކަނި ނަމެކެވެ: taf އަކަށް ކުރެވޭ އެއްވެސް ކަމެއް އެއިން ބަދަލެއް ނުކުރެއެވެ."
+   },
+   "run_stop": {
+    "name": "ރަނެއް ހުއްޓުވުން",
+    "does": "taf އެއްގެ ރަނެއް ހުއްޓުވުން. އޭގައި ތިޔަބޭފުޅާއަށް މަޑުކުރަމުންދާ ހުރިހާ އެއްޗެއް ފަސްކުރެވޭނެއެވެ."
+   },
+   "taf_pause": {
+    "name": "ޝެޑިއުލް މަޑުކުރުން",
+    "does": "taf އެއްގެ ޝެޑިއުލް މަޑުކުރުން."
+   },
+   "taf_task": {
+    "name": "taf އަކަށް މަސައްކަތެއް ދިނުން",
+    "does": "taf އަކަށް މަސައްކަތެއް ނުވަތަ މެސެޖެއް ހަވާލުކުރުން. taf މަސައްކަތްކުރަނީ އޭގެ އަމިއްލަ Card ގެ ދަށުންނެވެ."
+   },
+   "taf_resume": {
+    "name": "ޝެޑިއުލް ކުރިއަށް ގެންދިއުން",
+    "does": "taf އެއްގެ މަޑުކުރެވިފައިވާ ޝެޑިއުލް ކުރިއަށް ގެންދިއުން. އެއިން ހުއްޓުމެއް ދުވަހަކުވެސް ނުނަގައެވެ."
+   },
+   "version_install": {
+    "name": "ވަރޝަނެއް އިންސްޓޯލްކުރުން",
+    "does": "ވަރޝަނެއް ލައިވްކުރުން."
+   },
+   "taf_results": {
+    "name": "ނަތީޖާ ދާ ތަން ހޮވުން",
+    "does": "taf އެއްގެ ނަތީޖާ ދާ ތަން ކަނޑައެޅުން."
+   }
+  }
+ }
+}
